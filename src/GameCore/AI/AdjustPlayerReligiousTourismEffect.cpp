@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20c9ed0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustPlayerReligiousTourismEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerReligiousTourismEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20c9ed0: push   rbp
     0x20c9ed1: push   rbx
@@ -62,7 +62,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustPlayerReligi
 }
 
 // XP2 pending 0x20c9fa0
-bool AdjustPlayerReligiousTourismEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustPlayerReligiousTourismEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20c9fa0: push   rbp
     0x20c9fa1: push   r15

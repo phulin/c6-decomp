@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20c4650
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustCityPopulationGoldEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityPopulationGoldEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20c4650: push   rbp
     0x20c4651: push   rbx
@@ -70,7 +70,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustCityPopulati
 }
 
 // XP2 pending 0x20c4740
-bool AdjustCityPopulationGoldEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustCityPopulationGoldEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20c4740: push   rbp
     0x20c4741: push   r15

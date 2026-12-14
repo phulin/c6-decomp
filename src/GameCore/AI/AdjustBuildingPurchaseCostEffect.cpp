@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20be480
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustBuildingPurchaseCostEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBuildingPurchaseCostEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20be480: push   rbp
     0x20be481: push   rbx
@@ -70,7 +70,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustBuildingPurc
 }
 
 // XP2 pending 0x20be570
-bool AdjustBuildingPurchaseCostEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustBuildingPurchaseCostEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20be570: push   rbp
     0x20be571: push   r15

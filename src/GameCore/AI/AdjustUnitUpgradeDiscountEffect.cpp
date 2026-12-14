@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20ce640
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustUnitUpgradeDiscountEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitUpgradeDiscountEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20ce640: push   rbp
     0x20ce641: push   r14
@@ -82,7 +82,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustUnitUpgradeD
 }
 
 // XP2 pending 0x20ce770
-bool AdjustUnitUpgradeDiscountEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustUnitUpgradeDiscountEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20ce770: push   rbp
     0x20ce771: push   r15

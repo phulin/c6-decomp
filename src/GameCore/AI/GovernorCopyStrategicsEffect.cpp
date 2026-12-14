@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d24b0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GovernorCopyStrategicsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * GovernorCopyStrategicsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d24b0: xor    eax,eax
     0x20d24b2: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GovernorCopyStrate
 }
 
 // XP2 pending 0x20d24c0
-bool GovernorCopyStrategicsEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool GovernorCopyStrategicsEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d24c0: push   rbp
     0x20d24c1: push   r15

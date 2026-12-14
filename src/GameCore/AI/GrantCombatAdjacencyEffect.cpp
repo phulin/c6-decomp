@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d4e50
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GrantCombatAdjacencyEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * GrantCombatAdjacencyEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d4e50: push   rbp
     0x20d4e51: push   rbx
@@ -62,7 +62,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GrantCombatAdjacen
 }
 
 // XP2 pending 0x20d4f20
-bool GrantCombatAdjacencyEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool GrantCombatAdjacencyEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d4f20: push   rbp
     0x20d4f21: push   r15

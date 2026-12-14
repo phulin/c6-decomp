@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20f0110
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlotDistrictTagRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr PlotDistrictTagRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20f0110: push   rbp
     0x20f0111: push   r14
@@ -82,7 +82,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlotDistrictTagRequi
 }
 
 // XP2 pending 0x20f0220
-bool PlotDistrictTagRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool PlotDistrictTagRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20f0220: push   rbp
     0x20f0221: push   r15
@@ -141,7 +141,7 @@ bool PlotDistrictTagRequirement::MeetsRequirement(GameCore::AI::GameModifierAnal
 }
 
 // XP2 pending 0x20f02c0
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlotDistrictTagRequirement::clone(xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr PlotDistrictTagRequirement::clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const {
     /* XP2 assembly
     0x20f02c0: push   rbp
     0x20f02c1: push   r14

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20ef590
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> NearCultureBorderRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr NearCultureBorderRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20ef590: push   r15
     0x20ef592: push   r14
@@ -110,7 +110,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> NearCultureBorderReq
 }
 
 // XP2 pending 0x20ef700
-bool NearCultureBorderRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool NearCultureBorderRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20ef700: push   rbp
     0x20ef701: push   r15
@@ -203,7 +203,7 @@ bool NearCultureBorderRequirement::MeetsRequirement(GameCore::AI::GameModifierAn
 }
 
 // XP2 pending 0x20ef9e0
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> NearCultureBorderRequirement::clone(xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr NearCultureBorderRequirement::clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const {
     /* XP2 assembly
     0x20ef9e0: push   r14
     0x20ef9e2: push   rbx

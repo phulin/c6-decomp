@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20f0940
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlayerInGoldenAgeRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr PlayerInGoldenAgeRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20f0940: xor    eax,eax
     0x20f0942: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlayerInGoldenAgeReq
 }
 
 // XP2 pending 0x20f0950
-bool PlayerInGoldenAgeRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool PlayerInGoldenAgeRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20f0950: push   r14
     0x20f0952: push   rbx

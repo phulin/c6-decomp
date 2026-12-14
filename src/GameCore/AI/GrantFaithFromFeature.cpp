@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d5830
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GrantFaithFromFeature::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * GrantFaithFromFeature::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d5830: push   rbp
     0x20d5831: push   rbx
@@ -70,7 +70,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GrantFaithFromFeat
 }
 
 // XP2 pending 0x20d5920
-bool GrantFaithFromFeature::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool GrantFaithFromFeature::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d5920: push   r15
     0x20d5922: push   r14

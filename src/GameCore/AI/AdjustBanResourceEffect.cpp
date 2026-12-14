@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20c3af0
-bool AdjustBanResourceEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustBanResourceEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20c3af0: push   rbp
     0x20c3af1: push   r15
@@ -99,7 +99,7 @@ bool AdjustBanResourceEffect::Analyze(GameCore::AI::GameModifierAnalysis & analy
 }
 
 // XP2 pending 0x20e0c10
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustBanResourceEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBanResourceEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20e0c10: xor    eax,eax
     0x20e0c12: ret

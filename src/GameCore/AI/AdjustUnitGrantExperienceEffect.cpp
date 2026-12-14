@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20cdd60
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustUnitGrantExperienceEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitGrantExperienceEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20cdd60: push   rbp
     0x20cdd61: push   r14
@@ -80,7 +80,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustUnitGrantExp
 }
 
 // XP2 pending 0x20cde80
-bool AdjustUnitGrantExperienceEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustUnitGrantExperienceEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20cde80: push   rbp
     0x20cde81: push   r15

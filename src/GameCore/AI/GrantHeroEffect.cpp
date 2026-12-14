@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d1590
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GrantHeroEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * GrantHeroEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d1590: push   rbp
     0x20d1591: push   r14
@@ -79,7 +79,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GrantHeroEffect::I
 }
 
 // XP2 pending 0x20d16a0
-bool GrantHeroEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool GrantHeroEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d16a0: test   rdx,rdx
     0x20d16a3: je     20d16b2

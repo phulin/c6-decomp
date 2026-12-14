@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20efcc0
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> OpponentUnitTypeRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr OpponentUnitTypeRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20efcc0: push   r15
     0x20efcc2: push   r14
@@ -95,7 +95,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> OpponentUnitTypeRequ
 }
 
 // XP2 pending 0x20efe00
-bool OpponentUnitTypeRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool OpponentUnitTypeRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20efe00: test   rdx,rdx
     0x20efe03: je     20efe0f
@@ -110,7 +110,7 @@ bool OpponentUnitTypeRequirement::MeetsRequirement(GameCore::AI::GameModifierAna
 }
 
 // XP2 pending 0x20efe20
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> OpponentUnitTypeRequirement::clone(xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr OpponentUnitTypeRequirement::clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const {
     /* XP2 assembly
     0x20efe20: push   r14
     0x20efe22: push   rbx

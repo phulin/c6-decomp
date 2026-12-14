@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d4130
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustPlayerResourceStockpileCapEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerResourceStockpileCapEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d4130: push   rbp
     0x20d4131: push   rbx
@@ -81,7 +81,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustPlayerResour
 }
 
 // XP2 pending 0x20d4260
-bool AdjustPlayerResourceStockpileCapEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustPlayerResourceStockpileCapEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d4260: push   rbp
     0x20d4261: push   r15

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20f1b80
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlotTerrainMatchRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr PlotTerrainMatchRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20f1b80: push   r15
     0x20f1b82: push   r14
@@ -83,7 +83,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlotTerrainMatchRequ
 }
 
 // XP2 pending 0x20f1c90
-bool PlotTerrainMatchRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool PlotTerrainMatchRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20f1c90: push   rbx
     0x20f1c91: mov    rbx,rdx
@@ -103,7 +103,7 @@ bool PlotTerrainMatchRequirement::MeetsRequirement(GameCore::AI::GameModifierAna
 }
 
 // XP2 pending 0x20f1cc0
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlotTerrainMatchRequirement::clone(xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr PlotTerrainMatchRequirement::clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const {
     /* XP2 assembly
     0x20f1cc0: push   r14
     0x20f1cc2: push   rbx

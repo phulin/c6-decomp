@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20bd8c0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AddReligiousBuildingMultEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousBuildingMultEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20bd8c0: push   rbp
     0x20bd8c1: push   rbx
@@ -64,7 +64,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AddReligiousBuildi
 }
 
 // XP2 pending 0x20bd990
-bool AddReligiousBuildingMultEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AddReligiousBuildingMultEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20bd990: test   rdx,rdx
     0x20bd993: je     20bd9a1

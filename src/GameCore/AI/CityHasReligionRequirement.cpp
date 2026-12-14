@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20ef020
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> CityHasReligionRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr CityHasReligionRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20ef020: xor    eax,eax
     0x20ef022: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> CityHasReligionRequi
 }
 
 // XP2 pending 0x20ef030
-bool CityHasReligionRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool CityHasReligionRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20ef030: push   rbp
     0x20ef031: push   rbx

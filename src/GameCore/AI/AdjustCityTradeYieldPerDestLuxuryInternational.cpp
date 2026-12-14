@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d81d0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustCityTradeYieldPerDestLuxuryInternational::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityTradeYieldPerDestLuxuryInternational::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d81d0: push   rbp
     0x20d81d1: push   r14
@@ -85,7 +85,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustCityTradeYie
 }
 
 // XP2 pending 0x20d8300
-bool AdjustCityTradeYieldPerDestLuxuryInternational::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustCityTradeYieldPerDestLuxuryInternational::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d8300: push   r15
     0x20d8302: push   r14

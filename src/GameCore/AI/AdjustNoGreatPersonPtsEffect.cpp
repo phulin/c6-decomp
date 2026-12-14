@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20c9cf0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustNoGreatPersonPtsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustNoGreatPersonPtsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20c9cf0: xor    eax,eax
     0x20c9cf2: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustNoGreatPerso
 }
 
 // XP2 pending 0x20c9d00
-bool AdjustNoGreatPersonPtsEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustNoGreatPersonPtsEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20c9d00: push   rbp
     0x20c9d01: push   r15

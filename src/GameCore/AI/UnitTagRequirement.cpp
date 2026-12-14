@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20f2030
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> UnitTagRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr UnitTagRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20f2030: push   rbp
     0x20f2031: push   r14
@@ -82,7 +82,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> UnitTagRequirement::
 }
 
 // XP2 pending 0x20f2140
-bool UnitTagRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool UnitTagRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20f2140: push   rbp
     0x20f2141: push   r15
@@ -134,7 +134,7 @@ bool UnitTagRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & a
 }
 
 // XP2 pending 0x20f21d0
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> UnitTagRequirement::clone(xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr UnitTagRequirement::clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const {
     /* XP2 assembly
     0x20f21d0: push   rbp
     0x20f21d1: push   r14

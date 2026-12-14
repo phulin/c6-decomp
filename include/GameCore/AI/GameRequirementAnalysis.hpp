@@ -7,6 +7,7 @@ namespace GameCore::AI {
 class GameRequirementAnalysis {
 public:
     class AnalysisData;
+    using DataPtr = const AnalysisData *;
 };
 
 class GameRequirementAnalysis::AnalysisData {

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20eec00
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> CityHasGoodDistrictRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20eec00: push   rbp
     0x20eec01: push   r15
@@ -102,7 +102,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> CityHasGoodDistrictR
 }
 
 // XP2 pending 0x20eed80
-bool CityHasGoodDistrictRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> baseData, GameCore::AI::AiMapChanges & changes) const {
+bool CityHasGoodDistrictRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20eed80: push   rbp
     0x20eed81: push   r15
@@ -148,7 +148,7 @@ bool CityHasGoodDistrictRequirement::MeetsRequirement(GameCore::AI::GameModifier
 }
 
 // XP2 pending 0x20eedf0
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> CityHasGoodDistrictRequirement::clone(xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const {
     /* XP2 assembly
     0x20eedf0: push   r14
     0x20eedf2: push   rbx

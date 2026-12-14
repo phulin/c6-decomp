@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20edae0
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlotAdjacentToLakeRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr PlotAdjacentToLakeRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20edae0: xor    eax,eax
     0x20edae2: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> PlotAdjacentToLakeRe
 }
 
 // XP2 pending 0x20edaf0
-bool PlotAdjacentToLakeRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool PlotAdjacentToLakeRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20edaf0: push   r15
     0x20edaf2: push   r14

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20c51a0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustDistrictGreatPersonEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDistrictGreatPersonEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20c51a0: push   rbp
     0x20c51a1: push   r14
@@ -94,7 +94,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustDistrictGrea
 }
 
 // XP2 pending 0x20c52f0
-bool AdjustDistrictGreatPersonEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustDistrictGreatPersonEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20c52f0: push   rbp
     0x20c52f1: push   r15
@@ -149,7 +149,7 @@ bool AdjustDistrictGreatPersonEffect::Analyze(GameCore::AI::GameModifierAnalysis
 }
 
 // XP2 pending 0x20c53a0
-bool AdjustDistrictGreatPersonEffect::AnalyzeDefault(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData) const {
+bool AdjustDistrictGreatPersonEffect::AnalyzeDefault(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData) const {
     /* XP2 assembly
     0x20c53a0: push   r15
     0x20c53a2: push   r14

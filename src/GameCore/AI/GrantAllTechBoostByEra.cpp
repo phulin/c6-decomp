@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d2da0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GrantAllTechBoostByEra::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * GrantAllTechBoostByEra::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d2da0: push   rbp
     0x20d2da1: push   r14
@@ -80,7 +80,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * GrantAllTechBoostB
 }
 
 // XP2 pending 0x20d2ec0
-bool GrantAllTechBoostByEra::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool GrantAllTechBoostByEra::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d2ec0: push   rbp
     0x20d2ec1: push   r15

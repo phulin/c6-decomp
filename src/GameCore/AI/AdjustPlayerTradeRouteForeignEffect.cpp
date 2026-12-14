@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20daaa0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustPlayerTradeRouteForeignEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerTradeRouteForeignEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20daaa0: push   rbp
     0x20daaa1: push   r14
@@ -85,7 +85,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustPlayerTradeR
 }
 
 // XP2 pending 0x20dabd0
-bool AdjustPlayerTradeRouteForeignEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustPlayerTradeRouteForeignEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20dabd0: push   rbp
     0x20dabd1: push   r15

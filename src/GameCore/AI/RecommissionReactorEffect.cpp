@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d16c0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * RecommissionReactorEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * RecommissionReactorEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d16c0: xor    eax,eax
     0x20d16c2: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * RecommissionReacto
 }
 
 // XP2 pending 0x20d16d0
-bool RecommissionReactorEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool RecommissionReactorEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d16d0: push   r15
     0x20d16d2: push   r14

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d71a0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * MountainTunnelEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * MountainTunnelEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d71a0: xor    eax,eax
     0x20d71a2: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * MountainTunnelEffe
 }
 
 // XP2 pending 0x20d71b0
-bool MountainTunnelEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool MountainTunnelEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d71b0: push   r15
     0x20d71b2: push   r14

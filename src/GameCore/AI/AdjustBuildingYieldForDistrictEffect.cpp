@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20bed20
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustBuildingYieldForDistrictEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBuildingYieldForDistrictEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20bed20: push   rbp
     0x20bed21: push   r15
@@ -122,7 +122,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustBuildingYiel
 }
 
 // XP2 pending 0x20beef0
-bool AdjustBuildingYieldForDistrictEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustBuildingYieldForDistrictEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20beef0: push   rbp
     0x20beef1: push   r15

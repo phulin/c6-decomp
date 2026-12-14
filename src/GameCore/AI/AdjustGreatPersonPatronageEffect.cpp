@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d3610
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustGreatPersonPatronageEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGreatPersonPatronageEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d3610: push   rbp
     0x20d3611: push   rbx
@@ -81,7 +81,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustGreatPersonP
 }
 
 // XP2 pending 0x20d3740
-bool AdjustGreatPersonPatronageEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustGreatPersonPatronageEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d3740: push   rbp
     0x20d3741: push   r15

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20c6690
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustGovernmentSlotsAllPlayersEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGovernmentSlotsAllPlayersEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20c6690: push   rbp
     0x20c6691: push   rbx
@@ -81,7 +81,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustGovernmentSl
 }
 
 // XP2 pending 0x20c67c0
-bool AdjustGovernmentSlotsAllPlayersEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustGovernmentSlotsAllPlayersEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20c67c0: push   rbp
     0x20c67c1: push   r15

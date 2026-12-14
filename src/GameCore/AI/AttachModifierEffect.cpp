@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20bd430
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AttachModifierEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AttachModifierEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20bd430: push   rbp
     0x20bd431: push   r14
@@ -115,7 +115,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AttachModifierEffe
 }
 
 // XP2 pending 0x20bd5d0
-bool AttachModifierEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AttachModifierEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20bd5d0: push   r15
     0x20bd5d2: push   r14

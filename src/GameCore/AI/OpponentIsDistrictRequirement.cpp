@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20efa70
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> OpponentIsDistrictRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr OpponentIsDistrictRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20efa70: xor    eax,eax
     0x20efa72: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> OpponentIsDistrictRe
 }
 
 // XP2 pending 0x20efa80
-bool OpponentIsDistrictRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool OpponentIsDistrictRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20efa80: cmp    QWORD PTR [rsi+0x78],0x0
     0x20efa85: setne  al

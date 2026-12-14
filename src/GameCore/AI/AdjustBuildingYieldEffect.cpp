@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20be770
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustBuildingYieldEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBuildingYieldEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20be770: push   rbp
     0x20be771: push   r15
@@ -105,7 +105,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustBuildingYiel
 }
 
 // XP2 pending 0x20be900
-bool AdjustBuildingYieldEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustBuildingYieldEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20be900: push   rbp
     0x20be901: push   r15

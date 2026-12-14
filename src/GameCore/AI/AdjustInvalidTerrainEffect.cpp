@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20cf2c0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustInvalidTerrainEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustInvalidTerrainEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20cf2c0: push   rbp
     0x20cf2c1: push   rbx
@@ -64,7 +64,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustInvalidTerra
 }
 
 // XP2 pending 0x20cf390
-bool AdjustInvalidTerrainEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustInvalidTerrainEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20cf390: test   rdx,rdx
     0x20cf393: setne  al

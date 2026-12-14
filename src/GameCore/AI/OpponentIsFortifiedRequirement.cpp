@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20efa90
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> OpponentIsFortifiedRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr OpponentIsFortifiedRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20efa90: xor    eax,eax
     0x20efa92: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> OpponentIsFortifiedR
 }
 
 // XP2 pending 0x20efaa0
-bool OpponentIsFortifiedRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool OpponentIsFortifiedRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20efaa0: push   rax
     0x20efaa1: mov    rdi,QWORD PTR [rsi+0x90]

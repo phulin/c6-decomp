@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20eebb0
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> CityHasGovernorRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr CityHasGovernorRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20eebb0: xor    eax,eax
     0x20eebb2: ret
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> CityHasGovernorRequi
 }
 
 // XP2 pending 0x20eebc0
-bool CityHasGovernorRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool CityHasGovernorRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20eebc0: push   rbx
     0x20eebc1: mov    rbx,rsi

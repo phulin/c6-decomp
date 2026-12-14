@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20ef380
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> DistrictMatchesRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr DistrictMatchesRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
     /* XP2 assembly
     0x20ef380: push   rbp
     0x20ef381: push   r15
@@ -98,7 +98,7 @@ xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> DistrictMatchesRequi
 }
 
 // XP2 pending 0x20ef4d0
-bool DistrictMatchesRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data, GameCore::AI::AiMapChanges & changes) const {
+bool DistrictMatchesRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20ef4d0: push   rbx
     0x20ef4d1: mov    rbx,rdx
@@ -123,7 +123,7 @@ bool DistrictMatchesRequirement::MeetsRequirement(GameCore::AI::GameModifierAnal
 }
 
 // XP2 pending 0x20ef500
-xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> DistrictMatchesRequirement::clone(xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> data) const {
+GameCore::AI::GameRequirementAnalysis::DataPtr DistrictMatchesRequirement::clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const {
     /* XP2 assembly
     0x20ef500: push   r14
     0x20ef502: push   rbx

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20c71b0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustDiplomaticBuildingFavorPerTurnEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDiplomaticBuildingFavorPerTurnEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20c71b0: push   rbp
     0x20c71b1: push   rbx
@@ -82,7 +82,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustDiplomaticBu
 }
 
 // XP2 pending 0x20c72e0
-bool AdjustDiplomaticBuildingFavorPerTurnEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustDiplomaticBuildingFavorPerTurnEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20c72e0: push   rbp
     0x20c72e1: push   r15

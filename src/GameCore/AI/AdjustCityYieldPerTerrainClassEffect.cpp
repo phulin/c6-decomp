@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20c4870
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustCityYieldPerTerrainClassEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityYieldPerTerrainClassEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20c4870: push   rbp
     0x20c4871: push   r15
@@ -102,7 +102,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustCityYieldPer
 }
 
 // XP2 pending 0x20c49f0
-bool AdjustCityYieldPerTerrainClassEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustCityYieldPerTerrainClassEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20c49f0: push   rbp
     0x20c49f1: push   r15

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20dc5e0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustAllianceYieldFromReligionEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustAllianceYieldFromReligionEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20dc5e0: push   rbp
     0x20dc5e1: push   r14
@@ -87,7 +87,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustAllianceYiel
 }
 
 // XP2 pending 0x20dc710
-bool AdjustAllianceYieldFromReligionEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustAllianceYieldFromReligionEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20dc710: push   rbp
     0x20dc711: push   r15

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20d1350
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AssignUnitPropertyEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AssignUnitPropertyEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20d1350: push   rbp
     0x20d1351: push   r14
@@ -149,7 +149,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AssignUnitProperty
 }
 
 // XP2 pending 0x20d1580
-bool AssignUnitPropertyEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AssignUnitPropertyEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20d1580: test   rdx,rdx
     0x20d1583: setne  al

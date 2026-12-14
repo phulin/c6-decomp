@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20ce8f0
-xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustSeeThroughEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustSeeThroughEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     /* XP2 assembly
     0x20ce8f0: push   rbx
     0x20ce8f1: call   1e316e0 <Platform::GetMemBlockType()@plt>
@@ -25,7 +25,7 @@ xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * AdjustSeeThroughEf
 }
 
 // XP2 pending 0x20ce930
-bool AdjustSeeThroughEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const {
+bool AdjustSeeThroughEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
     /* XP2 assembly
     0x20ce930: push   r15
     0x20ce932: push   r14
