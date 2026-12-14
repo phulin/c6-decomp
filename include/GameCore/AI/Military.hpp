@@ -146,10 +146,8 @@ public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x21d6320
     GameCore::TechTypes GetDesiredTech() const;
-    // XP2 declaration 0x2702c10
     // DWARF: const Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetLevyCosts() const;
     const std::vector<FixedPointT<8>> & GetLevyCosts() const;
-    // XP2 declaration 0x2702c20
     // DWARF: const Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetLevyValues() const;
     const std::vector<FixedPointT<8>> & GetLevyValues() const;
     void AllowUnitConstruction(bool allow);

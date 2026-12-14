@@ -6402,22 +6402,14 @@ GameCore::TechTypes Military::GetDesiredTech() const {
     xp2::unimplemented(0x21d6320);
 }
 
-// XP2 pending 0x2702c10
-const std::vector<FixedPointT<8>> & Military::GetLevyCosts() const {
-    /* XP2 assembly
-    0x2702c10: lea    rax,[rdi+0x510]
-    0x2702c17: ret
-    */
-    xp2::unimplemented(0x2702c10);
+// Linux XP2 RVA 0x2702c10
+const std::vector<FixedPointT<8>>& Military::GetLevyCosts() const {
+    return m_levyMilitaryCost;
 }
 
-// XP2 pending 0x2702c20
-const std::vector<FixedPointT<8>> & Military::GetLevyValues() const {
-    /* XP2 assembly
-    0x2702c20: lea    rax,[rdi+0x538]
-    0x2702c27: ret
-    */
-    xp2::unimplemented(0x2702c20);
+// Linux XP2 RVA 0x2702c20
+const std::vector<FixedPointT<8>>& Military::GetLevyValues() const {
+    return m_levyMilitaryValue;
 }
 
 // Linux XP2 RVA 0x2c9ff00

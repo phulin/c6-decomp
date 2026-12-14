@@ -659,40 +659,13 @@ int Operation::ModifyDefinitionList(const char * listName, GameCore::AI::Operati
     xp2::unimplemented(0x215d580);
 }
 
-// XP2 pending 0x215d5b0
-GameCore::UnitTypes Operation::GetNeededUnit() const {
-    /* XP2 assembly
-    0x215d5b0: push   rbp
-    0x215d5b1: push   r14
-    0x215d5b3: push   rbx
-    0x215d5b4: mov    rbp,rdi
-    0x215d5b7: add    rbp,0x158
-    0x215d5be: mov    rdi,rbp
-    0x215d5c1: call   1f74ed0 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x215d5c6: mov    rbx,rax
-    0x215d5c9: mov    rdi,rbp
-    0x215d5cc: call   1f78920 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x215d5d1: mov    rbp,rax
-    0x215d5d4: mov    r14d,0xffffffff
-    0x215d5da: cmp    rbx,rbp
-    0x215d5dd: je     215d5fe
-    0x215d5df: nop
-    0x215d5e0: mov    rdi,rbx
-    0x215d5e3: call   1f52b80 <GameCore::AI::Operation::OperationTeam::GetNeededUnit() const@plt>
-    0x215d5e8: cmp    eax,0xffffffff
-    0x215d5eb: jne    215d5fb
-    0x215d5ed: add    rbx,0x118
-    0x215d5f4: cmp    rbp,rbx
-    0x215d5f7: jne    215d5e0
-    0x215d5f9: jmp    215d5fe
-    0x215d5fb: mov    r14d,eax
-    0x215d5fe: mov    eax,r14d
-    0x215d601: pop    rbx
-    0x215d602: pop    r14
-    0x215d604: pop    rbp
-    0x215d605: ret
-    */
-    xp2::unimplemented(0x215d5b0);
+// Linux XP2 RVA 0x215d5b0
+UnitTypes Operation::GetNeededUnit() const {
+    for (const auto& team : m_teams) {
+        const auto unit = team.GetNeededUnit();
+        if (unit != UnitTypes{-1}) return unit;
+    }
+    return UnitTypes{-1};
 }
 
 // Linux XP2 RVA 0x215d620

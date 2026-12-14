@@ -53,7 +53,6 @@ private:
 public:
     // XP2 declaration 0x215d580
     static int ModifyDefinitionList(const char * listName, GameCore::AI::Operation::OperationDefList & list);
-    // XP2 declaration 0x215d5b0
     GameCore::UnitTypes GetNeededUnit() const;
     bool MatchUnitsForFormation(int teamIndex, unsigned int combatTag, unsigned int civilianTag, unsigned int supportTag, unsigned int navalTag);
     bool DoesUnitNeedFormation(unsigned unit, unsigned& partner, GameCore::PlotCoord & location) const;

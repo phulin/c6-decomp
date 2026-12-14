@@ -607,7 +607,8 @@ BehaviorTree* Manager::CreateBehaviorTree(const std::string& treeName, const std
     */
     if (parentTree) return nullptr;
     const auto& actor = m_player->game->config.GetPlayerConfiguration(m_player->id);
-    if (actor.IsHuman() || (!actor.IsMinor() && actor.level != Simulation::Initialization::barbarian)) return nullptr;
+    if (actor.IsHuman() || (!actor.IsMinor() && actor.level != Simulation::Initialization::barbarian &&
+                            actor.level != Simulation::Initialization::free_cities)) return nullptr;
     if (freeSlots.empty()) TreeSlots::AddBlock(capacity, freeSlots);
     if (freeSlots.empty()) return nullptr;
     const unsigned slot = freeSlots.front();

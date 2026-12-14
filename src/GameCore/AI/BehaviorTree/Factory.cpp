@@ -730,6 +730,15 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.DesiredDistricts);
             visit(d.DesiredLocation);
             visit(d.PresentValue);
+        } else if constexpr (std::is_same_v<T, RecruitUnitsData>) {
+            visit(d.OperationInProgress);
+            visit(d.UnitContract);
+            visit(d.AllowedRange);
+            visit(d.AllowCreation);
+            visit(d.RecruitValue);
+            visit(d.TimeLimit);
+            visit(d.AllowStealing);
+            visit(d.AllowLevying);
         } else if constexpr (std::is_same_v<T, BarbarianRecruitData>) {
             visit(d.TribeNumber);
             visit(d.NumMelee);

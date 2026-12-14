@@ -1,396 +1,84 @@
 #include "GameCore/AI/BehaviorTree/RecruitUnitsNode.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/OpRecruitEvaluator.hpp"
+#include "GameCore/AI/Control/Factory.hpp"
+#include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26f9550
-GameCore::AI::BehaviorTree::ACTION_STATE RecruitUnitsNode::Update(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE currentState, bool runFromDeferred, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    /* XP2 assembly
-    0x26f9550: push   rbp
-    0x26f9551: push   r15
-    0x26f9553: push   r14
-    0x26f9555: push   r13
-    0x26f9557: push   r12
-    0x26f9559: push   rbx
-    0x26f955a: sub    rsp,0x78
-    0x26f955e: mov    r14,rcx
-    0x26f9561: mov    ebx,esi
-    0x26f9563: mov    r15,rdi
-    0x26f9566: mov    QWORD PTR [rsp+0x30],r8
-    0x26f956b: mov    rdi,r8
-    0x26f956e: call   1ef66e0 <GameCore::AI::BehaviorTree::BehaviorTree::EditOperation()@plt>
-    0x26f9573: mov    r12,rax
-    0x26f9576: test   r12,r12
-    0x26f9579: je     26f9587
-    0x26f957b: test   ebx,ebx
-    0x26f957d: je     26f9591
-    0x26f957f: xor    r13d,r13d
-    0x26f9582: jmp    26f9665
-    0x26f9587: mov    ebx,0x4
-    0x26f958c: jmp    26f9a9a
-    0x26f9591: lea    rdi,[rsp+0x60]
-    0x26f9596: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x26f959b: mov    rdi,r14
-    0x26f959e: call   1ef48e0 <GameCore::Player::Instance::GetAiControlManager() const@plt>
-    0x26f95a3: mov    rbx,rax
-    0x26f95a6: mov    rdi,QWORD PTR [rsp+0x30]
-    0x26f95ab: call   1f0b560 <GameCore::AI::BehaviorTree::BehaviorTree::GetControlId() const@plt>
-    0x26f95b0: lea    rdx,[rsp+0x60]
-    0x26f95b5: mov    rdi,rbx
-    0x26f95b8: mov    esi,eax
-    0x26f95ba: call   1f27580 <GameCore::AI::Control::Manager::GetMyUnits(unsigned int, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&) const@plt>
-    0x26f95bf: lea    rdi,[rsp+0x60]
-    0x26f95c4: call   1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x26f95c9: cmp    eax,DWORD PTR [r15+0x80]
-    0x26f95d0: jne    26f95d7
-    0x26f95d2: xor    r13d,r13d
-    0x26f95d5: jmp    26f963e
-    0x26f95d7: lea    rbp,[rsp+0x60]
-    0x26f95dc: mov    rdi,rbp
-    0x26f95df: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x26f95e4: mov    rbx,rax
-    0x26f95e7: mov    rdi,rbp
-    0x26f95ea: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26f95ef: mov    r13,rax
-    0x26f95f2: cmp    rbx,r13
-    0x26f95f5: je     26f962f
-    0x26f95f7: nop    WORD PTR [rax+rax*1+0x0]
-    0x26f9600: mov    ebp,DWORD PTR [rbx]
-    0x26f9602: mov    rdi,r14
-    0x26f9605: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x26f960a: mov    rdi,rax
-    0x26f960d: mov    esi,ebp
-    0x26f960f: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x26f9614: test   rax,rax
-    0x26f9617: je     26f9626
-    0x26f9619: xor    edx,edx
-    0x26f961b: mov    rdi,r12
-    0x26f961e: mov    rsi,rax
-    0x26f9621: call   1ed2800 <GameCore::AI::Operation::Operation::AssignToTeam(GameCore::Unit::Instance*, unsigned int)@plt>
-    0x26f9626: add    rbx,0x4
-    0x26f962a: cmp    r13,rbx
-    0x26f962d: jne    26f9600
-    0x26f962f: mov    r13b,0x1
-    0x26f9632: xor    esi,esi
-    0x26f9634: xor    edx,edx
-    0x26f9636: mov    rdi,r12
-    0x26f9639: call   1ed2380 <GameCore::AI::Operation::Operation::UpdateUnits(bool, bool)@plt>
-    0x26f963e: lea    rbx,[rsp+0x60]
-    0x26f9643: mov    rdi,rbx
-    0x26f9646: call   1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x26f964b: mov    DWORD PTR [r15+0x80],eax
-    0x26f9652: mov    DWORD PTR [r15+0x8c],0xffffffff
-    0x26f965d: mov    rdi,rbx
-    0x26f9660: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x26f9665: lea    rbx,[r15+0x60]
-    0x26f9669: mov    rdi,rbx
-    0x26f966c: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26f9671: test   rax,rax
-    0x26f9674: je     26f968a
-    0x26f9676: mov    rdi,rbx
-    0x26f9679: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26f967e: cmp    BYTE PTR [rax],0x0
-    0x26f9681: setne  al
-    0x26f9684: mov    DWORD PTR [rsp+0x10],eax
-    0x26f9688: jmp    26f9692
-    0x26f968a: mov    DWORD PTR [rsp+0x10],0x0
-    0x26f9692: mov    rdi,r15
-    0x26f9695: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26f969a: test   rax,rax
-    0x26f969d: je     26f96b0
-    0x26f969f: mov    rdi,r15
-    0x26f96a2: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26f96a7: cmp    BYTE PTR [rax],0x0
-    0x26f96aa: setne  bpl
-    0x26f96ae: jmp    26f96b2
-    0x26f96b0: xor    ebp,ebp
-    0x26f96b2: lea    rbx,[r15+0x30]
-    0x26f96b6: mov    rdi,rbx
-    0x26f96b9: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26f96be: test   rax,rax
-    0x26f96c1: je     26f96d5
-    0x26f96c3: mov    rdi,rbx
-    0x26f96c6: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26f96cb: cmp    BYTE PTR [rax],0x0
-    0x26f96ce: setne  BYTE PTR [rsp+0xf]
-    0x26f96d3: jmp    26f96da
-    0x26f96d5: mov    BYTE PTR [rsp+0xf],0x1
-    0x26f96da: lea    rbx,[r15+0x20]
-    0x26f96de: mov    rdi,rbx
-    0x26f96e1: call   1e2fa30 <GameCore::AI::BehaviorTree::SharedData<int const>::Get()@plt>
-    0x26f96e6: test   rax,rax
-    0x26f96e9: mov    QWORD PTR [rsp+0x28],r15
-    0x26f96ee: mov    DWORD PTR [rsp+0x14],r13d
-    0x26f96f3: je     26f9701
-    0x26f96f5: mov    rdi,rbx
-    0x26f96f8: call   1e2fa30 <GameCore::AI::BehaviorTree::SharedData<int const>::Get()@plt>
-    0x26f96fd: mov    ecx,DWORD PTR [rax]
-    0x26f96ff: jmp    26f9706
-    0x26f9701: mov    ecx,0xffffffff
-    0x26f9706: mov    DWORD PTR [rsp+0x24],ebp
-    0x26f970a: movzx  edx,bpl
-    0x26f970e: lea    rdi,[rsp+0x60]
-    0x26f9713: mov    QWORD PTR [rsp+0x18],r12
-    0x26f9718: mov    rsi,r12
-    0x26f971b: call   1e4c120 <GameCore::AI::BehaviorTree::OpRecruitEvaluator::OpRecruitEvaluator(GameCore::AI::Operation::Operation&, bool, int)@plt>
-    0x26f9720: mov    rdi,r14
-    0x26f9723: call   1ef48e0 <GameCore::Player::Instance::GetAiControlManager() const@plt>
-    0x26f9728: mov    rbp,rax
-    0x26f972b: mov    r13,r14
-    0x26f972e: mov    r14,QWORD PTR [rsp+0x30]
-    0x26f9733: mov    rdi,r14
-    0x26f9736: call   1e5edf0 <GameCore::AI::BehaviorTree::BehaviorTree::GetRecruitPriority() const@plt>
-    0x26f973b: mov    ebx,eax
-    0x26f973d: mov    rdi,r14
-    0x26f9740: call   1f0b560 <GameCore::AI::BehaviorTree::BehaviorTree::GetControlId() const@plt>
-    0x26f9745: mov    r15d,eax
-    0x26f9748: lea    r12,[rsp+0x48]
-    0x26f974d: mov    rdi,r12
-    0x26f9750: mov    rsi,r14
-    0x26f9753: call   1ebc330 <GameCore::AI::BehaviorTree::BehaviorTree::GetPresentValue() const@plt>
-    0x26f9758: mov    rdi,r12
-    0x26f975b: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x26f9760: movzx  r9d,BYTE PTR [rsp+0x10]
-    0x26f9766: mov    rdi,rbp
-    0x26f9769: mov    esi,ebx
-    0x26f976b: mov    edx,r15d
-    0x26f976e: lea    rcx,[rsp+0x60]
-    0x26f9773: mov    r8d,eax
-    0x26f9776: call   1e4f5a0 <GameCore::AI::Control::Manager::RecruitUnits(GameCore::AI::Control::ControlPriority, unsigned int, GameCore::AI::Control::UnitEvaluator*, int, bool) const@plt>
-    0x26f977b: lea    rdi,[rsp+0x48]
-    0x26f9780: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x26f9785: mov    r12,r13
-    0x26f9788: mov    rdi,r13
-    0x26f978b: call   1ef48e0 <GameCore::Player::Instance::GetAiControlManager() const@plt>
-    0x26f9790: mov    rbx,rax
-    0x26f9793: mov    rdi,r14
-    0x26f9796: call   1f0b560 <GameCore::AI::BehaviorTree::BehaviorTree::GetControlId() const@plt>
-    0x26f979b: mov    r15,QWORD PTR [rsp+0x28]
-    0x26f97a0: lea    rdx,[rsp+0x48]
-    0x26f97a5: mov    rdi,rbx
-    0x26f97a8: mov    esi,eax
-    0x26f97aa: call   1f27580 <GameCore::AI::Control::Manager::GetMyUnits(unsigned int, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&) const@plt>
-    0x26f97af: lea    rbx,[rsp+0x48]
-    0x26f97b4: mov    rdi,rbx
-    0x26f97b7: call   1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x26f97bc: mov    DWORD PTR [r15+0x84],eax
-    0x26f97c3: mov    rdi,rbx
-    0x26f97c6: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x26f97cb: mov    rbp,rax
-    0x26f97ce: mov    rdi,rbx
-    0x26f97d1: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26f97d6: mov    r13,rax
-    0x26f97d9: cmp    rbp,r13
-    0x26f97dc: mov    r14,r12
-    0x26f97df: je     26f982f
-    0x26f97e1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x26f97f0: mov    ebx,DWORD PTR [rbp+0x0]
-    0x26f97f3: mov    rdi,r14
-    0x26f97f6: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x26f97fb: mov    rdi,rax
-    0x26f97fe: mov    esi,ebx
-    0x26f9800: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x26f9805: mov    rbx,rax
-    0x26f9808: test   rbx,rbx
-    0x26f980b: je     26f9826
-    0x26f980d: mov    rdi,rbx
-    0x26f9810: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x26f9815: mov    edi,eax
-    0x26f9817: call   1e81280 <GameCore::AI::UnitProduction::DefaultUnitAi(GameCore::UnitTypes)@plt>
-    0x26f981c: mov    rdi,rbx
-    0x26f981f: mov    esi,eax
-    0x26f9821: call   1e5f180 <GameCore::Unit::Instance::SetAIType(GameCore::UnitAITypes)@plt>
-    0x26f9826: add    rbp,0x4
-    0x26f982a: cmp    r13,rbp
-    0x26f982d: jne    26f97f0
-    0x26f982f: cmp    BYTE PTR [rsp+0x14],0x0
-    0x26f9834: jne    26f9846
-    0x26f9836: mov    eax,DWORD PTR [r15+0x84]
-    0x26f983d: cmp    eax,DWORD PTR [r15+0x80]
-    0x26f9844: jle    26f9857
-    0x26f9846: mov    esi,0x1
-    0x26f984b: xor    edx,edx
-    0x26f984d: mov    rdi,QWORD PTR [rsp+0x18]
-    0x26f9852: call   1ed2380 <GameCore::AI::Operation::Operation::UpdateUnits(bool, bool)@plt>
-    0x26f9857: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x26f985c: mov    rcx,QWORD PTR [rax]
-    0x26f985f: mov    esi,0x52137a3f
-    0x26f9864: mov    rdi,rax
-    0x26f9867: call   QWORD PTR [rcx+0x48]
-    0x26f986a: mov    r13,rax
-    0x26f986d: test   r13,r13
-    0x26f9870: je     26f992a
-    0x26f9876: mov    rax,QWORD PTR [r13+0x0]
-    0x26f987a: mov    r15,QWORD PTR [rax+0x10]
-    0x26f987e: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x26f9883: mov    rdi,rax
-    0x26f9886: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x26f988b: mov    DWORD PTR [rsp+0x10],eax
-    0x26f988f: mov    rdi,r12
-    0x26f9892: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x26f9897: mov    DWORD PTR [rsp+0x14],eax
-    0x26f989b: mov    rdi,QWORD PTR [rsp+0x18]
-    0x26f98a0: call   1e56030 <GameCore::AI::Operation::Operation::GetOpDef() const@plt>
-    0x26f98a5: mov    rdi,rax
-    0x26f98a8: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26f98ad: mov    r14,rax
-    0x26f98b0: mov    rax,QWORD PTR [rsp+0x28]
-    0x26f98b5: mov    r12d,DWORD PTR [rax+0x84]
-    0x26f98bc: mov    ebx,r12d
-    0x26f98bf: sub    ebx,DWORD PTR [rax+0x80]
-    0x26f98c5: mov    rdi,QWORD PTR [rsp+0x18]
-    0x26f98ca: call   1e331d0 <GameCore::AI::Operation::Operation::GetNeededUnit() const@plt>
-    0x26f98cf: cmp    eax,0xffffffff
-    0x26f98d2: je     26f98fd
-    0x26f98d4: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x26f98d9: mov    rbp,rax
-    0x26f98dc: mov    rdi,QWORD PTR [rsp+0x18]
-    0x26f98e1: call   1e331d0 <GameCore::AI::Operation::Operation::GetNeededUnit() const@plt>
-    0x26f98e6: mov    rdi,rbp
-    0x26f98e9: mov    esi,eax
-    0x26f98eb: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x26f98f0: mov    rdi,rax
-    0x26f98f3: call   1fb4f50 <GameCore::Definition::Unit::GetUnitType() const@plt>
-    0x26f98f8: mov    rbp,rax
-    0x26f98fb: jmp    26f9904
-    0x26f98fd: lea    rbp,[rip+0x7a63be]        # 2e9fcc2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa592>
-    0x26f9904: lea    rsi,[rip+0x80d77a]        # 2f07085 <typeinfo name for GameCore::AI::BehaviorTree::OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_13+0x85>
-    0x26f990b: mov    eax,0x0
-    0x26f9910: mov    rdi,r13
-    0x26f9913: mov    edx,DWORD PTR [rsp+0x10]
-    0x26f9917: mov    ecx,DWORD PTR [rsp+0x14]
-    0x26f991b: mov    r8,r14
-    0x26f991e: mov    r9d,r12d
-    0x26f9921: push   rbp
-    0x26f9922: push   rbx
-    0x26f9923: call   r15
-    0x26f9926: add    rsp,0x10
-    0x26f992a: mov    rbp,QWORD PTR [rsp+0x28]
-    0x26f992f: cmp    BYTE PTR [rbp+0x88],0x0
-    0x26f9936: mov    r15,QWORD PTR [rsp+0x18]
-    0x26f993b: je     26f994b
-    0x26f993d: lea    rdi,[rsp+0x48]
-    0x26f9942: call   1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x26f9947: test   eax,eax
-    0x26f9949: je     26f99c6
-    0x26f994b: lea    rbx,[rbp+0x10]
-    0x26f994f: mov    rdi,rbx
-    0x26f9952: call   1f4cd10 <GameCore::AI::BehaviorTree::SharedData<int>::Get()@plt>
-    0x26f9957: test   rax,rax
-    0x26f995a: je     26f99b3
-    0x26f995c: mov    rdi,rbx
-    0x26f995f: call   1f4cd10 <GameCore::AI::BehaviorTree::SharedData<int>::Get()@plt>
-    0x26f9964: mov    edx,DWORD PTR [rax]
-    0x26f9966: lea    rdi,[rsp+0x38]
-    0x26f996b: mov    rsi,QWORD PTR [rsp+0x30]
-    0x26f9970: call   1f45cd0 <GameCore::AI::BehaviorTree::BehaviorTree::GetContract(unsigned int)@plt>
-    0x26f9975: lea    rdi,[rsp+0x38]
-    0x26f997a: call   1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
-    0x26f997f: test   rax,rax
-    0x26f9982: je     26f9a09
-    0x26f9988: lea    rdi,[rsp+0x38]
-    0x26f998d: call   1f11440 <GameCore::AI::Control::Handle::operator->() const@plt>
-    0x26f9992: mov    rdi,rax
-    0x26f9995: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x26f999a: cmp    eax,0x4
-    0x26f999d: jne    26f9a0e
-    0x26f999f: lea    rdi,[rsp+0x38]
-    0x26f99a4: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x26f99a9: mov    ebx,0x3
-    0x26f99ae: jmp    26f9a90
-    0x26f99b3: xor    r14d,r14d
-    0x26f99b6: cmp    BYTE PTR [rsp+0xf],0x0
-    0x26f99bb: jne    26f9a4d
-    0x26f99c1: jmp    26f9a68
-    0x26f99c6: lea    rdi,[rsp+0x48]
-    0x26f99cb: call   1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x26f99d0: test   eax,eax
-    0x26f99d2: je     26f9acc
-    0x26f99d8: cmp    BYTE PTR [rsp+0x24],0x0
-    0x26f99dd: jne    26f994b
-    0x26f99e3: mov    rdi,r15
-    0x26f99e6: call   1e58290 <GameCore::AI::Operation::Operation::IsReady() const@plt>
-    0x26f99eb: test   al,al
-    0x26f99ed: mov    rbp,QWORD PTR [rsp+0x28]
-    0x26f99f2: mov    r15,QWORD PTR [rsp+0x18]
-    0x26f99f7: jne    26f994b
-    0x26f99fd: mov    BYTE PTR [rbp+0x88],0x0
-    0x26f9a04: jmp    26f994b
-    0x26f9a09: xor    r14d,r14d
-    0x26f9a0c: jmp    26f9a3c
-    0x26f9a0e: lea    rdi,[rsp+0x38]
-    0x26f9a13: call   1f11440 <GameCore::AI::Control::Handle::operator->() const@plt>
-    0x26f9a18: mov    rdi,rax
-    0x26f9a1b: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x26f9a20: mov    r14b,0x1
-    0x26f9a23: cmp    eax,0x7
-    0x26f9a26: jne    26f9a3c
-    0x26f9a28: mov    rdi,rbx
-    0x26f9a2b: call   1f4cd10 <GameCore::AI::BehaviorTree::SharedData<int>::Get()@plt>
-    0x26f9a30: mov    esi,DWORD PTR [rax]
-    0x26f9a32: mov    rdi,QWORD PTR [rsp+0x30]
-    0x26f9a37: call   1ee1390 <GameCore::AI::BehaviorTree::BehaviorTree::RemoveContract(unsigned int)@plt>
-    0x26f9a3c: lea    rdi,[rsp+0x38]
-    0x26f9a41: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x26f9a46: cmp    BYTE PTR [rsp+0xf],0x0
-    0x26f9a4b: je     26f9a68
-    0x26f9a4d: mov    rdi,r15
-    0x26f9a50: call   1e331d0 <GameCore::AI::Operation::Operation::GetNeededUnit() const@plt>
-    0x26f9a55: cmp    eax,0xffffffff
-    0x26f9a58: je     26f9a68
-    0x26f9a5a: mov    rdi,r15
-    0x26f9a5d: call   1e331d0 <GameCore::AI::Operation::Operation::GetNeededUnit() const@plt>
-    0x26f9a62: mov    DWORD PTR [rbp+0x8c],eax
-    0x26f9a68: cmp    BYTE PTR [rbp+0x88],0x0
-    0x26f9a6f: jne    26f9a84
-    0x26f9a71: mov    rdi,r15
-    0x26f9a74: call   1e58290 <GameCore::AI::Operation::Operation::IsReady() const@plt>
-    0x26f9a79: mov    ecx,DWORD PTR [rsp+0x24]
-    0x26f9a7d: or     cl,al
-    0x26f9a7f: cmp    cl,0x1
-    0x26f9a82: jne    26f9aab
-    0x26f9a84: mov    BYTE PTR [rbp+0x88],0x1
-    0x26f9a8b: mov    ebx,0x1
-    0x26f9a90: lea    rdi,[rsp+0x48]
-    0x26f9a95: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x26f9a9a: mov    eax,ebx
-    0x26f9a9c: add    rsp,0x78
-    0x26f9aa0: pop    rbx
-    0x26f9aa1: pop    r12
-    0x26f9aa3: pop    r13
-    0x26f9aa5: pop    r14
-    0x26f9aa7: pop    r15
-    0x26f9aa9: pop    rbp
-    0x26f9aaa: ret
-    0x26f9aab: test   r14b,r14b
-    0x26f9aae: jne    26f9ac5
-    0x26f9ab0: mov    ebx,0x3
-    0x26f9ab5: cmp    BYTE PTR [rsp+0xf],0x0
-    0x26f9aba: je     26f9a90
-    0x26f9abc: cmp    DWORD PTR [rbp+0x8c],0xffffffff
-    0x26f9ac3: je     26f9a90
-    0x26f9ac5: mov    ebx,0x2
-    0x26f9aca: jmp    26f9a90
-    0x26f9acc: mov    ebx,0x3
-    0x26f9ad1: jmp    26f9a90
-    0x26f9ad3: jmp    26f9af6
-    0x26f9ad5: jmp    26f9af6
-    0x26f9ad7: mov    rbx,rax
-    0x26f9ada: lea    rdi,[rsp+0x38]
-    0x26f9adf: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x26f9ae4: jmp    26f9af9
-    0x26f9ae6: jmp    26f9aec
-    0x26f9ae8: jmp    26f9af6
-    0x26f9aea: jmp    26f9af6
-    0x26f9aec: mov    rbx,rax
-    0x26f9aef: lea    rdi,[rsp+0x60]
-    0x26f9af4: jmp    26f9afe
-    0x26f9af6: mov    rbx,rax
-    0x26f9af9: lea    rdi,[rsp+0x48]
-    0x26f9afe: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x26f9b03: mov    rdi,rbx
-    0x26f9b06: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26f9550);
+// Linux XP2 RVA 0x26f9550
+ACTION_STATE RecruitUnitsNode::Update(NodeData& data, ACTION_STATE currentState, bool,
+                                      const Player::Instance& owner, BehaviorTree& tree) {
+    using enum ACTION_STATE;
+    using enum Simulation::AICities::Progress;
+    auto* operation = tree.EditOperation();
+    if (!operation) return BT_ERROR;
+    auto& d = data.get<RecruitUnitsData>();
+    const auto& control = owner.GetAiControlManager();
+    auto& grants = *owner.game->grants;
+    bool changed = false;
+    if (currentState == BT_READY) {
+        IdList before;
+        control.GetMyUnits(tree.GetControlId(), before);
+        changed = int(before.size()) != d.LastNumUnits;
+        if (changed) {
+            for (auto id : before)
+                if (auto* unit = grants.State(owner.GetID()).FindByID(id))
+                    operation->AssignToTeam(unit, 0);
+            operation->UpdateUnits(false, false);
+        }
+        d.LastNumUnits = int(before.size());
+        d.UnitToMake = UnitTypes{-1};
+    }
+
+    const bool steal = d.AllowStealing.Get() && *d.AllowStealing.Get();
+    const bool ongoing = d.OperationInProgress.Get() && *d.OperationInProgress.Get();
+    const bool create = !d.AllowCreation.Get() || *d.AllowCreation.Get();
+    const int range = d.AllowedRange.Get() ? *d.AllowedRange.Get() : -1;
+    OpRecruitEvaluator evaluator(*operation, ongoing, range);
+    control.RecruitUnits(owner, grants, tree.GetRecruitPriority(), tree.GetControlId(),
+                         &evaluator, tree.GetPresentValue().AsInt(), steal);
+    IdList units;
+    control.GetMyUnits(tree.GetControlId(), units);
+    d.CurNumUnits = int(units.size());
+    for (auto id : units) {
+        auto* unit = grants.State(owner.GetID()).FindByID(id);
+        if (!unit) continue;
+        const auto role = UnitProduction::DefaultUnitAi(UnitTypes(unit->GetType()));
+        if (auto* view = control.findUnit(unit->GetID()); view && view->record == unit)
+            view->SetAIType(int(role));
+        else
+            unit->ai_type = int(role);
+    }
+    if (changed || d.CurNumUnits > d.LastNumUnits) operation->UpdateUnits(true, false);
+
+    if (d.RecruitedToReady && units.empty()) return BT_FAILURE;
+    bool hasContract = false;
+    if (auto* id = d.UnitContract.Get()) {
+        const auto contract = tree.GetContract(*id);
+        if (contract.get()) {
+            if (contract->GetProgress() == failed) return BT_FAILURE;
+            // A completed request still counts for this update.
+            hasContract = true;
+            if (contract->GetProgress() == completed) tree.RemoveContract(*id);
+        }
+    }
+    if (create && operation->GetNeededUnit() != UnitTypes{-1})
+        d.UnitToMake = operation->GetNeededUnit();
+    if (d.RecruitedToReady || operation->IsReady() || ongoing) {
+        d.RecruitedToReady = true;
+        return BT_SUCCESS;
+    }
+    return hasContract || (create && d.UnitToMake != UnitTypes{-1}) ? BT_RUNNING : BT_FAILURE;
 }
 
 // XP2 pending 0x26f9b10
@@ -438,8 +126,8 @@ const char * RecruitUnitsNode::Log(const GameCore::AI::BehaviorTree::NodeData & 
     xp2::unimplemented(0x26f9b10);
 }
 
-// XP2 pending 0x26f9ba0
-void RecruitUnitsNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
+// Linux XP2 RVA 0x26f9ba0
+void RecruitUnitsNode::Execute(NodeData& data, BehaviorTree& tree, Manager&, Player::Instance& player) {
     /* XP2 assembly
     0x26f9ba0: push   rbp
     0x26f9ba1: push   r15
@@ -840,7 +528,49 @@ void RecruitUnitsNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, Game
     0x26fa1c4: mov    rdi,rbx
     0x26fa1c7: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26f9ba0);
+    using enum Simulation::AICities::Progress;
+    auto& d = data.get<RecruitUnitsData>();
+    auto& control = player.GetAiControlManager();
+    if (!control.human && d.UnitToMake != UnitTypes{-1} && d.UnitContract.Get()) {
+        auto* old = tree.GetContract(*d.UnitContract.Get()).As<Control::UnitRequestContract>();
+        const bool pending = old && (old->GetProgress() == accepted || old->GetProgress() == active);
+        if (!pending || old->GetUnit() != d.UnitToMake) {
+            if (old) {
+                if (pending) old->CancelContract();
+                tree.RemoveContract(old->GetId());
+            }
+            int value = d.RecruitValue.Get() ? *d.RecruitValue.Get() : 0;
+            auto* game = Context::Globals::GetGame();
+            if (!game || !game->HasGlobalAi()) return;
+            auto handle = game->GetGlobalAi().GetControlFactory().CreateContract(Control::ContractType::CreateUnit);
+            auto* request = handle.As<Control::UnitRequestContract>();
+            if (!request) return;
+            if (Definitions::GetUnitDefinitions().At(unsigned(d.UnitToMake))->GetBombard() > 0)
+                value = int(3u * unsigned(value));
+            handle = request->Initialize(d.UnitToMake, player, tree.GetControlId(), tree.GetRequestPriority(),
+                                         value, UINT32_MAX, true);
+            request->SetTimeLimit(d.TimeLimit.Get() ? *d.TimeLimit.Get() : -1);
+            tree.ManageContract(handle);
+            control.SubmitContract(handle);
+            *d.UnitContract.Get() = int(handle->GetId());
+        }
+    }
+    if (!control.human) {
+        const bool levy = d.AllowLevying.Get() && *d.AllowLevying.Get();
+        auto* operation = tree.EditOperation();
+        if (levy && !operation->IsFullStrength()) {
+            const auto& military = player.GetMilitaryAI();
+            const auto& costs = military.GetLevyCosts();
+            const auto& values = military.GetLevyValues();
+            for (std::size_t i = 0; i < costs.size(); ++i) {
+                if (values[i].raw <= 0) continue;
+                const auto total = int(unsigned(values[i].raw) + unsigned(tree.GetPresentValue().raw));
+                if (total > costs[i].raw)
+                    throw std::logic_error("operation levy requires the player influence and order path");
+            }
+        }
+    }
+    d.UnitToMake = UnitTypes{-1};
 }
 
 } // namespace GameCore::AI::BehaviorTree

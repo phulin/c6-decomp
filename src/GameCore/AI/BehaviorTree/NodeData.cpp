@@ -3783,6 +3783,18 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         get<ConcurrentNodeData>().ExitOnSuccess.Release();
         break;
     case NT_SEQUENCE: get<SequenceNodeData>().Looping.Release(); break;
+    case NT_RECRUIT_UNITS: {
+        auto& data = get<RecruitUnitsData>();
+        data.OperationInProgress.Release();
+        data.UnitContract.Release();
+        data.AllowedRange.Release();
+        data.AllowCreation.Release();
+        data.RecruitValue.Release();
+        data.TimeLimit.Release();
+        data.AllowStealing.Release();
+        data.AllowLevying.Release();
+        break;
+    }
     case NT_BARBARIAN_RECRUIT: {
         auto& data = get<BarbarianRecruitData>();
         data.TribeNumber.Release();

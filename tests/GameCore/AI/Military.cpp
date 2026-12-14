@@ -38,5 +38,3 @@
 // XP2 test 0x214d200 Military::DestroyOperation
 // XP2 test 0x214d2b0 Military::AddPlayerAgenda
 // XP2 test 0x21d6320 Military::GetDesiredTech
-// XP2 test 0x2702c10 Military::GetLevyCosts
-// XP2 test 0x2702c20 Military::GetLevyValues

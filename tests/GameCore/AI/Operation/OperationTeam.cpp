@@ -28,6 +28,10 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "ConstructionFixture.hpp"
+#include "BehaviorTreeGame.hpp"
+#include "GameCore/AI/BehaviorTree/RecruitUnitsNode.hpp"
+#include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "GameCore/Definition/BehaviorTree.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
@@ -74,6 +78,7 @@ struct Definitions {
         auto unit = [&](const char* name, std::initializer_list<unsigned> tags) {
             auto row = std::make_unique<Unit>();
             row->SetUnitType(name);
+            if (units.size() == 2) row->SetBombard(23);
             row->SetCollectionIndex(units.size());
             UnitAiInfoReferenceCollection refs;
             for (auto index : tags) refs.push_back(infos.At(index));
@@ -229,6 +234,165 @@ void Selection(UnitProduction& production, const Definitions& defs) {
     check(rows[0].UnitType == UnitTypes{0} && rows[2].UnitType == UnitTypes{2});
 }
 
+void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
+                 OperationDef& def) {
+    namespace BT = GameCore::AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    using enum BT::DataTypes;
+    using enum Simulation::AICities::Progress;
+    static_assert(sizeof(BT::RecruitUnitsData) == 0x90);
+    auto& roster = *player.EditUnits();
+    auto view = [&](unsigned id) {
+        auto* unit = roster.FindByID(id);
+        unit->SetAiController(UINT32_MAX);
+        return Simulation::NpcUnit{.record = unit};
+    };
+    auto first = view(71), second = view(72), third = view(73);
+
+    // Resolved prefix of the XP2 Free Cities Assault sequence. Node 1 has no overrides.
+    GameCore::Definition::BehaviorTreeCollection rows;
+    auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
+    def.BehaviorTreeName = "Free Cities Assault";
+    row->SetTreeName(def.BehaviorTreeName.c_str());
+    row->SetCollectionIndex(0);
+    rows.push_back(std::move(row));
+    Simulation::Test::BehaviorTreeGame activeGame(&GameCore::Context::Globals::GetGame()->GetGlobalAi());
+    auto& factory = BT::Factory::Edit();
+    auto& prototype = factory.configure(rows)[0];
+    prototype.Initialize(2, factory.prototypeManager(), true);
+    prototype.m_definitions[0] = {BT::NODE_SHAPE::NS_PARENT, BT::NODE_TYPE::NT_SEQUENCE, {BT::SequenceNodeData{}}};
+    prototype.m_definitions[1] = {BT::NODE_SHAPE::NS_DECISION, BT::NODE_TYPE::NT_RECRUIT_UNITS, {BT::RecruitUnitsData{}}, 8};
+    prototype.m_decisionStates = {{0, 2, 1, 1, 1}, {0, 2}};
+    BT::BehaviorTree::InitializeUpdateFunctions();
+    BT::BehaviorTree detached;
+    check(BT::RecruitUnitsNode::Update(prototype.m_definitions[1].Data, BT_READY, false, player,
+                                      detached) == BT_ERROR);
+
+    world.config.slots[0].status = 1;
+    world.config.slots[0].level = Simulation::Initialization::free_cities;
+    world.processor.players[0].valid = true;
+    world.game.player_to_index[0] = 0;
+    Control::Manager control;
+    control.player = player.GetID();
+    control.initialized = true;
+    player.ai_control = &control;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    BT::Manager trees;
+    trees.grants = &world.grants;
+    trees.Initialize(&player);
+    player.behavior_trees = &trees;
+    auto& op = player.GetMilitaryAI().install(0x1001b, player);
+    auto start = [&]() -> BT::BehaviorTree& {
+        check(op.Initialize(&player, 0x1001b, def, noEnemy, {10, 4}, {5, 4}));
+        auto* tree = trees.FindById(op.GetTreeManagerId());
+        check(tree && tree->GetOperation() == &op && tree->GetControlId() == op.GetTreeControlId() && op.IsActive());
+        return *tree;
+    };
+    auto finish = [&] {
+        const unsigned id = op.GetTreeManagerId();
+        op.Uninitialize();
+        trees.DestroyTree(id, UINT32_MAX);
+        check(control.controllers.empty());
+    };
+
+    auto& tree = start();
+    auto& node = tree.m_definitions[1];
+    auto& d = node.Data.get<BT::RecruitUnitsData>();
+    auto& team = op.m_teams[0];
+    check(op.GetNeededUnit() == UnitTypes{0} && !d.UnitContract.Get());
+    auto step = [&] { return tree.UpdateNode(1, player, node, tree.m_decisionStates[1]); };
+    const auto id = tree.GetControlId();
+    control.units = {&first};
+    first.controller = id;
+    first.record->SetAiController(id);
+    first.SetAIType(4);
+    op.m_targetStrength = 21;
+    check(step() == BT_RUNNING && !team.MeetsMinimumRequirements() && team.HasUnit(first.record));
+    check(d.LastNumUnits == 1 && d.CurNumUnits == 1 && d.UnitToMake == UnitTypes{0});
+    check(first.GetAIType() == 0 && first.record->ai_type == 0 && first.controller == id);
+
+    // The second warrior meets the minimum. The third reaches the target strength.
+    control.units = {&first, &second, &third};
+    check(tree.Update(def.Priority) && tree.GetActionState() == BT_SUCCESS && tree.m_actionsTaken);
+    check(d.RecruitedToReady && d.LastNumUnits == 1 && d.CurNumUnits == 3 && d.UnitToMake == UnitTypes{-1});
+    check(team.m_teamMembers == GameCore::IdList{71, 72, 73} && op.GetCombatStrength() == 30 && op.IsReady());
+    for (auto* unit : control.units)
+        check(unit->controller == id && unit->record->GetAiController() == id && unit->GetAIType() == 0);
+    control.FreeUnits(id);
+    control.units.clear();
+    tree.Reset(def.Priority, true);
+    check(step() == BT_FAILURE && d.RecruitedToReady && !d.CurNumUnits && !team.size());
+    finish();
+
+    // Optional shared fields are copied into the new manager's blackboard.
+    auto& source = prototype.m_definitions[1].Data.get<BT::RecruitUnitsData>();
+    auto bind = [&]<class T>(BT::SharedData<T>& field, BT::DataTypes kind, BT::StoredValue<T> value) {
+        auto* list = prototype.EditBlackboard().GetList<T>(kind);
+        field.Initialize(list, int(kind), list->emplace(value));
+    };
+    bind(source.OperationInProgress, BOOL_DATA, false);
+    bind(source.UnitContract, INT_DATA, -1);
+    bind(source.AllowedRange, INT_DATA, 1);
+    bind(source.AllowCreation, BOOL_DATA, true);
+    bind(source.RecruitValue, INT_DATA, 9);
+    bind(source.TimeLimit, INT_DATA, 4);
+    bind(source.AllowStealing, BOOL_DATA, true);
+    bind(source.AllowLevying, BOOL_DATA, true);
+    auto& military = player.GetMilitaryAI();
+    check(military.GetLevyCosts().empty() && military.GetLevyValues().empty() &&
+          &military.GetLevyCosts() != &military.GetLevyValues());
+    auto& retry = start();
+    auto& request = retry.m_definitions[1].Data;
+    auto& fields = request.get<BT::RecruitUnitsData>();
+    check(fields.UnitContract.Get() != source.UnitContract.Get() && *fields.AllowedRange.Get() == 1);
+    player.GetGrandStrategicAI().unitPriorityBoosts() = {2, 0, 0};
+    retry.SetRecruitPriority(Control::ControlPriority{4});
+    retry.SetPresentValue(Q8::FromRaw(45 * 256 + 32));
+    unsigned offers = 0;
+    auto signal = player.GetSignals().request_units.Subscribe([&](auto priority, int value, bool steal, unsigned owner) {
+        check(int(priority) == 4 && value == 45 && steal && owner == retry.GetControlId());
+        ++offers;
+        return GameCore::IdList{};
+    });
+    check(retry.Update(def.Priority) && retry.GetActionState() == BT_RUNNING && offers == 1);
+    check(*source.UnitContract.Get() == -1 && fields.UnitToMake == UnitTypes{-1});
+    auto contract = retry.GetContract(*fields.UnitContract.Get());
+    check(contract && contract->GetProgress() == submitted && control.FindContract(contract->GetId()) == contract.get());
+    check(contract->GetTimeLimit() == 4 && contract->GetPresentValue().AsInt() == 9 &&
+          contract->GetPriority() == int(def.Priority) + 2 && contract->GetOwner() == retry.GetControlId());
+    check(contract.As<Control::UnitRequestContract>()->GetUnit() == UnitTypes{0});
+    contract->MarkContractAccepted();
+    retry.Reset(def.Priority, false);
+    check(retry.Update(def.Priority) && retry.GetActionState() == BT_RUNNING && retry.m_managedContracts.size() == 1);
+    check(unsigned(*fields.UnitContract.Get()) == contract->GetId());
+    auto update = [&] { return BT::RecruitUnitsNode::Update(request, BT_READY, false, player, retry); };
+    fields.UnitToMake = UnitTypes{2};
+    control.human = true;
+    BT::RecruitUnitsNode::Execute(request, retry, trees, player);
+    check(fields.UnitToMake == UnitTypes{-1} && contract->GetProgress() == accepted);
+    control.human = false;
+    fields.UnitToMake = UnitTypes{2};
+    BT::RecruitUnitsNode::Execute(request, retry, trees, player);
+    check(contract->GetProgress() == cancelled && !retry.GetContract(contract->GetId()));
+    contract = retry.GetContract(*fields.UnitContract.Get());
+    check(contract && contract.As<Control::UnitRequestContract>()->GetUnit() == UnitTypes{2} &&
+          contract->GetPresentValue().AsInt() == 27);
+    contract->SetStatus(failed);
+    check(update() == BT_FAILURE);
+    auto* flags = trees.EditBlackboard().GetList<bool>(BOOL_DATA);
+    flags->at(fields.AllowCreation.Index()) = false;
+    contract->CompleteContract();
+    check(update() == BT_RUNNING && retry.m_managedContracts.empty());
+    check(update() == BT_FAILURE && !fields.RecruitedToReady);
+    flags->at(fields.OperationInProgress.Index()) = true;
+    check(update() == BT_SUCCESS && fields.RecruitedToReady && !op.IsReady());
+    player.GetSignals().request_units.Unsubscribe(signal);
+    contract.Release();
+    finish();
+    player.behavior_trees = nullptr;
+    player.ai_control = nullptr;
+}
+
 void Recruitment(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
                  const Definitions& defs) {
     using Pool = std::vector<GameCore::Unit::Instance*>;
@@ -276,6 +440,7 @@ void Recruitment(Simulation::Test::ConstructionFixture& world, GameCore::Player:
         op.SetTargetAndRallyPoints({10, 4}, {5, 4});
         op.GetAutoArchive().variables[2].dirty = false;
     };
+    check(op.GetNeededUnit() == UnitTypes{-1});
     Pool pool{high, low};
     OpRecruitEvaluator initial(op, false, 1);
     check(!initial.ChooseUnitsFrom(pool) && pool.empty() && op.GetAutoArchive().variables[2].dirty);
@@ -289,6 +454,11 @@ void Recruitment(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     // The first tied pick follows the original offer. The next team sees ID order.
     teams.resize(2);
     for (auto& team : teams) team.Requirements = {requirement(defs.melee, 1)};
+    reset();
+    op.m_teams[1].m_neededUnit = UnitTypes{2};
+    check(op.GetNeededUnit() == UnitTypes{2});
+    op.m_teams[0].m_neededUnit = UnitTypes{1};
+    check(op.GetNeededUnit() == UnitTypes{1});
     reset();
     pool = {distant, high, middle, low};
     check(initial.ChooseUnitsFrom(pool) && pool == Pool{high, low});
@@ -387,6 +557,8 @@ void Recruitment(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     control.RecruitUnits(player, world.grants, Control::ControlPriority{3}, 9, &initial, 45, true);
     check(requests == 1 && offered.controller == 9 && low->GetAiController() == 9 && dead.controller == UINT32_MAX);
     check(op.m_teams[0].GetNewUnits() == GameCore::IdList{73, 71} && op.m_teams[0].MeetsMinimumRequirements());
+    player.GetSignals().request_units.Unsubscribe(handle);
+    RecruitNode(world, player, op.m_opDefinition);
     check(world.gameplay.GetSeed() == seed && world.gameplay.GetCallCount() == calls);
     player.ai_control = nullptr;
     roster.unit_manager = nullptr;
