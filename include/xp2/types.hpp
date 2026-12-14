@@ -6481,7 +6481,7 @@ namespace GameCore::Message {
 using Handle = c6::initialization::MessageHandle;
 class ISignal;
 template<class> class CollectorOr;
-template<class> class Signal;
+template<class, class> class Signal;
 }
 
 namespace GameCore::Message::SignalBase {

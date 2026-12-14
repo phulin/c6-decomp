@@ -9,7 +9,8 @@ WeightedElement methods belong to their enclosing templates.
 
 The initial 18 families cover 7,346 RVAs in 749 concrete outer types. There were 575
 existing implementations and 6,771 pending addresses. The eight external library
-families are outside this set.
+families are outside this set. The forwarding Signal constructor adds 189 addresses,
+bringing the total to 7,535 across 19 families.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -19,9 +20,9 @@ families are outside this set.
   signature, instruction, owner and address under that operation. Re-run with
   `--write` only after reviewing changes. `inline_assembly.py` checks these digests even
   when refreshing pending blocks.
-* `target/templates/assembly.txt` gives a parameterized example for each of the 202
+* `target/templates/assembly.txt` gives a parameterized example for each of the 203
   named operations. `instances.tsv` resolves each RVA to its exact variant.
-  `variants.tsv` and `variants.txt` retain all 391 strict variants and their overloads.
+  `variants.tsv` and `variants.txt` retain all 392 strict variants and their overloads.
   Use `python3 -B tools/xp2.py 0x...` for original instruction addresses.
   Local labels replace PCs. $Self, $T0, $N and $Args denote the class, argument zero,
   inline capacity and dispatch pack. Indirect calls, cleanup, offsets, immediates,
@@ -38,6 +39,7 @@ in the variant index. No class needed an explicit specialization in this set.
 | DefinitionCollection | 1426 | 11 | Forward clear destroys each non-null row and retains storage. At checks the primary index. AtRow scans database IDs. The C++ sequence owns rows via unique_ptr. |
 | DefinitionCollectionWithTypeIndex | 2011 | 15 | Append ignores null. The unsigned comparator at 0x22a7320 inserts before equal hashes. Find tries a primary index before an equal-range lookup. Name overloads hash first. FindIndex returns the row's own index or -1. |
 | DefinitionReferenceCollection | 763 | 9 | Append retains duplicates and null. Contains compares pointer identity. Move transfers storage without deleting rows. |
+| Signal | 189 | 1 | Each forwarding constructor copies a const callback into a temporary, constructs the typed ProtoSignal base, destroys the temporary and sets the derived vptr. The exception edge also destroys the temporary. C++ supplies this cleanup. |
 | ProtoSignal | 2255 | 13 | All 52 Dispatch variants pin the current link, call CollectorInvocation for a live callable, branch on its result, pin the successor before releasing the current link and return the collector result. The two Result sites at 0x21a3700 and 0x2021560 cover empty and populated rings with copied aggregate returns. The latter also destroys the collector on unwind. Arguments use different registers, stack slots and copy constructors. Collector policies supply the continuation condition and result. A live handle requires its signal to outlive it. |
 | IndexList | 358 | 13 | Bounds checks use unsigned indices and return a real fallback reference. The enum reset at 0x2b43da0 passes the prior fallback. Numeric, Q8 and object DoReset replace it before consulting the catalog. Owned pointers require destruction and fresh empty slots. The template takes the catalog and getter as arguments. |
 | WeightedVector | 297 | 24 | Weight location changes with value size. Signed greater-than orders descending, stable for equal weights. Value construction and unwind vary for strings, plots, pointers and Q8. Selection narrows the bound to 16 bits and subtracts full weights. Read and Write delegate vector storage and process row value before weight. |

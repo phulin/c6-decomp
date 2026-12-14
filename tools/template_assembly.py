@@ -15,7 +15,7 @@ DWARF = {
     'GameCore::Definition::DefinitionCollectionWithTypeIndex',
     'GameCore::Definition::DefinitionReferenceCollection', 'GameCore::Game::DiplomaticRelationship',
     'GameCore::IndexList', 'GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable',
-    'GameCore::Message::SignalBase::ProtoSignal', 'GameCore::TPlotCoord2',
+    'GameCore::Message::Signal', 'GameCore::Message::SignalBase::ProtoSignal', 'GameCore::TPlotCoord2',
     'GameCore::Utilities::Queue', 'GameCore::Utilities::WeightedVector', 'GameEffects::FactoryRepository',
 }
 ELF = {'CoreComponent', 'CoreComponentContainer', 'FAutoVariable', 'FixedPointT',
@@ -84,6 +84,10 @@ def parametrize(family, owner, args, member):
             text = text.replace(prefix + args[1] + 'u,', prefix + '$N,')
             if member.startswith('push_back(') and text == f'push_back({args[0]} const&, int)':
                 text = 'push_back($T0 const&, int)'
+        if family == 'Signal':
+            # GNU demangling separates adjacent closing brackets when the
+            # collector itself is templated. This disappears after substitution.
+            text = text.replace('ProtoSignal<$T0, $T1 >', 'ProtoSignal<$T0, $T1>')
         if family == 'ProtoSignal' and member.startswith('Dispatch('):
             types = member[len('Dispatch('):-1]
             if types and '::Invoke(' in text:

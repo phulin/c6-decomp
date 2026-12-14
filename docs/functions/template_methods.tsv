@@ -4159,6 +4159,8 @@ rva	implementation	test	status	limits
 0x23258b0	GameCore::Definition::DefinitionCollection::AtRow	tests/c6/templates.cpp collections	implemented	Logical owning sequence.
 0x2325900	GameCore::Definition::DefinitionReferenceCollection::push_back	tests/c6/templates.cpp collections	implemented	Non-owning pointers.
 0x2325b80	GameCore::Definition::DefinitionReferenceCollection::operator=	tests/c6/templates.cpp collections	implemented	Non-owning pointers.
+0x241b270	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x241b2d0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
 0x241b350	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x241b3b0	c6::initialization::ProtoSignal::Dispatch	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x241b470	c6::initialization::ProtoSignal::Dispatch	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -4168,10 +4170,13 @@ rva	implementation	test	status	limits
 0x241bf70	c6::initialization::ProtoSignal::Subscribe	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x241c3d0	c6::initialization::ProtoSignal::Subscribe	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x241c4a0	c6::initialization::ProtoSignal::Subscribe	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x241cde0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
 0x241cef0	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x241d7f0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
 0x241d8d0	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x241da80	c6::initialization::ProtoSignal::Subscribe	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x241dae0	c6::initialization::ProtoSignal::Dispatch	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x241e7c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
 0x241e910	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x241e960	c6::initialization::ProtoSignal::Dispatch	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x241ef40	c6::initialization::ProtoSignal::Subscribe	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -4228,6 +4233,7 @@ rva	implementation	test	status	limits
 0x242a0c0	c6::initialization::ProtoSignal::Subscribe	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x242a260	c6::initialization::ProtoSignal::Subscribe	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x242a5b0	c6::initialization::ProtoSignal::Subscribe	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x242a7d0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
 0x242a850	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x242a8e0	c6::initialization::ProtoSignal::Dispatch	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x242aaa0	c6::initialization::ProtoSignal::GetSubscriptionCount	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -4539,6 +4545,7 @@ rva	implementation	test	status	limits
 0x262a050	c6::initialization::ProtoSignal::SignalLink::AddBefore	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x262a0f0	c6::initialization::ProtoSignal::SignalLink::SignalLink	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x262a110	c6::initialization::ProtoSignal::SignalLink::Inc_Ref	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x262a540	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
 0x262a5a0	c6::initialization::ProtoSignal::ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x262cbb0	c6::initialization::ProtoSignal::EnsureRing	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x262cc70	c6::initialization::ProtoSignal::SignalLink::AddBefore	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -4687,6 +4694,168 @@ rva	implementation	test	status	limits
 0x2667980	GameCore::Definition::DefinitionReferenceCollection::begin	tests/c6/templates.cpp collections	implemented	Non-owning pointers.
 0x2667990	GameCore::Definition::DefinitionReferenceCollection::end	tests/c6/templates.cpp collections	implemented	Non-owning pointers.
 0x26679b0	c6::initialization::ProtoSignal::Dispatch	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x2667a60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667ae0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667b40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667ba0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667c20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667c80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667d00	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667d60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667dc0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667e20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667e80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667ee0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667f40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2667fa0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668000	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668060	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26680c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668140	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26681a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668200	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668280	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668300	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668360	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26683c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668420	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668480	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26684e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668540	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26685a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668600	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668680	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26686e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668740	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26687c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668840	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26688a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668900	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668960	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26689c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668a20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668a80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668b00	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668b60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668bc0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668c20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668c80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668ce0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668d40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668da0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668e00	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668e80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668ee0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668f60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2668fc0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669020	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26690a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669100	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669160	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26691c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669220	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669280	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26692e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669360	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26693c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669420	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669480	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26694e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669540	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26695a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669600	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669660	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26696c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669720	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26697a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669800	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669860	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26698e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669960	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x26699e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669a60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669ae0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669b60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669be0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669c60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669ce0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669d40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669da0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669e00	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669e60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669ec0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669f20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669f80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2669fe0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a040	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a0a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a120	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a1a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a200	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a280	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a2e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a340	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a3a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a420	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a480	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a4e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a560	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a5c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a620	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a6a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a700	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a780	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a7e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a860	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a8c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a920	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266a9a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266aa20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266aa80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266aae0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266ab40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266aba0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266ac20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266ac80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266ace0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266ad60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266adc0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266ae40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266aec0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266af40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266afa0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b020	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b0a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b100	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b160	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b1e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b260	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b2c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b340	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b3a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b400	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b460	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b4c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b520	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b580	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b600	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b680	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b700	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b760	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b7e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b840	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b8a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b900	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b960	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266b9c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266ba40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266bac0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266bb40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266bbc0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266bc20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266bc80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266bd00	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x266bd60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
 0x266bdc0	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x266be10	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x266be60	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6407,6 +6576,26 @@ rva	implementation	test	status	limits
 0x2b35680	GameCore::IndexList::operator[]	tests/c6/templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2b356c0	GameCore::IndexList::operator[]	tests/c6/templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2b37580	GameCore::IndexList::IndexList	tests/c6/templates.cpp indexes	implemented	Template supplies the catalog getter.
+0x2b39c20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39c80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39ce0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39d40	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39da0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39e00	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39e60	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39ec0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39f20	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39f80	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b39fe0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b3a040	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b3a0a0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b3a100	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b3a160	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b3a1c0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b3a220	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b3a280	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b3a2e0	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
+0x2b3a340	GameCore::Message::Signal::Signal	tests/c6/templates.cpp dispatch	implemented	Copies the initial callback into the typed ProtoSignal base.
 0x2b3a3a0	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2b3a3f0	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2b3a440	c6::initialization::ProtoSignal::~ProtoSignal	tests/c6/templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.

@@ -1,5 +1,6 @@
 #include "GameCore/AI/region_evaluator.hpp"
 #include "GameCore/Definition/collections.hpp"
+#include "GameCore/Message/Signal.hpp"
 #include "GameCore/Utilities/queue.hpp"
 #include "GameCore/index_list.hpp"
 #include "GameEffects/factory_repository.hpp"
@@ -8,7 +9,6 @@
 #include "c6/diplomacy/relations.hpp"
 #include "c6/fixed_point.hpp"
 #include "c6/geometry.hpp"
-#include "c6/initialization/map_signal.hpp"
 #include "c6/recycled_id_container.hpp"
 #include "c6/weighted/utilities_weighted_vector.hpp"
 
@@ -87,7 +87,12 @@ void dispatch() {
         }
         const std::string& Result() const { return result; }
     };
-    ProtoSignal<char(int), Collect> signal([](int) { return 'a'; });
+    using Signal = GameCore::Message::Signal<char(int), Collect>;
+    Signal::CallbackFunction initial = [](int) { return 'a'; };
+    Signal signal(initial);
+    initial = {};
+    check(signal.Dispatch(0) == "a" && signal.GetSubscriptionCount() == 0,
+          "constructor copies the initial callback outside the subscription count");
     MessageHandle first;
     first = signal.Subscribe([&](int) {
         first.Unsubscribe();
