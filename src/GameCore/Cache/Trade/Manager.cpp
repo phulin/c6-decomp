@@ -1,22 +1,22 @@
 #include "GameCore/Cache/Trade/Manager.hpp"
 
+#include "GameCore/ExecuteGameCore.hpp"
+#include "c6/components/world_turn.hpp"
+#include "c6/trade/trade.hpp"
+
 namespace GameCore::Cache::Trade {
 
-// XP2 pending 0x27f9320
-Manager::Manager() {
-    /* XP2 assembly
-    0x27f9320: ret
-    */
-    xp2::unimplemented(0x27f9320);
+namespace {
+c6::trade::CityID cityID(PlayerTypes player, int id) {
+    return {static_cast<int32_t>(player), static_cast<uint32_t>(id)};
 }
+} // namespace
 
-// XP2 pending 0x27f9330
-Manager::~Manager() {
-    /* XP2 assembly
-    0x27f9330: ret
-    */
-    xp2::unimplemented(0x27f9330);
-}
+// Linux XP2 RVA 0x27f9320
+Manager::Manager() = default;
+
+// Linux XP2 RVA 0x27f9330
+Manager::~Manager() = default;
 
 // XP2 pending 0x27f9340
 void Manager::Initialize(const GameCore::Trade::Manager * pkTradeManager, bool bInitailizeChildObjects) {
@@ -58,757 +58,241 @@ void Manager::Update(const GameCore::Trade::Manager * pkTradeManager, bool bUpda
     xp2::unimplemented(0x27f9380);
 }
 
-// XP2 pending 0x27f9390
-bool Manager::CanStartRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, bool ignoreCapacity) const {
-    /* XP2 assembly
-    0x27f9390: sub    rsp,0x48
-    0x27f9394: mov    BYTE PTR [rsp+0x27],0x0
-    0x27f9399: lea    rax,[rsp+0x27]
-    0x27f939e: mov    QWORD PTR [rsp+0x28],rax
-    0x27f93a3: mov    DWORD PTR [rsp+0x30],esi
-    0x27f93a7: mov    DWORD PTR [rsp+0x34],edx
-    0x27f93ab: mov    DWORD PTR [rsp+0x38],ecx
-    0x27f93af: mov    DWORD PTR [rsp+0x3c],r8d
-    0x27f93b4: mov    BYTE PTR [rsp+0x40],r9b
-    0x27f93b9: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f93be: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f93c3: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f93c8: movups XMMWORD PTR [rsp],xmm0
-    0x27f93cc: call   27f93e0 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CanStartRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, bool) const::$_0>(GameCore::Cache::Trade::Manager::CanStartRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, bool) const::$_0)>
-    0x27f93d1: mov    al,BYTE PTR [rsp+0x27]
-    0x27f93d5: add    rsp,0x48
-    0x27f93d9: ret
-    */
-    xp2::unimplemented(0x27f9390);
+// Linux XP2 RVA 0x27f9390
+bool Manager::CanStartRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, bool ignoreCapacity) const {
+    bool result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Edit(*components);
+        result = manager->CanStartRoute(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), ignoreCapacity);
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9410
-bool Manager::CanStartRouteWithResource(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::ResourceTypes resourceType) const {
-    /* XP2 assembly
-    0x27f9410: sub    rsp,0x48
-    0x27f9414: mov    BYTE PTR [rsp+0x27],0x0
-    0x27f9419: lea    rax,[rsp+0x27]
-    0x27f941e: mov    QWORD PTR [rsp+0x28],rax
-    0x27f9423: mov    DWORD PTR [rsp+0x30],esi
-    0x27f9427: mov    DWORD PTR [rsp+0x34],edx
-    0x27f942b: mov    DWORD PTR [rsp+0x38],ecx
-    0x27f942f: mov    DWORD PTR [rsp+0x3c],r8d
-    0x27f9434: mov    DWORD PTR [rsp+0x40],r9d
-    0x27f9439: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f943e: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f9443: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9448: movups XMMWORD PTR [rsp],xmm0
-    0x27f944c: call   27f9460 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CanStartRouteWithResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::ResourceTypes) const::$_1>(GameCore::Cache::Trade::Manager::CanStartRouteWithResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::ResourceTypes) const::$_1)>
-    0x27f9451: mov    al,BYTE PTR [rsp+0x27]
-    0x27f9455: add    rsp,0x48
-    0x27f9459: ret
-    */
-    xp2::unimplemented(0x27f9410);
+// Linux XP2 RVA 0x27f9410
+bool Manager::CanStartRouteWithResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, ResourceTypes resourceType) const {
+    bool result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Edit(*components);
+        result = manager->CanStartRouteWithResource(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType));
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9490
-bool Manager::IsRouteAllowed(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, bool ignoreCapacity) const {
-    /* XP2 assembly
-    0x27f9490: sub    rsp,0x48
-    0x27f9494: mov    BYTE PTR [rsp+0x27],0x0
-    0x27f9499: lea    rax,[rsp+0x27]
-    0x27f949e: mov    QWORD PTR [rsp+0x28],rax
-    0x27f94a3: mov    DWORD PTR [rsp+0x30],esi
-    0x27f94a7: mov    DWORD PTR [rsp+0x34],edx
-    0x27f94ab: mov    DWORD PTR [rsp+0x38],ecx
-    0x27f94af: mov    DWORD PTR [rsp+0x3c],r8d
-    0x27f94b4: mov    BYTE PTR [rsp+0x40],r9b
-    0x27f94b9: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f94be: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f94c3: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f94c8: movups XMMWORD PTR [rsp],xmm0
-    0x27f94cc: call   27f94e0 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::IsRouteAllowed(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, bool) const::$_2>(GameCore::Cache::Trade::Manager::IsRouteAllowed(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, bool) const::$_2)>
-    0x27f94d1: mov    al,BYTE PTR [rsp+0x27]
-    0x27f94d5: add    rsp,0x48
-    0x27f94d9: ret
-    */
-    xp2::unimplemented(0x27f9490);
+// Linux XP2 RVA 0x27f9490
+bool Manager::IsRouteAllowed(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, bool ignoreCapacity) const {
+    bool result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Edit(*components);
+        result = manager->IsRouteAllowed(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), ignoreCapacity);
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9510
-GameCore::FixedPoint Manager::CalculateOriginYieldFromPotentialRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::YieldTypes yieldType) const {
-    /* XP2 assembly
-    0x27f9510: push   rbp
-    0x27f9511: push   r15
-    0x27f9513: push   r14
-    0x27f9515: push   r13
-    0x27f9517: push   r12
-    0x27f9519: push   rbx
-    0x27f951a: sub    rsp,0x48
-    0x27f951e: mov    r14d,r9d
-    0x27f9521: mov    r15d,r8d
-    0x27f9524: mov    r12d,ecx
-    0x27f9527: mov    ebp,edx
-    0x27f9529: mov    rbx,rdi
-    0x27f952c: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f9534: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9539: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f953e: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f9542: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f9547: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f954c: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f9551: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f9556: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f955b: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f9560: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9565: movups XMMWORD PTR [rsp],xmm0
-    0x27f9569: call   27f9580 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_3>(GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_3)>
-    0x27f956e: mov    rax,rbx
-    0x27f9571: add    rsp,0x48
-    0x27f9575: pop    rbx
-    0x27f9576: pop    r12
-    0x27f9578: pop    r13
-    0x27f957a: pop    r14
-    0x27f957c: pop    r15
-    0x27f957e: pop    rbp
-    0x27f957f: ret
-    */
-    xp2::unimplemented(0x27f9510);
+// Linux XP2 RVA 0x27f9510
+int32_t Manager::CalculateOriginYieldFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        result = manager->CalculateOriginYieldFromPotentialRoute(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType));
+    });
+    return result;
 }
 
-// XP2 pending 0x27f95b0
-void Manager::CalculateOriginYieldsFromPotentialRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector * paYields) const {
-    /* XP2 assembly
-    0x27f95b0: sub    rsp,0x38
-    0x27f95b4: mov    DWORD PTR [rsp+0x20],esi
-    0x27f95b8: mov    DWORD PTR [rsp+0x24],edx
-    0x27f95bc: mov    DWORD PTR [rsp+0x28],ecx
-    0x27f95c0: mov    DWORD PTR [rsp+0x2c],r8d
-    0x27f95c5: mov    QWORD PTR [rsp+0x30],r9
-    0x27f95ca: mov    rax,QWORD PTR [rsp+0x30]
-    0x27f95cf: mov    QWORD PTR [rsp+0x10],rax
-    0x27f95d4: movups xmm0,XMMWORD PTR [rsp+0x20]
-    0x27f95d9: movups XMMWORD PTR [rsp],xmm0
-    0x27f95dd: call   27f95f0 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateOriginYieldsFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*) const::$_4>(GameCore::Cache::Trade::Manager::CalculateOriginYieldsFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*) const::$_4)>
-    0x27f95e2: add    rsp,0x38
-    0x27f95e6: ret
-    */
-    xp2::unimplemented(0x27f95b0);
+// Linux XP2 RVA 0x27f95b0
+void Manager::CalculateOriginYieldsFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields) const {
+    ExecuteGameCore([=, this] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        *paYields = manager->CalculateOriginYieldsFromPotentialRoute(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID));
+    });
 }
 
-// XP2 pending 0x27f9620
-GameCore::FixedPoint Manager::CalculateDestinationYieldFromPotentialRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::YieldTypes yieldType) const {
-    /* XP2 assembly
-    0x27f9620: push   rbp
-    0x27f9621: push   r15
-    0x27f9623: push   r14
-    0x27f9625: push   r13
-    0x27f9627: push   r12
-    0x27f9629: push   rbx
-    0x27f962a: sub    rsp,0x48
-    0x27f962e: mov    r14d,r9d
-    0x27f9631: mov    r15d,r8d
-    0x27f9634: mov    r12d,ecx
-    0x27f9637: mov    ebp,edx
-    0x27f9639: mov    rbx,rdi
-    0x27f963c: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f9644: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9649: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f964e: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f9652: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f9657: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f965c: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f9661: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f9666: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f966b: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f9670: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9675: movups XMMWORD PTR [rsp],xmm0
-    0x27f9679: call   27f9690 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_5>(GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_5)>
-    0x27f967e: mov    rax,rbx
-    0x27f9681: add    rsp,0x48
-    0x27f9685: pop    rbx
-    0x27f9686: pop    r12
-    0x27f9688: pop    r13
-    0x27f968a: pop    r14
-    0x27f968c: pop    r15
-    0x27f968e: pop    rbp
-    0x27f968f: ret
-    */
-    xp2::unimplemented(0x27f9620);
+// Linux XP2 RVA 0x27f9620
+int32_t Manager::CalculateDestinationYieldFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        result = manager->CalculateDestinationYieldFromPotentialRoute(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType));
+    });
+    return result;
 }
 
-// XP2 pending 0x27f96c0
-void Manager::CalculateDestinationYieldsFromPotentialRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector * paYields) const {
-    /* XP2 assembly
-    0x27f96c0: push   rbp
-    0x27f96c1: push   r15
-    0x27f96c3: push   r14
-    0x27f96c5: push   r12
-    0x27f96c7: push   rbx
-    0x27f96c8: sub    rsp,0x40
-    0x27f96cc: mov    r14,r9
-    0x27f96cf: mov    r15d,r8d
-    0x27f96d2: mov    r12d,ecx
-    0x27f96d5: mov    ebp,edx
-    0x27f96d7: mov    ebx,esi
-    0x27f96d9: lea    rdi,[rsp+0x38]
-    0x27f96de: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f96e3: mov    DWORD PTR [rsp+0x20],ebx
-    0x27f96e7: mov    DWORD PTR [rsp+0x24],ebp
-    0x27f96eb: mov    DWORD PTR [rsp+0x28],r12d
-    0x27f96f0: mov    DWORD PTR [rsp+0x2c],r15d
-    0x27f96f5: mov    QWORD PTR [rsp+0x30],r14
-    0x27f96fa: mov    rax,QWORD PTR [rsp+0x30]
-    0x27f96ff: mov    QWORD PTR [rsp+0x10],rax
-    0x27f9704: movups xmm0,XMMWORD PTR [rsp+0x20]
-    0x27f9709: movups XMMWORD PTR [rsp],xmm0
-    0x27f970d: call   27f9720 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateDestinationYieldsFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*) const::$_6>(GameCore::Cache::Trade::Manager::CalculateDestinationYieldsFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*) const::$_6)>
-    0x27f9712: add    rsp,0x40
-    0x27f9716: pop    rbx
-    0x27f9717: pop    r12
-    0x27f9719: pop    r14
-    0x27f971b: pop    r15
-    0x27f971d: pop    rbp
-    0x27f971e: ret
-    */
-    xp2::unimplemented(0x27f96c0);
+// Linux XP2 RVA 0x27f96c0
+void Manager::CalculateDestinationYieldsFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields) const {
+    ExecuteGameCore([=, this] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        *paYields = manager->CalculateDestinationYieldsFromPotentialRoute(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID));
+    });
 }
 
-// XP2 pending 0x27f9750
-GameCore::FixedPoint Manager::CalculateOriginYieldFromAttachingResource(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::YieldTypes yieldType, GameCore::ResourceTypes resourceType) const {
-    /* XP2 assembly
-    0x27f9750: push   rbp
-    0x27f9751: push   r15
-    0x27f9753: push   r14
-    0x27f9755: push   r13
-    0x27f9757: push   r12
-    0x27f9759: push   rbx
-    0x27f975a: sub    rsp,0x48
-    0x27f975e: mov    r14d,r9d
-    0x27f9761: mov    r15d,r8d
-    0x27f9764: mov    r12d,ecx
-    0x27f9767: mov    ebp,edx
-    0x27f9769: mov    rbx,rdi
-    0x27f976c: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f9774: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9779: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f977e: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f9782: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f9787: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f978c: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f9791: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f9796: mov    eax,DWORD PTR [rsp+0x88]
-    0x27f979d: mov    DWORD PTR [rsp+0x44],eax
-    0x27f97a1: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f97a6: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f97ab: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f97b0: movups XMMWORD PTR [rsp],xmm0
-    0x27f97b4: call   27f97d0 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateOriginYieldFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const::$_7>(GameCore::Cache::Trade::Manager::CalculateOriginYieldFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const::$_7)>
-    0x27f97b9: mov    rax,rbx
-    0x27f97bc: add    rsp,0x48
-    0x27f97c0: pop    rbx
-    0x27f97c1: pop    r12
-    0x27f97c3: pop    r13
-    0x27f97c5: pop    r14
-    0x27f97c7: pop    r15
-    0x27f97c9: pop    rbp
-    0x27f97ca: ret
-    */
-    xp2::unimplemented(0x27f9750);
+// Linux XP2 RVA 0x27f9750
+int32_t Manager::CalculateOriginYieldFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType, ResourceTypes resourceType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        result = manager->CalculateOriginYieldFromAttachingResource(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType), static_cast<int>(resourceType));
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9800
-void Manager::CalculateOriginYieldsFromAttachingResource(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector * paYields, GameCore::ResourceTypes resourceType) const {
-    /* XP2 assembly
-    0x27f9800: sub    rsp,0x48
-    0x27f9804: mov    eax,DWORD PTR [rsp+0x50]
-    0x27f9808: mov    DWORD PTR [rsp+0x28],esi
-    0x27f980c: mov    DWORD PTR [rsp+0x2c],edx
-    0x27f9810: mov    DWORD PTR [rsp+0x30],ecx
-    0x27f9814: mov    DWORD PTR [rsp+0x34],r8d
-    0x27f9819: mov    QWORD PTR [rsp+0x38],r9
-    0x27f981e: mov    DWORD PTR [rsp+0x40],eax
-    0x27f9822: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f9827: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f982c: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9831: movups XMMWORD PTR [rsp],xmm0
-    0x27f9835: call   27f9840 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateOriginYieldsFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes) const::$_8>(GameCore::Cache::Trade::Manager::CalculateOriginYieldsFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes) const::$_8)>
-    0x27f983a: add    rsp,0x48
-    0x27f983e: ret
-    */
-    xp2::unimplemented(0x27f9800);
+// Linux XP2 RVA 0x27f9800
+void Manager::CalculateOriginYieldsFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields, ResourceTypes resourceType) const {
+    ExecuteGameCore([=, this] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        *paYields = manager->CalculateOriginYieldsFromAttachingResource(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType));
+    });
 }
 
-// XP2 pending 0x27f9870
-GameCore::FixedPoint Manager::CalculateDestinationYieldFromAttachingResource(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::YieldTypes yieldType, GameCore::ResourceTypes resourceType) const {
-    /* XP2 assembly
-    0x27f9870: push   rbp
-    0x27f9871: push   r15
-    0x27f9873: push   r14
-    0x27f9875: push   r13
-    0x27f9877: push   r12
-    0x27f9879: push   rbx
-    0x27f987a: sub    rsp,0x48
-    0x27f987e: mov    r14d,r9d
-    0x27f9881: mov    r15d,r8d
-    0x27f9884: mov    r12d,ecx
-    0x27f9887: mov    ebp,edx
-    0x27f9889: mov    rbx,rdi
-    0x27f988c: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f9894: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9899: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f989e: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f98a2: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f98a7: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f98ac: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f98b1: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f98b6: mov    eax,DWORD PTR [rsp+0x88]
-    0x27f98bd: mov    DWORD PTR [rsp+0x44],eax
-    0x27f98c1: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f98c6: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f98cb: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f98d0: movups XMMWORD PTR [rsp],xmm0
-    0x27f98d4: call   27f98f0 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const::$_9>(GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const::$_9)>
-    0x27f98d9: mov    rax,rbx
-    0x27f98dc: add    rsp,0x48
-    0x27f98e0: pop    rbx
-    0x27f98e1: pop    r12
-    0x27f98e3: pop    r13
-    0x27f98e5: pop    r14
-    0x27f98e7: pop    r15
-    0x27f98e9: pop    rbp
-    0x27f98ea: ret
-    */
-    xp2::unimplemented(0x27f9870);
+// Linux XP2 RVA 0x27f9870
+int32_t Manager::CalculateDestinationYieldFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType, ResourceTypes resourceType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        result = manager->CalculateDestinationYieldFromAttachingResource(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType), static_cast<int>(resourceType));
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9920
-void Manager::CalculateDestinationYieldsFromAttachingResource(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector * paYields, GameCore::ResourceTypes resourceType) const {
-    /* XP2 assembly
-    0x27f9920: sub    rsp,0x48
-    0x27f9924: mov    eax,DWORD PTR [rsp+0x50]
-    0x27f9928: mov    DWORD PTR [rsp+0x28],esi
-    0x27f992c: mov    DWORD PTR [rsp+0x2c],edx
-    0x27f9930: mov    DWORD PTR [rsp+0x30],ecx
-    0x27f9934: mov    DWORD PTR [rsp+0x34],r8d
-    0x27f9939: mov    QWORD PTR [rsp+0x38],r9
-    0x27f993e: mov    DWORD PTR [rsp+0x40],eax
-    0x27f9942: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f9947: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f994c: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9951: movups XMMWORD PTR [rsp],xmm0
-    0x27f9955: call   27f9960 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateDestinationYieldsFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes) const::$_10>(GameCore::Cache::Trade::Manager::CalculateDestinationYieldsFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes) const::$_10)>
-    0x27f995a: add    rsp,0x48
-    0x27f995e: ret
-    */
-    xp2::unimplemented(0x27f9920);
+// Linux XP2 RVA 0x27f9920
+void Manager::CalculateDestinationYieldsFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields, ResourceTypes resourceType) const {
+    ExecuteGameCore([=, this] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        *paYields = manager->CalculateDestinationYieldsFromAttachingResource(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType));
+    });
 }
 
-// XP2 pending 0x27f9990
-GameCore::FixedPoint Manager::CalculateOriginYieldFromPath(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::YieldTypes yieldType) const {
-    /* XP2 assembly
-    0x27f9990: push   rbp
-    0x27f9991: push   r15
-    0x27f9993: push   r14
-    0x27f9995: push   r13
-    0x27f9997: push   r12
-    0x27f9999: push   rbx
-    0x27f999a: sub    rsp,0x48
-    0x27f999e: mov    r14d,r9d
-    0x27f99a1: mov    r15d,r8d
-    0x27f99a4: mov    r12d,ecx
-    0x27f99a7: mov    ebp,edx
-    0x27f99a9: mov    rbx,rdi
-    0x27f99ac: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f99b4: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f99b9: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f99be: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f99c2: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f99c7: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f99cc: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f99d1: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f99d6: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f99db: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f99e0: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f99e5: movups XMMWORD PTR [rsp],xmm0
-    0x27f99e9: call   27f9a00 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_11>(GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_11)>
-    0x27f99ee: mov    rax,rbx
-    0x27f99f1: add    rsp,0x48
-    0x27f99f5: pop    rbx
-    0x27f99f6: pop    r12
-    0x27f99f8: pop    r13
-    0x27f99fa: pop    r14
-    0x27f99fc: pop    r15
-    0x27f99fe: pop    rbp
-    0x27f99ff: ret
-    */
-    xp2::unimplemented(0x27f9990);
+// Linux XP2 RVA 0x27f9990
+int32_t Manager::CalculateOriginYieldFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        result = manager->CalculateOriginYieldFromPath(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType));
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9a30
-void Manager::CalculateOriginYieldsFromPath(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector * paYields) const {
-    /* XP2 assembly
-    0x27f9a30: sub    rsp,0x38
-    0x27f9a34: mov    DWORD PTR [rsp+0x20],esi
-    0x27f9a38: mov    DWORD PTR [rsp+0x24],edx
-    0x27f9a3c: mov    DWORD PTR [rsp+0x28],ecx
-    0x27f9a40: mov    DWORD PTR [rsp+0x2c],r8d
-    0x27f9a45: mov    QWORD PTR [rsp+0x30],r9
-    0x27f9a4a: mov    rax,QWORD PTR [rsp+0x30]
-    0x27f9a4f: mov    QWORD PTR [rsp+0x10],rax
-    0x27f9a54: movups xmm0,XMMWORD PTR [rsp+0x20]
-    0x27f9a59: movups XMMWORD PTR [rsp],xmm0
-    0x27f9a5d: call   27f9a70 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateOriginYieldsFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*) const::$_12>(GameCore::Cache::Trade::Manager::CalculateOriginYieldsFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*) const::$_12)>
-    0x27f9a62: add    rsp,0x38
-    0x27f9a66: ret
-    */
-    xp2::unimplemented(0x27f9a30);
+// Linux XP2 RVA 0x27f9a30
+void Manager::CalculateOriginYieldsFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields) const {
+    ExecuteGameCore([=, this] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        *paYields = manager->CalculateOriginYieldsFromPath(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID));
+    });
 }
 
-// XP2 pending 0x27f9aa0
-GameCore::FixedPoint Manager::CalculateDestinationYieldFromPath(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::YieldTypes yieldType) const {
-    /* XP2 assembly
-    0x27f9aa0: push   rbp
-    0x27f9aa1: push   r15
-    0x27f9aa3: push   r14
-    0x27f9aa5: push   r13
-    0x27f9aa7: push   r12
-    0x27f9aa9: push   rbx
-    0x27f9aaa: sub    rsp,0x48
-    0x27f9aae: mov    r14d,r9d
-    0x27f9ab1: mov    r15d,r8d
-    0x27f9ab4: mov    r12d,ecx
-    0x27f9ab7: mov    ebp,edx
-    0x27f9ab9: mov    rbx,rdi
-    0x27f9abc: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f9ac4: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9ac9: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f9ace: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f9ad2: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f9ad7: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f9adc: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f9ae1: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f9ae6: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f9aeb: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f9af0: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9af5: movups XMMWORD PTR [rsp],xmm0
-    0x27f9af9: call   27f9b10 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_13>(GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_13)>
-    0x27f9afe: mov    rax,rbx
-    0x27f9b01: add    rsp,0x48
-    0x27f9b05: pop    rbx
-    0x27f9b06: pop    r12
-    0x27f9b08: pop    r13
-    0x27f9b0a: pop    r14
-    0x27f9b0c: pop    r15
-    0x27f9b0e: pop    rbp
-    0x27f9b0f: ret
-    */
-    xp2::unimplemented(0x27f9aa0);
+// Linux XP2 RVA 0x27f9aa0
+int32_t Manager::CalculateDestinationYieldFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        result = manager->CalculateDestinationYieldFromPath(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType));
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9b40
-void Manager::CalculateDestinationYieldsFromPath(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector * paYields) const {
-    /* XP2 assembly
-    0x27f9b40: sub    rsp,0x38
-    0x27f9b44: mov    DWORD PTR [rsp+0x20],esi
-    0x27f9b48: mov    DWORD PTR [rsp+0x24],edx
-    0x27f9b4c: mov    DWORD PTR [rsp+0x28],ecx
-    0x27f9b50: mov    DWORD PTR [rsp+0x2c],r8d
-    0x27f9b55: mov    QWORD PTR [rsp+0x30],r9
-    0x27f9b5a: mov    rax,QWORD PTR [rsp+0x30]
-    0x27f9b5f: mov    QWORD PTR [rsp+0x10],rax
-    0x27f9b64: movups xmm0,XMMWORD PTR [rsp+0x20]
-    0x27f9b69: movups XMMWORD PTR [rsp],xmm0
-    0x27f9b6d: call   27f9b80 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateDestinationYieldsFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*) const::$_14>(GameCore::Cache::Trade::Manager::CalculateDestinationYieldsFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*) const::$_14)>
-    0x27f9b72: add    rsp,0x38
-    0x27f9b76: ret
-    */
-    xp2::unimplemented(0x27f9b40);
+// Linux XP2 RVA 0x27f9b40
+void Manager::CalculateDestinationYieldsFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields) const {
+    ExecuteGameCore([=, this] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        *paYields = manager->CalculateDestinationYieldsFromPath(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID));
+    });
 }
 
-// XP2 pending 0x27f9bb0
-GameCore::FixedPoint Manager::CalculateOriginYieldFromModifiers(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::YieldTypes yieldType, GameCore::ResourceTypes resourceType) const {
-    /* XP2 assembly
-    0x27f9bb0: push   rbp
-    0x27f9bb1: push   r15
-    0x27f9bb3: push   r14
-    0x27f9bb5: push   r13
-    0x27f9bb7: push   r12
-    0x27f9bb9: push   rbx
-    0x27f9bba: sub    rsp,0x48
-    0x27f9bbe: mov    r14d,r9d
-    0x27f9bc1: mov    r15d,r8d
-    0x27f9bc4: mov    r12d,ecx
-    0x27f9bc7: mov    ebp,edx
-    0x27f9bc9: mov    rbx,rdi
-    0x27f9bcc: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f9bd4: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9bd9: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f9bde: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f9be2: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f9be7: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f9bec: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f9bf1: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f9bf6: mov    eax,DWORD PTR [rsp+0x88]
-    0x27f9bfd: mov    DWORD PTR [rsp+0x44],eax
-    0x27f9c01: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f9c06: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f9c0b: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9c10: movups XMMWORD PTR [rsp],xmm0
-    0x27f9c14: call   27f9c30 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateOriginYieldFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const::$_15>(GameCore::Cache::Trade::Manager::CalculateOriginYieldFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const::$_15)>
-    0x27f9c19: mov    rax,rbx
-    0x27f9c1c: add    rsp,0x48
-    0x27f9c20: pop    rbx
-    0x27f9c21: pop    r12
-    0x27f9c23: pop    r13
-    0x27f9c25: pop    r14
-    0x27f9c27: pop    r15
-    0x27f9c29: pop    rbp
-    0x27f9c2a: ret
-    */
-    xp2::unimplemented(0x27f9bb0);
+// Linux XP2 RVA 0x27f9bb0
+int32_t Manager::CalculateOriginYieldFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType, ResourceTypes resourceType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Edit(*components);
+        result = manager->CalculateOriginYieldFromModifiers(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType), static_cast<int>(resourceType), true);
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9c60
-void Manager::CalculateOriginYieldsFromModifiers(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector * paYields, GameCore::ResourceTypes resourceType, bool includeTempRoute, GameCore::YieldTypes onlyYield) {
-    /* XP2 assembly
-    0x27f9c60: sub    rsp,0x58
-    0x27f9c64: mov    r10d,DWORD PTR [rsp+0x70]
-    0x27f9c69: mov    al,BYTE PTR [rsp+0x68]
-    0x27f9c6d: mov    edi,DWORD PTR [rsp+0x60]
-    0x27f9c71: mov    DWORD PTR [rsp+0x30],esi
-    0x27f9c75: mov    DWORD PTR [rsp+0x34],edx
-    0x27f9c79: mov    DWORD PTR [rsp+0x38],ecx
-    0x27f9c7d: mov    DWORD PTR [rsp+0x3c],r8d
-    0x27f9c82: mov    QWORD PTR [rsp+0x40],r9
-    0x27f9c87: mov    DWORD PTR [rsp+0x48],edi
-    0x27f9c8b: mov    BYTE PTR [rsp+0x4c],al
-    0x27f9c8f: mov    DWORD PTR [rsp+0x50],r10d
-    0x27f9c94: mov    rax,QWORD PTR [rsp+0x50]
-    0x27f9c99: mov    QWORD PTR [rsp+0x20],rax
-    0x27f9c9e: movups xmm0,XMMWORD PTR [rsp+0x30]
-    0x27f9ca3: movups xmm1,XMMWORD PTR [rsp+0x40]
-    0x27f9ca8: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9cad: movups XMMWORD PTR [rsp],xmm0
-    0x27f9cb1: call   27f9cc0 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_16>(GameCore::Cache::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_16)>
-    0x27f9cb6: add    rsp,0x58
-    0x27f9cba: ret
-    */
-    xp2::unimplemented(0x27f9c60);
+// Linux XP2 RVA 0x27f9c60
+void Manager::CalculateOriginYieldsFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields, ResourceTypes resourceType, bool includeTempRoute, YieldTypes onlyYield) {
+    ExecuteGameCore([=, this] {
+        auto* manager = c6::components::TradeComponent::Edit(*components);
+        *paYields = manager->CalculateOriginYieldsFromModifiers(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType), includeTempRoute, static_cast<int>(onlyYield));
+    });
 }
 
-// XP2 pending 0x27f9cf0
-GameCore::FixedPoint Manager::CalculateDestinationYieldFromModifiers(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::YieldTypes yieldType, GameCore::ResourceTypes resourceType) const {
-    /* XP2 assembly
-    0x27f9cf0: push   rbp
-    0x27f9cf1: push   r15
-    0x27f9cf3: push   r14
-    0x27f9cf5: push   r13
-    0x27f9cf7: push   r12
-    0x27f9cf9: push   rbx
-    0x27f9cfa: sub    rsp,0x48
-    0x27f9cfe: mov    r14d,r9d
-    0x27f9d01: mov    r15d,r8d
-    0x27f9d04: mov    r12d,ecx
-    0x27f9d07: mov    ebp,edx
-    0x27f9d09: mov    rbx,rdi
-    0x27f9d0c: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f9d14: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9d19: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f9d1e: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f9d22: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f9d27: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f9d2c: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f9d31: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f9d36: mov    eax,DWORD PTR [rsp+0x88]
-    0x27f9d3d: mov    DWORD PTR [rsp+0x44],eax
-    0x27f9d41: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f9d46: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f9d4b: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9d50: movups XMMWORD PTR [rsp],xmm0
-    0x27f9d54: call   27f9d70 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const::$_17>(GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const::$_17)>
-    0x27f9d59: mov    rax,rbx
-    0x27f9d5c: add    rsp,0x48
-    0x27f9d60: pop    rbx
-    0x27f9d61: pop    r12
-    0x27f9d63: pop    r13
-    0x27f9d65: pop    r14
-    0x27f9d67: pop    r15
-    0x27f9d69: pop    rbp
-    0x27f9d6a: ret
-    */
-    xp2::unimplemented(0x27f9cf0);
+// Linux XP2 RVA 0x27f9cf0
+int32_t Manager::CalculateDestinationYieldFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType, ResourceTypes resourceType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Edit(*components);
+        result = manager->CalculateDestinationYieldFromModifiers(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType), static_cast<int>(resourceType), true);
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9da0
-void Manager::CalculateDestinationYieldsFromModifiers(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::FixedPointBufferVector * paYields, GameCore::ResourceTypes resourceType, bool includeTempRoute, GameCore::YieldTypes onlyYield) {
-    /* XP2 assembly
-    0x27f9da0: sub    rsp,0x58
-    0x27f9da4: mov    r10d,DWORD PTR [rsp+0x70]
-    0x27f9da9: mov    al,BYTE PTR [rsp+0x68]
-    0x27f9dad: mov    edi,DWORD PTR [rsp+0x60]
-    0x27f9db1: mov    DWORD PTR [rsp+0x30],esi
-    0x27f9db5: mov    DWORD PTR [rsp+0x34],edx
-    0x27f9db9: mov    DWORD PTR [rsp+0x38],ecx
-    0x27f9dbd: mov    DWORD PTR [rsp+0x3c],r8d
-    0x27f9dc2: mov    QWORD PTR [rsp+0x40],r9
-    0x27f9dc7: mov    DWORD PTR [rsp+0x48],edi
-    0x27f9dcb: mov    BYTE PTR [rsp+0x4c],al
-    0x27f9dcf: mov    DWORD PTR [rsp+0x50],r10d
-    0x27f9dd4: mov    rax,QWORD PTR [rsp+0x50]
-    0x27f9dd9: mov    QWORD PTR [rsp+0x20],rax
-    0x27f9dde: movups xmm0,XMMWORD PTR [rsp+0x30]
-    0x27f9de3: movups xmm1,XMMWORD PTR [rsp+0x40]
-    0x27f9de8: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9ded: movups XMMWORD PTR [rsp],xmm0
-    0x27f9df1: call   27f9e00 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateDestinationYieldsFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_18>(GameCore::Cache::Trade::Manager::CalculateDestinationYieldsFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_18)>
-    0x27f9df6: add    rsp,0x58
-    0x27f9dfa: ret
-    */
-    xp2::unimplemented(0x27f9da0);
+// Linux XP2 RVA 0x27f9da0
+void Manager::CalculateDestinationYieldsFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields, ResourceTypes resourceType, bool includeTempRoute, YieldTypes onlyYield) {
+    ExecuteGameCore([=, this] {
+        auto* manager = c6::components::TradeComponent::Edit(*components);
+        *paYields = manager->CalculateDestinationYieldsFromModifiers(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType), includeTempRoute, static_cast<int>(onlyYield));
+    });
 }
 
-// XP2 pending 0x27f9e30
-GameCore::FixedPoint Manager::CalculateOriginReligiousPressureFromPotentialRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::ReligionTypes religion) const {
-    /* XP2 assembly
-    0x27f9e30: push   rbp
-    0x27f9e31: push   r15
-    0x27f9e33: push   r14
-    0x27f9e35: push   r13
-    0x27f9e37: push   r12
-    0x27f9e39: push   rbx
-    0x27f9e3a: sub    rsp,0x48
-    0x27f9e3e: mov    r14d,r9d
-    0x27f9e41: mov    r15d,r8d
-    0x27f9e44: mov    r12d,ecx
-    0x27f9e47: mov    ebp,edx
-    0x27f9e49: mov    rbx,rdi
-    0x27f9e4c: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f9e54: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9e59: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f9e5e: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f9e62: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f9e67: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f9e6c: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f9e71: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f9e76: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f9e7b: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f9e80: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9e85: movups XMMWORD PTR [rsp],xmm0
-    0x27f9e89: call   27f9ea0 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateOriginReligiousPressureFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::ReligionTypes) const::$_19>(GameCore::Cache::Trade::Manager::CalculateOriginReligiousPressureFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::ReligionTypes) const::$_19)>
-    0x27f9e8e: mov    rax,rbx
-    0x27f9e91: add    rsp,0x48
-    0x27f9e95: pop    rbx
-    0x27f9e96: pop    r12
-    0x27f9e98: pop    r13
-    0x27f9e9a: pop    r14
-    0x27f9e9c: pop    r15
-    0x27f9e9e: pop    rbp
-    0x27f9e9f: ret
-    */
-    xp2::unimplemented(0x27f9e30);
+// Linux XP2 RVA 0x27f9e30
+int32_t Manager::CalculateOriginReligiousPressureFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, ReligionTypes religion) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        result = manager->CalculateOriginReligiousPressureFromPotentialRoute(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(religion));
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9ed0
-GameCore::FixedPoint Manager::CalculateDestinationReligiousPressureFromPotentialRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::ReligionTypes religion) const {
-    /* XP2 assembly
-    0x27f9ed0: push   rbp
-    0x27f9ed1: push   r15
-    0x27f9ed3: push   r14
-    0x27f9ed5: push   r13
-    0x27f9ed7: push   r12
-    0x27f9ed9: push   rbx
-    0x27f9eda: sub    rsp,0x48
-    0x27f9ede: mov    r14d,r9d
-    0x27f9ee1: mov    r15d,r8d
-    0x27f9ee4: mov    r12d,ecx
-    0x27f9ee7: mov    ebp,edx
-    0x27f9ee9: mov    rbx,rdi
-    0x27f9eec: mov    r13d,DWORD PTR [rsp+0x80]
-    0x27f9ef4: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9ef9: mov    QWORD PTR [rsp+0x28],rbx
-    0x27f9efe: mov    DWORD PTR [rsp+0x30],ebp
-    0x27f9f02: mov    DWORD PTR [rsp+0x34],r12d
-    0x27f9f07: mov    DWORD PTR [rsp+0x38],r15d
-    0x27f9f0c: mov    DWORD PTR [rsp+0x3c],r14d
-    0x27f9f11: mov    DWORD PTR [rsp+0x40],r13d
-    0x27f9f16: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x27f9f1b: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x27f9f20: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x27f9f25: movups XMMWORD PTR [rsp],xmm0
-    0x27f9f29: call   27f9f40 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::ReligionTypes) const::$_20>(GameCore::Cache::Trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::ReligionTypes) const::$_20)>
-    0x27f9f2e: mov    rax,rbx
-    0x27f9f31: add    rsp,0x48
-    0x27f9f35: pop    rbx
-    0x27f9f36: pop    r12
-    0x27f9f38: pop    r13
-    0x27f9f3a: pop    r14
-    0x27f9f3c: pop    r15
-    0x27f9f3e: pop    rbp
-    0x27f9f3f: ret
-    */
-    xp2::unimplemented(0x27f9ed0);
+// Linux XP2 RVA 0x27f9ed0
+int32_t Manager::CalculateDestinationReligiousPressureFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, ReligionTypes religion) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Get(*components);
+        result = manager->CalculateDestinationReligiousPressureFromPotentialRoute(
+            cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(religion));
+    });
+    return result;
 }
 
-// XP2 pending 0x27f9f70
-GameCore::FixedPoint Manager::CalculateYieldFromOutgoingRoutes(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::YieldTypes yieldType) const {
-    /* XP2 assembly
-    0x27f9f70: push   rbp
-    0x27f9f71: push   r15
-    0x27f9f73: push   r14
-    0x27f9f75: push   rbx
-    0x27f9f76: sub    rsp,0x38
-    0x27f9f7a: mov    r14d,r8d
-    0x27f9f7d: mov    r15d,ecx
-    0x27f9f80: mov    ebx,edx
-    0x27f9f82: mov    rbp,rdi
-    0x27f9f85: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27f9f8a: mov    QWORD PTR [rsp+0x20],rbp
-    0x27f9f8f: mov    DWORD PTR [rsp+0x28],ebx
-    0x27f9f93: mov    DWORD PTR [rsp+0x2c],r15d
-    0x27f9f98: mov    DWORD PTR [rsp+0x30],r14d
-    0x27f9f9d: mov    rax,QWORD PTR [rsp+0x30]
-    0x27f9fa2: mov    QWORD PTR [rsp+0x10],rax
-    0x27f9fa7: movups xmm0,XMMWORD PTR [rsp+0x20]
-    0x27f9fac: movups XMMWORD PTR [rsp],xmm0
-    0x27f9fb0: call   27f9fd0 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateYieldFromOutgoingRoutes(GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_21>(GameCore::Cache::Trade::Manager::CalculateYieldFromOutgoingRoutes(GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_21)>
-    0x27f9fb5: mov    rax,rbp
-    0x27f9fb8: add    rsp,0x38
-    0x27f9fbc: pop    rbx
-    0x27f9fbd: pop    r14
-    0x27f9fbf: pop    r15
-    0x27f9fc1: pop    rbp
-    0x27f9fc2: ret
-    */
-    xp2::unimplemented(0x27f9f70);
+// Linux XP2 RVA 0x27f9f70
+int32_t Manager::CalculateYieldFromOutgoingRoutes(PlayerTypes originCityPlayer, int originCityID, YieldTypes yieldType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Edit(*components);
+        result = manager->CalculateYieldFromOutgoingRoutes(
+            cityID(originCityPlayer, originCityID), static_cast<int>(yieldType));
+    });
+    return result;
 }
 
-// XP2 pending 0x27fa000
-GameCore::FixedPoint Manager::CalculateYieldFromIncomingRoutes(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::YieldTypes yieldType) const {
-    /* XP2 assembly
-    0x27fa000: push   rbp
-    0x27fa001: push   r15
-    0x27fa003: push   r14
-    0x27fa005: push   rbx
-    0x27fa006: sub    rsp,0x38
-    0x27fa00a: mov    r14d,r8d
-    0x27fa00d: mov    r15d,ecx
-    0x27fa010: mov    ebx,edx
-    0x27fa012: mov    rbp,rdi
-    0x27fa015: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27fa01a: mov    QWORD PTR [rsp+0x20],rbp
-    0x27fa01f: mov    DWORD PTR [rsp+0x28],ebx
-    0x27fa023: mov    DWORD PTR [rsp+0x2c],r15d
-    0x27fa028: mov    DWORD PTR [rsp+0x30],r14d
-    0x27fa02d: mov    rax,QWORD PTR [rsp+0x30]
-    0x27fa032: mov    QWORD PTR [rsp+0x10],rax
-    0x27fa037: movups xmm0,XMMWORD PTR [rsp+0x20]
-    0x27fa03c: movups XMMWORD PTR [rsp],xmm0
-    0x27fa040: call   27fa060 <void (anonymous namespace)::ExecuteGameCore<GameCore::Cache::Trade::Manager::CalculateYieldFromIncomingRoutes(GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_22>(GameCore::Cache::Trade::Manager::CalculateYieldFromIncomingRoutes(GameCore::PlayerTypes, int, GameCore::YieldTypes) const::$_22)>
-    0x27fa045: mov    rax,rbp
-    0x27fa048: add    rsp,0x38
-    0x27fa04c: pop    rbx
-    0x27fa04d: pop    r14
-    0x27fa04f: pop    r15
-    0x27fa051: pop    rbp
-    0x27fa052: ret
-    */
-    xp2::unimplemented(0x27fa000);
+// Linux XP2 RVA 0x27fa000
+int32_t Manager::CalculateYieldFromIncomingRoutes(PlayerTypes originCityPlayer, int originCityID, YieldTypes yieldType) const {
+    int32_t result{};
+    ExecuteGameCore([=, this, &result] {
+        auto* manager = c6::components::TradeComponent::Edit(*components);
+        result = manager->CalculateYieldFromIncomingRoutes(
+            cityID(originCityPlayer, originCityID), static_cast<int>(yieldType));
+    });
+    return result;
 }
 
 // XP2 pending 0x27fa090

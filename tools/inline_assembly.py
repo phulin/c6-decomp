@@ -94,6 +94,8 @@ def main():
     property_assembly.review(evidence(), listings)
     import definition_builder_assembly
     definition_builder_assembly.review(evidence(), listings)
+    import execute_game_core
+    execute_game_core.review(evidence(), listings)
     import lua_template_assembly
     lua_groups = lua_template_assembly.review(evidence(), listings)
     print(f"{sum(map(len, lua_groups.values())):,} Lua template listings verified")

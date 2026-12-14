@@ -1,3 +1,4 @@
+#include "game_core_lock.hpp"
 #include "GameCore/Lua/IGameEffects.hpp"
 #include "GameCore/Lua/api.hpp"
 #include "GameEffects/functions.hpp"
@@ -27,7 +28,34 @@ void run(lua_State* L, const char* source) {
     check(lua_gettop(L) == 0, "Lua stack balance");
 }
 
+void dispatch() {
+    int visits = 0;
+    GameCore::ExecuteGameCore([&] { GameCore::ExecuteGameCore([&] { ++visits; }); });
+    check(visits == 1, "nested standalone dispatch");
+
+    c6::test::LockedEngine engine;
+    auto read = [counter = 0, &engine, &visits]() mutable {
+        check(++counter == 1 && engine.depth == 1, "by-value dispatch under engine lock");
+        GameCore::ExecuteGameCore([&] {
+            check(engine.depth == 2, "recursive engine acquisition");
+            ++visits;
+        });
+        check(engine.depth == 1, "inner release");
+    };
+    GameCore::ExecuteGameCore(read);
+    GameCore::ExecuteGameCore(read);
+    check(engine.depth == 0 && engine.acquisitions == 4 && visits == 3, "balanced dispatch");
+    struct Interrupted {};
+    try {
+        GameCore::ExecuteGameCore([] { throw Interrupted{}; });
+        check(false, "exception must propagate");
+    } catch (Interrupted&) {
+        check(engine.depth == 0 && engine.acquisitions == 5, "release during C++ unwind");
+    }
+}
+
 void exercise() {
+    c6::test::LockedEngine engine;
     OwnerFixture f;
     init::MinorCivBonuses bonuses;
     modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
@@ -50,7 +78,10 @@ void exercise() {
         assert(not pcall(g.GetRequirementTextKey, false, "x"))
         assert(not pcall(g.GetModifierArgumentString, 1, false))
     )");
+    check(engine.depth == 0 && engine.acquisitions == 6, "invalid arguments rejected before dispatch");
     IGameEffects::Bind(L, &game);
+    run(L, "assert(g.GetModifierCount() == 0)");
+    check(engine.depth == 0 && engine.acquisitions == 7, "bound gameplay lookup");
     check(IGameEffects::GetInstance(L, 99) == &game && GameEffects::GetObjectPool(game) == &f.objects.pool,
           "borrowed instance and object pool");
     auto city = f.objects.MakeObject(&f.city);
@@ -187,4 +218,4 @@ void exercise() {
 }
 } // namespace
 
-int main() { exercise(); }
+int main() { dispatch(); exercise(); }

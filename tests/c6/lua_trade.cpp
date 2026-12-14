@@ -1,3 +1,5 @@
+#include "game_core_lock.hpp"
+#include "GameCore/Cache/Trade/Manager.hpp"
 #include "GameCore/Lua/ITradeManager.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
@@ -116,6 +118,71 @@ void tradeQueries() {
         assert(m:CalculateDestinationYieldFromModifiers(0,7,1,7,1,-1) == -20/256)
         assert(m:CalculateYieldFromOutgoingRoutes(0,7,1) == 0)
     )");
+    c6::test::LockedEngine engine;
+    GameCore::Cache::Trade::Manager cache;
+    cache.Bind(registry);
+    const auto homePlayer = GameCore::PlayerTypes(0), awayPlayer = GameCore::PlayerTypes(1);
+    const auto yield = GameCore::YieldTypes(1), all = GameCore::YieldTypes(-1);
+    const auto resource = GameCore::ResourceTypes(-1);
+    const auto religion = GameCore::ReligionTypes(1);
+    trade::Amounts amounts;
+    check(cache.CanStartRoute(homePlayer, 7, awayPlayer, 7, false) ==
+          manager.CanStartRoute(home, foreign, false), "CanStartRoute");
+    check(cache.CanStartRouteWithResource(homePlayer, 7, awayPlayer, 7, resource) ==
+          manager.CanStartRouteWithResource(home, foreign, -1), "CanStartRouteWithResource");
+    check(cache.IsRouteAllowed(homePlayer, 7, awayPlayer, 7, false) ==
+          manager.IsRouteAllowed(home, foreign, false), "IsRouteAllowed");
+    check(cache.CalculateOriginYieldFromPotentialRoute(homePlayer, 7, awayPlayer, 7, yield) ==
+          manager.CalculateOriginYieldFromPotentialRoute(home, foreign, 1), "CalculateOriginYieldFromPotentialRoute");
+    cache.CalculateOriginYieldsFromPotentialRoute(homePlayer, 7, awayPlayer, 7, &amounts);
+    check(amounts ==
+          manager.CalculateOriginYieldsFromPotentialRoute(home, foreign), "CalculateOriginYieldsFromPotentialRoute");
+    check(cache.CalculateDestinationYieldFromPotentialRoute(homePlayer, 7, awayPlayer, 7, yield) ==
+          manager.CalculateDestinationYieldFromPotentialRoute(home, foreign, 1), "CalculateDestinationYieldFromPotentialRoute");
+    cache.CalculateDestinationYieldsFromPotentialRoute(homePlayer, 7, awayPlayer, 7, &amounts);
+    check(amounts ==
+          manager.CalculateDestinationYieldsFromPotentialRoute(home, foreign), "CalculateDestinationYieldsFromPotentialRoute");
+    check(cache.CalculateOriginYieldFromAttachingResource(homePlayer, 7, awayPlayer, 7, yield, resource) ==
+          manager.CalculateOriginYieldFromAttachingResource(home, foreign, 1, -1), "CalculateOriginYieldFromAttachingResource");
+    cache.CalculateOriginYieldsFromAttachingResource(homePlayer, 7, awayPlayer, 7, &amounts, resource);
+    check(amounts ==
+          manager.CalculateOriginYieldsFromAttachingResource(home, foreign, -1), "CalculateOriginYieldsFromAttachingResource");
+    check(cache.CalculateDestinationYieldFromAttachingResource(homePlayer, 7, awayPlayer, 7, yield, resource) ==
+          manager.CalculateDestinationYieldFromAttachingResource(home, foreign, 1, -1), "CalculateDestinationYieldFromAttachingResource");
+    cache.CalculateDestinationYieldsFromAttachingResource(homePlayer, 7, awayPlayer, 7, &amounts, resource);
+    check(amounts ==
+          manager.CalculateDestinationYieldsFromAttachingResource(home, foreign, -1), "CalculateDestinationYieldsFromAttachingResource");
+    check(cache.CalculateOriginYieldFromPath(homePlayer, 7, awayPlayer, 7, yield) ==
+          manager.CalculateOriginYieldFromPath(home, foreign, 1), "CalculateOriginYieldFromPath");
+    cache.CalculateOriginYieldsFromPath(homePlayer, 7, awayPlayer, 7, &amounts);
+    check(amounts ==
+          manager.CalculateOriginYieldsFromPath(home, foreign), "CalculateOriginYieldsFromPath");
+    check(cache.CalculateDestinationYieldFromPath(homePlayer, 7, awayPlayer, 7, yield) ==
+          manager.CalculateDestinationYieldFromPath(home, foreign, 1), "CalculateDestinationYieldFromPath");
+    cache.CalculateDestinationYieldsFromPath(homePlayer, 7, awayPlayer, 7, &amounts);
+    check(amounts ==
+          manager.CalculateDestinationYieldsFromPath(home, foreign), "CalculateDestinationYieldsFromPath");
+    check(cache.CalculateOriginYieldFromModifiers(homePlayer, 7, awayPlayer, 7, yield, resource) ==
+          manager.CalculateOriginYieldFromModifiers(home, foreign, 1, -1, true), "CalculateOriginYieldFromModifiers");
+    cache.CalculateOriginYieldsFromModifiers(homePlayer, 7, awayPlayer, 7, &amounts, resource, true, all);
+    check(amounts ==
+          manager.CalculateOriginYieldsFromModifiers(home, foreign, -1, true, -1), "CalculateOriginYieldsFromModifiers");
+    check(cache.CalculateDestinationYieldFromModifiers(homePlayer, 7, awayPlayer, 7, yield, resource) ==
+          manager.CalculateDestinationYieldFromModifiers(home, foreign, 1, -1, true), "CalculateDestinationYieldFromModifiers");
+    cache.CalculateDestinationYieldsFromModifiers(homePlayer, 7, awayPlayer, 7, &amounts, resource, true, all);
+    check(amounts ==
+          manager.CalculateDestinationYieldsFromModifiers(home, foreign, -1, true, -1), "CalculateDestinationYieldsFromModifiers");
+    check(cache.CalculateOriginReligiousPressureFromPotentialRoute(homePlayer, 7, awayPlayer, 7, religion) ==
+          manager.CalculateOriginReligiousPressureFromPotentialRoute(home, foreign, 1), "CalculateOriginReligiousPressureFromPotentialRoute");
+    check(cache.CalculateDestinationReligiousPressureFromPotentialRoute(homePlayer, 7, awayPlayer, 7, religion) ==
+          manager.CalculateDestinationReligiousPressureFromPotentialRoute(home, foreign, 1), "CalculateDestinationReligiousPressureFromPotentialRoute");
+    check(cache.CalculateYieldFromOutgoingRoutes(homePlayer, 7, yield) ==
+          manager.CalculateYieldFromOutgoingRoutes(home, 1), "CalculateYieldFromOutgoingRoutes");
+    check(cache.CalculateYieldFromIncomingRoutes(homePlayer, 7, yield) ==
+          manager.CalculateYieldFromIncomingRoutes(home, 1), "CalculateYieldFromIncomingRoutes");
+    check(!cache.CanStartRouteWithResource(homePlayer, 7, awayPlayer, 7, GameCore::ResourceTypes(0)),
+          "resource rejected through the cache");
+    check(engine.depth == 0 && engine.acquisitions == 24, "one lock pair per cache query");
     check(manager.temporary.size() == 1 && manager.EditTempRoute(home, foreign), "shared preview");
     manager.temporary.front().AdjustOriginYieldAmount(1, 17);
     run(L, R"(
@@ -132,6 +199,10 @@ void tradeQueries() {
         assert(m:CalculateYieldFromIncomingRoutes(0,7,1) == 11/256)
         assert(m:CalculateYieldFromIncomingRoutes(1,7,1) == 11/256)
     )");
+    check(cache.CalculateYieldFromOutgoingRoutes(homePlayer, 7, yield) == 71 &&
+          cache.CalculateYieldFromIncomingRoutes(homePlayer, 7, yield) == 11,
+          "live route sums through the cache");
+    check(engine.depth == 0 && engine.acquisitions == 26, "gameplay Lua bypasses cache locks");
     player.capacity = 4;
     session.favor_per_partner = -2;
     player.rates[1].flat = -50;

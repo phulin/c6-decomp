@@ -1,6 +1,8 @@
 #include "GameCore/Lua/IGameEffects.hpp"
 
+#include "GameCore/ExecuteGameCore.hpp"
 #include "GameCore/Lua/api.hpp"
+#include <optional>
 #include "GameEffects/functions.hpp"
 #include "c6/modifiers/instance.hpp"
 #include "c6/modifiers/modifier_arguments.hpp"
@@ -30,28 +32,45 @@ int instanceId(lua_State* L, const char* expected, int count = 1) {
     return static_cast<int>(luaL_checkinteger(L, 1));
 }
 
-Modifier modifier(lua_State* L) {
+// Validate Lua arguments before locking. Only return owned results to the VM.
+template<class Query>
+auto query(lua_State* L, Query read) {
+    std::invoke_result_t<Query, GameEffects::Instance&> result{};
+    ExecuteGameCore([&] {
+        if (auto* game = IGameEffects::GetInstance(L, 0)) result = read(*game);
+    });
+    return result;
+}
+
+template<class Read>
+auto modifier(lua_State* L, Read read) {
     const auto id = instanceId(L, "1 - modifier_instance");
-    auto* game = IGameEffects::GetInstance(L, 0);
-    return game ? game->GetModifierSystem().GetModifier(id) : nullptr;
+    return query(L, [&](auto& game) { return read(game.GetModifierSystem().GetModifier(id)); });
 }
 
-Object object(lua_State* L) {
+template<class Read>
+auto object(lua_State* L, Read read) {
     const auto id = instanceId(L, "- object_instance");
-    auto* game = IGameEffects::GetInstance(L, 0);
-    return game ? GameEffects::GetModifierObject(*game, id) : nullptr;
+    return query(L, [&](auto& game) { return read(GameEffects::GetModifierObject(game, id)); });
 }
 
-c6::requirements::Leaf requirement(lua_State* L) {
+template<class Read>
+auto requirement(lua_State* L, Read read) {
     const auto id = instanceId(L, "- requirement_instance");
-    auto* game = IGameEffects::GetInstance(L, 0);
-    return game ? game->GetRequirementSystem().GetRequirement(id) : nullptr;
+    return query(L, [&](auto& game) { return read(game.GetRequirementSystem().GetRequirement(id)); });
 }
 
-Set requirementSet(lua_State* L) {
+template<class Read>
+auto requirementSet(lua_State* L, Read read) {
     const auto id = instanceId(L, "- requirementset_instance");
-    auto* game = IGameEffects::GetInstance(L, 0);
-    return game ? game->GetRequirementSystem().GetRequirementSet(id) : nullptr;
+    return query(L, [&](auto& game) { return read(game.GetRequirementSystem().GetRequirementSet(id)); });
+}
+
+std::vector<int> instanceIds(const auto& values) {
+    std::vector<int> result;
+    result.reserve(values.size());
+    for (const auto& value : values) result.push_back(value->GetInstanceId());
+    return result;
 }
 
 int state(lua_State* L, int value) {
@@ -60,13 +79,12 @@ int state(lua_State* L, int value) {
     return 1;
 }
 
-template<class Range>
-int ids(lua_State* L, const Range& values, std::size_t minimum = 1) {
+int ids(lua_State* L, const std::vector<int>& values, std::size_t minimum = 1) {
     if (values.size() < minimum) return 0;
     lua_createtable(L, static_cast<int>(values.size()), 0);
     int index = 1;
     for (const auto& value : values) {
-        lua_pushinteger(L, value->GetInstanceId());
+        lua_pushinteger(L, value);
         lua_rawseti(L, -2, index++);
     }
     return 1;
@@ -98,22 +116,23 @@ int textKey(lua_State* L, bool forRequirement) {
     const int type = lua_type(L, 1);
     if (type != 3 && type != 4)
         return luaL_error(L, "Invalid argument type.  Expected number or string.");
-    auto* game = IGameEffects::GetInstance(L, 0);
-    if (!game) return 0;
-    auto& provider = game->GetTextProvider();
-    // Both string paths call the modifier query, including 0x2cbc6aa.
-    if (type == 4) return stringResult(L, provider.GetTextKeyByContext(lua_tolstring(L, 1, nullptr), context));
-    const int id = static_cast<int>(lua_tointeger(L, 1));
-    if (forRequirement) {
-        if (id == -1) return 0;
-        auto leaf = game->GetRequirementSystem().GetRequirement(id);
-        if (!leaf || !leaf->GetDefinition()) return 0;
-        return stringResult(L, provider.GetRequirementTextKeyByContext(leaf->GetDefinition()->GetId(), context));
-    }
-    if (!id) return 0;
-    auto mod = game->GetModifierSystem().GetModifier(id);
-    if (!mod || !mod->GetDefinition()) return 0;
-    return stringResult(L, provider.GetTextKeyByContext(mod->GetDefinition()->GetId(), context));
+    const char* key = type == 4 ? lua_tolstring(L, 1, nullptr) : nullptr;
+    const int id = type == 3 ? static_cast<int>(lua_tointeger(L, 1)) : 0;
+    return stringResult(L, query(L, [&](auto& game) -> std::string {
+        auto& provider = game.GetTextProvider();
+        // Both string paths call the modifier query, including 0x2cbc6aa.
+        if (key) return provider.GetTextKeyByContext(key, context);
+        if (forRequirement) {
+            if (id == -1) return {};
+            auto leaf = game.GetRequirementSystem().GetRequirement(id);
+            if (!leaf || !leaf->GetDefinition()) return {};
+            return provider.GetRequirementTextKeyByContext(leaf->GetDefinition()->GetId(), context);
+        }
+        if (!id) return {};
+        auto mod = game.GetModifierSystem().GetModifier(id);
+        if (!mod || !mod->GetDefinition()) return {};
+        return provider.GetTextKeyByContext(mod->GetDefinition()->GetId(), context);
+    }));
 }
 } // namespace effect_queries
 
@@ -184,21 +203,25 @@ void IGameEffects::RegisterMembers(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb7f10
 int32_t IGameEffects::lGetModifierCount(lua_State* L) {
-    auto* game = GetInstance(L, 0);
-    return effect_queries::integer(L, game ? static_cast<int>(game->GetModifierSystem().GetAllModifiers().size()) : 0);
+    return effect_queries::integer(L, effect_queries::query(L, [](auto& game) {
+        return static_cast<int>(game.GetModifierSystem().GetAllModifiers().size());
+    }));
 }
 
 // Linux XP2 RVA 0x2cb7f50
 int32_t IGameEffects::lGetModifiers(lua_State* L) {
-    auto* game = GetInstance(L, 0);
-    return effect_queries::ids(L, game ? game->GetModifierSystem().GetAllModifiers() : c6::modifiers::Modifiers{}, 0);
+    return effect_queries::ids(L, effect_queries::query(L, [](auto& game) {
+        return effect_queries::instanceIds(game.GetModifierSystem().GetAllModifiers());
+    }), 0);
 }
 
 // Linux XP2 RVA 0x2cb8010
 int32_t IGameEffects::lGetModifierDefinition(lua_State* L) {
-    auto instance = effect_queries::modifier(L);
-    if (!instance || !instance->GetDefinition()) return 0;
-    const auto& def = *instance->GetDefinition();
+    const auto definition = effect_queries::modifier(L, [](const auto& value) {
+        return value ? value->GetDefinition() : nullptr;
+    });
+    if (!definition) return 0;
+    const auto& def = *definition;
     effect_queries::definition(L, def, 7);
     if (!def.GetOwnerRequirementSetId().empty()) {
         lua_pushstring(L, def.GetOwnerRequirementSetId().c_str());
@@ -218,8 +241,9 @@ int32_t IGameEffects::lGetModifierDefinition(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb8420
 int32_t IGameEffects::lGetModifierActive(lua_State* L) {
-    auto mod = effect_queries::modifier(L);
-    lua_pushboolean(L, mod && mod->IsActivated());
+    lua_pushboolean(L, effect_queries::modifier(L, [](const auto& value) {
+        return value && value->IsActivated();
+    }));
     return 1;
 }
 
@@ -227,68 +251,78 @@ int32_t IGameEffects::lGetModifierActive(lua_State* L) {
 int32_t IGameEffects::lGetModifierArgumentString(lua_State* L) {
     const int id = effect_queries::instanceId(L, "2 - modifier_instance, argument", 2);
     const char* name = luaL_checklstring(L, 2, nullptr);
-    auto* game = GetInstance(L, 0);
-    if (!game) return 0;
-    auto mod = game->GetModifierSystem().GetModifier(id);
-    if (!mod || !mod->GetDefinition()) return 0;
-    c6::modifiers::ArgumentProcessor processor(mod->GetDefinition()->GetArguments(), mod->GetOwner());
-    return effect_queries::stringResult(L, processor.GetStringValue(name, ""));
+    return effect_queries::stringResult(L, effect_queries::query(L, [&](auto& game) -> std::string {
+        auto mod = game.GetModifierSystem().GetModifier(id);
+        if (!mod || !mod->GetDefinition()) return {};
+        c6::modifiers::ArgumentProcessor processor(mod->GetDefinition()->GetArguments(), mod->GetOwner());
+        return processor.GetStringValue(name, "");
+    }));
 }
 
 // Linux XP2 RVA 0x2cb8580
 int32_t IGameEffects::lGetModifierOwner(lua_State* L) {
-    auto mod = effect_queries::modifier(L);
-    const auto value = mod ? mod->GetOwner() : nullptr;
-    return value && value->GetInstanceId() ? effect_queries::integer(L, value->GetInstanceId()) : 0;
+    const int id = effect_queries::modifier(L, [](const auto& instance) {
+        const auto value = instance ? instance->GetOwner() : nullptr;
+        return value ? value->GetInstanceId() : 0;
+    });
+    return id ? effect_queries::integer(L, id) : 0;
 }
 
 // Linux XP2 RVA 0x2cb85f0
 int32_t IGameEffects::lGetModifierOwnerRequirementSet(lua_State* L) {
-    auto mod = effect_queries::modifier(L);
-    const auto value = mod ? mod->GetOwnerRequirementSet() : nullptr;
-    return value && value->GetInstanceId() ? effect_queries::integer(L, value->GetInstanceId()) : 0;
+    const int id = effect_queries::modifier(L, [](const auto& instance) {
+        const auto value = instance ? instance->GetOwnerRequirementSet() : nullptr;
+        return value ? value->GetInstanceId() : 0;
+    });
+    return id ? effect_queries::integer(L, id) : 0;
 }
 
 // Linux XP2 RVA 0x2cb8660
 int32_t IGameEffects::lGetModifierReferenceCount(lua_State* L) {
-    auto mod = effect_queries::modifier(L);
-    return effect_queries::integer(L, static_cast<int>(mod.use_count()));
+    return effect_queries::integer(L, effect_queries::modifier(L, [](const auto& value) {
+        return static_cast<int>(value.use_count());
+    }));
 }
 
 // Linux XP2 RVA 0x2cb86d0
 int32_t IGameEffects::lGetModifierSubjectCount(lua_State* L) {
-    auto mod = effect_queries::modifier(L);
-    return effect_queries::integer(L, mod ? static_cast<int>(mod->GetSubjects().size()) : 0);
+    return effect_queries::integer(L, effect_queries::modifier(L, [](const auto& value) {
+        return value ? static_cast<int>(value->GetSubjects().size()) : 0;
+    }));
 }
 
 // Linux XP2 RVA 0x2cb8740
 int32_t IGameEffects::lGetModifierSubjects(lua_State* L) {
-    auto mod = effect_queries::modifier(L);
-    return mod ? effect_queries::ids(L, mod->GetSubjects(), 1) : 0;
+    return effect_queries::ids(L, effect_queries::modifier(L, [](const auto& value) {
+        return value ? effect_queries::instanceIds(value->GetSubjects()) : std::vector<int>{};
+    }));
 }
 
 // Linux XP2 RVA 0x2cb8840
 int32_t IGameEffects::lGetModifierTrackedObjectCount(lua_State* L) {
-    auto mod = effect_queries::modifier(L);
-    return effect_queries::integer(L, mod ? static_cast<int>(mod->GetTrackedObjects().size()) : 0);
+    return effect_queries::integer(L, effect_queries::modifier(L, [](const auto& value) {
+        return value ? static_cast<int>(value->GetTrackedObjects().size()) : 0;
+    }));
 }
 
 // Linux XP2 RVA 0x2cb88b0
 int32_t IGameEffects::lGetModifierTrackedObjects(lua_State* L) {
-    auto mod = effect_queries::modifier(L);
-    return mod ? effect_queries::ids(L, mod->GetTrackedObjects(), 2) : 0;
+    return effect_queries::ids(L, effect_queries::modifier(L, [](const auto& value) {
+        return value ? effect_queries::instanceIds(value->GetTrackedObjects()) : std::vector<int>{};
+    }), 2);
 }
 
 // Linux XP2 RVA 0x2cb89b0
 int32_t IGameEffects::lGetModifierTrackedOjectRequirementSet(lua_State* L) {
     const int id = effect_queries::instanceId(L, "2 - modifier_instance, object_instance", 2);
     const int objectId = static_cast<int>(luaL_checkinteger(L, 2));
-    auto* game = GetInstance(L, 0);
-    if (!game) return 0;
-    auto mod = game->GetModifierSystem().GetModifier(id);
-    if (!mod) return 0;
-    auto set = mod->GetTrackedObjectRequirementSet(GameEffects::GetModifierObject(*game, objectId));
-    return set && set->GetInstanceId() ? effect_queries::integer(L, set->GetInstanceId()) : 0;
+    const int result = effect_queries::query(L, [&](auto& game) {
+        auto mod = game.GetModifierSystem().GetModifier(id);
+        if (!mod) return 0;
+        auto set = mod->GetTrackedObjectRequirementSet(GameEffects::GetModifierObject(game, objectId));
+        return set ? set->GetInstanceId() : 0;
+    });
+    return result ? effect_queries::integer(L, result) : 0;
 }
 
 // XP2 pending 0x2cb8a60
@@ -464,8 +498,9 @@ int32_t IGameEffects::lGetObjectName(lua_State * L) {
 
 // Linux XP2 RVA 0x2cb8e10
 int32_t IGameEffects::lGetObjectReferenceCount(lua_State* L) {
-    auto obj = effect_queries::object(L);
-    return effect_queries::integer(L, static_cast<int>(obj.use_count()));
+    return effect_queries::integer(L, effect_queries::object(L, [](const auto& value) {
+        return static_cast<int>(value.use_count());
+    }));
 }
 
 // XP2 pending 0x2cb8e80
@@ -592,29 +627,34 @@ int32_t IGameEffects::lGetObjectType(lua_State * L) {
 
 // Linux XP2 RVA 0x2cb9000
 int32_t IGameEffects::lGetObjectsPlayerId(lua_State* L) {
-    auto object = effect_queries::object(L);
-    auto* player = dynamic_cast<c6::modifiers::events::PlayerInterface*>(object.get());
-    const int id = player ? player->GetPlayerId() : -1;
-    return id == -1 ? 0 : effect_queries::integer(L, id);
+    const auto id = effect_queries::object(L, [](const auto& object) {
+        auto* player = dynamic_cast<c6::modifiers::events::PlayerInterface*>(object.get());
+        return player ? std::optional<int>(player->GetPlayerId()) : std::nullopt;
+    });
+    return !id || *id == -1 ? 0 : effect_queries::integer(L, *id);
 }
 
 // Linux XP2 RVA 0x2cb9070
 int32_t IGameEffects::lGetRequirementCount(lua_State* L) {
-    auto* game = GetInstance(L, 0);
-    return effect_queries::integer(L, game ? static_cast<int>(game->GetRequirementSystem().GetAllRequirements().size()) : 0);
+    return effect_queries::integer(L, effect_queries::query(L, [](auto& game) {
+        return static_cast<int>(game.GetRequirementSystem().GetAllRequirements().size());
+    }));
 }
 
 // Linux XP2 RVA 0x2cb90b0
 int32_t IGameEffects::lGetRequirements(lua_State* L) {
-    auto* game = GetInstance(L, 0);
-    return game ? effect_queries::ids(L, game->GetRequirementSystem().GetAllRequirements()) : 0;
+    return effect_queries::ids(L, effect_queries::query(L, [](auto& game) {
+        return effect_queries::instanceIds(game.GetRequirementSystem().GetAllRequirements());
+    }));
 }
 
 // Linux XP2 RVA 0x2cb9170
 int32_t IGameEffects::lGetRequirementDefinition(lua_State* L) {
-    auto instance = effect_queries::requirement(L);
-    if (!instance || !instance->GetDefinition()) return 0;
-    const auto& def = *instance->GetDefinition();
+    const auto definition = effect_queries::requirement(L, [](const auto& value) {
+        return value ? value->GetDefinition() : nullptr;
+    });
+    if (!definition) return 0;
+    const auto& def = *definition;
     effect_queries::definition(L, def, 5);
     lua_pushboolean(L, def.IsInverse());
     lua_setfield(L, -2, "IsInverse");
@@ -628,46 +668,56 @@ int32_t IGameEffects::lGetRequirementDefinition(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb9480
 int32_t IGameEffects::lGetRequirementContext(lua_State* L) {
-    auto leaf = effect_queries::requirement(L);
-    const auto object = leaf ? leaf->GetContext() : nullptr;
-    return effect_queries::integer(L, object ? object->instance_id : 0);
+    const int id = effect_queries::requirement(L, [](const auto& instance) {
+        const auto value = instance ? instance->GetContext() : nullptr;
+        return value ? value->instance_id : 0;
+    });
+    return effect_queries::integer(L, id);
 }
 
 // Linux XP2 RVA 0x2cb94f0
 int32_t IGameEffects::lGetRequirementReferenceCount(lua_State* L) {
-    auto leaf = effect_queries::requirement(L);
-    return effect_queries::integer(L, static_cast<int>(leaf.use_count()));
+    return effect_queries::integer(L, effect_queries::requirement(L, [](const auto& value) {
+        return static_cast<int>(value.use_count());
+    }));
 }
 
 // Linux XP2 RVA 0x2cb9560
 int32_t IGameEffects::lGetRequirementSubject(lua_State* L) {
-    auto leaf = effect_queries::requirement(L);
-    const auto object = leaf ? leaf->GetSubject() : nullptr;
-    return effect_queries::integer(L, object ? object->instance_id : 0);
+    const int id = effect_queries::requirement(L, [](const auto& instance) {
+        const auto value = instance ? instance->GetSubject() : nullptr;
+        return value ? value->instance_id : 0;
+    });
+    return effect_queries::integer(L, id);
 }
 
 // Linux XP2 RVA 0x2cb95d0
 int32_t IGameEffects::lGetRequirementState(lua_State* L) {
-    auto leaf = effect_queries::requirement(L);
-    return leaf ? effect_queries::state(L, leaf->GetState()) : 0;
+    const auto state = effect_queries::requirement(L, [](const auto& value) {
+        return value ? std::optional<int>(value->GetState()) : std::nullopt;
+    });
+    return state ? effect_queries::state(L, *state) : 0;
 }
 
 // Linux XP2 RVA 0x2cb9690
 int32_t IGameEffects::lGetRequirementInnerRequirements(lua_State* L) {
-    auto leaf = effect_queries::requirement(L);
-    return leaf ? effect_queries::ids(L, leaf->GetInnerRequirements()) : 0;
+    return effect_queries::ids(L, effect_queries::requirement(L, [](const auto& value) {
+        return value ? effect_queries::instanceIds(value->GetInnerRequirements()) : std::vector<int>{};
+    }));
 }
 
 // Linux XP2 RVA 0x2cb9790
 int32_t IGameEffects::lGetRequirementInnerRequirementSets(lua_State* L) {
-    auto leaf = effect_queries::requirement(L);
-    if (!leaf) return 0;
-    std::vector<c6::modifiers::Set> sets;
-    for (const auto& inner : leaf->GetInnerRequirementSets()) {
-        if (auto set = std::dynamic_pointer_cast<c6::requirements::SimpleRequirementSet>(inner))
-            sets.push_back(std::move(set));
-    }
-    return effect_queries::ids(L, sets);
+    return effect_queries::ids(L, effect_queries::requirement(L, [](const auto& leaf) {
+        std::vector<int> ids;
+        if (leaf) {
+            for (const auto& inner : leaf->GetInnerRequirementSets()) {
+                if (auto set = std::dynamic_pointer_cast<c6::requirements::SimpleRequirementSet>(inner))
+                    ids.push_back(set->GetInstanceId());
+            }
+        }
+        return ids;
+    }));
 }
 
 // XP2 pending 0x2cb9890
@@ -773,21 +823,25 @@ int32_t IGameEffects::lGetRequirementTextKey(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb9b50
 int32_t IGameEffects::lGetRequirementSetCount(lua_State* L) {
-    auto* game = GetInstance(L, 0);
-    return effect_queries::integer(L, game ? static_cast<int>(game->GetRequirementSystem().GetAllRequirementSets().size()) : 0);
+    return effect_queries::integer(L, effect_queries::query(L, [](auto& game) {
+        return static_cast<int>(game.GetRequirementSystem().GetAllRequirementSets().size());
+    }));
 }
 
 // Linux XP2 RVA 0x2cb9b90
 int32_t IGameEffects::lGetRequirementSets(lua_State* L) {
-    auto* game = GetInstance(L, 0);
-    return game ? effect_queries::ids(L, game->GetRequirementSystem().GetAllRequirementSets()) : 0;
+    return effect_queries::ids(L, effect_queries::query(L, [](auto& game) {
+        return effect_queries::instanceIds(game.GetRequirementSystem().GetAllRequirementSets());
+    }));
 }
 
 // Linux XP2 RVA 0x2cb9c50
 int32_t IGameEffects::lGetRequirementSetDefinition(lua_State* L) {
-    auto instance = effect_queries::requirementSet(L);
-    if (!instance || !instance->GetDefinition()) return 0;
-    const auto& def = *instance->GetDefinition();
+    const auto definition = effect_queries::requirementSet(L, [](const auto& value) {
+        return value ? value->GetDefinition() : nullptr;
+    });
+    if (!definition) return 0;
+    const auto& def = *definition;
     effect_queries::definition(L, def, 3);
     const auto& members = def.GetRequirements();
     lua_createtable(L, static_cast<int>(members.size()), 0);
@@ -802,34 +856,42 @@ int32_t IGameEffects::lGetRequirementSetDefinition(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb9e60
 int32_t IGameEffects::lGetRequirementSetContext(lua_State* L) {
-    auto set = effect_queries::requirementSet(L);
-    const auto object = set ? set->GetContext() : nullptr;
-    return effect_queries::integer(L, object ? object->instance_id : 0);
+    const int id = effect_queries::requirementSet(L, [](const auto& instance) {
+        const auto value = instance ? instance->GetContext() : nullptr;
+        return value ? value->instance_id : 0;
+    });
+    return effect_queries::integer(L, id);
 }
 
 // Linux XP2 RVA 0x2cb9ed0
 int32_t IGameEffects::lGetRequirementSetReferenceCount(lua_State* L) {
-    auto set = effect_queries::requirementSet(L);
-    return effect_queries::integer(L, static_cast<int>(set.use_count()));
+    return effect_queries::integer(L, effect_queries::requirementSet(L, [](const auto& value) {
+        return static_cast<int>(value.use_count());
+    }));
 }
 
 // Linux XP2 RVA 0x2cb9f40
 int32_t IGameEffects::lGetRequirementSetSubject(lua_State* L) {
-    auto set = effect_queries::requirementSet(L);
-    const auto object = set ? set->GetSubject() : nullptr;
-    return effect_queries::integer(L, object ? object->instance_id : 0);
+    const int id = effect_queries::requirementSet(L, [](const auto& instance) {
+        const auto value = instance ? instance->GetSubject() : nullptr;
+        return value ? value->instance_id : 0;
+    });
+    return effect_queries::integer(L, id);
 }
 
 // Linux XP2 RVA 0x2cb9fb0
 int32_t IGameEffects::lGetRequirementSetState(lua_State* L) {
-    auto set = effect_queries::requirementSet(L);
-    return set ? effect_queries::state(L, set->GetState()) : 0;
+    const auto state = effect_queries::requirementSet(L, [](const auto& value) {
+        return value ? std::optional<int>(value->GetState()) : std::nullopt;
+    });
+    return state ? effect_queries::state(L, *state) : 0;
 }
 
 // Linux XP2 RVA 0x2cba070
 int32_t IGameEffects::lGetRequirementSetInnerRequirements(lua_State* L) {
-    auto set = effect_queries::requirementSet(L);
-    return set ? effect_queries::ids(L, set->GetRequirements()) : 0;
+    return effect_queries::ids(L, effect_queries::requirementSet(L, [](const auto& value) {
+        return value ? effect_queries::instanceIds(value->GetRequirements()) : std::vector<int>{};
+    }));
 }
 
 // Linux XP2 RVA 0x2cbcea0
