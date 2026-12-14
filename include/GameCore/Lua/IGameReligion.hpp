@@ -18,7 +18,6 @@ protected:
     static int32_t lGetReligions(lua_State * L);
     // XP2 declaration 0x2cbf0e0
     static int32_t lFoundPantheonHash(lua_State * L);
-    // XP2 declaration 0x2cbf150
     static int32_t lAddBeliefHash(lua_State * L);
 public:
     IGameReligion();
@@ -39,7 +38,6 @@ protected:
     static int32_t lFoundPantheon(lua_State * L);
     // XP2 declaration 0x2cbf250
     static int32_t lFoundReligion(lua_State * L);
-    // XP2 declaration 0x2cbf260
     static int32_t lAddBelief(lua_State * L);
     // XP2 declaration 0x2cbf270
     static int32_t lAddBuilding(lua_State * L);

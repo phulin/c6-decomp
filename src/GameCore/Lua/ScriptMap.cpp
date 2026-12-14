@@ -1,3 +1,4 @@
+#include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IMap.hpp"
 #include "GameCore/Lua/IMapAreaBuilder.hpp"
@@ -340,3 +341,12 @@ int IPlayer::lSetStartingPlot(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua::Utility {
+
+// Linux XP2 RVA 0x2ce7c20
+bool GetPlotIndex(lua_State* L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+    return IMapPlot::GetPlotIndex(L, piPlotIndex, iParamIndex, iExtraParameters, piNextParamIndex);
+}
+
+} // namespace GameCore::Lua::Utility

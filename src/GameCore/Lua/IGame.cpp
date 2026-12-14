@@ -1,4 +1,9 @@
 #include "GameCore/Reporting/Event/functions.hpp"
+#include "GameCore/Lua/IGameGreatPeople.hpp"
+#include "GameCore/Lua/IGameFalloutManager.hpp"
+#include "GameCore/Lua/IGameReligion.hpp"
+#include "c6/components/culture_components.hpp"
+#include "c6/world/fallout.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IGame.hpp"
@@ -106,26 +111,13 @@ int32_t IGame::lGetTradeManager(lua_State * L) {
     xp2::unimplemented(0x2cb2b60);
 }
 
-// XP2 pending 0x2cb2b90
-int32_t IGame::lGetGreatPeople(lua_State * L) {
-    /* XP2 assembly
-    0x2cb2b90: push   rbx
-    0x2cb2b91: mov    rbx,rdi
-    0x2cb2b94: call   1f19d60 <GameCore::Lua::IGame::GetInstance(lua_State*, int)@plt>
-    0x2cb2b99: test   rax,rax
-    0x2cb2b9c: je     2cb2bb5
-    0x2cb2b9e: call   1fb77b0 <GameCore::Game::GreatPeople::Edit()@plt>
-    0x2cb2ba3: mov    rdi,rbx
-    0x2cb2ba6: mov    rsi,rax
-    0x2cb2ba9: call   1e55200 <GameCore::Lua::ScopedInstance<GameCore::Lua::IGameGreatPeople, GameCore::Game::GreatPeople>::Push(lua_State*, GameCore::Game::GreatPeople*)@plt>
-    0x2cb2bae: mov    eax,0x1
-    0x2cb2bb3: pop    rbx
-    0x2cb2bb4: ret
-    0x2cb2bb5: xor    eax,eax
-    0x2cb2bb7: pop    rbx
-    0x2cb2bb8: ret
-    */
-    xp2::unimplemented(0x2cb2b90);
+// Linux XP2 RVA 0x2cb2b90
+int32_t IGame::lGetGreatPeople(lua_State* L) {
+    auto* game = GetInstance(L, 1);
+    if (!game) return 0;
+    auto* component = game->components ? c6::components::GreatPeopleComponent::Edit(*game->components) : nullptr;
+    IGameGreatPeople::Push(L, component);
+    return 1;
 }
 
 // XP2 pending 0x2cb2bc0
@@ -172,26 +164,13 @@ int32_t IGame::lGetBarbarianManager(lua_State * L) {
     xp2::unimplemented(0x2cb2bf0);
 }
 
-// XP2 pending 0x2cb2c20
-int32_t IGame::lGetFalloutManager(lua_State * L) {
-    /* XP2 assembly
-    0x2cb2c20: push   rbx
-    0x2cb2c21: mov    rbx,rdi
-    0x2cb2c24: call   1f19d60 <GameCore::Lua::IGame::GetInstance(lua_State*, int)@plt>
-    0x2cb2c29: test   rax,rax
-    0x2cb2c2c: je     2cb2c45
-    0x2cb2c2e: call   1e56960 <GameCore::Game::Fallout::Manager::Edit()@plt>
-    0x2cb2c33: mov    rdi,rbx
-    0x2cb2c36: mov    rsi,rax
-    0x2cb2c39: call   1f91c40 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>::Push(lua_State*, GameCore::Game::Fallout::Manager*)@plt>
-    0x2cb2c3e: mov    eax,0x1
-    0x2cb2c43: pop    rbx
-    0x2cb2c44: ret
-    0x2cb2c45: xor    eax,eax
-    0x2cb2c47: pop    rbx
-    0x2cb2c48: ret
-    */
-    xp2::unimplemented(0x2cb2c20);
+// Linux XP2 RVA 0x2cb2c20
+int32_t IGame::lGetFalloutManager(lua_State* L) {
+    auto* game = GetInstance(L, 1);
+    if (!game) return 0;
+    auto* component = game->components ? c6::world::Fallout::Edit(*game->components) : nullptr;
+    IGameFalloutManager::Push(L, component);
+    return 1;
 }
 
 // XP2 pending 0x2cb2c50
@@ -277,26 +256,13 @@ int32_t IGame::lGetPhaseName(lua_State * L) {
     xp2::unimplemented(0x2cb2ce0);
 }
 
-// XP2 pending 0x2cb2d10
-int32_t IGame::lGetReligion(lua_State * L) {
-    /* XP2 assembly
-    0x2cb2d10: push   rbx
-    0x2cb2d11: mov    rbx,rdi
-    0x2cb2d14: call   1f19d60 <GameCore::Lua::IGame::GetInstance(lua_State*, int)@plt>
-    0x2cb2d19: test   rax,rax
-    0x2cb2d1c: je     2cb2d35
-    0x2cb2d1e: call   1ecc600 <GameCore::Game::Religion::Edit()@plt>
-    0x2cb2d23: mov    rdi,rbx
-    0x2cb2d26: mov    rsi,rax
-    0x2cb2d29: call   1f97db0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameReligion, GameCore::Game::Religion>::Push(lua_State*, GameCore::Game::Religion*)@plt>
-    0x2cb2d2e: mov    eax,0x1
-    0x2cb2d33: pop    rbx
-    0x2cb2d34: ret
-    0x2cb2d35: xor    eax,eax
-    0x2cb2d37: pop    rbx
-    0x2cb2d38: ret
-    */
-    xp2::unimplemented(0x2cb2d10);
+// Linux XP2 RVA 0x2cb2d10
+int32_t IGame::lGetReligion(lua_State* L) {
+    auto* game = GetInstance(L, 1);
+    if (!game) return 0;
+    auto* component = game->components ? c6::religion::GameReligionComponent::Edit(*game->components) : nullptr;
+    IGameReligion::Push(L, component ? &component->game : nullptr);
+    return 1;
 }
 
 // XP2 pending 0x2cb2d40

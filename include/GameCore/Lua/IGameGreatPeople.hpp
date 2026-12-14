@@ -17,7 +17,6 @@ protected:
     static int32_t lRecruitPerson(lua_State * L);
     // XP2 declaration 0x2cbd6e0
     static int32_t lCreatePerson(lua_State * L);
-    // XP2 declaration 0x2cbd770
     static int32_t lGrantPerson(lua_State * L);
 public:
     // Linux XP2 RVA 0x2cbd880

@@ -23,8 +23,9 @@ using namespace c6::map;
 namespace init = c6::initialization;
 namespace py = c6::plot_yield;
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, combat::HealthEffects,
-                 movement::Reporter {
+template<class Faith>
+struct MapFixture : init::Effects, Faith, religion::Effects, combat::HealthEffects,
+                    movement::Reporter {
     void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
     void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
     bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
@@ -85,7 +86,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     terrain::Builder terrain{harvest, land};
     Instance world{map, terrain};
 
-    Fixture(Id width = 5, Id height = 4, bool wrap = false) : map(width, height, wrap, false) {
+    MapFixture(Id width = 5, Id height = 4, bool wrap = false) : map(width, height, wrap, false) {
         game.map_instance = &world;
         game.visibility = &sight;
         cities.plots.resize(map.GetPlotCount());
@@ -101,5 +102,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         build.definitions.resize(3);
     }
 };
+
+using Fixture = MapFixture<religion::FaithEffects>;
 
 } // namespace

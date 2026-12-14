@@ -88,7 +88,6 @@ public:
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // Linux XP2 RVA 0x2cc90a0
     static const char* GetTypeName() { return "Plot"; }
-    // XP2 declaration 0x2cc90b0
     static bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
     // XP2 declaration 0x2cc92b0
     static bool GetPlotInstance(lua_State * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex);

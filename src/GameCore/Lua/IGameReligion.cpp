@@ -1,3 +1,9 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/belief.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "c6/religion/found_religion.hpp"
 #include "GameCore/Lua/IGameReligion.hpp"
 
 namespace GameCore::Lua {
@@ -175,44 +181,25 @@ int32_t IGameReligion::lFoundPantheonHash(lua_State * L) {
     xp2::unimplemented(0x2cbf0e0);
 }
 
-// XP2 pending 0x2cbf150
-int32_t IGameReligion::lAddBeliefHash(lua_State * L) {
-    /* XP2 assembly
-    0x2cbf150: push   rbp
-    0x2cbf151: push   r14
-    0x2cbf153: push   rbx
-    0x2cbf154: mov    rbx,rdi
-    0x2cbf157: mov    esi,0x1
-    0x2cbf15c: mov    edx,0x1
-    0x2cbf161: call   1fb8540 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameReligion, GameCore::Game::Religion>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cbf166: mov    r14,rax
-    0x2cbf169: mov    esi,0x2
-    0x2cbf16e: mov    rdi,rbx
-    0x2cbf171: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cbf176: mov    ebp,eax
-    0x2cbf178: mov    esi,0x3
-    0x2cbf17d: mov    rdi,rbx
-    0x2cbf180: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cbf185: mov    ebx,eax
-    0x2cbf187: call   1ea46f0 <GameCore::Definitions::GetBeliefDefinitions()@plt>
-    0x2cbf18c: mov    rdi,rax
-    0x2cbf18f: mov    esi,ebx
-    0x2cbf191: call   1ef16b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::Find(unsigned int) const@plt>
-    0x2cbf196: mov    rdi,rax
-    0x2cbf199: call   1eb8f60 <GameCore::Definition::Belief::GetCollectionIndex() const@plt>
-    0x2cbf19e: cmp    eax,0xffffffff
-    0x2cbf1a1: je     2cbf1af
-    0x2cbf1a3: mov    rdi,r14
-    0x2cbf1a6: mov    esi,ebp
-    0x2cbf1a8: mov    edx,eax
-    0x2cbf1aa: call   1fb8a78 <GameCore::Game::Religion::AddBelief(GameCore::PlayerTypes, GameCore::BeliefTypes)@plt>
-    0x2cbf1af: xor    eax,eax
-    0x2cbf1b1: pop    rbx
-    0x2cbf1b2: pop    r14
-    0x2cbf1b4: pop    rbp
-    0x2cbf1b5: ret
-    */
-    xp2::unimplemented(0x2cbf150);
+namespace {
+c6::religion::FoundingEffects& foundingEffects(lua_State* L) {
+    auto& grants = ScriptMapBindings::Get(L).map.world.build.game.grants;
+    auto* effects = dynamic_cast<c6::religion::FoundingEffects*>(&grants.faith_effects);
+    if (!effects) luaL_error(L, "Religion founding effects are unavailable.");
+    return *effects;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2cbf150
+int32_t IGameReligion::lAddBeliefHash(lua_State* L) {
+    auto* game = GetInstance(L, 1);
+    const int player = int(lua_tointeger(L, 2));
+    const auto key = std::uint32_t(lua_tointeger(L, 3));
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        return luaL_error(L, "Belief definitions are unavailable.");
+    const int belief = Definitions::GetBeliefDefinitions().FindIndex(key);
+    if (belief != -1) game->AddBelief(player, belief, foundingEffects(L));
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cbf1c0
@@ -298,14 +285,13 @@ int32_t IGameReligion::lFoundReligion(lua_State * L) {
     xp2::unimplemented(0x2cbf250);
 }
 
-// XP2 pending 0x2cbf260
-int32_t IGameReligion::lAddBelief(lua_State * L) {
-    /* XP2 assembly
-    0x2cbf260: mov    rsi,QWORD PTR [rip+0xe4b721]        # 3b0a988 <GameCore::Game::Religion::AddBelief(GameCore::PlayerTypes, GameCore::BeliefTypes)+0x10f4078>
-    0x2cbf267: xor    edx,edx
-    0x2cbf269: jmp    1ec6770 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>::BasicLuaMethod<GameCore::PlayerTypes, GameCore::BeliefTypes>(lua_State*, void (GameCore::Game::Religion::*)(GameCore::PlayerTypes, GameCore::BeliefTypes))@plt>
-    */
-    xp2::unimplemented(0x2cbf260);
+// Linux XP2 RVA 0x2cbf260
+int32_t IGameReligion::lAddBelief(lua_State* L) {
+    auto* game = GetInstance(L, 1);
+    const auto player = Args::toValue<PlayerTypes>(L, 2);
+    const auto belief = Args::toValue<BeliefTypes>(L, 3);
+    game->AddBelief(int(player), std::uint32_t(belief), foundingEffects(L));
+    return 0;
 }
 
 // XP2 pending 0x2cbf270

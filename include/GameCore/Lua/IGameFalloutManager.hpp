@@ -12,23 +12,14 @@ public:
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     virtual void PushMethods(lua_State * L, int t);
 protected:
-    // XP2 declaration 0x2cb17f0
     static int32_t lAddFallout(lua_State * L);
-    // XP2 declaration 0x2cb1860
     static int32_t lRemoveFallout(lua_State * L);
-    // XP2 declaration 0x2cb18b0
     static int32_t lGetFalloutTurnsRemaining(lua_State * L);
-    // XP2 declaration 0x2cb1920
     static int32_t lSetFalloutTurnsRemaining(lua_State * L);
-    // XP2 declaration 0x2cb1990
     static int32_t lGetFalloutPreventsWork(lua_State * L);
-    // XP2 declaration 0x2cb19f0
     static int32_t lSetFalloutPreventsWork(lua_State * L);
-    // XP2 declaration 0x2cb1a60
     static int32_t lHasFallout(lua_State * L);
-    // XP2 declaration 0x2cb1ac0
     static int32_t lGetFalloutDamageOverride(lua_State * L);
-    // XP2 declaration 0x2cb1af0
     static int32_t lSetFalloutDamageOverride(lua_State * L);
 public:
     IGameFalloutManager();

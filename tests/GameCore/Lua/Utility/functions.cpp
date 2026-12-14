@@ -7,7 +7,6 @@
 // XP2 test 0x2ce7ab0 CallAccumulator
 // XP2 test 0x2ce7b30 CallAccumulator
 // XP2 test 0x2ce7bb0 SendLuaEvent
-// XP2 test 0x2ce7c20 GetPlotIndex
 // XP2 test 0x2ce7c40 GetPlotInstance
 // XP2 test 0x2ce7c50 GetUnitInstance
 // XP2 test 0x2ce7d10 GetUnitID

@@ -1,0 +1,20 @@
+rva	implementation	test	status	limits	assembly
+0x2cb17f0	GameCore::Lua::IGameFalloutManager::lAddFallout	tests/c6/lua_global_rules.cpp exercise	implemented	Uses live Fallout state and signals. Plot setters read slot 3 before resolving plot arguments.	-
+0x2cb1860	GameCore::Lua::IGameFalloutManager::lRemoveFallout	tests/c6/lua_global_rules.cpp exercise	implemented	Uses live Fallout state and signals. Plot setters read slot 3 before resolving plot arguments.	-
+0x2cb18b0	GameCore::Lua::IGameFalloutManager::lGetFalloutTurnsRemaining	tests/c6/lua_global_rules.cpp exercise	implemented	Uses live Fallout state and signals. Plot setters read slot 3 before resolving plot arguments.	-
+0x2cb1920	GameCore::Lua::IGameFalloutManager::lSetFalloutTurnsRemaining	tests/c6/lua_global_rules.cpp exercise	implemented	Uses live Fallout state and signals. Plot setters read slot 3 before resolving plot arguments.	-
+0x2cb1990	GameCore::Lua::IGameFalloutManager::lGetFalloutPreventsWork	tests/c6/lua_global_rules.cpp exercise	implemented	Uses live Fallout state and signals. Plot setters read slot 3 before resolving plot arguments.	-
+0x2cb19f0	GameCore::Lua::IGameFalloutManager::lSetFalloutPreventsWork	tests/c6/lua_global_rules.cpp exercise	implemented	Uses live Fallout state and signals. Plot setters read slot 3 before resolving plot arguments.	-
+0x2cb1a60	GameCore::Lua::IGameFalloutManager::lHasFallout	tests/c6/lua_global_rules.cpp exercise	implemented	Uses live Fallout state and signals. Plot setters read slot 3 before resolving plot arguments.	-
+0x2cb1ac0	GameCore::Lua::IGameFalloutManager::lGetFalloutDamageOverride	tests/c6/lua_global_rules.cpp exercise	implemented	Uses live Fallout state and signals. Plot setters read slot 3 before resolving plot arguments.	-
+0x2cb1af0	GameCore::Lua::IGameFalloutManager::lSetFalloutDamageOverride	tests/c6/lua_global_rules.cpp exercise	implemented	Uses live Fallout state and signals. Plot setters read slot 3 before resolving plot arguments.	-
+0x2cb2b90	GameCore::Lua::IGame::lGetGreatPeople	tests/c6/lua_global_rules.cpp exercise	implemented	Uses the initialized game component registry. Missing components push nil.	-
+0x2cb2c20	GameCore::Lua::IGame::lGetFalloutManager	tests/c6/lua_global_rules.cpp exercise	implemented	Uses the initialized game component registry. Missing components push nil.	-
+0x2cb2d10	GameCore::Lua::IGame::lGetReligion	tests/c6/lua_global_rules.cpp exercise	implemented	Uses the initialized game component registry. Missing components push nil.	-
+0x2cbd770	GameCore::Lua::IGameGreatPeople::lGrantPerson	tests/c6/lua_global_rules.cpp exercise	implemented	Active definition collections and live grant roster required. Missing rows safely resolve to -1. Out-of-roster player IDs raise a host error. Slot 7 is read and discarded.	-
+0x2cbf150	GameCore::Lua::IGameReligion::lAddBeliefHash	tests/c6/lua_global_rules.cpp exercise	implemented	Requires active definitions and live founding effects. A missing definition resolves to -1 safely.	-
+0x2cbf260	GameCore::Lua::IGameReligion::lAddBelief	tests/c6/lua_global_rules.cpp exercise	implemented	MethodWrapper conversions followed by live starting-grant founding effects. Missing effects raise a host error.	-
+0x2cc90b0	GameCore::Lua::IMapPlot::GetPlotIndex	tests/c6/lua_global_rules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-
+0x2ce7c20	GameCore::Lua::Utility::GetPlotIndex	tests/c6/lua_global_rules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-
+0x2ceae40	GameCore::Lua::XP2::IGameFalloutManager::lGetReactorByIndex	tests/c6/lua_global_rules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-
+0x2ceb0b0	GameCore::Lua::XP2::IGameFalloutManager::lGetReactorCount	tests/c6/lua_global_rules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-

@@ -17,13 +17,11 @@ protected:
     static int32_t lGetComponentID(lua_State * L);
     // XP2 declaration 0x2cb2b60
     static int32_t lGetTradeManager(lua_State * L);
-    // XP2 declaration 0x2cb2b90
     static int32_t lGetGreatPeople(lua_State * L);
     // XP2 declaration 0x2cb2bc0
     static int32_t lGetQuestsManager(lua_State * L);
     // XP2 declaration 0x2cb2bf0
     static int32_t lGetBarbarianManager(lua_State * L);
-    // XP2 declaration 0x2cb2c20
     static int32_t lGetFalloutManager(lua_State * L);
     // XP2 declaration 0x2cb2c50
     static int32_t lGetHeroesManager(lua_State * L);
@@ -31,7 +29,6 @@ protected:
     static int32_t lGetRandNum(lua_State * L);
     // XP2 declaration 0x2cb2ce0
     static int32_t lGetPhaseName(lua_State * L);
-    // XP2 declaration 0x2cb2d10
     static int32_t lGetReligion(lua_State * L);
     // XP2 declaration 0x2cb2d40
     static int32_t lGetGameDiplomacy(lua_State * L);

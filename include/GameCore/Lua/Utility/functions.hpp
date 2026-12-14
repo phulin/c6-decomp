@@ -32,7 +32,6 @@ bool CallAccumulator(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, cons
 bool CallAccumulator(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, float & value);
 // XP2 declaration 0x2ce7bb0
 bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, xp2::Type<"GameCore::Interfaces::IScriptSystem1::EventTarget"> eTarget, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args);
-// XP2 declaration 0x2ce7c20
 bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 bool GetPlotLocation(lua_State * L, c6::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7c40

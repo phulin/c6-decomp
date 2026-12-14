@@ -1,3 +1,10 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/era.hpp"
+#include "GameCore/Definition/great_person_class.hpp"
+#include "GameCore/Definition/great_person_individual.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "c6/great_people/great_grants.hpp"
 #include "GameCore/Lua/IGameGreatPeople.hpp"
 
 namespace GameCore::Lua {
@@ -192,90 +199,24 @@ int32_t IGameGreatPeople::lCreatePerson(lua_State * L) {
     xp2::unimplemented(0x2cbd6e0);
 }
 
-// XP2 pending 0x2cbd770
-int32_t IGameGreatPeople::lGrantPerson(lua_State * L) {
-    /* XP2 assembly
-    0x2cbd770: push   rbp
-    0x2cbd771: push   r15
-    0x2cbd773: push   r14
-    0x2cbd775: push   r13
-    0x2cbd777: push   r12
-    0x2cbd779: push   rbx
-    0x2cbd77a: sub    rsp,0x28
-    0x2cbd77e: mov    rbx,rdi
-    0x2cbd781: mov    esi,0x1
-    0x2cbd786: mov    edx,0x1
-    0x2cbd78b: call   1f95310 <GameCore::Lua::ScopedInstance<GameCore::Lua::IGameGreatPeople, GameCore::Game::GreatPeople>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cbd790: mov    r14,rax
-    0x2cbd793: call   1f2fa30 <GameCore::Definitions::GetGreatPersonIndividualDefinitions()@plt>
-    0x2cbd798: mov    rbp,rax
-    0x2cbd79b: mov    esi,0x2
-    0x2cbd7a0: mov    rdi,rbx
-    0x2cbd7a3: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2cbd7a8: mov    rdi,rbp
-    0x2cbd7ab: mov    esi,eax
-    0x2cbd7ad: call   1f75080 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::Find(unsigned int) const@plt>
-    0x2cbd7b2: mov    rdi,rax
-    0x2cbd7b5: call   1e26a80 <GameCore::Definition::GreatPersonIndividual::GetCollectionIndex() const@plt>
-    0x2cbd7ba: mov    r15d,eax
-    0x2cbd7bd: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x2cbd7c2: mov    rbp,rax
-    0x2cbd7c5: mov    esi,0x3
-    0x2cbd7ca: mov    rdi,rbx
-    0x2cbd7cd: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2cbd7d2: mov    rdi,rbp
-    0x2cbd7d5: mov    esi,eax
-    0x2cbd7d7: call   1f60e30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::Find(unsigned int) const@plt>
-    0x2cbd7dc: mov    rdi,rax
-    0x2cbd7df: call   1e0b030 <GameCore::Definition::GreatPersonClass::GetCollectionIndex() const@plt>
-    0x2cbd7e4: mov    r12d,eax
-    0x2cbd7e7: call   1f0c300 <GameCore::Definitions::GetEraDefinitions()@plt>
-    0x2cbd7ec: mov    rbp,rax
-    0x2cbd7ef: mov    esi,0x4
-    0x2cbd7f4: mov    rdi,rbx
-    0x2cbd7f7: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2cbd7fc: mov    rdi,rbp
-    0x2cbd7ff: mov    esi,eax
-    0x2cbd801: call   1f08c60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::Find(unsigned int) const@plt>
-    0x2cbd806: mov    rdi,rax
-    0x2cbd809: call   1f83f90 <GameCore::Definition::Era::GetCollectionIndex() const@plt>
-    0x2cbd80e: mov    ebp,eax
-    0x2cbd810: mov    esi,0x5
-    0x2cbd815: mov    rdi,rbx
-    0x2cbd818: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cbd81d: lea    r13,[rsp+0x10]
-    0x2cbd822: mov    rdi,r13
-    0x2cbd825: mov    esi,r15d
-    0x2cbd828: mov    edx,r12d
-    0x2cbd82b: mov    ecx,ebp
-    0x2cbd82d: mov    r8d,eax
-    0x2cbd830: call   1eaab30 <GameCore::Game::GreatPeople::TimelineEntry::TimelineEntry(GameCore::GreatPersonIndividualTypes, GameCore::GreatPersonClassTypes, GameCore::EraTypes, int)@plt>
-    0x2cbd835: mov    esi,0x6
-    0x2cbd83a: mov    rdi,rbx
-    0x2cbd83d: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cbd842: mov    ebp,eax
-    0x2cbd844: mov    esi,0x7
-    0x2cbd849: mov    rdi,rbx
-    0x2cbd84c: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2cbd851: mov    rdi,rsp
-    0x2cbd854: call   1ee85a0 <GameCore::Game::GreatPeople::NewPersonInitializationParameters::NewPersonInitializationParameters()@plt>
-    0x2cbd859: mov    rcx,QWORD PTR [rsp]
-    0x2cbd85d: mov    r8d,DWORD PTR [rsp+0x8]
-    0x2cbd862: mov    rdi,r14
-    0x2cbd865: mov    rsi,r13
-    0x2cbd868: mov    edx,ebp
-    0x2cbd86a: call   1ecc810 <GameCore::Game::GreatPeople::GrantPerson(GameCore::Game::GreatPeople::TimelineEntry&, GameCore::PlayerTypes, GameCore::Game::GreatPeople::NewPersonInitializationParameters)@plt>
-    0x2cbd86f: xor    eax,eax
-    0x2cbd871: add    rsp,0x28
-    0x2cbd875: pop    rbx
-    0x2cbd876: pop    r12
-    0x2cbd878: pop    r13
-    0x2cbd87a: pop    r14
-    0x2cbd87c: pop    r15
-    0x2cbd87e: pop    rbp
-    0x2cbd87f: ret
-    */
-    xp2::unimplemented(0x2cbd770);
+// Linux XP2 RVA 0x2cbd770
+int32_t IGameGreatPeople::lGrantPerson(lua_State* L) {
+    auto* game = GetInstance(L, 1);
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        return luaL_error(L, "Great Person definitions are unavailable.");
+    const int person = Definitions::GetGreatPersonIndividualDefinitions().FindIndex(Utility::GetNumberOrHash(L, 2));
+    const int type = Definitions::GetGreatPersonClassDefinitions().FindIndex(Utility::GetNumberOrHash(L, 3));
+    const int era = Definitions::GetEraDefinitions().FindIndex(Utility::GetNumberOrHash(L, 4));
+    auto entry = c6::great_people::NewTimelineEntry(person, type, era, int(lua_tointeger(L, 5)));
+    const int player = int(lua_tointeger(L, 6));
+    (void)lua_toboolean(L, 7); // XP2 discards this before constructing default parameters.
+    if (entry.IsValid() && game->has_game) {
+        if (!game->grants) return luaL_error(L, "Great Person roster is unavailable.");
+        if (player < 0 || player >= std::ssize(game->grants->locations))
+            return luaL_error(L, "Great Person player is outside the roster.");
+    }
+    game->GrantPerson(entry, player, {});
+    return 0;
 }
 
 // XP2 pending 0x2cbd890

@@ -1780,96 +1780,28 @@ int32_t IMapPlot::lSetProperty(lua_State* L) {
     return 0;
 }
 
-// XP2 pending 0x2cc90b0
-bool IMapPlot::GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
-    /* XP2 assembly
-    0x2cc90b0: push   rbp
-    0x2cc90b1: push   r15
-    0x2cc90b3: push   r14
-    0x2cc90b5: push   r13
-    0x2cc90b7: push   r12
-    0x2cc90b9: push   rbx
-    0x2cc90ba: push   rax
-    0x2cc90bb: mov    r14,r8
-    0x2cc90be: mov    ebp,ecx
-    0x2cc90c0: mov    r12d,edx
-    0x2cc90c3: mov    r15,rsi
-    0x2cc90c6: mov    r13,rdi
-    0x2cc90c9: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cc90ce: mov    ebx,0x1
-    0x2cc90d3: sub    ebx,r12d
-    0x2cc90d6: sub    ebx,ebp
-    0x2cc90d8: add    ebx,eax
-    0x2cc90da: test   ebx,ebx
-    0x2cc90dc: jle    2cc915a
-    0x2cc90de: lea    rdx,[rip+0x23b61b]        # 2f04700 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x1c0>
-    0x2cc90e5: mov    rdi,r13
-    0x2cc90e8: mov    esi,r12d
-    0x2cc90eb: call   1eba530 <GameCore::Lua::CheckScopedInstanceType(lua_State*, int, char const*)@plt>
-    0x2cc90f0: test   al,al
-    0x2cc90f2: je     2cc9113
-    0x2cc90f4: mov    edx,0x1
-    0x2cc90f9: mov    rdi,r13
-    0x2cc90fc: mov    esi,r12d
-    0x2cc90ff: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc9104: test   rax,rax
-    0x2cc9107: je     2cc9166
-    0x2cc9109: mov    rdi,rax
-    0x2cc910c: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2cc9111: jmp    2cc916b
-    0x2cc9113: cmp    ebx,0x1
-    0x2cc9116: je     2cc9177
-    0x2cc9118: cmp    ebx,0x2
-    0x2cc911b: jne    2cc915a
-    0x2cc911d: mov    rdi,r13
-    0x2cc9120: mov    esi,r12d
-    0x2cc9123: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc9128: mov    ebp,eax
-    0x2cc912a: lea    esi,[r12+0x1]
-    0x2cc912f: mov    rdi,r13
-    0x2cc9132: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc9137: mov    ebx,eax
-    0x2cc9139: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc913e: mov    rdi,rax
-    0x2cc9141: mov    esi,ebp
-    0x2cc9143: mov    edx,ebx
-    0x2cc9145: call   1e19620 <GameCore::Map::IInstance::GetPlotIndex(int, int) const@plt>
-    0x2cc914a: mov    DWORD PTR [r15],eax
-    0x2cc914d: mov    al,0x1
-    0x2cc914f: test   r14,r14
-    0x2cc9152: je     2cc9193
-    0x2cc9154: add    r12d,0x2
-    0x2cc9158: jmp    2cc9190
-    0x2cc915a: test   r14,r14
-    0x2cc915d: je     2cc9162
-    0x2cc915f: mov    DWORD PTR [r14],r12d
-    0x2cc9162: xor    eax,eax
-    0x2cc9164: jmp    2cc9193
-    0x2cc9166: mov    eax,0xffffffff
-    0x2cc916b: mov    DWORD PTR [r15],eax
-    0x2cc916e: mov    al,0x1
-    0x2cc9170: test   r14,r14
-    0x2cc9173: jne    2cc9190
-    0x2cc9175: jmp    2cc9193
-    0x2cc9177: mov    rdi,r13
-    0x2cc917a: mov    esi,r12d
-    0x2cc917d: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc9182: mov    DWORD PTR [r15],eax
-    0x2cc9185: mov    al,0x1
-    0x2cc9187: test   r14,r14
-    0x2cc918a: je     2cc9193
-    0x2cc918c: add    r12d,0x1
-    0x2cc9190: mov    DWORD PTR [r14],r12d
-    0x2cc9193: add    rsp,0x8
-    0x2cc9197: pop    rbx
-    0x2cc9198: pop    r12
-    0x2cc919a: pop    r13
-    0x2cc919c: pop    r14
-    0x2cc919e: pop    r15
-    0x2cc91a0: pop    rbp
-    0x2cc91a1: ret
-    */
-    xp2::unimplemented(0x2cc90b0);
+// Linux XP2 RVA 0x2cc90b0
+bool IMapPlot::GetPlotIndex(lua_State* L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+    const int count = lua_gettop(L) + 1 - iParamIndex - iExtraParameters;
+    int next = iParamIndex;
+    if (count > 0 && CheckScopedInstanceType(L, iParamIndex, GetTypeName())) {
+        auto* view = GetInstance(L, iParamIndex);
+        *piPlotIndex = view ? view->plot.index : -1;
+        // The scoped plot branch leaves the next argument at the original index.
+    } else if (count == 1) {
+        *piPlotIndex = int(lua_tointeger(L, iParamIndex));
+        ++next;
+    } else if (count == 2) {
+        const int x = int(lua_tointeger(L, iParamIndex));
+        const int y = int(lua_tointeger(L, iParamIndex + 1));
+        *piPlotIndex = ScriptMapBindings::Get(L).map.world.grid.GetPlotIndex(x, y);
+        next += 2;
+    } else {
+        if (piNextParamIndex) *piNextParamIndex = next;
+        return false;
+    }
+    if (piNextParamIndex) *piNextParamIndex = next;
+    return true;
 }
 
 // XP2 pending 0x2cc92b0

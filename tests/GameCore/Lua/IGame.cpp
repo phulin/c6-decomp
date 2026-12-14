@@ -2,14 +2,11 @@
 
 // XP2 test 0x2cb2b20 IGame::lGetComponentID
 // XP2 test 0x2cb2b60 IGame::lGetTradeManager
-// XP2 test 0x2cb2b90 IGame::lGetGreatPeople
 // XP2 test 0x2cb2bc0 IGame::lGetQuestsManager
 // XP2 test 0x2cb2bf0 IGame::lGetBarbarianManager
-// XP2 test 0x2cb2c20 IGame::lGetFalloutManager
 // XP2 test 0x2cb2c50 IGame::lGetHeroesManager
 // XP2 test 0x2cb2c80 IGame::lGetRandNum
 // XP2 test 0x2cb2ce0 IGame::lGetPhaseName
-// XP2 test 0x2cb2d10 IGame::lGetReligion
 // XP2 test 0x2cb2d40 IGame::lGetGameDiplomacy
 // XP2 test 0x2cb2d70 IGame::lRetirePlayer
 // XP2 test 0x2cb2dc0 IGame::lIsVictoryEnabled
