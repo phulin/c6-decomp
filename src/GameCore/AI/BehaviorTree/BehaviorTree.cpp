@@ -2104,6 +2104,7 @@ void BehaviorTree::InitializeUpdateFunctions() {
         return ContractManagerDecorator::ParentUpdate(current, child, index, data, decision);
     };
     slot(NT_OPERATION_ATTACK).leaf = OperationAttackTarget::Update;
+    slot(NT_OPERATION_ATTACK).execute = OperationAttackTarget::Execute;
     slot(NT_CITY_THREATENED).decision = IsCityThreatenedNode::Update;
     slot(NT_DECODE_TRIGGER).decision = DecodeTriggerNode::Update;
     slot(NT_CONCURRENT).selector = ConcurrentNode::Update;

@@ -1,3 +1,4 @@
+#include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
@@ -1116,6 +1117,59 @@ void operation_units(bool nearby) {
     game.commands = nullptr;
     owner.tactical_ai = nullptr;
     owner.external_targets = nullptr;
+}
+
+void camp_ranged(bool canFire) {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    Fixture f;
+    f.game.operations = &f.registry;
+    f.game.grants = &f.grants;
+    f.config.slots[0].status = 1;
+    f.config.slots[0].level = Religion::minor_level;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player acting{transfers, 0};
+    CityTransfer::Roster roster{acting};
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.game = &f.game;
+    owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Military military;
+    AI::Control::Manager control;
+    owner.military_ai = &military;
+    owner.ai_control = &control;
+    BT::Manager manager;
+    manager.Initialize(&owner);
+    owner.behavior_trees = &manager;
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& op = military.install(0x10003, owner);
+    tree.AssignOperation(&op);
+    auto& team = op.m_teams.emplace_back();
+    team.SetTargetPoint(to);
+    team.m_teamMembers = {archer};
+    auto& a = f.a;
+    a.context.player_human = a.context.unit_human = false;
+    a.move.attacks_remaining = canFire ? 1 : 0;
+    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& unit) -> auto& {
+        check(&unit == &a.unit, "camp attack actor");
+        return a.manager;
+    }, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.formation = &formations;
+    f.game.commands = &commands;
+    BT::OperationAttackTarget::Execute(tree.m_definitions[0].Data, tree, manager, owner);
+    check(std::ranges::count(f.events, ops::Event{ops::EventType::inserted, 0, f.request.runtime_id}) == 1,
+          "occupied camp submits one ranged order even with no attacks left");
+    check(a.unit.HasProcessedTurn() && !a.move.CanMove() && a.unit.GetLocation() == from &&
+          !a.move.attacks_remaining && a.unit.operations.queue.empty(), "shot attempts always finish moves");
+    check(f.d.unit.health.damage == (canFire ? 29 : 0) && f.gameplay.calls == (canFire ? 602u : 601u) &&
+          f.gameplay.seed == (canFire ? 0x0b018ff3u : 0xb3d48262u),
+          "only the legal ranged attack damages the guard and consumes a gameplay draw");
+    f.game.commands = nullptr;
 }
 
 void operation_siege() {
@@ -2790,6 +2844,8 @@ int main() {
             operation_units(false);
             operation_district();
             operation_siege();
+            camp_ranged(false);
+            camp_ranged(true);
             GameCore::Context::Globals::ms_pkCurrentContext = previous;
         }
         update();

@@ -1,3 +1,9 @@
+#include "BehaviorTreeGame.hpp"
+#include "CampAttackRules.hpp"
+#include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
+#include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/AI/BehaviorTree/OperationPillageCityNode.hpp"
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
@@ -717,6 +723,143 @@ void operationMoveNode() {
     roster.manager.SetProcessedTurn(id, false);
     execute();
     check(!unit.HasProcessedTurn(), "exhausted member skipped");
+    unit.SetAiPlanner(nullptr);
+}
+
+void campOrders(bool disperse, bool active = true) {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.game.allocation = {0};
+    f.processor.players[0].valid = f.processor.players[0].alive = true;
+    auto& slot = f.config.slots[0];
+    slot.status = 1;
+    slot.level = Religion::minor_level;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Military military;
+    AI::Control::Manager control;
+    control.initialized = true;
+    player.ai_control = &control;
+    player.military_ai = &military;
+    BT::Manager manager;
+    manager.grants = &f.grants;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+
+    auto actor = f.add(0);
+    auto& unit = actor.unit;
+    const auto origin = unit.GetLocation();
+    const auto* site = disperse ? f.p : f.map.GetPlot(origin.x + 2, origin.y);
+    const auto target = site->location;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, actor.operations.formation->formation, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    AI::Targets targets;
+    GameCore::Definition::TargetTypeCollection types;
+    auto camp = std::make_unique<GameCore::Definition::TargetType>();
+    camp->SetTargetType("TARGET_BARBARIAN_CAMP");
+    camp->SetCollectionIndex(0);
+    types.push_back(std::move(camp));
+    targets.targetTypes = &types;
+    player.external_targets = &targets;
+    AI::InfluenceMap influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    player.influence_map = &influence;
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, targets, 2);
+    if (!disperse) planner.AddReachablePosition({origin.x + 1, origin.y}, origin, 1, Q8{1}, false);
+    unit.SetAiPlanner(&planner);
+    MovementOrders orders{f, actor, rules, influence};
+    orders.movement.test_attack = [&](const auto& m, PlotCoord at) { return rules.IsEnemyAt(m.unit, at); };
+    f.game.operations = &orders.registry;
+    ImprovementEntry::Rules entry{f.builder, rules.relations, f};
+    entry.stats[0] = &f.stats;
+    f.grants.entry = &entry;
+    f.defs.improvements = {{0x7000}, {0x7001}};
+    f.builder.definitions.resize(2);
+    auto& improvement = f.builder.definitions[1];
+    improvement.camp = true;
+    improvement.remove_on_entry = !disperse;
+    improvement.dispersal_gold = 10;
+    f.yields.plots.at(site->index).improvement = f.cities.plots.at(site->index).improvement = 1;
+    GameCore::Barbarian::ClansManager clans;
+    GameCore::Barbarian::Manager barbarians;
+    if (disperse) barbarians.clans = &clans;
+    ClanOperations clanRules{barbarians, f.builder};
+    ClanDispersal action{clanRules, entry};
+    f.commands.clans = &action;
+    f.commands.RegisterDisperseClan();
+    manager.barbarians = &barbarians;
+
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    targets.EditKnowledgeBase().m_barbarians.emplace_back(GameCore::Map::Plot::Instance{terrain, *site});
+    auto* tree = manager.CreateBehaviorTree("Simple Operation Attack", "Attack Barb Camp", nullptr, nullptr);
+    check(tree && tree->m_numNodes == 22 && tree->m_definitions[21].NodeType == BT::NODE_TYPE::NT_OPERATION_ATTACK,
+          "SQL camp attack leaf");
+    auto& op = military.install(0x10003, player);
+    op.m_target.TargetType = AI::AiTargetType{0};
+    op.m_target.Location = target;
+    auto& team = op.m_teams.emplace_back();
+    team.m_teamMembers = {UINT32_MAX, unit.GetID()};
+    tree->AssignOperation(&op);
+    tree->AddToAiControl(player, AI::Control::ControlPriority{3});
+    NpcUnit controlled{.controller = tree->GetControlId(), .record = &unit};
+    control.units.push_back(&controlled);
+    auto& node = tree->m_definitions[21];
+    auto execute = [&] { BT::OperationAttackTarget::Execute(node.Data, *tree, manager, player); };
+    team.SetTargetPoint(PlotCoord::Default());
+    execute();
+    team.SetTargetPoint(target);
+    slot.status = 3;
+    execute();
+    slot.status = 1;
+    slot.level = Initialization::major;
+    execute();
+    slot.level = Religion::minor_level;
+    check(!unit.HasProcessedTurn() && unit.GetLocation() == origin && !f.stats.GetBarbarianCampsCleared(),
+          "invalid team target, human and external major leave camp untouched");
+
+    f.processor.players[0].active = active;
+    tree->m_actionStates[21] = tree->UpdateNode(21, player, node, tree->m_decisionStates[21]);
+    check(tree->m_actionStates[21] == BT_RUNNING, "known camp and controlled unit run the attack");
+    tree->DoGameCoreActions(tree->m_requestPriority);
+    check(unit.GetLocation() == target && actor.operations.formation->formation.location == target &&
+          f.grants.occupants.GetUnitCount(target, 0) == 1 && unit.HasProcessedTurn() &&
+          !actor.operations.unit.CanMove() && unit.operations.queue.empty(), "live camp order and movement exhaustion");
+    const auto moveCount = std::ranges::count_if(f.events, [&](const auto& e) {
+        return e.first == unit.GetID() && e.second.type == ops::EventType::inserted &&
+               e.second.first == actor.operations.context.move_to_id;
+    });
+    check(moveCount == (disperse ? !active : 2),
+          "approach then enter, or finish after the rejected clan command with a same-plot move");
+    check(f.yields.plots.at(site->index).improvement == (active ? -1 : 1) &&
+          f.stats.GetBarbarianCampsCleared() == int(active) &&
+          f.player.treasury.GetGoldBalance() == (disperse ? 0 : 10 * 256) &&
+          !f.gameplay.calls && f.gameplay.seed == 123, "entry pays gold, clan command disperses without gold or RNG");
+    if (!disperse) check(!f.grants.occupants.GetUnitCount(origin, 0), "entry vacates the origin");
+    roster.manager.SetProcessedTurn(unit.GetID(), false);
+    execute();
+    check(!unit.HasProcessedTurn() && !f.gameplay.calls, "exhausted units skipped on every pass");
+    manager.DestroyTree(tree->GetTreeId(), UINT32_MAX);
     unit.SetAiPlanner(nullptr);
 }
 
@@ -2835,6 +2978,17 @@ int main() {
     merge_corps();
     merge_army();
     promotionMoves(definitions);
+    {
+        std::optional<Test::CampAttackRules> rows;
+        Test::BehaviorTreeGame game(&definitions.global_ai);
+        definitions.global_ai.Initialize();
+        rows.emplace();
+        GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions();
+        GameCore::AI::BehaviorTree::Factory::Edit().Initialize();
+        campOrders(false);
+        campOrders(true, false);
+        campOrders(true);
+    }
 }
 
 // XP2 test 0x2d51f40 SingleUnit::toString
