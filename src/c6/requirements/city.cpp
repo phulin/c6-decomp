@@ -334,7 +334,9 @@ State CityHasDistrict::Test() {
     const auto* city = Subject();
     if (!city || !city->zoning || !queries_.district_rules) return NotMet;
     const auto& rules = *queries_.district_rules;
-    for (const auto* district : city->zoning->districts) {
+    const auto count = city->zoning->size();
+    for (std::uint32_t i = 0; i < count; ++i) {
+        const auto* district = city->zoning->GetDistrictByIndex(i);
         if (!rules.IsActive(district) || !rules.DistrictsMatch(district, type_, exact_)) continue;
         if (!functioning_ || rules.IsFunctioning(district)) return Met;
     }

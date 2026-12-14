@@ -12,7 +12,7 @@ rva	implementation	test	status	limits
 0x29d0240	c6::great_people::GreatPeople::PatronizePerson	tests/c6/great_people/great_grants.cpp patronage	implemented	Representable Q8 costs and initialized roster
 0x29d04c0	c6::great_people::GreatPeople::AwardFreePersonByClass	tests/c6/great_people/great_grants.cpp grant	implemented	-
 0x29d0570	c6::great_people::GreatPeople::AddGuarantee	tests/c6/great_people/great_grants.cpp guarantees	implemented	-
-0x29d0a00	c6::great_people::GreatPeople::GetBestSpawnLocation	tests/c6/great_people/great_grants.cpp spawn	implemented	Ordered city and district views, plot masks, resolved class references and capital
+0x29d0a00	c6::great_people::GreatPeople::GetBestSpawnLocation	tests/c6/great_people/great_grants.cpp spawn	implemented	Sea spawns use live player slot order, district plots and borrowed movement masks. Placement resolves cities when bound, otherwise the supplied city views resolve owner and ID. Land uses ordered city views and capital.
 0x29d2040	c6::great_people::GreatPeople::HasPassiveEffect	tests/c6/great_people/great_grants.cpp component	implemented	Resolved birth modifier query
 0x29d3b60	c6::great_people::NewPersonInitializationParameters::NewPersonInitializationParameters	tests/c6/great_people/great_grants.cpp grant	implemented	-
 0x2b128b0	c6::great_people::GreatPeoplePoints::GetPatronageDiscountPercent	tests/c6/great_people/great_grants.cpp patronage	implemented	-

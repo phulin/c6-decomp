@@ -1264,6 +1264,36 @@ void CheckDistrictIteration() {
           "type filter precedes predicate and ordinal");
     Check(!f.work.EditNext(accept, UINT32_MAX) && !f.work.EditNext(1, accept, 1),
           "exhausted editable district searches");
+    seen.clear();
+    Check(f.work.size() == 5 && f.work.GetNext(accept, 1) == &f.instance &&
+          seen == decltype(seen){&a, &c, &f.instance} && !f.work.GetNext(accept, UINT32_MAX),
+          "read-only search counts accepted districts and never passes null to the predicate");
+    Check(f.work.EditNext(0, 0) == &c && f.work.EditNext(0, 2) == &b &&
+          !f.work.EditNext(0, 3) && !f.work.EditNext(123, 0), "editable lookup uses exact type, not hash");
+    const auto contaminated = f.work.GetMatchContaminated();
+    const auto occupied = f.work.GetMatchOccupiedByEnemy();
+    f.work.fallout_turns = [](int plot) { return plot == 505 ? 1 : 0; };
+    f.work.occupied_by_enemy = [](int plot, bool military) { return military && plot == 506; };
+    Check(!contaminated(nullptr) && !occupied(nullptr) && f.work.GetNext(contaminated, 0) == &b &&
+          f.work.GetNext(occupied, 0) == &c && !f.work.GetNext(occupied, 1),
+          "predicates read current plot hazards even for repeated district types");
+
+    auto& owner = f.player;
+    const auto& view = owner;
+    Check(owner.Begin() == owner.End() && view.begin() == view.end() &&
+          owner.FindCityConstructing(0) == UINT32_MAX, "empty district roster");
+    c.SetCityID(0x80000001);
+    b.SetCityID(77);
+    f.state.complete = true;
+    Check(owner.AddAt(0x10009, b) && owner.AddAt(0x70003, c) && owner.AddAt(1, a) &&
+          owner.AddAt(2, f.instance), "populate noncontiguous player slots");
+    Check(owner.Begin()->second == &a && std::prev(owner.End())->second == &b &&
+          view.begin()->second == &a && std::prev(view.end())->second == &b &&
+          owner.FindCityConstructing(0) == 0x80000001 && owner.FindCityConstructing(123) == UINT32_MAX,
+          "first incomplete exact type in slot order preserves unsigned city ID");
+    skipped.complete = true;
+    Check(owner.FindCityConstructing(0) == 77 && owner.Remove(b.id) &&
+          owner.FindCityConstructing(0) == UINT32_MAX, "completion and removal update construction search");
 }
 
 void CheckTagConstruction() {
@@ -3744,14 +3774,9 @@ int main() {
 // XP2 test 0x2865260 Buildings::RestoreVisibility
 // XP2 test 0x28682c0 Buildings::toString
 
-// XP2 test 0x2429840 Districts::size
 // XP2 test 0x2884c70 Districts::Districts
 // XP2 test 0x2884cb0 Districts::~Districts
 // XP2 test 0x2885490 Districts::toString
-// XP2 test 0x28864a0 Districts::GetNext
-// XP2 test 0x28868f0 Districts::EditNext
-// XP2 test 0x28869f0 Districts::GetMatchContaminated
-// XP2 test 0x2886a20 Districts::GetMatchOccupiedByEnemy
 // XP2 test 0x28b0180 Districts::operator=
 
 // XP2 test 0x28215f0 BaseHandler::Start
@@ -3761,13 +3786,8 @@ int main() {
 
 // XP2 test 0x2824260 Operation::toString
 
-// XP2 test 0x20a11b0 Districts::begin
-// XP2 test 0x20a11c0 Districts::end
 // XP2 test 0x2ae08f0 Districts::~Districts
 // XP2 test 0x2ae1960 Districts::GetDistrictCreationYield
 // XP2 test 0x2ae21f0 Districts::toString
-// XP2 test 0x2ae2460 Districts::FindCityConstructing
-// XP2 test 0x2c8f590 Districts::Begin
-// XP2 test 0x2c8f5d0 Districts::End
 
 // XP2 test 0x290dfa0 Repository::~Repository

@@ -13,15 +13,9 @@ struct SpawnCity {
     const plot_yield::CityState& plots;
 };
 
-struct SpawnDistrict {
-    const DistrictWork& district;
-    const City* city;
-    const movement::Plot* plot;
-};
-
 struct SpawnLocations {
     std::vector<SpawnCity> cities{};
-    std::vector<SpawnDistrict> districts{};
+    std::vector<const movement::Plot*> plots{}; // Domain masks by map plot index.
 };
 
 // Borrow the shared unit and era managers. City and district lists have

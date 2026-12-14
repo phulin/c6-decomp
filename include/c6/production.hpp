@@ -980,6 +980,11 @@ struct PlayerDistrictProduction {
     [[nodiscard]] std::int32_t GetSpecificDistrictGrantEnvoys(std::int32_t type) const;
 
     [[nodiscard]] const List& GetList() const;
+    [[nodiscard]] List::const_iterator begin() const;
+    [[nodiscard]] List::const_iterator end() const;
+    [[nodiscard]] List::iterator Begin();
+    [[nodiscard]] List::iterator End();
+    [[nodiscard]] std::uint32_t FindCityConstructing(std::int32_t type);
     [[nodiscard]] List::const_iterator Begin() const;
     [[nodiscard]] List::const_iterator End() const;
     [[nodiscard]] std::uint32_t GetCount() const;
@@ -1018,12 +1023,6 @@ struct PlayerDistrictProduction {
     [[nodiscard]] std::int32_t GetDistrictCreationUnit(std::int32_t index) const;
 
 public:
-    // XP2 declaration 0x20a11b0
-    // DWARF: RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator begin() const;
-    ::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator"> begin() const;
-    // XP2 declaration 0x20a11c0
-    // DWARF: RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator end() const;
-    ::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator"> end() const;
     // XP2 declaration 0x2ae08f0
     void Destruct();
     // XP2 declaration 0x2ae1960
@@ -1031,14 +1030,6 @@ public:
     // XP2 declaration 0x2ae21f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2ae2460
-    GameCore::IDType FindCityConstructing(GameCore::DistrictTypes eDistrict);
-    // XP2 declaration 0x2c8f590
-    // DWARF: RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator Begin();
-    ::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator"> Begin(::xp2::Specialization<"mutable">);
-    // XP2 declaration 0x2c8f5d0
-    // DWARF: RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator End();
-    ::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator"> End(::xp2::Specialization<"mutable">);
 };
 
 // Shares complete and pillaged flags with plot and city yield calculation.
@@ -1159,6 +1150,14 @@ struct DistrictProduction {
     [[nodiscard]] DistrictWork* EditNext(Match, std::uint32_t ordinal);
     [[nodiscard]] DistrictWork* EditNext(std::int32_t type, Match, std::uint32_t ordinal);
     [[nodiscard]] bool IsComplete(const DistrictWork*) const;
+    [[nodiscard]] std::uint32_t size() const;
+    [[nodiscard]] const DistrictWork* GetDistrictByIndex(std::uint32_t index) const;
+    [[nodiscard]] DistrictWork* EditDistrictByIndex(std::uint32_t index);
+    [[nodiscard]] Match GetMatchContaminated() const;
+    [[nodiscard]] Match GetMatchOccupiedByEnemy() const;
+    [[nodiscard]] const DistrictWork* GetNext(std::int32_t type, std::uint32_t ordinal) const;
+    [[nodiscard]] const DistrictWork* GetNext(Match match, std::uint32_t ordinal) const;
+    [[nodiscard]] DistrictWork* EditNext(std::int32_t type, std::uint32_t ordinal);
     [[nodiscard]] Match GetMatchPillaged() const;
     [[nodiscard]] const DistrictWork* GetNext(std::int32_t type, Match, std::uint32_t ordinal) const;
     void ChangeExtraDistricts(std::int32_t delta);
@@ -1191,8 +1190,6 @@ struct DistrictProduction {
         std::int32_t transfer, CityBuildQueue& queue);
 
 public:
-    // XP2 declaration 0x2429840
-    unsigned int size() const;
     // XP2 declaration 0x2884c70
     static void Construct();
     // XP2 declaration 0x2884cb0
@@ -1200,18 +1197,6 @@ public:
     // XP2 declaration 0x2885490
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x28864a0
-    // DWARF: const GameCore::District::Instance * GetNext(GameCore::City::Districts::MatchNextFunction kFunc, uint uiWantIndex) const;
-    const GameCore::District::Instance * GetNext(::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> kFunc, unsigned int uiWantIndex) const;
-    [[nodiscard]] const DistrictWork* GetNext(std::int32_t type, std::uint32_t ordinal) const;
-    // XP2 declaration 0x28868f0
-    GameCore::District::Instance * EditNext(GameCore::DistrictTypes eDistrictType, unsigned int uiWantIndex);
-    // XP2 declaration 0x28869f0
-    // DWARF: GameCore::City::Districts::MatchNextFunction GetMatchContaminated() const;
-    ::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> GetMatchContaminated() const;
-    // XP2 declaration 0x2886a20
-    // DWARF: GameCore::City::Districts::MatchNextFunction GetMatchOccupiedByEnemy() const;
-    ::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> GetMatchOccupiedByEnemy() const;
     // XP2 declaration 0x28b0180
     GameCore::City::Districts & Assign(GameCore::City::Districts && other);
 };

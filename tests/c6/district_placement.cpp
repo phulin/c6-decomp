@@ -307,6 +307,10 @@ void public_admission() {
     py::DistrictState first{1,true}, broken{1,true,true}, other{2,true,true};
     DistrictWork a{first,plot+1}, b{broken,plot}, c{broken,plot+2}, d{other,plot+3};
     work.districts = {&a, nullptr, &d, &b, &c};
+    for (auto* district : work.districts) {
+        if (district) check(f.player.Add(*district), "register city district");
+        f.city.districts.ids.push_back(district ? district->GetID() : UINT32_MAX);
+    }
     const auto pillaged = work.GetMatchPillaged();
     check(!pillaged(nullptr) && !pillaged(&a) && pillaged(&b) &&
           work.GetNext(1, pillaged, 0) == &b && work.GetNext(1, pillaged, 1) == &c &&
@@ -611,6 +615,15 @@ void city_roster() {
     check(!roster.GetDistrictByIndex(0) && !roster.EditDistrictByIndex(0) &&
           roster.EditDistrict(0x71d9cd60) == a && !roster.EditDistrict(-1) && !roster.EditDistrict(3),
           "type edit skips unresolved references and resolves hashes");
+    const auto every = [](const DistrictWork*) { return true; };
+    check(f.districts.size() == 3 && f.districts.GetNext(every, 0) == a &&
+          f.districts.EditNext(2, 0) == b && f.player.FindCityConstructing(2) == f.city.key.id &&
+          f.player.FindCityConstructing(1) == UINT32_MAX, "live city ID order skips holes");
+    roster.ids[0] = 0xabcd0001;
+    check(f.districts.GetNext(every, 0) == b && f.districts.EditNext(2, 1) == b &&
+          f.districts.GetNext(2, every, 1) == b && f.districts.EditNext(every, 1) == a &&
+          f.districts.GetNext(2, 0) == b, "resolve current player slot for each city ID");
+    roster.ids[0] = 0x20003;
     roster.RemoveDistrict(3);
     roster.RemoveDistrict(nullptr);
     f.sites.DestroyDistrict(f.p->location);

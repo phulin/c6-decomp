@@ -872,6 +872,96 @@ bool PlayerDistrictProduction::IsCityProductionBanned(std::int32_t district) con
     return std::ranges::find(banned_districts, district) != banned_districts.end();
 }
 
+// Linux XP2 RVA 0x20a11b0
+PlayerDistrictProduction::List::const_iterator PlayerDistrictProduction::begin() const {
+    return districts.begin();
+}
+
+// Linux XP2 RVA 0x20a11c0
+PlayerDistrictProduction::List::const_iterator PlayerDistrictProduction::end() const {
+    return districts.end();
+}
+
+// Linux XP2 RVA 0x2c8f590
+PlayerDistrictProduction::List::iterator PlayerDistrictProduction::Begin() {
+    return districts.begin();
+}
+
+// Linux XP2 RVA 0x2c8f5d0
+PlayerDistrictProduction::List::iterator PlayerDistrictProduction::End() {
+    return districts.end();
+}
+
+// Linux XP2 RVA 0x2ae2460
+std::uint32_t PlayerDistrictProduction::FindCityConstructing(std::int32_t type) {
+    for (const auto& [id, district] : districts) {
+        if (district && district->GetType() == type && !district->IsComplete()) return district->GetCityID();
+    }
+    return UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2429840
+std::uint32_t DistrictProduction::size() const {
+    return static_cast<std::uint32_t>(sites ? sites->city.GetDistricts().GetList().size() : districts.size());
+}
+
+// Bound cities resolve each ID against the live player slots. Isolated
+// production contexts supply the district pointers in city order.
+const DistrictWork* DistrictProduction::GetDistrictByIndex(std::uint32_t index) const {
+    if (sites) return sites->city.GetDistricts().GetDistrictByIndex(index);
+    return index < districts.size() ? districts[index] : nullptr;
+}
+
+DistrictWork* DistrictProduction::EditDistrictByIndex(std::uint32_t index) {
+    if (sites) return sites->city.districts.EditDistrictByIndex(index);
+    return index < districts.size() ? districts[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x28869f0
+DistrictProduction::Match DistrictProduction::GetMatchContaminated() const {
+    // Linux XP2 RVA 0x2886c50
+    return [this](const DistrictWork* district) { return IsContaminated(district); };
+}
+
+// Linux XP2 RVA 0x2886a20
+DistrictProduction::Match DistrictProduction::GetMatchOccupiedByEnemy() const {
+    // Linux XP2 RVA 0x2886d30
+    return [this](const DistrictWork* district) { return IsOccupiedByEnemy(district); };
+}
+
+// Linux XP2 RVA 0x2886660
+const DistrictWork* DistrictProduction::GetNext(std::int32_t type, std::uint32_t ordinal) const {
+    for (std::uint32_t i = 0; i < size(); ++i) {
+        const auto* district = GetDistrictByIndex(i);
+        if (!district || district->GetType() != type) continue;
+        if (ordinal == 0) return district;
+        --ordinal;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x28864a0
+const DistrictWork* DistrictProduction::GetNext(Match match, std::uint32_t ordinal) const {
+    for (std::uint32_t i = 0; i < size(); ++i) {
+        const auto* district = GetDistrictByIndex(i);
+        if (!district || !match(district)) continue;
+        if (ordinal == 0) return district;
+        --ordinal;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x28868f0
+DistrictWork* DistrictProduction::EditNext(std::int32_t type, std::uint32_t ordinal) {
+    for (std::uint32_t i = 0; i < size(); ++i) {
+        auto* district = EditDistrictByIndex(i);
+        if (!district || district->GetType() != type) continue;
+        if (ordinal == 0) return district;
+        --ordinal;
+    }
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x28869c0
 DistrictProduction::Match DistrictProduction::GetMatchPillaged() const {
     // Linux XP2 RVA 0x2886b70
@@ -880,7 +970,8 @@ DistrictProduction::Match DistrictProduction::GetMatchPillaged() const {
 
 // Linux XP2 RVA 0x2886730
 DistrictWork* DistrictProduction::EditNext(Match match, std::uint32_t ordinal) {
-    for (auto* district : districts) {
+    for (std::uint32_t i = 0; i < size(); ++i) {
+        auto* district = EditDistrictByIndex(i);
         if (!district || !match(district)) continue;
         if (ordinal == 0) return district;
         --ordinal;
@@ -897,7 +988,8 @@ DistrictWork* DistrictProduction::EditNext(std::int32_t type, Match match, std::
 
 // Linux XP2 RVA 0x2886570
 const DistrictWork* DistrictProduction::GetNext(std::int32_t type, Match match, std::uint32_t ordinal) const {
-    for (const auto* district : districts) {
+    for (std::uint32_t i = 0; i < size(); ++i) {
+        const auto* district = GetDistrictByIndex(i);
         if (!district || district->GetType() != type || !match(district)) continue;
         if (ordinal == 0) return district;
         --ordinal;
@@ -6442,15 +6534,6 @@ AutoVariableString CityBuildings::toString() const {
 
 namespace c6 {
 
-// XP2 pending 0x2429840
-unsigned int DistrictProduction::size() const {
-    /* XP2 assembly
-    0x2429840: add    rdi,0x8
-    0x2429844: jmp    1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    ::xp2::unimplemented(0x2429840);
-}
-
 // XP2 pending 0x2884c70
 void DistrictProduction::Construct() {
     /* XP2 assembly
@@ -6527,187 +6610,6 @@ AutoVariableString DistrictProduction::toString() const {
     0x28854ce: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2885490);
-}
-
-// XP2 pending 0x28864a0
-const GameCore::District::Instance * DistrictProduction::GetNext(::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> kFunc, unsigned int uiWantIndex) const {
-    /* XP2 assembly
-    0x28864a0: push   rbp
-    0x28864a1: push   r15
-    0x28864a3: push   r14
-    0x28864a5: push   r13
-    0x28864a7: push   r12
-    0x28864a9: push   rbx
-    0x28864aa: push   rax
-    0x28864ab: mov    DWORD PTR [rsp+0x4],edx
-    0x28864af: mov    r15,rsi
-    0x28864b2: mov    r13,rdi
-    0x28864b5: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x28864ba: mov    rbx,rax
-    0x28864bd: mov    rdi,r13
-    0x28864c0: call   1f70e10 <GameCore::City::Districts::GetCity() const@plt>
-    0x28864c5: mov    rdi,rax
-    0x28864c8: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x28864cd: mov    rdi,rbx
-    0x28864d0: mov    esi,eax
-    0x28864d2: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x28864d7: mov    rdi,rax
-    0x28864da: call   1e16f80 <GameCore::Player::Instance::GetDistricts() const@plt>
-    0x28864df: mov    r12,rax
-    0x28864e2: add    r13,0x8
-    0x28864e6: mov    rdi,r13
-    0x28864e9: call   1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x28864ee: mov    rbx,rax
-    0x28864f1: mov    rdi,r13
-    0x28864f4: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x28864f9: cmp    rbx,rax
-    0x28864fc: je     2886558
-    0x28864fe: xor    r14d,r14d
-    0x2886501: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2886510: mov    esi,DWORD PTR [rbx]
-    0x2886512: mov    rdi,r12
-    0x2886515: call   1f92290 <GameCore::Player::Districts::Find(unsigned int) const@plt>
-    0x288651a: mov    rbp,rax
-    0x288651d: test   rbp,rbp
-    0x2886520: je     2886547
-    0x2886522: mov    rdi,r15
-    0x2886525: mov    rsi,rbp
-    0x2886528: call   1eec090 <std::__1::function<bool (GameCore::District::Instance const*)>::operator()(GameCore::District::Instance const*) const@plt>
-    0x288652d: test   al,al
-    0x288652f: je     2886547
-    0x2886531: xor    eax,eax
-    0x2886533: mov    edx,DWORD PTR [rsp+0x4]
-    0x2886537: cmp    r14d,edx
-    0x288653a: setne  cl
-    0x288653d: cmp    r14d,edx
-    0x2886540: je     288655a
-    0x2886542: mov    al,cl
-    0x2886544: add    r14d,eax
-    0x2886547: add    rbx,0x4
-    0x288654b: mov    rdi,r13
-    0x288654e: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2886553: cmp    rbx,rax
-    0x2886556: jne    2886510
-    0x2886558: xor    ebp,ebp
-    0x288655a: mov    rax,rbp
-    0x288655d: add    rsp,0x8
-    0x2886561: pop    rbx
-    0x2886562: pop    r12
-    0x2886564: pop    r13
-    0x2886566: pop    r14
-    0x2886568: pop    r15
-    0x288656a: pop    rbp
-    0x288656b: ret
-    */
-    ::xp2::unimplemented(0x28864a0);
-}
-
-// Linux XP2 RVA 0x2886660
-const DistrictWork* DistrictProduction::GetNext(std::int32_t type, std::uint32_t ordinal) const {
-    for (const auto* district : districts) {
-        if (!district || district->GetType() != type) continue;
-        if (ordinal == 0) return district;
-        --ordinal;
-    }
-    return nullptr;
-}
-
-// XP2 pending 0x28868f0
-GameCore::District::Instance * DistrictProduction::EditNext(GameCore::DistrictTypes eDistrictType, unsigned int uiWantIndex) {
-    /* XP2 assembly
-    0x28868f0: push   rbp
-    0x28868f1: push   r15
-    0x28868f3: push   r14
-    0x28868f5: push   r13
-    0x28868f7: push   r12
-    0x28868f9: push   rbx
-    0x28868fa: push   rax
-    0x28868fb: mov    DWORD PTR [rsp+0x4],edx
-    0x28868ff: mov    r15d,esi
-    0x2886902: mov    r13,rdi
-    0x2886905: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x288690a: mov    rbx,rax
-    0x288690d: mov    rdi,r13
-    0x2886910: call   1f70e10 <GameCore::City::Districts::GetCity() const@plt>
-    0x2886915: mov    rdi,rax
-    0x2886918: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x288691d: mov    rdi,rbx
-    0x2886920: mov    esi,eax
-    0x2886922: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2886927: mov    rdi,rax
-    0x288692a: call   1e16f80 <GameCore::Player::Instance::GetDistricts() const@plt>
-    0x288692f: mov    r12,rax
-    0x2886932: add    r13,0x8
-    0x2886936: mov    rdi,r13
-    0x2886939: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x288693e: mov    rbp,rax
-    0x2886941: mov    rdi,r13
-    0x2886944: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2886949: cmp    rbp,rax
-    0x288694c: je     28869a7
-    0x288694e: xor    r14d,r14d
-    0x2886951: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2886960: mov    esi,DWORD PTR [rbp+0x0]
-    0x2886963: mov    rdi,r12
-    0x2886966: call   1f92290 <GameCore::Player::Districts::Find(unsigned int) const@plt>
-    0x288696b: mov    rbx,rax
-    0x288696e: test   rbx,rbx
-    0x2886971: je     2886996
-    0x2886973: mov    rdi,rbx
-    0x2886976: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
-    0x288697b: cmp    eax,r15d
-    0x288697e: jne    2886996
-    0x2886980: xor    eax,eax
-    0x2886982: mov    edx,DWORD PTR [rsp+0x4]
-    0x2886986: cmp    r14d,edx
-    0x2886989: setne  cl
-    0x288698c: cmp    r14d,edx
-    0x288698f: je     28869a9
-    0x2886991: mov    al,cl
-    0x2886993: add    r14d,eax
-    0x2886996: add    rbp,0x4
-    0x288699a: mov    rdi,r13
-    0x288699d: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x28869a2: cmp    rbp,rax
-    0x28869a5: jne    2886960
-    0x28869a7: xor    ebx,ebx
-    0x28869a9: mov    rax,rbx
-    0x28869ac: add    rsp,0x8
-    0x28869b0: pop    rbx
-    0x28869b1: pop    r12
-    0x28869b3: pop    r13
-    0x28869b5: pop    r14
-    0x28869b7: pop    r15
-    0x28869b9: pop    rbp
-    0x28869ba: ret
-    */
-    ::xp2::unimplemented(0x28868f0);
-}
-
-// XP2 pending 0x28869f0
-::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> DistrictProduction::GetMatchContaminated() const {
-    /* XP2 assembly
-    0x28869f0: push   rbx
-    0x28869f1: mov    rbx,rdi
-    0x28869f4: call   2886a00 <std::__1::function<bool (GameCore::District::Instance const*)>::function<GameCore::City::Districts::GetMatchContaminated() const::$_1, void>(GameCore::City::Districts::GetMatchContaminated() const::$_1)>
-    0x28869f9: mov    rax,rbx
-    0x28869fc: pop    rbx
-    0x28869fd: ret
-    */
-    ::xp2::unimplemented(0x28869f0);
-}
-
-// XP2 pending 0x2886a20
-::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> DistrictProduction::GetMatchOccupiedByEnemy() const {
-    /* XP2 assembly
-    0x2886a20: push   rbx
-    0x2886a21: mov    rbx,rdi
-    0x2886a24: call   2886a30 <std::__1::function<bool (GameCore::District::Instance const*)>::function<GameCore::City::Districts::GetMatchOccupiedByEnemy() const::$_2, void>(GameCore::City::Districts::GetMatchOccupiedByEnemy() const::$_2)>
-    0x2886a29: mov    rax,rbx
-    0x2886a2c: pop    rbx
-    0x2886a2d: ret
-    */
-    ::xp2::unimplemented(0x2886a20);
 }
 
 // XP2 pending 0x28b0180
@@ -6859,24 +6761,6 @@ AutoVariableString BuildOperation::toString() const {
 } // namespace c6
 
 namespace c6 {
-
-// XP2 pending 0x20a11b0
-::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator"> PlayerDistrictProduction::begin() const {
-    /* XP2 assembly
-    0x20a11b0: add    rdi,0xa0
-    0x20a11b7: jmp    1f51270 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::begin() const@plt>
-    */
-    ::xp2::unimplemented(0x20a11b0);
-}
-
-// XP2 pending 0x20a11c0
-::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator"> PlayerDistrictProduction::end() const {
-    /* XP2 assembly
-    0x20a11c0: add    rdi,0xa0
-    0x20a11c7: jmp    1e591f0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::end() const@plt>
-    */
-    ::xp2::unimplemented(0x20a11c0);
-}
 
 // XP2 pending 0x2ae08f0
 void PlayerDistrictProduction::Destruct() {
@@ -7054,88 +6938,6 @@ AutoVariableString PlayerDistrictProduction::toString() const {
     0x2ae2239: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2ae21f0);
-}
-
-// XP2 pending 0x2ae2460
-GameCore::IDType PlayerDistrictProduction::FindCityConstructing(GameCore::DistrictTypes eDistrict) {
-    /* XP2 assembly
-    0x2ae2460: push   rbp
-    0x2ae2461: push   r15
-    0x2ae2463: push   r14
-    0x2ae2465: push   rbx
-    0x2ae2466: sub    rsp,0x18
-    0x2ae246a: mov    r14d,esi
-    0x2ae246d: mov    rbx,rdi
-    0x2ae2470: add    rbx,0xa0
-    0x2ae2477: mov    rdi,rbx
-    0x2ae247a: call   1e6a8d0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::Begin()@plt>
-    0x2ae247f: mov    QWORD PTR [rsp+0x10],rax
-    0x2ae2484: mov    rdi,rbx
-    0x2ae2487: call   1f8a2b0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::End()@plt>
-    0x2ae248c: mov    QWORD PTR [rsp+0x8],rax
-    0x2ae2491: lea    rdi,[rsp+0x10]
-    0x2ae2496: lea    rsi,[rsp+0x8]
-    0x2ae249b: call   1e43a70 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2ae24a0: test   al,al
-    0x2ae24a2: je     2ae24ff
-    0x2ae24a4: lea    rbp,[rsp+0x10]
-    0x2ae24a9: lea    r15,[rsp+0x8]
-    0x2ae24ae: xchg   ax,ax
-    0x2ae24b0: mov    rdi,rbp
-    0x2ae24b3: call   1e58ba0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x2ae24b8: mov    rdi,rax
-    0x2ae24bb: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
-    0x2ae24c0: cmp    eax,r14d
-    0x2ae24c3: jne    2ae24d9
-    0x2ae24c5: mov    rdi,rbp
-    0x2ae24c8: call   1e58ba0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x2ae24cd: mov    rdi,rax
-    0x2ae24d0: call   1fb8ee8 <GameCore::District::Instance::IsComplete() const@plt>
-    0x2ae24d5: test   al,al
-    0x2ae24d7: je     2ae250f
-    0x2ae24d9: xor    esi,esi
-    0x2ae24db: mov    rdi,rbp
-    0x2ae24de: call   1e093a0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator++(int)@plt>
-    0x2ae24e3: mov    rdi,rbx
-    0x2ae24e6: call   1f8a2b0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::End()@plt>
-    0x2ae24eb: mov    QWORD PTR [rsp+0x8],rax
-    0x2ae24f0: mov    rdi,rbp
-    0x2ae24f3: mov    rsi,r15
-    0x2ae24f6: call   1e43a70 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2ae24fb: test   al,al
-    0x2ae24fd: jne    2ae24b0
-    0x2ae24ff: mov    eax,0xffffffff
-    0x2ae2504: add    rsp,0x18
-    0x2ae2508: pop    rbx
-    0x2ae2509: pop    r14
-    0x2ae250b: pop    r15
-    0x2ae250d: pop    rbp
-    0x2ae250e: ret
-    0x2ae250f: lea    rdi,[rsp+0x10]
-    0x2ae2514: call   1e58ba0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x2ae2519: mov    rdi,rax
-    0x2ae251c: call   1f66ec0 <GameCore::District::Instance::GetCityID() const@plt>
-    0x2ae2521: jmp    2ae2504
-    */
-    ::xp2::unimplemented(0x2ae2460);
-}
-
-// XP2 pending 0x2c8f590
-::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator"> PlayerDistrictProduction::Begin(::xp2::Specialization<"mutable">) {
-    /* XP2 assembly
-    0x2c8f590: add    rdi,0xa0
-    0x2c8f597: jmp    1e6a8d0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::Begin()@plt>
-    */
-    ::xp2::unimplemented(0x2c8f590);
-}
-
-// XP2 pending 0x2c8f5d0
-::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator"> PlayerDistrictProduction::End(::xp2::Specialization<"mutable">) {
-    /* XP2 assembly
-    0x2c8f5d0: add    rdi,0xa0
-    0x2c8f5d7: jmp    1f8a2b0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::End()@plt>
-    */
-    ::xp2::unimplemented(0x2c8f5d0);
 }
 
 } // namespace c6

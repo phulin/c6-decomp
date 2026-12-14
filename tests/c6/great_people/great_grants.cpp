@@ -301,8 +301,14 @@ void spawn() {
     p.location = west;
     q.location = east;
     p.city_domains = q.city_domains = 1;
-    sites.districts.push_back({one, &a, &p});
-    sites.districts.push_back({two, &b, &q});
+    PlayerDistrictProduction roster{f.zoning, {}};
+    player.districts = &roster;
+    one.SetCityID(left.key.id);
+    two.SetCityID(right.key.id);
+    check(roster.AddAt(0x10008, two) && roster.AddAt(0x70002, one), "reverse registration order");
+    sites.plots.resize(f.map.GetPlotCount());
+    sites.plots[left.center] = &p;
+    sites.plots[right.center] = &q;
     check(game.GetBestSpawnLocation(1, 0) == west, "skip internal sea district");
     second.type = 1;
     a.ChangePopulation(2);
@@ -313,9 +319,11 @@ void spawn() {
     check(game.GetBestSpawnLocation(1, 0) == west, "first preferred sea tie");
     p.city_domains = 2;
     check(game.GetBestSpawnLocation(1, 0) == east, "sea mask required");
-    sites.districts[1].city = nullptr;
+    two.SetCityID(UINT32_MAX);
     check(!game.CanEverEarnIndividual(f.points, 2), "sea spawn needs city, no capital fallback");
-    sites.districts[1].city = &b;
+    two.SetCityID(right.key.id);
+    check(roster.Remove(two.id) && !game.GetBestSpawnLocation(1, 0).IsValid() &&
+          roster.AddAt(0x20008, two), "sea spawn observes released and recycled player slots");
     check(game.AwardFreePersonByClass(0, 1) && f.units.State(0).units.begin()->second.operations.location == east,
           "sea spawn reaches actual placement");
 }

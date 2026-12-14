@@ -1,10 +1,12 @@
 #include "c6/great_people/great_grants.hpp"
 
 #include "c6/eras/eras.hpp"
+#include "c6/found_city/found_city.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/training.hpp"
 #include "c6/unit_lifetime/unit_lifetime.hpp"
 
+#include <algorithm>
 #include <limits>
 #include <stdexcept>
 
@@ -117,16 +119,30 @@ PlotCoord GreatPeople::GetBestSpawnLocation(Int type, Int player) const {
     }
     if (domain != 0) return invalid;
     PlotCoord fallback = invalid;
-    for (const auto& row : locations.districts) {
-        const auto district = row.district.state.type;
-        if (!row.plot || !valid(grants->zoning, district)) continue;
-        const auto& definition = grants->zoning[district];
-        if (definition.internal || !row.plot->IsDomainMaskValid(1) || !row.city) continue;
-        if (row.district.GetMilitaryDomain(&definition) != 0) {
-            fallback = row.plot->location;
-        } else if (row.city->GetPopulation() > population) {
-            population = row.city->GetPopulation();
-            best = row.plot->location;
+    const auto* roster = units.game.players.at(player).GetDistricts();
+    if (!roster || !units.game.map) return invalid;
+    for (const auto& [id, district] : *roster) {
+        if (!district) continue;
+        const auto* plot = district->GetPlot(*units.game.map);
+        const auto* definition = district->GetDefinition(grants->zoning);
+        if (!plot || !definition || definition->internal || !valid(locations.plots, plot->index)) continue;
+        const auto* attributes = locations.plots[plot->index];
+        if (!attributes || !attributes->IsDomainMaskValid(1)) continue;
+        const City* city = nullptr;
+        if (roster->sites) {
+            if (const auto* record = district->GetCity(*roster->sites)) city = &record->city;
+        } else {
+            const WorkerCityID key{player, district->GetCityID()};
+            const auto row = std::ranges::find_if(locations.cities,
+                [&](const SpawnCity& entry) { return entry.plots.key == key; });
+            if (row != locations.cities.end()) city = &row->city;
+        }
+        if (!city) continue;
+        if (district->GetMilitaryDomain(definition) != 0) {
+            fallback = plot->location;
+        } else if (city->GetPopulation() > population) {
+            population = city->GetPopulation();
+            best = plot->location;
         }
     }
     if (best.IsValid()) return best;
