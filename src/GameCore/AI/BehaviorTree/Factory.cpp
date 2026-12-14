@@ -744,6 +744,14 @@ void visitHandles(NodeData& node, F visit) {
         } else if constexpr (std::is_same_v<T, ProtectUnitData>) {
             visit(d.UnitList);
             visit(d.DamagePercentage);
+        } else if constexpr (std::is_same_v<T, OperationMoveData>) {
+            visit(d.MovePosition);
+            visit(d.NearestUnit);
+            visit(d.IgnoreNewRecruits);
+            visit(d.InterUnitDistance);
+            visit(d.LeaderUnitTag);
+            visit(d.AlwaysRunning);
+            visit(d.CanExplore);
         } else if constexpr (std::is_same_v<T, MoveUnitData>) {
             visit(d.UnitList);
             visit(d.Location);

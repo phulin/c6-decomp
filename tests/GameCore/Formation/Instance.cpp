@@ -3,6 +3,7 @@
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
+#include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Homeland.hpp"
@@ -335,6 +336,149 @@ void moveUnitNode() {
     data.Location = location;
     influence.Uninitialize();
     check(cells.empty() && !influence.GetInfluence(target), "uninitialize clears influence");
+}
+
+void operationMoveNode() {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    using enum BT::DataTypes;
+    static_assert(sizeof(BT::OperationMoveData) == 0x80 &&
+                  offsetof(BT::OperationMoveData, GoodPosition) == 0x70 &&
+                  offsetof(BT::OperationMoveData, LeaderAiType) == 0x7c);
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.game.allocation = {0};
+    f.processor.players[0].valid = true;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Military military;
+    player.military_ai = &military;
+    AI::Control::Manager control;
+    player.ai_control = &control;
+    BT::Manager manager;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_MOVE, {BT::OperationMoveData{}}};
+    auto& data = node.Data.get<BT::OperationMoveData>();
+    auto update = [&] { return BT::OperationMoveNode::Update(node.Data, player, tree); };
+    auto execute = [&] { BT::OperationMoveNode::Execute(node.Data, tree, manager, player); };
+    auto& slot = f.config.slots[0];
+    slot.status = 1;
+    auto& op = military.install(0x10003, player);
+    tree.AssignOperation(&op);
+    auto& team = op.m_teams.emplace_back();
+    check(update() == BT_FAILURE && team.m_memberStorage.empty(), "major movement remains external");
+    slot.level = Religion::minor_level;
+    auto* ints = manager.EditBlackboard().GetList<int>(INT_DATA);
+    auto* flags = manager.EditBlackboard().GetList<bool>(BOOL_DATA);
+    data.NearestUnit.Initialize(ints, int(INT_DATA), ints->emplace(-1));
+    data.GoodPosition = true;
+    check(update() == BT_ERROR && !data.GoodPosition && !data.VerifyRequestId,
+          "bad distance rejected before team allocation");
+    ints->at(data.NearestUnit.Index()) = 0;
+    check(update() == BT_FAILURE && data.VerifyRequestId == 1 && data.RequestId == 2 &&
+          data.LeaderAiType == GameCore::UnitAITypes{-1}, "default update requires a target");
+    data.MovePosition.Initialize(ints, int(INT_DATA), ints->emplace(0));
+    check(update() == BT_SUCCESS && team.m_memberStorage.size() == 3, "missing rally and reused lists");
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    const auto id = unit.GetID();
+    const auto origin = unit.GetLocation(), target = f.neighbor(0)->location;
+    team.m_teamMembers = {UINT32_MAX, id};
+    team.SetTargetPoint(target);
+    team.SetRallyPoint(origin);
+    ints->at(data.MovePosition.Index()) = 1;
+    auto& saved = team.GetUnitList(data.VerifyRequestId);
+    auto& held = team.GetUnitList(data.RequestId);
+    saved = {id, UINT32_MAX};
+    held = {id};
+    team.GetUnitListLocation(data.VerifyRequestId) = origin;
+    team.m_newTeamMembers = {id};
+    check(update() == BT_RUNNING && held.empty() && !data.GoodPosition,
+          "new recruit is pulled out of verification and clears hold requests");
+    team.m_newTeamMembers.clear();
+    saved.clear();
+    const auto* recruit = f.grants.InitUnit(0, 1, PlotCoord{origin.x + 3, origin.y});
+    team.m_teamMembers.push_back(recruit->GetID());
+    team.m_newTeamMembers.push_back(recruit->GetID());
+    check(update() == BT_RUNNING && saved == GameCore::IdList{recruit->GetID()} &&
+          team.GetUnitListLocation(data.VerifyRequestId) == target, "distant recruit tracked at the current target");
+    team.m_newTeamMembers.clear();
+    team.m_teamMembers.pop_back();
+    team.SetTargetPoint(origin);
+    check(update() == BT_SUCCESS && data.GoodPosition, "target change resumes checks at the new point");
+    team.SetTargetPoint(target);
+    saved.clear();
+    auto& group = a.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    AI::Targets targets;
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, targets, 2);
+    unit.SetAiPlanner(&planner);
+    planner.AddReachablePosition(target, origin, 1, {}, false);
+    check(update() == BT_RUNNING, "arrival with no spare moves does not complete the approach");
+    planner.AddReachablePosition(target, origin, 1, Q8::FromRaw(1), false);
+    check(tree.UpdateNode(0, player, node, tree.m_decisionStates[0]) == BT_SUCCESS && !data.GoodPosition,
+          "one raw movement tick to spare completes the approach before arrival");
+    data.AlwaysRunning.Initialize(flags, int(BOOL_DATA), flags->emplace(true));
+    check(update() == BT_RUNNING && !data.GoodPosition, "continuous operation suppresses arrival");
+    flags->at(data.AlwaysRunning.Index()) = false;
+    data.CanExplore.Initialize(flags, int(BOOL_DATA), flags->emplace(true));
+    AI::InfluenceMap influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    MovementOrders orders{f, a, rules, influence};
+    unit.operations.timer = 1;
+    tree.m_actionStates[0] = update();
+    tree.DoGameCoreActions(tree.m_requestPriority);
+    auto& queue = unit.operations.queue;
+    check(unit.HasProcessedTurn() && queue.size() == 1 && queue.front().flags == 0x9000 &&
+          queue.front().parameters->target == target, "city-state exploration order uses target and land flags");
+    std::weak_ptr<ops::Parameters> pending = queue.front().parameters;
+    op.m_forceReady = true;
+    data.GoodPosition = true;
+    execute();
+    check(pending.expired() && queue.empty() && !unit.operations.timer && unit.GetLocation() == origin,
+          "ready team clears pending operations before stopping");
+    slot.level = Initialization::barbarian;
+    roster.manager.SetProcessedTurn(id, false);
+    unit.operations.timer = 1;
+    check(update() == BT_SUCCESS && !data.GoodPosition, "barbarian uses the same planner");
+    execute();
+    check(unit.HasProcessedTurn() && queue.size() == 1 && queue.front().flags == 0x9001 &&
+          queue.front().parameters->target == target, "barbarian keeps the unexplored-plot restriction");
+    unit.operations.timer = 0;
+    a.operations.Activate();
+    check(unit.GetLocation() == target && group.location == target && queue.empty() &&
+          f.grants.occupants.GetUnitCount(origin, 0) == 0 && f.grants.occupants.GetUnitCount(target, 0) == 1 &&
+          update() == BT_SUCCESS && data.GoodPosition && !f.gameplay.calls, "operation advances the live roster without RNG");
+    op.m_forceReady = false;
+    held = {id};
+    execute();
+    check(a.operations.unit.GetMovesRemaining() == 0 && unit.HasProcessedTurn(), "held member finishes movement");
+    roster.manager.SetProcessedTurn(id, false);
+    execute();
+    check(!unit.HasProcessedTurn(), "exhausted member skipped");
+    unit.SetAiPlanner(nullptr);
 }
 
 void protectUnitNode() {
@@ -1361,6 +1505,7 @@ int main() {
           GameCore::Context::Globals::GetDefinitions() != nullptr,
           "formation AI uses the active definition repository");
     moveUnitNode();
+    operationMoveNode();
     protectUnitNode();
     decodeUnits();
     homelandMoves();
