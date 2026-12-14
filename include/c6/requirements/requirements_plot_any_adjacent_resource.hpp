@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/plot.hpp"
 
 namespace c6::requirements {
@@ -16,6 +18,13 @@ public:
     void OnResourceChangedConst(const Plot* plot);
 private:
     PlotSubscriptions events_{};
+
+public:
+    // XP2 declaration 0x23c5680
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c5ab0
+    // XP2 declaration 0x23c5b60
+    void Destruct();
 };
 
 } // namespace c6::requirements

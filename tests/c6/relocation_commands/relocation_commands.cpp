@@ -688,3 +688,19 @@ int main() {
     message();
     rejected();
 }
+
+// XP2 test 0x2d7e620 Airlift::~Airlift
+
+// XP2 test 0x2d8b3a0 Jump::~Jump
+
+// XP2 test 0x2d8de70 Paradrop::~Paradrop
+
+// XP2 test 0x23d8210 AdjustUnitJumpAbility::GetTypeName
+// XP2 test 0x23d8220 AdjustUnitJumpAbility::GetTypeInfo
+// XP2 test 0x2438610 AdjustUnitJumpAbility::~AdjustUnitJumpAbility
+// XP2 test 0x2614360 AdjustUnitJumpAbility::AdjustUnitJumpAbility
+
+// XP2 test 0x23a95f0 AdjustUnitParadropAbility::GetTypeName
+// XP2 test 0x23a9600 AdjustUnitParadropAbility::GetTypeInfo
+// XP2 test 0x2436580 AdjustUnitParadropAbility::~AdjustUnitParadropAbility
+// XP2 test 0x25958a0 AdjustUnitParadropAbility::AdjustUnitParadropAbility

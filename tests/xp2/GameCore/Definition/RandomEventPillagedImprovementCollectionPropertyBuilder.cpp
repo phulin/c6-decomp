@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/RandomEventPillagedImprovementCollectionPropertyBuilder.hpp"
-
-// XP2 test 0x229cf20 RandomEventPillagedImprovementCollectionPropertyBuilder::GetPropertySql
-// XP2 test 0x229cfb0 RandomEventPillagedImprovementCollectionPropertyBuilder::AssignProperty

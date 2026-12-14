@@ -696,3 +696,37 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2730ce0 AtmosphereModel::AtmosphereModel
+// XP2 test 0x2730dd0 AtmosphereModel::~AtmosphereModel
+// XP2 test 0x2c87bc0 AtmosphereModel::GetCurrentAverageTemperature
+// XP2 test 0x2c87be0 AtmosphereModel::GetTotalForestedTiles
+// XP2 test 0x2c87bf0 AtmosphereModel::GetCumulativeDeforestationPoints
+// XP2 test 0x2c87c00 AtmosphereModel::GetDeforestationType
+// XP2 test 0x2c87c10 AtmosphereModel::GetNextIceLossTurns
+// XP2 test 0x2c87c20 AtmosphereModel::GetNextSeaLevelRiseTurns
+
+// XP2 test 0x296a9a0 ClimateDataHandler::EditStormByIndex
+// XP2 test 0x296aa00 ClimateDataHandler::EditActiveStormByIndex
+// XP2 test 0x296ab80 ClimateDataHandler::EditDroughtByIndex
+// XP2 test 0x296abe0 ClimateDataHandler::EditActiveDroughtByIndex
+// XP2 test 0x2974280 ClimateDataHandler::~ClimateDataHandler
+// XP2 test 0x29752b0 ClimateDataHandler::~ClimateDataHandler
+
+// XP2 test 0x2730d30 ClimateDataModel::ClimateDataModel
+// XP2 test 0x273a880 ClimateDataModel::~ClimateDataModel
+// XP2 test 0x2c87e20 ClimateDataModel::GetClimateChangeFromTemperature
+
+// XP2 test 0x296b120 Manager::RestoreVisualState
+// XP2 test 0x29718e0 Manager::IsFeatureValid
+// XP2 test 0x29719e0 Manager::GetDirectionString
+
+// XP2 test 0x2730cf0 ResourceModel::ResourceModel
+// XP2 test 0x2730dc0 ResourceModel::~ResourceModel
+// XP2 test 0x2c87c30 ResourceModel::GetPlayerResourceConsumption
+// XP2 test 0x2c87c50 ResourceModel::GetPlayerResourceCO2Footprint
+// XP2 test 0x2c87c60 ResourceModel::GetPlayerCarbonSequestered
+// XP2 test 0x2cb7330 ResourceModel::GetPlayerRawResourceConsumption
+
+// XP2 test 0x2730cd0 SeaLevelModel::SeaLevelModel
+// XP2 test 0x2730de0 SeaLevelModel::~SeaLevelModel

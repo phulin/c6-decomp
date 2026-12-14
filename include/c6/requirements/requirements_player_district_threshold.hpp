@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/player.hpp"
 
 namespace c6::requirements {
@@ -25,6 +27,13 @@ private:
     std::int32_t m_iDistrictPercentThreshold{};
     std::int32_t m_iMinNumberDistricts{};
     bool m_bAboveThreshold{};
+
+public:
+    // XP2 declaration 0x23b9b10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23ba390
+    // XP2 declaration 0x23ba460
+    void Destruct();
 };
 
 } // namespace c6::requirements

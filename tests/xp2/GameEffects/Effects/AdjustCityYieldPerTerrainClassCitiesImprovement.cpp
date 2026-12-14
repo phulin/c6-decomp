@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustCityYieldPerTerrainClassCitiesImprovement.hpp"
-
-// XP2 test 0x23cf930 AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeName
-// XP2 test 0x23cf940 AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeInfo
-// XP2 test 0x24377f0 AdjustCityYieldPerTerrainClassCitiesImprovement::~AdjustCityYieldPerTerrainClassCitiesImprovement
-// XP2 test 0x25ef540 AdjustCityYieldPerTerrainClassCitiesImprovement::AdjustCityYieldPerTerrainClassCitiesImprovement

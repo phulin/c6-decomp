@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -31,5 +33,33 @@ public:
     // Linux XP2 RVA 0x22bf0f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiplomaticActionTypeHash; }
 
+public:
+    // XP2 declaration 0x21f2fe0
+    void SetDiplomaticActionType(const char * diplomaticActionType);
+    // XP2 declaration 0x21f3020
+    void SetPromiseType(const char * promiseType);
+    // XP2 declaration 0x21f30a0
+    void SetRequiredPromise(const char * requiredPromise);
+    // XP2 declaration 0x222c580
+    static void Construct();
+    // XP2 declaration 0x222c600
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x222c610
+    void SetFavorCost(int32_t favorCost);
+    // XP2 declaration 0x222c620
+    void SetGrievanceCost(int32_t grievanceCost);
+    // XP2 declaration 0x222c630
+    void SetGrievancesForRefusal(int32_t grievancesForRefusal);
+    // XP2 declaration 0x222c640
+    void SetGrievancesPerIncursion(int32_t grievancesPerIncursion);
+    // XP2 declaration 0x227a780
+    // XP2 declaration 0x227a7c0
+    void Destruct();
+    // XP2 declaration 0x22bebc0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231b860
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231b890
+    const char * GetTypeName() const;
 };
 }

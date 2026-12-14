@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -25,5 +27,25 @@ public:
     // Linux XP2 RVA 0x28e05a0
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
+public:
+    // XP2 declaration 0x221df90
+    void SetBuildingType(const char * buildingType);
+    // XP2 declaration 0x221e010
+    void SetImprovementType(const char * improvementType);
+    // XP2 declaration 0x221e090
+    void SetUnitRetreatType(const char * unitRetreatType);
+    // XP2 declaration 0x221e0d0
+    void SetUnitType(const char * unitType);
+    // XP2 declaration 0x2276ca0
+    static void Construct();
+    // XP2 declaration 0x2276d30
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x22819e0
+    // XP2 declaration 0x2281a20
+    void Destruct();
+    // XP2 declaration 0x2316a60
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231f200
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

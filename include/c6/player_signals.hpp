@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/requirements/requirements.hpp"
 
@@ -45,7 +47,60 @@ struct PlayerSignals {
     Signal<Int, Int, Int> changed_diplomatic_state;
     struct ModifierAnalysis;
     Signal<Int, ModifierAnalysis*> unit_event;
+
+public:
+    template<class> class CollectorFirstValid;
+    template<class> class CollectorVector;
+    class CollectorOne;
+    // XP2 declaration 0x2b4d1d0
+    void Destruct();
 };
 
 } // namespace initialization
 } // namespace c6
+
+namespace c6::initialization {
+
+template<> class PlayerSignals::CollectorFirstValid<xp2::Type<"GameCore::PlotCoord">> {
+public:
+    // XP2 declaration 0x21a6dc0
+    CollectorFirstValid();
+    // XP2 declaration 0x21a6dd0
+    // DWARF: const GameCore::Player::Signals::CollectorFirstValid<GameCore::PlotCoord>::CollectorResult & Result();
+    const xp2::Type<"GameCore::Player::Signals::CollectorFirstValid<GameCore::PlotCoord>::CollectorResult"> & Result();
+    // XP2 declaration 0x21a6e50
+    bool operator()(GameCore::PlotCoord res);
+private:
+    xp2::Type<"GameCore::Player::Signals::CollectorFirstValid<GameCore::PlotCoord>::CollectorResult"> m_result;  // 0x0
+};
+
+template<> class PlayerSignals::CollectorVector<xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >">> {
+public:
+    // XP2 declaration 0x2027340
+    CollectorVector();
+    // XP2 declaration 0x2027350
+    // DWARF: const GameCore::Player::Signals::CollectorVector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > >::CollectorResult & Result();
+    const xp2::Type<"GameCore::Player::Signals::CollectorVector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > >::CollectorResult"> & Result();
+    // XP2 declaration 0x2027460
+    ~CollectorVector();
+    // XP2 declaration 0x2027470
+    // DWARF: bool operator()(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > res);
+    bool operator()(xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> res);
+private:
+    xp2::Type<"GameCore::Player::Signals::CollectorVector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > >::CollectorResult"> m_result;  // 0x0
+};
+
+class PlayerSignals::CollectorOne {
+public:
+    // XP2 declaration 0x2026f80
+    CollectorOne();
+    // XP2 declaration 0x2026f90
+    // DWARF: const GameCore::Player::Signals::CollectorOne::CollectorResult & Result();
+    const xp2::Type<"GameCore::Player::Signals::CollectorOne::CollectorResult"> & Result();
+    // XP2 declaration 0x2027000
+    bool operator()(GameCore::AI::OffTurnProcessingStatus res);
+private:
+    xp2::Type<"GameCore::Player::Signals::CollectorOne::CollectorResult"> m_result;  // 0x0
+};
+
+} // namespace c6::initialization

@@ -605,3 +605,23 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x23a0b40 AddDiploCombatModifier::GetTypeName
+// XP2 test 0x23a0b50 AddDiploCombatModifier::GetTypeInfo
+// XP2 test 0x2435770 AddDiploCombatModifier::~AddDiploCombatModifier
+// XP2 test 0x2572160 AddDiploCombatModifier::AddDiploCombatModifier
+
+// XP2 test 0x23a0e50 AddDiploMovementModifier::GetTypeName
+// XP2 test 0x23a0e60 AddDiploMovementModifier::GetTypeInfo
+// XP2 test 0x2435790 AddDiploMovementModifier::~AddDiploMovementModifier
+// XP2 test 0x25726c0 AddDiploMovementModifier::AddDiploMovementModifier
+
+// XP2 test 0x2343bc0 AddDiploVisibility::GetTypeName
+// XP2 test 0x2343bd0 AddDiploVisibility::GetTypeInfo
+// XP2 test 0x2430e70 AddDiploVisibility::~AddDiploVisibility
+// XP2 test 0x2469550 AddDiploVisibility::AddDiploVisibility
+
+// XP2 test 0x23a1130 AddDiploYieldModifier::GetTypeName
+// XP2 test 0x23a1140 AddDiploYieldModifier::GetTypeInfo
+// XP2 test 0x24357b0 AddDiploYieldModifier::~AddDiploYieldModifier
+// XP2 test 0x2572c10 AddDiploYieldModifier::AddDiploYieldModifier

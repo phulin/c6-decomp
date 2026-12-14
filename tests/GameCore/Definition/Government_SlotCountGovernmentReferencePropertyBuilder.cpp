@@ -1,0 +1,4 @@
+#include "GameCore/Definition/Government_SlotCountGovernmentReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2294e20 Government_SlotCountGovernmentReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2294e50 Government_SlotCountGovernmentReferencePropertyBuilder::AssignProperty

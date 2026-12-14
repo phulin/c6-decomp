@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/requirements.hpp"
 
 namespace c6::requirements {
@@ -16,6 +18,25 @@ private:
     Unsubscribe m_OnCityDestroyedEventHandle{};
     Unsubscribe m_OnCityRazedEventHandle{};
     Unsubscribe m_OnPlayerRemovedEventHandle{};
+
+public:
+    // XP2 declaration 0x23ba690
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23ba6a0
+    bool GetProgress(int & current, int & total) const;
+    // XP2 declaration 0x23ba8a0
+    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
+    // XP2 declaration 0x23bab40
+    // XP2 declaration 0x23bac10
+    void Destruct();
+    // XP2 declaration 0x23bac30
+    GameEffects::RequirementState Test();
+    // XP2 declaration 0x23bae60
+    void OnCityBuiltOrDestroyed(GameCore::City::Instance * city);
+    // XP2 declaration 0x23baeb0
+    void OnCityRazed(GameCore::PlayerTypes ePrevOwner, GameCore::City::Instance * city);
+    // XP2 declaration 0x23baed0
+    void OnPlayerRemoved(GameCore::Player::Instance * player);
 };
 
 } // namespace c6::requirements

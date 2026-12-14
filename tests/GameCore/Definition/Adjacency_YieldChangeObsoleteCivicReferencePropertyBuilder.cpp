@@ -1,0 +1,4 @@
+#include "GameCore/Definition/Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2282090 Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x22820a0 Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder::AssignProperty

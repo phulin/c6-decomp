@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -36,6 +38,9 @@ private:
     };
     Index live_, temporary_;
 
+public:
+    // XP2 declaration 0x2335090
+    void Destruct();
 };
 
 struct AllianceEffects {

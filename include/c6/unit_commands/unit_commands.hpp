@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 
 #include "c6/espionage.hpp"
@@ -72,6 +74,13 @@ struct Command {
     // Linux XP2 RVA 0x263e0c0
     Command& operator=(Command&&) noexcept = default;
 
+public:
+    // XP2 declaration 0x20216d0
+    void Destruct();
+    // XP2 declaration 0x2140350
+    static void Construct(GameCore::Unit::Commands::Command &&);
+    // XP2 declaration 0x21403f0
+    static void Construct(const GameCore::Unit::Commands::Command &);
 };
 
 struct Request : Command {
@@ -84,6 +93,11 @@ struct Request : Command {
     // Linux XP2 RVA 0x263d1a0
     Request& operator=(Request&&) noexcept = default;
 
+public:
+    // XP2 declaration 0x2140310
+    static void Construct(GameCore::Unit::Commands::Request &&);
+    // XP2 declaration 0x21403b0
+    static void Construct(const GameCore::Unit::Commands::Request &);
 };
 
 struct Actor;
@@ -95,6 +109,15 @@ struct AdjustUnitPromoteNoFinishMoves {
     bool Remove(UnitExperience&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x235a840
+    static const char * GetTypeName();
+    // XP2 declaration 0x235a850
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433570
+    void Destruct();
+    // XP2 declaration 0x24c5f50
+    static void Construct();
 };
 
 struct Promotions {
@@ -133,6 +156,15 @@ struct BaseHandler {
     virtual bool MakeRequest(const Values&, Request&) const;
     virtual std::shared_ptr<Parameters> MakeParameters() const;
 
+public:
+    // XP2 declaration 0x2d7d0c0
+    static void Construct();
+    // XP2 declaration 0x2d7d1c0
+    // XP2 declaration 0x2d7e940
+    void Destruct();
+    // XP2 declaration 0x2d7e880
+    // DWARF: virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
+    ::xp2::Type<"Localization::String"> GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
 };
 
 struct Manager : public components::Component {
@@ -190,6 +222,13 @@ private:
     bool RegisterBound(Hash, bool expansion);
     void RegisterExternal(Hash, bool expansion = false);
 
+public:
+    // XP2 declaration 0x2d7be40
+    static GameCore::XP2::Unit::Commands::Manager * CreateComponent();
+    // XP2 declaration 0x2d7beb0
+    static void Construct();
+    // XP2 declaration 0x2d7c030
+    void Destruct();
 };
 
 struct Upgrade : BaseHandler {
@@ -209,6 +248,9 @@ struct Upgrade : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d92040
+    void Destruct();
 };
 
 struct PriorityTarget final : BaseHandler {
@@ -230,6 +272,9 @@ struct PriorityTarget final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d8f3e0
+    void Destruct();
 };
 
 struct XP2Upgrade final : Upgrade {
@@ -237,6 +282,9 @@ struct XP2Upgrade final : Upgrade {
     static std::unique_ptr<XP2Upgrade> Create();
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d94a70
+    void Destruct();
 };
 
 struct RaidClan final : BaseHandler {
@@ -247,6 +295,12 @@ struct RaidClan final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d90b00
+    // DWARF: virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
+    ::xp2::Type<"Localization::String"> GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
+    // XP2 declaration 0x2d90c90
+    void Destruct();
 };
 
 struct DisperseClan final : BaseHandler {
@@ -257,6 +311,12 @@ struct DisperseClan final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d80040
+    // DWARF: virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
+    ::xp2::Type<"Localization::String"> GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
+    // XP2 declaration 0x2d80110
+    void Destruct();
 };
 
 struct Wake final : BaseHandler {
@@ -264,6 +324,13 @@ struct Wake final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d92060
+    static void Register();
+    // XP2 declaration 0x2d920e0
+    static GameCore::Unit::Commands::Wake * Create();
+    // XP2 declaration 0x2d921f0
+    void Destruct();
 };
 
 struct Cancel final : BaseHandler {
@@ -273,6 +340,13 @@ struct Cancel final : BaseHandler {
     static Request MakeRequest(const Manager&);
     using BaseHandler::MakeRequest;
 
+public:
+    // XP2 declaration 0x2d7ef70
+    static void Register();
+    // XP2 declaration 0x2d7eff0
+    static GameCore::Unit::Commands::Cancel * Create();
+    // XP2 declaration 0x2d7f110
+    void Destruct();
 };
 
 struct Promote final : BaseHandler {
@@ -286,6 +360,10 @@ struct Promote final : BaseHandler {
         void WritePayload(std::ostream&, const Codec&) const override;
         void ReadPayload(std::istream&, const Codec&) override;
 
+
+    public:
+        // XP2 declaration 0x2d90210
+        void Destruct();
     };
     Promote();
     std::shared_ptr<Parameters> MakeParameters() const override;
@@ -295,6 +373,13 @@ struct Promote final : BaseHandler {
     bool GetResults(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d8f910
+    static void Register();
+    // XP2 declaration 0x2d8f990
+    static GameCore::Unit::Commands::Promote * Create();
+    // XP2 declaration 0x2d90230
+    void Destruct();
 };
 
 struct Cache;
@@ -313,6 +398,12 @@ struct UnitCommand {
     [[nodiscard]] bool GetUnreadiesTurn() const;
     void Execute(const Cache&) const;
 
+public:
+    // XP2 declaration 0x2807a00
+    // XP2 declaration 0x2d287e0
+    void Destruct();
+    // XP2 declaration 0x2d28770
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
 struct Cache {
@@ -328,6 +419,41 @@ struct Cache {
     void RequestCommand(Int owner, movement::Id, Hash, const Values&) const;
     void RequestCommandImmediate(Int owner, movement::Id, Hash, const Values&) const;
 
+public:
+    // XP2 declaration 0x2805fd0
+    static const GameCore::Cache::Unit::Instance * GetUnit(const GameCore::Player::ComponentID & kUnitID);
+    // XP2 declaration 0x2806470
+    // DWARF: static Localization::String GetCommandHelpText(GameCore::Unit::Commands::Types::TypeHash eCommand, GameCore::PlayerTypes ePlayer, GameCore::Cache::Unit::Instance * pkUnit);
+    static ::xp2::Type<"Localization::String"> GetCommandHelpText(GameCore::Unit::Commands::Types::TypeHash eCommand, GameCore::PlayerTypes ePlayer, GameCore::Cache::Unit::Instance * pkUnit);
+    // XP2 declaration 0x2806730
+    // DWARF: static void GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & OutAbilitySummaries);
+    static void GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & OutAbilitySummaries);
+    // XP2 declaration 0x28068c0
+    static const char * GetTypeName(GameCore::UnitTypes eType);
+    // XP2 declaration 0x28068d0
+    static int GetQueuedDestination(const GameCore::Player::ComponentID & kUnit);
+    // XP2 declaration 0x28069e0
+    static bool GetMoveToPath(const GameCore::Player::ComponentID & kUnit, unsigned int nEndPlotID, GameCore::Cache::Unit::MovementNodeArray & movementNodes, GameCore::Cache::Unit::MovementObstacles & obstacles);
+    // XP2 declaration 0x2806ee0
+    static bool GetReachableZonesOfControl(const GameCore::Player::ComponentID & kUnit, GameCore::Cache::Unit::PlotList & hexList, bool bOnlyVisible);
+    // XP2 declaration 0x2807220
+    static bool GetReachableMovement(const GameCore::Player::ComponentID & kUnit, int iTurns, GameCore::Cache::Unit::PlotListWithTurns & hexList);
+    // XP2 declaration 0x28073b0
+    static bool GetReachableTargets(const GameCore::Player::ComponentID & kUnit, int iTurns, GameCore::Cache::Unit::PlotListWithTurns & hexList, const GameCore::Cache::Unit::CombatTypesArray * pkExcludeCombatTypes, const GameCore::Cache::Unit::CombatTypesArray * pkIncludeCombatTypes);
+    // XP2 declaration 0x2807680
+    static GameCore::FixedPoint GetResultProbability(GameCore::Rules::EspionageResultTypes eResult, GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation);
+    // XP2 declaration 0x2807700
+    static int GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit);
+    // XP2 declaration 0x2807760
+    // DWARF: static Localization::String GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit);
+    static ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit);
+    // XP2 declaration 0x28077d0
+    // DWARF: static Localization::String GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::Cache::Map::Plot::Instance * pkPlot);
+    static ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::Cache::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x2807890
+    static int GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity);
+    // XP2 declaration 0x2807920
+    static int GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity);
 };
 
 struct UnitCommands {
@@ -335,6 +461,23 @@ struct UnitCommands {
     bool CanStart(Int, movement::Id, Hash, const Values&, bool preview, Values* results) const;
     void Request(Int, movement::Id, Hash, const Values&) const;
 
+public:
+    // XP2 declaration 0x2c93de0
+    static void Deallocate(void * p);
+    // XP2 declaration 0x2c93df0
+    static void* Allocate(size_t bytes);
+    // XP2 declaration 0x2c93e00
+    static void Construct();
+    // XP2 declaration 0x2c93e20
+    void Destruct();
+    // XP2 declaration 0x2c93e30
+    void * QueryInterface(::Types::GUID guidInterface);
+    // XP2 declaration 0x2c93e90
+    void Destroy();
+    // XP2 declaration 0x2c93f10
+    unsigned int IncrementReference();
+    // XP2 declaration 0x2c93f20
+    unsigned int DecrementReference();
 };
 
 struct Codec {

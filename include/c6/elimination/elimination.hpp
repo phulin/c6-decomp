@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/espionage.hpp"
 #include "c6/components/game_components.hpp"
@@ -25,6 +27,25 @@ struct PlayerRules final : components::Component {
     [[nodiscard]] Hash GetID() const;
     void PlayerIntroduced(initialization::Initializer&, Id player, Hash reason);
 
+public:
+    // XP2 declaration 0x2bf1380
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bf13a0
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bf13b0
+    static void Construct();
+    // XP2 declaration 0x2bf13e0
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2bf13f0
+    void Write(Serialization::OStream & stream);
+    using c6::components::Component::Uninitialize;
+    // XP2 declaration 0x2bf1420
+    void Uninitialize(::xp2::NativeCall);
+    // XP2 declaration 0x2bf18f0
+    // DWARF: Localization::String GetWarmongerLevel(int iWarmongerPoints);
+    ::xp2::Type<"Localization::String"> GetWarmongerLevel(int iWarmongerPoints);
+    // XP2 declaration 0x2bf2000
+    void Destruct();
 };
 
 struct CapturedSpy {

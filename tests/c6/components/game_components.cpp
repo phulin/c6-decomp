@@ -551,3 +551,79 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2a65390 IInstance::~IInstance
+
+// XP2 test 0x2b1c630 IInstance::~IInstance
+
+// XP2 test 0x2be2c20 Instance::IsKindOf
+// XP2 test 0x2be2c40 Instance::IsFinalKindOf
+// XP2 test 0x2be2c50 Instance::Instance
+// XP2 test 0x2be2c80 Instance::Read
+// XP2 test 0x2be2c90 Instance::Write
+// XP2 test 0x2be2cc0 Instance::Uninitialize
+// XP2 test 0x2be2d50 Instance::~Instance
+// XP2 test 0x2be2d70 Instance::GetID
+
+// XP2 test 0x2be2de0 Instance::IsKindOf
+// XP2 test 0x2be2e00 Instance::IsFinalKindOf
+// XP2 test 0x2be2e10 Instance::Instance
+// XP2 test 0x2be2e30 Instance::Read
+// XP2 test 0x2be2e40 Instance::Write
+// XP2 test 0x2be2e70 Instance::Uninitialize
+// XP2 test 0x2be36f0 Instance::IsPopulationDistrict
+// XP2 test 0x2be3930 Instance::AdjustForGameSpeedInverted
+// XP2 test 0x2be52f0 Instance::GetFavorForEmergency
+// XP2 test 0x2be5300 Instance::GetPlayerFavorForMemberSucceedEmergency
+// XP2 test 0x2be5350 Instance::GetPlayerFavorForTargetSucceedEmergency
+// XP2 test 0x2be5c70 Instance::~Instance
+// XP2 test 0x2be5c90 Instance::GetID
+
+// XP2 test 0x2bea8c0 Instance::IsKindOf
+// XP2 test 0x2bea8e0 Instance::IsFinalKindOf
+// XP2 test 0x2bea8f0 Instance::Instance
+// XP2 test 0x2bea920 Instance::Read
+// XP2 test 0x2bea930 Instance::Write
+// XP2 test 0x2bea960 Instance::Uninitialize
+// XP2 test 0x2bec190 Instance::~Instance
+// XP2 test 0x2bec1b0 Instance::GetID
+
+// XP2 test 0x2bec250 Manager::~Manager
+// XP2 test 0x2bec2a0 Manager::~Manager
+// XP2 test 0x2bec650 Manager::Create
+// XP2 test 0x2bec830 Manager::Manager
+// XP2 test 0x2bec7e0 Entry::Entry
+// XP2 test 0x2bec810 Entry::~Entry
+// XP2 test 0x2becb40 Entry::Entry
+
+// XP2 test 0x2bf3fb0 Instance::IsKindOf
+// XP2 test 0x2bf3fd0 Instance::IsFinalKindOf
+// XP2 test 0x2bf3fe0 Instance::Instance
+// XP2 test 0x2bf4010 Instance::Read
+// XP2 test 0x2bf4020 Instance::Write
+// XP2 test 0x2bf4040 Instance::InitializePostLoad
+// XP2 test 0x2bf4050 Instance::Uninitialize
+// XP2 test 0x2bf56c0 Instance::~Instance
+// XP2 test 0x2bf56e0 Instance::GetID
+
+// XP2 test 0x2bf5a00 Instance::IsKindOf
+// XP2 test 0x2bf5a20 Instance::IsFinalKindOf
+// XP2 test 0x2bf5a30 Instance::Instance
+// XP2 test 0x2bf5a60 Instance::Read
+// XP2 test 0x2bf5a70 Instance::Write
+// XP2 test 0x2bf5aa0 Instance::Uninitialize
+// XP2 test 0x2bf6880 Instance::GetAdjacencyYield
+// XP2 test 0x2bf6ba0 Instance::~Instance
+// XP2 test 0x2bf6bc0 Instance::GetID
+
+// XP2 test 0x2d769b0 Instance::Instance
+// XP2 test 0x2d769d0 Instance::CreateGame
+// XP2 test 0x2d76a50 Instance::CreateCacheContext
+// XP2 test 0x2d76ad0 Instance::GetDLLGUID
+// XP2 test 0x2d76ae0 Instance::GetDLLVersion
+// XP2 test 0x2d76af0 Instance::GetSerializationVersion
+// XP2 test 0x2d76b50 Instance::~Instance
+
+// XP2 test 0x2d787c0 Instance::~Instance
+
+// XP2 test 0x2d7b7c0 Instance::~Instance

@@ -426,3 +426,15 @@ Int Eras::GetMinScoreForExtraEraScore(Int player) const {
 }
 
 } // namespace c6::score
+
+namespace c6::score {
+
+// XP2 pending 0x2b7bf00
+void Scoring::Destruct() {
+    /* XP2 assembly
+    0x2b7bf00: ret
+    */
+    ::xp2::unimplemented(0x2b7bf00);
+}
+
+} // namespace c6::score

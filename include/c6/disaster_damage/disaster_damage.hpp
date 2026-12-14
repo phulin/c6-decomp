@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/builder/builder.hpp"
 #include "c6/governors/governors.hpp"
 #include "c6/random_events/random_events.hpp"
@@ -103,6 +105,32 @@ private:
     std::span<const initialization::Occupant> occupants(Id plot) const;
     bool damage_unit(StartingUnit&, Id plot, Id event, Id& owner, Id amount, bool specified);
 
+public:
+    // XP2 declaration 0x2a0f280
+    // XP2 declaration 0x2a0f2e0
+    void Destruct();
+    // XP2 declaration 0x2a0f720
+    void LogPossibleEvents(GameCore::RealismSettingTypes eRealism);
+    // XP2 declaration 0x2cb7340
+    GameCore::FixedPoint GetStormPercentChance() const;
+    // XP2 declaration 0x2cb7360
+    GameCore::FixedPoint GetDroughtPercentChance() const;
+    // XP2 declaration 0x2cb7380
+    GameCore::FixedPoint GetFloodPercentChance() const;
+    // XP2 declaration 0x2cb73a0
+    GameCore::FixedPoint GetEruptionPercentChance() const;
+    // XP2 declaration 0x2cb73c0
+    GameCore::FixedPoint GetFirePercentChance() const;
+    // XP2 declaration 0x2cb73e0
+    GameCore::FixedPoint GetStormClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7400
+    GameCore::FixedPoint GetDroughtClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7420
+    GameCore::FixedPoint GetFloodClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7440
+    GameCore::FixedPoint GetEruptionClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7460
+    GameCore::FixedPoint GetFireClimateIncreasedChance() const;
 };
 
 } // namespace c6::disaster_damage

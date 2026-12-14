@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/initialization/initialization.hpp"
 #include "c6/blocking.hpp"
 
@@ -122,6 +124,80 @@ struct ContextStream {
     Id Write(std::ostream&) const;
     Id Read(std::istream&);
 
+public:
+    // XP2 declaration 0x24264d0
+    const GameCore::Configuration::Game::Instance & GetConfiguration();
+    // XP2 declaration 0x263d890
+    GameCore::Configuration::Game::Instance & EditConfiguration();
+    // XP2 declaration 0x27226b0
+    const GameCore::Game::Instance * GetGame() const;
+    // XP2 declaration 0x2906890
+    GameCore::Game::Instance * GetGame();
+    // XP2 declaration 0x290c000
+    static void Construct();
+    // XP2 declaration 0x290c200
+    // XP2 declaration 0x290c310
+    void Destruct();
+    // XP2 declaration 0x290c320
+    bool Initialize();
+    // XP2 declaration 0x290c460
+    void Uninitialize();
+    // XP2 declaration 0x290c5d0
+    void UnRegisterAutoArchiveTypes();
+    // XP2 declaration 0x290c910
+    bool IsInitialized() const;
+    // XP2 declaration 0x290c920
+    Database::IDatabaseConnection1 * GetConfigurationDatabase();
+    // XP2 declaration 0x290c930
+    Database::IDatabaseConnection1 * GetGameplayDatabase();
+    // XP2 declaration 0x290c940
+    bool InitializeDatabase(Database::IDatabaseConnection1 * db) const;
+    // XP2 declaration 0x290c980
+    bool ValidateDatabase(Database::IDatabaseConnection1 * db) const;
+    // XP2 declaration 0x290c9b0
+    const GameCore::Definition::Repository * GetDefinitions() const;
+    // XP2 declaration 0x290c9c0
+    const GameCore::Game::Capabilities::Manager * GetCapabilities() const;
+    // XP2 declaration 0x290c9d0
+    GameCore::Game::Capabilities::Manager * EditCapabilities();
+    // XP2 declaration 0x290c9e0
+    const GameCore::Tag::Repository * GetTags() const;
+    // XP2 declaration 0x290c9f0
+    // DWARF: void SetConfiguration(const Data::TypedVariantMap & kSourceConfig);
+    void SetConfiguration(const ::xp2::Type<"Data::TypedVariantMap"> & kSourceConfig);
+    // XP2 declaration 0x290ca30
+    // DWARF: virtual bool InitializeNewGame(const Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults);
+    bool InitializeNewGame(const ::xp2::Type<"Data::TypedVariantMap"> * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults);
+    // XP2 declaration 0x290cd10
+    GameCore::WorldBuilder::Manager & GetWorldBuilder();
+    // XP2 declaration 0x290cd40
+    bool RestoreVisualState();
+    // XP2 declaration 0x290cd60
+    bool InitializeVisualState();
+    // XP2 declaration 0x290cda0
+    void StartupGame();
+    // XP2 declaration 0x290cfc0
+    void RegisterAutoArchiveTypes();
+    // XP2 declaration 0x290d380
+    void ShutdownGame();
+    // XP2 declaration 0x290d510
+    GameCore::Game::Instance * CreateGame();
+    // XP2 declaration 0x290d590
+    GameCore::Tutorial::Instance * CreateTutorial();
+    // XP2 declaration 0x290d610
+    GameCore::Scripting::Manager * CreateScriptingManager();
+    // XP2 declaration 0x290d680
+    GameCore::WorldBuilder::Manager * CreateWorldBuilderManager();
+    // XP2 declaration 0x290d6f0
+    GameCore::Cache::Context::Instance * CreateCacheContext();
+    // XP2 declaration 0x290d880
+    GameCore::Tuner::Manager & GetTuner();
+    // XP2 declaration 0x2cb5190
+    GameCore::Context::Achievements * EditAchievements();
+    // XP2 declaration 0x2d4d8b0
+    GameCore::Scripting::Manager & GetScripting();
+    // XP2 declaration 0x2da4dd0
+    GameCore::Tutorial::Instance * GetTutorial();
 };
 
 } // namespace c6::initialization

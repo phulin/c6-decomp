@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/requirement_system.hpp"
 
 namespace c6::requirements {
@@ -8,12 +10,26 @@ struct AlwaysMetRequirement final : ConstRequirement {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x2338ca0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430ae0
+    void Destruct();
+    // XP2 declaration 0x2450830
+    static void Construct();
 };
 
 struct NeverMetRequirement final : ConstRequirement {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x233aa70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430be0
+    void Destruct();
+    // XP2 declaration 0x2454cb0
+    static void Construct();
 };
 
 struct CollectionArguments {
@@ -42,6 +58,12 @@ private:
     modifiers::Set set_{};
     Unsubscribe disconnect_{};
 
+public:
+    // XP2 declaration 0x23911e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23913a0
+    // XP2 declaration 0x2391430
+    void Destruct();
 };
 
 class CollectionRequirement : public SimpleRequirement {
@@ -74,6 +96,10 @@ private:
     Unsubscribe changed_{}, membership_{};
     void Disconnect();
 
+public:
+    // XP2 declaration 0x2339540
+    // XP2 declaration 0x23f8980
+    void Destruct();
 };
 
 struct CollectionAllMet final : CollectionRequirement {
@@ -85,6 +111,13 @@ struct CollectionAllMet final : CollectionRequirement {
 private:
     std::uint32_t minimum_ = 0;
 
+public:
+    // XP2 declaration 0x2338d10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430b00
+    void Destruct();
+    // XP2 declaration 0x2451030
+    static void Construct();
 };
 
 struct CollectionAnyMet final : CollectionRequirement {
@@ -93,6 +126,13 @@ struct CollectionAnyMet final : CollectionRequirement {
     State Test() override;
     bool GetProgress(Int&, Int&) const override;
 
+public:
+    // XP2 declaration 0x2338f60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430b20
+    void Destruct();
+    // XP2 declaration 0x24518d0
+    static void Construct();
 };
 
 struct CollectionCountAtLeast final : CollectionRequirement {
@@ -103,6 +143,13 @@ struct CollectionCountAtLeast final : CollectionRequirement {
 private:
     Int count_ = 0;
 
+public:
+    // XP2 declaration 0x2339120
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430b40
+    void Destruct();
+    // XP2 declaration 0x24520d0
+    static void Construct();
 };
 
 struct CollectionCountEquals final : CollectionRequirement {
@@ -114,6 +161,13 @@ struct CollectionCountEquals final : CollectionRequirement {
 private:
     Int count_ = 0;
 
+public:
+    // XP2 declaration 0x2339280
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430b60
+    void Destruct();
+    // XP2 declaration 0x24528d0
+    static void Construct();
 };
 
 struct CollectionCountGreaterThan final : CollectionRequirement {
@@ -124,6 +178,13 @@ struct CollectionCountGreaterThan final : CollectionRequirement {
 private:
     Int count_ = 0;
 
+public:
+    // XP2 declaration 0x23393f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430b80
+    void Destruct();
+    // XP2 declaration 0x24530d0
+    static void Construct();
 };
 
 } // namespace c6::requirements

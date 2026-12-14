@@ -1,0 +1,4 @@
+#include "GameCore/Definition/CommemorationTypeMaximumGameEraReferencePropertyBuilder.hpp"
+
+// XP2 test 0x228ba80 CommemorationTypeMaximumGameEraReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x228ba90 CommemorationTypeMaximumGameEraReferencePropertyBuilder::AssignProperty

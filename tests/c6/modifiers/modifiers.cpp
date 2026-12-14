@@ -35,7 +35,7 @@ void records() {
     o->SetInstanceId(10);
     check(o->GetInstanceId() == 10 && o->GetPrimaryObject() == o, "primary identity");
     DynamicModifierComparator less;
-    check(less({}, o) && !less({}, {}) && !less(o, {}) && less(o, object(11)) &&
+    check(less({}, o) && !less(Object{}, Object{}) && !less(o, {}) && less(o, object(11)) &&
           !less(o, object(10)), "comparison");
     for (auto id : {8, 2, 3, 2}) o->MarkAsOwner(id);
     o->ClearOwner(5);
@@ -406,9 +406,57 @@ int main() {
         subjects();
         policies();
         nested_refresh();
-        collections();
+        ::collections();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
 }
+
+// XP2 test 0x241bd50 AttachModifierResult::~AttachModifierResult
+
+// XP2 test 0x2326fa0 Owner::GetTypeName
+// XP2 test 0x2326fb0 Owner::GetTypeInfo
+// XP2 test 0x24309c0 Owner::~Owner
+// XP2 test 0x243e8c0 Owner::Owner
+
+// XP2 test 0x2327210 SimpleCollection::PushTextArguments
+// XP2 test 0x2327220 SimpleCollection::GetMetaDataValue
+// XP2 test 0x2327230 SimpleCollection::GetMetaDataValue
+// XP2 test 0x24309e0 SimpleCollection::~SimpleCollection
+// XP2 test 0x2430a20 SimpleCollection::~SimpleCollection
+
+// XP2 test 0x23280c0 DynamicModifierFactory::ExtendArguments
+// XP2 test 0x2430a70 DynamicModifierFactory::~DynamicModifierFactory
+
+// XP2 test 0x232ec40 ModifierLibrary::ModifierLibrary
+// XP2 test 0x232ec60 ModifierLibrary::~ModifierLibrary
+// XP2 test 0x232ec80 ModifierLibrary::~ModifierLibrary
+
+// XP2 test 0x232f040 ModifierSystem::~ModifierSystem
+// XP2 test 0x232ffd0 ModifierSystem::CreateDynamicModifier
+// XP2 test 0x23306a0 ModifierSystem::DestroyDynamicModifier
+// XP2 test 0x23307d0 ModifierSystem::DynamicModifierDesynced
+
+// XP2 test 0x2331920 DynamicModifier::DynamicModifier
+// XP2 test 0x2333060 DynamicModifier::ToString
+// XP2 test 0x23334d0 DynamicModifier::~DynamicModifier
+// XP2 test 0x2333610 DynamicModifier::CheckIntegrity
+// XP2 test 0x2334270 DynamicModifier::PushTextArguments
+// XP2 test 0x23343d0 DynamicModifier::GetMetaDataValue
+// XP2 test 0x23344e0 DynamicModifier::GetMetaDataValue
+// XP2 test 0x241bd40 DynamicModifier::GetAutoArchive
+
+// XP2 test 0x23318c0 DynamicModifierComparator::operator()
+// XP2 test 0x23318d0 DynamicModifierComparator::operator()
+// XP2 test 0x23318e0 DynamicModifierComparator::operator()
+// XP2 test 0x23318f0 DynamicModifierComparator::operator()
+// XP2 test 0x2331900 DynamicModifierComparator::operator()
+// XP2 test 0x2331910 DynamicModifierComparator::operator()
+
+// XP2 test 0x23358c0 ModifierObject::~ModifierObject
+// XP2 test 0x2335910 ModifierObject::~ModifierObject
+// XP2 test 0x2336110 LookupKeyHasher::operator()
+
+// XP2 test 0x2430c20 SimpleModifierDefinition::~SimpleModifierDefinition
+// XP2 test 0x2430c60 SimpleModifierDefinition::~SimpleModifierDefinition

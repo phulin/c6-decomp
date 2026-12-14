@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 #include "c6/production.hpp"
 
@@ -52,6 +54,14 @@ private:
     components::Game* parent = nullptr;
     std::function<void()> unsubscribe;
 
+public:
+    // XP2 declaration 0x2a1b770
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2a1b7f0
+    static GameCore::Game::Stats * CreateComponent();
+    // XP2 declaration 0x2a1bc40
+    // XP2 declaration 0x2a1bd80
+    void Destruct();
 };
 
 } // namespace c6::stats

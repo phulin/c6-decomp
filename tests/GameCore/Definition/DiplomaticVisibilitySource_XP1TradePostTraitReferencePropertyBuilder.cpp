@@ -1,0 +1,4 @@
+#include "GameCore/Definition/DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder.hpp"
+
+// XP2 test 0x228cd60 DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x228cda0 DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder::AssignProperty

@@ -1021,3 +1021,65 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2216840 Route::SetDescription
+// XP2 test 0x2216860 Route::SetName
+// XP2 test 0x2216880 Route::SetPrereqEra
+// XP2 test 0x22168e0 Route::SetRouteType
+// XP2 test 0x226d110 Route::Route
+// XP2 test 0x226d1b0 Route::SetDatabaseRowId
+// XP2 test 0x226d1c0 Route::SetMovementCost
+// XP2 test 0x226d1d0 Route::SetIsPlacementRequiresOwnedTile
+// XP2 test 0x226d1e0 Route::SetIsPlacementRequiresRoutePresent
+// XP2 test 0x226d1f0 Route::SetPlacementValue
+// XP2 test 0x226d200 Route::SetIsSupportsBridges
+// XP2 test 0x227ffe0 Route::~Route
+// XP2 test 0x2280030 Route::~Route
+// XP2 test 0x2300a70 Route::SetCollectionIndex
+// XP2 test 0x231e0a0 Route::ResolveProperties
+// XP2 test 0x23205f0 Route::GetDatabaseRowId
+// XP2 test 0x2320610 Route::SetPrereqEraReference
+// XP2 test 0x2320900 Route::SetValidBuildUnits
+// XP2 test 0x295bdd0 Route::GetName
+
+// XP2 test 0x2216ae0 Route_ResourceCost::SetResourceType
+// XP2 test 0x2216b00 Route_ResourceCost::SetRouteType
+// XP2 test 0x226d440 Route_ResourceCost::Route_ResourceCost
+// XP2 test 0x226d4a0 Route_ResourceCost::SetDatabaseRowId
+// XP2 test 0x226d4b0 Route_ResourceCost::SetBuildWithUnitCost
+// XP2 test 0x2280080 Route_ResourceCost::~Route_ResourceCost
+// XP2 test 0x22800b0 Route_ResourceCost::~Route_ResourceCost
+// XP2 test 0x2301280 Route_ResourceCost::SetCollectionIndex
+// XP2 test 0x231e100 Route_ResourceCost::ResolveProperties
+// XP2 test 0x23209b0 Route_ResourceCost::GetDatabaseRowId
+// XP2 test 0x23209d0 Route_ResourceCost::SetResourceReference
+// XP2 test 0x2320a50 Route_ResourceCost::SetRouteReference
+
+// XP2 test 0x2189e60 Route_XP2::GetCollectionIndex
+// XP2 test 0x2216d00 Route_XP2::SetPrereqTech
+// XP2 test 0x2216d60 Route_XP2::SetRouteType
+// XP2 test 0x226d930 Route_XP2::Route_XP2
+// XP2 test 0x226d990 Route_XP2::SetDatabaseRowId
+// XP2 test 0x226d9a0 Route_XP2::SetIsBuildOnlyWithUnit
+// XP2 test 0x226d9b0 Route_XP2::SetBuildWithUnitChargeCost
+// XP2 test 0x2280120 Route_XP2::~Route_XP2
+// XP2 test 0x2280150 Route_XP2::~Route_XP2
+// XP2 test 0x23018a0 Route_XP2::SetCollectionIndex
+// XP2 test 0x231e160 Route_XP2::ResolveProperties
+// XP2 test 0x231e190 Route_XP2::GetTypeName
+// XP2 test 0x2320ad0 Route_XP2::GetDatabaseRowId
+// XP2 test 0x2320af0 Route_XP2::SetPrereqTechReference
+// XP2 test 0x2320b20 Route_XP2::SetRouteReference
+
+// XP2 test 0x2bcd8d0 Builder::SetRoutePillaged
+// XP2 test 0x2bce230 Builder::RestoreVisualState
+
+// XP2 test 0x2da6690 PlantForest::~PlantForest
+
+// XP2 test 0x2dc5260 BuildImprovementAdjacent::~BuildImprovementAdjacent
+// XP2 test 0x2dc3c50 ClassParameters::toString
+// XP2 test 0x2dc5240 ClassParameters::~ClassParameters
+
+// XP2 test 0x2dc5da0 BuildRoute::~BuildRoute
+
+// XP2 test 0x2dc7b40 RemoveImprovement::~RemoveImprovement

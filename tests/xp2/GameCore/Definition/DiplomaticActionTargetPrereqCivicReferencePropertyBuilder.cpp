@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/DiplomaticActionTargetPrereqCivicReferencePropertyBuilder.hpp"
-
-// XP2 test 0x228bc80 DiplomaticActionTargetPrereqCivicReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x228bc90 DiplomaticActionTargetPrereqCivicReferencePropertyBuilder::AssignProperty

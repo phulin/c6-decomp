@@ -631,3 +631,26 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x26a4d70 BaseHandler::~BaseHandler
+// XP2 test 0x2b56080 BaseHandler::~BaseHandler
+// XP2 test 0x2b55fc0 BaseHandler::BaseHandler
+// XP2 test 0x2b55fe0 BaseHandler::Initialize
+// XP2 test 0x2b56040 BaseHandler::Write
+// XP2 test 0x2b56050 BaseHandler::Read
+// XP2 test 0x2b56070 BaseHandler::GetType
+// XP2 test 0x2b56090 BaseHandler::Start
+
+// XP2 test 0x2b562f0 Manager::toString
+// XP2 test 0x2b567e0 Manager::GetKeyNameOrNumber
+// XP2 test 0x2b56970 Manager::GetSafeKeyName
+// XP2 test 0x2b56d50 Manager::Uninitialize
+
+// XP2 test 0x203b620 Request::~Request
+
+// XP2 test 0x2b5a570 StartObserverMode::Write
+// XP2 test 0x2b5a580 StartObserverMode::Read
+// XP2 test 0x2b5a590 StartObserverMode::Create
+// XP2 test 0x2b5a600 StartObserverMode::~StartObserverMode
+
+// XP2 test 0x2c12520 Archaeology::toString

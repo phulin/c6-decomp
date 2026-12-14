@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/improvement_capture.hpp"
 #include "c6/unit_commands/unit_commands.hpp"
 #include "c6/unit_upgrade/unit_upgrade.hpp"
@@ -29,6 +31,15 @@ struct AdjustUnitParadropAbility {
     bool Apply(movement::Unit&) const;
     bool Remove(movement::Unit&) const;
 
+public:
+    // XP2 declaration 0x23a95f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a9600
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436580
+    void Destruct();
+    // XP2 declaration 0x25958a0
+    static void Construct();
 };
 
 struct AdjustUnitJumpAbility {
@@ -37,6 +48,15 @@ struct AdjustUnitJumpAbility {
     bool Apply(movement::Unit&) const;
     bool Remove(movement::Unit&) const;
 
+public:
+    // XP2 declaration 0x23d8210
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d8220
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438610
+    void Destruct();
+    // XP2 declaration 0x2614360
+    static void Construct();
 };
 
 // Register after Manager::Initialize. Keep this state and the manager alive
@@ -77,6 +97,9 @@ struct Airlift final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d7e620
+    void Destruct();
 };
 
 struct Paradrop final : BaseHandler {
@@ -95,6 +118,9 @@ struct Paradrop final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d8de70
+    void Destruct();
 };
 
 struct Jump final : BaseHandler {
@@ -111,6 +137,9 @@ struct Jump final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d8b3a0
+    void Destruct();
 };
 
 } // namespace c6::relocation_commands

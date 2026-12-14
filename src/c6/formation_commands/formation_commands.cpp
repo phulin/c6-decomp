@@ -696,3 +696,126 @@ formation_commands::SingleUnit* formation_commands::EnterFormation::EditParamete
 }
 
 }  // namespace c6
+
+namespace c6::formation_commands {
+
+// XP2 pending 0x2d51f40
+::xp2::Type<"AutoVariableString"> SingleUnit::toString() const {
+    /* XP2 assembly
+    0x2d51f40: push   rbp
+    0x2d51f41: push   r15
+    0x2d51f43: push   r14
+    0x2d51f45: push   rbx
+    0x2d51f46: push   rax
+    0x2d51f47: mov    r14,rsi
+    0x2d51f4a: mov    r15,rdi
+    0x2d51f4d: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2d51f52: mov    esi,0x80
+    0x2d51f57: mov    rdi,r15
+    0x2d51f5a: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2d51f5f: lea    rbx,[r14+0x10]
+    0x2d51f63: mov    rdi,rbx
+    0x2d51f66: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
+    0x2d51f6b: mov    ebp,eax
+    0x2d51f6d: mov    rdi,rbx
+    0x2d51f70: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x2d51f75: mov    ecx,eax
+    0x2d51f77: mov    r8d,DWORD PTR [r14+0x8]
+    0x2d51f7b: lea    rsi,[rip+0x236fd6]        # 2f88f58 <typeinfo name for GameCore::SharedParameters::SingleUnit+0x48>
+    0x2d51f82: xor    eax,eax
+    0x2d51f84: mov    rdi,r15
+    0x2d51f87: mov    edx,ebp
+    0x2d51f89: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2d51f8e: mov    rax,r15
+    0x2d51f91: add    rsp,0x8
+    0x2d51f95: pop    rbx
+    0x2d51f96: pop    r14
+    0x2d51f98: pop    r15
+    0x2d51f9a: pop    rbp
+    0x2d51f9b: ret
+    0x2d51f9c: mov    rbx,rax
+    0x2d51f9f: mov    rdi,r15
+    0x2d51fa2: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2d51fa7: mov    rdi,rbx
+    0x2d51faa: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2d51f40);
+}
+
+// XP2 pending 0x2d52040
+void SingleUnit::Destruct() {
+    /* XP2 assembly
+    0x2d52040: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d52040);
+}
+
+} // namespace c6::formation_commands
+
+namespace c6::formation_commands {
+
+// XP2 pending 0x2d833e0
+void EnterFormation::Destruct() {
+    /* XP2 assembly
+    0x2d833e0: push   rbx
+    0x2d833e1: mov    rbx,rdi
+    0x2d833e4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d833e9: mov    rdi,rbx
+    0x2d833ec: pop    rbx
+    0x2d833ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d833e0);
+}
+
+} // namespace c6::formation_commands
+
+namespace c6::formation_commands {
+
+// XP2 pending 0x2d83400
+void ExitFormation::Destruct() {
+    /* XP2 assembly
+    0x2d83400: push   rbx
+    0x2d83401: mov    rbx,rdi
+    0x2d83404: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d83409: mov    rdi,rbx
+    0x2d8340c: pop    rbx
+    0x2d8340d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d83400);
+}
+
+} // namespace c6::formation_commands
+
+namespace c6::formation_commands {
+
+// XP2 pending 0x2d81a70
+void FormArmy::Destruct() {
+    /* XP2 assembly
+    0x2d81a70: push   rbx
+    0x2d81a71: mov    rbx,rdi
+    0x2d81a74: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d81a79: mov    rdi,rbx
+    0x2d81a7c: pop    rbx
+    0x2d81a7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d81a70);
+}
+
+} // namespace c6::formation_commands
+
+namespace c6::formation_commands {
+
+// XP2 pending 0x2d82890
+void FormCorps::Destruct() {
+    /* XP2 assembly
+    0x2d82890: push   rbx
+    0x2d82891: mov    rbx,rdi
+    0x2d82894: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d82899: mov    rdi,rbx
+    0x2d8289c: pop    rbx
+    0x2d8289d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d82890);
+}
+
+} // namespace c6::formation_commands

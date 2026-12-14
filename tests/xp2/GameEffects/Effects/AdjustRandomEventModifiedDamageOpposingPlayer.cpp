@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustRandomEventModifiedDamageOpposingPlayer.hpp"
-
-// XP2 test 0x23d62b0 AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeName
-// XP2 test 0x23d62c0 AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeInfo
-// XP2 test 0x2438200 AdjustRandomEventModifiedDamageOpposingPlayer::~AdjustRandomEventModifiedDamageOpposingPlayer
-// XP2 test 0x2609cc0 AdjustRandomEventModifiedDamageOpposingPlayer::AdjustRandomEventModifiedDamageOpposingPlayer

@@ -923,3 +923,890 @@ const builder::AdjacentParameters* builder::BuildImprovementAdjacent::GetParamet
 }
 
 }  // namespace c6
+
+namespace c6::builder {
+
+// XP2 pending 0x2216840
+void Route::SetDescription(const char * description) {
+    /* XP2 assembly
+    0x2216840: add    rdi,0x28
+    0x2216844: test   rsi,rsi
+    0x2216847: je     221684e
+    0x2216849: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x221684e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    */
+    ::xp2::unimplemented(0x2216840);
+}
+
+// XP2 pending 0x2216860
+void Route::SetName(const char * name) {
+    /* XP2 assembly
+    0x2216860: add    rdi,0x30
+    0x2216864: test   rsi,rsi
+    0x2216867: je     221686e
+    0x2216869: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x221686e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    */
+    ::xp2::unimplemented(0x2216860);
+}
+
+// XP2 pending 0x2216880
+void Route::SetPrereqEra(const char * prereqEra) {
+    /* XP2 assembly
+    0x2216880: push   r14
+    0x2216882: push   rbx
+    0x2216883: push   rax
+    0x2216884: mov    rbx,rdi
+    0x2216887: test   rsi,rsi
+    0x221688a: je     22168b6
+    0x221688c: mov    r14,rsp
+    0x221688f: mov    rdi,r14
+    0x2216892: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2216897: add    rbx,0x40
+    0x221689b: mov    rdi,rbx
+    0x221689e: mov    rsi,r14
+    0x22168a1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x22168a6: mov    rdi,rsp
+    0x22168a9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x22168ae: add    rsp,0x8
+    0x22168b2: pop    rbx
+    0x22168b3: pop    r14
+    0x22168b5: ret
+    0x22168b6: add    rbx,0x40
+    0x22168ba: mov    rdi,rbx
+    0x22168bd: add    rsp,0x8
+    0x22168c1: pop    rbx
+    0x22168c2: pop    r14
+    0x22168c4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x22168c9: mov    rbx,rax
+    0x22168cc: mov    rdi,rsp
+    0x22168cf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x22168d4: mov    rdi,rbx
+    0x22168d7: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2216880);
+}
+
+// XP2 pending 0x22168e0
+void Route::SetRouteType(const char * routeType) {
+    /* XP2 assembly
+    0x22168e0: push   r14
+    0x22168e2: push   rbx
+    0x22168e3: push   rax
+    0x22168e4: mov    rbx,rsi
+    0x22168e7: mov    r14,rdi
+    0x22168ea: lea    rdi,[r14+0x38]
+    0x22168ee: test   rbx,rbx
+    0x22168f1: je     2216905
+    0x22168f3: mov    rsi,rbx
+    0x22168f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x22168fb: mov    rdi,rbx
+    0x22168fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x2216903: jmp    221690c
+    0x2216905: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    0x221690a: xor    eax,eax
+    0x221690c: mov    DWORD PTR [r14+0x18],eax
+    0x2216910: add    rsp,0x8
+    0x2216914: pop    rbx
+    0x2216915: pop    r14
+    0x2216917: ret
+    */
+    ::xp2::unimplemented(0x22168e0);
+}
+
+// XP2 pending 0x226d110
+void Route::Construct() {
+    /* XP2 assembly
+    0x226d110: push   r15
+    0x226d112: push   r14
+    0x226d114: push   r13
+    0x226d116: push   r12
+    0x226d118: push   rbx
+    0x226d119: mov    rbx,rdi
+    0x226d11c: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
+    0x226d121: mov    rax,QWORD PTR [rip+0x18aeb20]        # 3b1bc48 <vtable for GameCore::Definition::Route+0xf48a0>
+    0x226d128: add    rax,0x10
+    0x226d12c: mov    QWORD PTR [rbx],rax
+    0x226d12f: lea    r14,[rbx+0x28]
+    0x226d133: mov    rdi,r14
+    0x226d136: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x226d13b: lea    r15,[rbx+0x30]
+    0x226d13f: mov    rdi,r15
+    0x226d142: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x226d147: lea    r13,[rbx+0x38]
+    0x226d14b: mov    rdi,r13
+    0x226d14e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x226d153: lea    rdi,[rbx+0x40]
+    0x226d157: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x226d15c: add    rbx,0x60
+    0x226d160: mov    rdi,rbx
+    0x226d163: pop    rbx
+    0x226d164: pop    r12
+    0x226d166: pop    r13
+    0x226d168: pop    r14
+    0x226d16a: pop    r15
+    0x226d16c: jmp    1fa6a10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit>::DefinitionReferenceCollection()@plt>
+    0x226d171: mov    r12,rax
+    0x226d174: mov    rdi,r13
+    0x226d177: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x226d17c: jmp    226d181
+    0x226d17e: mov    r12,rax
+    0x226d181: mov    rdi,r15
+    0x226d184: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x226d189: jmp    226d18e
+    0x226d18b: mov    r12,rax
+    0x226d18e: mov    rdi,r14
+    0x226d191: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x226d196: jmp    226d19b
+    0x226d198: mov    r12,rax
+    0x226d19b: mov    rdi,rbx
+    0x226d19e: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    0x226d1a3: mov    rdi,r12
+    0x226d1a6: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x226d110);
+}
+
+// XP2 pending 0x226d1b0
+void Route::SetDatabaseRowId(int32_t rowId) {
+    /* XP2 assembly
+    0x226d1b0: mov    DWORD PTR [rdi+0x10],esi
+    0x226d1b3: ret
+    */
+    ::xp2::unimplemented(0x226d1b0);
+}
+
+// XP2 pending 0x226d1c0
+void Route::SetMovementCost(float movementCost) {
+    /* XP2 assembly
+    0x226d1c0: movss  DWORD PTR [rdi+0x20],xmm0
+    0x226d1c5: ret
+    */
+    ::xp2::unimplemented(0x226d1c0);
+}
+
+// XP2 pending 0x226d1d0
+void Route::SetIsPlacementRequiresOwnedTile(bool placementRequiresOwnedTile) {
+    /* XP2 assembly
+    0x226d1d0: mov    al,BYTE PTR [rdi+0x50]
+    0x226d1d3: and    al,0xfe
+    0x226d1d5: or     al,sil
+    0x226d1d8: mov    BYTE PTR [rdi+0x50],al
+    0x226d1db: ret
+    */
+    ::xp2::unimplemented(0x226d1d0);
+}
+
+// XP2 pending 0x226d1e0
+void Route::SetIsPlacementRequiresRoutePresent(bool placementRequiresRoutePresent) {
+    /* XP2 assembly
+    0x226d1e0: mov    al,BYTE PTR [rdi+0x50]
+    0x226d1e3: add    sil,sil
+    0x226d1e6: and    al,0xfd
+    0x226d1e8: or     al,sil
+    0x226d1eb: mov    BYTE PTR [rdi+0x50],al
+    0x226d1ee: ret
+    */
+    ::xp2::unimplemented(0x226d1e0);
+}
+
+// XP2 pending 0x226d1f0
+void Route::SetPlacementValue(int32_t placementValue) {
+    /* XP2 assembly
+    0x226d1f0: mov    DWORD PTR [rdi+0x1c],esi
+    0x226d1f3: ret
+    */
+    ::xp2::unimplemented(0x226d1f0);
+}
+
+// XP2 pending 0x226d200
+void Route::SetIsSupportsBridges(bool supportsBridges) {
+    /* XP2 assembly
+    0x226d200: mov    al,BYTE PTR [rdi+0x50]
+    0x226d203: shl    sil,0x2
+    0x226d207: and    al,0xfb
+    0x226d209: or     al,sil
+    0x226d20c: mov    BYTE PTR [rdi+0x50],al
+    0x226d20f: ret
+    */
+    ::xp2::unimplemented(0x226d200);
+}
+
+// XP2 pending 0x227ffe0
+// XP2 pending 0x2280030
+void Route::Destruct() {
+    /* XP2 assembly
+    0x227ffe0: push   rbx
+    0x227ffe1: mov    rbx,rdi
+    0x227ffe4: mov    rax,QWORD PTR [rip+0x189bc5d]        # 3b1bc48 <vtable for GameCore::Definition::Route+0xf48a0>
+    0x227ffeb: add    rax,0x10
+    0x227ffef: mov    QWORD PTR [rbx],rax
+    0x227fff2: lea    rdi,[rbx+0x60]
+    0x227fff6: call   1fa8250 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit>::~DefinitionReferenceCollection()@plt>
+    0x227fffb: lea    rdi,[rbx+0x40]
+    0x227ffff: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x2280004: lea    rdi,[rbx+0x38]
+    0x2280008: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x228000d: lea    rdi,[rbx+0x30]
+    0x2280011: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2280016: lea    rdi,[rbx+0x28]
+    0x228001a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x228001f: mov    rdi,rbx
+    0x2280022: pop    rbx
+    0x2280023: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    */
+    /* XP2 assembly
+    0x2280030: push   rbx
+    0x2280031: mov    rbx,rdi
+    0x2280034: call   1eead10 <GameCore::Definition::Route::~Route()@plt>
+    0x2280039: mov    rdi,rbx
+    0x228003c: pop    rbx
+    0x228003d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x227ffe0);
+}
+
+// XP2 pending 0x2300a70
+void Route::SetCollectionIndex(uint32_t index) {
+    /* XP2 assembly
+    0x2300a70: mov    DWORD PTR [rdi+0x14],esi
+    0x2300a73: ret
+    */
+    ::xp2::unimplemented(0x2300a70);
+}
+
+// XP2 pending 0x231e0a0
+void Route::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    /* XP2 assembly
+    0x231e0a0: push   r14
+    0x231e0a2: push   rbx
+    0x231e0a3: push   rax
+    0x231e0a4: mov    r14,rsi
+    0x231e0a7: mov    rbx,rdi
+    0x231e0aa: call   1e52b20 <GameCore::Definition::Route::GetTypeName() const@plt>
+    0x231e0af: mov    rdi,rbx
+    0x231e0b2: mov    rsi,r14
+    0x231e0b5: mov    rdx,rax
+    0x231e0b8: add    rsp,0x8
+    0x231e0bc: pop    rbx
+    0x231e0bd: pop    r14
+    0x231e0bf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
+    */
+    ::xp2::unimplemented(0x231e0a0);
+}
+
+// XP2 pending 0x23205f0
+int32_t Route::GetDatabaseRowId() const {
+    /* XP2 assembly
+    0x23205f0: mov    eax,DWORD PTR [rdi+0x10]
+    0x23205f3: ret
+    */
+    ::xp2::unimplemented(0x23205f0);
+}
+
+// XP2 pending 0x2320610
+void Route::SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference) {
+    /* XP2 assembly
+    0x2320610: mov    QWORD PTR [rdi+0x58],rsi
+    0x2320614: ret
+    */
+    ::xp2::unimplemented(0x2320610);
+}
+
+// XP2 pending 0x2320900
+void Route::SetValidBuildUnits(GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits) {
+    /* XP2 assembly
+    0x2320900: add    rdi,0x60
+    0x2320904: jmp    1f176c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit>&&)@plt>
+    */
+    ::xp2::unimplemented(0x2320900);
+}
+
+// XP2 pending 0x295bdd0
+const char * Route::GetName() const {
+    /* XP2 assembly
+    0x295bdd0: add    rdi,0x30
+    0x295bdd4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    */
+    ::xp2::unimplemented(0x295bdd0);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2216ae0
+void RouteCost::SetResourceType(const char * resourceType) {
+    /* XP2 assembly
+    0x2216ae0: add    rdi,0x20
+    0x2216ae4: test   rsi,rsi
+    0x2216ae7: je     2216aee
+    0x2216ae9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2216aee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    */
+    ::xp2::unimplemented(0x2216ae0);
+}
+
+// XP2 pending 0x2216b00
+void RouteCost::SetRouteType(const char * routeType) {
+    /* XP2 assembly
+    0x2216b00: add    rdi,0x28
+    0x2216b04: test   rsi,rsi
+    0x2216b07: je     2216b0e
+    0x2216b09: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2216b0e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    */
+    ::xp2::unimplemented(0x2216b00);
+}
+
+// XP2 pending 0x226d440
+void RouteCost::Construct() {
+    /* XP2 assembly
+    0x226d440: push   r15
+    0x226d442: push   r14
+    0x226d444: push   rbx
+    0x226d445: mov    rbx,rdi
+    0x226d448: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
+    0x226d44d: mov    rax,QWORD PTR [rip+0x1899d2c]        # 3b07180 <vtable for GameCore::Definition::Route_ResourceCost+0xdfd98>
+    0x226d454: add    rax,0x10
+    0x226d458: mov    QWORD PTR [rbx],rax
+    0x226d45b: lea    r14,[rbx+0x20]
+    0x226d45f: mov    rdi,r14
+    0x226d462: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x226d467: lea    rdi,[rbx+0x28]
+    0x226d46b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x226d470: pop    rbx
+    0x226d471: pop    r14
+    0x226d473: pop    r15
+    0x226d475: ret
+    0x226d476: mov    r15,rax
+    0x226d479: mov    rdi,r14
+    0x226d47c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x226d481: jmp    226d486
+    0x226d483: mov    r15,rax
+    0x226d486: mov    rdi,rbx
+    0x226d489: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    0x226d48e: mov    rdi,r15
+    0x226d491: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x226d440);
+}
+
+// XP2 pending 0x226d4a0
+void RouteCost::SetDatabaseRowId(int32_t rowId) {
+    /* XP2 assembly
+    0x226d4a0: mov    DWORD PTR [rdi+0x10],esi
+    0x226d4a3: ret
+    */
+    ::xp2::unimplemented(0x226d4a0);
+}
+
+// XP2 pending 0x226d4b0
+void RouteCost::SetBuildWithUnitCost(int32_t buildWithUnitCost) {
+    /* XP2 assembly
+    0x226d4b0: mov    DWORD PTR [rdi+0x18],esi
+    0x226d4b3: ret
+    */
+    ::xp2::unimplemented(0x226d4b0);
+}
+
+// XP2 pending 0x2280080
+// XP2 pending 0x22800b0
+void RouteCost::Destruct() {
+    /* XP2 assembly
+    0x2280080: push   rbx
+    0x2280081: mov    rbx,rdi
+    0x2280084: mov    rax,QWORD PTR [rip+0x18870f5]        # 3b07180 <vtable for GameCore::Definition::Route_ResourceCost+0xdfd98>
+    0x228008b: add    rax,0x10
+    0x228008f: mov    QWORD PTR [rbx],rax
+    0x2280092: lea    rdi,[rbx+0x28]
+    0x2280096: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x228009b: lea    rdi,[rbx+0x20]
+    0x228009f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x22800a4: mov    rdi,rbx
+    0x22800a7: pop    rbx
+    0x22800a8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    */
+    /* XP2 assembly
+    0x22800b0: push   rbx
+    0x22800b1: mov    rbx,rdi
+    0x22800b4: call   1f55cf0 <GameCore::Definition::Route_ResourceCost::~Route_ResourceCost()@plt>
+    0x22800b9: mov    rdi,rbx
+    0x22800bc: pop    rbx
+    0x22800bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2280080);
+}
+
+// XP2 pending 0x2301280
+void RouteCost::SetCollectionIndex(uint32_t index) {
+    /* XP2 assembly
+    0x2301280: mov    DWORD PTR [rdi+0x14],esi
+    0x2301283: ret
+    */
+    ::xp2::unimplemented(0x2301280);
+}
+
+// XP2 pending 0x231e100
+void RouteCost::ResolveProperties(Database::IDatabaseQuery1 * db) {
+    /* XP2 assembly
+    0x231e100: ret
+    */
+    ::xp2::unimplemented(0x231e100);
+}
+
+// XP2 pending 0x23209b0
+int32_t RouteCost::GetDatabaseRowId() const {
+    /* XP2 assembly
+    0x23209b0: mov    eax,DWORD PTR [rdi+0x10]
+    0x23209b3: ret
+    */
+    ::xp2::unimplemented(0x23209b0);
+}
+
+// XP2 pending 0x23209d0
+void RouteCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
+    /* XP2 assembly
+    0x23209d0: mov    QWORD PTR [rdi+0x30],rsi
+    0x23209d4: ret
+    */
+    ::xp2::unimplemented(0x23209d0);
+}
+
+// XP2 pending 0x2320a50
+void RouteCost::SetRouteReference(const GameCore::Definition::Route * routeReference) {
+    /* XP2 assembly
+    0x2320a50: mov    QWORD PTR [rdi+0x38],rsi
+    0x2320a54: ret
+    */
+    ::xp2::unimplemented(0x2320a50);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2189e60
+uint32_t RouteXP2::GetCollectionIndex() const {
+    /* XP2 assembly
+    0x2189e60: mov    eax,DWORD PTR [rdi+0x14]
+    0x2189e63: ret
+    */
+    ::xp2::unimplemented(0x2189e60);
+}
+
+// XP2 pending 0x2216d00
+void RouteXP2::SetPrereqTech(const char * prereqTech) {
+    /* XP2 assembly
+    0x2216d00: push   r14
+    0x2216d02: push   rbx
+    0x2216d03: push   rax
+    0x2216d04: mov    rbx,rdi
+    0x2216d07: test   rsi,rsi
+    0x2216d0a: je     2216d36
+    0x2216d0c: mov    r14,rsp
+    0x2216d0f: mov    rdi,r14
+    0x2216d12: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2216d17: add    rbx,0x28
+    0x2216d1b: mov    rdi,rbx
+    0x2216d1e: mov    rsi,r14
+    0x2216d21: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2216d26: mov    rdi,rsp
+    0x2216d29: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2216d2e: add    rsp,0x8
+    0x2216d32: pop    rbx
+    0x2216d33: pop    r14
+    0x2216d35: ret
+    0x2216d36: add    rbx,0x28
+    0x2216d3a: mov    rdi,rbx
+    0x2216d3d: add    rsp,0x8
+    0x2216d41: pop    rbx
+    0x2216d42: pop    r14
+    0x2216d44: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x2216d49: mov    rbx,rax
+    0x2216d4c: mov    rdi,rsp
+    0x2216d4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2216d54: mov    rdi,rbx
+    0x2216d57: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2216d00);
+}
+
+// XP2 pending 0x2216d60
+void RouteXP2::SetRouteType(const char * routeType) {
+    /* XP2 assembly
+    0x2216d60: push   r14
+    0x2216d62: push   rbx
+    0x2216d63: push   rax
+    0x2216d64: mov    rbx,rsi
+    0x2216d67: mov    r14,rdi
+    0x2216d6a: lea    rdi,[r14+0x20]
+    0x2216d6e: test   rbx,rbx
+    0x2216d71: je     2216d85
+    0x2216d73: mov    rsi,rbx
+    0x2216d76: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2216d7b: mov    rdi,rbx
+    0x2216d7e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x2216d83: jmp    2216d8c
+    0x2216d85: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    0x2216d8a: xor    eax,eax
+    0x2216d8c: mov    DWORD PTR [r14+0x18],eax
+    0x2216d90: add    rsp,0x8
+    0x2216d94: pop    rbx
+    0x2216d95: pop    r14
+    0x2216d97: ret
+    */
+    ::xp2::unimplemented(0x2216d60);
+}
+
+// XP2 pending 0x226d930
+void RouteXP2::Construct() {
+    /* XP2 assembly
+    0x226d930: push   r15
+    0x226d932: push   r14
+    0x226d934: push   rbx
+    0x226d935: mov    rbx,rdi
+    0x226d938: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
+    0x226d93d: mov    rax,QWORD PTR [rip+0x18a3664]        # 3b10fa8 <vtable for GameCore::Definition::Route_XP2+0xe9b40>
+    0x226d944: add    rax,0x10
+    0x226d948: mov    QWORD PTR [rbx],rax
+    0x226d94b: lea    r14,[rbx+0x20]
+    0x226d94f: mov    rdi,r14
+    0x226d952: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x226d957: lea    rdi,[rbx+0x28]
+    0x226d95b: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x226d960: pop    rbx
+    0x226d961: pop    r14
+    0x226d963: pop    r15
+    0x226d965: ret
+    0x226d966: mov    r15,rax
+    0x226d969: mov    rdi,r14
+    0x226d96c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x226d971: jmp    226d976
+    0x226d973: mov    r15,rax
+    0x226d976: mov    rdi,rbx
+    0x226d979: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    0x226d97e: mov    rdi,r15
+    0x226d981: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x226d930);
+}
+
+// XP2 pending 0x226d990
+void RouteXP2::SetDatabaseRowId(int32_t rowId) {
+    /* XP2 assembly
+    0x226d990: mov    DWORD PTR [rdi+0x10],esi
+    0x226d993: ret
+    */
+    ::xp2::unimplemented(0x226d990);
+}
+
+// XP2 pending 0x226d9a0
+void RouteXP2::SetIsBuildOnlyWithUnit(bool buildOnlyWithUnit) {
+    /* XP2 assembly
+    0x226d9a0: mov    al,BYTE PTR [rdi+0x38]
+    0x226d9a3: and    al,0xfe
+    0x226d9a5: or     al,sil
+    0x226d9a8: mov    BYTE PTR [rdi+0x38],al
+    0x226d9ab: ret
+    */
+    ::xp2::unimplemented(0x226d9a0);
+}
+
+// XP2 pending 0x226d9b0
+void RouteXP2::SetBuildWithUnitChargeCost(int32_t buildWithUnitChargeCost) {
+    /* XP2 assembly
+    0x226d9b0: mov    DWORD PTR [rdi+0x1c],esi
+    0x226d9b3: ret
+    */
+    ::xp2::unimplemented(0x226d9b0);
+}
+
+// XP2 pending 0x2280120
+// XP2 pending 0x2280150
+void RouteXP2::Destruct() {
+    /* XP2 assembly
+    0x2280120: push   rbx
+    0x2280121: mov    rbx,rdi
+    0x2280124: mov    rax,QWORD PTR [rip+0x1890e7d]        # 3b10fa8 <vtable for GameCore::Definition::Route_XP2+0xe9b40>
+    0x228012b: add    rax,0x10
+    0x228012f: mov    QWORD PTR [rbx],rax
+    0x2280132: lea    rdi,[rbx+0x28]
+    0x2280136: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x228013b: lea    rdi,[rbx+0x20]
+    0x228013f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2280144: mov    rdi,rbx
+    0x2280147: pop    rbx
+    0x2280148: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    */
+    /* XP2 assembly
+    0x2280150: push   rbx
+    0x2280151: mov    rbx,rdi
+    0x2280154: call   1e1eb10 <GameCore::Definition::Route_XP2::~Route_XP2()@plt>
+    0x2280159: mov    rdi,rbx
+    0x228015c: pop    rbx
+    0x228015d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2280120);
+}
+
+// XP2 pending 0x23018a0
+void RouteXP2::SetCollectionIndex(uint32_t index) {
+    /* XP2 assembly
+    0x23018a0: mov    DWORD PTR [rdi+0x14],esi
+    0x23018a3: ret
+    */
+    ::xp2::unimplemented(0x23018a0);
+}
+
+// XP2 pending 0x231e160
+void RouteXP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    /* XP2 assembly
+    0x231e160: push   r14
+    0x231e162: push   rbx
+    0x231e163: push   rax
+    0x231e164: mov    r14,rsi
+    0x231e167: mov    rbx,rdi
+    0x231e16a: call   1f55c00 <GameCore::Definition::Route_XP2::GetTypeName() const@plt>
+    0x231e16f: mov    rdi,rbx
+    0x231e172: mov    rsi,r14
+    0x231e175: mov    rdx,rax
+    0x231e178: add    rsp,0x8
+    0x231e17c: pop    rbx
+    0x231e17d: pop    r14
+    0x231e17f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
+    */
+    ::xp2::unimplemented(0x231e160);
+}
+
+// XP2 pending 0x231e190
+const char * RouteXP2::GetTypeName() const {
+    /* XP2 assembly
+    0x231e190: add    rdi,0x20
+    0x231e194: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    */
+    ::xp2::unimplemented(0x231e190);
+}
+
+// XP2 pending 0x2320ad0
+int32_t RouteXP2::GetDatabaseRowId() const {
+    /* XP2 assembly
+    0x2320ad0: mov    eax,DWORD PTR [rdi+0x10]
+    0x2320ad3: ret
+    */
+    ::xp2::unimplemented(0x2320ad0);
+}
+
+// XP2 pending 0x2320af0
+void RouteXP2::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
+    /* XP2 assembly
+    0x2320af0: mov    QWORD PTR [rdi+0x40],rsi
+    0x2320af4: ret
+    */
+    ::xp2::unimplemented(0x2320af0);
+}
+
+// XP2 pending 0x2320b20
+void RouteXP2::SetRouteReference(const GameCore::Definition::Route * routeReference) {
+    /* XP2 assembly
+    0x2320b20: mov    QWORD PTR [rdi+0x48],rsi
+    0x2320b24: ret
+    */
+    ::xp2::unimplemented(0x2320b20);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2bcd8d0
+void Routes::SetRoutePillaged(int iX, int iY, bool bPillaged) {
+    /* XP2 assembly
+    0x2bcd8d0: push   rbp
+    0x2bcd8d1: push   r15
+    0x2bcd8d3: push   r14
+    0x2bcd8d5: push   rbx
+    0x2bcd8d6: push   rax
+    0x2bcd8d7: mov    r14d,ecx
+    0x2bcd8da: mov    ebp,edx
+    0x2bcd8dc: mov    ebx,esi
+    0x2bcd8de: mov    r15,rdi
+    0x2bcd8e1: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
+    0x2bcd8e6: mov    rcx,QWORD PTR [rax]
+    0x2bcd8e9: mov    rdi,rax
+    0x2bcd8ec: mov    esi,ebx
+    0x2bcd8ee: mov    edx,ebp
+    0x2bcd8f0: call   QWORD PTR [rcx+0x60]
+    0x2bcd8f3: mov    rdi,r15
+    0x2bcd8f6: mov    rsi,rax
+    0x2bcd8f9: mov    edx,r14d
+    0x2bcd8fc: add    rsp,0x8
+    0x2bcd900: pop    rbx
+    0x2bcd901: pop    r14
+    0x2bcd903: pop    r15
+    0x2bcd905: pop    rbp
+    0x2bcd906: jmp    1ee9fc0 <GameCore::Map::Route::Builder::SetRoutePillaged(GameCore::Map::Plot::Instance*, bool)@plt>
+    */
+    ::xp2::unimplemented(0x2bcd8d0);
+}
+
+// XP2 pending 0x2bce230
+bool Routes::RestoreVisualState() {
+    /* XP2 assembly
+    0x2bce230: push   rbp
+    0x2bce231: push   r14
+    0x2bce233: push   rbx
+    0x2bce234: mov    r14,rdi
+    0x2bce237: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x2bce23c: mov    rbx,rax
+    0x2bce23f: mov    rdi,rbx
+    0x2bce242: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
+    0x2bce247: test   eax,eax
+    0x2bce249: jle    2bce277
+    0x2bce24b: xor    ebp,ebp
+    0x2bce24d: nop    DWORD PTR [rax]
+    0x2bce250: mov    rax,QWORD PTR [rbx]
+    0x2bce253: mov    rdi,rbx
+    0x2bce256: mov    esi,ebp
+    0x2bce258: call   QWORD PTR [rax+0x58]
+    0x2bce25b: xor    edx,edx
+    0x2bce25d: mov    rdi,r14
+    0x2bce260: mov    rsi,rax
+    0x2bce263: call   1ee59e0 <GameCore::Map::Route::Builder::RestoreVisualState(GameCore::Map::Plot::Instance const*, bool)@plt>
+    0x2bce268: add    ebp,0x1
+    0x2bce26b: mov    rdi,rbx
+    0x2bce26e: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
+    0x2bce273: cmp    ebp,eax
+    0x2bce275: jl     2bce250
+    0x2bce277: mov    al,0x1
+    0x2bce279: pop    rbx
+    0x2bce27a: pop    r14
+    0x2bce27c: pop    rbp
+    0x2bce27d: ret
+    */
+    ::xp2::unimplemented(0x2bce230);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2da6690
+void PlantForest::Destruct() {
+    /* XP2 assembly
+    0x2da6690: push   rbx
+    0x2da6691: mov    rbx,rdi
+    0x2da6694: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2da6699: mov    rdi,rbx
+    0x2da669c: pop    rbx
+    0x2da669d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2da6690);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2dc5260
+void BuildImprovementAdjacent::Destruct() {
+    /* XP2 assembly
+    0x2dc5260: push   rbx
+    0x2dc5261: mov    rbx,rdi
+    0x2dc5264: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dc5269: mov    rdi,rbx
+    0x2dc526c: pop    rbx
+    0x2dc526d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dc5260);
+}
+
+// XP2 pending 0x2dc3c50
+std::string AdjacentParameters::toString() const {
+    /* XP2 assembly
+    0x2dc3c50: push   rbp
+    0x2dc3c51: push   r14
+    0x2dc3c53: push   rbx
+    0x2dc3c54: sub    rsp,0x10
+    0x2dc3c58: mov    rbx,rsi
+    0x2dc3c5b: mov    r14,rdi
+    0x2dc3c5e: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2dc3c63: mov    esi,0x80
+    0x2dc3c68: mov    rdi,r14
+    0x2dc3c6b: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2dc3c70: mov    ebp,DWORD PTR [rbx+0x14]
+    0x2dc3c73: mov    edi,ebp
+    0x2dc3c75: call   1e90ac0 <GameCore::Types::GetName(GameCore::ImprovementTypes)@plt>
+    0x2dc3c7a: mov    rcx,rax
+    0x2dc3c7d: mov    eax,DWORD PTR [rbx+0x8]
+    0x2dc3c80: mov    r8d,DWORD PTR [rbx+0xc]
+    0x2dc3c84: mov    r9d,DWORD PTR [rbx+0x10]
+    0x2dc3c88: mov    DWORD PTR [rsp],eax
+    0x2dc3c8b: lea    rsi,[rip+0x1d6483]        # 2f9a115 <typeinfo name for std::__1::default_delete<GameCore::Unit::Operations::XP2::BuildImprovement::ClassParameters>+0xd5>
+    0x2dc3c92: xor    eax,eax
+    0x2dc3c94: mov    rdi,r14
+    0x2dc3c97: mov    edx,ebp
+    0x2dc3c99: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2dc3c9e: mov    rax,r14
+    0x2dc3ca1: add    rsp,0x10
+    0x2dc3ca5: pop    rbx
+    0x2dc3ca6: pop    r14
+    0x2dc3ca8: pop    rbp
+    0x2dc3ca9: ret
+    0x2dc3caa: mov    rbx,rax
+    0x2dc3cad: mov    rdi,r14
+    0x2dc3cb0: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2dc3cb5: mov    rdi,rbx
+    0x2dc3cb8: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2dc3c50);
+}
+
+// XP2 pending 0x2dc5240
+void AdjacentParameters::Destruct() {
+    /* XP2 assembly
+    0x2dc5240: push   rbx
+    0x2dc5241: mov    rbx,rdi
+    0x2dc5244: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x2dc5249: mov    rdi,rbx
+    0x2dc524c: pop    rbx
+    0x2dc524d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dc5240);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2dc5da0
+void BuildRoute::Destruct() {
+    /* XP2 assembly
+    0x2dc5da0: push   rbx
+    0x2dc5da1: mov    rbx,rdi
+    0x2dc5da4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dc5da9: mov    rdi,rbx
+    0x2dc5dac: pop    rbx
+    0x2dc5dad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dc5da0);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2dc7b40
+void RemoveImprovement::Destruct() {
+    /* XP2 assembly
+    0x2dc7b40: push   rbx
+    0x2dc7b41: mov    rbx,rdi
+    0x2dc7b44: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dc7b49: mov    rdi,rbx
+    0x2dc7b4c: pop    rbx
+    0x2dc7b4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dc7b40);
+}
+
+} // namespace c6::builder

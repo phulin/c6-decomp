@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/relation.hpp"
 
 namespace c6::influence { struct EnvoyOrders; }
@@ -40,6 +42,14 @@ public:
 private:
     Int minimum_;
 
+public:
+    // XP2 declaration 0x23bd270
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bd280
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23bd3c0
+    // XP2 declaration 0x23bd420
+    void Destruct();
 };
 
 class PlayerIsSuzerain final : public EnvoyRequirement {
@@ -52,6 +62,14 @@ public:
     void OnPlayerGaveInfluenceToken(View, View);
     void OnAllianceChanged(Int, Int);
 
+public:
+    // XP2 declaration 0x23c0610
+    static const char * GetTypeName();
+    // XP2 declaration 0x23c0620
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c0870
+    // XP2 declaration 0x23c0940
+    void Destruct();
 };
 
 class PlayerIsSuzerainBonusEnabled final : public EnvoyRequirement {
@@ -63,6 +81,14 @@ public:
     State Test() override;
     void OnPlayerSuzerainUniqueBonusDisableChanged(const PlayerView*, bool);
 
+public:
+    // XP2 declaration 0x23f3c50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23f3c60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23f3d20
+    // XP2 declaration 0x23f3d80
+    void Destruct();
 };
 
 class PlayerIsSuzerainXType final : public EnvoyRequirement {
@@ -76,6 +102,14 @@ public:
 private:
     Int leader_, amount_;
 
+public:
+    // XP2 declaration 0x23c0b00
+    static const char * GetTypeName();
+    // XP2 declaration 0x23c0b10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c0c90
+    // XP2 declaration 0x23c0d00
+    void Destruct();
 };
 
 struct WarCountBounds {
@@ -94,6 +128,14 @@ public:
 private:
     WarCountBounds bounds_;
 
+public:
+    // XP2 declaration 0x237c360
+    static const char * GetTypeName();
+    // XP2 declaration 0x237c370
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237c560
+    // XP2 declaration 0x237c5c0
+    void Destruct();
 };
 
 class PlayerCompetingMinors final : public EnvoyRequirement {
@@ -107,6 +149,14 @@ public:
 private:
     Int percent_;
 
+public:
+    // XP2 declaration 0x23b8c20
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b8c30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b8d70
+    // XP2 declaration 0x23b8dd0
+    void Destruct();
 };
 
 class PlayerNotCompetingMinors final : public EnvoyRequirement {
@@ -118,6 +168,14 @@ public:
     State Test() override;
     void OnPlayerGaveInfluenceToken(View, View, Int);
 
+public:
+    // XP2 declaration 0x23c1700
+    static const char * GetTypeName();
+    // XP2 declaration 0x23c1710
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c17d0
+    // XP2 declaration 0x23c1830
+    void Destruct();
 };
 
 class PlayerConqueringAllyingMinors final : public EnvoyRequirement {
@@ -131,6 +189,14 @@ public:
     void OnPeaceDeclared(View, View);
     void OnPlayerGaveInfluenceToken(View, View, Int);
 
+public:
+    // XP2 declaration 0x23b8f60
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b8f70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b9150
+    // XP2 declaration 0x23b9200
+    void Destruct();
 };
 
 class PlayerNotInvolvedMinors final : public EnvoyRequirement {
@@ -144,6 +210,14 @@ public:
     void OnPeaceDeclared(View, View);
     void OnPlayerGaveInfluenceToken(View, View, Int);
 
+public:
+    // XP2 declaration 0x23c19c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23c19d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c1bb0
+    // XP2 declaration 0x23c1c60
+    void Destruct();
 };
 
 } // namespace c6::requirements

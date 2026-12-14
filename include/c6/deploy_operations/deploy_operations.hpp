@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/diplomacy/relations.hpp"
 #include "c6/teleport_operations/teleport_operations.hpp"
 
@@ -60,6 +62,9 @@ struct Deploy final : unit_operations::PreviewHandler {
         Start(&actor, node, data);
     }
 
+public:
+    // XP2 declaration 0x2d9c440
+    void Destruct();
 };
 
 struct Patrol {

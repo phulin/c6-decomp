@@ -62,7 +62,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
                                              {sabotage}, {siphon}, {steal}, {counter}, {travel},
                                              {rocket}, {heist}, {recruit}, {scandal}, {unrest}, {neutralize},
                                              {breach}}};
-    Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7, 3, 3, 3, 3, 3, 3, 3}};
+    c6::spy_operations::Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7, 3, 3, 3, 3, 3, 3, 3}};
     Registry registry{definitions};
     TrainingDistricts training{map, {}};
     teleport_operations::World placement{world, training};
@@ -236,7 +236,7 @@ void archived_registry() {
                                      {62, breach}};
     for (auto [index, hash] : expected) slots[index].hash = hash;
     const unit_operations::Definitions rows{std::move(slots)};
-    Types types{rows, std::vector<Id>(63)};
+    c6::spy_operations::Types types{rows, std::vector<Id>(63)};
     Registry registry{rows};
     registry.Initialize();
     World world{f.placement, f.contacts, types, registry, 10, 3};
@@ -253,10 +253,10 @@ void archived_registry() {
     xp1::SpyFabricateScandal::Register(registry, world);
     xp1::SpyFomentUnrest::Register(registry, world);
     xp1::SpyNeutralizeGovernor::Register(registry, world);
-    check(xp2::SpyBreachDam::GetOperationType(registry) == -1 &&
-          xp2::SpyBreachDam::Register(registry, world) &&
-          xp2::SpyBreachDam::GetOperationType(registry) == 62 &&
-          dynamic_cast<xp2::SpyBreachDam*>(registry.GetHandler(62)), "archive XP2 Breach Dam handler");
+    check(c6::spy_operations::xp2::SpyBreachDam::GetOperationType(registry) == -1 &&
+          c6::spy_operations::xp2::SpyBreachDam::Register(registry, world) &&
+          c6::spy_operations::xp2::SpyBreachDam::GetOperationType(registry) == 62 &&
+          dynamic_cast<c6::spy_operations::xp2::SpyBreachDam*>(registry.GetHandler(62)), "archive XP2 Breach Dam handler");
     check(dynamic_cast<xp1::SpyFabricateScandal*>(registry.GetHandler(57)) &&
           dynamic_cast<xp1::SpyFomentUnrest*>(registry.GetHandler(58)) &&
           dynamic_cast<xp1::SpyNeutralizeGovernor*>(registry.GetHandler(59)), "archive XP1 city handlers");
@@ -760,7 +760,7 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
         check(dynamic_cast<xp1::SpySabotageProduction*>(registry.GetHandlerFromHash(sabotage)) &&
               dynamic_cast<xp1::SpySiphonFunds*>(registry.GetHandlerFromHash(siphon)) &&
               dynamic_cast<xp1::SpyStealTechBoost*>(registry.GetHandlerFromHash(steal)) &&
-              dynamic_cast<xp2::SpyBreachDam*>(registry.GetHandlerFromHash(breach)),
+              dynamic_cast<c6::spy_operations::xp2::SpyBreachDam*>(registry.GetHandlerFromHash(breach)),
               "shared registry installs district mission handlers");
         registry.Bind(ctx);
     }
@@ -1239,7 +1239,7 @@ void unit_modifiers() {
           f.missions.GetTimeToComplete(gain, f.actor) == 9 && time.Remove(spy) && spy.reductions.empty(),
           "reduction on the first different operation affects live duration");
     unit_operations::Definitions defs{{{siphon, false, 0, true}, {listen}, {steal, false, 0, true}}};
-    Types rows{defs, {4, 5, 6}};
+    c6::spy_operations::Types rows{defs, {4, 5, 6}};
     const auto active = f.operations.espionage_operation;
     UnitEspionage other{f.spy, rows};
     check(other.bonuses.empty() && other.reductions.empty() && other.destination == PlotCoord::Default() &&
@@ -1986,7 +1986,7 @@ void stealing() {
 
 void dam_handler() {
     DistrictFixture f;
-    using Handler = xp2::SpyBreachDam;
+    using Handler = c6::spy_operations::xp2::SpyBreachDam;
     Handler handler(f.missions);
     check(Handler::GetOperationHash() == breach && handler.GetHash() == breach &&
           &Handler::Create(f.missions)->world == &f.missions &&
@@ -2120,7 +2120,7 @@ void river_damage() {
           f.pillaged == std::vector<Id>{0, 1, 2} && !f.rivers.GetNumFloods() &&
           !f.gameplay.GetCallCount(), "district precedes live improvement query, duplicate tiles retained");
     DamFixture direct;
-    xp2::SpyBreachDam handler(direct.missions);
+    c6::spy_operations::xp2::SpyBreachDam handler(direct.missions);
     handler.ResolveBreachDam(direct.actor, nullptr);
     check(direct.changes.empty(), "no target city");
     direct.deploy(breach, 3);
@@ -2152,7 +2152,7 @@ void dam_outcomes() {
     DamFixture empty;
     empty.rivers.plot_river_ids[empty.plot_id].clear();
     empty.deploy(breach, 3);
-    xp2::SpyBreachDam(empty.missions).ResolveOperation(empty.actor);
+    c6::spy_operations::xp2::SpyBreachDam(empty.missions).ResolveOperation(empty.actor);
     check(empty.changes == std::vector<Id>{-empty.plot_id, -1} && empty.zone.pillaged &&
           empty.pillaged.empty() && empty.spies.history.at(0).result == 5 &&
           empty.gameplay.GetCallCount() == 1, "no river membership still damages the dam");
@@ -2721,7 +2721,7 @@ void travel_time() {
     check(!w.GetEstablishInCityTime(&f.actor, &f.city), "establishment capped at 100 percent");
     unit_operations::Definitions empty{{}};
     Registry registry{empty};
-    Types types{empty, {}};
+    c6::spy_operations::Types types{empty, {}};
     World missing{f.placement, f.contacts, types, registry, 10, 3};
     check(!missing.GetEstablishInCityTime(&f.actor, &f.city), "missing travel definition");
 }
@@ -2971,7 +2971,7 @@ void counter_assignment() {
     Assignment missing;
     missing.relocate();
     unit_operations::Definitions empty{{}};
-    Types types{empty, {}};
+    c6::spy_operations::Types types{empty, {}};
     Registry registry{empty};
     World world{missing.placement, missing.contacts, types, registry, 10, 3};
     SpyCounterspy absent(world);
@@ -3018,7 +3018,7 @@ int main() {
         rule_component();
         registration();
         archived_registry();
-        unit_state();
+        ::unit_state();
         timing();
         ::history();
         eligibility();
@@ -3086,3 +3086,166 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x26ae230 Instance::Instance
+
+// XP2 test 0x2c15fe0 Espionage::~Espionage
+// XP2 test 0x2c16490 Espionage::GetLootName
+// XP2 test 0x2c16600 Espionage::GetPursuingSpyName
+// XP2 test 0x2c16680 Espionage::toString
+// XP2 test 0x2c2d440 Espionage::operator=
+
+// XP2 test 0x2dadb20 SpyBaseHandler::~SpyBaseHandler
+
+// XP2 test 0x2dae5a0 SpyCounterspy::~SpyCounterspy
+
+// XP2 test 0x2daec10 SpyDisruptRocketry::GetOperationConfirmationText
+// XP2 test 0x2daecd0 SpyDisruptRocketry::GetOperationDetailText
+// XP2 test 0x2daf6f0 SpyDisruptRocketry::~SpyDisruptRocketry
+
+// XP2 test 0x2dafb90 SpyGainSources::GetOperationConfirmationText
+// XP2 test 0x2dafc50 SpyGainSources::GetOperationDetailText
+// XP2 test 0x2db00a0 SpyGainSources::~SpyGainSources
+
+// XP2 test 0x2db0730 SpyGreatWorkHeist::GetOperationConfirmationText
+// XP2 test 0x2db07f0 SpyGreatWorkHeist::GetOperationDetailText
+// XP2 test 0x2db1360 SpyGreatWorkHeist::~SpyGreatWorkHeist
+
+// XP2 test 0x2db1a90 SpyListeningPost::GetOperationConfirmationText
+// XP2 test 0x2db1af0 SpyListeningPost::GetOperationDetailText
+// XP2 test 0x2db1c20 SpyListeningPost::~SpyListeningPost
+
+// XP2 test 0x2db2210 SpyRecruitPartisans::GetOperationConfirmationText
+// XP2 test 0x2db22d0 SpyRecruitPartisans::GetOperationDetailText
+// XP2 test 0x2db2490 SpyRecruitPartisans::~SpyRecruitPartisans
+
+// XP2 test 0x2db2ac0 SpySabotageProduction::GetOperationConfirmationText
+// XP2 test 0x2db2b80 SpySabotageProduction::GetOperationDetailText
+// XP2 test 0x2db35a0 SpySabotageProduction::~SpySabotageProduction
+
+// XP2 test 0x2db3c60 SpySiphonFunds::GetOperationConfirmationText
+// XP2 test 0x2db3d40 SpySiphonFunds::GetOperationDetailText
+// XP2 test 0x2db4590 SpySiphonFunds::~SpySiphonFunds
+
+// XP2 test 0x2db4c80 SpyStealTechBoost::GetOperationConfirmationText
+// XP2 test 0x2db4d40 SpyStealTechBoost::GetOperationDetailText
+// XP2 test 0x2db58d0 SpyStealTechBoost::~SpyStealTechBoost
+
+// XP2 test 0x2db6370 SpyTravelNewCity::~SpyTravelNewCity
+
+// XP2 test 0x2dbaa30 SpyCounterspy::~SpyCounterspy
+
+// XP2 test 0x2dbae50 SpyDisruptRocketry::~SpyDisruptRocketry
+
+// XP2 test 0x2dbb2e0 SpyFabricateScandal::GetOperationConfirmationText
+// XP2 test 0x2dbb3a0 SpyFabricateScandal::GetOperationDetailText
+// XP2 test 0x2dbce40 SpyFabricateScandal::~SpyFabricateScandal
+
+// XP2 test 0x2dbd2c0 SpyFomentUnrest::GetOperationConfirmationText
+// XP2 test 0x2dbd380 SpyFomentUnrest::GetOperationDetailText
+// XP2 test 0x2dbde70 SpyFomentUnrest::~SpyFomentUnrest
+
+// XP2 test 0x2dbe170 SpyGainSources::~SpyGainSources
+
+// XP2 test 0x2dbe5e0 SpyGreatWorkHeist::~SpyGreatWorkHeist
+
+// XP2 test 0x2dbe8b0 SpyListeningPost::~SpyListeningPost
+
+// XP2 test 0x2dbed80 SpyNeutralizeGovernor::GetOperationConfirmationText
+// XP2 test 0x2dbee40 SpyNeutralizeGovernor::GetOperationDetailText
+// XP2 test 0x2dbf9c0 SpyNeutralizeGovernor::~SpyNeutralizeGovernor
+
+// XP2 test 0x2dc08b0 SpyRecruitPartisans::~SpyRecruitPartisans
+
+// XP2 test 0x2dc0cc0 SpySabotageProduction::~SpySabotageProduction
+
+// XP2 test 0x2dc10d0 SpySiphonFunds::~SpySiphonFunds
+
+// XP2 test 0x2dc15c0 SpyStealTechBoost::~SpyStealTechBoost
+
+// XP2 test 0x2dc1bf0 SpyTravelNewCity::~SpyTravelNewCity
+
+// XP2 test 0x2dc9290 SpyBreachDam::GetOperationConfirmationText
+// XP2 test 0x2dc9350 SpyBreachDam::GetOperationDetailText
+// XP2 test 0x2dc9ef0 SpyBreachDam::~SpyBreachDam
+
+// XP2 test 0x23ce190 AdjustBoostAllSpies::GetTypeName
+// XP2 test 0x23ce1a0 AdjustBoostAllSpies::GetTypeInfo
+// XP2 test 0x2437510 AdjustBoostAllSpies::~AdjustBoostAllSpies
+// XP2 test 0x25e79e0 AdjustBoostAllSpies::AdjustBoostAllSpies
+
+// XP2 test 0x2347b30 AdjustCitySpyBonus::GetTypeName
+// XP2 test 0x2347b40 AdjustCitySpyBonus::GetTypeInfo
+// XP2 test 0x24314a0 AdjustCitySpyBonus::~AdjustCitySpyBonus
+// XP2 test 0x24789f0 AdjustCitySpyBonus::AdjustCitySpyBonus
+
+// XP2 test 0x234add0 AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName
+// XP2 test 0x234ade0 AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeInfo
+// XP2 test 0x24319e0 AdjustDistrictWithinOneHexEspionageDefenseBonus::~AdjustDistrictWithinOneHexEspionageDefenseBonus
+// XP2 test 0x2484ed0 AdjustDistrictWithinOneHexEspionageDefenseBonus::AdjustDistrictWithinOneHexEspionageDefenseBonus
+
+// XP2 test 0x234b5c0 AdjustEscapeBoost::GetTypeName
+// XP2 test 0x234b5d0 AdjustEscapeBoost::GetTypeInfo
+// XP2 test 0x2431ae0 AdjustEscapeBoost::~AdjustEscapeBoost
+// XP2 test 0x24879d0 AdjustEscapeBoost::AdjustEscapeBoost
+
+// XP2 test 0x234e360 AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeName
+// XP2 test 0x234e370 AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeInfo
+// XP2 test 0x2432000 AdjustPlayerCounterSpyYieldAwardPerLevel::~AdjustPlayerCounterSpyYieldAwardPerLevel
+// XP2 test 0x2493c20 AdjustPlayerCounterSpyYieldAwardPerLevel::AdjustPlayerCounterSpyYieldAwardPerLevel
+
+// XP2 test 0x2350050 AdjustPlayerSpyBonus::GetTypeName
+// XP2 test 0x2350060 AdjustPlayerSpyBonus::GetTypeInfo
+// XP2 test 0x2432350 AdjustPlayerSpyBonus::~AdjustPlayerSpyBonus
+// XP2 test 0x249c4d0 AdjustPlayerSpyBonus::AdjustPlayerSpyBonus
+
+// XP2 test 0x23501a0 AdjustPlayerStealTechBoosts::GetTypeName
+// XP2 test 0x23501b0 AdjustPlayerStealTechBoosts::GetTypeInfo
+// XP2 test 0x2432370 AdjustPlayerStealTechBoosts::~AdjustPlayerStealTechBoosts
+// XP2 test 0x249ca30 AdjustPlayerStealTechBoosts::AdjustPlayerStealTechBoosts
+
+// XP2 test 0x2350990 AdjustPlayerTargetCitySpyYieldPercent::GetTypeName
+// XP2 test 0x23509a0 AdjustPlayerTargetCitySpyYieldPercent::GetTypeInfo
+// XP2 test 0x24323f0 AdjustPlayerTargetCitySpyYieldPercent::~AdjustPlayerTargetCitySpyYieldPercent
+// XP2 test 0x249d560 AdjustPlayerTargetCitySpyYieldPercent::AdjustPlayerTargetCitySpyYieldPercent
+
+// XP2 test 0x23d6c20 AdjustSpyCounterspyAdjacentLevelBoost::GetTypeName
+// XP2 test 0x23d6c30 AdjustSpyCounterspyAdjacentLevelBoost::GetTypeInfo
+// XP2 test 0x2438320 AdjustSpyCounterspyAdjacentLevelBoost::~AdjustSpyCounterspyAdjacentLevelBoost
+// XP2 test 0x260cd20 AdjustSpyCounterspyAdjacentLevelBoost::AdjustSpyCounterspyAdjacentLevelBoost
+
+// XP2 test 0x23d6d20 AdjustSpyCounterspyEntireCity::GetTypeName
+// XP2 test 0x23d6d30 AdjustSpyCounterspyEntireCity::GetTypeInfo
+// XP2 test 0x2438340 AdjustSpyCounterspyEntireCity::~AdjustSpyCounterspyEntireCity
+// XP2 test 0x260d280 AdjustSpyCounterspyEntireCity::AdjustSpyCounterspyEntireCity
+
+// XP2 test 0x2354250 AdjustSpyEstablishTime::GetTypeName
+// XP2 test 0x2354260 AdjustSpyEstablishTime::GetTypeInfo
+// XP2 test 0x24329c0 AdjustSpyEstablishTime::~AdjustSpyEstablishTime
+// XP2 test 0x24abf40 AdjustSpyEstablishTime::AdjustSpyEstablishTime
+
+// XP2 test 0x23a8720 AdjustSpyOffensiveOperationTime::GetTypeName
+// XP2 test 0x23a8730 AdjustSpyOffensiveOperationTime::GetTypeInfo
+// XP2 test 0x2436410 AdjustSpyOffensiveOperationTime::~AdjustSpyOffensiveOperationTime
+// XP2 test 0x2592210 AdjustSpyOffensiveOperationTime::AdjustSpyOffensiveOperationTime
+
+// XP2 test 0x2354350 AdjustSpyOperationChance::GetTypeName
+// XP2 test 0x2354360 AdjustSpyOperationChance::GetTypeInfo
+// XP2 test 0x24329e0 AdjustSpyOperationChance::~AdjustSpyOperationChance
+// XP2 test 0x24ac4a0 AdjustSpyOperationChance::AdjustSpyOperationChance
+
+// XP2 test 0x23544c0 AdjustSpyOperationTime::GetTypeName
+// XP2 test 0x23544d0 AdjustSpyOperationTime::GetTypeInfo
+// XP2 test 0x2432a00 AdjustSpyOperationTime::~AdjustSpyOperationTime
+// XP2 test 0x24aca00 AdjustSpyOperationTime::AdjustSpyOperationTime
+
+// XP2 test 0x236d170 GrantSpy::GetTypeName
+// XP2 test 0x236d180 GrantSpy::GetTypeInfo
+// XP2 test 0x2434880 GrantSpy::~GrantSpy
+// XP2 test 0x24eef40 GrantSpy::GrantSpy
+
+// XP2 test 0x23aea40 KillEmergencyTargetSpyInCity::GetTypeName
+// XP2 test 0x23aea50 KillEmergencyTargetSpyInCity::GetTypeInfo
+// XP2 test 0x2436dc0 KillEmergencyTargetSpyInCity::~KillEmergencyTargetSpyInCity
+// XP2 test 0x2436df0 KillEmergencyTargetSpyInCity::~KillEmergencyTargetSpyInCity
+// XP2 test 0x25a1f70 KillEmergencyTargetSpyInCity::KillEmergencyTargetSpyInCity

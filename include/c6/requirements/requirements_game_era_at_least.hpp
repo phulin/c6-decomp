@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/requirements.hpp"
 
 namespace c6::requirements {
@@ -22,6 +24,15 @@ private:
     Unsubscribe m_OnPlayerChangeEraEventHandle{};
     std::int32_t m_eraDefIndex{};
     std::int32_t m_minGameEraChronIndex{};
+
+public:
+    // XP2 declaration 0x237a000
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237a010
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x237a240
+    // XP2 declaration 0x237a2a0
+    void Destruct();
 };
 
 } // namespace c6::requirements

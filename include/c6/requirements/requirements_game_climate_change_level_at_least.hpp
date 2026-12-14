@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/requirements.hpp"
 
 namespace c6::requirements {
@@ -20,6 +22,13 @@ private:
     GameConditions* data_;
     Unsubscribe m_OnGameTurnStarted{};
     std::int32_t m_iClimateLevel{};
+
+public:
+    // XP2 declaration 0x23f2530
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23f2680
+    // XP2 declaration 0x23f26e0
+    void Destruct();
 };
 
 } // namespace c6::requirements

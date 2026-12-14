@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/requirements.hpp"
 
 #include <array>
@@ -82,6 +84,14 @@ public:
 private:
     std::int32_t differential_;
 
+public:
+    // XP2 declaration 0x237eaa0
+    static const char * GetTypeName();
+    // XP2 declaration 0x237eab0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237ec80
+    // XP2 declaration 0x237ed00
+    void Destruct();
 };
 
 class PlayerTargetRequirement : public PlayerRequirement {
@@ -102,6 +112,16 @@ public:
     void OnCivicCompleted(const PlayerView&, std::int32_t);
     bool GetProgress(std::int32_t&, std::int32_t&) const override;
 
+public:
+    // XP2 declaration 0x237fc90
+    static const char * GetTypeName();
+    // XP2 declaration 0x237fca0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237ff70
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x2380150
+    // XP2 declaration 0x23801b0
+    void Destruct();
 };
 
 class PlayerHasTechnology final : public PlayerTargetRequirement {
@@ -114,6 +134,16 @@ public:
     void OnTechnologyResearched(const PlayerView&, std::int32_t);
     bool GetProgress(std::int32_t&, std::int32_t&) const override;
 
+public:
+    // XP2 declaration 0x2385370
+    static const char * GetTypeName();
+    // XP2 declaration 0x2385380
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2385670
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x2385850
+    // XP2 declaration 0x23858b0
+    void Destruct();
 };
 
 class PlayerHasCompletedProject final : public PlayerTargetRequirement {
@@ -128,6 +158,14 @@ public:
 private:
     std::int32_t minimum_q8_;
 
+public:
+    // XP2 declaration 0x2380ec0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2380ed0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2381090
+    // XP2 declaration 0x23810f0
+    void Destruct();
 };
 
 class PlayerHandicapAtOrAbove final : public PlayerTargetRequirement {
@@ -136,6 +174,15 @@ public:
     bool OnInitialize(const Parameters&) override;
     State Test() override;
 
+public:
+    // XP2 declaration 0x237f450
+    static const char * GetTypeName();
+    // XP2 declaration 0x237f460
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435220
+    void Destruct();
+    // XP2 declaration 0x251e450
+    static void Construct();
 };
 
 class PlayerIsHuman final : public PlayerRequirement {
@@ -148,6 +195,14 @@ public:
     void OnPlayerConnect(std::int32_t);
     void OnPlayerDisconnect(std::int32_t);
 
+public:
+    // XP2 declaration 0x2386120
+    static const char * GetTypeName();
+    // XP2 declaration 0x2386130
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2386280
+    // XP2 declaration 0x2386300
+    void Destruct();
 };
 
 class PlayerHasSameGovernment final : public PlayerRequirement {
@@ -158,6 +213,14 @@ public:
     State Test() override;
     void OnGovernmentChanged(const PlayerView&, std::int32_t);
 
+public:
+    // XP2 declaration 0x2385120
+    static const char * GetTypeName();
+    // XP2 declaration 0x2385130
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23851f0
+    // XP2 declaration 0x2385250
+    void Destruct();
 };
 
 class PlayerHasDarkAge final : public PlayerRequirement {
@@ -168,6 +231,14 @@ public:
     State Test() override;
     void OnPlayerDarkAgeChanged(std::int32_t, bool);
 
+public:
+    // XP2 declaration 0x23bcaf0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bcb00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23bcbc0
+    // XP2 declaration 0x23bcc20
+    void Destruct();
 };
 
 class PlayerHasGoldenAge final : public PlayerRequirement {
@@ -178,6 +249,14 @@ public:
     State Test() override;
     void OnPlayerGoldenAgeChanged(std::int32_t, bool);
 
+public:
+    // XP2 declaration 0x23bd540
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bd550
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23bd610
+    // XP2 declaration 0x23bd670
+    void Destruct();
 };
 
 class PlayerHasAtLeastNumCities final : public PlayerRequirement {
@@ -193,6 +272,14 @@ public:
 private:
     std::int32_t amount_;
 
+public:
+    // XP2 declaration 0x23bc000
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bc010
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23bc2e0
+    // XP2 declaration 0x23bc3b0
+    void Destruct();
 };
 
 class PlayerHasBuilding final : public PlayerTargetRequirement {
@@ -204,6 +291,14 @@ public:
     State Test() override;
     void OnBuildingCompleted(const WorkerCityID&, std::int32_t, bool);
 
+public:
+    // XP2 declaration 0x23bc590
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bc5a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23bc6c0
+    // XP2 declaration 0x23bc720
+    void Destruct();
 };
 
 class PlayerHasDistrict final : public PlayerTargetRequirement {
@@ -215,6 +310,14 @@ public:
     State Test() override;
     void OnDistrictCompleted(std::int32_t owner, bool);
 
+public:
+    // XP2 declaration 0x23bcd50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bcd60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23bce80
+    // XP2 declaration 0x23bcee0
+    void Destruct();
 };
 
 class ConstantPlayerRequirement : public ConstRequirement {
@@ -231,6 +334,13 @@ public:
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x2386490
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24352a0
+    void Destruct();
+    // XP2 declaration 0x252ed20
+    static void Construct();
 };
 
 class PlayerIsTeamMember final : public ConstantPlayerRequirement {
@@ -243,6 +353,13 @@ public:
 private:
     Lookup team_;
 
+public:
+    // XP2 declaration 0x2386fc0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24352e0
+    void Destruct();
+    // XP2 declaration 0x2531750
+    static void Construct();
 };
 
 class PlayerOwnsObject final : public ConstantPlayerRequirement {
@@ -251,6 +368,13 @@ public:
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x23886c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435340
+    void Destruct();
+    // XP2 declaration 0x25357a0
+    static void Construct();
 };
 
 class PlayerIsEmergencyTarget final : public ConstantPlayerRequirement {
@@ -263,6 +387,13 @@ public:
 private:
     Lookup emergency_;
 
+public:
+    // XP2 declaration 0x23bf640
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437150
+    void Destruct();
+    // XP2 declaration 0x25c9e30
+    static void Construct();
 };
 
 } // namespace c6::requirements

@@ -1,0 +1,4 @@
+#include "GameCore/Definition/ProjectYieldConversionsCollectionReferencePropertyBuilder.hpp"
+
+// XP2 test 0x229b450 ProjectYieldConversionsCollectionReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x229b4e0 ProjectYieldConversionsCollectionReferencePropertyBuilder::AssignProperty

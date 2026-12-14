@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/harvest/harvest.hpp"
 #include "c6/map_turn.hpp"
 #include "c6/wonders/wonders.hpp"
@@ -127,6 +129,20 @@ struct Territories {
     void SetAtPlot(Id plot, const Territory&);
     void SetAtPlot(PlotCoord location, const Territory&);
 
+public:
+    // XP2 declaration 0x2d1e1d0
+    static const GameCore::Map::Territory::Container & Get();
+    // XP2 declaration 0x2d1e290
+    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2d1e300
+    static GameCore::Map::Territory::Container * CreateComponent(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2d1e3e0
+    // XP2 declaration 0x2d1e410
+    void Destruct();
+    // XP2 declaration 0x2d1e9d0
+    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
+    // XP2 declaration 0x2d1ea10
+    bool Write(Serialization::OStream & saveTo) const;
 };
 
 struct NamedTerritory {
@@ -192,6 +208,30 @@ struct Manager {
     [[nodiscard]] Id ChooseSeaName(Hash civilization, Random& gameplay) const;
     void DiscoverTerritory(Territory&, Id plot, Hash civilization, Random& gameplay);
 
+public:
+    // XP2 declaration 0x2ccea80
+    void ClearCoastalFlooding(const GameCore::Player::CityID kCityID);
+    // XP2 declaration 0x2deda40
+    static const GameCore::Map::Terrain::Manager & Get(const GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2deda60
+    static const GameCore::Map::Terrain::Manager & Get(const GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2dedaa0
+    static GameCore::Map::Terrain::Manager & Edit(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2dedac0
+    static GameCore::Map::Terrain::Manager & Edit(GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2dedae0
+    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2dedb50
+    static GameCore::Map::Terrain::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2df0190
+    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
+    // XP2 declaration 0x2df02b0
+    bool Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2df1450
+    bool FillCache(int iPlotIndex, GameCore::Map::Reflection::CoastalLowLand1 * pOut) const;
+    // XP2 declaration 0x2df3290
+    // XP2 declaration 0x2df3300
+    void Destruct();
 };
 
 void ShuffleArray(std::span<Id> values, Random&);
@@ -202,7 +242,11 @@ struct FeatureParam {
     explicit FeatureParam(Id type);
     FeatureParam(Id type, Id direction);
 
-};
+
+    public:
+        // XP2 declaration 0x2d45630
+        static void Construct();
+    };
 
 struct FeatureCheckOptions {
     bool check_multi_tiled, ignore_existing;
@@ -210,6 +254,25 @@ struct FeatureCheckOptions {
     explicit FeatureCheckOptions(bool check_multi_tiled);
     FeatureCheckOptions(bool check_multi_tiled, bool ignore_existing);
 
+    struct CheckMultiTiled {
+        // XP2 declaration 0x2cce670
+        CheckMultiTiled& Assign(bool bState);
+        // XP2 declaration 0x2cce6d0
+        // DWARF: CheckMultiTiled(GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value eValue);
+        CheckMultiTiled(xp2::Type<"GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value"> eValue);
+        // XP2 declaration 0x2d19c90
+        operator bool() const;
+    };
+
+    struct IgnoreExistingFeature {
+        // XP2 declaration 0x2cce660
+        IgnoreExistingFeature& Assign(bool bState);
+        // XP2 declaration 0x2cce6e0
+        // DWARF: IgnoreExistingFeature(GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value eValue);
+        IgnoreExistingFeature(xp2::Type<"GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value"> eValue);
+        // XP2 declaration 0x2d19bb0
+        operator bool() const;
+    };
 };
 
 // Parallel to plot_yield::Definitions::features. Reference lists use collection
@@ -255,6 +318,13 @@ struct Continent {
     [[nodiscard]] const Boundaries& GetBoundaries() const;
     void SetBoundaries(const Boundaries&);
 
+public:
+    // XP2 declaration 0x2d01810
+    static void Construct();
+    // XP2 declaration 0x2d01830
+    void Destruct();
+    // XP2 declaration 0x2d01840
+    void Initialize(int iID, bool bWater);
 };
 
 struct Areas {
@@ -385,6 +455,9 @@ private:
     void SetCliff(const Plot&, Id direction, bool present);
     void ClearEdges(const Plot&, bool rivers);
     [[nodiscard]] Id FindFeature(Id key) const;
+
+public:
+
 };
 
 struct Discovery {

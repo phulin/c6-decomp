@@ -388,3 +388,350 @@ void Manager::OnDiplomaticVisibilityChanged(const initialization::Player* viewer
 }
 
 } // namespace c6::secret_societies
+
+namespace c6::secret_societies {
+
+// XP2 pending 0x2dcbf10
+::xp2::Type<"AutoVariableString"> SecretSociety::toString() const {
+    /* XP2 assembly
+    0x2dcbf10: push   r14
+    0x2dcbf12: push   rbx
+    0x2dcbf13: push   rax
+    0x2dcbf14: mov    rbx,rsi
+    0x2dcbf17: mov    r14,rdi
+    0x2dcbf1a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2dcbf1f: mov    esi,0x200
+    0x2dcbf24: mov    rdi,r14
+    0x2dcbf27: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2dcbf2c: mov    edx,DWORD PTR [rbx]
+    0x2dcbf2e: mov    ecx,DWORD PTR [rbx+0x4]
+    0x2dcbf31: mov    r8d,DWORD PTR [rbx+0x8]
+    0x2dcbf35: mov    r9d,DWORD PTR [rbx+0xc]
+    0x2dcbf39: mov    eax,DWORD PTR [rbx+0x10]
+    0x2dcbf3c: mov    DWORD PTR [rsp],eax
+    0x2dcbf3f: lea    rsi,[rip+0x1cf236]        # 2f9b17c <typeinfo name for GameCore::Game::SecretSocietyManager+0x7c>
+    0x2dcbf46: xor    eax,eax
+    0x2dcbf48: mov    rdi,r14
+    0x2dcbf4b: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2dcbf50: lea    rsi,[rip+0x1cf274]        # 2f9b1cb <typeinfo name for GameCore::Game::SecretSocietyManager+0xcb>
+    0x2dcbf57: mov    rdi,r14
+    0x2dcbf5a: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x2dcbf5f: lea    rsi,[rbx+0x18]
+    0x2dcbf63: mov    rdi,r14
+    0x2dcbf66: call   1e400e0 <AutoVariableString& AutoVariable::toStringVec<eastl::vector<GameCore::PlayerTypes, eastl::allocator> >(AutoVariableString&, eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
+    0x2dcbf6b: lea    rsi,[rip+0x1cf26f]        # 2f9b1e1 <typeinfo name for GameCore::Game::SecretSocietyManager+0xe1>
+    0x2dcbf72: mov    rdi,r14
+    0x2dcbf75: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x2dcbf7a: add    rbx,0x38
+    0x2dcbf7e: mov    rdi,r14
+    0x2dcbf81: mov    rsi,rbx
+    0x2dcbf84: call   1e400e0 <AutoVariableString& AutoVariable::toStringVec<eastl::vector<GameCore::PlayerTypes, eastl::allocator> >(AutoVariableString&, eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
+    0x2dcbf89: mov    rax,r14
+    0x2dcbf8c: add    rsp,0x8
+    0x2dcbf90: pop    rbx
+    0x2dcbf91: pop    r14
+    0x2dcbf93: ret
+    0x2dcbf94: mov    rbx,rax
+    0x2dcbf97: mov    rdi,r14
+    0x2dcbf9a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2dcbf9f: mov    rdi,rbx
+    0x2dcbfa2: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2dcbf10);
+}
+
+// XP2 pending 0x2dce850
+void SecretSociety::Destruct() {
+    /* XP2 assembly
+    0x2dce850: push   rbx
+    0x2dce851: mov    rbx,rdi
+    0x2dce854: lea    rdi,[rbx+0x38]
+    0x2dce858: call   1f20d40 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::~vector()@plt>
+    0x2dce85d: add    rbx,0x18
+    0x2dce861: mov    rdi,rbx
+    0x2dce864: pop    rbx
+    0x2dce865: jmp    1f20d40 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::~vector()@plt>
+    */
+    ::xp2::unimplemented(0x2dce850);
+}
+
+// XP2 pending 0x2dcf2c0
+void SecretSociety::Construct(GameCore::Game::SecretSociety &&) {
+    /* XP2 assembly
+    0x2dcf2c0: push   r15
+    0x2dcf2c2: push   r14
+    0x2dcf2c4: push   rbx
+    0x2dcf2c5: mov    r15,rsi
+    0x2dcf2c8: mov    rbx,rdi
+    0x2dcf2cb: mov    eax,DWORD PTR [r15+0x8]
+    0x2dcf2cf: mov    DWORD PTR [rbx+0x8],eax
+    0x2dcf2d2: mov    rax,QWORD PTR [r15]
+    0x2dcf2d5: mov    QWORD PTR [rbx],rax
+    0x2dcf2d8: lea    rdi,[rbx+0xc]
+    0x2dcf2dc: lea    rsi,[r15+0xc]
+    0x2dcf2e0: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2dcf2e5: lea    r14,[rbx+0x18]
+    0x2dcf2e9: lea    rsi,[r15+0x18]
+    0x2dcf2ed: mov    rdi,r14
+    0x2dcf2f0: call   1e2b270 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::vector(eastl::vector<GameCore::PlayerTypes, eastl::allocator>&&)@plt>
+    0x2dcf2f5: add    rbx,0x38
+    0x2dcf2f9: add    r15,0x38
+    0x2dcf2fd: mov    rdi,rbx
+    0x2dcf300: mov    rsi,r15
+    0x2dcf303: call   1e2b270 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::vector(eastl::vector<GameCore::PlayerTypes, eastl::allocator>&&)@plt>
+    0x2dcf308: pop    rbx
+    0x2dcf309: pop    r14
+    0x2dcf30b: pop    r15
+    0x2dcf30d: ret
+    0x2dcf30e: mov    rbx,rax
+    0x2dcf311: mov    rdi,r14
+    0x2dcf314: call   1f20d40 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::~vector()@plt>
+    0x2dcf319: mov    rdi,rbx
+    0x2dcf31c: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2dcf2c0);
+}
+
+// XP2 pending 0x2dcf4b0
+GameCore::Game::SecretSociety & SecretSociety::Assign(GameCore::Game::SecretSociety &&) {
+    /* XP2 assembly
+    0x2dcf4b0: push   r14
+    0x2dcf4b2: push   rbx
+    0x2dcf4b3: push   rax
+    0x2dcf4b4: mov    rbx,rsi
+    0x2dcf4b7: mov    r14,rdi
+    0x2dcf4ba: mov    eax,DWORD PTR [rbx+0x8]
+    0x2dcf4bd: mov    DWORD PTR [r14+0x8],eax
+    0x2dcf4c1: mov    rax,QWORD PTR [rbx]
+    0x2dcf4c4: mov    QWORD PTR [r14],rax
+    0x2dcf4c7: mov    rax,QWORD PTR [rbx+0xc]
+    0x2dcf4cb: mov    QWORD PTR [r14+0xc],rax
+    0x2dcf4cf: lea    rdi,[r14+0x18]
+    0x2dcf4d3: lea    rsi,[rbx+0x18]
+    0x2dcf4d7: call   1f7d0a0 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::operator=(eastl::vector<GameCore::PlayerTypes, eastl::allocator>&&)@plt>
+    0x2dcf4dc: lea    rdi,[r14+0x38]
+    0x2dcf4e0: add    rbx,0x38
+    0x2dcf4e4: mov    rsi,rbx
+    0x2dcf4e7: call   1f7d0a0 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::operator=(eastl::vector<GameCore::PlayerTypes, eastl::allocator>&&)@plt>
+    0x2dcf4ec: mov    rax,r14
+    0x2dcf4ef: add    rsp,0x8
+    0x2dcf4f3: pop    rbx
+    0x2dcf4f4: pop    r14
+    0x2dcf4f6: ret
+    */
+    ::xp2::unimplemented(0x2dcf4b0);
+}
+
+// XP2 pending 0x2dd0610
+void SecretSociety::Construct(const GameCore::Game::SecretSociety &) {
+    /* XP2 assembly
+    0x2dd0610: push   r15
+    0x2dd0612: push   r14
+    0x2dd0614: push   rbx
+    0x2dd0615: mov    r15,rsi
+    0x2dd0618: mov    rbx,rdi
+    0x2dd061b: mov    eax,DWORD PTR [r15+0x8]
+    0x2dd061f: mov    DWORD PTR [rbx+0x8],eax
+    0x2dd0622: mov    rax,QWORD PTR [r15]
+    0x2dd0625: mov    QWORD PTR [rbx],rax
+    0x2dd0628: lea    rdi,[rbx+0xc]
+    0x2dd062c: lea    rsi,[r15+0xc]
+    0x2dd0630: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2dd0635: lea    r14,[rbx+0x18]
+    0x2dd0639: lea    rsi,[r15+0x18]
+    0x2dd063d: mov    rdi,r14
+    0x2dd0640: call   1e29340 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::vector(eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
+    0x2dd0645: add    rbx,0x38
+    0x2dd0649: add    r15,0x38
+    0x2dd064d: mov    rdi,rbx
+    0x2dd0650: mov    rsi,r15
+    0x2dd0653: call   1e29340 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::vector(eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
+    0x2dd0658: pop    rbx
+    0x2dd0659: pop    r14
+    0x2dd065b: pop    r15
+    0x2dd065d: ret
+    0x2dd065e: mov    rbx,rax
+    0x2dd0661: mov    rdi,r14
+    0x2dd0664: call   1f20d40 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::~vector()@plt>
+    0x2dd0669: mov    rdi,rbx
+    0x2dd066c: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2dd0610);
+}
+
+// XP2 pending 0x2dd0940
+GameCore::Game::SecretSociety & SecretSociety::Assign(const GameCore::Game::SecretSociety &) {
+    /* XP2 assembly
+    0x2dd0940: push   r14
+    0x2dd0942: push   rbx
+    0x2dd0943: push   rax
+    0x2dd0944: mov    rbx,rsi
+    0x2dd0947: mov    r14,rdi
+    0x2dd094a: mov    eax,DWORD PTR [rbx+0x10]
+    0x2dd094d: mov    DWORD PTR [r14+0x10],eax
+    0x2dd0951: movups xmm0,XMMWORD PTR [rbx]
+    0x2dd0954: movups XMMWORD PTR [r14],xmm0
+    0x2dd0958: lea    rdi,[r14+0x18]
+    0x2dd095c: lea    rsi,[rbx+0x18]
+    0x2dd0960: call   1f114d0 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::operator=(eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
+    0x2dd0965: lea    rdi,[r14+0x38]
+    0x2dd0969: add    rbx,0x38
+    0x2dd096d: mov    rsi,rbx
+    0x2dd0970: call   1f114d0 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::operator=(eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
+    0x2dd0975: mov    rax,r14
+    0x2dd0978: add    rsp,0x8
+    0x2dd097c: pop    rbx
+    0x2dd097d: pop    r14
+    0x2dd097f: ret
+    */
+    ::xp2::unimplemented(0x2dd0940);
+}
+
+} // namespace c6::secret_societies
+
+namespace c6::secret_societies {
+
+// XP2 pending 0x2dcc240
+void Manager::Destruct() {
+    /* XP2 assembly
+    0x2dcc240: push   rbx
+    0x2dcc241: mov    rbx,rdi
+    0x2dcc244: call   1f6cf90 <GameCore::Game::SecretSocietyManager::~SecretSocietyManager()@plt>
+    0x2dcc249: mov    rdi,rbx
+    0x2dcc24c: pop    rbx
+    0x2dcc24d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dcc240);
+}
+
+// XP2 pending 0x2dcc690
+void Manager::InitializeLogging() {
+    /* XP2 assembly
+    0x2dcc690: push   r15
+    0x2dcc692: push   r14
+    0x2dcc694: push   rbx
+    0x2dcc695: sub    rsp,0x10
+    0x2dcc699: lea    rsi,[rip+0x1cecf0]        # 2f9b390 <typeinfo name for GameCore::Game::SecretSocietyManager+0x290>
+    0x2dcc6a0: lea    r14,[rsp+0x8]
+    0x2dcc6a5: mov    rdi,r14
+    0x2dcc6a8: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2dcc6ad: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2dcc6b2: mov    rbx,rax
+    0x2dcc6b5: mov    rax,QWORD PTR [rbx]
+    0x2dcc6b8: mov    r15,QWORD PTR [rax+0x40]
+    0x2dcc6bc: mov    rdi,r14
+    0x2dcc6bf: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2dcc6c4: lea    rdx,[rip+0x1cece1]        # 2f9b3ac <typeinfo name for GameCore::Game::SecretSocietyManager+0x2ac>
+    0x2dcc6cb: mov    esi,0x92bed9bc
+    0x2dcc6d0: xor    ecx,ecx
+    0x2dcc6d2: mov    rdi,rbx
+    0x2dcc6d5: mov    r8,rax
+    0x2dcc6d8: call   r15
+    0x2dcc6db: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2dcc6e0: mov    rcx,QWORD PTR [rax]
+    0x2dcc6e3: mov    esi,0x92bed9bc
+    0x2dcc6e8: mov    edx,0x1
+    0x2dcc6ed: mov    rdi,rax
+    0x2dcc6f0: call   QWORD PTR [rcx+0x28]
+    0x2dcc6f3: lea    rdi,[rsp+0x8]
+    0x2dcc6f8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2dcc6fd: add    rsp,0x10
+    0x2dcc701: pop    rbx
+    0x2dcc702: pop    r14
+    0x2dcc704: pop    r15
+    0x2dcc706: ret
+    0x2dcc707: mov    rbx,rax
+    0x2dcc70a: lea    rdi,[rsp+0x8]
+    0x2dcc70f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2dcc714: mov    rdi,rbx
+    0x2dcc717: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2dcc690);
+}
+
+// XP2 pending 0x2dccf70
+void Manager::LogEvent(GameCore::SecretSocietyTypes eSociety, String::Basic sEvent) {
+    /* XP2 assembly
+    0x2dccf70: push   rbp
+    0x2dccf71: push   r15
+    0x2dccf73: push   r14
+    0x2dccf75: push   r12
+    0x2dccf77: push   rbx
+    0x2dccf78: sub    rsp,0x10
+    0x2dccf7c: mov    r14,rdx
+    0x2dccf7f: mov    ebp,esi
+    0x2dccf81: mov    r15,rdi
+    0x2dccf84: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2dccf89: mov    rcx,QWORD PTR [rax]
+    0x2dccf8c: mov    esi,0x92bed9bc
+    0x2dccf91: mov    rdi,rax
+    0x2dccf94: call   QWORD PTR [rcx+0x48]
+    0x2dccf97: mov    rbx,rax
+    0x2dccf9a: test   rbx,rbx
+    0x2dccf9d: je     2dcd060
+    0x2dccfa3: mov    rax,QWORD PTR [rbx]
+    0x2dccfa6: mov    rdi,rbx
+    0x2dccfa9: call   QWORD PTR [rax+0x38]
+    0x2dccfac: test   al,al
+    0x2dccfae: je     2dcd060
+    0x2dccfb4: mov    rdi,r15
+    0x2dccfb7: call   1eaf790 <GameCore::Game::SecretSocietyManager::GetParent() const@plt>
+    0x2dccfbc: test   rax,rax
+    0x2dccfbf: je     2dcd060
+    0x2dccfc5: call   1e87d90 <GameCore::Definitions::GetSecretSocietyDefinitions()@plt>
+    0x2dccfca: mov    rdi,rax
+    0x2dccfcd: mov    esi,ebp
+    0x2dccfcf: call   1f076a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SecretSociety>::Find(unsigned int) const@plt>
+    0x2dccfd4: test   rax,rax
+    0x2dccfd7: je     2dccfe6
+    0x2dccfd9: mov    rdi,rax
+    0x2dccfdc: call   1f70190 <GameCore::Definition::SecretSociety::GetName() const@plt>
+    0x2dccfe1: mov    r12,rax
+    0x2dccfe4: jmp    2dccfed
+    0x2dccfe6: lea    r12,[rip+0x1b380f]        # 2f807fc <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x3c>
+    0x2dccfed: mov    rdi,r15
+    0x2dccff0: call   1eaf790 <GameCore::Game::SecretSocietyManager::GetParent() const@plt>
+    0x2dccff5: mov    rdi,rax
+    0x2dccff8: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
+    0x2dccffd: mov    r15d,eax
+    0x2dcd000: lea    rsi,[rip+0x2fd4b]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x2dcd007: lea    rdi,[rsp+0x8]
+    0x2dcd00c: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2dcd011: mov    rdi,r14
+    0x2dcd014: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2dcd019: mov    rbp,rax
+    0x2dcd01c: lea    rsi,[rip+0x1905d8]        # 2f5d5fb <Serialization::CurrentVersion+0xff>
+    0x2dcd023: lea    rdi,[rsp+0x8]
+    0x2dcd028: xor    eax,eax
+    0x2dcd02a: mov    edx,r15d
+    0x2dcd02d: mov    rcx,r12
+    0x2dcd030: mov    r8,rbp
+    0x2dcd033: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2dcd038: mov    rax,QWORD PTR [rbx]
+    0x2dcd03b: mov    rbp,QWORD PTR [rax+0x10]
+    0x2dcd03f: lea    rdi,[rsp+0x8]
+    0x2dcd044: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2dcd049: mov    rcx,rax
+    0x2dcd04c: xor    eax,eax
+    0x2dcd04e: mov    rdi,rbx
+    0x2dcd051: mov    rsi,rcx
+    0x2dcd054: call   rbp
+    0x2dcd056: lea    rdi,[rsp+0x8]
+    0x2dcd05b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2dcd060: add    rsp,0x10
+    0x2dcd064: pop    rbx
+    0x2dcd065: pop    r12
+    0x2dcd067: pop    r14
+    0x2dcd069: pop    r15
+    0x2dcd06b: pop    rbp
+    0x2dcd06c: ret
+    0x2dcd06d: mov    rbx,rax
+    0x2dcd070: lea    rdi,[rsp+0x8]
+    0x2dcd075: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2dcd07a: mov    rdi,rbx
+    0x2dcd07d: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2dccf70);
+}
+
+} // namespace c6::secret_societies

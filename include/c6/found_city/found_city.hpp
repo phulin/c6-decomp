@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/auto_archive.hpp"
 #include "c6/city_turn.hpp"
 #include "c6/city_yield.hpp"
@@ -61,6 +63,14 @@ struct Plot {
     [[nodiscard]] Id GetImprovementOwner() const;
     void SetDomainValid(Id mask, bool enabled);
     void SetWorkingCity(Id owner, Hash city);
+
+public:
+    // XP2 declaration 0x2426880
+    static void Construct(const GameCore::Map::Plot::CityAttributes &);
+    // XP2 declaration 0x27bbae0
+    static void Construct(GameCore::Map::Plot::CityAttributes &&);
+    // XP2 declaration 0x27bbbf0
+    static void Construct();
 };
 
 struct World;
@@ -117,6 +127,9 @@ struct EventManager {
 private:
     std::function<void()> disconnect{};
 
+public:
+    // XP2 declaration 0x28870a0
+    static void Construct();
 };
 
 struct CityDistricts {
@@ -173,6 +186,17 @@ struct CityResources {
     void ChangeExtraAccumulationSpecificResourceModifier(Id resource, Id delta);
     void ChangeExtraAccumulationTerrainModifier(Id terrain, Id delta);
 
+public:
+    // XP2 declaration 0x28b2d10
+    GameCore::City::Resources & Assign(const GameCore::City::Resources &);
+    // XP2 declaration 0x28c6740
+    void Destruct();
+    // XP2 declaration 0x28c6a40
+    // DWARF: void GetLocalResourceTypes(Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & resourceCounts, bool improved) const;
+    void GetLocalResourceTypes(::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & resourceCounts, bool improved) const;
+    // XP2 declaration 0x28c6d10
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct BuildingYieldRow {
@@ -365,6 +389,51 @@ struct Record : CInstance {
     void ChangeHousingFromStartingEraModifier(Id delta);
     void ChangeAmenitiesFromStartingEra(Id delta);
 
+public:
+    class BuildingYields;
+    // XP2 declaration 0x1fcd170
+    const GameCore::AI::CityBuild & GetCityBuildAI() const;
+    // XP2 declaration 0x1fe4b70
+    void SetCityBuildAI(GameCore::AI::CityBuild * ai);
+    // XP2 declaration 0x20214b0
+    GameCore::IDType GetAiController() const;
+    // XP2 declaration 0x21274c0
+    GameCore::AI::CityBuild & EditCityBuildAI();
+    // XP2 declaration 0x21d5240
+    int GetYieldModifier(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2422c30
+    void ChangeMaxUnitLevel(int iDelta);
+    // XP2 declaration 0x2717930
+    bool HasCityBuildAI() const;
+    // XP2 declaration 0x2894350
+    void Destruct();
+    // XP2 declaration 0x2894370
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2894380
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2894b30
+    const char * GetName() const;
+    // XP2 declaration 0x2894b40
+    const GameCore::LocalizationString & GetLocalizedName() const;
+    // XP2 declaration 0x2894c30
+    void SetLocalizedName(const GameCore::LocalizationString & szName);
+    // XP2 declaration 0x2897460
+    void SetYieldModifier(GameCore::YieldTypes eYield, int iValue);
+    // XP2 declaration 0x2897520
+    void SetFollowerYieldModifier(GameCore::YieldTypes eYield, int iValue);
+    // XP2 declaration 0x28975e0
+    void SetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xValue);
+    // XP2 declaration 0x28976c0
+    void SetYieldChange(GameCore::YieldTypes eYield, int iValue);
+    // XP2 declaration 0x2898500
+    bool RestoreVisualState();
+    // XP2 declaration 0x2898630
+    bool RestoreVisibility();
+    // XP2 declaration 0x2898780
+    void PostAutoArchiveCreate();
+    // XP2 declaration 0x28bcfb0
+    // DWARF: FAutoArchive & GetAutoArchive();
+    ::xp2::Type<"FAutoArchive"> & GetAutoArchive();
 };
 
 struct CityHexspace {
@@ -452,6 +521,9 @@ struct ExpelOptions {
     void SetFailureAction(Id);
     void Clear();
 
+public:
+    // XP2 declaration 0x2882f80
+    void Destruct();
 };
 
 // Per-game city stores, shared map queries, definitions and subscriber hooks.
@@ -607,6 +679,8 @@ private:
     void ClearFeature(const Map::Plot&, Record*, StartingUnit*);
     void PublishYield(const PlotYieldEffect&);
 
+public:
+    class PlacementParameters;
 };
 
 struct FoundCity : skip_turn::BaseHandler {
@@ -621,6 +695,46 @@ struct FoundCity : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2d9e140
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2d9e6f0
+    static bool MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit::Operations::Request * pkRequest);
+    // XP2 declaration 0x2d9e7c0
+    void Destruct();
+};
+
+} // namespace c6::found_city
+
+namespace c6::found_city {
+
+class Record::BuildingYields {
+public:
+    // XP2 declaration 0x2718770
+    ~BuildingYields();
+    // XP2 declaration 0x271bc90
+    Record::BuildingYields & Assign(const Record::BuildingYields &);
+    // XP2 declaration 0x271bcb0
+    BuildingYields(const Record::BuildingYields &);
+    // XP2 declaration 0x28b8980
+    BuildingYields();
+private:
+    GameCore::BuildingTypes m_eBuildingType;  // 0x0
+    xp2::Type<"GameCore::YieldIndexList<GameCore::FixedPoint>"> m_axYields;  // 0x8
+};
+
+} // namespace c6::found_city
+
+namespace c6::found_city {
+
+class World::PlacementParameters {
+public:
+    // XP2 declaration 0x263d9b0
+    PlacementParameters();
+    // XP2 declaration 0x28bcf00
+    PlacementParameters(const GameCore::PlotCoord & kWhere);
+private:
+    GameCore::PlotCoord m_kWhere;  // 0x0
 };
 
 } // namespace c6::found_city

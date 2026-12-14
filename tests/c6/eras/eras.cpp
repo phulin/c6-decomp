@@ -881,3 +881,133 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2994970 Eras::CreateComponent
+// XP2 test 0x2996140 Eras::InitializeLogging
+// XP2 test 0x29962c0 Eras::Uninitialize
+// XP2 test 0x2997910 Eras::LogTopGlobalMoments
+// XP2 test 0x2998b70 Eras::SendQuestRecordedNotification
+// XP2 test 0x299a620 Eras::LogGoldenAgesAndDarkAges
+// XP2 test 0x299ab90 Eras::LogPrideMoment
+// XP2 test 0x299e4d0 Eras::~Eras
+// XP2 test 0x299e700 Eras::~Eras
+// XP2 test 0x29945c0 PlayerChoices::toString
+// XP2 test 0x299def0 PlayerChoices::operator=
+// XP2 test 0x299df30 PlayerChoices::~PlayerChoices
+// XP2 test 0x299f730 PlayerChoices::operator=
+// XP2 test 0x2994290 PlayerScores::GetLogString
+// XP2 test 0x29943c0 PlayerScores::toString
+// XP2 test 0x299e170 PlayerScores::~PlayerScores
+// XP2 test 0x2994840 PlayerThresholds::toString
+// XP2 test 0x299e250 PlayerThresholds::~PlayerThresholds
+// XP2 test 0x29a0430 PlayerThresholds::operator=
+// XP2 test 0x29a0550 PlayerThresholds::PlayerThresholds
+// XP2 test 0x29a0850 PlayerThresholds::PlayerThresholds
+// XP2 test 0x29a09a0 PlayerThresholds::operator=
+
+// XP2 test 0x2aee600 Eras::~Eras
+
+// XP2 test 0x23a5e20 AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeName
+// XP2 test 0x23a5e30 AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeInfo
+// XP2 test 0x2435ff0 AdjustPlayerEraScorePerAerodromeBuildingConstructed::~AdjustPlayerEraScorePerAerodromeBuildingConstructed
+// XP2 test 0x2587030 AdjustPlayerEraScorePerAerodromeBuildingConstructed::AdjustPlayerEraScorePerAerodromeBuildingConstructed
+
+// XP2 test 0x23a5f50 AdjustPlayerEraScorePerArmyKilled::GetTypeName
+// XP2 test 0x23a5f60 AdjustPlayerEraScorePerArmyKilled::GetTypeInfo
+// XP2 test 0x2436010 AdjustPlayerEraScorePerArmyKilled::~AdjustPlayerEraScorePerArmyKilled
+// XP2 test 0x2587590 AdjustPlayerEraScorePerArmyKilled::AdjustPlayerEraScorePerArmyKilled
+
+// XP2 test 0x23a6080 AdjustPlayerEraScorePerArtifactExtracted::GetTypeName
+// XP2 test 0x23a6090 AdjustPlayerEraScorePerArtifactExtracted::GetTypeInfo
+// XP2 test 0x2436030 AdjustPlayerEraScorePerArtifactExtracted::~AdjustPlayerEraScorePerArtifactExtracted
+// XP2 test 0x2587af0 AdjustPlayerEraScorePerArtifactExtracted::AdjustPlayerEraScorePerArtifactExtracted
+
+// XP2 test 0x23a61b0 AdjustPlayerEraScorePerCityReligionConversion::GetTypeName
+// XP2 test 0x23a61c0 AdjustPlayerEraScorePerCityReligionConversion::GetTypeInfo
+// XP2 test 0x2436050 AdjustPlayerEraScorePerCityReligionConversion::~AdjustPlayerEraScorePerCityReligionConversion
+// XP2 test 0x2588050 AdjustPlayerEraScorePerCityReligionConversion::AdjustPlayerEraScorePerCityReligionConversion
+
+// XP2 test 0x23a62e0 AdjustPlayerEraScorePerCivicBoost::GetTypeName
+// XP2 test 0x23a62f0 AdjustPlayerEraScorePerCivicBoost::GetTypeInfo
+// XP2 test 0x2436070 AdjustPlayerEraScorePerCivicBoost::~AdjustPlayerEraScorePerCivicBoost
+// XP2 test 0x25885b0 AdjustPlayerEraScorePerCivicBoost::AdjustPlayerEraScorePerCivicBoost
+
+// XP2 test 0x23a6410 AdjustPlayerEraScorePerContinentDiscovered::GetTypeName
+// XP2 test 0x23a6420 AdjustPlayerEraScorePerContinentDiscovered::GetTypeInfo
+// XP2 test 0x2436090 AdjustPlayerEraScorePerContinentDiscovered::~AdjustPlayerEraScorePerContinentDiscovered
+// XP2 test 0x2588b10 AdjustPlayerEraScorePerContinentDiscovered::AdjustPlayerEraScorePerContinentDiscovered
+
+// XP2 test 0x23a6540 AdjustPlayerEraScorePerCorpsKilled::GetTypeName
+// XP2 test 0x23a6550 AdjustPlayerEraScorePerCorpsKilled::GetTypeInfo
+// XP2 test 0x24360b0 AdjustPlayerEraScorePerCorpsKilled::~AdjustPlayerEraScorePerCorpsKilled
+// XP2 test 0x2589070 AdjustPlayerEraScorePerCorpsKilled::AdjustPlayerEraScorePerCorpsKilled
+
+// XP2 test 0x23a6670 AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeName
+// XP2 test 0x23a6680 AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeInfo
+// XP2 test 0x24360d0 AdjustPlayerEraScorePerCultureBuildingConstructed::~AdjustPlayerEraScorePerCultureBuildingConstructed
+// XP2 test 0x25895d0 AdjustPlayerEraScorePerCultureBuildingConstructed::AdjustPlayerEraScorePerCultureBuildingConstructed
+
+// XP2 test 0x23a67a0 AdjustPlayerEraScorePerCurrentCivic::GetTypeName
+// XP2 test 0x23a67b0 AdjustPlayerEraScorePerCurrentCivic::GetTypeInfo
+// XP2 test 0x24360f0 AdjustPlayerEraScorePerCurrentCivic::~AdjustPlayerEraScorePerCurrentCivic
+// XP2 test 0x2589b30 AdjustPlayerEraScorePerCurrentCivic::AdjustPlayerEraScorePerCurrentCivic
+
+// XP2 test 0x23a68d0 AdjustPlayerEraScorePerCurrentTech::GetTypeName
+// XP2 test 0x23a68e0 AdjustPlayerEraScorePerCurrentTech::GetTypeInfo
+// XP2 test 0x2436110 AdjustPlayerEraScorePerCurrentTech::~AdjustPlayerEraScorePerCurrentTech
+// XP2 test 0x258a090 AdjustPlayerEraScorePerCurrentTech::AdjustPlayerEraScorePerCurrentTech
+
+// XP2 test 0x23a6a00 AdjustPlayerEraScorePerDistrictConstructed::GetTypeName
+// XP2 test 0x23a6a10 AdjustPlayerEraScorePerDistrictConstructed::GetTypeInfo
+// XP2 test 0x2436130 AdjustPlayerEraScorePerDistrictConstructed::~AdjustPlayerEraScorePerDistrictConstructed
+// XP2 test 0x258a5f0 AdjustPlayerEraScorePerDistrictConstructed::AdjustPlayerEraScorePerDistrictConstructed
+
+// XP2 test 0x23a6b30 AdjustPlayerEraScorePerGreatPersonEarned::GetTypeName
+// XP2 test 0x23a6b40 AdjustPlayerEraScorePerGreatPersonEarned::GetTypeInfo
+// XP2 test 0x2436150 AdjustPlayerEraScorePerGreatPersonEarned::~AdjustPlayerEraScorePerGreatPersonEarned
+// XP2 test 0x258ab50 AdjustPlayerEraScorePerGreatPersonEarned::AdjustPlayerEraScorePerGreatPersonEarned
+
+// XP2 test 0x23a6c60 AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeName
+// XP2 test 0x23a6c70 AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeInfo
+// XP2 test 0x2436170 AdjustPlayerEraScorePerIndustrialBuildingConstructed::~AdjustPlayerEraScorePerIndustrialBuildingConstructed
+// XP2 test 0x258b0b0 AdjustPlayerEraScorePerIndustrialBuildingConstructed::AdjustPlayerEraScorePerIndustrialBuildingConstructed
+
+// XP2 test 0x23a6d90 AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeName
+// XP2 test 0x23a6da0 AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeInfo
+// XP2 test 0x2436190 AdjustPlayerEraScorePerNaturalWonderDiscovered::~AdjustPlayerEraScorePerNaturalWonderDiscovered
+// XP2 test 0x258b610 AdjustPlayerEraScorePerNaturalWonderDiscovered::AdjustPlayerEraScorePerNaturalWonderDiscovered
+
+// XP2 test 0x23d35e0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeName
+// XP2 test 0x23d35f0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeInfo
+// XP2 test 0x2437de0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::~AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR
+// XP2 test 0x25feab0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR
+
+// XP2 test 0x23a6ec0 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeName
+// XP2 test 0x23a6ed0 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeInfo
+// XP2 test 0x24361b0 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::~AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled
+// XP2 test 0x258bb70 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled
+
+// XP2 test 0x23a6ff0 AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeName
+// XP2 test 0x23a7000 AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeInfo
+// XP2 test 0x24361d0 AdjustPlayerEraScorePerScienceBuildingConstructed::~AdjustPlayerEraScorePerScienceBuildingConstructed
+// XP2 test 0x258c0d0 AdjustPlayerEraScorePerScienceBuildingConstructed::AdjustPlayerEraScorePerScienceBuildingConstructed
+
+// XP2 test 0x23a7120 AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeName
+// XP2 test 0x23a7130 AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeInfo
+// XP2 test 0x24361f0 AdjustPlayerEraScorePerSpySuccessfulMission::~AdjustPlayerEraScorePerSpySuccessfulMission
+// XP2 test 0x258c630 AdjustPlayerEraScorePerSpySuccessfulMission::AdjustPlayerEraScorePerSpySuccessfulMission
+
+// XP2 test 0x23a7250 AdjustPlayerEraScorePerTechBoost::GetTypeName
+// XP2 test 0x23a7260 AdjustPlayerEraScorePerTechBoost::GetTypeInfo
+// XP2 test 0x2436210 AdjustPlayerEraScorePerTechBoost::~AdjustPlayerEraScorePerTechBoost
+// XP2 test 0x258cb90 AdjustPlayerEraScorePerTechBoost::AdjustPlayerEraScorePerTechBoost
+
+// XP2 test 0x23a7380 AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeName
+// XP2 test 0x23a7390 AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeInfo
+// XP2 test 0x2436230 AdjustPlayerEraScorePerTradeRouteCompleted::~AdjustPlayerEraScorePerTradeRouteCompleted
+// XP2 test 0x258d0f0 AdjustPlayerEraScorePerTradeRouteCompleted::AdjustPlayerEraScorePerTradeRouteCompleted
+
+// XP2 test 0x23a74b0 AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeName
+// XP2 test 0x23a74c0 AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeInfo
+// XP2 test 0x2436250 AdjustPlayerEraScorePerUnitPromotionEarned::~AdjustPlayerEraScorePerUnitPromotionEarned
+// XP2 test 0x258d650 AdjustPlayerEraScorePerUnitPromotionEarned::AdjustPlayerEraScorePerUnitPromotionEarned

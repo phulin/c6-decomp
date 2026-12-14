@@ -920,3 +920,177 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2981860 DiplomaticRelations::~DiplomaticRelations
+// XP2 test 0x29819b0 DiplomaticRelations::~DiplomaticRelations
+// XP2 test 0x29820f0 DiplomaticRelations::LogAllianceMade
+// XP2 test 0x2982190 DiplomaticRelations::LogAllianceEnded
+// XP2 test 0x2982250 DiplomaticRelations::LogDeal
+// XP2 test 0x2983d30 DiplomaticRelations::LogDiplomaticEvent
+// XP2 test 0x2984c20 DiplomaticRelations::GetWarTypeString
+// XP2 test 0x2985c20 DiplomaticRelations::GetGrievanceChangeTooltip
+// XP2 test 0x2985c70 DiplomaticRelations::LogGaveInfluence
+// XP2 test 0x2985d10 DiplomaticRelations::LogDenouncement
+// XP2 test 0x2985db0 DiplomaticRelations::LogCityConquered
+// XP2 test 0x2985e40 DiplomaticRelations::LogDelegation
+// XP2 test 0x2985ee0 DiplomaticRelations::LogEmbassy
+// XP2 test 0x2985f80 DiplomaticRelations::LogPromiseMade
+// XP2 test 0x2986070 DiplomaticRelations::LogPromiseRefused
+// XP2 test 0x2986160 DiplomaticRelations::LogPromiseKept
+// XP2 test 0x2986250 DiplomaticRelations::LogPromiseBroken
+// XP2 test 0x29863a0 DiplomaticRelations::LogTeamWarDeclaration
+// XP2 test 0x2986500 DiplomaticRelations::GetAllianceTypeLevelEffectText
+// XP2 test 0x2988110 DiplomaticRelations::GetSymmetricDeal
+// XP2 test 0x2988140 DiplomaticRelations::GetSymmetricDealValue
+// XP2 test 0x2988180 DiplomaticRelations::GetSymmetricDealGameTurn
+// XP2 test 0x2988350 DiplomaticRelations::GetSymmetricDeal
+// XP2 test 0x2988430 DiplomaticRelations::GetSymmetricDealValue
+// XP2 test 0x2988470 DiplomaticRelations::GetSymmetricDealGameTurn
+// XP2 test 0x2988500 DiplomaticRelations::GetSymmetricDeal
+// XP2 test 0x2988530 DiplomaticRelations::GetSymmetricDealValue
+// XP2 test 0x2988570 DiplomaticRelations::GetSymmetricDeal
+// XP2 test 0x29885a0 DiplomaticRelations::GetSymmetricDeal
+// XP2 test 0x29885d0 DiplomaticRelations::GetSymmetricDealValue
+// XP2 test 0x2988610 DiplomaticRelations::GetSymmetricDealValue
+// XP2 test 0x2988650 DiplomaticRelations::GetSymmetricDealGameTurn
+// XP2 test 0x29886e0 DiplomaticRelations::EditSymmetricDealGameTurn
+// XP2 test 0x29887e0 DiplomaticRelations::GetSymmetricDeal
+// XP2 test 0x2988810 DiplomaticRelations::GetSymmetricDealValue
+// XP2 test 0x2988850 DiplomaticRelations::GetSymmetricDealGameTurn
+
+// XP2 test 0x2988a30 GrievanceLogItem::toString
+// XP2 test 0x298a660 GrievanceLogItem::~GrievanceLogItem
+
+// XP2 test 0x2be2680 Instance::IsKindOf
+// XP2 test 0x2be26a0 Instance::IsFinalKindOf
+// XP2 test 0x2be26e0 Instance::Read
+// XP2 test 0x2be26f0 Instance::Write
+// XP2 test 0x2be2720 Instance::Uninitialize
+// XP2 test 0x2be2b60 Instance::~Instance
+// XP2 test 0x2be2b80 Instance::GetID
+
+// XP2 test 0x23ce080 AdjustBlockEntryUnitType::GetTypeName
+// XP2 test 0x23ce090 AdjustBlockEntryUnitType::GetTypeInfo
+// XP2 test 0x24374f0 AdjustBlockEntryUnitType::~AdjustBlockEntryUnitType
+// XP2 test 0x25e7480 AdjustBlockEntryUnitType::AdjustBlockEntryUnitType
+
+// XP2 test 0x23d14d0 AdjustGrievanceDecay::GetTypeName
+// XP2 test 0x23d14e0 AdjustGrievanceDecay::GetTypeInfo
+// XP2 test 0x2437a80 AdjustGrievanceDecay::~AdjustGrievanceDecay
+// XP2 test 0x25f5dd0 AdjustGrievanceDecay::AdjustGrievanceDecay
+
+// XP2 test 0x23d15e0 AdjustGrievanceGeneration::GetTypeName
+// XP2 test 0x23d15f0 AdjustGrievanceGeneration::GetTypeInfo
+// XP2 test 0x2437aa0 AdjustGrievanceGeneration::~AdjustGrievanceGeneration
+// XP2 test 0x25f6330 AdjustGrievanceGeneration::AdjustGrievanceGeneration
+
+// XP2 test 0x23a5700 AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeName
+// XP2 test 0x23a5710 AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeInfo
+// XP2 test 0x2435f10 AdjustPlayerAlliancePointsForCommonEnemyModifier::~AdjustPlayerAlliancePointsForCommonEnemyModifier
+// XP2 test 0x2584a90 AdjustPlayerAlliancePointsForCommonEnemyModifier::AdjustPlayerAlliancePointsForCommonEnemyModifier
+
+// XP2 test 0x23a57e0 AdjustPlayerAlliancePointsForModifier::GetTypeName
+// XP2 test 0x23a57f0 AdjustPlayerAlliancePointsForModifier::GetTypeInfo
+// XP2 test 0x2435f30 AdjustPlayerAlliancePointsForModifier::~AdjustPlayerAlliancePointsForModifier
+// XP2 test 0x2584ff0 AdjustPlayerAlliancePointsForModifier::AdjustPlayerAlliancePointsForModifier
+
+// XP2 test 0x23a58c0 AdjustPlayerAlliancePointsForTradeModifier::GetTypeName
+// XP2 test 0x23a58d0 AdjustPlayerAlliancePointsForTradeModifier::GetTypeInfo
+// XP2 test 0x2435f50 AdjustPlayerAlliancePointsForTradeModifier::~AdjustPlayerAlliancePointsForTradeModifier
+// XP2 test 0x2585550 AdjustPlayerAlliancePointsForTradeModifier::AdjustPlayerAlliancePointsForTradeModifier
+
+// XP2 test 0x234dfc0 AdjustPlayerAlliedWarWarmongerDiscount::GetTypeName
+// XP2 test 0x234dfd0 AdjustPlayerAlliedWarWarmongerDiscount::GetTypeInfo
+// XP2 test 0x2431f80 AdjustPlayerAlliedWarWarmongerDiscount::~AdjustPlayerAlliedWarWarmongerDiscount
+// XP2 test 0x24926a0 AdjustPlayerAlliedWarWarmongerDiscount::AdjustPlayerAlliedWarWarmongerDiscount
+
+// XP2 test 0x234e5b0 AdjustPlayerEnforceBorders::GetTypeName
+// XP2 test 0x234e5c0 AdjustPlayerEnforceBorders::GetTypeInfo
+// XP2 test 0x2432040 AdjustPlayerEnforceBorders::~AdjustPlayerEnforceBorders
+// XP2 test 0x24946e0 AdjustPlayerEnforceBorders::AdjustPlayerEnforceBorders
+
+// XP2 test 0x234f180 AdjustPlayerJointWarExperience::GetTypeName
+// XP2 test 0x234f190 AdjustPlayerJointWarExperience::GetTypeInfo
+// XP2 test 0x2432190 AdjustPlayerJointWarExperience::~AdjustPlayerJointWarExperience
+// XP2 test 0x2497820 AdjustPlayerJointWarExperience::AdjustPlayerJointWarExperience
+
+// XP2 test 0x234f260 AdjustPlayerJointWarPlunder::GetTypeName
+// XP2 test 0x234f270 AdjustPlayerJointWarPlunder::GetTypeInfo
+// XP2 test 0x24321b0 AdjustPlayerJointWarPlunder::~AdjustPlayerJointWarPlunder
+// XP2 test 0x2497d80 AdjustPlayerJointWarPlunder::AdjustPlayerJointWarPlunder
+
+// XP2 test 0x234f420 AdjustPlayerMaxWarmongerPercent::GetTypeName
+// XP2 test 0x234f430 AdjustPlayerMaxWarmongerPercent::GetTypeInfo
+// XP2 test 0x24321f0 AdjustPlayerMaxWarmongerPercent::~AdjustPlayerMaxWarmongerPercent
+// XP2 test 0x2498840 AdjustPlayerMaxWarmongerPercent::AdjustPlayerMaxWarmongerPercent
+
+// XP2 test 0x234f670 AdjustPlayerOtherGovernmentIntolerance::GetTypeName
+// XP2 test 0x234f680 AdjustPlayerOtherGovernmentIntolerance::GetTypeInfo
+// XP2 test 0x2432250 AdjustPlayerOtherGovernmentIntolerance::~AdjustPlayerOtherGovernmentIntolerance
+// XP2 test 0x2499860 AdjustPlayerOtherGovernmentIntolerance::AdjustPlayerOtherGovernmentIntolerance
+
+// XP2 test 0x23a83c0 AdjustPlayerWarmongerMultiplier::GetTypeName
+// XP2 test 0x23a83d0 AdjustPlayerWarmongerMultiplier::GetTypeInfo
+// XP2 test 0x24363b0 AdjustPlayerWarmongerMultiplier::~AdjustPlayerWarmongerMultiplier
+
+// XP2 test 0x235c440 AdjustWarWeariness::GetTypeName
+// XP2 test 0x235c450 AdjustWarWeariness::GetTypeInfo
+// XP2 test 0x2433880 AdjustWarWeariness::~AdjustWarWeariness
+// XP2 test 0x24ccba0 AdjustWarWeariness::AdjustWarWeariness
+
+// XP2 test 0x23aa1d0 AlliancePlayerCultureSharingWithAlly::GetTypeName
+// XP2 test 0x23aa1e0 AlliancePlayerCultureSharingWithAlly::GetTypeInfo
+// XP2 test 0x2436700 AlliancePlayerCultureSharingWithAlly::~AlliancePlayerCultureSharingWithAlly
+// XP2 test 0x2436730 AlliancePlayerCultureSharingWithAlly::~AlliancePlayerCultureSharingWithAlly
+// XP2 test 0x2597e90 AlliancePlayerCultureSharingWithAlly::AlliancePlayerCultureSharingWithAlly
+
+// XP2 test 0x23aa340 AlliancePlayerEnvoyPointsPerAllyTributary::GetTypeName
+// XP2 test 0x23aa350 AlliancePlayerEnvoyPointsPerAllyTributary::GetTypeInfo
+// XP2 test 0x2436750 AlliancePlayerEnvoyPointsPerAllyTributary::~AlliancePlayerEnvoyPointsPerAllyTributary
+// XP2 test 0x2436780 AlliancePlayerEnvoyPointsPerAllyTributary::~AlliancePlayerEnvoyPointsPerAllyTributary
+// XP2 test 0x25983f0 AlliancePlayerEnvoyPointsPerAllyTributary::AlliancePlayerEnvoyPointsPerAllyTributary
+
+// XP2 test 0x23aaa80 AlliancePlayerFaithIncomeFromAllyReligion::GetTypeName
+// XP2 test 0x23aaa90 AlliancePlayerFaithIncomeFromAllyReligion::GetTypeInfo
+// XP2 test 0x24368e0 AlliancePlayerFaithIncomeFromAllyReligion::~AlliancePlayerFaithIncomeFromAllyReligion
+// XP2 test 0x2436910 AlliancePlayerFaithIncomeFromAllyReligion::~AlliancePlayerFaithIncomeFromAllyReligion
+// XP2 test 0x2599ed0 AlliancePlayerFaithIncomeFromAllyReligion::AlliancePlayerFaithIncomeFromAllyReligion
+
+// XP2 test 0x23aa4b0 AlliancePlayerReligiousPressure::GetTypeName
+// XP2 test 0x23aa4c0 AlliancePlayerReligiousPressure::GetTypeInfo
+// XP2 test 0x24367a0 AlliancePlayerReligiousPressure::~AlliancePlayerReligiousPressure
+// XP2 test 0x24367d0 AlliancePlayerReligiousPressure::~AlliancePlayerReligiousPressure
+// XP2 test 0x2598950 AlliancePlayerReligiousPressure::AlliancePlayerReligiousPressure
+
+// XP2 test 0x23aa620 AlliancePlayerResearchAgreement::GetTypeName
+// XP2 test 0x23aa630 AlliancePlayerResearchAgreement::GetTypeInfo
+// XP2 test 0x24367f0 AlliancePlayerResearchAgreement::~AlliancePlayerResearchAgreement
+// XP2 test 0x2436820 AlliancePlayerResearchAgreement::~AlliancePlayerResearchAgreement
+// XP2 test 0x2598eb0 AlliancePlayerResearchAgreement::AlliancePlayerResearchAgreement
+
+// XP2 test 0x23aa7a0 AlliancePlayerScienceForAllyTechs::GetTypeName
+// XP2 test 0x23aa7b0 AlliancePlayerScienceForAllyTechs::GetTypeInfo
+// XP2 test 0x2436840 AlliancePlayerScienceForAllyTechs::~AlliancePlayerScienceForAllyTechs
+// XP2 test 0x2436870 AlliancePlayerScienceForAllyTechs::~AlliancePlayerScienceForAllyTechs
+// XP2 test 0x2599410 AlliancePlayerScienceForAllyTechs::AlliancePlayerScienceForAllyTechs
+
+// XP2 test 0x23aa910 AlliancePlayerTourismSharingWithAlly::GetTypeName
+// XP2 test 0x23aa920 AlliancePlayerTourismSharingWithAlly::GetTypeInfo
+// XP2 test 0x2436890 AlliancePlayerTourismSharingWithAlly::~AlliancePlayerTourismSharingWithAlly
+// XP2 test 0x24368c0 AlliancePlayerTourismSharingWithAlly::~AlliancePlayerTourismSharingWithAlly
+// XP2 test 0x2599970 AlliancePlayerTourismSharingWithAlly::AlliancePlayerTourismSharingWithAlly
+
+// XP2 test 0x23dc710 DisableGrievanceDecay::GetTypeName
+// XP2 test 0x23dc720 DisableGrievanceDecay::GetTypeInfo
+// XP2 test 0x2438ae0 DisableGrievanceDecay::~DisableGrievanceDecay
+// XP2 test 0x261d500 DisableGrievanceDecay::DisableGrievanceDecay
+
+// XP2 test 0x23dd4e0 PlayerAdjustFavorFromDelegations::GetTypeName
+// XP2 test 0x23dd4f0 PlayerAdjustFavorFromDelegations::GetTypeInfo
+// XP2 test 0x2438c00 PlayerAdjustFavorFromDelegations::~PlayerAdjustFavorFromDelegations
+// XP2 test 0x26206c0 PlayerAdjustFavorFromDelegations::PlayerAdjustFavorFromDelegations
+
+// XP2 test 0x23dd5c0 PlayerAdjustFavorFromEmbassies::GetTypeName
+// XP2 test 0x23dd5d0 PlayerAdjustFavorFromEmbassies::GetTypeInfo
+// XP2 test 0x2438c20 PlayerAdjustFavorFromEmbassies::~PlayerAdjustFavorFromEmbassies
+// XP2 test 0x2620c20 PlayerAdjustFavorFromEmbassies::PlayerAdjustFavorFromEmbassies

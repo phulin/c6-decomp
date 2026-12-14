@@ -312,3 +312,456 @@ void CityRazed::OnCityRazed(Int previous, const WorkerCityID* city) {
 }
 
 } // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b0020
+void CityConverted::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b0020: ret
+    */
+    ::xp2::unimplemented(0x23b0020);
+}
+
+// XP2 pending 0x23b00e0
+// XP2 pending 0x23b0140
+void CityConverted::Destruct() {
+    /* XP2 assembly
+    0x23b00e0: push   r15
+    0x23b00e2: push   r14
+    0x23b00e4: push   rbx
+    0x23b00e5: mov    rbx,rdi
+    0x23b00e8: mov    rax,QWORD PTR [rip+0x175b829]        # 3b0b918 <vtable for GameEffects::Requirements::CityConverted+0xda038>
+    0x23b00ef: add    rax,0x10
+    0x23b00f3: mov    QWORD PTR [rbx],rax
+    0x23b00f6: lea    r14,[rbx+0x88]
+    0x23b00fd: mov    rdi,r14
+    0x23b0100: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b0105: mov    rdi,r14
+    0x23b0108: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b010d: mov    rdi,rbx
+    0x23b0110: pop    rbx
+    0x23b0111: pop    r14
+    0x23b0113: pop    r15
+    0x23b0115: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b011a: mov    r15,rax
+    0x23b011d: mov    rdi,r14
+    0x23b0120: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b0125: mov    rdi,rbx
+    0x23b0128: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b012d: mov    rdi,r15
+    0x23b0130: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23b0140: push   rbx
+    0x23b0141: mov    rbx,rdi
+    0x23b0144: call   1ec90d0 <GameEffects::Requirements::CityConverted::~CityConverted()@plt>
+    0x23b0149: mov    rdi,rbx
+    0x23b014c: pop    rbx
+    0x23b014d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23b00e0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b3510
+void CityLiberated::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b3510: ret
+    */
+    ::xp2::unimplemented(0x23b3510);
+}
+
+// XP2 pending 0x23b3620
+// XP2 pending 0x23b3680
+void CityLiberated::Destruct() {
+    /* XP2 assembly
+    0x23b3620: push   r15
+    0x23b3622: push   r14
+    0x23b3624: push   rbx
+    0x23b3625: mov    rbx,rdi
+    0x23b3628: mov    rax,QWORD PTR [rip+0x1764b99]        # 3b181c8 <vtable for GameEffects::Requirements::CityLiberated+0xe5f28>
+    0x23b362f: add    rax,0x10
+    0x23b3633: mov    QWORD PTR [rbx],rax
+    0x23b3636: lea    r14,[rbx+0x88]
+    0x23b363d: mov    rdi,r14
+    0x23b3640: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b3645: mov    rdi,r14
+    0x23b3648: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b364d: mov    rdi,rbx
+    0x23b3650: pop    rbx
+    0x23b3651: pop    r14
+    0x23b3653: pop    r15
+    0x23b3655: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b365a: mov    r15,rax
+    0x23b365d: mov    rdi,r14
+    0x23b3660: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3665: mov    rdi,rbx
+    0x23b3668: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b366d: mov    rdi,r15
+    0x23b3670: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23b3680: push   rbx
+    0x23b3681: mov    rbx,rdi
+    0x23b3684: call   1e80be0 <GameEffects::Requirements::CityLiberated::~CityLiberated()@plt>
+    0x23b3689: mov    rdi,rbx
+    0x23b368c: pop    rbx
+    0x23b368d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23b3620);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b3850
+void CityOccupied::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b3850: ret
+    */
+    ::xp2::unimplemented(0x23b3850);
+}
+
+// XP2 pending 0x23b3b60
+// XP2 pending 0x23b3c50
+void CityOccupied::Destruct() {
+    /* XP2 assembly
+    0x23b3b60: push   rbp
+    0x23b3b61: push   r15
+    0x23b3b63: push   r14
+    0x23b3b65: push   r13
+    0x23b3b67: push   r12
+    0x23b3b69: push   rbx
+    0x23b3b6a: push   rax
+    0x23b3b6b: mov    rbx,rdi
+    0x23b3b6e: mov    rax,QWORD PTR [rip+0x1758adb]        # 3b0c650 <vtable for GameEffects::Requirements::CityOccupied+0xda2e0>
+    0x23b3b75: add    rax,0x10
+    0x23b3b79: mov    QWORD PTR [rbx],rax
+    0x23b3b7c: lea    r14,[rbx+0x88]
+    0x23b3b83: mov    rdi,r14
+    0x23b3b86: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b3b8b: lea    r15,[rbx+0x98]
+    0x23b3b92: mov    rdi,r15
+    0x23b3b95: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b3b9a: lea    r12,[rbx+0xa8]
+    0x23b3ba1: mov    rdi,r12
+    0x23b3ba4: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b3ba9: lea    r13,[rbx+0xb8]
+    0x23b3bb0: mov    rdi,r13
+    0x23b3bb3: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b3bb8: lea    rbp,[rbx+0xc8]
+    0x23b3bbf: mov    rdi,rbp
+    0x23b3bc2: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b3bc7: mov    rdi,rbp
+    0x23b3bca: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3bcf: mov    rdi,r13
+    0x23b3bd2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3bd7: mov    rdi,r12
+    0x23b3bda: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3bdf: mov    rdi,r15
+    0x23b3be2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3be7: mov    rdi,r14
+    0x23b3bea: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3bef: mov    rdi,rbx
+    0x23b3bf2: add    rsp,0x8
+    0x23b3bf6: pop    rbx
+    0x23b3bf7: pop    r12
+    0x23b3bf9: pop    r13
+    0x23b3bfb: pop    r14
+    0x23b3bfd: pop    r15
+    0x23b3bff: pop    rbp
+    0x23b3c00: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b3c05: mov    rbp,rax
+    0x23b3c08: lea    rdi,[rbx+0xc8]
+    0x23b3c0f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3c14: lea    rdi,[rbx+0xb8]
+    0x23b3c1b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3c20: lea    rdi,[rbx+0xa8]
+    0x23b3c27: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3c2c: lea    rdi,[rbx+0x98]
+    0x23b3c33: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3c38: mov    rdi,r14
+    0x23b3c3b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b3c40: mov    rdi,rbx
+    0x23b3c43: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b3c48: mov    rdi,rbp
+    0x23b3c4b: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23b3c50: push   rbx
+    0x23b3c51: mov    rbx,rdi
+    0x23b3c54: call   1e94c40 <GameEffects::Requirements::CityOccupied::~CityOccupied()@plt>
+    0x23b3c59: mov    rdi,rbx
+    0x23b3c5c: pop    rbx
+    0x23b3c5d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23b3b60);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23778e0
+void CityOriginalOwner::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23778e0: ret
+    */
+    ::xp2::unimplemented(0x23778e0);
+}
+
+// XP2 pending 0x2434fe0
+void CityOriginalOwner::Destruct() {
+    /* XP2 assembly
+    0x2434fe0: push   rbx
+    0x2434fe1: mov    rbx,rdi
+    0x2434fe4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2434fe9: mov    rdi,rbx
+    0x2434fec: pop    rbx
+    0x2434fed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434fe0);
+}
+
+// XP2 pending 0x2505180
+void CityOriginalOwner::Construct() {
+    /* XP2 assembly
+    0x2505180: push   rbx
+    0x2505181: mov    rbx,rdi
+    0x2505184: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2505189: mov    rax,QWORD PTR [rip+0x1610e00]        # 3b15f90 <vtable for GameEffects::Requirements::CityOriginalOwner+0xcadf8>
+    0x2505190: add    rax,0x10
+    0x2505194: mov    QWORD PTR [rbx],rax
+    0x2505197: pop    rbx
+    0x2505198: ret
+    */
+    ::xp2::unimplemented(0x2505180);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b3f80
+void CityOwnerAllyIsAtWar::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b3f80: ret
+    */
+    ::xp2::unimplemented(0x23b3f80);
+}
+
+// XP2 pending 0x23b41a0
+// XP2 pending 0x23b4220
+void CityOwnerAllyIsAtWar::Destruct() {
+    /* XP2 assembly
+    0x23b41a0: push   r15
+    0x23b41a2: push   r14
+    0x23b41a4: push   rbx
+    0x23b41a5: mov    r15,rdi
+    0x23b41a8: mov    rax,QWORD PTR [rip+0x176dd21]        # 3b21ed0 <vtable for GameEffects::Requirements::CityOwnerAllyIsAtWar+0xefa90>
+    0x23b41af: add    rax,0x10
+    0x23b41b3: mov    QWORD PTR [r15],rax
+    0x23b41b6: lea    r14,[r15+0x88]
+    0x23b41bd: mov    rdi,r14
+    0x23b41c0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b41c5: lea    rbx,[r15+0x98]
+    0x23b41cc: mov    rdi,rbx
+    0x23b41cf: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b41d4: mov    rdi,rbx
+    0x23b41d7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b41dc: mov    rdi,r14
+    0x23b41df: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b41e4: mov    rdi,r15
+    0x23b41e7: pop    rbx
+    0x23b41e8: pop    r14
+    0x23b41ea: pop    r15
+    0x23b41ec: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b41f1: mov    rbx,rax
+    0x23b41f4: lea    rdi,[r15+0x98]
+    0x23b41fb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b4200: mov    rdi,r14
+    0x23b4203: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b4208: mov    rdi,r15
+    0x23b420b: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b4210: mov    rdi,rbx
+    0x23b4213: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23b4220: push   rbx
+    0x23b4221: mov    rbx,rdi
+    0x23b4224: call   1ee7990 <GameEffects::Requirements::CityOwnerAllyIsAtWar::~CityOwnerAllyIsAtWar()@plt>
+    0x23b4229: mov    rdi,rbx
+    0x23b422c: pop    rbx
+    0x23b422d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23b41a0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b42d0
+void CityRazed::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b42d0: ret
+    */
+    ::xp2::unimplemented(0x23b42d0);
+}
+
+// XP2 pending 0x23b43e0
+// XP2 pending 0x23b4440
+void CityRazed::Destruct() {
+    /* XP2 assembly
+    0x23b43e0: push   r15
+    0x23b43e2: push   r14
+    0x23b43e4: push   rbx
+    0x23b43e5: mov    rbx,rdi
+    0x23b43e8: mov    rax,QWORD PTR [rip+0x175b619]        # 3b0fa08 <vtable for GameEffects::Requirements::CityRazed+0xdd4f8>
+    0x23b43ef: add    rax,0x10
+    0x23b43f3: mov    QWORD PTR [rbx],rax
+    0x23b43f6: lea    r14,[rbx+0x88]
+    0x23b43fd: mov    rdi,r14
+    0x23b4400: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b4405: mov    rdi,r14
+    0x23b4408: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b440d: mov    rdi,rbx
+    0x23b4410: pop    rbx
+    0x23b4411: pop    r14
+    0x23b4413: pop    r15
+    0x23b4415: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b441a: mov    r15,rax
+    0x23b441d: mov    rdi,r14
+    0x23b4420: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b4425: mov    rdi,rbx
+    0x23b4428: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b442d: mov    rdi,r15
+    0x23b4430: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23b4440: push   rbx
+    0x23b4441: mov    rbx,rdi
+    0x23b4444: call   1f08030 <GameEffects::Requirements::CityRazed::~CityRazed()@plt>
+    0x23b4449: mov    rdi,rbx
+    0x23b444c: pop    rbx
+    0x23b444d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23b43e0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23779c0
+void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23779c0: push   rbx
+    0x23779c1: mov    rbx,rdi
+    0x23779c4: lea    rsi,[rip+0xb242bc]        # 2e9bc87 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6557>
+    0x23779cb: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
+    0x23779d0: mov    rdi,rbx
+    0x23779d3: call   1e761a0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ICityInterface>()@plt>
+    0x23779d8: lea    rsi,[rip+0xb242c0]        # 2e9bc9f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x656f>
+    0x23779df: mov    rdi,rbx
+    0x23779e2: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23779e7: lea    rsi,[rip+0xbab4cb]        # 2f22eb9 <typeinfo name for GameCore::City::Instance::SubscribeToSignals()::$_5+0xa9>
+    0x23779ee: mov    rdi,rbx
+    0x23779f1: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23779f6: lea    rsi,[rip+0xb242d6]        # 2e9bcd3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x65a3>
+    0x23779fd: mov    rdi,rax
+    0x2377a00: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x2377a05: lea    rsi,[rip+0xc08051]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
+    0x2377a0c: mov    rdi,rax
+    0x2377a0f: pop    rbx
+    0x2377a10: jmp    1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    */
+    ::xp2::unimplemented(0x23779c0);
+}
+
+// XP2 pending 0x2435000
+void CityTransferTypeMatches::Destruct() {
+    /* XP2 assembly
+    0x2435000: push   rbx
+    0x2435001: mov    rbx,rdi
+    0x2435004: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2435009: mov    rdi,rbx
+    0x243500c: pop    rbx
+    0x243500d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435000);
+}
+
+// XP2 pending 0x2505970
+void CityTransferTypeMatches::Construct() {
+    /* XP2 assembly
+    0x2505970: push   rbx
+    0x2505971: mov    rbx,rdi
+    0x2505974: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2505979: mov    rax,QWORD PTR [rip+0x1608430]        # 3b0ddb0 <vtable for GameEffects::Requirements::CityTransferTypeMatches+0xc2b38>
+    0x2505980: add    rax,0x10
+    0x2505984: mov    QWORD PTR [rbx],rax
+    0x2505987: pop    rbx
+    0x2505988: ret
+    */
+    ::xp2::unimplemented(0x2505970);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x2379dd0
+void FriendlyCityOccupied::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2379dd0: ret
+    */
+    ::xp2::unimplemented(0x2379dd0);
+}
+
+// XP2 pending 0x2379e90
+// XP2 pending 0x2379ef0
+void FriendlyCityOccupied::Destruct() {
+    /* XP2 assembly
+    0x2379e90: push   r15
+    0x2379e92: push   r14
+    0x2379e94: push   rbx
+    0x2379e95: mov    rbx,rdi
+    0x2379e98: mov    rax,QWORD PTR [rip+0x17a5b81]        # 3b1fa20 <vtable for GameEffects::Requirements::FriendlyCityOccupied+0xf4590>
+    0x2379e9f: add    rax,0x10
+    0x2379ea3: mov    QWORD PTR [rbx],rax
+    0x2379ea6: lea    r14,[rbx+0x88]
+    0x2379ead: mov    rdi,r14
+    0x2379eb0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2379eb5: mov    rdi,r14
+    0x2379eb8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2379ebd: mov    rdi,rbx
+    0x2379ec0: pop    rbx
+    0x2379ec1: pop    r14
+    0x2379ec3: pop    r15
+    0x2379ec5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x2379eca: mov    r15,rax
+    0x2379ecd: mov    rdi,r14
+    0x2379ed0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2379ed5: mov    rdi,rbx
+    0x2379ed8: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x2379edd: mov    rdi,r15
+    0x2379ee0: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x2379ef0: push   rbx
+    0x2379ef1: mov    rbx,rdi
+    0x2379ef4: call   1e59de0 <GameEffects::Requirements::FriendlyCityOccupied::~FriendlyCityOccupied()@plt>
+    0x2379ef9: mov    rdi,rbx
+    0x2379efc: pop    rbx
+    0x2379efd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2379e90);
+}
+
+} // namespace c6::requirements

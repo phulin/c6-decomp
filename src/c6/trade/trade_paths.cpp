@@ -1,3 +1,4 @@
+#include "c6/trade/trade_paths.hpp"
 #include "c6/trade/trade.hpp"
 #include "c6/skip_turn/skip_turn.hpp"
 
@@ -546,6 +547,171 @@ bool Manager::FindNewPath(CityID from, CityID to, Path& path) const {
         if (map.IsPlot(*it)) path.push_back(map.GetPlotIndex(*it));
     }
     return true;
+}
+
+} // namespace c6::trade
+
+namespace c6::trade {
+
+// XP2 pending 0x26677e0
+GameCore::Trade::Movement & Movement::GetInstance() {
+    /* XP2 assembly
+    0x26677e0: mov    rax,QWORD PTR [rip+0x14a4229]        # 3b0ba10 <GameCore::Trade::Movement::ms_kInstance-0xfae60>
+    0x26677e7: ret
+    */
+    ::xp2::unimplemented(0x26677e0);
+}
+
+// XP2 pending 0x2c0f420
+void Movement::Construct() {
+    /* XP2 assembly
+    0x2c0f420: xorps  xmm0,xmm0
+    0x2c0f423: movups XMMWORD PTR [rdi+0x10],xmm0
+    0x2c0f427: movups XMMWORD PTR [rdi],xmm0
+    0x2c0f42a: mov    DWORD PTR [rdi+0x20],0x1
+    0x2c0f431: ret
+    */
+    ::xp2::unimplemented(0x2c0f420);
+}
+
+// XP2 pending 0x2c0f440
+void Movement::Destruct() {
+    /* XP2 assembly
+    0x2c0f440: add    rdi,0x8
+    0x2c0f444: jmp    1ee6f70 <std::__1::__vector_base<std::__1::unique_ptr<GameCore::Trade::MovementPathFinder, std::__1::default_delete<GameCore::Trade::MovementPathFinder> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Trade::MovementPathFinder, std::__1::default_delete<GameCore::Trade::MovementPathFinder> > > >::~__vector_base()@plt>
+    */
+    ::xp2::unimplemented(0x2c0f440);
+}
+
+// XP2 pending 0x2c10730
+int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost) {
+    /* XP2 assembly
+    0x2c10730: push   rax
+    0x2c10731: mov    rdi,QWORD PTR [rdi]
+    0x2c10734: call   1eb8a80 <GameCore::Map::IInstance::GetPlotDistance(int, int, int, int) const@plt>
+    0x2c10739: imul   eax,eax,0x64
+    0x2c1073c: pop    rcx
+    0x2c1073d: ret
+    */
+    ::xp2::unimplemented(0x2c10730);
+}
+
+} // namespace c6::trade
+
+namespace c6::trade {
+
+// XP2 pending 0x26aebd0
+// XP2 pending 0x26aebe0
+void MovementPathFinder::Destruct() {
+    /* XP2 assembly
+    0x26aebd0: jmp    1f1f200 <GameCore::Pathfinder::Instance::~Instance()@plt>
+    */
+    /* XP2 assembly
+    0x26aebe0: push   rbx
+    0x26aebe1: mov    rbx,rdi
+    0x26aebe4: call   1eb4c20 <GameCore::Trade::MovementPathFinder::~MovementPathFinder()@plt>
+    0x26aebe9: mov    rdi,rbx
+    0x26aebec: pop    rbx
+    0x26aebed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x26aebd0);
+}
+
+} // namespace c6::trade
+
+namespace c6::trade {
+
+// XP2 pending 0x2bf95d0
+// XP2 pending 0x2bf9600
+void PathfinderCachingJob::Destruct() {
+    /* XP2 assembly
+    0x2bf95d0: push   rbx
+    0x2bf95d1: mov    rbx,rdi
+    0x2bf95d4: mov    rax,QWORD PTR [rip+0xf1a3fd]        # 3b139d8 <vtable for GameCore::Trade::PathfinderCachingJob+0x2f858>
+    0x2bf95db: add    rax,0x10
+    0x2bf95df: mov    QWORD PTR [rbx],rax
+    0x2bf95e2: lea    rdi,[rbx+0x38]
+    0x2bf95e6: call   1f3c790 <Types::Vector<GameCore::Pathfinder::ResultNode, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2bf95eb: mov    rdi,rbx
+    0x2bf95ee: pop    rbx
+    0x2bf95ef: jmp    1e147b0 <Platform::Job::~Job()@plt>
+    */
+    /* XP2 assembly
+    0x2bf9600: push   rbx
+    0x2bf9601: mov    rbx,rdi
+    0x2bf9604: call   1e01c20 <GameCore::Trade::PathfinderCachingJob::~PathfinderCachingJob()@plt>
+    0x2bf9609: mov    rdi,rbx
+    0x2bf960c: pop    rbx
+    0x2bf960d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2bf95d0);
+}
+
+// XP2 pending 0x2bfdc20
+void PathfinderCachingJob::WorkEntry::Construct() {
+    /* XP2 assembly
+    0x2bfdc20: push   rbx
+    0x2bfdc21: mov    rbx,rdi
+    0x2bfdc24: lea    rdi,[rbx+0x4]
+    0x2bfdc28: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
+    0x2bfdc2d: add    rbx,0xc
+    0x2bfdc31: mov    rdi,rbx
+    0x2bfdc34: pop    rbx
+    0x2bfdc35: jmp    1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
+    */
+    ::xp2::unimplemented(0x2bfdc20);
+}
+
+// XP2 pending 0x2c04c10
+void PathfinderCachingJob::WorkEntry::Construct(const PathfinderCachingJob::WorkEntry &) {
+    /* XP2 assembly
+    0x2c04c10: push   r14
+    0x2c04c12: push   rbx
+    0x2c04c13: push   rax
+    0x2c04c14: mov    rbx,rsi
+    0x2c04c17: mov    r14,rdi
+    0x2c04c1a: mov    eax,DWORD PTR [rbx]
+    0x2c04c1c: mov    DWORD PTR [r14],eax
+    0x2c04c1f: lea    rdi,[r14+0x4]
+    0x2c04c23: lea    rsi,[rbx+0x4]
+    0x2c04c27: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2c04c2c: lea    rdi,[r14+0xc]
+    0x2c04c30: lea    rsi,[rbx+0xc]
+    0x2c04c34: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2c04c39: mov    rax,QWORD PTR [rbx+0x18]
+    0x2c04c3d: mov    QWORD PTR [r14+0x18],rax
+    0x2c04c41: add    rsp,0x8
+    0x2c04c45: pop    rbx
+    0x2c04c46: pop    r14
+    0x2c04c48: ret
+    */
+    ::xp2::unimplemented(0x2c04c10);
+}
+
+// XP2 pending 0x2c04cd0
+void PathfinderCachingJob::WorkEntry::Construct(PathfinderCachingJob::WorkEntry &&) {
+    /* XP2 assembly
+    0x2c04cd0: push   r14
+    0x2c04cd2: push   rbx
+    0x2c04cd3: push   rax
+    0x2c04cd4: mov    rbx,rsi
+    0x2c04cd7: mov    r14,rdi
+    0x2c04cda: mov    eax,DWORD PTR [rbx]
+    0x2c04cdc: mov    DWORD PTR [r14],eax
+    0x2c04cdf: lea    rdi,[r14+0x4]
+    0x2c04ce3: lea    rsi,[rbx+0x4]
+    0x2c04ce7: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2c04cec: lea    rdi,[r14+0xc]
+    0x2c04cf0: lea    rsi,[rbx+0xc]
+    0x2c04cf4: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2c04cf9: mov    rax,QWORD PTR [rbx+0x18]
+    0x2c04cfd: mov    QWORD PTR [r14+0x18],rax
+    0x2c04d01: add    rsp,0x8
+    0x2c04d05: pop    rbx
+    0x2c04d06: pop    r14
+    0x2c04d08: ret
+    */
+    ::xp2::unimplemented(0x2c04cd0);
 }
 
 } // namespace c6::trade

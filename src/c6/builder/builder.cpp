@@ -1,3 +1,4 @@
+#include "c6/builder/builder.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
 #include "c6/visibility/visibility.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -1312,3 +1313,476 @@ const unit_operations::BuildParameters* builder::BuildImprovement::GetParameters
 }
 
 }  // namespace c6
+
+namespace c6::builder {
+
+// XP2 pending 0x2200f00
+void Improvement::SetImprovementType(const char * improvementType) {
+    /* XP2 assembly
+    0x2200f00: push   r14
+    0x2200f02: push   rbx
+    0x2200f03: push   rax
+    0x2200f04: mov    rbx,rsi
+    0x2200f07: mov    r14,rdi
+    0x2200f0a: lea    rdi,[r14+0x20]
+    0x2200f0e: test   rbx,rbx
+    0x2200f11: je     2200f25
+    0x2200f13: mov    rsi,rbx
+    0x2200f16: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2200f1b: mov    rdi,rbx
+    0x2200f1e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x2200f23: jmp    2200f2c
+    0x2200f25: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    0x2200f2a: xor    eax,eax
+    0x2200f2c: mov    DWORD PTR [r14+0x18],eax
+    0x2200f30: add    rsp,0x8
+    0x2200f34: pop    rbx
+    0x2200f35: pop    r14
+    0x2200f37: ret
+    */
+    ::xp2::unimplemented(0x2200f00);
+}
+
+// XP2 pending 0x223d5a0
+void Improvement::Construct() {
+    /* XP2 assembly
+    0x223d5a0: push   r14
+    0x223d5a2: push   rbx
+    0x223d5a3: push   rax
+    0x223d5a4: mov    rbx,rdi
+    0x223d5a7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
+    0x223d5ac: mov    rax,QWORD PTR [rip+0x18da7ed]        # 3b17da0 <vtable for GameCore::Definition::Improvement_XP2+0xf20b8>
+    0x223d5b3: add    rax,0x10
+    0x223d5b7: mov    QWORD PTR [rbx],rax
+    0x223d5ba: lea    rdi,[rbx+0x20]
+    0x223d5be: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x223d5c3: add    rsp,0x8
+    0x223d5c7: pop    rbx
+    0x223d5c8: pop    r14
+    0x223d5ca: ret
+    0x223d5cb: mov    r14,rax
+    0x223d5ce: mov    rdi,rbx
+    0x223d5d1: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    0x223d5d6: mov    rdi,r14
+    0x223d5d9: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x223d5a0);
+}
+
+// XP2 pending 0x223d5e0
+void Improvement::SetDatabaseRowId(int32_t rowId) {
+    /* XP2 assembly
+    0x223d5e0: mov    DWORD PTR [rdi+0x10],esi
+    0x223d5e3: ret
+    */
+    ::xp2::unimplemented(0x223d5e0);
+}
+
+// XP2 pending 0x223d5f0
+void Improvement::SetIsAllowImpassableMovement(bool allowImpassableMovement) {
+    /* XP2 assembly
+    0x223d5f0: mov    al,BYTE PTR [rdi+0x28]
+    0x223d5f3: and    al,0xfe
+    0x223d5f5: or     al,sil
+    0x223d5f8: mov    BYTE PTR [rdi+0x28],al
+    0x223d5fb: ret
+    */
+    ::xp2::unimplemented(0x223d5f0);
+}
+
+// XP2 pending 0x223d600
+void Improvement::SetIsBuildOnAdjacentPlot(bool buildOnAdjacentPlot) {
+    /* XP2 assembly
+    0x223d600: mov    al,BYTE PTR [rdi+0x28]
+    0x223d603: add    sil,sil
+    0x223d606: and    al,0xfd
+    0x223d608: or     al,sil
+    0x223d60b: mov    BYTE PTR [rdi+0x28],al
+    0x223d60e: ret
+    */
+    ::xp2::unimplemented(0x223d600);
+}
+
+// XP2 pending 0x223d610
+void Improvement::SetIsDisasterResistant(bool disasterResistant) {
+    /* XP2 assembly
+    0x223d610: mov    al,BYTE PTR [rdi+0x28]
+    0x223d613: shl    sil,0x2
+    0x223d617: and    al,0xfb
+    0x223d619: or     al,sil
+    0x223d61c: mov    BYTE PTR [rdi+0x28],al
+    0x223d61f: ret
+    */
+    ::xp2::unimplemented(0x223d610);
+}
+
+// XP2 pending 0x223d620
+void Improvement::SetIsPreventsDrought(bool preventsDrought) {
+    /* XP2 assembly
+    0x223d620: mov    al,BYTE PTR [rdi+0x28]
+    0x223d623: shl    sil,0x3
+    0x223d627: and    al,0xf7
+    0x223d629: or     al,sil
+    0x223d62c: mov    BYTE PTR [rdi+0x28],al
+    0x223d62f: ret
+    */
+    ::xp2::unimplemented(0x223d620);
+}
+
+// XP2 pending 0x227d9d0
+// XP2 pending 0x227da00
+void Improvement::Destruct() {
+    /* XP2 assembly
+    0x227d9d0: push   rbx
+    0x227d9d1: mov    rbx,rdi
+    0x227d9d4: mov    rax,QWORD PTR [rip+0x189a3c5]        # 3b17da0 <vtable for GameCore::Definition::Improvement_XP2+0xf20b8>
+    0x227d9db: add    rax,0x10
+    0x227d9df: mov    QWORD PTR [rbx],rax
+    0x227d9e2: lea    rdi,[rbx+0x20]
+    0x227d9e6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x227d9eb: mov    rdi,rbx
+    0x227d9ee: pop    rbx
+    0x227d9ef: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    */
+    /* XP2 assembly
+    0x227da00: push   rbx
+    0x227da01: mov    rbx,rdi
+    0x227da04: call   1e46850 <GameCore::Definition::Improvement_XP2::~Improvement_XP2()@plt>
+    0x227da09: mov    rdi,rbx
+    0x227da0c: pop    rbx
+    0x227da0d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x227d9d0);
+}
+
+// XP2 pending 0x22e0c10
+void Improvement::SetCollectionIndex(uint32_t index) {
+    /* XP2 assembly
+    0x22e0c10: mov    DWORD PTR [rdi+0x14],esi
+    0x22e0c13: ret
+    */
+    ::xp2::unimplemented(0x22e0c10);
+}
+
+// XP2 pending 0x231cbb0
+void Improvement::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    /* XP2 assembly
+    0x231cbb0: push   r14
+    0x231cbb2: push   rbx
+    0x231cbb3: push   rax
+    0x231cbb4: mov    r14,rsi
+    0x231cbb7: mov    rbx,rdi
+    0x231cbba: call   1ee6930 <GameCore::Definition::Improvement_XP2::GetTypeName() const@plt>
+    0x231cbbf: mov    rdi,rbx
+    0x231cbc2: mov    rsi,r14
+    0x231cbc5: mov    rdx,rax
+    0x231cbc8: add    rsp,0x8
+    0x231cbcc: pop    rbx
+    0x231cbcd: pop    r14
+    0x231cbcf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
+    */
+    ::xp2::unimplemented(0x231cbb0);
+}
+
+// XP2 pending 0x231cbe0
+const char * Improvement::GetTypeName() const {
+    /* XP2 assembly
+    0x231cbe0: add    rdi,0x20
+    0x231cbe4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    */
+    ::xp2::unimplemented(0x231cbe0);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x28bcf70
+void Parameters::Construct() {
+    /* XP2 assembly
+    0x28bcf70: mov    QWORD PTR [rdi],0xffffffffffffffff
+    0x28bcf77: mov    DWORD PTR [rdi+0x8],0xffffffff
+    0x28bcf7e: mov    BYTE PTR [rdi+0xc],0x0
+    0x28bcf82: ret
+    */
+    ::xp2::unimplemented(0x28bcf70);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2a39530
+void World::SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::PlayerTypes ePillagingPlayer) {
+    /* XP2 assembly
+    0x2a39530: push   rbp
+    0x2a39531: push   r15
+    0x2a39533: push   r14
+    0x2a39535: push   rbx
+    0x2a39536: push   rax
+    0x2a39537: mov    r14d,r8d
+    0x2a3953a: mov    r15d,ecx
+    0x2a3953d: mov    ebx,edx
+    0x2a3953f: mov    ebp,esi
+    0x2a39541: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
+    0x2a39546: mov    rcx,QWORD PTR [rax]
+    0x2a39549: mov    rdi,rax
+    0x2a3954c: mov    esi,ebp
+    0x2a3954e: mov    edx,ebx
+    0x2a39550: call   QWORD PTR [rcx+0x60]
+    0x2a39553: mov    rsi,rax
+    0x2a39556: mov    edx,r15d
+    0x2a39559: mov    ecx,r14d
+    0x2a3955c: add    rsp,0x8
+    0x2a39560: pop    rbx
+    0x2a39561: pop    r14
+    0x2a39563: pop    r15
+    0x2a39565: pop    rbp
+    0x2a39566: jmp    1e1c4e0 <GameCore::Map::Improvement::Builder::SetImprovementPillaged(GameCore::Map::Plot::Instance*, bool, GameCore::PlayerTypes)@plt>
+    */
+    ::xp2::unimplemented(0x2a39530);
+}
+
+// XP2 pending 0x2a3d000
+int World::GetNumImprovements(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const {
+    /* XP2 assembly
+    0x2a3d000: push   rbp
+    0x2a3d001: push   r15
+    0x2a3d003: push   r14
+    0x2a3d005: push   r13
+    0x2a3d007: push   r12
+    0x2a3d009: push   rbx
+    0x2a3d00a: push   rax
+    0x2a3d00b: mov    r15d,ecx
+    0x2a3d00e: mov    r13d,edx
+    0x2a3d011: mov    DWORD PTR [rsp+0x4],esi
+    0x2a3d015: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x2a3d01a: mov    rbx,rax
+    0x2a3d01d: mov    rdi,rbx
+    0x2a3d020: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
+    0x2a3d025: xor    r12d,r12d
+    0x2a3d028: test   eax,eax
+    0x2a3d02a: jle    2a3d091
+    0x2a3d02c: xor    ebp,ebp
+    0x2a3d02e: xchg   ax,ax
+    0x2a3d030: mov    rax,QWORD PTR [rbx]
+    0x2a3d033: mov    rdi,rbx
+    0x2a3d036: mov    esi,ebp
+    0x2a3d038: call   QWORD PTR [rax+0x58]
+    0x2a3d03b: mov    r14,rax
+    0x2a3d03e: cmp    r13d,0xffffffff
+    0x2a3d042: je     2a3d051
+    0x2a3d044: mov    rdi,r14
+    0x2a3d047: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
+    0x2a3d04c: cmp    eax,r13d
+    0x2a3d04f: jne    2a3d082
+    0x2a3d051: cmp    r15d,0xffffffff
+    0x2a3d055: je     2a3d06e
+    0x2a3d057: mov    rdi,r14
+    0x2a3d05a: call   1e21ae0 <GameCore::Map::Plot::Instance::GetResourceType() const@plt>
+    0x2a3d05f: mov    edi,r13d
+    0x2a3d062: mov    esi,eax
+    0x2a3d064: call   1fb8520 <GameCore::Map::Resource::Manager::GetVisibleResource(GameCore::PlayerTypes, GameCore::ResourceTypes)@plt>
+    0x2a3d069: cmp    eax,r15d
+    0x2a3d06c: jne    2a3d082
+    0x2a3d06e: mov    rdi,r14
+    0x2a3d071: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
+    0x2a3d076: xor    ecx,ecx
+    0x2a3d078: cmp    eax,DWORD PTR [rsp+0x4]
+    0x2a3d07c: sete   cl
+    0x2a3d07f: add    r12d,ecx
+    0x2a3d082: add    ebp,0x1
+    0x2a3d085: mov    rdi,rbx
+    0x2a3d088: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
+    0x2a3d08d: cmp    ebp,eax
+    0x2a3d08f: jl     2a3d030
+    0x2a3d091: mov    eax,r12d
+    0x2a3d094: add    rsp,0x8
+    0x2a3d098: pop    rbx
+    0x2a3d099: pop    r12
+    0x2a3d09b: pop    r13
+    0x2a3d09d: pop    r14
+    0x2a3d09f: pop    r15
+    0x2a3d0a1: pop    rbp
+    0x2a3d0a2: ret
+    */
+    ::xp2::unimplemented(0x2a3d000);
+}
+
+// XP2 pending 0x2a3d100
+bool World::RestoreVisualState() {
+    /* XP2 assembly
+    0x2a3d100: push   rbp
+    0x2a3d101: push   rbx
+    0x2a3d102: push   rax
+    0x2a3d103: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x2a3d108: mov    rbx,rax
+    0x2a3d10b: mov    rdi,rbx
+    0x2a3d10e: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
+    0x2a3d113: test   eax,eax
+    0x2a3d115: jle    2a3d142
+    0x2a3d117: xor    ebp,ebp
+    0x2a3d119: nop    DWORD PTR [rax+0x0]
+    0x2a3d120: mov    rax,QWORD PTR [rbx]
+    0x2a3d123: mov    rdi,rbx
+    0x2a3d126: mov    esi,ebp
+    0x2a3d128: call   QWORD PTR [rax+0x58]
+    0x2a3d12b: mov    rsi,rax
+    0x2a3d12e: call   1eda000 <GameCore::Map::Improvement::Builder::RestoreVisualState(GameCore::Map::Plot::Instance const*)@plt>
+    0x2a3d133: add    ebp,0x1
+    0x2a3d136: mov    rdi,rbx
+    0x2a3d139: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
+    0x2a3d13e: cmp    ebp,eax
+    0x2a3d140: jl     2a3d120
+    0x2a3d142: mov    al,0x1
+    0x2a3d144: add    rsp,0x8
+    0x2a3d148: pop    rbx
+    0x2a3d149: pop    rbp
+    0x2a3d14a: ret
+    */
+    ::xp2::unimplemented(0x2a3d100);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2b1cf00
+void Player::Destruct() {
+    /* XP2 assembly
+    0x2b1cf00: push   rbx
+    0x2b1cf01: mov    rbx,rdi
+    0x2b1cf04: lea    rdi,[rbx+0xd8]
+    0x2b1cf0b: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
+    0x2b1cf10: lea    rdi,[rbx+0xc0]
+    0x2b1cf17: call   1e6a8f0 <FAutoVariable<unsigned int, GameCore::Player::Improvements>::~FAutoVariable()@plt>
+    0x2b1cf1c: lea    rdi,[rbx+0x98]
+    0x2b1cf23: call   1e5a870 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Improvements>::~FAutoVariable()@plt>
+    0x2b1cf28: mov    rdi,rbx
+    0x2b1cf2b: pop    rbx
+    0x2b1cf2c: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    */
+    ::xp2::unimplemented(0x2b1cf00);
+}
+
+} // namespace c6::builder
+
+namespace c6::builder {
+
+// XP2 pending 0x2dc2090
+GameCore::UnitOperationTypes BuildImprovement::GetOperationType() {
+    /* XP2 assembly
+    0x2dc2090: push   r14
+    0x2dc2092: push   rbx
+    0x2dc2093: push   rax
+    0x2dc2094: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2dc2099: mov    rbx,rax
+    0x2dc209c: mov    rax,QWORD PTR [rbx]
+    0x2dc209f: mov    r14,QWORD PTR [rax+0xa0]
+    0x2dc20a6: call   1ec20d0 <GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationHash()@plt>
+    0x2dc20ab: mov    rdi,rbx
+    0x2dc20ae: mov    esi,eax
+    0x2dc20b0: mov    rax,r14
+    0x2dc20b3: add    rsp,0x8
+    0x2dc20b7: pop    rbx
+    0x2dc20b8: pop    r14
+    0x2dc20ba: jmp    rax
+    */
+    ::xp2::unimplemented(0x2dc2090);
+}
+
+// XP2 pending 0x2dc3a10
+void BuildImprovement::Destruct() {
+    /* XP2 assembly
+    0x2dc3a10: push   rbx
+    0x2dc3a11: mov    rbx,rdi
+    0x2dc3a14: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dc3a19: mov    rdi,rbx
+    0x2dc3a1c: pop    rbx
+    0x2dc3a1d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dc3a10);
+}
+
+// XP2 pending 0x2dc2180
+bool BuildImprovement::ClassParameters::Write(::xp2::Type<"Data::TypedVariantMap"> & kParameters) const {
+    /* XP2 assembly
+    0x2dc2180: push   rax
+    0x2dc2181: mov    rax,rsi
+    0x2dc2184: mov    rcx,QWORD PTR [rax]
+    0x2dc2187: mov    edx,DWORD PTR [rdi+0xc]
+    0x2dc218a: mov    esi,0xcbcb6fb5
+    0x2dc218f: mov    rdi,rax
+    0x2dc2192: call   QWORD PTR [rcx+0x98]
+    0x2dc2198: mov    al,0x1
+    0x2dc219a: pop    rcx
+    0x2dc219b: ret
+    */
+    ::xp2::unimplemented(0x2dc2180);
+}
+
+// XP2 pending 0x2dc21a0
+std::string BuildImprovement::ClassParameters::toString() const {
+    /* XP2 assembly
+    0x2dc21a0: push   rbp
+    0x2dc21a1: push   r14
+    0x2dc21a3: push   rbx
+    0x2dc21a4: mov    r14,rsi
+    0x2dc21a7: mov    rbx,rdi
+    0x2dc21aa: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2dc21af: mov    esi,0x80
+    0x2dc21b4: mov    rdi,rbx
+    0x2dc21b7: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2dc21bc: mov    ebp,DWORD PTR [r14+0xc]
+    0x2dc21c0: mov    edi,ebp
+    0x2dc21c2: call   1e90ac0 <GameCore::Types::GetName(GameCore::ImprovementTypes)@plt>
+    0x2dc21c7: mov    rcx,rax
+    0x2dc21ca: mov    r8d,DWORD PTR [r14+0x8]
+    0x2dc21ce: lea    rsi,[rip+0x1d2d8e]        # 2f94f63 <typeinfo name for std::__1::default_delete<GameCore::Unit::Operations::BuildDistrict::ClassParameters>+0xc3>
+    0x2dc21d5: xor    eax,eax
+    0x2dc21d7: mov    rdi,rbx
+    0x2dc21da: mov    edx,ebp
+    0x2dc21dc: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2dc21e1: mov    rax,rbx
+    0x2dc21e4: pop    rbx
+    0x2dc21e5: pop    r14
+    0x2dc21e7: pop    rbp
+    0x2dc21e8: ret
+    0x2dc21e9: mov    rbp,rax
+    0x2dc21ec: mov    rdi,rbx
+    0x2dc21ef: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2dc21f4: mov    rdi,rbp
+    0x2dc21f7: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2dc21a0);
+}
+
+// XP2 pending 0x2dc3960
+BuildImprovement::ClassParameters::ClassParameters() {
+    /* XP2 assembly
+    0x2dc3960: push   rbx
+    0x2dc3961: mov    rbx,rdi
+    0x2dc3964: call   1f55ab0 <GameCore::SharedParameters::Instance::Instance()@plt>
+    0x2dc3969: mov    rax,QWORD PTR [rip+0xd5afe8]        # 3b1e958 <vtable for GameCore::Unit::Operations::XP2::BuildImprovement::ClassParameters+0x1b548>
+    0x2dc3970: add    rax,0x10
+    0x2dc3974: mov    QWORD PTR [rbx],rax
+    0x2dc3977: pop    rbx
+    0x2dc3978: ret
+    */
+    ::xp2::unimplemented(0x2dc3960);
+}
+
+// XP2 pending 0x2dc39f0
+BuildImprovement::ClassParameters::~ClassParameters() {
+    /* XP2 assembly
+    0x2dc39f0: push   rbx
+    0x2dc39f1: mov    rbx,rdi
+    0x2dc39f4: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x2dc39f9: mov    rdi,rbx
+    0x2dc39fc: pop    rbx
+    0x2dc39fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dc39f0);
+}
+
+} // namespace c6::builder

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/plot_yield/plot_views.hpp"
 #include "c6/map/territory_builder.hpp"
 #include "c6/regions/regions.hpp"
@@ -32,6 +34,21 @@ struct CityManager {
     [[nodiscard]] found_city::Record* EditCityAt(Hash index) const;
     [[nodiscard]] found_city::Record* EditCityAt(PlotCoord) const;
 
+public:
+    // XP2 declaration 0x286e4d0
+    static const char * GetTypeName(const GameCore::District::Instance * pkDistrict);
+    // XP2 declaration 0x286e520
+    static const char * GetTypeName(const GameCore::Player::ComponentID & kID);
+    // XP2 declaration 0x286e550
+    static const char * GetOwnerName(const GameCore::District::Instance * pkDistrict);
+    // XP2 declaration 0x286e5d0
+    static const char * GetOwnerCivilizationAdjective(const GameCore::Player::ComponentID & kID);
+    // XP2 declaration 0x286e650
+    static const char * GetName(const GameCore::Player::ComponentID & kID);
+    // XP2 declaration 0x286e680
+    static const char * GetOwnerName(const GameCore::City::Instance * pkCity);
+    // XP2 declaration 0x286e6c0
+    static const char * GetOwnerName(const GameCore::Player::ComponentID & kID);
 };
 
 struct CityPlots {
@@ -44,6 +61,25 @@ struct CityPlots {
     bool Initialize();
     void Uninitialize();
 
+public:
+    // XP2 declaration 0x2a41830
+    static void Construct(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2a41870
+    void Destruct();
+    // XP2 declaration 0x2a41ce0
+    void SetWorkingCity(GameCore::PlotCoord kLocation, const GameCore::Player::CityID & kID);
+    // XP2 declaration 0x2a41da0
+    GameCore::City::Instance * EditWorkingCity(GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2a41e20
+    GameCore::Player::CityID GetWorkingCityID(GameCore::PlotCoord kLocation) const;
+    // XP2 declaration 0x2a41f70
+    void SetPurchasedByCity(GameCore::PlotCoord kLocation, const GameCore::Player::CityID & kID);
+    // XP2 declaration 0x2a42040
+    GameCore::City::Instance * EditPurchasedByCity(GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2a42370
+    void Clear(int iX, int iY);
+    // XP2 declaration 0x2a423a0
+    void Clear(const GameCore::Map::CityPlotArray & kPlots);
 };
 
 struct FeatureLayout {
@@ -53,6 +89,11 @@ struct FeatureLayout {
     void Clear();
     [[nodiscard]] const plot_views::Layout& GetPlots() const;
 
+public:
+    // XP2 declaration 0x2a44120
+    void Destruct();
+    // XP2 declaration 0x2a44220
+    static void Construct();
 };
 
 struct FeaturePlots {
@@ -66,6 +107,19 @@ struct FeaturePlots {
     bool Initialize();
     void Uninitialize();
 
+public:
+    // XP2 declaration 0x2a427c0
+    void Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2a42810
+    void Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2a428c0
+    static void Construct(GameCore::Map::Instance * pkParent);
+    // XP2 declaration 0x2a428e0
+    void Destruct();
+    // XP2 declaration 0x2a429b0
+    void Clear(int iX, int iY);
+    // XP2 declaration 0x2a42aa0
+    static const GameCore::Map::FeatureLayout * GetLayout(unsigned int uiIndex);
 };
 
 [[nodiscard]] Id GetLowestPlotIndex(const plot_views::Layout&);
@@ -130,6 +184,9 @@ private:
     std::vector<Id>& resources();
     std::vector<Id>& improvements();
 
+public:
+    // XP2 declaration 0x2d01420
+    void Destruct();
 };
 
 struct Areas {
@@ -153,6 +210,9 @@ struct Areas {
     void Clear();
     void Publish();
 
+public:
+    // XP2 declaration 0x2cec5b0
+    void Destruct();
 };
 
 struct Landmass {
@@ -169,6 +229,11 @@ struct Landmass {
     void ChangeCentroid(PlotCoord);
     [[nodiscard]] const PlotCoord& GetCentroid() const;
 
+public:
+    // XP2 declaration 0x2cefaa0
+    static void Construct(const GameCore::Map::Landmass::Instance &);
+    // XP2 declaration 0x2d026c0
+    void Destruct();
 };
 
 struct Landmasses {
@@ -183,6 +248,21 @@ struct Landmasses {
     void Clear();
     void Publish();
 
+public:
+    // XP2 declaration 0x2a48f50
+    void Destruct();
+    // XP2 declaration 0x2ceebd0
+    int GetCountOfSize(int iPlotCount, bool bMustBeLand) const;
+    // XP2 declaration 0x2ceecb0
+    int GetSizeNthSmallest(int n, bool bMustBeLand) const;
+    // XP2 declaration 0x2ceee70
+    const GameCore::Map::Landmass::Instance * First(int * pIterIdx, bool bRev) const;
+    // XP2 declaration 0x2ceee90
+    GameCore::Map::Landmass::Instance * First(int * pIterIdx, bool bRev);
+    // XP2 declaration 0x2ceeeb0
+    const GameCore::Map::Landmass::Instance * Next(int * pIterIdx, bool bRev) const;
+    // XP2 declaration 0x2ceeed0
+    GameCore::Map::Landmass::Instance * Next(int * pIterIdx, bool bRev);
 };
 
 struct LandmassBuilder {
@@ -213,6 +293,9 @@ struct AreaBuilder : movement::PathCallbacks {
     bool PathValid(movement::PathNode*, movement::PathNode&) override;
     bool PathNodeAdd(movement::PathNode&, Id event) override;
 
+public:
+    // XP2 declaration 0x2cebd50
+    void Destruct();
 };
 
 // Bind to the same mutable geometry used by all of the plot views. The
@@ -232,6 +315,10 @@ struct InstanceValues {
     initialization::StartRegions starts;
     CityPlots cities;
     FeaturePlots features;
+
+public:
+    // XP2 declaration 0x2a49220
+    void Destruct();
 };
 
 struct Instance : InstanceValues {
@@ -334,6 +421,22 @@ struct Instance : InstanceValues {
     VariantKeys* variants = nullptr;
     [[nodiscard]] VariantKeys& GetPropertyValueManager() const;
 
+public:
+    // XP2 declaration 0x2a47950
+    // XP2 declaration 0x2a47b20
+    void Destruct();
+    // XP2 declaration 0x2a47f30
+    void Setup();
+    // XP2 declaration 0x2a48490
+    bool RestoreVisualState();
+    // XP2 declaration 0x2a488a0
+    GameCore::Map::Improvement::Yields & GetImprovementYields(::xp2::NativeCall);
+    // XP2 declaration 0x2a48970
+    const GameCore::Game::Instance & GetParent() const;
+    // XP2 declaration 0x2a496d0
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2a496e0
+    bool IsFinalKindOf(unsigned int uiType) const;
 };
 
 } // namespace c6::map

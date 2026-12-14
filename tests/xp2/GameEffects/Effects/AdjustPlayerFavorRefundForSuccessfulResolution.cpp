@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerFavorRefundForSuccessfulResolution.hpp"
-
-// XP2 test 0x23d3820 AdjustPlayerFavorRefundForSuccessfulResolution::GetTypeName
-// XP2 test 0x23d3830 AdjustPlayerFavorRefundForSuccessfulResolution::GetTypeInfo
-// XP2 test 0x2437e20 AdjustPlayerFavorRefundForSuccessfulResolution::~AdjustPlayerFavorRefundForSuccessfulResolution
-// XP2 test 0x25ff570 AdjustPlayerFavorRefundForSuccessfulResolution::AdjustPlayerFavorRefundForSuccessfulResolution

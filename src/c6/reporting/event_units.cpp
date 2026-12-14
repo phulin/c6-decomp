@@ -19,3 +19,15 @@ const UnitMoved::ParameterMap& UnitMoved::Get() const {
 }
 
 } // namespace c6::reporting
+
+namespace c6::reporting {
+
+// XP2 pending 0x2c439e0
+void UnitMoved::Destruct() {
+    /* XP2 assembly
+    0x2c439e0: jmp    1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
+    */
+    ::xp2::unimplemented(0x2c439e0);
+}
+
+} // namespace c6::reporting

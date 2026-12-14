@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/requirements/relation.hpp"
 
@@ -42,6 +44,14 @@ public:
     State Test() override;
     void OnPlayerTurnStart(const PlayerView*);
 
+public:
+    // XP2 declaration 0x23bc7f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23bc800
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23bc8c0
+    // XP2 declaration 0x23bc920
+    void Destruct();
 };
 
 class PlayerAttackedContinent final : public ContinentRequirement {
@@ -53,6 +63,14 @@ public:
     State Test() override;
     void OnWarDeclared(View, View, Int);
 
+public:
+    // XP2 declaration 0x23b7f10
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b7f20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b7fe0
+    // XP2 declaration 0x23b8040
+    void Destruct();
 };
 
 class PlayerPeacefulOnContinent final : public ContinentRequirement {
@@ -64,6 +82,14 @@ public:
     State Test() override;
     void OnPeaceDeclared(View, View);
 
+public:
+    // XP2 declaration 0x23c24e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23c24f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c25b0
+    // XP2 declaration 0x23c2610
+    void Destruct();
 };
 
 class PlayerCoastalCities final : public ContinentRequirement {
@@ -79,6 +105,14 @@ public:
 private:
     CityPercentage rule_;
 
+public:
+    // XP2 declaration 0x23b8490
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b84a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b87f0
+    // XP2 declaration 0x23b88c0
+    void Destruct();
 };
 
 class PlayerMountainCities final : public ContinentRequirement {
@@ -95,6 +129,14 @@ public:
 private:
     CityPercentage rule_;
 
+public:
+    // XP2 declaration 0x23c0e60
+    static const char * GetTypeName();
+    // XP2 declaration 0x23c0e70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c1220
+    // XP2 declaration 0x23c12f0
+    void Destruct();
 };
 
 class PlayerOnNonHomeContinent final : public ContinentRequirement {
@@ -108,6 +150,14 @@ public:
     void OnCityConquered(Int, const WorkerCityID*);
     void OnCityDestroyed(const WorkerCityID*);
 
+public:
+    // XP2 declaration 0x23c1e70
+    static const char * GetTypeName();
+    // XP2 declaration 0x23c1e80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c20d0
+    // XP2 declaration 0x23c21a0
+    void Destruct();
 };
 
 class PlayerSharesHomeContinent final : public ContinentRequirement {
@@ -121,6 +171,14 @@ public:
     void OnCityConquered(Int, const WorkerCityID*);
     void OnCityDestroyed(const WorkerCityID*);
 
+public:
+    // XP2 declaration 0x23c2ed0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23c2ee0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c3130
+    // XP2 declaration 0x23c3200
+    void Destruct();
 };
 
 } // namespace c6::requirements

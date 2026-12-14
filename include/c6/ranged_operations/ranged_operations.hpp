@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/ranged_operations/combat_results.hpp"
 #include "c6/fortify/fortify.hpp"
 #include "c6/unit_activation.hpp"
@@ -333,6 +335,53 @@ private:
     void generate_district(Results&, Type, Random*) const;
     void emit(Step, const Results&) const;
 
+public:
+    // XP2 declaration 0x28c9780
+    static void Uninitialize();
+    // XP2 declaration 0x28cca90
+    static bool RangedAttackInto(GameCore::District::Instance * pkDistrict, int iX, int iY);
+    // XP2 declaration 0x28ccac0
+    static bool RangedAttackInto(GameCore::District::Instance * pkDistrict, const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x28cd070
+    static bool TestRangedAttackInto(const GameCore::Unit::Instance * pkUnit, int iX, int iY);
+    // XP2 declaration 0x28cd0a0
+    static bool TestRangedAttackInto(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x28cd0e0
+    static bool TestRangedAttackInto(const GameCore::District::Instance * pkDistrict, int iX, int iY);
+    // XP2 declaration 0x28cd110
+    static bool TestRangedAttackInto(const GameCore::District::Instance * pkDistrict, const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x28ce400
+    static bool WMDStrikeInto(GameCore::Unit::Instance * pkAttacker, const GameCore::PlotCoord & kLocation, GameCore::WMDTypes eWMD);
+    // XP2 declaration 0x28ce4f0
+    static bool WMDStrikeInto(GameCore::District::Instance * pkDistrict, const GameCore::PlotCoord & kSourceLocation, const GameCore::PlotCoord & kTargetLocation, GameCore::WMDTypes eWMD);
+    // XP2 declaration 0x28ce5f0
+    static GameCore::Unit::Instance * GetBestAntiAir(const GameCore::PlotCoord & kLocation, const GameCore::Unit::Instance * pkDefender, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, const GameCore::District::Instance * pkAttacker, unsigned int uiOptions);
+    // XP2 declaration 0x28ce960
+    static bool WMDStrikeInto(GameCore::Unit::Instance * pkUnit, int iX, int iY, GameCore::WMDTypes eWMD);
+    // XP2 declaration 0x28ce990
+    static bool WMDStrikeInto(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot, GameCore::WMDTypes eWMD);
+    // XP2 declaration 0x28cea90
+    static bool IsEnemyAt(const GameCore::Unit::Instance * pkUnit, int iX, int iY);
+    // XP2 declaration 0x28ceac0
+    static bool IsEnemyAt(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x28cedf0
+    static bool HasReligiousDefender(const GameCore::Map::ComponentIDFixedVector & kPlotUnits, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, unsigned int uiOptions);
+    // XP2 declaration 0x28cf0e0
+    static GameCore::District::Instance * GetDefensibleDistrict(const GameCore::PlotCoord & kLocation);
+    // XP2 declaration 0x28cf370
+    static bool GenerateICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults);
+    // XP2 declaration 0x28d4a40
+    static bool GenerateUnitICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults);
+    // XP2 declaration 0x28d4d70
+    static bool GenerateCityICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults);
+    // XP2 declaration 0x28d5660
+    static void ResolveICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiParentEventID);
+    // XP2 declaration 0x28dc990
+    static bool DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kLocation);
+    // XP2 declaration 0x28dd7e0
+    static void ResolveUnitICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID);
+    // XP2 declaration 0x28dd980
+    static void ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID);
 };
 
 [[nodiscard]] Type GetCombatType(const Unit*, const Unit*);
@@ -354,6 +403,15 @@ struct AdjustUnitBypassCombatUnit {
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
 
+public:
+    // XP2 declaration 0x2355950
+    static const char * GetTypeName();
+    // XP2 declaration 0x2355960
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432c60
+    void Destruct();
+    // XP2 declaration 0x24b2160
+    static void Construct();
 };
 
 struct AdjustUnitFightWhileEmbarked {
@@ -362,6 +420,15 @@ struct AdjustUnitFightWhileEmbarked {
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
 
+public:
+    // XP2 declaration 0x23d7e50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d7e60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438590
+    void Destruct();
+    // XP2 declaration 0x2612de0
+    static void Construct();
 };
 
 struct AirAttack final : ops::BaseHandler {
@@ -382,6 +449,9 @@ struct AirAttack final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets*) const;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
+public:
+    // XP2 declaration 0x2d95630
+    void Destruct();
 };
 
 struct RangeAttack final : ops::BaseHandler {
@@ -403,6 +473,9 @@ struct RangeAttack final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets* out) const;
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
+public:
+    // XP2 declaration 0x2da77e0
+    void Destruct();
 };
 
 } // namespace c6::ranged_operations

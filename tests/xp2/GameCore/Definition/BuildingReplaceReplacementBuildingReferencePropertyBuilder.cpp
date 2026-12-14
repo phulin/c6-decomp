@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/BuildingReplaceReplacementBuildingReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2287550 BuildingReplaceReplacementBuildingReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2287560 BuildingReplaceReplacementBuildingReferencePropertyBuilder::AssignProperty

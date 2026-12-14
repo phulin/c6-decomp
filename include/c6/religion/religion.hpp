@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
@@ -79,6 +81,18 @@ struct ReligionData {
     [[nodiscard]] bool HasBelief(std::uint32_t index_or_hash, const BeliefDefinitions&) const;
     [[nodiscard]] Id GetNumBeliefs() const;
 
+public:
+    // XP2 declaration 0x28c56a0
+    void Destruct();
+    // XP2 declaration 0x2a159f0
+    String::Basic GetName() const;
+    // XP2 declaration 0x2a15b00
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2a19de0
+    GameCore::Game::ReligionData & Assign(GameCore::Game::ReligionData &&);
+    // XP2 declaration 0x2a1b070
+    GameCore::Game::ReligionData & Assign(const GameCore::Game::ReligionData &);
 };
 
 // Existing read-only scenarios can borrow their initial rows. A game that
@@ -198,6 +212,69 @@ struct ReligiousAI {
     bool pantheon_pending = false;
     void ChoosePantheon();
 
+public:
+    // XP2 declaration 0x20ddec0
+    GameCore::ReligionTypes GetFavoredReligion() const;
+    // XP2 declaration 0x2127fa0
+    GameCore::FixedPoint YieldBonus(GameCore::YieldTypes yield) const;
+    // XP2 declaration 0x2171d60
+    bool Initialize(GameCore::Player::Instance * player);
+    // XP2 declaration 0x2171ea0
+    void InitializeBeliefAnalyzers();
+    // XP2 declaration 0x2172470
+    static void Construct();
+    // XP2 declaration 0x2172b00
+    // XP2 declaration 0x2172c20
+    void Destruct();
+    // XP2 declaration 0x2172c40
+    void InitializeArchive();
+    // XP2 declaration 0x2172cb0
+    void InitializeSignals();
+    // XP2 declaration 0x2173190
+    void InitializePostLoad();
+    // XP2 declaration 0x21731e0
+    void Uninitialize();
+    // XP2 declaration 0x21733a0
+    GameCore::BeliefTypes ChoosePantheonBelief() const;
+    // XP2 declaration 0x21734a0
+    bool TryPurchaseUnit(GameCore::City::Instance * city, GameCore::UnitTypes unit, GameCore::MilitaryFormationTypes eMilitaryFormation);
+    // XP2 declaration 0x2173700
+    bool TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building);
+    // XP2 declaration 0x21738a0
+    GameCore::PlayerTypes GetOwner() const;
+    // XP2 declaration 0x21738b0
+    GameCore::PlotCoord GetBestCityForMissionary(const GameCore::Unit::Instance * missionary) const;
+    // XP2 declaration 0x2173990
+    void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
+    // XP2 declaration 0x2173ee0
+    bool DoTurn(GameCore::AI::Control::ControlPriority priority);
+    // XP2 declaration 0x2174670
+    void OnReligionCreated();
+    // XP2 declaration 0x2174a00
+    void OnReligiousBeliefAdded();
+    // XP2 declaration 0x2174bb0
+    bool ReceiveContract(GameCore::AI::Control::Handle & contract);
+    // XP2 declaration 0x2174c30
+    bool ClaimedHeroes(GameCore::UnitTypes unit);
+    // XP2 declaration 0x2174c80
+    void OnReligionFounded(GameCore::PlayerTypes founder, GameCore::ReligionTypes religion);
+    // XP2 declaration 0x2174cc0
+    GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
+    // XP2 declaration 0x21758a0
+    void CalculateMissionaryMoves();
+    // XP2 declaration 0x2175d90
+    void PurchaseGreatPeople();
+    // XP2 declaration 0x21760c0
+    void LogBeliefAnalyzers();
+    // XP2 declaration 0x21761c0
+    void PostAutoArchiveCreate(GameCore::Player::Instance * owner);
+    // XP2 declaration 0x2183460
+    // DWARF: FAutoArchive & GetAutoArchive();
+    ::xp2::Type<"FAutoArchive"> & GetAutoArchive();
+    // XP2 declaration 0x21d6410
+    bool IsReligionComplete() const;
+    // XP2 declaration 0x2ca03e0
+    void SetFavoredReligion(GameCore::ReligionTypes rel);
 };
 
 using GreatPersonActivated = requirements::Signal<const initialization::StartingUnit*, Id>;
@@ -336,6 +413,9 @@ struct PlayerReligion {
     [[nodiscard]] Q8 GetAdjacentCityReligiousPressure(Id type, const CityReligion& source,
         const CityReligion& target, const GameReligion&) const;
 
+public:
+    // XP2 declaration 0x2b5e670
+    void Destruct();
 };
 
 struct ReligionStats {
@@ -454,6 +534,18 @@ struct GameReligion {
     [[nodiscard]] const ReligionData* GetReligionCreatedByPlayer(Id player) const;
     void MarkNearbyCitiesDirty(PlotCoord location) const;
 
+public:
+    // XP2 declaration 0x2a15cf0
+    static GameCore::Game::Religion * CreateComponent();
+    // XP2 declaration 0x2a15f30
+    // XP2 declaration 0x2a15f80
+    void Destruct();
+    // XP2 declaration 0x2a16e70
+    bool HasBeenFounded(GameCore::ReligionTypes eReligion) const;
+    // XP2 declaration 0x2a170a0
+    bool IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::ReligionTypes eReligion) const;
+    // XP2 declaration 0x2a17120
+    int GetNumBeliefsOfClass(unsigned int uiClassHash, GameCore::ReligionTypes eReligion) const;
 };
 
 // Local factory binding for the GameReligion entry in components::Game.
@@ -534,6 +626,24 @@ struct CityReligion {
     void SetNextReligionDirty();
     void RecomputeNextReligion(const GameReligion&);
 
+public:
+    // XP2 declaration 0x271fac0
+    GameCore::ReligionTypes GetNextReligion() const;
+    // XP2 declaration 0x271fad0
+    int GetTurnsToNextReligion() const;
+    // XP2 declaration 0x28af250
+    GameCore::City::Religion & Assign(const GameCore::City::Religion &);
+    // XP2 declaration 0x28c2c50
+    void Destruct();
+    // XP2 declaration 0x28c2d40
+    void DoFoundCity();
+    // XP2 declaration 0x28c3ef0
+    GameCore::FixedPoint GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const;
+    // XP2 declaration 0x28c3fe0
+    void GetReligiousPressureBreakdown(GameCore::City::CityReligiousPressureList & vBreakdown) const;
+    // XP2 declaration 0x28c4dc0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 } // namespace c6::religion

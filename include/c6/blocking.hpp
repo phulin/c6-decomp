@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/components/game_components.hpp"
 
@@ -162,6 +164,23 @@ struct NotificationTarget {
             | static_cast<std::uint16_t>(owner);
     }
 
+public:
+    // XP2 declaration 0x1fcd6d0
+    GameCore::Player::ComponentID & Assign(const GameCore::Player::ComponentID & rhs);
+    // XP2 declaration 0x1fd0e20
+    static void Construct(uint64_t newBits);
+    // XP2 declaration 0x1fe21f0
+    static void Construct();
+    // XP2 declaration 0x1fe4710
+    // DWARF: ComponentID(GameCore::PlayerTypes playerID, uint objectID, GameCore::Player::ComponentID::Type eType);
+    static void Construct(GameCore::PlayerTypes playerID, unsigned int objectID, ::xp2::Type<"GameCore::Player::ComponentID::Type"> eType);
+    // XP2 declaration 0x1ff8e80
+    static void Construct(const GameCore::Player::ComponentID & rhs);
+    // XP2 declaration 0x2697520
+    static void Construct(const GameCore::Player::ComponentID * prhs);
+    // XP2 declaration 0x2d56260
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct Notification;
@@ -181,6 +200,12 @@ struct PromoteUnit {
                                const PlayerDecisions&, const NotificationRequest&);
     static bool Register(NotificationManager&);
 
+public:
+    // XP2 declaration 0x2d317b0
+    static void Construct();
+    // XP2 declaration 0x2d31df0
+    // XP2 declaration 0x2d31e20
+    void Destruct();
 };
 
 enum class DecisionType : std::uint32_t {
@@ -344,6 +369,45 @@ struct Notification {
     [[nodiscard]] std::int32_t GetEndTurnBlocking(const PlayerDecisions& player) const;
     bool operator==(const Notification&) const = default;
 
+public:
+    // XP2 declaration 0x2722dc0
+    GameCore::Notifications::Types GetType() const;
+    // XP2 declaration 0x2cd0310
+    // DWARF: Localization::String & GetMessageA() const;
+    ::xp2::Type<"Localization::String"> & GetMessageA() const;
+    // XP2 declaration 0x2cd0320
+    // DWARF: Localization::String & GetSummary() const;
+    ::xp2::Type<"Localization::String"> & GetSummary() const;
+    // XP2 declaration 0x2cd0490
+    int GetExpireTurn() const;
+    // XP2 declaration 0x2cd04f0
+    GameCore::Notifications::Group::Types GetGroup() const;
+    // XP2 declaration 0x2cd0640
+    bool IsAutoNotify() const;
+    // XP2 declaration 0x2cd0650
+    bool IsLocationValid() const;
+    // XP2 declaration 0x2d2d780
+    // XP2 declaration 0x2d2d7c0
+    void Destruct();
+    // XP2 declaration 0x2d2df60
+    bool Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2d2e0b0
+    bool Write(Serialization::OStream & writeTo) const;
+    // XP2 declaration 0x2d2e430
+    void SetAddedTurn(int iTurn);
+    // XP2 declaration 0x2d2e440
+    void SetExpireTurnDelta(int iTurnDelta);
+    // XP2 declaration 0x2d2e4a0
+    void SetPool(GameCore::Reporting::Notification::PoolType * pkPool);
+    // XP2 declaration 0x2d2e500
+    bool IsVisibleInUI() const;
+    // XP2 declaration 0x2d2e550
+    bool IsIconDisplayable() const;
+    // XP2 declaration 0x2d2e630
+    // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters);
+    // XP2 declaration 0x2d2e650
+    static void RegisterDefault();
 };
 
 struct CityRangeAttackNotice {
@@ -351,6 +415,16 @@ struct CityRangeAttackNotice {
     static bool IsExpired(const PlayerDecisions&);
     static bool IsValidForPhase(const PlayerDecisions&);
 
+public:
+    // XP2 declaration 0x2d2a4b0
+    static void Construct();
+    // XP2 declaration 0x2d2a580
+    // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters);
+    // XP2 declaration 0x2d2a5a0
+    static void Register();
+    // XP2 declaration 0x2d2a660
+    void Destruct();
 };
 
 struct ConsiderGovernmentChange {
@@ -358,6 +432,16 @@ struct ConsiderGovernmentChange {
     static bool IsExpired(const PlayerDecisions&);
     static bool IsValidForPhase(const PlayerDecisions&);
 
+public:
+    // XP2 declaration 0x2d2b520
+    static void Construct();
+    // XP2 declaration 0x2d2b610
+    // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters);
+    // XP2 declaration 0x2d2b630
+    static void Register();
+    // XP2 declaration 0x2d2b6f0
+    void Destruct();
 };
 
 struct FillCivicSlot {
@@ -365,6 +449,16 @@ struct FillCivicSlot {
     [[nodiscard]] static bool IsExpired(const PlayerDecisions& player);
     [[nodiscard]] static bool IsValidForPhase(const PlayerDecisions& player);
 
+public:
+    // XP2 declaration 0x2d2c8f0
+    static void Construct();
+    // XP2 declaration 0x2d2ca00
+    // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters);
+    // XP2 declaration 0x2d2ca20
+    static void Register();
+    // XP2 declaration 0x2d2cb00
+    void Destruct();
 };
 
 class NotificationEffects {
@@ -405,11 +499,29 @@ struct DiplomacyNotification {
     [[nodiscard]] bool IsExpired(const Notification&) const;
     [[nodiscard]] bool IsNeeded() const;
 
+public:
+    // XP2 declaration 0x2d2bb10
+    static void Construct();
+    // XP2 declaration 0x2d2c0f0
+    GameCore::Diplomacy::Action::Types::Type GetActionType() const;
+    // XP2 declaration 0x2d2c160
+    GameCore::Diplomacy::SessionID GetSessionID() const;
+    // XP2 declaration 0x2d2c430
+    // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters);
+    // XP2 declaration 0x2d2c450
+    static void Register();
+    // XP2 declaration 0x2d2c5a0
+    void Destruct();
 };
 
 struct NotificationPool {
     void Clear();
     std::vector<Notification> available;
+
+public:
+    // XP2 declaration 0x2d28f90
+    static void Construct();
 };
 
 namespace notification_pools {
@@ -548,6 +660,17 @@ struct DedicationQuest {
 struct ForeignCityBecameFreeCity {
     // Linux XP2 RVA 0x2d2cc20
     static void Unregister(NotificationPool& pool) { pool.Clear(); }
+
+public:
+    // XP2 declaration 0x2d2cb20
+    static void Construct();
+    // XP2 declaration 0x2d2cbd0
+    static void Register();
+    // XP2 declaration 0x2d2cc00
+    // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters);
+    // XP2 declaration 0x2d2ccb0
+    void Destruct();
 };
 struct ConsiderCongress {
     // Linux XP2 RVA 0x2d2b240
@@ -601,6 +724,13 @@ struct PlayerNotifications {
     void Cleanup();
     bool operator==(const PlayerNotifications&) const = default;
 
+public:
+    // XP2 declaration 0x2d2fa80
+    static void Construct();
+    // XP2 declaration 0x2d2fe90
+    void Destruct();
+    // XP2 declaration 0x2d312b0
+    void RestoreVisualState();
 };
 
 // Resolved notification definition. Preserve registration order for automatic updates.
@@ -692,6 +822,26 @@ struct NotificationManager : components::Component {
                                             const NotificationUpdate& update,
                                             NotificationEffects& effects);
 
+public:
+    // XP2 declaration 0x2d2ed70
+    static void Construct();
+    // XP2 declaration 0x2d2edb0
+    // XP2 declaration 0x2d2ede0
+    void Destruct();
+    // XP2 declaration 0x2d2ef30
+    void Reset();
+    // XP2 declaration 0x2d2ef60
+    void RegisterNotifications();
+    // XP2 declaration 0x2d2f650
+    bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
+    // XP2 declaration 0x2d2f690
+    void RestoreVisualState(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2d2f820
+    bool Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2d2f890
+    bool Write(Serialization::OStream & writeTo);
+    // XP2 declaration 0x2d2f900
+    void RegisterParameters();
 };
 
 } // namespace c6

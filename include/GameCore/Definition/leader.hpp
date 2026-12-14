@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -41,5 +43,51 @@ public:
     // Linux XP2 RVA 0x22e2790
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_LeaderTypeHash; }
 
+public:
+    // XP2 declaration 0x2104020
+    bool IsIsBarbarianLeader() const;
+    // XP2 declaration 0x214f660
+    const char * GetOperationList() const;
+    // XP2 declaration 0x217a460
+    const GameCore::Definition::ReligionReferenceCollection & GetReligionCollection() const;
+    // XP2 declaration 0x2201350
+    void SetInheritFrom(const char * inheritFrom);
+    // XP2 declaration 0x22013b0
+    void SetLeaderType(const char * leaderType);
+    // XP2 declaration 0x22013f0
+    void SetName(const char * name);
+    // XP2 declaration 0x2201410
+    void SetOperationList(const char * operationList);
+    // XP2 declaration 0x2201470
+    void SetSex(const char * sex);
+    // XP2 declaration 0x223d960
+    static void Construct();
+    // XP2 declaration 0x223da40
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x223da50
+    void SetIsIsBarbarianLeader(bool isBarbarianLeader);
+    // XP2 declaration 0x223da60
+    void SetSameSexPercentage(int32_t sameSexPercentage);
+    // XP2 declaration 0x223da70
+    void SetSceneLayers(int32_t sceneLayers);
+    // XP2 declaration 0x227db30
+    // XP2 declaration 0x227dbb0
+    void Destruct();
+    // XP2 declaration 0x2282d80
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2299330
+    void SetCivilizationCollection(GameCore::Definition::CivilizationReferenceCollection && civilizationCollection);
+    // XP2 declaration 0x22993f0
+    void SetInheritLeaderReference(const GameCore::Definition::Leader * inheritLeaderReference);
+    // XP2 declaration 0x22996d0
+    void SetPreferredAgendaCollection(GameCore::Definition::AgendaPreferredLeaderReferenceCollection && preferredAgendaCollection);
+    // XP2 declaration 0x2299790
+    void SetReligionCollection(GameCore::Definition::ReligionReferenceCollection && religionCollection);
+    // XP2 declaration 0x22997c0
+    void SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection);
+    // XP2 declaration 0x22e2270
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231cc90
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

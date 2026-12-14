@@ -548,3 +548,175 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2c2c780 CombatModifiers::toString
+
+// XP2 test 0x23cd050 AdjustAdjacentLevyCombatBonus::GetTypeName
+// XP2 test 0x23cd060 AdjustAdjacentLevyCombatBonus::GetTypeInfo
+// XP2 test 0x2437360 AdjustAdjacentLevyCombatBonus::~AdjustAdjacentLevyCombatBonus
+// XP2 test 0x25e3920 AdjustAdjacentLevyCombatBonus::AdjustAdjacentLevyCombatBonus
+
+// XP2 test 0x23d2360 AdjustNumberAlliesCombatBonus::GetTypeName
+// XP2 test 0x23d2370 AdjustNumberAlliesCombatBonus::GetTypeInfo
+// XP2 test 0x2437be0 AdjustNumberAlliesCombatBonus::~AdjustNumberAlliesCombatBonus
+// XP2 test 0x25f9970 AdjustNumberAlliesCombatBonus::AdjustNumberAlliesCombatBonus
+
+// XP2 test 0x2355260 AdjustUnitAdvancedPillaging::GetTypeName
+// XP2 test 0x2355270 AdjustUnitAdvancedPillaging::GetTypeInfo
+// XP2 test 0x2432b70 AdjustUnitAdvancedPillaging::~AdjustUnitAdvancedPillaging
+// XP2 test 0x24b0120 AdjustUnitAdvancedPillaging::AdjustUnitAdvancedPillaging
+
+// XP2 test 0x23d76d0 AdjustUnitAgainstDistrictCombatBonus::GetTypeName
+// XP2 test 0x23d76e0 AdjustUnitAgainstDistrictCombatBonus::GetTypeInfo
+// XP2 test 0x2438460 AdjustUnitAgainstDistrictCombatBonus::~AdjustUnitAgainstDistrictCombatBonus
+// XP2 test 0x26102e0 AdjustUnitAgainstDistrictCombatBonus::AdjustUnitAgainstDistrictCombatBonus
+
+// XP2 test 0x23d77b0 AdjustUnitAntiAirStrength::GetTypeName
+// XP2 test 0x23d77c0 AdjustUnitAntiAirStrength::GetTypeInfo
+// XP2 test 0x2438480 AdjustUnitAntiAirStrength::~AdjustUnitAntiAirStrength
+// XP2 test 0x2610840 AdjustUnitAntiAirStrength::AdjustUnitAntiAirStrength
+
+// XP2 test 0x23555b0 AdjustUnitBarbarianCombat::GetTypeName
+// XP2 test 0x23555c0 AdjustUnitBarbarianCombat::GetTypeInfo
+// XP2 test 0x2432bf0 AdjustUnitBarbarianCombat::~AdjustUnitBarbarianCombat
+// XP2 test 0x24b16a0 AdjustUnitBarbarianCombat::AdjustUnitBarbarianCombat
+
+// XP2 test 0x2355a40 AdjustUnitBypassWalls::GetTypeName
+// XP2 test 0x2355a50 AdjustUnitBypassWalls::GetTypeInfo
+// XP2 test 0x2432c80 AdjustUnitBypassWalls::~AdjustUnitBypassWalls
+// XP2 test 0x24b26c0 AdjustUnitBypassWalls::AdjustUnitBypassWalls
+
+// XP2 test 0x2355b10 AdjustUnitCannotAttack::GetTypeName
+// XP2 test 0x2355b20 AdjustUnitCannotAttack::GetTypeInfo
+// XP2 test 0x2432ca0 AdjustUnitCannotAttack::~AdjustUnitCannotAttack
+// XP2 test 0x24b2c20 AdjustUnitCannotAttack::AdjustUnitCannotAttack
+
+// XP2 test 0x2355be0 AdjustUnitClearTerrainStartMovement::GetTypeName
+// XP2 test 0x2355bf0 AdjustUnitClearTerrainStartMovement::GetTypeInfo
+// XP2 test 0x2432cc0 AdjustUnitClearTerrainStartMovement::~AdjustUnitClearTerrainStartMovement
+// XP2 test 0x24b3180 AdjustUnitClearTerrainStartMovement::AdjustUnitClearTerrainStartMovement
+
+// XP2 test 0x2355e40 AdjustUnitCombatStrength::GetTypeName
+// XP2 test 0x2355e50 AdjustUnitCombatStrength::GetTypeInfo
+// XP2 test 0x2432d00 AdjustUnitCombatStrength::~AdjustUnitCombatStrength
+// XP2 test 0x24b3c40 AdjustUnitCombatStrength::AdjustUnitCombatStrength
+
+// XP2 test 0x23a9200 AdjustUnitDiploVizCombatModifier::GetTypeName
+// XP2 test 0x23a9210 AdjustUnitDiploVizCombatModifier::GetTypeInfo
+// XP2 test 0x2436500 AdjustUnitDiploVizCombatModifier::~AdjustUnitDiploVizCombatModifier
+// XP2 test 0x2594320 AdjustUnitDiploVizCombatModifier::AdjustUnitDiploVizCombatModifier
+
+// XP2 test 0x2356e00 AdjustUnitEnableWallAttack::GetTypeName
+// XP2 test 0x2356e10 AdjustUnitEnableWallAttack::GetTypeInfo
+// XP2 test 0x2432e00 AdjustUnitEnableWallAttack::~AdjustUnitEnableWallAttack
+// XP2 test 0x24b5760 AdjustUnitEnableWallAttack::AdjustUnitEnableWallAttack
+
+// XP2 test 0x23d7d70 AdjustUnitEnemyTerritoryStartMovement::GetTypeName
+// XP2 test 0x23d7d80 AdjustUnitEnemyTerritoryStartMovement::GetTypeInfo
+// XP2 test 0x2438570 AdjustUnitEnemyTerritoryStartMovement::~AdjustUnitEnemyTerritoryStartMovement
+// XP2 test 0x2612880 AdjustUnitEnemyTerritoryStartMovement::AdjustUnitEnemyTerritoryStartMovement
+
+// XP2 test 0x2357040 AdjustUnitEnterForeignLands::GetTypeName
+// XP2 test 0x2357050 AdjustUnitEnterForeignLands::GetTypeInfo
+// XP2 test 0x2432e60 AdjustUnitEnterForeignLands::~AdjustUnitEnterForeignLands
+// XP2 test 0x24b6770 AdjustUnitEnterForeignLands::AdjustUnitEnterForeignLands
+
+// XP2 test 0x2357220 AdjustUnitEscortMobility::GetTypeName
+// XP2 test 0x2357230 AdjustUnitEscortMobility::GetTypeInfo
+// XP2 test 0x2432ea0 AdjustUnitEscortMobility::~AdjustUnitEscortMobility
+// XP2 test 0x24b7230 AdjustUnitEscortMobility::AdjustUnitEscortMobility
+
+// XP2 test 0x2357840 AdjustUnitForceRetreat::GetTypeName
+// XP2 test 0x2357850 AdjustUnitForceRetreat::GetTypeInfo
+// XP2 test 0x2432fb0 AdjustUnitForceRetreat::~AdjustUnitForceRetreat
+// XP2 test 0x24b97d0 AdjustUnitForceRetreat::AdjustUnitForceRetreat
+
+// XP2 test 0x23579f0 AdjustUnitFriendlyTerritoryCombat::GetTypeName
+// XP2 test 0x2357a00 AdjustUnitFriendlyTerritoryCombat::GetTypeInfo
+// XP2 test 0x2433020 AdjustUnitFriendlyTerritoryCombat::~AdjustUnitFriendlyTerritoryCombat
+// XP2 test 0x24ba290 AdjustUnitFriendlyTerritoryCombat::AdjustUnitFriendlyTerritoryCombat
+
+// XP2 test 0x2357ad0 AdjustUnitFriendlyTerritoryStartMovement::GetTypeName
+// XP2 test 0x2357ae0 AdjustUnitFriendlyTerritoryStartMovement::GetTypeInfo
+// XP2 test 0x2433040 AdjustUnitFriendlyTerritoryStartMovement::~AdjustUnitFriendlyTerritoryStartMovement
+// XP2 test 0x24ba7f0 AdjustUnitFriendlyTerritoryStartMovement::AdjustUnitFriendlyTerritoryStartMovement
+
+// XP2 test 0x2358770 AdjustUnitHolyCitiesCombatModifier::GetTypeName
+// XP2 test 0x2358780 AdjustUnitHolyCitiesCombatModifier::GetTypeInfo
+// XP2 test 0x2433160 AdjustUnitHolyCitiesCombatModifier::~AdjustUnitHolyCitiesCombatModifier
+// XP2 test 0x24bd850 AdjustUnitHolyCitiesCombatModifier::AdjustUnitHolyCitiesCombatModifier
+
+// XP2 test 0x2358850 AdjustUnitIgnoreCliffWalls::GetTypeName
+// XP2 test 0x2358860 AdjustUnitIgnoreCliffWalls::GetTypeInfo
+// XP2 test 0x2433180 AdjustUnitIgnoreCliffWalls::~AdjustUnitIgnoreCliffWalls
+// XP2 test 0x24bddb0 AdjustUnitIgnoreCliffWalls::AdjustUnitIgnoreCliffWalls
+
+// XP2 test 0x23d7f40 AdjustUnitIgnoreRangedVsDistrictPenalty::GetTypeName
+// XP2 test 0x23d7f50 AdjustUnitIgnoreRangedVsDistrictPenalty::GetTypeInfo
+// XP2 test 0x24385b0 AdjustUnitIgnoreRangedVsDistrictPenalty::~AdjustUnitIgnoreRangedVsDistrictPenalty
+// XP2 test 0x2613340 AdjustUnitIgnoreRangedVsDistrictPenalty::AdjustUnitIgnoreRangedVsDistrictPenalty
+
+// XP2 test 0x2358a40 AdjustUnitIgnoreRivers::GetTypeName
+// XP2 test 0x2358a50 AdjustUnitIgnoreRivers::GetTypeInfo
+// XP2 test 0x24331c0 AdjustUnitIgnoreRivers::~AdjustUnitIgnoreRivers
+// XP2 test 0x24be870 AdjustUnitIgnoreRivers::AdjustUnitIgnoreRivers
+
+// XP2 test 0x2358b30 AdjustUnitIgnoreShores::GetTypeName
+// XP2 test 0x2358b40 AdjustUnitIgnoreShores::GetTypeInfo
+// XP2 test 0x24331e0 AdjustUnitIgnoreShores::~AdjustUnitIgnoreShores
+// XP2 test 0x24bedd0 AdjustUnitIgnoreShores::AdjustUnitIgnoreShores
+
+// XP2 test 0x23597f0 AdjustUnitMilitaryPoliciesCombatModifier::GetTypeName
+// XP2 test 0x2359800 AdjustUnitMilitaryPoliciesCombatModifier::GetTypeInfo
+// XP2 test 0x2433310 AdjustUnitMilitaryPoliciesCombatModifier::~AdjustUnitMilitaryPoliciesCombatModifier
+// XP2 test 0x24c18e0 AdjustUnitMilitaryPoliciesCombatModifier::AdjustUnitMilitaryPoliciesCombatModifier
+
+// XP2 test 0x2359990 AdjustUnitMovement::GetTypeName
+// XP2 test 0x23599a0 AdjustUnitMovement::GetTypeInfo
+// XP2 test 0x2433350 AdjustUnitMovement::~AdjustUnitMovement
+// XP2 test 0x24c23a0 AdjustUnitMovement::AdjustUnitMovement
+
+// XP2 test 0x2359b50 AdjustUnitNeighborCombatModifier::GetTypeName
+// XP2 test 0x2359b60 AdjustUnitNeighborCombatModifier::GetTypeInfo
+// XP2 test 0x24333c0 AdjustUnitNeighborCombatModifier::~AdjustUnitNeighborCombatModifier
+// XP2 test 0x24c2e60 AdjustUnitNeighborCombatModifier::AdjustUnitNeighborCombatModifier
+
+// XP2 test 0x2359d00 AdjustUnitNoReductionForDamage::GetTypeName
+// XP2 test 0x2359d10 AdjustUnitNoReductionForDamage::GetTypeInfo
+// XP2 test 0x2433430 AdjustUnitNoReductionForDamage::~AdjustUnitNoReductionForDamage
+// XP2 test 0x24c3920 AdjustUnitNoReductionForDamage::AdjustUnitNoReductionForDamage
+
+// XP2 test 0x2359de0 AdjustUnitNumAttacks::GetTypeName
+// XP2 test 0x2359df0 AdjustUnitNumAttacks::GetTypeInfo
+// XP2 test 0x2433450 AdjustUnitNumAttacks::~AdjustUnitNumAttacks
+// XP2 test 0x24c3e80 AdjustUnitNumAttacks::AdjustUnitNumAttacks
+
+// XP2 test 0x2359f70 AdjustUnitPerLuxuryAttackModifier::GetTypeName
+// XP2 test 0x2359f80 AdjustUnitPerLuxuryAttackModifier::GetTypeInfo
+// XP2 test 0x2433490 AdjustUnitPerLuxuryAttackModifier::~AdjustUnitPerLuxuryAttackModifier
+// XP2 test 0x24c4940 AdjustUnitPerLuxuryAttackModifier::AdjustUnitPerLuxuryAttackModifier
+
+// XP2 test 0x23d8300 AdjustUnitPerUnusedMovementCombatBonus::GetTypeName
+// XP2 test 0x23d8310 AdjustUnitPerUnusedMovementCombatBonus::GetTypeInfo
+// XP2 test 0x2438630 AdjustUnitPerUnusedMovementCombatBonus::~AdjustUnitPerUnusedMovementCombatBonus
+// XP2 test 0x26148c0 AdjustUnitPerUnusedMovementCombatBonus::AdjustUnitPerUnusedMovementCombatBonus
+
+// XP2 test 0x235a050 AdjustUnitPlunderYields::GetTypeName
+// XP2 test 0x235a060 AdjustUnitPlunderYields::GetTypeInfo
+// XP2 test 0x24334b0 AdjustUnitPlunderYields::~AdjustUnitPlunderYields
+// XP2 test 0x24c4ea0 AdjustUnitPlunderYields::AdjustUnitPlunderYields
+
+// XP2 test 0x235b770 AdjustUnitStrengthReductionForDamageModifier::GetTypeName
+// XP2 test 0x235b780 AdjustUnitStrengthReductionForDamageModifier::GetTypeInfo
+// XP2 test 0x2433730 AdjustUnitStrengthReductionForDamageModifier::~AdjustUnitStrengthReductionForDamageModifier
+// XP2 test 0x24c9b10 AdjustUnitStrengthReductionForDamageModifier::AdjustUnitStrengthReductionForDamageModifier
+
+// XP2 test 0x235bf30 AdjustUnitWMDProtection::GetTypeName
+// XP2 test 0x235bf40 AdjustUnitWMDProtection::GetTypeInfo
+// XP2 test 0x2433800 AdjustUnitWMDProtection::~AdjustUnitWMDProtection
+// XP2 test 0x24cb620 AdjustUnitWMDProtection::AdjustUnitWMDProtection
+
+// XP2 test 0x235c130 AdjustUnitWaterProtection::GetTypeName
+// XP2 test 0x235c140 AdjustUnitWaterProtection::GetTypeInfo
+// XP2 test 0x2433820 AdjustUnitWaterProtection::~AdjustUnitWaterProtection
+// XP2 test 0x24cbb80 AdjustUnitWaterProtection::AdjustUnitWaterProtection

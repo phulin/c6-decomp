@@ -377,3 +377,21 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x29ed630 CityPowerGeneratedFromResource::~CityPowerGeneratedFromResource
+// XP2 test 0x29f0450 CityPowerGeneratedFromResource::CityPowerGeneratedFromResource
+
+// XP2 test 0x29ed690 CoastalFloodMitigated::~CoastalFloodMitigated
+// XP2 test 0x29f0c90 CoastalFloodMitigated::CoastalFloodMitigated
+
+// XP2 test 0x29ed870 RandomEventSeaLevelDispatcher::~RandomEventSeaLevelDispatcher
+// XP2 test 0x29f2bf0 RandomEventSeaLevelDispatcher::RandomEventSeaLevelDispatcher
+
+// XP2 test 0x29ed8b0 RiverFloodMitigated::~RiverFloodMitigated
+// XP2 test 0x29f31c0 RiverFloodMitigated::RiverFloodMitigated
+
+// XP2 test 0x29ed8d0 RouteChangedDispatched::~RouteChangedDispatched
+// XP2 test 0x29f3520 RouteChangedDispatched::RouteChangedDispatched
+
+// XP2 test 0x29ed910 TradingPostChangedDispatcher::~TradingPostChangedDispatcher
+// XP2 test 0x29f39f0 TradingPostChangedDispatcher::TradingPostChangedDispatcher

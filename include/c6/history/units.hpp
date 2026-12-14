@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/history/history.hpp"
 
 namespace c6::history {
@@ -25,6 +27,11 @@ struct UnitDispatchers : Dispatcher {
     bool InitializeConcert();
     void OnConcert(const Unit*, const PlotCoord&, Id tourism, Id result) const;
 
+public:
+    // XP2 declaration 0x29ed970
+    void Destruct();
+    // XP2 declaration 0x29f4030
+    static void Construct();
 };
 
 } // namespace c6::history

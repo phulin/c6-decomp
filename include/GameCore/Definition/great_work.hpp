@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -45,5 +47,53 @@ public:
     // Linux XP2 RVA 0x22d8d70
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatWorkTypeHash; }
 
+public:
+    // XP2 declaration 0x20591c0
+    const GameCore::Definition::GreatPersonIndividual * GetGreatPersonReference() const;
+    // XP2 declaration 0x21fd440
+    void SetAudio(const char * audio);
+    // XP2 declaration 0x21fd4a0
+    void SetEraType(const char * eraType);
+    // XP2 declaration 0x21fd500
+    void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
+    // XP2 declaration 0x21fd560
+    void SetGreatWorkObjectType(const char * greatWorkObjectType);
+    // XP2 declaration 0x21fd5a0
+    void SetGreatWorkType(const char * greatWorkType);
+    // XP2 declaration 0x21fd5e0
+    void SetImage(const char * image);
+    // XP2 declaration 0x21fd640
+    void SetName(const char * name);
+    // XP2 declaration 0x21fd660
+    void SetQuote(const char * quote);
+    // XP2 declaration 0x2238860
+    static void Construct();
+    // XP2 declaration 0x22389a0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x22389b0
+    void SetTourism(int32_t tourism);
+    // XP2 declaration 0x227cdb0
+    // XP2 declaration 0x227ce30
+    void Destruct();
+    // XP2 declaration 0x2296140
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2296460
+    void SetBuildingCollection(GameCore::Definition::BuildingReferenceCollection && buildingCollection);
+    // XP2 declaration 0x2296490
+    void SetEraReference(const GameCore::Definition::Era * eraReference);
+    // XP2 declaration 0x22964c0
+    void SetGreatPersonReference(const GameCore::Definition::GreatPersonIndividual * greatPersonReference);
+    // XP2 declaration 0x22964f0
+    void SetGreatWorkObjectReference(const GameCore::Definition::GreatWorkObjectType * greatWorkObjectReference);
+    // XP2 declaration 0x22967e0
+    void SetYieldChanges(GameCore::Definition::GreatWork_YieldChangeReferenceCollection && yieldChanges);
+    // XP2 declaration 0x22d8840
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231c740
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x242fb70
+    const char * GetGreatWorkType() const;
+    // XP2 declaration 0x26d7520
+    const GameCore::Definition::BuildingReferenceCollection & GetBuildingCollection() const;
 };
 }

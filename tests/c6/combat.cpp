@@ -1157,3 +1157,7 @@ int main()
         return 1;
     }
 }
+
+// XP2 test 0x2c2ca00 HealthModifiers::toString
+
+// XP2 test 0x2c2ca60 HealthReligionModifiers::toString

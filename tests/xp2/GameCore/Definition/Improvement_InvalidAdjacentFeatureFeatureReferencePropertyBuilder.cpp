@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/Improvement_InvalidAdjacentFeatureFeatureReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2298b10 Improvement_InvalidAdjacentFeatureFeatureReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2298b40 Improvement_InvalidAdjacentFeatureFeatureReferencePropertyBuilder::AssignProperty

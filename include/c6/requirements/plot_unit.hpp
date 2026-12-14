@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/plot.hpp"
 
 namespace c6::requirements {
@@ -30,6 +32,12 @@ struct PlotAdjacentToOwner final : PlotPairRequirement {
     bool OnInitialize(const Parameters&) override;
     State Test() override;
 
+public:
+    // XP2 declaration 0x238bde0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x238c130
+    // XP2 declaration 0x238c1b0
+    void Destruct();
 };
 
 struct PlotAdjacentToOwnerAtWar final : PlotPairRequirement {
@@ -42,6 +50,12 @@ struct PlotAdjacentToOwnerAtWar final : PlotPairRequirement {
     void OnWarDeclared(Int first, Int second);
     void OnPeaceDeclared(Int first, Int second);
 
+public:
+    // XP2 declaration 0x23c4f90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c52d0
+    // XP2 declaration 0x23c5380
+    void Destruct();
 };
 
 struct PlotAdjacentFriendlyTerritory final : AdjacentPlotRequirement {
@@ -52,6 +66,12 @@ struct PlotAdjacentFriendlyTerritory final : AdjacentPlotRequirement {
     State TestAdjacentPlot(const Plot*, const Plot*) override;
     void OnPlotAnnexed(const Plot*);
 
+public:
+    // XP2 declaration 0x23c4a60
+    // XP2 declaration 0x23c4ac0
+    void Destruct();
+    // XP2 declaration 0x23c4af0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
 struct PlotUnitCityHasAnyDistrict final : PlotLeaf {
@@ -66,6 +86,12 @@ struct PlotUnitCityHasAnyDistrict final : PlotLeaf {
 private:
     bool functioning_ = true;
 
+public:
+    // XP2 declaration 0x23c8160
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c84c0
+    // XP2 declaration 0x23c85b0
+    void Destruct();
 };
 
 struct PlotUnitCityHasDistrictSameOwner final : PlotLeaf {
@@ -79,6 +105,12 @@ private:
     Int district_ = -1;
     bool exact_ = false, functioning_ = true;
 
+public:
+    // XP2 declaration 0x23c8760
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c8b50
+    // XP2 declaration 0x23c8c20
+    void Destruct();
 };
 
 struct PlotUnitEmbarked final : PlotLeaf {
@@ -89,6 +121,12 @@ struct PlotUnitEmbarked final : PlotLeaf {
     State TestPlot(const Plot*) override;
     void OnUnitMoved();
 
+public:
+    // XP2 declaration 0x23c8db0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c8e70
+    // XP2 declaration 0x23c8ed0
+    void Destruct();
 };
 
 struct PlotAdjacentFriendlyUnitTagMatches final : PlotPairRequirement {
@@ -104,6 +142,12 @@ private:
     std::vector<bool> types_{};
     bool center_ = true;
 
+public:
+    // XP2 declaration 0x238a540
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x238a860
+    // XP2 declaration 0x238a8d0
+    void Destruct();
 };
 
 struct PlotAdjacentFriendlyUnitTypeMatches final : PlotPairRequirement {
@@ -119,6 +163,12 @@ private:
     Int type_ = -1;
     bool center_ = false;
 
+public:
+    // XP2 declaration 0x238ae20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x238b030
+    // XP2 declaration 0x238b090
+    void Destruct();
 };
 
 struct PlotAdjacentUnitTypeMatches final : PlotPairRequirement {
@@ -131,6 +181,12 @@ struct PlotAdjacentUnitTypeMatches final : PlotPairRequirement {
 private:
     Int type_ = -1;
 
+public:
+    // XP2 declaration 0x238c810
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x238c950
+    // XP2 declaration 0x238c9b0
+    void Destruct();
 };
 
 struct PlotUnitTypeMatches final : PlotPairRequirement {
@@ -143,6 +199,12 @@ struct PlotUnitTypeMatches final : PlotPairRequirement {
 private:
     Int type_ = -1, layer_ = 0;
 
+public:
+    // XP2 declaration 0x2390460
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2390600
+    // XP2 declaration 0x2390660
+    void Destruct();
 };
 
 struct PlotNearbyFriendlyUnitTagMatches final : PlotPairRequirement {
@@ -156,6 +218,12 @@ private:
     std::string tag_{};
     bool matched_ = false;
 
+public:
+    // XP2 declaration 0x23c7c00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c7e90
+    // XP2 declaration 0x23c7f00
+    void Destruct();
 };
 
 struct PlotUnitFlanked final : PlotLeaf {
@@ -166,6 +234,12 @@ struct PlotUnitFlanked final : PlotLeaf {
     State TestPlot(const Plot*) override;
     void OnUnitMoved();
 
+public:
+    // XP2 declaration 0x2390080
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2390140
+    // XP2 declaration 0x23901a0
+    void Destruct();
 };
 
 } // namespace c6::requirements

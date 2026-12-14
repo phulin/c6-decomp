@@ -1,0 +1,33 @@
+#include "GameCore/Definition/emergency_score_source.hpp"
+
+// XP2 test 0x21f6ea0 EmergencyScoreSource::SetDescription
+// XP2 test 0x21f6f00 EmergencyScoreSource::SetEmergencyType
+// XP2 test 0x21f6f40 EmergencyScoreSource::SetFromBuilding
+// XP2 test 0x21f6fc0 EmergencyScoreSource::SetFromDistrict
+// XP2 test 0x21f7040 EmergencyScoreSource::SetFromGreatPerson
+// XP2 test 0x21f70c0 EmergencyScoreSource::SetFromProject
+// XP2 test 0x21f7140 EmergencyScoreSource::SetScoreSourceType
+// XP2 test 0x2231cf0 EmergencyScoreSource::EmergencyScoreSource
+// XP2 test 0x2231df0 EmergencyScoreSource::SetDatabaseRowId
+// XP2 test 0x2231e00 EmergencyScoreSource::SetIsAttackedEnemyCity
+// XP2 test 0x2231e20 EmergencyScoreSource::SetIsFromAtWar
+// XP2 test 0x2231e40 EmergencyScoreSource::SetIsFromBadCO2Footprint
+// XP2 test 0x2231e60 EmergencyScoreSource::SetIsFromCO2Footprint
+// XP2 test 0x2231e80 EmergencyScoreSource::SetIsFromFavor
+// XP2 test 0x2231ea0 EmergencyScoreSource::SetIsFromGold
+// XP2 test 0x2231ec0 EmergencyScoreSource::SetIsFromSacrificedUnitStrength
+// XP2 test 0x2231ee0 EmergencyScoreSource::SetIsKilledEnemyUnit
+// XP2 test 0x2231f00 EmergencyScoreSource::SetIsMilitaryInEnemyTerritory
+// XP2 test 0x2231f20 EmergencyScoreSource::SetIsReligionAttackedEnemy
+// XP2 test 0x2231f40 EmergencyScoreSource::SetIsReligiousInEnemyTerritory
+// XP2 test 0x2231f60 EmergencyScoreSource::SetIsReligiousUnitsInEnemyTerritory
+// XP2 test 0x2231f80 EmergencyScoreSource::SetScoreAmount
+// XP2 test 0x2231f90 EmergencyScoreSource::SetIsSpreadReligion
+// XP2 test 0x227b670 EmergencyScoreSource::~EmergencyScoreSource
+// XP2 test 0x227b6d0 EmergencyScoreSource::~EmergencyScoreSource
+// XP2 test 0x2290910 EmergencyScoreSource::GetDatabaseRowId
+// XP2 test 0x22c7430 EmergencyScoreSource::SetCollectionIndex
+// XP2 test 0x22c7960 EmergencyScoreSource::GetTypeHash
+// XP2 test 0x231bce0 EmergencyScoreSource::ResolveProperties
+// XP2 test 0x231bd10 EmergencyScoreSource::GetTypeName
+// XP2 test 0x272e9f0 EmergencyScoreSource::GetDescription

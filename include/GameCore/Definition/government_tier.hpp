@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -24,5 +26,27 @@ public:
     // Linux XP2 RVA 0x22d3d70
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TierTypeHash; }
 
+public:
+    // XP2 declaration 0x21fb070
+    void SetTierType(const char * tierType);
+    // XP2 declaration 0x22363d0
+    static void Construct();
+    // XP2 declaration 0x2236420
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2236430
+    void SetSorting(int32_t sorting);
+    // XP2 declaration 0x227c650
+    // XP2 declaration 0x227c680
+    void Destruct();
+    // XP2 declaration 0x2284450
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2294e10
+    void SetGovernmentsOfTier(GameCore::Definition::GovernmentReferenceCollection && governmentsOfTier);
+    // XP2 declaration 0x22d3840
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231c460
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231c490
+    const char * GetTypeName() const;
 };
 }

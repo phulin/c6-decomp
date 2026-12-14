@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/modifier_arguments.hpp"
 
 namespace c6 { struct DistrictWork; }
@@ -29,6 +31,20 @@ struct BaseEffect {
     virtual bool Remove(const Object&);
     [[nodiscard]] virtual bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x2327d40
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x2327d50
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x2327d60
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    // XP2 declaration 0x2430a30
+    // XP2 declaration 0x2431c70
+    void Destruct();
+    // XP2 declaration 0x243bc60
+    static void Construct();
 };
 
 Effect BindEffect(const std::shared_ptr<BaseEffect>& effect);
@@ -41,6 +57,13 @@ struct DoNothing final : BaseEffect {
     bool Apply(const Object&) override;
     bool SupportsRemove() const override;
 
+public:
+    // XP2 declaration 0x2327d80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430a40
+    void Destruct();
+    // XP2 declaration 0x243fdf0
+    static void Construct();
 };
 
 struct AttachmentBindings {
@@ -67,6 +90,12 @@ struct BeliefEffect : BaseEffect {
     bool Remove(const Object&) override;
     virtual bool Apply(Reference) = 0;
     virtual bool Remove(Reference);
+
+public:
+    // XP2 declaration 0x2433b60
+    void Destruct();
+    // XP2 declaration 0x246b030
+    static void Construct();
 };
 
 struct DistrictEffect : BaseEffect {
@@ -74,6 +103,12 @@ struct DistrictEffect : BaseEffect {
     bool Remove(const Object&) override;
     virtual bool Apply(DistrictWork&) = 0;
     virtual bool Remove(DistrictWork&);
+
+public:
+    // XP2 declaration 0x2434260
+    void Destruct();
+    // XP2 declaration 0x2480e50
+    static void Construct();
 };
 
 struct GovernorEffect : BaseEffect {
@@ -81,6 +116,14 @@ struct GovernorEffect : BaseEffect {
     bool Remove(const Object&) override;
     virtual bool Apply(governors::Instance&) = 0;
     virtual bool Remove(governors::Instance&) = 0;
+
+public:
+    // XP2 declaration 0x23adf00
+    bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x2436d00
+    void Destruct();
+    // XP2 declaration 0x25834f0
+    static void Construct();
 };
 
 struct TradeRouteEffect : BaseEffect {
@@ -88,6 +131,14 @@ struct TradeRouteEffect : BaseEffect {
     bool Remove(const Object&) override;
     virtual bool Apply(trade::Route&) = 0;
     virtual bool Remove(trade::Route&) = 0;
+
+public:
+    // XP2 declaration 0x23af6b0
+    bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x2436f10
+    void Destruct();
+    // XP2 declaration 0x2592790
+    static void Construct();
 };
 
 struct AllianceEffect : BaseEffect {
@@ -97,6 +148,12 @@ struct AllianceEffect : BaseEffect {
     bool Remove(const Object&) override;
     virtual bool Apply(initialization::Player&, initialization::Player&) = 0;
     virtual bool Remove(initialization::Player&, initialization::Player&) = 0;
+
+public:
+    // XP2 declaration 0x24366a0
+    void Destruct();
+    // XP2 declaration 0x2597930
+    static void Construct();
 };
 
 struct CityEffect : BaseEffect {
@@ -105,6 +162,11 @@ struct CityEffect : BaseEffect {
     virtual bool Apply(found_city::Record&) = 0;
     virtual bool Remove(found_city::Record&);
 
+public:
+    // XP2 declaration 0x2433b90
+    void Destruct();
+    // XP2 declaration 0x2468510
+    static void Construct();
 };
 
 struct UnitEffect : BaseEffect {
@@ -117,6 +179,11 @@ struct UnitEffect : BaseEffect {
 protected:
     AttachmentBindings& data_;
 
+public:
+    // XP2 declaration 0x2424860
+    static void Construct();
+    // XP2 declaration 0x2434e30
+    void Destruct();
 };
 
 class AdjustUnitDamage final : public UnitEffect {
@@ -131,6 +198,11 @@ public:
 private:
     Id amount_ = 0;
 
+public:
+    // XP2 declaration 0x23569b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432d90
+    void Destruct();
 };
 
 class RestoreUnitMovement final : public UnitEffect {
@@ -145,6 +217,11 @@ public:
 private:
     bool movement_only_ = false;
 
+public:
+    // XP2 declaration 0x23710a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434d50
+    void Destruct();
 };
 
 class AdjustUnitIgnoreResourceMaintenance final : public UnitEffect {
@@ -159,6 +236,11 @@ public:
 private:
     bool ignore_ = false;
 
+public:
+    // XP2 declaration 0x2358930
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24331a0
+    void Destruct();
 };
 
 class AttachModifierEffect final : public BaseEffect {
@@ -175,6 +257,14 @@ private:
     std::string id_;
     ModifierArguments arguments_;
 
+public:
+    // XP2 declaration 0x235e380
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433af0
+    // XP2 declaration 0x2433b20
+    void Destruct();
+    // XP2 declaration 0x24d0d00
+    static void Construct();
 };
 
 class AttachModifierIfPromotionClassMatches final : public UnitEffect {
@@ -191,6 +281,14 @@ private:
     std::string id_;
     std::uint32_t promotion_class_ = UINT32_MAX;
 
+public:
+    // XP2 declaration 0x23d8c10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438740
+    // XP2 declaration 0x2438770
+    void Destruct();
+    // XP2 declaration 0x2616e80
+    static void Construct();
 };
 
 class AttachModifierToMinorCivBonusType final : public BaseEffect {
@@ -206,6 +304,14 @@ private:
     std::string id_;
     Id bonus_ = -1;
 
+public:
+    // XP2 declaration 0x23d8fe0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438790
+    // XP2 declaration 0x24387c0
+    void Destruct();
+    // XP2 declaration 0x2617400
+    static void Construct();
 };
 
 class AttachModifierToPlayerType final : public BaseEffect {
@@ -221,6 +327,14 @@ private:
     std::string id_;
     Id player_ = -1;
 
+public:
+    // XP2 declaration 0x23d9450
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24387e0
+    // XP2 declaration 0x2438810
+    void Destruct();
+    // XP2 declaration 0x2617980
+    static void Construct();
 };
 
 } // namespace c6::modifiers

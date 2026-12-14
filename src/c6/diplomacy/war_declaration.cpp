@@ -702,3 +702,149 @@ void PlayerDiplomacy::IndividualDeclareWarOn(Int other, Id type, bool force, boo
 }
 
 } // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x29105a0
+void SetWarState::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
+    /* XP2 assembly
+    0x29105a0: push   rbx
+    0x29105a1: mov    rbx,rdi
+    0x29105a4: call   1f061d0 <GameCore::Diplomacy::Action::Instance::Instance(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x29105a9: mov    rax,QWORD PTR [rip+0x11fd590]        # 3b0db40 <vtable for GameCore::Diplomacy::Action::SetWarState+0x49a10>
+    0x29105b0: add    rax,0x10
+    0x29105b4: mov    QWORD PTR [rbx],rax
+    0x29105b7: mov    DWORD PTR [rbx+0x28],0xffffffff
+    0x29105be: mov    BYTE PTR [rbx+0x2c],0x0
+    0x29105c2: pop    rbx
+    0x29105c3: ret
+    */
+    ::xp2::unimplemented(0x29105a0);
+}
+
+// XP2 pending 0x2910c00
+void SetWarState::Destruct() {
+    /* XP2 assembly
+    0x2910c00: push   rbx
+    0x2910c01: mov    rbx,rdi
+    0x2910c04: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    0x2910c09: mov    rdi,rbx
+    0x2910c0c: pop    rbx
+    0x2910c0d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2910c00);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2918e80
+void DeclareWar::Construct(GameCore::Diplomacy::Statement::Types::Type eType) {
+    /* XP2 assembly
+    0x2918e80: push   rbx
+    0x2918e81: mov    rbx,rdi
+    0x2918e84: call   1e7ba50 <GameCore::Diplomacy::Statement::Instance::Instance(GameCore::Diplomacy::Statement::Types::Type)@plt>
+    0x2918e89: mov    rax,QWORD PTR [rip+0x1200838]        # 3b196c8 <vtable for GameCore::Diplomacy::Statement::DeclareWar+0x552e8>
+    0x2918e90: add    rax,0x10
+    0x2918e94: mov    QWORD PTR [rbx],rax
+    0x2918e97: pop    rbx
+    0x2918e98: ret
+    */
+    ::xp2::unimplemented(0x2918e80);
+}
+
+// XP2 pending 0x2919040
+bool DeclareWar::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+    /* XP2 assembly
+    0x2919040: mov    r8,rdx
+    0x2919043: mov    rcx,rsi
+    0x2919046: mov    rdx,QWORD PTR [rdi]
+    0x2919049: mov    rax,QWORD PTR [rdx+0x68]
+    0x291904d: lea    rsi,[rip+0x664087]        # 2f7d0db <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x186b>
+    0x2919054: mov    rdx,rcx
+    0x2919057: mov    rcx,r8
+    0x291905a: jmp    rax
+    */
+    ::xp2::unimplemented(0x2919040);
+}
+
+// XP2 pending 0x2919260
+void DeclareWar::Destruct() {
+    /* XP2 assembly
+    0x2919260: push   rbx
+    0x2919261: mov    rbx,rdi
+    0x2919264: call   1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
+    0x2919269: mov    rdi,rbx
+    0x291926c: pop    rbx
+    0x291926d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2919260);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x291b510
+bool MakePeace::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+    /* XP2 assembly
+    0x291b510: mov    r8,rdx
+    0x291b513: mov    rcx,rsi
+    0x291b516: mov    rdx,QWORD PTR [rdi]
+    0x291b519: mov    rax,QWORD PTR [rdx+0x68]
+    0x291b51d: lea    rsi,[rip+0x4ecb78]        # 2e0809c <typeinfo name for GameCore::AI::StateVector+0x1ec>
+    0x291b524: mov    rdx,rcx
+    0x291b527: mov    rcx,r8
+    0x291b52a: jmp    rax
+    */
+    ::xp2::unimplemented(0x291b510);
+}
+
+// XP2 pending 0x291b6a0
+void MakePeace::Destruct() {
+    /* XP2 assembly
+    0x291b6a0: push   rbx
+    0x291b6a1: mov    rbx,rdi
+    0x291b6a4: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
+    0x291b6a9: mov    rdi,rbx
+    0x291b6ac: pop    rbx
+    0x291b6ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x291b6a0);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x291b980
+// XP2 pending 0x291b9c0
+void ProposeAction::Destruct() {
+    /* XP2 assembly
+    0x291b980: push   rbx
+    0x291b981: mov    rbx,rdi
+    0x291b984: mov    rax,QWORD PTR [rip+0x11fb735]        # 3b170c0 <vtable for GameCore::Diplomacy::Statement::ProposeAction+0x524b0>
+    0x291b98b: add    rax,0x10
+    0x291b98f: mov    QWORD PTR [rbx],rax
+    0x291b992: mov    rdi,QWORD PTR [rbx+0x38]
+    0x291b996: test   rdi,rdi
+    0x291b999: je     291b9a1
+    0x291b99b: mov    rax,QWORD PTR [rdi]
+    0x291b99e: call   QWORD PTR [rax+0x8]
+    0x291b9a1: mov    rdi,QWORD PTR [rbx+0x40]
+    0x291b9a5: test   rdi,rdi
+    0x291b9a8: je     291b9b0
+    0x291b9aa: mov    rax,QWORD PTR [rdi]
+    0x291b9ad: call   QWORD PTR [rax+0x8]
+    0x291b9b0: mov    rdi,rbx
+    0x291b9b3: pop    rbx
+    0x291b9b4: jmp    1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
+    */
+    /* XP2 assembly
+    0x291b9c0: ud2
+    */
+    ::xp2::unimplemented(0x291b980);
+}
+
+} // namespace c6::diplomacy

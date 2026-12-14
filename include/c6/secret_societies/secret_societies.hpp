@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 #include "c6/geometry.hpp"
 
@@ -28,6 +30,20 @@ struct SecretSociety {
     PlotCoord location = PlotCoord::Default();
     std::vector<Id> members{}, aware{};
 
+public:
+    // XP2 declaration 0x2dcbf10
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2dce850
+    void Destruct();
+    // XP2 declaration 0x2dcf2c0
+    static void Construct(GameCore::Game::SecretSociety &&);
+    // XP2 declaration 0x2dcf4b0
+    GameCore::Game::SecretSociety & Assign(GameCore::Game::SecretSociety &&);
+    // XP2 declaration 0x2dd0610
+    static void Construct(const GameCore::Game::SecretSociety &);
+    // XP2 declaration 0x2dd0940
+    GameCore::Game::SecretSociety & Assign(const GameCore::Game::SecretSociety &);
 };
 
 struct Notice {
@@ -96,6 +112,13 @@ struct Manager final : components::Component {
 private:
     std::array<std::function<void()>, 7> handles_{};
 
+public:
+    // XP2 declaration 0x2dcc240
+    void Destruct();
+    // XP2 declaration 0x2dcc690
+    void InitializeLogging();
+    // XP2 declaration 0x2dccf70
+    void LogEvent(GameCore::SecretSocietyTypes eSociety, String::Basic sEvent);
 };
 
 } // namespace c6::secret_societies

@@ -964,7 +964,7 @@ void queue_and_choice() {
 int main() {
     try {
         registration();
-        unit_state();
+        ::unit_state();
         home_lifecycle();
         home_destroyed();
         home_subscription();
@@ -991,3 +991,15 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x295ec30 ArchaeologicalRecord::toString
+
+// XP2 test 0x29614c0 Archaeology::~Archaeology
+// XP2 test 0x2961520 Archaeology::~Archaeology
+
+// XP2 test 0x2d9dd40 ExtractArtifact::~ExtractArtifact
+
+// XP2 test 0x2357680 AdjustUnitExtractSeaArtifacts::GetTypeName
+// XP2 test 0x2357690 AdjustUnitExtractSeaArtifacts::GetTypeInfo
+// XP2 test 0x2432f70 AdjustUnitExtractSeaArtifacts::~AdjustUnitExtractSeaArtifacts
+// XP2 test 0x24b8d10 AdjustUnitExtractSeaArtifacts::AdjustUnitExtractSeaArtifacts

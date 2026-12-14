@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 #include "c6/unit_lifetime/unit_lifetime.hpp"
 
@@ -64,6 +66,18 @@ struct PlacementRules final : Component {
 private:
     [[nodiscard]] bool Reject(const Options&, Id owner) const;
 
+public:
+    // XP2 declaration 0x2bef0f0
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bef110
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bef120
+    static void Construct();
+    using c6::components::Component::Uninitialize;
+    // XP2 declaration 0x2bef330
+    void Uninitialize(::xp2::NativeCall);
+    // XP2 declaration 0x2bf10a0
+    void Destruct();
 };
 
 } // namespace c6::components

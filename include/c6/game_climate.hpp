@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <cstdint>
 
 namespace c6 {
@@ -20,6 +22,17 @@ struct ResourceConsumed {
     ResourceConsumed& operator=(const ResourceConsumed&) = default;
     ResourceConsumed& operator=(ResourceConsumed&&) noexcept = default;
     bool operator==(const ResourceConsumed&) const = default;
+
+public:
+    // XP2 declaration 0x2730940
+    GameCore::Game::Climate::ResourceConsumed & Assign(const GameCore::Game::Climate::ResourceConsumed &);
+    // XP2 declaration 0x273a1a0
+    static void Construct();
+    // XP2 declaration 0x273a300
+    GameCore::Game::Climate::ResourceConsumed & Assign(GameCore::Game::Climate::ResourceConsumed &&);
+    // XP2 declaration 0x2974fe0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 } // namespace c6

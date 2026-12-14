@@ -738,3 +738,31 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2da51e0 Pillage::Register
+// XP2 test 0x2da5210 Pillage::Create
+// XP2 test 0x2da5250 Pillage::GetOperationType
+// XP2 test 0x2da53c0 Pillage::Pillage
+// XP2 test 0x2da5bb0 Pillage::GetRequestImprovementType
+// XP2 test 0x2da5bd0 Pillage::SetAsRequestImprovementType
+// XP2 test 0x2da5c70 Pillage::MakeRequest
+// XP2 test 0x2da5d90 Pillage::~Pillage
+// XP2 test 0x2da5360 ClassParameters::toString
+// XP2 test 0x2da5ce0 ClassParameters::ClassParameters
+// XP2 test 0x2da5d70 ClassParameters::~ClassParameters
+
+// XP2 test 0x2da5ea0 PillageRoute::GetOperationType
+// XP2 test 0x2da6200 PillageRoute::~PillageRoute
+
+// XP2 test 0x2daa0c0 Repair::Register
+// XP2 test 0x2daa0f0 Repair::Create
+// XP2 test 0x2daa130 Repair::GetOperationType
+// XP2 test 0x2daa280 Repair::Repair
+// XP2 test 0x2daa590 Repair::MakeRequest
+// XP2 test 0x2daa7c0 Repair::~Repair
+// XP2 test 0x2daa220 ClassParameters::toString
+// XP2 test 0x2daa710 ClassParameters::ClassParameters
+// XP2 test 0x2daa7a0 ClassParameters::~ClassParameters
+
+// XP2 test 0x2daa8d0 RepairRoute::GetOperationType
+// XP2 test 0x2daaa60 RepairRoute::~RepairRoute

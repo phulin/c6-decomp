@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerTradeRouteYieldPerPostInForeignCity.hpp"
-
-// XP2 test 0x2351aa0 AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeName
-// XP2 test 0x2351ab0 AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeInfo
-// XP2 test 0x2432570 AdjustPlayerTradeRouteYieldPerPostInForeignCity::~AdjustPlayerTradeRouteYieldPerPostInForeignCity
-// XP2 test 0x24a1760 AdjustPlayerTradeRouteYieldPerPostInForeignCity::AdjustPlayerTradeRouteYieldPerPostInForeignCity

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/initialization/map_generation.hpp"
 #include "c6/terrain/terrain.hpp"
 
@@ -44,6 +46,9 @@ struct StartRegion {
     [[nodiscard]] bool WasChoppedEastEdge() const;
     [[nodiscard]] bool WasChoppedWestEdge() const;
 
+public:
+    // XP2 declaration 0x2d03de0
+    void Destruct();
 };
 
 struct FertilityParameters {
@@ -132,6 +137,15 @@ struct StartRegions {
     static bool MoreFertileMinor(const StartRegion&, const StartRegion&);
     static bool MoreDistant(const OceanCandidate&, const OceanCandidate&);
 
+public:
+    // XP2 declaration 0x2d0cf00
+    void Destruct();
+    // XP2 declaration 0x2d0f550
+    GameCore::Map::StartPosInfo GetStartPosInfo(int iPlot) const;
+    // XP2 declaration 0x2d0f5b0
+    GameCore::Map::StartPosType GetStartPosType(int iPlot) const;
+    // XP2 declaration 0x2d0f750
+    bool RestoreVisualState();
 };
 
 } // namespace c6::initialization

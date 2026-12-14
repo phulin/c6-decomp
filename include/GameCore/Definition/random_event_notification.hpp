@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -34,5 +36,34 @@ public:
     // Linux XP2 RVA 0x2974c80
     [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
 
+public:
+    // XP2 declaration 0x22094d0
+    void SetNotificationType(const char * notificationType);
+    // XP2 declaration 0x2209510
+    void SetRandomEventType(const char * randomEventType);
+    // XP2 declaration 0x2209550
+    void SetSummary(const char * summary);
+    // XP2 declaration 0x2209570
+    void SetTitle(const char * title);
+    // XP2 declaration 0x2245ee0
+    static void Construct();
+    // XP2 declaration 0x2245f90
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2245fa0
+    // DWARF: void SetCompilationRadius(const GameCore::Optional<int> & compilationRadius);
+    void SetCompilationRadius(const ::xp2::Type<"GameCore::Optional<int>"> & compilationRadius);
+    // XP2 declaration 0x2245fb0
+    // DWARF: void SetMaxTurn(const GameCore::Optional<int> & maxTurn);
+    void SetMaxTurn(const ::xp2::Type<"GameCore::Optional<int>"> & maxTurn);
+    // XP2 declaration 0x2245fc0
+    // DWARF: void SetMinTurn(const GameCore::Optional<int> & minTurn);
+    void SetMinTurn(const ::xp2::Type<"GameCore::Optional<int>"> & minTurn);
+    // XP2 declaration 0x227f720
+    // XP2 declaration 0x227f760
+    void Destruct();
+    // XP2 declaration 0x22f9f40
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231db10
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

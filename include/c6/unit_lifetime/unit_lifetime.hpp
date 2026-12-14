@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/found_city/found_city.hpp"
 #include "c6/components/game_components.hpp"
 #include "c6/improvement_capture.hpp"
@@ -33,6 +35,9 @@ struct MovementNode {
     MovementNode();
     void Copy(const skip_turn::PathNode&);
 
+public:
+    // XP2 declaration 0x26b1700
+    static void Construct(GameCore::Unit::MovementNode &&);
 };
 
 struct PathInputs {
@@ -89,6 +94,10 @@ struct Manager : combat::DeathEffects, components::Component {
     void Kill(combat::MeleeUnit&, bool delay, Id player) override;
     bool DoDelayedDeath(StartingUnit&);
 
+public:
+    // XP2 declaration 0x26aee30
+    // XP2 declaration 0x26aee40
+    void Destruct();
 };
 
 } // namespace c6::unit_lifetime

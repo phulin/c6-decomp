@@ -1,0 +1,4 @@
+#include "GameCore/Definition/BonusMinorStartingUnitDifficultyReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2284110 BonusMinorStartingUnitDifficultyReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2284150 BonusMinorStartingUnitDifficultyReferencePropertyBuilder::AssignProperty

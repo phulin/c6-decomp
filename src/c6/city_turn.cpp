@@ -775,3 +775,933 @@ void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
 }
 
 }  // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2872030
+::xp2::Type<"AutoVariableString"> CityCombat::toString() const {
+    /* XP2 assembly
+    0x2872030: push   r14
+    0x2872032: push   rbx
+    0x2872033: push   rax
+    0x2872034: mov    rbx,rsi
+    0x2872037: mov    r14,rdi
+    0x287203a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x287203f: mov    esi,0x80
+    0x2872044: mov    rdi,r14
+    0x2872047: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x287204c: mov    edx,DWORD PTR [rbx+0x8]
+    0x287204f: mov    ecx,DWORD PTR [rbx+0xc]
+    0x2872052: mov    r8d,DWORD PTR [rbx+0x10]
+    0x2872056: movzx  r9d,BYTE PTR [rbx+0x18]
+    0x287205b: lea    rsi,[rip+0x6af502]        # 2f21564 <Serialization::CurrentVersion+0x4>
+    0x2872062: xor    eax,eax
+    0x2872064: mov    rdi,r14
+    0x2872067: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x287206c: mov    rax,r14
+    0x287206f: add    rsp,0x8
+    0x2872073: pop    rbx
+    0x2872074: pop    r14
+    0x2872076: ret
+    0x2872077: mov    rbx,rax
+    0x287207a: mov    rdi,r14
+    0x287207d: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2872082: mov    rdi,rbx
+    0x2872085: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2872030);
+}
+
+// XP2 pending 0x28adcb0
+void CityCombat::Construct() {
+    /* XP2 assembly
+    0x28adcb0: jmp    1ee2da0 <GameCore::ParentPtr<GameCore::City::Instance>::ParentPtr()@plt>
+    */
+    ::xp2::unimplemented(0x28adcb0);
+}
+
+// XP2 pending 0x28ae750
+void CityCombat::Destruct() {
+    /* XP2 assembly
+    0x28ae750: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
+    */
+    ::xp2::unimplemented(0x28ae750);
+}
+
+// XP2 pending 0x28ae770
+GameCore::City::Combat & CityCombat::Assign(GameCore::City::Combat &&) {
+    /* XP2 assembly
+    0x28ae770: push   r14
+    0x28ae772: push   rbx
+    0x28ae773: push   rax
+    0x28ae774: mov    r14,rsi
+    0x28ae777: mov    rbx,rdi
+    0x28ae77a: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
+    0x28ae77f: movups xmm0,XMMWORD PTR [r14+0x8]
+    0x28ae784: movups xmm1,XMMWORD PTR [r14+0x18]
+    0x28ae789: movups XMMWORD PTR [rbx+0x8],xmm0
+    0x28ae78d: movups XMMWORD PTR [rbx+0x18],xmm1
+    0x28ae791: mov    eax,DWORD PTR [r14+0x28]
+    0x28ae795: mov    DWORD PTR [rbx+0x28],eax
+    0x28ae798: mov    rax,rbx
+    0x28ae79b: add    rsp,0x8
+    0x28ae79f: pop    rbx
+    0x28ae7a0: pop    r14
+    0x28ae7a2: ret
+    */
+    ::xp2::unimplemented(0x28ae770);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2882430
+::xp2::Type<"AutoVariableString"> CityCulture::toString() const {
+    /* XP2 assembly
+    0x2882430: push   r14
+    0x2882432: push   rbx
+    0x2882433: push   rax
+    0x2882434: mov    rbx,rsi
+    0x2882437: mov    r14,rdi
+    0x288243a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x288243f: mov    esi,0x40
+    0x2882444: mov    rdi,r14
+    0x2882447: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x288244c: lea    rdi,[rbx+0x8]
+    0x2882450: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x2882455: mov    edx,eax
+    0x2882457: mov    ecx,DWORD PTR [rbx+0xc]
+    0x288245a: mov    r8d,DWORD PTR [rbx+0x10]
+    0x288245e: mov    r9d,DWORD PTR [rbx+0x14]
+    0x2882462: mov    eax,DWORD PTR [rbx+0x1c]
+    0x2882465: mov    DWORD PTR [rsp],eax
+    0x2882468: lea    rsi,[rip+0x69fcc2]        # 2f22131 <typeinfo name for GameCore::City::Culture::AnnexPlot(GameCore::PlotCoord)::$_2+0x51>
+    0x288246f: xor    eax,eax
+    0x2882471: mov    rdi,r14
+    0x2882474: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2882479: mov    rax,r14
+    0x288247c: add    rsp,0x8
+    0x2882480: pop    rbx
+    0x2882481: pop    r14
+    0x2882483: ret
+    0x2882484: mov    rbx,rax
+    0x2882487: mov    rdi,r14
+    0x288248a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x288248f: mov    rdi,rbx
+    0x2882492: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2882430);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x28b6f50
+GameCore::City::FreePowerSource & FreePowerSource::Assign(const GameCore::City::FreePowerSource &) {
+    /* XP2 assembly
+    0x28b6f50: push   r14
+    0x28b6f52: push   rbx
+    0x28b6f53: push   rax
+    0x28b6f54: mov    r14,rsi
+    0x28b6f57: mov    rbx,rdi
+    0x28b6f5a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28b6f5f: movups xmm0,XMMWORD PTR [r14+0x4]
+    0x28b6f64: movups XMMWORD PTR [rbx+0x4],xmm0
+    0x28b6f68: mov    rax,rbx
+    0x28b6f6b: add    rsp,0x8
+    0x28b6f6f: pop    rbx
+    0x28b6f70: pop    r14
+    0x28b6f72: ret
+    */
+    ::xp2::unimplemented(0x28b6f50);
+}
+
+// XP2 pending 0x28b7070
+void FreePowerSource::Construct(const GameCore::City::FreePowerSource &) {
+    /* XP2 assembly
+    0x28b7070: push   r14
+    0x28b7072: push   rbx
+    0x28b7073: push   rax
+    0x28b7074: mov    r14,rsi
+    0x28b7077: mov    rbx,rdi
+    0x28b707a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
+    0x28b707f: mov    rax,QWORD PTR [r14+0x4]
+    0x28b7083: mov    QWORD PTR [rbx+0x4],rax
+    0x28b7087: add    rbx,0xc
+    0x28b708b: add    r14,0xc
+    0x28b708f: mov    rdi,rbx
+    0x28b7092: mov    rsi,r14
+    0x28b7095: add    rsp,0x8
+    0x28b7099: pop    rbx
+    0x28b709a: pop    r14
+    0x28b709c: jmp    1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    */
+    ::xp2::unimplemented(0x28b7070);
+}
+
+// XP2 pending 0x28c0500
+::xp2::Type<"AutoVariableString"> FreePowerSource::toString() const {
+    /* XP2 assembly
+    0x28c0500: push   r14
+    0x28c0502: push   rbx
+    0x28c0503: push   rax
+    0x28c0504: mov    rbx,rsi
+    0x28c0507: mov    r14,rdi
+    0x28c050a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x28c050f: mov    esi,0x80
+    0x28c0514: mov    rdi,r14
+    0x28c0517: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x28c051c: mov    rdi,rbx
+    0x28c051f: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x28c0524: cvtss2sd xmm0,xmm0
+    0x28c0528: mov    edx,DWORD PTR [rbx+0x4]
+    0x28c052b: mov    ecx,DWORD PTR [rbx+0x8]
+    0x28c052e: mov    r8d,DWORD PTR [rbx+0xc]
+    0x28c0532: mov    r9d,DWORD PTR [rbx+0x10]
+    0x28c0536: lea    rsi,[rip+0x664314]        # 2f24851 <Serialization::CurrentVersion+0x169>
+    0x28c053d: mov    al,0x1
+    0x28c053f: mov    rdi,r14
+    0x28c0542: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x28c0547: mov    rax,r14
+    0x28c054a: add    rsp,0x8
+    0x28c054e: pop    rbx
+    0x28c054f: pop    r14
+    0x28c0551: ret
+    0x28c0552: mov    rbx,rax
+    0x28c0555: mov    rdi,r14
+    0x28c0558: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28c055d: mov    rdi,rbx
+    0x28c0560: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28c0500);
+}
+
+// XP2 pending 0x28c0bd0
+void FreePowerSource::Construct(GameCore::City::FreePowerSource &&) {
+    /* XP2 assembly
+    0x28c0bd0: push   r14
+    0x28c0bd2: push   rbx
+    0x28c0bd3: push   rax
+    0x28c0bd4: mov    r14,rsi
+    0x28c0bd7: mov    rbx,rdi
+    0x28c0bda: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
+    0x28c0bdf: mov    rax,QWORD PTR [r14+0x4]
+    0x28c0be3: mov    QWORD PTR [rbx+0x4],rax
+    0x28c0be7: add    rbx,0xc
+    0x28c0beb: add    r14,0xc
+    0x28c0bef: mov    rdi,rbx
+    0x28c0bf2: mov    rsi,r14
+    0x28c0bf5: add    rsp,0x8
+    0x28c0bf9: pop    rbx
+    0x28c0bfa: pop    r14
+    0x28c0bfc: jmp    1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    */
+    ::xp2::unimplemented(0x28c0bd0);
+}
+
+// XP2 pending 0x28c0c20
+GameCore::City::FreePowerSource & FreePowerSource::Assign(GameCore::City::FreePowerSource &&) {
+    /* XP2 assembly
+    0x28c0c20: push   r14
+    0x28c0c22: push   rbx
+    0x28c0c23: push   rax
+    0x28c0c24: mov    r14,rsi
+    0x28c0c27: mov    rbx,rdi
+    0x28c0c2a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28c0c2f: mov    rax,QWORD PTR [r14+0x4]
+    0x28c0c33: mov    QWORD PTR [rbx+0x4],rax
+    0x28c0c37: mov    rax,QWORD PTR [r14+0xc]
+    0x28c0c3b: mov    QWORD PTR [rbx+0xc],rax
+    0x28c0c3f: mov    rax,rbx
+    0x28c0c42: add    rsp,0x8
+    0x28c0c46: pop    rbx
+    0x28c0c47: pop    r14
+    0x28c0c49: ret
+    */
+    ::xp2::unimplemented(0x28c0c20);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x28c0660
+::xp2::Type<"AutoVariableString"> GeneratedPowerSource::toString() const {
+    /* XP2 assembly
+    0x28c0660: push   rbp
+    0x28c0661: push   r15
+    0x28c0663: push   r14
+    0x28c0665: push   r12
+    0x28c0667: push   rbx
+    0x28c0668: sub    rsp,0x20
+    0x28c066c: mov    rbx,rsi
+    0x28c066f: mov    r14,rdi
+    0x28c0672: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x28c0677: mov    esi,0x100
+    0x28c067c: mov    rdi,r14
+    0x28c067f: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x28c0684: mov    rdi,rbx
+    0x28c0687: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x28c068c: cvtss2sd xmm0,xmm0
+    0x28c0690: movsd  QWORD PTR [rsp+0x18],xmm0
+    0x28c0696: mov    r15d,DWORD PTR [rbx+0x4]
+    0x28c069a: lea    rdi,[rbx+0x8]
+    0x28c069e: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x28c06a3: cvtss2sd xmm0,xmm0
+    0x28c06a7: movsd  QWORD PTR [rsp+0x10],xmm0
+    0x28c06ad: lea    rbp,[rbx+0x10]
+    0x28c06b1: mov    rdi,rbp
+    0x28c06b4: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
+    0x28c06b9: mov    r12d,eax
+    0x28c06bc: mov    rdi,rbp
+    0x28c06bf: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x28c06c4: mov    ebp,eax
+    0x28c06c6: mov    r9d,DWORD PTR [rbx+0x18]
+    0x28c06ca: mov    eax,DWORD PTR [rbx+0x1c]
+    0x28c06cd: mov    DWORD PTR [rsp],eax
+    0x28c06d0: lea    rsi,[rip+0x664247]        # 2f2491e <Serialization::CurrentVersion+0x236>
+    0x28c06d7: mov    al,0x2
+    0x28c06d9: mov    rdi,r14
+    0x28c06dc: movsd  xmm0,QWORD PTR [rsp+0x18]
+    0x28c06e2: mov    edx,r15d
+    0x28c06e5: movsd  xmm1,QWORD PTR [rsp+0x10]
+    0x28c06eb: mov    ecx,r12d
+    0x28c06ee: mov    r8d,ebp
+    0x28c06f1: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x28c06f6: mov    rax,r14
+    0x28c06f9: add    rsp,0x20
+    0x28c06fd: pop    rbx
+    0x28c06fe: pop    r12
+    0x28c0700: pop    r14
+    0x28c0702: pop    r15
+    0x28c0704: pop    rbp
+    0x28c0705: ret
+    0x28c0706: mov    rbx,rax
+    0x28c0709: mov    rdi,r14
+    0x28c070c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28c0711: mov    rdi,rbx
+    0x28c0714: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28c0660);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x271d3a0
+const GameCore::City::FreePowerSourceList & CityPower::GetFreePowerSources() const {
+    /* XP2 assembly
+    0x271d3a0: lea    rax,[rdi+0x10]
+    0x271d3a4: ret
+    */
+    ::xp2::unimplemented(0x271d3a0);
+}
+
+// XP2 pending 0x271d440
+const GameCore::City::TemporaryPowerSourceList & CityPower::GetTemporaryPowerSources() const {
+    /* XP2 assembly
+    0x271d440: lea    rax,[rdi+0x38]
+    0x271d444: ret
+    */
+    ::xp2::unimplemented(0x271d440);
+}
+
+// XP2 pending 0x271d4e0
+const GameCore::City::RequiredPowerSourceList & CityPower::GetRequiredPowerSources() const {
+    /* XP2 assembly
+    0x271d4e0: lea    rax,[rdi+0x60]
+    0x271d4e4: ret
+    */
+    ::xp2::unimplemented(0x271d4e0);
+}
+
+// XP2 pending 0x271d570
+const GameCore::City::GeneratedPowerSourceList & CityPower::GetGeneratedPowerSources() const {
+    /* XP2 assembly
+    0x271d570: sub    rdi,0xffffffffffffff80
+    0x271d574: mov    rax,rdi
+    0x271d577: ret
+    */
+    ::xp2::unimplemented(0x271d570);
+}
+
+// XP2 pending 0x28b68f0
+GameCore::City::Power & CityPower::Assign(const GameCore::City::Power &) {
+    /* XP2 assembly
+    0x28b68f0: push   r14
+    0x28b68f2: push   rbx
+    0x28b68f3: push   rax
+    0x28b68f4: mov    r14,rsi
+    0x28b68f7: mov    rbx,rdi
+    0x28b68fa: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
+    0x28b68ff: lea    rdi,[rbx+0x8]
+    0x28b6903: lea    rsi,[r14+0x8]
+    0x28b6907: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28b690c: lea    rdi,[rbx+0x10]
+    0x28b6910: lea    rsi,[r14+0x10]
+    0x28b6914: call   1f1c230 <eastl::vector<GameCore::City::FreePowerSource, eastl::allocator>::operator=(eastl::vector<GameCore::City::FreePowerSource, eastl::allocator> const&)@plt>
+    0x28b6919: lea    rdi,[rbx+0x30]
+    0x28b691d: lea    rsi,[r14+0x30]
+    0x28b6921: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28b6926: lea    rdi,[rbx+0x38]
+    0x28b692a: lea    rsi,[r14+0x38]
+    0x28b692e: call   1ee7540 <eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator>::operator=(eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator> const&)@plt>
+    0x28b6933: lea    rdi,[rbx+0x58]
+    0x28b6937: lea    rsi,[r14+0x58]
+    0x28b693b: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28b6940: lea    rdi,[rbx+0x5c]
+    0x28b6944: lea    rsi,[r14+0x5c]
+    0x28b6948: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28b694d: lea    rdi,[rbx+0x60]
+    0x28b6951: lea    rsi,[r14+0x60]
+    0x28b6955: call   1eb5950 <eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator>::operator=(eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator> const&)@plt>
+    0x28b695a: mov    rdi,rbx
+    0x28b695d: sub    rdi,0xffffffffffffff80
+    0x28b6961: mov    rsi,r14
+    0x28b6964: sub    rsi,0xffffffffffffff80
+    0x28b6968: call   1e94840 <eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator>::operator=(eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator> const&)@plt>
+    0x28b696d: mov    rax,QWORD PTR [r14+0xa0]
+    0x28b6974: mov    QWORD PTR [rbx+0xa0],rax
+    0x28b697b: mov    eax,DWORD PTR [r14+0xa8]
+    0x28b6982: mov    DWORD PTR [rbx+0xa8],eax
+    0x28b6988: mov    rax,rbx
+    0x28b698b: add    rsp,0x8
+    0x28b698f: pop    rbx
+    0x28b6990: pop    r14
+    0x28b6992: ret
+    */
+    ::xp2::unimplemented(0x28b68f0);
+}
+
+// XP2 pending 0x28be660
+void CityPower::Destruct() {
+    /* XP2 assembly
+    0x28be660: push   rbx
+    0x28be661: mov    rbx,rdi
+    0x28be664: sub    rdi,0xffffffffffffff80
+    0x28be668: call   1e79100 <eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator>::~vector()@plt>
+    0x28be66d: lea    rdi,[rbx+0x60]
+    0x28be671: call   1ede6d0 <eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator>::~vector()@plt>
+    0x28be676: lea    rdi,[rbx+0x38]
+    0x28be67a: call   1e8ef70 <eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator>::~vector()@plt>
+    0x28be67f: lea    rdi,[rbx+0x10]
+    0x28be683: call   1e99aa0 <eastl::vector<GameCore::City::FreePowerSource, eastl::allocator>::~vector()@plt>
+    0x28be688: mov    rdi,rbx
+    0x28be68b: pop    rbx
+    0x28be68c: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
+    */
+    ::xp2::unimplemented(0x28be660);
+}
+
+// XP2 pending 0x28bed00
+GameCore::FixedPoint CityPower::GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const {
+    /* XP2 assembly
+    0x28bed00: push   rbp
+    0x28bed01: push   r15
+    0x28bed03: push   r14
+    0x28bed05: push   r13
+    0x28bed07: push   r12
+    0x28bed09: push   rbx
+    0x28bed0a: sub    rsp,0x28
+    0x28bed0e: mov    r12,rdx
+    0x28bed11: mov    r15,rsi
+    0x28bed14: mov    rbx,rdi
+    0x28bed17: mov    rdi,r15
+    0x28bed1a: call   1f0c020 <GameCore::City::Power::GetModifiedFreePower() const@plt>
+    0x28bed1f: test   eax,eax
+    0x28bed21: jle    28bedb8
+    0x28bed27: mov    QWORD PTR [rsp+0x8],rbx
+    0x28bed2c: lea    r13,[r15+0x10]
+    0x28bed30: mov    rdi,r13
+    0x28bed33: call   1e363c0 <eastl::vector<GameCore::City::FreePowerSource, eastl::allocator>::begin() const@plt>
+    0x28bed38: mov    rbx,rax
+    0x28bed3b: mov    rdi,r13
+    0x28bed3e: call   1ed9690 <eastl::vector<GameCore::City::FreePowerSource, eastl::allocator>::end() const@plt>
+    0x28bed43: mov    rbp,rax
+    0x28bed46: lea    r14,[rsp+0x20]
+    0x28bed4b: mov    rdi,r14
+    0x28bed4e: mov    rsi,r12
+    0x28bed51: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x28bed56: mov    rdi,rbx
+    0x28bed59: mov    rsi,rbp
+    0x28bed5c: mov    rdx,r14
+    0x28bed5f: call   28bedf0 <GameCore::City::FreePowerSource const* eastl::find_if<GameCore::City::FreePowerSource const*, GameCore::City::Power::GetFreePowerAtPlot(GameCore::PlotCoord) const::$_0>(GameCore::City::FreePowerSource const*, GameCore::City::FreePowerSource const*, GameCore::City::Power::GetFreePowerAtPlot(GameCore::PlotCoord) const::$_0)>
+    0x28bed64: mov    rbx,rax
+    0x28bed67: test   rbx,rbx
+    0x28bed6a: je     28bedc7
+    0x28bed6c: mov    rdi,r13
+    0x28bed6f: call   1ed9690 <eastl::vector<GameCore::City::FreePowerSource, eastl::allocator>::end() const@plt>
+    0x28bed74: cmp    rbx,rax
+    0x28bed77: je     28bedc7
+    0x28bed79: lea    r14,[rsp+0x18]
+    0x28bed7e: mov    rdi,r14
+    0x28bed81: mov    rsi,rbx
+    0x28bed84: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
+    0x28bed89: mov    rdi,r15
+    0x28bed8c: call   1f0c020 <GameCore::City::Power::GetModifiedFreePower() const@plt>
+    0x28bed91: lea    esi,[rax+0x64]
+    0x28bed94: lea    rbx,[rsp+0x10]
+    0x28bed99: mov    rdi,rbx
+    0x28bed9c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x28beda1: xor    ecx,ecx
+    0x28beda3: mov    rbp,QWORD PTR [rsp+0x8]
+    0x28beda8: mov    rdi,rbp
+    0x28bedab: mov    rsi,r14
+    0x28bedae: mov    rdx,rbx
+    0x28bedb1: call   1e7c870 <FixedPointT<8u>::ScaleByPercentage(FixedPointT<8u> const&, bool*) const@plt>
+    0x28bedb6: jmp    28bedd6
+    0x28bedb8: xor    esi,esi
+    0x28bedba: mov    rdi,rbx
+    0x28bedbd: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x28bedc2: mov    rax,rbx
+    0x28bedc5: jmp    28bedd9
+    0x28bedc7: xor    esi,esi
+    0x28bedc9: mov    rbp,QWORD PTR [rsp+0x8]
+    0x28bedce: mov    rdi,rbp
+    0x28bedd1: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x28bedd6: mov    rax,rbp
+    0x28bedd9: add    rsp,0x28
+    0x28beddd: pop    rbx
+    0x28bedde: pop    r12
+    0x28bede0: pop    r13
+    0x28bede2: pop    r14
+    0x28bede4: pop    r15
+    0x28bede6: pop    rbp
+    0x28bede7: ret
+    */
+    ::xp2::unimplemented(0x28bed00);
+}
+
+// XP2 pending 0x28bf750
+::xp2::Type<"AutoVariableString"> CityPower::toString() const {
+    /* XP2 assembly
+    0x28bf750: push   r14
+    0x28bf752: push   rbx
+    0x28bf753: sub    rsp,0x18
+    0x28bf757: mov    rbx,rsi
+    0x28bf75a: mov    r14,rdi
+    0x28bf75d: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x28bf762: mov    esi,0x100
+    0x28bf767: mov    rdi,r14
+    0x28bf76a: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x28bf76f: lea    rdi,[rbx+0x8]
+    0x28bf773: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x28bf778: cvtss2sd xmm0,xmm0
+    0x28bf77c: movsd  QWORD PTR [rsp+0x10],xmm0
+    0x28bf782: lea    rdi,[rbx+0x30]
+    0x28bf786: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x28bf78b: cvtss2sd xmm0,xmm0
+    0x28bf78f: movsd  QWORD PTR [rsp+0x8],xmm0
+    0x28bf795: lea    rdi,[rbx+0x58]
+    0x28bf799: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x28bf79e: cvtss2sd xmm0,xmm0
+    0x28bf7a2: movsd  QWORD PTR [rsp],xmm0
+    0x28bf7a7: lea    rdi,[rbx+0x5c]
+    0x28bf7ab: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x28bf7b0: cvtss2sd xmm3,xmm0
+    0x28bf7b4: movzx  edx,BYTE PTR [rbx+0xa0]
+    0x28bf7bb: mov    ecx,DWORD PTR [rbx+0xa4]
+    0x28bf7c1: lea    rsi,[rip+0x664f74]        # 2f2473c <Serialization::CurrentVersion+0x54>
+    0x28bf7c8: mov    al,0x4
+    0x28bf7ca: mov    rdi,r14
+    0x28bf7cd: movsd  xmm0,QWORD PTR [rsp+0x10]
+    0x28bf7d3: movsd  xmm1,QWORD PTR [rsp+0x8]
+    0x28bf7d9: movsd  xmm2,QWORD PTR [rsp]
+    0x28bf7de: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x28bf7e3: lea    rsi,[rip+0x664ffd]        # 2f247e7 <Serialization::CurrentVersion+0xff>
+    0x28bf7ea: mov    rdi,r14
+    0x28bf7ed: call   1f84650 <eastl::basic_string<char, eastl::allocator>::append(char const*)@plt>
+    0x28bf7f2: lea    rsi,[rbx+0x10]
+    0x28bf7f6: mov    rdi,r14
+    0x28bf7f9: call   1eb39a0 <AutoVariableString& operator<< <GameCore::City::FreePowerSource, eastl::allocator>(AutoVariableString&, eastl::vector<GameCore::City::FreePowerSource, eastl::allocator> const&)@plt>
+    0x28bf7fe: lea    rsi,[rip+0x664ff9]        # 2f247fe <Serialization::CurrentVersion+0x116>
+    0x28bf805: mov    rdi,r14
+    0x28bf808: call   1f84650 <eastl::basic_string<char, eastl::allocator>::append(char const*)@plt>
+    0x28bf80d: lea    rsi,[rbx+0x38]
+    0x28bf811: mov    rdi,r14
+    0x28bf814: call   1e665b0 <AutoVariableString& operator<< <GameCore::City::TemporaryPowerSource, eastl::allocator>(AutoVariableString&, eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator> const&)@plt>
+    0x28bf819: lea    rsi,[rip+0x664ffa]        # 2f2481a <Serialization::CurrentVersion+0x132>
+    0x28bf820: mov    rdi,r14
+    0x28bf823: call   1f84650 <eastl::basic_string<char, eastl::allocator>::append(char const*)@plt>
+    0x28bf828: lea    rsi,[rbx+0x60]
+    0x28bf82c: mov    rdi,r14
+    0x28bf82f: call   1dfebd0 <AutoVariableString& operator<< <GameCore::City::RequiredPowerSource, eastl::allocator>(AutoVariableString&, eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator> const&)@plt>
+    0x28bf834: lea    rsi,[rip+0x664ffa]        # 2f24835 <Serialization::CurrentVersion+0x14d>
+    0x28bf83b: mov    rdi,r14
+    0x28bf83e: call   1f84650 <eastl::basic_string<char, eastl::allocator>::append(char const*)@plt>
+    0x28bf843: sub    rbx,0xffffffffffffff80
+    0x28bf847: mov    rdi,r14
+    0x28bf84a: mov    rsi,rbx
+    0x28bf84d: call   1f970d0 <AutoVariableString& operator<< <GameCore::City::GeneratedPowerSource, eastl::allocator>(AutoVariableString&, eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator> const&)@plt>
+    0x28bf852: mov    rax,r14
+    0x28bf855: add    rsp,0x18
+    0x28bf859: pop    rbx
+    0x28bf85a: pop    r14
+    0x28bf85c: ret
+    0x28bf85d: mov    rbx,rax
+    0x28bf860: mov    rdi,r14
+    0x28bf863: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28bf868: mov    rdi,rbx
+    0x28bf86b: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28bf750);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x28b7570
+GameCore::City::RequiredPowerSource & RequiredPowerSource::Assign(const GameCore::City::RequiredPowerSource &) {
+    /* XP2 assembly
+    0x28b7570: push   r14
+    0x28b7572: push   rbx
+    0x28b7573: push   rax
+    0x28b7574: mov    r14,rsi
+    0x28b7577: mov    rbx,rdi
+    0x28b757a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28b757f: mov    rax,QWORD PTR [r14+0x4]
+    0x28b7583: mov    QWORD PTR [rbx+0x4],rax
+    0x28b7587: mov    rax,rbx
+    0x28b758a: add    rsp,0x8
+    0x28b758e: pop    rbx
+    0x28b758f: pop    r14
+    0x28b7591: ret
+    */
+    ::xp2::unimplemented(0x28b7570);
+}
+
+// XP2 pending 0x28b7690
+void RequiredPowerSource::Construct(const GameCore::City::RequiredPowerSource &) {
+    /* XP2 assembly
+    0x28b7690: push   r14
+    0x28b7692: push   rbx
+    0x28b7693: push   rax
+    0x28b7694: mov    rbx,rsi
+    0x28b7697: mov    r14,rdi
+    0x28b769a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
+    0x28b769f: mov    rax,QWORD PTR [rbx+0x4]
+    0x28b76a3: mov    QWORD PTR [r14+0x4],rax
+    0x28b76a7: add    rsp,0x8
+    0x28b76ab: pop    rbx
+    0x28b76ac: pop    r14
+    0x28b76ae: ret
+    */
+    ::xp2::unimplemented(0x28b7690);
+}
+
+// XP2 pending 0x28c0600
+::xp2::Type<"AutoVariableString"> RequiredPowerSource::toString() const {
+    /* XP2 assembly
+    0x28c0600: push   r14
+    0x28c0602: push   rbx
+    0x28c0603: push   rax
+    0x28c0604: mov    rbx,rsi
+    0x28c0607: mov    r14,rdi
+    0x28c060a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x28c060f: mov    esi,0x80
+    0x28c0614: mov    rdi,r14
+    0x28c0617: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x28c061c: mov    rdi,rbx
+    0x28c061f: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x28c0624: cvtss2sd xmm0,xmm0
+    0x28c0628: mov    edx,DWORD PTR [rbx+0x4]
+    0x28c062b: mov    ecx,DWORD PTR [rbx+0x8]
+    0x28c062e: lea    rsi,[rip+0x6642b1]        # 2f248e6 <Serialization::CurrentVersion+0x1fe>
+    0x28c0635: mov    al,0x1
+    0x28c0637: mov    rdi,r14
+    0x28c063a: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x28c063f: mov    rax,r14
+    0x28c0642: add    rsp,0x8
+    0x28c0646: pop    rbx
+    0x28c0647: pop    r14
+    0x28c0649: ret
+    0x28c064a: mov    rbx,rax
+    0x28c064d: mov    rdi,r14
+    0x28c0650: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28c0655: mov    rdi,rbx
+    0x28c0658: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28c0600);
+}
+
+// XP2 pending 0x28c15d0
+void RequiredPowerSource::Construct(GameCore::City::RequiredPowerSource &&) {
+    /* XP2 assembly
+    0x28c15d0: push   r14
+    0x28c15d2: push   rbx
+    0x28c15d3: push   rax
+    0x28c15d4: mov    rbx,rsi
+    0x28c15d7: mov    r14,rdi
+    0x28c15da: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
+    0x28c15df: mov    rax,QWORD PTR [rbx+0x4]
+    0x28c15e3: mov    QWORD PTR [r14+0x4],rax
+    0x28c15e7: add    rsp,0x8
+    0x28c15eb: pop    rbx
+    0x28c15ec: pop    r14
+    0x28c15ee: ret
+    */
+    ::xp2::unimplemented(0x28c15d0);
+}
+
+// XP2 pending 0x28c15f0
+void RequiredPowerSource::Construct() {
+    /* XP2 assembly
+    0x28c15f0: push   r14
+    0x28c15f2: push   rbx
+    0x28c15f3: push   rax
+    0x28c15f4: mov    rbx,rdi
+    0x28c15f7: mov    r14,rsp
+    0x28c15fa: xor    esi,esi
+    0x28c15fc: mov    rdi,r14
+    0x28c15ff: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x28c1604: mov    edx,0xffffffff
+    0x28c1609: mov    ecx,0xffffffff
+    0x28c160e: mov    rdi,rbx
+    0x28c1611: mov    rsi,r14
+    0x28c1614: call   1e168e0 <GameCore::City::RequiredPowerSource::RequiredPowerSource(FixedPointT<8u>, GameCore::BuildingTypes, GameCore::ProjectTypes)@plt>
+    0x28c1619: add    rsp,0x8
+    0x28c161d: pop    rbx
+    0x28c161e: pop    r14
+    0x28c1620: ret
+    */
+    ::xp2::unimplemented(0x28c15f0);
+}
+
+// XP2 pending 0x28c1760
+GameCore::City::RequiredPowerSource & RequiredPowerSource::Assign(GameCore::City::RequiredPowerSource &&) {
+    /* XP2 assembly
+    0x28c1760: push   r14
+    0x28c1762: push   rbx
+    0x28c1763: push   rax
+    0x28c1764: mov    r14,rsi
+    0x28c1767: mov    rbx,rdi
+    0x28c176a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28c176f: mov    rax,QWORD PTR [r14+0x4]
+    0x28c1773: mov    QWORD PTR [rbx+0x4],rax
+    0x28c1777: mov    rax,rbx
+    0x28c177a: add    rsp,0x8
+    0x28c177e: pop    rbx
+    0x28c177f: pop    r14
+    0x28c1781: ret
+    */
+    ::xp2::unimplemented(0x28c1760);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x28b7250
+GameCore::City::TemporaryPowerSource & TemporaryPowerSource::Assign(const GameCore::City::TemporaryPowerSource &) {
+    /* XP2 assembly
+    0x28b7250: push   r14
+    0x28b7252: push   rbx
+    0x28b7253: push   rax
+    0x28b7254: mov    rbx,rsi
+    0x28b7257: mov    r14,rdi
+    0x28b725a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28b725f: mov    eax,DWORD PTR [rbx+0x4]
+    0x28b7262: mov    DWORD PTR [r14+0x4],eax
+    0x28b7266: lea    rdi,[r14+0x8]
+    0x28b726a: add    rbx,0x8
+    0x28b726e: mov    rsi,rbx
+    0x28b7271: call   1f62e60 <GameCore::Player::CityID::operator=(GameCore::Player::CityID const&)@plt>
+    0x28b7276: mov    rax,r14
+    0x28b7279: add    rsp,0x8
+    0x28b727d: pop    rbx
+    0x28b727e: pop    r14
+    0x28b7280: ret
+    */
+    ::xp2::unimplemented(0x28b7250);
+}
+
+// XP2 pending 0x28b7380
+void TemporaryPowerSource::Construct(const GameCore::City::TemporaryPowerSource &) {
+    /* XP2 assembly
+    0x28b7380: push   r14
+    0x28b7382: push   rbx
+    0x28b7383: push   rax
+    0x28b7384: mov    r14,rsi
+    0x28b7387: mov    rbx,rdi
+    0x28b738a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
+    0x28b738f: mov    eax,DWORD PTR [r14+0x4]
+    0x28b7393: mov    DWORD PTR [rbx+0x4],eax
+    0x28b7396: add    rbx,0x8
+    0x28b739a: add    r14,0x8
+    0x28b739e: mov    rdi,rbx
+    0x28b73a1: mov    rsi,r14
+    0x28b73a4: add    rsp,0x8
+    0x28b73a8: pop    rbx
+    0x28b73a9: pop    r14
+    0x28b73ab: jmp    1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
+    */
+    ::xp2::unimplemented(0x28b7380);
+}
+
+// XP2 pending 0x28c0570
+::xp2::Type<"AutoVariableString"> TemporaryPowerSource::toString() const {
+    /* XP2 assembly
+    0x28c0570: push   rbp
+    0x28c0571: push   r15
+    0x28c0573: push   r14
+    0x28c0575: push   rbx
+    0x28c0576: push   rax
+    0x28c0577: mov    rbx,rsi
+    0x28c057a: mov    r14,rdi
+    0x28c057d: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x28c0582: mov    esi,0x80
+    0x28c0587: mov    rdi,r14
+    0x28c058a: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x28c058f: mov    rdi,rbx
+    0x28c0592: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x28c0597: cvtss2sd xmm0,xmm0
+    0x28c059b: movsd  QWORD PTR [rsp],xmm0
+    0x28c05a0: mov    r15d,DWORD PTR [rbx+0x4]
+    0x28c05a4: add    rbx,0x8
+    0x28c05a8: mov    rdi,rbx
+    0x28c05ab: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
+    0x28c05b0: mov    ebp,eax
+    0x28c05b2: mov    rdi,rbx
+    0x28c05b5: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x28c05ba: mov    ebx,eax
+    0x28c05bc: lea    rsi,[rip+0x6642d4]        # 2f24897 <Serialization::CurrentVersion+0x1af>
+    0x28c05c3: mov    al,0x1
+    0x28c05c5: mov    rdi,r14
+    0x28c05c8: movsd  xmm0,QWORD PTR [rsp]
+    0x28c05cd: mov    edx,r15d
+    0x28c05d0: mov    ecx,ebp
+    0x28c05d2: mov    r8d,ebx
+    0x28c05d5: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x28c05da: mov    rax,r14
+    0x28c05dd: add    rsp,0x8
+    0x28c05e1: pop    rbx
+    0x28c05e2: pop    r14
+    0x28c05e4: pop    r15
+    0x28c05e6: pop    rbp
+    0x28c05e7: ret
+    0x28c05e8: mov    rbx,rax
+    0x28c05eb: mov    rdi,r14
+    0x28c05ee: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28c05f3: mov    rdi,rbx
+    0x28c05f6: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28c0570);
+}
+
+// XP2 pending 0x28c10a0
+void TemporaryPowerSource::Construct(GameCore::City::TemporaryPowerSource &&) {
+    /* XP2 assembly
+    0x28c10a0: push   r14
+    0x28c10a2: push   rbx
+    0x28c10a3: push   rax
+    0x28c10a4: mov    r14,rsi
+    0x28c10a7: mov    rbx,rdi
+    0x28c10aa: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
+    0x28c10af: mov    eax,DWORD PTR [r14+0x4]
+    0x28c10b3: mov    DWORD PTR [rbx+0x4],eax
+    0x28c10b6: add    rbx,0x8
+    0x28c10ba: add    r14,0x8
+    0x28c10be: mov    rdi,rbx
+    0x28c10c1: mov    rsi,r14
+    0x28c10c4: add    rsp,0x8
+    0x28c10c8: pop    rbx
+    0x28c10c9: pop    r14
+    0x28c10cb: jmp    1edb740 <GameCore::Player::CityID::CityID(GameCore::Player::CityID&&)@plt>
+    */
+    ::xp2::unimplemented(0x28c10a0);
+}
+
+// XP2 pending 0x28c1240
+GameCore::City::TemporaryPowerSource & TemporaryPowerSource::Assign(GameCore::City::TemporaryPowerSource &&) {
+    /* XP2 assembly
+    0x28c1240: push   r14
+    0x28c1242: push   rbx
+    0x28c1243: push   rax
+    0x28c1244: mov    rbx,rsi
+    0x28c1247: mov    r14,rdi
+    0x28c124a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28c124f: mov    eax,DWORD PTR [rbx+0x4]
+    0x28c1252: mov    DWORD PTR [r14+0x4],eax
+    0x28c1256: lea    rdi,[r14+0x8]
+    0x28c125a: add    rbx,0x8
+    0x28c125e: mov    rsi,rbx
+    0x28c1261: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
+    0x28c1266: mov    rax,r14
+    0x28c1269: add    rsp,0x8
+    0x28c126d: pop    rbx
+    0x28c126e: pop    r14
+    0x28c1270: ret
+    */
+    ::xp2::unimplemented(0x28c1240);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x28c8f10
+void CityTurnManager::Construct() {
+    /* XP2 assembly
+    0x28c8f10: ret
+    */
+    ::xp2::unimplemented(0x28c8f10);
+}
+
+// XP2 pending 0x28c8f20
+void CityTurnManager::Destruct() {
+    /* XP2 assembly
+    0x28c8f20: ret
+    */
+    ::xp2::unimplemented(0x28c8f20);
+}
+
+// XP2 pending 0x28c8fe0
+void CityTurnManager::DoTurn() {
+    /* XP2 assembly
+    0x28c8fe0: ret
+    */
+    ::xp2::unimplemented(0x28c8fe0);
+}
+
+// XP2 pending 0x28c8ff0
+void CityTurnManager::DoTurnDeactivate() {
+    /* XP2 assembly
+    0x28c8ff0: push   rax
+    0x28c8ff1: mov    rdi,QWORD PTR [rdi]
+    0x28c8ff4: test   rdi,rdi
+    0x28c8ff7: je     28c9007
+    0x28c8ff9: call   1eace90 <GameCore::City::Instance::EditBuildQueue()@plt>
+    0x28c8ffe: mov    rdi,rax
+    0x28c9001: pop    rax
+    0x28c9002: jmp    1e1b110 <GameCore::City::BuildQueue::DoTurnDeactivate()@plt>
+    0x28c9007: pop    rax
+    0x28c9008: ret
+    */
+    ::xp2::unimplemented(0x28c8ff0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2921270
+void DistrictCombat::Construct() {
+    /* XP2 assembly
+    0x2921270: jmp    1e2a1f0 <GameCore::ParentPtr<GameCore::District::Instance>::ParentPtr()@plt>
+    */
+    ::xp2::unimplemented(0x2921270);
+}
+
+// XP2 pending 0x2921280
+void DistrictCombat::Destruct() {
+    /* XP2 assembly
+    0x2921280: jmp    1ebb4b0 <GameCore::ParentPtr<GameCore::District::Instance>::~ParentPtr()@plt>
+    */
+    ::xp2::unimplemented(0x2921280);
+}
+
+} // namespace c6

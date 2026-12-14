@@ -1,419 +1,419 @@
-owner	module	dwarf	implementation_modules
-GameCore::Barbarian::ClansManager	xp2/GameCore/Barbarian/ClansManager	BarbarianClans_Manager.h:57	c6/tribe_conversion c6/clan_entry c6/npc c6/initialization/discovery c6/clan_actions c6/tribe_lifecycle
-GameCore::Cache::City::Manager	xp2/GameCore/Cache/City/Manager	Cache_City_Manager.h:27	c6/city_command_requests/city_command_requests c6/city_operation_requests
-GameCore::City::Buildings	xp2/GameCore/City/Buildings	City_Buildings.h:115	c6/production c6/relics/relics c6/city_yield c6/tourism/tourism c6/city_transfer/building_overrides c6/city_transfer/city_transfer c6/great_people/great_activation c6/requirements/city c6/deals/deal_terms c6/disaster_damage/disaster_damage c6/pillage c6/plot_yield/plot_yield c6/spy_operations c6/treasury
-GameCore::City::CManager	xp2/GameCore/City/CManager	City_CManager.h:27	c6/found_city/city_state c6/map/instance c6/district_placement c6/training c6/growth_effects/growth_effects c6/plot_yield/plot_views c6/teleport_operations/teleport_operations
-GameCore::City::Commands::Purchase	xp2/GameCore/City/Commands/Purchase	City_Commands_Purchase.h:28	c6/purchase
-GameCore::City::Commands::XP1::Destroy	xp2/GameCore/City/Commands/XP1/Destroy	XP1_City_Commands_Destroy.h:23	c6/city_transfer/city_transfer c6/city_commands
-GameCore::City::Commands::XP1::Purchase	xp2/GameCore/City/Commands/XP1/Purchase	XP1_City_Commands_Purchase.h:29	c6/purchase c6/city_command_requests/city_command_requests
-GameCore::City::Commands::XP2::Purchase	xp2/GameCore/City/Commands/XP2/Purchase	XP2_City_Commands_Purchase.h:29	c6/purchase c6/city_commands
-GameCore::City::Culture	xp2/GameCore/City/Culture	City_Culture.h:71	c6/city_turn c6/tourism/tourism c6/found_city/found_city c6/great_people/great_activation c6/city_commands c6/identity/identity
-GameCore::City::Gold	xp2/GameCore/City/Gold	City_Gold.h:34	c6/purchase c6/treasury c6/city_yield
-GameCore::City::Growth	xp2/GameCore/City/Growth	City_Growth.h:39	c6/growth c6/appeal c6/found_city/found_city c6/plot_yield/plot_yield
-GameCore::City::Manager	xp2/GameCore/City/Manager	City_Manager.h:25	c6/city_transfer/city_transfer c6/district_instance c6/district_placement c6/found_city/found_city c6/production c6/ranged_operations/ranged_operations c6/training c6/turn
-GameCore::City::Operations::Build::ClassParameters	xp2/GameCore/City/Operations/Build	City_Operations_Build.h:29	c6/production c6/city_operation_requests c6/production_stream
-GameCore::Context::Globals	xp2/GameCore/Context/Globals	Context_Globals.h:53	c6/builder/builder c6/cleanup_orders/cleanup_orders c6/culture_operations/culture_operations c6/dismissal_commands/dismissal_commands c6/initialization/player_quests_stream
-GameCore::Definition::CivicCollectionBuilder	xp2/GameCore/Definition/CivicCollectionBuilder	Definition_Civic.h:147	c6/research/research_catalog
-GameCore::Definition::CivicPrereqCollectionBuilder	xp2/GameCore/Definition/CivicPrereqCollectionBuilder	Definition_CivicPrereq.h:64	c6/research/research_catalog
-GameCore::Definition::CivicRandomCostCollectionBuilder	xp2/GameCore/Definition/CivicRandomCostCollectionBuilder	Definition_CivicRandomCost.h:60	c6/research/research_catalog
-GameCore::Definition::Civic_XP2CollectionBuilder	xp2/GameCore/Definition/Civic_XP2CollectionBuilder	Definition_Civic_XP2.h:66	c6/research/research_catalog
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>	xp2/GameCore/Definition/DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/victory/victory
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>	xp2/GameCore/Definition/DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/victory/victory
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>	xp2/GameCore/Definition/DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/plot_yield/player
-GameCore::Definition::District	xp2/GameCore/Definition/District	Definition_District.h:26	c6/appeal c6/spy_operations
-GameCore::Definition::Feature_UnitMovement	xp2/GameCore/Definition/Feature_UnitMovement	Definition_Feature_UnitMovement.h:25	c6/deploy_operations/deploy_operations
-GameCore::Definition::Improvement	xp2/GameCore/Definition/Improvement	Definition_Improvement.h:26	c6/improvement_entry c6/growth c6/appeal c6/builder/builder_operations c6/improvement_capture
-GameCore::Definition::TechnologyCollectionBuilder	xp2/GameCore/Definition/TechnologyCollectionBuilder	Definition_Technology.h:155	c6/research/research_catalog
-GameCore::Definition::TechnologyPrereqCollectionBuilder	xp2/GameCore/Definition/TechnologyPrereqCollectionBuilder	Definition_TechnologyPrereq.h:64	c6/research/research_catalog
-GameCore::Definition::TechnologyRandomCostCollectionBuilder	xp2/GameCore/Definition/TechnologyRandomCostCollectionBuilder	Definition_TechnologyRandomCost.h:60	c6/research/research_catalog
-GameCore::Definition::Technology_XP2CollectionBuilder	xp2/GameCore/Definition/Technology_XP2CollectionBuilder	Definition_Technology_XP2.h:66	c6/research/research_catalog
-GameCore::Definition::Unit	xp2/GameCore/Definition/Unit	Definition_Unit.h:26	c6/apostle_operations/apostle_operations c6/movement/movement c6/deploy_operations/deploy_operations c6/dismissal_commands/dismissal_commands c6/improvement_entry c6/teleport_operations/teleport_operations c6/unit_progression/unit_progression
-GameCore::Definition::Utility		Definition_Converter.h:23	c6/influence/envoy_orders c6/diplomacy/state c6/growth_effects/growth_effects c6/harvest/harvest c6/player_effects/player_effects c6/plot_yield/plot_yield c6/religion_effects/religion_effects c6/tourism/tourism c6/training c6/unit_pillage/unit_pillage c6/unit_progression/unit_progression
-GameCore::Diplomacy::Action::RenewAlliance	xp2/GameCore/Diplomacy/Action/RenewAlliance	Diplomacy_Action_RenewAlliance.h:21	c6/diplomacy/messages
-GameCore::Diplomacy::Action::SetAllied	xp2/GameCore/Diplomacy/Action/SetAllied	Diplomacy_Action_SetAllied.h:21	c6/diplomacy/messages
-GameCore::Diplomacy::Action::SetDelegation	xp2/GameCore/Diplomacy/Action/SetDelegation	Diplomacy_Action_SetDelegation.h:21	c6/diplomacy/messages
-GameCore::Diplomacy::Action::SetEmbassy	xp2/GameCore/Diplomacy/Action/SetEmbassy	Diplomacy_Action_SetEmbassy.h:21	c6/diplomacy/messages
-GameCore::Diplomacy::Action::SetFriend	xp2/GameCore/Diplomacy/Action/SetFriend	Diplomacy_Action_SetFriend.h:21	c6/diplomacy/messages
-GameCore::Diplomacy::Action::SetOpenBorders	xp2/GameCore/Diplomacy/Action/SetOpenBorders	Diplomacy_Action_SetOpenBorders.h:21	c6/diplomacy/messages
-GameCore::Diplomacy::Action::StatementResult	xp2/GameCore/Diplomacy/Action/StatementResult	Diplomacy_Action_StatementResult.h:22	c6/diplomacy/messages
-GameCore::Diplomacy::Statement::MakeDeal	xp2/GameCore/Diplomacy/Statement/MakeDeal	Diplomacy_Statement_MakeDeal.h:25	c6/deal_messages/deal_messages c6/diplomacy/messages c6/blocking c6/diplomacy/diplomacy
-GameCore::District::Instance	xp2/GameCore/District/Instance	District_Instance.h:81	c6/district_instance c6/city_yield c6/city_combat/city_range_attack c6/great_people/great_people c6/city_turn c6/pillage c6/district_placement c6/tourism/tourism c6/turn c6/growth c6/production c6/improvement_capture c6/unit_lifetime/unit_lifetime c6/wonders/wonders c6/disaster_damage/disaster_damage c6/harvest/harvest c6/ranged_operations/ranged_operations c6/rest_repair/rest_repair c6/training
-GameCore::Formation::Movement	xp2/GameCore/Formation/Movement	Formation_Movement.h:93	c6/movement/movement c6/skip_turn/skip_turn
-GameCore::Game::Calendar	xp2/GameCore/Game/Calendar	Game_Calendar.h:27	c6/calendar
-GameCore::Game::GlobalParameters	xp2/GameCore/Game/GlobalParameters	Game_GlobalParameters.h:31	c6/spy_operations c6/policies/policies c6/research/research c6/victory/victory
-GameCore::Game::GreatPeople::TimelineEntry	xp2/GameCore/Game/GreatPeople	Game_GreatPeople.h:52	c6/great_people/great_people
-GameCore::HashID		GameCoreTypes.h:100	c6/pillage c6/unit_operations/unit_operations
-GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>		Map_SparseAttributeTable.h:25	c6/routes/routes
-GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>		Map_SparseAttributeTable.h:25	c6/routes/routes
-GameCore::Map::CityContainer	xp2/GameCore/Map/CityContainer	Map_CityContainer.h:27	c6/training c6/map/instance c6/teleport_operations/teleport_operations
-GameCore::Map::CityPlots	xp2/GameCore/Map/CityPlots	Map_CityPlots.h:29	c6/map/instance c6/found_city/found_city c6/city_transfer/city_transfer c6/plot_yield/plot_views c6/growth c6/healing
-GameCore::Map::ComponentIDFixedVector	xp2/GameCore/Map/ComponentIDFixedVector	GameCore_MapComponentIDVector.h:13	c6/initialization/starting_grants
-GameCore::Map::Feature::Manager	xp2/GameCore/Map/Feature/Manager	XP2_Map_Feature_Manager.h:202	c6/map_turn c6/random_events/random_events c6/terrain/terrain c6/turn c6/climate/climate c6/plot_yield/plot_yield
-GameCore::Map::Plot::CityAttributes	xp2/GameCore/Map/Plot/CityAttributes	Plot_CityAttributes.h:51	c6/plot_yield/plot_views c6/found_city/found_city c6/plot_yield/plot_yield c6/movement/movement c6/map/stream c6/growth c6/teleport_operations/teleport_operations c6/wonders/wonders
-GameCore::Map::Plot::Instance	xp2/GameCore/Map/Plot/Instance	Plot_Instance.h:113	c6/plot_yield/plot_views c6/plot_yield/plot_yield c6/terrain/terrain c6/found_city/found_city c6/movement/movement c6/geometry c6/improvement_entry c6/appeal c6/builder/builder c6/teleport_operations/teleport_operations c6/unit_pillage/unit_pillage c6/initialization/discovery c6/map/stream c6/builder/builder_operations c6/clan_actions c6/disaster_damage/disaster_damage c6/growth c6/improvement_capture c6/melee_operations/melee_operations c6/resource_reveal/resource_reveal c6/stats/stats c6/wonders/wonders
-GameCore::Map::Resource::Manager	xp2/GameCore/Map/Resource/Manager	Resource_Manager.h:29	c6/harvest/harvest c6/plot_yield/plot_yield c6/wonders/wonders c6/healing c6/luxury c6/map/instance c6/purchase
-GameCore::Messages::BaseMessage	xp2/GameCore/Messages/BaseMessage	Messages_BaseMessage.h:35	c6/message_stream/message_stream c6/messages/messages
-GameCore::Player::Cities	xp2/GameCore/Player/Cities	Player_Cities.h:39	c6/plot_yield/player c6/city_transfer/city_transfer c6/production c6/turn c6/requirements/conquest c6/found_city/found_city c6/blocking c6/city_transfer/building_overrides c6/contact/contact c6/requirements/continent c6/elimination/elimination c6/harvest/harvest c6/player_effects/player_bonuses c6/found_city/player_cities_stream c6/relics/relics c6/score/score c6/spy_operations c6/victory/team_victory c6/teleport_operations/teleport_operations
-GameCore::Player::DistrictID	xp2/GameCore/Player/DistrictID	GameCore_PlayerComponentID.h:302	c6/plot_yield/plot_views
-GameCore::Player::Influence	xp2/GameCore/Player/Influence	Player_Influence.h:36	c6/influence/influence c6/influence/envoy_orders c6/dismissal_commands/dismissal_commands
-GameCore::Player::Initializer		Player_Initializer.h:34	c6/found_city/found_city c6/initialization/starting_grants c6/production c6/blocking c6/growth c6/initialization/initialization c6/village/village
-GameCore::Player::Units	xp2/GameCore/Player/Units	Player_Units.h:76	c6/plot_yield/player c6/production c6/initialization/starting_grants c6/espionage c6/healing c6/found_city/found_city c6/movement/movement c6/unit_activation c6/unit_lifetime/unit_lifetime c6/components/archaeology c6/district_instance c6/melee_operations/melee_operations c6/ranged_operations/ranged_operations c6/religion_effects/religion_effects c6/training c6/turn
-GameCore::Quests::QuestData	xp2/GameCore/Quests/QuestData	Quests_QuestData.h:28	c6/quests/quests
-GameCore::Reporting::Notification::AcknowledgeEmergency	xp2/GameCore/Reporting/Notification/AcknowledgeEmergency	Notification_AcknowledgeEmergency.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::ChooseArtifactPlayer	xp2/GameCore/Reporting/Notification/ChooseArtifactPlayer	Notification_ChooseArtifactPlayer.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::ChooseBelief	xp2/GameCore/Reporting/Notification/ChooseBelief	Notification_ChooseBelief.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::ChooseDragnetPriority	xp2/GameCore/Reporting/Notification/ChooseDragnetPriority	Notification_ChooseDragnetPriority.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::ChooseEscapeRoute	xp2/GameCore/Reporting/Notification/ChooseEscapeRoute	Notification_ChooseEscapeRoute.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::ChoosePantheon	xp2/GameCore/Reporting/Notification/ChoosePantheon	Notification_ChoosePantheon.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::ChooseReligion	xp2/GameCore/Reporting/Notification/ChooseReligion	Notification_ChooseReligion.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::ClaimGreatPerson	xp2/GameCore/Reporting/Notification/ClaimGreatPerson	Notification_ClaimGreatPerson.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::CommemorationAvailable	xp2/GameCore/Reporting/Notification/CommemorationAvailable	Notification_CommemorationAvailable.h:20	c6/quests/quests c6/blocking
-GameCore::Reporting::Notification::CongressInSession	xp2/GameCore/Reporting/Notification/CongressInSession	Notification_CongressInSession.h:26	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::CongressResults	xp2/GameCore/Reporting/Notification/CongressResults	Notification_CongressResults.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::ConsiderCongress	xp2/GameCore/Reporting/Notification/ConsiderCongress	Notification_ConsiderCongress.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::ConsiderDisloyalCity	xp2/GameCore/Reporting/Notification/ConsiderDisloyalCity	Notification_ConsiderDisloyalCity.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::DiplomacySession	xp2/GameCore/Reporting/Notification/DiplomacySession	Notification_DiplomacySession.h:25	c6/blocking c6/diplomacy/messages
-GameCore::Reporting::Notification::ForeignCityBecameFreeCity	xp2/GameCore/Reporting/Notification/ForeignCityBecameFreeCity	Notification_ForeignCityBecameFreeCity.h:22	c6/decision_expiry
-GameCore::Reporting::Notification::GiveInfluenceToken	xp2/GameCore/Reporting/Notification/GiveInfluenceToken	Notification_GiveInfluenceToken.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::GovernorAppointment	xp2/GameCore/Reporting/Notification/GovernorAppointment	Notification_GovernorAppointment.h:20	c6/blocking c6/governors/governors
-GameCore::Reporting::Notification::GovernorIdleNotification	xp2/GameCore/Reporting/Notification/GovernorIdleNotification	Notification_GovernorIdle.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::GovernorOpportunity	xp2/GameCore/Reporting/Notification/GovernorOpportunity	Notification_GovernorOpportunity.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::GovernorPromotionNotification	xp2/GameCore/Reporting/Notification/GovernorPromotionNotification	Notification_GovernorPromotion.h:20	c6/blocking c6/decision_expiry
-GameCore::Reporting::Notification::PromoteUnit	xp2/GameCore/Reporting/Notification/PromoteUnit	Notification_PromoteUnit.h:22	c6/blocking c6/unit_activation c6/decision_expiry c6/unit_lifetime/unit_lifetime
-GameCore::Rules::Buildings::Shared::Instance		Rules_Buildings_Shared.h:21	c6/city_transfer/building_overrides c6/city_yield
-GameCore::Rules::Cities::Instance		Rules_Cities.h:38	c6/wonders/wonders c6/district_placement c6/production c6/found_city/found_city c6/climate/climate
-GameCore::Rules::Cities::Shared::Instance		Rules_Cities_Shared.h:25	c6/city_transfer/building_overrides c6/city_transfer/city_transfer c6/tourism/tourism c6/wonders/wonders
-GameCore::Rules::Combat::Instance	xp2/GameCore/Rules/Combat/Instance	Rules_Combat.h:42	c6/combat c6/ranged_operations/ranged_operations c6/city_combat/city_range_attack c6/melee_operations/melee_operations c6/movement/movement c6/unit_pillage/unit_pillage c6/ranged_operations/air_operations c6/city_combat_state c6/coastal_raid/coastal_raid c6/deploy_operations/deploy_operations c6/diplomacy/state c6/espionage c6/unit_lifetime/unit_lifetime
-GameCore::Rules::Combat::Shared::Instance	xp2/GameCore/Rules/Combat/Shared/Instance	Rules_Combat_Shared.h:23	c6/combat
-GameCore::Rules::Districts::Instance	xp2/GameCore/Rules/Districts/Instance	Rules_Districts.h:30	c6/requirements/city c6/components/game_components
-GameCore::Rules::Economic::Instance	xp2/GameCore/Rules/Economic/Instance	Rules_Economic.h:41	c6/growth c6/trade/trade c6/components/game_components c6/builder/builder c6/city_yield c6/congress/congress c6/production c6/diplomacy/actions c6/eras/eras c6/great_people/great_people c6/harvest/harvest c6/identity/identity c6/luxury c6/purchase c6/religion/religion c6/score/score c6/initialization/starting_grants
-GameCore::Rules::Economic::Shared::Instance	xp2/GameCore/Rules/Economic/Shared/Instance	Rules_Economic_Shared.h:23	c6/city_yield c6/production
-GameCore::Rules::Era::Shared::Instance		Rules_Era_Shared.h:21	c6/great_people/great_people c6/eras/eras c6/melee_operations/melee_operations c6/initialization/player_events
-GameCore::Rules::Improvements::Instance	xp2/GameCore/Rules/Improvements/Instance	Rules_Improvement.h:36	c6/improvement_entry c6/components/game_components c6/improvement_capture
-GameCore::Rules::Players::Instance	xp2/GameCore/Rules/Players/Instance	Rules_Player.h:37	c6/elimination/elimination c6/city_transfer/city_transfer c6/cleanup_orders/cleanup_orders c6/found_city/found_city c6/player_effects/player_bonuses c6/terrain/terrain
-GameCore::Rules::Units::Instance	xp2/GameCore/Rules/Units/Instance	Rules_Units.h:36	c6/production c6/initialization/discovery c6/initialization/starting_grants c6/village/village c6/components/game_components c6/healing c6/unit_upgrade/unit_upgrade
-GameCore::Rules::Units::Shared::Instance	xp2/GameCore/Rules/Units/Shared/Instance	Rules_Units_Shared.h:21	c6/initialization/starting_grants c6/tribe_conversion
-GameCore::Rules::Yields::Instance	xp2/GameCore/Rules/Yields/Instance	Rules_Yield.h:35	c6/components/game_components c6/plot_yield/plot_yield
-GameCore::SharedParameters::Instance	xp2/GameCore/SharedParameters/Instance	SharedParameters.h:75	c6/movement_operations/movement_operations c6/unit_commands/unit_commands
-GameCore::SharedParameters::Location0	xp2/GameCore/SharedParameters/Location0	SharedParameters.h:102	c6/movement_operations/movement_operations c6/trade_operations/trade_operations c6/unit_commands/unit_commands
-GameCore::SharedParameters::SingleLocation	xp2/GameCore/SharedParameters/SingleLocation	SharedParameters.h:173	c6/unit_commands/unit_commands c6/unit_operations/unit_operations
-GameCore::Trade::Movement	xp2/GameCore/Trade/Movement	Trade_Movement.h:29	c6/trade/trade_paths c6/trade/trade
-GameCore::Unit::CInstance	xp2/GameCore/Unit/CInstance	Unit_CInstance.h:25	c6/skip_turn/skip_turn c6/turn c6/movement/movement c6/unit_state/unit_state c6/fortify/fortify c6/harvest/harvest c6/movement_operations/movement_operations c6/unit_lifetime/unit_lifetime c6/initialization/unit_stream c6/unit_upgrade/unit_upgrade
-GameCore::Unit::CombatModifiers	xp2/GameCore/Unit/CombatModifiers	Unit_Instance.h:75	c6/movement/unit_modifiers c6/coastal_raid/coastal_raid c6/ranged_operations/ranged_operations c6/combat c6/heroes c6/melee_operations/melee_operations c6/religious_actions/religious_actions c6/turn c6/unit_activation c6/healing c6/unit_pillage/unit_pillage
-GameCore::Unit::Commands::DisperseClan	xp2/GameCore/Unit/Commands/DisperseClan	Unit_Commands_DisperseClan.h:27	c6/clan_entry c6/unit_commands/unit_commands
-GameCore::Unit::Commands::Promote::ClassParameters	xp2/GameCore/Unit/Commands/Promote	Unit_Commands_Promote.h:32	c6/unit_commands/unit_commands
-GameCore::Unit::Commands::RaidClan	xp2/GameCore/Unit/Commands/RaidClan	Unit_Commands_RaidClan.h:27	c6/clan_entry c6/unit_commands/unit_commands
-GameCore::Unit::Commands::XP2::Upgrade	xp2/GameCore/Unit/Commands/XP2/Upgrade	XP2_Unit_Commands_Upgrade.h:29	c6/unit_commands/unit_commands c6/unit_upgrade/unit_upgrade
-GameCore::Unit::GreatPerson	xp2/GameCore/Unit/GreatPerson	Unit_GreatPerson.h:32	c6/great_people/great_grants c6/great_people/great_activation
-GameCore::Unit::Operations::ProcessingData		Unit_Operations_BaseHandler.h:39	c6/fortify/fortify
-GameCore::Utilities::Queue<GameCore::CivicTypes, 4>	xp2/GameCore/Utilities/Queue	Utilities_Queue.h:26	c6/civics/civics
-GameCore::Utilities::Queue<GameCore::TechTypes, 4>	xp2/GameCore/Utilities/Queue	Utilities_Queue.h:26	c6/research/research
-GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>	xp2/GameCore/Utilities/Queue	Utilities_Queue.h:26	c6/skip_turn/skip_turn c6/spy_operations c6/unit_operations/unit_operations
-GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/research/research_init
-GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/civics/civics c6/research/research_init
-GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/great_people/great_people
-GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/rivers
-GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/initialization/discovery
-GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:38	c6/initialization/discovery
-GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/quests/quests
-GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/congress/congress
-GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/research/research c6/research/research_init
-GameCore::Utilities::WeightedVector<int, 1>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/turn c6/components/archaeology
-GameCore::Utilities::WeightedVector<int, 30>	xp2/GameCore/Utilities/WeightedVector	Utilities_WeightedVector.h:33	c6/relics/relics
-GameCore::WorldBuilder::Manager	xp2/GameCore/WorldBuilder/Manager	WorldBuilder_Manager.h:44	c6/messages/messages
-GameEffects::PlotYieldData	xp2/GameEffects/PlotYieldData	GameEffects_PlotYields.h:47	c6/found_city/found_city c6/found_city/found_city_effects c6/plot_yield/plot_yield
-GameEffects::PlotYields	xp2/GameEffects/PlotYields	GameEffects_PlotYields.h:16	c6/found_city/found_city
-GameEffects::Requirements::PlayerDefaultDefeat	xp2/GameEffects/Requirements/PlayerDefaultDefeat	GameEffects_Requirements_PlayerDefaultDefeat.h:18	c6/victory/victory
-GameCore::Barbarian::Instance	xp2/GameCore/Barbarian/Instance	BarbarianTribe_Instance.h:43	c6/npc c6/clan_entry c6/tribe_lifecycle c6/initialization/discovery c6/tribe_conversion c6/clan_actions
-GameCore::Barbarian::Instance::ClanPlayerStats	xp2/GameCore/Barbarian/Instance	BarbarianTribe_Instance.h:48	c6/clan_actions c6/npc
-GameCore::Barbarian::Manager	xp2/GameCore/Barbarian/Manager	BarbarianTribe_Manager.h:102	c6/npc c6/initialization/discovery c6/tribe_lifecycle
-GameCore::Boost::Manager	xp2/GameCore/Boost/Manager	Boost_Manager.h:109	c6/research/research_init c6/civics/civics c6/research/research c6/builder/builder
-GameCore::Cache::Unit::Manager	xp2/GameCore/Cache/Unit/Manager	Cache_Unit_Manager.h:61	c6/unit_commands/unit_commands c6/unit_operations/unit_operations
-GameCore::City::BuildQueue	xp2/GameCore/City/BuildQueue	City_BuildQueue.h:120	c6/production c6/production_stream c6/district_placement c6/wonders/wonders c6/city_transfer/city_transfer c6/city_yield c6/harvest/harvest c6/player_effects/player_grants c6/ai_cities/ai_cities c6/found_city/found_city
-GameCore::City::BuildQueueNode	xp2/GameCore/City/BuildQueueNode	City_BuildQueue.h:50	c6/production c6/production_stream
-GameCore::City::CInstance	xp2/GameCore/City/CInstance	City_CInstance.h:25	c6/found_city/city_state
-GameCore::City::Citizens	xp2/GameCore/City/Citizens	City_Citizens.h:31	c6/growth c6/city_commands c6/appeal
-GameCore::City::CityHexspace		City_Utility.h:29	c6/found_city/found_city c6/appeal
-GameCore::City::Combat	xp2/GameCore/City/Combat	City_Combat.h:28	c6/city_combat_state c6/city_turn c6/production
-GameCore::City::Commands::BaseHandler	xp2/GameCore/City/Commands/BaseHandler	City_Commands_BaseHandler.h:37	c6/city_commands c6/city_command_requests/city_command_requests
-GameCore::City::Commands::Destroy	xp2/GameCore/City/Commands/Destroy	City_Commands_Destroy.h:27	c6/city_transfer/city_transfer c6/city_command_requests/city_command_requests
-GameCore::City::Commands::ManageCitizen	xp2/GameCore/City/Commands/ManageCitizen	City_Commands_ManageCitizen.h:27	c6/city_commands c6/city_command_requests/city_command_requests
-GameCore::City::Commands::Manager	xp2/GameCore/City/Commands/Manager	City_Commands_Manager.h:36	c6/city_commands c6/city_command_requests/city_command_requests
-GameCore::City::Commands::RangeAttack	xp2/GameCore/City/Commands/RangeAttack	City_Commands_RangeAttack.h:28	c6/city_combat/city_range_attack c6/city_command_requests/city_command_requests c6/city_commands
-GameCore::City::Commands::SetFocus	xp2/GameCore/City/Commands/SetFocus	City_Commands_CityFocus.h:28	c6/city_commands c6/city_command_requests/city_command_requests
-GameCore::City::Commands::SwapTileOwner	xp2/GameCore/City/Commands/SwapTileOwner	City_Commands_SwapTileOwner.h:28	c6/city_commands c6/city_command_requests/city_command_requests
-GameCore::City::CulturalIdentity	xp2/GameCore/City/CulturalIdentity	City_CulturalIdentity.h:100	c6/identity/identity c6/city_transfer/city_transfer c6/growth c6/identity/identity_effects c6/spy_operations
-GameCore::City::Districts	xp2/GameCore/City/Districts	City_Districts.h:35	c6/district_placement c6/production c6/pillage c6/wonders/wonders c6/city_transfer/city_transfer c6/plot_yield/plot_yield c6/spy_operations c6/training
-GameCore::City::FreePowerSource	xp2/GameCore/City/FreePowerSource	City_Power.h:29	c6/power
-GameCore::City::GeneratedPowerSource	xp2/GameCore/City/GeneratedPowerSource	City_Power.h:87	c6/power
-GameCore::City::IInstance	xp2/GameCore/City/IInstance	City_IInstance.h:51	c6/found_city/city_state c6/city_transfer/city_transfer
-GameCore::City::Instance	xp2/GameCore/City/Instance	City_Instance.h:189	c6/found_city/city_state c6/city_yield c6/city_transfer/city_transfer c6/plot_effects c6/found_city/found_city c6/growth c6/plot_yield/district_adjacency c6/production c6/city_turn c6/plot_yield/plot_yield c6/turn c6/wonders/wonders c6/governors/governors c6/great_people/great_people c6/diplomacy/state c6/found_city/placement_rules c6/ranged_operations/ranged_operations c6/city_commands c6/city_stream c6/resource_effects/resource_effects c6/stats/stats c6/training
-GameCore::City::Operations::Build	xp2/GameCore/City/Operations/Build	City_Operations_Build.h:23	c6/production c6/city_operation_requests
-GameCore::City::Placement		City_Placement.h:27	c6/found_city/found_city c6/production c6/city_transfer/city_transfer
-GameCore::City::Power	xp2/GameCore/City/Power	City_Power.h:111	c6/city_turn c6/power
-GameCore::City::Religion	xp2/GameCore/City/Religion	City_Religion.h:78	c6/religion/religion c6/religious_actions/religious_actions c6/healing
-GameCore::City::Resources	xp2/GameCore/City/Resources	City_Resources.h:27	c6/resource_effects/resource_effects c6/stockpile c6/growth c6/city_yield c6/city_transfer/city_transfer
-GameCore::City::TemporaryPowerSource	xp2/GameCore/City/TemporaryPowerSource	City_Power.h:48	c6/power
-GameCore::City::Trade	xp2/GameCore/City/Trade	City_Trade.h:31	c6/trade/trade c6/city_yield
-GameCore::Combat::Manager	xp2/GameCore/Combat/Manager	Combat_Manager.h:45	c6/ranged_operations/ranged_operations c6/melee_operations/melee_operations c6/city_combat/city_range_attack c6/ranged_operations/air_operations c6/movement/movement c6/unit_pillage/unit_pillage c6/coastal_raid/coastal_raid c6/combat c6/deploy_operations/deploy_operations
-GameCore::Combat::Results	xp2/GameCore/Combat/Results	Combat_Results.h:264	c6/ranged_operations/combat_results c6/melee_operations/melee_operations c6/city_combat/city_range_attack
-GameCore::Configuration::Game::Instance	xp2/GameCore/Configuration/Game/Instance	Configuration_Game.h:70	c6/initialization/initialization c6/initialization/leader_setup c6/turn_stream c6/plot_yield/player
-GameCore::Configuration::Player::Instance	xp2/GameCore/Configuration/Player/Instance	Configuration_Player.h:25	c6/initialization/initialization c6/initialization/leader_setup c6/autoplay c6/plot_yield/player
-GameCore::Congress::Manager	xp2/GameCore/Congress/Manager	World_Congress.h:116	c6/congress/congress c6/turn c6/components/world_turn
-GameCore::Context::Instance	xp2/GameCore/Context/Instance	Context_Instance.h:75	c6/initialization/game_stream c6/autoplay c6/components/game_components c6/initialization/initialization
-GameCore::Definition::Civic	xp2/GameCore/Definition/Civic	Definition_Civic.h:26	c6/research/research_catalog
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>	xp2/GameCore/Definition/DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/production
-GameCore::Definition::Feature	xp2/GameCore/Definition/Feature	Definition_Feature.h:26	c6/appeal c6/movement/movement_effects c6/deploy_operations/deploy_operations c6/plot_yield/plot_views c6/resource_reveal/resource_reveal c6/unit_sight/unit_sight
-GameCore::Definition::Government	xp2/GameCore/Definition/Government	Definition_Government.h:26	c6/influence/influence c6/policies/policies
-GameCore::Definition::Improvement_XP2	xp2/GameCore/Definition/Improvement_XP2	Definition_Improvement_XP2.h:25	c6/builder/builder_operations
-GameCore::Definition::Resource	xp2/GameCore/Definition/Resource	Definition_Resource.h:26	c6/resource_reveal/resource_reveal c6/growth
-GameCore::Definition::Resource_ValidFeature	xp2/GameCore/Definition/Resource_ValidFeature	Definition_Resource_ValidFeature.h:25	c6/resource_reveal/resource_reveal
-GameCore::Definition::Technology	xp2/GameCore/Definition/Technology	Definition_Technology.h:26	c6/research/research c6/research/research_catalog
-GameCore::Definition::Terrain	xp2/GameCore/Definition/Terrain	Definition_Terrain.h:25	c6/unit_sight/unit_sight c6/appeal c6/movement/movement c6/movement/movement_effects c6/plot_yield/plot_views
-GameCore::Definition::UnitOperation	xp2/GameCore/Definition/UnitOperation	Definition_UnitOperation.h:26	c6/unit_operations/unit_operations c6/spy_operations
-GameCore::Diplomacy::Action::Instance	xp2/GameCore/Diplomacy/Action/Instance	Diplomacy_Action.h:25	c6/diplomacy/diplomacy c6/diplomacy/messages c6/diplomacy/war_declaration
-GameCore::Diplomacy::Action::SetWarState	xp2/GameCore/Diplomacy/Action/SetWarState	Diplomacy_Action_SetWarState.h:21	c6/diplomacy/war_declaration c6/diplomacy/messages
-GameCore::Diplomacy::Deal::Instance		Deal_Instance.h:35	c6/deals/deals c6/deal_messages/deal_messages c6/diplomacy/treaty_terms
-GameCore::Diplomacy::Deal::Item::Agreements	xp2/GameCore/Diplomacy/Deal/Item/Agreements	Deal_Item_Agreements.h:25	c6/diplomacy/treaty_terms c6/deals/deals
-GameCore::Diplomacy::Deal::Item::Captive	xp2/GameCore/Diplomacy/Deal/Item/Captive	Deal_Item_Captive.h:25	c6/deals/deal_terms c6/deals/deals
-GameCore::Diplomacy::Deal::Item::Cities	xp2/GameCore/Diplomacy/Deal/Item/Cities	Deal_Item_Cities.h:27	c6/deals/deal_terms c6/deals/deals
-GameCore::Diplomacy::Deal::Item::Favor	xp2/GameCore/Diplomacy/Deal/Item/Favor	Deal_Item_Favor.h:25	c6/deals/deal_terms c6/deals/deals
-GameCore::Diplomacy::Deal::Item::Gold	xp2/GameCore/Diplomacy/Deal/Item/Gold	Deal_Item_Gold.h:25	c6/deals/deals c6/deal_messages/deal_messages
-GameCore::Diplomacy::Deal::Item::GreatWork	xp2/GameCore/Diplomacy/Deal/Item/GreatWork	Deal_Item_GreatWork.h:25	c6/deals/deal_terms c6/deals/deals
-GameCore::Diplomacy::Deal::Item::Instance	xp2/GameCore/Diplomacy/Deal/Item/Instance	Deal_Item_Instance.h:48	c6/deals/deals c6/deal_messages/deal_messages
-GameCore::Diplomacy::Deal::Item::Resources	xp2/GameCore/Diplomacy/Deal/Item/Resources	Deal_Item_Resources.h:25	c6/deals/deals c6/deal_messages/deal_messages c6/deals/deal_terms
-GameCore::Diplomacy::Deal::Manager	xp2/GameCore/Diplomacy/Deal/Manager	Deal_Manager.h:41	c6/deals/deals c6/diplomacy/diplomacy c6/deal_messages/deal_messages c6/blocking
-GameCore::Diplomacy::Manager	xp2/GameCore/Diplomacy/Manager	Diplomacy_Manager.h:35	c6/diplomacy/diplomacy c6/diplomacy/messages c6/blocking
-GameCore::Diplomacy::Session::Instance	xp2/GameCore/Diplomacy/Session/Instance	Diplomacy_Session.h:27	c6/diplomacy/diplomacy c6/diplomacy/messages
-GameCore::Diplomacy::Statement::FirstMeeting	xp2/GameCore/Diplomacy/Statement/FirstMeeting	Diplomacy_Statement_FirstMeeting.h:21	c6/diplomacy/messages c6/contact/contact
-GameCore::Diplomacy::Statement::Instance	xp2/GameCore/Diplomacy/Statement/Instance	Diplomacy_Statement.h:33	c6/diplomacy/messages c6/diplomacy/diplomacy
-GameCore::Diplomacy::Statement::ProposeAction	xp2/GameCore/Diplomacy/Statement/ProposeAction	Diplomacy_Statement_ProposeAction.h:26	c6/diplomacy/war_declaration c6/diplomacy/messages
-GameCore::Diplomacy::Statement::Warning	xp2/GameCore/Diplomacy/Statement/Warning	Diplomacy_Statement_Warning.h:22	c6/diplomacy/messages c6/diplomacy/diplomacy
-GameCore::District::Combat	xp2/GameCore/District/Combat	District_Combat.h:24	c6/city_turn c6/district_instance
-GameCore::Emergency::Instance	xp2/GameCore/Emergency/Instance	Emergency_Manager.h:75	c6/emergency/emergency
-GameCore::Emergency::Manager	xp2/GameCore/Emergency/Manager	Emergency_Manager.h:153	c6/emergency/emergency c6/components/world_turn
-GameCore::Exports::Context	xp2/GameCore/Exports/Context	Export_Context.h:47	c6/messages/messages c6/player_operations/player_operation_requests c6/autoplay c6/city_operation_requests c6/unit_operations/unit_operations
-GameCore::Formation::Instance	xp2/GameCore/Formation/Instance	Formation_Instance.h:62	c6/movement/movement c6/formation_commands/formation_commands c6/skip_turn/skip_turn c6/found_city/found_city c6/plot_yield/player c6/ranged_operations/ranged_operations
-GameCore::Formation::PathNode		Formation_Movement.h:28	c6/skip_turn/skip_turn
-GameCore::Game::Autoplay::Manager	xp2/GameCore/Game/Autoplay/Manager	Autoplay_Manager.h:31	c6/autoplay c6/turn c6/initialization/game_stream c6/initialization/initialization
-GameCore::Game::CivicNode	xp2/GameCore/Game/CivicNode	Game_Culture.h:47	c6/civics/civics c6/research/research_init
-GameCore::Game::Climate::ClimateData	xp2/GameCore/Game/Climate/ClimateData	Game_Climate.h:301	c6/weather/weather c6/climate/climate c6/builder/builder c6/plot_yield/plot_yield
-GameCore::Game::Climate::ClimateDataHandler	xp2/GameCore/Game/Climate/ClimateDataHandler	Game_Climate.h:591	c6/climate/climate c6/weather/weather
-GameCore::Game::Climate::Manager	xp2/GameCore/Game/Climate/Manager	Game_Climate.h:620	c6/climate/climate c6/weather/weather c6/random_events/random_events c6/unit_activation c6/production
-GameCore::Game::Culture	xp2/GameCore/Game/Culture	Game_Culture.h:93	c6/research/research_init c6/components/archaeology c6/civics/civics c6/great_people/great_activation c6/relics/relics
-GameCore::Game::DiplomaticRelations	xp2/GameCore/Game/DiplomaticRelations	Game_Diplomacy.h:81	c6/diplomacy/relations c6/movement/movement c6/diplomacy/treaty_terms
-GameCore::Game::Economic::Manager	xp2/GameCore/Game/Economic/Manager	Game_EconomicManager.h:109	c6/monopolies/monopolies c6/builder/builder c6/turn
-GameCore::Game::Eras	xp2/GameCore/Game/Eras	Game_Eras.h:36	c6/eras/eras c6/score/score c6/components/world_turn
-GameCore::Game::Fallout::Manager	xp2/GameCore/Game/Fallout/Manager	Game_FalloutManager.h:75	c6/world/fallout c6/random_events/random_events c6/turn
-GameCore::Game::GreatPeople	xp2/GameCore/Game/GreatPeople	Game_GreatPeople.h:42	c6/great_people/great_people c6/great_people/great_grants c6/components/game_components c6/district_instance c6/plot_yield/plot_yield c6/score/score c6/turn
-GameCore::Game::GreatPeople::GuaranteeEntry	xp2/GameCore/Game/GreatPeople	Game_GreatPeople.h:82	c6/great_people/great_grants
-GameCore::Game::GreatPeople::NewPersonInitializationParameters		Game_GreatPeople.h:148	c6/great_people/great_grants
-GameCore::Game::HeroesManager	xp2/GameCore/Game/HeroesManager	Game_HeroesManager.h:44	c6/heroes c6/components/world_turn
-GameCore::Game::History::Manager	xp2/GameCore/Game/History/Manager	Game_History_Manager.h:44	c6/history/history c6/history/queries
-GameCore::Game::History::Moment	xp2/GameCore/Game/History/Moment	Game_History_Moment.h:33	c6/history/history c6/history/queries
-GameCore::Game::Initializer		Game_Initializer.h:35	c6/initialization/initialization c6/initialization/leader_setup
-GameCore::Game::Instance	xp2/GameCore/Game/Instance	Game_Instance.h:81	c6/initialization/player_events c6/initialization/initialization c6/game c6/components/game_components c6/initialization/game_instance c6/turn c6/initialization/game_stream c6/map/instance c6/messages/messages c6/autoplay c6/found_city/city_state
-GameCore::Game::NationalParks	xp2/GameCore/Game/NationalParks	Game_NationalParks.h:59	c6/culture_operations/culture_operations c6/culture_operations/parks
-GameCore::Game::PlayerRandomDamageArray	xp2/GameCore/Game/PlayerRandomDamageArray	Game_RandomEvents.h:76	c6/disaster_damage/disaster_damage
-GameCore::Game::Processor		Game_Processor.h:54	c6/turn c6/turn_stream c6/autoplay c6/calendar c6/initialization/game_stream c6/initialization/initialization
-GameCore::Game::RandomEvents	xp2/GameCore/Game/RandomEvents	Game_RandomEvents.h:101	c6/disaster_damage/disaster_damage c6/random_events/random_events c6/turn
-GameCore::Game::Religion	xp2/GameCore/Game/Religion	Game_Religion.h:88	c6/religion/religion c6/religion/found_religion c6/turn c6/components/world_turn c6/religious_actions/religious_actions
-GameCore::Game::ReligionData	xp2/GameCore/Game/ReligionData	Game_Religion.h:41	c6/religion/religion c6/religious_actions/religious_actions c6/religion/found_religion
-GameCore::Game::Stats	xp2/GameCore/Game/Stats	Game_Stats.h:37	c6/stats/stats c6/production
-GameCore::Game::TechNode	xp2/GameCore/Game/TechNode	Game_Techs.h:34	c6/research/research c6/research/research_init
-GameCore::Game::Techs	xp2/GameCore/Game/Techs	Game_Techs.h:63	c6/research/research_init c6/research/research
-GameCore::Governor::Instance	xp2/GameCore/Governor/Instance	Governor_Instance.h:49	c6/governors/governors c6/governors/governor_effects c6/appeal c6/healing c6/power c6/purchase c6/governors/governor_requirements
-GameCore::LayeredPlotCoord	xp2/GameCore/LayeredPlotCoord	GameCoreTypes.h:2696	c6/unit_state/unit_state
-GameCore::Lua::IMap	xp2/GameCore/Lua/IMap	Lua_IMap.h:25	c6/initialization/map_generation
-GameCore::Lua::IMapAreaBuilder	xp2/GameCore/Lua/IMapAreaBuilder	Lua_IMapAreaBuilder.h:25	c6/initialization/map_generation
-GameCore::Lua::IMapPlot	xp2/GameCore/Lua/IMapPlot	Lua_IMapPlot.h:22	c6/initialization/map_generation
-GameCore::Lua::IMapResourceBuilder	xp2/GameCore/Lua/IMapResourceBuilder	Lua_IMapResourceBuilder.h:25	c6/initialization/map_generation
-GameCore::Lua::IMapTerrainBuilder	xp2/GameCore/Lua/IMapTerrainBuilder	Lua_IMapTerrainBuilder.h:25	c6/initialization/map_generation c6/terrain/terrain
-GameCore::Lua::IPlayer	xp2/GameCore/Lua/IPlayer	Lua_IPlayer.h:29	c6/initialization/map_generation
-GameCore::Map::Area::Container	xp2/GameCore/Map/Area/Container	Area_Container.h:36	c6/map/instance c6/terrain/terrain
-GameCore::Map::Area::Instance	xp2/GameCore/Map/Area/Instance	Map_Area.h:52	c6/map/instance c6/builder/builder
-GameCore::Map::Feature::Instance		Feature_Instance.h:30	c6/plot_yield/plot_views c6/terrain/terrain
-GameCore::Map::Feature::NaturalWonderVolcano	xp2/GameCore/Map/Feature/NaturalWonderVolcano	XP2_Map_Feature_Manager.h:150	c6/map_turn c6/turn
-GameCore::Map::Feature::Volcano	xp2/GameCore/Map/Feature/Volcano	XP2_Map_Feature_Manager.h:110	c6/map_turn c6/turn
-GameCore::Map::FeaturePlots	xp2/GameCore/Map/FeaturePlots	Map_FeaturePlots.h:53	c6/map/instance c6/plot_yield/plot_views
-GameCore::Map::Hexspace::Direction		Map_Utility.h:155	c6/geometry c6/movement/movement
-GameCore::Map::IInstance	xp2/GameCore/Map/IInstance	Map_IInstance.h:112	c6/geometry c6/components/game_components c6/map/instance c6/weather/weather
-GameCore::Map::Improvement::Builder	xp2/GameCore/Map/Improvement/Builder	Improvement_Builder.h:31	c6/builder/builder c6/district_placement c6/wonders/wonders c6/improvement_entry c6/unit_pillage/unit_pillage
-GameCore::Map::Improvement::Instance	xp2/GameCore/Map/Improvement/Instance	Improvement_Instance.h:31	c6/plot_yield/plot_yield c6/builder/builder
-GameCore::Map::Improvement::Yields	xp2/GameCore/Map/Improvement/Yields	Improvement_Yields.h:32	c6/plot_yield/district_adjacency c6/plot_yield/plot_yield
-GameCore::Map::Instance	xp2/GameCore/Map/Instance	Map_Instance.h:114	c6/map/instance c6/geometry c6/map/stream c6/terrain/terrain c6/appeal c6/components/game_components c6/turn
-GameCore::Map::Landmass::Instance	xp2/GameCore/Map/Landmass/Instance	Map_Landmass.h:35	c6/map/instance c6/wonders/wonders
-GameCore::Map::MapAnalysis	xp2/GameCore/Map/MapAnalysis	MapAnalysis.h:115	c6/regions/map_analysis c6/regions/regions
-GameCore::Map::Player::Visibility::Instance	xp2/GameCore/Map/Player/Visibility/Instance	Player_Visibility_Instance.h:56	c6/visibility/visibility c6/visibility/sight_sharing
-GameCore::Map::Player::Visibility::Manager	xp2/GameCore/Map/Player/Visibility/Manager	Player_Visibility_Manager.h:39	c6/visibility/visibility c6/visibility/sight_sharing c6/initialization/discovery c6/initialization/initialization c6/plot_yield/plot_yield
-GameCore::Map::Resource::Builder	xp2/GameCore/Map/Resource/Builder	Resource_Builder.h:27	c6/resource_reveal/resource_reveal c6/harvest/harvest
-GameCore::Map::River::Instance	xp2/GameCore/Map/River/Instance	XP2_Map_River_Manager.h:52	c6/rivers c6/map_turn c6/plot_yield/plot_yield
-GameCore::Map::River::Manager	xp2/GameCore/Map/River/Manager	XP2_Map_River_Manager.h:239	c6/rivers c6/map_turn c6/random_events/random_events c6/district_placement c6/disaster_damage/disaster_damage
-GameCore::Map::River::RiverDataModel	xp2/GameCore/Map/River/RiverDataModel	XP2_Map_River_Manager.h:180	c6/rivers c6/map_turn c6/district_placement c6/disaster_damage/disaster_damage
-GameCore::Map::Route::Builder	xp2/GameCore/Map/Route/Builder	Route_Builder.h:32	c6/builder/builder_operations c6/unit_pillage/unit_pillage
-GameCore::Map::StartPosInfo	xp2/GameCore/Map/StartPosInfo	Start_Positioner.h:57	c6/initialization/initialization
-GameCore::Map::StartPositioner	xp2/GameCore/Map/StartPositioner	Start_Positioner.h:83	c6/initialization/start_regions c6/initialization/initialization
-GameCore::Map::Terrain::Builder		Terrain_Builder.h:55	c6/terrain/terrain c6/harvest/harvest c6/builder/builder_operations c6/wonders/wonders
-GameCore::Map::Terrain::CoastalLowlandDataHandler	xp2/GameCore/Map/Terrain/CoastalLowlandDataHandler	XP2_Map_Terrain_Manager.h:156	c6/climate/climate c6/production
-GameCore::Map::Terrain::CoastalLowlandDataModel	xp2/GameCore/Map/Terrain/CoastalLowlandDataModel	XP2_Map_Terrain_Manager.h:112	c6/climate/climate c6/production
-GameCore::Map::Terrain::Manager	xp2/GameCore/Map/Terrain/Manager	XP2_Map_Terrain_Manager.h:187	c6/terrain/terrain c6/production
-GameCore::Map::Territory::Container	xp2/GameCore/Map/Territory/Container	Territory_Container.h:40	c6/terrain/terrain c6/map/instance
-GameCore::Map::UnitContainer	xp2/GameCore/Map/UnitContainer	Map_UnitContainer.h:88	c6/initialization/starting_grants c6/initialization/discovery c6/found_city/placement_rules c6/rebase
-GameCore::Message::Handle	xp2/GameCore/Message/Handle	Signals_Interface.h:28	c6/initialization/game_instance
-GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >	xp2/GameCore/Message/SignalBase/ProtoSignal	Signals.h:72	c6/initialization/game_instance
-GameCore::Messages::GameTurnComplete	xp2/GameCore/Messages/GameTurnComplete	Messages_GameTurnComplete.h:19	c6/messages/messages c6/turn
-GameCore::Messages::Manager		Messages_Manager.h:34	c6/messages/messages c6/turn
-GameCore::Messages::PlayerTurnComplete	xp2/GameCore/Messages/PlayerTurnComplete	Messages_PlayerTurnComplete.h:20	c6/messages/messages c6/turn
-GameCore::Messages::PlayerTurnUnready	xp2/GameCore/Messages/PlayerTurnUnready	Messages_PlayerTurnUnready.h:19	c6/turn c6/messages/messages
-GameCore::Messages::UnitOperation	xp2/GameCore/Messages/UnitOperation	Messages_UnitOperation.h:21	c6/unit_operations/unit_operation_stream c6/unit_operations/unit_operations c6/skip_turn/skip_turn
-GameCore::Pathfinder::Instance	xp2/GameCore/Pathfinder/Instance	Pathfinder_Instance.h:84	c6/movement/movement c6/skip_turn/skip_turn c6/trade/trade_paths
-GameCore::Pathfinder::ResultNode	xp2/GameCore/Pathfinder/ResultNode	Pathfinder_Node.h:211	c6/skip_turn/skip_turn
-GameCore::Pathfinder::ResultNodeArray	xp2/GameCore/Pathfinder/ResultNodeArray	Pathfinder_Node.h:277	c6/skip_turn/skip_turn
-GameCore::Pathfinder::TwoLayer	xp2/GameCore/Pathfinder/TwoLayer	Pathfinder_TwoLayer.h:27	c6/movement/movement c6/skip_turn/skip_turn
-GameCore::Phase::Processor	xp2/GameCore/Phase/Processor	Phase_Processor.h:28	c6/turn c6/turn_stream c6/initialization/initialization
-GameCore::Player::ComponentID	xp2/GameCore/Player/ComponentID	GameCore_PlayerComponentID.h:20	c6/blocking c6/governors/governors c6/power
-GameCore::Player::Congress	xp2/GameCore/Player/Congress	Player_Congress.h:49	c6/congress/congress c6/influence/envoy_orders c6/player_effects/player_bonuses c6/trade_operations/trade_operations c6/stats/stats
-GameCore::Player::Culture	xp2/GameCore/Player/Culture	Player_Culture.h:265	c6/civics/civics c6/policies/policies c6/tourism/tourism c6/initialization/player_events c6/culture_operations/culture_operations c6/deals/deal_terms c6/builder/builder_operations c6/influence/envoy_orders c6/initialization/starting_grants
-GameCore::Player::Diplomacy	xp2/GameCore/Player/Diplomacy	Player_Diplomacy.h:299	c6/diplomacy/relations c6/diplomacy/state c6/diplomacy/actions c6/diplomacy/war_declaration c6/diplomacy/diplomacy c6/contact/contact c6/city_transfer/city_transfer c6/diplomacy/treaty_terms c6/diplomacy/messages c6/requirements/relation c6/movement/movement c6/city_combat/city_range_attack c6/diplomacy/blackboard c6/requirements/envoy c6/tourism/tourism c6/ranged_operations/air_operations c6/blocking c6/requirements/city_event c6/gossip/gossip c6/growth c6/influence/influence c6/spy_operations c6/requirements/treaty
-GameCore::Player::Districts	xp2/GameCore/Player/Districts	Player_Districts.h:160	c6/district_placement c6/plot_yield/player c6/player_districts c6/production c6/deploy_operations/deploy_operations c6/found_city/found_city c6/purchase c6/rest_repair/rest_repair c6/score/score
-GameCore::Player::Eras	xp2/GameCore/Player/Eras	Player_Eras.h:29	c6/eras/eras c6/initialization/initialization
-GameCore::Player::Espionage	xp2/GameCore/Player/Espionage	Player_Espionage.h:196	c6/espionage c6/spy_operations c6/elimination/elimination c6/deals/deal_terms c6/production
-GameCore::Player::Formations	xp2/GameCore/Player/Formations	Player_Formations.h:42	c6/formation_commands/formation_commands c6/found_city/found_city c6/initialization/starting_grants
-GameCore::Player::Governors	xp2/GameCore/Player/Governors	Player_Governors.h:40	c6/governors/governors c6/governors/governor_effects
-GameCore::Player::GreatPeoplePoints	xp2/GameCore/Player/GreatPeoplePoints	Player_GreatPeoplePoints.h:80	c6/great_people/great_people c6/plot_yield/plot_yield c6/plot_effects
-GameCore::Player::Heroes	xp2/GameCore/Player/Heroes	Player_Heroes.h:68	c6/heroes c6/turn
-GameCore::Player::Improvements	xp2/GameCore/Player/Improvements	Player_Improvements.h:36	c6/builder/builder c6/improvement_capture
-GameCore::Player::IncursionData	xp2/GameCore/Player/IncursionData	Player_Diplomacy.h:150	c6/diplomacy/actions
-GameCore::Player::InitializationParameters		Player_Instance.h:129	c6/plot_yield/player
-GameCore::Player::Instance	xp2/GameCore/Player/Instance	Player_Instance.h:182	c6/plot_yield/player c6/player_effects/player_bonuses c6/player_effects/player_grants c6/player_effects/player_effects c6/initialization/discovery c6/production_commands/production_commands c6/score/score c6/turn c6/elimination/elimination c6/harvest/harvest c6/improvement_entry c6/requirements/player c6/victory/team_victory c6/unit_pillage/unit_pillage c6/diplomacy/diplomacy c6/initialization/initialization c6/initialization/player_events c6/plot_yield/plot_yield c6/requirements/relation c6/spy_operations c6/initialization/starting_grants c6/unit_activation c6/wonders/wonders
-GameCore::Player::Manager	xp2/GameCore/Player/Manager	Player_Manager.h:39	c6/plot_yield/player c6/initialization/initialization c6/components/game_components c6/autoplay c6/elimination/elimination c6/plot_yield/plot_yield c6/cleanup_orders/cleanup_orders c6/contact/contact c6/diplomacy/diplomacy c6/turn
-GameCore::Player::MissionHistoryRecord	xp2/GameCore/Player/MissionHistoryRecord	Player_Espionage.h:132	c6/spy_operations
-GameCore::Player::NameManager	xp2/GameCore/Player/NameManager	Player_NameManager.h:31	c6/initialization/player_names c6/initialization/starting_grants
-GameCore::Player::PlayerDiploInitParameters		Player_Diplomacy.h:291	c6/diplomacy/state
-GameCore::Player::Processor		Player_Processor.h:34	c6/turn c6/blocking c6/turn_stream c6/autoplay c6/initialization/initialization c6/unit_activation
-GameCore::Player::PromiseData	xp2/GameCore/Player/PromiseData	Player_Diplomacy.h:129	c6/diplomacy/actions
-GameCore::Player::Religion	xp2/GameCore/Player/Religion	Player_Religion.h:86	c6/religion/religion c6/religious_actions/religious_actions c6/religion/found_religion c6/turn c6/ranged_operations/ranged_operations c6/relics/relics c6/religion_effects/religion_effects c6/city_yield c6/initialization/discovery c6/improvement_entry c6/score/score
-GameCore::Player::Resources	xp2/GameCore/Player/Resources	Player_Resources.h:69	c6/stockpile c6/luxury c6/initialization/player_events c6/builder/builder c6/power c6/deals/deals c6/resource_reveal/resource_reveal c6/plot_yield/plot_yield c6/purchase c6/unit_pillage/unit_pillage c6/harvest/harvest c6/monopolies/monopolies c6/wonders/wonders
-GameCore::Player::StartingValues		Player_Instance.h:114	c6/plot_yield/player c6/initialization/initialization
-GameCore::Player::Stats	xp2/GameCore/Player/Stats	Player_Stats.h:37	c6/stats/stats c6/score/score c6/religion/religion c6/production c6/initialization/starting_grants c6/tourism/tourism c6/builder/builder c6/plot_yield/plot_yield c6/research/research_init
-GameCore::Player::Techs	xp2/GameCore/Player/Techs	Player_Techs.h:49	c6/research/research c6/research/research_init c6/initialization/player_events c6/diplomacy/relations c6/initialization/starting_grants
-GameCore::Player::Trade	xp2/GameCore/Player/Trade	Player_Trade.h:35	c6/trade/trade c6/trade/trade_paths c6/score/score c6/builder/builder_operations c6/contact/contact
-GameCore::Player::Treasury	xp2/GameCore/Player/Treasury	Player_Treasury.h:34	c6/treasury c6/purchase c6/improvement_entry
-GameCore::Player::TurnManager	xp2/GameCore/Player/TurnManager	Player_TurnManager.h:25	c6/turn c6/city_transfer/city_transfer
-GameCore::Quests::Manager	xp2/GameCore/Quests/Manager	Quests_Manager.h:50	c6/quests/quests c6/turn c6/components/world_turn
-GameCore::Reporting::Notification::Instance	xp2/GameCore/Reporting/Notification/Instance	Notification_Instance.h:53	c6/blocking c6/unit_activation c6/decision_expiry
-GameCore::Reporting::Notification::PlayerDefeated	xp2/GameCore/Reporting/Notification/PlayerDefeated	Notification_PlayerDefeated.h:25	c6/blocking c6/decision_expiry
-GameCore::Rules::Diplomacy::Instance	xp2/GameCore/Rules/Diplomacy/Instance	Rules_Diplomacy.h:35	c6/diplomacy/relations c6/contact/contact
-GameCore::Rules::Districts::Shared::Instance	xp2/GameCore/Rules/Districts/Shared/Instance	Rules_Districts_Shared.h:23	c6/requirements/city c6/district_placement c6/plot_yield/plot_yield
-GameCore::Rules::Manager	xp2/GameCore/Rules/Manager	Rules_Manager.h:36	c6/components/game_components c6/initialization/game_stream
-GameCore::Rules::Movement::Instance	xp2/GameCore/Rules/Movement/Instance	Rules_Movement.h:37	c6/movement/movement c6/found_city/placement_rules c6/improvement_capture c6/rebase c6/relocation_commands/relocation_commands c6/unit_upgrade/unit_upgrade
-GameCore::Rules::Placement::ExpelOptions	xp2/GameCore/Rules/Placement/ExpelOptions	Rules_Placement.h:45	c6/found_city/placement_rules
-GameCore::Rules::Placement::Instance	xp2/GameCore/Rules/Placement/Instance	Rules_Placement.h:76	c6/found_city/placement_rules c6/initialization/game_stream c6/improvement_capture
-GameCore::SharedParameters::SingleUnit	xp2/GameCore/SharedParameters/SingleUnit	SharedParameters.h:183	c6/formation_commands/formation_commands c6/unit_commands/unit_commands
-GameCore::Trade::Graph	xp2/GameCore/Trade/Graph	Trade_Graph.h:209	c6/trade/trade c6/trade/trade_paths
-GameCore::Trade::Manager	xp2/GameCore/Trade/Manager	Trade_Manager.h:73	c6/trade/trade c6/trade/trade_paths c6/turn c6/components/world_turn c6/builder/builder_operations c6/influence/envoy_orders c6/monopolies/monopolies c6/diplomacy/relations
-GameCore::Unit::Archaeology	xp2/GameCore/Unit/Archaeology	Unit_Archaeology.h:35	c6/components/archaeology c6/training c6/initialization/starting_grants
-GameCore::Unit::CManager	xp2/GameCore/Unit/CManager	Unit_CManager.h:21	c6/deploy_operations/deploy_operations c6/initialization/discovery c6/unit_lifetime/unit_lifetime
-GameCore::Unit::Commands::Upgrade	xp2/GameCore/Unit/Commands/Upgrade	Unit_Commands_Upgrade.h:26	c6/unit_commands/unit_commands c6/unit_upgrade/unit_upgrade
-GameCore::Unit::Espionage	xp2/GameCore/Unit/Espionage	Unit_Espionage.h:59	c6/spy_operations c6/teleport_operations/teleport_operations
-GameCore::Unit::Experience	xp2/GameCore/Unit/Experience	Unit_Experience.h:32	c6/espionage c6/unit_activation c6/unit_commands/unit_commands c6/unit_progression/unit_progression c6/unit_upgrade/unit_upgrade c6/training c6/village/village
-GameCore::Unit::HealthModifiers	xp2/GameCore/Unit/HealthModifiers	Unit_Instance.h:271	c6/healing
-GameCore::Unit::HealthReligionModifiers	xp2/GameCore/Unit/HealthReligionModifiers	Unit_Instance.h:309	c6/healing
-GameCore::Unit::IInstance	xp2/GameCore/Unit/IInstance	Unit_IInstance.h:56	c6/unit_state/unit_state c6/initialization/starting_grants c6/unit_lifetime/unit_lifetime c6/clan_actions c6/rebase c6/tribe_lifecycle
-GameCore::Unit::Instance	xp2/GameCore/Unit/Instance	Unit_Instance.h:515	c6/movement/movement c6/unit_state/unit_state c6/skip_turn/skip_turn c6/initialization/starting_grants c6/ranged_operations/ranged_operations c6/movement/unit_modifiers c6/unit_sight/unit_sight c6/unit_upgrade/unit_upgrade c6/combat c6/fortify/fortify c6/melee_operations/melee_operations c6/unit_activation c6/healing c6/unit_lifetime/unit_lifetime c6/builder/builder c6/culture_operations/culture_operations c6/formation_commands/formation_commands c6/great_people/great_grants c6/stats/stats c6/turn c6/dismissal_commands/dismissal_commands c6/tribe_lifecycle c6/unit_operations/unit_operations c6/unit_progression/unit_progression c6/victory/victory c6/ranged_operations/air_operations c6/components/archaeology c6/clan_actions c6/initialization/discovery c6/espionage c6/improvement_entry c6/movement_operations/movement_operations c6/rebase c6/religious_actions/religious_actions c6/training
-GameCore::Unit::Manager	xp2/GameCore/Unit/Manager	Unit_Manager.h:64	c6/unit_lifetime/unit_lifetime c6/initialization/starting_grants c6/movement/movement c6/rebase c6/combat c6/turn c6/movement/movement_effects c6/movement_operations/movement_operations c6/production_modifiers/production_modifiers c6/unit_owner/unit_owner
-GameCore::Unit::MovementModifiers	xp2/GameCore/Unit/MovementModifiers	Unit_Instance.h:347	c6/movement/unit_modifiers c6/relocation_commands/relocation_commands c6/movement/movement
-GameCore::Unit::Operations::AirAttack	xp2/GameCore/Unit/Operations/AirAttack	Unit_Operations_AirAttack.h:21	c6/ranged_operations/air_operations
-GameCore::Unit::Operations::Alert	xp2/GameCore/Unit/Operations/Alert	Unit_Operations_Alert.h:21	c6/rest_repair/rest_repair c6/unit_activation c6/unit_operations/unit_operations
-GameCore::Unit::Operations::BaseHandler	xp2/GameCore/Unit/Operations/BaseHandler	Unit_Operations_BaseHandler.h:63	c6/skip_turn/skip_turn c6/unit_operations/unit_operations c6/unit_operations/unit_operation_stream c6/unit_activation
-GameCore::Unit::Operations::BuildRoute::ClassParameters	xp2/GameCore/Unit/Operations/BuildRoute	Unit_Operations_BuildRoute.h:27	c6/builder/builder_operations c6/unit_operations/unit_operation_stream
-GameCore::Unit::Operations::Fortify	xp2/GameCore/Unit/Operations/Fortify	Unit_Operations_Fortify.h:21	c6/fortify/fortify c6/rest_repair/rest_repair c6/unit_operations/unit_operations
-GameCore::Unit::Operations::FoundCity	xp2/GameCore/Unit/Operations/FoundCity	Unit_Operations_FoundCity.h:21	c6/found_city/found_city c6/unit_operations/unit_operations
-GameCore::Unit::Operations::FoundReligion	xp2/GameCore/Unit/Operations/FoundReligion	Unit_Operations_FoundReligion.h:22	c6/religion/found_religion c6/unit_operations/unit_operations
-GameCore::Unit::Operations::HarvestResource	xp2/GameCore/Unit/Operations/HarvestResource	Unit_Operations_HarvestResource.h:25	c6/harvest/harvest c6/unit_operations/unit_operations
-GameCore::Unit::Operations::Heal	xp2/GameCore/Unit/Operations/Heal	Unit_Operations_Heal.h:21	c6/rest_repair/rest_repair c6/unit_activation c6/unit_operations/unit_operations
-GameCore::Unit::Operations::MakeTradeRoute	xp2/GameCore/Unit/Operations/MakeTradeRoute	Unit_Operations_MakeTradeRoute.h:22	c6/trade_operations/trade_operations c6/trade/trade
-GameCore::Unit::Operations::MakeTradeRoute::ClassParameters	xp2/GameCore/Unit/Operations/MakeTradeRoute	Unit_Operations_MakeTradeRoute.h:28	c6/trade_operations/trade_operations c6/unit_operations/unit_operation_stream
-GameCore::Unit::Operations::Manager	xp2/GameCore/Unit/Operations/Manager	Unit_Operations_Manager.h:44	c6/skip_turn/skip_turn c6/unit_operations/unit_operations c6/turn c6/unit_activation
-GameCore::Unit::Operations::MoveTo	xp2/GameCore/Unit/Operations/MoveTo	Unit_Operations_MoveTo.h:21	c6/skip_turn/skip_turn c6/unit_operations/unit_operations c6/movement_operations/movement_operations
-GameCore::Unit::Operations::Pillage	xp2/GameCore/Unit/Operations/Pillage	Unit_Operations_Pillage.h:21	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
-GameCore::Unit::Operations::Pillage::ClassParameters	xp2/GameCore/Unit/Operations/Pillage	Unit_Operations_Pillage.h:27	c6/unit_operations/unit_operation_stream c6/unit_operations/unit_operations
-GameCore::Unit::Operations::PillageRoute	xp2/GameCore/Unit/Operations/PillageRoute	Unit_Operations_PillageRoute.h:21	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
-GameCore::Unit::Operations::RemoveHeresy	xp2/GameCore/Unit/Operations/RemoveHeresy	Unit_Operations_RemoveHeresy.h:22	c6/religious_units/religious_units c6/unit_operations/unit_operations
-GameCore::Unit::Operations::Repair	xp2/GameCore/Unit/Operations/Repair	Unit_Operations_Repair.h:21	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
-GameCore::Unit::Operations::Repair::ClassParameters	xp2/GameCore/Unit/Operations/Repair	Unit_Operations_Repair.h:27	c6/unit_operations/unit_operation_stream c6/unit_operations/unit_operations
-GameCore::Unit::Operations::RepairRoute	xp2/GameCore/Unit/Operations/RepairRoute	Unit_Operations_RepairRoute.h:21	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
-GameCore::Unit::Operations::RestRepair	xp2/GameCore/Unit/Operations/RestRepair	Unit_Operations_RestRepair.h:21	c6/rest_repair/rest_repair c6/unit_activation c6/unit_operations/unit_operations
-GameCore::Unit::Operations::SkipTurn	xp2/GameCore/Unit/Operations/SkipTurn	Unit_Operations_SkipTurn.h:21	c6/skip_turn/skip_turn c6/unit_operations/unit_operations
-GameCore::Unit::Operations::Sleep	xp2/GameCore/Unit/Operations/Sleep	Unit_Operations_Sleep.h:21	c6/rest_repair/rest_repair c6/unit_operations/unit_operations
-GameCore::Unit::Operations::SpreadReligion	xp2/GameCore/Unit/Operations/SpreadReligion	Unit_Operations_SpreadReligion.h:22	c6/religious_units/religious_units c6/unit_operations/unit_operations
-GameCore::Unit::Operations::Upgrade	xp2/GameCore/Unit/Operations/Upgrade	Unit_Operations_Upgrade.h:21	c6/unit_upgrade/unit_upgrade c6/unit_operations/unit_operations
-GameCore::Unit::Operations::XP2::BuildImprovement	xp2/GameCore/Unit/Operations/XP2/BuildImprovement	XP2_Unit_Operations_BuildImprovement.h:23	c6/builder/builder c6/unit_operations/unit_operations
-GameCore::Unit::Operations::XP2::BuildImprovement::ClassParameters	xp2/GameCore/Unit/Operations/XP2/BuildImprovement	XP2_Unit_Operations_BuildImprovement.h:29	c6/unit_operations/unit_operation_stream c6/unit_operations/unit_operations
-GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::ClassParameters	xp2/GameCore/Unit/Operations/XP2/BuildImprovementAdjacent	XP2_Unit_Operations_BuildImprovementAdjacent.h:29	c6/builder/builder_operations c6/unit_operations/unit_operation_stream
-GameCore::Unit::Operations::XP2::Pillage	xp2/GameCore/Unit/Operations/XP2/Pillage	XP2_Unit_Operations_Pillage.h:23	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
-GameCore::Unit::Operations::XP2::RemoveFeature	xp2/GameCore/Unit/Operations/XP2/RemoveFeature	XP2_Unit_Operations_RemoveFeature.h:23	c6/harvest/harvest c6/unit_operations/unit_operations
-GameCore::Unit::Operations::XP2::Repair	xp2/GameCore/Unit/Operations/XP2/Repair	XP2_Unit_Operations_Repair.h:23	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
-GameCore::Unit::Operations::XP2::SpreadReligion	xp2/GameCore/Unit/Operations/XP2/SpreadReligion	XP2_Unit_Operations_SpreadReligion.h:23	c6/religious_units/religious_units c6/unit_operations/unit_operations
-GameCore::Unit::Placement		Unit_Placement.h:29	c6/movement/movement c6/initialization/starting_grants c6/skip_turn/skip_turn c6/contact/contact c6/found_city/found_city c6/rebase c6/relocation_commands/relocation_commands c6/teleport_operations/teleport_operations
-GameCore::Unit::Religion	xp2/GameCore/Unit/Religion	Unit_Religion.h:46	c6/religious_units/religious_units c6/coastal_raid/coastal_raid
-GameCore::Unit::Trade	xp2/GameCore/Unit/Trade	Unit_Trade.h:31	c6/trade/trade
-GameCore::Unit::Upgrade::Manager	xp2/GameCore/Unit/Upgrade/Manager	Unit_Upgrade_Manager.h:27	c6/unit_upgrade/unit_upgrade c6/village/village
-GameCore::XP2::Game::Instance	xp2/GameCore/XP2/Game/Instance	Target_Game_Instance.h:19	c6/components/game_components c6/initialization/game_instance c6/initialization/initialization c6/turn c6/unit_operations/unit_operations
-GameEffects::ArgumentDefinition	xp2/GameEffects/ArgumentDefinition	GameEffects_Interfaces.h:78	c6/modifiers/modifier_system
-GameEffects::ArgumentProcessor	xp2/GameEffects/ArgumentProcessor	GameEffects_ArgumentProcessing.h:38	c6/modifiers/modifier_arguments c6/city_transfer/building_overrides c6/monopolies/monopolies
-GameEffects::AttachModifierResult	xp2/GameEffects/AttachModifierResult	GameEffects_ModifierSystem.h:108	c6/modifiers/modifier_system
-GameEffects::Collections::CityPlotYields	xp2/GameEffects/Collections/CityPlotYields	GameEffects_Collections_CityPlotYields.h:19	c6/found_city/found_city
-GameEffects::Collections::PlayerPlotYields	xp2/GameEffects/Collections/PlayerPlotYields	GameEffects_Collections_PlayerPlotYields.h:19	c6/found_city/found_city
-GameEffects::Collections::SinglePlotYields	xp2/GameEffects/Collections/SinglePlotYields	GameEffects_Collections_SinglePlotYields.h:19	c6/found_city/found_city
-GameEffects::Collections::UnitNearestOwnerCity	xp2/GameEffects/Collections/UnitNearestOwnerCity	GameEffects_Collections_UnitNearestOwnerCity.h:17	c6/modifiers/collections/roster c6/village/village
-GameEffects::CombatProposals	xp2/GameEffects/CombatProposals	GameEffects_CombatProposals.h:20	c6/combat
-GameEffects::Effects::AddFavor	xp2/GameEffects/Effects/AddFavor	GameEffects_Effects_AddFavor.h:18	c6/congress/congress
-GameEffects::Effects::AdjustBorderExpansion	xp2/GameEffects/Effects/AdjustBorderExpansion	GameEffects_Effects_AdjustBorderExpansion.h:18	c6/found_city/found_city
-GameEffects::Effects::AdjustCanFaithPurchaseDistricts	xp2/GameEffects/Effects/AdjustCanFaithPurchaseDistricts	GameEffects_Effects_AdjustCanFaithPurchaseDistricts.h:18	c6/purchase
-GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor	xp2/GameEffects/Effects/AdjustChangeResourcePowerProvidedGovernor	GameEffects_Effects_AdjustChangeResourcePowerProvidedGovernor.h:18	c6/power
-GameEffects::Effects::AdjustCityCanPurchaseDistricts	xp2/GameEffects/Effects/AdjustCityCanPurchaseDistricts	GameEffects_Effects_AdjustCityCanPurchaseDistricts.h:18	c6/purchase
-GameEffects::Effects::AdjustCityReligionOnCapture	xp2/GameEffects/Effects/AdjustCityReligionOnCapture	GameEffects_Effects_AdjustCityReligionOnCapture.h:18	c6/found_city/found_city
-GameEffects::Effects::AdjustDisableSettling	xp2/GameEffects/Effects/AdjustDisableSettling	GameEffects_Effects_AdjustDisableSettling.h:18	c6/found_city/found_city
-GameEffects::Effects::AdjustExtraHealGovernor	xp2/GameEffects/Effects/AdjustExtraHealGovernor	GameEffects_Effects_AdjustExtraHealGovernor.h:18	c6/healing
-GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor	xp2/GameEffects/Effects/AdjustFeatureNoImprovementAppealGovernor	GameEffects_Effects_AdjustFeatureNoImprovementAppealGovernor.h:18	c6/appeal
-GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor	xp2/GameEffects/Effects/AdjustGovernmentSlotTypeGrantFavor	GameEffects_Effects_AdjustGovernmentSlotTypeGrantFavor.h:18	c6/congress/congress
-GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis	xp2/GameEffects/Effects/AdjustPlayerAllAlliancesProvideSharedVis	GameEffects_Effects_AdjustPlayerAlliancesSharedVis.h:17	c6/visibility/sight_sharing
-GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier	xp2/GameEffects/Effects/AdjustPlayerAllianceFavorMultiplier	GameEffects_Effects_AdjustPlayerAllianceFavorMultiplier.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerBidCostModifier	xp2/GameEffects/Effects/AdjustPlayerBidCostModifier	GameEffects_Effects_AdjustPlayerBidCostModifier.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerBuildingFavor	xp2/GameEffects/Effects/AdjustPlayerBuildingFavor	GameEffects_Effects_AdjustPlayerBuildingFavor.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerDiplomaticVP	xp2/GameEffects/Effects/AdjustPlayerDiplomaticVP	GameEffects_Effects_AdjustPlayerDiplomaticVP.h:20	c6/congress/congress
-GameEffects::Effects::AdjustPlayerEmergencyFavorModifier	xp2/GameEffects/Effects/AdjustPlayerEmergencyFavorModifier	GameEffects_Effects_AdjustPlayerEmergencyFavorModifier.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerExtraFavorPerTurn	xp2/GameEffects/Effects/AdjustPlayerExtraFavorPerTurn	GameEffects_Effects_AdjustPlayerExtraFavorPerTurn.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution	xp2/GameEffects/Effects/AdjustPlayerFavorRefundForSuccessfulResolution	GameEffects_Effects_AdjustPlayerFavorRefundForSuccessfulResolution.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerPolicyFavor	xp2/GameEffects/Effects/AdjustPlayerPolicyFavor	GameEffects_Effects_AdjustPlayerPolicyFavor.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType	xp2/GameEffects/Effects/AdjustPlayerSendInfluenceTokenFavorByBonusType	GameEffects_Effects_AdjustPlayerSendInfluenceTokenFavorByBonusType.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType	xp2/GameEffects/Effects/AdjustPlayerSendTradeRouteFavorByBonusType	GameEffects_Effects_AdjustPlayerSendTradeRouteFavorByBonusType.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType	xp2/GameEffects/Effects/AdjustPlayerSuzerainFavorByBonusType	GameEffects_Effects_AdjustPlayerSuzerainFavorByBonusType.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier	xp2/GameEffects/Effects/AdjustPlayerSuzerainFavorMultiplier	GameEffects_Effects_AdjustPlayerSuzerainFavorMultiplier.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerTourismFavor	xp2/GameEffects/Effects/AdjustPlayerTourismFavor	GameEffects_Effects_AdjustPlayerTourismFavor.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier	xp2/GameEffects/Effects/AdjustPlayerTradeRouteByBonusTypeModifier	GameEffects_Effects_AdjustPlayerTradeRouteByBonusTypeModifier.h:17	c6/congress/congress
-GameEffects::Effects::AdjustPlotYield	xp2/GameEffects/Effects/AdjustPlotYield	GameEffects_Effects_AdjustPlotYield.h:18	c6/found_city/found_city
-GameEffects::Effects::AdjustUnitFlankingBonusModifier	xp2/GameEffects/Effects/AdjustUnitFlankingBonusModifier	GameEffects_Effects_AdjustUnitFlankingBonusModifier.h:18	c6/combat
-GameEffects::Effects::AdjustUnitHeal	xp2/GameEffects/Effects/AdjustUnitHeal	GameEffects_Effects_AdjustUnitHeal.h:18	c6/healing c6/village/village
-GameEffects::Effects::AdjustUnitSupportBonusModifier	xp2/GameEffects/Effects/AdjustUnitSupportBonusModifier	GameEffects_Effects_AdjustUnitSupportBonusModifier.h:18	c6/combat
-GameEffects::Effects::AllianceGrantSharedVis	xp2/GameEffects/Effects/AllianceGrantSharedVis	GameEffects_Effects_AllianceGrantSharedVis.h:16	c6/visibility/sight_sharing
-GameEffects::Effects::GrantPlot	xp2/GameEffects/Effects/GrantPlot	GameEffects_Effects_GrantPlot.h:18	c6/found_city/found_city
-GameEffects::Effects::NoCultureBorderExpansion	xp2/GameEffects/Effects/NoCultureBorderExpansion	GameEffects_Effects_NoCultureBorderExpansion.h:18	c6/found_city/found_city
-GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType	xp2/GameEffects/Effects/PlayerSendOutGoldToEmergenciesOfType	GameEffects_Effects_PlayerSendGoldToEmergenciesOfType.h:19	c6/congress/congress
-GameEffects::Effects::TooltippedTrackedValue	xp2/GameEffects/Effects/TooltippedTrackedValue	GameEffects_Effects_TooltippedTrackedValue.h:16	c6/congress/congress
-GameEffects::Factories::DynamicModifierFactory	xp2/GameEffects/Factories/DynamicModifierFactory	GameEffects_Factories_DynamicModifierFactory.h:19	c6/modifiers/modifier_system
-GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >	xp2/GameEffects/FactoryRepository	GameEffects_FactoryRepository.h:18	c6/modifiers/modifier_system
-GameEffects::GameEventHandler		GameEffects_GameEventHandler.h:19	c6/modifiers/events/gameplay_events c6/modifiers/game_effect_events c6/governors/governors c6/quests/quests c6/village/village
-GameEffects::ModifierFlags		GameEffects_SimpleModifierDefinition.h:14	c6/modifiers/modifier_system
-GameEffects::ModifierLibrary	xp2/GameEffects/ModifierLibrary	GameEffects_ModifierLibrary.h:18	c6/modifiers/modifier_system
-GameEffects::ModifierSystem	xp2/GameEffects/ModifierSystem	GameEffects_ModifierSystem.h:27	c6/modifiers/modifier_system c6/modifiers/modifiers
-GameEffects::Objects::ModifierObject	xp2/GameEffects/Objects/ModifierObject	GameEffects_Objects_ModifierObject.h:19	c6/modifiers/modifiers c6/requirements/requirement_system
-GameEffects::Objects::PlotYields	xp2/GameEffects/Objects/PlotYields	GameEffects_Objects_PlotYields.h:20	c6/found_city/found_city
-GameEffects::Objects::ProposedCombat	xp2/GameEffects/Objects/ProposedCombat	GameEffects_Objects_ProposedCombat.h:20	c6/combat
-GameEffects::ProposedCombat	xp2/GameEffects/ProposedCombat	GameEffects_CombatProposals.h:63	c6/combat c6/religion/combat_strength c6/healing
-GameEffects::Requirements::SimpleRequirement	xp2/GameEffects/Requirements/SimpleRequirement	GameEffects_Requirements_SimpleRequirement.h:21	c6/requirements/requirements c6/requirements/plot_unit
-GameEffects::SimpleModifierDefinition	xp2/GameEffects/SimpleModifierDefinition	GameEffects_SimpleModifierDefinition.h:25	c6/modifiers/modifiers c6/modifiers/modifier_system
-GameEffects::SimpleRequirementDefinition	xp2/GameEffects/SimpleRequirementDefinition	GameEffects_SimpleRequirementDefinition.h:15	c6/requirements/requirements c6/requirements/requirement_system
-GameEffects::SimpleRequirementSetDefinition	xp2/GameEffects/SimpleRequirementSetDefinition	GameEffects_SimpleRequirementSetDefinition.h:15	c6/requirements/requirement_system
-GameEffects::Validation	xp2/GameEffects/Validation	GameEffects_Validation.h:27	c6/unit_lifetime/unit_lifetime
+owner	module	target	dwarf	implementation_modules
+GameCore::Barbarian::ClansManager	c6/npc	c6::Clans	BarbarianClans_Manager.h:57	c6/tribe_conversion c6/clan_entry c6/npc c6/initialization/discovery c6/clan_actions c6/tribe_lifecycle
+GameCore::Cache::City::Manager	GameCore/Cache/City/Manager	GameCore::Cache::City::Manager	Cache_City_Manager.h:27	c6/city_command_requests/city_command_requests c6/city_operation_requests
+GameCore::City::Buildings	c6/production	c6::CityBuildings	City_Buildings.h:115	c6/production c6/relics/relics c6/city_yield c6/tourism/tourism c6/city_transfer/building_overrides c6/city_transfer/city_transfer c6/great_people/great_activation c6/requirements/city c6/deals/deal_terms c6/disaster_damage/disaster_damage c6/pillage c6/plot_yield/plot_yield c6/spy_operations c6/treasury
+GameCore::City::CManager	c6/map/instance	c6::map::CityManager	City_CManager.h:27	c6/found_city/city_state c6/map/instance c6/district_placement c6/training c6/growth_effects/growth_effects c6/plot_yield/plot_views c6/teleport_operations/teleport_operations
+GameCore::City::Commands::Purchase	GameCore/City/Commands/Purchase	GameCore::City::Commands::Purchase	City_Commands_Purchase.h:28	c6/purchase
+GameCore::City::Commands::XP1::Destroy	c6/city_transfer/city_transfer	c6::city_transfer::Destroy	XP1_City_Commands_Destroy.h:23	c6/city_transfer/city_transfer c6/city_commands
+GameCore::City::Commands::XP1::Purchase	GameCore/City/Commands/XP1/Purchase	GameCore::City::Commands::XP1::Purchase	XP1_City_Commands_Purchase.h:29	c6/purchase c6/city_command_requests/city_command_requests
+GameCore::City::Commands::XP2::Purchase	GameCore/City/Commands/XP2/Purchase	GameCore::City::Commands::XP2::Purchase	XP2_City_Commands_Purchase.h:29	c6/purchase c6/city_commands
+GameCore::City::Culture	c6/city_turn	c6::CityCulture	City_Culture.h:71	c6/city_turn c6/tourism/tourism c6/found_city/found_city c6/great_people/great_activation c6/city_commands c6/identity/identity
+GameCore::City::Gold	c6/treasury	c6::CityGold	City_Gold.h:34	c6/purchase c6/treasury c6/city_yield
+GameCore::City::Growth	c6/growth	c6::CityGrowth	City_Growth.h:39	c6/growth c6/appeal c6/found_city/found_city c6/plot_yield/plot_yield
+GameCore::City::Manager	GameCore/City/Manager	GameCore::City::Manager	City_Manager.h:25	c6/city_transfer/city_transfer c6/district_instance c6/district_placement c6/found_city/found_city c6/production c6/ranged_operations/ranged_operations c6/training c6/turn
+GameCore::City::Operations::Build::ClassParameters	c6/production	c6::BuildParameters	City_Operations_Build.h:29	c6/production c6/city_operation_requests c6/production_stream
+GameCore::Context::Globals	GameCore/Context/Globals	GameCore::Context::Globals	Context_Globals.h:53	c6/builder/builder c6/cleanup_orders/cleanup_orders c6/culture_operations/culture_operations c6/dismissal_commands/dismissal_commands c6/initialization/player_quests_stream
+GameCore::Definition::CivicCollectionBuilder	GameCore/Definition/CivicCollectionBuilder	GameCore::Definition::CivicCollectionBuilder	Definition_Civic.h:147	c6/research/research_catalog
+GameCore::Definition::CivicPrereqCollectionBuilder	GameCore/Definition/CivicPrereqCollectionBuilder	GameCore::Definition::CivicPrereqCollectionBuilder	Definition_CivicPrereq.h:64	c6/research/research_catalog
+GameCore::Definition::CivicRandomCostCollectionBuilder	GameCore/Definition/CivicRandomCostCollectionBuilder	GameCore::Definition::CivicRandomCostCollectionBuilder	Definition_CivicRandomCost.h:60	c6/research/research_catalog
+GameCore::Definition::Civic_XP2CollectionBuilder	GameCore/Definition/Civic_XP2CollectionBuilder	GameCore::Definition::Civic_XP2CollectionBuilder	Definition_Civic_XP2.h:66	c6/research/research_catalog
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>	GameCore/Definition/specializations/DefinitionCollectionWithTypeIndex	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/victory/victory
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>	GameCore/Definition/specializations/DefinitionCollectionWithTypeIndex	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/victory/victory
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>	GameCore/Definition/specializations/DefinitionCollectionWithTypeIndex	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/plot_yield/player
+GameCore::Definition::District	GameCore/Definition/district	GameCore::Definition::District	Definition_District.h:26	c6/appeal c6/spy_operations
+GameCore::Definition::Feature_UnitMovement	GameCore/Definition/Feature_UnitMovement	GameCore::Definition::Feature_UnitMovement	Definition_Feature_UnitMovement.h:25	c6/deploy_operations/deploy_operations
+GameCore::Definition::Improvement	GameCore/Definition/improvement	GameCore::Definition::Improvement	Definition_Improvement.h:26	c6/improvement_entry c6/growth c6/appeal c6/builder/builder_operations c6/improvement_capture
+GameCore::Definition::TechnologyCollectionBuilder	GameCore/Definition/TechnologyCollectionBuilder	GameCore::Definition::TechnologyCollectionBuilder	Definition_Technology.h:155	c6/research/research_catalog
+GameCore::Definition::TechnologyPrereqCollectionBuilder	GameCore/Definition/TechnologyPrereqCollectionBuilder	GameCore::Definition::TechnologyPrereqCollectionBuilder	Definition_TechnologyPrereq.h:64	c6/research/research_catalog
+GameCore::Definition::TechnologyRandomCostCollectionBuilder	GameCore/Definition/TechnologyRandomCostCollectionBuilder	GameCore::Definition::TechnologyRandomCostCollectionBuilder	Definition_TechnologyRandomCost.h:60	c6/research/research_catalog
+GameCore::Definition::Technology_XP2CollectionBuilder	GameCore/Definition/Technology_XP2CollectionBuilder	GameCore::Definition::Technology_XP2CollectionBuilder	Definition_Technology_XP2.h:66	c6/research/research_catalog
+GameCore::Definition::Unit	GameCore/Definition/unit	GameCore::Definition::Unit	Definition_Unit.h:26	c6/apostle_operations/apostle_operations c6/movement/movement c6/deploy_operations/deploy_operations c6/dismissal_commands/dismissal_commands c6/improvement_entry c6/teleport_operations/teleport_operations c6/unit_progression/unit_progression
+GameCore::Definition::Utility			Definition_Converter.h:23	c6/influence/envoy_orders c6/diplomacy/state c6/growth_effects/growth_effects c6/harvest/harvest c6/player_effects/player_effects c6/plot_yield/plot_yield c6/religion_effects/religion_effects c6/tourism/tourism c6/training c6/unit_pillage/unit_pillage c6/unit_progression/unit_progression
+GameCore::Diplomacy::Action::RenewAlliance	c6/diplomacy/messages	c6::diplomacy::RenewAlliance	Diplomacy_Action_RenewAlliance.h:21	c6/diplomacy/messages
+GameCore::Diplomacy::Action::SetAllied	c6/diplomacy/messages	c6::diplomacy::MakeAlliance	Diplomacy_Action_SetAllied.h:21	c6/diplomacy/messages
+GameCore::Diplomacy::Action::SetDelegation	c6/diplomacy/messages	c6::diplomacy::Delegation	Diplomacy_Action_SetDelegation.h:21	c6/diplomacy/messages
+GameCore::Diplomacy::Action::SetEmbassy	c6/diplomacy/messages	c6::diplomacy::Embassy	Diplomacy_Action_SetEmbassy.h:21	c6/diplomacy/messages
+GameCore::Diplomacy::Action::SetFriend	c6/diplomacy/messages	c6::diplomacy::DeclareFriend	Diplomacy_Action_SetFriend.h:21	c6/diplomacy/messages
+GameCore::Diplomacy::Action::SetOpenBorders	c6/diplomacy/messages	c6::diplomacy::OpenBorders	Diplomacy_Action_SetOpenBorders.h:21	c6/diplomacy/messages
+GameCore::Diplomacy::Action::StatementResult	c6/diplomacy/messages	c6::diplomacy::StatementResult	Diplomacy_Action_StatementResult.h:22	c6/diplomacy/messages
+GameCore::Diplomacy::Statement::MakeDeal	c6/deal_messages/deal_messages	c6::deal_messages::MakeDeal	Diplomacy_Statement_MakeDeal.h:25	c6/deal_messages/deal_messages c6/diplomacy/messages c6/blocking c6/diplomacy/diplomacy
+GameCore::District::Instance	GameCore/District/Instance	GameCore::District::Instance	District_Instance.h:81	c6/district_instance c6/city_yield c6/city_combat/city_range_attack c6/great_people/great_people c6/city_turn c6/pillage c6/district_placement c6/tourism/tourism c6/turn c6/growth c6/production c6/improvement_capture c6/unit_lifetime/unit_lifetime c6/wonders/wonders c6/disaster_damage/disaster_damage c6/harvest/harvest c6/ranged_operations/ranged_operations c6/rest_repair/rest_repair c6/training
+GameCore::Formation::Movement	c6/movement/movement	c6::movement::Movement	Formation_Movement.h:93	c6/movement/movement c6/skip_turn/skip_turn
+GameCore::Game::Calendar	GameCore/Game/Calendar	GameCore::Game::Calendar	Game_Calendar.h:27	c6/calendar
+GameCore::Game::GlobalParameters	c6/rules/rules_catalog	GameCore::Game::GlobalParameters	Game_GlobalParameters.h:31	c6/spy_operations c6/policies/policies c6/research/research c6/victory/victory
+GameCore::Game::GreatPeople::TimelineEntry	c6/great_people/great_people	c6::great_people::GreatPeople::TimelineEntry	Game_GreatPeople.h:52	c6/great_people/great_people
+GameCore::HashID			GameCoreTypes.h:100	c6/pillage c6/unit_operations/unit_operations
+GameCore::Map::(anonymous namespace in Lua_IMapRoutes.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>			Map_SparseAttributeTable.h:25	c6/routes/routes
+GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>			Map_SparseAttributeTable.h:25	c6/routes/routes
+GameCore::Map::CityContainer	GameCore/Map/CityContainer	GameCore::Map::CityContainer	Map_CityContainer.h:27	c6/training c6/map/instance c6/teleport_operations/teleport_operations
+GameCore::Map::CityPlots	c6/map/instance	c6::map::CityPlots	Map_CityPlots.h:29	c6/map/instance c6/found_city/found_city c6/city_transfer/city_transfer c6/plot_yield/plot_views c6/growth c6/healing
+GameCore::Map::ComponentIDFixedVector	GameCore/Map/ComponentIDFixedVector	GameCore::Map::ComponentIDFixedVector	GameCore_MapComponentIDVector.h:13	c6/initialization/starting_grants
+GameCore::Map::Feature::Manager	c6/map_turn	c6::map_turn::FeatureManager	XP2_Map_Feature_Manager.h:202	c6/map_turn c6/random_events/random_events c6/terrain/terrain c6/turn c6/climate/climate c6/plot_yield/plot_yield
+GameCore::Map::Plot::CityAttributes	c6/found_city/found_city	c6::found_city::Plot	Plot_CityAttributes.h:51	c6/plot_yield/plot_views c6/found_city/found_city c6/plot_yield/plot_yield c6/movement/movement c6/map/stream c6/growth c6/teleport_operations/teleport_operations c6/wonders/wonders
+GameCore::Map::Plot::Instance	c6/plot_yield/plot_views	c6::plot_views::Instance	Plot_Instance.h:113	c6/plot_yield/plot_views c6/plot_yield/plot_yield c6/terrain/terrain c6/found_city/found_city c6/movement/movement c6/geometry c6/improvement_entry c6/appeal c6/builder/builder c6/teleport_operations/teleport_operations c6/unit_pillage/unit_pillage c6/initialization/discovery c6/map/stream c6/builder/builder_operations c6/clan_actions c6/disaster_damage/disaster_damage c6/growth c6/improvement_capture c6/melee_operations/melee_operations c6/resource_reveal/resource_reveal c6/stats/stats c6/wonders/wonders
+GameCore::Map::Resource::Manager	GameCore/Map/Resource/Manager	GameCore::Map::Resource::Manager	Resource_Manager.h:29	c6/harvest/harvest c6/plot_yield/plot_yield c6/wonders/wonders c6/healing c6/luxury c6/map/instance c6/purchase
+GameCore::Messages::BaseMessage	c6/messages/messages	c6::messages::BaseMessage	Messages_BaseMessage.h:35	c6/message_stream/message_stream c6/messages/messages
+GameCore::Player::Cities	GameCore/Player/Cities	GameCore::Player::Cities	Player_Cities.h:39	c6/plot_yield/player c6/city_transfer/city_transfer c6/production c6/turn c6/requirements/conquest c6/found_city/found_city c6/blocking c6/city_transfer/building_overrides c6/contact/contact c6/requirements/continent c6/elimination/elimination c6/harvest/harvest c6/player_effects/player_bonuses c6/found_city/player_cities_stream c6/relics/relics c6/score/score c6/spy_operations c6/victory/team_victory c6/teleport_operations/teleport_operations
+GameCore::Player::DistrictID	GameCore/Player/DistrictID	GameCore::Player::DistrictID	GameCore_PlayerComponentID.h:302	c6/plot_yield/plot_views
+GameCore::Player::Influence	c6/influence/influence	c6::influence::PlayerInfluence	Player_Influence.h:36	c6/influence/influence c6/influence/envoy_orders c6/dismissal_commands/dismissal_commands
+GameCore::Player::Initializer			Player_Initializer.h:34	c6/found_city/found_city c6/initialization/starting_grants c6/production c6/blocking c6/growth c6/initialization/initialization c6/village/village
+GameCore::Player::Units	GameCore/Player/Units	GameCore::Player::Units	Player_Units.h:76	c6/plot_yield/player c6/production c6/initialization/starting_grants c6/espionage c6/healing c6/found_city/found_city c6/movement/movement c6/unit_activation c6/unit_lifetime/unit_lifetime c6/components/archaeology c6/district_instance c6/melee_operations/melee_operations c6/ranged_operations/ranged_operations c6/religion_effects/religion_effects c6/training c6/turn
+GameCore::Quests::QuestData	GameCore/Quests/QuestData	GameCore::Quests::QuestData	Quests_QuestData.h:28	c6/quests/quests
+GameCore::Reporting::Notification::AcknowledgeEmergency	GameCore/Reporting/Notification/AcknowledgeEmergency	GameCore::Reporting::Notification::AcknowledgeEmergency	Notification_AcknowledgeEmergency.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::ChooseArtifactPlayer	GameCore/Reporting/Notification/ChooseArtifactPlayer	GameCore::Reporting::Notification::ChooseArtifactPlayer	Notification_ChooseArtifactPlayer.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::ChooseBelief	GameCore/Reporting/Notification/ChooseBelief	GameCore::Reporting::Notification::ChooseBelief	Notification_ChooseBelief.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::ChooseDragnetPriority	GameCore/Reporting/Notification/ChooseDragnetPriority	GameCore::Reporting::Notification::ChooseDragnetPriority	Notification_ChooseDragnetPriority.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::ChooseEscapeRoute	GameCore/Reporting/Notification/ChooseEscapeRoute	GameCore::Reporting::Notification::ChooseEscapeRoute	Notification_ChooseEscapeRoute.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::ChoosePantheon	GameCore/Reporting/Notification/ChoosePantheon	GameCore::Reporting::Notification::ChoosePantheon	Notification_ChoosePantheon.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::ChooseReligion	GameCore/Reporting/Notification/ChooseReligion	GameCore::Reporting::Notification::ChooseReligion	Notification_ChooseReligion.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::ClaimGreatPerson	GameCore/Reporting/Notification/ClaimGreatPerson	GameCore::Reporting::Notification::ClaimGreatPerson	Notification_ClaimGreatPerson.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::CommemorationAvailable	c6/quests/quests	c6::quests::CommemorationAvailable	Notification_CommemorationAvailable.h:20	c6/quests/quests c6/blocking
+GameCore::Reporting::Notification::CongressInSession	GameCore/Reporting/Notification/CongressInSession	GameCore::Reporting::Notification::CongressInSession	Notification_CongressInSession.h:26	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::CongressResults	GameCore/Reporting/Notification/CongressResults	GameCore::Reporting::Notification::CongressResults	Notification_CongressResults.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::ConsiderCongress	GameCore/Reporting/Notification/ConsiderCongress	GameCore::Reporting::Notification::ConsiderCongress	Notification_ConsiderCongress.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::ConsiderDisloyalCity	GameCore/Reporting/Notification/ConsiderDisloyalCity	GameCore::Reporting::Notification::ConsiderDisloyalCity	Notification_ConsiderDisloyalCity.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::DiplomacySession	c6/blocking	c6::DiplomacyNotification	Notification_DiplomacySession.h:25	c6/blocking c6/diplomacy/messages
+GameCore::Reporting::Notification::ForeignCityBecameFreeCity	c6/blocking	c6::notification_pools::ForeignCityBecameFreeCity	Notification_ForeignCityBecameFreeCity.h:22	c6/decision_expiry
+GameCore::Reporting::Notification::GiveInfluenceToken	GameCore/Reporting/Notification/GiveInfluenceToken	GameCore::Reporting::Notification::GiveInfluenceToken	Notification_GiveInfluenceToken.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::GovernorAppointment	GameCore/Reporting/Notification/GovernorAppointment	GameCore::Reporting::Notification::GovernorAppointment	Notification_GovernorAppointment.h:20	c6/blocking c6/governors/governors
+GameCore::Reporting::Notification::GovernorIdleNotification	GameCore/Reporting/Notification/GovernorIdleNotification	GameCore::Reporting::Notification::GovernorIdleNotification	Notification_GovernorIdle.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::GovernorOpportunity	GameCore/Reporting/Notification/GovernorOpportunity	GameCore::Reporting::Notification::GovernorOpportunity	Notification_GovernorOpportunity.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::GovernorPromotionNotification	GameCore/Reporting/Notification/GovernorPromotionNotification	GameCore::Reporting::Notification::GovernorPromotionNotification	Notification_GovernorPromotion.h:20	c6/blocking c6/decision_expiry
+GameCore::Reporting::Notification::PromoteUnit	c6/blocking	c6::PromoteUnit	Notification_PromoteUnit.h:22	c6/blocking c6/unit_activation c6/decision_expiry c6/unit_lifetime/unit_lifetime
+GameCore::Rules::Buildings::Shared::Instance			Rules_Buildings_Shared.h:21	c6/city_transfer/building_overrides c6/city_yield
+GameCore::Rules::Cities::Instance			Rules_Cities.h:38	c6/wonders/wonders c6/district_placement c6/production c6/found_city/found_city c6/climate/climate
+GameCore::Rules::Cities::Shared::Instance			Rules_Cities_Shared.h:25	c6/city_transfer/building_overrides c6/city_transfer/city_transfer c6/tourism/tourism c6/wonders/wonders
+GameCore::Rules::Combat::Instance	GameCore/Rules/Combat/Instance	GameCore::Rules::Combat::Instance	Rules_Combat.h:42	c6/combat c6/ranged_operations/ranged_operations c6/city_combat/city_range_attack c6/melee_operations/melee_operations c6/movement/movement c6/unit_pillage/unit_pillage c6/ranged_operations/air_operations c6/city_combat_state c6/coastal_raid/coastal_raid c6/deploy_operations/deploy_operations c6/diplomacy/state c6/espionage c6/unit_lifetime/unit_lifetime
+GameCore::Rules::Combat::Shared::Instance	GameCore/Rules/Combat/Shared/Instance	GameCore::Rules::Combat::Shared::Instance	Rules_Combat_Shared.h:23	c6/combat
+GameCore::Rules::Districts::Instance	c6/components/game_components	c6::components::DistrictRules	Rules_Districts.h:30	c6/requirements/city c6/components/game_components
+GameCore::Rules::Economic::Instance	c6/components/game_components	c6::components::EconomicRules	Rules_Economic.h:41	c6/growth c6/trade/trade c6/components/game_components c6/builder/builder c6/city_yield c6/congress/congress c6/production c6/diplomacy/actions c6/eras/eras c6/great_people/great_people c6/harvest/harvest c6/identity/identity c6/luxury c6/purchase c6/religion/religion c6/score/score c6/initialization/starting_grants
+GameCore::Rules::Economic::Shared::Instance	GameCore/Rules/Economic/Shared/Instance	GameCore::Rules::Economic::Shared::Instance	Rules_Economic_Shared.h:23	c6/city_yield c6/production
+GameCore::Rules::Era::Shared::Instance			Rules_Era_Shared.h:21	c6/great_people/great_people c6/eras/eras c6/melee_operations/melee_operations c6/initialization/player_events
+GameCore::Rules::Improvements::Instance	c6/components/game_components	c6::components::ImprovementRules	Rules_Improvement.h:36	c6/improvement_entry c6/components/game_components c6/improvement_capture
+GameCore::Rules::Players::Instance	c6/elimination/elimination	c6::elimination::PlayerRules	Rules_Player.h:37	c6/elimination/elimination c6/city_transfer/city_transfer c6/cleanup_orders/cleanup_orders c6/found_city/found_city c6/player_effects/player_bonuses c6/terrain/terrain
+GameCore::Rules::Units::Instance	c6/components/game_components	c6::components::UnitRules	Rules_Units.h:36	c6/production c6/initialization/discovery c6/initialization/starting_grants c6/village/village c6/components/game_components c6/healing c6/unit_upgrade/unit_upgrade
+GameCore::Rules::Units::Shared::Instance	GameCore/Rules/Units/Shared/Instance	GameCore::Rules::Units::Shared::Instance	Rules_Units_Shared.h:21	c6/initialization/starting_grants c6/tribe_conversion
+GameCore::Rules::Yields::Instance	c6/components/game_components	c6::components::YieldRules	Rules_Yield.h:35	c6/components/game_components c6/plot_yield/plot_yield
+GameCore::SharedParameters::Instance	GameCore/SharedParameters/shared_parameters	GameCore::SharedParameters::Instance	SharedParameters.h:75	c6/movement_operations/movement_operations c6/unit_commands/unit_commands
+GameCore::SharedParameters::Location0	GameCore/SharedParameters/Location0	GameCore::SharedParameters::Location0	SharedParameters.h:102	c6/movement_operations/movement_operations c6/trade_operations/trade_operations c6/unit_commands/unit_commands
+GameCore::SharedParameters::SingleLocation	c6/unit_operations/unit_operations	c6::unit_operations::SingleLocation	SharedParameters.h:173	c6/unit_commands/unit_commands c6/unit_operations/unit_operations
+GameCore::Trade::Movement	c6/trade/trade_paths	c6::trade::Movement	Trade_Movement.h:29	c6/trade/trade_paths c6/trade/trade
+GameCore::Unit::CInstance	GameCore/Unit/CInstance	GameCore::Unit::CInstance	Unit_CInstance.h:25	c6/skip_turn/skip_turn c6/turn c6/movement/movement c6/unit_state/unit_state c6/fortify/fortify c6/harvest/harvest c6/movement_operations/movement_operations c6/unit_lifetime/unit_lifetime c6/initialization/unit_stream c6/unit_upgrade/unit_upgrade
+GameCore::Unit::CombatModifiers	c6/movement/unit_modifiers	c6::combat::CombatModifiers	Unit_Instance.h:75	c6/movement/unit_modifiers c6/coastal_raid/coastal_raid c6/ranged_operations/ranged_operations c6/combat c6/heroes c6/melee_operations/melee_operations c6/religious_actions/religious_actions c6/turn c6/unit_activation c6/healing c6/unit_pillage/unit_pillage
+GameCore::Unit::Commands::DisperseClan	c6/unit_commands/unit_commands	c6::unit_commands::DisperseClan	Unit_Commands_DisperseClan.h:27	c6/clan_entry c6/unit_commands/unit_commands
+GameCore::Unit::Commands::Promote::ClassParameters	c6/unit_commands/unit_commands	c6::unit_commands::Promote::ClassParameters	Unit_Commands_Promote.h:32	c6/unit_commands/unit_commands
+GameCore::Unit::Commands::RaidClan	c6/unit_commands/unit_commands	c6::unit_commands::RaidClan	Unit_Commands_RaidClan.h:27	c6/clan_entry c6/unit_commands/unit_commands
+GameCore::Unit::Commands::XP2::Upgrade	c6/unit_commands/unit_commands	c6::unit_commands::XP2Upgrade	XP2_Unit_Commands_Upgrade.h:29	c6/unit_commands/unit_commands c6/unit_upgrade/unit_upgrade
+GameCore::Unit::GreatPerson	GameCore/Unit/GreatPerson	GameCore::Unit::GreatPerson	Unit_GreatPerson.h:32	c6/great_people/great_grants c6/great_people/great_activation
+GameCore::Unit::Operations::ProcessingData			Unit_Operations_BaseHandler.h:39	c6/fortify/fortify
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4>	GameCore/Utilities/specializations/Queue	GameCore::Utilities::Queue	Utilities_Queue.h:26	c6/civics/civics
+GameCore::Utilities::Queue<GameCore::TechTypes, 4>	GameCore/Utilities/specializations/Queue	GameCore::Utilities::Queue	Utilities_Queue.h:26	c6/research/research
+GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>	GameCore/Utilities/specializations/Queue	GameCore::Utilities::Queue	Utilities_Queue.h:26	c6/skip_turn/skip_turn c6/spy_operations c6/unit_operations/unit_operations
+GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/research/research_init
+GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/civics/civics c6/research/research_init
+GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/great_people/great_people
+GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/rivers
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/initialization/discovery
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:38	c6/initialization/discovery
+GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/quests/quests
+GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/congress/congress
+GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/research/research c6/research/research_init
+GameCore::Utilities::WeightedVector<int, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/turn c6/components/archaeology
+GameCore::Utilities::WeightedVector<int, 30>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/relics/relics
+GameCore::WorldBuilder::Manager	GameCore/WorldBuilder/Manager	GameCore::WorldBuilder::Manager	WorldBuilder_Manager.h:44	c6/messages/messages
+GameEffects::PlotYieldData	c6/plot_yield/plot_yield	c6::plot_yield::PlotYieldData	GameEffects_PlotYields.h:47	c6/found_city/found_city c6/found_city/found_city_effects c6/plot_yield/plot_yield
+GameEffects::PlotYields	c6/found_city/found_city_effects	c6::found_city::PlotYieldBindings	GameEffects_PlotYields.h:16	c6/found_city/found_city
+GameEffects::Requirements::PlayerDefaultDefeat	c6/victory/victory	c6::victory::PlayerDefaultDefeat	GameEffects_Requirements_PlayerDefaultDefeat.h:18	c6/victory/victory
+GameCore::Barbarian::Instance	c6/npc	c6::BarbarianTribe	BarbarianTribe_Instance.h:43	c6/npc c6/clan_entry c6/tribe_lifecycle c6/initialization/discovery c6/tribe_conversion c6/clan_actions
+GameCore::Barbarian::Instance::ClanPlayerStats	c6/npc	c6::ClanPlayerStats	BarbarianTribe_Instance.h:48	c6/clan_actions c6/npc
+GameCore::Barbarian::Manager	c6/npc	c6::BarbarianManager	BarbarianTribe_Manager.h:102	c6/npc c6/initialization/discovery c6/tribe_lifecycle
+GameCore::Boost::Manager	c6/research/research_init	c6::research::BoostManager	Boost_Manager.h:109	c6/research/research_init c6/civics/civics c6/research/research c6/builder/builder
+GameCore::Cache::Unit::Manager	c6/unit_commands/unit_commands	c6::unit_commands::Cache	Cache_Unit_Manager.h:61	c6/unit_commands/unit_commands c6/unit_operations/unit_operations
+GameCore::City::BuildQueue	c6/production	c6::CityBuildQueue	City_BuildQueue.h:120	c6/production c6/production_stream c6/district_placement c6/wonders/wonders c6/city_transfer/city_transfer c6/city_yield c6/harvest/harvest c6/player_effects/player_grants c6/ai_cities/ai_cities c6/found_city/found_city
+GameCore::City::BuildQueueNode	c6/production	c6::BuildQueueNode	City_BuildQueue.h:50	c6/production c6/production_stream
+GameCore::City::CInstance	GameCore/City/CInstance	GameCore::City::CInstance	City_CInstance.h:25	c6/found_city/city_state
+GameCore::City::Citizens	c6/growth	c6::CityCitizens	City_Citizens.h:31	c6/growth c6/city_commands c6/appeal
+GameCore::City::CityHexspace			City_Utility.h:29	c6/found_city/found_city c6/appeal
+GameCore::City::Combat	c6/city_turn	c6::CityCombat	City_Combat.h:28	c6/city_combat_state c6/city_turn c6/production
+GameCore::City::Commands::BaseHandler	GameCore/City/Commands/BaseHandler	GameCore::City::Commands::BaseHandler	City_Commands_BaseHandler.h:37	c6/city_commands c6/city_command_requests/city_command_requests
+GameCore::City::Commands::Destroy	GameCore/City/Commands/Destroy	GameCore::City::Commands::Destroy	City_Commands_Destroy.h:27	c6/city_transfer/city_transfer c6/city_command_requests/city_command_requests
+GameCore::City::Commands::ManageCitizen	c6/city_commands	c6::ManageCitizen	City_Commands_ManageCitizen.h:27	c6/city_commands c6/city_command_requests/city_command_requests
+GameCore::City::Commands::Manager	c6/city_commands	c6::CityCommandRegistry	City_Commands_Manager.h:36	c6/city_commands c6/city_command_requests/city_command_requests
+GameCore::City::Commands::RangeAttack	c6/city_combat/city_range_attack	c6::RangeAttack	City_Commands_RangeAttack.h:28	c6/city_combat/city_range_attack c6/city_command_requests/city_command_requests c6/city_commands
+GameCore::City::Commands::SetFocus	c6/city_commands	c6::SetFocus	City_Commands_CityFocus.h:28	c6/city_commands c6/city_command_requests/city_command_requests
+GameCore::City::Commands::SwapTileOwner	c6/city_commands	c6::SwapTileOwner	City_Commands_SwapTileOwner.h:28	c6/city_commands c6/city_command_requests/city_command_requests
+GameCore::City::CulturalIdentity	c6/identity/identity	c6::identity::CulturalIdentity	City_CulturalIdentity.h:100	c6/identity/identity c6/city_transfer/city_transfer c6/growth c6/identity/identity_effects c6/spy_operations
+GameCore::City::Districts	c6/production	c6::DistrictProduction	City_Districts.h:35	c6/district_placement c6/production c6/pillage c6/wonders/wonders c6/city_transfer/city_transfer c6/plot_yield/plot_yield c6/spy_operations c6/training
+GameCore::City::FreePowerSource	c6/city_turn	c6::FreePowerSource	City_Power.h:29	c6/power
+GameCore::City::GeneratedPowerSource	c6/city_turn	c6::GeneratedPowerSource	City_Power.h:87	c6/power
+GameCore::City::IInstance	GameCore/City/IInstance	GameCore::City::IInstance	City_IInstance.h:51	c6/found_city/city_state c6/city_transfer/city_transfer
+GameCore::City::Instance	c6/found_city/found_city	c6::found_city::Record	City_Instance.h:189	c6/found_city/city_state c6/city_yield c6/city_transfer/city_transfer c6/plot_effects c6/found_city/found_city c6/growth c6/plot_yield/district_adjacency c6/production c6/city_turn c6/plot_yield/plot_yield c6/turn c6/wonders/wonders c6/governors/governors c6/great_people/great_people c6/diplomacy/state c6/found_city/placement_rules c6/ranged_operations/ranged_operations c6/city_commands c6/city_stream c6/resource_effects/resource_effects c6/stats/stats c6/training
+GameCore::City::Operations::Build	c6/production	c6::CityBuildOperation	City_Operations_Build.h:23	c6/production c6/city_operation_requests
+GameCore::City::Placement			City_Placement.h:27	c6/found_city/found_city c6/production c6/city_transfer/city_transfer
+GameCore::City::Power	c6/city_turn	c6::CityPower	City_Power.h:111	c6/city_turn c6/power
+GameCore::City::Religion	c6/religion/religion	c6::religion::CityReligion	City_Religion.h:78	c6/religion/religion c6/religious_actions/religious_actions c6/healing
+GameCore::City::Resources	c6/found_city/found_city	c6::found_city::CityResources	City_Resources.h:27	c6/resource_effects/resource_effects c6/stockpile c6/growth c6/city_yield c6/city_transfer/city_transfer
+GameCore::City::TemporaryPowerSource	c6/city_turn	c6::TemporaryPowerSource	City_Power.h:48	c6/power
+GameCore::City::Trade	c6/trade/trade	c6::trade::CityTrade	City_Trade.h:31	c6/trade/trade c6/city_yield
+GameCore::Combat::Manager	c6/ranged_operations/ranged_operations	c6::ranged_operations::World	Combat_Manager.h:45	c6/ranged_operations/ranged_operations c6/melee_operations/melee_operations c6/city_combat/city_range_attack c6/ranged_operations/air_operations c6/movement/movement c6/unit_pillage/unit_pillage c6/coastal_raid/coastal_raid c6/combat c6/deploy_operations/deploy_operations
+GameCore::Combat::Results	c6/ranged_operations/combat_results	c6::ranged_operations::Results	Combat_Results.h:264	c6/ranged_operations/combat_results c6/melee_operations/melee_operations c6/city_combat/city_range_attack
+GameCore::Configuration::Game::Instance	c6/initialization/initialization	c6::initialization::Configuration	Configuration_Game.h:70	c6/initialization/initialization c6/initialization/leader_setup c6/turn_stream c6/plot_yield/player
+GameCore::Configuration::Player::Instance	c6/initialization/initialization	c6::initialization::Slot	Configuration_Player.h:25	c6/initialization/initialization c6/initialization/leader_setup c6/autoplay c6/plot_yield/player
+GameCore::Congress::Manager	c6/congress/congress	c6::congress::Manager	World_Congress.h:116	c6/congress/congress c6/turn c6/components/world_turn
+GameCore::Context::Instance	c6/initialization/game_stream	c6::initialization::ContextStream	Context_Instance.h:75	c6/initialization/game_stream c6/autoplay c6/components/game_components c6/initialization/initialization
+GameCore::Definition::Civic	c6/civics/civics	c6::civics::Civic	Definition_Civic.h:26	c6/research/research_catalog
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>	GameCore/Definition/specializations/DefinitionCollectionWithTypeIndex	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/production
+GameCore::Definition::Feature	c6/plot_yield/plot_yield	c6::plot_yield::Feature	Definition_Feature.h:26	c6/appeal c6/movement/movement_effects c6/deploy_operations/deploy_operations c6/plot_yield/plot_views c6/resource_reveal/resource_reveal c6/unit_sight/unit_sight
+GameCore::Definition::Government	c6/influence/influence	c6::influence::Government	Definition_Government.h:26	c6/influence/influence c6/policies/policies
+GameCore::Definition::Improvement_XP2	c6/builder/builder	c6::builder::Improvement	Definition_Improvement_XP2.h:25	c6/builder/builder_operations
+GameCore::Definition::Resource	c6/plot_yield/plot_yield	c6::plot_yield::Resource	Definition_Resource.h:26	c6/resource_reveal/resource_reveal c6/growth
+GameCore::Definition::Resource_ValidFeature	c6/plot_yield/plot_yield	c6::plot_yield::ResourceFeature	Definition_Resource_ValidFeature.h:25	c6/resource_reveal/resource_reveal
+GameCore::Definition::Technology	c6/research/research	c6::research::Technology	Definition_Technology.h:26	c6/research/research c6/research/research_catalog
+GameCore::Definition::Terrain	c6/plot_yield/plot_yield	c6::plot_yield::Terrain	Definition_Terrain.h:25	c6/unit_sight/unit_sight c6/appeal c6/movement/movement c6/movement/movement_effects c6/plot_yield/plot_views
+GameCore::Definition::UnitOperation	c6/unit_operations/unit_operations	c6::unit_operations::Definition	Definition_UnitOperation.h:26	c6/unit_operations/unit_operations c6/spy_operations
+GameCore::Diplomacy::Action::Instance	c6/diplomacy/diplomacy	c6::diplomacy::Action	Diplomacy_Action.h:25	c6/diplomacy/diplomacy c6/diplomacy/messages c6/diplomacy/war_declaration
+GameCore::Diplomacy::Action::SetWarState	c6/diplomacy/war_declaration	c6::diplomacy::SetWarState	Diplomacy_Action_SetWarState.h:21	c6/diplomacy/war_declaration c6/diplomacy/messages
+GameCore::Diplomacy::Deal::Instance			Deal_Instance.h:35	c6/deals/deals c6/deal_messages/deal_messages c6/diplomacy/treaty_terms
+GameCore::Diplomacy::Deal::Item::Agreements	c6/diplomacy/treaty_terms	c6::deals::Agreements	Deal_Item_Agreements.h:25	c6/diplomacy/treaty_terms c6/deals/deals
+GameCore::Diplomacy::Deal::Item::Captive	c6/deals/deal_terms	c6::deals::Captive	Deal_Item_Captive.h:25	c6/deals/deal_terms c6/deals/deals
+GameCore::Diplomacy::Deal::Item::Cities	c6/deals/deal_terms	c6::deals::Cities	Deal_Item_Cities.h:27	c6/deals/deal_terms c6/deals/deals
+GameCore::Diplomacy::Deal::Item::Favor	c6/deals/deal_terms	c6::deals::Favor	Deal_Item_Favor.h:25	c6/deals/deal_terms c6/deals/deals
+GameCore::Diplomacy::Deal::Item::Gold	c6/deals/deals	c6::deals::Gold	Deal_Item_Gold.h:25	c6/deals/deals c6/deal_messages/deal_messages
+GameCore::Diplomacy::Deal::Item::GreatWork	c6/deals/deal_terms	c6::deals::GreatWork	Deal_Item_GreatWork.h:25	c6/deals/deal_terms c6/deals/deals
+GameCore::Diplomacy::Deal::Item::Instance	c6/deals/deals	c6::deals::Item	Deal_Item_Instance.h:48	c6/deals/deals c6/deal_messages/deal_messages
+GameCore::Diplomacy::Deal::Item::Resources	c6/deals/deals	c6::deals::Resources	Deal_Item_Resources.h:25	c6/deals/deals c6/deal_messages/deal_messages c6/deals/deal_terms
+GameCore::Diplomacy::Deal::Manager	c6/deals/deals	c6::deals::Manager	Deal_Manager.h:41	c6/deals/deals c6/diplomacy/diplomacy c6/deal_messages/deal_messages c6/blocking
+GameCore::Diplomacy::Manager	c6/diplomacy/diplomacy	c6::diplomacy::Manager	Diplomacy_Manager.h:35	c6/diplomacy/diplomacy c6/diplomacy/messages c6/blocking
+GameCore::Diplomacy::Session::Instance	c6/diplomacy/diplomacy	c6::diplomacy::Session	Diplomacy_Session.h:27	c6/diplomacy/diplomacy c6/diplomacy/messages
+GameCore::Diplomacy::Statement::FirstMeeting	c6/diplomacy/messages	c6::diplomacy::MeetingStatement	Diplomacy_Statement_FirstMeeting.h:21	c6/diplomacy/messages c6/contact/contact
+GameCore::Diplomacy::Statement::Instance	c6/diplomacy/diplomacy	c6::diplomacy::Statement	Diplomacy_Statement.h:33	c6/diplomacy/messages c6/diplomacy/diplomacy
+GameCore::Diplomacy::Statement::ProposeAction	c6/diplomacy/war_declaration	c6::diplomacy::ProposeAction	Diplomacy_Statement_ProposeAction.h:26	c6/diplomacy/war_declaration c6/diplomacy/messages
+GameCore::Diplomacy::Statement::Warning	c6/diplomacy/messages	c6::diplomacy::Warning	Diplomacy_Statement_Warning.h:22	c6/diplomacy/messages c6/diplomacy/diplomacy
+GameCore::District::Combat	c6/city_turn	c6::DistrictCombat	District_Combat.h:24	c6/city_turn c6/district_instance
+GameCore::Emergency::Instance	c6/congress/congress	c6::congress::Emergency	Emergency_Manager.h:75	c6/emergency/emergency
+GameCore::Emergency::Manager	c6/emergency/emergency	c6::emergency::Manager	Emergency_Manager.h:153	c6/emergency/emergency c6/components/world_turn
+GameCore::Exports::Context	c6/messages/messages	c6::messages::Context	Export_Context.h:47	c6/messages/messages c6/player_operations/player_operation_requests c6/autoplay c6/city_operation_requests c6/unit_operations/unit_operations
+GameCore::Formation::Instance	c6/movement/movement	c6::movement::Formation	Formation_Instance.h:62	c6/movement/movement c6/formation_commands/formation_commands c6/skip_turn/skip_turn c6/found_city/found_city c6/plot_yield/player c6/ranged_operations/ranged_operations
+GameCore::Formation::PathNode			Formation_Movement.h:28	c6/skip_turn/skip_turn
+GameCore::Game::Autoplay::Manager	c6/turn	c6::Autoplay	Autoplay_Manager.h:31	c6/autoplay c6/turn c6/initialization/game_stream c6/initialization/initialization
+GameCore::Game::CivicNode	c6/civics/civics	c6::civics::CivicNode	Game_Culture.h:47	c6/civics/civics c6/research/research_init
+GameCore::Game::Climate::ClimateData	c6/weather/weather	c6::weather::Manager	Game_Climate.h:301	c6/weather/weather c6/climate/climate c6/builder/builder c6/plot_yield/plot_yield
+GameCore::Game::Climate::ClimateDataHandler	c6/climate/climate	c6::climate::ClimateDataHandler	Game_Climate.h:591	c6/climate/climate c6/weather/weather
+GameCore::Game::Climate::Manager	c6/climate/climate	c6::climate::Manager	Game_Climate.h:620	c6/climate/climate c6/weather/weather c6/random_events/random_events c6/unit_activation c6/production
+GameCore::Game::Culture	c6/civics/civics	c6::civics::GameCulture	Game_Culture.h:93	c6/research/research_init c6/components/archaeology c6/civics/civics c6/great_people/great_activation c6/relics/relics
+GameCore::Game::DiplomaticRelations	c6/diplomacy/relations	c6::diplomacy::DiplomaticRelations	Game_Diplomacy.h:81	c6/diplomacy/relations c6/movement/movement c6/diplomacy/treaty_terms
+GameCore::Game::Economic::Manager	c6/monopolies/monopolies	c6::monopolies::Manager	Game_EconomicManager.h:109	c6/monopolies/monopolies c6/builder/builder c6/turn
+GameCore::Game::Eras	c6/eras/eras	c6::eras::GameEras	Game_Eras.h:36	c6/eras/eras c6/score/score c6/components/world_turn
+GameCore::Game::Fallout::Manager	c6/world/fallout	c6::world::Fallout	Game_FalloutManager.h:75	c6/world/fallout c6/random_events/random_events c6/turn
+GameCore::Game::GreatPeople	c6/great_people/great_people	c6::great_people::GreatPeople	Game_GreatPeople.h:42	c6/great_people/great_people c6/great_people/great_grants c6/components/game_components c6/district_instance c6/plot_yield/plot_yield c6/score/score c6/turn
+GameCore::Game::GreatPeople::GuaranteeEntry	c6/great_people/great_people	c6::great_people::GuaranteeEntry	Game_GreatPeople.h:82	c6/great_people/great_grants
+GameCore::Game::GreatPeople::NewPersonInitializationParameters			Game_GreatPeople.h:148	c6/great_people/great_grants
+GameCore::Game::HeroesManager	c6/heroes	c6::heroes::Manager	Game_HeroesManager.h:44	c6/heroes c6/components/world_turn
+GameCore::Game::History::Manager	c6/history/history	c6::history::Manager	Game_History_Manager.h:44	c6/history/history c6/history/queries
+GameCore::Game::History::Moment	c6/history/history	c6::history::Moment	Game_History_Moment.h:33	c6/history/history c6/history/queries
+GameCore::Game::Initializer			Game_Initializer.h:35	c6/initialization/initialization c6/initialization/leader_setup
+GameCore::Game::Instance	c6/game	c6::Game	Game_Instance.h:81	c6/initialization/player_events c6/initialization/initialization c6/game c6/components/game_components c6/initialization/game_instance c6/turn c6/initialization/game_stream c6/map/instance c6/messages/messages c6/autoplay c6/found_city/city_state
+GameCore::Game::NationalParks	c6/culture_operations/culture_operations	c6::culture_operations::NationalParks	Game_NationalParks.h:59	c6/culture_operations/culture_operations c6/culture_operations/parks
+GameCore::Game::PlayerRandomDamageArray	c6/random_events/random_events	c6::random_events::DamageByPlayer	Game_RandomEvents.h:76	c6/disaster_damage/disaster_damage
+GameCore::Game::Processor			Game_Processor.h:54	c6/turn c6/turn_stream c6/autoplay c6/calendar c6/initialization/game_stream c6/initialization/initialization
+GameCore::Game::RandomEvents	c6/disaster_damage/disaster_damage	c6::disaster_damage::Manager	Game_RandomEvents.h:101	c6/disaster_damage/disaster_damage c6/random_events/random_events c6/turn
+GameCore::Game::Religion	c6/religion/religion	c6::religion::GameReligion	Game_Religion.h:88	c6/religion/religion c6/religion/found_religion c6/turn c6/components/world_turn c6/religious_actions/religious_actions
+GameCore::Game::ReligionData	c6/religion/religion	c6::religion::ReligionData	Game_Religion.h:41	c6/religion/religion c6/religious_actions/religious_actions c6/religion/found_religion
+GameCore::Game::Stats	c6/stats/game_stats	c6::stats::GameStats	Game_Stats.h:37	c6/stats/stats c6/production
+GameCore::Game::TechNode	c6/research/research	c6::research::TechNode	Game_Techs.h:34	c6/research/research c6/research/research_init
+GameCore::Game::Techs	c6/research/research	c6::research::GameTechs	Game_Techs.h:63	c6/research/research_init c6/research/research
+GameCore::Governor::Instance	c6/governors/governors	c6::governors::Instance	Governor_Instance.h:49	c6/governors/governors c6/governors/governor_effects c6/appeal c6/healing c6/power c6/purchase c6/governors/governor_requirements
+GameCore::LayeredPlotCoord	c6/initialization/starting_grants	c6::initialization::LayeredPlotCoord	GameCoreTypes.h:2696	c6/unit_state/unit_state
+GameCore::Lua::IMap	GameCore/Lua/IMap	GameCore::Lua::IMap	Lua_IMap.h:25	c6/initialization/map_generation
+GameCore::Lua::IMapAreaBuilder	GameCore/Lua/IMapAreaBuilder	GameCore::Lua::IMapAreaBuilder	Lua_IMapAreaBuilder.h:25	c6/initialization/map_generation
+GameCore::Lua::IMapPlot	GameCore/Lua/IMapPlot	GameCore::Lua::IMapPlot	Lua_IMapPlot.h:22	c6/initialization/map_generation
+GameCore::Lua::IMapResourceBuilder	GameCore/Lua/IMapResourceBuilder	GameCore::Lua::IMapResourceBuilder	Lua_IMapResourceBuilder.h:25	c6/initialization/map_generation
+GameCore::Lua::IMapTerrainBuilder	GameCore/Lua/IMapTerrainBuilder	GameCore::Lua::IMapTerrainBuilder	Lua_IMapTerrainBuilder.h:25	c6/initialization/map_generation c6/terrain/terrain
+GameCore::Lua::IPlayer	GameCore/Lua/IPlayer	GameCore::Lua::IPlayer	Lua_IPlayer.h:29	c6/initialization/map_generation
+GameCore::Map::Area::Container	c6/map/instance	c6::map::Areas	Area_Container.h:36	c6/map/instance c6/terrain/terrain
+GameCore::Map::Area::Instance	c6/map/instance	c6::map::Area	Map_Area.h:52	c6/map/instance c6/builder/builder
+GameCore::Map::Feature::Instance			Feature_Instance.h:30	c6/plot_yield/plot_views c6/terrain/terrain
+GameCore::Map::Feature::NaturalWonderVolcano	c6/map_turn	c6::world::NaturalWonderVolcano	XP2_Map_Feature_Manager.h:150	c6/map_turn c6/turn
+GameCore::Map::Feature::Volcano	c6/map_turn	c6::world::Volcano	XP2_Map_Feature_Manager.h:110	c6/map_turn c6/turn
+GameCore::Map::FeaturePlots	c6/map/instance	c6::map::FeaturePlots	Map_FeaturePlots.h:53	c6/map/instance c6/plot_yield/plot_views
+GameCore::Map::Hexspace::Direction			Map_Utility.h:155	c6/geometry c6/movement/movement
+GameCore::Map::IInstance	c6/geometry	c6::Map	Map_IInstance.h:112	c6/geometry c6/components/game_components c6/map/instance c6/weather/weather
+GameCore::Map::Improvement::Builder	c6/builder/builder	c6::builder::World	Improvement_Builder.h:31	c6/builder/builder c6/district_placement c6/wonders/wonders c6/improvement_entry c6/unit_pillage/unit_pillage
+GameCore::Map::Improvement::Instance	c6/plot_yield/plot_yield	c6::plot_yield::ImprovementInstance	Improvement_Instance.h:31	c6/plot_yield/plot_yield c6/builder/builder
+GameCore::Map::Improvement::Yields	c6/plot_yield/plot_yield	c6::plot_yield::Rules	Improvement_Yields.h:32	c6/plot_yield/district_adjacency c6/plot_yield/plot_yield
+GameCore::Map::Instance	c6/map/instance	c6::map::Instance	Map_Instance.h:114	c6/map/instance c6/geometry c6/map/stream c6/terrain/terrain c6/appeal c6/components/game_components c6/turn
+GameCore::Map::Landmass::Instance	c6/map/instance	c6::map::Landmass	Map_Landmass.h:35	c6/map/instance c6/wonders/wonders
+GameCore::Map::MapAnalysis	c6/regions/map_analysis	c6::regions::Analysis	MapAnalysis.h:115	c6/regions/map_analysis c6/regions/regions
+GameCore::Map::Player::Visibility::Instance	c6/visibility/visibility	c6::visibility::Instance	Player_Visibility_Instance.h:56	c6/visibility/visibility c6/visibility/sight_sharing
+GameCore::Map::Player::Visibility::Manager	c6/visibility/visibility	c6::visibility::Manager	Player_Visibility_Manager.h:39	c6/visibility/visibility c6/visibility/sight_sharing c6/initialization/discovery c6/initialization/initialization c6/plot_yield/plot_yield
+GameCore::Map::Resource::Builder	c6/resource_reveal/resource_reveal	c6::resource_reveal::Builder	Resource_Builder.h:27	c6/resource_reveal/resource_reveal c6/harvest/harvest
+GameCore::Map::River::Instance	c6/rivers	c6::plot_yield::River	XP2_Map_River_Manager.h:52	c6/rivers c6/map_turn c6/plot_yield/plot_yield
+GameCore::Map::River::Manager	c6/rivers	c6::map_turn::RiverManager	XP2_Map_River_Manager.h:239	c6/rivers c6/map_turn c6/random_events/random_events c6/district_placement c6/disaster_damage/disaster_damage
+GameCore::Map::River::RiverDataModel	c6/rivers	c6::map_turn::RiverDataModel	XP2_Map_River_Manager.h:180	c6/rivers c6/map_turn c6/district_placement c6/disaster_damage/disaster_damage
+GameCore::Map::Route::Builder	c6/builder/builder_operations	c6::builder::Routes	Route_Builder.h:32	c6/builder/builder_operations c6/unit_pillage/unit_pillage
+GameCore::Map::StartPosInfo	c6/initialization/map_generation	c6::initialization::StartPositions	Start_Positioner.h:57	c6/initialization/initialization
+GameCore::Map::StartPositioner	c6/initialization/start_regions	c6::initialization::StartRegions	Start_Positioner.h:83	c6/initialization/start_regions c6/initialization/initialization
+GameCore::Map::Terrain::Builder			Terrain_Builder.h:55	c6/terrain/terrain c6/harvest/harvest c6/builder/builder_operations c6/wonders/wonders
+GameCore::Map::Terrain::CoastalLowlandDataHandler	GameCore/Map/Terrain/CoastalLowlandDataHandler	GameCore::Map::Terrain::CoastalLowlandDataHandler	XP2_Map_Terrain_Manager.h:156	c6/climate/climate c6/production
+GameCore::Map::Terrain::CoastalLowlandDataModel	GameCore/Map/Terrain/CoastalLowlandDataModel	GameCore::Map::Terrain::CoastalLowlandDataModel	XP2_Map_Terrain_Manager.h:112	c6/climate/climate c6/production
+GameCore::Map::Terrain::Manager	c6/terrain/terrain	c6::terrain::Manager	XP2_Map_Terrain_Manager.h:187	c6/terrain/terrain c6/production
+GameCore::Map::Territory::Container	c6/terrain/terrain	c6::terrain::Territories	Territory_Container.h:40	c6/terrain/terrain c6/map/instance
+GameCore::Map::UnitContainer	c6/initialization/starting_grants	c6::initialization::UnitContainer	Map_UnitContainer.h:88	c6/initialization/starting_grants c6/initialization/discovery c6/found_city/placement_rules c6/rebase
+GameCore::Message::Handle	c6/initialization/map_signal	c6::initialization::MessageHandle	Signals_Interface.h:28	c6/initialization/game_instance
+GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >	GameCore/Message/SignalBase/ProtoSignal	GameCore::Message::SignalBase::ProtoSignal	Signals.h:72	c6/initialization/game_instance
+GameCore::Messages::GameTurnComplete	c6/turn	c6::GameTurnComplete	Messages_GameTurnComplete.h:19	c6/messages/messages c6/turn
+GameCore::Messages::Manager			Messages_Manager.h:34	c6/messages/messages c6/turn
+GameCore::Messages::PlayerTurnComplete	c6/turn	c6::PlayerTurnComplete	Messages_PlayerTurnComplete.h:20	c6/messages/messages c6/turn
+GameCore::Messages::PlayerTurnUnready	c6/turn	c6::PlayerTurnUnready	Messages_PlayerTurnUnready.h:19	c6/turn c6/messages/messages
+GameCore::Messages::UnitOperation	c6/skip_turn/skip_turn	c6::skip_turn::UnitOperation	Messages_UnitOperation.h:21	c6/unit_operations/unit_operation_stream c6/unit_operations/unit_operations c6/skip_turn/skip_turn
+GameCore::Pathfinder::Instance	GameCore/Pathfinder/Instance	GameCore::Pathfinder::Instance	Pathfinder_Instance.h:84	c6/movement/movement c6/skip_turn/skip_turn c6/trade/trade_paths
+GameCore::Pathfinder::ResultNode	c6/skip_turn/path_cache	c6::skip_turn::PathNode	Pathfinder_Node.h:211	c6/skip_turn/skip_turn
+GameCore::Pathfinder::ResultNodeArray	c6/skip_turn/path_cache	c6::skip_turn::PathCache	Pathfinder_Node.h:277	c6/skip_turn/skip_turn
+GameCore::Pathfinder::TwoLayer	c6/movement/movement	c6::movement::TwoLayer	Pathfinder_TwoLayer.h:27	c6/movement/movement c6/skip_turn/skip_turn
+GameCore::Phase::Processor	c6/turn	c6::Processor	Phase_Processor.h:28	c6/turn c6/turn_stream c6/initialization/initialization
+GameCore::Player::ComponentID	c6/blocking	c6::NotificationTarget	GameCore_PlayerComponentID.h:20	c6/blocking c6/governors/governors c6/power
+GameCore::Player::Congress	c6/congress/congress	c6::congress::Player	Player_Congress.h:49	c6/congress/congress c6/influence/envoy_orders c6/player_effects/player_bonuses c6/trade_operations/trade_operations c6/stats/stats
+GameCore::Player::Culture	c6/civics/civics	c6::civics::PlayerCulture	Player_Culture.h:265	c6/civics/civics c6/policies/policies c6/tourism/tourism c6/initialization/player_events c6/culture_operations/culture_operations c6/deals/deal_terms c6/builder/builder_operations c6/influence/envoy_orders c6/initialization/starting_grants
+GameCore::Player::Diplomacy	c6/diplomacy/diplomacy	c6::diplomacy::PlayerDiplomacy	Player_Diplomacy.h:299	c6/diplomacy/relations c6/diplomacy/state c6/diplomacy/actions c6/diplomacy/war_declaration c6/diplomacy/diplomacy c6/contact/contact c6/city_transfer/city_transfer c6/diplomacy/treaty_terms c6/diplomacy/messages c6/requirements/relation c6/movement/movement c6/city_combat/city_range_attack c6/diplomacy/blackboard c6/requirements/envoy c6/tourism/tourism c6/ranged_operations/air_operations c6/blocking c6/requirements/city_event c6/gossip/gossip c6/growth c6/influence/influence c6/spy_operations c6/requirements/treaty
+GameCore::Player::Districts	c6/production	c6::PlayerDistrictProduction	Player_Districts.h:160	c6/district_placement c6/plot_yield/player c6/player_districts c6/production c6/deploy_operations/deploy_operations c6/found_city/found_city c6/purchase c6/rest_repair/rest_repair c6/score/score
+GameCore::Player::Eras	c6/eras/eras	c6::eras::PlayerEras	Player_Eras.h:29	c6/eras/eras c6/initialization/initialization
+GameCore::Player::Espionage	c6/espionage	c6::PlayerEspionage	Player_Espionage.h:196	c6/espionage c6/spy_operations c6/elimination/elimination c6/deals/deal_terms c6/production
+GameCore::Player::Formations	c6/movement/movement	c6::movement::Formations	Player_Formations.h:42	c6/formation_commands/formation_commands c6/found_city/found_city c6/initialization/starting_grants
+GameCore::Player::Governors	c6/governors/governors	c6::governors::Governors	Player_Governors.h:40	c6/governors/governors c6/governors/governor_effects
+GameCore::Player::GreatPeoplePoints	c6/great_people/great_people	c6::great_people::GreatPeoplePoints	Player_GreatPeoplePoints.h:80	c6/great_people/great_people c6/plot_yield/plot_yield c6/plot_effects
+GameCore::Player::Heroes	c6/heroes	c6::heroes::Player	Player_Heroes.h:68	c6/heroes c6/turn
+GameCore::Player::Improvements	c6/builder/builder	c6::builder::Player	Player_Improvements.h:36	c6/builder/builder c6/improvement_capture
+GameCore::Player::IncursionData	c6/diplomacy/diplomacy	c6::diplomacy::IncursionData	Player_Diplomacy.h:150	c6/diplomacy/actions
+GameCore::Player::InitializationParameters			Player_Instance.h:129	c6/plot_yield/player
+GameCore::Player::Instance	c6/initialization/initialization	c6::initialization::Player	Player_Instance.h:182	c6/plot_yield/player c6/player_effects/player_bonuses c6/player_effects/player_grants c6/player_effects/player_effects c6/initialization/discovery c6/production_commands/production_commands c6/score/score c6/turn c6/elimination/elimination c6/harvest/harvest c6/improvement_entry c6/requirements/player c6/victory/team_victory c6/unit_pillage/unit_pillage c6/diplomacy/diplomacy c6/initialization/initialization c6/initialization/player_events c6/plot_yield/plot_yield c6/requirements/relation c6/spy_operations c6/initialization/starting_grants c6/unit_activation c6/wonders/wonders
+GameCore::Player::Manager	GameCore/Player/Manager	GameCore::Player::Manager	Player_Manager.h:39	c6/plot_yield/player c6/initialization/initialization c6/components/game_components c6/autoplay c6/elimination/elimination c6/plot_yield/plot_yield c6/cleanup_orders/cleanup_orders c6/contact/contact c6/diplomacy/diplomacy c6/turn
+GameCore::Player::MissionHistoryRecord	c6/espionage	c6::MissionHistoryRecord	Player_Espionage.h:132	c6/spy_operations
+GameCore::Player::NameManager	c6/initialization/player_names	c6::initialization::NameManager	Player_NameManager.h:31	c6/initialization/player_names c6/initialization/starting_grants
+GameCore::Player::PlayerDiploInitParameters			Player_Diplomacy.h:291	c6/diplomacy/state
+GameCore::Player::Processor			Player_Processor.h:34	c6/turn c6/blocking c6/turn_stream c6/autoplay c6/initialization/initialization c6/unit_activation
+GameCore::Player::PromiseData	c6/diplomacy/diplomacy	c6::diplomacy::PromiseData	Player_Diplomacy.h:129	c6/diplomacy/actions
+GameCore::Player::Religion	c6/religion/religion	c6::religion::PlayerReligion	Player_Religion.h:86	c6/religion/religion c6/religious_actions/religious_actions c6/religion/found_religion c6/turn c6/ranged_operations/ranged_operations c6/relics/relics c6/religion_effects/religion_effects c6/city_yield c6/initialization/discovery c6/improvement_entry c6/score/score
+GameCore::Player::Resources	c6/stockpile	c6::PlayerResources	Player_Resources.h:69	c6/stockpile c6/luxury c6/initialization/player_events c6/builder/builder c6/power c6/deals/deals c6/resource_reveal/resource_reveal c6/plot_yield/plot_yield c6/purchase c6/unit_pillage/unit_pillage c6/harvest/harvest c6/monopolies/monopolies c6/wonders/wonders
+GameCore::Player::StartingValues			Player_Instance.h:114	c6/plot_yield/player c6/initialization/initialization
+GameCore::Player::Stats	c6/stats/stats	c6::stats::Stats	Player_Stats.h:37	c6/stats/stats c6/score/score c6/religion/religion c6/production c6/initialization/starting_grants c6/tourism/tourism c6/builder/builder c6/plot_yield/plot_yield c6/research/research_init
+GameCore::Player::Techs	c6/research/research	c6::research::PlayerTechs	Player_Techs.h:49	c6/research/research c6/research/research_init c6/initialization/player_events c6/diplomacy/relations c6/initialization/starting_grants
+GameCore::Player::Trade	c6/trade/trade	c6::trade::Player	Player_Trade.h:35	c6/trade/trade c6/trade/trade_paths c6/score/score c6/builder/builder_operations c6/contact/contact
+GameCore::Player::Treasury	c6/treasury	c6::Treasury	Player_Treasury.h:34	c6/treasury c6/purchase c6/improvement_entry
+GameCore::Player::TurnManager	c6/turn	c6::PlayerTurnManager	Player_TurnManager.h:25	c6/turn c6/city_transfer/city_transfer
+GameCore::Quests::Manager	c6/quests/quests	c6::quests::Manager	Quests_Manager.h:50	c6/quests/quests c6/turn c6/components/world_turn
+GameCore::Reporting::Notification::Instance	c6/blocking	c6::Notification	Notification_Instance.h:53	c6/blocking c6/unit_activation c6/decision_expiry
+GameCore::Reporting::Notification::PlayerDefeated	GameCore/Reporting/Notification/PlayerDefeated	GameCore::Reporting::Notification::PlayerDefeated	Notification_PlayerDefeated.h:25	c6/blocking c6/decision_expiry
+GameCore::Rules::Diplomacy::Instance	c6/diplomacy/relations	c6::diplomacy::DiplomacyRules	Rules_Diplomacy.h:35	c6/diplomacy/relations c6/contact/contact
+GameCore::Rules::Districts::Shared::Instance	c6/requirements/city	c6::requirements::DistrictRules	Rules_Districts_Shared.h:23	c6/requirements/city c6/district_placement c6/plot_yield/plot_yield
+GameCore::Rules::Manager	c6/components/game_components	c6::components::RuleManager	Rules_Manager.h:36	c6/components/game_components c6/initialization/game_stream
+GameCore::Rules::Movement::Instance	c6/movement/movement	c6::movement::Step	Rules_Movement.h:37	c6/movement/movement c6/found_city/placement_rules c6/improvement_capture c6/rebase c6/relocation_commands/relocation_commands c6/unit_upgrade/unit_upgrade
+GameCore::Rules::Placement::ExpelOptions	c6/found_city/found_city	c6::found_city::ExpelOptions	Rules_Placement.h:45	c6/found_city/placement_rules
+GameCore::Rules::Placement::Instance	c6/found_city/placement_rules	c6::components::PlacementRules	Rules_Placement.h:76	c6/found_city/placement_rules c6/initialization/game_stream c6/improvement_capture
+GameCore::SharedParameters::SingleUnit	c6/formation_commands/formation_commands	c6::formation_commands::SingleUnit	SharedParameters.h:183	c6/formation_commands/formation_commands c6/unit_commands/unit_commands
+GameCore::Trade::Graph	c6/trade/trade	c6::trade::Graph	Trade_Graph.h:209	c6/trade/trade c6/trade/trade_paths
+GameCore::Trade::Manager	c6/trade/trade	c6::trade::Manager	Trade_Manager.h:73	c6/trade/trade c6/trade/trade_paths c6/turn c6/components/world_turn c6/builder/builder_operations c6/influence/envoy_orders c6/monopolies/monopolies c6/diplomacy/relations
+GameCore::Unit::Archaeology	c6/player_operations/player_operations	c6::player_operations::Archaeology	Unit_Archaeology.h:35	c6/components/archaeology c6/training c6/initialization/starting_grants
+GameCore::Unit::CManager	GameCore/Unit/CManager	GameCore::Unit::CManager	Unit_CManager.h:21	c6/deploy_operations/deploy_operations c6/initialization/discovery c6/unit_lifetime/unit_lifetime
+GameCore::Unit::Commands::Upgrade	c6/unit_commands/unit_commands	c6::unit_commands::Upgrade	Unit_Commands_Upgrade.h:26	c6/unit_commands/unit_commands c6/unit_upgrade/unit_upgrade
+GameCore::Unit::Espionage	c6/spy_operations	c6::spy_operations::UnitEspionage	Unit_Espionage.h:59	c6/spy_operations c6/teleport_operations/teleport_operations
+GameCore::Unit::Experience	c6/espionage	c6::UnitExperience	Unit_Experience.h:32	c6/espionage c6/unit_activation c6/unit_commands/unit_commands c6/unit_progression/unit_progression c6/unit_upgrade/unit_upgrade c6/training c6/village/village
+GameCore::Unit::HealthModifiers	c6/combat	c6::combat::HealingModifiers	Unit_Instance.h:271	c6/healing
+GameCore::Unit::HealthReligionModifiers	c6/combat	c6::combat::HealthReligionModifiers	Unit_Instance.h:309	c6/healing
+GameCore::Unit::IInstance	GameCore/Unit/IInstance	GameCore::Unit::IInstance	Unit_IInstance.h:56	c6/unit_state/unit_state c6/initialization/starting_grants c6/unit_lifetime/unit_lifetime c6/clan_actions c6/rebase c6/tribe_lifecycle
+GameCore::Unit::Instance	c6/initialization/starting_grants	c6::initialization::StartingUnit	Unit_Instance.h:515	c6/movement/movement c6/unit_state/unit_state c6/skip_turn/skip_turn c6/initialization/starting_grants c6/ranged_operations/ranged_operations c6/movement/unit_modifiers c6/unit_sight/unit_sight c6/unit_upgrade/unit_upgrade c6/combat c6/fortify/fortify c6/melee_operations/melee_operations c6/unit_activation c6/healing c6/unit_lifetime/unit_lifetime c6/builder/builder c6/culture_operations/culture_operations c6/formation_commands/formation_commands c6/great_people/great_grants c6/stats/stats c6/turn c6/dismissal_commands/dismissal_commands c6/tribe_lifecycle c6/unit_operations/unit_operations c6/unit_progression/unit_progression c6/victory/victory c6/ranged_operations/air_operations c6/components/archaeology c6/clan_actions c6/initialization/discovery c6/espionage c6/improvement_entry c6/movement_operations/movement_operations c6/rebase c6/religious_actions/religious_actions c6/training
+GameCore::Unit::Manager	c6/unit_lifetime/unit_lifetime	c6::unit_lifetime::Manager	Unit_Manager.h:64	c6/unit_lifetime/unit_lifetime c6/initialization/starting_grants c6/movement/movement c6/rebase c6/combat c6/turn c6/movement/movement_effects c6/movement_operations/movement_operations c6/production_modifiers/production_modifiers c6/unit_owner/unit_owner
+GameCore::Unit::MovementModifiers	c6/movement/movement	c6::movement::MovementModifiers	Unit_Instance.h:347	c6/movement/unit_modifiers c6/relocation_commands/relocation_commands c6/movement/movement
+GameCore::Unit::Operations::AirAttack	c6/ranged_operations/ranged_operations	c6::ranged_operations::AirAttack	Unit_Operations_AirAttack.h:21	c6/ranged_operations/air_operations
+GameCore::Unit::Operations::Alert	c6/rest_repair/rest_repair	c6::rest_repair::Alert	Unit_Operations_Alert.h:21	c6/rest_repair/rest_repair c6/unit_activation c6/unit_operations/unit_operations
+GameCore::Unit::Operations::BaseHandler	c6/skip_turn/skip_turn	c6::skip_turn::BaseHandler	Unit_Operations_BaseHandler.h:63	c6/skip_turn/skip_turn c6/unit_operations/unit_operations c6/unit_operations/unit_operation_stream c6/unit_activation
+GameCore::Unit::Operations::BuildRoute::ClassParameters	GameCore/Unit/Operations/BuildRoute	GameCore::Unit::Operations::BuildRoute	Unit_Operations_BuildRoute.h:27	c6/builder/builder_operations c6/unit_operations/unit_operation_stream
+GameCore::Unit::Operations::Fortify	c6/rest_repair/rest_repair	c6::rest_repair::Fortify	Unit_Operations_Fortify.h:21	c6/fortify/fortify c6/rest_repair/rest_repair c6/unit_operations/unit_operations
+GameCore::Unit::Operations::FoundCity	c6/found_city/found_city	c6::found_city::FoundCity	Unit_Operations_FoundCity.h:21	c6/found_city/found_city c6/unit_operations/unit_operations
+GameCore::Unit::Operations::FoundReligion	c6/religion/found_religion	c6::religious_units::FoundReligion	Unit_Operations_FoundReligion.h:22	c6/religion/found_religion c6/unit_operations/unit_operations
+GameCore::Unit::Operations::HarvestResource	c6/harvest/harvest	c6::harvest::HarvestResource	Unit_Operations_HarvestResource.h:25	c6/harvest/harvest c6/unit_operations/unit_operations
+GameCore::Unit::Operations::Heal	c6/rest_repair/rest_repair	c6::rest_repair::Heal	Unit_Operations_Heal.h:21	c6/rest_repair/rest_repair c6/unit_activation c6/unit_operations/unit_operations
+GameCore::Unit::Operations::MakeTradeRoute	c6/trade_operations/trade_operations	c6::trade_operations::MakeTradeRoute	Unit_Operations_MakeTradeRoute.h:22	c6/trade_operations/trade_operations c6/trade/trade
+GameCore::Unit::Operations::MakeTradeRoute::ClassParameters	c6/trade_operations/trade_operations	c6::trade_operations::MakeTradeRoute::ClassParameters	Unit_Operations_MakeTradeRoute.h:28	c6/trade_operations/trade_operations c6/unit_operations/unit_operation_stream
+GameCore::Unit::Operations::Manager	c6/skip_turn/skip_turn	c6::skip_turn::Manager	Unit_Operations_Manager.h:44	c6/skip_turn/skip_turn c6/unit_operations/unit_operations c6/turn c6/unit_activation
+GameCore::Unit::Operations::MoveTo	c6/skip_turn/skip_turn	c6::skip_turn::MoveTo	Unit_Operations_MoveTo.h:21	c6/skip_turn/skip_turn c6/unit_operations/unit_operations c6/movement_operations/movement_operations
+GameCore::Unit::Operations::Pillage	c6/unit_pillage/unit_pillage	c6::unit_pillage::Pillage	Unit_Operations_Pillage.h:21	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
+GameCore::Unit::Operations::Pillage::ClassParameters	c6/unit_pillage/unit_pillage	c6::unit_pillage::Pillage::ClassParameters	Unit_Operations_Pillage.h:27	c6/unit_operations/unit_operation_stream c6/unit_operations/unit_operations
+GameCore::Unit::Operations::PillageRoute	c6/unit_pillage/unit_pillage	c6::unit_pillage::PillageRoute	Unit_Operations_PillageRoute.h:21	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
+GameCore::Unit::Operations::RemoveHeresy	c6/religious_units/religious_units	c6::religious_units::RemoveHeresy	Unit_Operations_RemoveHeresy.h:22	c6/religious_units/religious_units c6/unit_operations/unit_operations
+GameCore::Unit::Operations::Repair	c6/unit_pillage/unit_pillage	c6::unit_pillage::Repair	Unit_Operations_Repair.h:21	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
+GameCore::Unit::Operations::Repair::ClassParameters	c6/unit_pillage/unit_pillage	c6::unit_pillage::Repair::ClassParameters	Unit_Operations_Repair.h:27	c6/unit_operations/unit_operation_stream c6/unit_operations/unit_operations
+GameCore::Unit::Operations::RepairRoute	c6/unit_pillage/unit_pillage	c6::unit_pillage::RepairRoute	Unit_Operations_RepairRoute.h:21	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
+GameCore::Unit::Operations::RestRepair	c6/rest_repair/rest_repair	c6::rest_repair::RestRepair	Unit_Operations_RestRepair.h:21	c6/rest_repair/rest_repair c6/unit_activation c6/unit_operations/unit_operations
+GameCore::Unit::Operations::SkipTurn	c6/skip_turn/skip_turn	c6::skip_turn::SkipTurn	Unit_Operations_SkipTurn.h:21	c6/skip_turn/skip_turn c6/unit_operations/unit_operations
+GameCore::Unit::Operations::Sleep	c6/rest_repair/rest_repair	c6::rest_repair::Sleep	Unit_Operations_Sleep.h:21	c6/rest_repair/rest_repair c6/unit_operations/unit_operations
+GameCore::Unit::Operations::SpreadReligion	c6/religious_units/religious_units	c6::religious_units::SpreadReligion	Unit_Operations_SpreadReligion.h:22	c6/religious_units/religious_units c6/unit_operations/unit_operations
+GameCore::Unit::Operations::Upgrade	c6/unit_upgrade/unit_upgrade	c6::unit_upgrade::Operation	Unit_Operations_Upgrade.h:21	c6/unit_upgrade/unit_upgrade c6/unit_operations/unit_operations
+GameCore::Unit::Operations::XP2::BuildImprovement	c6/builder/builder	c6::builder::BuildImprovement	XP2_Unit_Operations_BuildImprovement.h:23	c6/builder/builder c6/unit_operations/unit_operations
+GameCore::Unit::Operations::XP2::BuildImprovement::ClassParameters	c6/builder/builder	c6::builder::BuildImprovement::ClassParameters	XP2_Unit_Operations_BuildImprovement.h:29	c6/unit_operations/unit_operation_stream c6/unit_operations/unit_operations
+GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::ClassParameters	c6/builder/builder_operations	c6::builder::AdjacentParameters	XP2_Unit_Operations_BuildImprovementAdjacent.h:29	c6/builder/builder_operations c6/unit_operations/unit_operation_stream
+GameCore::Unit::Operations::XP2::Pillage	GameCore/Unit/Operations/XP2/Pillage	GameCore::Unit::Operations::XP2::Pillage	XP2_Unit_Operations_Pillage.h:23	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
+GameCore::Unit::Operations::XP2::RemoveFeature	c6/harvest/harvest	c6::harvest::RemoveFeature	XP2_Unit_Operations_RemoveFeature.h:23	c6/harvest/harvest c6/unit_operations/unit_operations
+GameCore::Unit::Operations::XP2::Repair	GameCore/Unit/Operations/XP2/Repair	GameCore::Unit::Operations::XP2::Repair	XP2_Unit_Operations_Repair.h:23	c6/unit_pillage/unit_pillage c6/unit_operations/unit_operations
+GameCore::Unit::Operations::XP2::SpreadReligion	c6/religious_units/religious_units	c6::religious_units::xp2::SpreadReligion	XP2_Unit_Operations_SpreadReligion.h:23	c6/religious_units/religious_units c6/unit_operations/unit_operations
+GameCore::Unit::Placement			Unit_Placement.h:29	c6/movement/movement c6/initialization/starting_grants c6/skip_turn/skip_turn c6/contact/contact c6/found_city/found_city c6/rebase c6/relocation_commands/relocation_commands c6/teleport_operations/teleport_operations
+GameCore::Unit::Religion	c6/religious_units/religious_units	c6::religious_units::UnitReligion	Unit_Religion.h:46	c6/religious_units/religious_units c6/coastal_raid/coastal_raid
+GameCore::Unit::Trade	c6/trade/trade_unit	c6::trade::Unit	Unit_Trade.h:31	c6/trade/trade
+GameCore::Unit::Upgrade::Manager	c6/unit_upgrade/unit_upgrade	c6::unit_upgrade::Manager	Unit_Upgrade_Manager.h:27	c6/unit_upgrade/unit_upgrade c6/village/village
+GameCore::XP2::Game::Instance	c6/components/game_components	c6::components::XP2Game	Target_Game_Instance.h:19	c6/components/game_components c6/initialization/game_instance c6/initialization/initialization c6/turn c6/unit_operations/unit_operations
+GameEffects::ArgumentDefinition	c6/modifiers/argument_definition	c6::modifiers::ArgumentDefinition	GameEffects_Interfaces.h:78	c6/modifiers/modifier_system
+GameEffects::ArgumentProcessor	c6/modifiers/modifier_arguments	c6::modifiers::ArgumentProcessor	GameEffects_ArgumentProcessing.h:38	c6/modifiers/modifier_arguments c6/city_transfer/building_overrides c6/monopolies/monopolies
+GameEffects::AttachModifierResult	c6/modifiers/modifiers	c6::modifiers::AttachModifierResult	GameEffects_ModifierSystem.h:108	c6/modifiers/modifier_system
+GameEffects::Collections::CityPlotYields	c6/found_city/found_city_effects	c6::found_city::CityPlotYields	GameEffects_Collections_CityPlotYields.h:19	c6/found_city/found_city
+GameEffects::Collections::PlayerPlotYields	c6/found_city/found_city_effects	c6::found_city::PlayerPlotYields	GameEffects_Collections_PlayerPlotYields.h:19	c6/found_city/found_city
+GameEffects::Collections::SinglePlotYields	c6/found_city/found_city_effects	c6::found_city::SinglePlotYields	GameEffects_Collections_SinglePlotYields.h:19	c6/found_city/found_city
+GameEffects::Collections::UnitNearestOwnerCity	c6/modifiers/collections/roster	c6::modifiers::collections::UnitNearestOwnerCity	GameEffects_Collections_UnitNearestOwnerCity.h:17	c6/modifiers/collections/roster c6/village/village
+GameEffects::CombatProposals	c6/religion/combat_strength	c6::combat::CombatProposals	GameEffects_CombatProposals.h:20	c6/combat
+GameEffects::Effects::AddFavor	c6/congress/congress_effects	c6::congress::AddFavor	GameEffects_Effects_AddFavor.h:18	c6/congress/congress
+GameEffects::Effects::AdjustBorderExpansion	c6/found_city/found_city_effects	c6::found_city::AdjustBorderExpansion	GameEffects_Effects_AdjustBorderExpansion.h:18	c6/found_city/found_city
+GameEffects::Effects::AdjustCanFaithPurchaseDistricts	c6/governors/governors	c6::governors::AdjustCanFaithPurchaseDistricts	GameEffects_Effects_AdjustCanFaithPurchaseDistricts.h:18	c6/purchase
+GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor	c6/governors/governors	c6::governors::AdjustChangeResourcePowerProvidedGovernor	GameEffects_Effects_AdjustChangeResourcePowerProvidedGovernor.h:18	c6/power
+GameEffects::Effects::AdjustCityCanPurchaseDistricts	c6/governors/governors	c6::governors::AdjustCityCanPurchaseDistricts	GameEffects_Effects_AdjustCityCanPurchaseDistricts.h:18	c6/purchase
+GameEffects::Effects::AdjustCityReligionOnCapture	c6/found_city/found_city_effects	c6::found_city::AdjustCityReligionOnCapture	GameEffects_Effects_AdjustCityReligionOnCapture.h:18	c6/found_city/found_city
+GameEffects::Effects::AdjustDisableSettling	c6/found_city/found_city_effects	c6::found_city::AdjustDisableSettling	GameEffects_Effects_AdjustDisableSettling.h:18	c6/found_city/found_city
+GameEffects::Effects::AdjustExtraHealGovernor	c6/governors/governors	c6::governors::AdjustExtraHealGovernor	GameEffects_Effects_AdjustExtraHealGovernor.h:18	c6/healing
+GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor	c6/governors/governors	c6::governors::AdjustFeatureNoImprovementAppealGovernor	GameEffects_Effects_AdjustFeatureNoImprovementAppealGovernor.h:18	c6/appeal
+GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor	c6/congress/congress_effects	c6::congress::AdjustGovernmentSlotTypeGrantFavor	GameEffects_Effects_AdjustGovernmentSlotTypeGrantFavor.h:18	c6/congress/congress
+GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis	c6/visibility/visibility	c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis	GameEffects_Effects_AdjustPlayerAlliancesSharedVis.h:17	c6/visibility/sight_sharing
+GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier	c6/congress/congress_effects	c6::congress::AdjustPlayerAllianceFavorMultiplier	GameEffects_Effects_AdjustPlayerAllianceFavorMultiplier.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerBidCostModifier	c6/congress/congress_effects	c6::congress::AdjustPlayerBidCostModifier	GameEffects_Effects_AdjustPlayerBidCostModifier.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerBuildingFavor	c6/congress/congress_effects	c6::congress::AdjustPlayerBuildingFavor	GameEffects_Effects_AdjustPlayerBuildingFavor.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerDiplomaticVP	c6/congress/congress_effects	c6::congress::AdjustPlayerDiplomaticVP	GameEffects_Effects_AdjustPlayerDiplomaticVP.h:20	c6/congress/congress
+GameEffects::Effects::AdjustPlayerEmergencyFavorModifier	c6/congress/congress_effects	c6::congress::AdjustPlayerEmergencyFavorModifier	GameEffects_Effects_AdjustPlayerEmergencyFavorModifier.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerExtraFavorPerTurn	c6/congress/congress_effects	c6::congress::AdjustPlayerExtraFavorPerTurn	GameEffects_Effects_AdjustPlayerExtraFavorPerTurn.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution	c6/congress/congress_effects	c6::congress::AdjustPlayerFavorRefundForSuccessfulResolution	GameEffects_Effects_AdjustPlayerFavorRefundForSuccessfulResolution.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerPolicyFavor	c6/congress/congress_effects	c6::congress::AdjustPlayerPolicyFavor	GameEffects_Effects_AdjustPlayerPolicyFavor.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType	c6/congress/congress_effects	c6::congress::AdjustPlayerSendInfluenceTokenFavorByBonusType	GameEffects_Effects_AdjustPlayerSendInfluenceTokenFavorByBonusType.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType	c6/congress/congress_effects	c6::congress::AdjustPlayerSendTradeRouteFavorByBonusType	GameEffects_Effects_AdjustPlayerSendTradeRouteFavorByBonusType.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType	c6/congress/congress_effects	c6::congress::AdjustPlayerSuzerainFavorByBonusType	GameEffects_Effects_AdjustPlayerSuzerainFavorByBonusType.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier	c6/congress/congress_effects	c6::congress::AdjustPlayerSuzerainFavorMultiplier	GameEffects_Effects_AdjustPlayerSuzerainFavorMultiplier.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerTourismFavor	c6/congress/congress_effects	c6::congress::AdjustPlayerTourismFavor	GameEffects_Effects_AdjustPlayerTourismFavor.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier	c6/congress/congress_effects	c6::congress::AdjustPlayerTradeRouteByBonusTypeModifier	GameEffects_Effects_AdjustPlayerTradeRouteByBonusTypeModifier.h:17	c6/congress/congress
+GameEffects::Effects::AdjustPlotYield	c6/found_city/found_city_effects	c6::found_city::AdjustPlotYield	GameEffects_Effects_AdjustPlotYield.h:18	c6/found_city/found_city
+GameEffects::Effects::AdjustUnitFlankingBonusModifier	c6/religion/combat_strength	c6::combat::AdjustUnitFlankingBonusModifier	GameEffects_Effects_AdjustUnitFlankingBonusModifier.h:18	c6/combat
+GameEffects::Effects::AdjustUnitHeal	c6/healing	c6::combat::AdjustUnitHeal	GameEffects_Effects_AdjustUnitHeal.h:18	c6/healing c6/village/village
+GameEffects::Effects::AdjustUnitSupportBonusModifier	c6/religion/combat_strength	c6::combat::AdjustUnitSupportBonusModifier	GameEffects_Effects_AdjustUnitSupportBonusModifier.h:18	c6/combat
+GameEffects::Effects::AllianceGrantSharedVis	c6/visibility/visibility	c6::visibility::AllianceGrantSharedVis	GameEffects_Effects_AllianceGrantSharedVis.h:16	c6/visibility/sight_sharing
+GameEffects::Effects::GrantPlot	c6/found_city/found_city_effects	c6::found_city::GrantPlot	GameEffects_Effects_GrantPlot.h:18	c6/found_city/found_city
+GameEffects::Effects::NoCultureBorderExpansion	c6/found_city/found_city_effects	c6::found_city::NoCultureBorderExpansion	GameEffects_Effects_NoCultureBorderExpansion.h:18	c6/found_city/found_city
+GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType	c6/congress/congress_effects	c6::congress::PlayerSendOutGoldToEmergenciesOfType	GameEffects_Effects_PlayerSendGoldToEmergenciesOfType.h:19	c6/congress/congress
+GameEffects::Effects::TooltippedTrackedValue	c6/congress/congress_effects	c6::congress::TooltippedTrackedValue	GameEffects_Effects_TooltippedTrackedValue.h:16	c6/congress/congress
+GameEffects::Factories::DynamicModifierFactory	c6/modifiers/modifiers	c6::modifiers::DynamicModifierFactory	GameEffects_Factories_DynamicModifierFactory.h:19	c6/modifiers/modifier_system
+GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >	GameEffects/specializations/FactoryRepository	GameEffects::FactoryRepository	GameEffects_FactoryRepository.h:18	c6/modifiers/modifier_system
+GameEffects::GameEventHandler			GameEffects_GameEventHandler.h:19	c6/modifiers/events/gameplay_events c6/modifiers/game_effect_events c6/governors/governors c6/quests/quests c6/village/village
+GameEffects::ModifierFlags			GameEffects_SimpleModifierDefinition.h:14	c6/modifiers/modifier_system
+GameEffects::ModifierLibrary	c6/modifiers/modifiers	c6::modifiers::ModifierLibrary	GameEffects_ModifierLibrary.h:18	c6/modifiers/modifier_system
+GameEffects::ModifierSystem	c6/modifiers/modifiers	c6::modifiers::ModifierSystem	GameEffects_ModifierSystem.h:27	c6/modifiers/modifier_system c6/modifiers/modifiers
+GameEffects::Objects::ModifierObject	c6/modifiers/modifiers	c6::modifiers::ModifierObject	GameEffects_Objects_ModifierObject.h:19	c6/modifiers/modifiers c6/requirements/requirement_system
+GameEffects::Objects::PlotYields	c6/found_city/found_city_effects	c6::found_city::PlotYieldObject	GameEffects_Objects_PlotYields.h:20	c6/found_city/found_city
+GameEffects::Objects::ProposedCombat	c6/religion/combat_strength	c6::combat::ProposalObject	GameEffects_Objects_ProposedCombat.h:20	c6/combat
+GameEffects::ProposedCombat	c6/religion/combat_strength	c6::combat::StrengthProposal	GameEffects_CombatProposals.h:63	c6/combat c6/religion/combat_strength c6/healing
+GameEffects::Requirements::SimpleRequirement	c6/requirements/requirements	c6::requirements::SimpleRequirement	GameEffects_Requirements_SimpleRequirement.h:21	c6/requirements/requirements c6/requirements/plot_unit
+GameEffects::SimpleModifierDefinition	c6/modifiers/modifiers	c6::modifiers::SimpleModifierDefinition	GameEffects_SimpleModifierDefinition.h:25	c6/modifiers/modifiers c6/modifiers/modifier_system
+GameEffects::SimpleRequirementDefinition	c6/requirements/requirements	c6::requirements::Definition	GameEffects_SimpleRequirementDefinition.h:15	c6/requirements/requirements c6/requirements/requirement_system
+GameEffects::SimpleRequirementSetDefinition	c6/requirements/requirements	c6::requirements::SetDefinition	GameEffects_SimpleRequirementSetDefinition.h:15	c6/requirements/requirement_system
+GameEffects::Validation	c6/player_operations/roster_lifetime	c6::initialization::UnitValidation	GameEffects_Validation.h:27	c6/unit_lifetime/unit_lifetime

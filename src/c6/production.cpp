@@ -5323,3 +5323,3318 @@ const BuildParameters* CityBuildOperation::GetParameters(const BuildQueueNode* p
 }
 
 }  // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x285ce10
+void CityBuildQueue::RestoreVisualState() {
+    /* XP2 assembly
+    0x285ce10: ret
+    */
+    ::xp2::unimplemented(0x285ce10);
+}
+
+// XP2 pending 0x285ce20
+void CityBuildQueue::RestoreVisibility() {
+    /* XP2 assembly
+    0x285ce20: ret
+    */
+    ::xp2::unimplemented(0x285ce20);
+}
+
+// XP2 pending 0x285ce30
+::xp2::Type<"AutoVariableString"> CityBuildQueue::toString() const {
+    /* XP2 assembly
+    0x285ce30: push   rbp
+    0x285ce31: push   r15
+    0x285ce33: push   r14
+    0x285ce35: push   r13
+    0x285ce37: push   r12
+    0x285ce39: push   rbx
+    0x285ce3a: sub    rsp,0x28
+    0x285ce3e: mov    r14,rsi
+    0x285ce41: mov    rbx,rdi
+    0x285ce44: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x285ce49: mov    esi,0x200
+    0x285ce4e: mov    rdi,rbx
+    0x285ce51: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x285ce56: mov    r15d,DWORD PTR [r14+0x1f0]
+    0x285ce5d: lea    rdi,[r14+0x310]
+    0x285ce64: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285ce69: mov    r12d,eax
+    0x285ce6c: lea    rdi,[r14+0x30c]
+    0x285ce73: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285ce78: mov    r13d,eax
+    0x285ce7b: lea    rdi,[r14+0x1f4]
+    0x285ce82: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285ce87: mov    ebp,eax
+    0x285ce89: lea    rsi,[rip+0x6c3eb3]        # 2f20d43 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x7d3>
+    0x285ce90: xor    eax,eax
+    0x285ce92: mov    rdi,rbx
+    0x285ce95: mov    edx,r15d
+    0x285ce98: mov    ecx,r12d
+    0x285ce9b: mov    r8d,r13d
+    0x285ce9e: mov    r9d,ebp
+    0x285cea1: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x285cea6: lea    rsi,[rip+0x6c3f0c]        # 2f20db9 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x849>
+    0x285cead: mov    rdi,rbx
+    0x285ceb0: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285ceb5: lea    rdi,[r14+0x314]
+    0x285cebc: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285cec1: mov    DWORD PTR [rsp+0x8],eax
+    0x285cec5: lea    rsi,[rsp+0x8]
+    0x285ceca: mov    rdi,rbx
+    0x285cecd: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
+    0x285ced2: lea    rsi,[rip+0x6c3f02]        # 2f20ddb <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x86b>
+    0x285ced9: mov    rdi,rbx
+    0x285cedc: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285cee1: lea    rdi,[r14+0x318]
+    0x285cee8: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285ceed: mov    DWORD PTR [rsp+0x8],eax
+    0x285cef1: lea    rsi,[rsp+0x8]
+    0x285cef6: mov    rdi,rbx
+    0x285cef9: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
+    0x285cefe: lea    rsi,[rip+0x6c3f00]        # 2f20e05 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x895>
+    0x285cf05: mov    rdi,rbx
+    0x285cf08: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285cf0d: lea    rdi,[r14+0x31c]
+    0x285cf14: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285cf19: mov    DWORD PTR [rsp+0x8],eax
+    0x285cf1d: lea    rsi,[rsp+0x8]
+    0x285cf22: mov    rdi,rbx
+    0x285cf25: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
+    0x285cf2a: lea    rsi,[rip+0x6c3ef7]        # 2f20e28 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x8b8>
+    0x285cf31: mov    rdi,rbx
+    0x285cf34: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285cf39: lea    rdi,[r14+0x320]
+    0x285cf40: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285cf45: mov    DWORD PTR [rsp+0x8],eax
+    0x285cf49: lea    rsi,[rsp+0x8]
+    0x285cf4e: mov    rdi,rbx
+    0x285cf51: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
+    0x285cf56: lea    rsi,[rip+0x6c3eec]        # 2f20e49 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x8d9>
+    0x285cf5d: mov    rdi,rbx
+    0x285cf60: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285cf65: lea    rdi,[r14+0x324]
+    0x285cf6c: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285cf71: mov    DWORD PTR [rsp+0x8],eax
+    0x285cf75: lea    rsi,[rsp+0x8]
+    0x285cf7a: mov    rdi,rbx
+    0x285cf7d: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
+    0x285cf82: lea    rsi,[rip+0x6c3ef4]        # 2f20e7d <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x90d>
+    0x285cf89: mov    rdi,rbx
+    0x285cf8c: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285cf91: lea    rdi,[r14+0x328]
+    0x285cf98: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285cf9d: mov    DWORD PTR [rsp+0x8],eax
+    0x285cfa1: lea    rsi,[rsp+0x8]
+    0x285cfa6: mov    rdi,rbx
+    0x285cfa9: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
+    0x285cfae: lea    rsi,[rip+0x6c3efc]        # 2f20eb1 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x941>
+    0x285cfb5: mov    rdi,rbx
+    0x285cfb8: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285cfbd: lea    rsi,[r14+0x390]
+    0x285cfc4: mov    rdi,rbx
+    0x285cfc7: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285cfcc: lea    rsi,[rip+0x6c3ef5]        # 2f20ec8 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x958>
+    0x285cfd3: mov    rdi,rbx
+    0x285cfd6: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285cfdb: lea    rsi,[r14+0x3ad]
+    0x285cfe2: mov    rdi,rbx
+    0x285cfe5: call   1f8c1b0 <operator<<(AutoVariableString&, bool const&)@plt>
+    0x285cfea: lea    rsi,[rip+0x6c3f00]        # 2f20ef1 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x981>
+    0x285cff1: mov    rdi,rbx
+    0x285cff4: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285cff9: lea    rdi,[r14+0x3b0]
+    0x285d000: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x285d005: mov    DWORD PTR [rsp+0x8],eax
+    0x285d009: lea    rsi,[rsp+0x8]
+    0x285d00e: mov    rdi,rbx
+    0x285d011: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
+    0x285d016: lea    rsi,[rip+0x6c3efe]        # 2f20f1b <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x9ab>
+    0x285d01d: mov    rdi,rbx
+    0x285d020: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d025: lea    rsi,[r14+0x308]
+    0x285d02c: mov    rdi,rbx
+    0x285d02f: call   1e51ec0 <operator<<(AutoVariableString&, FixedPointT<8u> const&)@plt>
+    0x285d034: lea    rsi,[rip+0x6c3f01]        # 2f20f3c <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x9cc>
+    0x285d03b: mov    rdi,rbx
+    0x285d03e: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d043: lea    rsi,[r14+0x218]
+    0x285d04a: mov    rdi,rbx
+    0x285d04d: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d052: lea    rsi,[rip+0x6c3efb]        # 2f20f54 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x9e4>
+    0x285d059: mov    rdi,rbx
+    0x285d05c: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d061: lea    rsi,[r14+0x290]
+    0x285d068: mov    rdi,rbx
+    0x285d06b: call   1e38c30 <AutoVariableString& operator<< <short, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d070: lea    rsi,[rip+0x6c3ef5]        # 2f20f6c <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x9fc>
+    0x285d077: mov    rdi,rbx
+    0x285d07a: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d07f: lea    rsi,[r14+0x230]
+    0x285d086: mov    rdi,rbx
+    0x285d089: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d08e: lea    rsi,[rip+0x6c3eeb]        # 2f20f80 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa10>
+    0x285d095: mov    rdi,rbx
+    0x285d098: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d09d: lea    rsi,[r14+0x248]
+    0x285d0a4: mov    rdi,rbx
+    0x285d0a7: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d0ac: lea    rsi,[rip+0x6c3ee5]        # 2f20f98 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa28>
+    0x285d0b3: mov    rdi,rbx
+    0x285d0b6: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d0bb: lea    rsi,[r14+0x260]
+    0x285d0c2: mov    rdi,rbx
+    0x285d0c5: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d0ca: lea    rsi,[rip+0x6c3ede]        # 2f20faf <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa3f>
+    0x285d0d1: mov    rdi,rbx
+    0x285d0d4: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d0d9: lea    rsi,[r14+0x278]
+    0x285d0e0: mov    rdi,rbx
+    0x285d0e3: call   1e38c30 <AutoVariableString& operator<< <short, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d0e8: lea    rsi,[rip+0x6c3ed2]        # 2f20fc1 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa51>
+    0x285d0ef: mov    rdi,rbx
+    0x285d0f2: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d0f7: lea    rsi,[r14+0x2a8]
+    0x285d0fe: mov    rdi,rbx
+    0x285d101: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d106: lea    rsi,[rip+0x6c3ed8]        # 2f20fe5 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa75>
+    0x285d10d: mov    rdi,rbx
+    0x285d110: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d115: lea    rsi,[r14+0x2c0]
+    0x285d11c: mov    rdi,rbx
+    0x285d11f: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d124: lea    rsi,[rip+0x6c3eda]        # 2f21005 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa95>
+    0x285d12b: mov    rdi,rbx
+    0x285d12e: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d133: lea    rsi,[r14+0x2d8]
+    0x285d13a: mov    rdi,rbx
+    0x285d13d: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d142: lea    rsi,[rip+0x6c3ee0]        # 2f21029 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xab9>
+    0x285d149: mov    rdi,rbx
+    0x285d14c: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d151: lea    rsi,[r14+0x2f0]
+    0x285d158: mov    rdi,rbx
+    0x285d15b: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d160: lea    rsi,[rip+0x6c3ee5]        # 2f2104c <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xadc>
+    0x285d167: mov    rdi,rbx
+    0x285d16a: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d16f: lea    rsi,[r14+0x360]
+    0x285d176: mov    rdi,rbx
+    0x285d179: call   1e26ee0 <AutoVariableString& operator<< <int, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d17e: lea    rsi,[rip+0x6c3edc]        # 2f21061 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xaf1>
+    0x285d185: mov    rdi,rbx
+    0x285d188: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d18d: lea    rsi,[r14+0x330]
+    0x285d194: mov    rdi,rbx
+    0x285d197: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d19c: lea    rsi,[rip+0x6c3ef5]        # 2f21098 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xb28>
+    0x285d1a3: mov    rdi,rbx
+    0x285d1a6: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d1ab: lea    rsi,[r14+0x348]
+    0x285d1b2: mov    rdi,rbx
+    0x285d1b5: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d1ba: lea    rsi,[rip+0x6c3f0c]        # 2f210cd <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xb5d>
+    0x285d1c1: mov    rdi,rbx
+    0x285d1c4: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d1c9: lea    rsi,[r14+0x200]
+    0x285d1d0: mov    rdi,rbx
+    0x285d1d3: call   1e039b0 <AutoVariableString& operator<< <bool, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d1d8: lea    rsi,[rip+0x6c3f0a]        # 2f210e9 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xb79>
+    0x285d1df: mov    rdi,rbx
+    0x285d1e2: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d1e7: lea    rsi,[r14+0x378]
+    0x285d1ee: mov    rdi,rbx
+    0x285d1f1: call   1e439f0 <AutoVariableString& operator<< <GameCore::City::FeatureOverride, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::City::FeatureOverride, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x285d1f6: lea    rsi,[rip+0x6c3f03]        # 2f21100 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xb90>
+    0x285d1fd: mov    rdi,rbx
+    0x285d200: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d205: lea    rsi,[r14+0x3a8]
+    0x285d20c: mov    rdi,rbx
+    0x285d20f: call   1e40710 <operator<<(AutoVariableString&, unsigned int const&)@plt>
+    0x285d214: lea    rsi,[rip+0x6c3f06]        # 2f21121 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xbb1>
+    0x285d21b: mov    rdi,rbx
+    0x285d21e: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x285d223: lea    rdi,[rsp+0x8]
+    0x285d228: mov    rsi,r14
+    0x285d22b: call   1f352f0 <GameCore::City::BuildQueueType::toString() const@plt>
+    0x285d230: lea    rsi,[rsp+0x8]
+    0x285d235: mov    rdi,rbx
+    0x285d238: call   1ef1860 <eastl::basic_string<char, eastl::allocator>::operator+=(eastl::basic_string<char, eastl::allocator> const&)@plt>
+    0x285d23d: lea    rdi,[rsp+0x8]
+    0x285d242: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x285d247: mov    rax,rbx
+    0x285d24a: add    rsp,0x28
+    0x285d24e: pop    rbx
+    0x285d24f: pop    r12
+    0x285d251: pop    r13
+    0x285d253: pop    r14
+    0x285d255: pop    r15
+    0x285d257: pop    rbp
+    0x285d258: ret
+    0x285d259: mov    r14,rax
+    0x285d25c: lea    rdi,[rsp+0x8]
+    0x285d261: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x285d266: jmp    285d27b
+    0x285d268: jmp    285d278
+    0x285d26a: jmp    285d278
+    0x285d26c: jmp    285d278
+    0x285d26e: jmp    285d278
+    0x285d270: jmp    285d278
+    0x285d272: jmp    285d278
+    0x285d274: jmp    285d278
+    0x285d276: jmp    285d278
+    0x285d278: mov    r14,rax
+    0x285d27b: mov    rdi,rbx
+    0x285d27e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x285d283: mov    rdi,r14
+    0x285d286: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x285ce30);
+}
+
+// XP2 pending 0x285d290
+unsigned int CityBuildQueue::GetConstructionLocationListSize() const {
+    /* XP2 assembly
+    0x285d290: add    rdi,0x290
+    0x285d297: jmp    1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    */
+    ::xp2::unimplemented(0x285d290);
+}
+
+// XP2 pending 0x285d2a0
+unsigned int CityBuildQueue::GetConstructionLocationList(short * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d2a0: push   rbp
+    0x285d2a1: push   r14
+    0x285d2a3: push   rbx
+    0x285d2a4: mov    ebp,edx
+    0x285d2a6: mov    r14,rsi
+    0x285d2a9: mov    rbx,rdi
+    0x285d2ac: add    rbx,0x290
+    0x285d2b3: mov    rdi,rbx
+    0x285d2b6: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d2bb: test   r14,r14
+    0x285d2be: je     285d2ec
+    0x285d2c0: cmp    eax,ebp
+    0x285d2c2: ja     285d2ce
+    0x285d2c4: mov    rdi,rbx
+    0x285d2c7: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d2cc: mov    ebp,eax
+    0x285d2ce: test   ebp,ebp
+    0x285d2d0: je     285d2f0
+    0x285d2d2: mov    rdi,rbx
+    0x285d2d5: call   1eee6f0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
+    0x285d2da: mov    edx,ebp
+    0x285d2dc: add    rdx,rdx
+    0x285d2df: mov    rdi,r14
+    0x285d2e2: mov    rsi,rax
+    0x285d2e5: call   1e25e30 <memcpy@plt>
+    0x285d2ea: jmp    285d2f2
+    0x285d2ec: mov    ebp,eax
+    0x285d2ee: jmp    285d2f2
+    0x285d2f0: xor    ebp,ebp
+    0x285d2f2: mov    eax,ebp
+    0x285d2f4: pop    rbx
+    0x285d2f5: pop    r14
+    0x285d2f7: pop    rbp
+    0x285d2f8: ret
+    */
+    ::xp2::unimplemented(0x285d2a0);
+}
+
+// XP2 pending 0x285d300
+unsigned int CityBuildQueue::GetUnitListSize() const {
+    /* XP2 assembly
+    0x285d300: add    rdi,0x230
+    0x285d307: jmp    1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    */
+    ::xp2::unimplemented(0x285d300);
+}
+
+// XP2 pending 0x285d310
+void CityBuildQueue::GetUnitsProgress(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d310: push   rbp
+    0x285d311: push   r15
+    0x285d313: push   r14
+    0x285d315: push   r12
+    0x285d317: push   rbx
+    0x285d318: mov    r14d,edx
+    0x285d31b: mov    rbx,rsi
+    0x285d31e: mov    r15,rdi
+    0x285d321: test   rbx,rbx
+    0x285d324: je     285d362
+    0x285d326: test   r14d,r14d
+    0x285d329: je     285d362
+    0x285d32b: lea    r12,[r15+0x230]
+    0x285d332: xor    ebp,ebp
+    0x285d334: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d340: mov    rdi,r12
+    0x285d343: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d348: cmp    ebp,eax
+    0x285d34a: jae    285d362
+    0x285d34c: mov    rdi,r15
+    0x285d34f: mov    esi,ebp
+    0x285d351: call   1e98480 <GameCore::City::BuildQueue::GetProgress(GameCore::UnitTypes) const@plt>
+    0x285d356: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d359: add    rbp,0x1
+    0x285d35d: cmp    ebp,r14d
+    0x285d360: jb     285d340
+    0x285d362: pop    rbx
+    0x285d363: pop    r12
+    0x285d365: pop    r14
+    0x285d367: pop    r15
+    0x285d369: pop    rbp
+    0x285d36a: ret
+    */
+    ::xp2::unimplemented(0x285d310);
+}
+
+// XP2 pending 0x285d370
+void CityBuildQueue::GetUnitsCost(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d370: push   rbp
+    0x285d371: push   r15
+    0x285d373: push   r14
+    0x285d375: push   r12
+    0x285d377: push   rbx
+    0x285d378: mov    r14d,edx
+    0x285d37b: mov    rbx,rsi
+    0x285d37e: mov    r15,rdi
+    0x285d381: test   rbx,rbx
+    0x285d384: je     285d3c4
+    0x285d386: test   r14d,r14d
+    0x285d389: je     285d3c4
+    0x285d38b: lea    r12,[r15+0x230]
+    0x285d392: xor    ebp,ebp
+    0x285d394: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d3a0: mov    rdi,r12
+    0x285d3a3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d3a8: cmp    ebp,eax
+    0x285d3aa: jae    285d3c4
+    0x285d3ac: xor    edx,edx
+    0x285d3ae: mov    rdi,r15
+    0x285d3b1: mov    esi,ebp
+    0x285d3b3: call   1f8f450 <GameCore::City::BuildQueue::GetUnitProductionCost(GameCore::UnitTypes, GameCore::MilitaryFormationTypes) const@plt>
+    0x285d3b8: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d3bb: add    rbp,0x1
+    0x285d3bf: cmp    ebp,r14d
+    0x285d3c2: jb     285d3a0
+    0x285d3c4: pop    rbx
+    0x285d3c5: pop    r12
+    0x285d3c7: pop    r14
+    0x285d3c9: pop    r15
+    0x285d3cb: pop    rbp
+    0x285d3cc: ret
+    */
+    ::xp2::unimplemented(0x285d370);
+}
+
+// XP2 pending 0x285d3d0
+void CityBuildQueue::GetUnitsCorpsCost(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d3d0: push   rbp
+    0x285d3d1: push   r15
+    0x285d3d3: push   r14
+    0x285d3d5: push   r12
+    0x285d3d7: push   rbx
+    0x285d3d8: mov    r14d,edx
+    0x285d3db: mov    rbx,rsi
+    0x285d3de: mov    r15,rdi
+    0x285d3e1: test   rbx,rbx
+    0x285d3e4: je     285d422
+    0x285d3e6: test   r14d,r14d
+    0x285d3e9: je     285d422
+    0x285d3eb: lea    r12,[r15+0x230]
+    0x285d3f2: xor    ebp,ebp
+    0x285d3f4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d400: mov    rdi,r12
+    0x285d403: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d408: cmp    ebp,eax
+    0x285d40a: jae    285d422
+    0x285d40c: mov    rdi,r15
+    0x285d40f: mov    esi,ebp
+    0x285d411: call   1f2c2b0 <GameCore::City::BuildQueue::GetUnitCorpsProductionCost(GameCore::UnitTypes) const@plt>
+    0x285d416: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d419: add    rbp,0x1
+    0x285d41d: cmp    ebp,r14d
+    0x285d420: jb     285d400
+    0x285d422: pop    rbx
+    0x285d423: pop    r12
+    0x285d425: pop    r14
+    0x285d427: pop    r15
+    0x285d429: pop    rbp
+    0x285d42a: ret
+    */
+    ::xp2::unimplemented(0x285d3d0);
+}
+
+// XP2 pending 0x285d430
+void CityBuildQueue::GetUnitsArmyCost(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d430: push   rbp
+    0x285d431: push   r15
+    0x285d433: push   r14
+    0x285d435: push   r12
+    0x285d437: push   rbx
+    0x285d438: mov    r14d,edx
+    0x285d43b: mov    rbx,rsi
+    0x285d43e: mov    r15,rdi
+    0x285d441: test   rbx,rbx
+    0x285d444: je     285d482
+    0x285d446: test   r14d,r14d
+    0x285d449: je     285d482
+    0x285d44b: lea    r12,[r15+0x230]
+    0x285d452: xor    ebp,ebp
+    0x285d454: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d460: mov    rdi,r12
+    0x285d463: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d468: cmp    ebp,eax
+    0x285d46a: jae    285d482
+    0x285d46c: mov    rdi,r15
+    0x285d46f: mov    esi,ebp
+    0x285d471: call   1f4bd80 <GameCore::City::BuildQueue::GetUnitArmyProductionCost(GameCore::UnitTypes) const@plt>
+    0x285d476: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d479: add    rbp,0x1
+    0x285d47d: cmp    ebp,r14d
+    0x285d480: jb     285d460
+    0x285d482: pop    rbx
+    0x285d483: pop    r12
+    0x285d485: pop    r14
+    0x285d487: pop    r15
+    0x285d489: pop    rbp
+    0x285d48a: ret
+    */
+    ::xp2::unimplemented(0x285d430);
+}
+
+// XP2 pending 0x285d490
+void CityBuildQueue::GetUnitsResourceCost(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d490: push   rbp
+    0x285d491: push   r15
+    0x285d493: push   r14
+    0x285d495: push   r12
+    0x285d497: push   rbx
+    0x285d498: mov    r14d,edx
+    0x285d49b: mov    r15,rsi
+    0x285d49e: mov    r12,rdi
+    0x285d4a1: test   r15,r15
+    0x285d4a4: je     285d505
+    0x285d4a6: mov    rdi,r12
+    0x285d4a9: call   1e0ee10 <GameCore::City::BuildQueue::GetCity() const@plt>
+    0x285d4ae: mov    rdi,rax
+    0x285d4b1: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x285d4b6: mov    edi,eax
+    0x285d4b8: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x285d4bd: mov    rdi,rax
+    0x285d4c0: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
+    0x285d4c5: test   r14d,r14d
+    0x285d4c8: je     285d505
+    0x285d4ca: lea    rbx,[r12+0x230]
+    0x285d4d2: xor    ebp,ebp
+    0x285d4d4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d4e0: mov    rdi,rbx
+    0x285d4e3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d4e8: cmp    ebp,eax
+    0x285d4ea: jae    285d505
+    0x285d4ec: xor    edx,edx
+    0x285d4ee: mov    rdi,r12
+    0x285d4f1: mov    esi,ebp
+    0x285d4f3: call   1e09480 <GameCore::City::BuildQueue::GetUnitResourceCost(GameCore::UnitTypes, GameCore::MilitaryFormationTypes) const@plt>
+    0x285d4f8: mov    DWORD PTR [r15+rbp*4],eax
+    0x285d4fc: add    rbp,0x1
+    0x285d500: cmp    ebp,r14d
+    0x285d503: jb     285d4e0
+    0x285d505: pop    rbx
+    0x285d506: pop    r12
+    0x285d508: pop    r14
+    0x285d50a: pop    r15
+    0x285d50c: pop    rbp
+    0x285d50d: ret
+    */
+    ::xp2::unimplemented(0x285d490);
+}
+
+// XP2 pending 0x285d510
+void CityBuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d510: push   rbp
+    0x285d511: push   r15
+    0x285d513: push   r14
+    0x285d515: push   r12
+    0x285d517: push   rbx
+    0x285d518: mov    r14d,edx
+    0x285d51b: mov    r15,rsi
+    0x285d51e: mov    r12,rdi
+    0x285d521: test   r15,r15
+    0x285d524: je     285d588
+    0x285d526: mov    rdi,r12
+    0x285d529: call   1e0ee10 <GameCore::City::BuildQueue::GetCity() const@plt>
+    0x285d52e: mov    rdi,rax
+    0x285d531: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x285d536: mov    edi,eax
+    0x285d538: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x285d53d: mov    rdi,rax
+    0x285d540: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
+    0x285d545: test   r14d,r14d
+    0x285d548: je     285d588
+    0x285d54a: lea    rbx,[r12+0x230]
+    0x285d552: xor    ebp,ebp
+    0x285d554: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d560: mov    rdi,rbx
+    0x285d563: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d568: cmp    ebp,eax
+    0x285d56a: jae    285d588
+    0x285d56c: mov    edx,0x1
+    0x285d571: mov    rdi,r12
+    0x285d574: mov    esi,ebp
+    0x285d576: call   1e09480 <GameCore::City::BuildQueue::GetUnitResourceCost(GameCore::UnitTypes, GameCore::MilitaryFormationTypes) const@plt>
+    0x285d57b: mov    DWORD PTR [r15+rbp*4],eax
+    0x285d57f: add    rbp,0x1
+    0x285d583: cmp    ebp,r14d
+    0x285d586: jb     285d560
+    0x285d588: pop    rbx
+    0x285d589: pop    r12
+    0x285d58b: pop    r14
+    0x285d58d: pop    r15
+    0x285d58f: pop    rbp
+    0x285d590: ret
+    */
+    ::xp2::unimplemented(0x285d510);
+}
+
+// XP2 pending 0x285d5a0
+void CityBuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d5a0: push   rbp
+    0x285d5a1: push   r15
+    0x285d5a3: push   r14
+    0x285d5a5: push   r12
+    0x285d5a7: push   rbx
+    0x285d5a8: mov    r14d,edx
+    0x285d5ab: mov    r15,rsi
+    0x285d5ae: mov    r12,rdi
+    0x285d5b1: test   r15,r15
+    0x285d5b4: je     285d618
+    0x285d5b6: mov    rdi,r12
+    0x285d5b9: call   1e0ee10 <GameCore::City::BuildQueue::GetCity() const@plt>
+    0x285d5be: mov    rdi,rax
+    0x285d5c1: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x285d5c6: mov    edi,eax
+    0x285d5c8: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x285d5cd: mov    rdi,rax
+    0x285d5d0: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
+    0x285d5d5: test   r14d,r14d
+    0x285d5d8: je     285d618
+    0x285d5da: lea    rbx,[r12+0x230]
+    0x285d5e2: xor    ebp,ebp
+    0x285d5e4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d5f0: mov    rdi,rbx
+    0x285d5f3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d5f8: cmp    ebp,eax
+    0x285d5fa: jae    285d618
+    0x285d5fc: mov    edx,0x2
+    0x285d601: mov    rdi,r12
+    0x285d604: mov    esi,ebp
+    0x285d606: call   1e09480 <GameCore::City::BuildQueue::GetUnitResourceCost(GameCore::UnitTypes, GameCore::MilitaryFormationTypes) const@plt>
+    0x285d60b: mov    DWORD PTR [r15+rbp*4],eax
+    0x285d60f: add    rbp,0x1
+    0x285d613: cmp    ebp,r14d
+    0x285d616: jb     285d5f0
+    0x285d618: pop    rbx
+    0x285d619: pop    r12
+    0x285d61b: pop    r14
+    0x285d61d: pop    r15
+    0x285d61f: pop    rbp
+    0x285d620: ret
+    */
+    ::xp2::unimplemented(0x285d5a0);
+}
+
+// XP2 pending 0x285d630
+unsigned int CityBuildQueue::GetBuildingListSize() const {
+    /* XP2 assembly
+    0x285d630: add    rdi,0x218
+    0x285d637: jmp    1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    */
+    ::xp2::unimplemented(0x285d630);
+}
+
+// XP2 pending 0x285d640
+void CityBuildQueue::GetBuildingsProgress(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d640: push   rbp
+    0x285d641: push   r15
+    0x285d643: push   r14
+    0x285d645: push   r12
+    0x285d647: push   rbx
+    0x285d648: mov    r14d,edx
+    0x285d64b: mov    rbx,rsi
+    0x285d64e: mov    r15,rdi
+    0x285d651: test   rbx,rbx
+    0x285d654: je     285d692
+    0x285d656: test   r14d,r14d
+    0x285d659: je     285d692
+    0x285d65b: lea    r12,[r15+0x218]
+    0x285d662: xor    ebp,ebp
+    0x285d664: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d670: mov    rdi,r12
+    0x285d673: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d678: cmp    ebp,eax
+    0x285d67a: jae    285d692
+    0x285d67c: mov    rdi,r15
+    0x285d67f: mov    esi,ebp
+    0x285d681: call   1ec2b10 <GameCore::City::BuildQueue::GetProgress(GameCore::BuildingTypes) const@plt>
+    0x285d686: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d689: add    rbp,0x1
+    0x285d68d: cmp    ebp,r14d
+    0x285d690: jb     285d670
+    0x285d692: pop    rbx
+    0x285d693: pop    r12
+    0x285d695: pop    r14
+    0x285d697: pop    r15
+    0x285d699: pop    rbp
+    0x285d69a: ret
+    */
+    ::xp2::unimplemented(0x285d640);
+}
+
+// XP2 pending 0x285d6a0
+void CityBuildQueue::GetBuildingsCost(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d6a0: push   rbp
+    0x285d6a1: push   r15
+    0x285d6a3: push   r14
+    0x285d6a5: push   r12
+    0x285d6a7: push   rbx
+    0x285d6a8: mov    r14d,edx
+    0x285d6ab: mov    rbx,rsi
+    0x285d6ae: mov    r15,rdi
+    0x285d6b1: test   rbx,rbx
+    0x285d6b4: je     285d6f7
+    0x285d6b6: test   r14d,r14d
+    0x285d6b9: je     285d6f7
+    0x285d6bb: lea    r12,[r15+0x218]
+    0x285d6c2: xor    ebp,ebp
+    0x285d6c4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d6d0: mov    rdi,r12
+    0x285d6d3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d6d8: cmp    ebp,eax
+    0x285d6da: jae    285d6f7
+    0x285d6dc: mov    edx,0xffffffff
+    0x285d6e1: mov    rdi,r15
+    0x285d6e4: mov    esi,ebp
+    0x285d6e6: call   1f0c740 <GameCore::City::BuildQueue::GetBuildingProductionCost(GameCore::BuildingTypes, GameCore::FeatureTypes, GameCore::ResourceTypes) const@plt>
+    0x285d6eb: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d6ee: add    rbp,0x1
+    0x285d6f2: cmp    ebp,r14d
+    0x285d6f5: jb     285d6d0
+    0x285d6f7: pop    rbx
+    0x285d6f8: pop    r12
+    0x285d6fa: pop    r14
+    0x285d6fc: pop    r15
+    0x285d6fe: pop    rbp
+    0x285d6ff: ret
+    */
+    ::xp2::unimplemented(0x285d6a0);
+}
+
+// XP2 pending 0x285d700
+unsigned int CityBuildQueue::GetDistrictListSize() const {
+    /* XP2 assembly
+    0x285d700: add    rdi,0x248
+    0x285d707: jmp    1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    */
+    ::xp2::unimplemented(0x285d700);
+}
+
+// XP2 pending 0x285d710
+void CityBuildQueue::GetDistrictsProgress(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d710: push   rbp
+    0x285d711: push   r15
+    0x285d713: push   r14
+    0x285d715: push   r12
+    0x285d717: push   rbx
+    0x285d718: mov    r14d,edx
+    0x285d71b: mov    rbx,rsi
+    0x285d71e: mov    r15,rdi
+    0x285d721: test   rbx,rbx
+    0x285d724: je     285d762
+    0x285d726: test   r14d,r14d
+    0x285d729: je     285d762
+    0x285d72b: lea    r12,[r15+0x248]
+    0x285d732: xor    ebp,ebp
+    0x285d734: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d740: mov    rdi,r12
+    0x285d743: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d748: cmp    ebp,eax
+    0x285d74a: jae    285d762
+    0x285d74c: mov    rdi,r15
+    0x285d74f: mov    esi,ebp
+    0x285d751: call   1e80870 <GameCore::City::BuildQueue::GetProgress(GameCore::DistrictTypes) const@plt>
+    0x285d756: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d759: add    rbp,0x1
+    0x285d75d: cmp    ebp,r14d
+    0x285d760: jb     285d740
+    0x285d762: pop    rbx
+    0x285d763: pop    r12
+    0x285d765: pop    r14
+    0x285d767: pop    r15
+    0x285d769: pop    rbp
+    0x285d76a: ret
+    */
+    ::xp2::unimplemented(0x285d710);
+}
+
+// XP2 pending 0x285d770
+void CityBuildQueue::GetDistrictsCost(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d770: push   rbp
+    0x285d771: push   r15
+    0x285d773: push   r14
+    0x285d775: push   r12
+    0x285d777: push   rbx
+    0x285d778: mov    r14d,edx
+    0x285d77b: mov    rbx,rsi
+    0x285d77e: mov    r15,rdi
+    0x285d781: test   rbx,rbx
+    0x285d784: je     285d7c7
+    0x285d786: test   r14d,r14d
+    0x285d789: je     285d7c7
+    0x285d78b: lea    r12,[r15+0x248]
+    0x285d792: xor    ebp,ebp
+    0x285d794: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d7a0: mov    rdi,r12
+    0x285d7a3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d7a8: cmp    ebp,eax
+    0x285d7aa: jae    285d7c7
+    0x285d7ac: mov    edx,0xffffffff
+    0x285d7b1: mov    rdi,r15
+    0x285d7b4: mov    esi,ebp
+    0x285d7b6: call   1e84030 <GameCore::City::BuildQueue::GetDistrictProductionCost(GameCore::DistrictTypes, GameCore::FeatureTypes, GameCore::ResourceTypes) const@plt>
+    0x285d7bb: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d7be: add    rbp,0x1
+    0x285d7c2: cmp    ebp,r14d
+    0x285d7c5: jb     285d7a0
+    0x285d7c7: pop    rbx
+    0x285d7c8: pop    r12
+    0x285d7ca: pop    r14
+    0x285d7cc: pop    r15
+    0x285d7ce: pop    rbp
+    0x285d7cf: ret
+    */
+    ::xp2::unimplemented(0x285d770);
+}
+
+// XP2 pending 0x285d7d0
+unsigned int CityBuildQueue::GetProjectListSize() const {
+    /* XP2 assembly
+    0x285d7d0: add    rdi,0x260
+    0x285d7d7: jmp    1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    */
+    ::xp2::unimplemented(0x285d7d0);
+}
+
+// XP2 pending 0x285d7e0
+void CityBuildQueue::GetProjectsProgress(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d7e0: push   rbp
+    0x285d7e1: push   r15
+    0x285d7e3: push   r14
+    0x285d7e5: push   r12
+    0x285d7e7: push   rbx
+    0x285d7e8: mov    r14d,edx
+    0x285d7eb: mov    rbx,rsi
+    0x285d7ee: mov    r15,rdi
+    0x285d7f1: test   rbx,rbx
+    0x285d7f4: je     285d832
+    0x285d7f6: test   r14d,r14d
+    0x285d7f9: je     285d832
+    0x285d7fb: lea    r12,[r15+0x260]
+    0x285d802: xor    ebp,ebp
+    0x285d804: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d810: mov    rdi,r12
+    0x285d813: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d818: cmp    ebp,eax
+    0x285d81a: jae    285d832
+    0x285d81c: mov    rdi,r15
+    0x285d81f: mov    esi,ebp
+    0x285d821: call   1f1b860 <GameCore::City::BuildQueue::GetProgress(GameCore::ProjectTypes) const@plt>
+    0x285d826: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d829: add    rbp,0x1
+    0x285d82d: cmp    ebp,r14d
+    0x285d830: jb     285d810
+    0x285d832: pop    rbx
+    0x285d833: pop    r12
+    0x285d835: pop    r14
+    0x285d837: pop    r15
+    0x285d839: pop    rbp
+    0x285d83a: ret
+    */
+    ::xp2::unimplemented(0x285d7e0);
+}
+
+// XP2 pending 0x285d840
+void CityBuildQueue::GetProjectsCost(int * pkBuffer, unsigned int uiBufferSize) const {
+    /* XP2 assembly
+    0x285d840: push   rbp
+    0x285d841: push   r15
+    0x285d843: push   r14
+    0x285d845: push   r12
+    0x285d847: push   rbx
+    0x285d848: mov    r14d,edx
+    0x285d84b: mov    rbx,rsi
+    0x285d84e: mov    r15,rdi
+    0x285d851: test   rbx,rbx
+    0x285d854: je     285d892
+    0x285d856: test   r14d,r14d
+    0x285d859: je     285d892
+    0x285d85b: lea    r12,[r15+0x260]
+    0x285d862: xor    ebp,ebp
+    0x285d864: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x285d870: mov    rdi,r12
+    0x285d873: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    0x285d878: cmp    ebp,eax
+    0x285d87a: jae    285d892
+    0x285d87c: mov    rdi,r15
+    0x285d87f: mov    esi,ebp
+    0x285d881: call   1e8bcb0 <GameCore::City::BuildQueue::GetProjectProductionCost(GameCore::ProjectTypes) const@plt>
+    0x285d886: mov    DWORD PTR [rbx+rbp*4],eax
+    0x285d889: add    rbp,0x1
+    0x285d88d: cmp    ebp,r14d
+    0x285d890: jb     285d870
+    0x285d892: pop    rbx
+    0x285d893: pop    r12
+    0x285d895: pop    r14
+    0x285d897: pop    r15
+    0x285d899: pop    rbp
+    0x285d89a: ret
+    */
+    ::xp2::unimplemented(0x285d840);
+}
+
+// XP2 pending 0x285f5d0
+void ProgressUpdateParameters::Destruct() {
+    /* XP2 assembly
+    0x285f5d0: add    rdi,0x10
+    0x285f5d4: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    */
+    ::xp2::unimplemented(0x285f5d0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x28608a0
+void BuildQueueNode::Destruct() {
+    /* XP2 assembly
+    0x28608a0: push   rbx
+    0x28608a1: mov    rbx,rdi
+    0x28608a4: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x28608a9: mov    rdi,rbx
+    0x28608ac: pop    rbx
+    0x28608ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x28608a0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2863730
+void CityBuildings::Destruct() {
+    /* XP2 assembly
+    0x2863730: push   r14
+    0x2863732: push   rbx
+    0x2863733: push   rax
+    0x2863734: mov    rbx,rdi
+    0x2863737: call   1dfea70 <GameCore::Game::GetInstance()@plt>
+    0x286373c: mov    rdi,rax
+    0x286373f: call   1e80250 <GameCore::Game::Instance::IsInitialized() const@plt>
+    0x2863744: test   al,al
+    0x2863746: je     286375c
+    0x2863748: mov    rdi,rbx
+    0x286374b: call   1f05e80 <GameCore::ParentPtr<GameCore::City::Instance>::IsNULL() const@plt>
+    0x2863750: test   al,al
+    0x2863752: jne    286375c
+    0x2863754: mov    rdi,rbx
+    0x2863757: call   1ec1db0 <GameCore::City::Buildings::RemoveAllBuildings()@plt>
+    0x286375c: lea    rdi,[rbx+0x110]
+    0x2863763: call   1f4c1a0 <eastl::vector<GameCore::City::BuildingName, eastl::allocator>::~vector()@plt>
+    0x2863768: lea    rdi,[rbx+0xf8]
+    0x286376f: call   1e70e80 <Types::Vector<GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863774: lea    rdi,[rbx+0xe0]
+    0x286377b: call   1e0e690 <Types::Vector<GameCore::City::ExtraGreatWorkSlots, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863780: lea    rdi,[rbx+0xc8]
+    0x2863787: call   1f5d0c0 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x286378c: lea    rdi,[rbx+0xb0]
+    0x2863793: call   1ec6160 <Types::Vector<GameCore::City::WonderYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863798: lea    rdi,[rbx+0x98]
+    0x286379f: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x28637a4: mov    rdi,rbx
+    0x28637a7: sub    rdi,0xffffffffffffff80
+    0x28637ab: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x28637b0: lea    rdi,[rbx+0x68]
+    0x28637b4: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x28637b9: lea    rdi,[rbx+0x50]
+    0x28637bd: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x28637c2: lea    rdi,[rbx+0x38]
+    0x28637c6: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x28637cb: lea    rdi,[rbx+0x20]
+    0x28637cf: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x28637d4: lea    rdi,[rbx+0x8]
+    0x28637d8: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x28637dd: mov    rdi,rbx
+    0x28637e0: add    rsp,0x8
+    0x28637e4: pop    rbx
+    0x28637e5: pop    r14
+    0x28637e7: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
+    0x28637ec: mov    r14,rax
+    0x28637ef: lea    rdi,[rbx+0x110]
+    0x28637f6: call   1f4c1a0 <eastl::vector<GameCore::City::BuildingName, eastl::allocator>::~vector()@plt>
+    0x28637fb: lea    rdi,[rbx+0xf8]
+    0x2863802: call   1e70e80 <Types::Vector<GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863807: lea    rdi,[rbx+0xe0]
+    0x286380e: call   1e0e690 <Types::Vector<GameCore::City::ExtraGreatWorkSlots, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863813: lea    rdi,[rbx+0xc8]
+    0x286381a: call   1f5d0c0 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x286381f: lea    rdi,[rbx+0xb0]
+    0x2863826: call   1ec6160 <Types::Vector<GameCore::City::WonderYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x286382b: lea    rdi,[rbx+0x98]
+    0x2863832: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863837: mov    rdi,rbx
+    0x286383a: sub    rdi,0xffffffffffffff80
+    0x286383e: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863843: lea    rdi,[rbx+0x68]
+    0x2863847: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x286384c: lea    rdi,[rbx+0x50]
+    0x2863850: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863855: lea    rdi,[rbx+0x38]
+    0x2863859: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x286385e: lea    rdi,[rbx+0x20]
+    0x2863862: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863867: lea    rdi,[rbx+0x8]
+    0x286386b: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2863870: mov    rdi,rbx
+    0x2863873: call   1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
+    0x2863878: mov    rdi,r14
+    0x286387b: call   1fcd1f0 <__clang_call_terminate>
+    */
+    ::xp2::unimplemented(0x2863730);
+}
+
+// XP2 pending 0x2863c30
+GameCore::City::Buildings & CityBuildings::Assign(const GameCore::City::Buildings & source) {
+    /* XP2 assembly
+    0x2863c30: push   rbp
+    0x2863c31: push   r15
+    0x2863c33: push   r14
+    0x2863c35: push   r13
+    0x2863c37: push   r12
+    0x2863c39: push   rbx
+    0x2863c3a: sub    rsp,0x48
+    0x2863c3e: mov    rbx,rdi
+    0x2863c41: mov    QWORD PTR [rsp+0x8],rsi
+    0x2863c46: mov    rdi,rsi
+    0x2863c49: call   1e8da00 <GameCore::ParentPtr<GameCore::City::Instance>::get() const@plt>
+    0x2863c4e: mov    QWORD PTR [rsp+0x10],rbx
+    0x2863c53: mov    rdi,rbx
+    0x2863c56: mov    rsi,rax
+    0x2863c59: call   1f0cb60 <GameCore::City::Buildings::Initialize(GameCore::City::Instance*)@plt>
+    0x2863c5e: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
+    0x2863c63: mov    QWORD PTR [rsp+0x40],rax
+    0x2863c68: mov    rdi,rax
+    0x2863c6b: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
+    0x2863c70: test   eax,eax
+    0x2863c72: jle    2863d54
+    0x2863c78: mov    rcx,QWORD PTR [rsp+0x8]
+    0x2863c7d: lea    rax,[rcx+0x8]
+    0x2863c81: mov    QWORD PTR [rsp+0x38],rax
+    0x2863c86: mov    rax,QWORD PTR [rsp+0x10]
+    0x2863c8b: lea    rdx,[rax+0x8]
+    0x2863c8f: mov    QWORD PTR [rsp+0x30],rdx
+    0x2863c94: lea    rdx,[rcx+0x20]
+    0x2863c98: mov    QWORD PTR [rsp+0x28],rdx
+    0x2863c9d: lea    rdx,[rax+0x20]
+    0x2863ca1: mov    QWORD PTR [rsp+0x20],rdx
+    0x2863ca6: lea    rdx,[rcx+0x38]
+    0x2863caa: mov    QWORD PTR [rsp+0x18],rdx
+    0x2863caf: lea    r12,[rax+0x38]
+    0x2863cb3: lea    r13,[rcx+0x50]
+    0x2863cb7: lea    r15,[rax+0x50]
+    0x2863cbb: xor    ebp,ebp
+    0x2863cbd: nop    DWORD PTR [rax]
+    0x2863cc0: mov    rdi,QWORD PTR [rsp+0x38]
+    0x2863cc5: mov    rsi,rbp
+    0x2863cc8: call   1f37ef0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
+    0x2863ccd: movzx  r14d,WORD PTR [rax]
+    0x2863cd1: mov    rdi,QWORD PTR [rsp+0x30]
+    0x2863cd6: mov    rsi,rbp
+    0x2863cd9: call   1e14e90 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
+    0x2863cde: mov    WORD PTR [rax],r14w
+    0x2863ce2: mov    rdi,QWORD PTR [rsp+0x28]
+    0x2863ce7: mov    rsi,rbp
+    0x2863cea: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
+    0x2863cef: movzx  ebx,BYTE PTR [rax]
+    0x2863cf2: mov    rdi,QWORD PTR [rsp+0x20]
+    0x2863cf7: mov    rsi,rbp
+    0x2863cfa: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
+    0x2863cff: mov    BYTE PTR [rax],bl
+    0x2863d01: mov    rdi,QWORD PTR [rsp+0x18]
+    0x2863d06: mov    rsi,rbp
+    0x2863d09: call   1f37ef0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
+    0x2863d0e: movzx  ebx,WORD PTR [rax]
+    0x2863d11: mov    rdi,r12
+    0x2863d14: mov    rsi,rbp
+    0x2863d17: call   1e14e90 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
+    0x2863d1c: mov    WORD PTR [rax],bx
+    0x2863d1f: mov    rdi,r13
+    0x2863d22: mov    rsi,rbp
+    0x2863d25: call   1f37ef0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
+    0x2863d2a: movzx  ebx,WORD PTR [rax]
+    0x2863d2d: mov    rdi,r15
+    0x2863d30: mov    rsi,rbp
+    0x2863d33: call   1e14e90 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
+    0x2863d38: mov    WORD PTR [rax],bx
+    0x2863d3b: add    rbp,0x1
+    0x2863d3f: mov    rdi,QWORD PTR [rsp+0x40]
+    0x2863d44: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
+    0x2863d49: cdqe
+    0x2863d4b: cmp    rbp,rax
+    0x2863d4e: jl     2863cc0
+    0x2863d54: mov    rbp,QWORD PTR [rsp+0x8]
+    0x2863d59: lea    rsi,[rbp+0xc8]
+    0x2863d60: mov    rbx,QWORD PTR [rsp+0x10]
+    0x2863d65: lea    rdi,[rbx+0xc8]
+    0x2863d6c: call   1eea860 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x2863d71: lea    rsi,[rbp+0xe0]
+    0x2863d78: lea    rdi,[rbx+0xe0]
+    0x2863d7f: call   1e7fa90 <Types::Vector<GameCore::City::ExtraGreatWorkSlots, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::City::ExtraGreatWorkSlots, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x2863d84: add    rbp,0x110
+    0x2863d8b: lea    rdi,[rbx+0x110]
+    0x2863d92: mov    rsi,rbp
+    0x2863d95: call   1f08af0 <eastl::vector<GameCore::City::BuildingName, eastl::allocator>::operator=(eastl::vector<GameCore::City::BuildingName, eastl::allocator> const&)@plt>
+    0x2863d9a: mov    rax,rbx
+    0x2863d9d: add    rsp,0x48
+    0x2863da1: pop    rbx
+    0x2863da2: pop    r12
+    0x2863da4: pop    r13
+    0x2863da6: pop    r14
+    0x2863da8: pop    r15
+    0x2863daa: pop    rbp
+    0x2863dab: ret
+    */
+    ::xp2::unimplemented(0x2863c30);
+}
+
+// XP2 pending 0x2864f30
+void CityBuildings::RestoreVisualState() {
+    /* XP2 assembly
+    0x2864f30: push   rbp
+    0x2864f31: push   r15
+    0x2864f33: push   r14
+    0x2864f35: push   r13
+    0x2864f37: push   r12
+    0x2864f39: push   rbx
+    0x2864f3a: sub    rsp,0x48
+    0x2864f3e: mov    QWORD PTR [rsp+0x10],rdi
+    0x2864f43: call   1f2f930 <GameCore::City::Buildings::GetCity() const@plt>
+    0x2864f48: mov    rdi,rax
+    0x2864f4b: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
+    0x2864f50: mov    QWORD PTR [rsp+0x20],rax
+    0x2864f55: lea    rdi,[rip+0x139ebd4]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
+    0x2864f5c: call   1dfe620 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::capacity() const@plt>
+    0x2864f61: cmp    eax,0xe
+    0x2864f64: ja     2864f77
+    0x2864f66: lea    rdi,[rip+0x139ebc3]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
+    0x2864f6d: mov    esi,0xf
+    0x2864f72: call   1fae1f0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2864f77: mov    rdi,QWORD PTR [rsp+0x10]
+    0x2864f7c: call   1f2f930 <GameCore::City::Buildings::GetCity() const@plt>
+    0x2864f81: mov    rdi,rax
+    0x2864f84: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
+    0x2864f89: mov    r14,rax
+    0x2864f8c: mov    rdi,r14
+    0x2864f8f: call   1e04420 <GameCore::City::Districts::Begin() const@plt>
+    0x2864f94: mov    rbx,rax
+    0x2864f97: mov    rdi,r14
+    0x2864f9a: call   1efbd10 <GameCore::City::Districts::End() const@plt>
+    0x2864f9f: cmp    rbx,rax
+    0x2864fa2: je     2865249
+    0x2864fa8: mov    rax,QWORD PTR [rsp+0x10]
+    0x2864fad: lea    rax,[rax+0x8]
+    0x2864fb1: mov    QWORD PTR [rsp+0x18],rax
+    0x2864fb6: lea    r15,[rip+0x139eb73]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
+    0x2864fbd: mov    QWORD PTR [rsp+0x28],r14
+    0x2864fc2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2864fd0: mov    QWORD PTR [rsp+0x38],rbx
+    0x2864fd5: mov    esi,DWORD PTR [rbx]
+    0x2864fd7: mov    rdi,r14
+    0x2864fda: call   1f03be0 <GameCore::City::Districts::GetDistrictByID(unsigned int) const@plt>
+    0x2864fdf: mov    rbp,rax
+    0x2864fe2: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x2864fe7: mov    rbx,rax
+    0x2864fea: mov    QWORD PTR [rsp+0x30],rbp
+    0x2864fef: mov    rdi,rbp
+    0x2864ff2: call   1f9b530 <GameCore::District::Instance::GetLocation() const@plt>
+    0x2864ff7: mov    rdi,rbx
+    0x2864ffa: mov    rsi,rax
+    0x2864ffd: call   1ebe460 <GameCore::Map::IInstance::GetPlotIndex(GameCore::PlotCoord const&) const@plt>
+    0x2865002: mov    ebp,eax
+    0x2865004: mov    rdi,r15
+    0x2865007: call   1f4ad20 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::clear()@plt>
+    0x286500c: mov    rbx,QWORD PTR [rsp+0x18]
+    0x2865011: mov    rdi,rbx
+    0x2865014: call   1eef630 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
+    0x2865019: mov    r12,rax
+    0x286501c: mov    rdi,rbx
+    0x286501f: call   1f1fb40 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
+    0x2865024: cmp    r12,rax
+    0x2865027: je     2865177
+    0x286502d: xor    r14d,r14d
+    0x2865030: movsx  ebx,WORD PTR [r12]
+    0x2865035: mov    rdi,QWORD PTR [rsp+0x20]
+    0x286503a: mov    esi,r14d
+    0x286503d: call   1e40a10 <GameCore::City::BuildQueue::GetConstructionPlot(GameCore::BuildingTypes) const@plt>
+    0x2865042: mov    DWORD PTR [rsp+0xc],eax
+    0x2865046: cmp    ebp,ebx
+    0x2865048: je     2865054
+    0x286504a: cmp    DWORD PTR [rsp+0xc],ebp
+    0x286504e: jne    286515c
+    0x2865054: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
+    0x2865059: mov    rdi,rax
+    0x286505c: mov    esi,r14d
+    0x286505f: call   1e931b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::At(unsigned int) const@plt>
+    0x2865064: mov    rdi,rax
+    0x2865067: call   1eaa200 <GameCore::Definition::Building::GetMutuallyExclusiveBuildingReference() const@plt>
+    0x286506c: mov    r15d,ebp
+    0x286506f: mov    rbp,rax
+    0x2865072: mov    rdi,rbp
+    0x2865075: call   1ee9330 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::MutuallyExclusiveBuilding>::begin() const@plt>
+    0x286507a: mov    rbx,rax
+    0x286507d: mov    rdi,rbp
+    0x2865080: mov    ebp,r15d
+    0x2865083: call   1e7ae10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::MutuallyExclusiveBuilding>::end() const@plt>
+    0x2865088: cmp    rbx,rax
+    0x286508b: je     2865100
+    0x286508d: nop    DWORD PTR [rax]
+    0x2865090: mov    rdi,QWORD PTR [rbx]
+    0x2865093: test   rdi,rdi
+    0x2865096: jne    28650a3
+    0x2865098: add    rbx,0x8
+    0x286509c: cmp    rax,rbx
+    0x286509f: jne    2865090
+    0x28650a1: jmp    2865100
+    0x28650a3: call   1f5ae70 <GameCore::Definition::MutuallyExclusiveBuilding::GetMutuallyExclusiveBuildingReference() const@plt>
+    0x28650a8: mov    rdi,rax
+    0x28650ab: call   1e58e50 <GameCore::Definition::Building::GetCollectionIndex() const@plt>
+    0x28650b0: mov    r13d,eax
+    0x28650b3: lea    rbp,[rip+0x139ea76]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
+    0x28650ba: mov    rdi,rbp
+    0x28650bd: call   1f788c0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::begin()@plt>
+    0x28650c2: mov    rbx,rax
+    0x28650c5: mov    rdi,rbp
+    0x28650c8: mov    ebp,r15d
+    0x28650cb: call   1fa2bd0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::end()@plt>
+    0x28650d0: cmp    rbx,rax
+    0x28650d3: je     2865100
+    0x28650d5: add    rbx,0x10
+    0x28650d9: xor    ecx,ecx
+    0x28650db: nop    DWORD PTR [rax+rax*1+0x0]
+    0x28650e0: lea    rsi,[rbx+0x10]
+    0x28650e4: cmp    DWORD PTR [rbx-0x10],r13d
+    0x28650e8: mov    dl,0x1
+    0x28650ea: je     28650ee
+    0x28650ec: mov    edx,ecx
+    0x28650ee: je     28650fa
+    0x28650f0: cmp    rax,rbx
+    0x28650f3: mov    rbx,rsi
+    0x28650f6: mov    ecx,edx
+    0x28650f8: jne    28650e0
+    0x28650fa: test   dl,0x1
+    0x28650fd: jne    286515c
+    0x28650ff: nop
+    0x2865100: lea    rbx,[rip+0x139ea29]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
+    0x2865107: mov    rdi,rbx
+    0x286510a: call   1f44810 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::push_back_uninitialized()@plt>
+    0x286510f: mov    rdi,rbx
+    0x2865112: call   1ecf7f0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::back()@plt>
+    0x2865117: mov    rbx,rax
+    0x286511a: mov    DWORD PTR [rbx],r14d
+    0x286511d: cmp    DWORD PTR [rsp+0xc],0xffffffff
+    0x2865122: je     2865133
+    0x2865124: mov    rdi,QWORD PTR [rsp+0x20]
+    0x2865129: mov    esi,r14d
+    0x286512c: call   1f05a70 <GameCore::City::BuildQueue::GetPercentComplete(GameCore::BuildingTypes) const@plt>
+    0x2865131: jmp    2865138
+    0x2865133: mov    eax,0x64
+    0x2865138: mov    DWORD PTR [rbx+0x8],eax
+    0x286513b: call   1ef3910 <GameCore::Context::Globals::GetLocalPlayerVisibility()@plt>
+    0x2865140: mov    rdi,rax
+    0x2865143: mov    esi,ebp
+    0x2865145: call   1e2b620 <GameCore::Map::Player::Visibility::Instance::GetRevealedState(unsigned int) const@plt>
+    0x286514a: mov    DWORD PTR [rbx+0x4],eax
+    0x286514d: mov    esi,DWORD PTR [rbx]
+    0x286514f: mov    rdi,QWORD PTR [rsp+0x10]
+    0x2865154: call   1fb8f40 <GameCore::City::Buildings::IsPillaged(GameCore::BuildingTypes) const@plt>
+    0x2865159: mov    BYTE PTR [rbx+0xc],al
+    0x286515c: add    r12,0x2
+    0x2865160: add    r14d,0x1
+    0x2865164: mov    rdi,QWORD PTR [rsp+0x18]
+    0x2865169: call   1f1fb40 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
+    0x286516e: cmp    r12,rax
+    0x2865171: jne    2865030
+    0x2865177: lea    r15,[rip+0x139e9b2]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
+    0x286517e: mov    rdi,r15
+    0x2865181: call   1fb42f0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::size() const@plt>
+    0x2865186: test   eax,eax
+    0x2865188: je     286522a
+    0x286518e: lea    rbx,[rsp+0x40]
+    0x2865193: mov    rdi,rbx
+    0x2865196: mov    rsi,QWORD PTR [rsp+0x30]
+    0x286519b: call   1eb1070 <GameCore::District::Instance::GetComponentID() const@plt>
+    0x28651a0: mov    esi,0xf343dc5a
+    0x28651a5: mov    ecx,0x400
+    0x28651aa: mov    r8d,0x1000000
+    0x28651b0: lea    r14,[rip+0x139e999]        # 3c03b50 <GameCore::City::ms_VisualStateRestore>
+    0x28651b7: mov    rdi,r14
+    0x28651ba: mov    rdx,rbx
+    0x28651bd: call   1e1f6d0 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::Player::DistrictID>(unsigned int, GameCore::Player::DistrictID const&, Data::VariantValueType, unsigned int)@plt>
+    0x28651c2: mov    rdi,QWORD PTR [rsp+0x10]
+    0x28651c7: call   1f2f930 <GameCore::City::Buildings::GetCity() const@plt>
+    0x28651cc: mov    rdi,rbx
+    0x28651cf: mov    rsi,rax
+    0x28651d2: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
+    0x28651d7: mov    esi,0x23739f42
+    0x28651dc: mov    ecx,0x400
+    0x28651e1: mov    r8d,0x1000000
+    0x28651e7: mov    rdi,r14
+    0x28651ea: mov    rdx,rbx
+    0x28651ed: call   1f8eab0 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::Player::CityID>(unsigned int, GameCore::Player::CityID const&, Data::VariantValueType, unsigned int)@plt>
+    0x28651f2: mov    rdi,r15
+    0x28651f5: call   1e75010 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::data()@plt>
+    0x28651fa: mov    rbx,rax
+    0x28651fd: mov    rdi,r15
+    0x2865200: call   1fb42f0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::size() const@plt>
+    0x2865205: mov    esi,0xc1641d80
+    0x286520a: xor    r8d,r8d
+    0x286520d: xor    r9d,r9d
+    0x2865210: mov    rdi,r14
+    0x2865213: mov    rdx,rbx
+    0x2865216: mov    ecx,eax
+    0x2865218: call   1e172c0 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::Events::BuildingEvent::BuildingVisState1>(unsigned int, GameCore::Events::BuildingEvent::BuildingVisState1 const*, unsigned int, Data::VariantValueType, unsigned int)@plt>
+    0x286521d: mov    edi,0xd4d926b0
+    0x2865222: mov    rsi,r14
+    0x2865225: call   1ec7440 <GameCore::Reporting::Event::Send(unsigned int, Data::TypedVariantMap const&)@plt>
+    0x286522a: mov    rbx,QWORD PTR [rsp+0x38]
+    0x286522f: add    rbx,0x4
+    0x2865233: mov    r14,QWORD PTR [rsp+0x28]
+    0x2865238: mov    rdi,r14
+    0x286523b: call   1efbd10 <GameCore::City::Districts::End() const@plt>
+    0x2865240: cmp    rbx,rax
+    0x2865243: jne    2864fd0
+    0x2865249: add    rsp,0x48
+    0x286524d: pop    rbx
+    0x286524e: pop    r12
+    0x2865250: pop    r13
+    0x2865252: pop    r14
+    0x2865254: pop    r15
+    0x2865256: pop    rbp
+    0x2865257: ret
+    */
+    ::xp2::unimplemented(0x2864f30);
+}
+
+// XP2 pending 0x2865260
+void CityBuildings::RestoreVisibility() {
+    /* XP2 assembly
+    0x2865260: push   rbp
+    0x2865261: push   r15
+    0x2865263: push   r14
+    0x2865265: push   r13
+    0x2865267: push   r12
+    0x2865269: push   rbx
+    0x286526a: sub    rsp,0x18
+    0x286526e: mov    r15,rdi
+    0x2865271: call   1f2f930 <GameCore::City::Buildings::GetCity() const@plt>
+    0x2865276: mov    rdi,rax
+    0x2865279: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
+    0x286527e: mov    r14,rax
+    0x2865281: add    r15,0x8
+    0x2865285: mov    rdi,r15
+    0x2865288: call   1eef630 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
+    0x286528d: mov    rbx,rax
+    0x2865290: mov    rdi,r15
+    0x2865293: call   1f1fb40 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
+    0x2865298: cmp    rbx,rax
+    0x286529b: je     286533d
+    0x28652a1: xor    ebp,ebp
+    0x28652a3: lea    r12,[rsp+0x10]
+    0x28652a8: nop    DWORD PTR [rax+rax*1+0x0]
+    0x28652b0: mov    rdi,r14
+    0x28652b3: mov    esi,ebp
+    0x28652b5: call   1e40a10 <GameCore::City::BuildQueue::GetConstructionPlot(GameCore::BuildingTypes) const@plt>
+    0x28652ba: mov    r13d,eax
+    0x28652bd: cmp    r13d,0xffffffff
+    0x28652c1: jne    28652cd
+    0x28652c3: movsx  r13d,WORD PTR [rbx]
+    0x28652c7: cmp    r13d,0xffffffff
+    0x28652cb: je     2865325
+    0x28652cd: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x28652d2: mov    rdi,r12
+    0x28652d5: mov    rsi,rax
+    0x28652d8: mov    edx,r13d
+    0x28652db: call   1e36b60 <GameCore::Map::IInstance::GetPlotXY(int) const@plt>
+    0x28652e0: mov    rdi,r12
+    0x28652e3: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
+    0x28652e8: test   al,al
+    0x28652ea: je     2865325
+    0x28652ec: call   1ef3910 <GameCore::Context::Globals::GetLocalPlayerVisibility()@plt>
+    0x28652f1: mov    rdi,rax
+    0x28652f4: mov    rsi,r12
+    0x28652f7: call   1e1bc70 <GameCore::Map::Player::Visibility::Instance::GetRevealedState(GameCore::PlotCoord const&) const@plt>
+    0x28652fc: mov    r13d,eax
+    0x28652ff: test   r13d,r13d
+    0x2865302: je     2865325
+    0x2865304: mov    esi,0x37a1bee
+    0x2865309: lea    rdi,[rsp+0x8]
+    0x286530e: mov    edx,ebp
+    0x2865310: call   1ee2720 <GameCore::Reporting::Event::Type::Type(unsigned int, unsigned int)@plt>
+    0x2865315: mov    rdi,QWORD PTR [rsp+0x8]
+    0x286531a: mov    rsi,r12
+    0x286531d: mov    edx,r13d
+    0x2865320: call   1e09b60 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::PlotCoord const&, int)@plt>
+    0x2865325: add    rbx,0x2
+    0x2865329: add    ebp,0x1
+    0x286532c: mov    rdi,r15
+    0x286532f: call   1f1fb40 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
+    0x2865334: cmp    rbx,rax
+    0x2865337: jne    28652b0
+    0x286533d: add    rsp,0x18
+    0x2865341: pop    rbx
+    0x2865342: pop    r12
+    0x2865344: pop    r13
+    0x2865346: pop    r14
+    0x2865348: pop    r15
+    0x286534a: pop    rbp
+    0x286534b: ret
+    */
+    ::xp2::unimplemented(0x2865260);
+}
+
+// XP2 pending 0x2865ee0
+bool CityBuildings::CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const {
+    /* XP2 assembly
+    0x2865ee0: push   rbp
+    0x2865ee1: push   r15
+    0x2865ee3: push   r14
+    0x2865ee5: push   r13
+    0x2865ee7: push   r12
+    0x2865ee9: push   rbx
+    0x2865eea: sub    rsp,0x18
+    0x2865eee: mov    DWORD PTR [rsp+0x4],edx
+    0x2865ef2: mov    ebp,esi
+    0x2865ef4: mov    rbx,rdi
+    0x2865ef7: call   1f25880 <GameCore::Definitions::GetGreatWorkDefinitions()@plt>
+    0x2865efc: mov    QWORD PTR [rsp+0x10],rax
+    0x2865f01: add    rbx,0xc8
+    0x2865f08: mov    rdi,rbx
+    0x2865f0b: call   1f5e8f0 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    0x2865f10: mov    r13,rax
+    0x2865f13: mov    rdi,rbx
+    0x2865f16: call   1f81130 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x2865f1b: mov    QWORD PTR [rsp+0x8],rax
+    0x2865f20: cmp    r13,rax
+    0x2865f23: je     2865fbe
+    0x2865f29: nop    DWORD PTR [rax+0x0]
+    0x2865f30: lea    r14,[r13+0x8]
+    0x2865f34: mov    rdi,r14
+    0x2865f37: call   1e65700 <Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    0x2865f3c: mov    rbx,rax
+    0x2865f3f: mov    rdi,r14
+    0x2865f42: call   1e87de0 <Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x2865f47: mov    r12,rax
+    0x2865f4a: cmp    rbx,r12
+    0x2865f4d: je     2865faf
+    0x2865f4f: nop
+    0x2865f50: cmp    DWORD PTR [rbx+0x4],ebp
+    0x2865f53: jne    2865fa6
+    0x2865f55: call   1f532a0 <GameCore::Game::Culture::Get()@plt>
+    0x2865f5a: mov    r14,rax
+    0x2865f5d: mov    rdi,r14
+    0x2865f60: call   1f70f10 <GameCore::Game::Culture::GetGreatWorks() const@plt>
+    0x2865f65: mov    rdi,rax
+    0x2865f68: mov    esi,DWORD PTR [rsp+0x4]
+    0x2865f6c: call   1f3e2e0 <eastl::vector<GameCore::Game::GreatWork, eastl::allocator>::operator[](unsigned int) const@plt>
+    0x2865f71: mov    esi,DWORD PTR [rax]
+    0x2865f73: cmp    esi,0xffffffff
+    0x2865f76: je     2865fa6
+    0x2865f78: mov    r15d,DWORD PTR [rbx]
+    0x2865f7b: mov    rdi,QWORD PTR [rsp+0x10]
+    0x2865f80: call   1edea40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::At(unsigned int) const@plt>
+    0x2865f85: mov    rdi,rax
+    0x2865f88: call   1f45150 <GameCore::Definition::GreatWork::GetGreatWorkObjectReference() const@plt>
+    0x2865f8d: mov    rdi,rax
+    0x2865f90: call   1e7abc0 <GameCore::Definition::GreatWorkObjectType::GetCollectionIndex() const@plt>
+    0x2865f95: mov    rdi,r14
+    0x2865f98: mov    esi,r15d
+    0x2865f9b: mov    edx,eax
+    0x2865f9d: call   1e904b0 <GameCore::Game::Culture::IsValidObjectForSlot(GameCore::GreatWorkSlotTypes, GameCore::GreatWorkObjectTypes) const@plt>
+    0x2865fa2: test   al,al
+    0x2865fa4: jne    2865fc2
+    0x2865fa6: add    rbx,0x8
+    0x2865faa: cmp    r12,rbx
+    0x2865fad: jne    2865f50
+    0x2865faf: add    r13,0x20
+    0x2865fb3: cmp    r13,QWORD PTR [rsp+0x8]
+    0x2865fb8: jne    2865f30
+    0x2865fbe: xor    eax,eax
+    0x2865fc0: jmp    2865fc4
+    0x2865fc2: mov    al,0x1
+    0x2865fc4: add    rsp,0x18
+    0x2865fc8: pop    rbx
+    0x2865fc9: pop    r12
+    0x2865fcb: pop    r13
+    0x2865fcd: pop    r14
+    0x2865fcf: pop    r15
+    0x2865fd1: pop    rbp
+    0x2865fd2: ret
+    */
+    ::xp2::unimplemented(0x2865ee0);
+}
+
+// XP2 pending 0x28682c0
+::xp2::Type<"AutoVariableString"> CityBuildings::toString() const {
+    /* XP2 assembly
+    0x28682c0: push   r14
+    0x28682c2: push   rbx
+    0x28682c3: push   rax
+    0x28682c4: mov    r14,rsi
+    0x28682c7: mov    rbx,rdi
+    0x28682ca: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x28682cf: lea    rsi,[rip+0x6b9001]        # 2f212d7 <Serialization::CurrentVersion+0xe7>
+    0x28682d6: mov    rdi,rbx
+    0x28682d9: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x28682de: lea    rsi,[r14+0x8]
+    0x28682e2: mov    rdi,rbx
+    0x28682e5: call   1e38c30 <AutoVariableString& operator<< <short, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x28682ea: lea    rsi,[rip+0x6b8ff7]        # 2f212e8 <Serialization::CurrentVersion+0xf8>
+    0x28682f1: mov    rdi,rbx
+    0x28682f4: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x28682f9: lea    rsi,[r14+0x20]
+    0x28682fd: mov    rdi,rbx
+    0x2868300: call   1e039b0 <AutoVariableString& operator<< <bool, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x2868305: lea    rsi,[rip+0x6b8fec]        # 2f212f8 <Serialization::CurrentVersion+0x108>
+    0x286830c: mov    rdi,rbx
+    0x286830f: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x2868314: lea    rsi,[r14+0x38]
+    0x2868318: mov    rdi,rbx
+    0x286831b: call   1e38c30 <AutoVariableString& operator<< <short, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x2868320: lea    rsi,[rip+0x6b8fe3]        # 2f2130a <Serialization::CurrentVersion+0x11a>
+    0x2868327: mov    rdi,rbx
+    0x286832a: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x286832f: lea    rsi,[r14+0x68]
+    0x2868333: mov    rdi,rbx
+    0x2868336: call   1ec85e0 <AutoVariableString& operator<< <GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x286833b: lea    rsi,[rip+0x6b8fdd]        # 2f2131f <Serialization::CurrentVersion+0x12f>
+    0x2868342: mov    rdi,rbx
+    0x2868345: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x286834a: mov    rsi,r14
+    0x286834d: sub    rsi,0xffffffffffffff80
+    0x2868351: mov    rdi,rbx
+    0x2868354: call   1ec85e0 <AutoVariableString& operator<< <GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x2868359: lea    rsi,[rip+0x6b8fd2]        # 2f21332 <Serialization::CurrentVersion+0x142>
+    0x2868360: mov    rdi,rbx
+    0x2868363: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x2868368: add    r14,0x98
+    0x286836f: mov    rdi,rbx
+    0x2868372: mov    rsi,r14
+    0x2868375: call   1ec85e0 <AutoVariableString& operator<< <GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x286837a: mov    rax,rbx
+    0x286837d: add    rsp,0x8
+    0x2868381: pop    rbx
+    0x2868382: pop    r14
+    0x2868384: ret
+    0x2868385: mov    r14,rax
+    0x2868388: mov    rdi,rbx
+    0x286838b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2868390: mov    rdi,r14
+    0x2868393: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28682c0);
+}
+
+// XP2 pending 0x28683a0
+bool CityBuildings::HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const {
+    /* XP2 assembly
+    0x28683a0: push   rbp
+    0x28683a1: push   r15
+    0x28683a3: push   r14
+    0x28683a5: push   r13
+    0x28683a7: push   r12
+    0x28683a9: push   rbx
+    0x28683aa: sub    rsp,0x28
+    0x28683ae: mov    r14,rdx
+    0x28683b1: mov    ebx,esi
+    0x28683b3: mov    r15,rdi
+    0x28683b6: call   1f25880 <GameCore::Definitions::GetGreatWorkDefinitions()@plt>
+    0x28683bb: mov    QWORD PTR [rsp+0x20],rax
+    0x28683c0: call   1f2fa30 <GameCore::Definitions::GetGreatPersonIndividualDefinitions()@plt>
+    0x28683c5: mov    QWORD PTR [rsp+0x18],rax
+    0x28683ca: call   1f532a0 <GameCore::Game::Culture::Get()@plt>
+    0x28683cf: mov    rbp,rax
+    0x28683d2: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x28683d7: mov    rdi,rax
+    0x28683da: mov    rsi,r14
+    0x28683dd: call   1ebe460 <GameCore::Map::IInstance::GetPlotIndex(GameCore::PlotCoord const&) const@plt>
+    0x28683e2: mov    DWORD PTR [rsp+0x4],eax
+    0x28683e6: mov    QWORD PTR [rsp+0x10],r15
+    0x28683eb: lea    r15,[r15+0xc8]
+    0x28683f2: mov    rdi,r15
+    0x28683f5: call   1f5e8f0 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    0x28683fa: mov    r14,rax
+    0x28683fd: mov    rdi,r15
+    0x2868400: call   1f81130 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x2868405: mov    QWORD PTR [rsp+0x8],rax
+    0x286840a: cmp    r14,rax
+    0x286840d: je     28684e8
+    0x2868413: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2868420: mov    esi,DWORD PTR [r14]
+    0x2868423: mov    rdi,QWORD PTR [rsp+0x10]
+    0x2868428: call   1fb93c8 <GameCore::City::Buildings::GetBuildingLocation(GameCore::BuildingTypes) const@plt>
+    0x286842d: cmp    eax,DWORD PTR [rsp+0x4]
+    0x2868431: jne    28684d9
+    0x2868437: mov    r12d,ebx
+    0x286843a: lea    rbx,[r14+0x8]
+    0x286843e: mov    rdi,rbx
+    0x2868441: call   1e65700 <Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    0x2868446: mov    r15,rax
+    0x2868449: mov    rdi,rbx
+    0x286844c: mov    ebx,r12d
+    0x286844f: call   1e87de0 <Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x2868454: mov    r13,rax
+    0x2868457: cmp    r15,r13
+    0x286845a: je     28684d9
+    0x2868460: cmp    DWORD PTR [r15+0x4],0xffffffff
+    0x2868465: je     28684d0
+    0x2868467: mov    rdi,rbp
+    0x286846a: call   1f70f10 <GameCore::Game::Culture::GetGreatWorks() const@plt>
+    0x286846f: mov    esi,DWORD PTR [r15+0x4]
+    0x2868473: mov    rdi,rax
+    0x2868476: call   1f3e2e0 <eastl::vector<GameCore::Game::GreatWork, eastl::allocator>::operator[](unsigned int) const@plt>
+    0x286847b: mov    esi,DWORD PTR [rax]
+    0x286847d: mov    rdi,QWORD PTR [rsp+0x20]
+    0x2868482: call   1edea40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::At(unsigned int) const@plt>
+    0x2868487: mov    r12,rax
+    0x286848a: test   r12,r12
+    0x286848d: je     28684d0
+    0x286848f: mov    rdi,r12
+    0x2868492: call   1e02270 <GameCore::Definition::GreatWork::GetGreatPersonIndividualType() const@plt>
+    0x2868497: test   rax,rax
+    0x286849a: je     28684d0
+    0x286849c: mov    rdi,r12
+    0x286849f: call   1e02270 <GameCore::Definition::GreatWork::GetGreatPersonIndividualType() const@plt>
+    0x28684a4: mov    rdi,rax
+    0x28684a7: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x28684ac: mov    rdi,QWORD PTR [rsp+0x18]
+    0x28684b1: mov    esi,eax
+    0x28684b3: call   1f75080 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::Find(unsigned int) const@plt>
+    0x28684b8: test   rax,rax
+    0x28684bb: je     28684d0
+    0x28684bd: mov    rdi,rax
+    0x28684c0: call   1e26a80 <GameCore::Definition::GreatPersonIndividual::GetCollectionIndex() const@plt>
+    0x28684c5: cmp    eax,ebx
+    0x28684c7: je     28684ec
+    0x28684c9: nop    DWORD PTR [rax+0x0]
+    0x28684d0: add    r15,0x8
+    0x28684d4: cmp    r13,r15
+    0x28684d7: jne    2868460
+    0x28684d9: add    r14,0x20
+    0x28684dd: cmp    r14,QWORD PTR [rsp+0x8]
+    0x28684e2: jne    2868420
+    0x28684e8: xor    eax,eax
+    0x28684ea: jmp    28684ee
+    0x28684ec: mov    al,0x1
+    0x28684ee: add    rsp,0x28
+    0x28684f2: pop    rbx
+    0x28684f3: pop    r12
+    0x28684f5: pop    r13
+    0x28684f7: pop    r14
+    0x28684f9: pop    r15
+    0x28684fb: pop    rbp
+    0x28684fc: ret
+    */
+    ::xp2::unimplemented(0x28683a0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2429840
+unsigned int DistrictProduction::size() const {
+    /* XP2 assembly
+    0x2429840: add    rdi,0x8
+    0x2429844: jmp    1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
+    */
+    ::xp2::unimplemented(0x2429840);
+}
+
+// XP2 pending 0x2884c70
+void DistrictProduction::Construct() {
+    /* XP2 assembly
+    0x2884c70: push   r14
+    0x2884c72: push   rbx
+    0x2884c73: push   rax
+    0x2884c74: mov    rbx,rdi
+    0x2884c77: xor    esi,esi
+    0x2884c79: call   1ed0e80 <GameCore::ParentPtr<GameCore::City::Instance>::ParentPtr(GameCore::City::Instance*)@plt>
+    0x2884c7e: lea    rdi,[rbx+0x8]
+    0x2884c82: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
+    0x2884c87: add    rsp,0x8
+    0x2884c8b: pop    rbx
+    0x2884c8c: pop    r14
+    0x2884c8e: ret
+    0x2884c8f: mov    r14,rax
+    0x2884c92: mov    rdi,rbx
+    0x2884c95: call   1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
+    0x2884c9a: mov    rdi,r14
+    0x2884c9d: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2884c70);
+}
+
+// XP2 pending 0x2884cb0
+void DistrictProduction::Destruct() {
+    /* XP2 assembly
+    0x2884cb0: push   r14
+    0x2884cb2: push   rbx
+    0x2884cb3: push   rax
+    0x2884cb4: mov    rbx,rdi
+    0x2884cb7: call   1fa37e0 <GameCore::City::Districts::DestroyAll()@plt>
+    0x2884cbc: lea    rdi,[rbx+0x8]
+    0x2884cc0: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2884cc5: mov    rdi,rbx
+    0x2884cc8: add    rsp,0x8
+    0x2884ccc: pop    rbx
+    0x2884ccd: pop    r14
+    0x2884ccf: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
+    0x2884cd4: mov    r14,rax
+    0x2884cd7: lea    rdi,[rbx+0x8]
+    0x2884cdb: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2884ce0: mov    rdi,rbx
+    0x2884ce3: call   1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
+    0x2884ce8: mov    rdi,r14
+    0x2884ceb: call   1fcd1f0 <__clang_call_terminate>
+    */
+    ::xp2::unimplemented(0x2884cb0);
+}
+
+// XP2 pending 0x2885490
+::xp2::Type<"AutoVariableString"> DistrictProduction::toString() const {
+    /* XP2 assembly
+    0x2885490: push   r14
+    0x2885492: push   rbx
+    0x2885493: push   rax
+    0x2885494: mov    rbx,rsi
+    0x2885497: mov    r14,rdi
+    0x288549a: lea    rsi,[rip+0x69d06b]        # 2f2250c <typeinfo name for GameCore::City::Districts::GetMatchOccupiedByEnemy() const::$_2+0x3c>
+    0x28854a1: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
+    0x28854a6: add    rbx,0x8
+    0x28854aa: mov    rdi,r14
+    0x28854ad: mov    rsi,rbx
+    0x28854b0: call   1dfff20 <AutoVariableString& operator<< <unsigned int, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x28854b5: mov    rax,r14
+    0x28854b8: add    rsp,0x8
+    0x28854bc: pop    rbx
+    0x28854bd: pop    r14
+    0x28854bf: ret
+    0x28854c0: mov    rbx,rax
+    0x28854c3: mov    rdi,r14
+    0x28854c6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28854cb: mov    rdi,rbx
+    0x28854ce: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2885490);
+}
+
+// XP2 pending 0x28864a0
+const GameCore::District::Instance * DistrictProduction::GetNext(::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> kFunc, unsigned int uiWantIndex) const {
+    /* XP2 assembly
+    0x28864a0: push   rbp
+    0x28864a1: push   r15
+    0x28864a3: push   r14
+    0x28864a5: push   r13
+    0x28864a7: push   r12
+    0x28864a9: push   rbx
+    0x28864aa: push   rax
+    0x28864ab: mov    DWORD PTR [rsp+0x4],edx
+    0x28864af: mov    r15,rsi
+    0x28864b2: mov    r13,rdi
+    0x28864b5: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
+    0x28864ba: mov    rbx,rax
+    0x28864bd: mov    rdi,r13
+    0x28864c0: call   1f70e10 <GameCore::City::Districts::GetCity() const@plt>
+    0x28864c5: mov    rdi,rax
+    0x28864c8: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x28864cd: mov    rdi,rbx
+    0x28864d0: mov    esi,eax
+    0x28864d2: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x28864d7: mov    rdi,rax
+    0x28864da: call   1e16f80 <GameCore::Player::Instance::GetDistricts() const@plt>
+    0x28864df: mov    r12,rax
+    0x28864e2: add    r13,0x8
+    0x28864e6: mov    rdi,r13
+    0x28864e9: call   1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    0x28864ee: mov    rbx,rax
+    0x28864f1: mov    rdi,r13
+    0x28864f4: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x28864f9: cmp    rbx,rax
+    0x28864fc: je     2886558
+    0x28864fe: xor    r14d,r14d
+    0x2886501: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2886510: mov    esi,DWORD PTR [rbx]
+    0x2886512: mov    rdi,r12
+    0x2886515: call   1f92290 <GameCore::Player::Districts::Find(unsigned int) const@plt>
+    0x288651a: mov    rbp,rax
+    0x288651d: test   rbp,rbp
+    0x2886520: je     2886547
+    0x2886522: mov    rdi,r15
+    0x2886525: mov    rsi,rbp
+    0x2886528: call   1eec090 <std::__1::function<bool (GameCore::District::Instance const*)>::operator()(GameCore::District::Instance const*) const@plt>
+    0x288652d: test   al,al
+    0x288652f: je     2886547
+    0x2886531: xor    eax,eax
+    0x2886533: mov    edx,DWORD PTR [rsp+0x4]
+    0x2886537: cmp    r14d,edx
+    0x288653a: setne  cl
+    0x288653d: cmp    r14d,edx
+    0x2886540: je     288655a
+    0x2886542: mov    al,cl
+    0x2886544: add    r14d,eax
+    0x2886547: add    rbx,0x4
+    0x288654b: mov    rdi,r13
+    0x288654e: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x2886553: cmp    rbx,rax
+    0x2886556: jne    2886510
+    0x2886558: xor    ebp,ebp
+    0x288655a: mov    rax,rbp
+    0x288655d: add    rsp,0x8
+    0x2886561: pop    rbx
+    0x2886562: pop    r12
+    0x2886564: pop    r13
+    0x2886566: pop    r14
+    0x2886568: pop    r15
+    0x288656a: pop    rbp
+    0x288656b: ret
+    */
+    ::xp2::unimplemented(0x28864a0);
+}
+
+// XP2 pending 0x2886660
+const GameCore::District::Instance * DistrictProduction::GetNext(GameCore::DistrictTypes eDistrictType, unsigned int uiWantIndex) const {
+    /* XP2 assembly
+    0x2886660: push   rbp
+    0x2886661: push   r15
+    0x2886663: push   r14
+    0x2886665: push   r13
+    0x2886667: push   r12
+    0x2886669: push   rbx
+    0x288666a: push   rax
+    0x288666b: mov    DWORD PTR [rsp+0x4],edx
+    0x288666f: mov    r15d,esi
+    0x2886672: mov    r13,rdi
+    0x2886675: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
+    0x288667a: mov    rbx,rax
+    0x288667d: mov    rdi,r13
+    0x2886680: call   1f70e10 <GameCore::City::Districts::GetCity() const@plt>
+    0x2886685: mov    rdi,rax
+    0x2886688: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x288668d: mov    rdi,rbx
+    0x2886690: mov    esi,eax
+    0x2886692: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x2886697: mov    rdi,rax
+    0x288669a: call   1e16f80 <GameCore::Player::Instance::GetDistricts() const@plt>
+    0x288669f: mov    r12,rax
+    0x28866a2: add    r13,0x8
+    0x28866a6: mov    rdi,r13
+    0x28866a9: call   1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    0x28866ae: mov    rbp,rax
+    0x28866b1: mov    rdi,r13
+    0x28866b4: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x28866b9: cmp    rbp,rax
+    0x28866bc: je     2886717
+    0x28866be: xor    r14d,r14d
+    0x28866c1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x28866d0: mov    esi,DWORD PTR [rbp+0x0]
+    0x28866d3: mov    rdi,r12
+    0x28866d6: call   1f92290 <GameCore::Player::Districts::Find(unsigned int) const@plt>
+    0x28866db: mov    rbx,rax
+    0x28866de: test   rbx,rbx
+    0x28866e1: je     2886706
+    0x28866e3: mov    rdi,rbx
+    0x28866e6: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
+    0x28866eb: cmp    eax,r15d
+    0x28866ee: jne    2886706
+    0x28866f0: xor    eax,eax
+    0x28866f2: mov    edx,DWORD PTR [rsp+0x4]
+    0x28866f6: cmp    r14d,edx
+    0x28866f9: setne  cl
+    0x28866fc: cmp    r14d,edx
+    0x28866ff: je     2886719
+    0x2886701: mov    al,cl
+    0x2886703: add    r14d,eax
+    0x2886706: add    rbp,0x4
+    0x288670a: mov    rdi,r13
+    0x288670d: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x2886712: cmp    rbp,rax
+    0x2886715: jne    28866d0
+    0x2886717: xor    ebx,ebx
+    0x2886719: mov    rax,rbx
+    0x288671c: add    rsp,0x8
+    0x2886720: pop    rbx
+    0x2886721: pop    r12
+    0x2886723: pop    r13
+    0x2886725: pop    r14
+    0x2886727: pop    r15
+    0x2886729: pop    rbp
+    0x288672a: ret
+    */
+    ::xp2::unimplemented(0x2886660);
+}
+
+// XP2 pending 0x28868f0
+GameCore::District::Instance * DistrictProduction::EditNext(GameCore::DistrictTypes eDistrictType, unsigned int uiWantIndex) {
+    /* XP2 assembly
+    0x28868f0: push   rbp
+    0x28868f1: push   r15
+    0x28868f3: push   r14
+    0x28868f5: push   r13
+    0x28868f7: push   r12
+    0x28868f9: push   rbx
+    0x28868fa: push   rax
+    0x28868fb: mov    DWORD PTR [rsp+0x4],edx
+    0x28868ff: mov    r15d,esi
+    0x2886902: mov    r13,rdi
+    0x2886905: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
+    0x288690a: mov    rbx,rax
+    0x288690d: mov    rdi,r13
+    0x2886910: call   1f70e10 <GameCore::City::Districts::GetCity() const@plt>
+    0x2886915: mov    rdi,rax
+    0x2886918: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x288691d: mov    rdi,rbx
+    0x2886920: mov    esi,eax
+    0x2886922: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x2886927: mov    rdi,rax
+    0x288692a: call   1e16f80 <GameCore::Player::Instance::GetDistricts() const@plt>
+    0x288692f: mov    r12,rax
+    0x2886932: add    r13,0x8
+    0x2886936: mov    rdi,r13
+    0x2886939: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
+    0x288693e: mov    rbp,rax
+    0x2886941: mov    rdi,r13
+    0x2886944: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
+    0x2886949: cmp    rbp,rax
+    0x288694c: je     28869a7
+    0x288694e: xor    r14d,r14d
+    0x2886951: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2886960: mov    esi,DWORD PTR [rbp+0x0]
+    0x2886963: mov    rdi,r12
+    0x2886966: call   1f92290 <GameCore::Player::Districts::Find(unsigned int) const@plt>
+    0x288696b: mov    rbx,rax
+    0x288696e: test   rbx,rbx
+    0x2886971: je     2886996
+    0x2886973: mov    rdi,rbx
+    0x2886976: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
+    0x288697b: cmp    eax,r15d
+    0x288697e: jne    2886996
+    0x2886980: xor    eax,eax
+    0x2886982: mov    edx,DWORD PTR [rsp+0x4]
+    0x2886986: cmp    r14d,edx
+    0x2886989: setne  cl
+    0x288698c: cmp    r14d,edx
+    0x288698f: je     28869a9
+    0x2886991: mov    al,cl
+    0x2886993: add    r14d,eax
+    0x2886996: add    rbp,0x4
+    0x288699a: mov    rdi,r13
+    0x288699d: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
+    0x28869a2: cmp    rbp,rax
+    0x28869a5: jne    2886960
+    0x28869a7: xor    ebx,ebx
+    0x28869a9: mov    rax,rbx
+    0x28869ac: add    rsp,0x8
+    0x28869b0: pop    rbx
+    0x28869b1: pop    r12
+    0x28869b3: pop    r13
+    0x28869b5: pop    r14
+    0x28869b7: pop    r15
+    0x28869b9: pop    rbp
+    0x28869ba: ret
+    */
+    ::xp2::unimplemented(0x28868f0);
+}
+
+// XP2 pending 0x28869f0
+::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> DistrictProduction::GetMatchContaminated() const {
+    /* XP2 assembly
+    0x28869f0: push   rbx
+    0x28869f1: mov    rbx,rdi
+    0x28869f4: call   2886a00 <std::__1::function<bool (GameCore::District::Instance const*)>::function<GameCore::City::Districts::GetMatchContaminated() const::$_1, void>(GameCore::City::Districts::GetMatchContaminated() const::$_1)>
+    0x28869f9: mov    rax,rbx
+    0x28869fc: pop    rbx
+    0x28869fd: ret
+    */
+    ::xp2::unimplemented(0x28869f0);
+}
+
+// XP2 pending 0x2886a20
+::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> DistrictProduction::GetMatchOccupiedByEnemy() const {
+    /* XP2 assembly
+    0x2886a20: push   rbx
+    0x2886a21: mov    rbx,rdi
+    0x2886a24: call   2886a30 <std::__1::function<bool (GameCore::District::Instance const*)>::function<GameCore::City::Districts::GetMatchOccupiedByEnemy() const::$_2, void>(GameCore::City::Districts::GetMatchOccupiedByEnemy() const::$_2)>
+    0x2886a29: mov    rax,rbx
+    0x2886a2c: pop    rbx
+    0x2886a2d: ret
+    */
+    ::xp2::unimplemented(0x2886a20);
+}
+
+// XP2 pending 0x28b0180
+GameCore::City::Districts & DistrictProduction::Assign(GameCore::City::Districts && other) {
+    /* XP2 assembly
+    0x28b0180: push   r14
+    0x28b0182: push   rbx
+    0x28b0183: push   rax
+    0x28b0184: mov    r14,rsi
+    0x28b0187: mov    rbx,rdi
+    0x28b018a: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
+    0x28b018f: lea    rdi,[rbx+0x8]
+    0x28b0193: lea    rsi,[r14+0x8]
+    0x28b0197: call   1e97d60 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
+    0x28b019c: mov    eax,DWORD PTR [r14+0x20]
+    0x28b01a0: mov    DWORD PTR [rbx+0x20],eax
+    0x28b01a3: mov    rax,rbx
+    0x28b01a6: add    rsp,0x8
+    0x28b01aa: pop    rbx
+    0x28b01ab: pop    r14
+    0x28b01ad: ret
+    */
+    ::xp2::unimplemented(0x28b0180);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x28215f0
+void CityOperationHandler::Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest) {
+    /* XP2 assembly
+    0x28215f0: push   rbp
+    0x28215f1: push   r14
+    0x28215f3: push   rbx
+    0x28215f4: sub    rsp,0x10
+    0x28215f8: mov    rbx,rsi
+    0x28215fb: mov    r14,rdi
+    0x28215fe: mov    rdi,rbx
+    0x2821601: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x2821606: mov    ebp,eax
+    0x2821608: call   1e2cd20 <GameCore::Context::Globals::GetLocalPlayer()@plt>
+    0x282160d: cmp    ebp,eax
+    0x282160f: jne    2821647
+    0x2821611: mov    rdi,rsp
+    0x2821614: mov    esi,0xee1daddc
+    0x2821619: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
+    0x282161e: lea    rbp,[rsp+0x8]
+    0x2821623: mov    rdi,rbp
+    0x2821626: mov    rsi,rbx
+    0x2821629: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
+    0x282162e: mov    rax,QWORD PTR [r14]
+    0x2821631: mov    rdi,r14
+    0x2821634: call   QWORD PTR [rax+0x18]
+    0x2821637: mov    rdi,QWORD PTR [rsp]
+    0x282163b: xor    ecx,ecx
+    0x282163d: mov    rsi,rbp
+    0x2821640: mov    edx,eax
+    0x2821642: call   1eea180 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, int, int)@plt>
+    0x2821647: add    rsp,0x10
+    0x282164b: pop    rbx
+    0x282164c: pop    r14
+    0x282164e: pop    rbp
+    0x282164f: ret
+    */
+    ::xp2::unimplemented(0x28215f0);
+}
+
+// XP2 pending 0x2821690
+// XP2 pending 0x28216a0
+void CityOperationHandler::Destruct() {
+    /* XP2 assembly
+    0x2821690: ret
+    */
+    /* XP2 assembly
+    0x28216a0: ud2
+    */
+    ::xp2::unimplemented(0x2821690);
+}
+
+// XP2 pending 0x28216d0
+GameCore::SharedParameters::Instance * CityOperationHandler::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    /* XP2 assembly
+    0x28216d0: mov    rax,rsi
+    0x28216d3: ret
+    */
+    ::xp2::unimplemented(0x28216d0);
+}
+
+// XP2 pending 0x28216e0
+const GameCore::SharedParameters::Instance * CityOperationHandler::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    /* XP2 assembly
+    0x28216e0: mov    rax,rsi
+    0x28216e3: ret
+    */
+    ::xp2::unimplemented(0x28216e0);
+}
+
+// XP2 pending 0x2822940
+void CityOperationHandler::Construct() {
+    /* XP2 assembly
+    0x2822940: mov    rax,QWORD PTR [rip+0x12f0241]        # 3b12b88 <vtable for GameCore::City::Operations::BaseHandler+0x58620>
+    0x2822947: add    rax,0x10
+    0x282294b: mov    QWORD PTR [rdi],rax
+    0x282294e: ret
+    */
+    ::xp2::unimplemented(0x2822940);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x28219d0
+GameCore::City::Operations::Build * CityBuildOperation::Create() {
+    /* XP2 assembly
+    0x28219d0: push   rbx
+    0x28219d1: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x28219d6: lea    rdx,[rip+0x6f7549]        # 2f18f26 <typeinfo name for GameCore::City::Operations::Build+0xa6>
+    0x28219dd: mov    edi,0x10
+    0x28219e2: mov    ecx,0x67
+    0x28219e7: mov    r8d,0x33
+    0x28219ed: xor    r9d,r9d
+    0x28219f0: mov    esi,eax
+    0x28219f2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x28219f7: mov    rbx,rax
+    0x28219fa: mov    rdi,rbx
+    0x28219fd: call   1f7c3b0 <GameCore::City::Operations::Build::Build()@plt>
+    0x2821a02: mov    rax,rbx
+    0x2821a05: pop    rbx
+    0x2821a06: ret
+    */
+    ::xp2::unimplemented(0x28219d0);
+}
+
+// XP2 pending 0x2821a10
+void CityBuildOperation::Construct() {
+    /* XP2 assembly
+    0x2821a10: push   rbx
+    0x2821a11: mov    rbx,rdi
+    0x2821a14: call   1edf050 <GameCore::City::Operations::BaseHandler::BaseHandler()@plt>
+    0x2821a19: mov    rax,QWORD PTR [rip+0x12ee088]        # 3b0faa8 <vtable for GameCore::City::Operations::Build+0x554b8>
+    0x2821a20: add    rax,0x10
+    0x2821a24: mov    QWORD PTR [rbx],rax
+    0x2821a27: mov    DWORD PTR [rbx+0xc],0x2c0f4a46
+    0x2821a2e: pop    rbx
+    0x2821a2f: ret
+    */
+    ::xp2::unimplemented(0x2821a10);
+}
+
+// XP2 pending 0x2822a90
+void CityBuildOperation::Destruct() {
+    /* XP2 assembly
+    0x2822a90: push   rbx
+    0x2822a91: mov    rbx,rdi
+    0x2822a94: call   1e00830 <GameCore::City::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2822a99: mov    rdi,rbx
+    0x2822a9c: pop    rbx
+    0x2822a9d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2822a90);
+}
+
+// XP2 pending 0x270c060
+void BuildParameters::Construct(BuildParameters &&) {
+    /* XP2 assembly
+    0x270c060: push   r14
+    0x270c062: push   rbx
+    0x270c063: push   rax
+    0x270c064: mov    rbx,rsi
+    0x270c067: mov    r14,rdi
+    0x270c06a: call   1f08950 <GameCore::SharedParameters::Instance::Instance(GameCore::SharedParameters::Instance const&)@plt>
+    0x270c06f: mov    rax,QWORD PTR [rip+0x13f9e6a]        # 3b05ee0 <vtable for GameCore::City::Operations::Build::ClassParameters+0x4b878>
+    0x270c076: add    rax,0x10
+    0x270c07a: mov    QWORD PTR [r14],rax
+    0x270c07d: mov    rax,QWORD PTR [rbx+0x1c]
+    0x270c081: mov    QWORD PTR [r14+0x1c],rax
+    0x270c085: movups xmm0,XMMWORD PTR [rbx+0xc]
+    0x270c089: movups XMMWORD PTR [r14+0xc],xmm0
+    0x270c08e: lea    rdi,[r14+0x24]
+    0x270c092: add    rbx,0x24
+    0x270c096: mov    rsi,rbx
+    0x270c099: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x270c09e: add    rsp,0x8
+    0x270c0a2: pop    rbx
+    0x270c0a3: pop    r14
+    0x270c0a5: ret
+    0x270c0a6: mov    rbx,rax
+    0x270c0a9: mov    rdi,r14
+    0x270c0ac: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x270c0b1: mov    rdi,rbx
+    0x270c0b4: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x270c060);
+}
+
+// XP2 pending 0x270c0e0
+void BuildParameters::Construct(const BuildParameters &) {
+    /* XP2 assembly
+    0x270c0e0: push   r14
+    0x270c0e2: push   rbx
+    0x270c0e3: push   rax
+    0x270c0e4: mov    rbx,rsi
+    0x270c0e7: mov    r14,rdi
+    0x270c0ea: call   1f08950 <GameCore::SharedParameters::Instance::Instance(GameCore::SharedParameters::Instance const&)@plt>
+    0x270c0ef: mov    rax,QWORD PTR [rip+0x13f9dea]        # 3b05ee0 <vtable for GameCore::City::Operations::Build::ClassParameters+0x4b878>
+    0x270c0f6: add    rax,0x10
+    0x270c0fa: mov    QWORD PTR [r14],rax
+    0x270c0fd: mov    rax,QWORD PTR [rbx+0x1c]
+    0x270c101: mov    QWORD PTR [r14+0x1c],rax
+    0x270c105: movups xmm0,XMMWORD PTR [rbx+0xc]
+    0x270c109: movups XMMWORD PTR [r14+0xc],xmm0
+    0x270c10e: lea    rdi,[r14+0x24]
+    0x270c112: add    rbx,0x24
+    0x270c116: mov    rsi,rbx
+    0x270c119: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x270c11e: add    rsp,0x8
+    0x270c122: pop    rbx
+    0x270c123: pop    r14
+    0x270c125: ret
+    0x270c126: mov    rbx,rax
+    0x270c129: mov    rdi,r14
+    0x270c12c: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x270c131: mov    rdi,rbx
+    0x270c134: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x270c0e0);
+}
+
+// XP2 pending 0x28218c0
+bool BuildParameters::Write(::xp2::Type<"Data::TypedVariantMap"> & kParameters) const {
+    /* XP2 assembly
+    0x28218c0: xor    eax,eax
+    0x28218c2: ret
+    */
+    ::xp2::unimplemented(0x28218c0);
+}
+
+// XP2 pending 0x2822a70
+void BuildParameters::Destruct() {
+    /* XP2 assembly
+    0x2822a70: push   rbx
+    0x2822a71: mov    rbx,rdi
+    0x2822a74: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x2822a79: mov    rdi,rbx
+    0x2822a7c: pop    rbx
+    0x2822a7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2822a70);
+}
+
+// XP2 pending 0x2861a80
+BuildParameters & BuildParameters::Assign(BuildParameters &&) {
+    /* XP2 assembly
+    0x2861a80: push   r14
+    0x2861a82: push   rbx
+    0x2861a83: push   rax
+    0x2861a84: mov    r14,rsi
+    0x2861a87: mov    rbx,rdi
+    0x2861a8a: call   1ea80c0 <GameCore::SharedParameters::Instance::operator=(GameCore::SharedParameters::Instance const&)@plt>
+    0x2861a8f: mov    rax,QWORD PTR [r14+0x1c]
+    0x2861a93: mov    QWORD PTR [rbx+0x1c],rax
+    0x2861a97: movups xmm0,XMMWORD PTR [r14+0xc]
+    0x2861a9c: movups XMMWORD PTR [rbx+0xc],xmm0
+    0x2861aa0: mov    rax,QWORD PTR [r14+0x24]
+    0x2861aa4: mov    QWORD PTR [rbx+0x24],rax
+    0x2861aa8: mov    rax,rbx
+    0x2861aab: add    rsp,0x8
+    0x2861aaf: pop    rbx
+    0x2861ab0: pop    r14
+    0x2861ab2: ret
+    */
+    ::xp2::unimplemented(0x2861a80);
+}
+
+// XP2 pending 0x2861b50
+BuildParameters & BuildParameters::Assign(const BuildParameters &) {
+    /* XP2 assembly
+    0x2861b50: push   r14
+    0x2861b52: push   rbx
+    0x2861b53: push   rax
+    0x2861b54: mov    r14,rsi
+    0x2861b57: mov    rbx,rdi
+    0x2861b5a: call   1ea80c0 <GameCore::SharedParameters::Instance::operator=(GameCore::SharedParameters::Instance const&)@plt>
+    0x2861b5f: movups xmm0,XMMWORD PTR [r14+0xc]
+    0x2861b64: movups xmm1,XMMWORD PTR [r14+0x1c]
+    0x2861b69: movups XMMWORD PTR [rbx+0xc],xmm0
+    0x2861b6d: movups XMMWORD PTR [rbx+0x1c],xmm1
+    0x2861b71: mov    rax,rbx
+    0x2861b74: add    rsp,0x8
+    0x2861b78: pop    rbx
+    0x2861b79: pop    r14
+    0x2861b7b: ret
+    */
+    ::xp2::unimplemented(0x2861b50);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2822c80
+// XP2 pending 0x2822cb0
+void CityOperationManager::Destruct() {
+    /* XP2 assembly
+    0x2822c80: push   rbx
+    0x2822c81: mov    rbx,rdi
+    0x2822c84: mov    rax,QWORD PTR [rip+0x12fabb5]        # 3b1d840 <vtable for GameCore::City::Operations::Manager+0x63100>
+    0x2822c8b: add    rax,0x10
+    0x2822c8f: mov    QWORD PTR [rbx],rax
+    0x2822c92: lea    rdi,[rbx+0x38]
+    0x2822c96: call   1e81cd0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::CityOperationTypes>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::CityOperationTypes> >, true, true>::~rbtree()@plt>
+    0x2822c9b: lea    rdi,[rbx+0x18]
+    0x2822c9f: call   1f831e0 <eastl::vector<GameCore::City::Operations::BaseHandler*, eastl::allocator>::~vector()@plt>
+    0x2822ca4: mov    rdi,rbx
+    0x2822ca7: pop    rbx
+    0x2822ca8: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
+    */
+    /* XP2 assembly
+    0x2822cb0: push   rbx
+    0x2822cb1: mov    rbx,rdi
+    0x2822cb4: call   1e3aa00 <GameCore::City::Operations::Manager::~Manager()@plt>
+    0x2822cb9: mov    rdi,rbx
+    0x2822cbc: pop    rbx
+    0x2822cbd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2822c80);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x1fe4b60
+void BuildOperation::Destruct() {
+    /* XP2 assembly
+    0x1fe4b60: add    rdi,0x8
+    0x1fe4b64: jmp    1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    */
+    ::xp2::unimplemented(0x1fe4b60);
+}
+
+// XP2 pending 0x2824260
+::xp2::Type<"AutoVariableString"> BuildOperation::toString() const {
+    /* XP2 assembly
+    0x2824260: push   r14
+    0x2824262: push   rbx
+    0x2824263: sub    rsp,0x28
+    0x2824267: mov    rbx,rsi
+    0x282426a: mov    r14,rdi
+    0x282426d: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2824272: mov    esi,0x100
+    0x2824277: mov    rdi,r14
+    0x282427a: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x282427f: mov    edx,DWORD PTR [rbx]
+    0x2824281: mov    ecx,DWORD PTR [rbx+0x4]
+    0x2824284: mov    r8d,DWORD PTR [rbx+0x18]
+    0x2824288: lea    rsi,[rip+0x6f4e76]        # 2f19105 <typeinfo name for GameCore::City::Operations::Manager+0x25>
+    0x282428f: xor    eax,eax
+    0x2824291: mov    rdi,r14
+    0x2824294: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2824299: mov    rsi,QWORD PTR [rbx+0x8]
+    0x282429d: test   rsi,rsi
+    0x28242a0: je     28242c4
+    0x28242a2: mov    rax,QWORD PTR [rsi]
+    0x28242a5: lea    rdi,[rsp+0x8]
+    0x28242aa: call   QWORD PTR [rax+0x30]
+    0x28242ad: lea    rsi,[rsp+0x8]
+    0x28242b2: mov    rdi,r14
+    0x28242b5: call   1ef1860 <eastl::basic_string<char, eastl::allocator>::operator+=(eastl::basic_string<char, eastl::allocator> const&)@plt>
+    0x28242ba: lea    rdi,[rsp+0x8]
+    0x28242bf: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28242c4: mov    rax,r14
+    0x28242c7: add    rsp,0x28
+    0x28242cb: pop    rbx
+    0x28242cc: pop    r14
+    0x28242ce: ret
+    0x28242cf: mov    rbx,rax
+    0x28242d2: lea    rdi,[rsp+0x8]
+    0x28242d7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28242dc: jmp    28242e3
+    0x28242de: jmp    28242e0
+    0x28242e0: mov    rbx,rax
+    0x28242e3: mov    rdi,r14
+    0x28242e6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28242eb: mov    rdi,rbx
+    0x28242ee: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2824260);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x20a11b0
+::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator"> PlayerDistrictProduction::begin() const {
+    /* XP2 assembly
+    0x20a11b0: add    rdi,0xa0
+    0x20a11b7: jmp    1f51270 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::begin() const@plt>
+    */
+    ::xp2::unimplemented(0x20a11b0);
+}
+
+// XP2 pending 0x20a11c0
+::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator"> PlayerDistrictProduction::end() const {
+    /* XP2 assembly
+    0x20a11c0: add    rdi,0xa0
+    0x20a11c7: jmp    1e591f0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::end() const@plt>
+    */
+    ::xp2::unimplemented(0x20a11c0);
+}
+
+// XP2 pending 0x2ae08f0
+void PlayerDistrictProduction::Destruct() {
+    /* XP2 assembly
+    0x2ae08f0: push   r14
+    0x2ae08f2: push   rbx
+    0x2ae08f3: push   rax
+    0x2ae08f4: mov    rbx,rdi
+    0x2ae08f7: call   1f797c0 <GameCore::Player::Districts::Uninitialize()@plt>
+    0x2ae08fc: lea    rdi,[rbx+0x2c8]
+    0x2ae0903: call   1f408e0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockCivic, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0908: lea    rdi,[rbx+0x298]
+    0x2ae090f: call   1fae0c0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockTech, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0914: lea    rdi,[rbx+0x268]
+    0x2ae091b: call   1f9ab00 <FAutoVariable<eastl::vector<GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0920: lea    rdi,[rbx+0x238]
+    0x2ae0927: call   1ea23c0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateUnit, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae092c: lea    rdi,[rbx+0x208]
+    0x2ae0933: call   1e82520 <FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0938: lea    rdi,[rbx+0x1e0]
+    0x2ae093f: call   1ed60b0 <FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0944: lea    rdi,[rbx+0x1b8]
+    0x2ae094b: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0950: lea    rdi,[rbx+0x190]
+    0x2ae0957: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae095c: lea    rdi,[rbx+0x168]
+    0x2ae0963: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0968: lea    rdi,[rbx+0x140]
+    0x2ae096f: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0974: lea    rdi,[rbx+0x118]
+    0x2ae097b: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0980: lea    rdi,[rbx+0x100]
+    0x2ae0987: call   1e2f170 <FAutoVariable<int, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae098c: lea    rdi,[rbx+0xe8]
+    0x2ae0993: call   1e2f170 <FAutoVariable<int, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0998: lea    rdi,[rbx+0xa0]
+    0x2ae099f: call   1ecb260 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
+    0x2ae09a4: lea    rdi,[rbx+0x98]
+    0x2ae09ab: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
+    0x2ae09b0: mov    rdi,rbx
+    0x2ae09b3: add    rsp,0x8
+    0x2ae09b7: pop    rbx
+    0x2ae09b8: pop    r14
+    0x2ae09ba: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x2ae09bf: mov    r14,rax
+    0x2ae09c2: lea    rdi,[rbx+0x2c8]
+    0x2ae09c9: call   1f408e0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockCivic, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae09ce: lea    rdi,[rbx+0x298]
+    0x2ae09d5: call   1fae0c0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockTech, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae09da: lea    rdi,[rbx+0x268]
+    0x2ae09e1: call   1f9ab00 <FAutoVariable<eastl::vector<GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae09e6: lea    rdi,[rbx+0x238]
+    0x2ae09ed: call   1ea23c0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateUnit, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae09f2: lea    rdi,[rbx+0x208]
+    0x2ae09f9: call   1e82520 <FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae09fe: lea    rdi,[rbx+0x1e0]
+    0x2ae0a05: call   1ed60b0 <FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0a0a: lea    rdi,[rbx+0x1b8]
+    0x2ae0a11: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0a16: lea    rdi,[rbx+0x190]
+    0x2ae0a1d: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0a22: lea    rdi,[rbx+0x168]
+    0x2ae0a29: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0a2e: lea    rdi,[rbx+0x140]
+    0x2ae0a35: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0a3a: lea    rdi,[rbx+0x118]
+    0x2ae0a41: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0a46: lea    rdi,[rbx+0x100]
+    0x2ae0a4d: call   1e2f170 <FAutoVariable<int, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0a52: lea    rdi,[rbx+0xe8]
+    0x2ae0a59: call   1e2f170 <FAutoVariable<int, GameCore::Player::Districts>::~FAutoVariable()@plt>
+    0x2ae0a5e: lea    rdi,[rbx+0xa0]
+    0x2ae0a65: call   1ecb260 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
+    0x2ae0a6a: lea    rdi,[rbx+0x98]
+    0x2ae0a71: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
+    0x2ae0a76: mov    rdi,rbx
+    0x2ae0a79: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x2ae0a7e: mov    rdi,r14
+    0x2ae0a81: call   1fcd1f0 <__clang_call_terminate>
+    */
+    ::xp2::unimplemented(0x2ae08f0);
+}
+
+// XP2 pending 0x2ae1960
+int PlayerDistrictProduction::GetDistrictCreationYield(GameCore::YieldTypes & eYield, GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * pkPlot) const {
+    /* XP2 assembly
+    0x2ae1960: push   rbp
+    0x2ae1961: push   r15
+    0x2ae1963: push   r14
+    0x2ae1965: push   r13
+    0x2ae1967: push   r12
+    0x2ae1969: push   rbx
+    0x2ae196a: push   rax
+    0x2ae196b: mov    r15,rcx
+    0x2ae196e: mov    r13d,edx
+    0x2ae1971: mov    r14,rsi
+    0x2ae1974: mov    rbx,rdi
+    0x2ae1977: mov    rdi,r15
+    0x2ae197a: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
+    0x2ae197f: mov    r12d,eax
+    0x2ae1982: mov    DWORD PTR [r14],0xffffffff
+    0x2ae1989: add    rbx,0x218
+    0x2ae1990: mov    rdi,rbx
+    0x2ae1993: call   1e06580 <eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>::begin() const@plt>
+    0x2ae1998: mov    rbp,rax
+    0x2ae199b: mov    rdi,rbx
+    0x2ae199e: call   1e831d0 <eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>::end() const@plt>
+    0x2ae19a3: cmp    rbp,rax
+    0x2ae19a6: je     2ae19f5
+    0x2ae19a8: nop    DWORD PTR [rax+rax*1+0x0]
+    0x2ae19b0: cmp    DWORD PTR [rbp+0x0],r13d
+    0x2ae19b4: jne    2ae19e4
+    0x2ae19b6: cmp    BYTE PTR [rbp+0xd],0x0
+    0x2ae19ba: je     2ae19c2
+    0x2ae19bc: cmp    r12d,DWORD PTR [rbp+0x10]
+    0x2ae19c0: jne    2ae19e4
+    0x2ae19c2: cmp    BYTE PTR [rbp+0xc],0x0
+    0x2ae19c6: je     2ae19d7
+    0x2ae19c8: mov    rax,QWORD PTR [r15]
+    0x2ae19cb: mov    rdi,r15
+    0x2ae19ce: call   QWORD PTR [rax+0x30]
+    0x2ae19d1: test   eax,eax
+    0x2ae19d3: jg     2ae19dc
+    0x2ae19d5: jmp    2ae19e4
+    0x2ae19d7: mov    eax,0x1
+    0x2ae19dc: imul   eax,DWORD PTR [rbp+0x8]
+    0x2ae19e0: test   eax,eax
+    0x2ae19e2: jg     2ae1a06
+    0x2ae19e4: add    rbp,0x14
+    0x2ae19e8: mov    rdi,rbx
+    0x2ae19eb: call   1e831d0 <eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>::end() const@plt>
+    0x2ae19f0: cmp    rbp,rax
+    0x2ae19f3: jne    2ae19b0
+    0x2ae19f5: xor    eax,eax
+    0x2ae19f7: add    rsp,0x8
+    0x2ae19fb: pop    rbx
+    0x2ae19fc: pop    r12
+    0x2ae19fe: pop    r13
+    0x2ae1a00: pop    r14
+    0x2ae1a02: pop    r15
+    0x2ae1a04: pop    rbp
+    0x2ae1a05: ret
+    0x2ae1a06: mov    ecx,DWORD PTR [rbp+0x4]
+    0x2ae1a09: mov    DWORD PTR [r14],ecx
+    0x2ae1a0c: jmp    2ae19f7
+    */
+    ::xp2::unimplemented(0x2ae1960);
+}
+
+// XP2 pending 0x2ae21f0
+::xp2::Type<"AutoVariableString"> PlayerDistrictProduction::toString() const {
+    /* XP2 assembly
+    0x2ae21f0: push   r14
+    0x2ae21f2: push   rbx
+    0x2ae21f3: push   rax
+    0x2ae21f4: mov    r14,rsi
+    0x2ae21f7: mov    rbx,rdi
+    0x2ae21fa: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2ae21ff: lea    rsi,[rip+0x47b798]        # 2f5d99e <RecycledIDContainerVersion_Current+0x216>
+    0x2ae2206: mov    rdi,rbx
+    0x2ae2209: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x2ae220e: add    r14,0x1e0
+    0x2ae2215: mov    rdi,rbx
+    0x2ae2218: mov    rsi,r14
+    0x2ae221b: call   1e5d7d0 <AutoVariableString& operator<< <Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>(AutoVariableString&, FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts> const&)@plt>
+    0x2ae2220: mov    rax,rbx
+    0x2ae2223: add    rsp,0x8
+    0x2ae2227: pop    rbx
+    0x2ae2228: pop    r14
+    0x2ae222a: ret
+    0x2ae222b: mov    r14,rax
+    0x2ae222e: mov    rdi,rbx
+    0x2ae2231: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2ae2236: mov    rdi,r14
+    0x2ae2239: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2ae21f0);
+}
+
+// XP2 pending 0x2ae22b0
+GameCore::CivicTypes PlayerDistrictProduction::FindDistrictUnlockModifiedCivic(GameCore::DistrictTypes eDistrict) const {
+    /* XP2 assembly
+    0x2ae22b0: push   rbp
+    0x2ae22b1: push   r14
+    0x2ae22b3: push   rbx
+    0x2ae22b4: mov    ebp,esi
+    0x2ae22b6: mov    r14,rdi
+    0x2ae22b9: add    r14,0x2d8
+    0x2ae22c0: mov    rdi,r14
+    0x2ae22c3: call   1f83c10 <eastl::vector<GameCore::Player::DistrictUnlockCivic, eastl::allocator>::begin() const@plt>
+    0x2ae22c8: mov    rbx,rax
+    0x2ae22cb: mov    rdi,r14
+    0x2ae22ce: call   1eda7c0 <eastl::vector<GameCore::Player::DistrictUnlockCivic, eastl::allocator>::end() const@plt>
+    0x2ae22d3: mov    rcx,rax
+    0x2ae22d6: mov    eax,0xffffffff
+    0x2ae22db: cmp    rbx,rcx
+    0x2ae22de: je     2ae22f2
+    0x2ae22e0: cmp    DWORD PTR [rbx],ebp
+    0x2ae22e2: je     2ae22ef
+    0x2ae22e4: add    rbx,0x8
+    0x2ae22e8: cmp    rcx,rbx
+    0x2ae22eb: jne    2ae22e0
+    0x2ae22ed: jmp    2ae22f2
+    0x2ae22ef: mov    eax,DWORD PTR [rbx+0x4]
+    0x2ae22f2: pop    rbx
+    0x2ae22f3: pop    r14
+    0x2ae22f5: pop    rbp
+    0x2ae22f6: ret
+    */
+    ::xp2::unimplemented(0x2ae22b0);
+}
+
+// XP2 pending 0x2ae23c0
+GameCore::TechTypes PlayerDistrictProduction::FindDistrictUnlockModifiedTech(GameCore::DistrictTypes eDistrict) const {
+    /* XP2 assembly
+    0x2ae23c0: push   rbp
+    0x2ae23c1: push   r14
+    0x2ae23c3: push   rbx
+    0x2ae23c4: mov    ebp,esi
+    0x2ae23c6: mov    r14,rdi
+    0x2ae23c9: add    r14,0x2a8
+    0x2ae23d0: mov    rdi,r14
+    0x2ae23d3: call   1f09410 <eastl::vector<GameCore::Player::DistrictUnlockTech, eastl::allocator>::begin() const@plt>
+    0x2ae23d8: mov    rbx,rax
+    0x2ae23db: mov    rdi,r14
+    0x2ae23de: call   1e01100 <eastl::vector<GameCore::Player::DistrictUnlockTech, eastl::allocator>::end() const@plt>
+    0x2ae23e3: mov    rcx,rax
+    0x2ae23e6: mov    eax,0xffffffff
+    0x2ae23eb: cmp    rbx,rcx
+    0x2ae23ee: je     2ae2402
+    0x2ae23f0: cmp    DWORD PTR [rbx],ebp
+    0x2ae23f2: je     2ae23ff
+    0x2ae23f4: add    rbx,0x8
+    0x2ae23f8: cmp    rcx,rbx
+    0x2ae23fb: jne    2ae23f0
+    0x2ae23fd: jmp    2ae2402
+    0x2ae23ff: mov    eax,DWORD PTR [rbx+0x4]
+    0x2ae2402: pop    rbx
+    0x2ae2403: pop    r14
+    0x2ae2405: pop    rbp
+    0x2ae2406: ret
+    */
+    ::xp2::unimplemented(0x2ae23c0);
+}
+
+// XP2 pending 0x2ae2460
+GameCore::IDType PlayerDistrictProduction::FindCityConstructing(GameCore::DistrictTypes eDistrict) {
+    /* XP2 assembly
+    0x2ae2460: push   rbp
+    0x2ae2461: push   r15
+    0x2ae2463: push   r14
+    0x2ae2465: push   rbx
+    0x2ae2466: sub    rsp,0x18
+    0x2ae246a: mov    r14d,esi
+    0x2ae246d: mov    rbx,rdi
+    0x2ae2470: add    rbx,0xa0
+    0x2ae2477: mov    rdi,rbx
+    0x2ae247a: call   1e6a8d0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::Begin()@plt>
+    0x2ae247f: mov    QWORD PTR [rsp+0x10],rax
+    0x2ae2484: mov    rdi,rbx
+    0x2ae2487: call   1f8a2b0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::End()@plt>
+    0x2ae248c: mov    QWORD PTR [rsp+0x8],rax
+    0x2ae2491: lea    rdi,[rsp+0x10]
+    0x2ae2496: lea    rsi,[rsp+0x8]
+    0x2ae249b: call   1e43a70 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2ae24a0: test   al,al
+    0x2ae24a2: je     2ae24ff
+    0x2ae24a4: lea    rbp,[rsp+0x10]
+    0x2ae24a9: lea    r15,[rsp+0x8]
+    0x2ae24ae: xchg   ax,ax
+    0x2ae24b0: mov    rdi,rbp
+    0x2ae24b3: call   1e58ba0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator->()@plt>
+    0x2ae24b8: mov    rdi,rax
+    0x2ae24bb: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
+    0x2ae24c0: cmp    eax,r14d
+    0x2ae24c3: jne    2ae24d9
+    0x2ae24c5: mov    rdi,rbp
+    0x2ae24c8: call   1e58ba0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator->()@plt>
+    0x2ae24cd: mov    rdi,rax
+    0x2ae24d0: call   1fb8ee8 <GameCore::District::Instance::IsComplete() const@plt>
+    0x2ae24d5: test   al,al
+    0x2ae24d7: je     2ae250f
+    0x2ae24d9: xor    esi,esi
+    0x2ae24db: mov    rdi,rbp
+    0x2ae24de: call   1e093a0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator++(int)@plt>
+    0x2ae24e3: mov    rdi,rbx
+    0x2ae24e6: call   1f8a2b0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::End()@plt>
+    0x2ae24eb: mov    QWORD PTR [rsp+0x8],rax
+    0x2ae24f0: mov    rdi,rbp
+    0x2ae24f3: mov    rsi,r15
+    0x2ae24f6: call   1e43a70 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2ae24fb: test   al,al
+    0x2ae24fd: jne    2ae24b0
+    0x2ae24ff: mov    eax,0xffffffff
+    0x2ae2504: add    rsp,0x18
+    0x2ae2508: pop    rbx
+    0x2ae2509: pop    r14
+    0x2ae250b: pop    r15
+    0x2ae250d: pop    rbp
+    0x2ae250e: ret
+    0x2ae250f: lea    rdi,[rsp+0x10]
+    0x2ae2514: call   1e58ba0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::iterator::operator->()@plt>
+    0x2ae2519: mov    rdi,rax
+    0x2ae251c: call   1f66ec0 <GameCore::District::Instance::GetCityID() const@plt>
+    0x2ae2521: jmp    2ae2504
+    */
+    ::xp2::unimplemented(0x2ae2460);
+}
+
+// XP2 pending 0x2c8f590
+::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator"> PlayerDistrictProduction::Begin(::xp2::Specialization<"mutable">) {
+    /* XP2 assembly
+    0x2c8f590: add    rdi,0xa0
+    0x2c8f597: jmp    1e6a8d0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::Begin()@plt>
+    */
+    ::xp2::unimplemented(0x2c8f590);
+}
+
+// XP2 pending 0x2c8f5d0
+::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator"> PlayerDistrictProduction::End(::xp2::Specialization<"mutable">) {
+    /* XP2 assembly
+    0x2c8f5d0: add    rdi,0xa0
+    0x2c8f5d7: jmp    1f8a2b0 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::End()@plt>
+    */
+    ::xp2::unimplemented(0x2c8f5d0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x290dfa0
+void TagRepository::Destruct() {
+    /* XP2 assembly
+    0x290dfa0: push   rbx
+    0x290dfa1: mov    rbx,rdi
+    0x290dfa4: lea    rdi,[rbx+0x78]
+    0x290dfa8: call   1e96750 <std::__1::__vector_base<std::__1::tuple<unsigned int, unsigned int>, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int> > >::~__vector_base()@plt>
+    0x290dfad: lea    rdi,[rbx+0x60]
+    0x290dfb1: call   1e96750 <std::__1::__vector_base<std::__1::tuple<unsigned int, unsigned int>, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int> > >::~__vector_base()@plt>
+    0x290dfb6: lea    rdi,[rbx+0x48]
+    0x290dfba: call   1e72400 <std::__1::__vector_base<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int>, std::__1::allocator<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int> > >::~__vector_base()@plt>
+    0x290dfbf: lea    rdi,[rbx+0x30]
+    0x290dfc3: call   1e97120 <std::__1::__vector_base<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > > >::~__vector_base()@plt>
+    0x290dfc8: lea    rdi,[rbx+0x18]
+    0x290dfcc: call   1e96750 <std::__1::__vector_base<std::__1::tuple<unsigned int, unsigned int>, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int> > >::~__vector_base()@plt>
+    0x290dfd1: mov    rdi,rbx
+    0x290dfd4: pop    rbx
+    0x290dfd5: jmp    1f316b0 <std::__1::__vector_base<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >, std::__1::allocator<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > > > >::~__vector_base()@plt>
+    */
+    ::xp2::unimplemented(0x290dfa0);
+}
+
+// XP2 pending 0x2d52e00
+::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTaggedTypes(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId) const {
+    /* XP2 assembly
+    0x2d52e00: push   r15
+    0x2d52e02: push   r14
+    0x2d52e04: push   r12
+    0x2d52e06: push   rbx
+    0x2d52e07: push   rax
+    0x2d52e08: mov    r14,rsi
+    0x2d52e0b: mov    r15,rdi
+    0x2d52e0e: xorps  xmm0,xmm0
+    0x2d52e11: movups XMMWORD PTR [r15],xmm0
+    0x2d52e15: mov    QWORD PTR [r15+0x10],0x0
+    0x2d52e1d: mov    rdi,r14
+    0x2d52e20: mov    esi,edx
+    0x2d52e22: call   1e46760 <GameCore::Tag::Repository::GetTagTypeRange(unsigned int) const@plt>
+    0x2d52e27: mov    rbx,rax
+    0x2d52e2a: mov    r12,rdx
+    0x2d52e2d: mov    rsi,r12
+    0x2d52e30: sub    rsi,rbx
+    0x2d52e33: sar    rsi,0x3
+    0x2d52e37: mov    rdi,r15
+    0x2d52e3a: call   1eb3a50 <std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::reserve(unsigned long)@plt>
+    0x2d52e3f: cmp    rbx,r12
+    0x2d52e42: je     2d52e91
+    0x2d52e44: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2d52e50: mov    eax,DWORD PTR [rbx+0x4]
+    0x2d52e53: mov    rcx,QWORD PTR [r14]
+    0x2d52e56: imul   rax,rax,0x38
+    0x2d52e5a: lea    rsi,[rcx+rax*1]
+    0x2d52e5e: add    rsi,0x18
+    0x2d52e62: mov    rax,QWORD PTR [r15+0x8]
+    0x2d52e66: cmp    rax,QWORD PTR [r15+0x10]
+    0x2d52e6a: jae    2d52e80
+    0x2d52e6c: mov    ecx,DWORD PTR [rsi]
+    0x2d52e6e: mov    DWORD PTR [rax],ecx
+    0x2d52e70: add    QWORD PTR [r15+0x8],0x4
+    0x2d52e75: jmp    2d52e88
+    0x2d52e77: nop    WORD PTR [rax+rax*1+0x0]
+    0x2d52e80: mov    rdi,r15
+    0x2d52e83: call   1e56b80 <void std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::__emplace_back_slow_path<unsigned int const&>(unsigned int const&)@plt>
+    0x2d52e88: add    rbx,0x8
+    0x2d52e8c: cmp    r12,rbx
+    0x2d52e8f: jne    2d52e50
+    0x2d52e91: mov    rax,r15
+    0x2d52e94: add    rsp,0x8
+    0x2d52e98: pop    rbx
+    0x2d52e99: pop    r12
+    0x2d52e9b: pop    r14
+    0x2d52e9d: pop    r15
+    0x2d52e9f: ret
+    0x2d52ea0: jmp    2d52ea2
+    0x2d52ea2: mov    rbx,rax
+    0x2d52ea5: mov    rdi,r15
+    0x2d52ea8: call   1ecc800 <std::__1::__vector_base<unsigned int, std::__1::allocator<unsigned int> >::~__vector_base()@plt>
+    0x2d52ead: mov    rdi,rbx
+    0x2d52eb0: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2d52e00);
+}
+
+// XP2 pending 0x2d52ec0
+::xp2::Type<"std::__1::tuple<std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *>, std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *> >"> TagRepository::GetTagTypeRange(::xp2::Type<"GameCore::Tag::Repository::ContainerIndex"> tag_index) const {
+    /* XP2 assembly
+    0x2d52ec0: push   r15
+    0x2d52ec2: push   r14
+    0x2d52ec4: push   rbx
+    0x2d52ec5: sub    rsp,0x10
+    0x2d52ec9: mov    DWORD PTR [rsp+0xc],esi
+    0x2d52ecd: mov    rax,QWORD PTR [rdi+0x78]
+    0x2d52ed1: mov    r15,QWORD PTR [rdi+0x80]
+    0x2d52ed8: lea    r14,[rsp+0xc]
+    0x2d52edd: mov    rdi,rax
+    0x2d52ee0: mov    rsi,r15
+    0x2d52ee3: mov    rdx,r14
+    0x2d52ee6: call   2d53770 <std::__1::__wrap_iter<std::__1::tuple<unsigned int, unsigned int> const*> ASL::StdLib::Lower_bound::lower_bound<std::__1::__wrap_iter<std::__1::tuple<unsigned int, unsigned int> const*>, unsigned int, GameCore::Tag::Repository::GetTagTypeRange(unsigned int) const::$_8>(std::__1::__wrap_iter<std::__1::tuple<unsigned int, unsigned int> const*>, std::__1::__wrap_iter<std::__1::tuple<unsigned int, unsigned int> const*>, unsigned int const&, GameCore::Tag::Repository::GetTagTypeRange(unsigned int) const::$_8)>
+    0x2d52eeb: mov    rbx,rax
+    0x2d52eee: mov    rdi,rbx
+    0x2d52ef1: mov    rsi,r15
+    0x2d52ef4: mov    rdx,r14
+    0x2d52ef7: call   2d53cc0 <std::__1::__wrap_iter<std::__1::tuple<unsigned int, unsigned int> const*> std::__1::__upper_bound<GameCore::Tag::Repository::GetTagTypeRange(unsigned int) const::$_9&, std::__1::__wrap_iter<std::__1::tuple<unsigned int, unsigned int> const*>, unsigned int>(std::__1::__wrap_iter<std::__1::tuple<unsigned int, unsigned int> const*>, std::__1::__wrap_iter<std::__1::tuple<unsigned int, unsigned int> const*>, unsigned int const&, GameCore::Tag::Repository::GetTagTypeRange(unsigned int) const::$_9&)>
+    0x2d52efc: mov    rcx,rax
+    0x2d52eff: mov    rax,rbx
+    0x2d52f02: mov    rdx,rcx
+    0x2d52f05: add    rsp,0x10
+    0x2d52f09: pop    rbx
+    0x2d52f0a: pop    r14
+    0x2d52f0c: pop    r15
+    0x2d52f0e: ret
+    */
+    ::xp2::unimplemented(0x2d52ec0);
+}
+
+// XP2 pending 0x2d52f10
+::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTaggedTypes(const char * szTagName) const {
+    /* XP2 assembly
+    0x2d52f10: push   r14
+    0x2d52f12: push   rbx
+    0x2d52f13: push   rax
+    0x2d52f14: mov    r14,rsi
+    0x2d52f17: mov    rbx,rdi
+    0x2d52f1a: mov    DWORD PTR [rsp+0x4],0x0
+    0x2d52f22: lea    rax,[rsp+0x4]
+    0x2d52f27: mov    rdi,r14
+    0x2d52f2a: mov    rsi,rdx
+    0x2d52f2d: mov    rdx,rax
+    0x2d52f30: call   1f6d5c0 <GameCore::Tag::Repository::GetTagLookupId(char const*, unsigned int&) const@plt>
+    0x2d52f35: test   al,al
+    0x2d52f37: je     2d52f4a
+    0x2d52f39: mov    edx,DWORD PTR [rsp+0x4]
+    0x2d52f3d: mov    rdi,rbx
+    0x2d52f40: mov    rsi,r14
+    0x2d52f43: call   1efbea0 <GameCore::Tag::Repository::GetTaggedTypes(unsigned int) const@plt>
+    0x2d52f48: jmp    2d52f58
+    0x2d52f4a: xorps  xmm0,xmm0
+    0x2d52f4d: movups XMMWORD PTR [rbx],xmm0
+    0x2d52f50: mov    QWORD PTR [rbx+0x10],0x0
+    0x2d52f58: mov    rax,rbx
+    0x2d52f5b: add    rsp,0x8
+    0x2d52f5f: pop    rbx
+    0x2d52f60: pop    r14
+    0x2d52f62: ret
+    */
+    ::xp2::unimplemented(0x2d52f10);
+}
+
+// XP2 pending 0x2d52f80
+::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTaggedTypesByKind(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId, const char * szKindName) const {
+    /* XP2 assembly
+    0x2d52f80: push   rbp
+    0x2d52f81: push   r15
+    0x2d52f83: push   r14
+    0x2d52f85: push   r13
+    0x2d52f87: push   r12
+    0x2d52f89: push   rbx
+    0x2d52f8a: push   rax
+    0x2d52f8b: mov    r12,rcx
+    0x2d52f8e: mov    r15,rsi
+    0x2d52f91: mov    rbp,rdi
+    0x2d52f94: xorps  xmm0,xmm0
+    0x2d52f97: movups XMMWORD PTR [rbp+0x0],xmm0
+    0x2d52f9b: mov    QWORD PTR [rbp+0x10],0x0
+    0x2d52fa3: mov    rdi,r15
+    0x2d52fa6: mov    esi,edx
+    0x2d52fa8: mov    QWORD PTR [rsp],rbp
+    0x2d52fac: call   1e46760 <GameCore::Tag::Repository::GetTagTypeRange(unsigned int) const@plt>
+    0x2d52fb1: mov    rbx,rax
+    0x2d52fb4: mov    r13,rdx
+    0x2d52fb7: mov    rsi,r13
+    0x2d52fba: sub    rsi,rbx
+    0x2d52fbd: sar    rsi,0x3
+    0x2d52fc1: mov    rdi,rbp
+    0x2d52fc4: call   1eb3a50 <std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::reserve(unsigned long)@plt>
+    0x2d52fc9: cmp    rbx,r13
+    0x2d52fcc: je     2d5307d
+    0x2d52fd2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2d52fe0: mov    eax,DWORD PTR [rbx+0x4]
+    0x2d52fe3: mov    r14,QWORD PTR [r15]
+    0x2d52fe6: imul   rbp,rax,0x38
+    0x2d52fea: mov    rdi,r12
+    0x2d52fed: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
+    0x2d52ff2: movzx  ecx,BYTE PTR [r14+rbp*1+0x20]
+    0x2d52ff8: test   cl,0x1
+    0x2d52ffb: je     2d53010
+    0x2d52ffd: mov    rcx,QWORD PTR [r14+rbp*1+0x28]
+    0x2d53002: cmp    rax,rcx
+    0x2d53005: je     2d5301a
+    0x2d53007: jmp    2d53070
+    0x2d53009: nop    DWORD PTR [rax+0x0]
+    0x2d53010: shr    cl,1
+    0x2d53012: movzx  ecx,cl
+    0x2d53015: cmp    rax,rcx
+    0x2d53018: jne    2d53070
+    0x2d5301a: lea    rdi,[r14+rbp*1]
+    0x2d5301e: add    rdi,0x20
+    0x2d53022: xor    esi,esi
+    0x2d53024: mov    rdx,0xffffffffffffffff
+    0x2d5302b: mov    rcx,r12
+    0x2d5302e: mov    r8,rax
+    0x2d53031: call   1e2d070 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::compare(unsigned long, unsigned long, char const*, unsigned long) const@plt>
+    0x2d53036: test   eax,eax
+    0x2d53038: jne    2d53070
+    0x2d5303a: mov    rax,QWORD PTR [r15]
+    0x2d5303d: lea    rsi,[rax+rbp*1]
+    0x2d53041: add    rsi,0x18
+    0x2d53045: mov    rdi,QWORD PTR [rsp]
+    0x2d53049: mov    rax,QWORD PTR [rdi+0x8]
+    0x2d5304d: cmp    rax,QWORD PTR [rdi+0x10]
+    0x2d53051: jae    2d5305e
+    0x2d53053: mov    ecx,DWORD PTR [rsi]
+    0x2d53055: mov    DWORD PTR [rax],ecx
+    0x2d53057: add    QWORD PTR [rdi+0x8],0x4
+    0x2d5305c: jmp    2d53070
+    0x2d5305e: call   1e56b80 <void std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::__emplace_back_slow_path<unsigned int const&>(unsigned int const&)@plt>
+    0x2d53063: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2d53070: add    rbx,0x8
+    0x2d53074: cmp    r13,rbx
+    0x2d53077: jne    2d52fe0
+    0x2d5307d: mov    rax,QWORD PTR [rsp]
+    0x2d53081: add    rsp,0x8
+    0x2d53085: pop    rbx
+    0x2d53086: pop    r12
+    0x2d53088: pop    r13
+    0x2d5308a: pop    r14
+    0x2d5308c: pop    r15
+    0x2d5308e: pop    rbp
+    0x2d5308f: ret
+    0x2d53090: jmp    2d53092
+    0x2d53092: mov    rbx,rax
+    0x2d53095: mov    rdi,QWORD PTR [rsp]
+    0x2d53099: call   1ecc800 <std::__1::__vector_base<unsigned int, std::__1::allocator<unsigned int> >::~__vector_base()@plt>
+    0x2d5309e: mov    rdi,rbx
+    0x2d530a1: call   1f76d40 <_Unwind_Resume@plt>
+    0x2d530a6: mov    rdi,rax
+    0x2d530a9: call   1fcd1f0 <__clang_call_terminate>
+    */
+    ::xp2::unimplemented(0x2d52f80);
+}
+
+// XP2 pending 0x2d530b0
+::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTaggedTypesByKind(const char * szTagName, const char * szKindName) const {
+    /* XP2 assembly
+    0x2d530b0: push   r15
+    0x2d530b2: push   r14
+    0x2d530b4: push   rbx
+    0x2d530b5: sub    rsp,0x10
+    0x2d530b9: mov    r14,rcx
+    0x2d530bc: mov    r15,rsi
+    0x2d530bf: mov    rbx,rdi
+    0x2d530c2: mov    DWORD PTR [rsp+0xc],0x0
+    0x2d530ca: lea    rax,[rsp+0xc]
+    0x2d530cf: mov    rdi,r15
+    0x2d530d2: mov    rsi,rdx
+    0x2d530d5: mov    rdx,rax
+    0x2d530d8: call   1f6d5c0 <GameCore::Tag::Repository::GetTagLookupId(char const*, unsigned int&) const@plt>
+    0x2d530dd: test   al,al
+    0x2d530df: je     2d530f5
+    0x2d530e1: mov    edx,DWORD PTR [rsp+0xc]
+    0x2d530e5: mov    rdi,rbx
+    0x2d530e8: mov    rsi,r15
+    0x2d530eb: mov    rcx,r14
+    0x2d530ee: call   1e84bc0 <GameCore::Tag::Repository::GetTaggedTypesByKind(unsigned int, char const*) const@plt>
+    0x2d530f3: jmp    2d53103
+    0x2d530f5: xorps  xmm0,xmm0
+    0x2d530f8: movups XMMWORD PTR [rbx],xmm0
+    0x2d530fb: mov    QWORD PTR [rbx+0x10],0x0
+    0x2d53103: mov    rax,rbx
+    0x2d53106: add    rsp,0x10
+    0x2d5310a: pop    rbx
+    0x2d5310b: pop    r14
+    0x2d5310d: pop    r15
+    0x2d5310f: ret
+    */
+    ::xp2::unimplemented(0x2d530b0);
+}
+
+// XP2 pending 0x2d53110
+::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTypeTags(::xp2::Type<"GameCore::Tag::Repository::TypeHash"> typeHash) const {
+    /* XP2 assembly
+    0x2d53110: push   r15
+    0x2d53112: push   r14
+    0x2d53114: push   r12
+    0x2d53116: push   rbx
+    0x2d53117: push   rax
+    0x2d53118: mov    rbx,rsi
+    0x2d5311b: mov    r14,rdi
+    0x2d5311e: xorps  xmm0,xmm0
+    0x2d53121: movups XMMWORD PTR [r14],xmm0
+    0x2d53125: mov    QWORD PTR [r14+0x10],0x0
+    0x2d5312d: lea    rax,[rsp+0x4]
+    0x2d53132: mov    rdi,rbx
+    0x2d53135: mov    esi,edx
+    0x2d53137: mov    rdx,rax
+    0x2d5313a: call   1f97650 <GameCore::Tag::Repository::GetTypeIndex(unsigned int, unsigned int&) const@plt>
+    0x2d5313f: test   al,al
+    0x2d53141: je     2d531a4
+    0x2d53143: mov    esi,DWORD PTR [rsp+0x4]
+    0x2d53147: mov    rdi,rbx
+    0x2d5314a: call   1ebef40 <GameCore::Tag::Repository::GetTypeTagRange(unsigned int) const@plt>
+    0x2d5314f: mov    rbx,rax
+    0x2d53152: mov    r15,rdx
+    0x2d53155: mov    rsi,r15
+    0x2d53158: sub    rsi,rbx
+    0x2d5315b: sar    rsi,0x3
+    0x2d5315f: mov    rdi,r14
+    0x2d53162: call   1eb3a50 <std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::reserve(unsigned long)@plt>
+    0x2d53167: cmp    rbx,r15
+    0x2d5316a: je     2d531a4
+    0x2d5316c: mov    r12,rsp
+    0x2d5316f: nop
+    0x2d53170: mov    eax,DWORD PTR [rbx+0x4]
+    0x2d53173: mov    DWORD PTR [rsp],eax
+    0x2d53176: mov    rcx,QWORD PTR [r14+0x8]
+    0x2d5317a: cmp    rcx,QWORD PTR [r14+0x10]
+    0x2d5317e: jae    2d53190
+    0x2d53180: mov    DWORD PTR [rcx],eax
+    0x2d53182: add    QWORD PTR [r14+0x8],0x4
+    0x2d53187: jmp    2d5319b
+    0x2d53189: nop    DWORD PTR [rax+0x0]
+    0x2d53190: mov    rdi,r14
+    0x2d53193: mov    rsi,r12
+    0x2d53196: call   1e5d1b0 <void std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::__emplace_back_slow_path<unsigned int&>(unsigned int&)@plt>
+    0x2d5319b: add    rbx,0x8
+    0x2d5319f: cmp    r15,rbx
+    0x2d531a2: jne    2d53170
+    0x2d531a4: mov    rax,r14
+    0x2d531a7: add    rsp,0x8
+    0x2d531ab: pop    rbx
+    0x2d531ac: pop    r12
+    0x2d531ae: pop    r14
+    0x2d531b0: pop    r15
+    0x2d531b2: ret
+    0x2d531b3: jmp    2d531b7
+    0x2d531b5: jmp    2d531b7
+    0x2d531b7: mov    rbx,rax
+    0x2d531ba: mov    rdi,r14
+    0x2d531bd: call   1ecc800 <std::__1::__vector_base<unsigned int, std::__1::allocator<unsigned int> >::~__vector_base()@plt>
+    0x2d531c2: mov    rdi,rbx
+    0x2d531c5: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2d53110);
+}
+
+// XP2 pending 0x2d53280
+::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTypeTags(const char * szTypeName) const {
+    /* XP2 assembly
+    0x2d53280: push   r15
+    0x2d53282: push   r14
+    0x2d53284: push   r12
+    0x2d53286: push   rbx
+    0x2d53287: push   rax
+    0x2d53288: mov    rbx,rsi
+    0x2d5328b: mov    r14,rdi
+    0x2d5328e: xorps  xmm0,xmm0
+    0x2d53291: movups XMMWORD PTR [r14],xmm0
+    0x2d53295: mov    QWORD PTR [r14+0x10],0x0
+    0x2d5329d: mov    DWORD PTR [rsp],0x0
+    0x2d532a4: mov    rax,rsp
+    0x2d532a7: mov    rdi,rbx
+    0x2d532aa: mov    rsi,rdx
+    0x2d532ad: mov    rdx,rax
+    0x2d532b0: call   1ef5c00 <GameCore::Tag::Repository::GetTypeIndex(char const*, unsigned int&) const@plt>
+    0x2d532b5: test   al,al
+    0x2d532b7: je     2d53324
+    0x2d532b9: mov    esi,DWORD PTR [rsp]
+    0x2d532bc: mov    rdi,rbx
+    0x2d532bf: call   1ebef40 <GameCore::Tag::Repository::GetTypeTagRange(unsigned int) const@plt>
+    0x2d532c4: mov    rbx,rax
+    0x2d532c7: mov    r15,rdx
+    0x2d532ca: mov    rsi,r15
+    0x2d532cd: sub    rsi,rbx
+    0x2d532d0: sar    rsi,0x3
+    0x2d532d4: mov    rdi,r14
+    0x2d532d7: call   1eb3a50 <std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::reserve(unsigned long)@plt>
+    0x2d532dc: cmp    rbx,r15
+    0x2d532df: je     2d53324
+    0x2d532e1: lea    r12,[rsp+0x4]
+    0x2d532e6: cs nop WORD PTR [rax+rax*1+0x0]
+    0x2d532f0: mov    eax,DWORD PTR [rbx+0x4]
+    0x2d532f3: mov    DWORD PTR [rsp+0x4],eax
+    0x2d532f7: mov    rcx,QWORD PTR [r14+0x8]
+    0x2d532fb: cmp    rcx,QWORD PTR [r14+0x10]
+    0x2d532ff: jae    2d53310
+    0x2d53301: mov    DWORD PTR [rcx],eax
+    0x2d53303: add    QWORD PTR [r14+0x8],0x4
+    0x2d53308: jmp    2d5331b
+    0x2d5330a: nop    WORD PTR [rax+rax*1+0x0]
+    0x2d53310: mov    rdi,r14
+    0x2d53313: mov    rsi,r12
+    0x2d53316: call   1e5d1b0 <void std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::__emplace_back_slow_path<unsigned int&>(unsigned int&)@plt>
+    0x2d5331b: add    rbx,0x8
+    0x2d5331f: cmp    r15,rbx
+    0x2d53322: jne    2d532f0
+    0x2d53324: mov    rax,r14
+    0x2d53327: add    rsp,0x8
+    0x2d5332b: pop    rbx
+    0x2d5332c: pop    r12
+    0x2d5332e: pop    r14
+    0x2d53330: pop    r15
+    0x2d53332: ret
+    0x2d53333: jmp    2d53337
+    0x2d53335: jmp    2d53337
+    0x2d53337: mov    rbx,rax
+    0x2d5333a: mov    rdi,r14
+    0x2d5333d: call   1ecc800 <std::__1::__vector_base<unsigned int, std::__1::allocator<unsigned int> >::~__vector_base()@plt>
+    0x2d53342: mov    rdi,rbx
+    0x2d53345: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2d53280);
+}
+
+// XP2 pending 0x2d53350
+const char * TagRepository::GetTagName(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId) const {
+    /* XP2 assembly
+    0x2d53350: mov    ecx,esi
+    0x2d53352: mov    rax,QWORD PTR [rdi+0x50]
+    0x2d53356: sub    rax,QWORD PTR [rdi+0x48]
+    0x2d5335a: sar    rax,0x5
+    0x2d5335e: cmp    rax,rcx
+    0x2d53361: jbe    2d53379
+    0x2d53363: mov    rax,QWORD PTR [rdi+0x48]
+    0x2d53367: shl    rcx,0x5
+    0x2d5336b: test   BYTE PTR [rax+rcx*1],0x1
+    0x2d5336f: jne    2d5337c
+    0x2d53371: add    rax,rcx
+    0x2d53374: add    rax,0x1
+    0x2d53378: ret
+    0x2d53379: xor    eax,eax
+    0x2d5337b: ret
+    0x2d5337c: mov    rax,QWORD PTR [rax+rcx*1+0x10]
+    0x2d53381: ret
+    */
+    ::xp2::unimplemented(0x2d53350);
+}
+
+// XP2 pending 0x2d53560
+::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetVocabularyTags(const char * szVocabularyName) const {
+    /* XP2 assembly
+    0x2d53560: push   rbp
+    0x2d53561: push   r15
+    0x2d53563: push   r14
+    0x2d53565: push   r12
+    0x2d53567: push   rbx
+    0x2d53568: sub    rsp,0x10
+    0x2d5356c: mov    QWORD PTR [rsp+0x8],rdx
+    0x2d53571: mov    r14,rdi
+    0x2d53574: xorps  xmm0,xmm0
+    0x2d53577: movups XMMWORD PTR [r14],xmm0
+    0x2d5357b: mov    r12,rsi
+    0x2d5357e: mov    QWORD PTR [r14+0x10],0x0
+    0x2d53586: mov    rdi,QWORD PTR [r12+0x30]
+    0x2d5358b: mov    rsi,QWORD PTR [r12+0x38]
+    0x2d53590: lea    rdx,[rsp+0x8]
+    0x2d53595: mov    rcx,rsp
+    0x2d53598: call   1f302a0 <std::__1::pair<std::__1::__wrap_iter<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const*>, std::__1::__wrap_iter<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const*> > std::__1::__equal_range<std::__1::__less<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, char const*>&, std::__1::__wrap_iter<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const*>, char const*>(std::__1::__wrap_iter<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const*>, std::__1::__wrap_iter<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const*>, char const* const&, std::__1::__less<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, char const*>&)@plt>
+    0x2d5359d: cmp    rax,rdx
+    0x2d535a0: je     2d53646
+    0x2d535a6: sub    rax,QWORD PTR [r12+0x30]
+    0x2d535ab: shr    rax,0x3
+    0x2d535af: imul   ebp,eax,0xaaaaaaab
+    0x2d535b5: cmp    ebp,0xffffffff
+    0x2d535b8: je     2d53646
+    0x2d535be: mov    rax,QWORD PTR [r12+0x48]
+    0x2d535c3: mov    rcx,QWORD PTR [r12+0x50]
+    0x2d535c8: xor    esi,esi
+    0x2d535ca: cmp    rax,rcx
+    0x2d535cd: je     2d535e5
+    0x2d535cf: nop
+    0x2d535d0: xor    edx,edx
+    0x2d535d2: cmp    DWORD PTR [rax+0x18],ebp
+    0x2d535d5: sete   dl
+    0x2d535d8: add    esi,edx
+    0x2d535da: add    rax,0x20
+    0x2d535de: cmp    rcx,rax
+    0x2d535e1: jne    2d535d0
+    0x2d535e3: mov    esi,esi
+    0x2d535e5: mov    rdi,r14
+    0x2d535e8: call   1eb3a50 <std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::reserve(unsigned long)@plt>
+    0x2d535ed: mov    rbx,QWORD PTR [r12+0x48]
+    0x2d535f2: cmp    rbx,QWORD PTR [r12+0x50]
+    0x2d535f7: je     2d53646
+    0x2d535f9: lea    r15,[rsp+0x4]
+    0x2d535fe: xchg   ax,ax
+    0x2d53600: cmp    DWORD PTR [rbx+0x18],ebp
+    0x2d53603: jne    2d5363b
+    0x2d53605: mov    rax,rbx
+    0x2d53608: sub    rax,QWORD PTR [r12+0x48]
+    0x2d5360d: shr    rax,0x5
+    0x2d53611: mov    DWORD PTR [rsp+0x4],eax
+    0x2d53615: mov    rcx,QWORD PTR [r14+0x8]
+    0x2d53619: cmp    rcx,QWORD PTR [r14+0x10]
+    0x2d5361d: jae    2d53630
+    0x2d5361f: mov    DWORD PTR [rcx],eax
+    0x2d53621: add    QWORD PTR [r14+0x8],0x4
+    0x2d53626: jmp    2d5363b
+    0x2d53628: nop    DWORD PTR [rax+rax*1+0x0]
+    0x2d53630: mov    rdi,r14
+    0x2d53633: mov    rsi,r15
+    0x2d53636: call   1ecff90 <void std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >::__emplace_back_slow_path<unsigned int>(unsigned int&&)@plt>
+    0x2d5363b: add    rbx,0x20
+    0x2d5363f: cmp    rbx,QWORD PTR [r12+0x50]
+    0x2d53644: jne    2d53600
+    0x2d53646: mov    rax,r14
+    0x2d53649: add    rsp,0x10
+    0x2d5364d: pop    rbx
+    0x2d5364e: pop    r12
+    0x2d53650: pop    r14
+    0x2d53652: pop    r15
+    0x2d53654: pop    rbp
+    0x2d53655: ret
+    0x2d53656: jmp    2d5365a
+    0x2d53658: jmp    2d5365a
+    0x2d5365a: mov    rbx,rax
+    0x2d5365d: mov    rdi,r14
+    0x2d53660: call   1ecc800 <std::__1::__vector_base<unsigned int, std::__1::allocator<unsigned int> >::~__vector_base()@plt>
+    0x2d53665: mov    rdi,rbx
+    0x2d53668: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2d53560);
+}
+
+// XP2 pending 0x2d53670
+const char * TagRepository::GetTagVocabulary(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId) const {
+    /* XP2 assembly
+    0x2d53670: push   rbx
+    0x2d53671: sub    rsp,0x20
+    0x2d53675: mov    rbx,rdi
+    0x2d53678: mov    esi,esi
+    0x2d5367a: mov    rax,QWORD PTR [rbx+0x50]
+    0x2d5367e: sub    rax,QWORD PTR [rbx+0x48]
+    0x2d53682: sar    rax,0x5
+    0x2d53686: cmp    rax,rsi
+    0x2d53689: jbe    2d536c9
+    0x2d5368b: shl    rsi,0x5
+    0x2d5368f: add    rsi,QWORD PTR [rbx+0x48]
+    0x2d53693: mov    rdi,rsp
+    0x2d53696: call   1e31270 <std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int>::tuple(std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int> const&)@plt>
+    0x2d5369b: mov    eax,DWORD PTR [rsp+0x18]
+    0x2d5369f: mov    ecx,0xffffffff
+    0x2d536a4: cmp    rax,rcx
+    0x2d536a7: je     2d536c1
+    0x2d536a9: mov    rcx,QWORD PTR [rbx+0x30]
+    0x2d536ad: lea    rax,[rax+rax*2]
+    0x2d536b1: test   BYTE PTR [rcx+rax*8],0x1
+    0x2d536b5: jne    2d536cd
+    0x2d536b7: lea    rbx,[rcx+rax*8]
+    0x2d536bb: add    rbx,0x1
+    0x2d536bf: jmp    2d536d2
+    0x2d536c1: mov    rdi,rsp
+    0x2d536c4: call   1f22d70 <std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int>::~tuple()@plt>
+    0x2d536c9: xor    ebx,ebx
+    0x2d536cb: jmp    2d536da
+    0x2d536cd: mov    rbx,QWORD PTR [rcx+rax*8+0x10]
+    0x2d536d2: mov    rdi,rsp
+    0x2d536d5: call   1f22d70 <std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, unsigned int>::~tuple()@plt>
+    0x2d536da: mov    rax,rbx
+    0x2d536dd: add    rsp,0x20
+    0x2d536e1: pop    rbx
+    0x2d536e2: ret
+    */
+    ::xp2::unimplemented(0x2d53670);
+}
+
+// XP2 pending 0x2d536f0
+const char * TagRepository::GetTagVocabulary(const char * szTagName) const {
+    /* XP2 assembly
+    0x2d536f0: push   rbx
+    0x2d536f1: sub    rsp,0x10
+    0x2d536f5: mov    rbx,rdi
+    0x2d536f8: mov    DWORD PTR [rsp+0xc],0x0
+    0x2d53700: lea    rdx,[rsp+0xc]
+    0x2d53705: call   1f6d5c0 <GameCore::Tag::Repository::GetTagLookupId(char const*, unsigned int&) const@plt>
+    0x2d5370a: test   al,al
+    0x2d5370c: je     2d5371c
+    0x2d5370e: mov    esi,DWORD PTR [rsp+0xc]
+    0x2d53712: mov    rdi,rbx
+    0x2d53715: call   1ed4440 <GameCore::Tag::Repository::GetTagVocabulary(unsigned int) const@plt>
+    0x2d5371a: jmp    2d5371e
+    0x2d5371c: xor    eax,eax
+    0x2d5371e: add    rsp,0x10
+    0x2d53722: pop    rbx
+    0x2d53723: ret
+    */
+    ::xp2::unimplemented(0x2d536f0);
+}
+
+} // namespace c6

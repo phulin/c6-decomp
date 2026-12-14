@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/religion/religion.hpp"
 #include "c6/requirements/requirements.hpp"
 
@@ -57,6 +59,14 @@ public:
     State Test() override;
     void OnCityChangedPantheon(const ReligionCity*, std::int32_t, std::int32_t);
 
+public:
+    // XP2 declaration 0x2384c80
+    static const char * GetTypeName();
+    // XP2 declaration 0x2384c90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2384d70
+    // XP2 declaration 0x2384dd0
+    void Destruct();
 };
 
 class CityFollowsPantheon final : public ReligionRequirement {
@@ -67,6 +77,14 @@ public:
     State Test() override;
     void OnCityChangedPantheon(const ReligionCity*, std::int32_t, std::int32_t);
 
+public:
+    // XP2 declaration 0x2374b40
+    static const char * GetTypeName();
+    // XP2 declaration 0x2374b50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2374c10
+    // XP2 declaration 0x2374c70
+    void Destruct();
 };
 
 class CityFollowsReligion final : public ReligionRequirement {
@@ -77,6 +95,14 @@ public:
     State Test() override;
     void OnCityChangedReligion(const ReligionCity*, std::int32_t, std::int32_t);
 
+public:
+    // XP2 declaration 0x2374d70
+    static const char * GetTypeName();
+    // XP2 declaration 0x2374d80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2374e40
+    // XP2 declaration 0x2374ea0
+    void Destruct();
 };
 
 class FoundedNoReligion final : public ReligionRequirement {
@@ -87,6 +113,14 @@ public:
     State Test() override;
     void OnReligionFounded(std::int32_t, std::int32_t);
 
+public:
+    // XP2 declaration 0x2379c10
+    static const char * GetTypeName();
+    // XP2 declaration 0x2379c20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2379ce0
+    // XP2 declaration 0x2379d40
+    void Destruct();
 };
 
 class PlayerFoundedNoReligion final : public ReligionRequirement {
@@ -97,6 +131,14 @@ public:
     State Test() override;
     void OnReligionFounded(std::int32_t, std::int32_t);
 
+public:
+    // XP2 declaration 0x23baef0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23baf00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23bafc0
+    // XP2 declaration 0x23bb020
+    void Destruct();
 };
 
 class PlayerFoundedReligionWithBelief final : public ReligionRequirement {
@@ -110,6 +152,14 @@ public:
 private:
     std::int32_t belief_;
 
+public:
+    // XP2 declaration 0x237f1d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x237f1e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237f300
+    // XP2 declaration 0x237f360
+    void Destruct();
 };
 
 class PlayerFoundedOurReligion final : public ReligionRequirement {
@@ -120,6 +170,14 @@ public:
     State Test() override;
     void OnCityChangesReligion(const ReligionCity*, std::int32_t, std::int32_t);
 
+public:
+    // XP2 declaration 0x237ef10
+    static const char * GetTypeName();
+    // XP2 declaration 0x237ef20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237efe0
+    // XP2 declaration 0x237f040
+    void Destruct();
 };
 
 class PlayerMajorityReligionIsOwner final : public ReligionRequirement {
@@ -130,6 +188,14 @@ public:
     State Test() override;
     void OnCityChangedReligion(const ReligionCity*, std::int32_t, std::int32_t);
 
+public:
+    // XP2 declaration 0x23873e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23873f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23874b0
+    // XP2 declaration 0x2387510
+    void Destruct();
 };
 
 class PlayerReligionReceived final : public ReligionRequirement {
@@ -140,6 +206,14 @@ public:
     State Test() override;
     void OnCityChangedReligion(const ReligionCity*, std::int32_t, std::int32_t);
 
+public:
+    // XP2 declaration 0x2388b50
+    static const char * GetTypeName();
+    // XP2 declaration 0x2388b60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2388c20
+    // XP2 declaration 0x2388c80
+    void Destruct();
 };
 
 class PlayerReligionNotReceived final : public ReligionRequirement {
@@ -153,6 +227,14 @@ public:
 private:
     std::int32_t delay_;
 
+public:
+    // XP2 declaration 0x23887e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23887f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2388930
+    // XP2 declaration 0x2388990
+    void Destruct();
 };
 
 class PlayerIsReligionFounder final : public ReligionRequirement {
@@ -160,6 +242,15 @@ public:
     using ReligionRequirement::ReligionRequirement;
     State Test() override;
 
+public:
+    // XP2 declaration 0x2386be0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2386bf0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24352c0
+    void Destruct();
+    // XP2 declaration 0x2530550
+    static void Construct();
 };
 
 } // namespace c6::requirements

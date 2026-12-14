@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/auto_archive.hpp"
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
@@ -105,6 +107,12 @@ struct Player : PlayerCulturalIdentity {
     [[nodiscard]] Int GetCapitalPressureRadius(const Rules&) const;
     [[nodiscard]] Int GetCivWideLoyaltyPerCivilian(const Rules&, bool has_parent = true) const;
 
+public:
+    // XP2 declaration 0x2a6c060
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2b341e0
+    void Destruct();
 };
 
 struct Context {
@@ -150,6 +158,13 @@ struct CityIdentityPressure {
     CityIdentityPressure& operator=(CityIdentityPressure&&) = default;
     [[nodiscard]] Int GetIdentityPressureTotal() const;
 
+public:
+    // XP2 declaration 0x287ec60
+    static void Construct();
+    // XP2 declaration 0x287eec0
+    GameCore::City::CityIdentityPressure & Assign(const GameCore::City::CityIdentityPressure &);
+    // XP2 declaration 0x287f070
+    GameCore::City::CityIdentityPressure & Assign(GameCore::City::CityIdentityPressure &&);
 };
 
 struct NearbyPressure {
@@ -287,6 +302,20 @@ struct CulturalIdentity : CulturalIdentityState {
     void DoCityKept(const Context&);
     void DoGovernorChanged(const Context&);
 
+public:
+    // XP2 declaration 0x20a12f0
+    const GameCore::IdentityConversionOutcome GetConversionOutcome() const;
+    // XP2 declaration 0x27132a0
+    const int GetTurnsToConversion() const;
+    // XP2 declaration 0x2873560
+    void HandleLogging(String::Basic sEventType);
+    // XP2 declaration 0x28777d0
+    GameCore::FixedPoint GetAccumulatedIdentityPercent(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2877ee0
+    String::Basic GetLogIdentity(unsigned int iIndex);
+    // XP2 declaration 0x2877f70
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 }  // namespace c6::identity

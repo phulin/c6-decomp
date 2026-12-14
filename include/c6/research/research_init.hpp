@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/civics/civics.hpp"
 #include "c6/requirements/requirements.hpp"
 
@@ -223,6 +225,36 @@ private:
     [[nodiscard]] std::optional<BoostPlayer> FindPlayer(std::int32_t owner) const;
     [[nodiscard]] bool SameUnit(std::int32_t first, std::int32_t second) const;
 
+public:
+    // XP2 declaration 0x283eae0
+    static GameCore::Boost::Manager * CreateComponent();
+    // XP2 declaration 0x2842390
+    void PublishTelemetry(const GameCore::Player::Instance * player, const char * systemBoosted);
+    // XP2 declaration 0x2843050
+    void CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843100
+    void CheckGoldProfit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843af0
+    void CheckNumPolicies(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843d60
+    void CheckUnitLevel(const GameCore::Unit::Instance * unit, GameCore::UnitPromotionTypes promotion, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2843fb0
+    void CheckNumCityStatesSuzerain(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844070
+    void CheckNationalPark(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord plotcoord, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844120
+    void CheckTurnNumber(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844180
+    void CheckResourceRevealed(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x28447e0
+    void OnResearchAgreement(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844c20
+    void OnPolicyEnacted(GameCore::Player::Instance * pPlayer, GameCore::PolicyTypes policy, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2844e70
+    void OnHaveMajorityReligion(GameCore::City::Instance * city, GameCore::ReligionTypes eReligion, const GameCore::Definition::BoostReference & kBoost);
+    // XP2 declaration 0x2849d10
+    // XP2 declaration 0x2849d40
+    void Destruct();
 };
 
 } // namespace c6::research

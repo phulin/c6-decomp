@@ -753,3 +753,16 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x29105a0 SetWarState::SetWarState
+// XP2 test 0x2910c00 SetWarState::~SetWarState
+
+// XP2 test 0x2918e80 DeclareWar::DeclareWar
+// XP2 test 0x2919040 DeclareWar::GetNotificationText
+// XP2 test 0x2919260 DeclareWar::~DeclareWar
+
+// XP2 test 0x291b510 MakePeace::GetNotificationText
+// XP2 test 0x291b6a0 MakePeace::~MakePeace
+
+// XP2 test 0x291b980 ProposeAction::~ProposeAction
+// XP2 test 0x291b9c0 ProposeAction::~ProposeAction

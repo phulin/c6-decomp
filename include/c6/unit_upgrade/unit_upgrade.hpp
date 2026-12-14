@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/espionage.hpp"
 #include "c6/training.hpp"
 #include "c6/unit_lifetime/unit_lifetime.hpp"
@@ -32,6 +34,15 @@ struct AdjustPlayerUnitUpgradeResourceCostDiscount {
     bool Apply(initialization::GrantPlayer&) const;
     bool Remove(initialization::GrantPlayer&) const;
 
+public:
+    // XP2 declaration 0x23d5ea0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d5eb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438180
+    void Destruct();
+    // XP2 declaration 0x2608740
+    static void Construct();
 };
 
 struct Territory {
@@ -116,6 +127,19 @@ private:
     Replacement Replace(Unit&, Id target, bool operation);
     void Record(Unit&);
 
+public:
+    // XP2 declaration 0x2c48a60
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2c48ae0
+    static GameCore::Unit::Upgrade::Manager * CreateComponent();
+    // XP2 declaration 0x2c48b60
+    const GameCore::Game::Instance & GetParent() const;
+    // XP2 declaration 0x2c48b70
+    GameCore::Game::Instance & EditParent();
+    // XP2 declaration 0x2c49660
+    static void Construct();
+    // XP2 declaration 0x2c496c0
+    void Destruct();
 };
 
 struct Operation : skip_turn::BaseHandler {
@@ -131,6 +155,11 @@ struct Operation : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2db9360
+    static GameCore::Unit::Operations::Request MakeRequest();
+    // XP2 declaration 0x2db9390
+    void Destruct();
 };
 
 } // namespace c6::unit_upgrade

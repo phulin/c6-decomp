@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/blocking.hpp"
 #include "c6/initialization/initialization.hpp"
 #include "c6/policies/policies.hpp"
@@ -105,6 +107,9 @@ struct LayeredPlotCoord {
     LayeredPlotCoord(const PlotCoord&, Hash layer);
     [[nodiscard]] Hash GetLayerID() const;
 
+public:
+    // XP2 declaration 0x2807b20
+    static void Construct(const GameCore::LayeredPlotCoord & rhs);
 };
 
 // Read-only view of the unit's three Great Person fields.
@@ -246,6 +251,47 @@ struct StartingUnit {
         void (*formation_changed)(StartingUnit&, StartingGrants&, Hash) = nullptr;
     } archive{};
 
+public:
+    // XP2 declaration 0x1fe4f00
+    GameCore::IDType GetAiController() const;
+    // XP2 declaration 0x213ca00
+    const GameCore::AI::Planning::Instance * GetAiPlanner() const;
+    // XP2 declaration 0x24227f0
+    void ChangeEraStrengthModifier(int iDelta);
+    // XP2 declaration 0x265ae30
+    const GameCore::Unit::Hero & GetHero() const;
+    // XP2 declaration 0x265ae50
+    GameCore::Unit::Hero & EditHero();
+    // XP2 declaration 0x265af30
+    bool IsHero() const;
+    // XP2 declaration 0x26d74f0
+    void SetAiGoal(const GameCore::PlotCoord & goal);
+    // XP2 declaration 0x26d75c0
+    GameCore::PlotCoord GetAiGoal() const;
+    // XP2 declaration 0x2805b90
+    GameCore::PlayerTypes GetBarbarianTargetPlayer() const;
+    // XP2 declaration 0x2c26a70
+    void Destruct();
+    // XP2 declaration 0x2c26a90
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2c26aa0
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2c27370
+    void SetImmobile(bool bValue);
+    // XP2 declaration 0x2c283a0
+    int GetFormationID() const;
+    // XP2 declaration 0x2c28c90
+    void ChangeDisasterCharges(int iChange);
+    // XP2 declaration 0x2c28d20
+    const char * GetName() const;
+    // XP2 declaration 0x2c28e00
+    int GetNoDefensiveBonusCount() const;
+    // XP2 declaration 0x2c29040
+    void ChangeUpgradeDiscount(int iDiscount);
+    // XP2 declaration 0x2c295b0
+    int GetAbilityCount(GameCore::UnitAbilityTypes eAbility) const;
+    // XP2 declaration 0x2c29880
+    bool RestoreVisualState();
 };
 
 struct BasePromotion {
@@ -396,6 +442,9 @@ struct UnitLayer {
     bool Add(Occupant, PlotCoord);
     bool Remove(Occupant, PlotCoord);
 
+public:
+    // XP2 declaration 0x2a4f050
+    static void Construct(unsigned int uiID, GameCore::Map::SparseComponentIDGrid * pkGrid);
 };
 
 struct UnitContainer {
@@ -433,6 +482,16 @@ struct UnitContainer {
     void AddUnit(Occupant, PlotCoord, Id layer, const Map& map);
     Id RemoveUnit(Occupant, PlotCoord, Id layer);
 
+public:
+    // XP2 declaration 0x2a4e240
+    void Destruct();
+    // XP2 declaration 0x2a4e2d0
+    static void Construct(const GameCore::Map::UnitContainer & rhs);
+    // XP2 declaration 0x2a4e350
+    GameCore::Map::UnitContainer & Assign(const GameCore::Map::UnitContainer & rhs);
+    // XP2 declaration 0x2a4ebe0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 using LocationFilter = std::function<bool(const Map::Plot*, const StartingUnit*, const UnitType*)>;

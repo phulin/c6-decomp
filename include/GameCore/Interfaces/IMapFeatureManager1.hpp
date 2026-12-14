@@ -1,0 +1,16 @@
+#pragma once
+
+#include "xp2/types.hpp"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+
+namespace GameCore::Interfaces {
+
+class IMapFeatureManager1 : public GameCore::Interfaces::ICvUnknown {
+public:
+    // XP2 declaration 0x2c8a850
+    static ::Types::GUID GetInterfaceId();
+    // XP2 declaration 0x2c8b4b0
+    IMapFeatureManager1();
+};
+
+} // namespace GameCore::Interfaces

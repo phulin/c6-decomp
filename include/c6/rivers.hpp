@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/components/game_components.hpp"
 
@@ -95,6 +97,22 @@ struct River {
     bool RemovePlot(Index);
     void RebuildPlotList();
 
+public:
+    // XP2 declaration 0x21d5a00
+    const GameCore::Map::River::PlotIndexVector & GetRiverFloodplains() const;
+    // XP2 declaration 0x2d61460
+    int GetEdgeCount() const;
+    // XP2 declaration 0x2d72510
+    GameCore::Map::River::PlotIndexVector & EditPlots();
+    // XP2 declaration 0x2de3ee0
+    void Write(Serialization::OStream & kSaveTo) const;
+    // XP2 declaration 0x2de3fa0
+    void Read(Serialization::IStream & kLoadFrom);
+    // XP2 declaration 0x2de9b90
+    void Destruct();
+    // XP2 declaration 0x2dea3e0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 } // namespace plot_yield
@@ -189,6 +207,10 @@ struct RiverDataModel {
         bool operational, Id player, Id& owner) const;
     [[nodiscard]] bool IsFlooded(Id plot, Id turn, plot_yield::Flood* out = nullptr) const;
 
+public:
+    // XP2 declaration 0x2de4d20
+    // XP2 declaration 0x2de4dd0
+    void Destruct();
 };
 
 struct RiverManager : RiverDataModel {
@@ -273,6 +295,35 @@ struct RiverManager : RiverDataModel {
     [[nodiscard]] static Id GetDefaultFloodDuration(Id severity);
     void MarkFlooded(Id type, Id severity, Id turn, bool prevented);
 
+public:
+    // XP2 declaration 0x21d5730
+    bool IsPlotFloodable(int plotIndex) const;
+    // XP2 declaration 0x21d5750
+    GameCore::FixedPoint GetFloodPeriod(int plotIndex, int minSeverity) const;
+    using RiverDataModel::CanBeFlooded;
+    // XP2 declaration 0x29efc10
+    bool CanBeFlooded(int iPlotIndex, ::xp2::NativeCall) const;
+    // XP2 declaration 0x2d61440
+    GameCore::Map::River::Instance * EditRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection);
+    // XP2 declaration 0x2de61f0
+    static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2de6210
+    static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2de6250
+    static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2de6270
+    static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2de6300
+    static GameCore::Map::River::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2de6450
+    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
+    // XP2 declaration 0x2de66e0
+    bool Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2de8600
+    void SendNotification(GameCore::NamedRiverTypes eRiver, GameCore::RandomEventTypes eEvent, bool bMitigated, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
+    // XP2 declaration 0x2dea460
+    // XP2 declaration 0x2dea490
+    void Destruct();
 };
 
 } // namespace map_turn

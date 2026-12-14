@@ -813,3 +813,20 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2646990 Manager::~Manager
+// XP2 test 0x26471e0 Manager::HandleLogging
+
+// XP2 test 0x264cc80 PlayerCorporation::~PlayerCorporation
+// XP2 test 0x264d140 PlayerCorporation::toString
+// XP2 test 0x2651ea0 PlayerCorporation::PlayerCorporation
+// XP2 test 0x2652010 PlayerCorporation::operator=
+// XP2 test 0x2654610 PlayerCorporation::operator=
+
+// XP2 test 0x264d0c0 PlayerIndustry::toString
+
+// XP2 test 0x264d060 ResourceMonopolySummary::toString
+
+// XP2 test 0x235edb0 CityGrantRandomResourceProduct::GetTypeInfo
+// XP2 test 0x2433bc0 CityGrantRandomResourceProduct::~CityGrantRandomResourceProduct
+// XP2 test 0x24d2510 CityGrantRandomResourceProduct::CityGrantRandomResourceProduct

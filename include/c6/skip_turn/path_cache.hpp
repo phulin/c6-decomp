@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 
 namespace c6::movement { struct PathNode; }
@@ -22,6 +24,17 @@ struct PathNode {
     [[nodiscard]] std::int32_t GetTurns() const;
     [[nodiscard]] bool GetFlag(std::int32_t mask) const;
     void SetFlag(std::int32_t mask);
+
+public:
+    // XP2 declaration 0x26b0b90
+    GameCore::Pathfinder::ResultNode & Assign(const GameCore::Pathfinder::ResultNode &);
+    // XP2 declaration 0x26b17a0
+    static void Construct(GameCore::Pathfinder::ResultNode &&);
+    // XP2 declaration 0x2a539b0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2c05060
+    static void Construct(const GameCore::Pathfinder::ResultNode &);
 };
 
 struct PathCache {
@@ -37,6 +50,16 @@ struct PathCache {
     [[nodiscard]] const Map::Plot* GetPathFirstPlot(const Map&) const;
     [[nodiscard]] const PathNode* GetTurnDest(std::int32_t turn) const;
 
+public:
+    // XP2 declaration 0x26b0da0
+    static void Construct();
+    // XP2 declaration 0x29436d0
+    GameCore::Pathfinder::ResultNodeArray & Assign(GameCore::Pathfinder::ResultNodeArray &&);
+    // XP2 declaration 0x2a53a30
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2c04f80
+    static void Construct(const GameCore::Pathfinder::ResultNodeArray &);
 };
 
 } // namespace c6::skip_turn

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/collections.hpp"
 #include "c6/harvest/harvest.hpp"
 #include "c6/history/history.hpp"
@@ -29,6 +31,15 @@ struct AdjustUnitExtractSeaArtifacts {
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
 
+public:
+    // XP2 declaration 0x2357680
+    static const char * GetTypeName();
+    // XP2 declaration 0x2357690
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432f70
+    void Destruct();
+    // XP2 declaration 0x24b8d10
+    static void Construct();
 };
 
 using history::Moment;
@@ -51,6 +62,10 @@ struct Record {
     Record& operator=(Record&&) noexcept = default;
     Record(Id, PlotCoord, Id, Id, Id, Id);
 
+public:
+    // XP2 declaration 0x295ec30
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 [[nodiscard]] Id ChooseAtRandom(std::span<const Id> candidates, Random& gameplay);
@@ -117,6 +132,10 @@ struct World {
     void AddArtifactToBuilding(StartingUnit&);
     [[nodiscard]] player_operations::Artifacts Choices(Id owner, ops::Effects&);
 
+public:
+    // XP2 declaration 0x29614c0
+    // XP2 declaration 0x2961520
+    void Destruct();
 };
 
 struct ExtractArtifact final : ops::BaseHandler {
@@ -128,6 +147,9 @@ struct ExtractArtifact final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2d9dd40
+    void Destruct();
 };
 
 bool Register(Registry&, World&);

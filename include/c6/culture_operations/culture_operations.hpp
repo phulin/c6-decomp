@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/builder/builder.hpp"
 #include "c6/espionage.hpp"
 #include "c6/components/game_components.hpp"
@@ -38,6 +40,20 @@ struct Park {
     Park& operator=(Park&&) noexcept = default;
     [[nodiscard]] NotificationTarget GetID() const;
 
+public:
+    // XP2 declaration 0x2a04a80
+    static void Construct(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTile);
+    // XP2 declaration 0x2a04ae0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2a091d0
+    void Destruct();
+    // XP2 declaration 0x2a0a5e0
+    GameCore::Game::ParkData & Assign(GameCore::Game::ParkData &&);
+    // XP2 declaration 0x2a0ac30
+    GameCore::Game::ParkData & Assign(const GameCore::Game::ParkData &);
+    // XP2 declaration 0x2a816a0
+    String::Basic GetName() const;
 };
 
 enum class ParkEvent : Hash {
@@ -108,6 +124,21 @@ struct NationalParks final : components::Component {
     void ApplyNationalParkAmenityToNearbyCities(Id player, const Plot&, const found_city::Record&);
     void ComputeParkAmenitiesForPlayer(Id player);
 
+public:
+    // XP2 declaration 0x2a04bf0
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2a04de0
+    // XP2 declaration 0x2a04e10
+    void Destruct();
+    // XP2 declaration 0x2a06ff0
+    bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
+    // XP2 declaration 0x2a07040
+    bool RestoreVisibility();
+    // XP2 declaration 0x2a07090
+    int GetTourismFromParkAt(int plotIndex) const;
+    // XP2 declaration 0x2a07260
+    // DWARF: void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, Types::Vector<GameCore::City::Instance *, Types::LinearAlloc::Default<1, 0> > & cities) const;
+    void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, ::xp2::Type<"Types::Vector<GameCore::City::Instance *, Types::LinearAlloc::Default<1, 0> >"> & cities) const;
 };
 
 void ChangeParkCharges(StartingUnit&, Id change, ops::Effects&);
@@ -126,6 +157,9 @@ struct DesignatePark final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2d9c9d0
+    void Destruct();
 };
 
 struct VenueModifiers {
@@ -186,6 +220,16 @@ struct RockBand {
     void AddConcertPlot(Id plot);
     [[nodiscard]] bool GetRockBandPlayedAtPlot(Id plot) const;
 
+public:
+    // XP2 declaration 0x2c2d2e0
+    GameCore::Unit::RockBand & Assign(const GameCore::Unit::RockBand &);
+    // XP2 declaration 0x2c3d4b0
+    void Destruct();
+    // XP2 declaration 0x2c3d510
+    GameCore::Unit::RockBand & Assign(GameCore::Unit::RockBand &&);
+    // XP2 declaration 0x2c454e0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct UnitDefinition {
@@ -265,6 +309,9 @@ struct TourismBomb final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2dca9a0
+    void Destruct();
 };
 
 // Register before binding manager contexts. Missing operation definitions are skipped.

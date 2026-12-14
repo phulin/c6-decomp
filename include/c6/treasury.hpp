@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/attribute.hpp"
 #include "c6/geometry.hpp"
 
@@ -94,6 +96,18 @@ struct CityGold {
     [[nodiscard]] std::int32_t GetSiphonedGold() const noexcept;
     void ChangeSiphonedGold(std::int32_t delta) noexcept;
 
+public:
+    // XP2 declaration 0x28882b0
+    bool IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const;
+    // XP2 declaration 0x2888360
+    bool IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const;
+    // XP2 declaration 0x28887b0
+    int GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield, GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;
+    // XP2 declaration 0x2888fc0
+    bool CanPlaceUnitByHash(GameCore::HashID hID) const;
+    // XP2 declaration 0x28890c0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct UnitUpkeep {
@@ -271,6 +285,9 @@ private:
     std::int32_t upgrade_discount_ = 0, levied_upgrade_discount_ = 0;
     std::vector<GoldDealKey> deals_;
 
+public:
+    // XP2 declaration 0x2b99a40
+    void Destruct();
 };
 
 struct AdjustMultiplyTreasury {
@@ -280,6 +297,15 @@ struct AdjustMultiplyTreasury {
     bool Remove(Treasury&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x234dc20
+    static const char * GetTypeName();
+    // XP2 declaration 0x234dc30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431f20
+    void Destruct();
+    // XP2 declaration 0x2491670
+    static void Construct();
 };
 
 struct AdjustPlayerGoldInterestPercent {
@@ -288,6 +314,15 @@ struct AdjustPlayerGoldInterestPercent {
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
 
+public:
+    // XP2 declaration 0x234ea80
+    static const char * GetTypeName();
+    // XP2 declaration 0x234ea90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24320e0
+    void Destruct();
+    // XP2 declaration 0x24961f0
+    static void Construct();
 };
 
 struct AdjustGoldDispersal {
@@ -296,6 +331,15 @@ struct AdjustGoldDispersal {
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
 
+public:
+    // XP2 declaration 0x234cd20
+    static const char * GetTypeName();
+    // XP2 declaration 0x234cd30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431da0
+    void Destruct();
+    // XP2 declaration 0x248d580
+    static void Construct();
 };
 
 struct AdjustUnitMaintenanceDiscount {
@@ -304,6 +348,15 @@ struct AdjustUnitMaintenanceDiscount {
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
 
+public:
+    // XP2 declaration 0x2359520
+    static const char * GetTypeName();
+    // XP2 declaration 0x2359530
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24332b0
+    void Destruct();
+    // XP2 declaration 0x24c08c0
+    static void Construct();
 };
 
 struct AdjustWMDMaintenanceModifier {
@@ -312,6 +365,15 @@ struct AdjustWMDMaintenanceModifier {
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
 
+public:
+    // XP2 declaration 0x23a9e70
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a9e80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436680
+    void Destruct();
+    // XP2 declaration 0x25973b0
+    static void Construct();
 };
 
 struct AdjustPlayerUnitUpgradeDiscountPercent {
@@ -320,6 +382,15 @@ struct AdjustPlayerUnitUpgradeDiscountPercent {
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
 
+public:
+    // XP2 declaration 0x2351e80
+    static const char * GetTypeName();
+    // XP2 declaration 0x2351e90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24325d0
+    void Destruct();
+    // XP2 declaration 0x24a2780
+    static void Construct();
 };
 
 struct AdjustPlayerLeviedUnitUpgradeDiscountPercent {
@@ -328,6 +399,15 @@ struct AdjustPlayerLeviedUnitUpgradeDiscountPercent {
     bool Apply(Treasury&) const;
     bool Remove(Treasury&) const;
 
+public:
+    // XP2 declaration 0x23d3d40
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d3d50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437ea0
+    void Destruct();
+    // XP2 declaration 0x2600af0
+    static void Construct();
 };
 
 }  // namespace c6

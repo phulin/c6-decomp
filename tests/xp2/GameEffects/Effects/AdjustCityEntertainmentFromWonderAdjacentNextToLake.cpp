@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustCityEntertainmentFromWonderAdjacentNextToLake.hpp"
-
-// XP2 test 0x2346700 AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeName
-// XP2 test 0x2346710 AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeInfo
-// XP2 test 0x2431260 AdjustCityEntertainmentFromWonderAdjacentNextToLake::~AdjustCityEntertainmentFromWonderAdjacentNextToLake
-// XP2 test 0x2472790 AdjustCityEntertainmentFromWonderAdjacentNextToLake::AdjustCityEntertainmentFromWonderAdjacentNextToLake

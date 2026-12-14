@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/initialization/starting_grants.hpp"
 
 #include "GameCore/Definition/references.hpp"
@@ -38,5 +40,15 @@ public:
     // Linux XP2 RVA 0x2271eb0
     void SetDatabaseRowId(std::int32_t value) { m_DatabaseRowId = value; }
 
+public:
+    // XP2 declaration 0x2280c80
+    // XP2 declaration 0x2280cb0
+    void Destruct();
+    // XP2 declaration 0x230a680
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231e8c0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231e8f0
+    const char * GetTypeName() const;
 };
 }

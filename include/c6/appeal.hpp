@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/governors/governors.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/requirements/requirements.hpp"
@@ -18,6 +20,15 @@ struct AdjustCityAppeal {
     bool Apply(City&) const;
     bool Remove(City&) const;
 
+public:
+    // XP2 declaration 0x23462c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23462d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24311f0
+    void Destruct();
+    // XP2 declaration 0x2471ca0
+    static void Construct();
 };
 
 struct AdjustFeatureAppealModifier {
@@ -26,6 +37,15 @@ struct AdjustFeatureAppealModifier {
     bool Apply(City&) const;
     bool Remove(City&) const;
 
+public:
+    // XP2 declaration 0x234c050
+    static const char * GetTypeName();
+    // XP2 declaration 0x234c060
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431c10
+    void Destruct();
+    // XP2 declaration 0x24894e0
+    static void Construct();
 };
 
 struct Instance {
@@ -55,6 +75,23 @@ struct Instance {
     [[nodiscard]] std::function<void(Index)> CityUpdater();
     [[nodiscard]] plot_yield::Rules& Yields() const;
 
+public:
+    // XP2 declaration 0x2bd34f0
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bd3510
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bd3520
+    static void Construct();
+    // XP2 declaration 0x2bd3550
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2bd3560
+    void Write(Serialization::OStream & stream);
+    // XP2 declaration 0x2bd3580
+    void InitializePostLoad();
+    // XP2 declaration 0x2bd3590
+    void Uninitialize();
+    // XP2 declaration 0x2bd3dc0
+    void Destruct();
 };
 
 // Resolve the subject's current plot on each query. A mobile unit has a
@@ -80,6 +117,10 @@ private:
     bool fixed_ = true;
     requirements::Unsubscribe moved_{};
 
+public:
+    // XP2 declaration 0x238f0b0
+    // XP2 declaration 0x23f8b20
+    void Destruct();
 };
 
 class PlotIsAppealBetween final : public PlotRequirement {
@@ -96,5 +137,13 @@ private:
     Index minimum_ = 0, maximum_ = 0;
     requirements::Unsubscribe changed_{};
 
+public:
+    // XP2 declaration 0x238e400
+    // XP2 declaration 0x238e460
+    void Destruct();
+    // XP2 declaration 0x238e480
+    static const char * GetTypeName();
+    // XP2 declaration 0x238e490
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 } // namespace c6::appeal

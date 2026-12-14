@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 #include "c6/growth.hpp"
 #include "c6/movement/movement.hpp"
@@ -210,6 +212,13 @@ struct ClimateDataModel {
         return values.GetClimateChangeFromRealism();
     }
 
+public:
+    // XP2 declaration 0x2730d30
+    static void Construct();
+    // XP2 declaration 0x273a880
+    void Destruct();
+    // XP2 declaration 0x2c87e20
+    int GetClimateChangeFromTemperature() const;
 };
 
 struct AtmosphereModel {
@@ -249,6 +258,23 @@ struct AtmosphereModel {
         return values.GetFertilityRemovalChance();
     }
 
+public:
+    // XP2 declaration 0x2730ce0
+    static void Construct();
+    // XP2 declaration 0x2730dd0
+    void Destruct();
+    // XP2 declaration 0x2c87bc0
+    GameCore::FixedPoint GetCurrentAverageTemperature() const;
+    // XP2 declaration 0x2c87be0
+    int GetTotalForestedTiles() const;
+    // XP2 declaration 0x2c87bf0
+    int GetCumulativeDeforestationPoints() const;
+    // XP2 declaration 0x2c87c00
+    GameCore::DeforestationTypes GetDeforestationType() const;
+    // XP2 declaration 0x2c87c10
+    int GetNextIceLossTurns() const;
+    // XP2 declaration 0x2c87c20
+    int GetNextSeaLevelRiseTurns() const;
 };
 
 struct ResourceModel {
@@ -258,6 +284,19 @@ struct ResourceModel {
         return values.GetCO2ByUsageTypeList();
     }
 
+public:
+    // XP2 declaration 0x2730cf0
+    static void Construct();
+    // XP2 declaration 0x2730dc0
+    void Destruct();
+    // XP2 declaration 0x2c87c30
+    int GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const;
+    // XP2 declaration 0x2c87c50
+    int GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const;
+    // XP2 declaration 0x2c87c60
+    int GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2cb7330
+    int GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const;
 };
 
 struct SeaLevelModel {
@@ -275,6 +314,11 @@ struct SeaLevelModel {
         return values.GetSeverityForLastSeaLevelEvent();
     }
 
+public:
+    // XP2 declaration 0x2730cd0
+    static void Construct();
+    // XP2 declaration 0x2730de0
+    void Destruct();
 };
 
 struct ClimateDataHandler : ClimateData {
@@ -291,6 +335,18 @@ struct ClimateDataHandler : ClimateData {
     void ChangeTilesFlooded(Int delta);
     void ChangeTilesSubmerged(Int delta);
 
+public:
+    // XP2 declaration 0x296a9a0
+    GameCore::Game::Climate::Storm * EditStormByIndex(int iStormIndex);
+    // XP2 declaration 0x296aa00
+    GameCore::Game::Climate::Storm * EditActiveStormByIndex(int iStormIndex);
+    // XP2 declaration 0x296ab80
+    GameCore::Game::Climate::Drought * EditDroughtByIndex(int iDroughtIndex);
+    // XP2 declaration 0x296abe0
+    GameCore::Game::Climate::Drought * EditActiveDroughtByIndex(int iDroughtIndex);
+    // XP2 declaration 0x2974280
+    // XP2 declaration 0x29752b0
+    void Destruct();
 };
 
 struct StormModel;
@@ -468,6 +524,13 @@ struct Manager final : components::Component, ClimateDataHandler, CoastalLowland
     // False leaves unsupported event operators for the caller.
     bool TriggerEvent(const world::PossibleEvent& event);
 
+public:
+    // XP2 declaration 0x296b120
+    bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
+    // XP2 declaration 0x29718e0
+    bool IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const;
+    // XP2 declaration 0x29719e0
+    String::Basic GetDirectionString(GameCore::DirectionTypes eDirection);
 };
 
 } // namespace c6::climate

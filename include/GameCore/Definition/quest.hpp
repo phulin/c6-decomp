@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -28,5 +30,39 @@ public:
     // Linux XP2 RVA 0x22f5e70
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_QuestTypeHash; }
 
+public:
+    // XP2 declaration 0x22079c0
+    void SetDescription(const char * description);
+    // XP2 declaration 0x22079e0
+    void SetIconString(const char * iconString);
+    // XP2 declaration 0x2207a00
+    void SetInstanceDescription(const char * instanceDescription);
+    // XP2 declaration 0x2207a60
+    void SetInstanceName(const char * instanceName);
+    // XP2 declaration 0x2207ac0
+    void SetInstanceReward(const char * instanceReward);
+    // XP2 declaration 0x2207b20
+    void SetName(const char * name);
+    // XP2 declaration 0x2207b40
+    void SetQuestType(const char * questType);
+    // XP2 declaration 0x2207b80
+    void SetReward(const char * reward);
+    // XP2 declaration 0x2244210
+    static void Construct();
+    // XP2 declaration 0x2244330
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x227f050
+    // XP2 declaration 0x227f0c0
+    void Destruct();
+    // XP2 declaration 0x22f5940
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231d840
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231d870
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2c95770
+    const char * GetDescription() const;
+    // XP2 declaration 0x2c970a0
+    const char * GetInstanceDescription() const;
 };
 }

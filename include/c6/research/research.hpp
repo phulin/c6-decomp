@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/attribute.hpp"
 #include "c6/Utilities/estimates.hpp"
 #include "c6/growth.hpp"
@@ -84,6 +86,54 @@ struct Technology {
     [[nodiscard]] std::uint32_t GetTypeHash() const;
     [[nodiscard]] std::uint32_t GetTechnologyTypeHash() const;
 
+public:
+    // XP2 declaration 0x21d6230
+    const GameCore::Definition::Unit * GetEmbarkUnitReference() const;
+    // XP2 declaration 0x21d6270
+    const GameCore::Definition::UnitReferenceCollection & GetUnitCollection() const;
+    // XP2 declaration 0x21d6280
+    const GameCore::Definition::Improvement_TourismReferenceCollection & GetImprovementTourismCollection() const;
+    // XP2 declaration 0x21d62a0
+    const GameCore::Definition::BuildingReferenceCollection & GetBuildingCollectionReference() const;
+    // XP2 declaration 0x21d62b0
+    const GameCore::Definition::DistrictReferenceCollection & GetDistrictCollectionReference() const;
+    // XP2 declaration 0x21d62c0
+    const GameCore::Definition::ProjectReferenceCollection & GetProjectCollection() const;
+    // XP2 declaration 0x21d62d0
+    const GameCore::Definition::ImprovementReferenceCollection & GetImprovementCollection() const;
+    // XP2 declaration 0x21d6300
+    const GameCore::Definition::PolicyReferenceCollection & GetPolicyCollection() const;
+    // XP2 declaration 0x21e39f0
+    const char * GetName() const;
+    // XP2 declaration 0x2280a80
+    // XP2 declaration 0x2280b60
+    void Destruct();
+    // XP2 declaration 0x231e860
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x2321ef0
+    void SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference);
+    // XP2 declaration 0x2321f20
+    void SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference);
+    // XP2 declaration 0x2321f50
+    void SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference);
+    // XP2 declaration 0x2321f80
+    void SetEmbarkUnitReference(const GameCore::Definition::Unit * embarkUnitReference);
+    // XP2 declaration 0x2322240
+    void SetImprovementCollection(GameCore::Definition::ImprovementReferenceCollection && improvementCollection);
+    // XP2 declaration 0x2322300
+    void SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection);
+    // XP2 declaration 0x2322330
+    void SetMandatoryObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteTechCollection);
+    // XP2 declaration 0x2322360
+    void SetObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && obsoleteTechCollection);
+    // XP2 declaration 0x2322390
+    void SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection);
+    // XP2 declaration 0x2322680
+    void SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqReferenceCollection && prereqTechCollection);
+    // XP2 declaration 0x2322740
+    void SetProjectCollection(GameCore::Definition::ProjectReferenceCollection && projectCollection);
+    // XP2 declaration 0x2322770
+    void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
 };
 
 struct TechNode {
@@ -100,6 +150,20 @@ struct TechNode {
     [[nodiscard]] std::span<const TechId> GetPrereqs() const;
     void AddPrereq(TechId id);
 
+public:
+    // XP2 declaration 0x2a2c630
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2a2e620
+    void Destruct();
+    // XP2 declaration 0x2a2ed40
+    static void Construct(GameCore::Game::TechNode &&);
+    // XP2 declaration 0x2a2eec0
+    GameCore::Game::TechNode & Assign(GameCore::Game::TechNode &&);
+    // XP2 declaration 0x2a30b40
+    static void Construct(const GameCore::Game::TechNode &);
+    // XP2 declaration 0x2a30ca0
+    GameCore::Game::TechNode & Assign(const GameCore::Game::TechNode &);
 };
 
 struct Era {
@@ -155,6 +219,88 @@ struct Boost {
     [[nodiscard]] std::int32_t GetUnit2Reference() const;
     [[nodiscard]] const char* GetTechnologyType() const;
 
+public:
+    // XP2 declaration 0x21eb5a0
+    void SetBoostClass(const char * boostClass);
+    // XP2 declaration 0x21eb5c0
+    void SetBoostingCivicType(const char * boostingCivicType);
+    // XP2 declaration 0x21eb620
+    void SetBoostingTechType(const char * boostingTechType);
+    // XP2 declaration 0x21eb680
+    void SetBuildingType(const char * buildingType);
+    // XP2 declaration 0x21eb6e0
+    void SetCivicType(const char * civicType);
+    // XP2 declaration 0x21eb740
+    void SetDistrictType(const char * districtType);
+    // XP2 declaration 0x21eb7a0
+    void SetGovernmentSlotType(const char * governmentSlotType);
+    // XP2 declaration 0x21eb810
+    void SetGovernmentTierType(const char * governmentTierType);
+    // XP2 declaration 0x21eb880
+    void SetImprovementType(const char * improvementType);
+    // XP2 declaration 0x21eb8f0
+    void SetRequirementSetId(const char * requirementSetId);
+    // XP2 declaration 0x21eb960
+    void SetResourceType(const char * resourceType);
+    // XP2 declaration 0x21eb9d0
+    void SetTechnologyType(const char * technologyType);
+    // XP2 declaration 0x21eba40
+    void SetTriggerDescription(const char * triggerDescription);
+    // XP2 declaration 0x21eba60
+    void SetTriggerLongDescription(const char * triggerLongDescription);
+    // XP2 declaration 0x21eba80
+    void SetUnit1Type(const char * unit1Type);
+    // XP2 declaration 0x21ebaf0
+    void SetUnit2Type(const char * unit2Type);
+    // XP2 declaration 0x2223520
+    static void Construct();
+    // XP2 declaration 0x2223760
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2223770
+    void SetBoost(int32_t boost);
+    // XP2 declaration 0x2223780
+    void SetBoostID(int32_t boostID);
+    // XP2 declaration 0x2223790
+    void SetNumItems(int32_t numItems);
+    // XP2 declaration 0x22237a0
+    void SetIsRequiresResource(bool requiresResource);
+    // XP2 declaration 0x22237c0
+    void SetTriggerId(int32_t triggerId);
+    // XP2 declaration 0x2278cd0
+    // XP2 declaration 0x2278da0
+    void Destruct();
+    // XP2 declaration 0x2284260
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2284280
+    void SetBoostingCivicReference(const GameCore::Definition::Civic * boostingCivicReference);
+    // XP2 declaration 0x22842b0
+    void SetBoostingTechReference(const GameCore::Definition::Technology * boostingTechReference);
+    // XP2 declaration 0x2284340
+    void SetBoostReference(const GameCore::Definition::BoostName * boostReference);
+    // XP2 declaration 0x2284370
+    void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
+    // XP2 declaration 0x22843a0
+    void SetCivicReference(const GameCore::Definition::Civic * civicReference);
+    // XP2 declaration 0x22843d0
+    void SetDistrictReference(const GameCore::Definition::District * districtReference);
+    // XP2 declaration 0x2284460
+    void SetGovernmentTierReference(const GameCore::Definition::GovernmentTier * governmentTierReference);
+    // XP2 declaration 0x2284490
+    void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
+    // XP2 declaration 0x22844c0
+    void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
+    // XP2 declaration 0x22844f0
+    void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
+    // XP2 declaration 0x2284520
+    void SetUnit1Reference(const GameCore::Definition::Unit * unit1Reference);
+    // XP2 declaration 0x2284550
+    void SetUnit2Reference(const GameCore::Definition::Unit * unit2Reference);
+    // XP2 declaration 0x22afba0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231af20
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
+    // XP2 declaration 0x2849c60
+    const char * GetGovernmentSlotType() const;
 };
 
 // The initialized graph can differ from the definition table and iteration order.
@@ -208,6 +354,12 @@ private:
     Economic economic_;
     Random* gameplay_ = nullptr; // Borrowed from the game for component lifecycle calls.
 
+public:
+    // XP2 declaration 0x276a2e0
+    const GameCore::Game::TechList & GetActiveTechs() const;
+    // XP2 declaration 0x2a2c840
+    // XP2 declaration 0x2a2c890
+    void Destruct();
 };
 
 namespace detail {
@@ -398,6 +550,11 @@ private:
         const GameTechs& game, std::int32_t first, std::int32_t last) const;
     void CheckStorage(const GameTechs& game) const;
 
+public:
+    // XP2 declaration 0x2b8a800
+    void Destruct();
+    // XP2 declaration 0x2b8b9b0
+    int EstimateTurnsTo(GameCore::TechTypes eTech) const;
 };
 
 }  // namespace c6::research

@@ -64,7 +64,7 @@ void scripts() {
     check(!map.IsWorldBuilder(), "only the final extension counts");
     map.SetScript("");
     check(!map.HasScript() && !map.GetScript(output, 260), "empty script clears the old path");
-    map.SetScript(nullptr);
+    map.SetScript(static_cast<const char*>(nullptr));
     check(!map.HasScript(), "null script");
     const char16_t wide[] = u"北🌊.Civ6Map";
     script.type = 6;
@@ -72,7 +72,7 @@ void scripts() {
     check(map.HasScript() && map.GetScript(output, 260) && std::wstring_view(output) == L"北🌊.Civ6Map"
           && map.IsWorldBuilder(), "UTF-16 including surrogate pairs");
     check(map.GetScript(output, 0) && *output == L'北', "zero capacity does not change success");
-    check(map.GetScript(output, 3) && std::wstring_view(output) == L"北🌊" && map.GetScript(nullptr, 10),
+    check(map.GetScript(output, 3) && std::wstring_view(output) == L"北🌊" && map.GetScript(static_cast<wchar_t*>(nullptr), 10),
           "copy status is ignored and a short buffer is terminated");
 }
 } // namespace
@@ -81,3 +81,11 @@ int main() {
     binding();
     scripts();
 }
+
+// XP2 test 0x28ea3e0 Instance::IsRandomMapScript
+// XP2 test 0x28ea460 Instance::GetScript
+// XP2 test 0x28ea600 Instance::GetScript
+// XP2 test 0x28ea6c0 Instance::SetScript
+// XP2 test 0x28ea700 Instance::GetMapImportFilename
+// XP2 test 0x28ea7c0 Instance::SetMapImportFilename
+// XP2 test 0x28ea820 Instance::IsRandomMapSize

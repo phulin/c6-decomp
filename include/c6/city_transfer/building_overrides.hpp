@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 
@@ -51,6 +53,11 @@ struct AdjustPlayerValidBuilding final : modifiers::BaseEffect {
     bool Apply(BuildingOverrides&) const;
     bool Remove(BuildingOverrides&) const;
 
+public:
+    // XP2 declaration 0x2352050
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432610
+    void Destruct();
 };
 
 } // namespace c6::city_transfer

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/stockpile.hpp"
 #include "c6/treasury.hpp"
 
@@ -232,6 +234,20 @@ struct Item {
     virtual void OnRemoveFromDeal(Instance& old_deal);
     virtual void DoTurn(Id deal_id) = 0;
 
+public:
+    // XP2 declaration 0x2c71d80
+    // XP2 declaration 0x2c71da0
+    void Destruct();
+    // XP2 declaration 0x2c72520
+    const char * GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const;
+    // XP2 declaration 0x2c72530
+    const char * GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const;
+    // XP2 declaration 0x2c72540
+    const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c72550
+    const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c726a0
+    void MakeLoggingDescription(char * pszBuffer, unsigned int uiBufferSize);
 };
 
 struct Gold final : Item {
@@ -267,6 +283,15 @@ private:
     // Mirrors the manager lookup in each participant's TreasuryInputs.
     std::optional<GoldDealKey> lookup_;
 
+public:
+    // XP2 declaration 0x2c70bf0
+    const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c70c20
+    const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c70e10
+    const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
+    // XP2 declaration 0x2c70ec0
+    void Destruct();
 };
 
 struct Resources final : Item {
@@ -307,6 +332,15 @@ struct Resources final : Item {
     void DoTurn(Id deal_id) override;
     void Revoke();
 
+public:
+    // XP2 declaration 0x2c72d70
+    void Destruct();
+    // XP2 declaration 0x2c72f50
+    const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
+    // XP2 declaration 0x2c73780
+    const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c737c0
+    const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
 };
 
 struct Instance {
@@ -485,6 +519,14 @@ private:
     ParameterManager parameters_;
     std::vector<Id> candidate_order_;
 
+public:
+    // XP2 declaration 0x2c75ae0
+    static void Log(const char * pszMessage);
+    // XP2 declaration 0x2c75b30
+    static bool IsLoggingEnabledA();
+    // XP2 declaration 0x2c75b60
+    // DWARF: static GameCore::Diplomacy::Deal::Manager::ILogFile * GetLogFile();
+    static ::xp2::Type<"GameCore::Diplomacy::Deal::Manager::ILogFile"> * GetLogFile();
 };
 
 }  // namespace c6::deals

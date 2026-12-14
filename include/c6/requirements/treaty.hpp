@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/relation.hpp"
 
 namespace c6::deals { class Manager; }
@@ -37,6 +39,12 @@ struct Ally final : TreatyRequirement {
     State Test() override;
     void OnPlayerTurnStart(const PlayerView* player);
 
+public:
+    // XP2 declaration 0x2373f10
+    // XP2 declaration 0x2373f70
+    void Destruct();
+    // XP2 declaration 0x2373fa0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
 struct DeclaredFriend final : TreatyRequirement {
@@ -48,6 +56,12 @@ struct DeclaredFriend final : TreatyRequirement {
     void OnPlayerTurnStart(const PlayerView* player);
     void OnDeclareFriendship(View first, View second);
 
+public:
+    // XP2 declaration 0x23783d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2378520
+    // XP2 declaration 0x23785a0
+    void Destruct();
 };
 
 struct DefensivePact final : TreatyRequirement {
@@ -58,6 +72,12 @@ struct DefensivePact final : TreatyRequirement {
     State Test() override;
     void OnDefensivePactEstablished(View first, View second);
 
+public:
+    // XP2 declaration 0x2378740
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2378860
+    // XP2 declaration 0x23788e0
+    void Destruct();
 };
 
 struct Delegation final : TreatyRequirement {
@@ -68,6 +88,12 @@ struct Delegation final : TreatyRequirement {
     State Test() override;
     void OnDelegationEstablished(View first, View second);
 
+public:
+    // XP2 declaration 0x2378a40
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2378b80
+    // XP2 declaration 0x2378c00
+    void Destruct();
 };
 
 struct DemandReceived final : TreatyRequirement {
@@ -78,6 +104,12 @@ struct DemandReceived final : TreatyRequirement {
     State Test() override;
     void OnDemandReceived(View first, View second);
 
+public:
+    // XP2 declaration 0x2378d60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2378e20
+    // XP2 declaration 0x2378e80
+    void Destruct();
 };
 
 struct Denounced final : TreatyRequirement {
@@ -89,6 +121,12 @@ struct Denounced final : TreatyRequirement {
     void OnPlayerDenounced(View first, View second);
     void OnPlayerDenounceEnded(View first, View second);
 
+public:
+    // XP2 declaration 0x2379020
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2379160
+    // XP2 declaration 0x23791e0
+    void Destruct();
 };
 
 struct DenouncedFriend final : TreatyRequirement {
@@ -99,6 +137,12 @@ struct DenouncedFriend final : TreatyRequirement {
     State Test() override;
     void OnPlayerTurnStart(const PlayerView* player);
 
+public:
+    // XP2 declaration 0x2379340
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2379400
+    // XP2 declaration 0x2379460
+    void Destruct();
 };
 
 struct EspionageIntrusionDetected final : TreatyRequirement {
@@ -109,6 +153,12 @@ struct EspionageIntrusionDetected final : TreatyRequirement {
     State Test() override;
     void OnEspionageDetected(View first, View second);
 
+public:
+    // XP2 declaration 0x23799e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2379aa0
+    // XP2 declaration 0x2379b00
+    void Destruct();
 };
 
 struct HadFriendlyMeeting final : TreatyRequirement {
@@ -119,6 +169,12 @@ struct HadFriendlyMeeting final : TreatyRequirement {
     State Test() override;
     void OnPlayersMet(View first, View second);
 
+public:
+    // XP2 declaration 0x237aad0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237ab90
+    // XP2 declaration 0x237abf0
+    void Destruct();
 };
 
 struct OpenBorders final : TreatyRequirement {
@@ -133,6 +189,12 @@ struct OpenBorders final : TreatyRequirement {
 private:
     Int grace_ = 0;
 
+public:
+    // XP2 declaration 0x237ae70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237b100
+    // XP2 declaration 0x237b1b0
+    void Destruct();
 };
 
 struct ResidentEmbassy final : TreatyRequirement {
@@ -143,6 +205,12 @@ struct ResidentEmbassy final : TreatyRequirement {
     State Test() override;
     void OnResidentEmbassyEstablished(View first, View second);
 
+public:
+    // XP2 declaration 0x23914c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23915e0
+    // XP2 declaration 0x2391660
+    void Destruct();
 };
 
 } // namespace c6::requirements

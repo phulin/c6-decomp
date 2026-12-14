@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/city.hpp"
 
 namespace c6 { struct BuildingDefinition; }
@@ -25,6 +27,13 @@ private:
     std::span<const BuildingDefinition> buildings_{};
     Unsubscribe m_OnBuildingConstructedHandle{};
     Unsubscribe m_OnBuildingDestroyedHandle{};
+
+public:
+    // XP2 declaration 0x2375040
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2375180
+    // XP2 declaration 0x2375200
+    void Destruct();
 };
 
 } // namespace c6::requirements

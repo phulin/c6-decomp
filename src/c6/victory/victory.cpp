@@ -647,3 +647,549 @@ void TeamDiplomaticVictory::OnDiplomaticVPEarned(Id player) {
 }
 
 } // namespace c6::victory
+
+namespace c6::victory {
+
+// XP2 pending 0x2a34a20
+void VictoryManager::DefeatRequirement::Construct() {
+    /* XP2 assembly
+    0x2a34a20: push   r14
+    0x2a34a22: push   rbx
+    0x2a34a23: push   rax
+    0x2a34a24: xorps  xmm0,xmm0
+    0x2a34a27: movups XMMWORD PTR [rdi+0x8],xmm0
+    0x2a34a2b: lea    rbx,[rdi+0x8]
+    0x2a34a2f: add    rdi,0x18
+    0x2a34a33: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
+    0x2a34a38: add    rsp,0x8
+    0x2a34a3c: pop    rbx
+    0x2a34a3d: pop    r14
+    0x2a34a3f: ret
+    0x2a34a40: mov    r14,rax
+    0x2a34a43: mov    rdi,rbx
+    0x2a34a46: call   1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
+    0x2a34a4b: mov    rdi,r14
+    0x2a34a4e: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2a34a20);
+}
+
+// XP2 pending 0x2a34a60
+void VictoryManager::DefeatRequirement::Destruct() {
+    /* XP2 assembly
+    0x2a34a60: push   rbx
+    0x2a34a61: mov    rbx,rdi
+    0x2a34a64: lea    rdi,[rbx+0x18]
+    0x2a34a68: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2a34a6d: add    rbx,0x8
+    0x2a34a71: mov    rdi,rbx
+    0x2a34a74: pop    rbx
+    0x2a34a75: jmp    1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
+    */
+    ::xp2::unimplemented(0x2a34a60);
+}
+
+// XP2 pending 0x2a358d0
+VictoryManager::DefeatRequirement & VictoryManager::DefeatRequirement::Assign(VictoryManager::DefeatRequirement &&) {
+    /* XP2 assembly
+    0x2a358d0: push   r14
+    0x2a358d2: push   rbx
+    0x2a358d3: sub    rsp,0x18
+    0x2a358d7: mov    rbx,rsi
+    0x2a358da: mov    r14,rdi
+    0x2a358dd: mov    rax,QWORD PTR [rbx]
+    0x2a358e0: mov    QWORD PTR [r14],rax
+    0x2a358e3: mov    rax,QWORD PTR [rbx+0x8]
+    0x2a358e7: mov    rcx,QWORD PTR [rbx+0x10]
+    0x2a358eb: xorps  xmm0,xmm0
+    0x2a358ee: movups XMMWORD PTR [rbx+0x8],xmm0
+    0x2a358f2: mov    rdx,QWORD PTR [r14+0x8]
+    0x2a358f6: mov    QWORD PTR [rsp+0x8],rdx
+    0x2a358fb: mov    QWORD PTR [r14+0x8],rax
+    0x2a358ff: mov    rax,QWORD PTR [r14+0x10]
+    0x2a35903: mov    QWORD PTR [rsp+0x10],rax
+    0x2a35908: mov    QWORD PTR [r14+0x10],rcx
+    0x2a3590c: lea    rdi,[rsp+0x8]
+    0x2a35911: call   1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
+    0x2a35916: lea    rdi,[r14+0x18]
+    0x2a3591a: add    rbx,0x18
+    0x2a3591e: mov    rsi,rbx
+    0x2a35921: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
+    0x2a35926: mov    rax,r14
+    0x2a35929: add    rsp,0x18
+    0x2a3592d: pop    rbx
+    0x2a3592e: pop    r14
+    0x2a35930: ret
+    */
+    ::xp2::unimplemented(0x2a358d0);
+}
+
+// XP2 pending 0x2a34a90
+void VictoryManager::VictoryRequirement::Construct() {
+    /* XP2 assembly
+    0x2a34a90: push   r14
+    0x2a34a92: push   rbx
+    0x2a34a93: push   rax
+    0x2a34a94: xorps  xmm0,xmm0
+    0x2a34a97: movups XMMWORD PTR [rdi+0x10],xmm0
+    0x2a34a9b: lea    rbx,[rdi+0x10]
+    0x2a34a9f: add    rdi,0x20
+    0x2a34aa3: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
+    0x2a34aa8: add    rsp,0x8
+    0x2a34aac: pop    rbx
+    0x2a34aad: pop    r14
+    0x2a34aaf: ret
+    0x2a34ab0: mov    r14,rax
+    0x2a34ab3: mov    rdi,rbx
+    0x2a34ab6: call   1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
+    0x2a34abb: mov    rdi,r14
+    0x2a34abe: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2a34a90);
+}
+
+// XP2 pending 0x2a34ae0
+void VictoryManager::VictoryRequirement::Destruct() {
+    /* XP2 assembly
+    0x2a34ae0: push   rbx
+    0x2a34ae1: mov    rbx,rdi
+    0x2a34ae4: lea    rdi,[rbx+0x20]
+    0x2a34ae8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2a34aed: add    rbx,0x10
+    0x2a34af1: mov    rdi,rbx
+    0x2a34af4: pop    rbx
+    0x2a34af5: jmp    1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
+    */
+    ::xp2::unimplemented(0x2a34ae0);
+}
+
+// XP2 pending 0x2a35940
+VictoryManager::VictoryRequirement & VictoryManager::VictoryRequirement::Assign(VictoryManager::VictoryRequirement &&) {
+    /* XP2 assembly
+    0x2a35940: push   r14
+    0x2a35942: push   rbx
+    0x2a35943: sub    rsp,0x18
+    0x2a35947: mov    rbx,rsi
+    0x2a3594a: mov    r14,rdi
+    0x2a3594d: mov    al,BYTE PTR [rbx+0x8]
+    0x2a35950: mov    BYTE PTR [r14+0x8],al
+    0x2a35954: mov    rax,QWORD PTR [rbx]
+    0x2a35957: mov    QWORD PTR [r14],rax
+    0x2a3595a: mov    rax,QWORD PTR [rbx+0x10]
+    0x2a3595e: mov    rcx,QWORD PTR [rbx+0x18]
+    0x2a35962: xorps  xmm0,xmm0
+    0x2a35965: movups XMMWORD PTR [rbx+0x10],xmm0
+    0x2a35969: mov    rdx,QWORD PTR [r14+0x10]
+    0x2a3596d: mov    QWORD PTR [rsp+0x8],rdx
+    0x2a35972: mov    QWORD PTR [r14+0x10],rax
+    0x2a35976: mov    rax,QWORD PTR [r14+0x18]
+    0x2a3597a: mov    QWORD PTR [rsp+0x10],rax
+    0x2a3597f: mov    QWORD PTR [r14+0x18],rcx
+    0x2a35983: lea    rdi,[rsp+0x8]
+    0x2a35988: call   1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
+    0x2a3598d: lea    rdi,[r14+0x20]
+    0x2a35991: add    rbx,0x20
+    0x2a35995: mov    rsi,rbx
+    0x2a35998: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
+    0x2a3599d: mov    rax,r14
+    0x2a359a0: add    rsp,0x18
+    0x2a359a4: pop    rbx
+    0x2a359a5: pop    r14
+    0x2a359a7: ret
+    */
+    ::xp2::unimplemented(0x2a35940);
+}
+
+} // namespace c6::victory
+
+namespace c6::victory {
+
+// XP2 pending 0x237a720
+const char * GameTurnMaxReached::GetTypeName() {
+    /* XP2 assembly
+    0x237a720: lea    rax,[rip+0xb2182d]        # 2e9bf54 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6824>
+    0x237a727: ret
+    */
+    ::xp2::unimplemented(0x237a720);
+}
+
+// XP2 pending 0x237a730
+void GameTurnMaxReached::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237a730: ret
+    */
+    ::xp2::unimplemented(0x237a730);
+}
+
+// XP2 pending 0x237a740
+void GameTurnMaxReached::PushTextArguments(GameEffects::LocalizedString & str) const {
+    /* XP2 assembly
+    0x237a740: push   rbp
+    0x237a741: push   r15
+    0x237a743: push   r14
+    0x237a745: push   rbx
+    0x237a746: push   rax
+    0x237a747: mov    r15,rsi
+    0x237a74a: mov    r14,rdi
+    0x237a74d: call   1f74420 <GameEffects::Requirements::SimpleRequirement::GetSubject() const@plt>
+    0x237a752: mov    rdi,QWORD PTR [rax]
+    0x237a755: call   1f51c80 <GameEffects::IGameInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IGameInterface>()@plt>
+    0x237a75a: mov    rbx,rax
+    0x237a75d: test   rbx,rbx
+    0x237a760: je     237a82f
+    0x237a766: mov    rax,QWORD PTR [rbx]
+    0x237a769: mov    rdi,rbx
+    0x237a76c: call   QWORD PTR [rax+0x8]
+    0x237a76f: mov    rdi,rax
+    0x237a772: call   1ef4700 <GameCore::Game::Instance::GetMaxGameTurns() const@plt>
+    0x237a777: mov    rdi,r15
+    0x237a77a: mov    esi,eax
+    0x237a77c: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
+    0x237a781: mov    rdi,r15
+    0x237a784: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x237a789: lea    rdx,[rip+0xb217e6]        # 2e9bf76 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6846>
+    0x237a790: mov    rdi,r15
+    0x237a793: mov    esi,eax
+    0x237a795: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x237a79a: mov    rax,QWORD PTR [rbx]
+    0x237a79d: mov    rdi,rbx
+    0x237a7a0: call   QWORD PTR [rax+0x8]
+    0x237a7a3: mov    rdi,rax
+    0x237a7a6: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
+    0x237a7ab: mov    ebp,eax
+    0x237a7ad: mov    rax,QWORD PTR [rbx]
+    0x237a7b0: mov    rdi,rbx
+    0x237a7b3: call   QWORD PTR [rax+0x8]
+    0x237a7b6: mov    rdi,rax
+    0x237a7b9: call   1f0ad90 <GameCore::Game::Instance::GetGameStartTurn() const@plt>
+    0x237a7be: sub    ebp,eax
+    0x237a7c0: mov    rdi,r15
+    0x237a7c3: mov    esi,ebp
+    0x237a7c5: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
+    0x237a7ca: mov    rdi,r15
+    0x237a7cd: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x237a7d2: lea    rdx,[rip+0xb2174f]        # 2e9bf28 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x67f8>
+    0x237a7d9: mov    rdi,r15
+    0x237a7dc: mov    esi,eax
+    0x237a7de: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x237a7e3: mov    rdi,r14
+    0x237a7e6: call   1e70ff0 <GameEffects::Requirements::GameTurnMaxReached::IsTurnLimitReached() const@plt>
+    0x237a7eb: xor    edi,edi
+    0x237a7ed: cmp    eax,0x2
+    0x237a7f0: sete   dil
+    0x237a7f4: add    edi,edi
+    0x237a7f6: cmp    eax,0x3
+    0x237a7f9: cmove  edi,eax
+    0x237a7fc: call   1f95c20 <GameEffects::SubRequirementStateIcon(GameEffects::SubRequirementState)@plt>
+    0x237a801: mov    rdi,r15
+    0x237a804: mov    rsi,rax
+    0x237a807: call   1f91940 <Localization::String::PushArgument(char const*)@plt>
+    0x237a80c: mov    rdi,r15
+    0x237a80f: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x237a814: lea    rdx,[rip+0xb22c54]        # 2e9d46f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7d3f>
+    0x237a81b: mov    rdi,r15
+    0x237a81e: mov    esi,eax
+    0x237a820: add    rsp,0x8
+    0x237a824: pop    rbx
+    0x237a825: pop    r14
+    0x237a827: pop    r15
+    0x237a829: pop    rbp
+    0x237a82a: jmp    1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x237a82f: add    rsp,0x8
+    0x237a833: pop    rbx
+    0x237a834: pop    r14
+    0x237a836: pop    r15
+    0x237a838: pop    rbp
+    0x237a839: ret
+    */
+    ::xp2::unimplemented(0x237a740);
+}
+
+// XP2 pending 0x237a9b0
+void GameTurnMaxReached::Destruct() {
+    /* XP2 assembly
+    0x237a9b0: push   rbx
+    0x237a9b1: mov    rbx,rdi
+    0x237a9b4: call   1edbd90 <GameEffects::Requirements::GameTurnMaxReached::~GameTurnMaxReached()@plt>
+    0x237a9b9: mov    rdi,rbx
+    0x237a9bc: pop    rbx
+    0x237a9bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x237a9b0);
+}
+
+} // namespace c6::victory
+
+namespace c6::victory {
+
+// XP2 pending 0x237a9f0
+const char * GameVictoryEnabled::GetTypeName() {
+    /* XP2 assembly
+    0x237a9f0: lea    rax,[rip+0xb2158b]        # 2e9bf82 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6852>
+    0x237a9f7: ret
+    */
+    ::xp2::unimplemented(0x237a9f0);
+}
+
+// XP2 pending 0x237aa00
+void GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237aa00: ret
+    */
+    ::xp2::unimplemented(0x237aa00);
+}
+
+// XP2 pending 0x24350c0
+void GameVictoryEnabled::Destruct() {
+    /* XP2 assembly
+    0x24350c0: push   rbx
+    0x24350c1: mov    rbx,rdi
+    0x24350c4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24350c9: mov    rdi,rbx
+    0x24350cc: pop    rbx
+    0x24350cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24350c0);
+}
+
+// XP2 pending 0x2510df0
+void GameVictoryEnabled::Construct() {
+    /* XP2 assembly
+    0x2510df0: push   rbx
+    0x2510df1: mov    rbx,rdi
+    0x2510df4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2510df9: mov    rax,QWORD PTR [rip+0x1607728]        # 3b18528 <vtable for GameEffects::Requirements::GameVictoryEnabled+0xcc9c0>
+    0x2510e00: add    rax,0x10
+    0x2510e04: mov    QWORD PTR [rbx],rax
+    0x2510e07: pop    rbx
+    0x2510e08: ret
+    */
+    ::xp2::unimplemented(0x2510df0);
+}
+
+} // namespace c6::victory
+
+namespace c6::victory {
+
+// XP2 pending 0x237d2d0
+const char * PlayerDefaultDefeat::GetTypeName() {
+    /* XP2 assembly
+    0x237d2d0: lea    rax,[rip+0xb1eefa]        # 2e9c1d1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6aa1>
+    0x237d2d7: ret
+    */
+    ::xp2::unimplemented(0x237d2d0);
+}
+
+// XP2 pending 0x237d2e0
+void PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237d2e0: push   r15
+    0x237d2e2: push   r14
+    0x237d2e4: push   rbx
+    0x237d2e5: mov    rbx,rdi
+    0x237d2e8: lea    rsi,[rip+0xb1ef04]        # 2e9c1f3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6ac3>
+    0x237d2ef: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
+    0x237d2f4: mov    rdi,rbx
+    0x237d2f7: call   1efed40 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>()@plt>
+    0x237d2fc: lea    rsi,[rip+0xb1ef04]        # 2e9c207 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6ad7>
+    0x237d303: mov    rdi,rbx
+    0x237d306: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x237d30b: lea    rsi,[rip+0xb1ef41]        # 2e9c253 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6b23>
+    0x237d312: mov    rdi,rbx
+    0x237d315: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x237d31a: lea    rsi,[rip+0xb1ef3f]        # 2e9c260 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6b30>
+    0x237d321: mov    rdi,rax
+    0x237d324: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x237d329: lea    r14,[rip+0xb1acb3]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
+    0x237d330: mov    rdi,rax
+    0x237d333: mov    rsi,r14
+    0x237d336: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x237d33b: lea    r15,[rip+0xb1bdae]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
+    0x237d342: mov    rdi,rax
+    0x237d345: mov    rsi,r15
+    0x237d348: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
+    0x237d34d: lea    rsi,[rip+0xb1ef4e]        # 2e9c2a2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6b72>
+    0x237d354: mov    rdi,rbx
+    0x237d357: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x237d35c: lea    rsi,[rip+0xb1ef4b]        # 2e9c2ae <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6b7e>
+    0x237d363: mov    rdi,rax
+    0x237d366: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x237d36b: mov    rdi,rax
+    0x237d36e: mov    rsi,r14
+    0x237d371: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x237d376: mov    rdi,rax
+    0x237d379: mov    rsi,r15
+    0x237d37c: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
+    0x237d381: lea    rsi,[rip+0xb8c6f2]        # 2f09a7a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x21a>
+    0x237d388: mov    rdi,rbx
+    0x237d38b: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x237d390: lea    rsi,[rip+0xb1ef58]        # 2e9c2ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6bbf>
+    0x237d397: mov    rdi,rax
+    0x237d39a: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x237d39f: lea    rsi,[rip+0xb1b337]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
+    0x237d3a6: mov    rdi,rax
+    0x237d3a9: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x237d3ae: lea    rsi,[rip+0xb1df64]        # 2e9b319 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5be9>
+    0x237d3b5: mov    rdi,rax
+    0x237d3b8: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
+    0x237d3bd: lea    rsi,[rip+0xa7cf61]        # 2dfa325 <_fini+0x351>
+    0x237d3c4: mov    rdi,rax
+    0x237d3c7: pop    rbx
+    0x237d3c8: pop    r14
+    0x237d3ca: pop    r15
+    0x237d3cc: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
+    */
+    ::xp2::unimplemented(0x237d2e0);
+}
+
+// XP2 pending 0x237d7f0
+void PlayerDefaultDefeat::Destruct() {
+    /* XP2 assembly
+    0x237d7f0: push   rbx
+    0x237d7f1: mov    rbx,rdi
+    0x237d7f4: call   1eee4f0 <GameEffects::Requirements::PlayerDefaultDefeat::~PlayerDefaultDefeat()@plt>
+    0x237d7f9: mov    rdi,rbx
+    0x237d7fc: pop    rbx
+    0x237d7fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x237d7f0);
+}
+
+} // namespace c6::victory
+
+namespace c6::victory {
+
+// XP2 pending 0x23f3e40
+const char * TeamDiplomaticVictory::GetTypeName() {
+    /* XP2 assembly
+    0x23f3e40: lea    rax,[rip+0xab17b9]        # 2ea5600 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfed0>
+    0x23f3e47: ret
+    */
+    ::xp2::unimplemented(0x23f3e40);
+}
+
+// XP2 pending 0x23f3e50
+void TeamDiplomaticVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23f3e50: push   rbx
+    0x23f3e51: mov    rbx,rdi
+    0x23f3e54: lea    rsi,[rip+0xab17c9]        # 2ea5624 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfef4>
+    0x23f3e5b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
+    0x23f3e60: lea    rsi,[rip+0xab17d3]        # 2ea563a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xff0a>
+    0x23f3e67: mov    rdi,rbx
+    0x23f3e6a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23f3e6f: mov    rdi,rbx
+    0x23f3e72: pop    rbx
+    0x23f3e73: jmp    1f26be0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ITeamInterface>()@plt>
+    */
+    ::xp2::unimplemented(0x23f3e50);
+}
+
+// XP2 pending 0x23f40d0
+void TeamDiplomaticVictory::Destruct() {
+    /* XP2 assembly
+    0x23f40d0: push   rbx
+    0x23f40d1: mov    rbx,rdi
+    0x23f40d4: call   1e3dfa0 <GameEffects::Requirements::TeamDiplomaticVictory::~TeamDiplomaticVictory()@plt>
+    0x23f40d9: mov    rdi,rbx
+    0x23f40dc: pop    rbx
+    0x23f40dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23f40d0);
+}
+
+// XP2 pending 0x23f4230
+void TeamDiplomaticVictory::PushTextArguments(GameEffects::LocalizedString & str) const {
+    /* XP2 assembly
+    0x23f4230: push   rbp
+    0x23f4231: push   r15
+    0x23f4233: push   r14
+    0x23f4235: push   r13
+    0x23f4237: push   r12
+    0x23f4239: push   rbx
+    0x23f423a: sub    rsp,0x18
+    0x23f423e: mov    r15,rsi
+    0x23f4241: mov    rbx,rdi
+    0x23f4244: cmp    DWORD PTR [rbx+0x88],0xffffffff
+    0x23f424b: je     23f435e
+    0x23f4251: call   1f1a120 <GameCore::Context::Globals::GetPlayerManager()@plt>
+    0x23f4256: mov    esi,DWORD PTR [rbx+0x88]
+    0x23f425c: mov    rdi,rax
+    0x23f425f: call   1f9fe70 <GameCore::Player::Manager::GetTeamPlayers(GameCore::TeamTypes) const@plt>
+    0x23f4264: mov    rbx,rax
+    0x23f4267: test   rbx,rbx
+    0x23f426a: je     23f435e
+    0x23f4270: mov    DWORD PTR [rsp+0x4],0x0
+    0x23f4278: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x23f427d: mov    rdi,rax
+    0x23f4280: call   1e364d0 <GameCore::Game::Instance::GetParameters()@plt>
+    0x23f4285: mov    rdi,rax
+    0x23f4288: call   1f3d8b0 <GameCore::Game::GlobalParameters::DIPLOMATIC_VICTORY_POINTS_REQUIRED() const@plt>
+    0x23f428d: mov    DWORD PTR [rsp+0x8],eax
+    0x23f4291: mov    rdi,rbx
+    0x23f4294: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
+    0x23f4299: mov    rbp,rax
+    0x23f429c: mov    rdi,rbx
+    0x23f429f: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
+    0x23f42a4: mov    rbx,rax
+    0x23f42a7: cmp    rbp,rbx
+    0x23f42aa: je     23f4314
+    0x23f42ac: lea    r12,[rsp+0x10]
+    0x23f42b1: lea    r13,[rsp+0x4]
+    0x23f42b6: lea    r14,[rsp+0xc]
+    0x23f42bb: nop    DWORD PTR [rax+rax*1+0x0]
+    0x23f42c0: mov    rdi,QWORD PTR [rbp+0x0]
+    0x23f42c4: test   rdi,rdi
+    0x23f42c7: je     23f430b
+    0x23f42c9: call   1fb6350 <GameCore::Player::Instance::IsAlive() const@plt>
+    0x23f42ce: test   al,al
+    0x23f42d0: je     23f430b
+    0x23f42d2: mov    rdi,QWORD PTR [rbp+0x0]
+    0x23f42d6: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
+    0x23f42db: mov    rdi,rax
+    0x23f42de: call   1e40e40 <GameCore::Player::Stats::GetDiplomaticVictoryPoints() const@plt>
+    0x23f42e3: mov    rdi,r12
+    0x23f42e6: mov    rsi,rax
+    0x23f42e9: call   1e59960 <TrackedValue::Value() const@plt>
+    0x23f42ee: mov    rdi,r12
+    0x23f42f1: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x23f42f6: mov    DWORD PTR [rsp+0xc],eax
+    0x23f42fa: mov    rdi,r13
+    0x23f42fd: mov    rsi,r14
+    0x23f4300: call   1f3f3a0 <int const& Platform::Max<int>(int const&, int const&)@plt>
+    0x23f4305: mov    eax,DWORD PTR [rax]
+    0x23f4307: mov    DWORD PTR [rsp+0x4],eax
+    0x23f430b: add    rbp,0x8
+    0x23f430f: cmp    rbx,rbp
+    0x23f4312: jne    23f42c0
+    0x23f4314: mov    esi,DWORD PTR [rsp+0x4]
+    0x23f4318: mov    rdi,r15
+    0x23f431b: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
+    0x23f4320: mov    rdi,r15
+    0x23f4323: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x23f4328: lea    rdx,[rip+0xab1380]        # 2ea56af <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xff7f>
+    0x23f432f: mov    rdi,r15
+    0x23f4332: mov    esi,eax
+    0x23f4334: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x23f4339: mov    rdi,r15
+    0x23f433c: mov    esi,DWORD PTR [rsp+0x8]
+    0x23f4340: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
+    0x23f4345: mov    rdi,r15
+    0x23f4348: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x23f434d: lea    rdx,[rip+0xab136f]        # 2ea56c3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xff93>
+    0x23f4354: mov    rdi,r15
+    0x23f4357: mov    esi,eax
+    0x23f4359: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x23f435e: add    rsp,0x18
+    0x23f4362: pop    rbx
+    0x23f4363: pop    r12
+    0x23f4365: pop    r13
+    0x23f4367: pop    r14
+    0x23f4369: pop    r15
+    0x23f436b: pop    rbp
+    0x23f436c: ret
+    */
+    ::xp2::unimplemented(0x23f4230);
+}
+
+} // namespace c6::victory

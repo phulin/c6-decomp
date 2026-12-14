@@ -7,6 +7,29 @@ The module is the path without extension under `include`, `src` and
 `tests`. Keep the row when promoting a function. Update the module
 when moving pending code. Add a row when placing a new pending body.
 
+## Finding the owning class
+
+The same module path identifies the header, source and test file.
+For example, [Unit](../include/GameCore/Definition/unit.hpp) contains both
+the implemented population-cost getter and the pending pseudo-yield
+getter. Its [source](../src/GameCore/Definition/unit.cpp) retains the
+assembly for the latter.
+
+Where the simulator already has a class with a different name, the
+[native declarations](../include/xp2/types.hpp) can alias it. For example,
+`GameCore::Random` names [c6::Random](../include/c6/random.hpp). Both names
+refer to the same state and methods. Use the [owner decisions](scaffold_owners.tsv)
+when a simulator view combines several native classes.
+
+Calling a pending body prints its RVA and aborts. Some pending lifecycle
+methods use explicit `Construct`, `Destruct` or `Assign` calls so normal
+C++ object lifetime and assignment keep working. Where a pending method
+would replace an existing virtual callback or overload, an explicit
+`xp2::NativeCall` argument can distinguish it. Reconcile the signature and
+existing behavior when implementing the native method. Opaque dependencies
+and template arguments retain their original spelling where the underlying
+types are still missing. These stand-ins cannot establish binary compatibility.
+
 ## Find and implement a function
 
 1. Select a simulation candidate using the [runtime worklist](runtime_worklist.md)
@@ -16,8 +39,8 @@ when moving pending code. Add a row when placing a new pending body.
    the body or run `python3 tools/xp2.py 0x206d490`.
 2. Check DWARF ownership and the [split class decisions](scaffold_owners.tsv).
    Some simulator views share a native class. The table lists the native
-   file and line, module for imported pending declarations where applicable
-   and implementation modules. Multiple destructor entry points can share
+   file and line, module and owning type for imported pending declarations
+   where applicable, and implementation modules. Multiple destructor entry points can share
    one declaration and definition. Inspect each listing.
 3. Implement the behavior. Remove the listing and the three pending markers.
    Put `// Linux XP2 RVA 0x...` directly above the definition. Preserve

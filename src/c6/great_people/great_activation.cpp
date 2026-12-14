@@ -1,3 +1,4 @@
+#include "c6/unit_commands/unit_commands.hpp"
 #include "c6/great_people/great_activation.hpp"
 
 #include "c6/fortify/fortify.hpp"
@@ -504,6 +505,100 @@ void ActivateGreatPerson::Start(unit_commands::Actor& actor, const unit_commands
         player.movement.FinishUnitMoves(unit.id, units.reports);
     }
     BaseHandler::Start(actor, command);
+}
+
+} // namespace c6::great_people
+
+namespace c6::great_people {
+
+// XP2 pending 0x2d7d070
+GameCore::Unit::Commands::Request ActivateGreatPerson::MakeRequest() {
+    /* XP2 assembly
+    0x2d7d070: push   r14
+    0x2d7d072: push   rbx
+    0x2d7d073: push   rax
+    0x2d7d074: mov    rbx,rdi
+    0x2d7d077: call   1f840e0 <GameCore::Unit::Commands::Request::Request()@plt>
+    0x2d7d07c: call   1f0af00 <GameCore::Unit::Commands::Manager::Get()@plt>
+    0x2d7d081: mov    rcx,QWORD PTR [rax]
+    0x2d7d084: mov    esi,0x165502d8
+    0x2d7d089: mov    rdi,rax
+    0x2d7d08c: call   QWORD PTR [rcx+0x90]
+    0x2d7d092: mov    DWORD PTR [rbx],eax
+    0x2d7d094: mov    rax,rbx
+    0x2d7d097: add    rsp,0x8
+    0x2d7d09b: pop    rbx
+    0x2d7d09c: pop    r14
+    0x2d7d09e: ret
+    0x2d7d09f: mov    r14,rax
+    0x2d7d0a2: mov    rdi,rbx
+    0x2d7d0a5: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
+    0x2d7d0aa: mov    rdi,r14
+    0x2d7d0ad: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2d7d070);
+}
+
+// XP2 pending 0x2d7d1d0
+void ActivateGreatPerson::Destruct() {
+    /* XP2 assembly
+    0x2d7d1d0: push   rbx
+    0x2d7d1d1: mov    rbx,rdi
+    0x2d7d1d4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d7d1d9: mov    rdi,rbx
+    0x2d7d1dc: pop    rbx
+    0x2d7d1dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d7d1d0);
+}
+
+} // namespace c6::great_people
+
+namespace c6::great_people {
+
+// XP2 pending 0x2343d70
+const char * AddExpendedGreatPersonTiles::GetTypeName() {
+    /* XP2 assembly
+    0x2343d70: lea    rax,[rip+0xb53351]        # 2e970c8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1998>
+    0x2343d77: ret
+    */
+    ::xp2::unimplemented(0x2343d70);
+}
+
+// XP2 pending 0x2343d80
+void AddExpendedGreatPersonTiles::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2343d80: ret
+    */
+    ::xp2::unimplemented(0x2343d80);
+}
+
+// XP2 pending 0x2430e90
+void AddExpendedGreatPersonTiles::Destruct() {
+    /* XP2 assembly
+    0x2430e90: push   rbx
+    0x2430e91: mov    rbx,rdi
+    0x2430e94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2430e99: mov    rdi,rbx
+    0x2430e9c: pop    rbx
+    0x2430e9d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2430e90);
+}
+
+// XP2 pending 0x2469ab0
+void AddExpendedGreatPersonTiles::Construct() {
+    /* XP2 assembly
+    0x2469ab0: push   rbx
+    0x2469ab1: mov    rbx,rdi
+    0x2469ab4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x2469ab9: mov    rax,QWORD PTR [rip+0x16a5fd0]        # 3b0fa90 <vtable for GameEffects::Effects::AddExpendedGreatPersonTiles+0xd5fb8>
+    0x2469ac0: add    rax,0x10
+    0x2469ac4: mov    QWORD PTR [rbx],rax
+    0x2469ac7: pop    rbx
+    0x2469ac8: ret
+    */
+    ::xp2::unimplemented(0x2469ab0);
 }
 
 } // namespace c6::great_people

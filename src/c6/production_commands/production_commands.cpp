@@ -427,3 +427,120 @@ void World::Register(Manager& manager) {
 }
 
 } // namespace c6::production_commands
+
+namespace c6::production_commands {
+
+// XP2 pending 0x2d7ea10
+GameCore::UnitCommandTypes BuildingProduction::GetCommandType() {
+    /* XP2 assembly
+    0x2d7ea10: push   rax
+    0x2d7ea11: call   1f0af00 <GameCore::Unit::Commands::Manager::Get()@plt>
+    0x2d7ea16: mov    rcx,QWORD PTR [rax]
+    0x2d7ea19: mov    rcx,QWORD PTR [rcx+0x90]
+    0x2d7ea20: mov    esi,0xfd1bd244
+    0x2d7ea25: mov    rdi,rax
+    0x2d7ea28: pop    rax
+    0x2d7ea29: jmp    rcx
+    */
+    ::xp2::unimplemented(0x2d7ea10);
+}
+
+// XP2 pending 0x2d7ef50
+void BuildingProduction::Destruct() {
+    /* XP2 assembly
+    0x2d7ef50: push   rbx
+    0x2d7ef51: mov    rbx,rdi
+    0x2d7ef54: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d7ef59: mov    rdi,rbx
+    0x2d7ef5c: pop    rbx
+    0x2d7ef5d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d7ef50);
+}
+
+} // namespace c6::production_commands
+
+namespace c6::production_commands {
+
+// XP2 pending 0x2d805f0
+void DistrictProduction::Destruct() {
+    /* XP2 assembly
+    0x2d805f0: push   rbx
+    0x2d805f1: mov    rbx,rdi
+    0x2d805f4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d805f9: mov    rdi,rbx
+    0x2d805fc: pop    rbx
+    0x2d805fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d805f0);
+}
+
+} // namespace c6::production_commands
+
+namespace c6::production_commands {
+
+// XP2 pending 0x2d83920
+void HarvestWonder::Destruct() {
+    /* XP2 assembly
+    0x2d83920: push   rbx
+    0x2d83921: mov    rbx,rdi
+    0x2d83924: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d83929: mov    rdi,rbx
+    0x2d8392c: pop    rbx
+    0x2d8392d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d83920);
+}
+
+} // namespace c6::production_commands
+
+namespace c6::production_commands {
+
+// XP2 pending 0x2d8f8f0
+void ProjectProduction::Destruct() {
+    /* XP2 assembly
+    0x2d8f8f0: push   rbx
+    0x2d8f8f1: mov    rbx,rdi
+    0x2d8f8f4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d8f8f9: mov    rdi,rbx
+    0x2d8f8fc: pop    rbx
+    0x2d8f8fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d8f8f0);
+}
+
+} // namespace c6::production_commands
+
+namespace c6::production_commands {
+
+// XP2 pending 0x2d92750
+void WonderProduction::Destruct() {
+    /* XP2 assembly
+    0x2d92750: push   rbx
+    0x2d92751: mov    rbx,rdi
+    0x2d92754: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d92759: mov    rdi,rbx
+    0x2d9275c: pop    rbx
+    0x2d9275d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d92750);
+}
+
+} // namespace c6::production_commands
+
+namespace c6::production_commands {
+
+// XP2 pending 0x2d93750
+void XP2DistrictProduction::Destruct() {
+    /* XP2 assembly
+    0x2d93750: push   rbx
+    0x2d93751: mov    rbx,rdi
+    0x2d93754: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d93759: mov    rdi,rbx
+    0x2d9375c: pop    rbx
+    0x2d9375d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d93750);
+}
+
+} // namespace c6::production_commands

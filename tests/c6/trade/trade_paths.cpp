@@ -399,3 +399,17 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x26677e0 Movement::GetInstance
+// XP2 test 0x2c0f420 Movement::Movement
+// XP2 test 0x2c0f440 Movement::~Movement
+// XP2 test 0x2c10730 Movement::PathHeuristic
+
+// XP2 test 0x26aebd0 MovementPathFinder::~MovementPathFinder
+// XP2 test 0x26aebe0 MovementPathFinder::~MovementPathFinder
+
+// XP2 test 0x2bf95d0 PathfinderCachingJob::~PathfinderCachingJob
+// XP2 test 0x2bf9600 PathfinderCachingJob::~PathfinderCachingJob
+// XP2 test 0x2bfdc20 WorkEntry::WorkEntry
+// XP2 test 0x2c04c10 WorkEntry::WorkEntry
+// XP2 test 0x2c04cd0 WorkEntry::WorkEntry

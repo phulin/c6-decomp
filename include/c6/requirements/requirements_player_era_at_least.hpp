@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/game.hpp"
 
 namespace c6::requirements {
@@ -15,6 +17,13 @@ public:
     void OnPlayerChangeEra(Int, Int, Int);
 private:
     Int m_EraChronologyIndex{};
+
+public:
+    // XP2 declaration 0x237dfa0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237e0f0
+    // XP2 declaration 0x237e150
+    void Destruct();
 };
 
 } // namespace c6::requirements

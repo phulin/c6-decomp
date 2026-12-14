@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <cstdint>
 #include <string>
 
@@ -23,5 +25,12 @@ struct Instance {
     // Linux XP2 RVA 0x21a3950
     void SetModifiers(std::uint32_t value) { modifiers = value; }
 
+public:
+    // XP2 declaration 0x28199e0
+    // DWARF: virtual bool Write(Data::TypedVariantMap & kParameters) const;
+    bool Write(::xp2::Type<"Data::TypedVariantMap"> & kParameters) const;
+    // XP2 declaration 0x2d51cd0
+    // XP2 declaration 0x2d51fd0
+    void Destruct();
 };
 }

@@ -1067,3 +1067,79 @@ int main() {
     city_effects();
     std::cout << "Envoy order checks passed\n";
 }
+
+// XP2 test 0x23a4730 AdjustDisableInfluence::GetTypeName
+// XP2 test 0x23a4740 AdjustDisableInfluence::GetTypeInfo
+// XP2 test 0x2435d80 AdjustDisableInfluence::~AdjustDisableInfluence
+// XP2 test 0x2580e70 AdjustDisableInfluence::AdjustDisableInfluence
+
+// XP2 test 0x234b200 AdjustDuplicateFirstInfluenceToken::GetTypeName
+// XP2 test 0x234b210 AdjustDuplicateFirstInfluenceToken::GetTypeInfo
+// XP2 test 0x2431a60 AdjustDuplicateFirstInfluenceToken::~AdjustDuplicateFirstInfluenceToken
+// XP2 test 0x2486450 AdjustDuplicateFirstInfluenceToken::AdjustDuplicateFirstInfluenceToken
+
+// XP2 test 0x234b320 AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeName
+// XP2 test 0x234b330 AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeInfo
+// XP2 test 0x2431a80 AdjustDuplicateInfluenceTokenWhenRivalGovernment::~AdjustDuplicateInfluenceTokenWhenRivalGovernment
+// XP2 test 0x24869b0 AdjustDuplicateInfluenceTokenWhenRivalGovernment::AdjustDuplicateInfluenceTokenWhenRivalGovernment
+
+// XP2 test 0x23a4f60 AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeName
+// XP2 test 0x23a4f70 AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeInfo
+// XP2 test 0x2435e50 AdjustDuplicateInfluenceTokenWhenSameReligion::~AdjustDuplicateInfluenceTokenWhenSameReligion
+// XP2 test 0x2582a10 AdjustDuplicateInfluenceTokenWhenSameReligion::AdjustDuplicateInfluenceTokenWhenSameReligion
+
+// XP2 test 0x234b400 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeName
+// XP2 test 0x234b410 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeInfo
+// XP2 test 0x2431aa0 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::~AdjustDuplicateInfluenceTokenWhenTradeRouteTo
+// XP2 test 0x2486f10 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::AdjustDuplicateInfluenceTokenWhenTradeRouteTo
+
+// XP2 test 0x234db00 AdjustInfluencePointsPerTurn::GetTypeName
+// XP2 test 0x234db10 AdjustInfluencePointsPerTurn::GetTypeInfo
+// XP2 test 0x2431f00 AdjustInfluencePointsPerTurn::~AdjustInfluencePointsPerTurn
+// XP2 test 0x24910e0 AdjustInfluencePointsPerTurn::AdjustInfluencePointsPerTurn
+
+// XP2 test 0x234f340 AdjustPlayerLevyDiscount::GetTypeName
+// XP2 test 0x234f350 AdjustPlayerLevyDiscount::GetTypeInfo
+// XP2 test 0x24321d0 AdjustPlayerLevyDiscount::~AdjustPlayerLevyDiscount
+// XP2 test 0x24982e0 AdjustPlayerLevyDiscount::AdjustPlayerLevyDiscount
+
+// XP2 test 0x234f5e0 AdjustPlayerOpenBordersFromInfluence::GetTypeName
+// XP2 test 0x234f5f0 AdjustPlayerOpenBordersFromInfluence::GetTypeInfo
+// XP2 test 0x2432230 AdjustPlayerOpenBordersFromInfluence::~AdjustPlayerOpenBordersFromInfluence
+// XP2 test 0x2499300 AdjustPlayerOpenBordersFromInfluence::AdjustPlayerOpenBordersFromInfluence
+
+// XP2 test 0x23d5110 AdjustPlayerSuzerainBonusDisabled::GetTypeName
+// XP2 test 0x23d5120 AdjustPlayerSuzerainBonusDisabled::GetTypeInfo
+// XP2 test 0x2438060 AdjustPlayerSuzerainBonusDisabled::~AdjustPlayerSuzerainBonusDisabled
+// XP2 test 0x26056e0 AdjustPlayerSuzerainBonusDisabled::AdjustPlayerSuzerainBonusDisabled
+
+// XP2 test 0x2350ab0 AdjustPlayerTokenOnFirstMeeting::GetTypeName
+// XP2 test 0x2350ac0 AdjustPlayerTokenOnFirstMeeting::GetTypeInfo
+// XP2 test 0x2432410 AdjustPlayerTokenOnFirstMeeting::~AdjustPlayerTokenOnFirstMeeting
+// XP2 test 0x249dac0 AdjustPlayerTokenOnFirstMeeting::AdjustPlayerTokenOnFirstMeeting
+
+// XP2 test 0x2350bd0 AdjustPlayerTokenOnTradeRouteStarted::GetTypeName
+// XP2 test 0x2350be0 AdjustPlayerTokenOnTradeRouteStarted::GetTypeInfo
+// XP2 test 0x2432430 AdjustPlayerTokenOnTradeRouteStarted::~AdjustPlayerTokenOnTradeRouteStarted
+// XP2 test 0x249e020 AdjustPlayerTokenOnTradeRouteStarted::AdjustPlayerTokenOnTradeRouteStarted
+
+// XP2 test 0x23527f0 AdjustPlayerYieldChangePerTributary::GetTypeName
+// XP2 test 0x2352800 AdjustPlayerYieldChangePerTributary::GetTypeInfo
+// XP2 test 0x2432700 AdjustPlayerYieldChangePerTributary::~AdjustPlayerYieldChangePerTributary
+// XP2 test 0x24a5610 AdjustPlayerYieldChangePerTributary::AdjustPlayerYieldChangePerTributary
+
+// XP2 test 0x2352970 AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeName
+// XP2 test 0x2352980 AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeInfo
+// XP2 test 0x2432720 AdjustPlayerYieldChangePerUsedInfluenceToken::~AdjustPlayerYieldChangePerUsedInfluenceToken
+// XP2 test 0x24a5b70 AdjustPlayerYieldChangePerUsedInfluenceToken::AdjustPlayerYieldChangePerUsedInfluenceToken
+
+// XP2 test 0x2352c70 AdjustPlayerYieldModifierPerTributary::GetTypeName
+// XP2 test 0x2352c80 AdjustPlayerYieldModifierPerTributary::GetTypeInfo
+// XP2 test 0x2432760 AdjustPlayerYieldModifierPerTributary::~AdjustPlayerYieldModifierPerTributary
+// XP2 test 0x24a6630 AdjustPlayerYieldModifierPerTributary::AdjustPlayerYieldModifierPerTributary
+
+// XP2 test 0x23aabf0 AlliancePlayersShareSuzerain::GetTypeName
+// XP2 test 0x23aac00 AlliancePlayersShareSuzerain::GetTypeInfo
+// XP2 test 0x2436930 AlliancePlayersShareSuzerain::~AlliancePlayersShareSuzerain
+// XP2 test 0x2436960 AlliancePlayersShareSuzerain::~AlliancePlayersShareSuzerain
+// XP2 test 0x259a430 AlliancePlayersShareSuzerain::AlliancePlayersShareSuzerain

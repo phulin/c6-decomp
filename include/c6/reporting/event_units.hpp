@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/blocking.hpp"
 
 namespace c6::reporting {
@@ -12,6 +14,10 @@ public:
     [[nodiscard]] const ParameterMap& Get() const;
 private:
     ParameterMap parameters;
+
+public:
+    // XP2 declaration 0x2c439e0
+    void Destruct();
 };
 
 } // namespace c6::reporting

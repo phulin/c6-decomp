@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/initialization/starting_grants.hpp"
 
 #include <iosfwd>
@@ -23,6 +25,9 @@ struct NameManager {
     [[nodiscard]] const char* GetCitizenNameFromIndex(Id index) const;
     [[nodiscard]] Id GetIndexFromCitizenName(const char*) const;
 
+public:
+    // XP2 declaration 0x2b33f50
+    void Destruct();
 };
 
 std::ostream& operator<<(std::ostream&, const NameManager&);

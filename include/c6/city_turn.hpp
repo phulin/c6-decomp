@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/production.hpp"
 #include "c6/random.hpp"
@@ -129,6 +131,10 @@ struct CityCulture {
     [[nodiscard]] const Map::Plot* GetNextBuyablePlot(const BorderExpansion& border) const;
     void DoBorderExpansion(const BorderExpansion& border, const Economic& economic);
 
+public:
+    // XP2 declaration 0x2882430
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct DistrictCombat;
@@ -180,6 +186,16 @@ struct CityCombat {
         const CityDefenses& defenses, const CityBuildings& buildings) const;
     void Restore(const CityDefenses& defenses, const CityBuildings& buildings) const;
 
+public:
+    // XP2 declaration 0x2872030
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x28adcb0
+    static void Construct();
+    // XP2 declaration 0x28ae750
+    void Destruct();
+    // XP2 declaration 0x28ae770
+    GameCore::City::Combat & Assign(GameCore::City::Combat &&);
 };
 
 enum class Defense : std::uint32_t { garrison = 0x5e97d629, outer = 0x6da56a3d };
@@ -202,6 +218,11 @@ struct DistrictCombat {
         const CityCombat& city) const noexcept;
     void Restore(std::int32_t outer_hp, std::int32_t max_ranged, const CityCombat& city) noexcept;
 
+public:
+    // XP2 declaration 0x2921270
+    static void Construct();
+    // XP2 declaration 0x2921280
+    void Destruct();
 };
 
 struct BuildingPower {
@@ -239,6 +260,18 @@ struct FreePowerSource {
     [[nodiscard]] bool Matches(std::int32_t type, PlotCoord plot) const;
     bool operator==(const FreePowerSource&) const = default;
 
+public:
+    // XP2 declaration 0x28b6f50
+    GameCore::City::FreePowerSource & Assign(const GameCore::City::FreePowerSource &);
+    // XP2 declaration 0x28b7070
+    static void Construct(const GameCore::City::FreePowerSource &);
+    // XP2 declaration 0x28c0500
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x28c0bd0
+    static void Construct(GameCore::City::FreePowerSource &&);
+    // XP2 declaration 0x28c0c20
+    GameCore::City::FreePowerSource & Assign(GameCore::City::FreePowerSource &&);
 };
 
 struct TemporaryPowerSource {
@@ -250,6 +283,18 @@ struct TemporaryPowerSource {
     [[nodiscard]] bool Matches(std::int32_t resource, WorkerCityID generator) const;
     bool operator==(const TemporaryPowerSource&) const = default;
 
+public:
+    // XP2 declaration 0x28b7250
+    GameCore::City::TemporaryPowerSource & Assign(const GameCore::City::TemporaryPowerSource &);
+    // XP2 declaration 0x28b7380
+    static void Construct(const GameCore::City::TemporaryPowerSource &);
+    // XP2 declaration 0x28c0570
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x28c10a0
+    static void Construct(GameCore::City::TemporaryPowerSource &&);
+    // XP2 declaration 0x28c1240
+    GameCore::City::TemporaryPowerSource & Assign(GameCore::City::TemporaryPowerSource &&);
 };
 
 struct GeneratedPowerSource {
@@ -272,6 +317,10 @@ struct GeneratedPowerSource {
     [[nodiscard]] bool Matches(std::int32_t resource, WorkerCityID recipient, PlotCoord plot) const;
     bool operator==(const GeneratedPowerSource&) const = default;
 
+public:
+    // XP2 declaration 0x28c0660
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct RequiredPowerSource {
@@ -283,6 +332,20 @@ struct RequiredPowerSource {
     [[nodiscard]] bool Matches(std::int32_t building, std::int32_t project) const noexcept;
     bool operator==(const RequiredPowerSource&) const = default;
 
+public:
+    // XP2 declaration 0x28b7570
+    GameCore::City::RequiredPowerSource & Assign(const GameCore::City::RequiredPowerSource &);
+    // XP2 declaration 0x28b7690
+    static void Construct(const GameCore::City::RequiredPowerSource &);
+    // XP2 declaration 0x28c0600
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x28c15d0
+    static void Construct(GameCore::City::RequiredPowerSource &&);
+    // XP2 declaration 0x28c15f0
+    static void Construct();
+    // XP2 declaration 0x28c1760
+    GameCore::City::RequiredPowerSource & Assign(GameCore::City::RequiredPowerSource &&);
 };
 
 struct CityPower {
@@ -327,6 +390,24 @@ struct CityPower {
     void RecalculatePower(const PowerContext& context);
     void DoTurnActivate(const PowerContext& context);
 
+public:
+    // XP2 declaration 0x271d3a0
+    const GameCore::City::FreePowerSourceList & GetFreePowerSources() const;
+    // XP2 declaration 0x271d440
+    const GameCore::City::TemporaryPowerSourceList & GetTemporaryPowerSources() const;
+    // XP2 declaration 0x271d4e0
+    const GameCore::City::RequiredPowerSourceList & GetRequiredPowerSources() const;
+    // XP2 declaration 0x271d570
+    const GameCore::City::GeneratedPowerSourceList & GetGeneratedPowerSources() const;
+    // XP2 declaration 0x28b68f0
+    GameCore::City::Power & Assign(const GameCore::City::Power &);
+    // XP2 declaration 0x28be660
+    void Destruct();
+    // XP2 declaration 0x28bed00
+    GameCore::FixedPoint GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const;
+    // XP2 declaration 0x28bf750
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct CityYields;
@@ -385,6 +466,15 @@ struct CityTurnManager {
     void DoFoundCity();
     void DoTurnActivate(const CityTurnInputs& inputs) const;
 
+public:
+    // XP2 declaration 0x28c8f10
+    static void Construct();
+    // XP2 declaration 0x28c8f20
+    void Destruct();
+    // XP2 declaration 0x28c8fe0
+    void DoTurn();
+    // XP2 declaration 0x28c8ff0
+    void DoTurnDeactivate();
 };
 
 }  // namespace c6

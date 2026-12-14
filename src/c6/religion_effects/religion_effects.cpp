@@ -812,3 +812,2028 @@ bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Remove(Playe
 }
 
 } // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2343e50
+const char * AddPlayerBeliefYield::GetTypeName() {
+    /* XP2 assembly
+    0x2343e50: lea    rax,[rip+0xb53298]        # 2e970ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x19bf>
+    0x2343e57: ret
+    */
+    ::xp2::unimplemented(0x2343e50);
+}
+
+// XP2 pending 0x2343e60
+void AddPlayerBeliefYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2343e60: ret
+    */
+    ::xp2::unimplemented(0x2343e60);
+}
+
+// XP2 pending 0x2430eb0
+void AddPlayerBeliefYield::Destruct() {
+    /* XP2 assembly
+    0x2430eb0: push   rbx
+    0x2430eb1: mov    rbx,rdi
+    0x2430eb4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2430eb9: mov    rdi,rbx
+    0x2430ebc: pop    rbx
+    0x2430ebd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2430eb0);
+}
+
+// XP2 pending 0x246a000
+void AddPlayerBeliefYield::Construct() {
+    /* XP2 assembly
+    0x246a000: push   rbx
+    0x246a001: mov    rbx,rdi
+    0x246a004: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x246a009: mov    rax,QWORD PTR [rip+0x16aa748]        # 3b14758 <vtable for GameEffects::Effects::AddPlayerBeliefYield+0xdabe0>
+    0x246a010: add    rax,0x10
+    0x246a014: mov    QWORD PTR [rbx],rax
+    0x246a017: pop    rbx
+    0x246a018: ret
+    */
+    ::xp2::unimplemented(0x246a000);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2344160
+const char * AddReligiousBeliefYield::GetTypeName() {
+    /* XP2 assembly
+    0x2344160: lea    rax,[rip+0xb52fe8]        # 2e9714f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1a1f>
+    0x2344167: ret
+    */
+    ::xp2::unimplemented(0x2344160);
+}
+
+// XP2 pending 0x2344170
+void AddReligiousBeliefYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2344170: ret
+    */
+    ::xp2::unimplemented(0x2344170);
+}
+
+// XP2 pending 0x2430ef0
+void AddReligiousBeliefYield::Destruct() {
+    /* XP2 assembly
+    0x2430ef0: push   rbx
+    0x2430ef1: mov    rbx,rdi
+    0x2430ef4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2430ef9: mov    rdi,rbx
+    0x2430efc: pop    rbx
+    0x2430efd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2430ef0);
+}
+
+// XP2 pending 0x246aab0
+void AddReligiousBeliefYield::Construct() {
+    /* XP2 assembly
+    0x246aab0: push   rbx
+    0x246aab1: mov    rbx,rdi
+    0x246aab4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x246aab9: mov    rax,QWORD PTR [rip+0x16aa918]        # 3b153d8 <vtable for GameEffects::Effects::AddReligiousBeliefYield+0xdb720>
+    0x246aac0: add    rax,0x10
+    0x246aac4: mov    QWORD PTR [rbx],rax
+    0x246aac7: pop    rbx
+    0x246aac8: ret
+    */
+    ::xp2::unimplemented(0x246aab0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2344390
+const char * AddReligiousBuilding::GetTypeName() {
+    /* XP2 assembly
+    0x2344390: lea    rax,[rip+0xacd817]        # 2e11bae <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xfe>
+    0x2344397: ret
+    */
+    ::xp2::unimplemented(0x2344390);
+}
+
+// XP2 pending 0x23443a0
+void AddReligiousBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23443a0: ret
+    */
+    ::xp2::unimplemented(0x23443a0);
+}
+
+// XP2 pending 0x2430f10
+void AddReligiousBuilding::Destruct() {
+    /* XP2 assembly
+    0x2430f10: push   rbx
+    0x2430f11: mov    rbx,rdi
+    0x2430f14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2430f19: mov    rdi,rbx
+    0x2430f1c: pop    rbx
+    0x2430f1d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2430f10);
+}
+
+// XP2 pending 0x246b010
+void AddReligiousBuilding::Construct() {
+    /* XP2 assembly
+    0x246b010: push   rbx
+    0x246b011: mov    rbx,rdi
+    0x246b014: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
+    0x246b019: mov    rax,QWORD PTR [rip+0x16a37e8]        # 3b0e808 <vtable for GameEffects::Effects::AddReligiousBuilding+0xd4ab0>
+    0x246b020: add    rax,0x10
+    0x246b024: mov    QWORD PTR [rbx],rax
+    0x246b027: pop    rbx
+    0x246b028: ret
+    */
+    ::xp2::unimplemented(0x246b010);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2344490
+const char * AddReligiousBuildingMultiplier::GetTypeName() {
+    /* XP2 assembly
+    0x2344490: lea    rax,[rip+0xacd735]        # 2e11bcc <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x11c>
+    0x2344497: ret
+    */
+    ::xp2::unimplemented(0x2344490);
+}
+
+// XP2 pending 0x23444a0
+void AddReligiousBuildingMultiplier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23444a0: ret
+    */
+    ::xp2::unimplemented(0x23444a0);
+}
+
+// XP2 pending 0x2430f30
+void AddReligiousBuildingMultiplier::Destruct() {
+    /* XP2 assembly
+    0x2430f30: push   rbx
+    0x2430f31: mov    rbx,rdi
+    0x2430f34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2430f39: mov    rdi,rbx
+    0x2430f3c: pop    rbx
+    0x2430f3d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2430f30);
+}
+
+// XP2 pending 0x246b590
+void AddReligiousBuildingMultiplier::Construct() {
+    /* XP2 assembly
+    0x246b590: push   rbx
+    0x246b591: mov    rbx,rdi
+    0x246b594: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x246b599: mov    rax,QWORD PTR [rip+0x169d790]        # 3b08d30 <vtable for GameEffects::Effects::AddReligiousBuildingMultiplier+0xcef18>
+    0x246b5a0: add    rax,0x10
+    0x246b5a4: mov    QWORD PTR [rbx],rax
+    0x246b5a7: pop    rbx
+    0x246b5a8: ret
+    */
+    ::xp2::unimplemented(0x246b590);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23445f0
+const char * AddReligiousUnit::GetTypeName() {
+    /* XP2 assembly
+    0x23445f0: lea    rax,[rip+0xacd5fe]        # 2e11bf5 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x145>
+    0x23445f7: ret
+    */
+    ::xp2::unimplemented(0x23445f0);
+}
+
+// XP2 pending 0x2344600
+void AddReligiousUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2344600: ret
+    */
+    ::xp2::unimplemented(0x2344600);
+}
+
+// XP2 pending 0x2430f50
+void AddReligiousUnit::Destruct() {
+    /* XP2 assembly
+    0x2430f50: push   rbx
+    0x2430f51: mov    rbx,rdi
+    0x2430f54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2430f59: mov    rdi,rbx
+    0x2430f5c: pop    rbx
+    0x2430f5d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2430f50);
+}
+
+// XP2 pending 0x246baf0
+void AddReligiousUnit::Construct() {
+    /* XP2 assembly
+    0x246baf0: push   rbx
+    0x246baf1: mov    rbx,rdi
+    0x246baf4: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
+    0x246baf9: mov    rax,QWORD PTR [rip+0x16a2610]        # 3b0e110 <vtable for GameEffects::Effects::AddReligiousUnit+0xd4258>
+    0x246bb00: add    rax,0x10
+    0x246bb04: mov    QWORD PTR [rbx],rax
+    0x246bb07: pop    rbx
+    0x246bb08: ret
+    */
+    ::xp2::unimplemented(0x246baf0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23455b0
+const char * AdjustBuildingSpreadCharges::GetTypeName() {
+    /* XP2 assembly
+    0x23455b0: lea    rax,[rip+0xb51ca3]        # 2e9725a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1b2a>
+    0x23455b7: ret
+    */
+    ::xp2::unimplemented(0x23455b0);
+}
+
+// XP2 pending 0x23455c0
+void AdjustBuildingSpreadCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23455c0: ret
+    */
+    ::xp2::unimplemented(0x23455c0);
+}
+
+// XP2 pending 0x24310c0
+void AdjustBuildingSpreadCharges::Destruct() {
+    /* XP2 assembly
+    0x24310c0: push   rbx
+    0x24310c1: mov    rbx,rdi
+    0x24310c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24310c9: mov    rdi,rbx
+    0x24310cc: pop    rbx
+    0x24310cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24310c0);
+}
+
+// XP2 pending 0x246f180
+void AdjustBuildingSpreadCharges::Construct() {
+    /* XP2 assembly
+    0x246f180: push   rbx
+    0x246f181: mov    rbx,rdi
+    0x246f184: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x246f189: mov    rax,QWORD PTR [rip+0x1699050]        # 3b081e0 <vtable for GameEffects::Effects::AdjustBuildingSpreadCharges+0xcdce8>
+    0x246f190: add    rax,0x10
+    0x246f194: mov    QWORD PTR [rbx],rax
+    0x246f197: pop    rbx
+    0x246f198: ret
+    */
+    ::xp2::unimplemented(0x246f180);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2347980
+const char * AdjustCityReligionExtraPromotions::GetTypeName() {
+    /* XP2 assembly
+    0x2347980: lea    rax,[rip+0xb4fb14]        # 2e9749b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1d6b>
+    0x2347987: ret
+    */
+    ::xp2::unimplemented(0x2347980);
+}
+
+// XP2 pending 0x2347990
+void AdjustCityReligionExtraPromotions::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2347990: ret
+    */
+    ::xp2::unimplemented(0x2347990);
+}
+
+// XP2 pending 0x2431460
+void AdjustCityReligionExtraPromotions::Destruct() {
+    /* XP2 assembly
+    0x2431460: push   rbx
+    0x2431461: mov    rbx,rdi
+    0x2431464: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431469: mov    rdi,rbx
+    0x243146c: pop    rbx
+    0x243146d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431460);
+}
+
+// XP2 pending 0x2477f30
+void AdjustCityReligionExtraPromotions::Construct() {
+    /* XP2 assembly
+    0x2477f30: push   rbx
+    0x2477f31: mov    rbx,rdi
+    0x2477f34: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x2477f39: mov    rax,QWORD PTR [rip+0x16a6e80]        # 3b1edc0 <vtable for GameEffects::Effects::AdjustCityReligionExtraPromotions+0xe3868>
+    0x2477f40: add    rax,0x10
+    0x2477f44: mov    QWORD PTR [rbx],rax
+    0x2477f47: pop    rbx
+    0x2477f48: ret
+    */
+    ::xp2::unimplemented(0x2477f30);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23a3630
+const char * AdjustCityReligionIgnorePressure::GetTypeName() {
+    /* XP2 assembly
+    0x23a3630: lea    rax,[rip+0xafa93b]        # 2e9df72 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8842>
+    0x23a3637: ret
+    */
+    ::xp2::unimplemented(0x23a3630);
+}
+
+// XP2 pending 0x23a3640
+void AdjustCityReligionIgnorePressure::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a3640: ret
+    */
+    ::xp2::unimplemented(0x23a3640);
+}
+
+// XP2 pending 0x2435bb0
+void AdjustCityReligionIgnorePressure::Destruct() {
+    /* XP2 assembly
+    0x2435bb0: push   rbx
+    0x2435bb1: mov    rbx,rdi
+    0x2435bb4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435bb9: mov    rdi,rbx
+    0x2435bbc: pop    rbx
+    0x2435bbd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435bb0);
+}
+
+// XP2 pending 0x257c830
+void AdjustCityReligionIgnorePressure::Construct() {
+    /* XP2 assembly
+    0x257c830: push   rbx
+    0x257c831: mov    rbx,rdi
+    0x257c834: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x257c839: mov    rax,QWORD PTR [rip+0x159dcd8]        # 3b1a518 <vtable for GameEffects::Effects::AdjustCityReligionIgnorePressure+0xc9680>
+    0x257c840: add    rax,0x10
+    0x257c844: mov    QWORD PTR [rbx],rax
+    0x257c847: pop    rbx
+    0x257c848: ret
+    */
+    ::xp2::unimplemented(0x257c830);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23a3700
+const char * AdjustCityReligionPressure::GetTypeName() {
+    /* XP2 assembly
+    0x23a3700: lea    rax,[rip+0xa6e985]        # 2e1208c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x5dc>
+    0x23a3707: ret
+    */
+    ::xp2::unimplemented(0x23a3700);
+}
+
+// XP2 pending 0x23a3710
+void AdjustCityReligionPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a3710: ret
+    */
+    ::xp2::unimplemented(0x23a3710);
+}
+
+// XP2 pending 0x2435bd0
+void AdjustCityReligionPressure::Destruct() {
+    /* XP2 assembly
+    0x2435bd0: push   rbx
+    0x2435bd1: mov    rbx,rdi
+    0x2435bd4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435bd9: mov    rdi,rbx
+    0x2435bdc: pop    rbx
+    0x2435bdd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435bd0);
+}
+
+// XP2 pending 0x257cd90
+void AdjustCityReligionPressure::Construct() {
+    /* XP2 assembly
+    0x257cd90: push   rbx
+    0x257cd91: mov    rbx,rdi
+    0x257cd94: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x257cd99: mov    rax,QWORD PTR [rip+0x1591040]        # 3b0dde0 <vtable for GameEffects::Effects::AdjustCityReligionPressure+0xbcea8>
+    0x257cda0: add    rax,0x10
+    0x257cda4: mov    QWORD PTR [rbx],rax
+    0x257cda7: pop    rbx
+    0x257cda8: ret
+    */
+    ::xp2::unimplemented(0x257cd90);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x234bf70
+const char * AdjustFaithPeacefulReligionFounders::GetTypeName() {
+    /* XP2 assembly
+    0x234bf70: lea    rax,[rip+0xb4bbce]        # 2e97b45 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2415>
+    0x234bf77: ret
+    */
+    ::xp2::unimplemented(0x234bf70);
+}
+
+// XP2 pending 0x234bf80
+void AdjustFaithPeacefulReligionFounders::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234bf80: ret
+    */
+    ::xp2::unimplemented(0x234bf80);
+}
+
+// XP2 pending 0x2431bf0
+void AdjustFaithPeacefulReligionFounders::Destruct() {
+    /* XP2 assembly
+    0x2431bf0: push   rbx
+    0x2431bf1: mov    rbx,rdi
+    0x2431bf4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431bf9: mov    rdi,rbx
+    0x2431bfc: pop    rbx
+    0x2431bfd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431bf0);
+}
+
+// XP2 pending 0x2488f80
+void AdjustFaithPeacefulReligionFounders::Construct() {
+    /* XP2 assembly
+    0x2488f80: push   rbx
+    0x2488f81: mov    rbx,rdi
+    0x2488f84: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2488f89: mov    rax,QWORD PTR [rip+0x16879d0]        # 3b10960 <vtable for GameEffects::Effects::AdjustFaithPeacefulReligionFounders+0xd34d8>
+    0x2488f90: add    rax,0x10
+    0x2488f94: mov    QWORD PTR [rbx],rax
+    0x2488f97: pop    rbx
+    0x2488f98: ret
+    */
+    ::xp2::unimplemented(0x2488f80);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x234c9b0
+const char * AdjustGainsAllFollowerBeliefs::GetTypeName() {
+    /* XP2 assembly
+    0x234c9b0: lea    rax,[rip+0xb4b30c]        # 2e97cc3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2593>
+    0x234c9b7: ret
+    */
+    ::xp2::unimplemented(0x234c9b0);
+}
+
+// XP2 pending 0x234c9c0
+void AdjustGainsAllFollowerBeliefs::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234c9c0: ret
+    */
+    ::xp2::unimplemented(0x234c9c0);
+}
+
+// XP2 pending 0x2431d40
+void AdjustGainsAllFollowerBeliefs::Destruct() {
+    /* XP2 assembly
+    0x2431d40: push   rbx
+    0x2431d41: mov    rbx,rdi
+    0x2431d44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431d49: mov    rdi,rbx
+    0x2431d4c: pop    rbx
+    0x2431d4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431d40);
+}
+
+// XP2 pending 0x248c540
+void AdjustGainsAllFollowerBeliefs::Construct() {
+    /* XP2 assembly
+    0x248c540: push   rbx
+    0x248c541: mov    rbx,rdi
+    0x248c544: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x248c549: mov    rax,QWORD PTR [rip+0x1686bf0]        # 3b13140 <vtable for GameEffects::Effects::AdjustGainsAllFollowerBeliefs+0xd5678>
+    0x248c550: add    rax,0x10
+    0x248c554: mov    QWORD PTR [rbx],rax
+    0x248c557: pop    rbx
+    0x248c558: ret
+    */
+    ::xp2::unimplemented(0x248c540);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x234caa0
+const char * AdjustGainsFounderBeliefMajorityReligion::GetTypeName() {
+    /* XP2 assembly
+    0x234caa0: lea    rax,[rip+0xb4b245]        # 2e97cec <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x25bc>
+    0x234caa7: ret
+    */
+    ::xp2::unimplemented(0x234caa0);
+}
+
+// XP2 pending 0x234cab0
+void AdjustGainsFounderBeliefMajorityReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234cab0: ret
+    */
+    ::xp2::unimplemented(0x234cab0);
+}
+
+// XP2 pending 0x2431d60
+void AdjustGainsFounderBeliefMajorityReligion::Destruct() {
+    /* XP2 assembly
+    0x2431d60: push   rbx
+    0x2431d61: mov    rbx,rdi
+    0x2431d64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431d69: mov    rdi,rbx
+    0x2431d6c: pop    rbx
+    0x2431d6d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431d60);
+}
+
+// XP2 pending 0x248caa0
+void AdjustGainsFounderBeliefMajorityReligion::Construct() {
+    /* XP2 assembly
+    0x248caa0: push   rbx
+    0x248caa1: mov    rbx,rdi
+    0x248caa4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x248caa9: mov    rax,QWORD PTR [rip+0x168b5f8]        # 3b180a8 <vtable for GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion+0xda540>
+    0x248cab0: add    rax,0x10
+    0x248cab4: mov    QWORD PTR [rbx],rax
+    0x248cab7: pop    rbx
+    0x248cab8: ret
+    */
+    ::xp2::unimplemented(0x248caa0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x234e690
+const char * AdjustPlayerFaithFromDispersal::GetTypeName() {
+    /* XP2 assembly
+    0x234e690: lea    rax,[rip+0xac42e0]        # 2e12977 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xec7>
+    0x234e697: ret
+    */
+    ::xp2::unimplemented(0x234e690);
+}
+
+// XP2 pending 0x234e6a0
+void AdjustPlayerFaithFromDispersal::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234e6a0: ret
+    */
+    ::xp2::unimplemented(0x234e6a0);
+}
+
+// XP2 pending 0x2432060
+void AdjustPlayerFaithFromDispersal::Destruct() {
+    /* XP2 assembly
+    0x2432060: push   rbx
+    0x2432061: mov    rbx,rdi
+    0x2432064: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432069: mov    rdi,rbx
+    0x243206c: pop    rbx
+    0x243206d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432060);
+}
+
+// XP2 pending 0x2494c40
+void AdjustPlayerFaithFromDispersal::Construct() {
+    /* XP2 assembly
+    0x2494c40: push   rbx
+    0x2494c41: mov    rbx,rdi
+    0x2494c44: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2494c49: mov    rax,QWORD PTR [rip+0x167d8f8]        # 3b12548 <vtable for GameEffects::Effects::AdjustPlayerFaithFromDispersal+0xd3ad0>
+    0x2494c50: add    rax,0x10
+    0x2494c54: mov    QWORD PTR [rbx],rax
+    0x2494c57: pop    rbx
+    0x2494c58: ret
+    */
+    ::xp2::unimplemented(0x2494c40);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23d57a0
+const char * AdjustPlayerTradeRouteReligiousPressure::GetTypeName() {
+    /* XP2 assembly
+    0x23d57a0: lea    rax,[rip+0xacde4b]        # 2ea35f2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdec2>
+    0x23d57a7: ret
+    */
+    ::xp2::unimplemented(0x23d57a0);
+}
+
+// XP2 pending 0x23d57b0
+void AdjustPlayerTradeRouteReligiousPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d57b0: ret
+    */
+    ::xp2::unimplemented(0x23d57b0);
+}
+
+// XP2 pending 0x2438120
+void AdjustPlayerTradeRouteReligiousPressure::Destruct() {
+    /* XP2 assembly
+    0x2438120: push   rbx
+    0x2438121: mov    rbx,rdi
+    0x2438124: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2438129: mov    rdi,rbx
+    0x243812c: pop    rbx
+    0x243812d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2438120);
+}
+
+// XP2 pending 0x2607720
+void AdjustPlayerTradeRouteReligiousPressure::Construct() {
+    /* XP2 assembly
+    0x2607720: push   rbx
+    0x2607721: mov    rbx,rdi
+    0x2607724: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2607729: mov    rax,QWORD PTR [rip+0x1517848]        # 3b1ef78 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure+0xc2f30>
+    0x2607730: add    rax,0x10
+    0x2607734: mov    QWORD PTR [rbx],rax
+    0x2607737: pop    rbx
+    0x2607738: ret
+    */
+    ::xp2::unimplemented(0x2607720);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23536a0
+const char * AdjustReligionAwardsEnvoy::GetTypeName() {
+    /* XP2 assembly
+    0x23536a0: lea    rax,[rip+0xb450ce]        # 2e98775 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3045>
+    0x23536a7: ret
+    */
+    ::xp2::unimplemented(0x23536a0);
+}
+
+// XP2 pending 0x23536b0
+void AdjustReligionAwardsEnvoy::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23536b0: ret
+    */
+    ::xp2::unimplemented(0x23536b0);
+}
+
+// XP2 pending 0x2432880
+void AdjustReligionAwardsEnvoy::Destruct() {
+    /* XP2 assembly
+    0x2432880: push   rbx
+    0x2432881: mov    rbx,rdi
+    0x2432884: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432889: mov    rdi,rbx
+    0x243288c: pop    rbx
+    0x243288d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432880);
+}
+
+// XP2 pending 0x24a8980
+void AdjustReligionAwardsEnvoy::Construct() {
+    /* XP2 assembly
+    0x24a8980: push   rbx
+    0x24a8981: mov    rbx,rdi
+    0x24a8984: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
+    0x24a8989: mov    rax,QWORD PTR [rip+0x1667230]        # 3b0fbc0 <vtable for GameEffects::Effects::AdjustReligionAwardsEnvoy+0xcedd8>
+    0x24a8990: add    rax,0x10
+    0x24a8994: mov    QWORD PTR [rbx],rax
+    0x24a8997: pop    rbx
+    0x24a8998: ret
+    */
+    ::xp2::unimplemented(0x24a8980);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23a8610
+const char * AdjustReligionAwardsEnvoyReligiousPressure::GetTypeName() {
+    /* XP2 assembly
+    0x23a8610: lea    rax,[rip+0xaf6716]        # 2e9ed2d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x95fd>
+    0x23a8617: ret
+    */
+    ::xp2::unimplemented(0x23a8610);
+}
+
+// XP2 pending 0x23a8620
+void AdjustReligionAwardsEnvoyReligiousPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a8620: ret
+    */
+    ::xp2::unimplemented(0x23a8620);
+}
+
+// XP2 pending 0x24363f0
+void AdjustReligionAwardsEnvoyReligiousPressure::Destruct() {
+    /* XP2 assembly
+    0x24363f0: push   rbx
+    0x24363f1: mov    rbx,rdi
+    0x24363f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24363f9: mov    rdi,rbx
+    0x24363fc: pop    rbx
+    0x24363fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24363f0);
+}
+
+// XP2 pending 0x2591cb0
+void AdjustReligionAwardsEnvoyReligiousPressure::Construct() {
+    /* XP2 assembly
+    0x2591cb0: push   rbx
+    0x2591cb1: mov    rbx,rdi
+    0x2591cb4: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
+    0x2591cb9: mov    rax,QWORD PTR [rip+0x15892d8]        # 3b1af98 <vtable for GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure+0xc79a0>
+    0x2591cc0: add    rax,0x10
+    0x2591cc4: mov    QWORD PTR [rbx],rax
+    0x2591cc7: pop    rbx
+    0x2591cc8: ret
+    */
+    ::xp2::unimplemented(0x2591cb0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23537a0
+const char * AdjustReligionBuildingDiscount::GetTypeName() {
+    /* XP2 assembly
+    0x23537a0: lea    rax,[rip+0xb44ff2]        # 2e98799 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3069>
+    0x23537a7: ret
+    */
+    ::xp2::unimplemented(0x23537a0);
+}
+
+// XP2 pending 0x23537b0
+void AdjustReligionBuildingDiscount::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23537b0: ret
+    */
+    ::xp2::unimplemented(0x23537b0);
+}
+
+// XP2 pending 0x24328a0
+void AdjustReligionBuildingDiscount::Destruct() {
+    /* XP2 assembly
+    0x24328a0: push   rbx
+    0x24328a1: mov    rbx,rdi
+    0x24328a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24328a9: mov    rdi,rbx
+    0x24328ac: pop    rbx
+    0x24328ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24328a0);
+}
+
+// XP2 pending 0x24a8ee0
+void AdjustReligionBuildingDiscount::Construct() {
+    /* XP2 assembly
+    0x24a8ee0: push   rbx
+    0x24a8ee1: mov    rbx,rdi
+    0x24a8ee4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24a8ee9: mov    rax,QWORD PTR [rip+0x166d368]        # 3b16258 <vtable for GameEffects::Effects::AdjustReligionBuildingDiscount+0xd53d0>
+    0x24a8ef0: add    rax,0x10
+    0x24a8ef4: mov    QWORD PTR [rbx],rax
+    0x24a8ef7: pop    rbx
+    0x24a8ef8: ret
+    */
+    ::xp2::unimplemented(0x24a8ee0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2353880
+const char * AdjustReligionEnableAutoSpread::GetTypeName() {
+    /* XP2 assembly
+    0x2353880: lea    rax,[rip+0xb44f3b]        # 2e987c2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3092>
+    0x2353887: ret
+    */
+    ::xp2::unimplemented(0x2353880);
+}
+
+// XP2 pending 0x2353890
+void AdjustReligionEnableAutoSpread::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2353890: ret
+    */
+    ::xp2::unimplemented(0x2353890);
+}
+
+// XP2 pending 0x24328c0
+void AdjustReligionEnableAutoSpread::Destruct() {
+    /* XP2 assembly
+    0x24328c0: push   rbx
+    0x24328c1: mov    rbx,rdi
+    0x24328c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24328c9: mov    rdi,rbx
+    0x24328cc: pop    rbx
+    0x24328cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24328c0);
+}
+
+// XP2 pending 0x24a9440
+void AdjustReligionEnableAutoSpread::Construct() {
+    /* XP2 assembly
+    0x24a9440: push   rbx
+    0x24a9441: mov    rbx,rdi
+    0x24a9444: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
+    0x24a9449: mov    rax,QWORD PTR [rip+0x1671450]        # 3b1a8a0 <vtable for GameEffects::Effects::AdjustReligionEnableAutoSpread+0xd9978>
+    0x24a9450: add    rax,0x10
+    0x24a9454: mov    QWORD PTR [rbx],rax
+    0x24a9457: pop    rbx
+    0x24a9458: ret
+    */
+    ::xp2::unimplemented(0x24a9440);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2353ab0
+const char * AdjustReligiousSpreadDistance::GetTypeName() {
+    /* XP2 assembly
+    0x2353ab0: lea    rax,[rip+0xb44d63]        # 2e9881a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x30ea>
+    0x2353ab7: ret
+    */
+    ::xp2::unimplemented(0x2353ab0);
+}
+
+// XP2 pending 0x2353ac0
+void AdjustReligiousSpreadDistance::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2353ac0: ret
+    */
+    ::xp2::unimplemented(0x2353ac0);
+}
+
+// XP2 pending 0x2432900
+void AdjustReligiousSpreadDistance::Destruct() {
+    /* XP2 assembly
+    0x2432900: push   rbx
+    0x2432901: mov    rbx,rdi
+    0x2432904: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432909: mov    rdi,rbx
+    0x243290c: pop    rbx
+    0x243290d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432900);
+}
+
+// XP2 pending 0x24a9f00
+void AdjustReligiousSpreadDistance::Construct() {
+    /* XP2 assembly
+    0x24a9f00: push   rbx
+    0x24a9f01: mov    rbx,rdi
+    0x24a9f04: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
+    0x24a9f09: mov    rax,QWORD PTR [rip+0x165e7c0]        # 3b086d0 <vtable for GameEffects::Effects::AdjustReligiousSpreadDistance+0xc7668>
+    0x24a9f10: add    rax,0x10
+    0x24a9f14: mov    QWORD PTR [rbx],rax
+    0x24a9f17: pop    rbx
+    0x24a9f18: ret
+    */
+    ::xp2::unimplemented(0x24a9f00);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2353be0
+const char * AdjustReligiousSpreadStrength::GetTypeName() {
+    /* XP2 assembly
+    0x2353be0: lea    rax,[rip+0xb44c6a]        # 2e98851 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3121>
+    0x2353be7: ret
+    */
+    ::xp2::unimplemented(0x2353be0);
+}
+
+// XP2 pending 0x2353bf0
+void AdjustReligiousSpreadStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2353bf0: ret
+    */
+    ::xp2::unimplemented(0x2353bf0);
+}
+
+// XP2 pending 0x2432920
+void AdjustReligiousSpreadStrength::Destruct() {
+    /* XP2 assembly
+    0x2432920: push   rbx
+    0x2432921: mov    rbx,rdi
+    0x2432924: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432929: mov    rdi,rbx
+    0x243292c: pop    rbx
+    0x243292d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432920);
+}
+
+// XP2 pending 0x24aa460
+void AdjustReligiousSpreadStrength::Construct() {
+    /* XP2 assembly
+    0x24aa460: push   rbx
+    0x24aa461: mov    rbx,rdi
+    0x24aa464: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
+    0x24aa469: mov    rax,QWORD PTR [rip+0x1676910]        # 3b20d80 <vtable for GameEffects::Effects::AdjustReligiousSpreadStrength+0xdfc78>
+    0x24aa470: add    rax,0x10
+    0x24aa474: mov    QWORD PTR [rbx],rax
+    0x24aa477: pop    rbx
+    0x24aa478: ret
+    */
+    ::xp2::unimplemented(0x24aa460);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2356ef0
+const char * AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeName() {
+    /* XP2 assembly
+    0x2356ef0: lea    rax,[rip+0xb41d35]        # 2e98c2c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x34fc>
+    0x2356ef7: ret
+    */
+    ::xp2::unimplemented(0x2356ef0);
+}
+
+// XP2 pending 0x2356f00
+void AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2356f00: ret
+    */
+    ::xp2::unimplemented(0x2356f00);
+}
+
+// XP2 pending 0x2432e20
+void AdjustUnitEnableWallAttackWholeGameSameReligion::Destruct() {
+    /* XP2 assembly
+    0x2432e20: push   rbx
+    0x2432e21: mov    rbx,rdi
+    0x2432e24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432e29: mov    rdi,rbx
+    0x2432e2c: pop    rbx
+    0x2432e2d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432e20);
+}
+
+// XP2 pending 0x24b5cb0
+void AdjustUnitEnableWallAttackWholeGameSameReligion::Construct() {
+    /* XP2 assembly
+    0x24b5cb0: push   rbx
+    0x24b5cb1: mov    rbx,rdi
+    0x24b5cb4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24b5cb9: mov    rax,QWORD PTR [rip+0x165b098]        # 3b10d58 <vtable for GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligion+0xce720>
+    0x24b5cc0: add    rax,0x10
+    0x24b5cc4: mov    QWORD PTR [rbx],rax
+    0x24b5cc7: pop    rbx
+    0x24b5cc8: ret
+    */
+    ::xp2::unimplemented(0x24b5cb0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2356f70
+const char * AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeName() {
+    /* XP2 assembly
+    0x2356f70: lea    rax,[rip+0xb41cf4]        # 2e98c6b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x353b>
+    0x2356f77: ret
+    */
+    ::xp2::unimplemented(0x2356f70);
+}
+
+// XP2 pending 0x2356f80
+void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2356f80: ret
+    */
+    ::xp2::unimplemented(0x2356f80);
+}
+
+// XP2 pending 0x2432e40
+void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Destruct() {
+    /* XP2 assembly
+    0x2432e40: push   rbx
+    0x2432e41: mov    rbx,rdi
+    0x2432e44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432e49: mov    rdi,rbx
+    0x2432e4c: pop    rbx
+    0x2432e4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432e40);
+}
+
+// XP2 pending 0x24b6210
+void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Construct() {
+    /* XP2 assembly
+    0x24b6210: push   rbx
+    0x24b6211: mov    rbx,rdi
+    0x24b6214: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24b6219: mov    rax,QWORD PTR [rip+0x164fed0]        # 3b060f0 <vtable for GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass+0xc3a18>
+    0x24b6220: add    rax,0x10
+    0x24b6224: mov    QWORD PTR [rbx],rax
+    0x24b6227: pop    rbx
+    0x24b6228: ret
+    */
+    ::xp2::unimplemented(0x24b6210);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23572f0
+const char * AdjustUnitEvictPercent::GetTypeName() {
+    /* XP2 assembly
+    0x23572f0: lea    rax,[rip+0xb41a4b]        # 2e98d42 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3612>
+    0x23572f7: ret
+    */
+    ::xp2::unimplemented(0x23572f0);
+}
+
+// XP2 pending 0x2357300
+void AdjustUnitEvictPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2357300: ret
+    */
+    ::xp2::unimplemented(0x2357300);
+}
+
+// XP2 pending 0x2432ec0
+// XP2 pending 0x2432ef0
+void AdjustUnitEvictPercent::Destruct() {
+    /* XP2 assembly
+    0x2432ec0: push   rbx
+    0x2432ec1: mov    rbx,rdi
+    0x2432ec4: mov    rax,QWORD PTR [rip+0x16de80d]        # 3b116d8 <vtable for GameEffects::Effects::AdjustUnitEvictPercent+0xced80>
+    0x2432ecb: add    rax,0x10
+    0x2432ecf: mov    QWORD PTR [rbx],rax
+    0x2432ed2: lea    rdi,[rbx+0x10]
+    0x2432ed6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2432edb: mov    rdi,rbx
+    0x2432ede: pop    rbx
+    0x2432edf: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2432ef0: push   rbx
+    0x2432ef1: mov    rbx,rdi
+    0x2432ef4: call   1ee7280 <GameEffects::Effects::AdjustUnitEvictPercent::~AdjustUnitEvictPercent()@plt>
+    0x2432ef9: mov    rdi,rbx
+    0x2432efc: pop    rbx
+    0x2432efd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432ec0);
+}
+
+// XP2 pending 0x24b7790
+void AdjustUnitEvictPercent::Construct() {
+    /* XP2 assembly
+    0x24b7790: push   rbx
+    0x24b7791: mov    rbx,rdi
+    0x24b7794: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24b7799: mov    rax,QWORD PTR [rip+0x1659f38]        # 3b116d8 <vtable for GameEffects::Effects::AdjustUnitEvictPercent+0xced80>
+    0x24b77a0: add    rax,0x10
+    0x24b77a4: mov    QWORD PTR [rbx],rax
+    0x24b77a7: xorps  xmm0,xmm0
+    0x24b77aa: movups XMMWORD PTR [rbx+0x10],xmm0
+    0x24b77ae: pop    rbx
+    0x24b77af: ret
+    */
+    ::xp2::unimplemented(0x24b7790);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23a9430
+const char * AdjustUnitFaithOnDistrictPlunder::GetTypeName() {
+    /* XP2 assembly
+    0x23a9430: lea    rax,[rip+0xaf5a2f]        # 2e9ee66 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9736>
+    0x23a9437: ret
+    */
+    ::xp2::unimplemented(0x23a9430);
+}
+
+// XP2 pending 0x23a9440
+void AdjustUnitFaithOnDistrictPlunder::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a9440: ret
+    */
+    ::xp2::unimplemented(0x23a9440);
+}
+
+// XP2 pending 0x2436540
+void AdjustUnitFaithOnDistrictPlunder::Destruct() {
+    /* XP2 assembly
+    0x2436540: push   rbx
+    0x2436541: mov    rbx,rdi
+    0x2436544: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2436549: mov    rdi,rbx
+    0x243654c: pop    rbx
+    0x243654d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436540);
+}
+
+// XP2 pending 0x2594de0
+void AdjustUnitFaithOnDistrictPlunder::Construct() {
+    /* XP2 assembly
+    0x2594de0: push   rbx
+    0x2594de1: mov    rbx,rdi
+    0x2594de4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x2594de9: mov    rax,QWORD PTR [rip+0x1574d98]        # 3b09b88 <vtable for GameEffects::Effects::AdjustUnitFaithOnDistrictPlunder+0xb5fe0>
+    0x2594df0: add    rax,0x10
+    0x2594df4: mov    QWORD PTR [rbx],rax
+    0x2594df7: pop    rbx
+    0x2594df8: ret
+    */
+    ::xp2::unimplemented(0x2594de0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23a9510
+const char * AdjustUnitFaithOnImprovementPlunder::GetTypeName() {
+    /* XP2 assembly
+    0x23a9510: lea    rax,[rip+0xaf597c]        # 2e9ee93 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9763>
+    0x23a9517: ret
+    */
+    ::xp2::unimplemented(0x23a9510);
+}
+
+// XP2 pending 0x23a9520
+void AdjustUnitFaithOnImprovementPlunder::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a9520: ret
+    */
+    ::xp2::unimplemented(0x23a9520);
+}
+
+// XP2 pending 0x2436560
+void AdjustUnitFaithOnImprovementPlunder::Destruct() {
+    /* XP2 assembly
+    0x2436560: push   rbx
+    0x2436561: mov    rbx,rdi
+    0x2436564: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2436569: mov    rdi,rbx
+    0x243656c: pop    rbx
+    0x243656d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436560);
+}
+
+// XP2 pending 0x2595340
+void AdjustUnitFaithOnImprovementPlunder::Construct() {
+    /* XP2 assembly
+    0x2595340: push   rbx
+    0x2595341: mov    rbx,rdi
+    0x2595344: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x2595349: mov    rax,QWORD PTR [rip+0x1573810]        # 3b08b60 <vtable for GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder+0xb4f18>
+    0x2595350: add    rax,0x10
+    0x2595354: mov    QWORD PTR [rbx],rax
+    0x2595357: pop    rbx
+    0x2595358: ret
+    */
+    ::xp2::unimplemented(0x2595340);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2357910
+const char * AdjustUnitForeignSpread::GetTypeName() {
+    /* XP2 assembly
+    0x2357910: lea    rax,[rip+0xb4151d]        # 2e98e34 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3704>
+    0x2357917: ret
+    */
+    ::xp2::unimplemented(0x2357910);
+}
+
+// XP2 pending 0x2357920
+void AdjustUnitForeignSpread::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2357920: ret
+    */
+    ::xp2::unimplemented(0x2357920);
+}
+
+// XP2 pending 0x2432fd0
+// XP2 pending 0x2433000
+void AdjustUnitForeignSpread::Destruct() {
+    /* XP2 assembly
+    0x2432fd0: push   rbx
+    0x2432fd1: mov    rbx,rdi
+    0x2432fd4: mov    rax,QWORD PTR [rip+0x16dcc5d]        # 3b0fc38 <vtable for GameEffects::Effects::AdjustUnitForeignSpread+0xcce80>
+    0x2432fdb: add    rax,0x10
+    0x2432fdf: mov    QWORD PTR [rbx],rax
+    0x2432fe2: lea    rdi,[rbx+0x10]
+    0x2432fe6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2432feb: mov    rdi,rbx
+    0x2432fee: pop    rbx
+    0x2432fef: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2433000: push   rbx
+    0x2433001: mov    rbx,rdi
+    0x2433004: call   1e07a50 <GameEffects::Effects::AdjustUnitForeignSpread::~AdjustUnitForeignSpread()@plt>
+    0x2433009: mov    rdi,rbx
+    0x243300c: pop    rbx
+    0x243300d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432fd0);
+}
+
+// XP2 pending 0x24b9d30
+void AdjustUnitForeignSpread::Construct() {
+    /* XP2 assembly
+    0x24b9d30: push   rbx
+    0x24b9d31: mov    rbx,rdi
+    0x24b9d34: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24b9d39: mov    rax,QWORD PTR [rip+0x1655ef8]        # 3b0fc38 <vtable for GameEffects::Effects::AdjustUnitForeignSpread+0xcce80>
+    0x24b9d40: add    rax,0x10
+    0x24b9d44: mov    QWORD PTR [rbx],rax
+    0x24b9d47: xorps  xmm0,xmm0
+    0x24b9d4a: movups XMMWORD PTR [rbx+0x10],xmm0
+    0x24b9d4e: pop    rbx
+    0x24b9d4f: ret
+    */
+    ::xp2::unimplemented(0x24b9d30);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2359310
+const char * AdjustUnitInitiationYield::GetTypeName() {
+    /* XP2 assembly
+    0x2359310: lea    rax,[rip+0xb3fe21]        # 2e99138 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3a08>
+    0x2359317: ret
+    */
+    ::xp2::unimplemented(0x2359310);
+}
+
+// XP2 pending 0x2359320
+void AdjustUnitInitiationYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2359320: ret
+    */
+    ::xp2::unimplemented(0x2359320);
+}
+
+// XP2 pending 0x2433240
+// XP2 pending 0x2433270
+void AdjustUnitInitiationYield::Destruct() {
+    /* XP2 assembly
+    0x2433240: push   rbx
+    0x2433241: mov    rbx,rdi
+    0x2433244: mov    rax,QWORD PTR [rip+0x16dc9ad]        # 3b0fbf8 <vtable for GameEffects::Effects::AdjustUnitInitiationYield+0xcc300>
+    0x243324b: add    rax,0x10
+    0x243324f: mov    QWORD PTR [rbx],rax
+    0x2433252: lea    rdi,[rbx+0x10]
+    0x2433256: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x243325b: mov    rdi,rbx
+    0x243325e: pop    rbx
+    0x243325f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2433270: push   rbx
+    0x2433271: mov    rbx,rdi
+    0x2433274: call   1e66ce0 <GameEffects::Effects::AdjustUnitInitiationYield::~AdjustUnitInitiationYield()@plt>
+    0x2433279: mov    rdi,rbx
+    0x243327c: pop    rbx
+    0x243327d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2433240);
+}
+
+// XP2 pending 0x24bfe00
+void AdjustUnitInitiationYield::Construct() {
+    /* XP2 assembly
+    0x24bfe00: push   rbx
+    0x24bfe01: mov    rbx,rdi
+    0x24bfe04: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24bfe09: mov    rax,QWORD PTR [rip+0x164fde8]        # 3b0fbf8 <vtable for GameEffects::Effects::AdjustUnitInitiationYield+0xcc300>
+    0x24bfe10: add    rax,0x10
+    0x24bfe14: mov    QWORD PTR [rbx],rax
+    0x24bfe17: xorps  xmm0,xmm0
+    0x24bfe1a: movups XMMWORD PTR [rbx+0x10],xmm0
+    0x24bfe1e: pop    rbx
+    0x24bfe1f: ret
+    */
+    ::xp2::unimplemented(0x24bfe00);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23d80f0
+const char * AdjustUnitInitiationYieldPopulation::GetTypeName() {
+    /* XP2 assembly
+    0x23d80f0: lea    rax,[rip+0xacbc92]        # 2ea3d89 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe659>
+    0x23d80f7: ret
+    */
+    ::xp2::unimplemented(0x23d80f0);
+}
+
+// XP2 pending 0x23d8100
+void AdjustUnitInitiationYieldPopulation::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d8100: ret
+    */
+    ::xp2::unimplemented(0x23d8100);
+}
+
+// XP2 pending 0x24385f0
+void AdjustUnitInitiationYieldPopulation::Destruct() {
+    /* XP2 assembly
+    0x24385f0: push   rbx
+    0x24385f1: mov    rbx,rdi
+    0x24385f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24385f9: mov    rdi,rbx
+    0x24385fc: pop    rbx
+    0x24385fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24385f0);
+}
+
+// XP2 pending 0x2613e00
+void AdjustUnitInitiationYieldPopulation::Construct() {
+    /* XP2 assembly
+    0x2613e00: push   rbx
+    0x2613e01: mov    rbx,rdi
+    0x2613e04: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x2613e09: mov    rax,QWORD PTR [rip+0x150a208]        # 3b1e018 <vtable for GameEffects::Effects::AdjustUnitInitiationYieldPopulation+0xc08b0>
+    0x2613e10: add    rax,0x10
+    0x2613e14: mov    QWORD PTR [rbx],rax
+    0x2613e17: pop    rbx
+    0x2613e18: ret
+    */
+    ::xp2::unimplemented(0x2613e00);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2359460
+const char * AdjustUnitLandVictorySpread::GetTypeName() {
+    /* XP2 assembly
+    0x2359460: lea    rax,[rip+0xb3fcf5]        # 2e9915c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3a2c>
+    0x2359467: ret
+    */
+    ::xp2::unimplemented(0x2359460);
+}
+
+// XP2 pending 0x2359470
+void AdjustUnitLandVictorySpread::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2359470: ret
+    */
+    ::xp2::unimplemented(0x2359470);
+}
+
+// XP2 pending 0x2433290
+void AdjustUnitLandVictorySpread::Destruct() {
+    /* XP2 assembly
+    0x2433290: push   rbx
+    0x2433291: mov    rbx,rdi
+    0x2433294: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2433299: mov    rdi,rbx
+    0x243329c: pop    rbx
+    0x243329d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2433290);
+}
+
+// XP2 pending 0x24c0360
+void AdjustUnitLandVictorySpread::Construct() {
+    /* XP2 assembly
+    0x24c0360: push   rbx
+    0x24c0361: mov    rbx,rdi
+    0x24c0364: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24c0369: mov    rax,QWORD PTR [rip+0x1649070]        # 3b093e0 <vtable for GameEffects::Effects::AdjustUnitLandVictorySpread+0xc5a48>
+    0x24c0370: add    rax,0x10
+    0x24c0374: mov    QWORD PTR [rbx],rax
+    0x24c0377: pop    rbx
+    0x24c0378: ret
+    */
+    ::xp2::unimplemented(0x24c0360);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2359c30
+const char * AdjustUnitNoForeignSpread::GetTypeName() {
+    /* XP2 assembly
+    0x2359c30: lea    rax,[rip+0xab9295]        # 2e12ecc <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x141c>
+    0x2359c37: ret
+    */
+    ::xp2::unimplemented(0x2359c30);
+}
+
+// XP2 pending 0x2359c40
+void AdjustUnitNoForeignSpread::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2359c40: ret
+    */
+    ::xp2::unimplemented(0x2359c40);
+}
+
+// XP2 pending 0x24333e0
+// XP2 pending 0x2433410
+void AdjustUnitNoForeignSpread::Destruct() {
+    /* XP2 assembly
+    0x24333e0: push   rbx
+    0x24333e1: mov    rbx,rdi
+    0x24333e4: mov    rax,QWORD PTR [rip+0x16df8fd]        # 3b12ce8 <vtable for GameEffects::Effects::AdjustUnitNoForeignSpread+0xcedb0>
+    0x24333eb: add    rax,0x10
+    0x24333ef: mov    QWORD PTR [rbx],rax
+    0x24333f2: lea    rdi,[rbx+0x10]
+    0x24333f6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x24333fb: mov    rdi,rbx
+    0x24333fe: pop    rbx
+    0x24333ff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2433410: push   rbx
+    0x2433411: mov    rbx,rdi
+    0x2433414: call   1f54860 <GameEffects::Effects::AdjustUnitNoForeignSpread::~AdjustUnitNoForeignSpread()@plt>
+    0x2433419: mov    rdi,rbx
+    0x243341c: pop    rbx
+    0x243341d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24333e0);
+}
+
+// XP2 pending 0x24c33c0
+void AdjustUnitNoForeignSpread::Construct() {
+    /* XP2 assembly
+    0x24c33c0: push   rbx
+    0x24c33c1: mov    rbx,rdi
+    0x24c33c4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24c33c9: mov    rax,QWORD PTR [rip+0x164f918]        # 3b12ce8 <vtable for GameEffects::Effects::AdjustUnitNoForeignSpread+0xcedb0>
+    0x24c33d0: add    rax,0x10
+    0x24c33d4: mov    QWORD PTR [rbx],rax
+    0x24c33d7: xorps  xmm0,xmm0
+    0x24c33da: movups XMMWORD PTR [rbx+0x10],xmm0
+    0x24c33de: pop    rbx
+    0x24c33df: ret
+    */
+    ::xp2::unimplemented(0x24c33c0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x235b560
+const char * AdjustUnitSpreadCharges::GetTypeName() {
+    /* XP2 assembly
+    0x235b560: lea    rax,[rip+0xb3df02]        # 2e99469 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3d39>
+    0x235b567: ret
+    */
+    ::xp2::unimplemented(0x235b560);
+}
+
+// XP2 pending 0x235b570
+void AdjustUnitSpreadCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x235b570: ret
+    */
+    ::xp2::unimplemented(0x235b570);
+}
+
+// XP2 pending 0x24336e0
+// XP2 pending 0x2433710
+void AdjustUnitSpreadCharges::Destruct() {
+    /* XP2 assembly
+    0x24336e0: push   rbx
+    0x24336e1: mov    rbx,rdi
+    0x24336e4: mov    rax,QWORD PTR [rip+0x16e0855]        # 3b13f40 <vtable for GameEffects::Effects::AdjustUnitSpreadCharges+0xcf4d8>
+    0x24336eb: add    rax,0x10
+    0x24336ef: mov    QWORD PTR [rbx],rax
+    0x24336f2: lea    rdi,[rbx+0x10]
+    0x24336f6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x24336fb: mov    rdi,rbx
+    0x24336fe: pop    rbx
+    0x24336ff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2433710: push   rbx
+    0x2433711: mov    rbx,rdi
+    0x2433714: call   1e87ab0 <GameEffects::Effects::AdjustUnitSpreadCharges::~AdjustUnitSpreadCharges()@plt>
+    0x2433719: mov    rdi,rbx
+    0x243371c: pop    rbx
+    0x243371d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24336e0);
+}
+
+// XP2 pending 0x24c95b0
+void AdjustUnitSpreadCharges::Construct() {
+    /* XP2 assembly
+    0x24c95b0: push   rbx
+    0x24c95b1: mov    rbx,rdi
+    0x24c95b4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24c95b9: mov    rax,QWORD PTR [rip+0x164a980]        # 3b13f40 <vtable for GameEffects::Effects::AdjustUnitSpreadCharges+0xcf4d8>
+    0x24c95c0: add    rax,0x10
+    0x24c95c4: mov    QWORD PTR [rbx],rax
+    0x24c95c7: xorps  xmm0,xmm0
+    0x24c95ca: movups XMMWORD PTR [rbx+0x10],xmm0
+    0x24c95ce: pop    rbx
+    0x24c95cf: ret
+    */
+    ::xp2::unimplemented(0x24c95b0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x235ced0
+const char * AdoptAllyFoundedReligions::GetTypeName() {
+    /* XP2 assembly
+    0x235ced0: lea    rax,[rip+0xb3c867]        # 2e9973e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x400e>
+    0x235ced7: ret
+    */
+    ::xp2::unimplemented(0x235ced0);
+}
+
+// XP2 pending 0x235cee0
+void AdoptAllyFoundedReligions::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x235cee0: ret
+    */
+    ::xp2::unimplemented(0x235cee0);
+}
+
+// XP2 pending 0x2433940
+void AdoptAllyFoundedReligions::Destruct() {
+    /* XP2 assembly
+    0x2433940: push   rbx
+    0x2433941: mov    rbx,rdi
+    0x2433944: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2433949: mov    rdi,rbx
+    0x243394c: pop    rbx
+    0x243394d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2433940);
+}
+
+// XP2 pending 0x24cebe0
+void AdoptAllyFoundedReligions::Construct() {
+    /* XP2 assembly
+    0x24cebe0: push   rbx
+    0x24cebe1: mov    rbx,rdi
+    0x24cebe4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24cebe9: mov    rax,QWORD PTR [rip+0x1644f90]        # 3b13b80 <vtable for GameEffects::Effects::AdoptAllyFoundedReligions+0xce718>
+    0x24cebf0: add    rax,0x10
+    0x24cebf4: mov    QWORD PTR [rbx],rax
+    0x24cebf7: pop    rbx
+    0x24cebf8: ret
+    */
+    ::xp2::unimplemented(0x24cebe0);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x236bb10
+const char * GrantPlayerFaithFromHarvest::GetTypeName() {
+    /* XP2 assembly
+    0x236bb10: lea    rax,[rip+0xaa7f20]        # 2e13a37 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1f87>
+    0x236bb17: ret
+    */
+    ::xp2::unimplemented(0x236bb10);
+}
+
+// XP2 pending 0x236bb20
+void GrantPlayerFaithFromHarvest::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x236bb20: ret
+    */
+    ::xp2::unimplemented(0x236bb20);
+}
+
+// XP2 pending 0x2434670
+void GrantPlayerFaithFromHarvest::Destruct() {
+    /* XP2 assembly
+    0x2434670: push   rbx
+    0x2434671: mov    rbx,rdi
+    0x2434674: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434679: mov    rdi,rbx
+    0x243467c: pop    rbx
+    0x243467d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434670);
+}
+
+// XP2 pending 0x24e9710
+void GrantPlayerFaithFromHarvest::Construct() {
+    /* XP2 assembly
+    0x24e9710: push   rbx
+    0x24e9711: mov    rbx,rdi
+    0x24e9714: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24e9719: mov    rax,QWORD PTR [rip+0x16331f8]        # 3b1c918 <vtable for GameEffects::Effects::GrantPlayerFaithFromHarvest+0xd3fd0>
+    0x24e9720: add    rax,0x10
+    0x24e9724: mov    QWORD PTR [rbx],rax
+    0x24e9727: pop    rbx
+    0x24e9728: ret
+    */
+    ::xp2::unimplemented(0x24e9710);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x236bbf0
+const char * GrantPlayerFaithFromRemoveFeature::GetTypeName() {
+    /* XP2 assembly
+    0x236bbf0: lea    rax,[rip+0xaa7e67]        # 2e13a5e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1fae>
+    0x236bbf7: ret
+    */
+    ::xp2::unimplemented(0x236bbf0);
+}
+
+// XP2 pending 0x236bc00
+void GrantPlayerFaithFromRemoveFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x236bc00: ret
+    */
+    ::xp2::unimplemented(0x236bc00);
+}
+
+// XP2 pending 0x2434690
+void GrantPlayerFaithFromRemoveFeature::Destruct() {
+    /* XP2 assembly
+    0x2434690: push   rbx
+    0x2434691: mov    rbx,rdi
+    0x2434694: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434699: mov    rdi,rbx
+    0x243469c: pop    rbx
+    0x243469d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434690);
+}
+
+// XP2 pending 0x24e9c70
+void GrantPlayerFaithFromRemoveFeature::Construct() {
+    /* XP2 assembly
+    0x24e9c70: push   rbx
+    0x24e9c71: mov    rbx,rdi
+    0x24e9c74: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24e9c79: mov    rax,QWORD PTR [rip+0x1623fb8]        # 3b0dc38 <vtable for GameEffects::Effects::GrantPlayerFaithFromRemoveFeature+0xc5250>
+    0x24e9c80: add    rax,0x10
+    0x24e9c84: mov    QWORD PTR [rbx],rax
+    0x24e9c87: pop    rbx
+    0x24e9c88: ret
+    */
+    ::xp2::unimplemented(0x24e9c70);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x236beb0
+const char * GrantPlayerReligiousPressureGreatPersonActivated::GetTypeName() {
+    /* XP2 assembly
+    0x236beb0: lea    rax,[rip+0xb2f195]        # 2e9b04c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x591c>
+    0x236beb7: ret
+    */
+    ::xp2::unimplemented(0x236beb0);
+}
+
+// XP2 pending 0x236bec0
+void GrantPlayerReligiousPressureGreatPersonActivated::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x236bec0: ret
+    */
+    ::xp2::unimplemented(0x236bec0);
+}
+
+// XP2 pending 0x24346f0
+void GrantPlayerReligiousPressureGreatPersonActivated::Destruct() {
+    /* XP2 assembly
+    0x24346f0: push   rbx
+    0x24346f1: mov    rbx,rdi
+    0x24346f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24346f9: mov    rdi,rbx
+    0x24346fc: pop    rbx
+    0x24346fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24346f0);
+}
+
+// XP2 pending 0x24eac90
+void GrantPlayerReligiousPressureGreatPersonActivated::Construct() {
+    /* XP2 assembly
+    0x24eac90: push   rbx
+    0x24eac91: mov    rbx,rdi
+    0x24eac94: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24eac99: mov    rax,QWORD PTR [rip+0x1626f88]        # 3b11c28 <vtable for GameEffects::Effects::GrantPlayerReligiousPressureGreatPersonActivated+0xc9080>
+    0x24eaca0: add    rax,0x10
+    0x24eaca4: mov    QWORD PTR [rbx],rax
+    0x24eaca7: pop    rbx
+    0x24eaca8: ret
+    */
+    ::xp2::unimplemented(0x24eac90);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23ae5d0
+const char * GrantReligiousPressureVersusEmergencyMembers::GetTypeName() {
+    /* XP2 assembly
+    0x23ae5d0: lea    rax,[rip+0xaf0f3c]        # 2e9f513 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9de3>
+    0x23ae5d7: ret
+    */
+    ::xp2::unimplemented(0x23ae5d0);
+}
+
+// XP2 pending 0x23ae5e0
+void GrantReligiousPressureVersusEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23ae5e0: ret
+    */
+    ::xp2::unimplemented(0x23ae5e0);
+}
+
+// XP2 pending 0x2436d70
+// XP2 pending 0x2436da0
+void GrantReligiousPressureVersusEmergencyMembers::Destruct() {
+    /* XP2 assembly
+    0x2436d70: push   rbx
+    0x2436d71: mov    rbx,rdi
+    0x2436d74: mov    rax,QWORD PTR [rip+0x16df255]        # 3b15fd0 <vtable for GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers+0xc0b38>
+    0x2436d7b: add    rax,0x10
+    0x2436d7f: mov    QWORD PTR [rbx],rax
+    0x2436d82: lea    rdi,[rbx+0x8]
+    0x2436d86: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2436d8b: mov    rdi,rbx
+    0x2436d8e: pop    rbx
+    0x2436d8f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2436da0: push   rbx
+    0x2436da1: mov    rbx,rdi
+    0x2436da4: call   1ed0b60 <GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::~GrantReligiousPressureVersusEmergencyMembers()@plt>
+    0x2436da9: mov    rdi,rbx
+    0x2436dac: pop    rbx
+    0x2436dad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436d70);
+}
+
+// XP2 pending 0x25a1a10
+void GrantReligiousPressureVersusEmergencyMembers::Construct() {
+    /* XP2 assembly
+    0x25a1a10: push   rbx
+    0x25a1a11: mov    rbx,rdi
+    0x25a1a14: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x25a1a19: mov    rax,QWORD PTR [rip+0x15745b0]        # 3b15fd0 <vtable for GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers+0xc0b38>
+    0x25a1a20: add    rax,0x10
+    0x25a1a24: mov    QWORD PTR [rbx],rax
+    0x25a1a27: xorps  xmm0,xmm0
+    0x25a1a2a: movups XMMWORD PTR [rbx+0x8],xmm0
+    0x25a1a2e: pop    rbx
+    0x25a1a2f: ret
+    */
+    ::xp2::unimplemented(0x25a1a10);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x236fca0
+const char * NaturalWonderRelic::GetTypeName() {
+    /* XP2 assembly
+    0x236fca0: lea    rax,[rip+0xb2b859]        # 2e9b500 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5dd0>
+    0x236fca7: ret
+    */
+    ::xp2::unimplemented(0x236fca0);
+}
+
+// XP2 pending 0x236fcb0
+void NaturalWonderRelic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x236fcb0: push   rax
+    0x236fcb1: lea    rsi,[rip+0xb28efe]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
+    0x236fcb8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x236fcbd: lea    rsi,[rip+0xc10828]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
+    0x236fcc4: mov    rdi,rax
+    0x236fcc7: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x236fccc: mov    rdi,rax
+    0x236fccf: pop    rax
+    0x236fcd0: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    */
+    ::xp2::unimplemented(0x236fcb0);
+}
+
+// XP2 pending 0x2434b60
+void NaturalWonderRelic::Destruct() {
+    /* XP2 assembly
+    0x2434b60: push   rbx
+    0x2434b61: mov    rbx,rdi
+    0x2434b64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434b69: mov    rdi,rbx
+    0x2434b6c: pop    rbx
+    0x2434b6d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434b60);
+}
+
+// XP2 pending 0x24f5110
+void NaturalWonderRelic::Construct() {
+    /* XP2 assembly
+    0x24f5110: push   rbx
+    0x24f5111: mov    rbx,rdi
+    0x24f5114: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24f5119: mov    rax,QWORD PTR [rip+0x1618c70]        # 3b0dd90 <vtable for GameEffects::Effects::NaturalWonderRelic+0xc3f78>
+    0x24f5120: add    rax,0x10
+    0x24f5124: mov    QWORD PTR [rbx],rax
+    0x24f5127: pop    rbx
+    0x24f5128: ret
+    */
+    ::xp2::unimplemented(0x24f5110);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x2371970
+const char * TreatCapitalAsHolyCity::GetTypeName() {
+    /* XP2 assembly
+    0x2371970: lea    rax,[rip+0xb29f21]        # 2e9b898 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6168>
+    0x2371977: ret
+    */
+    ::xp2::unimplemented(0x2371970);
+}
+
+// XP2 pending 0x2371980
+void TreatCapitalAsHolyCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2371980: push   rax
+    0x2371981: lea    rsi,[rip+0xab9b4d]        # 2e2b4d5 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x315>
+    0x2371988: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x237198d: lea    rsi,[rip+0xb2664f]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
+    0x2371994: mov    rdi,rax
+    0x2371997: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x237199c: mov    rdi,rax
+    0x237199f: pop    rax
+    0x23719a0: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    */
+    ::xp2::unimplemented(0x2371980);
+}
+
+// XP2 pending 0x2434dc0
+void TreatCapitalAsHolyCity::Destruct() {
+    /* XP2 assembly
+    0x2434dc0: push   rbx
+    0x2434dc1: mov    rbx,rdi
+    0x2434dc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434dc9: mov    rdi,rbx
+    0x2434dcc: pop    rbx
+    0x2434dcd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434dc0);
+}
+
+// XP2 pending 0x24fad50
+void TreatCapitalAsHolyCity::Construct() {
+    /* XP2 assembly
+    0x24fad50: push   rbx
+    0x24fad51: mov    rbx,rdi
+    0x24fad54: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24fad59: mov    rax,QWORD PTR [rip+0x16102b8]        # 3b0b018 <vtable for GameEffects::Effects::TreatCapitalAsHolyCity+0xc06e0>
+    0x24fad60: add    rax,0x10
+    0x24fad64: mov    QWORD PTR [rbx],rax
+    0x24fad67: pop    rbx
+    0x24fad68: ret
+    */
+    ::xp2::unimplemented(0x24fad50);
+}
+
+} // namespace c6::religion_effects
+
+namespace c6::religion_effects {
+
+// XP2 pending 0x23af740
+const char * TreatHolySiteAsHolyCity::GetTypeName() {
+    /* XP2 assembly
+    0x23af740: lea    rax,[rip+0xaefee1]        # 2e9f628 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9ef8>
+    0x23af747: ret
+    */
+    ::xp2::unimplemented(0x23af740);
+}
+
+// XP2 pending 0x23af750
+void TreatHolySiteAsHolyCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23af750: push   rax
+    0x23af751: lea    rsi,[rip+0xa7bd7d]        # 2e2b4d5 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x315>
+    0x23af758: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23af75d: lea    rsi,[rip+0xae887f]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
+    0x23af764: mov    rdi,rax
+    0x23af767: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23af76c: mov    rdi,rax
+    0x23af76f: pop    rax
+    0x23af770: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    */
+    ::xp2::unimplemented(0x23af750);
+}
+
+// XP2 pending 0x2436f20
+void TreatHolySiteAsHolyCity::Destruct() {
+    /* XP2 assembly
+    0x2436f20: push   rbx
+    0x2436f21: mov    rbx,rdi
+    0x2436f24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2436f29: mov    rdi,rbx
+    0x2436f2c: pop    rbx
+    0x2436f2d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436f20);
+}
+
+// XP2 pending 0x25a4080
+void TreatHolySiteAsHolyCity::Construct() {
+    /* XP2 assembly
+    0x25a4080: push   rbx
+    0x25a4081: mov    rbx,rdi
+    0x25a4084: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x25a4089: mov    rax,QWORD PTR [rip+0x1570a78]        # 3b14b08 <vtable for GameEffects::Effects::TreatHolySiteAsHolyCity+0xbf188>
+    0x25a4090: add    rax,0x10
+    0x25a4094: mov    QWORD PTR [rbx],rax
+    0x25a4097: pop    rbx
+    0x25a4098: ret
+    */
+    ::xp2::unimplemented(0x25a4080);
+}
+
+} // namespace c6::religion_effects

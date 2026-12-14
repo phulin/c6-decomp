@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <string>
 #include <vector>
 
@@ -18,6 +20,13 @@ struct ArgumentDefinition {
                        std::string extra, std::string second_extra);
     bool operator==(const ArgumentDefinition&) const;
 
+public:
+    // XP2 declaration 0x2439be0
+    void Destruct();
+    // XP2 declaration 0x2456060
+    GameEffects::ArgumentDefinition & Assign(GameEffects::ArgumentDefinition &&);
+    // XP2 declaration 0x24d0f70
+    GameEffects::ArgumentDefinition & Assign(const GameEffects::ArgumentDefinition &);
 };
 using ModifierArguments = std::vector<ArgumentDefinition>;
 

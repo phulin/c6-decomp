@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/attachment_effects.hpp"
 #include "c6/modifiers/collections/diplomatic.hpp"
 
@@ -17,6 +19,15 @@ struct AdjustNumUnitsSupported {
     bool Apply(found_city::Record&, const city_transfer::World&);
     bool Remove(found_city::Record&, const city_transfer::World&);
 
+public:
+    // XP2 declaration 0x234de10
+    static const char * GetTypeName();
+    // XP2 declaration 0x234de20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431f60
+    void Destruct();
+    // XP2 declaration 0x2492140
+    static void Construct();
 };
 
 struct AdjustUnitAttackRange {
@@ -25,6 +36,15 @@ struct AdjustUnitAttackRange {
     bool Apply(initialization::StartingUnit&) const;
     bool Remove(initialization::StartingUnit&) const;
 
+public:
+    // XP2 declaration 0x23554d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23554e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432bd0
+    void Destruct();
+    // XP2 declaration 0x24b1140
+    static void Construct();
 };
 
 struct AdjustUnitBypassWallsPromotionClass {
@@ -33,6 +53,15 @@ struct AdjustUnitBypassWallsPromotionClass {
     bool Apply(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
     bool Remove(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
 
+public:
+    // XP2 declaration 0x23d7890
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d78a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24384a0
+    void Destruct();
+    // XP2 declaration 0x2610da0
+    static void Construct();
 };
 
 struct AdjustUnitEnableWallAttackPromotionClass {
@@ -41,6 +70,15 @@ struct AdjustUnitEnableWallAttackPromotionClass {
     bool Apply(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
     bool Remove(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
 
+public:
+    // XP2 declaration 0x23d7af0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d7b00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438510
+    void Destruct();
+    // XP2 declaration 0x2611860
+    static void Construct();
 };
 
 struct AdjustUnitEnableWallAttackWholeGamePromotionClass {
@@ -49,6 +87,15 @@ struct AdjustUnitEnableWallAttackWholeGamePromotionClass {
     bool Apply(initialization::GrantPlayer&) const;
     bool Remove(initialization::GrantPlayer&) const;
 
+public:
+    // XP2 declaration 0x23d7ca0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d7cb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438550
+    void Destruct();
+    // XP2 declaration 0x2612320
+    static void Construct();
 };
 
 // Resolve the owner interfaces on each call. The global game provides the
@@ -94,6 +141,22 @@ private:
     bool inverse_ = false;
     Id total_ = 0;
 
+public:
+    // XP2 declaration 0x2350290
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2350940
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x2350970
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x2350980
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    // XP2 declaration 0x24323a0
+    // XP2 declaration 0x24323d0
+    void Destruct();
+    // XP2 declaration 0x249cfe0
+    static void Construct();
 };
 
 class AdjustAlliancePlayerStrengthModifier final : public ProposalEffect {
@@ -106,6 +169,14 @@ public:
 private:
     Id amount_ = 0;
 
+public:
+    // XP2 declaration 0x23a1a50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435870
+    // XP2 declaration 0x24358a0
+    void Destruct();
+    // XP2 declaration 0x2574c30
+    static void Construct();
 };
 
 class AdjustAttackerStrengthModifier final : public ProposalEffect {
@@ -119,6 +190,14 @@ private:
     std::string name_;
     Id amount_ = 0, stack_percent_ = 100;
 
+public:
+    // XP2 declaration 0x23a1c50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24358c0
+    // XP2 declaration 0x24358f0
+    void Destruct();
+    // XP2 declaration 0x25751a0
+    static void Construct();
 };
 
 class AdjustDefenderStrengthModifier final : public ProposalEffect {
@@ -132,6 +211,14 @@ private:
     std::string name_;
     Id amount_ = 0, stack_percent_ = 100;
 
+public:
+    // XP2 declaration 0x23a4350
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435d10
+    // XP2 declaration 0x2435d40
+    void Destruct();
+    // XP2 declaration 0x25803a0
+    static void Construct();
 };
 
 class AdjustUnitCombatUnitCapture final : public ProposalEffect {
@@ -145,6 +232,14 @@ private:
     bool capture_ = false;
     Id type_ = -1;
 
+public:
+    // XP2 declaration 0x23a9020
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24364b0
+    // XP2 declaration 0x24364e0
+    void Destruct();
+    // XP2 declaration 0x2593db0
+    static void Construct();
 };
 
 class AdjustUnitPostCombatYield final : public ProposalEffect {
@@ -163,6 +258,22 @@ private:
     Id yield_ = -1, percent_ = 0;
     bool earlier_ = false, religious_ = false;
 
+public:
+    // XP2 declaration 0x23d83f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23d8630
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x23d8640
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x23d8650
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    // XP2 declaration 0x2438660
+    // XP2 declaration 0x2438680
+    void Destruct();
+    // XP2 declaration 0x2614e40
+    static void Construct();
 };
 
 } // namespace c6::combat

@@ -927,3 +927,688 @@ bool Manager::TriggerEvent(const world::PossibleEvent& event) {
 }
 
 } // namespace c6::climate
+
+namespace c6::climate {
+
+// XP2 pending 0x2730ce0
+void AtmosphereModel::Construct() {
+    /* XP2 assembly
+    0x2730ce0: mov    rax,QWORD PTR [rsi]
+    0x2730ce3: mov    QWORD PTR [rdi],rax
+    0x2730ce6: ret
+    */
+    ::xp2::unimplemented(0x2730ce0);
+}
+
+// XP2 pending 0x2730dd0
+void AtmosphereModel::Destruct() {
+    /* XP2 assembly
+    0x2730dd0: ret
+    */
+    ::xp2::unimplemented(0x2730dd0);
+}
+
+// XP2 pending 0x2c87bc0
+GameCore::FixedPoint AtmosphereModel::GetCurrentAverageTemperature() const {
+    /* XP2 assembly
+    0x2c87bc0: push   rbx
+    0x2c87bc1: mov    rbx,rdi
+    0x2c87bc4: mov    rax,QWORD PTR [rsi]
+    0x2c87bc7: add    rsi,QWORD PTR [rax-0x18]
+    0x2c87bcb: call   1e6b6e0 <GameCore::Game::Climate::ClimateData::GetCurrentAverageTemperature() const@plt>
+    0x2c87bd0: mov    rax,rbx
+    0x2c87bd3: pop    rbx
+    0x2c87bd4: ret
+    */
+    ::xp2::unimplemented(0x2c87bc0);
+}
+
+// XP2 pending 0x2c87be0
+int AtmosphereModel::GetTotalForestedTiles() const {
+    /* XP2 assembly
+    0x2c87be0: mov    rax,QWORD PTR [rdi]
+    0x2c87be3: add    rdi,QWORD PTR [rax-0x18]
+    0x2c87be7: jmp    1eaa130 <GameCore::Game::Climate::ClimateData::GetTotalForestedTiles() const@plt>
+    */
+    ::xp2::unimplemented(0x2c87be0);
+}
+
+// XP2 pending 0x2c87bf0
+int AtmosphereModel::GetCumulativeDeforestationPoints() const {
+    /* XP2 assembly
+    0x2c87bf0: mov    rax,QWORD PTR [rdi]
+    0x2c87bf3: add    rdi,QWORD PTR [rax-0x18]
+    0x2c87bf7: jmp    1e209f0 <GameCore::Game::Climate::ClimateData::GetCumulativeDeforestationPoints() const@plt>
+    */
+    ::xp2::unimplemented(0x2c87bf0);
+}
+
+// XP2 pending 0x2c87c00
+GameCore::DeforestationTypes AtmosphereModel::GetDeforestationType() const {
+    /* XP2 assembly
+    0x2c87c00: mov    rax,QWORD PTR [rdi]
+    0x2c87c03: add    rdi,QWORD PTR [rax-0x18]
+    0x2c87c07: jmp    1f783f0 <GameCore::Game::Climate::ClimateData::GetDeforestationType() const@plt>
+    */
+    ::xp2::unimplemented(0x2c87c00);
+}
+
+// XP2 pending 0x2c87c10
+int AtmosphereModel::GetNextIceLossTurns() const {
+    /* XP2 assembly
+    0x2c87c10: mov    rax,QWORD PTR [rdi]
+    0x2c87c13: add    rdi,QWORD PTR [rax-0x18]
+    0x2c87c17: jmp    1f44760 <GameCore::Game::Climate::ClimateData::GetNextIceLossTurns() const@plt>
+    */
+    ::xp2::unimplemented(0x2c87c10);
+}
+
+// XP2 pending 0x2c87c20
+int AtmosphereModel::GetNextSeaLevelRiseTurns() const {
+    /* XP2 assembly
+    0x2c87c20: mov    rax,QWORD PTR [rdi]
+    0x2c87c23: add    rdi,QWORD PTR [rax-0x18]
+    0x2c87c27: jmp    1ea6880 <GameCore::Game::Climate::ClimateData::GetNextSeaLevelRiseTurns() const@plt>
+    */
+    ::xp2::unimplemented(0x2c87c20);
+}
+
+} // namespace c6::climate
+
+namespace c6::climate {
+
+// XP2 pending 0x296a9a0
+GameCore::Game::Climate::Storm * ClimateDataHandler::EditStormByIndex(int iStormIndex) {
+    /* XP2 assembly
+    0x296a9a0: push   rbp
+    0x296a9a1: push   rbx
+    0x296a9a2: push   rax
+    0x296a9a3: mov    ebp,esi
+    0x296a9a5: mov    rbx,rdi
+    0x296a9a8: test   ebp,ebp
+    0x296a9aa: js     296a9ea
+    0x296a9ac: mov    rax,QWORD PTR [rbx]
+    0x296a9af: mov    rax,QWORD PTR [rax-0x18]
+    0x296a9b3: lea    rdi,[rbx+rax*1]
+    0x296a9b7: add    rdi,0x280
+    0x296a9be: call   1e5f5b0 <eastl::vector<GameCore::Game::Climate::Storm, eastl::allocator>::size() const@plt>
+    0x296a9c3: cmp    eax,ebp
+    0x296a9c5: jle    296a9ea
+    0x296a9c7: mov    rax,QWORD PTR [rbx]
+    0x296a9ca: mov    rax,QWORD PTR [rax-0x18]
+    0x296a9ce: lea    rdi,[rbx+rax*1]
+    0x296a9d2: add    rdi,0x270
+    0x296a9d9: call   1fae0f0 <FAutoVariable<eastl::vector<GameCore::Game::Climate::Storm, eastl::allocator>, GameCore::Game::Climate::ClimateData>::edit()@plt>
+    0x296a9de: mov    rdi,rax
+    0x296a9e1: mov    esi,ebp
+    0x296a9e3: call   1e1ceb0 <eastl::vector<GameCore::Game::Climate::Storm, eastl::allocator>::operator[](unsigned int)@plt>
+    0x296a9e8: jmp    296a9ec
+    0x296a9ea: xor    eax,eax
+    0x296a9ec: add    rsp,0x8
+    0x296a9f0: pop    rbx
+    0x296a9f1: pop    rbp
+    0x296a9f2: ret
+    */
+    ::xp2::unimplemented(0x296a9a0);
+}
+
+// XP2 pending 0x296aa00
+GameCore::Game::Climate::Storm * ClimateDataHandler::EditActiveStormByIndex(int iStormIndex) {
+    /* XP2 assembly
+    0x296aa00: push   rbp
+    0x296aa01: push   rbx
+    0x296aa02: push   rax
+    0x296aa03: mov    ebp,esi
+    0x296aa05: mov    rbx,rdi
+    0x296aa08: mov    rax,QWORD PTR [rbx]
+    0x296aa0b: mov    rax,QWORD PTR [rax-0x18]
+    0x296aa0f: lea    rdi,[rbx+rax*1]
+    0x296aa13: add    rdi,0x2a0
+    0x296aa1a: call   1fb79b0 <eastl::vector<GameCore::StormID, eastl::allocator>::size() const@plt>
+    0x296aa1f: cmp    eax,ebp
+    0x296aa21: jbe    296aa57
+    0x296aa23: mov    rax,QWORD PTR [rbx]
+    0x296aa26: mov    rax,QWORD PTR [rax-0x18]
+    0x296aa2a: lea    rdi,[rbx+rax*1]
+    0x296aa2e: add    rdi,0x2a0
+    0x296aa35: mov    esi,ebp
+    0x296aa37: call   1f81980 <eastl::vector<GameCore::StormID, eastl::allocator>::operator[](unsigned int)@plt>
+    0x296aa3c: mov    rbp,rsp
+    0x296aa3f: mov    rdi,rbp
+    0x296aa42: mov    rsi,rax
+    0x296aa45: call   1f48000 <GameCore::StormID::StormID(GameCore::StormID const&)@plt>
+    0x296aa4a: mov    rdi,rbx
+    0x296aa4d: mov    rsi,rbp
+    0x296aa50: call   1e5dac0 <GameCore::Game::Climate::ClimateDataHandler::EditStormByID(GameCore::StormID)@plt>
+    0x296aa55: jmp    296aa59
+    0x296aa57: xor    eax,eax
+    0x296aa59: add    rsp,0x8
+    0x296aa5d: pop    rbx
+    0x296aa5e: pop    rbp
+    0x296aa5f: ret
+    */
+    ::xp2::unimplemented(0x296aa00);
+}
+
+// XP2 pending 0x296ab80
+GameCore::Game::Climate::Drought * ClimateDataHandler::EditDroughtByIndex(int iDroughtIndex) {
+    /* XP2 assembly
+    0x296ab80: push   rbp
+    0x296ab81: push   rbx
+    0x296ab82: push   rax
+    0x296ab83: mov    ebp,esi
+    0x296ab85: mov    rbx,rdi
+    0x296ab88: test   ebp,ebp
+    0x296ab8a: js     296abca
+    0x296ab8c: mov    rax,QWORD PTR [rbx]
+    0x296ab8f: mov    rax,QWORD PTR [rax-0x18]
+    0x296ab93: lea    rdi,[rbx+rax*1]
+    0x296ab97: add    rdi,0x2d0
+    0x296ab9e: call   1eefe40 <eastl::vector<GameCore::Game::Climate::Drought, eastl::allocator>::size() const@plt>
+    0x296aba3: cmp    eax,ebp
+    0x296aba5: jle    296abca
+    0x296aba7: mov    rax,QWORD PTR [rbx]
+    0x296abaa: mov    rax,QWORD PTR [rax-0x18]
+    0x296abae: lea    rdi,[rbx+rax*1]
+    0x296abb2: add    rdi,0x2c0
+    0x296abb9: call   1f314e0 <FAutoVariable<eastl::vector<GameCore::Game::Climate::Drought, eastl::allocator>, GameCore::Game::Climate::ClimateData>::edit()@plt>
+    0x296abbe: mov    rdi,rax
+    0x296abc1: mov    esi,ebp
+    0x296abc3: call   1f22120 <eastl::vector<GameCore::Game::Climate::Drought, eastl::allocator>::operator[](unsigned int)@plt>
+    0x296abc8: jmp    296abcc
+    0x296abca: xor    eax,eax
+    0x296abcc: add    rsp,0x8
+    0x296abd0: pop    rbx
+    0x296abd1: pop    rbp
+    0x296abd2: ret
+    */
+    ::xp2::unimplemented(0x296ab80);
+}
+
+// XP2 pending 0x296abe0
+GameCore::Game::Climate::Drought * ClimateDataHandler::EditActiveDroughtByIndex(int iDroughtIndex) {
+    /* XP2 assembly
+    0x296abe0: push   rbp
+    0x296abe1: push   rbx
+    0x296abe2: push   rax
+    0x296abe3: mov    ebp,esi
+    0x296abe5: mov    rbx,rdi
+    0x296abe8: mov    rax,QWORD PTR [rbx]
+    0x296abeb: mov    rax,QWORD PTR [rax-0x18]
+    0x296abef: lea    rdi,[rbx+rax*1]
+    0x296abf3: add    rdi,0x2f0
+    0x296abfa: call   1e42ea0 <eastl::vector<GameCore::DroughtID, eastl::allocator>::size() const@plt>
+    0x296abff: cmp    eax,ebp
+    0x296ac01: jbe    296ac37
+    0x296ac03: mov    rax,QWORD PTR [rbx]
+    0x296ac06: mov    rax,QWORD PTR [rax-0x18]
+    0x296ac0a: lea    rdi,[rbx+rax*1]
+    0x296ac0e: add    rdi,0x2f0
+    0x296ac15: mov    esi,ebp
+    0x296ac17: call   1ec12a0 <eastl::vector<GameCore::DroughtID, eastl::allocator>::operator[](unsigned int)@plt>
+    0x296ac1c: mov    rbp,rsp
+    0x296ac1f: mov    rdi,rbp
+    0x296ac22: mov    rsi,rax
+    0x296ac25: call   1f74e00 <GameCore::DroughtID::DroughtID(GameCore::DroughtID const&)@plt>
+    0x296ac2a: mov    rdi,rbx
+    0x296ac2d: mov    rsi,rbp
+    0x296ac30: call   1e0f550 <GameCore::Game::Climate::ClimateDataHandler::EditDroughtByID(GameCore::DroughtID)@plt>
+    0x296ac35: jmp    296ac39
+    0x296ac37: xor    eax,eax
+    0x296ac39: add    rsp,0x8
+    0x296ac3d: pop    rbx
+    0x296ac3e: pop    rbp
+    0x296ac3f: ret
+    */
+    ::xp2::unimplemented(0x296abe0);
+}
+
+// XP2 pending 0x2974280
+// XP2 pending 0x29752b0
+void ClimateDataHandler::Destruct() {
+    /* XP2 assembly
+    0x2974280: push   r14
+    0x2974282: push   rbx
+    0x2974283: push   rax
+    0x2974284: mov    r14,rdi
+    0x2974287: mov    rbx,QWORD PTR [rip+0x1192cda]        # 3b06f68 <VTT for GameCore::Game::Climate::ClimateDataHandler+0x3e908>
+    0x297428e: mov    rsi,rbx
+    0x2974291: call   1f8ba80 <GameCore::Game::Climate::ClimateDataHandler::~ClimateDataHandler()@plt>
+    0x2974296: lea    rdi,[r14+0x3a0]
+    0x297429d: lea    rsi,[rbx+0x98]
+    0x29742a4: call   1f81bf0 <GameCore::Game::Climate::OneOffModel::~OneOffModel()@plt>
+    0x29742a9: lea    rdi,[r14+0x398]
+    0x29742b0: lea    rsi,[rbx+0x90]
+    0x29742b7: call   1f98e50 <GameCore::Game::Climate::DroughtModel::~DroughtModel()@plt>
+    0x29742bc: lea    rdi,[r14+0x390]
+    0x29742c3: lea    rsi,[rbx+0x88]
+    0x29742ca: call   1f37a80 <GameCore::Game::Climate::StormModel::~StormModel()@plt>
+    0x29742cf: lea    rdi,[r14+0x388]
+    0x29742d6: mov    rsi,rbx
+    0x29742d9: sub    rsi,0xffffffffffffff80
+    0x29742dd: call   1ea1310 <GameCore::Game::Climate::ResourceModel::~ResourceModel()@plt>
+    0x29742e2: lea    rdi,[r14+0x380]
+    0x29742e9: lea    rsi,[rbx+0x78]
+    0x29742ed: call   1f3dbe0 <GameCore::Game::Climate::AtmosphereModel::~AtmosphereModel()@plt>
+    0x29742f2: add    rbx,0x70
+    0x29742f6: mov    rdi,r14
+    0x29742f9: mov    rsi,rbx
+    0x29742fc: call   1f1dfe0 <GameCore::Game::Climate::SeaLevelModel::~SeaLevelModel()@plt>
+    0x2974301: add    r14,0x8
+    0x2974305: mov    rdi,r14
+    0x2974308: add    rsp,0x8
+    0x297430c: pop    rbx
+    0x297430d: pop    r14
+    0x297430f: jmp    1eb2830 <GameCore::Game::Climate::ClimateData::~ClimateData()@plt>
+    */
+    /* XP2 assembly
+    0x29752b0: add    rsi,0x8
+    0x29752b4: jmp    1f73590 <GameCore::Game::Climate::ClimateDataModel::~ClimateDataModel()@plt>
+    */
+    ::xp2::unimplemented(0x2974280);
+}
+
+} // namespace c6::climate
+
+namespace c6::climate {
+
+// XP2 pending 0x2730d30
+void ClimateDataModel::Construct() {
+    /* XP2 assembly
+    0x2730d30: mov    rax,QWORD PTR [rsi]
+    0x2730d33: mov    QWORD PTR [rdi],rax
+    0x2730d36: mov    rcx,QWORD PTR [rsi+0x8]
+    0x2730d3a: mov    rax,QWORD PTR [rax-0x20]
+    0x2730d3e: mov    QWORD PTR [rdi+rax*1],rcx
+    0x2730d42: mov    rax,QWORD PTR [rsi+0x10]
+    0x2730d46: mov    rcx,QWORD PTR [rdi]
+    0x2730d49: mov    rcx,QWORD PTR [rcx-0x28]
+    0x2730d4d: mov    QWORD PTR [rdi+rcx*1],rax
+    0x2730d51: mov    rax,QWORD PTR [rsi+0x18]
+    0x2730d55: mov    rcx,QWORD PTR [rdi]
+    0x2730d58: mov    rcx,QWORD PTR [rcx-0x30]
+    0x2730d5c: mov    QWORD PTR [rdi+rcx*1],rax
+    0x2730d60: mov    rax,QWORD PTR [rsi+0x20]
+    0x2730d64: mov    rcx,QWORD PTR [rdi]
+    0x2730d67: mov    rcx,QWORD PTR [rcx-0x38]
+    0x2730d6b: mov    QWORD PTR [rdi+rcx*1],rax
+    0x2730d6f: mov    rax,QWORD PTR [rsi+0x28]
+    0x2730d73: mov    rcx,QWORD PTR [rdi]
+    0x2730d76: mov    rcx,QWORD PTR [rcx-0x40]
+    0x2730d7a: mov    QWORD PTR [rdi+rcx*1],rax
+    0x2730d7e: mov    rax,QWORD PTR [rsi+0x30]
+    0x2730d82: mov    rcx,QWORD PTR [rdi]
+    0x2730d85: mov    rcx,QWORD PTR [rcx-0x48]
+    0x2730d89: mov    QWORD PTR [rdi+rcx*1],rax
+    0x2730d8d: ret
+    */
+    ::xp2::unimplemented(0x2730d30);
+}
+
+// XP2 pending 0x273a880
+void ClimateDataModel::Destruct() {
+    /* XP2 assembly
+    0x273a880: ret
+    */
+    ::xp2::unimplemented(0x273a880);
+}
+
+// XP2 pending 0x2c87e20
+int ClimateDataModel::GetClimateChangeFromTemperature() const {
+    /* XP2 assembly
+    0x2c87e20: mov    rax,QWORD PTR [rdi]
+    0x2c87e23: add    rdi,QWORD PTR [rax-0x18]
+    0x2c87e27: jmp    1e63ce0 <GameCore::Game::Climate::ClimateData::GetClimateChangeFromTemperature() const@plt>
+    */
+    ::xp2::unimplemented(0x2c87e20);
+}
+
+} // namespace c6::climate
+
+namespace c6::climate {
+
+// XP2 pending 0x296b120
+bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
+    /* XP2 assembly
+    0x296b120: push   rbp
+    0x296b121: push   r15
+    0x296b123: push   r14
+    0x296b125: push   r13
+    0x296b127: push   r12
+    0x296b129: push   rbx
+    0x296b12a: sub    rsp,0xa8
+    0x296b131: mov    r14,rdi
+    0x296b134: cmp    esi,0x1
+    0x296b137: jne    296b41a
+    0x296b13d: add    r14,0xb0
+    0x296b144: mov    rdi,r14
+    0x296b147: call   1e61150 <GameCore::Game::Climate::ClimateDataHandler::EditValues()@plt>
+    0x296b14c: mov    rbp,rax
+    0x296b14f: add    rbp,0x2a0
+    0x296b156: mov    rdi,rbp
+    0x296b159: call   1e5c160 <eastl::vector<GameCore::StormID, eastl::allocator>::begin()@plt>
+    0x296b15e: mov    rbx,rax
+    0x296b161: mov    rdi,rbp
+    0x296b164: call   1f4ac10 <eastl::vector<GameCore::StormID, eastl::allocator>::end()@plt>
+    0x296b169: mov    r15,rax
+    0x296b16c: cmp    rbx,r15
+    0x296b16f: je     296b2b0
+    0x296b175: lea    r12,[rsp+0x18]
+    0x296b17a: lea    r13,[rsp+0xa0]
+    0x296b182: mov    QWORD PTR [rsp+0x20],r14
+    0x296b187: mov    QWORD PTR [rsp+0x8],r15
+    0x296b18c: nop    DWORD PTR [rax+0x0]
+    0x296b190: mov    rdi,r12
+    0x296b193: mov    rsi,rbx
+    0x296b196: call   1f48000 <GameCore::StormID::StormID(GameCore::StormID const&)@plt>
+    0x296b19b: mov    rax,QWORD PTR [r14]
+    0x296b19e: mov    rbp,QWORD PTR [rax-0x38]
+    0x296b1a2: add    rbp,r14
+    0x296b1a5: mov    rdi,r13
+    0x296b1a8: mov    rsi,r12
+    0x296b1ab: call   1f48000 <GameCore::StormID::StormID(GameCore::StormID const&)@plt>
+    0x296b1b0: mov    rdi,rbp
+    0x296b1b3: mov    rsi,r13
+    0x296b1b6: call   1e26e70 <GameCore::Game::Climate::StormModel::GetStormByID(GameCore::StormID) const@plt>
+    0x296b1bb: mov    rbp,rax
+    0x296b1be: test   rbp,rbp
+    0x296b1c1: je     296b2a3
+    0x296b1c7: mov    esi,0x13b135e4
+    0x296b1cc: lea    rdi,[rsp+0x30]
+    0x296b1d1: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
+    0x296b1d6: mov    rdi,r12
+    0x296b1d9: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x296b1de: mov    esi,0x57c6ed
+    0x296b1e3: lea    rdi,[rsp+0x78]
+    0x296b1e8: mov    edx,eax
+    0x296b1ea: call   1f0fc70 <GameCore::Reporting::Value::Value(unsigned int, unsigned int)@plt>
+    0x296b1ef: call   1eef550 <GameCore::Map::GetInstance()@plt>
+    0x296b1f4: mov    edx,DWORD PTR [rbp+0xc]
+    0x296b1f7: lea    rdi,[rsp+0x10]
+    0x296b1fc: mov    rsi,rax
+    0x296b1ff: call   1e36b60 <GameCore::Map::IInstance::GetPlotXY(int) const@plt>
+    0x296b204: mov    esi,0x8c468e3c
+    0x296b209: lea    rdi,[rsp+0x58]
+    0x296b20e: lea    rdx,[rsp+0x10]
+    0x296b213: call   1f4c9a0 <GameCore::Reporting::Value::Value(unsigned int, GameCore::PlotCoord const&)@plt>
+    0x296b218: mov    r15,r12
+    0x296b21b: mov    r12,r13
+    0x296b21e: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x296b223: mov    rdi,rax
+    0x296b226: call   1f4b3b0 <GameCore::Map::Instance::GetPlayerVisibility() const@plt>
+    0x296b22b: mov    r13,rax
+    0x296b22e: call   1f6be70 <GameCore::Context::Globals::GetLocalObserver()@plt>
+    0x296b233: mov    rdi,r13
+    0x296b236: mov    esi,eax
+    0x296b238: call   1fa8930 <GameCore::Map::Player::Visibility::Manager::GetVisibility(GameCore::PlayerTypes) const@plt>
+    0x296b23d: mov    esi,DWORD PTR [rbp+0xc]
+    0x296b240: mov    rdi,rax
+    0x296b243: call   1e2b620 <GameCore::Map::Player::Visibility::Instance::GetRevealedState(unsigned int) const@plt>
+    0x296b248: mov    esi,0xd6fcf3e4
+    0x296b24d: lea    rdi,[rsp+0x38]
+    0x296b252: mov    edx,eax
+    0x296b254: call   1fa60b0 <GameCore::Reporting::Value::Value(unsigned int, int)@plt>
+    0x296b259: mov    rdi,QWORD PTR [rsp+0x30]
+    0x296b25e: lea    r13,[rsp+0x78]
+    0x296b263: mov    rsi,r13
+    0x296b266: lea    rbp,[rsp+0x58]
+    0x296b26b: mov    rdx,rbp
+    0x296b26e: lea    r14,[rsp+0x38]
+    0x296b273: mov    rcx,r14
+    0x296b276: call   1e8ec80 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&)@plt>
+    0x296b27b: mov    rdi,r14
+    0x296b27e: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
+    0x296b283: mov    rdi,rbp
+    0x296b286: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
+    0x296b28b: mov    rdi,r13
+    0x296b28e: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
+    0x296b293: mov    r13,r12
+    0x296b296: mov    r12,r15
+    0x296b299: mov    r15,QWORD PTR [rsp+0x8]
+    0x296b29e: mov    r14,QWORD PTR [rsp+0x20]
+    0x296b2a3: add    rbx,0x8
+    0x296b2a7: cmp    r15,rbx
+    0x296b2aa: jne    296b190
+    0x296b2b0: mov    rdi,r14
+    0x296b2b3: call   1e61150 <GameCore::Game::Climate::ClimateDataHandler::EditValues()@plt>
+    0x296b2b8: mov    rbp,rax
+    0x296b2bb: add    rbp,0x2f0
+    0x296b2c2: mov    rdi,rbp
+    0x296b2c5: call   1f77ff0 <eastl::vector<GameCore::DroughtID, eastl::allocator>::begin()@plt>
+    0x296b2ca: mov    rbx,rax
+    0x296b2cd: mov    rdi,rbp
+    0x296b2d0: call   1e580f0 <eastl::vector<GameCore::DroughtID, eastl::allocator>::end()@plt>
+    0x296b2d5: mov    r15,rax
+    0x296b2d8: cmp    rbx,r15
+    0x296b2db: je     296b41a
+    0x296b2e1: lea    r12,[rsp+0x18]
+    0x296b2e6: lea    r13,[rsp+0x98]
+    0x296b2ee: mov    QWORD PTR [rsp+0x8],r15
+    0x296b2f3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x296b300: mov    rdi,r12
+    0x296b303: mov    rsi,rbx
+    0x296b306: call   1f74e00 <GameCore::DroughtID::DroughtID(GameCore::DroughtID const&)@plt>
+    0x296b30b: mov    rax,QWORD PTR [r14]
+    0x296b30e: mov    rbp,QWORD PTR [rax-0x40]
+    0x296b312: add    rbp,r14
+    0x296b315: mov    rdi,r13
+    0x296b318: mov    rsi,r12
+    0x296b31b: call   1f74e00 <GameCore::DroughtID::DroughtID(GameCore::DroughtID const&)@plt>
+    0x296b320: mov    rdi,rbp
+    0x296b323: mov    rsi,r13
+    0x296b326: call   1f87be0 <GameCore::Game::Climate::DroughtModel::GetDroughtByID(GameCore::DroughtID) const@plt>
+    0x296b32b: mov    rbp,rax
+    0x296b32e: test   rbp,rbp
+    0x296b331: je     296b40d
+    0x296b337: mov    esi,0x7f2abd3
+    0x296b33c: lea    rdi,[rsp+0x28]
+    0x296b341: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
+    0x296b346: mov    rdi,r12
+    0x296b349: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x296b34e: mov    esi,0x57c6ed
+    0x296b353: lea    rdi,[rsp+0x78]
+    0x296b358: mov    edx,eax
+    0x296b35a: call   1f0fc70 <GameCore::Reporting::Value::Value(unsigned int, unsigned int)@plt>
+    0x296b35f: call   1eef550 <GameCore::Map::GetInstance()@plt>
+    0x296b364: mov    edx,DWORD PTR [rbp+0x10]
+    0x296b367: lea    rdi,[rsp+0x10]
+    0x296b36c: mov    rsi,rax
+    0x296b36f: call   1e36b60 <GameCore::Map::IInstance::GetPlotXY(int) const@plt>
+    0x296b374: mov    esi,0x8c468e3c
+    0x296b379: lea    rdi,[rsp+0x58]
+    0x296b37e: lea    rdx,[rsp+0x10]
+    0x296b383: call   1f4c9a0 <GameCore::Reporting::Value::Value(unsigned int, GameCore::PlotCoord const&)@plt>
+    0x296b388: mov    r12,r13
+    0x296b38b: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x296b390: mov    rdi,rax
+    0x296b393: call   1f4b3b0 <GameCore::Map::Instance::GetPlayerVisibility() const@plt>
+    0x296b398: mov    r13,rax
+    0x296b39b: call   1f6be70 <GameCore::Context::Globals::GetLocalObserver()@plt>
+    0x296b3a0: mov    rdi,r13
+    0x296b3a3: mov    esi,eax
+    0x296b3a5: call   1fa8930 <GameCore::Map::Player::Visibility::Manager::GetVisibility(GameCore::PlayerTypes) const@plt>
+    0x296b3aa: mov    esi,DWORD PTR [rbp+0x10]
+    0x296b3ad: mov    rdi,rax
+    0x296b3b0: call   1e2b620 <GameCore::Map::Player::Visibility::Instance::GetRevealedState(unsigned int) const@plt>
+    0x296b3b5: mov    esi,0xd6fcf3e4
+    0x296b3ba: lea    rdi,[rsp+0x38]
+    0x296b3bf: mov    edx,eax
+    0x296b3c1: call   1fa60b0 <GameCore::Reporting::Value::Value(unsigned int, int)@plt>
+    0x296b3c6: mov    rdi,QWORD PTR [rsp+0x28]
+    0x296b3cb: lea    r13,[rsp+0x78]
+    0x296b3d0: mov    rsi,r13
+    0x296b3d3: lea    rbp,[rsp+0x58]
+    0x296b3d8: mov    rdx,rbp
+    0x296b3db: lea    r15,[rsp+0x38]
+    0x296b3e0: mov    rcx,r15
+    0x296b3e3: call   1e8ec80 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&)@plt>
+    0x296b3e8: mov    rdi,r15
+    0x296b3eb: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
+    0x296b3f0: mov    rdi,rbp
+    0x296b3f3: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
+    0x296b3f8: mov    rdi,r13
+    0x296b3fb: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
+    0x296b400: mov    r13,r12
+    0x296b403: lea    r12,[rsp+0x18]
+    0x296b408: mov    r15,QWORD PTR [rsp+0x8]
+    0x296b40d: add    rbx,0x8
+    0x296b411: cmp    r15,rbx
+    0x296b414: jne    296b300
+    0x296b41a: mov    al,0x1
+    0x296b41c: add    rsp,0xa8
+    0x296b423: pop    rbx
+    0x296b424: pop    r12
+    0x296b426: pop    r13
+    0x296b428: pop    r14
+    0x296b42a: pop    r15
+    0x296b42c: pop    rbp
+    0x296b42d: ret
+    0x296b42e: jmp    296b430
+    0x296b430: mov    rbx,rax
+    0x296b433: lea    rdi,[rsp+0x38]
+    0x296b438: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
+    0x296b43d: jmp    296b44e
+    0x296b43f: mov    rbx,rax
+    0x296b442: jmp    296b458
+    0x296b444: jmp    296b44b
+    0x296b446: mov    rbx,rax
+    0x296b449: jmp    296b458
+    0x296b44b: mov    rbx,rax
+    0x296b44e: lea    rdi,[rsp+0x58]
+    0x296b453: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
+    0x296b458: lea    rdi,[rsp+0x78]
+    0x296b45d: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
+    0x296b462: mov    rdi,rbx
+    0x296b465: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x296b120);
+}
+
+// XP2 pending 0x29718e0
+bool Manager::IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const {
+    /* XP2 assembly
+    0x29718e0: mov    esi,DWORD PTR [rsi]
+    0x29718e2: jmp    1ee74b0 <GameCore::Game::Climate::Manager::IsFeatureValid(GameCore::RandomEventTypes, GameCore::FeatureTypes) const@plt>
+    */
+    ::xp2::unimplemented(0x29718e0);
+}
+
+// XP2 pending 0x29719e0
+String::Basic Manager::GetDirectionString(GameCore::DirectionTypes eDirection) {
+    /* XP2 assembly
+    0x29719e0: push   rbx
+    0x29719e1: mov    rbx,rdi
+    0x29719e4: cmp    edx,0x5
+    0x29719e7: ja     2971a04
+    0x29719e9: mov    eax,edx
+    0x29719eb: lea    rcx,[rip+0x5c45ae]        # 2f35fa0 <typeinfo name for FAutoVariable<bool, GameCore::Game::Archaeology>+0x130>
+    0x29719f2: movsxd rax,DWORD PTR [rcx+rax*4]
+    0x29719f6: add    rax,rcx
+    0x29719f9: jmp    rax
+    0x29719fb: lea    rsi,[rip+0x5c53ec]        # 2f36dee <typeinfo name for GameCore::Game::Climate::Manager::FindRequiredTilesAroundPlot(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<bool (GameCore::Map::Plot::Instance const*)>, eastl::vector<int, eastl::allocator>&) const::$_7+0x5ae>
+    0x2971a02: jmp    2971a38
+    0x2971a04: lea    rsi,[rip+0x48b347]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x2971a0b: jmp    2971a38
+    0x2971a0d: lea    rsi,[rip+0x5c53f3]        # 2f36e07 <typeinfo name for GameCore::Game::Climate::Manager::FindRequiredTilesAroundPlot(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<bool (GameCore::Map::Plot::Instance const*)>, eastl::vector<int, eastl::allocator>&) const::$_7+0x5c7>
+    0x2971a14: jmp    2971a38
+    0x2971a16: lea    rsi,[rip+0x5c53fd]        # 2f36e1a <typeinfo name for GameCore::Game::Climate::Manager::FindRequiredTilesAroundPlot(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<bool (GameCore::Map::Plot::Instance const*)>, eastl::vector<int, eastl::allocator>&) const::$_7+0x5da>
+    0x2971a1d: jmp    2971a38
+    0x2971a1f: lea    rsi,[rip+0x5c540d]        # 2f36e33 <typeinfo name for GameCore::Game::Climate::Manager::FindRequiredTilesAroundPlot(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<bool (GameCore::Map::Plot::Instance const*)>, eastl::vector<int, eastl::allocator>&) const::$_7+0x5f3>
+    0x2971a26: jmp    2971a38
+    0x2971a28: lea    rsi,[rip+0x5c541d]        # 2f36e4c <typeinfo name for GameCore::Game::Climate::Manager::FindRequiredTilesAroundPlot(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<bool (GameCore::Map::Plot::Instance const*)>, eastl::vector<int, eastl::allocator>&) const::$_7+0x60c>
+    0x2971a2f: jmp    2971a38
+    0x2971a31: lea    rsi,[rip+0x5c5427]        # 2f36e5f <typeinfo name for GameCore::Game::Climate::Manager::FindRequiredTilesAroundPlot(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<bool (GameCore::Map::Plot::Instance const*)>, eastl::vector<int, eastl::allocator>&) const::$_7+0x61f>
+    0x2971a38: mov    rdi,rbx
+    0x2971a3b: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2971a40: mov    rax,rbx
+    0x2971a43: pop    rbx
+    0x2971a44: ret
+    */
+    ::xp2::unimplemented(0x29719e0);
+}
+
+} // namespace c6::climate
+
+namespace c6::climate {
+
+// XP2 pending 0x2730cf0
+void ResourceModel::Construct() {
+    /* XP2 assembly
+    0x2730cf0: mov    rax,QWORD PTR [rsi]
+    0x2730cf3: mov    QWORD PTR [rdi],rax
+    0x2730cf6: ret
+    */
+    ::xp2::unimplemented(0x2730cf0);
+}
+
+// XP2 pending 0x2730dc0
+void ResourceModel::Destruct() {
+    /* XP2 assembly
+    0x2730dc0: ret
+    */
+    ::xp2::unimplemented(0x2730dc0);
+}
+
+// XP2 pending 0x2c87c30
+int ResourceModel::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    /* XP2 assembly
+    0x2c87c30: mov    rax,QWORD PTR [rdi]
+    0x2c87c33: add    rdi,QWORD PTR [rax-0x18]
+    0x2c87c37: jmp    1e62cc0 <GameCore::Game::Climate::ClimateData::GetPlayerResourceConsumption(GameCore::PlayerTypes, GameCore::ResourceTypes, bool) const@plt>
+    */
+    ::xp2::unimplemented(0x2c87c30);
+}
+
+// XP2 pending 0x2c87c50
+int ResourceModel::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    /* XP2 assembly
+    0x2c87c50: mov    rax,QWORD PTR [rdi]
+    0x2c87c53: add    rdi,QWORD PTR [rax-0x18]
+    0x2c87c57: jmp    1f47d90 <GameCore::Game::Climate::ClimateData::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes, GameCore::ResourceTypes, bool) const@plt>
+    */
+    ::xp2::unimplemented(0x2c87c50);
+}
+
+// XP2 pending 0x2c87c60
+int ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const {
+    /* XP2 assembly
+    0x2c87c60: mov    rax,QWORD PTR [rdi]
+    0x2c87c63: add    rdi,QWORD PTR [rax-0x18]
+    0x2c87c67: jmp    1e00600 <GameCore::Game::Climate::ClimateData::GetPlayerCarbonSequestered(GameCore::PlayerTypes) const@plt>
+    */
+    ::xp2::unimplemented(0x2c87c60);
+}
+
+// XP2 pending 0x2cb7330
+int ResourceModel::GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    /* XP2 assembly
+    0x2cb7330: mov    rax,QWORD PTR [rdi]
+    0x2cb7333: add    rdi,QWORD PTR [rax-0x18]
+    0x2cb7337: jmp    1ec1e00 <GameCore::Game::Climate::ClimateData::GetPlayerRawResourceConsumption(GameCore::PlayerTypes, GameCore::ResourceTypes, bool) const@plt>
+    */
+    ::xp2::unimplemented(0x2cb7330);
+}
+
+} // namespace c6::climate
+
+namespace c6::climate {
+
+// XP2 pending 0x2730cd0
+void SeaLevelModel::Construct() {
+    /* XP2 assembly
+    0x2730cd0: mov    rax,QWORD PTR [rsi]
+    0x2730cd3: mov    QWORD PTR [rdi],rax
+    0x2730cd6: ret
+    */
+    ::xp2::unimplemented(0x2730cd0);
+}
+
+// XP2 pending 0x2730de0
+void SeaLevelModel::Destruct() {
+    /* XP2 assembly
+    0x2730de0: ret
+    */
+    ::xp2::unimplemented(0x2730de0);
+}
+
+} // namespace c6::climate

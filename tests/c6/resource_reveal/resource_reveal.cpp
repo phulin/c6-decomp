@@ -435,3 +435,6 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2d0c760 Builder::RestoreVisualState
+// XP2 test 0x2d0c860 Builder::RestoreVisualState

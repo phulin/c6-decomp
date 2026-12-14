@@ -205,3 +205,5 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
+
+// XP2 test 0x2b33f50 NameManager::~NameManager

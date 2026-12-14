@@ -258,3 +258,103 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2398b60 AllCities::~AllCities
+// XP2 test 0x2398bd0 AllCities::~AllCities
+// XP2 test 0x2398c00 AllCities::GetTypeInfo
+// XP2 test 0x2560a10 AllCities::AllCities
+
+// XP2 test 0x2398ea0 AllDistricts::~AllDistricts
+// XP2 test 0x2398f10 AllDistricts::~AllDistricts
+// XP2 test 0x2398f40 AllDistricts::GetTypeInfo
+// XP2 test 0x25612e0 AllDistricts::AllDistricts
+
+// XP2 test 0x233e730 AllPlayers::~AllPlayers
+// XP2 test 0x233e7d0 AllPlayers::~AllPlayers
+// XP2 test 0x233e800 AllPlayers::GetTypeInfo
+// XP2 test 0x2459290 AllPlayers::AllPlayers
+
+// XP2 test 0x233f340 AllUnits::~AllUnits
+// XP2 test 0x233f3b0 AllUnits::~AllUnits
+// XP2 test 0x233f3e0 AllUnits::GetTypeInfo
+// XP2 test 0x245b970 AllUnits::AllUnits
+
+// XP2 test 0x239b280 CityDistricts::~CityDistricts
+// XP2 test 0x239b2f0 CityDistricts::~CityDistricts
+// XP2 test 0x239b320 CityDistricts::GetTypeInfo
+// XP2 test 0x2566090 CityDistricts::CityDistricts
+
+// XP2 test 0x239b6f0 CityTrainedUnits::~CityTrainedUnits
+// XP2 test 0x239b750 CityTrainedUnits::~CityTrainedUnits
+// XP2 test 0x239b780 CityTrainedUnits::GetTypeInfo
+// XP2 test 0x2566960 CityTrainedUnits::CityTrainedUnits
+
+// XP2 test 0x233fc50 MajorOpposingPlayers::~MajorOpposingPlayers
+// XP2 test 0x233fcf0 MajorOpposingPlayers::~MajorOpposingPlayers
+// XP2 test 0x233fd20 MajorOpposingPlayers::GetTypeInfo
+// XP2 test 0x245d5d0 MajorOpposingPlayers::MajorOpposingPlayers
+
+// XP2 test 0x23404c0 MajorPlayers::~MajorPlayers
+// XP2 test 0x2340560 MajorPlayers::~MajorPlayers
+// XP2 test 0x2340590 MajorPlayers::GetTypeInfo
+// XP2 test 0x245f410 MajorPlayers::MajorPlayers
+
+// XP2 test 0x2340850 MajorTeams::~MajorTeams
+// XP2 test 0x23408f0 MajorTeams::~MajorTeams
+// XP2 test 0x2340920 MajorTeams::GetTypeInfo
+// XP2 test 0x245fd10 MajorTeams::MajorTeams
+
+// XP2 test 0x2340c10 OwnerCity::GetTypeInfo
+// XP2 test 0x2430d20 OwnerCity::~OwnerCity
+// XP2 test 0x2430d50 OwnerCity::~OwnerCity
+// XP2 test 0x2460600 OwnerCity::OwnerCity
+
+// XP2 test 0x239e4d0 PlayerBuiltCities::~PlayerBuiltCities
+// XP2 test 0x239e530 PlayerBuiltCities::~PlayerBuiltCities
+// XP2 test 0x239e560 PlayerBuiltCities::GetTypeInfo
+// XP2 test 0x256b930 PlayerBuiltCities::PlayerBuiltCities
+
+// XP2 test 0x2340f60 PlayerCapitalCity::~PlayerCapitalCity
+// XP2 test 0x2340fd0 PlayerCapitalCity::~PlayerCapitalCity
+// XP2 test 0x2341000 PlayerCapitalCity::GetTypeInfo
+// XP2 test 0x2461fb0 PlayerCapitalCity::PlayerCapitalCity
+
+// XP2 test 0x239eaf0 PlayerCities::~PlayerCities
+// XP2 test 0x239eb60 PlayerCities::~PlayerCities
+// XP2 test 0x239eb90 PlayerCities::GetTypeInfo
+// XP2 test 0x256ccb0 PlayerCities::PlayerCities
+
+// XP2 test 0x239ee40 PlayerCityStateUnits::~PlayerCityStateUnits
+// XP2 test 0x239ef30 PlayerCityStateUnits::~PlayerCityStateUnits
+// XP2 test 0x239ef60 PlayerCityStateUnits::GetTypeInfo
+// XP2 test 0x256d5a0 PlayerCityStateUnits::PlayerCityStateUnits
+
+// XP2 test 0x239f430 PlayerDistricts::~PlayerDistricts
+// XP2 test 0x239f4a0 PlayerDistricts::~PlayerDistricts
+// XP2 test 0x239f4d0 PlayerDistricts::GetTypeInfo
+// XP2 test 0x256dee0 PlayerDistricts::PlayerDistricts
+
+// XP2 test 0x239f770 PlayerGovernors::~PlayerGovernors
+// XP2 test 0x239f7d0 PlayerGovernors::~PlayerGovernors
+// XP2 test 0x239f800 PlayerGovernors::GetTypeInfo
+// XP2 test 0x256e7b0 PlayerGovernors::PlayerGovernors
+
+// XP2 test 0x239fa40 PlayerTrainedUnits::~PlayerTrainedUnits
+// XP2 test 0x239faa0 PlayerTrainedUnits::~PlayerTrainedUnits
+// XP2 test 0x239fad0 PlayerTrainedUnits::GetTypeInfo
+// XP2 test 0x256f270 PlayerTrainedUnits::PlayerTrainedUnits
+
+// XP2 test 0x2341fc0 PlayerUnits::~PlayerUnits
+// XP2 test 0x2342030 PlayerUnits::~PlayerUnits
+// XP2 test 0x2342060 PlayerUnits::GetTypeInfo
+// XP2 test 0x2464970 PlayerUnits::PlayerUnits
+
+// XP2 test 0x2342b90 TeamPlayers::~TeamPlayers
+// XP2 test 0x2342c30 TeamPlayers::~TeamPlayers
+// XP2 test 0x2342c60 TeamPlayers::GetTypeInfo
+// XP2 test 0x2466d90 TeamPlayers::TeamPlayers
+
+// XP2 test 0x23a0650 UnitNearestOwnerCity::GetTypeInfo
+// XP2 test 0x23a0660 UnitNearestOwnerCity::~UnitNearestOwnerCity
+// XP2 test 0x23a06d0 UnitNearestOwnerCity::~UnitNearestOwnerCity
+// XP2 test 0x2571660 UnitNearestOwnerCity::UnitNearestOwnerCity

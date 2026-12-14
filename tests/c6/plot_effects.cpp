@@ -311,3 +311,73 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x23a2740 AdjustCityAllowedImprovement::GetTypeName
+// XP2 test 0x23a2750 AdjustCityAllowedImprovement::GetTypeInfo
+// XP2 test 0x24359b0 AdjustCityAllowedImprovement::~AdjustCityAllowedImprovement
+// XP2 test 0x25771f0 AdjustCityAllowedImprovement::AdjustCityAllowedImprovement
+
+// XP2 test 0x23cf6f0 AdjustCityYieldPerFlood::GetTypeName
+// XP2 test 0x23cf700 AdjustCityYieldPerFlood::GetTypeInfo
+// XP2 test 0x24377b0 AdjustCityYieldPerFlood::~AdjustCityYieldPerFlood
+// XP2 test 0x25eea80 AdjustCityYieldPerFlood::AdjustCityYieldPerFlood
+
+// XP2 test 0x23cf930 AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeName
+// XP2 test 0x23cf940 AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeInfo
+// XP2 test 0x24377f0 AdjustCityYieldPerTerrainClassCitiesImprovement::~AdjustCityYieldPerTerrainClassCitiesImprovement
+// XP2 test 0x25ef540 AdjustCityYieldPerTerrainClassCitiesImprovement::AdjustCityYieldPerTerrainClassCitiesImprovement
+
+// XP2 test 0x234d810 AdjustImprovementProperty::GetTypeName
+// XP2 test 0x234d820 AdjustImprovementProperty::GetTypeInfo
+// XP2 test 0x2431ee0 AdjustImprovementProperty::~AdjustImprovementProperty
+// XP2 test 0x2490b80 AdjustImprovementProperty::AdjustImprovementProperty
+
+// XP2 test 0x23d1bd0 AdjustImprovementValidTerrain::GetTypeName
+// XP2 test 0x23d1be0 AdjustImprovementValidTerrain::GetTypeInfo
+// XP2 test 0x2437b20 AdjustImprovementValidTerrain::~AdjustImprovementValidTerrain
+// XP2 test 0x25f7930 AdjustImprovementValidTerrain::AdjustImprovementValidTerrain
+
+// XP2 test 0x2352640 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeName
+// XP2 test 0x2352650 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeInfo
+// XP2 test 0x24326e0 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::~AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource
+// XP2 test 0x24a50b0 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource
+
+// XP2 test 0x23d6e10 AdjustTerrainYieldFromAdjacentImprovements::GetTypeName
+// XP2 test 0x23d6e20 AdjustTerrainYieldFromAdjacentImprovements::GetTypeInfo
+// XP2 test 0x2438360 AdjustTerrainYieldFromAdjacentImprovements::~AdjustTerrainYieldFromAdjacentImprovements
+// XP2 test 0x260d7e0 AdjustTerrainYieldFromAdjacentImprovements::AdjustTerrainYieldFromAdjacentImprovements
+
+// XP2 test 0x23ad3a0 DistrictAdjacency::GetTypeName
+// XP2 test 0x23ad3b0 DistrictAdjacency::GetTypeInfo
+// XP2 test 0x2436be0 DistrictAdjacency::~DistrictAdjacency
+// XP2 test 0x2436c10 DistrictAdjacency::~DistrictAdjacency
+// XP2 test 0x259e900 DistrictAdjacency::DistrictAdjacency
+
+// XP2 test 0x23ad6f0 FeatureAdjacency::GetTypeName
+// XP2 test 0x23ad700 FeatureAdjacency::GetTypeInfo
+// XP2 test 0x2436c30 FeatureAdjacency::~FeatureAdjacency
+// XP2 test 0x2436c60 FeatureAdjacency::~FeatureAdjacency
+// XP2 test 0x259eed0 FeatureAdjacency::FeatureAdjacency
+
+// XP2 test 0x23ae1f0 GrantImprovementAdjacentYields::GetTypeName
+// XP2 test 0x23ae200 GrantImprovementAdjacentYields::GetTypeInfo
+// XP2 test 0x2436d50 GrantImprovementAdjacentYields::~GrantImprovementAdjacentYields
+// XP2 test 0x25a14b0 GrantImprovementAdjacentYields::GrantImprovementAdjacentYields
+
+// XP2 test 0x236f690 ImprovementAdjacency::GetTypeName
+// XP2 test 0x236f6a0 ImprovementAdjacency::GetTypeInfo
+// XP2 test 0x2434af0 ImprovementAdjacency::~ImprovementAdjacency
+// XP2 test 0x2434b20 ImprovementAdjacency::~ImprovementAdjacency
+// XP2 test 0x24f4630 ImprovementAdjacency::ImprovementAdjacency
+
+// XP2 test 0x23aef40 RiverAdjacency::GetTypeName
+// XP2 test 0x23aef50 RiverAdjacency::GetTypeInfo
+// XP2 test 0x2436e50 RiverAdjacency::~RiverAdjacency
+// XP2 test 0x2436e80 RiverAdjacency::~RiverAdjacency
+// XP2 test 0x25a2fd0 RiverAdjacency::RiverAdjacency
+
+// XP2 test 0x23af240 TerrainAdjacency::GetTypeName
+// XP2 test 0x23af250 TerrainAdjacency::GetTypeInfo
+// XP2 test 0x2436ea0 TerrainAdjacency::~TerrainAdjacency
+// XP2 test 0x2436ed0 TerrainAdjacency::~TerrainAdjacency
+// XP2 test 0x25a35a0 TerrainAdjacency::TerrainAdjacency

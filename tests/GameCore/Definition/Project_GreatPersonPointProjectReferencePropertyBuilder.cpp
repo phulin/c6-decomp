@@ -1,0 +1,4 @@
+#include "GameCore/Definition/Project_GreatPersonPointProjectReferencePropertyBuilder.hpp"
+
+// XP2 test 0x229b930 Project_GreatPersonPointProjectReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x229b940 Project_GreatPersonPointProjectReferencePropertyBuilder::AssignProperty

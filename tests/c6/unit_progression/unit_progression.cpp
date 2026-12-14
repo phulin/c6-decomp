@@ -291,3 +291,76 @@ int main() {
     ability_and_operation();
     grant_unit();
 }
+
+// XP2 test 0x23a4190 AdjustCorpsArmyModifiedStrength::GetTypeName
+// XP2 test 0x23a41a0 AdjustCorpsArmyModifiedStrength::GetTypeInfo
+// XP2 test 0x2435cf0 AdjustCorpsArmyModifiedStrength::~AdjustCorpsArmyModifiedStrength
+// XP2 test 0x257fe30 AdjustCorpsArmyModifiedStrength::AdjustCorpsArmyModifiedStrength
+
+// XP2 test 0x2349bb0 AdjustCorpsArmyPrereq::GetTypeName
+// XP2 test 0x2349bc0 AdjustCorpsArmyPrereq::GetTypeInfo
+// XP2 test 0x24317d0 AdjustCorpsArmyPrereq::~AdjustCorpsArmyPrereq
+// XP2 test 0x247fda0 AdjustCorpsArmyPrereq::AdjustCorpsArmyPrereq
+
+// XP2 test 0x23553f0 AdjustUnitAttackExperienceModifier::GetTypeName
+// XP2 test 0x2355400 AdjustUnitAttackExperienceModifier::GetTypeInfo
+// XP2 test 0x2432bb0 AdjustUnitAttackExperienceModifier::~AdjustUnitAttackExperienceModifier
+// XP2 test 0x24b0be0 AdjustUnitAttackExperienceModifier::AdjustUnitAttackExperienceModifier
+
+// XP2 test 0x2355890 AdjustUnitBuildCharges::GetTypeName
+// XP2 test 0x23558a0 AdjustUnitBuildCharges::GetTypeInfo
+// XP2 test 0x2432c10 AdjustUnitBuildCharges::~AdjustUnitBuildCharges
+// XP2 test 0x2432c40 AdjustUnitBuildCharges::~AdjustUnitBuildCharges
+// XP2 test 0x24b1c00 AdjustUnitBuildCharges::AdjustUnitBuildCharges
+
+// XP2 test 0x2357490 AdjustUnitExperienceLevel::GetTypeName
+// XP2 test 0x23574a0 AdjustUnitExperienceLevel::GetTypeInfo
+// XP2 test 0x2432f30 AdjustUnitExperienceLevel::~AdjustUnitExperienceLevel
+// XP2 test 0x24b8250 AdjustUnitExperienceLevel::AdjustUnitExperienceLevel
+
+// XP2 test 0x23575a0 AdjustUnitExperienceModifier::GetTypeName
+// XP2 test 0x23575b0 AdjustUnitExperienceModifier::GetTypeInfo
+// XP2 test 0x2432f50 AdjustUnitExperienceModifier::~AdjustUnitExperienceModifier
+// XP2 test 0x24b87b0 AdjustUnitExperienceModifier::AdjustUnitExperienceModifier
+
+// XP2 test 0x23596e0 AdjustUnitMilitaryFormation::GetTypeName
+// XP2 test 0x23596f0 AdjustUnitMilitaryFormation::GetTypeInfo
+// XP2 test 0x24332f0 AdjustUnitMilitaryFormation::~AdjustUnitMilitaryFormation
+// XP2 test 0x24c1380 AdjustUnitMilitaryFormation::AdjustUnitMilitaryFormation
+
+// XP2 test 0x2359a70 AdjustUnitNWDeferredCharges::GetTypeName
+// XP2 test 0x2359a80 AdjustUnitNWDeferredCharges::GetTypeInfo
+// XP2 test 0x2433370 AdjustUnitNWDeferredCharges::~AdjustUnitNWDeferredCharges
+// XP2 test 0x24333a0 AdjustUnitNWDeferredCharges::~AdjustUnitNWDeferredCharges
+// XP2 test 0x24c2900 AdjustUnitNWDeferredCharges::AdjustUnitNWDeferredCharges
+
+// XP2 test 0x2359ec0 AdjustUnitOwner::GetTypeName
+// XP2 test 0x2359ed0 AdjustUnitOwner::GetTypeInfo
+// XP2 test 0x2433470 AdjustUnitOwner::~AdjustUnitOwner
+// XP2 test 0x24c43e0 AdjustUnitOwner::AdjustUnitOwner
+
+// XP2 test 0x235afa0 AdjustUnitRelicUponDeath::GetTypeName
+// XP2 test 0x235afb0 AdjustUnitRelicUponDeath::GetTypeInfo
+// XP2 test 0x2433620 AdjustUnitRelicUponDeath::~AdjustUnitRelicUponDeath
+// XP2 test 0x24c7570 AdjustUnitRelicUponDeath::AdjustUnitRelicUponDeath
+
+// XP2 test 0x23d97e0 ChangeUnitOperationAvailable::GetTypeName
+// XP2 test 0x23d97f0 ChangeUnitOperationAvailable::GetTypeInfo
+// XP2 test 0x2438830 ChangeUnitOperationAvailable::~ChangeUnitOperationAvailable
+// XP2 test 0x2617ef0 ChangeUnitOperationAvailable::ChangeUnitOperationAvailable
+
+// XP2 test 0x2369910 GrantAbility::GetTypeName
+// XP2 test 0x2369920 GrantAbility::GetTypeInfo
+// XP2 test 0x2434330 GrantAbility::~GrantAbility
+// XP2 test 0x24e19a0 GrantAbility::GrantAbility
+
+// XP2 test 0x236c770 GrantPromotion::GetTypeName
+// XP2 test 0x236c780 GrantPromotion::GetTypeInfo
+// XP2 test 0x2434790 GrantPromotion::~GrantPromotion
+// XP2 test 0x24347c0 GrantPromotion::~GrantPromotion
+// XP2 test 0x24ecd10 GrantPromotion::GrantPromotion
+
+// XP2 test 0x236e8b0 GrantUnitWithExperience::GetTypeName
+// XP2 test 0x236e8c0 GrantUnitWithExperience::GetTypeInfo
+// XP2 test 0x2434a10 GrantUnitWithExperience::~GrantUnitWithExperience
+// XP2 test 0x24f1ff0 GrantUnitWithExperience::GrantUnitWithExperience

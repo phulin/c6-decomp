@@ -1,3 +1,4 @@
+#include "c6/regions/map_analysis.hpp"
 #include "c6/regions/regions.hpp"
 
 #include <algorithm>
@@ -847,6 +848,555 @@ void Analysis::IdentifyChokePoints(const Builder& b) {
             if (best >= 0) MarkMapCells(b, start, end);
         }
     }
+}
+
+} // namespace c6::regions
+
+namespace c6::regions {
+
+// XP2 pending 0x2cf5560
+void Analysis::Destruct() {
+    /* XP2 assembly
+    0x2cf5560: push   rbx
+    0x2cf5561: mov    rbx,rdi
+    0x2cf5564: lea    rdi,[rbx+0xa8]
+    0x2cf556b: call   1f36040 <eastl::vector<GameCore::Map::RegionCell, eastl::allocator>::~vector()@plt>
+    0x2cf5570: lea    rdi,[rbx+0x88]
+    0x2cf5577: call   1e27400 <eastl::vector<GameCore::Map::MapAnalysis::ChokePointChain, eastl::allocator>::~vector()@plt>
+    0x2cf557c: lea    rdi,[rbx+0x68]
+    0x2cf5580: call   1e5aa70 <eastl::vector<GameCore::Map::MapAnalysis::ChokePointLine, eastl::allocator>::~vector()@plt>
+    0x2cf5585: lea    rdi,[rbx+0x48]
+    0x2cf5589: call   1ec3d20 <eastl::vector<GameCore::PlotCoord, eastl::allocator>::~vector()@plt>
+    0x2cf558e: lea    rdi,[rbx+0x28]
+    0x2cf5592: call   1ee1530 <eastl::vector<GameCore::Map::MergeRegion, eastl::allocator>::~vector()@plt>
+    0x2cf5597: add    rbx,0x8
+    0x2cf559b: mov    rdi,rbx
+    0x2cf559e: pop    rbx
+    0x2cf559f: jmp    1ec3d20 <eastl::vector<GameCore::PlotCoord, eastl::allocator>::~vector()@plt>
+    */
+    ::xp2::unimplemented(0x2cf5560);
+}
+
+// XP2 pending 0x2cf7a30
+void Analysis::LogRegions() {
+    /* XP2 assembly
+    0x2cf7a30: push   rbp
+    0x2cf7a31: push   r15
+    0x2cf7a33: push   r14
+    0x2cf7a35: push   rbx
+    0x2cf7a36: push   rax
+    0x2cf7a37: mov    r14,rdi
+    0x2cf7a3a: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2cf7a3f: mov    rbp,QWORD PTR [rax]
+    0x2cf7a42: lea    rdx,[rip+0x28bd93]        # 2f837dc <RecycledIDContainerVersion_Current+0x11c>
+    0x2cf7a49: lea    r8,[rip+0x28bd4f]        # 2f8379f <RecycledIDContainerVersion_Current+0xdf>
+    0x2cf7a50: mov    esi,0x94ee4ab3
+    0x2cf7a55: xor    ecx,ecx
+    0x2cf7a57: mov    rdi,rax
+    0x2cf7a5a: call   QWORD PTR [rbp+0x40]
+    0x2cf7a5d: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2cf7a62: mov    rbx,rax
+    0x2cf7a65: mov    rax,QWORD PTR [rbx]
+    0x2cf7a68: mov    rbp,QWORD PTR [rax+0x28]
+    0x2cf7a6c: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2cf7a71: mov    rcx,QWORD PTR [rax]
+    0x2cf7a74: mov    esi,0x10b39140
+    0x2cf7a79: mov    rdi,rax
+    0x2cf7a7c: call   QWORD PTR [rcx+0x20]
+    0x2cf7a7f: movzx  edx,al
+    0x2cf7a82: mov    esi,0x94ee4ab3
+    0x2cf7a87: mov    rdi,rbx
+    0x2cf7a8a: call   rbp
+    0x2cf7a8c: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2cf7a91: mov    rcx,QWORD PTR [rax]
+    0x2cf7a94: mov    esi,0x94ee4ab3
+    0x2cf7a99: mov    rdi,rax
+    0x2cf7a9c: call   QWORD PTR [rcx+0x48]
+    0x2cf7a9f: mov    rbx,rax
+    0x2cf7aa2: test   rbx,rbx
+    0x2cf7aa5: je     2cf7af1
+    0x2cf7aa7: add    r14,0x28
+    0x2cf7aab: mov    rdi,r14
+    0x2cf7aae: call   1ebdba0 <eastl::vector<GameCore::Map::MergeRegion, eastl::allocator>::size() const@plt>
+    0x2cf7ab3: test   eax,eax
+    0x2cf7ab5: je     2cf7af1
+    0x2cf7ab7: lea    r15,[rip+0x23cade]        # 2f3459c <typeinfo name for GameCore::Emergency::Manager::CheckNewReligiousGoal(GameCore::Definition::EmergencyAlliance const* const&, unsigned int)::$_48+0x2dc>
+    0x2cf7abe: xor    ebp,ebp
+    0x2cf7ac0: mov    rcx,QWORD PTR [rbx]
+    0x2cf7ac3: xor    eax,eax
+    0x2cf7ac5: mov    rdi,rbx
+    0x2cf7ac8: mov    rsi,r15
+    0x2cf7acb: mov    edx,ebp
+    0x2cf7acd: call   QWORD PTR [rcx+0x10]
+    0x2cf7ad0: mov    rdi,r14
+    0x2cf7ad3: mov    esi,ebp
+    0x2cf7ad5: call   1fab650 <eastl::vector<GameCore::Map::MergeRegion, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf7ada: mov    rdi,rax
+    0x2cf7add: call   1f4c5e0 <GameCore::Map::MergeRegion::LogRegion()@plt>
+    0x2cf7ae2: add    ebp,0x1
+    0x2cf7ae5: mov    rdi,r14
+    0x2cf7ae8: call   1ebdba0 <eastl::vector<GameCore::Map::MergeRegion, eastl::allocator>::size() const@plt>
+    0x2cf7aed: cmp    ebp,eax
+    0x2cf7aef: jb     2cf7ac0
+    0x2cf7af1: add    rsp,0x8
+    0x2cf7af5: pop    rbx
+    0x2cf7af6: pop    r14
+    0x2cf7af8: pop    r15
+    0x2cf7afa: pop    rbp
+    0x2cf7afb: ret
+    */
+    ::xp2::unimplemented(0x2cf7a30);
+}
+
+// XP2 pending 0x2cfebe0
+void Analysis::Chain::Destruct() {
+    /* XP2 assembly
+    0x2cfebe0: add    rdi,0x8
+    0x2cfebe4: jmp    1f09080 <eastl::vector<eastl::vector<GameCore::Map::MapAnalysis::ChokePointLine const*, eastl::allocator>, eastl::allocator>::~vector()@plt>
+    */
+    ::xp2::unimplemented(0x2cfebe0);
+}
+
+// XP2 pending 0x2d006d0
+void Analysis::Line::Construct(const Analysis::Line &) {
+    /* XP2 assembly
+    0x2d006d0: push   r14
+    0x2d006d2: push   rbx
+    0x2d006d3: push   rax
+    0x2d006d4: mov    rbx,rsi
+    0x2d006d7: mov    r14,rdi
+    0x2d006da: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2d006df: lea    rdi,[r14+0x8]
+    0x2d006e3: lea    rsi,[rbx+0x8]
+    0x2d006e7: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2d006ec: mov    rax,QWORD PTR [rbx+0x1d]
+    0x2d006f0: mov    QWORD PTR [r14+0x1d],rax
+    0x2d006f4: movups xmm0,XMMWORD PTR [rbx+0x10]
+    0x2d006f8: movups XMMWORD PTR [r14+0x10],xmm0
+    0x2d006fd: add    rsp,0x8
+    0x2d00701: pop    rbx
+    0x2d00702: pop    r14
+    0x2d00704: ret
+    */
+    ::xp2::unimplemented(0x2d006d0);
+}
+
+// XP2 pending 0x2d00840
+void Analysis::Line::Construct(Analysis::Line &&) {
+    /* XP2 assembly
+    0x2d00840: push   r14
+    0x2d00842: push   rbx
+    0x2d00843: push   rax
+    0x2d00844: mov    rbx,rsi
+    0x2d00847: mov    r14,rdi
+    0x2d0084a: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2d0084f: lea    rdi,[r14+0x8]
+    0x2d00853: lea    rsi,[rbx+0x8]
+    0x2d00857: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2d0085c: mov    rax,QWORD PTR [rbx+0x1d]
+    0x2d00860: mov    QWORD PTR [r14+0x1d],rax
+    0x2d00864: movups xmm0,XMMWORD PTR [rbx+0x10]
+    0x2d00868: movups XMMWORD PTR [r14+0x10],xmm0
+    0x2d0086d: add    rsp,0x8
+    0x2d00871: pop    rbx
+    0x2d00872: pop    r14
+    0x2d00874: ret
+    */
+    ::xp2::unimplemented(0x2d00840);
+}
+
+} // namespace c6::regions
+
+namespace c6::regions {
+
+// XP2 pending 0x2cf3c50
+void MergeRegion::LogRegion() {
+    /* XP2 assembly
+    0x2cf3c50: push   rbp
+    0x2cf3c51: push   r15
+    0x2cf3c53: push   r14
+    0x2cf3c55: push   r13
+    0x2cf3c57: push   r12
+    0x2cf3c59: push   rbx
+    0x2cf3c5a: sub    rsp,0x38
+    0x2cf3c5e: mov    QWORD PTR [rsp+0x8],rdi
+    0x2cf3c63: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2cf3c68: mov    rcx,QWORD PTR [rax]
+    0x2cf3c6b: mov    esi,0x94ee4ab3
+    0x2cf3c70: mov    rdi,rax
+    0x2cf3c73: call   QWORD PTR [rcx+0x48]
+    0x2cf3c76: mov    QWORD PTR [rsp+0x30],rax
+    0x2cf3c7b: test   rax,rax
+    0x2cf3c7e: je     2cf3e57
+    0x2cf3c84: mov    rax,QWORD PTR [rsp+0x8]
+    0x2cf3c89: lea    rbx,[rax+0x48]
+    0x2cf3c8d: mov    rdi,rbx
+    0x2cf3c90: call   1e5c8c0 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::size() const@plt>
+    0x2cf3c95: test   eax,eax
+    0x2cf3c97: je     2cf3e57
+    0x2cf3c9d: mov    rax,QWORD PTR [rsp+0x8]
+    0x2cf3ca2: lea    rcx,[rax+0x28]
+    0x2cf3ca6: mov    QWORD PTR [rsp+0x28],rcx
+    0x2cf3cab: lea    rax,[rax+0x8]
+    0x2cf3caf: mov    QWORD PTR [rsp+0x20],rax
+    0x2cf3cb4: xor    r15d,r15d
+    0x2cf3cb7: mov    QWORD PTR [rsp],rbx
+    0x2cf3cbb: nop    DWORD PTR [rax+rax*1+0x0]
+    0x2cf3cc0: mov    rdi,rbx
+    0x2cf3cc3: mov    esi,r15d
+    0x2cf3cc6: call   1ef3e20 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3ccb: mov    esi,DWORD PTR [rax]
+    0x2cf3ccd: mov    rbp,QWORD PTR [rsp+0x28]
+    0x2cf3cd2: mov    rdi,rbp
+    0x2cf3cd5: call   1e2e020 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3cda: mov    r12d,DWORD PTR [rax]
+    0x2cf3cdd: mov    rdi,rbx
+    0x2cf3ce0: mov    esi,r15d
+    0x2cf3ce3: call   1ef3e20 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3ce8: mov    esi,DWORD PTR [rax]
+    0x2cf3cea: mov    rdi,rbp
+    0x2cf3ced: call   1e2e020 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3cf2: mov    r14d,DWORD PTR [rax+0x4]
+    0x2cf3cf6: mov    DWORD PTR [rsp+0x10],r14d
+    0x2cf3cfb: mov    rdi,rbx
+    0x2cf3cfe: mov    esi,r15d
+    0x2cf3d01: call   1ef3e20 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3d06: mov    esi,DWORD PTR [rax+0x4]
+    0x2cf3d09: mov    rdi,rbp
+    0x2cf3d0c: call   1e2e020 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3d11: mov    ebx,DWORD PTR [rax]
+    0x2cf3d13: mov    rdi,QWORD PTR [rsp]
+    0x2cf3d17: mov    esi,r15d
+    0x2cf3d1a: call   1ef3e20 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3d1f: mov    esi,DWORD PTR [rax+0x4]
+    0x2cf3d22: mov    rdi,rbp
+    0x2cf3d25: call   1e2e020 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3d2a: mov    eax,DWORD PTR [rax+0x4]
+    0x2cf3d2d: cmp    ebx,r14d
+    0x2cf3d30: mov    r13d,ebx
+    0x2cf3d33: cmove  r13d,eax
+    0x2cf3d37: cmp    ebx,r12d
+    0x2cf3d3a: cmove  r13d,eax
+    0x2cf3d3e: mov    rdi,QWORD PTR [rsp]
+    0x2cf3d42: mov    esi,r15d
+    0x2cf3d45: call   1ef3e20 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3d4a: mov    esi,DWORD PTR [rax+0x8]
+    0x2cf3d4d: mov    rdi,rbp
+    0x2cf3d50: call   1e2e020 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3d55: mov    rdi,QWORD PTR [rsp]
+    0x2cf3d59: mov    esi,r15d
+    0x2cf3d5c: call   1ef3e20 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3d61: mov    esi,DWORD PTR [rax+0x8]
+    0x2cf3d64: mov    rdi,rbp
+    0x2cf3d67: call   1e2e020 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3d6c: mov    rbx,QWORD PTR [rsp+0x8]
+    0x2cf3d71: mov    rbp,QWORD PTR [rbx]
+    0x2cf3d74: mov    r14,QWORD PTR [rsp+0x20]
+    0x2cf3d79: mov    rdi,r14
+    0x2cf3d7c: mov    esi,r12d
+    0x2cf3d7f: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3d84: mov    esi,DWORD PTR [rax]
+    0x2cf3d86: mov    rdi,rbp
+    0x2cf3d89: call   1f432e0 <eastl::vector<GameCore::PlotCoord, eastl::allocator>::at(unsigned int) const@plt>
+    0x2cf3d8e: mov    r12,rax
+    0x2cf3d91: mov    rbp,QWORD PTR [rbx]
+    0x2cf3d94: mov    rdi,r14
+    0x2cf3d97: mov    esi,DWORD PTR [rsp+0x10]
+    0x2cf3d9b: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3da0: mov    esi,DWORD PTR [rax]
+    0x2cf3da2: mov    rdi,rbp
+    0x2cf3da5: call   1f432e0 <eastl::vector<GameCore::PlotCoord, eastl::allocator>::at(unsigned int) const@plt>
+    0x2cf3daa: mov    rbp,rax
+    0x2cf3dad: mov    rbx,QWORD PTR [rbx]
+    0x2cf3db0: mov    rdi,r14
+    0x2cf3db3: mov    esi,r13d
+    0x2cf3db6: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf3dbb: mov    esi,DWORD PTR [rax]
+    0x2cf3dbd: mov    rdi,rbx
+    0x2cf3dc0: call   1f432e0 <eastl::vector<GameCore::PlotCoord, eastl::allocator>::at(unsigned int) const@plt>
+    0x2cf3dc5: mov    rbx,rax
+    0x2cf3dc8: mov    r13,QWORD PTR [rsp+0x30]
+    0x2cf3dcd: mov    rax,QWORD PTR [r13+0x0]
+    0x2cf3dd1: mov    rax,QWORD PTR [rax+0x10]
+    0x2cf3dd5: mov    QWORD PTR [rsp+0x10],rax
+    0x2cf3dda: mov    edi,DWORD PTR [r12]
+    0x2cf3dde: mov    esi,DWORD PTR [r12+0x4]
+    0x2cf3de3: call   1e1f390 <GameCore::Map::Hexspace::XToPlotX(int, int)@plt>
+    0x2cf3de8: mov    DWORD PTR [rsp+0x18],eax
+    0x2cf3dec: mov    eax,DWORD PTR [r12+0x4]
+    0x2cf3df1: mov    DWORD PTR [rsp+0x1c],eax
+    0x2cf3df5: mov    edi,DWORD PTR [rbp+0x0]
+    0x2cf3df8: mov    esi,DWORD PTR [rbp+0x4]
+    0x2cf3dfb: call   1e1f390 <GameCore::Map::Hexspace::XToPlotX(int, int)@plt>
+    0x2cf3e00: mov    r12d,eax
+    0x2cf3e03: mov    r14d,DWORD PTR [rbp+0x4]
+    0x2cf3e07: mov    edi,DWORD PTR [rbx]
+    0x2cf3e09: mov    esi,DWORD PTR [rbx+0x4]
+    0x2cf3e0c: call   1e1f390 <GameCore::Map::Hexspace::XToPlotX(int, int)@plt>
+    0x2cf3e11: mov    ebp,eax
+    0x2cf3e13: mov    ebx,DWORD PTR [rbx+0x4]
+    0x2cf3e16: mov    eax,0x0
+    0x2cf3e1b: mov    rdi,r13
+    0x2cf3e1e: lea    rsi,[rip+0x2133d4]        # 2f071f9 <typeinfo name for GameCore::AI::BehaviorTree::OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_13+0x1f9>
+    0x2cf3e25: mov    edx,DWORD PTR [rsp+0x18]
+    0x2cf3e29: mov    ecx,DWORD PTR [rsp+0x1c]
+    0x2cf3e2d: mov    r8d,r12d
+    0x2cf3e30: mov    r9d,r14d
+    0x2cf3e33: push   rbx
+    0x2cf3e34: mov    rbx,QWORD PTR [rsp+0x8]
+    0x2cf3e39: push   rbp
+    0x2cf3e3a: call   QWORD PTR [rsp+0x20]
+    0x2cf3e3e: add    rsp,0x10
+    0x2cf3e42: add    r15d,0x1
+    0x2cf3e46: mov    rdi,rbx
+    0x2cf3e49: call   1e5c8c0 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::size() const@plt>
+    0x2cf3e4e: cmp    r15d,eax
+    0x2cf3e51: jb     2cf3cc0
+    0x2cf3e57: add    rsp,0x38
+    0x2cf3e5b: pop    rbx
+    0x2cf3e5c: pop    r12
+    0x2cf3e5e: pop    r13
+    0x2cf3e60: pop    r14
+    0x2cf3e62: pop    r15
+    0x2cf3e64: pop    rbp
+    0x2cf3e65: ret
+    */
+    ::xp2::unimplemented(0x2cf3c50);
+}
+
+// XP2 pending 0x2cfc370
+void MergeRegion::Destruct() {
+    /* XP2 assembly
+    0x2cfc370: push   rbx
+    0x2cfc371: mov    rbx,rdi
+    0x2cfc374: lea    rdi,[rbx+0x88]
+    0x2cfc37b: call   1e5bbb0 <eastl::vector<GameCore::Map::MergeRegion::TempTri, eastl::allocator>::~vector()@plt>
+    0x2cfc380: lea    rdi,[rbx+0x68]
+    0x2cfc384: call   1ebc550 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::~vector()@plt>
+    0x2cfc389: lea    rdi,[rbx+0x48]
+    0x2cfc38d: call   1f17710 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::~vector()@plt>
+    0x2cfc392: lea    rdi,[rbx+0x28]
+    0x2cfc396: call   1ebc550 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::~vector()@plt>
+    0x2cfc39b: add    rbx,0x8
+    0x2cfc39f: mov    rdi,rbx
+    0x2cfc3a2: pop    rbx
+    0x2cfc3a3: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
+    */
+    ::xp2::unimplemented(0x2cfc370);
+}
+
+} // namespace c6::regions
+
+namespace c6::regions {
+
+// XP2 pending 0x2cf4d90
+void RegionCell::Destruct() {
+    /* XP2 assembly
+    0x2cf4d90: push   rbx
+    0x2cf4d91: mov    rbx,rdi
+    0x2cf4d94: lea    rdi,[rbx+0x50]
+    0x2cf4d98: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
+    0x2cf4d9d: lea    rdi,[rbx+0x30]
+    0x2cf4da1: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
+    0x2cf4da6: add    rbx,0x10
+    0x2cf4daa: mov    rdi,rbx
+    0x2cf4dad: pop    rbx
+    0x2cf4dae: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
+    */
+    ::xp2::unimplemented(0x2cf4d90);
+}
+
+// XP2 pending 0x2cf4ec0
+void RegionCell::Log(GameCore::Interfaces::ILogFile1 * log) {
+    /* XP2 assembly
+    0x2cf4ec0: push   rbp
+    0x2cf4ec1: push   r15
+    0x2cf4ec3: push   r14
+    0x2cf4ec5: push   r13
+    0x2cf4ec7: push   r12
+    0x2cf4ec9: push   rbx
+    0x2cf4eca: sub    rsp,0x528
+    0x2cf4ed1: mov    rbx,rsi
+    0x2cf4ed4: mov    rbp,rdi
+    0x2cf4ed7: test   rbx,rbx
+    0x2cf4eda: je     2cf515f
+    0x2cf4ee0: mov    rax,QWORD PTR [rbx]
+    0x2cf4ee3: mov    rdi,rbx
+    0x2cf4ee6: call   QWORD PTR [rax+0x38]
+    0x2cf4ee9: test   al,al
+    0x2cf4eeb: je     2cf515f
+    0x2cf4ef1: lea    rdi,[rsp+0x48]
+    0x2cf4ef6: call   1e194c0 <String::Buffer<128u, (String::Encoding)0>::Buffer()@plt>
+    0x2cf4efb: lea    rdi,[rsp+0x300]
+    0x2cf4f03: call   1e65b30 <eastl::fixed_string<char, 512, true, eastl::allocator>::fixed_string()@plt>
+    0x2cf4f08: mov    QWORD PTR [rsp+0x40],rbx
+    0x2cf4f0d: lea    rdi,[rsp+0xd8]
+    0x2cf4f15: call   1e65b30 <eastl::fixed_string<char, 512, true, eastl::allocator>::fixed_string()@plt>
+    0x2cf4f1a: mov    QWORD PTR [rsp+0x8],rbp
+    0x2cf4f1f: lea    rbp,[rbp+0x30]
+    0x2cf4f23: mov    rdi,rbp
+    0x2cf4f26: call   1ed2ec0 <eastl::vector<int, eastl::allocator>::begin()@plt>
+    0x2cf4f2b: mov    rbx,rax
+    0x2cf4f2e: mov    rdi,rbp
+    0x2cf4f31: call   1f22de0 <eastl::vector<int, eastl::allocator>::end()@plt>
+    0x2cf4f36: mov    r13,rax
+    0x2cf4f39: cmp    rbx,r13
+    0x2cf4f3c: je     2cf4f98
+    0x2cf4f3e: lea    r12,[rip+0x268713]        # 2f5d658 <Serialization::CurrentVersion+0x15c>
+    0x2cf4f45: lea    rbp,[rsp+0x48]
+    0x2cf4f4a: lea    r14,[rsp+0x300]
+    0x2cf4f52: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2cf4f60: mov    edx,DWORD PTR [rbx]
+    0x2cf4f62: xor    eax,eax
+    0x2cf4f64: mov    rdi,rbp
+    0x2cf4f67: mov    rsi,r12
+    0x2cf4f6a: call   1e1de80 <String::Buffer<128u, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2cf4f6f: mov    rdi,rbp
+    0x2cf4f72: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2cf4f77: mov    r15,rax
+    0x2cf4f7a: mov    rdi,rbp
+    0x2cf4f7d: call   1e297d0 <String::Buffer<128u, (String::Encoding)0>::GetLength() const@plt>
+    0x2cf4f82: mov    rdi,r14
+    0x2cf4f85: mov    rsi,r15
+    0x2cf4f88: mov    edx,eax
+    0x2cf4f8a: call   1e83d20 <eastl::basic_string<char, eastl::fixed_vector_allocator<1ul, 512ul, 1ul, 0ul, true, eastl::allocator> >::append(char const*, unsigned int)@plt>
+    0x2cf4f8f: add    rbx,0x4
+    0x2cf4f93: cmp    r13,rbx
+    0x2cf4f96: jne    2cf4f60
+    0x2cf4f98: lea    rdi,[rsp+0x20]
+    0x2cf4f9d: call   1f19330 <GameCore::TPlotCoord2<FixedPointT<8u> >::TPlotCoord2()@plt>
+    0x2cf4fa2: lea    rdi,[rsp+0x28]
+    0x2cf4fa7: lea    rdx,[rsp+0x20]
+    0x2cf4fac: xor    ecx,ecx
+    0x2cf4fae: mov    r15,QWORD PTR [rsp+0x8]
+    0x2cf4fb3: mov    rsi,r15
+    0x2cf4fb6: call   1ed17d0 <GameCore::Map::CoordToPlot(GameCore::TPlotCoord2<FixedPointT<8u> > const&, GameCore::TPlotCoord2<FixedPointT<8u> >&, bool)@plt>
+    0x2cf4fbb: mov    esi,DWORD PTR [rsp+0x28]
+    0x2cf4fbf: mov    rdi,rsp
+    0x2cf4fc2: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x2cf4fc7: lea    rdi,[rsp+0x18]
+    0x2cf4fcc: lea    rsi,[rsp+0x20]
+    0x2cf4fd1: mov    rdx,rsp
+    0x2cf4fd4: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
+    0x2cf4fd9: mov    esi,DWORD PTR [rsp+0x2c]
+    0x2cf4fdd: lea    rdi,[rsp+0x10]
+    0x2cf4fe2: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x2cf4fe7: lea    rsi,[rsp+0x24]
+    0x2cf4fec: mov    rdi,rsp
+    0x2cf4fef: lea    rdx,[rsp+0x10]
+    0x2cf4ff4: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
+    0x2cf4ff9: lea    r14,[r15+0x50]
+    0x2cf4ffd: mov    rdi,r14
+    0x2cf5000: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
+    0x2cf5005: test   eax,eax
+    0x2cf5007: je     2cf507e
+    0x2cf5009: lea    r12,[rip+0x28e6c8]        # 2f836d8 <RecycledIDContainerVersion_Current+0x18>
+    0x2cf5010: lea    r13,[rsp+0x48]
+    0x2cf5015: xor    ebp,ebp
+    0x2cf5017: nop    WORD PTR [rax+rax*1+0x0]
+    0x2cf5020: mov    rdi,r14
+    0x2cf5023: mov    esi,ebp
+    0x2cf5025: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf502a: mov    ebx,DWORD PTR [rax]
+    0x2cf502c: add    ebp,0x1
+    0x2cf502f: mov    rdi,r14
+    0x2cf5032: mov    esi,ebp
+    0x2cf5034: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
+    0x2cf5039: mov    ecx,DWORD PTR [rax]
+    0x2cf503b: xor    eax,eax
+    0x2cf503d: mov    rdi,r13
+    0x2cf5040: mov    rsi,r12
+    0x2cf5043: mov    edx,ebx
+    0x2cf5045: call   1e1de80 <String::Buffer<128u, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2cf504a: mov    rdi,r13
+    0x2cf504d: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2cf5052: mov    rbx,rax
+    0x2cf5055: mov    rdi,r13
+    0x2cf5058: call   1e297d0 <String::Buffer<128u, (String::Encoding)0>::GetLength() const@plt>
+    0x2cf505d: lea    rdi,[rsp+0xd8]
+    0x2cf5065: mov    rsi,rbx
+    0x2cf5068: mov    edx,eax
+    0x2cf506a: call   1e83d20 <eastl::basic_string<char, eastl::fixed_vector_allocator<1ul, 512ul, 1ul, 0ul, true, eastl::allocator> >::append(char const*, unsigned int)@plt>
+    0x2cf506f: mov    rdi,r14
+    0x2cf5072: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
+    0x2cf5077: add    ebp,0x1
+    0x2cf507a: cmp    ebp,eax
+    0x2cf507c: jb     2cf5020
+    0x2cf507e: cmp    BYTE PTR [r15+0x70],0x0
+    0x2cf5083: lea    rax,[rip+0x107cc8]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x2cf508a: lea    r13,[rip+0x1059c9]        # 2dfaa5a <_fini+0xa86>
+    0x2cf5091: cmove  r13,rax
+    0x2cf5095: cmp    BYTE PTR [r15+0x71],0x0
+    0x2cf509a: lea    rbp,[rip+0x28e63f]        # 2f836e0 <RecycledIDContainerVersion_Current+0x20>
+    0x2cf50a1: cmove  rbp,rax
+    0x2cf50a5: mov    r12,QWORD PTR [rsp+0x40]
+    0x2cf50aa: mov    rax,QWORD PTR [r12]
+    0x2cf50ae: mov    rbx,r15
+    0x2cf50b1: mov    r15,QWORD PTR [rax+0x10]
+    0x2cf50b5: lea    rdi,[rsp+0x18]
+    0x2cf50ba: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2cf50bf: cvtss2sd xmm0,xmm0
+    0x2cf50c3: movsd  QWORD PTR [rsp+0x38],xmm0
+    0x2cf50c9: mov    rdi,rsp
+    0x2cf50cc: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2cf50d1: cvtss2sd xmm0,xmm0
+    0x2cf50d5: movsd  QWORD PTR [rsp+0x30],xmm0
+    0x2cf50db: add    rbx,0x8
+    0x2cf50df: mov    rdi,rbx
+    0x2cf50e2: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2cf50e7: cvtss2sd xmm0,xmm0
+    0x2cf50eb: movsd  QWORD PTR [rsp+0x8],xmm0
+    0x2cf50f1: lea    rdi,[rsp+0x300]
+    0x2cf50f9: call   1f79860 <eastl::basic_string<char, eastl::fixed_vector_allocator<1ul, 512ul, 1ul, 0ul, true, eastl::allocator> >::c_str() const@plt>
+    0x2cf50fe: mov    r14,rax
+    0x2cf5101: lea    rdi,[rsp+0xd8]
+    0x2cf5109: call   1f79860 <eastl::basic_string<char, eastl::fixed_vector_allocator<1ul, 512ul, 1ul, 0ul, true, eastl::allocator> >::c_str() const@plt>
+    0x2cf510e: mov    r9,rax
+    0x2cf5111: lea    rsi,[rip+0x28e5ce]        # 2f836e6 <RecycledIDContainerVersion_Current+0x26>
+    0x2cf5118: mov    al,0x3
+    0x2cf511a: mov    rdi,r12
+    0x2cf511d: movsd  xmm0,QWORD PTR [rsp+0x38]
+    0x2cf5123: movsd  xmm1,QWORD PTR [rsp+0x30]
+    0x2cf5129: movsd  xmm2,QWORD PTR [rsp+0x8]
+    0x2cf512f: mov    rdx,r14
+    0x2cf5132: mov    rcx,r13
+    0x2cf5135: mov    r8,rbp
+    0x2cf5138: call   r15
+    0x2cf513b: lea    rdi,[rsp+0xd8]
+    0x2cf5143: call   1fb4670 <eastl::basic_string<char, eastl::fixed_vector_allocator<1ul, 512ul, 1ul, 0ul, true, eastl::allocator> >::~basic_string()@plt>
+    0x2cf5148: lea    rdi,[rsp+0x300]
+    0x2cf5150: call   1fb4670 <eastl::basic_string<char, eastl::fixed_vector_allocator<1ul, 512ul, 1ul, 0ul, true, eastl::allocator> >::~basic_string()@plt>
+    0x2cf5155: lea    rdi,[rsp+0x48]
+    0x2cf515a: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2cf515f: add    rsp,0x528
+    0x2cf5166: pop    rbx
+    0x2cf5167: pop    r12
+    0x2cf5169: pop    r13
+    0x2cf516b: pop    r14
+    0x2cf516d: pop    r15
+    0x2cf516f: pop    rbp
+    0x2cf5170: ret
+    0x2cf5171: jmp    2cf5187
+    0x2cf5173: jmp    2cf5187
+    0x2cf5175: jmp    2cf5187
+    0x2cf5177: mov    rbx,rax
+    0x2cf517a: jmp    2cf5197
+    0x2cf517c: mov    rbx,rax
+    0x2cf517f: jmp    2cf51a4
+    0x2cf5181: jmp    2cf5187
+    0x2cf5183: jmp    2cf5187
+    0x2cf5185: jmp    2cf5187
+    0x2cf5187: mov    rbx,rax
+    0x2cf518a: lea    rdi,[rsp+0xd8]
+    0x2cf5192: call   1fb4670 <eastl::basic_string<char, eastl::fixed_vector_allocator<1ul, 512ul, 1ul, 0ul, true, eastl::allocator> >::~basic_string()@plt>
+    0x2cf5197: lea    rdi,[rsp+0x300]
+    0x2cf519f: call   1fb4670 <eastl::basic_string<char, eastl::fixed_vector_allocator<1ul, 512ul, 1ul, 0ul, true, eastl::allocator> >::~basic_string()@plt>
+    0x2cf51a4: lea    rdi,[rsp+0x48]
+    0x2cf51a9: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2cf51ae: mov    rdi,rbx
+    0x2cf51b1: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2cf4ec0);
 }
 
 } // namespace c6::regions

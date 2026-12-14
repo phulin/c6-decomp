@@ -705,3 +705,155 @@ void ExtractArtifact::Start(ops::Manager& manager, const ops::Node&, ops::StartD
 }
 
 } // namespace c6::archaeology
+
+namespace c6::archaeology {
+
+// XP2 pending 0x295ec30
+::xp2::Type<"AutoVariableString"> Record::toString() const {
+    /* XP2 assembly
+    0x295ec30: push   r14
+    0x295ec32: push   rbx
+    0x295ec33: push   rax
+    0x295ec34: mov    rbx,rsi
+    0x295ec37: mov    r14,rdi
+    0x295ec3a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x295ec3f: mov    esi,0x100
+    0x295ec44: mov    rdi,r14
+    0x295ec47: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x295ec4c: mov    edx,DWORD PTR [rbx]
+    0x295ec4e: mov    ecx,DWORD PTR [rbx+0x4]
+    0x295ec51: mov    r8d,DWORD PTR [rbx+0x8]
+    0x295ec55: mov    r9d,DWORD PTR [rbx+0xc]
+    0x295ec59: mov    r10d,DWORD PTR [rbx+0x10]
+    0x295ec5d: mov    r11d,DWORD PTR [rbx+0x14]
+    0x295ec61: mov    ebx,DWORD PTR [rbx+0x18]
+    0x295ec64: sub    rsp,0x8
+    0x295ec68: lea    rsi,[rip+0x5d6f7f]        # 2f35bee <typeinfo name for GameCore::Game::Archaeology+0x1e>
+    0x295ec6f: mov    eax,0x0
+    0x295ec74: mov    rdi,r14
+    0x295ec77: push   rbx
+    0x295ec78: push   r11
+    0x295ec7a: push   r10
+    0x295ec7c: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x295ec81: add    rsp,0x20
+    0x295ec85: mov    rax,r14
+    0x295ec88: add    rsp,0x8
+    0x295ec8c: pop    rbx
+    0x295ec8d: pop    r14
+    0x295ec8f: ret
+    0x295ec90: mov    rbx,rax
+    0x295ec93: mov    rdi,r14
+    0x295ec96: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x295ec9b: mov    rdi,rbx
+    0x295ec9e: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x295ec30);
+}
+
+} // namespace c6::archaeology
+
+namespace c6::archaeology {
+
+// XP2 pending 0x29614c0
+// XP2 pending 0x2961520
+void World::Destruct() {
+    /* XP2 assembly
+    0x29614c0: push   rbx
+    0x29614c1: mov    rbx,rdi
+    0x29614c4: mov    rax,QWORD PTR [rip+0x11ba955]        # 3b1be20 <vtable for GameCore::Game::Archaeology+0x53fc0>
+    0x29614cb: add    rax,0x10
+    0x29614cf: mov    QWORD PTR [rbx],rax
+    0x29614d2: lea    rdi,[rbx+0x140]
+    0x29614d9: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
+    0x29614de: lea    rdi,[rbx+0x110]
+    0x29614e5: call   1f61ee0 <eastl::rbtree<int, eastl::pair<int const, GameCore::Game::TempArchaeologicalRecord>, eastl::less<int>, eastl::allocator, eastl::use_first<eastl::pair<int const, GameCore::Game::TempArchaeologicalRecord> >, true, true>::~rbtree()@plt>
+    0x29614ea: lea    rdi,[rbx+0xf8]
+    0x29614f1: call   1f256d0 <FAutoVariable<bool, GameCore::Game::Archaeology>::~FAutoVariable()@plt>
+    0x29614f6: lea    rdi,[rbx+0xe0]
+    0x29614fd: call   1f256d0 <FAutoVariable<bool, GameCore::Game::Archaeology>::~FAutoVariable()@plt>
+    0x2961502: lea    rdi,[rbx+0xb0]
+    0x2961509: call   1fab070 <FAutoVariable<eastl::vector<GameCore::Game::ArchaeologicalRecord, eastl::allocator>, GameCore::Game::Archaeology>::~FAutoVariable()@plt>
+    0x296150e: lea    rdi,[rbx+0x18]
+    0x2961512: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x2961517: mov    rdi,rbx
+    0x296151a: pop    rbx
+    0x296151b: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
+    */
+    /* XP2 assembly
+    0x2961520: push   rbx
+    0x2961521: mov    rbx,rdi
+    0x2961524: call   1e51580 <GameCore::Game::Archaeology::~Archaeology()@plt>
+    0x2961529: mov    rdi,rbx
+    0x296152c: pop    rbx
+    0x296152d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x29614c0);
+}
+
+} // namespace c6::archaeology
+
+namespace c6::archaeology {
+
+// XP2 pending 0x2d9dd40
+void ExtractArtifact::Destruct() {
+    /* XP2 assembly
+    0x2d9dd40: push   rbx
+    0x2d9dd41: mov    rbx,rdi
+    0x2d9dd44: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9dd49: mov    rdi,rbx
+    0x2d9dd4c: pop    rbx
+    0x2d9dd4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d9dd40);
+}
+
+} // namespace c6::archaeology
+
+namespace c6::archaeology {
+
+// XP2 pending 0x2357680
+const char * AdjustUnitExtractSeaArtifacts::GetTypeName() {
+    /* XP2 assembly
+    0x2357680: lea    rax,[rip+0xb41723]        # 2e98daa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x367a>
+    0x2357687: ret
+    */
+    ::xp2::unimplemented(0x2357680);
+}
+
+// XP2 pending 0x2357690
+void AdjustUnitExtractSeaArtifacts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2357690: ret
+    */
+    ::xp2::unimplemented(0x2357690);
+}
+
+// XP2 pending 0x2432f70
+void AdjustUnitExtractSeaArtifacts::Destruct() {
+    /* XP2 assembly
+    0x2432f70: push   rbx
+    0x2432f71: mov    rbx,rdi
+    0x2432f74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432f79: mov    rdi,rbx
+    0x2432f7c: pop    rbx
+    0x2432f7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432f70);
+}
+
+// XP2 pending 0x24b8d10
+void AdjustUnitExtractSeaArtifacts::Construct() {
+    /* XP2 assembly
+    0x24b8d10: push   rbx
+    0x24b8d11: mov    rbx,rdi
+    0x24b8d14: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24b8d19: mov    rax,QWORD PTR [rip+0x1667240]        # 3b1ff60 <vtable for GameEffects::Effects::AdjustUnitExtractSeaArtifacts+0xdd388>
+    0x24b8d20: add    rax,0x10
+    0x24b8d24: mov    QWORD PTR [rbx],rax
+    0x24b8d27: pop    rbx
+    0x24b8d28: ret
+    */
+    ::xp2::unimplemented(0x24b8d10);
+}
+
+} // namespace c6::archaeology

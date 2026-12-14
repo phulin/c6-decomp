@@ -1,0 +1,4 @@
+#include "GameCore/Definition/DiplomaticStateActionTransitionStateReferencePropertyBuilder.hpp"
+
+// XP2 test 0x228c990 DiplomaticStateActionTransitionStateReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x228c9a0 DiplomaticStateActionTransitionStateReferencePropertyBuilder::AssignProperty

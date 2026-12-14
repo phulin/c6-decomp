@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/civics/civics.hpp"
 #include "c6/production.hpp"
 #include "c6/rivers.hpp"
@@ -116,6 +118,58 @@ struct Terrain {
     [[nodiscard]] bool IsMountain() const;
     void SetIsMountain(bool value);
 
+public:
+    // XP2 declaration 0x2194cd0
+    const GameCore::Definition::Improvement_ValidTerrainReferenceCollection & GetImprovementCollection() const;
+    // XP2 declaration 0x2219be0
+    void SetName(const char * name);
+    // XP2 declaration 0x2271ee0
+    static void Construct();
+    // XP2 declaration 0x2271f70
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2271f80
+    void SetAntiquityPriority(int32_t antiquityPriority);
+    // XP2 declaration 0x2271f90
+    void SetAppeal(int32_t appeal);
+    // XP2 declaration 0x2271fa0
+    void SetDefenseModifier(int32_t defenseModifier);
+    // XP2 declaration 0x2271fb0
+    void SetIsHills(bool hills);
+    // XP2 declaration 0x2271fc0
+    void SetIsImpassable(bool impassable);
+    // XP2 declaration 0x2271fd0
+    void SetInfluenceCost(int32_t influenceCost);
+    // XP2 declaration 0x2271ff0
+    void SetMovementCost(int32_t movementCost);
+    // XP2 declaration 0x2272000
+    void SetIsShallowWater(bool shallowWater);
+    // XP2 declaration 0x2272010
+    void SetSightModifier(int32_t sightModifier);
+    // XP2 declaration 0x2272020
+    void SetSightThroughModifier(int32_t sightThroughModifier);
+    // XP2 declaration 0x2272030
+    void SetIsWater(bool water);
+    // XP2 declaration 0x2280d00
+    // XP2 declaration 0x2280d70
+    void Destruct();
+    // XP2 declaration 0x22821c0
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x230b4b0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231e980
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x2322840
+    void SetImprovementAdjacentTerrainCollection(GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection && improvementAdjacentTerrainCollection);
+    // XP2 declaration 0x2322b20
+    void SetImprovementCollection(GameCore::Definition::Improvement_ValidTerrainReferenceCollection && improvementCollection);
+    // XP2 declaration 0x2322be0
+    void SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection);
+    // XP2 declaration 0x2322ed0
+    void SetTerrainClasses(GameCore::Definition::TerrainClassReferenceCollection && terrainClasses);
+    // XP2 declaration 0x23231f0
+    void SetValidResources(GameCore::Definition::ResourceReferenceCollection && validResources);
+    // XP2 declaration 0x295ba70
+    const char * GetName() const;
 };
 
 struct Feature {
@@ -190,6 +244,112 @@ struct Feature {
     void SetIsNaturalWonder(bool value);
     [[nodiscard]] const std::vector<const GameCore::Definition::Feature_YieldChange*>& GetYieldChanges() const;
 
+public:
+    // XP2 declaration 0x21f8940
+    void SetAddCivic(const char * addCivic);
+    // XP2 declaration 0x21f89c0
+    void SetCustomPlacement(const char * customPlacement);
+    // XP2 declaration 0x21f8a20
+    void SetDescription(const char * description);
+    // XP2 declaration 0x21f8ac0
+    void SetName(const char * name);
+    // XP2 declaration 0x21f8ae0
+    void SetQuote(const char * quote);
+    // XP2 declaration 0x21f8b50
+    void SetQuoteAudio(const char * quoteAudio);
+    // XP2 declaration 0x21f8bc0
+    void SetRemoveTech(const char * removeTech);
+    // XP2 declaration 0x2233700
+    static void Construct();
+    // XP2 declaration 0x22338a0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x22338b0
+    void SetIsAddsFreshWater(bool addsFreshWater);
+    // XP2 declaration 0x22338d0
+    void SetIsAdjacent(bool adjacent);
+    // XP2 declaration 0x22338f0
+    void SetAntiquityPriority(int32_t antiquityPriority);
+    // XP2 declaration 0x2233900
+    void SetAppeal(int32_t appeal);
+    // XP2 declaration 0x2233910
+    void SetIsCoast(bool coast);
+    // XP2 declaration 0x2233930
+    void SetDangerValue(int32_t dangerValue);
+    // XP2 declaration 0x2233940
+    void SetDefenseModifier(int32_t defenseModifier);
+    // XP2 declaration 0x2233970
+    void SetIsFollowRulesInWB(bool followRulesInWB);
+    // XP2 declaration 0x2233990
+    void SetIsForest(bool forest);
+    // XP2 declaration 0x22339b0
+    void SetIsImpassable(bool impassable);
+    // XP2 declaration 0x22339d0
+    void SetIsLake(bool lake);
+    // XP2 declaration 0x22339f0
+    void SetMaxDistanceLand(int32_t maxDistanceLand);
+    // XP2 declaration 0x2233a00
+    void SetMinDistanceLand(int32_t minDistanceLand);
+    // XP2 declaration 0x2233a10
+    void SetMinDistanceNW(int32_t minDistanceNW);
+    // XP2 declaration 0x2233a20
+    void SetMovementChange(int32_t movementChange);
+    // XP2 declaration 0x2233a50
+    void SetIsNoAdjacentFeatures(bool noAdjacentFeatures);
+    // XP2 declaration 0x2233a70
+    void SetIsNoCoast(bool noCoast);
+    // XP2 declaration 0x2233a90
+    void SetIsNoResource(bool noResource);
+    // XP2 declaration 0x2233ab0
+    void SetIsNoRiver(bool noRiver);
+    // XP2 declaration 0x2233ad0
+    void SetIsNotCliff(bool notCliff);
+    // XP2 declaration 0x2233af0
+    void SetIsNotNearFeature(bool notNearFeature);
+    // XP2 declaration 0x2233b10
+    void SetIsRemovable(bool removable);
+    // XP2 declaration 0x2233b30
+    void SetIsRequiresRiver(bool requiresRiver);
+    // XP2 declaration 0x2233b50
+    void SetIsSettlement(bool settlement);
+    // XP2 declaration 0x2233b70
+    void SetSightThroughModifier(int32_t sightThroughModifier);
+    // XP2 declaration 0x2233b80
+    void SetTiles(int32_t tiles);
+    // XP2 declaration 0x227bce0
+    // XP2 declaration 0x227bdd0
+    void Destruct();
+    // XP2 declaration 0x2281fe0
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x22929d0
+    void SetAddCivicReference(const GameCore::Definition::Civic * addCivicReference);
+    // XP2 declaration 0x2292a00
+    void SetAdjacentFeatures(GameCore::Definition::FeatureReferenceCollection && adjacentFeatures);
+    // XP2 declaration 0x2292a30
+    void SetAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && adjacentTerrains);
+    // XP2 declaration 0x2292d20
+    void SetAdjacentYields(GameCore::Definition::Feature_AdjacentYieldReferenceCollection && adjacentYields);
+    // XP2 declaration 0x22930a0
+    void SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveReferenceCollection && featureRemoveCollection);
+    // XP2 declaration 0x2293160
+    void SetNotAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains);
+    // XP2 declaration 0x2293190
+    void SetNotNearFeatures(GameCore::Definition::FeatureReferenceCollection && notNearFeatures);
+    // XP2 declaration 0x22931c0
+    void SetRemoveTechReference(const GameCore::Definition::Technology * removeTechReference);
+    // XP2 declaration 0x22931f0
+    void SetStartBiasFeatureCollection(GameCore::Definition::StartBiasFeatureReferenceCollection && startBiasFeatureCollection);
+    // XP2 declaration 0x22934e0
+    void SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements);
+    // XP2 declaration 0x22935a0
+    void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
+    // XP2 declaration 0x2293890
+    void SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges);
+    // XP2 declaration 0x22cac00
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231bf00
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x285fc90
+    const char * GetName() const;
 };
 
 struct Resource {
@@ -247,6 +407,58 @@ struct Resource {
     [[nodiscard]] const std::vector<Index>& GetValidTerrains() const;
     [[nodiscard]] const std::vector<std::optional<ResourceYield>>& GetYieldChangeCollection() const;
 
+public:
+    // XP2 declaration 0x20dff10
+    const GameCore::Definition::UnitReferenceCollection & GetStrategicUnitCollection() const;
+    // XP2 declaration 0x21d68a0
+    const GameCore::Definition::ProjectReferenceCollection & GetResourceProjectCollection() const;
+    // XP2 declaration 0x2215160
+    void SetName(const char * name);
+    // XP2 declaration 0x226b500
+    static void Construct();
+    // XP2 declaration 0x226b640
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x226b650
+    void SetIsAdjacentToLand(bool adjacentToLand);
+    // XP2 declaration 0x226b660
+    void SetIsClumped(bool clumped);
+    // XP2 declaration 0x226b690
+    void SetIsLakeEligible(bool lakeEligible);
+    // XP2 declaration 0x226b6a0
+    void SetIsNoRiver(bool noRiver);
+    // XP2 declaration 0x226b6b0
+    void SetIsRequiresRiver(bool requiresRiver);
+    // XP2 declaration 0x226b6c0
+    void SetRevealedEra(int32_t revealedEra);
+    // XP2 declaration 0x227fb50
+    // XP2 declaration 0x227fc10
+    void Destruct();
+    // XP2 declaration 0x2283780
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x22fccb0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231dd80
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231fb50
+    void SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests);
+    // XP2 declaration 0x231fc10
+    void SetImprovementAdjacentResourceCollection(GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection && improvementAdjacentResourceCollection);
+    // XP2 declaration 0x231fc40
+    void SetImprovementCollection(GameCore::Definition::Improvement_ValidResourceReferenceCollection && improvementCollection);
+    // XP2 declaration 0x231fcd0
+    void SetResourceProjectCollection(GameCore::Definition::ProjectReferenceCollection && resourceProjectCollection);
+    // XP2 declaration 0x231fd00
+    void SetStartBiasResourceCollection(GameCore::Definition::StartBiasResourceReferenceCollection && startBiasResourceCollection);
+    // XP2 declaration 0x231fd30
+    void SetStrategicUnitCollection(GameCore::Definition::UnitReferenceCollection && strategicUnitCollection);
+    // XP2 declaration 0x2320020
+    void SetTradeRouteYieldChanges(GameCore::Definition::Resource_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges);
+    // XP2 declaration 0x23200e0
+    void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
+    // XP2 declaration 0x23203d0
+    void SetYieldChangeCollection(GameCore::Definition::Resource_YieldChangeReferenceCollection && yieldChangeCollection);
+    // XP2 declaration 0x264cae0
+    const char * GetName() const;
 };
 
 struct ResourceFeature {
@@ -255,6 +467,22 @@ struct ResourceFeature {
     [[nodiscard]] const char* GetResourceType() const;
     [[nodiscard]] const char* GetFeatureType() const;
 
+public:
+    // XP2 declaration 0x2216620
+    void SetFeatureType(const char * featureType);
+    // XP2 declaration 0x2216640
+    void SetResourceType(const char * resourceType);
+    // XP2 declaration 0x226cf20
+    static void Construct();
+    // XP2 declaration 0x226cf80
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x227ff30
+    // XP2 declaration 0x227ff60
+    void Destruct();
+    // XP2 declaration 0x22ff3f0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231df80
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 
 struct Condition {
@@ -356,6 +584,112 @@ struct Definitions {
     [[nodiscard]] Index NormalizeYields(Index value_q8, Index yield,
         std::optional<Index> strategic_bonus_q8 = {}) const;
 
+public:
+    // XP2 declaration 0x21c2ee0
+    // DWARF: static GameCore::FixedPoint Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21c3030
+    // DWARF: static GameCore::FixedPoint ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const GameCore::AI::ValueManager::ModList & mods, GameCore::AI::AiMapChanges & changes);
+    static GameCore::FixedPoint ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> & mods, GameCore::AI::AiMapChanges & changes);
+    // XP2 declaration 0x21c31b0
+    static GameCore::FixedPoint Value(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes);
+    // XP2 declaration 0x21c4a50
+    static GameCore::FixedPoint NormalizePseudoYields(GameCore::FixedPoint initial, GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance * player, GameCore::PlayerTypes opponent);
+    // XP2 declaration 0x21c4bf0
+    static GameCore::FixedPoint DiscountIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time);
+    // XP2 declaration 0x21c4f40
+    static GameCore::FixedPoint AmenityValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
+    // XP2 declaration 0x21c53f0
+    static GameCore::FixedPoint PowerValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int powerChange, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
+    // XP2 declaration 0x21c5840
+    static GameCore::FixedPoint Value(GameCore::UnitTypes unit, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city);
+    // XP2 declaration 0x21c6b00
+    static GameCore::FixedPoint HousingModifierValue(const GameCore::AI::CityBuild & cityAi, const GameCore::City::Growth & cityGrowth, GameCore::FixedPoint discountRate, int currentPopulation, int housingIncrease, int startTurn, int endTurn);
+    // XP2 declaration 0x21c7040
+    static GameCore::FixedPoint CultureBombValue(GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
+    // XP2 declaration 0x21c71b0
+    static GameCore::FixedPoint AdjacenciesWithChanges(const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city);
+    // XP2 declaration 0x21c7290
+    static GameCore::FixedPoint NetValue(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot);
+    // XP2 declaration 0x21c77d0
+    static GameCore::FixedPoint HarvestFeatureValue(GameCore::FeatureTypes feature, GameCore::FixedPoint discountRate, const GameCore::Map::Plot::Instance * plot, int startTurn, int endTurn, const GameCore::Player::Instance & player);
+    // XP2 declaration 0x21c7c50
+    static GameCore::FixedPoint HarvestResourceValue(GameCore::ResourceTypes resource, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player);
+    // XP2 declaration 0x21c7f90
+    static GameCore::FixedPoint Value(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes);
+    // XP2 declaration 0x21c8a90
+    static GameCore::FixedPoint GainResourceValue(const GameCore::Player::Instance & player, GameCore::ResourceTypes resource, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
+    // XP2 declaration 0x21c9530
+    // DWARF: static GameCore::FixedPoint Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1, 0> > & policies, const Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1, 0> > & govts, const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & policyMods, const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & govtMods, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1, 0> >"> & policies, const ::xp2::Type<"Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1, 0> >"> & govts, const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & policyMods, const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & govtMods, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21ca0b0
+    static GameCore::FixedPoint DiscountTimedIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int startTime, int endTime);
+    // XP2 declaration 0x21ca190
+    // DWARF: static GameCore::FixedPoint Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21ca260
+    static GameCore::FixedPoint Value(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes);
+    // XP2 declaration 0x21cbfd0
+    // DWARF: static GameCore::FixedPoint Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21ccc80
+    static GameCore::FixedPoint NetValue(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
+    // XP2 declaration 0x21cd260
+    static GameCore::FixedPoint DiscountFixedAmount(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time);
+    // XP2 declaration 0x21cd4b0
+    static GameCore::FixedPoint Value(GameCore::EmergencyTypes emergencyType, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & owner, GameCore::PlayerTypes target, bool & ignoreFavored);
+    // XP2 declaration 0x21ce800
+    static GameCore::FixedPoint CityCaptureValue(const GameCore::Player::CityID & city, GameCore::FixedPoint discountRate, const GameCore::Player::Instance & player, bool ignoreDefenses, bool checkStartingPoint);
+    // XP2 declaration 0x21cf190
+    static GameCore::FixedPoint Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts);
+    // XP2 declaration 0x21cf260
+    static GameCore::FixedPoint CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player);
+    // XP2 declaration 0x21cf6a0
+    // DWARF: static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21cfab0
+    // DWARF: static GameCore::FixedPoint Value(GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance * city, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance * city, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21d0010
+    // DWARF: static GameCore::FixedPoint Value(GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21d0270
+    static GameCore::FixedPoint NetValue(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
+    // XP2 declaration 0x21d0a00
+    static GameCore::UnitTypes GetCheapestBuilderForImprovement(GameCore::ImprovementTypes improvement, const GameCore::Player::Instance & player);
+    // XP2 declaration 0x21d0b10
+    // DWARF: static GameCore::FixedPoint Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21d0d00
+    static GameCore::FixedPoint Value(GameCore::ResolutionTypes resolution, int option, GameCore::FixedPoint discount, int startTurn, int endTurn, const GameCore::Player::Instance & player);
+    // XP2 declaration 0x21d0ec0
+    // DWARF: static GameCore::FixedPoint Value(GameCore::TechTypes tech, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::TechTypes tech, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21d2130
+    // DWARF: static GameCore::FixedPoint Value(GameCore::UnitPromotionTypes promotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Unit::Instance & unit, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint Value(GameCore::UnitPromotionTypes promotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Unit::Instance & unit, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21d2470
+    static GameCore::FixedPoint TradeRouteValue(const GameCore::Player::Instance * player, GameCore::FixedPoint discount, int startTurn, int endTurn, const int extraRoutes);
+    // XP2 declaration 0x21d2640
+    static GameCore::FixedPoint AllianceValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent);
+    // XP2 declaration 0x21d2860
+    // DWARF: static GameCore::FixedPoint AllianceBenefits(GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint AllianceBenefits(GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21d2950
+    static GameCore::FixedPoint WarValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent);
+    // XP2 declaration 0x21d3220
+    static GameCore::FixedPoint WarCost(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent);
+    // XP2 declaration 0x21d3430
+    static GameCore::FixedPoint WarmongerCost(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent);
+    // XP2 declaration 0x21d35e0
+    // DWARF: static GameCore::FixedPoint InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const GameCore::AI::ValueManager::ModList * mods);
+    static GameCore::FixedPoint InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    // XP2 declaration 0x21d3720
+    static GameCore::UnitTypes GetBuilderType();
+    // XP2 declaration 0x21d3750
+    static GameCore::FixedPoint GetBestTradeRouteValue(const GameCore::Player::Instance * player);
+    // XP2 declaration 0x21d3790
+    static GameCore::FixedPoint LevyValue(const GameCore::Player::Instance & player, GameCore::PlayerTypes minorCiv, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
 };
 
 struct PlotYieldData {
@@ -368,6 +702,13 @@ struct PlotYieldData {
     [[nodiscard]] PlotCoord GetPlotLocation() const;
     [[nodiscard]] std::vector<Change> GetPlotYields() const;
 
+public:
+    // XP2 declaration 0x23f1c80
+    static void Construct(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride);
+    // XP2 declaration 0x23f1ca0
+    const GameCore::City::Instance * GetCity() const;
+    // XP2 declaration 0x243d770
+    void Destruct();
 };
 
 struct FeatureManager {
@@ -579,6 +920,11 @@ private:
     friend struct Plot;
     Plot* editable = nullptr;
 
+public:
+    // XP2 declaration 0x2a3e760
+    GameCore::PlayerTypes GetOwner() const;
+    // XP2 declaration 0x2a3e770
+    GameCore::Map::Improvement::IDType GetID() const;
 };
 
 struct Plot {
@@ -638,6 +984,84 @@ struct CachedPlot {
     Map::Plot plot;
     [[nodiscard]] static bool IsFinalKindOf(Hash type);
 
+public:
+    // XP2 declaration 0x27993a0
+    bool IsValidFoundLocation() const;
+    // XP2 declaration 0x27f7df0
+    static void Construct();
+    // XP2 declaration 0x27f7e20
+    // XP2 declaration 0x27f7e50
+    void Destruct();
+    // XP2 declaration 0x27f7e70
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x27f7e90
+    void Initialize(const GameCore::Map::Plot::Instance * pkPlot, bool bInitailizeChildObjects);
+    // XP2 declaration 0x27f7f40
+    static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Constants1 * pkData);
+    // XP2 declaration 0x27f8040
+    static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged);
+    // XP2 declaration 0x27f80f0
+    static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CacheVariants1 * pkData);
+    // XP2 declaration 0x27f81c0
+    void Update(const GameCore::Map::Plot::Instance * pkPlot, bool bUpdateChildObjects);
+    // XP2 declaration 0x27f8250
+    void Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, bool bUpdateChildObjects);
+    // XP2 declaration 0x27f82e0
+    void Update(const GameCore::Cache::Map::EventStream::PlotPropertiesEntry & kEventData, bool bUpdateChildObjects);
+    // XP2 declaration 0x27f8300
+    // DWARF: void SetCachedProperties(uint hKey, const Data::VariantContainer & kContainer);
+    void SetCachedProperties(unsigned int hKey, const ::xp2::Type<"Data::VariantContainer"> & kContainer);
+    // XP2 declaration 0x27f8440
+    void ClearCachedProperties(unsigned int hKey);
+    // XP2 declaration 0x27f8460
+    void Update(const GameCore::Cache::Map::EventStream::PlotAppealEntryValue & kEventData, bool bUpdateChildObjects);
+    // XP2 declaration 0x27f8470
+    static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::TerrainVis1 * pkData);
+    // XP2 declaration 0x27f8670
+    static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged);
+    // XP2 declaration 0x27f8690
+    void Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const;
+    // XP2 declaration 0x27f8890
+    void Fill(GameCore::Map::Plot::Reflection::Constants1 * pkData) const;
+    // XP2 declaration 0x27f8990
+    void Fill(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) const;
+    // XP2 declaration 0x27f8a40
+    void Fill(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) const;
+    // XP2 declaration 0x27f8a60
+    void Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) const;
+    // XP2 declaration 0x27f8b30
+    const GameCore::Cache::Map::Plot::CityAttributes & GetCityAttributes() const;
+    // XP2 declaration 0x27f8b40
+    GameCore::Cache::Map::Plot::CityAttributes & EditCityAttributes();
+    // XP2 declaration 0x27f8b60
+    void ClearCityAttributes();
+    // XP2 declaration 0x27f8b80
+    void InitializeCityAttributes();
+    // XP2 declaration 0x27f8b90
+    // DWARF: virtual const GameCore::Map::Plot::Instance::PropertyMap & GetDynamicProperties() const;
+    const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & GetDynamicProperties() const;
+    // XP2 declaration 0x27f8bd0
+    const GameCore::Map::IInstance & GetMap() const;
+    // XP2 declaration 0x27f8be0
+    GameCore::Map::IInstance & EditMap();
+    // XP2 declaration 0x27f8bf0
+    // DWARF: const GameCore::Map::Plot::Instance::PropertyMap & GetCachedProperties() const;
+    const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & GetCachedProperties() const;
+    // XP2 declaration 0x27f8c10
+    // DWARF: const GameCore::Map::Plot::Instance::PropertyMap & GetCachedProperties(uint hKey) const;
+    const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & GetCachedProperties(unsigned int hKey) const;
+    // XP2 declaration 0x27f8c60
+    int GetWorkerCount() const;
+    // XP2 declaration 0x27f8c70
+    bool IsForcedWorkedState() const;
+    // XP2 declaration 0x27f8c90
+    int GetMovementCost() const;
+    // XP2 declaration 0x27f8ca0
+    int GetDefenseModifier() const;
+    // XP2 declaration 0x27f8cb0
+    int GetAppeal() const;
+    // XP2 declaration 0x2cc9c40
+    bool IsChokepoint() const;
 };
 
 // Preserve the input plot identity for live queries and the native kind
@@ -744,6 +1168,18 @@ private:
     [[nodiscard]] bool has_tech(const Player& player, Index tech) const;
     [[nodiscard]] bool has_civic(const Player& player, Index civic) const;
 
+public:
+    class YieldContributions;
+    // XP2 declaration 0x2a3e910
+    int GetYieldFrom(GameCore::DistrictTypes district, GameCore::YieldTypes yield, int x, int y, const GameCore::AI::AiMapChanges * changes) const;
+    // XP2 declaration 0x2a3ed30
+    int GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, int x, int y) const;
+    // XP2 declaration 0x2a3edf0
+    int GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::PlotCoord & loc) const;
+    // XP2 declaration 0x2a40190
+    GameCore::AdjacencyBonusTypes GetAdjacencyBonusType(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::DirectionTypes eDirection, int & iSubType) const;
+    // XP2 declaration 0x2a409a0
+    String::Basic GetAdjacencyBonusTooltip(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::YieldTypes eYield) const;
 };
 
 // Borrow both inputs for as long as WorkerInputs::get_yield is bound.
@@ -751,6 +1187,23 @@ struct WorkerQuery {
     const Rules& rules;
     std::span<const WorkerPlot> plots;
     [[nodiscard]] Index operator()(Index plot, Index yield, Index player) const;
+};
+
+} // namespace c6::plot_yield
+
+namespace c6::plot_yield {
+
+class Rules::YieldContributions {
+public:
+    // XP2 declaration 0x2a412e0
+    YieldContributions();
+    // XP2 declaration 0x2a412f0
+    ~YieldContributions();
+    // XP2 declaration 0x2a41530
+    YieldContributions(Rules::YieldContributions &&);
+private:
+    unsigned int uiAdjacencyYieldChangeType;  // 0x0
+    xp2::Type<"GameCore::Map::Improvement::Yields::PlotIndexArray"> kPlots;  // 0x8
 };
 
 } // namespace c6::plot_yield

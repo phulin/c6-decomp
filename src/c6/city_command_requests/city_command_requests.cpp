@@ -514,3 +514,226 @@ void CityCommands::Request(Target target, Hash hash, const Arguments& args) cons
 }
 
 } // namespace c6::city_command_requests
+
+namespace c6::city_command_requests {
+
+// XP2 pending 0x1fe4bf0
+void Command::Destruct() {
+    /* XP2 assembly
+    0x1fe4bf0: add    rdi,0x8
+    0x1fe4bf4: jmp    1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    */
+    ::xp2::unimplemented(0x1fe4bf0);
+}
+
+} // namespace c6::city_command_requests
+
+namespace c6::city_command_requests {
+
+// XP2 pending 0x2c7b250
+void CityCommands::Deallocate(void * p) {
+    /* XP2 assembly
+    0x2c7b250: push   rax
+    0x2c7b251: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
+    0x2c7b256: pop    rax
+    0x2c7b257: ret
+    0x2c7b258: mov    rdi,rax
+    0x2c7b25b: call   1fcd1f0 <__clang_call_terminate>
+    */
+    ::xp2::unimplemented(0x2c7b250);
+}
+
+// XP2 pending 0x2c7b260
+void* CityCommands::Allocate(size_t bytes) {
+    /* XP2 assembly
+    0x2c7b260: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
+    */
+    ::xp2::unimplemented(0x2c7b260);
+}
+
+// XP2 pending 0x2c7b270
+void CityCommands::Construct() {
+    /* XP2 assembly
+    0x2c7b270: push   rbx
+    0x2c7b271: mov    rbx,rdi
+    0x2c7b274: call   1e36460 <GameCore::Interfaces::ICityCommands1::ICityCommands1()@plt>
+    0x2c7b279: mov    rax,QWORD PTR [rip+0xe94e50]        # 3b100d0 <vtable for GameCore::Exports::CityCommands+0x24cf0>
+    0x2c7b280: add    rax,0x10
+    0x2c7b284: mov    QWORD PTR [rbx],rax
+    0x2c7b287: mov    DWORD PTR [rbx+0x8],0x1
+    0x2c7b28e: pop    rbx
+    0x2c7b28f: ret
+    */
+    ::xp2::unimplemented(0x2c7b270);
+}
+
+// XP2 pending 0x2c7b290
+void CityCommands::Destruct() {
+    /* XP2 assembly
+    0x2c7b290: ret
+    */
+    ::xp2::unimplemented(0x2c7b290);
+}
+
+// XP2 pending 0x2c7b2a0
+void * CityCommands::QueryInterface(::Types::GUID guidInterface) {
+    /* XP2 assembly
+    0x2c7b2a0: push   r15
+    0x2c7b2a2: push   r14
+    0x2c7b2a4: push   rbx
+    0x2c7b2a5: mov    r15,rdx
+    0x2c7b2a8: mov    rbx,rsi
+    0x2c7b2ab: mov    r14,rdi
+    0x2c7b2ae: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
+    0x2c7b2b3: mov    rcx,rdx
+    0x2c7b2b6: mov    rdi,rbx
+    0x2c7b2b9: mov    rsi,r15
+    0x2c7b2bc: mov    rdx,rax
+    0x2c7b2bf: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
+    0x2c7b2c4: test   al,al
+    0x2c7b2c6: jne    2c7b2e2
+    0x2c7b2c8: call   1f2aa90 <GameCore::Interfaces::ICityCommands1::GetInterfaceId()@plt>
+    0x2c7b2cd: mov    rcx,rdx
+    0x2c7b2d0: mov    rdi,rbx
+    0x2c7b2d3: mov    rsi,r15
+    0x2c7b2d6: mov    rdx,rax
+    0x2c7b2d9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
+    0x2c7b2de: test   al,al
+    0x2c7b2e0: je     2c7b2ec
+    0x2c7b2e2: mov    rdi,r14
+    0x2c7b2e5: call   1f710c0 <GameCore::Exports::CityCommands::IncrementReference()@plt>
+    0x2c7b2ea: jmp    2c7b2ef
+    0x2c7b2ec: xor    r14d,r14d
+    0x2c7b2ef: mov    rax,r14
+    0x2c7b2f2: pop    rbx
+    0x2c7b2f3: pop    r14
+    0x2c7b2f5: pop    r15
+    0x2c7b2f7: ret
+    */
+    ::xp2::unimplemented(0x2c7b2a0);
+}
+
+// XP2 pending 0x2c7b300
+void CityCommands::Destroy() {
+    /* XP2 assembly
+    0x2c7b300: jmp    1f67670 <GameCore::Exports::CityCommands::DecrementReference()@plt>
+    */
+    ::xp2::unimplemented(0x2c7b300);
+}
+
+// XP2 pending 0x2c7b590
+unsigned int CityCommands::IncrementReference() {
+    /* XP2 assembly
+    0x2c7b590: mov    eax,DWORD PTR [rdi+0x8]
+    0x2c7b593: add    eax,0x1
+    0x2c7b596: mov    DWORD PTR [rdi+0x8],eax
+    0x2c7b599: ret
+    */
+    ::xp2::unimplemented(0x2c7b590);
+}
+
+// XP2 pending 0x2c7b5a0
+unsigned int CityCommands::DecrementReference() {
+    /* XP2 assembly
+    0x2c7b5a0: mov    eax,DWORD PTR [rdi+0x8]
+    0x2c7b5a3: cmp    eax,0x1
+    0x2c7b5a6: jne    2c7b5b5
+    0x2c7b5a8: push   rax
+    0x2c7b5a9: call   1f86bc0 <GameCore::Exports::CityCommands::operator delete(void*)@plt>
+    0x2c7b5ae: xor    eax,eax
+    0x2c7b5b0: add    rsp,0x8
+    0x2c7b5b4: ret
+    0x2c7b5b5: add    eax,0xffffffff
+    0x2c7b5b8: mov    DWORD PTR [rdi+0x8],eax
+    0x2c7b5bb: ret
+    */
+    ::xp2::unimplemented(0x2c7b5a0);
+}
+
+} // namespace c6::city_command_requests
+
+namespace c6::city_command_requests {
+
+// XP2 pending 0x271c9a0
+// XP2 pending 0x2d213b0
+void Message::Destruct() {
+    /* XP2 assembly
+    0x271c9a0: push   rbx
+    0x271c9a1: mov    rbx,rdi
+    0x271c9a4: mov    rax,QWORD PTR [rip+0x13f6675]        # 3b13020 <vtable for GameCore::Messages::CityCommand+0x1f200>
+    0x271c9ab: add    rax,0x10
+    0x271c9af: mov    QWORD PTR [rbx],rax
+    0x271c9b2: lea    rdi,[rbx+0x20]
+    0x271c9b6: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
+    0x271c9bb: mov    rdi,rbx
+    0x271c9be: pop    rbx
+    0x271c9bf: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
+    */
+    /* XP2 assembly
+    0x2d213b0: push   rbx
+    0x2d213b1: mov    rbx,rdi
+    0x2d213b4: call   1f78720 <GameCore::Messages::CityCommand::~CityCommand()@plt>
+    0x2d213b9: mov    rdi,rbx
+    0x2d213bc: pop    rbx
+    0x2d213bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x271c9a0);
+}
+
+// XP2 pending 0x2d21290
+void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    /* XP2 assembly
+    0x2d21290: push   rbp
+    0x2d21291: push   r15
+    0x2d21293: push   r14
+    0x2d21295: push   r13
+    0x2d21297: push   r12
+    0x2d21299: push   rbx
+    0x2d2129a: push   rax
+    0x2d2129b: mov    r14,rdx
+    0x2d2129e: mov    r15,rsi
+    0x2d212a1: mov    rbp,rdi
+    0x2d212a4: lea    rbx,[rbp+0x18]
+    0x2d212a8: mov    rdi,rbx
+    0x2d212ab: call   1f53740 <GameCore::Player::ComponentID::GetType() const@plt>
+    0x2d212b0: mov    r13d,eax
+    0x2d212b3: mov    rdi,rbx
+    0x2d212b6: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
+    0x2d212bb: mov    r12d,eax
+    0x2d212be: mov    rdi,rbx
+    0x2d212c1: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x2d212c6: mov    ebx,eax
+    0x2d212c8: mov    r9d,DWORD PTR [rbp+0x20]
+    0x2d212cc: cmp    r13d,0x3
+    0x2d212d0: jne    2d212db
+    0x2d212d2: lea    rdx,[rip+0x263330]        # 2f84609 <RecycledIDContainerVersion_Current+0x15>
+    0x2d212d9: jmp    2d212e2
+    0x2d212db: lea    rdx,[rip+0x26334d]        # 2f8462f <RecycledIDContainerVersion_Current+0x3b>
+    0x2d212e2: xor    eax,eax
+    0x2d212e4: mov    rdi,r15
+    0x2d212e7: mov    rsi,r14
+    0x2d212ea: mov    ecx,r12d
+    0x2d212ed: mov    r8d,ebx
+    0x2d212f0: add    rsp,0x8
+    0x2d212f4: pop    rbx
+    0x2d212f5: pop    r12
+    0x2d212f7: pop    r13
+    0x2d212f9: pop    r14
+    0x2d212fb: pop    r15
+    0x2d212fd: pop    rbp
+    0x2d212fe: jmp    1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    */
+    ::xp2::unimplemented(0x2d21290);
+}
+
+// XP2 pending 0x2d21350
+const char * Message::GetInstanceName() {
+    /* XP2 assembly
+    0x2d21350: mov    rax,QWORD PTR [rip+0xde6189]        # 3b074e0 <GameCore::Messages::CityCommand::ms_szIntanceName-0xf90c0>
+    0x2d21357: mov    rax,QWORD PTR [rax]
+    0x2d2135a: ret
+    */
+    ::xp2::unimplemented(0x2d21350);
+}
+
+} // namespace c6::city_command_requests

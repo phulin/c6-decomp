@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/Building_CitizenYieldChangeYieldReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2287580 Building_CitizenYieldChangeYieldReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x22875b0 Building_CitizenYieldChangeYieldReferencePropertyBuilder::AssignProperty

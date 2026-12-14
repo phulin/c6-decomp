@@ -1365,3 +1365,66 @@ int main() {
     }
     return 0;
 }
+
+// XP2 test 0x20363d0 Civic::GetGovernmentCollection
+// XP2 test 0x2036490 Civic::GetPolicyCollection
+// XP2 test 0x21d55d0 Civic::GetUnitCollection
+// XP2 test 0x21d5620 Civic::GetBuildingCollectionReference
+// XP2 test 0x21d5630 Civic::GetDistrictCollectionReference
+// XP2 test 0x21e3a50 Civic::GetName
+// XP2 test 0x22799e0 Civic::~Civic
+// XP2 test 0x2279ac0 Civic::~Civic
+// XP2 test 0x22880e0 Civic::SetBuildingCollectionReference
+// XP2 test 0x2288370 Civic::SetDistrictCollectionReference
+// XP2 test 0x2288720 Civic::SetGovernmentCollection
+// XP2 test 0x2288aa0 Civic::SetImprovementTourismCollection
+// XP2 test 0x2288b60 Civic::SetMandatoryObsoleteCivicCollection
+// XP2 test 0x2288b90 Civic::SetObsoleteCivicCollection
+// XP2 test 0x2288e20 Civic::SetPolicyCollection
+// XP2 test 0x2289520 Civic::SetStartingCivicCollection
+// XP2 test 0x22895e0 Civic::SetUnitCollection
+// XP2 test 0x231b270 Civic::ResolveProperties
+
+// XP2 test 0x29773f0 CivicNode::CivicNode
+// XP2 test 0x2977420 CivicNode::CivicNode
+// XP2 test 0x2977500 CivicNode::toString
+// XP2 test 0x297ae50 CivicNode::~CivicNode
+// XP2 test 0x297b730 CivicNode::operator=
+// XP2 test 0x297b860 CivicNode::CivicNode
+// XP2 test 0x297bb80 CivicNode::CivicNode
+// XP2 test 0x297bcf0 CivicNode::operator=
+
+// XP2 test 0x21dffe0 Culture::begin
+// XP2 test 0x21dfff0 Culture::end
+// XP2 test 0x27467b0 Culture::GetActiveCivics
+// XP2 test 0x2977380 Culture::CreateComponent
+// XP2 test 0x2977850 Culture::~Culture
+// XP2 test 0x29778b0 Culture::~Culture
+
+// XP2 test 0x2a71590 Culture::~Culture
+// XP2 test 0x2a718a0 Culture::operator=
+// XP2 test 0x2a75ba0 Culture::DoesLockExist
+// XP2 test 0x2a75bb0 Culture::DoesLockExist
+// XP2 test 0x2a76420 Culture::GetTypeName
+// XP2 test 0x2a76450 Culture::GetTypeName
+// XP2 test 0x2a76480 Culture::GetTypeName
+// XP2 test 0x2a78050 Culture::HasCivicsFor
+// XP2 test 0x2a78250 Culture::HasCivicsFor
+// XP2 test 0x2a783c0 Culture::FindFeatureModifiedUnlock
+// XP2 test 0x2a79b40 Culture::IsEverAutoThemable
+// XP2 test 0x2a79ed0 Culture::GetTourismTooltipAt
+// XP2 test 0x2a79f20 Culture::GetTourismAt
+// XP2 test 0x2a7b700 Culture::GetTouristsFromTooltip
+// XP2 test 0x2a7bee0 Culture::HasGreatWork
+
+// XP2 test 0x2a81ca0 GreatWorkObjectTourismModifier::toString
+
+// XP2 test 0x23439e0 AddCultureBombTrigger::GetTypeName
+// XP2 test 0x23439f0 AddCultureBombTrigger::GetTypeInfo
+// XP2 test 0x2430e50 AddCultureBombTrigger::~AddCultureBombTrigger
+// XP2 test 0x2468ff0 AddCultureBombTrigger::AddCultureBombTrigger
+
+// XP2 test 0x23d8ac0 AllDistrictsCultureBomb::GetTypeName
+// XP2 test 0x23d8ad0 AllDistrictsCultureBomb::GetTypeInfo
+// XP2 test 0x2438720 AllDistrictsCultureBomb::~AllDistrictsCultureBomb
+// XP2 test 0x2616910 AllDistrictsCultureBomb::AllDistrictsCultureBomb

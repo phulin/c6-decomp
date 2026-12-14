@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustDuplicateInfluenceTokenWhenRivalGovernment.hpp"
-
-// XP2 test 0x234b320 AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeName
-// XP2 test 0x234b330 AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeInfo
-// XP2 test 0x2431a80 AdjustDuplicateInfluenceTokenWhenRivalGovernment::~AdjustDuplicateInfluenceTokenWhenRivalGovernment
-// XP2 test 0x24869b0 AdjustDuplicateInfluenceTokenWhenRivalGovernment::AdjustDuplicateInfluenceTokenWhenRivalGovernment

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/player_effects/player_effects.hpp"
 
 namespace c6 {
@@ -51,6 +53,15 @@ struct AddPlayerProjectAvailability {
     bool Remove(Grants&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x2344080
+    static const char * GetTypeName();
+    // XP2 declaration 0x2344090
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430ed0
+    void Destruct();
+    // XP2 declaration 0x246a560
+    static void Construct();
 };
 
 struct AdjustPlayerValidImprovement {
@@ -59,6 +70,16 @@ struct AdjustPlayerValidImprovement {
     bool Apply(Grants&) const;
     bool Remove(Grants&) const;
 
+public:
+    // XP2 declaration 0x2352150
+    static const char * GetTypeName();
+    // XP2 declaration 0x2352160
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432630
+    // XP2 declaration 0x2432660
+    void Destruct();
+    // XP2 declaration 0x24a37e0
+    static void Construct();
 };
 
 struct AdjustImprovementGoodyHut {
@@ -67,6 +88,15 @@ struct AdjustImprovementGoodyHut {
     bool Apply(Grants&) const;
     bool Remove(Grants&) const;
 
+public:
+    // XP2 declaration 0x234d620
+    static const char * GetTypeName();
+    // XP2 declaration 0x234d630
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431ea0
+    void Destruct();
+    // XP2 declaration 0x24900c0
+    static void Construct();
 };
 
 struct AdjustPlayerAddChopYield {
@@ -76,6 +106,15 @@ struct AdjustPlayerAddChopYield {
     bool Remove(Grants&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23d2440
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d2450
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437c00
+    void Destruct();
+    // XP2 declaration 0x25f9ed0
+    static void Construct();
 };
 
 struct AdjustPlayerBanChop {
@@ -85,6 +124,15 @@ struct AdjustPlayerBanChop {
     bool Remove(Grants&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23d2720
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d2730
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437c60
+    void Destruct();
+    // XP2 declaration 0x25faed0
+    static void Construct();
 };
 
 struct AdjustAdditionalPillaging {
@@ -93,6 +141,15 @@ struct AdjustAdditionalPillaging {
     bool Apply(Grants&) const;
     bool Remove(Grants&) const;
 
+public:
+    // XP2 declaration 0x23cccc0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cccd0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437300
+    void Destruct();
+    // XP2 declaration 0x25e2900
+    static void Construct();
 };
 
 } // namespace c6::player_effects

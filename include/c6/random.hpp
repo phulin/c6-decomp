@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <array>
 #include <cstdint>
 #include <iosfwd>
@@ -39,6 +41,26 @@ public:
     void Write(std::ostream& output) const;
     void Read(std::istream& input);
 
+public:
+    // XP2 declaration 0x2d48bb0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2d48cb0
+    // XP2 declaration 0x2d48cd0
+    void Destruct();
+    // XP2 declaration 0x2d48cc0
+    void Uninitialize();
+    // XP2 declaration 0x2d48d50
+    void RecordCallStack();
+    // XP2 declaration 0x2d48ec0
+    // DWARF: const GameCore::Random::SeedHistory & GetSeedHistory() const;
+    const ::xp2::Type<"GameCore::Random::SeedHistory"> & GetSeedHistory() const;
+    // XP2 declaration 0x2d48f30
+    bool GetCallStackDebuggingEnabled() const;
+    // XP2 declaration 0x2d48f40
+    void SetCallStackDebuggingEnabled(bool enabled);
+    // XP2 declaration 0x2d48f50
+    void ClearCallstacks();
 };
 
 std::istream& operator>>(std::istream& input, Random& random);

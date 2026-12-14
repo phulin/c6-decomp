@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/NamedMountainCivilizationNamedMountainReferencePropertyBuilder.hpp"
-
-// XP2 test 0x229a170 NamedMountainCivilizationNamedMountainReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x229a200 NamedMountainCivilizationNamedMountainReferencePropertyBuilder::AssignProperty

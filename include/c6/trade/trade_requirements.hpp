@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/requirements.hpp"
 #include "c6/trade/trade.hpp"
 
@@ -44,6 +46,12 @@ private:
     RouteQueries queries_;
     requirements::Unsubscribe started_{}, ended_{};
 
+public:
+    // XP2 declaration 0x23af9e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23afb30
+    // XP2 declaration 0x23afbb0
+    void Destruct();
 };
 
 class RouteCondition : public requirements::ConstRequirement {
@@ -59,6 +67,13 @@ public:
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
 
+public:
+    // XP2 declaration 0x23c9880
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24371d0
+    void Destruct();
+    // XP2 declaration 0x25dc2b0
+    static void Construct();
 };
 
 class TradeRouteBetweenEmergencyMemberAndTarget final : public RouteCondition {
@@ -67,6 +82,13 @@ public:
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
 
+public:
+    // XP2 declaration 0x23c99b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24371f0
+    void Destruct();
+    // XP2 declaration 0x25dca90
+    static void Construct();
 };
 
 class TradeRouteBetweenEmergencyMembers final : public RouteCondition {
@@ -75,6 +97,13 @@ public:
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
 
+public:
+    // XP2 declaration 0x23c9ad0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437210
+    void Destruct();
+    // XP2 declaration 0x25dd270
+    static void Construct();
 };
 
 class TradeRouteDestinationIsCityState final : public RouteCondition {
@@ -83,6 +112,13 @@ public:
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
 
+public:
+    // XP2 declaration 0x23c9bf0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437230
+    void Destruct();
+    // XP2 declaration 0x25dda50
+    static void Construct();
 };
 
 } // namespace c6::trade

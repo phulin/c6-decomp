@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/envoy.hpp"
 
 namespace c6::requirements {
@@ -16,6 +18,13 @@ public:
     void OnPlayerGaveInfluenceToken(View, View);
 private:
     Int m_eLeaderType{};
+
+public:
+    // XP2 declaration 0x2386cc0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2386de0
+    // XP2 declaration 0x2386e50
+    void Destruct();
 };
 
 } // namespace c6::requirements

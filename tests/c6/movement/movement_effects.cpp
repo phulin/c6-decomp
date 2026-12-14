@@ -336,3 +336,93 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x23cc990 AddMountainPortal::GetTypeName
+// XP2 test 0x23cc9a0 AddMountainPortal::GetTypeInfo
+// XP2 test 0x24372c0 AddMountainPortal::~AddMountainPortal
+// XP2 test 0x25e1e40 AddMountainPortal::AddMountainPortal
+
+// XP2 test 0x234b4e0 AdjustEmbarkedUnitMovement::GetTypeName
+// XP2 test 0x234b4f0 AdjustEmbarkedUnitMovement::GetTypeInfo
+// XP2 test 0x2431ac0 AdjustEmbarkedUnitMovement::~AdjustEmbarkedUnitMovement
+// XP2 test 0x2487470 AdjustEmbarkedUnitMovement::AdjustEmbarkedUnitMovement
+
+// XP2 test 0x2355330 AdjustUnitAttackAndMove::GetTypeName
+// XP2 test 0x2355340 AdjustUnitAttackAndMove::GetTypeInfo
+// XP2 test 0x2432b90 AdjustUnitAttackAndMove::~AdjustUnitAttackAndMove
+// XP2 test 0x24b0680 AdjustUnitAttackAndMove::AdjustUnitAttackAndMove
+
+// XP2 test 0x23573d0 AdjustUnitExertZoc::GetTypeName
+// XP2 test 0x23573e0 AdjustUnitExertZoc::GetTypeInfo
+// XP2 test 0x2432f10 AdjustUnitExertZoc::~AdjustUnitExertZoc
+// XP2 test 0x24b7cf0 AdjustUnitExertZoc::AdjustUnitExertZoc
+
+// XP2 test 0x2358680 AdjustUnitHiddenVisibility::GetTypeName
+// XP2 test 0x2358690 AdjustUnitHiddenVisibility::GetTypeInfo
+// XP2 test 0x2433140 AdjustUnitHiddenVisibility::~AdjustUnitHiddenVisibility
+// XP2 test 0x24bd2f0 AdjustUnitHiddenVisibility::AdjustUnitHiddenVisibility
+
+// XP2 test 0x2358c00 AdjustUnitIgnoreTerrainCost::GetTypeName
+// XP2 test 0x2358c10 AdjustUnitIgnoreTerrainCost::GetTypeInfo
+// XP2 test 0x2433200 AdjustUnitIgnoreTerrainCost::~AdjustUnitIgnoreTerrainCost
+// XP2 test 0x24bf330 AdjustUnitIgnoreTerrainCost::AdjustUnitIgnoreTerrainCost
+
+// XP2 test 0x2359240 AdjustUnitIgnoreZoc::GetTypeName
+// XP2 test 0x2359250 AdjustUnitIgnoreZoc::GetTypeInfo
+// XP2 test 0x2433220 AdjustUnitIgnoreZoc::~AdjustUnitIgnoreZoc
+// XP2 test 0x24bf8a0 AdjustUnitIgnoreZoc::AdjustUnitIgnoreZoc
+
+// XP2 test 0x23598d0 AdjustUnitMoveAndAttack::GetTypeName
+// XP2 test 0x23598e0 AdjustUnitMoveAndAttack::GetTypeInfo
+// XP2 test 0x2433330 AdjustUnitMoveAndAttack::~AdjustUnitMoveAndAttack
+// XP2 test 0x24c1e40 AdjustUnitMoveAndAttack::AdjustUnitMoveAndAttack
+
+// XP2 test 0x235b100 AdjustUnitSeaMovement::GetTypeName
+// XP2 test 0x235b110 AdjustUnitSeaMovement::GetTypeInfo
+// XP2 test 0x2433640 AdjustUnitSeaMovement::~AdjustUnitSeaMovement
+// XP2 test 0x24c7ad0 AdjustUnitSeaMovement::AdjustUnitSeaMovement
+
+// XP2 test 0x235b220 AdjustUnitSeeHidden::GetTypeName
+// XP2 test 0x235b230 AdjustUnitSeeHidden::GetTypeInfo
+// XP2 test 0x2433660 AdjustUnitSeeHidden::~AdjustUnitSeeHidden
+// XP2 test 0x24c8030 AdjustUnitSeeHidden::AdjustUnitSeeHidden
+
+// XP2 test 0x235b2e0 AdjustUnitSeeThroughFeatures::GetTypeName
+// XP2 test 0x235b2f0 AdjustUnitSeeThroughFeatures::GetTypeInfo
+// XP2 test 0x2433680 AdjustUnitSeeThroughFeatures::~AdjustUnitSeeThroughFeatures
+// XP2 test 0x24c8590 AdjustUnitSeeThroughFeatures::AdjustUnitSeeThroughFeatures
+
+// XP2 test 0x235b3b0 AdjustUnitSeeThroughTerrain::GetTypeName
+// XP2 test 0x235b3c0 AdjustUnitSeeThroughTerrain::GetTypeInfo
+// XP2 test 0x24336a0 AdjustUnitSeeThroughTerrain::~AdjustUnitSeeThroughTerrain
+// XP2 test 0x24c8af0 AdjustUnitSeeThroughTerrain::AdjustUnitSeeThroughTerrain
+
+// XP2 test 0x235b480 AdjustUnitSight::GetTypeName
+// XP2 test 0x235b490 AdjustUnitSight::GetTypeInfo
+// XP2 test 0x24336c0 AdjustUnitSight::~AdjustUnitSight
+// XP2 test 0x24c9050 AdjustUnitSight::AdjustUnitSight
+
+// XP2 test 0x235bd10 AdjustUnitTradeRoutePlunderImmunity::GetTypeName
+// XP2 test 0x235bd20 AdjustUnitTradeRoutePlunderImmunity::GetTypeInfo
+// XP2 test 0x24337c0 AdjustUnitTradeRoutePlunderImmunity::~AdjustUnitTradeRoutePlunderImmunity
+// XP2 test 0x24cab60 AdjustUnitTradeRoutePlunderImmunity::AdjustUnitTradeRoutePlunderImmunity
+
+// XP2 test 0x23a9cd0 AdjustUnitValidTerrain::GetTypeName
+// XP2 test 0x23a9ce0 AdjustUnitValidTerrain::GetTypeInfo
+// XP2 test 0x2436660 AdjustUnitValidTerrain::~AdjustUnitValidTerrain
+// XP2 test 0x2596e50 AdjustUnitValidTerrain::AdjustUnitValidTerrain
+
+// XP2 test 0x236dd80 GrantUnitFeatureYield::GetTypeName
+// XP2 test 0x236dd90 GrantUnitFeatureYield::GetTypeInfo
+// XP2 test 0x2434970 GrantUnitFeatureYield::~GrantUnitFeatureYield
+// XP2 test 0x24f0510 GrantUnitFeatureYield::GrantUnitFeatureYield
+
+// XP2 test 0x236e390 GrantUnitNaturalWonderYield::GetTypeName
+// XP2 test 0x236e3a0 GrantUnitNaturalWonderYield::GetTypeInfo
+// XP2 test 0x24349b0 GrantUnitNaturalWonderYield::~GrantUnitNaturalWonderYield
+// XP2 test 0x24f0fd0 GrantUnitNaturalWonderYield::GrantUnitNaturalWonderYield
+
+// XP2 test 0x236e590 GrantUnitTerrainYield::GetTypeName
+// XP2 test 0x236e5a0 GrantUnitTerrainYield::GetTypeInfo
+// XP2 test 0x24349d0 GrantUnitTerrainYield::~GrantUnitTerrainYield
+// XP2 test 0x24f1530 GrantUnitTerrainYield::GrantUnitTerrainYield

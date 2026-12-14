@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/found_city/found_city.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/stockpile.hpp"
@@ -84,6 +86,30 @@ struct Improvement {
     [[nodiscard]] Id GetDispersalGold() const;
     [[nodiscard]] Hash GetImprovementOnRemoveHash() const;
 
+public:
+    // XP2 declaration 0x2200f00
+    void SetImprovementType(const char * improvementType);
+    // XP2 declaration 0x223d5a0
+    static void Construct();
+    // XP2 declaration 0x223d5e0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x223d5f0
+    void SetIsAllowImpassableMovement(bool allowImpassableMovement);
+    // XP2 declaration 0x223d600
+    void SetIsBuildOnAdjacentPlot(bool buildOnAdjacentPlot);
+    // XP2 declaration 0x223d610
+    void SetIsDisasterResistant(bool disasterResistant);
+    // XP2 declaration 0x223d620
+    void SetIsPreventsDrought(bool preventsDrought);
+    // XP2 declaration 0x227d9d0
+    // XP2 declaration 0x227da00
+    void Destruct();
+    // XP2 declaration 0x22e0c10
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231cbb0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231cbe0
+    const char * GetTypeName() const;
 };
 
 struct Parameters {
@@ -92,6 +118,9 @@ struct Parameters {
     explicit Parameters(Id type);
     Parameters(Id type, Id owner, Id direction, bool flag);
 
+public:
+    // XP2 declaration 0x28bcf70
+    static void Construct();
 };
 
 struct Tile {
@@ -136,6 +165,9 @@ struct Player {
     void AddImprovement(Id index);
     void RemoveImprovement(Id index);
 
+public:
+    // XP2 declaration 0x2b1cf00
+    void Destruct();
 };
 
 struct Boost {
@@ -259,6 +291,13 @@ private:
     [[nodiscard]] found_city::Record* CityAt(const Plot&) const;
     [[nodiscard]] const Player& State(Id player) const;
 
+public:
+    // XP2 declaration 0x2a39530
+    void SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::PlayerTypes ePillagingPlayer);
+    // XP2 declaration 0x2a3d000
+    int GetNumImprovements(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
+    // XP2 declaration 0x2a3d100
+    bool RestoreVisualState();
 };
 
 [[nodiscard]] Id GetBuildCharges(const StartingUnit&);
@@ -316,6 +355,34 @@ struct BuildImprovement : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only, Preview*) const;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    class ClassParameters;
+    // XP2 declaration 0x2dc2090
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2dc3a10
+    void Destruct();
+};
+
+} // namespace c6::builder
+#include "GameCore/SharedParameters/shared_parameters.hpp"
+#include "GameCore/SharedParameters/Location0.hpp"
+
+namespace c6::builder {
+
+class BuildImprovement::ClassParameters : public GameCore::SharedParameters::Instance {
+public:
+    // XP2 declaration 0x2dc2180
+    // DWARF: virtual bool Write(Data::TypedVariantMap & kParameters) const;
+    virtual bool Write(xp2::Type<"Data::TypedVariantMap"> & kParameters) const;
+    // XP2 declaration 0x2dc21a0
+    // DWARF: virtual AutoVariableString toString() const;
+    virtual std::string toString() const;
+    // XP2 declaration 0x2dc3960
+    ClassParameters();
+    // XP2 declaration 0x2dc39f0
+    virtual ~ClassParameters();
+private:
+    GameCore::ImprovementTypes eImprovementType;  // 0xc
 };
 
 } // namespace c6::builder

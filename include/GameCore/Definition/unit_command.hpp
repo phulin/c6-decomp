@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -28,5 +30,57 @@ public:
     // Linux XP2 RVA 0x2313bd0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CommandTypeHash; }
 
+public:
+    // XP2 declaration 0x221c8f0
+    void SetCategoryInUI(const char * categoryInUI);
+    // XP2 declaration 0x221c950
+    void SetCommandType(const char * commandType);
+    // XP2 declaration 0x221c990
+    void SetDescription(const char * description);
+    // XP2 declaration 0x221c9b0
+    void SetDisabledHelp(const char * disabledHelp);
+    // XP2 declaration 0x221ca10
+    void SetHelp(const char * help);
+    // XP2 declaration 0x221ca70
+    void SetHotkeyId(const char * hotkeyId);
+    // XP2 declaration 0x221cad0
+    void SetIcon(const char * icon);
+    // XP2 declaration 0x221caf0
+    void SetInterfaceMode(const char * interfaceMode);
+    // XP2 declaration 0x221cb50
+    void SetPrereqCivic(const char * prereqCivic);
+    // XP2 declaration 0x221cbc0
+    void SetPrereqTech(const char * prereqTech);
+    // XP2 declaration 0x221cc30
+    void SetSound(const char * sound);
+    // XP2 declaration 0x22757f0
+    static void Construct();
+    // XP2 declaration 0x2275980
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2275990
+    void SetIsHoldCycling(bool holdCycling);
+    // XP2 declaration 0x22759b0
+    void SetMaxEra(int32_t maxEra);
+    // XP2 declaration 0x22759c0
+    void SetIsVisibleInUI(bool visibleInUI);
+    // XP2 declaration 0x2281620
+    // XP2 declaration 0x22816b0
+    void Destruct();
+    // XP2 declaration 0x2296c50
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x23136a0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231efb0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231efe0
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2324e00
+    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
+    // XP2 declaration 0x2324e30
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x295cb60
+    uint32_t GetCollectionIndex() const;
+    // XP2 declaration 0x295cb70
+    const char * GetDescription() const;
 };
 }

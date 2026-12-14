@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerYieldChangePerUsedInfluenceToken.hpp"
-
-// XP2 test 0x2352970 AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeName
-// XP2 test 0x2352980 AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeInfo
-// XP2 test 0x2432720 AdjustPlayerYieldChangePerUsedInfluenceToken::~AdjustPlayerYieldChangePerUsedInfluenceToken
-// XP2 test 0x24a5b70 AdjustPlayerYieldChangePerUsedInfluenceToken::AdjustPlayerYieldChangePerUsedInfluenceToken

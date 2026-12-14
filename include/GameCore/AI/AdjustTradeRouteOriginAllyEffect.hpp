@@ -1,0 +1,30 @@
+#pragma once
+
+#include "xp2/types.hpp"
+#include "GameCore/AI/GameEffectAnalysis.hpp"
+
+namespace GameCore::AI {
+
+class AdjustTradeRouteOriginAllyEffect : public GameCore::AI::GameEffectAnalysis {
+public:
+    class TradeData;
+    // XP2 declaration 0x20d9b90
+    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
+    virtual xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * InitializeData(const GameEffects::ArgumentList & arguments) const;
+    // XP2 declaration 0x20d9cc0
+    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * baseData, GameCore::AI::AiMapChanges & changes) const;
+};
+
+class AdjustTradeRouteOriginAllyEffect::TradeData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+public:
+    // XP2 declaration 0x20e0800
+    TradeData();
+    // XP2 declaration 0x20e2970
+    virtual ~TradeData();
+private:
+    int m_amount;  // 0x8
+    GameCore::YieldTypes m_Yield;  // 0xc
+};
+
+} // namespace GameCore::AI

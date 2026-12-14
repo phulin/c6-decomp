@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/collections.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/random.hpp"
@@ -185,6 +187,9 @@ private:
 
     [[nodiscard]] Q8 apply_bonuses(Int type, Q8 total) const;
 
+public:
+    // XP2 declaration 0x2b33f70
+    void Destruct();
 };
 
 struct Rejection {
@@ -193,7 +198,12 @@ struct Rejection {
     Rejection(Int person, Int owner);
     [[nodiscard]] bool MatchesIndividual(Int person) const;
 
-};
+
+    public:
+        // XP2 declaration 0x29ce450
+        // DWARF: AutoVariableString toString() const;
+        xp2::Type<"AutoVariableString"> toString() const;
+    };
 
 struct NewPersonInitializationParameters {
     bool finish_moves, outside_timeline;
@@ -206,7 +216,12 @@ struct GuaranteeEntry {
     GuaranteeEntry();
     GuaranteeEntry(Int type, Int recipient, Int required_era);
 
-};
+
+    public:
+        // XP2 declaration 0x29ce4d0
+        // DWARF: AutoVariableString toString() const;
+        xp2::Type<"AutoVariableString"> toString() const;
+    };
 
 struct Listeners {
     Listeners() = default;
@@ -322,11 +337,59 @@ struct GreatPeople : Timeline {
     void RejectPerson(GreatPeoplePoints& points, Int person);
     void CheckLapsedClaims();
 
+public:
+    class TimelineEntry;
+    // XP2 declaration 0x29ce810
+    // XP2 declaration 0x29ce8a0
+    void Destruct();
+    // XP2 declaration 0x29ceaa0
+    void InitializeLogging() const;
+    // XP2 declaration 0x29d0d70
+    void GetEarnConditionsText(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText) const;
+    // XP2 declaration 0x29d0e10
+    void GetActionNameText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText, bool bIncludePastGreatWorks) const;
+    // XP2 declaration 0x29d0fb0
+    void GetActionUsageText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText, bool bIncludePastGreatWorks) const;
+    // XP2 declaration 0x29d1c90
+    void GetActionEffectText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText, bool bIncludePastGreatWorks) const;
+    // XP2 declaration 0x29d20e0
+    void GetPassiveNameText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText) const;
+    // XP2 declaration 0x29d2240
+    void GetPassiveEffectText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText) const;
+    // XP2 declaration 0x29d2e40
+    // DWARF: void LogPersonAddedToPresentTimeline(const GameCore::Game::GreatPeople::TimelineEntry & kEntry) const;
+    void LogPersonAddedToPresentTimeline(const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const;
+    // XP2 declaration 0x29d3040
+    // DWARF: void LogPersonGrantedToPlayer(const GameCore::Game::GreatPeople::TimelineEntry & kEntry) const;
+    void LogPersonGrantedToPlayer(const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const;
+    // XP2 declaration 0x29d32c0
+    // DWARF: void LogEvent(const char * sEvent, const GameCore::Game::GreatPeople::TimelineEntry & kEntry) const;
+    void LogEvent(const char * sEvent, const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const;
 };
 
 // Native construction order differs from the shared aggregate's storage order.
 [[nodiscard]] Entry NewTimelineEntry();
 [[nodiscard]] Entry NewTimelineEntry(Int person, Int type, Int era, Int cost);
 [[nodiscard]] Int ChooseAtRandom(std::span<const Int> candidates, Random& gameplay);
+
+} // namespace c6::great_people
+
+namespace c6::great_people {
+
+class GreatPeople::TimelineEntry {
+public:
+    // XP2 declaration 0x29ce2d0
+    // DWARF: AutoVariableString toString() const;
+    xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x29ce340
+    String::Basic toLogString() const;
+private:
+    GameCore::GreatPersonIndividualTypes m_eIndividual;  // 0x0
+    GameCore::GreatPersonClassTypes m_eClass;  // 0x4
+    GameCore::EraTypes m_eEra;  // 0x8
+    int m_iCost;  // 0xc
+    GameCore::PlayerTypes m_eClaimant;  // 0x10
+    int m_iTurnGranted;  // 0x14
+};
 
 } // namespace c6::great_people

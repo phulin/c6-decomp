@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -19,5 +21,23 @@ public:
     // Linux XP2 RVA 0x2d93740
     [[nodiscard]] std::int32_t GetPercentProductionPerCharge() const { return m_PercentProductionPerCharge; }
 
+public:
+    // XP2 declaration 0x21f5570
+    void SetDistrictType(const char * districtType);
+    // XP2 declaration 0x21f5590
+    void SetUnitType(const char * unitType);
+    // XP2 declaration 0x2230390
+    static void Construct();
+    // XP2 declaration 0x22303f0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2230400
+    void SetPercentProductionPerCharge(int32_t percentProductionPerCharge);
+    // XP2 declaration 0x227b140
+    // XP2 declaration 0x227b170
+    void Destruct();
+    // XP2 declaration 0x22c3650
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231ba90
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

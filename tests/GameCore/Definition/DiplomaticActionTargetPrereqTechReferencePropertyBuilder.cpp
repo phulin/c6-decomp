@@ -1,0 +1,4 @@
+#include "GameCore/Definition/DiplomaticActionTargetPrereqTechReferencePropertyBuilder.hpp"
+
+// XP2 test 0x228bcb0 DiplomaticActionTargetPrereqTechReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x228bcc0 DiplomaticActionTargetPrereqTechReferencePropertyBuilder::AssignProperty

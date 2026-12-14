@@ -1,0 +1,16 @@
+#pragma once
+
+#include "xp2/types.hpp"
+#include "GameCore/Definition/ScalerPropertyBuilder.hpp"
+
+namespace GameCore::Definition {
+
+class DistrictReplaceBaseDistrictReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::DistrictReplaceBaseDistrictReferencePropertyBuilder">> {
+public:
+    // XP2 declaration 0x228f990
+    static const char * GetPropertySql();
+    // XP2 declaration 0x228f9c0
+    static void AssignProperty(GameCore::Definition::DistrictReplace * districtReplace, const GameCore::Definition::District * baseDistrictReference);
+};
+
+} // namespace GameCore::Definition

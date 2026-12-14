@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/builder/builder.hpp"
 #include "c6/stats/stats.hpp"
 
@@ -155,6 +157,24 @@ struct Pillage : skip_turn::BaseHandler {
     [[nodiscard]] bool CanStart(const Manager&, std::optional<PlotCoord>, bool visible_only, Preview*) const;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    class ClassParameters;
+    // XP2 declaration 0x2da51e0
+    static void Register();
+    // XP2 declaration 0x2da5210
+    static GameCore::Unit::Operations::Pillage * Create();
+    // XP2 declaration 0x2da5250
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2da53c0
+    static void Construct();
+    // XP2 declaration 0x2da5bb0
+    static GameCore::ImprovementTypes GetRequestImprovementType(const GameCore::SharedParameters::InstanceRef pkOperationRequest);
+    // XP2 declaration 0x2da5bd0
+    static void SetAsRequestImprovementType(GameCore::SharedParameters::InstanceRef pkOperationRequest, GameCore::ImprovementTypes improvement);
+    // XP2 declaration 0x2da5c70
+    static GameCore::Unit::Operations::Request MakeRequest();
+    // XP2 declaration 0x2da5d90
+    void Destruct();
 };
 
 struct Repair : skip_turn::BaseHandler {
@@ -172,6 +192,20 @@ struct Repair : skip_turn::BaseHandler {
     [[nodiscard]] bool CanStart(const Manager&, std::optional<PlotCoord>, bool visible_only, Preview*) const;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    class ClassParameters;
+    // XP2 declaration 0x2daa0c0
+    static void Register();
+    // XP2 declaration 0x2daa0f0
+    static GameCore::Unit::Operations::Repair * Create();
+    // XP2 declaration 0x2daa130
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2daa280
+    static void Construct();
+    // XP2 declaration 0x2daa590
+    static bool MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest);
+    // XP2 declaration 0x2daa7c0
+    void Destruct();
 };
 
 struct PillageRoute : skip_turn::BaseHandler {
@@ -184,6 +218,11 @@ struct PillageRoute : skip_turn::BaseHandler {
                   bool visible_only) const override;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2da5ea0
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2da6200
+    void Destruct();
 };
 
 struct RepairRoute : skip_turn::BaseHandler {
@@ -196,6 +235,49 @@ struct RepairRoute : skip_turn::BaseHandler {
                   bool visible_only) const override;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2daa8d0
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2daaa60
+    void Destruct();
+};
+
+} // namespace c6::unit_pillage
+#include "GameCore/SharedParameters/shared_parameters.hpp"
+#include "GameCore/SharedParameters/Location0.hpp"
+
+namespace c6::unit_pillage {
+
+class Pillage::ClassParameters : public GameCore::SharedParameters::Instance {
+public:
+    // XP2 declaration 0x2da5360
+    // DWARF: virtual AutoVariableString toString() const;
+    virtual std::string toString() const;
+    // XP2 declaration 0x2da5ce0
+    ClassParameters();
+    // XP2 declaration 0x2da5d70
+    virtual ~ClassParameters();
+private:
+    GameCore::ImprovementTypes eImprovementType;  // 0xc
+};
+
+} // namespace c6::unit_pillage
+#include "GameCore/SharedParameters/shared_parameters.hpp"
+#include "GameCore/SharedParameters/Location0.hpp"
+
+namespace c6::unit_pillage {
+
+class Repair::ClassParameters : public GameCore::SharedParameters::Instance {
+public:
+    // XP2 declaration 0x2daa220
+    // DWARF: virtual AutoVariableString toString() const;
+    virtual std::string toString() const;
+    // XP2 declaration 0x2daa710
+    ClassParameters();
+    // XP2 declaration 0x2daa7a0
+    virtual ~ClassParameters();
+private:
+    GameCore::ImprovementTypes eImprovementType;  // 0xc
 };
 
 } // namespace c6::unit_pillage

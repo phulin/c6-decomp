@@ -570,3 +570,62 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2654b60 HeroesManager::Get
+// XP2 test 0x2654c20 HeroesManager::CreateComponent
+// XP2 test 0x2654c90 HeroesManager::HeroesManager
+// XP2 test 0x26550c0 HeroesManager::~HeroesManager
+// XP2 test 0x26551e0 HeroesManager::~HeroesManager
+// XP2 test 0x2655220 HeroesManager::Initialize
+// XP2 test 0x2655360 HeroesManager::SubscribeToSignals
+// XP2 test 0x2655c50 HeroesManager::InitializeLogging
+// XP2 test 0x2655da0 HeroesManager::Uninitialize
+// XP2 test 0x2655df0 HeroesManager::UnsubscribeFromSignals
+// XP2 test 0x2656090 HeroesManager::GetParent
+// XP2 test 0x26560a0 HeroesManager::EditParent
+// XP2 test 0x2657370 HeroesManager::OnArtifactExtracted
+// XP2 test 0x2657600 HeroesManager::OnUnitFindWonder
+// XP2 test 0x2657720 HeroesManager::OnUnitFindNewContinent
+// XP2 test 0x2657840 HeroesManager::OnCheckNewFaithPurchases
+// XP2 test 0x2657a00 HeroesManager::LogEvent
+// XP2 test 0x2657c60 HeroesManager::SendHeroClaimedByPlayerNotifications
+// XP2 test 0x2658210 HeroesManager::SendHeroExpiredNotifications
+// XP2 test 0x2658530 HeroesManager::OnMetPlayer
+// XP2 test 0x26585d0 HeroesManager::OnPlayerGaveInfluenceToken
+// XP2 test 0x2658660 HeroesManager::CanResurrectKill
+// XP2 test 0x26586f0 HeroesManager::ResurrectKill
+// XP2 test 0x2658840 HeroesManager::SendCanFaithPurchaseHeroNotification
+// XP2 test 0x2658930 HeroesManager::SendHeroRecalledByPlayerNotifications
+// XP2 test 0x2658c00 HeroesManager::IsHeroUnitSpawnAtHolySite
+// XP2 test 0x2659750 HeroesManager::TryAddHeroArtifactToBuilding
+// XP2 test 0x2659c60 HeroesManager::CanStartCommand
+// XP2 test 0x265a680 HeroTrackingData::HeroTrackingData
+// XP2 test 0x265a700 HeroTrackingData::~HeroTrackingData
+// XP2 test 0x265a630 PlayerHeroesTrackingData::PlayerHeroesTrackingData
+// XP2 test 0x265a670 PlayerHeroesTrackingData::~PlayerHeroesTrackingData
+
+// XP2 test 0x269df60 HeroClaimData::toString
+
+// XP2 test 0x265b010 Heroes::GetDiscoveryOrder
+// XP2 test 0x269b610 Heroes::Heroes
+// XP2 test 0x269b910 Heroes::~Heroes
+// XP2 test 0x269b9a0 Heroes::Initialize
+// XP2 test 0x269bb90 Heroes::SubscribeToSignals
+// XP2 test 0x269bdb0 Heroes::Uninitialize
+// XP2 test 0x269be30 Heroes::UnsubscribeFromSignals
+// XP2 test 0x269c3c0 Heroes::DiscoveryOrderToString
+// XP2 test 0x269cad0 Heroes::AIAttemptDiscoverHero
+// XP2 test 0x269cf90 Heroes::InfluenceCityStateAttemptDiscoverHero
+// XP2 test 0x269d7f0 Heroes::CanAIClaimHeroNow
+// XP2 test 0x269da30 Heroes::OnPlayerInitialized
+// XP2 test 0x269da70 Heroes::OnPlayerPropertyChanged
+// XP2 test 0x269dc40 Heroes::OnCityPropertyChanged
+// XP2 test 0x269de80 Heroes::OnBuildingConstructed
+
+// XP2 test 0x265af40 Hero::Hero
+// XP2 test 0x265afb0 Hero::~Hero
+// XP2 test 0x265b2c0 Hero::GetUnit
+// XP2 test 0x2c1bbe0 Hero::Hero
+// XP2 test 0x2c1bd40 Hero::toString
+// XP2 test 0x2c2d5d0 Hero::operator=
+// XP2 test 0x2c40820 Hero::operator=

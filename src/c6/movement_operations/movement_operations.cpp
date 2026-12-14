@@ -636,3 +636,122 @@ const unit_operations::SingleLocation* movement_operations::SwapUnits::GetParame
 }
 
 }  // namespace c6
+
+namespace c6::movement_operations {
+
+// XP2 pending 0x2d96450
+void AutomateExplore::Destruct() {
+    /* XP2 assembly
+    0x2d96450: push   rbx
+    0x2d96451: mov    rbx,rdi
+    0x2d96454: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d96459: mov    rdi,rbx
+    0x2d9645c: pop    rbx
+    0x2d9645d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d96450);
+}
+
+} // namespace c6::movement_operations
+
+namespace c6::movement_operations {
+
+// XP2 pending 0x2d9cb40
+void Disembark::Destruct() {
+    /* XP2 assembly
+    0x2d9cb40: push   rbx
+    0x2d9cb41: mov    rbx,rdi
+    0x2d9cb44: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9cb49: mov    rdi,rbx
+    0x2d9cb4c: pop    rbx
+    0x2d9cb4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d9cb40);
+}
+
+} // namespace c6::movement_operations
+
+namespace c6::movement_operations {
+
+// XP2 pending 0x2d9ccb0
+void Embark::Destruct() {
+    /* XP2 assembly
+    0x2d9ccb0: push   rbx
+    0x2d9ccb1: mov    rbx,rdi
+    0x2d9ccb4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9ccb9: mov    rdi,rbx
+    0x2d9ccbc: pop    rbx
+    0x2d9ccbd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d9ccb0);
+}
+
+} // namespace c6::movement_operations
+
+namespace c6::movement_operations {
+
+// XP2 pending 0x2da51a0
+void MoveToUnit::Destruct() {
+    /* XP2 assembly
+    0x2da51a0: push   rbx
+    0x2da51a1: mov    rbx,rdi
+    0x2da51a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2da51a9: mov    rdi,rbx
+    0x2da51ac: pop    rbx
+    0x2da51ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2da51a0);
+}
+
+} // namespace c6::movement_operations
+
+namespace c6::movement_operations {
+
+// XP2 pending 0x2dab6c0
+void RouteTo::Destruct() {
+    /* XP2 assembly
+    0x2dab6c0: push   rbx
+    0x2dab6c1: mov    rbx,rdi
+    0x2dab6c4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dab6c9: mov    rdi,rbx
+    0x2dab6cc: pop    rbx
+    0x2dab6cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dab6c0);
+}
+
+} // namespace c6::movement_operations
+
+namespace c6::movement_operations {
+
+// XP2 pending 0x2db7e90
+void SwapUnits::Destruct() {
+    /* XP2 assembly
+    0x2db7e90: push   rbx
+    0x2db7e91: mov    rbx,rdi
+    0x2db7e94: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2db7e99: mov    rdi,rbx
+    0x2db7e9c: pop    rbx
+    0x2db7e9d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2db7e90);
+}
+
+} // namespace c6::movement_operations
+
+namespace c6::movement_operations {
+
+// XP2 pending 0x2dba4a0
+void WaitFor::Destruct() {
+    /* XP2 assembly
+    0x2dba4a0: push   rbx
+    0x2dba4a1: mov    rbx,rdi
+    0x2dba4a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dba4a9: mov    rdi,rbx
+    0x2dba4ac: pop    rbx
+    0x2dba4ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dba4a0);
+}
+
+} // namespace c6::movement_operations

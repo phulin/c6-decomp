@@ -626,3 +626,1120 @@ bool CombatConditions::Register(modifiers::RequirementSystem& system, std::uint3
 }
 
 } // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23af840
+void AllianceAtWarWithCombatTarget::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23af840: ret
+    */
+    ::xp2::unimplemented(0x23af840);
+}
+
+// XP2 pending 0x2436f90
+void AllianceAtWarWithCombatTarget::Destruct() {
+    /* XP2 assembly
+    0x2436f90: push   rbx
+    0x2436f91: mov    rbx,rdi
+    0x2436f94: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2436f99: mov    rdi,rbx
+    0x2436f9c: pop    rbx
+    0x2436f9d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436f90);
+}
+
+// XP2 pending 0x25a47f0
+void AllianceAtWarWithCombatTarget::Construct() {
+    /* XP2 assembly
+    0x25a47f0: push   rbx
+    0x25a47f1: mov    rbx,rdi
+    0x25a47f4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25a47f9: mov    rax,QWORD PTR [rip+0x1566ab0]        # 3b0b2b0 <vtable for GameEffects::Requirements::AllianceAtWarWithCombatTarget+0xb5888>
+    0x25a4800: add    rax,0x10
+    0x25a4804: mov    QWORD PTR [rbx],rax
+    0x25a4807: pop    rbx
+    0x25a4808: ret
+    */
+    ::xp2::unimplemented(0x25a47f0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b4900
+void AllianceNotCombatTargetReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b4900: ret
+    */
+    ::xp2::unimplemented(0x23b4900);
+}
+
+// XP2 pending 0x2437030
+void AllianceNotCombatTargetReligion::Destruct() {
+    /* XP2 assembly
+    0x2437030: push   rbx
+    0x2437031: mov    rbx,rdi
+    0x2437034: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2437039: mov    rdi,rbx
+    0x243703c: pop    rbx
+    0x243703d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437030);
+}
+
+// XP2 pending 0x25b0d90
+void AllianceNotCombatTargetReligion::Construct() {
+    /* XP2 assembly
+    0x25b0d90: push   rbx
+    0x25b0d91: mov    rbx,rdi
+    0x25b0d94: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b0d99: mov    rax,QWORD PTR [rip+0x1562d10]        # 3b13ab0 <vtable for GameEffects::Requirements::AllianceNotCombatTargetReligion+0xbd9e8>
+    0x25b0da0: add    rax,0x10
+    0x25b0da4: mov    QWORD PTR [rbx],rax
+    0x25b0da7: pop    rbx
+    0x25b0da8: ret
+    */
+    ::xp2::unimplemented(0x25b0d90);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x2374150
+void AttackerPlotImprovementDefenseStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2374150: ret
+    */
+    ::xp2::unimplemented(0x2374150);
+}
+
+// XP2 pending 0x2374420
+// XP2 pending 0x2374550
+void AttackerPlotImprovementDefenseStrength::Destruct() {
+    /* XP2 assembly
+    0x2374420: push   r15
+    0x2374422: push   r14
+    0x2374424: push   r13
+    0x2374426: push   r12
+    0x2374428: push   rbx
+    0x2374429: mov    r13,rdi
+    0x237442c: mov    rax,QWORD PTR [rip+0x179aeed]        # 3b0f320 <vtable for GameEffects::Requirements::AttackerPlotImprovementDefenseStrength+0xe5170>
+    0x2374433: add    rax,0x10
+    0x2374437: mov    QWORD PTR [r13+0x0],rax
+    0x237443b: lea    r14,[r13+0xa0]
+    0x2374442: mov    rdi,r14
+    0x2374445: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x237444a: lea    r15,[r13+0xb0]
+    0x2374451: mov    rdi,r15
+    0x2374454: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2374459: lea    r12,[r13+0xc0]
+    0x2374460: mov    rdi,r12
+    0x2374463: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2374468: lea    rbx,[r13+0xd0]
+    0x237446f: mov    rdi,rbx
+    0x2374472: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2374477: mov    rdi,rbx
+    0x237447a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237447f: mov    rdi,r12
+    0x2374482: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2374487: mov    rdi,r15
+    0x237448a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237448f: mov    rdi,r14
+    0x2374492: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2374497: mov    rdi,r13
+    0x237449a: pop    rbx
+    0x237449b: pop    r12
+    0x237449d: pop    r13
+    0x237449f: pop    r14
+    0x23744a1: pop    r15
+    0x23744a3: jmp    1f06480 <GameEffects::Requirements::AttackerPlotRequirement::~AttackerPlotRequirement()@plt>
+    0x23744a8: mov    rbx,rax
+    0x23744ab: lea    rdi,[r13+0xd0]
+    0x23744b2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23744b7: lea    rdi,[r13+0xc0]
+    0x23744be: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23744c3: lea    rdi,[r13+0xb0]
+    0x23744ca: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23744cf: mov    rdi,r14
+    0x23744d2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23744d7: mov    rdi,r13
+    0x23744da: call   1f06480 <GameEffects::Requirements::AttackerPlotRequirement::~AttackerPlotRequirement()@plt>
+    0x23744df: mov    rdi,rbx
+    0x23744e2: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x2374550: push   rbx
+    0x2374551: mov    rbx,rdi
+    0x2374554: call   1ef8ec0 <GameEffects::Requirements::AttackerPlotImprovementDefenseStrength::~AttackerPlotImprovementDefenseStrength()@plt>
+    0x2374559: mov    rdi,rbx
+    0x237455c: pop    rbx
+    0x237455d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2374420);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x2374650
+void AttackerPlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2374650: ret
+    */
+    ::xp2::unimplemented(0x2374650);
+}
+
+// XP2 pending 0x23747f0
+// XP2 pending 0x2374870
+void AttackerPlotImprovementTypeMatches::Destruct() {
+    /* XP2 assembly
+    0x23747f0: push   r15
+    0x23747f2: push   r14
+    0x23747f4: push   rbx
+    0x23747f5: mov    r15,rdi
+    0x23747f8: mov    rax,QWORD PTR [rip+0x179a0a1]        # 3b0e8a0 <vtable for GameEffects::Requirements::AttackerPlotImprovementTypeMatches+0xe4610>
+    0x23747ff: add    rax,0x10
+    0x2374803: mov    QWORD PTR [r15],rax
+    0x2374806: lea    r14,[r15+0xa0]
+    0x237480d: mov    rdi,r14
+    0x2374810: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2374815: lea    rbx,[r15+0xb0]
+    0x237481c: mov    rdi,rbx
+    0x237481f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2374824: mov    rdi,rbx
+    0x2374827: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237482c: mov    rdi,r14
+    0x237482f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2374834: mov    rdi,r15
+    0x2374837: pop    rbx
+    0x2374838: pop    r14
+    0x237483a: pop    r15
+    0x237483c: jmp    1f06480 <GameEffects::Requirements::AttackerPlotRequirement::~AttackerPlotRequirement()@plt>
+    0x2374841: mov    rbx,rax
+    0x2374844: lea    rdi,[r15+0xb0]
+    0x237484b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2374850: mov    rdi,r14
+    0x2374853: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2374858: mov    rdi,r15
+    0x237485b: call   1f06480 <GameEffects::Requirements::AttackerPlotRequirement::~AttackerPlotRequirement()@plt>
+    0x2374860: mov    rdi,rbx
+    0x2374863: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x2374870: push   rbx
+    0x2374871: mov    rbx,rdi
+    0x2374874: call   1ee03d0 <GameEffects::Requirements::AttackerPlotImprovementTypeMatches::~AttackerPlotImprovementTypeMatches()@plt>
+    0x2374879: mov    rdi,rbx
+    0x237487c: pop    rbx
+    0x237487d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23747f0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23744f0
+// XP2 pending 0x2374920
+void AttackerPlotRequirement::Destruct() {
+    /* XP2 assembly
+    0x23744f0: push   r15
+    0x23744f2: push   r14
+    0x23744f4: push   rbx
+    0x23744f5: mov    rbx,rdi
+    0x23744f8: mov    rax,QWORD PTR [rip+0x17a8349]        # 3b1c848 <vtable for GameEffects::Requirements::AttackerPlotRequirement+0xf24d8>
+    0x23744ff: add    rax,0x10
+    0x2374503: mov    QWORD PTR [rbx],rax
+    0x2374506: lea    r14,[rbx+0x88]
+    0x237450d: mov    rdi,r14
+    0x2374510: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2374515: mov    rdi,r14
+    0x2374518: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237451d: mov    rdi,rbx
+    0x2374520: pop    rbx
+    0x2374521: pop    r14
+    0x2374523: pop    r15
+    0x2374525: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x237452a: mov    r15,rax
+    0x237452d: mov    rdi,r14
+    0x2374530: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2374535: mov    rdi,rbx
+    0x2374538: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x237453d: mov    rdi,r15
+    0x2374540: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x2374920: ud2
+    */
+    ::xp2::unimplemented(0x23744f0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b4670
+void CombatAttackerIsPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b4670: ret
+    */
+    ::xp2::unimplemented(0x23b4670);
+}
+
+// XP2 pending 0x2436fd0
+void CombatAttackerIsPlayer::Destruct() {
+    /* XP2 assembly
+    0x2436fd0: push   rbx
+    0x2436fd1: mov    rbx,rdi
+    0x2436fd4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2436fd9: mov    rdi,rbx
+    0x2436fdc: pop    rbx
+    0x2436fdd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436fd0);
+}
+
+// XP2 pending 0x25af5f0
+void CombatAttackerIsPlayer::Construct() {
+    /* XP2 assembly
+    0x25af5f0: push   rbx
+    0x25af5f1: mov    rbx,rdi
+    0x25af5f4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25af5f9: mov    rax,QWORD PTR [rip+0x1564978]        # 3b13f78 <vtable for GameEffects::Requirements::CombatAttackerIsPlayer+0xbe150>
+    0x25af600: add    rax,0x10
+    0x25af604: mov    QWORD PTR [rbx],rax
+    0x25af607: pop    rbx
+    0x25af608: ret
+    */
+    ::xp2::unimplemented(0x25af5f0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b4830
+void CombatDefenderIsPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b4830: ret
+    */
+    ::xp2::unimplemented(0x23b4830);
+}
+
+// XP2 pending 0x2437010
+void CombatDefenderIsPlayer::Destruct() {
+    /* XP2 assembly
+    0x2437010: push   rbx
+    0x2437011: mov    rbx,rdi
+    0x2437014: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2437019: mov    rdi,rbx
+    0x243701c: pop    rbx
+    0x243701d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437010);
+}
+
+// XP2 pending 0x25b05b0
+void CombatDefenderIsPlayer::Construct() {
+    /* XP2 assembly
+    0x25b05b0: push   rbx
+    0x25b05b1: mov    rbx,rdi
+    0x25b05b4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b05b9: mov    rax,QWORD PTR [rip+0x1559710]        # 3b09cd0 <vtable for GameEffects::Requirements::CombatDefenderIsPlayer+0xb3ce8>
+    0x25b05c0: add    rax,0x10
+    0x25b05c4: mov    QWORD PTR [rbx],rax
+    0x25b05c7: pop    rbx
+    0x25b05c8: ret
+    */
+    ::xp2::unimplemented(0x25b05b0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b4a80
+void CombatResultsUnitDied::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b4a80: ret
+    */
+    ::xp2::unimplemented(0x23b4a80);
+}
+
+// XP2 pending 0x2437050
+void CombatResultsUnitDied::Destruct() {
+    /* XP2 assembly
+    0x2437050: push   rbx
+    0x2437051: mov    rbx,rdi
+    0x2437054: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2437059: mov    rdi,rbx
+    0x243705c: pop    rbx
+    0x243705d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437050);
+}
+
+// XP2 pending 0x25b1570
+void CombatResultsUnitDied::Construct() {
+    /* XP2 assembly
+    0x25b1570: push   rbx
+    0x25b1571: mov    rbx,rdi
+    0x25b1574: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b1579: mov    rax,QWORD PTR [rip+0x1555768]        # 3b06ce8 <vtable for GameEffects::Requirements::CombatResultsUnitDied+0xb0b40>
+    0x25b1580: add    rax,0x10
+    0x25b1584: mov    QWORD PTR [rbx],rax
+    0x25b1587: pop    rbx
+    0x25b1588: ret
+    */
+    ::xp2::unimplemented(0x25b1570);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x2378080
+void CombatTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2378080: ret
+    */
+    ::xp2::unimplemented(0x2378080);
+}
+
+// XP2 pending 0x2435080
+void CombatTypeMatches::Destruct() {
+    /* XP2 assembly
+    0x2435080: push   rbx
+    0x2435081: mov    rbx,rdi
+    0x2435084: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2435089: mov    rdi,rbx
+    0x243508c: pop    rbx
+    0x243508d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435080);
+}
+
+// XP2 pending 0x25080c0
+void CombatTypeMatches::Construct() {
+    /* XP2 assembly
+    0x25080c0: push   rbx
+    0x25080c1: mov    rbx,rdi
+    0x25080c4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25080c9: mov    rax,QWORD PTR [rip+0x16068e0]        # 3b0e9b0 <vtable for GameEffects::Requirements::CombatTypeMatches+0xc32b8>
+    0x25080d0: add    rax,0x10
+    0x25080d4: mov    QWORD PTR [rbx],rax
+    0x25080d7: pop    rbx
+    0x25080d8: ret
+    */
+    ::xp2::unimplemented(0x25080c0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b4c80
+void CombatVersusTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b4c80: ret
+    */
+    ::xp2::unimplemented(0x23b4c80);
+}
+
+// XP2 pending 0x2437070
+void CombatVersusTypeMatches::Destruct() {
+    /* XP2 assembly
+    0x2437070: push   rbx
+    0x2437071: mov    rbx,rdi
+    0x2437074: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2437079: mov    rdi,rbx
+    0x243707c: pop    rbx
+    0x243707d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437070);
+}
+
+// XP2 pending 0x25b1d50
+void CombatVersusTypeMatches::Construct() {
+    /* XP2 assembly
+    0x25b1d50: push   rbx
+    0x25b1d51: mov    rbx,rdi
+    0x25b1d54: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b1d59: mov    rax,QWORD PTR [rip+0x1567a10]        # 3b19770 <vtable for GameEffects::Requirements::CombatVersusTypeMatches+0xc34e8>
+    0x25b1d60: add    rax,0x10
+    0x25b1d64: mov    QWORD PTR [rbx],rax
+    0x25b1d67: pop    rbx
+    0x25b1d68: ret
+    */
+    ::xp2::unimplemented(0x25b1d50);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x2379600
+void DistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2379600: ret
+    */
+    ::xp2::unimplemented(0x2379600);
+}
+
+// XP2 pending 0x24350a0
+void DistrictTypeMatches::Destruct() {
+    /* XP2 assembly
+    0x24350a0: push   rbx
+    0x24350a1: mov    rbx,rdi
+    0x24350a4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24350a9: mov    rdi,rbx
+    0x24350ac: pop    rbx
+    0x24350ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24350a0);
+}
+
+// XP2 pending 0x250c3a0
+void DistrictTypeMatches::Construct() {
+    /* XP2 assembly
+    0x250c3a0: push   rbx
+    0x250c3a1: mov    rbx,rdi
+    0x250c3a4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x250c3a9: mov    rax,QWORD PTR [rip+0x1607da0]        # 3b14150 <vtable for GameEffects::Requirements::DistrictTypeMatches+0xc8898>
+    0x250c3b0: add    rax,0x10
+    0x250c3b4: mov    QWORD PTR [rbx],rax
+    0x250c3b7: pop    rbx
+    0x250c3b8: ret
+    */
+    ::xp2::unimplemented(0x250c3a0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b6230
+void OpponentEraAgeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b6230: push   rbx
+    0x23b6231: mov    rbx,rdi
+    0x23b6234: lea    rsi,[rip+0xae9a12]        # 2e9fc4d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa51d>
+    0x23b623b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
+    0x23b6240: lea    rsi,[rip+0xae9a1c]        # 2e9fc63 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa533>
+    0x23b6247: mov    rdi,rbx
+    0x23b624a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23b624f: lea    rsi,[rip+0xbaafc8]        # 2f6121e <Serialization::CurrentVersion+0x4e>
+    0x23b6256: mov    rdi,rbx
+    0x23b6259: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23b625e: lea    rsi,[rip+0xae9a42]        # 2e9fca7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa577>
+    0x23b6265: mov    rdi,rax
+    0x23b6268: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x23b626d: lea    rsi,[rip+0xbc97e9]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
+    0x23b6274: mov    rdi,rax
+    0x23b6277: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23b627c: lea    rsi,[rip+0xae9a3f]        # 2e9fcc2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa592>
+    0x23b6283: mov    rdi,rax
+    0x23b6286: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
+    0x23b628b: mov    rdi,rax
+    0x23b628e: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    0x23b6293: mov    rdi,rbx
+    0x23b6296: call   1e67030 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IPlayerInterface>()@plt>
+    0x23b629b: mov    rdi,rbx
+    0x23b629e: call   1f39c80 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IProposedCombatInterface>()@plt>
+    0x23b62a3: mov    rdi,rbx
+    0x23b62a6: pop    rbx
+    0x23b62a7: jmp    1ee5580 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IGameInterface>()@plt>
+    */
+    ::xp2::unimplemented(0x23b6230);
+}
+
+// XP2 pending 0x2437090
+void OpponentEraAgeMatches::Destruct() {
+    /* XP2 assembly
+    0x2437090: push   rbx
+    0x2437091: mov    rbx,rdi
+    0x2437094: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2437099: mov    rdi,rbx
+    0x243709c: pop    rbx
+    0x243709d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437090);
+}
+
+// XP2 pending 0x25b5760
+void OpponentEraAgeMatches::Construct() {
+    /* XP2 assembly
+    0x25b5760: push   rbx
+    0x25b5761: mov    rbx,rdi
+    0x25b5764: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b5769: mov    rax,QWORD PTR [rip+0x1558318]        # 3b0da88 <vtable for GameEffects::Requirements::OpponentEraAgeMatches+0xb7590>
+    0x25b5770: add    rax,0x10
+    0x25b5774: mov    QWORD PTR [rbx],rax
+    0x25b5777: pop    rbx
+    0x25b5778: ret
+    */
+    ::xp2::unimplemented(0x25b5760);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b65d0
+void OpponentEraAtLeast::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b65d0: push   rbx
+    0x23b65d1: mov    rbx,rdi
+    0x23b65d4: lea    rsi,[rip+0xae971a]        # 2e9fcf5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa5c5>
+    0x23b65db: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
+    0x23b65e0: lea    rsi,[rip+0xae9721]        # 2e9fd08 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa5d8>
+    0x23b65e7: mov    rdi,rbx
+    0x23b65ea: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23b65ef: lea    rsi,[rip+0xa54883]        # 2e0ae79 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0xd9>
+    0x23b65f6: mov    rdi,rbx
+    0x23b65f9: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23b65fe: lea    rsi,[rip+0xae20d8]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
+    0x23b6605: mov    rdi,rax
+    0x23b6608: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23b660d: lea    rsi,[rip+0xae4b8b]        # 2e9b19f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5a6f>
+    0x23b6614: mov    rdi,rax
+    0x23b6617: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
+    0x23b661c: mov    rdi,rax
+    0x23b661f: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    0x23b6624: mov    rdi,rbx
+    0x23b6627: call   1e67030 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IPlayerInterface>()@plt>
+    0x23b662c: mov    rdi,rbx
+    0x23b662f: call   1f39c80 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IProposedCombatInterface>()@plt>
+    0x23b6634: mov    rdi,rbx
+    0x23b6637: pop    rbx
+    0x23b6638: jmp    1ee5580 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IGameInterface>()@plt>
+    */
+    ::xp2::unimplemented(0x23b65d0);
+}
+
+// XP2 pending 0x24370b0
+void OpponentEraAtLeast::Destruct() {
+    /* XP2 assembly
+    0x24370b0: push   rbx
+    0x24370b1: mov    rbx,rdi
+    0x24370b4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24370b9: mov    rdi,rbx
+    0x24370bc: pop    rbx
+    0x24370bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24370b0);
+}
+
+// XP2 pending 0x25b5f40
+void OpponentEraAtLeast::Construct() {
+    /* XP2 assembly
+    0x25b5f40: push   rbx
+    0x25b5f41: mov    rbx,rdi
+    0x25b5f44: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b5f49: mov    rax,QWORD PTR [rip+0x1550050]        # 3b05fa0 <vtable for GameEffects::Requirements::OpponentEraAtLeast+0xaf9c8>
+    0x25b5f50: add    rax,0x10
+    0x25b5f54: mov    QWORD PTR [rbx],rax
+    0x25b5f57: pop    rbx
+    0x25b5f58: ret
+    */
+    ::xp2::unimplemented(0x25b5f40);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b67a0
+void OpponentIsBarbarian::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b67a0: ret
+    */
+    ::xp2::unimplemented(0x23b67a0);
+}
+
+// XP2 pending 0x24370d0
+void OpponentIsBarbarian::Destruct() {
+    /* XP2 assembly
+    0x24370d0: push   rbx
+    0x24370d1: mov    rbx,rdi
+    0x24370d4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24370d9: mov    rdi,rbx
+    0x24370dc: pop    rbx
+    0x24370dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24370d0);
+}
+
+// XP2 pending 0x25b6720
+void OpponentIsBarbarian::Construct() {
+    /* XP2 assembly
+    0x25b6720: push   rbx
+    0x25b6721: mov    rbx,rdi
+    0x25b6724: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b6729: mov    rax,QWORD PTR [rip+0x156a810]        # 3b20f40 <vtable for GameEffects::Requirements::OpponentIsBarbarian+0xca888>
+    0x25b6730: add    rax,0x10
+    0x25b6734: mov    QWORD PTR [rbx],rax
+    0x25b6737: pop    rbx
+    0x25b6738: ret
+    */
+    ::xp2::unimplemented(0x25b6720);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237b380
+void OpponentIsDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237b380: ret
+    */
+    ::xp2::unimplemented(0x237b380);
+}
+
+// XP2 pending 0x2435100
+void OpponentIsDistrict::Destruct() {
+    /* XP2 assembly
+    0x2435100: push   rbx
+    0x2435101: mov    rbx,rdi
+    0x2435104: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2435109: mov    rdi,rbx
+    0x243510c: pop    rbx
+    0x243510d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435100);
+}
+
+// XP2 pending 0x2512e20
+void OpponentIsDistrict::Construct() {
+    /* XP2 assembly
+    0x2512e20: push   rbx
+    0x2512e21: mov    rbx,rdi
+    0x2512e24: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2512e29: mov    rax,QWORD PTR [rip+0x15f9d10]        # 3b0cb40 <vtable for GameEffects::Requirements::OpponentIsDistrict+0xc0dd8>
+    0x2512e30: add    rax,0x10
+    0x2512e34: mov    QWORD PTR [rbx],rax
+    0x2512e37: pop    rbx
+    0x2512e38: ret
+    */
+    ::xp2::unimplemented(0x2512e20);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237b430
+void OpponentIsFortified::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237b430: ret
+    */
+    ::xp2::unimplemented(0x237b430);
+}
+
+// XP2 pending 0x2435120
+void OpponentIsFortified::Destruct() {
+    /* XP2 assembly
+    0x2435120: push   rbx
+    0x2435121: mov    rbx,rdi
+    0x2435124: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2435129: mov    rdi,rbx
+    0x243512c: pop    rbx
+    0x243512d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435120);
+}
+
+// XP2 pending 0x2513600
+void OpponentIsFortified::Construct() {
+    /* XP2 assembly
+    0x2513600: push   rbx
+    0x2513601: mov    rbx,rdi
+    0x2513604: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2513609: mov    rax,QWORD PTR [rip+0x16057a0]        # 3b18db0 <vtable for GameEffects::Requirements::OpponentIsFortified+0xccf68>
+    0x2513610: add    rax,0x10
+    0x2513614: mov    QWORD PTR [rbx],rax
+    0x2513617: pop    rbx
+    0x2513618: ret
+    */
+    ::xp2::unimplemented(0x2513600);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b6a20
+void OpponentIsFreeCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b6a20: ret
+    */
+    ::xp2::unimplemented(0x23b6a20);
+}
+
+// XP2 pending 0x24370f0
+void OpponentIsFreeCity::Destruct() {
+    /* XP2 assembly
+    0x24370f0: push   rbx
+    0x24370f1: mov    rbx,rdi
+    0x24370f4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24370f9: mov    rdi,rbx
+    0x24370fc: pop    rbx
+    0x24370fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24370f0);
+}
+
+// XP2 pending 0x25b6f00
+void OpponentIsFreeCity::Construct() {
+    /* XP2 assembly
+    0x25b6f00: push   rbx
+    0x25b6f01: mov    rbx,rdi
+    0x25b6f04: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b6f09: mov    rax,QWORD PTR [rip+0x155adb8]        # 3b11cc8 <vtable for GameEffects::Requirements::OpponentIsFreeCity+0xbb530>
+    0x25b6f10: add    rax,0x10
+    0x25b6f14: mov    QWORD PTR [rbx],rax
+    0x25b6f17: pop    rbx
+    0x25b6f18: ret
+    */
+    ::xp2::unimplemented(0x25b6f00);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b6bb0
+void OpponentIsMinorCiv::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b6bb0: ret
+    */
+    ::xp2::unimplemented(0x23b6bb0);
+}
+
+// XP2 pending 0x2437110
+void OpponentIsMinorCiv::Destruct() {
+    /* XP2 assembly
+    0x2437110: push   rbx
+    0x2437111: mov    rbx,rdi
+    0x2437114: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2437119: mov    rdi,rbx
+    0x243711c: pop    rbx
+    0x243711d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437110);
+}
+
+// XP2 pending 0x25b76e0
+void OpponentIsMinorCiv::Construct() {
+    /* XP2 assembly
+    0x25b76e0: push   rbx
+    0x25b76e1: mov    rbx,rdi
+    0x25b76e4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b76e9: mov    rax,QWORD PTR [rip+0x1553a70]        # 3b0b160 <vtable for GameEffects::Requirements::OpponentIsMinorCiv+0xb48e8>
+    0x25b76f0: add    rax,0x10
+    0x25b76f4: mov    QWORD PTR [rbx],rax
+    0x25b76f7: pop    rbx
+    0x25b76f8: ret
+    */
+    ::xp2::unimplemented(0x25b76e0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237b530
+void OpponentIsOtherReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237b530: ret
+    */
+    ::xp2::unimplemented(0x237b530);
+}
+
+// XP2 pending 0x2435140
+void OpponentIsOtherReligion::Destruct() {
+    /* XP2 assembly
+    0x2435140: push   rbx
+    0x2435141: mov    rbx,rdi
+    0x2435144: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2435149: mov    rdi,rbx
+    0x243514c: pop    rbx
+    0x243514d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435140);
+}
+
+// XP2 pending 0x2513de0
+void OpponentIsOtherReligion::Construct() {
+    /* XP2 assembly
+    0x2513de0: push   rbx
+    0x2513de1: mov    rbx,rdi
+    0x2513de4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2513de9: mov    rax,QWORD PTR [rip+0x15fa748]        # 3b0e538 <vtable for GameEffects::Requirements::OpponentIsOtherReligion+0xc2610>
+    0x2513df0: add    rax,0x10
+    0x2513df4: mov    QWORD PTR [rbx],rax
+    0x2513df7: pop    rbx
+    0x2513df8: ret
+    */
+    ::xp2::unimplemented(0x2513de0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237b740
+void OpponentIsStronger::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237b740: ret
+    */
+    ::xp2::unimplemented(0x237b740);
+}
+
+// XP2 pending 0x2435160
+void OpponentIsStronger::Destruct() {
+    /* XP2 assembly
+    0x2435160: push   rbx
+    0x2435161: mov    rbx,rdi
+    0x2435164: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2435169: mov    rdi,rbx
+    0x243516c: pop    rbx
+    0x243516d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435160);
+}
+
+// XP2 pending 0x25145c0
+void OpponentIsStronger::Construct() {
+    /* XP2 assembly
+    0x25145c0: push   rbx
+    0x25145c1: mov    rbx,rdi
+    0x25145c4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25145c9: mov    rax,QWORD PTR [rip+0x1609c40]        # 3b1e210 <vtable for GameEffects::Requirements::OpponentIsStronger+0xd2208>
+    0x25145d0: add    rax,0x10
+    0x25145d4: mov    QWORD PTR [rbx],rax
+    0x25145d7: pop    rbx
+    0x25145d8: ret
+    */
+    ::xp2::unimplemented(0x25145c0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237b9c0
+void OpponentUnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237b9c0: ret
+    */
+    ::xp2::unimplemented(0x237b9c0);
+}
+
+// XP2 pending 0x24351a0
+void OpponentUnitDomainMatches::Destruct() {
+    /* XP2 assembly
+    0x24351a0: push   rbx
+    0x24351a1: mov    rbx,rdi
+    0x24351a4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24351a9: mov    rdi,rbx
+    0x24351ac: pop    rbx
+    0x24351ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24351a0);
+}
+
+// XP2 pending 0x2515580
+void OpponentUnitDomainMatches::Construct() {
+    /* XP2 assembly
+    0x2515580: push   rbx
+    0x2515581: mov    rbx,rdi
+    0x2515584: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2515589: mov    rax,QWORD PTR [rip+0x15fac90]        # 3b10220 <vtable for GameEffects::Requirements::OpponentUnitDomainMatches+0xc4058>
+    0x2515590: add    rax,0x10
+    0x2515594: mov    QWORD PTR [rbx],rax
+    0x2515597: pop    rbx
+    0x2515598: ret
+    */
+    ::xp2::unimplemented(0x2515580);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237bb90
+void OpponentUnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237bb90: ret
+    */
+    ::xp2::unimplemented(0x237bb90);
+}
+
+// XP2 pending 0x24351c0
+void OpponentUnitPromotionClassMatches::Destruct() {
+    /* XP2 assembly
+    0x24351c0: push   rbx
+    0x24351c1: mov    rbx,rdi
+    0x24351c4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24351c9: mov    rdi,rbx
+    0x24351cc: pop    rbx
+    0x24351cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24351c0);
+}
+
+// XP2 pending 0x2515d60
+void OpponentUnitPromotionClassMatches::Construct() {
+    /* XP2 assembly
+    0x2515d60: push   rbx
+    0x2515d61: mov    rbx,rdi
+    0x2515d64: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2515d69: mov    rax,QWORD PTR [rip+0x15f3478]        # 3b091e8 <vtable for GameEffects::Requirements::OpponentUnitPromotionClassMatches+0xbcf40>
+    0x2515d70: add    rax,0x10
+    0x2515d74: mov    QWORD PTR [rbx],rax
+    0x2515d77: pop    rbx
+    0x2515d78: ret
+    */
+    ::xp2::unimplemented(0x2515d60);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237bd60
+void OpponentUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237bd60: ret
+    */
+    ::xp2::unimplemented(0x237bd60);
+}
+
+// XP2 pending 0x24351e0
+void OpponentUnitTagMatches::Destruct() {
+    /* XP2 assembly
+    0x24351e0: push   rbx
+    0x24351e1: mov    rbx,rdi
+    0x24351e4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24351e9: mov    rdi,rbx
+    0x24351ec: pop    rbx
+    0x24351ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24351e0);
+}
+
+// XP2 pending 0x2516540
+void OpponentUnitTagMatches::Construct() {
+    /* XP2 assembly
+    0x2516540: push   rbx
+    0x2516541: mov    rbx,rdi
+    0x2516544: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2516549: mov    rax,QWORD PTR [rip+0x1606850]        # 3b1cda0 <vtable for GameEffects::Requirements::OpponentUnitTagMatches+0xd0a18>
+    0x2516550: add    rax,0x10
+    0x2516554: mov    QWORD PTR [rbx],rax
+    0x2516557: pop    rbx
+    0x2516558: ret
+    */
+    ::xp2::unimplemented(0x2516540);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237bef0
+void OpponentUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237bef0: ret
+    */
+    ::xp2::unimplemented(0x237bef0);
+}
+
+// XP2 pending 0x2435200
+void OpponentUnitTypeMatches::Destruct() {
+    /* XP2 assembly
+    0x2435200: push   rbx
+    0x2435201: mov    rbx,rdi
+    0x2435204: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2435209: mov    rdi,rbx
+    0x243520c: pop    rbx
+    0x243520d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435200);
+}
+
+// XP2 pending 0x2516d20
+void OpponentUnitTypeMatches::Construct() {
+    /* XP2 assembly
+    0x2516d20: push   rbx
+    0x2516d21: mov    rbx,rdi
+    0x2516d24: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x2516d29: mov    rax,QWORD PTR [rip+0x1609600]        # 3b20330 <vtable for GameEffects::Requirements::OpponentUnitTypeMatches+0xd3ec8>
+    0x2516d30: add    rax,0x10
+    0x2516d34: mov    QWORD PTR [rbx],rax
+    0x2516d37: pop    rbx
+    0x2516d38: ret
+    */
+    ::xp2::unimplemented(0x2516d20);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b6cf0
+void OpponentWasKilled::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b6cf0: push   rbx
+    0x23b6cf1: mov    rbx,rdi
+    0x23b6cf4: lea    rsi,[rip+0xae90bb]        # 2e9fdb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa686>
+    0x23b6cfb: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
+    0x23b6d00: lea    rsi,[rip+0xae90c2]        # 2e9fdc9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa699>
+    0x23b6d07: mov    rdi,rbx
+    0x23b6d0a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23b6d0f: mov    rdi,rbx
+    0x23b6d12: call   1e67030 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IPlayerInterface>()@plt>
+    0x23b6d17: mov    rdi,rbx
+    0x23b6d1a: pop    rbx
+    0x23b6d1b: jmp    1f63770 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ICombatResultsInterface>()@plt>
+    */
+    ::xp2::unimplemented(0x23b6cf0);
+}
+
+// XP2 pending 0x2437130
+void OpponentWasKilled::Destruct() {
+    /* XP2 assembly
+    0x2437130: push   rbx
+    0x2437131: mov    rbx,rdi
+    0x2437134: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2437139: mov    rdi,rbx
+    0x243713c: pop    rbx
+    0x243713d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437130);
+}
+
+// XP2 pending 0x25b7ed0
+void OpponentWasKilled::Construct() {
+    /* XP2 assembly
+    0x25b7ed0: push   rbx
+    0x25b7ed1: mov    rbx,rdi
+    0x25b7ed4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25b7ed9: mov    rax,QWORD PTR [rip+0x1553340]        # 3b0b220 <vtable for GameEffects::Requirements::OpponentWasKilled+0xb48c8>
+    0x25b7ee0: add    rax,0x10
+    0x25b7ee4: mov    QWORD PTR [rbx],rax
+    0x25b7ee7: pop    rbx
+    0x25b7ee8: ret
+    */
+    ::xp2::unimplemented(0x25b7ed0);
+}
+
+} // namespace c6::requirements

@@ -629,3 +629,5 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2d9f010 FoundReligion::~FoundReligion

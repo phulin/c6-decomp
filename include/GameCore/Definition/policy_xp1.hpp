@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -31,5 +33,35 @@ public:
     // Linux XP2 RVA 0x203ec10
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PolicyTypeHash; }
 
+public:
+    // XP2 declaration 0x22059f0
+    void SetMaximumGameEra(const char * maximumGameEra);
+    // XP2 declaration 0x2205a50
+    void SetMinimumGameEra(const char * minimumGameEra);
+    // XP2 declaration 0x2205ab0
+    void SetPolicyType(const char * policyType);
+    // XP2 declaration 0x2241c90
+    static void Construct();
+    // XP2 declaration 0x2241d10
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2241d20
+    void SetIsRequiresDarkAge(bool requiresDarkAge);
+    // XP2 declaration 0x2241d30
+    void SetIsRequiresGoldenAge(bool requiresGoldenAge);
+    // XP2 declaration 0x227e9e0
+    // XP2 declaration 0x227ea20
+    void Destruct();
+    // XP2 declaration 0x229ab80
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x229aba0
+    void SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference);
+    // XP2 declaration 0x229abd0
+    void SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference);
+    // XP2 declaration 0x22f0330
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231d4c0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231d4f0
+    const char * GetTypeName() const;
 };
 }

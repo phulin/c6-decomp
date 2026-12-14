@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/trade/trade.hpp"
 
 #include <utility>
@@ -83,6 +85,12 @@ struct Instance {
     void OnTradeRouteActivityChanged(const Event&);
     void OnTunerRequestUpdate(const Event&);
     void OnRandomEventOccurred(const Event&);
+
+public:
+    // XP2 declaration 0x2c66bc0
+    static void Construct();
+    // XP2 declaration 0x2c66bd0
+    void Destruct();
 };
 
 // Each simulation has its own global instance and event delivery.

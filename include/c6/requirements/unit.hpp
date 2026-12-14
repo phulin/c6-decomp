@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/plot_unit.hpp"
 
 namespace c6::great_people { struct GreatPeople; }
@@ -57,6 +59,12 @@ struct GreatPersonTypeMatches final : UnitRequirement {
 private:
     std::int32_t type_ = -1;
 
+public:
+    // XP2 declaration 0x23b57a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b58e0
+    // XP2 declaration 0x23b5940
+    void Destruct();
 };
 
 struct UnitAdjacentToOwnerTerritory final : UnitRequirement {
@@ -67,6 +75,12 @@ struct UnitAdjacentToOwnerTerritory final : UnitRequirement {
     State Test() override;
     void OnUnitMoved(const PlotUnit&);
 
+public:
+    // XP2 declaration 0x2395ef0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2395fd0
+    // XP2 declaration 0x2396030
+    void Destruct();
 };
 
 struct UnitDomainMatches final : UnitConstant {
@@ -74,6 +88,13 @@ struct UnitDomainMatches final : UnitConstant {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x23968d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435630
+    void Destruct();
+    // XP2 declaration 0x2558460
+    static void Construct();
 };
 
 struct UnitEraTypeMatches final : UnitConstant {
@@ -81,6 +102,13 @@ struct UnitEraTypeMatches final : UnitConstant {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x2396a50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435650
+    void Destruct();
+    // XP2 declaration 0x2558c40
+    static void Construct();
 };
 
 struct UnitInEnemyTerritory final : UnitRequirement {
@@ -91,6 +119,12 @@ struct UnitInEnemyTerritory final : UnitRequirement {
     State Test() override;
     void OnUnitMoved(const PlotUnit&);
 
+public:
+    // XP2 declaration 0x23970b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2397190
+    // XP2 declaration 0x23971f0
+    void Destruct();
 };
 
 struct UnitInFormation final : UnitRequirement {
@@ -101,6 +135,12 @@ struct UnitInFormation final : UnitRequirement {
     State Test() override;
     void OnUnitFormationChanged(const PlotUnit&);
 
+public:
+    // XP2 declaration 0x2397390
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2397460
+    // XP2 declaration 0x23974c0
+    void Destruct();
 };
 
 struct UnitInOwnerTerritory final : UnitRequirement {
@@ -112,6 +152,12 @@ struct UnitInOwnerTerritory final : UnitRequirement {
     void OnUnitMoved(const PlotUnit&);
     void OnPlotAnnexed(const Map::Plot*);
 
+public:
+    // XP2 declaration 0x23975b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2397720
+    // XP2 declaration 0x23977a0
+    void Destruct();
 };
 
 struct UnitIsBarbarian final : UnitConstant {
@@ -119,6 +165,13 @@ struct UnitIsBarbarian final : UnitConstant {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x2397910
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24356b0
+    void Destruct();
+    // XP2 declaration 0x255c670
+    static void Construct();
 };
 
 struct UnitNearReligiousCity final : UnitRequirement {
@@ -133,6 +186,12 @@ struct UnitNearReligiousCity final : UnitRequirement {
 private:
     bool friendly_city_ = false;
 
+public:
+    // XP2 declaration 0x2397a30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2397c90
+    // XP2 declaration 0x2397d40
+    void Destruct();
 };
 
 struct UnitOnCoast final : UnitRequirement {
@@ -145,6 +204,12 @@ struct UnitOnCoast final : UnitRequirement {
 private:
     bool water_ = false;
 
+public:
+    // XP2 declaration 0x2397fc0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2398100
+    // XP2 declaration 0x2398160
+    void Destruct();
 };
 
 struct UnitOnHomeContinent final : UnitRequirement {
@@ -155,6 +220,12 @@ struct UnitOnHomeContinent final : UnitRequirement {
     State Test() override;
     void OnUnitMoved(const PlotUnit&);
 
+public:
+    // XP2 declaration 0x2398270
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2398350
+    // XP2 declaration 0x23983b0
+    void Destruct();
 };
 
 struct UnitPromotionClassMatches final : UnitConstant {
@@ -162,6 +233,13 @@ struct UnitPromotionClassMatches final : UnitConstant {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x23984e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24356f0
+    void Destruct();
+    // XP2 declaration 0x255eeb0
+    static void Construct();
 };
 
 struct UnitTagMatches final : UnitConstant {
@@ -169,6 +247,13 @@ struct UnitTagMatches final : UnitConstant {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x23986e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435710
+    void Destruct();
+    // XP2 declaration 0x255f690
+    static void Construct();
 };
 
 struct UnitTypeMatches final : UnitConstant {
@@ -176,6 +261,13 @@ struct UnitTypeMatches final : UnitConstant {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x23988b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435730
+    void Destruct();
+    // XP2 declaration 0x255fe70
+    static void Construct();
 };
 
 struct UnitEmbarked final : UnitRequirement {
@@ -186,6 +278,12 @@ struct UnitEmbarked final : UnitRequirement {
     State Test() override;
     void OnUnitMoved(const PlotUnit&);
 
+public:
+    // XP2 declaration 0x23c9c90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c9d60
+    // XP2 declaration 0x23c9dc0
+    void Destruct();
 };
 
 struct UnitInEmergencyTargetTerritory final : UnitRequirement {
@@ -196,6 +294,12 @@ struct UnitInEmergencyTargetTerritory final : UnitRequirement {
     State Test() override;
     void OnUnitMoved(const PlotUnit&);
 
+public:
+    // XP2 declaration 0x23c9ea0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23c9f80
+    // XP2 declaration 0x23c9fe0
+    void Destruct();
 };
 
 struct UnitIsLevied final : UnitRequirement {
@@ -206,6 +310,12 @@ struct UnitIsLevied final : UnitRequirement {
     State Test() override;
     void OnUnitChanged(const PlotUnit&);
 
+public:
+    // XP2 declaration 0x23f4380
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23f4450
+    // XP2 declaration 0x23f44b0
+    void Destruct();
 };
 
 struct UnitIsCombat final : UnitConstant {
@@ -213,6 +323,13 @@ struct UnitIsCombat final : UnitConstant {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x23979c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24356d0
+    void Destruct();
+    // XP2 declaration 0x255ce50
+    static void Construct();
 };
 
 } // namespace c6::requirements

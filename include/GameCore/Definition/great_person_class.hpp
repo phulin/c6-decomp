@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -50,5 +52,50 @@ public:
     // Linux XP2 RVA 0x2429d60
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
+public:
+    // XP2 declaration 0x21fc200
+    void SetActionIcon(const char * actionIcon);
+    // XP2 declaration 0x21fc220
+    void SetDistrictType(const char * districtType);
+    // XP2 declaration 0x21fc240
+    void SetGreatPersonClassType(const char * greatPersonClassType);
+    // XP2 declaration 0x21fc280
+    void SetIconString(const char * iconString);
+    // XP2 declaration 0x21fc2a0
+    void SetName(const char * name);
+    // XP2 declaration 0x21fc2c0
+    void SetPseudoYieldType(const char * pseudoYieldType);
+    // XP2 declaration 0x21fc320
+    void SetUnitType(const char * unitType);
+    // XP2 declaration 0x22376a0
+    static void Construct();
+    // XP2 declaration 0x22377b0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x22377c0
+    void SetIsAvailableInTimeline(bool availableInTimeline);
+    // XP2 declaration 0x22377d0
+    void SetIsGenerateDuplicateIndividuals(bool generateDuplicateIndividuals);
+    // XP2 declaration 0x22377e0
+    // DWARF: void SetMaxPlayerInstances(const GameCore::Optional<int> & maxPlayerInstances);
+    void SetMaxPlayerInstances(const ::xp2::Type<"GameCore::Optional<int>"> & maxPlayerInstances);
+    // XP2 declaration 0x227cb90
+    // XP2 declaration 0x227cc00
+    void Destruct();
+    // XP2 declaration 0x2287690
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2295b80
+    void SetDistrictReference(const GameCore::Definition::District * districtReference);
+    // XP2 declaration 0x2295e60
+    void SetExclusionReference(GameCore::Definition::ExcludedGreatPersonClassReferenceCollection && exclusionReference);
+    // XP2 declaration 0x2295f20
+    void SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference);
+    // XP2 declaration 0x2295f50
+    void SetUnitReference(const GameCore::Definition::Unit * unitReference);
+    // XP2 declaration 0x22d7810
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231c6d0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x2c970d0
+    const char * GetIconString() const;
 };
 }

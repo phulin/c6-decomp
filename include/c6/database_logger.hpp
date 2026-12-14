@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <cstdint>
 #include <functional>
 
@@ -16,5 +18,12 @@ struct DatabaseLogger {
         context = name;
     }
     const char* context;
+
+public:
+    // XP2 declaration 0x2d32960
+    // XP2 declaration 0x2d32970
+    void Destruct();
+    // XP2 declaration 0x2d32990
+    void Log(const char * szMessage, Database::LogTypes eType);
 };
 } // namespace c6

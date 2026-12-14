@@ -1430,3 +1430,74 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x290e450 RenewAlliance::RenewAlliance
+// XP2 test 0x290e470 RenewAlliance::ToVariants
+// XP2 test 0x290e4a0 RenewAlliance::FromVariants
+// XP2 test 0x290e770 RenewAlliance::Create
+// XP2 test 0x290e8e0 RenewAlliance::~RenewAlliance
+
+// XP2 test 0x290e900 SetAllied::SetAllied
+// XP2 test 0x290e920 SetAllied::ToVariants
+// XP2 test 0x290e950 SetAllied::FromVariants
+// XP2 test 0x290e9b0 SetAllied::Create
+// XP2 test 0x290eae0 SetAllied::~SetAllied
+
+// XP2 test 0x290eb00 SetDelegation::SetDelegation
+// XP2 test 0x290eea0 SetDelegation::Create
+// XP2 test 0x290efd0 SetDelegation::~SetDelegation
+
+// XP2 test 0x290f010 SetDenounced::ToVariants
+// XP2 test 0x290f040 SetDenounced::FromVariants
+// XP2 test 0x290f390 SetDenounced::~SetDenounced
+
+// XP2 test 0x290f3b0 SetEmbassy::SetEmbassy
+// XP2 test 0x290f3d0 SetEmbassy::ToVariants
+// XP2 test 0x290f400 SetEmbassy::FromVariants
+// XP2 test 0x290f6b0 SetEmbassy::Create
+// XP2 test 0x290f7e0 SetEmbassy::~SetEmbassy
+
+// XP2 test 0x290f800 SetFriend::SetFriend
+// XP2 test 0x290fb30 SetFriend::Create
+// XP2 test 0x290fc90 SetFriend::~SetFriend
+
+// XP2 test 0x290fcb0 SetOpenBorders::SetOpenBorders
+// XP2 test 0x290fcd0 SetOpenBorders::ToVariants
+// XP2 test 0x290fd00 SetOpenBorders::FromVariants
+// XP2 test 0x2910000 SetOpenBorders::Create
+// XP2 test 0x2910130 SetOpenBorders::~SetOpenBorders
+
+// XP2 test 0x2910580 SetPromise::~SetPromise
+
+// XP2 test 0x29110c0 StatementResult::~StatementResult
+// XP2 test 0x29110f0 StatementResult::~StatementResult
+
+// XP2 test 0x2919330 Defeat::GetNotificationText
+// XP2 test 0x29194c0 Defeat::~Defeat
+
+// XP2 test 0x2919820 Denounce::GetNotificationText
+// XP2 test 0x29199c0 Denounce::~Denounce
+
+// XP2 test 0x291a180 FirstMeeting::GetNotificationText
+// XP2 test 0x291a3a0 FirstMeeting::~FirstMeeting
+
+// XP2 test 0x291a5c0 Greeting::GetNotificationText
+// XP2 test 0x291a6d0 Greeting::~Greeting
+
+// XP2 test 0x291c0a0 Response::GetNotificationText
+// XP2 test 0x291c1e0 Response::~Response
+
+// XP2 test 0x291c7d0 Warning::GetNotificationText
+// XP2 test 0x291cb10 Warning::~Warning
+
+// XP2 test 0x29155b0 DiplomacyAction::~DiplomacyAction
+// XP2 test 0x2d224c0 DiplomacyAction::~DiplomacyAction
+// XP2 test 0x2d22440 DiplomacyAction::DebugPrintBody
+
+// XP2 test 0x2917d60 DiplomacySession::~DiplomacySession
+// XP2 test 0x2d22cd0 DiplomacySession::~DiplomacySession
+// XP2 test 0x2d22c30 DiplomacySession::DebugPrintBody
+
+// XP2 test 0x2917d30 DiplomacyStatement::~DiplomacyStatement
+// XP2 test 0x2d23030 DiplomacyStatement::~DiplomacyStatement
+// XP2 test 0x2d22fb0 DiplomacyStatement::DebugPrintBody

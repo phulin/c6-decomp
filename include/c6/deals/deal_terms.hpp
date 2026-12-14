@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/deals/deals.hpp"
 
 namespace c6 { struct OffMapSpy; }
@@ -35,6 +37,15 @@ struct Favor final : Item {
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
 
+public:
+    // XP2 declaration 0x2c702b0
+    const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c702e0
+    const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c70400
+    const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
+    // XP2 declaration 0x2c70450
+    void Destruct();
 };
 
 void RemoveOffMapSpy(PlayerEspionage&, const OffMapSpy&);
@@ -64,6 +75,16 @@ struct Captive final : Item {
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
 
+public:
+    // XP2 declaration 0x2c6dc50
+    // XP2 declaration 0x2c6dc60
+    void Destruct();
+    // XP2 declaration 0x2c6e390
+    const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c6e450
+    const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c6e460
+    const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
 };
 
 [[nodiscard]] bool IsInCity(const relics::Buildings&, Int work);
@@ -98,6 +119,16 @@ struct GreatWork final : Item {
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
 
+public:
+    // XP2 declaration 0x2c71110
+    // XP2 declaration 0x2c71120
+    void Destruct();
+    // XP2 declaration 0x2c71b40
+    const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c71bc0
+    const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c71c30
+    const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
 };
 
 struct CityTrade {
@@ -145,6 +176,16 @@ struct Cities final : Item {
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
 
+public:
+    // XP2 declaration 0x2c6e5c0
+    // XP2 declaration 0x2c6e5d0
+    void Destruct();
+    // XP2 declaration 0x2c6e970
+    const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
+    // XP2 declaration 0x2c6f800
+    const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c6f830
+    const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
 };
 
 } // namespace c6::deals

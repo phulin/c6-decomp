@@ -196,3 +196,5 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2c2cbc0 AttackRangeModifiers::toString

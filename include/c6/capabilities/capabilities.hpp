@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <cstdint>
 #include <functional>
 #include <list>
@@ -34,6 +36,9 @@ public:
 private:
     std::vector<Int> values_;
 
+public:
+    // XP2 declaration 0x290df70
+    void Destruct();
 };
 
 class Instance {
@@ -82,6 +87,13 @@ private:
     std::vector<Instance> instances_;
     std::list<PlayerAllowances> shared_;
 
+public:
+    // XP2 declaration 0x290deb0
+    void Destruct();
+    // XP2 declaration 0x29658e0
+    static const GameCore::Game::Capabilities::Manager & GetInstance();
+    // XP2 declaration 0x29658f0
+    static bool HasInstance();
 };
 
 const Manager& Get(const components::Context*);

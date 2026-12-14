@@ -103,21 +103,47 @@ def resolutions(root, problems):
     return decisions
 
 
-def check_owners(evidence, owners, scaffold, problems):
+def check_owners(root, evidence, owners, scaffold, documented, problems):
     if not owners:
         return
     classes = {r["owner"]: r for r in read_rows(evidence / "classes.tsv")}
     modules = defaultdict(set)
+    targets = defaultdict(dict)
     for method in read_tsv(evidence / "methods.tsv"):
         address = method["rva"]
         if address in scaffold:
-            modules[method["owner"]].add(scaffold[address])
+            name = method["owner"]
+            modules[name].add(scaffold[address])
+            if name in owners and address not in documented:
+                targets[scaffold[address]][address] = owners[name]["target"].split("::")[-1]
     for name, row in owners.items():
         native = classes.get(name)
         if not native or row["dwarf"] != f"{Path(native['file']).name}:{native['line']}":
             problems.append(f"{name}: DWARF class location differs")
         if modules[name] != set(row["module"].split()):
             problems.append(f"{name}: declaration module differs from ownership table")
+
+    # For split native classes, require the selected simulator type in
+    # the header and its qualifier in each pending definition.
+    for module, names in targets.items():
+        header = root / "include" / (module + ".hpp")
+        source = root / "src" / (module + ".cpp")
+        if not header.exists() or not source.exists():
+            problems.append(f"{module}: missing owner files")
+            continue
+        declarations = set(re.findall(r"\b(?:struct|class|union)\s+(?:\w+::)*(\w+)", header.read_text()))
+        for name in set(names.values()) - declarations:
+            problems.append(f"{module}: missing owner class {name}")
+        markers = []
+        for line in source.read_text().splitlines():
+            if line.startswith("// XP2 pending "):
+                markers.append(line.split()[3])
+                continue
+            for address in markers:
+                name = names.get(address)
+                if name and not re.search(r"\b" + re.escape(name) + r"(?:<|::)", line):
+                    problems.append(f"{address}: missing definition on {name}")
+            markers.clear()
 
 
 def primary(address, home, tag, problems):
@@ -143,7 +169,7 @@ def audit(root, evidence, output=None):
     scaffold, documented = expected_addresses(root, problems)
     expected = scaffold.keys() | documented.keys()
     decisions = resolutions(root, problems)
-    check_owners(evidence, decisions["owners"], scaffold, problems)
+    check_owners(root, evidence, decisions["owners"], scaffold, documented, problems)
     symbols = classification.symbols(evidence.parent / "graph/symbols.tsv")
     found = collect(root, problems)
     for address in (expected | decisions["outside"].keys()) - symbols.keys():

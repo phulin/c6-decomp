@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/city_yield.hpp"
 #include "c6/fortify/fortify.hpp"
 #include "c6/unit_activation.hpp"
@@ -29,7 +31,7 @@ struct Rules {
     combat::HealingModifiers land{5, 10, 15}, naval{0, 0, 20};
 };
 
-struct RestRepair final : ops::BaseHandler {
+struct RestRepair : ops::BaseHandler {
     static std::unique_ptr<RestRepair> Create(const Rules& rules);
     static bool Register(unit_operations::Registry&, const Rules& rules);
     const Rules& rules;
@@ -43,6 +45,9 @@ struct RestRepair final : ops::BaseHandler {
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
+public:
+    // XP2 declaration 0x2dab1d0
+    void Destruct();
 };
 
 struct Heal final : ops::BaseHandler {
@@ -57,6 +62,9 @@ struct Heal final : ops::BaseHandler {
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
+public:
+    // XP2 declaration 0x2d9ff80
+    void Destruct();
 };
 
 struct Sleep final : ops::BaseHandler {
@@ -69,6 +77,9 @@ struct Sleep final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2daccd0
+    void Destruct();
 };
 
 struct Alert final : ops::BaseHandler {
@@ -86,6 +97,9 @@ struct Alert final : ops::BaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
+public:
+    // XP2 declaration 0x2d95cf0
+    void Destruct();
 };
 
 // Adapt the existing standalone Fortify handler to queue dispatch.
@@ -103,6 +117,9 @@ struct Fortify final : ops::BaseHandler {
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
+public:
+    // XP2 declaration 0x2d9e0b0
+    void Destruct();
 };
 
 // Reuse the player's operation queues in combat and unit end-of-turn effects.

@@ -77,3 +77,20 @@ bool UnitTeleport::Remove(const Unit&) {
 }
 
 } // namespace c6::teleport_operations
+
+namespace c6::teleport_operations {
+
+// XP2 pending 0x2434e40
+void UnitTeleport::Destruct() {
+    /* XP2 assembly
+    0x2434e40: push   rbx
+    0x2434e41: mov    rbx,rdi
+    0x2434e44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434e49: mov    rdi,rbx
+    0x2434e4c: pop    rbx
+    0x2434e4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434e40);
+}
+
+} // namespace c6::teleport_operations

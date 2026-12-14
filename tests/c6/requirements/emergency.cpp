@@ -182,3 +182,54 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x23b4580 CombatAttackerIsEmergencyMember::GetTypeInfo
+// XP2 test 0x2436fb0 CombatAttackerIsEmergencyMember::~CombatAttackerIsEmergencyMember
+// XP2 test 0x25aee10 CombatAttackerIsEmergencyMember::CombatAttackerIsEmergencyMember
+
+// XP2 test 0x23f2330 CombatAttackerIsEmergencyMemberWithScore::GetTypeInfo
+// XP2 test 0x2438d20 CombatAttackerIsEmergencyMemberWithScore::~CombatAttackerIsEmergencyMemberWithScore
+// XP2 test 0x262d4d0 CombatAttackerIsEmergencyMemberWithScore::CombatAttackerIsEmergencyMemberWithScore
+
+// XP2 test 0x23b4740 CombatDefenderIsEmergencyMember::GetTypeInfo
+// XP2 test 0x2436ff0 CombatDefenderIsEmergencyMember::~CombatDefenderIsEmergencyMember
+// XP2 test 0x25afdd0 CombatDefenderIsEmergencyMember::CombatDefenderIsEmergencyMember
+
+// XP2 test 0x23f2430 CombatDefenderIsEmergencyMemberWithScore::GetTypeInfo
+// XP2 test 0x2438d40 CombatDefenderIsEmergencyMemberWithScore::~CombatDefenderIsEmergencyMemberWithScore
+// XP2 test 0x262dcb0 CombatDefenderIsEmergencyMemberWithScore::CombatDefenderIsEmergencyMemberWithScore
+
+// XP2 test 0x23b78c0 PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer
+// XP2 test 0x23b7920 PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer
+// XP2 test 0x23b7940 PlayerAtWarWithEmergencyPlayer::GetTypeName
+// XP2 test 0x23b7950 PlayerAtWarWithEmergencyPlayer::GetTypeInfo
+
+// XP2 test 0x23f2e50 PlayerGotFirstPlaceInEmergency::GetTypeName
+// XP2 test 0x23f2e60 PlayerGotFirstPlaceInEmergency::GetTypeInfo
+// XP2 test 0x2438d60 PlayerGotFirstPlaceInEmergency::~PlayerGotFirstPlaceInEmergency
+// XP2 test 0x262fcc0 PlayerGotFirstPlaceInEmergency::PlayerGotFirstPlaceInEmergency
+
+// XP2 test 0x23f2f10 PlayerGotHighTierScoreInEmergency::GetTypeName
+// XP2 test 0x23f2f20 PlayerGotHighTierScoreInEmergency::GetTypeInfo
+// XP2 test 0x2438d80 PlayerGotHighTierScoreInEmergency::~PlayerGotHighTierScoreInEmergency
+// XP2 test 0x26304a0 PlayerGotHighTierScoreInEmergency::PlayerGotHighTierScoreInEmergency
+
+// XP2 test 0x23f2fd0 PlayerGotLowTierScoreInEmergency::GetTypeName
+// XP2 test 0x23f2fe0 PlayerGotLowTierScoreInEmergency::GetTypeInfo
+// XP2 test 0x2438da0 PlayerGotLowTierScoreInEmergency::~PlayerGotLowTierScoreInEmergency
+// XP2 test 0x2630c80 PlayerGotLowTierScoreInEmergency::PlayerGotLowTierScoreInEmergency
+
+// XP2 test 0x23bcfc0 PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer
+// XP2 test 0x23bd020 PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer
+// XP2 test 0x23bd040 PlayerHasEnvoyWithEmergencyPlayer::GetTypeName
+// XP2 test 0x23bd050 PlayerHasEnvoyWithEmergencyPlayer::GetTypeInfo
+
+// XP2 test 0x23f3710 PlayerInJointEmergency::GetTypeName
+// XP2 test 0x23f3720 PlayerInJointEmergency::GetTypeInfo
+// XP2 test 0x23f38a0 PlayerInJointEmergency::~PlayerInJointEmergency
+// XP2 test 0x23f3920 PlayerInJointEmergency::~PlayerInJointEmergency
+
+// XP2 test 0x23f3b40 PlayerIsEmergencyMemberWithScore::GetTypeName
+// XP2 test 0x23f3b50 PlayerIsEmergencyMemberWithScore::GetTypeInfo
+// XP2 test 0x2438dc0 PlayerIsEmergencyMemberWithScore::~PlayerIsEmergencyMemberWithScore
+// XP2 test 0x2632cc0 PlayerIsEmergencyMemberWithScore::PlayerIsEmergencyMemberWithScore

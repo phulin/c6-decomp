@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/builder/builder.hpp"
 #include "c6/resource_reveal/resource_reveal.hpp"
 
@@ -137,6 +139,13 @@ struct HarvestResource : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2d9f0a0
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2d9fb40
+    static GameCore::Unit::Operations::Request MakeRequest();
+    // XP2 declaration 0x2d9fb80
+    void Destruct();
 };
 
 struct BaseRemoveFeature {
@@ -154,6 +163,11 @@ struct RemoveFeature : skip_turn::BaseHandler {
     Id ObtainYield(Id player, Id feature, const StartingUnit&) const;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2dc7350
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2dc78c0
+    void Destruct();
 };
 
 } // namespace c6::harvest

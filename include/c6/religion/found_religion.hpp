@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/religious_units/religious_units.hpp"
 #include "c6/player_operations/player_operations.hpp"
 
@@ -53,6 +55,9 @@ private:
     std::vector<FoundingFailure>* failures;
     initialization::StartingUnit& Actor(const ops::Manager&) const;
 
+public:
+    // XP2 declaration 0x2d9f010
+    void Destruct();
 };
 
 } // namespace c6::religious_units

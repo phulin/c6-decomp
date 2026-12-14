@@ -2580,3 +2580,43 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
+
+// XP2 test 0x213cd30 PlotsOnly::begin
+// XP2 test 0x213cd40 PlotsOnly::end
+// XP2 test 0x21b78b0 PlotsOnly::PlotsOnly
+// XP2 test 0x21b78c0 PlotsOnly::~PlotsOnly
+
+// XP2 test 0x293bdf0 Instance::~Instance
+
+// XP2 test 0x2142ae0 Movement::GetInstance
+// XP2 test 0x2945f30 Movement::~Movement
+// XP2 test 0x2949050 Movement::ConsumesAllMoves
+// XP2 test 0x2949840 Movement::CostsOnlyOne
+// XP2 test 0x29498d0 Movement::BreadthFirstSearch
+// XP2 test 0x2949ce0 Movement::BreadthFirstPlanningPathNodeAdd
+// XP2 test 0x2949f10 Movement::BreadthFirstPlanningChildNodeAdd
+
+// XP2 test 0x294b940 MovementPathFinder::~MovementPathFinder
+// XP2 test 0x294b950 MovementPathFinder::~MovementPathFinder
+
+// XP2 test 0x2a53e80 TwoLayer::~TwoLayer
+// XP2 test 0x2a53ec0 TwoLayer::~TwoLayer
+
+// XP2 test 0x2a545d0 WorkingNode::~WorkingNode
+
+// XP2 test 0x2b04de0 Formations::~Formations
+
+// XP2 test 0x2bece70 Instance::IsKindOf
+// XP2 test 0x2bece90 Instance::IsFinalKindOf
+// XP2 test 0x2becea0 Instance::Instance
+// XP2 test 0x2beced0 Instance::Read
+// XP2 test 0x2becee0 Instance::Write
+// XP2 test 0x2becf10 Instance::Uninitialize
+// XP2 test 0x2bed340 Instance::IsInEnemyZOC
+// XP2 test 0x2beefe0 Instance::~Instance
+// XP2 test 0x2bef000 Instance::GetID
+
+// XP2 test 0x26ae6b0 Instance::Instance
+// XP2 test 0x26ae740 Instance::GetAgendaName
+
+// XP2 test 0x2c2cac0 MovementModifiers::toString

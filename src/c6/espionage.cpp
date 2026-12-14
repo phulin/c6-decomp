@@ -709,3 +709,524 @@ void UnitExperience::SetLevelAndExperience(Int new_level, Int experience) {
 }
 
 } // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2af0df0
+void PlayerEspionage::Destruct() {
+    /* XP2 assembly
+    0x2af0df0: push   rbx
+    0x2af0df1: mov    rbx,rdi
+    0x2af0df4: lea    rdi,[rbx+0x2d0]
+    0x2af0dfb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e00: lea    rdi,[rbx+0x2c0]
+    0x2af0e07: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e0c: lea    rdi,[rbx+0x2b0]
+    0x2af0e13: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e18: lea    rdi,[rbx+0x2a0]
+    0x2af0e1f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e24: lea    rdi,[rbx+0x290]
+    0x2af0e2b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e30: lea    rdi,[rbx+0x280]
+    0x2af0e37: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e3c: lea    rdi,[rbx+0x270]
+    0x2af0e43: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e48: lea    rdi,[rbx+0x260]
+    0x2af0e4f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e54: lea    rdi,[rbx+0x250]
+    0x2af0e5b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e60: lea    rdi,[rbx+0x240]
+    0x2af0e67: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e6c: lea    rdi,[rbx+0x230]
+    0x2af0e73: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e78: lea    rdi,[rbx+0x220]
+    0x2af0e7f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2af0e84: lea    rdi,[rbx+0x1f0]
+    0x2af0e8b: call   1e78560 <FAutoVariable<eastl::vector<GameCore::Player::TargetCitySpyYieldPercent, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0e90: lea    rdi,[rbx+0x1c0]
+    0x2af0e97: call   1f12e10 <FAutoVariable<eastl::vector<GameCore::Player::CounterSpyYieldAward, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0e9c: lea    rdi,[rbx+0x190]
+    0x2af0ea3: call   1f94010 <FAutoVariable<eastl::vector<GameCore::Player::MissionHistoryRecord, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0ea8: lea    rdi,[rbx+0x160]
+    0x2af0eaf: call   1f67570 <FAutoVariable<eastl::vector<GameCore::Player::CityWithSources, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0eb4: lea    rdi,[rbx+0x130]
+    0x2af0ebb: call   1f03450 <FAutoVariable<eastl::vector<GameCore::Player::OffMapSpy, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0ec0: lea    rdi,[rbx+0x100]
+    0x2af0ec7: call   1edf450 <FAutoVariable<eastl::vector<GameCore::Player::CapturedSpy, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0ecc: lea    rdi,[rbx+0xe8]
+    0x2af0ed3: call   1e04e40 <FAutoVariable<int, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0ed8: lea    rdi,[rbx+0xd0]
+    0x2af0edf: call   1e04e40 <FAutoVariable<int, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0ee4: lea    rdi,[rbx+0xb8]
+    0x2af0eeb: call   1e04e40 <FAutoVariable<int, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0ef0: lea    rdi,[rbx+0xa0]
+    0x2af0ef7: call   1e04e40 <FAutoVariable<int, GameCore::Player::Espionage>::~FAutoVariable()@plt>
+    0x2af0efc: lea    rdi,[rbx+0x98]
+    0x2af0f03: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
+    0x2af0f08: mov    rdi,rbx
+    0x2af0f0b: pop    rbx
+    0x2af0f0c: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    */
+    ::xp2::unimplemented(0x2af0df0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2af5460
+::xp2::Type<"AutoVariableString"> MissionHistoryRecord::toString() const {
+    /* XP2 assembly
+    0x2af5460: push   r15
+    0x2af5462: push   r14
+    0x2af5464: push   r13
+    0x2af5466: push   r12
+    0x2af5468: push   rbx
+    0x2af5469: mov    rbx,rsi
+    0x2af546c: mov    r14,rdi
+    0x2af546f: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2af5474: mov    esi,0x100
+    0x2af5479: mov    rdi,r14
+    0x2af547c: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2af5481: mov    edx,DWORD PTR [rbx]
+    0x2af5483: mov    ecx,DWORD PTR [rbx+0x4]
+    0x2af5486: mov    r8d,DWORD PTR [rbx+0x8]
+    0x2af548a: mov    r9d,DWORD PTR [rbx+0xc]
+    0x2af548e: mov    r10d,DWORD PTR [rbx+0x10]
+    0x2af5492: mov    r11d,DWORD PTR [rbx+0x14]
+    0x2af5496: mov    r15d,DWORD PTR [rbx+0x18]
+    0x2af549a: mov    r12d,DWORD PTR [rbx+0x1c]
+    0x2af549e: mov    r13d,DWORD PTR [rbx+0x20]
+    0x2af54a2: mov    ebx,DWORD PTR [rbx+0x24]
+    0x2af54a5: lea    rsi,[rip+0x468d5e]        # 2f5e20a <GameCore::INVALID_ID+0x226>
+    0x2af54ac: mov    eax,0x0
+    0x2af54b1: mov    rdi,r14
+    0x2af54b4: push   rbx
+    0x2af54b5: push   r13
+    0x2af54b7: push   r12
+    0x2af54b9: push   r15
+    0x2af54bb: push   r11
+    0x2af54bd: push   r10
+    0x2af54bf: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2af54c4: add    rsp,0x30
+    0x2af54c8: mov    rax,r14
+    0x2af54cb: pop    rbx
+    0x2af54cc: pop    r12
+    0x2af54ce: pop    r13
+    0x2af54d0: pop    r14
+    0x2af54d2: pop    r15
+    0x2af54d4: ret
+    0x2af54d5: mov    rbx,rax
+    0x2af54d8: mov    rdi,r14
+    0x2af54db: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2af54e0: mov    rdi,rbx
+    0x2af54e3: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2af5460);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2af4b60
+void OffMapSpy::Destruct() {
+    /* XP2 assembly
+    0x2af4b60: add    rdi,0x28
+    0x2af4b64: jmp    1eb7f90 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    */
+    ::xp2::unimplemented(0x2af4b60);
+}
+
+// XP2 pending 0x2af5340
+::xp2::Type<"AutoVariableString"> OffMapSpy::toString() const {
+    /* XP2 assembly
+    0x2af5340: push   r15
+    0x2af5342: push   r14
+    0x2af5344: push   r12
+    0x2af5346: push   rbx
+    0x2af5347: push   rax
+    0x2af5348: mov    r15,rsi
+    0x2af534b: mov    r14,rdi
+    0x2af534e: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2af5353: mov    esi,0x100
+    0x2af5358: mov    rdi,r14
+    0x2af535b: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2af5360: mov    edx,DWORD PTR [r15+0x4]
+    0x2af5364: mov    ecx,DWORD PTR [r15+0x8]
+    0x2af5368: mov    r8d,DWORD PTR [r15+0xc]
+    0x2af536c: mov    r9d,DWORD PTR [r15+0x10]
+    0x2af5370: mov    r10d,DWORD PTR [r15+0x14]
+    0x2af5374: mov    ebx,DWORD PTR [r15+0x40]
+    0x2af5378: lea    rsi,[rip+0x468df6]        # 2f5e175 <GameCore::INVALID_ID+0x191>
+    0x2af537f: mov    eax,0x0
+    0x2af5384: mov    rdi,r14
+    0x2af5387: push   rbx
+    0x2af5388: push   r10
+    0x2af538a: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2af538f: add    rsp,0x10
+    0x2af5393: add    r15,0x28
+    0x2af5397: mov    rdi,r15
+    0x2af539a: call   1fb7610 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    0x2af539f: mov    rbx,rax
+    0x2af53a2: mov    rdi,r15
+    0x2af53a5: call   1f6a4e0 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x2af53aa: mov    r15,rax
+    0x2af53ad: cmp    rbx,r15
+    0x2af53b0: je     2af53d8
+    0x2af53b2: lea    r12,[rip+0x468dad]        # 2f5e166 <GameCore::INVALID_ID+0x182>
+    0x2af53b9: nop    DWORD PTR [rax+0x0]
+    0x2af53c0: mov    edx,DWORD PTR [rbx]
+    0x2af53c2: xor    eax,eax
+    0x2af53c4: mov    rdi,r14
+    0x2af53c7: mov    rsi,r12
+    0x2af53ca: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
+    0x2af53cf: add    rbx,0x4
+    0x2af53d3: cmp    r15,rbx
+    0x2af53d6: jne    2af53c0
+    0x2af53d8: mov    rax,r14
+    0x2af53db: add    rsp,0x8
+    0x2af53df: pop    rbx
+    0x2af53e0: pop    r12
+    0x2af53e2: pop    r14
+    0x2af53e4: pop    r15
+    0x2af53e6: ret
+    0x2af53e7: jmp    2af53eb
+    0x2af53e9: jmp    2af53eb
+    0x2af53eb: mov    rbx,rax
+    0x2af53ee: mov    rdi,r14
+    0x2af53f1: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2af53f6: mov    rdi,rbx
+    0x2af53f9: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2af5340);
+}
+
+// XP2 pending 0x2af8990
+GameCore::Player::OffMapSpy & OffMapSpy::Assign(GameCore::Player::OffMapSpy &&) {
+    /* XP2 assembly
+    0x2af8990: push   r14
+    0x2af8992: push   rbx
+    0x2af8993: push   rax
+    0x2af8994: mov    r14,rsi
+    0x2af8997: mov    rbx,rdi
+    0x2af899a: mov    rax,QWORD PTR [r14+0x10]
+    0x2af899e: mov    QWORD PTR [rbx+0x10],rax
+    0x2af89a2: movups xmm0,XMMWORD PTR [r14]
+    0x2af89a6: movups XMMWORD PTR [rbx],xmm0
+    0x2af89a9: mov    rax,QWORD PTR [r14+0x18]
+    0x2af89ad: mov    QWORD PTR [rbx+0x18],rax
+    0x2af89b1: mov    eax,DWORD PTR [r14+0x20]
+    0x2af89b5: mov    DWORD PTR [rbx+0x20],eax
+    0x2af89b8: lea    rdi,[rbx+0x28]
+    0x2af89bc: lea    rsi,[r14+0x28]
+    0x2af89c0: call   1f055d0 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
+    0x2af89c5: mov    eax,DWORD PTR [r14+0x40]
+    0x2af89c9: mov    DWORD PTR [rbx+0x40],eax
+    0x2af89cc: mov    rax,rbx
+    0x2af89cf: add    rsp,0x8
+    0x2af89d3: pop    rbx
+    0x2af89d4: pop    r14
+    0x2af89d6: ret
+    */
+    ::xp2::unimplemented(0x2af8990);
+}
+
+// XP2 pending 0x2afe670
+GameCore::Player::OffMapSpy & OffMapSpy::Assign(const GameCore::Player::OffMapSpy &) {
+    /* XP2 assembly
+    0x2afe670: push   r14
+    0x2afe672: push   rbx
+    0x2afe673: push   rax
+    0x2afe674: mov    r14,rsi
+    0x2afe677: mov    rbx,rdi
+    0x2afe67a: mov    eax,DWORD PTR [r14+0x20]
+    0x2afe67e: mov    DWORD PTR [rbx+0x20],eax
+    0x2afe681: movups xmm0,XMMWORD PTR [r14]
+    0x2afe685: movups xmm1,XMMWORD PTR [r14+0x10]
+    0x2afe68a: movups XMMWORD PTR [rbx+0x10],xmm1
+    0x2afe68e: movups XMMWORD PTR [rbx],xmm0
+    0x2afe691: lea    rdi,[rbx+0x28]
+    0x2afe695: lea    rsi,[r14+0x28]
+    0x2afe699: call   1f4f580 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x2afe69e: mov    eax,DWORD PTR [r14+0x40]
+    0x2afe6a2: mov    DWORD PTR [rbx+0x40],eax
+    0x2afe6a5: mov    rax,rbx
+    0x2afe6a8: add    rsp,0x8
+    0x2afe6ac: pop    rbx
+    0x2afe6ad: pop    r14
+    0x2afe6af: ret
+    */
+    ::xp2::unimplemented(0x2afe670);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2c180e0
+void UnitExperience::Destruct() {
+    /* XP2 assembly
+    0x2c180e0: push   rbx
+    0x2c180e1: mov    rbx,rdi
+    0x2c180e4: lea    rdi,[rbx+0x30]
+    0x2c180e8: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2c180ed: lea    rdi,[rbx+0x20]
+    0x2c180f1: call   1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
+    0x2c180f6: mov    rdi,rbx
+    0x2c180f9: pop    rbx
+    0x2c180fa: jmp    1f88790 <GameCore::ParentPtr<GameCore::Unit::Instance>::~ParentPtr()@plt>
+    */
+    ::xp2::unimplemented(0x2c180e0);
+}
+
+// XP2 pending 0x2c18dd0
+::xp2::Type<"AutoVariableString"> UnitExperience::toString() const {
+    /* XP2 assembly
+    0x2c18dd0: push   rbp
+    0x2c18dd1: push   r15
+    0x2c18dd3: push   r14
+    0x2c18dd5: push   r13
+    0x2c18dd7: push   r12
+    0x2c18dd9: push   rbx
+    0x2c18dda: sub    rsp,0x28
+    0x2c18dde: mov    r15,rsi
+    0x2c18de1: mov    r14,rdi
+    0x2c18de4: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2c18de9: mov    esi,0x200
+    0x2c18dee: mov    rdi,r14
+    0x2c18df1: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2c18df6: movzx  eax,BYTE PTR [r15+0x8]
+    0x2c18dfb: mov    DWORD PTR [rsp+0xc],eax
+    0x2c18dff: movzx  eax,BYTE PTR [r15+0x9]
+    0x2c18e04: mov    DWORD PTR [rsp+0x8],eax
+    0x2c18e08: movzx  r13d,BYTE PTR [r15+0xa]
+    0x2c18e0d: mov    ebp,DWORD PTR [r15+0xc]
+    0x2c18e11: mov    eax,DWORD PTR [r15+0x10]
+    0x2c18e15: mov    QWORD PTR [rsp+0x20],rax
+    0x2c18e1a: mov    eax,DWORD PTR [r15+0x14]
+    0x2c18e1e: mov    QWORD PTR [rsp+0x18],rax
+    0x2c18e23: mov    eax,DWORD PTR [r15+0x18]
+    0x2c18e27: mov    QWORD PTR [rsp+0x10],rax
+    0x2c18e2c: lea    rdi,[r15+0x28]
+    0x2c18e30: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2c18e35: movss  DWORD PTR [rsp+0x4],xmm0
+    0x2c18e3b: lea    rdi,[r15+0x2c]
+    0x2c18e3f: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x2c18e44: mov    r12d,eax
+    0x2c18e47: lea    rdi,[r15+0x20]
+    0x2c18e4b: call   1f3d700 <String::Base<(String::Encoding)1>::c_str() const@plt>
+    0x2c18e50: mov    rbx,rax
+    0x2c18e53: movss  xmm0,DWORD PTR [rsp+0x4]
+    0x2c18e59: cvtss2sd xmm0,xmm0
+    0x2c18e5d: sub    rsp,0x8
+    0x2c18e61: lea    rsi,[rip+0x35810c]        # 2f70f74 <Serialization::CurrentVersion+0x4>
+    0x2c18e68: mov    al,0x1
+    0x2c18e6a: mov    rdi,r14
+    0x2c18e6d: mov    edx,DWORD PTR [rsp+0x14]
+    0x2c18e71: mov    ecx,DWORD PTR [rsp+0x10]
+    0x2c18e75: mov    r8d,r13d
+    0x2c18e78: mov    r9d,ebp
+    0x2c18e7b: push   rbx
+    0x2c18e7c: push   r12
+    0x2c18e7e: push   QWORD PTR [rsp+0x28]
+    0x2c18e82: push   QWORD PTR [rsp+0x38]
+    0x2c18e86: push   QWORD PTR [rsp+0x48]
+    0x2c18e8a: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2c18e8f: add    rsp,0x30
+    0x2c18e93: add    r15,0x30
+    0x2c18e97: mov    rdi,r15
+    0x2c18e9a: call   1e5cd30 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    0x2c18e9f: mov    rbx,rax
+    0x2c18ea2: mov    rdi,r15
+    0x2c18ea5: call   1e1da40 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x2c18eaa: cmp    rbx,rax
+    0x2c18ead: je     2c18ef9
+    0x2c18eaf: lea    r12,[rip+0x2d3ff8]        # 2eeceae <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x64e>
+    0x2c18eb6: lea    r13,[rip+0x2138a7]        # 2e2c764 <typeinfo name for GameCore::AI::Operation::OperationTeam::UpdateMovePoints()::$_14+0x304>
+    0x2c18ebd: nop    DWORD PTR [rax]
+    0x2c18ec0: mov    rdi,r15
+    0x2c18ec3: call   1e5cd30 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    0x2c18ec8: cmp    rbx,rax
+    0x2c18ecb: je     2c18ed8
+    0x2c18ecd: mov    rdi,r14
+    0x2c18ed0: mov    rsi,r13
+    0x2c18ed3: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x2c18ed8: movzx  edx,BYTE PTR [rbx]
+    0x2c18edb: xor    eax,eax
+    0x2c18edd: mov    rdi,r14
+    0x2c18ee0: mov    rsi,r12
+    0x2c18ee3: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
+    0x2c18ee8: add    rbx,0x1
+    0x2c18eec: mov    rdi,r15
+    0x2c18eef: call   1e1da40 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    0x2c18ef4: cmp    rbx,rax
+    0x2c18ef7: jne    2c18ec0
+    0x2c18ef9: lea    rsi,[rip+0x27ceba]        # 2e95dba <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x68a>
+    0x2c18f00: mov    rdi,r14
+    0x2c18f03: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x2c18f08: mov    rax,r14
+    0x2c18f0b: add    rsp,0x28
+    0x2c18f0f: pop    rbx
+    0x2c18f10: pop    r12
+    0x2c18f12: pop    r13
+    0x2c18f14: pop    r14
+    0x2c18f16: pop    r15
+    0x2c18f18: pop    rbp
+    0x2c18f19: ret
+    0x2c18f1a: jmp    2c18f1c
+    0x2c18f1c: mov    rbx,rax
+    0x2c18f1f: mov    rdi,r14
+    0x2c18f22: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2c18f27: mov    rdi,rbx
+    0x2c18f2a: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2c18dd0);
+}
+
+// XP2 pending 0x2c3b410
+GameCore::Unit::Experience & UnitExperience::Assign(const GameCore::Unit::Experience &) {
+    /* XP2 assembly
+    0x2c3b410: push   r14
+    0x2c3b412: push   rbx
+    0x2c3b413: push   rax
+    0x2c3b414: mov    r14,rsi
+    0x2c3b417: mov    rbx,rdi
+    0x2c3b41a: call   1fb0b50 <GameCore::ParentPtr<GameCore::Unit::Instance>::operator=(GameCore::ParentPtr<GameCore::Unit::Instance> const&)@plt>
+    0x2c3b41f: movups xmm0,XMMWORD PTR [r14+0x8]
+    0x2c3b424: movups XMMWORD PTR [rbx+0x8],xmm0
+    0x2c3b428: mov    eax,DWORD PTR [r14+0x18]
+    0x2c3b42c: mov    DWORD PTR [rbx+0x18],eax
+    0x2c3b42f: lea    rdi,[rbx+0x20]
+    0x2c3b433: lea    rsi,[r14+0x20]
+    0x2c3b437: call   1e67f40 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1> const&)@plt>
+    0x2c3b43c: lea    rdi,[rbx+0x28]
+    0x2c3b440: lea    rsi,[r14+0x28]
+    0x2c3b444: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x2c3b449: lea    rdi,[rbx+0x2c]
+    0x2c3b44d: lea    rsi,[r14+0x2c]
+    0x2c3b451: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x2c3b456: lea    rdi,[rbx+0x30]
+    0x2c3b45a: lea    rsi,[r14+0x30]
+    0x2c3b45e: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x2c3b463: mov    eax,DWORD PTR [r14+0x48]
+    0x2c3b467: mov    DWORD PTR [rbx+0x48],eax
+    0x2c3b46a: mov    rax,rbx
+    0x2c3b46d: add    rsp,0x8
+    0x2c3b471: pop    rbx
+    0x2c3b472: pop    r14
+    0x2c3b474: ret
+    */
+    ::xp2::unimplemented(0x2c3b410);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x236e7b0
+const char * GrantUnitTypeUnlimitedPromotionChoices::GetTypeName() {
+    /* XP2 assembly
+    0x236e7b0: lea    rax,[rip+0xb2cbf4]        # 2e9b3ab <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5c7b>
+    0x236e7b7: ret
+    */
+    ::xp2::unimplemented(0x236e7b0);
+}
+
+// XP2 pending 0x236e7c0
+void GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x236e7c0: push   rax
+    0x236e7c1: lea    rsi,[rip+0xb9b2b2]        # 2f09a7a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x21a>
+    0x236e7c8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x236e7cd: lea    rsi,[rip+0xb29f09]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
+    0x236e7d4: mov    rdi,rax
+    0x236e7d7: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x236e7dc: lea    rsi,[rip+0xb2cb36]        # 2e9b319 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5be9>
+    0x236e7e3: mov    rdi,rax
+    0x236e7e6: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
+    0x236e7eb: mov    rdi,rax
+    0x236e7ee: pop    rax
+    0x236e7ef: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    */
+    ::xp2::unimplemented(0x236e7c0);
+}
+
+// XP2 pending 0x24349f0
+void GrantUnitTypeUnlimitedPromotionChoices::Destruct() {
+    /* XP2 assembly
+    0x24349f0: push   rbx
+    0x24349f1: mov    rbx,rdi
+    0x24349f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24349f9: mov    rdi,rbx
+    0x24349fc: pop    rbx
+    0x24349fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24349f0);
+}
+
+// XP2 pending 0x24f1a90
+void GrantUnitTypeUnlimitedPromotionChoices::Construct() {
+    /* XP2 assembly
+    0x24f1a90: push   rbx
+    0x24f1a91: mov    rbx,rdi
+    0x24f1a94: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24f1a99: mov    rax,QWORD PTR [rip+0x162dce0]        # 3b1f780 <vtable for GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices+0xd5f98>
+    0x24f1aa0: add    rax,0x10
+    0x24f1aa4: mov    QWORD PTR [rbx],rax
+    0x24f1aa7: pop    rbx
+    0x24f1aa8: ret
+    */
+    ::xp2::unimplemented(0x24f1a90);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x2370e50
+const char * PlayerUnitsGrantRandomBasePromotion::GetTypeName() {
+    /* XP2 assembly
+    0x2370e50: lea    rax,[rip+0xb2a9a1]        # 2e9b7f8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x60c8>
+    0x2370e57: ret
+    */
+    ::xp2::unimplemented(0x2370e50);
+}
+
+// XP2 pending 0x2370e60
+void PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2370e60: ret
+    */
+    ::xp2::unimplemented(0x2370e60);
+}
+
+// XP2 pending 0x2434d10
+void PlayerUnitsGrantRandomBasePromotion::Destruct() {
+    /* XP2 assembly
+    0x2434d10: push   rbx
+    0x2434d11: mov    rbx,rdi
+    0x2434d14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434d19: mov    rdi,rbx
+    0x2434d1c: pop    rbx
+    0x2434d1d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434d10);
+}
+
+// XP2 pending 0x24f96c0
+void PlayerUnitsGrantRandomBasePromotion::Construct() {
+    /* XP2 assembly
+    0x24f96c0: push   rbx
+    0x24f96c1: mov    rbx,rdi
+    0x24f96c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24f96c9: mov    rax,QWORD PTR [rip+0x16159c0]        # 3b0f090 <vtable for GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion+0xc49d0>
+    0x24f96d0: add    rax,0x10
+    0x24f96d4: mov    QWORD PTR [rbx],rax
+    0x24f96d7: pop    rbx
+    0x24f96d8: ret
+    */
+    ::xp2::unimplemented(0x24f96c0);
+}
+
+} // namespace c6

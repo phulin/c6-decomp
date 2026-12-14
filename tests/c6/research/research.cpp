@@ -860,3 +860,84 @@ int main() {
     }
     return 0;
 }
+
+// XP2 test 0x21eb5a0 Boost::SetBoostClass
+// XP2 test 0x21eb5c0 Boost::SetBoostingCivicType
+// XP2 test 0x21eb620 Boost::SetBoostingTechType
+// XP2 test 0x21eb680 Boost::SetBuildingType
+// XP2 test 0x21eb6e0 Boost::SetCivicType
+// XP2 test 0x21eb740 Boost::SetDistrictType
+// XP2 test 0x21eb7a0 Boost::SetGovernmentSlotType
+// XP2 test 0x21eb810 Boost::SetGovernmentTierType
+// XP2 test 0x21eb880 Boost::SetImprovementType
+// XP2 test 0x21eb8f0 Boost::SetRequirementSetId
+// XP2 test 0x21eb960 Boost::SetResourceType
+// XP2 test 0x21eb9d0 Boost::SetTechnologyType
+// XP2 test 0x21eba40 Boost::SetTriggerDescription
+// XP2 test 0x21eba60 Boost::SetTriggerLongDescription
+// XP2 test 0x21eba80 Boost::SetUnit1Type
+// XP2 test 0x21ebaf0 Boost::SetUnit2Type
+// XP2 test 0x2223520 Boost::Boost
+// XP2 test 0x2223760 Boost::SetDatabaseRowId
+// XP2 test 0x2223770 Boost::SetBoost
+// XP2 test 0x2223780 Boost::SetBoostID
+// XP2 test 0x2223790 Boost::SetNumItems
+// XP2 test 0x22237a0 Boost::SetIsRequiresResource
+// XP2 test 0x22237c0 Boost::SetTriggerId
+// XP2 test 0x2278cd0 Boost::~Boost
+// XP2 test 0x2278da0 Boost::~Boost
+// XP2 test 0x2284260 Boost::GetDatabaseRowId
+// XP2 test 0x2284280 Boost::SetBoostingCivicReference
+// XP2 test 0x22842b0 Boost::SetBoostingTechReference
+// XP2 test 0x2284340 Boost::SetBoostReference
+// XP2 test 0x2284370 Boost::SetBuildingReference
+// XP2 test 0x22843a0 Boost::SetCivicReference
+// XP2 test 0x22843d0 Boost::SetDistrictReference
+// XP2 test 0x2284460 Boost::SetGovernmentTierReference
+// XP2 test 0x2284490 Boost::SetImprovementReference
+// XP2 test 0x22844c0 Boost::SetResourceReference
+// XP2 test 0x22844f0 Boost::SetTechnologyReference
+// XP2 test 0x2284520 Boost::SetUnit1Reference
+// XP2 test 0x2284550 Boost::SetUnit2Reference
+// XP2 test 0x22afba0 Boost::SetCollectionIndex
+// XP2 test 0x231af20 Boost::ResolveProperties
+// XP2 test 0x2849c60 Boost::GetGovernmentSlotType
+
+// XP2 test 0x21d6230 Technology::GetEmbarkUnitReference
+// XP2 test 0x21d6270 Technology::GetUnitCollection
+// XP2 test 0x21d6280 Technology::GetImprovementTourismCollection
+// XP2 test 0x21d62a0 Technology::GetBuildingCollectionReference
+// XP2 test 0x21d62b0 Technology::GetDistrictCollectionReference
+// XP2 test 0x21d62c0 Technology::GetProjectCollection
+// XP2 test 0x21d62d0 Technology::GetImprovementCollection
+// XP2 test 0x21d6300 Technology::GetPolicyCollection
+// XP2 test 0x21e39f0 Technology::GetName
+// XP2 test 0x2280a80 Technology::~Technology
+// XP2 test 0x2280b60 Technology::~Technology
+// XP2 test 0x231e860 Technology::ResolveProperties
+// XP2 test 0x2321ef0 Technology::SetBoostCollectionReference
+// XP2 test 0x2321f20 Technology::SetBuildingCollectionReference
+// XP2 test 0x2321f50 Technology::SetDistrictCollectionReference
+// XP2 test 0x2321f80 Technology::SetEmbarkUnitReference
+// XP2 test 0x2322240 Technology::SetImprovementCollection
+// XP2 test 0x2322300 Technology::SetImprovementTourismCollection
+// XP2 test 0x2322330 Technology::SetMandatoryObsoleteTechCollection
+// XP2 test 0x2322360 Technology::SetObsoleteTechCollection
+// XP2 test 0x2322390 Technology::SetPolicyCollection
+// XP2 test 0x2322680 Technology::SetPrereqTechCollection
+// XP2 test 0x2322740 Technology::SetProjectCollection
+// XP2 test 0x2322770 Technology::SetUnitCollection
+
+// XP2 test 0x2a2c630 TechNode::toString
+// XP2 test 0x2a2e620 TechNode::~TechNode
+// XP2 test 0x2a2ed40 TechNode::TechNode
+// XP2 test 0x2a2eec0 TechNode::operator=
+// XP2 test 0x2a30b40 TechNode::TechNode
+// XP2 test 0x2a30ca0 TechNode::operator=
+
+// XP2 test 0x276a2e0 Techs::GetActiveTechs
+// XP2 test 0x2a2c840 Techs::~Techs
+// XP2 test 0x2a2c890 Techs::~Techs
+
+// XP2 test 0x2b8a800 Techs::~Techs
+// XP2 test 0x2b8b9b0 Techs::EstimateTurnsTo

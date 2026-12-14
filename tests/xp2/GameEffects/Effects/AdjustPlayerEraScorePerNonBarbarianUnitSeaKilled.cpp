@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled.hpp"
-
-// XP2 test 0x23a6ec0 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeName
-// XP2 test 0x23a6ed0 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeInfo
-// XP2 test 0x24361b0 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::~AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled
-// XP2 test 0x258bb70 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/builder/builder.hpp"
 #include "c6/unit_commands/unit_commands.hpp"
 
@@ -56,6 +58,11 @@ struct BuildingProduction final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d7ea10
+    static GameCore::UnitCommandTypes GetCommandType();
+    // XP2 declaration 0x2d7ef50
+    void Destruct();
 };
 
 struct DistrictProduction : BaseHandler {
@@ -68,6 +75,9 @@ struct DistrictProduction : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d805f0
+    void Destruct();
 };
 
 struct XP2DistrictProduction final : DistrictProduction {
@@ -78,6 +88,9 @@ struct XP2DistrictProduction final : DistrictProduction {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d93750
+    void Destruct();
 };
 
 struct ProjectProduction final : BaseHandler {
@@ -90,6 +103,9 @@ struct ProjectProduction final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d8f8f0
+    void Destruct();
 };
 
 struct WonderProduction final : BaseHandler {
@@ -102,6 +118,9 @@ struct WonderProduction final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d92750
+    void Destruct();
 };
 
 struct HarvestWonder final : BaseHandler {
@@ -114,6 +133,9 @@ struct HarvestWonder final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d83920
+    void Destruct();
 };
 
 } // namespace c6::production_commands

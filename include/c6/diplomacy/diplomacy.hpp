@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/blocking.hpp"
 #include "c6/deals/deals.hpp"
 #include "c6/diplomacy/blackboard.hpp"
@@ -122,6 +124,10 @@ struct Action {
     void ResultFromVariants(const ActionFields&);
     static Action CreateResult(const Statement&);
 
+public:
+    // XP2 declaration 0x290e1b0
+    // XP2 declaration 0x290e1c0
+    void Destruct();
 };
 
 struct Statement {
@@ -179,6 +185,16 @@ struct Statement {
     Statement MakeResponse(Id reply, Id sub, std::optional<Statement> target) const;
     Statement MeetingResponse(Id reply, Id sub, std::optional<Statement> target) const;
 
+public:
+    // XP2 declaration 0x2918110
+    // XP2 declaration 0x2918120
+    void Destruct();
+    // XP2 declaration 0x29187a0
+    // DWARF: virtual bool GetDefaultNotificationText(const char * szKey, Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetDefaultNotificationText(const char * szKey, ::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x2918960
+    // DWARF: virtual bool GetDefaultNotificationText(const char * szKey, const char * szSuffix, Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetDefaultNotificationText(const char * szKey, const char * szSuffix, ::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
 };
 
 using StatementFactory = Statement (*)(Id);
@@ -222,6 +238,9 @@ struct Session {
     void Process(std::optional<Statement> statement, Manager& manager);
     bool ProcessQueue(Manager& manager);
 
+public:
+    // XP2 declaration 0x2916d70
+    void Destruct();
 };
 
 struct PendingAction {
@@ -352,6 +371,24 @@ struct Manager {
 private:
     std::optional<Id> active_;
 
+public:
+    // XP2 declaration 0x2911220
+    static const char * GetSafeKeyName(unsigned int uiKey);
+    // XP2 declaration 0x2911240
+    static const char * GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, unsigned int uiBufferSize);
+    // XP2 declaration 0x2912270
+    static void Log(const GameCore::Diplomacy::Statement::Instance * pkStatement, const char * szMessage);
+    // XP2 declaration 0x2912990
+    static void Log(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, const char * szMessage);
+    // XP2 declaration 0x2912fe0
+    static void Log(const GameCore::Diplomacy::Action::Instance * pkAction, const char * szMessage);
+    // XP2 declaration 0x2914040
+    static bool FindTextKey(char * pszOutputBuffer, unsigned int uiOutputLength, const char * pszKey, GameCore::PlayerTypes ePlayer, GameCore::Diplomacy::MoodTypes::Type eMood, GameCore::PlayerTypes toPlayer);
+    // XP2 declaration 0x29143a0
+    static bool FindReasonTextKey(char * pszOutputBuffer, unsigned int uiOutputLength, const char * pszKey, GameCore::PlayerTypes ePlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason);
+    // XP2 declaration 0x2914760
+    // DWARF: static Localization::String FindReasonAgendaTextKey(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason);
+    static ::xp2::Type<"Localization::String"> FindReasonAgendaTextKey(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason);
 };
 
 [[nodiscard]] bool DealRequiresResponse(Int proposal);
@@ -383,12 +420,20 @@ struct PromiseData {
     Int broken_turn;
     PromiseData();
 
+public:
+    // XP2 declaration 0x2ab8b40
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct IncursionData {
     Int turn;
     IncursionData();
 
+public:
+    // XP2 declaration 0x2ab8ba0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct DiploActionPrereqOverride {
@@ -704,6 +749,13 @@ struct PlayerDiplomacy {
 
     void DoTurn(Int turn);
 
+public:
+    // XP2 declaration 0x2aa0a90
+    void Destruct();
+    // XP2 declaration 0x2aa7920
+    void NeverMakePeaceWith(GameCore::PlayerTypes eRecipient);
+    // XP2 declaration 0x2aaec30
+    GameCore::AI::DiplomaticStates GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const;
 };
 
 } // namespace c6::diplomacy

@@ -906,3 +906,146 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2118eb0 Governor::GetSecretSocietyCollection
+// XP2 test 0x21fb3e0 Governor::SetDescription
+// XP2 test 0x21fb400 Governor::SetGovernorType
+// XP2 test 0x21fb440 Governor::SetImage
+// XP2 test 0x21fb460 Governor::SetName
+// XP2 test 0x21fb480 Governor::SetShortTitle
+// XP2 test 0x21fb4a0 Governor::SetTitle
+// XP2 test 0x21fb4c0 Governor::SetTraitType
+// XP2 test 0x2236850 Governor::Governor
+// XP2 test 0x2236960 Governor::SetDatabaseRowId
+// XP2 test 0x2236970 Governor::SetIsAssignCityState
+// XP2 test 0x2236980 Governor::SetIdentityPressure
+// XP2 test 0x2236990 Governor::SetTransitionStrength
+// XP2 test 0x227c760 Governor::~Governor
+// XP2 test 0x227c7d0 Governor::~Governor
+// XP2 test 0x2294f30 Governor::GetDatabaseRowId
+// XP2 test 0x2295210 Governor::SetPromotionCollection
+// XP2 test 0x2295590 Governor::SetSecretSocietyCollection
+// XP2 test 0x22d4070 Governor::SetCollectionIndex
+// XP2 test 0x231c4a0 Governor::ResolveProperties
+// XP2 test 0x231c4d0 Governor::GetTypeName
+// XP2 test 0x295d3d0 Governor::GetName
+
+// XP2 test 0x21d7130 GovernorCannotAssign::GetTypeHash
+// XP2 test 0x21fb740 GovernorCannotAssign::SetGovernorType
+// XP2 test 0x2236c00 GovernorCannotAssign::GovernorCannotAssign
+// XP2 test 0x2236c40 GovernorCannotAssign::SetDatabaseRowId
+// XP2 test 0x2236c50 GovernorCannotAssign::SetIsCannotAssign
+// XP2 test 0x227c850 GovernorCannotAssign::~GovernorCannotAssign
+// XP2 test 0x227c880 GovernorCannotAssign::~GovernorCannotAssign
+// XP2 test 0x22d50b0 GovernorCannotAssign::SetCollectionIndex
+// XP2 test 0x231c560 GovernorCannotAssign::ResolveProperties
+// XP2 test 0x231c590 GovernorCannotAssign::GetTypeName
+
+// XP2 test 0x2a37710 Instance::toString
+
+// XP2 test 0x242bd00 Governors::SetTargetGovernor
+// XP2 test 0x242bd30 Governors::ChangeDiplomaticFavor
+// XP2 test 0x2b09560 Governors::Create
+// XP2 test 0x2b095d0 Governors::Governors
+// XP2 test 0x2b09880 Governors::~Governors
+// XP2 test 0x2b09900 Governors::~Governors
+// XP2 test 0x2b0ae20 Governors::HandleLogging
+// XP2 test 0x2b0b100 Governors::CanEverEarnPromotion
+// XP2 test 0x2b0c910 Governors::IsGovernorEstablished
+// XP2 test 0x2b0ccb0 Governors::toString
+
+// XP2 test 0x23ce440 AdjustCanFaithPurchaseDistricts::GetTypeName
+// XP2 test 0x23ce450 AdjustCanFaithPurchaseDistricts::GetTypeInfo
+// XP2 test 0x2437550 AdjustCanFaithPurchaseDistricts::~AdjustCanFaithPurchaseDistricts
+// XP2 test 0x25e84a0 AdjustCanFaithPurchaseDistricts::AdjustCanFaithPurchaseDistricts
+
+// XP2 test 0x23ce520 AdjustChangeResourcePowerProvidedGovernor::GetTypeName
+// XP2 test 0x23ce530 AdjustChangeResourcePowerProvidedGovernor::GetTypeInfo
+// XP2 test 0x2437570 AdjustChangeResourcePowerProvidedGovernor::~AdjustChangeResourcePowerProvidedGovernor
+// XP2 test 0x25e8a00 AdjustChangeResourcePowerProvidedGovernor::AdjustChangeResourcePowerProvidedGovernor
+
+// XP2 test 0x23a29a0 AdjustCityAmenitiesFromGovernors::GetTypeName
+// XP2 test 0x23a29b0 AdjustCityAmenitiesFromGovernors::GetTypeInfo
+// XP2 test 0x2435a10 AdjustCityAmenitiesFromGovernors::~AdjustCityAmenitiesFromGovernors
+// XP2 test 0x2578210 AdjustCityAmenitiesFromGovernors::AdjustCityAmenitiesFromGovernors
+
+// XP2 test 0x23a2ba0 AdjustCityCanPurchaseDistricts::GetTypeName
+// XP2 test 0x23a2bb0 AdjustCityCanPurchaseDistricts::GetTypeInfo
+// XP2 test 0x2435a50 AdjustCityCanPurchaseDistricts::~AdjustCityCanPurchaseDistricts
+// XP2 test 0x2578cd0 AdjustCityCanPurchaseDistricts::AdjustCityCanPurchaseDistricts
+
+// XP2 test 0x23491d0 AdjustCityYieldModifier::GetTypeName
+// XP2 test 0x23491e0 AdjustCityYieldModifier::GetTypeInfo
+// XP2 test 0x24316b0 AdjustCityYieldModifier::~AdjustCityYieldModifier
+// XP2 test 0x24316e0 AdjustCityYieldModifier::~AdjustCityYieldModifier
+// XP2 test 0x247dc90 AdjustCityYieldModifier::AdjustCityYieldModifier
+
+// XP2 test 0x23a3ec0 AdjustCityYieldModifierPerGovernorTitle::GetTypeName
+// XP2 test 0x23a3ed0 AdjustCityYieldModifierPerGovernorTitle::GetTypeInfo
+// XP2 test 0x2435cb0 AdjustCityYieldModifierPerGovernorTitle::~AdjustCityYieldModifierPerGovernorTitle
+// XP2 test 0x257f360 AdjustCityYieldModifierPerGovernorTitle::AdjustCityYieldModifierPerGovernorTitle
+
+// XP2 test 0x23d02e0 AdjustExtraHealGovernor::GetTypeName
+// XP2 test 0x23d02f0 AdjustExtraHealGovernor::GetTypeInfo
+// XP2 test 0x24378f0 AdjustExtraHealGovernor::~AdjustExtraHealGovernor
+// XP2 test 0x25f2040 AdjustExtraHealGovernor::AdjustExtraHealGovernor
+
+// XP2 test 0x23d03c0 AdjustFeatureNoImprovementAppealGovernor::GetTypeName
+// XP2 test 0x23d03d0 AdjustFeatureNoImprovementAppealGovernor::GetTypeInfo
+// XP2 test 0x2437910 AdjustFeatureNoImprovementAppealGovernor::~AdjustFeatureNoImprovementAppealGovernor
+// XP2 test 0x25f25a0 AdjustFeatureNoImprovementAppealGovernor::AdjustFeatureNoImprovementAppealGovernor
+
+// XP2 test 0x23d0d70 AdjustGovernorAlliancePoints::GetTypeName
+// XP2 test 0x23d0d80 AdjustGovernorAlliancePoints::GetTypeInfo
+// XP2 test 0x24379e0 AdjustGovernorAlliancePoints::~AdjustGovernorAlliancePoints
+// XP2 test 0x25f42f0 AdjustGovernorAlliancePoints::AdjustGovernorAlliancePoints
+
+// XP2 test 0x23d0e50 AdjustGovernorGrievenceScore::GetTypeName
+// XP2 test 0x23d0e60 AdjustGovernorGrievenceScore::GetTypeInfo
+// XP2 test 0x2437a00 AdjustGovernorGrievenceScore::~AdjustGovernorGrievenceScore
+// XP2 test 0x25f4850 AdjustGovernorGrievenceScore::AdjustGovernorGrievenceScore
+
+// XP2 test 0x23a5120 AdjustGovernorIdentityPressure::GetTypeName
+// XP2 test 0x23a5130 AdjustGovernorIdentityPressure::GetTypeInfo
+// XP2 test 0x2435e90 AdjustGovernorIdentityPressure::~AdjustGovernorIdentityPressure
+// XP2 test 0x25834d0 AdjustGovernorIdentityPressure::AdjustGovernorIdentityPressure
+
+// XP2 test 0x23d1af0 AdjustIgnoreIdentityPressure::GetTypeName
+// XP2 test 0x23d1b00 AdjustIgnoreIdentityPressure::GetTypeInfo
+// XP2 test 0x2437b00 AdjustIgnoreIdentityPressure::~AdjustIgnoreIdentityPressure
+// XP2 test 0x25f73d0 AdjustIgnoreIdentityPressure::AdjustIgnoreIdentityPressure
+
+// XP2 test 0x23a76c0 AdjustPlayerGovernorPoints::GetTypeName
+// XP2 test 0x23a76d0 AdjustPlayerGovernorPoints::GetTypeInfo
+// XP2 test 0x2436290 AdjustPlayerGovernorPoints::~AdjustPlayerGovernorPoints
+// XP2 test 0x258e110 AdjustPlayerGovernorPoints::AdjustPlayerGovernorPoints
+
+// XP2 test 0x23d61d0 AdjustPreventStructuralDamage::GetTypeName
+// XP2 test 0x23d61e0 AdjustPreventStructuralDamage::GetTypeInfo
+// XP2 test 0x24381e0 AdjustPreventStructuralDamage::~AdjustPreventStructuralDamage
+// XP2 test 0x2609760 AdjustPreventStructuralDamage::AdjustPreventStructuralDamage
+
+// XP2 test 0x23ad9d0 GovernorAdjustCityCopyLuxuriesForImport::GetTypeName
+// XP2 test 0x23ad9e0 GovernorAdjustCityCopyLuxuriesForImport::GetTypeInfo
+// XP2 test 0x2436c80 GovernorAdjustCityCopyLuxuriesForImport::~GovernorAdjustCityCopyLuxuriesForImport
+// XP2 test 0x259f430 GovernorAdjustCityCopyLuxuriesForImport::GovernorAdjustCityCopyLuxuriesForImport
+
+// XP2 test 0x23dca40 GovernorAdjustCityCopyStrategicsForImport::GetTypeName
+// XP2 test 0x23dca50 GovernorAdjustCityCopyStrategicsForImport::GetTypeInfo
+// XP2 test 0x2438b40 GovernorAdjustCityCopyStrategicsForImport::~GovernorAdjustCityCopyStrategicsForImport
+// XP2 test 0x261e500 GovernorAdjustCityCopyStrategicsForImport::GovernorAdjustCityCopyStrategicsForImport
+
+// XP2 test 0x23adae0 GovernorAdjustCityTokensGranted::GetTypeName
+// XP2 test 0x23adaf0 GovernorAdjustCityTokensGranted::GetTypeInfo
+// XP2 test 0x2436ca0 GovernorAdjustCityTokensGranted::~GovernorAdjustCityTokensGranted
+// XP2 test 0x259f990 GovernorAdjustCityTokensGranted::GovernorAdjustCityTokensGranted
+
+// XP2 test 0x23adc80 GovernorAdjustCityTokensGrantedModifier::GetTypeName
+// XP2 test 0x23adc90 GovernorAdjustCityTokensGrantedModifier::GetTypeInfo
+// XP2 test 0x2436cc0 GovernorAdjustCityTokensGrantedModifier::~GovernorAdjustCityTokensGrantedModifier
+// XP2 test 0x259fef0 GovernorAdjustCityTokensGrantedModifier::GovernorAdjustCityTokensGrantedModifier
+
+// XP2 test 0x23ade20 GovernorAdjustIdentityPerTitle::GetTypeName
+// XP2 test 0x23ade30 GovernorAdjustIdentityPerTitle::GetTypeInfo
+// XP2 test 0x2436ce0 GovernorAdjustIdentityPerTitle::~GovernorAdjustIdentityPerTitle
+// XP2 test 0x25a0450 GovernorAdjustIdentityPerTitle::GovernorAdjustIdentityPerTitle

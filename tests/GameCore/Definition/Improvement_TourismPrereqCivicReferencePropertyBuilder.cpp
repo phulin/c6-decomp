@@ -1,0 +1,4 @@
+#include "GameCore/Definition/Improvement_TourismPrereqCivicReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2298be0 Improvement_TourismPrereqCivicReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2298bf0 Improvement_TourismPrereqCivicReferencePropertyBuilder::AssignProperty

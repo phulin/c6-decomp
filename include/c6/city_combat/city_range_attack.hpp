@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/city_command_requests/city_command_requests.hpp"
 #include "c6/city_turn.hpp"
 #include "c6/unit_sight/unit_sight.hpp"
@@ -19,6 +21,14 @@ struct RangeAttack {
     static bool Start(const CityCommandManager&, const CityCommand&);
     static bool UpdatesEndTurnBlockingState();
 
+public:
+    class ClassParameters;
+    // XP2 declaration 0x281ddd0
+    static GameCore::City::Commands::RangeAttack * Create();
+    // XP2 declaration 0x281de10
+    static void Construct();
+    // XP2 declaration 0x281e7e0
+    void Destruct();
 };
 
 namespace city_range_attack {
@@ -158,4 +168,19 @@ private:
 };
 
 } // namespace city_range_attack
+} // namespace c6
+#include "GameCore/SharedParameters/shared_parameters.hpp"
+#include "GameCore/SharedParameters/Location0.hpp"
+
+namespace c6 {
+
+class RangeAttack::ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
+public:
+    // XP2 declaration 0x281ded0
+    // DWARF: virtual AutoVariableString toString() const;
+    virtual std::string toString() const;
+    // XP2 declaration 0x281e7c0
+    virtual ~ClassParameters();
+};
+
 } // namespace c6

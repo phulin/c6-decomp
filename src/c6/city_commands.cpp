@@ -514,3 +514,355 @@ bool SwapTileOwner::UpdatesEndTurnBlockingState() {
 }
 
 } // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x281a7c0
+GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() {
+    /* XP2 assembly
+    0x281a7c0: push   rbx
+    0x281a7c1: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x281a7c6: lea    rdx,[rip+0x6fd350]        # 2f17b1d <typeinfo name for std::__1::default_delete<GameCore::City::Commands::Destroy::ClassParameters>+0x4d>
+    0x281a7cd: mov    edi,0x10
+    0x281a7d2: mov    ecx,0x19
+    0x281a7d7: mov    r8d,0x33
+    0x281a7dd: xor    r9d,r9d
+    0x281a7e0: mov    esi,eax
+    0x281a7e2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x281a7e7: mov    rbx,rax
+    0x281a7ea: mov    rdi,rbx
+    0x281a7ed: call   1ea9390 <GameCore::City::Commands::ManageCitizen::ManageCitizen()@plt>
+    0x281a7f2: mov    rax,rbx
+    0x281a7f5: pop    rbx
+    0x281a7f6: ret
+    */
+    ::xp2::unimplemented(0x281a7c0);
+}
+
+// XP2 pending 0x281a800
+void ManageCitizen::Construct() {
+    /* XP2 assembly
+    0x281a800: push   rbx
+    0x281a801: mov    rbx,rdi
+    0x281a804: call   1e4d7a0 <GameCore::City::Commands::BaseHandler::BaseHandler()@plt>
+    0x281a809: mov    rax,QWORD PTR [rip+0x12f3960]        # 3b0e170 <vtable for GameCore::City::Commands::ManageCitizen+0x54830>
+    0x281a810: add    rax,0x10
+    0x281a814: mov    QWORD PTR [rbx],rax
+    0x281a817: mov    DWORD PTR [rbx+0xc],0x2b759233
+    0x281a81e: pop    rbx
+    0x281a81f: ret
+    */
+    ::xp2::unimplemented(0x281a800);
+}
+
+// XP2 pending 0x281ace0
+void ManageCitizen::Destruct() {
+    /* XP2 assembly
+    0x281ace0: push   rbx
+    0x281ace1: mov    rbx,rdi
+    0x281ace4: call   1f764e0 <GameCore::City::Commands::BaseHandler::~BaseHandler()@plt>
+    0x281ace9: mov    rdi,rbx
+    0x281acec: pop    rbx
+    0x281aced: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x281ace0);
+}
+
+// XP2 pending 0x281a930
+std::string ManageCitizen::ClassParameters::toString() const {
+    /* XP2 assembly
+    0x281a930: push   r14
+    0x281a932: push   rbx
+    0x281a933: push   rax
+    0x281a934: mov    rbx,rsi
+    0x281a937: mov    r14,rdi
+    0x281a93a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x281a93f: mov    esi,0x80
+    0x281a944: mov    rdi,r14
+    0x281a947: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x281a94c: mov    ecx,DWORD PTR [rbx+0x14]
+    0x281a94f: mov    edx,DWORD PTR [rbx+0x8]
+    0x281a952: mov    r8d,DWORD PTR [rbx+0xc]
+    0x281a956: mov    r9d,DWORD PTR [rbx+0x10]
+    0x281a95a: lea    rsi,[rip+0x6fd221]        # 2f17b82 <typeinfo name for std::__1::default_delete<GameCore::City::Commands::Destroy::ClassParameters>+0xb2>
+    0x281a961: xor    eax,eax
+    0x281a963: mov    rdi,r14
+    0x281a966: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x281a96b: mov    rax,r14
+    0x281a96e: add    rsp,0x8
+    0x281a972: pop    rbx
+    0x281a973: pop    r14
+    0x281a975: ret
+    0x281a976: mov    rbx,rax
+    0x281a979: mov    rdi,r14
+    0x281a97c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x281a981: mov    rdi,rbx
+    0x281a984: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x281a930);
+}
+
+// XP2 pending 0x281acc0
+ManageCitizen::ClassParameters::~ClassParameters() {
+    /* XP2 assembly
+    0x281acc0: push   rbx
+    0x281acc1: mov    rbx,rdi
+    0x281acc4: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x281acc9: mov    rdi,rbx
+    0x281accc: pop    rbx
+    0x281accd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x281acc0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x281aef0
+// XP2 pending 0x281af50
+void CityCommandRegistry::Destruct() {
+    /* XP2 assembly
+    0x281aef0: push   r14
+    0x281aef2: push   rbx
+    0x281aef3: push   rax
+    0x281aef4: mov    rbx,rdi
+    0x281aef7: mov    rax,QWORD PTR [rip+0x12f92f2]        # 3b141f0 <vtable for GameCore::City::Commands::Manager+0x5a730>
+    0x281aefe: add    rax,0x10
+    0x281af02: mov    QWORD PTR [rbx],rax
+    0x281af05: call   1ea7700 <GameCore::City::Commands::Manager::Uninitialize()@plt>
+    0x281af0a: lea    rdi,[rbx+0x38]
+    0x281af0e: call   1f7e4f0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::CityCommandTypes>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::CityCommandTypes> >, true, true>::~rbtree()@plt>
+    0x281af13: lea    rdi,[rbx+0x18]
+    0x281af17: call   1f09ee0 <eastl::vector<GameCore::City::Commands::BaseHandler*, eastl::allocator>::~vector()@plt>
+    0x281af1c: mov    rdi,rbx
+    0x281af1f: add    rsp,0x8
+    0x281af23: pop    rbx
+    0x281af24: pop    r14
+    0x281af26: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
+    0x281af2b: mov    r14,rax
+    0x281af2e: lea    rdi,[rbx+0x38]
+    0x281af32: call   1f7e4f0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::CityCommandTypes>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::CityCommandTypes> >, true, true>::~rbtree()@plt>
+    0x281af37: lea    rdi,[rbx+0x18]
+    0x281af3b: call   1f09ee0 <eastl::vector<GameCore::City::Commands::BaseHandler*, eastl::allocator>::~vector()@plt>
+    0x281af40: mov    rdi,rbx
+    0x281af43: call   1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
+    0x281af48: mov    rdi,r14
+    0x281af4b: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x281af50: push   rbx
+    0x281af51: mov    rbx,rdi
+    0x281af54: call   1f2e250 <GameCore::City::Commands::Manager::~Manager()@plt>
+    0x281af59: mov    rdi,rbx
+    0x281af5c: pop    rbx
+    0x281af5d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x281aef0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x28194b0
+GameCore::City::Commands::SetFocus * SetFocus::Create() {
+    /* XP2 assembly
+    0x28194b0: push   rbx
+    0x28194b1: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x28194b6: lea    rdx,[rip+0x6fe27a]        # 2f17737 <typeinfo name for GameCore::City::Commands::BaseHandler+0x27>
+    0x28194bd: mov    edi,0x10
+    0x28194c2: mov    ecx,0x11
+    0x28194c7: mov    r8d,0x33
+    0x28194cd: xor    r9d,r9d
+    0x28194d0: mov    esi,eax
+    0x28194d2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x28194d7: mov    rbx,rax
+    0x28194da: mov    rdi,rbx
+    0x28194dd: call   1fb85a0 <GameCore::City::Commands::SetFocus::SetFocus()@plt>
+    0x28194e2: mov    rax,rbx
+    0x28194e5: pop    rbx
+    0x28194e6: ret
+    */
+    ::xp2::unimplemented(0x28194b0);
+}
+
+// XP2 pending 0x28194f0
+void SetFocus::Construct() {
+    /* XP2 assembly
+    0x28194f0: push   rbx
+    0x28194f1: mov    rbx,rdi
+    0x28194f4: call   1e4d7a0 <GameCore::City::Commands::BaseHandler::BaseHandler()@plt>
+    0x28194f9: mov    rax,QWORD PTR [rip+0x12fdd60]        # 3b17260 <vtable for GameCore::City::Commands::SetFocus+0x5dbc0>
+    0x2819500: add    rax,0x10
+    0x2819504: mov    QWORD PTR [rbx],rax
+    0x2819507: mov    DWORD PTR [rbx+0xc],0x8d20552a
+    0x281950e: pop    rbx
+    0x281950f: ret
+    */
+    ::xp2::unimplemented(0x28194f0);
+}
+
+// XP2 pending 0x28199f0
+void SetFocus::Destruct() {
+    /* XP2 assembly
+    0x28199f0: push   rbx
+    0x28199f1: mov    rbx,rdi
+    0x28199f4: call   1f764e0 <GameCore::City::Commands::BaseHandler::~BaseHandler()@plt>
+    0x28199f9: mov    rdi,rbx
+    0x28199fc: pop    rbx
+    0x28199fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x28199f0);
+}
+
+// XP2 pending 0x2819660
+std::string SetFocus::ClassParameters::toString() const {
+    /* XP2 assembly
+    0x2819660: push   r14
+    0x2819662: push   rbx
+    0x2819663: push   rax
+    0x2819664: mov    rbx,rsi
+    0x2819667: mov    r14,rdi
+    0x281966a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x281966f: mov    esi,0x80
+    0x2819674: mov    rdi,r14
+    0x2819677: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x281967c: mov    edx,DWORD PTR [rbx+0x8]
+    0x281967f: mov    ecx,DWORD PTR [rbx+0xc]
+    0x2819682: mov    r8d,DWORD PTR [rbx+0x10]
+    0x2819686: movzx  r9d,BYTE PTR [rbx+0x14]
+    0x281968b: lea    rsi,[rip+0x6fe106]        # 2f17798 <typeinfo name for GameCore::City::Commands::BaseHandler+0x88>
+    0x2819692: xor    eax,eax
+    0x2819694: mov    rdi,r14
+    0x2819697: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x281969c: mov    rax,r14
+    0x281969f: add    rsp,0x8
+    0x28196a3: pop    rbx
+    0x28196a4: pop    r14
+    0x28196a6: ret
+    0x28196a7: mov    rbx,rax
+    0x28196aa: mov    rdi,r14
+    0x28196ad: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28196b2: mov    rdi,rbx
+    0x28196b5: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2819660);
+}
+
+// XP2 pending 0x28199c0
+SetFocus::ClassParameters::~ClassParameters() {
+    /* XP2 assembly
+    0x28199c0: push   rbx
+    0x28199c1: mov    rbx,rdi
+    0x28199c4: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x28199c9: mov    rdi,rbx
+    0x28199cc: pop    rbx
+    0x28199cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x28199c0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x281ead0
+GameCore::City::Commands::SwapTileOwner * SwapTileOwner::Create() {
+    /* XP2 assembly
+    0x281ead0: push   rbx
+    0x281ead1: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x281ead6: lea    rdx,[rip+0x6f9a15]        # 2f184f2 <typeinfo name for std::__1::default_delete<GameCore::City::Commands::RangeAttack::ClassParameters>+0x52>
+    0x281eadd: mov    edi,0x10
+    0x281eae2: mov    ecx,0x15
+    0x281eae7: mov    r8d,0x33
+    0x281eaed: xor    r9d,r9d
+    0x281eaf0: mov    esi,eax
+    0x281eaf2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x281eaf7: mov    rbx,rax
+    0x281eafa: mov    rdi,rbx
+    0x281eafd: call   1ee4040 <GameCore::City::Commands::SwapTileOwner::SwapTileOwner()@plt>
+    0x281eb02: mov    rax,rbx
+    0x281eb05: pop    rbx
+    0x281eb06: ret
+    */
+    ::xp2::unimplemented(0x281ead0);
+}
+
+// XP2 pending 0x281eb10
+void SwapTileOwner::Construct() {
+    /* XP2 assembly
+    0x281eb10: push   rbx
+    0x281eb11: mov    rbx,rdi
+    0x281eb14: call   1e4d7a0 <GameCore::City::Commands::BaseHandler::BaseHandler()@plt>
+    0x281eb19: mov    rax,QWORD PTR [rip+0x12feab0]        # 3b1d5d0 <vtable for GameCore::City::Commands::SwapTileOwner+0x635e0>
+    0x281eb20: add    rax,0x10
+    0x281eb24: mov    QWORD PTR [rbx],rax
+    0x281eb27: mov    DWORD PTR [rbx+0xc],0xb894d3b7
+    0x281eb2e: pop    rbx
+    0x281eb2f: ret
+    */
+    ::xp2::unimplemented(0x281eb10);
+}
+
+// XP2 pending 0x281f0d0
+void SwapTileOwner::Destruct() {
+    /* XP2 assembly
+    0x281f0d0: push   rbx
+    0x281f0d1: mov    rbx,rdi
+    0x281f0d4: call   1f764e0 <GameCore::City::Commands::BaseHandler::~BaseHandler()@plt>
+    0x281f0d9: mov    rdi,rbx
+    0x281f0dc: pop    rbx
+    0x281f0dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x281f0d0);
+}
+
+// XP2 pending 0x281ec20
+std::string SwapTileOwner::ClassParameters::toString() const {
+    /* XP2 assembly
+    0x281ec20: push   r14
+    0x281ec22: push   rbx
+    0x281ec23: push   rax
+    0x281ec24: mov    rbx,rsi
+    0x281ec27: mov    r14,rdi
+    0x281ec2a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x281ec2f: mov    esi,0x80
+    0x281ec34: mov    rdi,r14
+    0x281ec37: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x281ec3c: mov    ecx,DWORD PTR [rbx+0x14]
+    0x281ec3f: mov    edx,DWORD PTR [rbx+0x8]
+    0x281ec42: mov    r8d,DWORD PTR [rbx+0xc]
+    0x281ec46: mov    r9d,DWORD PTR [rbx+0x10]
+    0x281ec4a: lea    rsi,[rip+0x6f8f31]        # 2f17b82 <typeinfo name for std::__1::default_delete<GameCore::City::Commands::Destroy::ClassParameters>+0xb2>
+    0x281ec51: xor    eax,eax
+    0x281ec53: mov    rdi,r14
+    0x281ec56: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x281ec5b: mov    rax,r14
+    0x281ec5e: add    rsp,0x8
+    0x281ec62: pop    rbx
+    0x281ec63: pop    r14
+    0x281ec65: ret
+    0x281ec66: mov    rbx,rax
+    0x281ec69: mov    rdi,r14
+    0x281ec6c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x281ec71: mov    rdi,rbx
+    0x281ec74: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x281ec20);
+}
+
+// XP2 pending 0x281f0b0
+SwapTileOwner::ClassParameters::~ClassParameters() {
+    /* XP2 assembly
+    0x281f0b0: push   rbx
+    0x281f0b1: mov    rbx,rdi
+    0x281f0b4: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x281f0b9: mov    rdi,rbx
+    0x281f0bc: pop    rbx
+    0x281f0bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x281f0b0);
+}
+
+} // namespace c6

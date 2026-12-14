@@ -465,3 +465,80 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x2378170 CultureBombed::GetTypeName
+// XP2 test 0x2378180 CultureBombed::GetTypeInfo
+// XP2 test 0x2378240 CultureBombed::~CultureBombed
+// XP2 test 0x23782a0 CultureBombed::~CultureBombed
+
+// XP2 test 0x23b6e60 PlayerAllianceLevelWithPlayer::~PlayerAllianceLevelWithPlayer
+// XP2 test 0x23b6ec0 PlayerAllianceLevelWithPlayer::~PlayerAllianceLevelWithPlayer
+// XP2 test 0x23b6ee0 PlayerAllianceLevelWithPlayer::GetTypeName
+// XP2 test 0x23b6ef0 PlayerAllianceLevelWithPlayer::GetTypeInfo
+
+// XP2 test 0x23b7390 PlayerAtWarAndHaveMet::GetTypeName
+// XP2 test 0x23b73a0 PlayerAtWarAndHaveMet::GetTypeInfo
+// XP2 test 0x23b7590 PlayerAtWarAndHaveMet::~PlayerAtWarAndHaveMet
+// XP2 test 0x23b7640 PlayerAtWarAndHaveMet::~PlayerAtWarAndHaveMet
+
+// XP2 test 0x23b7b80 PlayerAtWarWithNeighbor::GetTypeName
+// XP2 test 0x23b7b90 PlayerAtWarWithNeighbor::GetTypeInfo
+// XP2 test 0x23b7ce0 PlayerAtWarWithNeighbor::~PlayerAtWarWithNeighbor
+// XP2 test 0x23b7d60 PlayerAtWarWithNeighbor::~PlayerAtWarWithNeighbor
+
+// XP2 test 0x237d0e0 PlayerDealEnacted::GetTypeInfo
+// XP2 test 0x237d1a0 PlayerDealEnacted::~PlayerDealEnacted
+// XP2 test 0x237d200 PlayerDealEnacted::~PlayerDealEnacted
+
+// XP2 test 0x23b9420 PlayerDeclaredWar::GetTypeName
+// XP2 test 0x23b9430 PlayerDeclaredWar::GetTypeInfo
+// XP2 test 0x23b9730 PlayerDeclaredWar::~PlayerDeclaredWar
+// XP2 test 0x23b97b0 PlayerDeclaredWar::~PlayerDeclaredWar
+
+// XP2 test 0x23bbbb0 PlayerHasActiveAllianceOfAtLeastLevel::~PlayerHasActiveAllianceOfAtLeastLevel
+// XP2 test 0x23bbc60 PlayerHasActiveAllianceOfAtLeastLevel::~PlayerHasActiveAllianceOfAtLeastLevel
+// XP2 test 0x23bbc80 PlayerHasActiveAllianceOfAtLeastLevel::GetTypeName
+// XP2 test 0x23bbc90 PlayerHasActiveAllianceOfAtLeastLevel::GetTypeInfo
+
+// XP2 test 0x23be100 PlayerHasManyAlliances::GetTypeName
+// XP2 test 0x23be110 PlayerHasManyAlliances::GetTypeInfo
+// XP2 test 0x23be290 PlayerHasManyAlliances::~PlayerHasManyAlliances
+// XP2 test 0x23be2f0 PlayerHasManyAlliances::~PlayerHasManyAlliances
+
+// XP2 test 0x2383580 PlayerHasMet::GetTypeName
+// XP2 test 0x2383590 PlayerHasMet::GetTypeInfo
+// XP2 test 0x2383650 PlayerHasMet::~PlayerHasMet
+// XP2 test 0x23836b0 PlayerHasMet::~PlayerHasMet
+
+// XP2 test 0x23be650 PlayerIsAtPeace::GetTypeName
+// XP2 test 0x23be660 PlayerIsAtPeace::GetTypeInfo
+// XP2 test 0x23be940 PlayerIsAtPeace::~PlayerIsAtPeace
+// XP2 test 0x23bea10 PlayerIsAtPeace::~PlayerIsAtPeace
+
+// XP2 test 0x23bec40 PlayerIsAtPeaceWithAllMajors::GetTypeName
+// XP2 test 0x23bec50 PlayerIsAtPeaceWithAllMajors::GetTypeInfo
+// XP2 test 0x23bee00 PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors
+// XP2 test 0x23beeb0 PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors
+
+// XP2 test 0x23bf000 PlayerIsAtWar::GetTypeName
+// XP2 test 0x23bf010 PlayerIsAtWar::GetTypeInfo
+// XP2 test 0x23bf1a0 PlayerIsAtWar::~PlayerIsAtWar
+// XP2 test 0x23bf220 PlayerIsAtWar::~PlayerIsAtWar
+
+// XP2 test 0x2386520 PlayerIsNeighbor::GetTypeName
+// XP2 test 0x2386530 PlayerIsNeighbor::~PlayerIsNeighbor
+// XP2 test 0x23865b0 PlayerIsNeighbor::~PlayerIsNeighbor
+// XP2 test 0x23865d0 PlayerIsNeighbor::GetTypeInfo
+
+// XP2 test 0x2387a70 PlayerMetXTurnsAgo::GetTypeName
+// XP2 test 0x2387a80 PlayerMetXTurnsAgo::GetTypeInfo
+// XP2 test 0x2387c60 PlayerMetXTurnsAgo::~PlayerMetXTurnsAgo
+// XP2 test 0x2387ce0 PlayerMetXTurnsAgo::~PlayerMetXTurnsAgo
+
+// XP2 test 0x23892b0 PlayerTurnStarted::GetTypeInfo
+// XP2 test 0x2389370 PlayerTurnStarted::~PlayerTurnStarted
+// XP2 test 0x23893d0 PlayerTurnStarted::~PlayerTurnStarted
+
+// XP2 test 0x23895d0 PlayerWithShieldOrOnIt::GetTypeInfo
+// XP2 test 0x23897a0 PlayerWithShieldOrOnIt::~PlayerWithShieldOrOnIt
+// XP2 test 0x2389820 PlayerWithShieldOrOnIt::~PlayerWithShieldOrOnIt

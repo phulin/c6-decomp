@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/events/object_interfaces.hpp"
 #include "c6/components/game_components.hpp"
 
@@ -84,6 +86,15 @@ struct AdjustUnitFlankingBonusModifier {
     bool Apply(MeleeUnit&) const;
     bool Remove(MeleeUnit&) const;
 
+public:
+    // XP2 declaration 0x2357750
+    static const char * GetTypeName();
+    // XP2 declaration 0x2357760
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432f90
+    void Destruct();
+    // XP2 declaration 0x24b9270
+    static void Construct();
 };
 
 struct AdjustUnitSupportBonusModifier {
@@ -92,6 +103,15 @@ struct AdjustUnitSupportBonusModifier {
     bool Apply(MeleeUnit&) const;
     bool Remove(MeleeUnit&) const;
 
+public:
+    // XP2 declaration 0x235b850
+    static const char * GetTypeName();
+    // XP2 declaration 0x235b860
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433750
+    void Destruct();
+    // XP2 declaration 0x24ca070
+    static void Construct();
 };
 
 struct PostCombatYield {
@@ -132,6 +152,9 @@ struct StrengthProposal : ProposedCombat {
                             bool earlier_era_only, bool religious);
     void AdjustPlayerStrengthModifier(std::int32_t player, std::int32_t amount);
 
+public:
+    // XP2 declaration 0x242ffd0
+    void Destruct();
 };
 
 struct ProposedCombatInterface : modifiers::events::ObjectInterface {
@@ -161,6 +184,13 @@ private:
     StrengthProposal info_;
     modifiers::events::Objects* objects_;
 
+public:
+    // XP2 declaration 0x23ef200
+    // XP2 declaration 0x23ef250
+    void Destruct();
+    // XP2 declaration 0x23ef400
+    // DWARF: virtual std::__1::string ToString() const;
+    ::xp2::Type<"std::__1::string"> ToString() const;
 };
 
 struct CombatProposals {
@@ -190,6 +220,9 @@ private:
     std::map<std::int32_t, Event> by_player_{};
     std::map<ParticipantID, Event> by_unit_{};
 
+public:
+    // XP2 declaration 0x23ca3a0
+    void Destruct();
 };
 
 } // namespace c6::combat

@@ -231,3 +231,9 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
+
+// XP2 test 0x290deb0 Manager::~Manager
+// XP2 test 0x29658e0 Manager::GetInstance
+// XP2 test 0x29658f0 Manager::HasInstance
+
+// XP2 test 0x290df70 PlayerAllowances::~PlayerAllowances

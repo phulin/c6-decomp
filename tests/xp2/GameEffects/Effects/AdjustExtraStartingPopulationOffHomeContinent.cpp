@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustExtraStartingPopulationOffHomeContinent.hpp"
-
-// XP2 test 0x23a5040 AdjustExtraStartingPopulationOffHomeContinent::GetTypeName
-// XP2 test 0x23a5050 AdjustExtraStartingPopulationOffHomeContinent::GetTypeInfo
-// XP2 test 0x2435e70 AdjustExtraStartingPopulationOffHomeContinent::~AdjustExtraStartingPopulationOffHomeContinent
-// XP2 test 0x2582f70 AdjustExtraStartingPopulationOffHomeContinent::AdjustExtraStartingPopulationOffHomeContinent

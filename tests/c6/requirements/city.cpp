@@ -658,3 +658,76 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x26ad550 Instance::Instance
+// XP2 test 0x26ad670 Instance::DistrictsMatch
+
+// XP2 test 0x23753d0 CityHasBuilding::GetTypeName
+// XP2 test 0x23753e0 CityHasBuilding::GetTypeInfo
+// XP2 test 0x2375620 CityHasBuilding::~CityHasBuilding
+// XP2 test 0x23756d0 CityHasBuilding::~CityHasBuilding
+
+// XP2 test 0x23f1d00 CityHasBuildingTier::GetTypeName
+// XP2 test 0x23f1d10 CityHasBuildingTier::GetTypeInfo
+// XP2 test 0x23f1ef0 CityHasBuildingTier::~CityHasBuildingTier
+// XP2 test 0x23f1f70 CityHasBuildingTier::~CityHasBuildingTier
+
+// XP2 test 0x23b0340 CityHasDistrict::GetTypeName
+// XP2 test 0x23b0350 CityHasDistrict::GetTypeInfo
+// XP2 test 0x23b0720 CityHasDistrict::~CityHasDistrict
+// XP2 test 0x23b07f0 CityHasDistrict::~CityHasDistrict
+
+// XP2 test 0x2375e20 CityHasFeature::GetTypeName
+// XP2 test 0x2375e30 CityHasFeature::GetTypeInfo
+// XP2 test 0x2376190 CityHasFeature::~CityHasFeature
+// XP2 test 0x2376280 CityHasFeature::~CityHasFeature
+
+// XP2 test 0x23b0950 CityHasFullLoyalty::GetTypeName
+// XP2 test 0x23b0960 CityHasFullLoyalty::GetTypeInfo
+// XP2 test 0x23b0b40 CityHasFullLoyalty::~CityHasFullLoyalty
+// XP2 test 0x23b0ba0 CityHasFullLoyalty::~CityHasFullLoyalty
+
+// XP2 test 0x23b0cd0 CityHasGarrisonUnit::GetTypeName
+// XP2 test 0x23b0ce0 CityHasGarrisonUnit::GetTypeInfo
+// XP2 test 0x23b0e50 CityHasGarrisonUnit::~CityHasGarrisonUnit
+// XP2 test 0x23b0eb0 CityHasGarrisonUnit::~CityHasGarrisonUnit
+
+// XP2 test 0x23b1b60 CityHasHighAdjacencyDistrict::GetTypeName
+// XP2 test 0x23b1b70 CityHasHighAdjacencyDistrict::GetTypeInfo
+// XP2 test 0x23b1db0 CityHasHighAdjacencyDistrict::~CityHasHighAdjacencyDistrict
+// XP2 test 0x23b1e30 CityHasHighAdjacencyDistrict::~CityHasHighAdjacencyDistrict
+
+// XP2 test 0x2376590 CityHasNationalPark::GetTypeName
+// XP2 test 0x23765a0 CityHasNationalPark::GetTypeInfo
+// XP2 test 0x2376660 CityHasNationalPark::~CityHasNationalPark
+// XP2 test 0x23766c0 CityHasNationalPark::~CityHasNationalPark
+
+// XP2 test 0x23b23e0 CityHasXFeatureType::GetTypeName
+// XP2 test 0x23b23f0 CityHasXFeatureType::GetTypeInfo
+// XP2 test 0x23b2600 CityHasXFeatureType::~CityHasXFeatureType
+// XP2 test 0x23b2680 CityHasXFeatureType::~CityHasXFeatureType
+
+// XP2 test 0x23b2830 CityHasXPopulation::GetTypeName
+// XP2 test 0x23b2840 CityHasXPopulation::GetTypeInfo
+// XP2 test 0x23b2980 CityHasXPopulation::~CityHasXPopulation
+// XP2 test 0x23b29e0 CityHasXPopulation::~CityHasXPopulation
+
+// XP2 test 0x23b2ac0 CityHasXSpecialtyDistricts::GetTypeName
+// XP2 test 0x23b2ad0 CityHasXSpecialtyDistricts::GetTypeInfo
+// XP2 test 0x23b2e60 CityHasXSpecialtyDistricts::~CityHasXSpecialtyDistricts
+// XP2 test 0x23b2f30 CityHasXSpecialtyDistricts::~CityHasXSpecialtyDistricts
+
+// XP2 test 0x23b3070 CityHasXTerrainType::GetTypeName
+// XP2 test 0x23b3080 CityHasXTerrainType::GetTypeInfo
+// XP2 test 0x23b32c0 CityHasXTerrainType::~CityHasXTerrainType
+// XP2 test 0x23b3340 CityHasXTerrainType::~CityHasXTerrainType
+
+// XP2 test 0x2377270 CityIsOwnerCapitalContinent::GetTypeName
+// XP2 test 0x2377280 CityIsOwnerCapitalContinent::GetTypeInfo
+// XP2 test 0x2377360 CityIsOwnerCapitalContinent::~CityIsOwnerCapitalContinent
+// XP2 test 0x23773c0 CityIsOwnerCapitalContinent::~CityIsOwnerCapitalContinent
+
+// XP2 test 0x23f2100 CityIsPowered::GetTypeName
+// XP2 test 0x23f2110 CityIsPowered::GetTypeInfo
+// XP2 test 0x23f21d0 CityIsPowered::~CityIsPowered
+// XP2 test 0x23f2230 CityIsPowered::~CityIsPowered

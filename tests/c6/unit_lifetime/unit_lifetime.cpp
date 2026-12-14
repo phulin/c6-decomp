@@ -700,3 +700,8 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x26aee30 Manager::~Manager
+// XP2 test 0x26aee40 Manager::~Manager
+
+// XP2 test 0x26b1700 MovementNode::MovementNode

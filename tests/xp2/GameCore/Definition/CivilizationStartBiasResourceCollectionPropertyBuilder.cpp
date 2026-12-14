@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/CivilizationStartBiasResourceCollectionPropertyBuilder.hpp"
-
-// XP2 test 0x228a500 CivilizationStartBiasResourceCollectionPropertyBuilder::GetPropertySql
-// XP2 test 0x228a590 CivilizationStartBiasResourceCollectionPropertyBuilder::AssignProperty

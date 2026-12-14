@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/ProjectPrereqProjectCollectionReferencePropertyBuilder.hpp"
-
-// XP2 test 0x229b360 ProjectPrereqProjectCollectionReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x229b370 ProjectPrereqProjectCollectionReferencePropertyBuilder::AssignProperty

@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustUnitStrengthReductionForDamageModifier.hpp"
-
-// XP2 test 0x235b770 AdjustUnitStrengthReductionForDamageModifier::GetTypeName
-// XP2 test 0x235b780 AdjustUnitStrengthReductionForDamageModifier::GetTypeInfo
-// XP2 test 0x2433730 AdjustUnitStrengthReductionForDamageModifier::~AdjustUnitStrengthReductionForDamageModifier
-// XP2 test 0x24c9b10 AdjustUnitStrengthReductionForDamageModifier::AdjustUnitStrengthReductionForDamageModifier

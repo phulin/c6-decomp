@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/relation.hpp"
 
 namespace c6::found_city { struct Record; }
@@ -47,6 +49,13 @@ struct CityOriginalOwner final : CityHistoryRequirement {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x23778e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434fe0
+    void Destruct();
+    // XP2 declaration 0x2505180
+    static void Construct();
 };
 
 struct CityTransferTypeMatches final : CityHistoryRequirement {
@@ -54,6 +63,13 @@ struct CityTransferTypeMatches final : CityHistoryRequirement {
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
+public:
+    // XP2 declaration 0x23779c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435000
+    void Destruct();
+    // XP2 declaration 0x2505970
+    static void Construct();
 };
 
 struct FriendlyCityOccupied final : CityEventRequirement {
@@ -64,6 +80,12 @@ struct FriendlyCityOccupied final : CityEventRequirement {
     State Test() override;
     void OnPlayerTurnStart(const PlayerView*);
 
+public:
+    // XP2 declaration 0x2379dd0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2379e90
+    // XP2 declaration 0x2379ef0
+    void Destruct();
 };
 
 struct CityConverted final : CityEventRequirement {
@@ -74,6 +96,12 @@ struct CityConverted final : CityEventRequirement {
     State Test() override;
     void OnCityConverted(View, View, const WorkerCityID&);
 
+public:
+    // XP2 declaration 0x23b0020
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b00e0
+    // XP2 declaration 0x23b0140
+    void Destruct();
 };
 
 struct CityLiberated final : CityEventRequirement {
@@ -86,6 +114,12 @@ struct CityLiberated final : CityEventRequirement {
 private:
     bool only_owner_ = true;
 
+public:
+    // XP2 declaration 0x23b3510
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b3620
+    // XP2 declaration 0x23b3680
+    void Destruct();
 };
 
 struct CityOccupied final : CityEventRequirement {
@@ -101,6 +135,12 @@ struct CityOccupied final : CityEventRequirement {
 private:
     bool only_owner_ = true;
 
+public:
+    // XP2 declaration 0x23b3850
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b3b60
+    // XP2 declaration 0x23b3c50
+    void Destruct();
 };
 
 struct CityOwnerAllyIsAtWar final : CityEventRequirement {
@@ -113,6 +153,12 @@ struct CityOwnerAllyIsAtWar final : CityEventRequirement {
 private:
     Int ally_ = -1;
 
+public:
+    // XP2 declaration 0x23b3f80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b41a0
+    // XP2 declaration 0x23b4220
+    void Destruct();
 };
 
 struct CityRazed final : CityEventRequirement {
@@ -125,6 +171,12 @@ struct CityRazed final : CityEventRequirement {
 private:
     bool only_owner_ = true;
 
+public:
+    // XP2 declaration 0x23b42d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b43e0
+    // XP2 declaration 0x23b4440
+    void Destruct();
 };
 
 } // namespace c6::requirements

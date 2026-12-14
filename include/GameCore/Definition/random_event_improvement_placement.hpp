@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/i_properties.hpp"
 
 namespace GameCore::Definition {
@@ -13,5 +15,21 @@ public:
     // Linux XP2 RVA 0x2974e40
     [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
 
+public:
+    // XP2 declaration 0x2209390
+    void SetImprovementType(const char * improvementType);
+    // XP2 declaration 0x22093d0
+    void SetRandomEventType(const char * randomEventType);
+    // XP2 declaration 0x2245e70
+    static void Construct();
+    // XP2 declaration 0x2245ed0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x227f6d0
+    // XP2 declaration 0x227f700
+    void Destruct();
+    // XP2 declaration 0x22f9c40
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231dae0
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

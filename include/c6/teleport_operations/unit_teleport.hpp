@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/attachment_effects.hpp"
 #include "c6/teleport_operations/teleport_operations.hpp"
 
@@ -31,6 +33,9 @@ struct UnitTeleport final : modifiers::UnitEffect {
         void operator()(const Map::Plot*);
     };
 
+public:
+    // XP2 declaration 0x2434e40
+    void Destruct();
 };
 
 } // namespace c6::teleport_operations

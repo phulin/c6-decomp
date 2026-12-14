@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/initialization/initialization.hpp"
 #include "c6/initialization/map_signal.hpp"
 #include "c6/player_districts.hpp"
@@ -355,6 +357,10 @@ struct GameSignals {
     std::function<void(Player&, StartingUnit*, Id, Id, Id)> person_points{};
     std::function<void(Player&, Id, Id, Hash, bool)> diplomacy_war{};
     [[nodiscard]] Id GetEraOfPrereqs(Id building, const Configuration&) const;
+
+public:
+    // XP2 declaration 0x2695140
+    void Destruct();
 };
 
 // Player::Resources event methods share the tile and stockpile state of

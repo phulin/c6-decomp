@@ -665,3 +665,30 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2bd34f0 Instance::IsKindOf
+// XP2 test 0x2bd3510 Instance::IsFinalKindOf
+// XP2 test 0x2bd3520 Instance::Instance
+// XP2 test 0x2bd3550 Instance::Read
+// XP2 test 0x2bd3560 Instance::Write
+// XP2 test 0x2bd3580 Instance::InitializePostLoad
+// XP2 test 0x2bd3590 Instance::Uninitialize
+// XP2 test 0x2bd3dc0 Instance::~Instance
+
+// XP2 test 0x23462c0 AdjustCityAppeal::GetTypeName
+// XP2 test 0x23462d0 AdjustCityAppeal::GetTypeInfo
+// XP2 test 0x24311f0 AdjustCityAppeal::~AdjustCityAppeal
+// XP2 test 0x2471ca0 AdjustCityAppeal::AdjustCityAppeal
+
+// XP2 test 0x234c050 AdjustFeatureAppealModifier::GetTypeName
+// XP2 test 0x234c060 AdjustFeatureAppealModifier::GetTypeInfo
+// XP2 test 0x2431c10 AdjustFeatureAppealModifier::~AdjustFeatureAppealModifier
+// XP2 test 0x24894e0 AdjustFeatureAppealModifier::AdjustFeatureAppealModifier
+
+// XP2 test 0x238e400 PlotIsAppealBetween::~PlotIsAppealBetween
+// XP2 test 0x238e460 PlotIsAppealBetween::~PlotIsAppealBetween
+// XP2 test 0x238e480 PlotIsAppealBetween::GetTypeName
+// XP2 test 0x238e490 PlotIsAppealBetween::GetTypeInfo
+
+// XP2 test 0x238f0b0 PlotRequirement::~PlotRequirement
+// XP2 test 0x23f8b20 PlotRequirement::~PlotRequirement

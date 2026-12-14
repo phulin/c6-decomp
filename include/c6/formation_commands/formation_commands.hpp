@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/unit_commands/unit_commands.hpp"
 #include "c6/unit_upgrade/unit_upgrade.hpp"
 
@@ -40,6 +42,12 @@ struct SingleUnit final : Parameters, Unit0 {
         codec.ReadUnit(in, target, modifiers);
     }
 
+public:
+    // XP2 declaration 0x2d51f40
+    // DWARF: virtual AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2d52040
+    void Destruct();
 };
 
 [[nodiscard]] Hash GetUnitCount(const movement::Formation&);
@@ -78,6 +86,9 @@ struct FormArmy final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d81a70
+    void Destruct();
 };
 
 struct FormCorps final : BaseHandler {
@@ -94,6 +105,9 @@ struct FormCorps final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d82890
+    void Destruct();
 };
 
 struct EnterFormation final : BaseHandler {
@@ -110,6 +124,9 @@ struct EnterFormation final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d833e0
+    void Destruct();
 };
 
 struct ExitFormation final : BaseHandler {
@@ -122,6 +139,9 @@ struct ExitFormation final : BaseHandler {
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
     void Start(Actor&, const Command&) override;
 
+public:
+    // XP2 declaration 0x2d83400
+    void Destruct();
 };
 
 } // namespace c6::formation_commands

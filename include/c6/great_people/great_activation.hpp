@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/found_city/found_city.hpp"
 #include "c6/religion/found_religion.hpp"
 #include "c6/great_people/great_grants.hpp"
@@ -60,6 +62,15 @@ struct AddExpendedGreatPersonTiles {
     bool Apply(ActivationCity&) const;
     bool Remove(ActivationCity&) const;
 
+public:
+    // XP2 declaration 0x2343d70
+    static const char * GetTypeName();
+    // XP2 declaration 0x2343d80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430e90
+    void Destruct();
+    // XP2 declaration 0x2469ab0
+    static void Construct();
 };
 
 struct ActivationSite {
@@ -129,6 +140,11 @@ struct ActivateGreatPerson final : unit_commands::BaseHandler {
                   unit_commands::Values*) override;
     void Start(unit_commands::Actor&, const unit_commands::Command&) override;
 
+public:
+    // XP2 declaration 0x2d7d070
+    static GameCore::Unit::Commands::Request MakeRequest();
+    // XP2 declaration 0x2d7d1d0
+    void Destruct();
 };
 
 } // namespace c6::great_people

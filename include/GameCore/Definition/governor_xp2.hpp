@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -16,5 +18,23 @@ public:
     // Linux XP2 RVA 0x22d4db0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernorTypeHash; }
 
+public:
+    // XP2 declaration 0x21fc100
+    void SetGovernorType(const char * governorType);
+    // XP2 declaration 0x2237640
+    static void Construct();
+    // XP2 declaration 0x2237680
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2237690
+    void SetIsAssignToMajor(bool assignToMajor);
+    // XP2 declaration 0x227cb30
+    // XP2 declaration 0x227cb60
+    void Destruct();
+    // XP2 declaration 0x22d4880
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231c500
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231c530
+    const char * GetTypeName() const;
 };
 }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/research/research.hpp"
 
 #include <array>
@@ -92,6 +94,42 @@ struct Civic {
     [[nodiscard]] const std::vector<CivicId>& GetPrereqCivicCollection() const;
     void SetPrereqCivicCollection(std::vector<CivicId>&& value);
 
+public:
+    // XP2 declaration 0x20363d0
+    const GameCore::Definition::GovernmentReferenceCollection & GetGovernmentCollection() const;
+    // XP2 declaration 0x2036490
+    const GameCore::Definition::PolicyReferenceCollection & GetPolicyCollection() const;
+    // XP2 declaration 0x21d55d0
+    const GameCore::Definition::UnitReferenceCollection & GetUnitCollection() const;
+    // XP2 declaration 0x21d5620
+    const GameCore::Definition::BuildingReferenceCollection & GetBuildingCollectionReference() const;
+    // XP2 declaration 0x21d5630
+    const GameCore::Definition::DistrictReferenceCollection & GetDistrictCollectionReference() const;
+    // XP2 declaration 0x21e3a50
+    const char * GetName() const;
+    // XP2 declaration 0x22799e0
+    // XP2 declaration 0x2279ac0
+    void Destruct();
+    // XP2 declaration 0x22880e0
+    void SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference);
+    // XP2 declaration 0x2288370
+    void SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference);
+    // XP2 declaration 0x2288720
+    void SetGovernmentCollection(GameCore::Definition::GovernmentReferenceCollection && governmentCollection);
+    // XP2 declaration 0x2288aa0
+    void SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection);
+    // XP2 declaration 0x2288b60
+    void SetMandatoryObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteCivicCollection);
+    // XP2 declaration 0x2288b90
+    void SetObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && obsoleteCivicCollection);
+    // XP2 declaration 0x2288e20
+    void SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection);
+    // XP2 declaration 0x2289520
+    void SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection);
+    // XP2 declaration 0x22895e0
+    void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
+    // XP2 declaration 0x231b270
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 
 // Borrow the ordered definition slots owned by GameCulture.
@@ -114,6 +152,24 @@ struct CivicNode {
     [[nodiscard]] const std::vector<CivicId>& GetPrereqs() const;
     void AddPrereq(CivicId id);
 
+public:
+    // XP2 declaration 0x29773f0
+    static void Construct();
+    // XP2 declaration 0x2977420
+    static void Construct(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost);
+    // XP2 declaration 0x2977500
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x297ae50
+    void Destruct();
+    // XP2 declaration 0x297b730
+    GameCore::Game::CivicNode & Assign(const GameCore::Game::CivicNode &);
+    // XP2 declaration 0x297b860
+    static void Construct(const GameCore::Game::CivicNode &);
+    // XP2 declaration 0x297bb80
+    static void Construct(GameCore::Game::CivicNode &&);
+    // XP2 declaration 0x297bcf0
+    GameCore::Game::CivicNode & Assign(GameCore::Game::CivicNode &&);
 };
 
 struct Era {
@@ -185,6 +241,20 @@ struct GameCulture final : components::Component {
 private:
     Economic economic_;
 
+public:
+    // XP2 declaration 0x21dffe0
+    // DWARF: eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator begin() const;
+    ::xp2::Type<"eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator"> begin() const;
+    // XP2 declaration 0x21dfff0
+    // DWARF: eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator end() const;
+    ::xp2::Type<"eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator"> end() const;
+    // XP2 declaration 0x27467b0
+    const GameCore::Game::CivicList & GetActiveCivics() const;
+    // XP2 declaration 0x2977380
+    static GameCore::Game::Culture * CreateComponent();
+    // XP2 declaration 0x2977850
+    // XP2 declaration 0x29778b0
+    void Destruct();
 };
 
 namespace detail {
@@ -352,6 +422,15 @@ struct AddCultureBombTrigger {
     bool Remove(PlayerCulture&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23439e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23439f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430e50
+    void Destruct();
+    // XP2 declaration 0x2468ff0
+    static void Construct();
 };
 
 struct AllDistrictsCultureBomb {
@@ -359,6 +438,15 @@ struct AllDistrictsCultureBomb {
     bool Apply(PlayerCulture&, std::span<const ZoningDefinition>) const;
     bool Remove(PlayerCulture&, std::span<const ZoningDefinition>) const;
 
+public:
+    // XP2 declaration 0x23d8ac0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d8ad0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438720
+    void Destruct();
+    // XP2 declaration 0x2616910
+    static void Construct();
 };
 
 struct GreatWorkObjectTourismModifier {
@@ -367,6 +455,10 @@ struct GreatWorkObjectTourismModifier {
     bool no_tourism;
     bool operator==(const GreatWorkObjectTourismModifier&) const = default;
 
+public:
+    // XP2 declaration 0x2a81ca0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct PlayerCulture {
@@ -605,6 +697,40 @@ private:
     void CheckStorage(const GameCulture& game) const;
     void CheckContext(const GameCulture&, const CultureTurn&) const;
 
+public:
+    // XP2 declaration 0x2a71590
+    void Destruct();
+    // XP2 declaration 0x2a718a0
+    GameCore::Player::Culture & Assign(const GameCore::Player::Culture & rhs);
+    // XP2 declaration 0x2a75ba0
+    bool DoesLockExist(GameCore::PolicyTypes ePolicy) const;
+    // XP2 declaration 0x2a75bb0
+    bool DoesLockExist(GameCore::GovernmentTypes eGovernment) const;
+    // XP2 declaration 0x2a76420
+    const char * GetTypeName(GameCore::PolicyTypes ePolicy);
+    // XP2 declaration 0x2a76450
+    const char * GetTypeName(GameCore::GovernmentTypes eGovernment);
+    // XP2 declaration 0x2a76480
+    const char * GetTypeName(GameCore::CivicTypes eCivic);
+    // XP2 declaration 0x2a78050
+    bool HasCivicsFor(GameCore::BuildingTypes building) const;
+    // XP2 declaration 0x2a78250
+    bool HasCivicsFor(GameCore::DistrictTypes district) const;
+    // XP2 declaration 0x2a783c0
+    GameCore::CivicTypes FindFeatureModifiedUnlock(GameCore::FeatureTypes eFeature) const;
+    // XP2 declaration 0x2a79b40
+    bool IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const;
+    // XP2 declaration 0x2a79ed0
+    // DWARF: Localization::String GetTourismTooltipAt(int iPlotIndex) const;
+    ::xp2::Type<"Localization::String"> GetTourismTooltipAt(int iPlotIndex) const;
+    // XP2 declaration 0x2a79f20
+    // DWARF: int GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const;
+    int GetTourismAt(int iPlotIndex, ::xp2::Type<"Localization::String"> * pkDetailsString) const;
+    // XP2 declaration 0x2a7b700
+    // DWARF: Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
+    ::xp2::Type<"Localization::String"> GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2a7bee0
+    bool HasGreatWork(GameCore::GreatWorkListIndex iIndex, GameCore::Player::CityID * pCityId, GameCore::BuildingTypes * pBuilding, int * pSlot) const;
 };
 
 }  // namespace c6::civics

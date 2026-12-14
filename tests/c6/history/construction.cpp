@@ -555,3 +555,18 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x29ed710 DistrictConstructedMomentDispatcher::~DistrictConstructedMomentDispatcher
+// XP2 test 0x29f1780 DistrictConstructedMomentDispatcher::DistrictConstructedMomentDispatcher
+
+// XP2 test 0x29ed7f0 ImprovementConstructedMomentDispatcher::~ImprovementConstructedMomentDispatcher
+// XP2 test 0x29f23e0 ImprovementConstructedMomentDispatcher::ImprovementConstructedMomentDispatcher
+
+// XP2 test 0x29ed830 NationalParkCreatedDispatcher::~NationalParkCreatedDispatcher
+// XP2 test 0x29f27b0 NationalParkCreatedDispatcher::NationalParkCreatedDispatcher
+
+// XP2 test 0x29ed850 ProjectCompletedMomentDispatcher::~ProjectCompletedMomentDispatcher
+// XP2 test 0x29f2a80 ProjectCompletedMomentDispatcher::ProjectCompletedMomentDispatcher
+
+// XP2 test 0x29ed550 ResourceMonopolyGained::~ResourceMonopolyGained
+// XP2 test 0x29eeb70 ResourceMonopolyGained::ResourceMonopolyGained

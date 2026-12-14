@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/movement/movement.hpp"
 
 #include <cstdint>
@@ -82,6 +84,18 @@ struct Node : Operation {
         : Node(Operation{id}, turn, activity, automation) {}
     bool operator==(const Node&) const = default;
 
+public:
+    // XP2 declaration 0x2bea5d0
+    GameCore::Unit::Operations::Node & Assign(GameCore::Unit::Operations::Node &&);
+    // XP2 declaration 0x2c3eef0
+    static void Construct(GameCore::Unit::Operations::Node &&);
+    // XP2 declaration 0x2da4200
+    static void Construct(const GameCore::Unit::Operations::Node &);
+    // XP2 declaration 0x2da6a40
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2dba540
+    GameCore::Unit::Operations::Node & Assign(const GameCore::Unit::Operations::Node &);
 };
 
 namespace node_queue {
@@ -248,6 +262,18 @@ struct BaseHandler {
 private:
     std::int32_t runtime_id = -1;
 
+public:
+    // XP2 declaration 0x2d95600
+    static void Construct();
+    // XP2 declaration 0x2d95620
+    // XP2 declaration 0x2d96880
+    void Destruct();
+    // XP2 declaration 0x2d96840
+    // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    // XP2 declaration 0x2d96860
+    // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
 };
 
 struct SkipTurn : BaseHandler {
@@ -261,6 +287,9 @@ struct SkipTurn : BaseHandler {
     bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(Manager&, const Node&, StartData&) const override;
 
+public:
+    // XP2 declaration 0x2daca60
+    void Destruct();
 };
 
 struct MoveTo : BaseHandler {
@@ -290,6 +319,9 @@ public:
                                 std::int32_t steps) const override;
     bool Deactivate(Manager&, const Node&) const override;
 
+public:
+    // XP2 declaration 0x2da4df0
+    void Destruct();
 };
 
 // Diagnostics for the last branch taken. The native message returns void.
@@ -316,6 +348,12 @@ struct UnitOperation {
     Result Execute(const std::function<bool(std::int32_t)>& valid_owner,
                    const std::function<Manager*(std::int32_t, movement::Id)>& find) const;
 
+public:
+    // XP2 declaration 0x28079d0
+    // XP2 declaration 0x2d28d70
+    void Destruct();
+    // XP2 declaration 0x2d28b30
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
 struct Manager {
@@ -377,6 +415,22 @@ private:
     [[nodiscard]] std::optional<PlotCoord> CurrentPlot() const;
     void CheckQueue() const;
 
+public:
+    // XP2 declaration 0x2da12a0
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2da1320
+    static GameCore::Unit::Operations::Manager * CreateComponent();
+    // XP2 declaration 0x2da16b0
+    const char * GetHandlerName(GameCore::UnitOperationTypes eOperation) const;
+    // XP2 declaration 0x2da2d40
+    // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit) const;
+    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit) const;
+    // XP2 declaration 0x2da2da0
+    // DWARF: virtual Localization::String GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    // XP2 declaration 0x2da3230
+    // XP2 declaration 0x2da3260
+    void Destruct();
 };
 
 // The search owns the linked working nodes until CopyPath has read them.

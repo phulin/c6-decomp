@@ -444,3 +444,33 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2336710 SimpleRequirementSet::~SimpleRequirementSet
+// XP2 test 0x23372b0 SimpleRequirementSet::ToString
+// XP2 test 0x23374e0 SimpleRequirementSet::PushTextArguments
+
+// XP2 test 0x23376c0 TestAll::GetTypeName
+// XP2 test 0x23376d0 TestAll::GetTypeInfo
+// XP2 test 0x2430aa0 TestAll::~TestAll
+// XP2 test 0x244d4a0 TestAll::TestAll
+
+// XP2 test 0x23379f0 TestAny::GetTypeName
+// XP2 test 0x2337a00 TestAny::GetTypeInfo
+// XP2 test 0x2430ac0 TestAny::~TestAny
+// XP2 test 0x244dab0 TestAny::TestAny
+
+// XP2 test 0x233a7c0 ConstRequirement::ToString
+// XP2 test 0x233a9e0 ConstRequirement::PushTextArguments
+// XP2 test 0x2430ba0 ConstRequirement::~ConstRequirement
+// XP2 test 0x2436f40 ConstRequirement::~ConstRequirement
+
+// XP2 test 0x233abb0 SimpleRequirement::~SimpleRequirement
+// XP2 test 0x233ae30 SimpleRequirement::ToString
+// XP2 test 0x233b050 SimpleRequirement::PushTextArguments
+
+// XP2 test 0x233b720 SimpleRequirementDefinition::Matches
+// XP2 test 0x2430c80 SimpleRequirementDefinition::~SimpleRequirementDefinition
+// XP2 test 0x2430cb0 SimpleRequirementDefinition::~SimpleRequirementDefinition
+
+// XP2 test 0x2430cd0 SimpleRequirementSetDefinition::~SimpleRequirementSetDefinition
+// XP2 test 0x2430d00 SimpleRequirementSetDefinition::~SimpleRequirementSetDefinition

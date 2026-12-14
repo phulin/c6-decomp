@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/governors/governor_effects.hpp"
 
 #include <string_view>
@@ -58,6 +60,12 @@ public:
     void OnGovernorAssigned(const Site&);
     void OnGovernorRemoved(const Site&);
 
+public:
+    // XP2 declaration 0x23b1140
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b1360
+    // XP2 declaration 0x23b1410
+    void Destruct();
 };
 
 class CityHasGovernorWithXTitles final : public GovernorRequirement {
@@ -75,6 +83,12 @@ private:
     std::optional<Int> amount_q8_;
     Int titles_ = 0;
 
+public:
+    // XP2 declaration 0x23b1650
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b18e0
+    // XP2 declaration 0x23b1990
+    void Destruct();
 };
 
 class CityHasSpecificGovernorPromotion final : public GovernorRequirement {
@@ -90,6 +104,12 @@ public:
 private:
     Int promotion_;
 
+public:
+    // XP2 declaration 0x23b1fb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b2190
+    // XP2 declaration 0x23b2210
+    void Destruct();
 };
 
 } // namespace c6::governors

@@ -659,3 +659,14 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2b7f0e0 Stats::~Stats
+// XP2 test 0x2b80640 Stats::GetNumCitiesOnLandmassOfSize
+// XP2 test 0x2b82050 Stats::GetNumWMDsOfType
+// XP2 test 0x2b828b0 Stats::GetNumMyCitiesFollowingSpecificReligion
+// XP2 test 0x2b839e0 Stats::LogStats
+
+// XP2 test 0x23d4c60 AdjustPlayerScienceVPPerTurn::GetTypeName
+// XP2 test 0x23d4c70 AdjustPlayerScienceVPPerTurn::GetTypeInfo
+// XP2 test 0x2437fe0 AdjustPlayerScienceVPPerTurn::~AdjustPlayerScienceVPPerTurn
+// XP2 test 0x2604150 AdjustPlayerScienceVPPerTurn::AdjustPlayerScienceVPPerTurn

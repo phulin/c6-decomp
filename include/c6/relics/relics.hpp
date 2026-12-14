@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/identity/identity.hpp"
 #include "c6/production.hpp"
 #include "c6/random.hpp"
@@ -61,6 +63,20 @@ struct GreatWork {
     GreatWork();
     GreatWork(Int type, Int player, std::string name, Int current_turn);
 
+public:
+    // XP2 declaration 0x29074c0
+    static void Construct(const GameCore::Game::GreatWork &);
+    // XP2 declaration 0x29074e0
+    void Destruct();
+    // XP2 declaration 0x2977600
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x297e890
+    static void Construct(GameCore::Game::GreatWork &&);
+    // XP2 declaration 0x297e9f0
+    GameCore::Game::GreatWork & Assign(GameCore::Game::GreatWork &&);
+    // XP2 declaration 0x297f030
+    GameCore::Game::GreatWork & Assign(const GameCore::Game::GreatWork &);
 };
 
 struct Slot {
@@ -75,6 +91,14 @@ struct GreatWorkBuilding {
 
     Int building;
     std::vector<Slot> slots{};
+
+public:
+    // XP2 declaration 0x28634f0
+    static void Construct();
+    // XP2 declaration 0x2863560
+    GameCore::City::GreatWorkBuilding & Assign(const GameCore::City::GreatWorkBuilding & rhs);
+    // XP2 declaration 0x2868c30
+    void Destruct();
 };
 
 struct Extra {

@@ -1033,3 +1033,27 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2a04bf0 NationalParks::RegisterComponent
+// XP2 test 0x2a04de0 NationalParks::~NationalParks
+// XP2 test 0x2a04e10 NationalParks::~NationalParks
+// XP2 test 0x2a06ff0 NationalParks::RestoreVisualState
+// XP2 test 0x2a07040 NationalParks::RestoreVisibility
+// XP2 test 0x2a07090 NationalParks::GetTourismFromParkAt
+// XP2 test 0x2a07260 NationalParks::GetCitiesToReceiveExtraAmeneties
+
+// XP2 test 0x2a04a80 ParkData::ParkData
+// XP2 test 0x2a04ae0 ParkData::toString
+// XP2 test 0x2a091d0 ParkData::~ParkData
+// XP2 test 0x2a0a5e0 ParkData::operator=
+// XP2 test 0x2a0ac30 ParkData::operator=
+// XP2 test 0x2a816a0 ParkData::GetName
+
+// XP2 test 0x2d9c9d0 DesignatePark::~DesignatePark
+
+// XP2 test 0x2dca9a0 TourismBomb::~TourismBomb
+
+// XP2 test 0x2c2d2e0 RockBand::operator=
+// XP2 test 0x2c3d4b0 RockBand::~RockBand
+// XP2 test 0x2c3d510 RockBand::operator=
+// XP2 test 0x2c454e0 RockBand::toString

@@ -617,3 +617,39 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x21e3cd0 GameSpeed::GetGameSpeedType
+// XP2 test 0x21f9a50 GameSpeed::SetDescription
+// XP2 test 0x21f9ab0 GameSpeed::SetGameSpeedType
+// XP2 test 0x21f9af0 GameSpeed::SetName
+// XP2 test 0x22350a0 GameSpeed::GameSpeed
+// XP2 test 0x2235130 GameSpeed::SetDatabaseRowId
+// XP2 test 0x2235140 GameSpeed::SetCivicUnlockMaxCost
+// XP2 test 0x2235150 GameSpeed::SetCivicUnlockMinCost
+// XP2 test 0x2235160 GameSpeed::SetCivicUnlockPerTurnDrop
+// XP2 test 0x2235170 GameSpeed::SetCostMultiplier
+// XP2 test 0x227c100 GameSpeed::~GameSpeed
+// XP2 test 0x227c150 GameSpeed::~GameSpeed
+// XP2 test 0x2293a80 GameSpeed::GetDatabaseRowId
+// XP2 test 0x2293d60 GameSpeed::SetGameSpeedScalingCollection
+// XP2 test 0x22940e0 GameSpeed::SetGameSpeedTurnCollection
+// XP2 test 0x22cddc0 GameSpeed::SetCollectionIndex
+// XP2 test 0x231c0e0 GameSpeed::ResolveProperties
+// XP2 test 0x231c110 GameSpeed::GetTypeName
+// XP2 test 0x295bd70 GameSpeed::GetName
+
+// XP2 test 0x234cea0 AdjustGovernmentSlotType::GetTypeName
+// XP2 test 0x234ceb0 AdjustGovernmentSlotType::GetTypeInfo
+// XP2 test 0x2431dc0 AdjustGovernmentSlotType::~AdjustGovernmentSlotType
+// XP2 test 0x248dae0 AdjustGovernmentSlotType::AdjustGovernmentSlotType
+
+// XP2 test 0x23d0a30 AdjustGovernmentSlots::GetTypeName
+// XP2 test 0x23d0a40 AdjustGovernmentSlots::GetTypeInfo
+// XP2 test 0x2437990 AdjustGovernmentSlots::~AdjustGovernmentSlots
+// XP2 test 0x24379c0 AdjustGovernmentSlots::~AdjustGovernmentSlots
+// XP2 test 0x25f3b80 AdjustGovernmentSlots::AdjustGovernmentSlots
+
+// XP2 test 0x23aeda0 ReplaceGovernmentSlotType::GetTypeName
+// XP2 test 0x23aedb0 ReplaceGovernmentSlotType::GetTypeInfo
+// XP2 test 0x2436e30 ReplaceGovernmentSlotType::~ReplaceGovernmentSlotType
+// XP2 test 0x25a2a30 ReplaceGovernmentSlotType::ReplaceGovernmentSlotType

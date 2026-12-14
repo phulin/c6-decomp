@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/production.hpp"
 
 namespace c6::city_transfer { struct CityRules; }
@@ -46,6 +48,15 @@ struct AdjustAllDistrictProductionModifier {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x2344910
+    static const char * GetTypeName();
+    // XP2 declaration 0x2344920
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430fb0
+    void Destruct();
+    // XP2 declaration 0x246cb10
+    static void Construct();
 };
 
 struct AdjustRiverDistrictProduction {
@@ -54,6 +65,15 @@ struct AdjustRiverDistrictProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x2353ec0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2353ed0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432960
+    void Destruct();
+    // XP2 declaration 0x24aaf20
+    static void Construct();
 };
 
 struct AdjustRiverWonderProduction {
@@ -62,6 +82,15 @@ struct AdjustRiverWonderProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x2353fa0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2353fb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432980
+    void Destruct();
+    // XP2 declaration 0x24ab480
+    static void Construct();
 };
 
 struct AdjustWonderProduction {
@@ -70,6 +99,15 @@ struct AdjustWonderProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x235cbb0
+    static const char * GetTypeName();
+    // XP2 declaration 0x235cbc0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24338e0
+    void Destruct();
+    // XP2 declaration 0x24cdbc0
+    static void Construct();
 };
 
 struct AdjustAllUnitProductionModifier {
@@ -78,6 +116,15 @@ struct AdjustAllUnitProductionModifier {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23a1960
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a1970
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435850
+    void Destruct();
+    // XP2 declaration 0x25746d0
+    static void Construct();
 };
 
 struct AdjustAdjacentCityRiverBuildingProduction {
@@ -86,6 +133,15 @@ struct AdjustAdjacentCityRiverBuildingProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23cce90
+    static const char * GetTypeName();
+    // XP2 declaration 0x23ccea0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437320
+    void Destruct();
+    // XP2 declaration 0x25e2e60
+    static void Construct();
 };
 
 struct AdjustAdjacentCityRiverDistrictProduction {
@@ -94,6 +150,15 @@ struct AdjustAdjacentCityRiverDistrictProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23ccf70
+    static const char * GetTypeName();
+    // XP2 declaration 0x23ccf80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437340
+    void Destruct();
+    // XP2 declaration 0x25e33c0
+    static void Construct();
 };
 
 struct AdjustCityStrategicResourceRequirementModifier {
@@ -102,6 +167,15 @@ struct AdjustCityStrategicResourceRequirementModifier {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23cf3c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cf3d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437750
+    void Destruct();
+    // XP2 declaration 0x25eda60
+    static void Construct();
 };
 
 struct AdjustAllBuildingProductionModifier {
@@ -111,6 +185,15 @@ struct AdjustAllBuildingProductionModifier {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23a1690
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a16a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435810
+    void Destruct();
+    // XP2 declaration 0x2573c10
+    static void Construct();
 };
 
 struct AdjustCityProductionBuilding {
@@ -119,6 +202,15 @@ struct AdjustCityProductionBuilding {
     bool Apply(CityYields* city) const;
     bool Remove(CityYields* city) const;
 
+public:
+    // XP2 declaration 0x2347410
+    static const char * GetTypeName();
+    // XP2 declaration 0x23474a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24313c0
+    void Destruct();
+    // XP2 declaration 0x24762e0
+    static void Construct();
 };
 
 struct AdjustCityProductionDistrict {
@@ -127,6 +219,15 @@ struct AdjustCityProductionDistrict {
     bool Apply(CityYields* city) const;
     bool Remove(CityYields* city) const;
 
+public:
+    // XP2 declaration 0x23474f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2347500
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24313e0
+    void Destruct();
+    // XP2 declaration 0x2476840
+    static void Construct();
 };
 
 struct AdjustCityProductionUnit {
@@ -135,6 +236,15 @@ struct AdjustCityProductionUnit {
     bool Apply(CityYields* city) const;
     bool Remove(CityYields* city) const;
 
+public:
+    // XP2 declaration 0x23475d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23475e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431400
+    void Destruct();
+    // XP2 declaration 0x2476da0
+    static void Construct();
 };
 
 struct AdjustDistrictAdjacentNaturalWonderProduction {
@@ -143,6 +253,15 @@ struct AdjustDistrictAdjacentNaturalWonderProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23cfcc0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cfcd0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437850
+    void Destruct();
+    // XP2 declaration 0x25f0560
+    static void Construct();
 };
 
 struct AdjustWonderAdjacentNaturalWonderProduction {
@@ -151,6 +270,15 @@ struct AdjustWonderAdjacentNaturalWonderProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23d8860
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d8870
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24386e0
+    void Destruct();
+    // XP2 declaration 0x2615e60
+    static void Construct();
 };
 
 struct AdjustDistrictBuildingProduction {
@@ -159,6 +287,15 @@ struct AdjustDistrictBuildingProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23cff10
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cff20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437890
+    void Destruct();
+    // XP2 declaration 0x25f1020
+    static void Construct();
 };
 
 struct AdjustAllProjectsProduction {
@@ -167,6 +304,15 @@ struct AdjustAllProjectsProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x2344c00
+    static const char * GetTypeName();
+    // XP2 declaration 0x2344c10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430ff0
+    void Destruct();
+    // XP2 declaration 0x246d5d0
+    static void Construct();
 };
 
 struct AdjustSpaceRaceProjectsProduction {
@@ -175,6 +321,15 @@ struct AdjustSpaceRaceProjectsProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x2354080
+    static const char * GetTypeName();
+    // XP2 declaration 0x2354090
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24329a0
+    void Destruct();
+    // XP2 declaration 0x24ab9e0
+    static void Construct();
 };
 
 struct AdjustProjectProduction {
@@ -183,6 +338,15 @@ struct AdjustProjectProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23a84d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a84e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24363d0
+    void Destruct();
+    // XP2 declaration 0x2591750
+    static void Construct();
 };
 
 struct AdjustDistrictProduction {
@@ -191,6 +355,15 @@ struct AdjustDistrictProduction {
     bool Apply(CityBuildQueue& queue);
     bool Remove(CityBuildQueue& queue);
 
+public:
+    // XP2 declaration 0x234a880
+    static const char * GetTypeName();
+    // XP2 declaration 0x234a890
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431960
+    void Destruct();
+    // XP2 declaration 0x2483950
+    static void Construct();
 };
 
 struct AdjustAllDistrictsProduction {
@@ -200,6 +373,15 @@ struct AdjustAllDistrictsProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23449f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2344a00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430fd0
+    void Destruct();
+    // XP2 declaration 0x246d070
+    static void Construct();
 };
 
 struct AdjustBuildingProduction {
@@ -209,6 +391,16 @@ struct AdjustBuildingProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x2344f80
+    static const char * GetTypeName();
+    // XP2 declaration 0x2344f90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431050
+    // XP2 declaration 0x2431080
+    void Destruct();
+    // XP2 declaration 0x246e630
+    static void Construct();
 };
 
 struct AdjustWonderEraProduction {
@@ -218,6 +410,15 @@ struct AdjustWonderEraProduction {
     bool Apply(CityBuildQueue& queue, const initialization::Configuration& config) const;
     bool Remove(CityBuildQueue& queue, const initialization::Configuration& config) const;
 
+public:
+    // XP2 declaration 0x235c700
+    static const char * GetTypeName();
+    // XP2 declaration 0x235c710
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24338c0
+    void Destruct();
+    // XP2 declaration 0x24cd660
+    static void Construct();
 };
 
 struct AdjustCityAllMilitaryUnitsProduction {
@@ -227,6 +428,16 @@ struct AdjustCityAllMilitaryUnitsProduction {
     bool Apply(CityBuildQueue& queue, const initialization::Configuration& config) const;
     bool Remove(CityBuildQueue& queue, const initialization::Configuration& config) const;
 
+public:
+    // XP2 declaration 0x23459d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23459e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431140
+    // XP2 declaration 0x2431170
+    void Destruct();
+    // XP2 declaration 0x2470710
+    static void Construct();
 };
 
 struct AdjustUnitDomainProduction {
@@ -236,6 +447,16 @@ struct AdjustUnitDomainProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x2356aa0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2356ab0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432db0
+    // XP2 declaration 0x2432de0
+    void Destruct();
+    // XP2 declaration 0x24b51f0
+    static void Construct();
 };
 
 struct AdjustCityCorpsArmyProduction {
@@ -245,6 +466,16 @@ struct AdjustCityCorpsArmyProduction {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x23463a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23463b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431210
+    // XP2 declaration 0x2431240
+    void Destruct();
+    // XP2 declaration 0x2472220
+    static void Construct();
 };
 
 struct AdjustUnitTagEraProduction {
@@ -254,6 +485,16 @@ struct AdjustUnitTagEraProduction {
     bool Apply(CityBuildQueue& queue, const initialization::Configuration& config) const;
     bool Remove(CityBuildQueue& queue, const initialization::Configuration& config) const;
 
+public:
+    // XP2 declaration 0x235b940
+    static const char * GetTypeName();
+    // XP2 declaration 0x235b950
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433770
+    // XP2 declaration 0x24337a0
+    void Destruct();
+    // XP2 declaration 0x24ca5f0
+    static void Construct();
 };
 
 struct AdjustUnitProduction {
@@ -271,6 +512,24 @@ struct AdjustUnitProduction {
     bool Remove(CityBuildQueue& queue) const;
     bool Remove(const UnitTraining& training) const;
 
+public:
+    // XP2 declaration 0x235a210
+    static const char * GetTypeName();
+    // XP2 declaration 0x235a220
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x235a810
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x235a820
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x235a830
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    // XP2 declaration 0x2433520
+    // XP2 declaration 0x2433550
+    void Destruct();
+    // XP2 declaration 0x24c59c0
+    static void Construct();
 };
 
 struct AdjustExtraUnitCopy {
@@ -288,6 +547,24 @@ struct AdjustExtraUnitCopy {
     bool Remove(CityBuildQueue& queue) const;
     bool Remove(const UnitTraining& training) const;
 
+public:
+    // XP2 declaration 0x234b890
+    static const char * GetTypeName();
+    // XP2 declaration 0x234b8a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x234baf0
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x234bb00
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x234bb10
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    // XP2 declaration 0x2431b50
+    // XP2 declaration 0x2431b60
+    void Destruct();
+    // XP2 declaration 0x2488490
+    static void Construct();
 };
 
 struct AdjustExtraUnitCopyTag {
@@ -306,6 +583,24 @@ struct AdjustExtraUnitCopyTag {
     bool Remove(CityBuildQueue& queue) const;
     bool Remove(const UnitTraining& training) const;
 
+public:
+    // XP2 declaration 0x234bb20
+    static const char * GetTypeName();
+    // XP2 declaration 0x234bb30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x234bf40
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x234bf50
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x234bf60
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    // XP2 declaration 0x2431bb0
+    // XP2 declaration 0x2431bd0
+    void Destruct();
+    // XP2 declaration 0x2488a10
+    static void Construct();
 };
 
 struct GrantCityYieldUnitCreated {
@@ -314,6 +609,15 @@ struct GrantCityYieldUnitCreated {
     bool Apply(CompletionYields& city) const;
     bool Remove(CompletionYields& city) const;
 
+public:
+    // XP2 declaration 0x2369f70
+    static const char * GetTypeName();
+    // XP2 declaration 0x2369f80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434410
+    void Destruct();
+    // XP2 declaration 0x24e3f00
+    static void Construct();
 };
 
 struct GrantCityYieldBuildingCreated {
@@ -323,6 +627,15 @@ struct GrantCityYieldBuildingCreated {
     bool Apply(CompletionYields& city, wonders::Construction& wonders) const;
     bool Remove(CompletionYields& city, wonders::Construction& wonders) const;
 
+public:
+    // XP2 declaration 0x2369de0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2369df0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24343f0
+    void Destruct();
+    // XP2 declaration 0x24e39a0
+    static void Construct();
 };
 
 struct GrantFreeBuilding {
@@ -333,6 +646,15 @@ struct GrantFreeBuilding {
     bool Remove(CityBuildQueue& queue) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236a150
+    static const char * GetTypeName();
+    // XP2 declaration 0x236a160
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434450
+    void Destruct();
+    // XP2 declaration 0x24e49c0
+    static void Construct();
 };
 
 struct GrantFreeBuildingIgnore {
@@ -342,6 +664,15 @@ struct GrantFreeBuildingIgnore {
     bool Remove(CityBuildQueue& queue) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236a2d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236a2e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434470
+    void Destruct();
+    // XP2 declaration 0x24e4f20
+    static void Construct();
 };
 
 struct GrantFreeCheapestBuilding {
@@ -353,6 +684,15 @@ struct GrantFreeCheapestBuilding {
     bool Remove(CityBuildQueue& queue) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236a420
+    static const char * GetTypeName();
+    // XP2 declaration 0x236a430
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434490
+    void Destruct();
+    // XP2 declaration 0x24e5480
+    static void Construct();
 };
 
 struct AdjustCityExtraDistricts {
@@ -361,6 +701,15 @@ struct AdjustCityExtraDistricts {
     bool Apply(DistrictProduction& city) const;
     bool Remove(DistrictProduction& city) const;
 
+public:
+    // XP2 declaration 0x23468a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23468b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431280
+    void Destruct();
+    // XP2 declaration 0x2472cf0
+    static void Construct();
 };
 
 struct AdjustPlayerUnitProjectPercent {
@@ -369,6 +718,15 @@ struct AdjustPlayerUnitProjectPercent {
     bool Apply(production_commands::Player& player) const;
     bool Remove(production_commands::Player& player) const;
 
+public:
+    // XP2 declaration 0x23a82e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a82f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436390
+    void Destruct();
+    // XP2 declaration 0x2590c50
+    static void Construct();
 };
 
 struct AdjustPlayerUnitWonderPercent {
@@ -377,6 +735,15 @@ struct AdjustPlayerUnitWonderPercent {
     bool Apply(production_commands::Player& player) const;
     bool Remove(production_commands::Player& player) const;
 
+public:
+    // XP2 declaration 0x2351f60
+    static const char * GetTypeName();
+    // XP2 declaration 0x2351f70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24325f0
+    void Destruct();
+    // XP2 declaration 0x24a2ce0
+    static void Construct();
 };
 
 struct AdjustValidFeaturesDistricts {
@@ -385,6 +752,15 @@ struct AdjustValidFeaturesDistricts {
     bool Apply(CityBuildQueue& queue) const;
     bool Remove(CityBuildQueue& queue) const;
 
+public:
+    // XP2 declaration 0x235c260
+    static const char * GetTypeName();
+    // XP2 declaration 0x235c270
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433840
+    void Destruct();
+    // XP2 declaration 0x24cc0e0
+    static void Construct();
 };
 
 struct AdjustDistrictPrereq {
@@ -394,6 +770,15 @@ struct AdjustDistrictPrereq {
     bool Remove(PlayerDistrictProduction& player) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23d0050
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d0060
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24378b0
+    void Destruct();
+    // XP2 declaration 0x25f1580
+    static void Construct();
 };
 
 struct PlayerAdjustEnvoysNonSpecialty {
@@ -402,6 +787,15 @@ struct PlayerAdjustEnvoysNonSpecialty {
     bool Apply(PlayerDistrictProduction&) const;
     bool Remove(PlayerDistrictProduction&) const;
 
+public:
+    // XP2 declaration 0x236fdb0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236fdc0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434b80
+    void Destruct();
+    // XP2 declaration 0x24f5670
+    static void Construct();
 };
 
 struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed {
@@ -409,6 +803,15 @@ struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed {
     bool Apply(PlayerDistrictProduction&) const;
     bool Remove(PlayerDistrictProduction&) const;
 
+public:
+    // XP2 declaration 0x236ff90
+    static const char * GetTypeName();
+    // XP2 declaration 0x236ffa0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434bc0
+    void Destruct();
+    // XP2 declaration 0x24f6120
+    static void Construct();
 };
 
 struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept {
@@ -417,6 +820,15 @@ struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept {
     bool Apply(PlayerDistrictProduction&) const;
     bool Remove(PlayerDistrictProduction&) const;
 
+public:
+    // XP2 declaration 0x2370010
+    static const char * GetTypeName();
+    // XP2 declaration 0x2370020
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434be0
+    void Destruct();
+    // XP2 declaration 0x24f6680
+    static void Construct();
 };
 
 struct PlayerAdjustSpecificDistrictGrantEnvoys {
@@ -425,6 +837,15 @@ struct PlayerAdjustSpecificDistrictGrantEnvoys {
     bool Apply(PlayerDistrictProduction&) const;
     bool Remove(PlayerDistrictProduction&) const;
 
+public:
+    // XP2 declaration 0x2370220
+    static const char * GetTypeName();
+    // XP2 declaration 0x2370230
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434c20
+    void Destruct();
+    // XP2 declaration 0x24f7130
+    static void Construct();
 };
 
 struct PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass {
@@ -433,6 +854,15 @@ struct PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass {
     bool Apply(PlayerDistrictProduction&) const;
     bool Remove(PlayerDistrictProduction&) const;
 
+public:
+    // XP2 declaration 0x23707f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2370800
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434ca0
+    void Destruct();
+    // XP2 declaration 0x24f86b0
+    static void Construct();
 };
 
 struct PlayerDistrictCreateUnit {
@@ -441,6 +871,15 @@ struct PlayerDistrictCreateUnit {
     bool Apply(PlayerDistrictProduction& player);
     bool Remove(PlayerDistrictProduction& player) const;
 
+public:
+    // XP2 declaration 0x2370990
+    static const char * GetTypeName();
+    // XP2 declaration 0x23709a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434cc0
+    void Destruct();
+    // XP2 declaration 0x24f8c10
+    static void Construct();
 };
 
 struct PlayerDistrictCreateYield {
@@ -450,6 +889,15 @@ struct PlayerDistrictCreateYield {
     bool Apply(PlayerDistrictProduction& player) const;
     bool Remove(PlayerDistrictProduction& player) const;
 
+public:
+    // XP2 declaration 0x2370b40
+    static const char * GetTypeName();
+    // XP2 declaration 0x2370b50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434ce0
+    void Destruct();
+    // XP2 declaration 0x24f9160
+    static void Construct();
 };
 
 struct PlayerUnitBuildDisabled {
@@ -458,6 +906,15 @@ struct PlayerUnitBuildDisabled {
     bool Apply(PlayerUnitProduction& player) const;
     bool Remove(PlayerUnitProduction& player) const;
 
+public:
+    // XP2 declaration 0x23aec80
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aec90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436e10
+    void Destruct();
+    // XP2 declaration 0x25a24d0
+    static void Construct();
 };
 
 struct AdjustPlayerBuffUnitProductionYield {
@@ -468,6 +925,15 @@ struct AdjustPlayerBuffUnitProductionYield {
     bool Remove(PlayerUnitProduction& player) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23d2e10
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d2e20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437d20
+    void Destruct();
+    // XP2 declaration 0x25fcf10
+    static void Construct();
 };
 
 struct AdjustPlayerBanCityProduction {
@@ -477,6 +943,15 @@ struct AdjustPlayerBanCityProduction {
     bool Apply(city_transfer::CityRules& rules, found_city::Player& cities) const;
     bool Remove(city_transfer::CityRules& rules, found_city::Player& cities) const;
 
+public:
+    // XP2 declaration 0x23d2800
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d2810
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437c80
+    void Destruct();
+    // XP2 declaration 0x25fb430
+    static void Construct();
 };
 
 struct GrantProductionInCity {
@@ -487,6 +962,15 @@ struct GrantProductionInCity {
     bool Remove(CityBuildQueue& queue) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236c620
+    static const char * GetTypeName();
+    // XP2 declaration 0x236c630
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434770
+    void Destruct();
+    // XP2 declaration 0x24ec770
+    static void Construct();
 };
 
 } // namespace c6::production_modifiers

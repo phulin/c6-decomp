@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 #include "c6/growth.hpp"
 #include "c6/random.hpp"
@@ -147,6 +149,17 @@ struct Player {
     [[nodiscard]] Int GetResolutionEffectRefundPercent(Int resolution, Int option) const;
     void ChangeResolutionEffectRefundPercent(Int resolution, Int option, Int amount);
 
+public:
+    // XP2 declaration 0x2a65ae0
+    static GameCore::Player::Congress * Create();
+    // XP2 declaration 0x2a65b50
+    static void Construct();
+    // XP2 declaration 0x2a66320
+    // XP2 declaration 0x2a66430
+    void Destruct();
+    // XP2 declaration 0x2a66f70
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 // The roster slot borrows the state used for ballots and favor accounting.
@@ -201,6 +214,56 @@ struct ResolutionDefinition {
     [[nodiscard]] Hash GetTargetKindHash() const;
     [[nodiscard]] Int GetCollectionIndex() const;
 
+public:
+    // XP2 declaration 0x2037af0
+    uint32_t GetAITargetChooserHash() const;
+    // XP2 declaration 0x210e420
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2214980
+    void SetAILuaTargetChooser(const char * aILuaTargetChooser);
+    // XP2 declaration 0x22149e0
+    void SetAITargetChooser(const char * aITargetChooser);
+    // XP2 declaration 0x2214a60
+    void SetEarliestEra(const char * earliestEra);
+    // XP2 declaration 0x2214ae0
+    void SetEffect1Description(const char * effect1Description);
+    // XP2 declaration 0x2214b40
+    void SetEffect2Description(const char * effect2Description);
+    // XP2 declaration 0x2214bb0
+    void SetLatestEra(const char * latestEra);
+    // XP2 declaration 0x2214c30
+    void SetName(const char * name);
+    // XP2 declaration 0x2214c50
+    void SetResolutionType(const char * resolutionType);
+    // XP2 declaration 0x2214c90
+    void SetTargetKind(const char * targetKind);
+    // XP2 declaration 0x2214cd0
+    void SetValidationLua(const char * validationLua);
+    // XP2 declaration 0x226b060
+    static void Construct();
+    // XP2 declaration 0x226b1e0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x226b1f0
+    void SetIsInjectionOnly(bool injectionOnly);
+    // XP2 declaration 0x227f9e0
+    // XP2 declaration 0x227fa80
+    void Destruct();
+    // XP2 declaration 0x22fc1a0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231dcf0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231f4e0
+    void SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference);
+    // XP2 declaration 0x231f7d0
+    void SetEffects(GameCore::Definition::ResolutionEffectReferenceCollection && effects);
+    // XP2 declaration 0x280cd30
+    uint32_t GetResolutionTypeHash() const;
+    // XP2 declaration 0x280cd60
+    const char * GetEffect1Description() const;
+    // XP2 declaration 0x280cd90
+    const char * GetEffect2Description() const;
+    // XP2 declaration 0x295e110
+    const char * GetName() const;
 };
 
 [[nodiscard]] Hash GetTargetTypeHash(std::span<const TargetDefinition>, Hash value);
@@ -232,6 +295,9 @@ struct ResolutionTarget {
     [[nodiscard]] const char* GetResolutionTypeString() const;
     [[nodiscard]] std::string GetTargetTypeString(const Manager&) const;
 
+public:
+    // XP2 declaration 0x2c61860
+    static void Construct();
 };
 
 // Inputs to the optional stock expansion script processors. Hash sets represent
@@ -291,6 +357,30 @@ struct Resolution {
     void FindResolutionOptions(const Manager&, const ResolutionDefinition&);
     Int CalculateWinningPlayer(const Manager&);
 
+public:
+    // XP2 declaration 0x280cdc0
+    String::Basic GetTargetStringForUI() const;
+    // XP2 declaration 0x2c4f4c0
+    void Destruct();
+    // XP2 declaration 0x2c50ec0
+    GameCore::Congress::Resolution & Assign(const GameCore::Congress::Resolution &);
+    // XP2 declaration 0x2c542a0
+    GameCore::Congress::Resolution & Assign(GameCore::Congress::Resolution &&);
+    // XP2 declaration 0x2c56780
+    void LogVotes(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes);
+    // XP2 declaration 0x2c56820
+    void LogBids(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes);
+    // XP2 declaration 0x2c568c0
+    void LogOptionsChosen(GameCore::PlayerTypes player, int option, int target);
+    // XP2 declaration 0x2c58420
+    // DWARF: void GetResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes player, GameCore::Congress::Resolution::PossibleResolutionVector<String::BasicT<String::BasicStringAlloc, ASCII> > & output) const;
+    void GetResolutionTargets(GameCore::PlayerTypes player, ::xp2::Type<"GameCore::Congress::Resolution::PossibleResolutionVector<String::BasicT<String::BasicStringAlloc, ASCII> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
+    // XP2 declaration 0x2c58440
+    // DWARF: void GetResolutionTargetsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
+    void GetResolutionTargetsForUI(GameCore::PlayerTypes player, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const;
+    // XP2 declaration 0x2c58460
+    // DWARF: void GetChosenTargetsForUI(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const;
+    void GetChosenTargetsForUI(::xp2::Type<"Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64>"> & output) const;
 };
 
 struct Policy {
@@ -307,6 +397,11 @@ struct Policy {
     [[nodiscard]] Int GetPlayerVotes(Int player) const;
     bool SetPlayerVotes(Int player, Int amount);
 
+public:
+    // XP2 declaration 0x2c4ff30
+    static void Construct(const GameCore::Congress::Policy &);
+    // XP2 declaration 0x2c50a50
+    static void Construct(GameCore::Congress::Policy &&);
 };
 
 struct Discussion : Policy {
@@ -328,6 +423,13 @@ struct Discussion : Policy {
     [[nodiscard]] Int GetRequestingPlayer() const;
     [[nodiscard]] bool IsDiscussionAvailable(Int type) const;
 
+public:
+    // XP2 declaration 0x2c4e4d0
+    void LogVotes(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes);
+    // XP2 declaration 0x2c4f630
+    void Destruct();
+    // XP2 declaration 0x2c4fec0
+    void LogOptionsChosen(GameCore::Interfaces::ILogFile1 *, GameCore::PlayerTypes, int, int);
 };
 
 struct DiscussionDefinition {
@@ -383,6 +485,19 @@ struct Emergency {
     [[nodiscard]] bool IsPlayerInBottomScoreBracket(Int player) const;
     [[nodiscard]] Int GetPlayerTier(Int player) const;
 
+public:
+    // XP2 declaration 0x21d5ab0
+    // DWARF: Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator begin() const;
+    ::xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator"> begin() const;
+    // XP2 declaration 0x21d5ac0
+    // DWARF: Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator end() const;
+    ::xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator"> End() const;
+    // XP2 declaration 0x272ecf0
+    bool GetStatus(unsigned int uIndex) const;
+    // XP2 declaration 0x2938ee0
+    void Destruct();
+    // XP2 declaration 0x2939c50
+    GameCore::Emergency::Instance & Assign(const GameCore::Emergency::Instance &);
 };
 
 // Shared with the emergency manager. Expired entries retain their history
@@ -519,6 +634,18 @@ struct Manager {
 private:
     world::Congress* parent = nullptr;
 
+public:
+    // XP2 declaration 0x2c49d80
+    static GameCore::Congress::Manager * CreateComponent();
+    // XP2 declaration 0x2c4a260
+    // XP2 declaration 0x2c4a310
+    void Destruct();
+    // XP2 declaration 0x2c4d580
+    // DWARF: void GetPossibleResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
+    void GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
+    // XP2 declaration 0x2c4d630
+    // DWARF: void GetPossibleResolutionTargetsForUI<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
+    void GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
 };
 
 Int RemoveAtRandom(std::vector<Int>& pool, Random& gameplay);

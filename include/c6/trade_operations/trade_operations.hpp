@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/congress/congress.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
@@ -57,6 +59,13 @@ struct MakeTradeRoute : unit_operations::PreviewHandler {
         void SetResource(Int);
         Int GetResource() const;
 
+
+    public:
+        // XP2 declaration 0x2da05f0
+        // DWARF: virtual AutoVariableString toString() const;
+        std::string toString() const;
+        // XP2 declaration 0x2da1180
+        void Destruct();
     };
 
     World& world;
@@ -77,6 +86,9 @@ struct MakeTradeRoute : unit_operations::PreviewHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
+public:
+    // XP2 declaration 0x2da11a0
+    void Destruct();
 };
 
 struct XP2MakeTradeRoute final : MakeTradeRoute {
@@ -87,6 +99,9 @@ struct XP2MakeTradeRoute final : MakeTradeRoute {
     static bool Register(Registry&, World&);
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2dc6cb0
+    void Destruct();
 };
 
 struct PlunderTradeRoute : commands::BaseHandler {
@@ -99,6 +114,9 @@ struct PlunderTradeRoute : commands::BaseHandler {
     bool CanStart(const commands::Actor&, const commands::Command&, bool, commands::Values*) override;
     void Start(commands::Actor&, const commands::Command&) override;
 
+public:
+    // XP2 declaration 0x2d8e9f0
+    void Destruct();
 };
 
 struct XP2PlunderTradeRoute final : PlunderTradeRoute {
@@ -108,6 +126,9 @@ struct XP2PlunderTradeRoute final : PlunderTradeRoute {
     bool CanStart(const commands::Actor&, const commands::Command&, bool, commands::Values*) override;
     void Start(commands::Actor&, const commands::Command&) override;
 
+public:
+    // XP2 declaration 0x2d94100
+    void Destruct();
 };
 
 } // namespace c6::trade_operations

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/events/effect_owners.hpp"
 #include "c6/influence/envoy_orders.hpp"
 
@@ -22,6 +24,16 @@ struct BecomeCitySuzerain {
     bool Apply(CityStateAction, const ActionUnit*) const;
     bool Remove() const;
     bool SupportsRemove() const;
+
+public:
+    // XP2 declaration 0x235e720
+    static const char * GetTypeName();
+    // XP2 declaration 0x235e730
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433b40
+    void Destruct();
+    // XP2 declaration 0x24d14d0
+    static void Construct();
 };
 
 struct GrantFreeEnvoysHere {
@@ -30,6 +42,16 @@ struct GrantFreeEnvoysHere {
     bool Apply(CityStateAction, const ActionUnit*) const;
     bool Remove() const;
     bool SupportsRemove() const;
+
+public:
+    // XP2 declaration 0x236a990
+    static const char * GetTypeName();
+    // XP2 declaration 0x236a9a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24344b0
+    void Destruct();
+    // XP2 declaration 0x24e5ad0
+    static void Construct();
 };
 
 struct GrantUnitByClassAndApplyAbility {
@@ -42,6 +64,17 @@ struct GrantUnitByClassAndApplyAbility {
     bool Apply(ActionObjects&, const modifiers::Object&) const;
     bool Remove() const;
     bool SupportsRemove() const;
+
+public:
+    // XP2 declaration 0x236d8e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236d8f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434920
+    // XP2 declaration 0x2434950
+    void Destruct();
+    // XP2 declaration 0x24effa0
+    static void Construct();
 };
 
 struct DistrictGrant {
@@ -58,6 +91,16 @@ struct GrantUnitInEachDistrict {
     bool Apply(const DistrictGrant&, const ActionUnit&) const;
     bool Remove() const;
     bool SupportsRemove() const;
+
+public:
+    // XP2 declaration 0x236dfa0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236dfb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434990
+    void Destruct();
+    // XP2 declaration 0x24f0a70
+    static void Construct();
 };
 
 struct UnitTransferCityAsGiftAndApplyModifier {
@@ -68,6 +111,17 @@ struct UnitTransferCityAsGiftAndApplyModifier {
     bool Apply(CityStateAction, const ActionUnit*, const Transfer& transfer = {}) const;
     bool Remove() const;
     bool SupportsRemove() const;
+
+public:
+    // XP2 declaration 0x2372100
+    static const char * GetTypeName();
+    // XP2 declaration 0x2372110
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434e60
+    // XP2 declaration 0x2434e90
+    void Destruct();
+    // XP2 declaration 0x24fbfd0
+    static void Construct();
 };
 
 } // namespace c6::great_people

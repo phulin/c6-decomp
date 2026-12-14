@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/plot.hpp"
 
 namespace c6::requirements {
@@ -18,6 +20,13 @@ public:
 private:
     std::int32_t m_EraAtLeastIndex{};
     std::int32_t m_EraAtMostIndex{};
+
+public:
+    // XP2 declaration 0x2390840
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2390b10
+    // XP2 declaration 0x2390bc0
+    void Destruct();
 };
 
 } // namespace c6::requirements

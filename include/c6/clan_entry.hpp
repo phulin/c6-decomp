@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/npc.hpp"
 #include "c6/player_operations/player_operations.hpp"
 
@@ -119,6 +121,18 @@ struct BribeClan final : BaseHandler {
 private:
     Id plot() const;
 
+public:
+    // XP2 declaration 0x26a4c00
+    // DWARF: virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;
+    ::xp2::Type<"Localization::String"> GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;
+    // XP2 declaration 0x26a4cc0
+    bool Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x26a4cd0
+    bool Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x26a4ce0
+    static GameCore::Player::Operations::BaseHandler * Create();
+    // XP2 declaration 0x26a4d90
+    void Destruct();
 };
 
 } // namespace player_operations

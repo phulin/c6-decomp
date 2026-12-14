@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/Request.hpp"
 #include "c6/harvest/harvest.hpp"
 #include "c6/culture_operations/parks.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -536,6 +537,100 @@ void RemoveFeature::Start(ops::Manager& manager, const ops::Node&, ops::StartDat
         world.build.game.grants.players.at(unit.owner).treasury.ChangeGoldBalance(whole(total));
     world.Consume(manager, unit, true);
     data.action = true;
+}
+
+} // namespace c6::harvest
+
+namespace c6::harvest {
+
+// XP2 pending 0x2d9f0a0
+GameCore::UnitOperationTypes HarvestResource::GetOperationType() {
+    /* XP2 assembly
+    0x2d9f0a0: push   r14
+    0x2d9f0a2: push   rbx
+    0x2d9f0a3: push   rax
+    0x2d9f0a4: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2d9f0a9: mov    rbx,rax
+    0x2d9f0ac: mov    rax,QWORD PTR [rbx]
+    0x2d9f0af: mov    r14,QWORD PTR [rax+0xa0]
+    0x2d9f0b6: call   1e75520 <GameCore::Unit::Operations::HarvestResource::GetOperationHash()@plt>
+    0x2d9f0bb: mov    rdi,rbx
+    0x2d9f0be: mov    esi,eax
+    0x2d9f0c0: mov    rax,r14
+    0x2d9f0c3: add    rsp,0x8
+    0x2d9f0c7: pop    rbx
+    0x2d9f0c8: pop    r14
+    0x2d9f0ca: jmp    rax
+    */
+    ::xp2::unimplemented(0x2d9f0a0);
+}
+
+// XP2 pending 0x2d9fb40
+GameCore::Unit::Operations::Request HarvestResource::MakeRequest() {
+    /* XP2 assembly
+    0x2d9fb40: push   rbx
+    0x2d9fb41: mov    rbx,rdi
+    0x2d9fb44: call   1eabc00 <GameCore::Unit::Operations::HarvestResource::GetOperationType()@plt>
+    0x2d9fb49: mov    rdi,rbx
+    0x2d9fb4c: mov    esi,eax
+    0x2d9fb4e: call   1f80d90 <GameCore::Unit::Operations::Request::Request(GameCore::UnitOperationTypes)@plt>
+    0x2d9fb53: mov    rax,rbx
+    0x2d9fb56: pop    rbx
+    0x2d9fb57: ret
+    */
+    ::xp2::unimplemented(0x2d9fb40);
+}
+
+// XP2 pending 0x2d9fb80
+void HarvestResource::Destruct() {
+    /* XP2 assembly
+    0x2d9fb80: push   rbx
+    0x2d9fb81: mov    rbx,rdi
+    0x2d9fb84: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9fb89: mov    rdi,rbx
+    0x2d9fb8c: pop    rbx
+    0x2d9fb8d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d9fb80);
+}
+
+} // namespace c6::harvest
+
+namespace c6::harvest {
+
+// XP2 pending 0x2dc7350
+GameCore::UnitOperationTypes RemoveFeature::GetOperationType() {
+    /* XP2 assembly
+    0x2dc7350: push   r14
+    0x2dc7352: push   rbx
+    0x2dc7353: push   rax
+    0x2dc7354: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2dc7359: mov    rbx,rax
+    0x2dc735c: mov    rax,QWORD PTR [rbx]
+    0x2dc735f: mov    r14,QWORD PTR [rax+0xa0]
+    0x2dc7366: call   1e90a50 <GameCore::Unit::Operations::XP2::RemoveFeature::GetOperationHash()@plt>
+    0x2dc736b: mov    rdi,rbx
+    0x2dc736e: mov    esi,eax
+    0x2dc7370: mov    rax,r14
+    0x2dc7373: add    rsp,0x8
+    0x2dc7377: pop    rbx
+    0x2dc7378: pop    r14
+    0x2dc737a: jmp    rax
+    */
+    ::xp2::unimplemented(0x2dc7350);
+}
+
+// XP2 pending 0x2dc78c0
+void RemoveFeature::Destruct() {
+    /* XP2 assembly
+    0x2dc78c0: push   rbx
+    0x2dc78c1: mov    rbx,rdi
+    0x2dc78c4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dc78c9: mov    rdi,rbx
+    0x2dc78cc: pop    rbx
+    0x2dc78cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dc78c0);
 }
 
 } // namespace c6::harvest

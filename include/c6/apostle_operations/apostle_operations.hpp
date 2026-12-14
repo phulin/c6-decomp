@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/religion/found_religion.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
 
@@ -28,6 +30,15 @@ struct AdjustInquisitionStartCharges {
     bool Remove(religion::PlayerReligion&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23a5500
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a5510
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435ed0
+    void Destruct();
+    // XP2 declaration 0x2583fd0
+    static void Construct();
 };
 
 struct AdjustUnitConvertsBarbarians {
@@ -36,6 +47,16 @@ struct AdjustUnitConvertsBarbarians {
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
 
+public:
+    // XP2 declaration 0x23568b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23568c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432d40
+    // XP2 declaration 0x2432d70
+    void Destruct();
+    // XP2 declaration 0x24b4710
+    static void Construct();
 };
 
 enum class Failure { charges, territory };
@@ -63,6 +84,9 @@ struct EvangelizeBelief final : ops::BaseHandler {
 private:
     Rules& rules;
 
+public:
+    // XP2 declaration 0x2d9d0a0
+    void Destruct();
 };
 
 struct LaunchInquisition final : ops::BaseHandler {
@@ -77,6 +101,9 @@ struct LaunchInquisition final : ops::BaseHandler {
 private:
     Rules& rules;
 
+public:
+    // XP2 declaration 0x2da0400
+    void Destruct();
 };
 
 struct ConvertBarbarians final : ops::BaseHandler {
@@ -91,6 +118,9 @@ struct ConvertBarbarians final : ops::BaseHandler {
 private:
     Rules& rules;
 
+public:
+    // XP2 declaration 0x2d9b910
+    void Destruct();
 };
 
 } // namespace c6::apostle_operations

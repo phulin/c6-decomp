@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustCityYieldFromForeignTradeRoutesPassingThrough.hpp"
-
-// XP2 test 0x2349050 AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeName
-// XP2 test 0x2349060 AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeInfo
-// XP2 test 0x2431690 AdjustCityYieldFromForeignTradeRoutesPassingThrough::~AdjustCityYieldFromForeignTradeRoutesPassingThrough
-// XP2 test 0x247d6d0 AdjustCityYieldFromForeignTradeRoutesPassingThrough::AdjustCityYieldFromForeignTradeRoutesPassingThrough

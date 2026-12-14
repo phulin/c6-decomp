@@ -808,3 +808,10 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2d9f0a0 HarvestResource::GetOperationType
+// XP2 test 0x2d9fb40 HarvestResource::MakeRequest
+// XP2 test 0x2d9fb80 HarvestResource::~HarvestResource
+
+// XP2 test 0x2dc7350 RemoveFeature::GetOperationType
+// XP2 test 0x2dc78c0 RemoveFeature::~RemoveFeature

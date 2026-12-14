@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/regions/map_analysis.hpp"
 #include "c6/movement/movement.hpp"
 #include "c6/wonders/wonders.hpp"
@@ -34,6 +36,19 @@ struct Instance {
     void BreakLinkTo(Id);
     [[nodiscard]] Id GetLink(Id index) const;
 
+public:
+    // XP2 declaration 0x2127e90
+    // DWARF: GameCore::Map::Region::Instance::const_iterator begin() const;
+    ::xp2::Type<"GameCore::Map::Region::Instance::const_iterator"> begin() const;
+    // XP2 declaration 0x2127ea0
+    // DWARF: GameCore::Map::Region::Instance::const_iterator end() const;
+    ::xp2::Type<"GameCore::Map::Region::Instance::const_iterator"> end() const;
+    // XP2 declaration 0x2d02890
+    void Reset();
+    // XP2 declaration 0x2d029e0
+    void Destruct();
+    // XP2 declaration 0x2d0a2f0
+    static void Construct(const GameCore::Map::Region::Instance &);
 };
 
 void RoundArray(std::span<Cube> output, std::span<const Cube> input);
@@ -59,6 +74,9 @@ struct Chokepoint {
     [[nodiscard]] bool Contains(PlotCoord) const;
     bool JoinRegion(Id);
 
+public:
+    // XP2 declaration 0x2d02bd0
+    void Destruct();
 };
 
 // Each pool has its own high-word counter. Pointers stay stable during growth.
@@ -115,6 +133,21 @@ struct Container {
     [[nodiscard]] const Slots<Chokepoint>& GetChokepoints() const;
     Slots<Chokepoint>& EditChokepoints();
 
+public:
+    // XP2 declaration 0x2127a30
+    // DWARF: GameCore::Map::Region::Container::const_iterator begin() const;
+    ::xp2::Type<"GameCore::Map::Region::Container::const_iterator"> begin() const;
+    // XP2 declaration 0x2127a40
+    // DWARF: GameCore::Map::Region::Container::const_iterator end() const;
+    ::xp2::Type<"GameCore::Map::Region::Container::const_iterator"> end() const;
+    // XP2 declaration 0x2d06470
+    // DWARF: GameCore::Map::Region::Container::iterator begin();
+    ::xp2::Type<"GameCore::Map::Region::Container::iterator"> begin();
+    // XP2 declaration 0x2d06480
+    // DWARF: GameCore::Map::Region::Container::iterator end();
+    ::xp2::Type<"GameCore::Map::Region::Container::iterator"> end();
+    // XP2 declaration 0x2d09920
+    void Destruct();
 };
 
 struct Area {
@@ -161,6 +194,9 @@ struct Builder : movement::PathCallbacks {
     [[nodiscard]] bool impassable(Int i) const { return land.builder.yields.plots.at(i).impassable; }
     [[nodiscard]] Int continent(Int i) const { return land.builder.yields.plots.at(i).continent; }
 
+public:
+    // XP2 declaration 0x2d04570
+    void Destruct();
 };
 
 struct AreaSplits {
@@ -193,6 +229,14 @@ struct RegionSplitter {
     struct ContinentData {
         Id count;
         PlotCoord seed;
+
+    public:
+        // XP2 declaration 0x2d07cd0
+        static void Construct();
+        // XP2 declaration 0x2d08ab0
+        static void Construct(const RegionSplitter::ContinentData &);
+        // XP2 declaration 0x2d08b30
+        static void Construct(RegionSplitter::ContinentData &&);
     };
     static bool SmallerContinent(const ContinentData&, const ContinentData&);
     static constexpr Mark blank = 254, ground = 255;
@@ -224,6 +268,24 @@ private:
     Int index(PlotCoord hex) const;
     bool borders(PlotCoord hex, const Grid&, Mark) const;
 
+public:
+    class MarkData;
+    // XP2 declaration 0x2d07140
+    void Destruct();
+};
+
+} // namespace c6::regions
+
+namespace c6::regions {
+
+class RegionSplitter::MarkData {
+public:
+    // XP2 declaration 0x2d075e0
+    MarkData();
+    // XP2 declaration 0x2d090a0
+    MarkData(uint8_t m);
+private:
+    uint8_t mMark;  // 0x0
 };
 
 } // namespace c6::regions

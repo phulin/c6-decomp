@@ -1,0 +1,4 @@
+#include "GameCore/Definition/Building_YieldDistrictCopyNewYieldTypeReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2287cd0 Building_YieldDistrictCopyNewYieldTypeReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2287ce0 Building_YieldDistrictCopyNewYieldTypeReferencePropertyBuilder::AssignProperty

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/requirements.hpp"
 
 namespace c6::requirements {
@@ -17,6 +19,19 @@ private:
     std::int32_t m_iOveralExploitationScoreThreshold{};
     bool m_bBelowThreshold{};
     Unsubscribe m_OnTurnStartedHandle{};
+
+public:
+    // XP2 declaration 0x237db30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237db40
+    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
+    // XP2 declaration 0x237ddb0
+    // XP2 declaration 0x237de10
+    void Destruct();
+    // XP2 declaration 0x237de30
+    GameEffects::RequirementState Test();
+    // XP2 declaration 0x237df40
+    void OnTurnStarted(const GameEffects::PlayerReference player);
 };
 
 } // namespace c6::requirements

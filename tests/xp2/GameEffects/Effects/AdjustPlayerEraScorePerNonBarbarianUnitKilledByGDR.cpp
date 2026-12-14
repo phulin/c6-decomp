@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR.hpp"
-
-// XP2 test 0x23d35e0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeName
-// XP2 test 0x23d35f0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeInfo
-// XP2 test 0x2437de0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::~AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR
-// XP2 test 0x25feab0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR

@@ -376,3 +376,640 @@ bool AdjustCityFriendlyCombatBonus::Remove(Record& city) const {
 
 } // namespace city_combat
 } // namespace c6
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23458e0
+const char * AdjustCitiesUrbanDefenses::GetTypeName() {
+    /* XP2 assembly
+    0x23458e0: lea    rax,[rip+0xb519d0]        # 2e972b7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1b87>
+    0x23458e7: ret
+    */
+    ::xp2::unimplemented(0x23458e0);
+}
+
+// XP2 pending 0x23458f0
+void AdjustCitiesUrbanDefenses::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23458f0: ret
+    */
+    ::xp2::unimplemented(0x23458f0);
+}
+
+// XP2 pending 0x2431120
+void AdjustCitiesUrbanDefenses::Destruct() {
+    /* XP2 assembly
+    0x2431120: push   rbx
+    0x2431121: mov    rbx,rdi
+    0x2431124: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431129: mov    rdi,rbx
+    0x243112c: pop    rbx
+    0x243112d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431120);
+}
+
+// XP2 pending 0x24701a0
+void AdjustCitiesUrbanDefenses::Construct() {
+    /* XP2 assembly
+    0x24701a0: push   rbx
+    0x24701a1: mov    rbx,rdi
+    0x24701a4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24701a9: mov    rax,QWORD PTR [rip+0x169d6c0]        # 3b0d870 <vtable for GameEffects::Effects::AdjustCitiesUrbanDefenses+0xd3178>
+    0x24701b0: add    rax,0x10
+    0x24701b4: mov    QWORD PTR [rbx],rax
+    0x24701b7: pop    rbx
+    0x24701b8: ret
+    */
+    ::xp2::unimplemented(0x24701a0);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23a24c0
+const char * AdjustCityAirDefenseBonus::GetTypeName() {
+    /* XP2 assembly
+    0x23a24c0: lea    rax,[rip+0xa6f807]        # 2e11cce <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x21e>
+    0x23a24c7: ret
+    */
+    ::xp2::unimplemented(0x23a24c0);
+}
+
+// XP2 pending 0x23a24d0
+void AdjustCityAirDefenseBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a24d0: ret
+    */
+    ::xp2::unimplemented(0x23a24d0);
+}
+
+// XP2 pending 0x2435970
+void AdjustCityAirDefenseBonus::Destruct() {
+    /* XP2 assembly
+    0x2435970: push   rbx
+    0x2435971: mov    rbx,rdi
+    0x2435974: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435979: mov    rdi,rbx
+    0x243597c: pop    rbx
+    0x243597d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435970);
+}
+
+// XP2 pending 0x2576730
+void AdjustCityAirDefenseBonus::Construct() {
+    /* XP2 assembly
+    0x2576730: push   rbx
+    0x2576731: mov    rbx,rdi
+    0x2576734: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x2576739: mov    rax,QWORD PTR [rip+0x159ceb0]        # 3b135f0 <vtable for GameEffects::Effects::AdjustCityAirDefenseBonus+0xc3298>
+    0x2576740: add    rax,0x10
+    0x2576744: mov    QWORD PTR [rbx],rax
+    0x2576747: pop    rbx
+    0x2576748: ret
+    */
+    ::xp2::unimplemented(0x2576730);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23a2a80
+const char * AdjustCityAttacksPerTurn::GetTypeName() {
+    /* XP2 assembly
+    0x23a2a80: lea    rax,[rip+0xa6f319]        # 2e11da0 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2f0>
+    0x23a2a87: ret
+    */
+    ::xp2::unimplemented(0x23a2a80);
+}
+
+// XP2 pending 0x23a2a90
+void AdjustCityAttacksPerTurn::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a2a90: ret
+    */
+    ::xp2::unimplemented(0x23a2a90);
+}
+
+// XP2 pending 0x2435a30
+void AdjustCityAttacksPerTurn::Destruct() {
+    /* XP2 assembly
+    0x2435a30: push   rbx
+    0x2435a31: mov    rbx,rdi
+    0x2435a34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435a39: mov    rdi,rbx
+    0x2435a3c: pop    rbx
+    0x2435a3d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435a30);
+}
+
+// XP2 pending 0x2578770
+void AdjustCityAttacksPerTurn::Construct() {
+    /* XP2 assembly
+    0x2578770: push   rbx
+    0x2578771: mov    rbx,rdi
+    0x2578774: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x2578779: mov    rax,QWORD PTR [rip+0x1598938]        # 3b110b8 <vtable for GameEffects::Effects::AdjustCityAttacksPerTurn+0xc09a0>
+    0x2578780: add    rax,0x10
+    0x2578784: mov    QWORD PTR [rbx],rax
+    0x2578787: pop    rbx
+    0x2578788: ret
+    */
+    ::xp2::unimplemented(0x2578770);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23a2c70
+const char * AdjustCityCombatBonus::GetTypeName() {
+    /* XP2 assembly
+    0x23a2c70: lea    rax,[rip+0xa6f14d]        # 2e11dc4 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x314>
+    0x23a2c77: ret
+    */
+    ::xp2::unimplemented(0x23a2c70);
+}
+
+// XP2 pending 0x23a2c80
+void AdjustCityCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a2c80: ret
+    */
+    ::xp2::unimplemented(0x23a2c80);
+}
+
+// XP2 pending 0x2435a70
+void AdjustCityCombatBonus::Destruct() {
+    /* XP2 assembly
+    0x2435a70: push   rbx
+    0x2435a71: mov    rbx,rdi
+    0x2435a74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435a79: mov    rdi,rbx
+    0x2435a7c: pop    rbx
+    0x2435a7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435a70);
+}
+
+// XP2 pending 0x2579230
+void AdjustCityCombatBonus::Construct() {
+    /* XP2 assembly
+    0x2579230: push   rbx
+    0x2579231: mov    rbx,rdi
+    0x2579234: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x2579239: mov    rax,QWORD PTR [rip+0x15a4608]        # 3b1d848 <vtable for GameEffects::Effects::AdjustCityCombatBonus+0xccff0>
+    0x2579240: add    rax,0x10
+    0x2579244: mov    QWORD PTR [rbx],rax
+    0x2579247: pop    rbx
+    0x2579248: ret
+    */
+    ::xp2::unimplemented(0x2579230);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23ced60
+const char * AdjustCityFriendlyCombatBonus::GetTypeName() {
+    /* XP2 assembly
+    0x23ced60: lea    rax,[rip+0xad353d]        # 2ea22a4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcb74>
+    0x23ced67: ret
+    */
+    ::xp2::unimplemented(0x23ced60);
+}
+
+// XP2 pending 0x23ced70
+void AdjustCityFriendlyCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23ced70: ret
+    */
+    ::xp2::unimplemented(0x23ced70);
+}
+
+// XP2 pending 0x2437650
+void AdjustCityFriendlyCombatBonus::Destruct() {
+    /* XP2 assembly
+    0x2437650: push   rbx
+    0x2437651: mov    rbx,rdi
+    0x2437654: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2437659: mov    rdi,rbx
+    0x243765c: pop    rbx
+    0x243765d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437650);
+}
+
+// XP2 pending 0x25eafa0
+void AdjustCityFriendlyCombatBonus::Construct() {
+    /* XP2 assembly
+    0x25eafa0: push   rbx
+    0x25eafa1: mov    rbx,rdi
+    0x25eafa4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x25eafa9: mov    rax,QWORD PTR [rip+0x152bbc0]        # 3b16b70 <vtable for GameEffects::Effects::AdjustCityFriendlyCombatBonus+0xbdfb8>
+    0x25eafb0: add    rax,0x10
+    0x25eafb4: mov    QWORD PTR [rbx],rax
+    0x25eafb7: pop    rbx
+    0x25eafb8: ret
+    */
+    ::xp2::unimplemented(0x25eafa0);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23437e0
+const char * AdjustCityHitPoints::GetTypeName() {
+    /* XP2 assembly
+    0x23437e0: lea    rax,[rip+0xb53812]        # 2e96ff9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x18c9>
+    0x23437e7: ret
+    */
+    ::xp2::unimplemented(0x23437e0);
+}
+
+// XP2 pending 0x23437f0
+void AdjustCityHitPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23437f0: ret
+    */
+    ::xp2::unimplemented(0x23437f0);
+}
+
+// XP2 pending 0x2430e10
+void AdjustCityHitPoints::Destruct() {
+    /* XP2 assembly
+    0x2430e10: push   rbx
+    0x2430e11: mov    rbx,rdi
+    0x2430e14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2430e19: mov    rdi,rbx
+    0x2430e1c: pop    rbx
+    0x2430e1d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2430e10);
+}
+
+// XP2 pending 0x24684f0
+void AdjustCityHitPoints::Construct() {
+    /* XP2 assembly
+    0x24684f0: push   rbx
+    0x24684f1: mov    rbx,rdi
+    0x24684f4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x24684f9: mov    rax,QWORD PTR [rip+0x16b86f8]        # 3b20bf8 <vtable for GameEffects::Effects::AdjustCityHitPoints+0xe73e0>
+    0x2468500: add    rax,0x10
+    0x2468504: mov    QWORD PTR [rbx],rax
+    0x2468507: pop    rbx
+    0x2468508: ret
+    */
+    ::xp2::unimplemented(0x24684f0);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x2347170
+const char * AdjustCityInnerDefense::GetTypeName() {
+    /* XP2 assembly
+    0x2347170: lea    rax,[rip+0xacae07]        # 2e11f7e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x4ce>
+    0x2347177: ret
+    */
+    ::xp2::unimplemented(0x2347170);
+}
+
+// XP2 pending 0x2347180
+void AdjustCityInnerDefense::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2347180: ret
+    */
+    ::xp2::unimplemented(0x2347180);
+}
+
+// XP2 pending 0x2431360
+void AdjustCityInnerDefense::Destruct() {
+    /* XP2 assembly
+    0x2431360: push   rbx
+    0x2431361: mov    rbx,rdi
+    0x2431364: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431369: mov    rdi,rbx
+    0x243136c: pop    rbx
+    0x243136d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431360);
+}
+
+// XP2 pending 0x24752c0
+void AdjustCityInnerDefense::Construct() {
+    /* XP2 assembly
+    0x24752c0: push   rbx
+    0x24752c1: mov    rbx,rdi
+    0x24752c4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x24752c9: mov    rax,QWORD PTR [rip+0x1699a90]        # 3b0ed60 <vtable for GameEffects::Effects::AdjustCityInnerDefense+0xd3d08>
+    0x24752d0: add    rax,0x10
+    0x24752d4: mov    QWORD PTR [rbx],rax
+    0x24752d7: pop    rbx
+    0x24752d8: ret
+    */
+    ::xp2::unimplemented(0x24752c0);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x2347250
+const char * AdjustCityOuterDefense::GetTypeName() {
+    /* XP2 assembly
+    0x2347250: lea    rax,[rip+0xacad48]        # 2e11f9f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x4ef>
+    0x2347257: ret
+    */
+    ::xp2::unimplemented(0x2347250);
+}
+
+// XP2 pending 0x2347260
+void AdjustCityOuterDefense::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2347260: ret
+    */
+    ::xp2::unimplemented(0x2347260);
+}
+
+// XP2 pending 0x2431380
+void AdjustCityOuterDefense::Destruct() {
+    /* XP2 assembly
+    0x2431380: push   rbx
+    0x2431381: mov    rbx,rdi
+    0x2431384: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431389: mov    rdi,rbx
+    0x243138c: pop    rbx
+    0x243138d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431380);
+}
+
+// XP2 pending 0x2475820
+void AdjustCityOuterDefense::Construct() {
+    /* XP2 assembly
+    0x2475820: push   rbx
+    0x2475821: mov    rbx,rdi
+    0x2475824: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x2475829: mov    rax,QWORD PTR [rip+0x1690df0]        # 3b06620 <vtable for GameEffects::Effects::AdjustCityOuterDefense+0xcb528>
+    0x2475830: add    rax,0x10
+    0x2475834: mov    QWORD PTR [rbx],rax
+    0x2475837: pop    rbx
+    0x2475838: ret
+    */
+    ::xp2::unimplemented(0x2475820);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23cf200
+const char * AdjustCityPreventBypassOuterDefenses::GetTypeName() {
+    /* XP2 assembly
+    0x23cf200: lea    rax,[rip+0xad3142]        # 2ea2349 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcc19>
+    0x23cf207: ret
+    */
+    ::xp2::unimplemented(0x23cf200);
+}
+
+// XP2 pending 0x23cf210
+void AdjustCityPreventBypassOuterDefenses::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23cf210: ret
+    */
+    ::xp2::unimplemented(0x23cf210);
+}
+
+// XP2 pending 0x24376f0
+void AdjustCityPreventBypassOuterDefenses::Destruct() {
+    /* XP2 assembly
+    0x24376f0: push   rbx
+    0x24376f1: mov    rbx,rdi
+    0x24376f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24376f9: mov    rdi,rbx
+    0x24376fc: pop    rbx
+    0x24376fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24376f0);
+}
+
+// XP2 pending 0x25eca60
+void AdjustCityPreventBypassOuterDefenses::Construct() {
+    /* XP2 assembly
+    0x25eca60: push   rbx
+    0x25eca61: mov    rbx,rdi
+    0x25eca64: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x25eca69: mov    rax,QWORD PTR [rip+0x1532500]        # 3b1ef70 <vtable for GameEffects::Effects::AdjustCityPreventBypassOuterDefenses+0xc6098>
+    0x25eca70: add    rax,0x10
+    0x25eca74: mov    QWORD PTR [rbx],rax
+    0x25eca77: pop    rbx
+    0x25eca78: ret
+    */
+    ::xp2::unimplemented(0x25eca60);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23cf250
+const char * AdjustCityPreventMeleeAttackOuterDefenses::GetTypeName() {
+    /* XP2 assembly
+    0x23cf250: lea    rax,[rip+0xad3123]        # 2ea237a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcc4a>
+    0x23cf257: ret
+    */
+    ::xp2::unimplemented(0x23cf250);
+}
+
+// XP2 pending 0x23cf260
+void AdjustCityPreventMeleeAttackOuterDefenses::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23cf260: ret
+    */
+    ::xp2::unimplemented(0x23cf260);
+}
+
+// XP2 pending 0x2437710
+void AdjustCityPreventMeleeAttackOuterDefenses::Destruct() {
+    /* XP2 assembly
+    0x2437710: push   rbx
+    0x2437711: mov    rbx,rdi
+    0x2437714: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2437719: mov    rdi,rbx
+    0x243771c: pop    rbx
+    0x243771d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437710);
+}
+
+// XP2 pending 0x25ecfa0
+void AdjustCityPreventMeleeAttackOuterDefenses::Construct() {
+    /* XP2 assembly
+    0x25ecfa0: push   rbx
+    0x25ecfa1: mov    rbx,rdi
+    0x25ecfa4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x25ecfa9: mov    rax,QWORD PTR [rip+0x152d2a8]        # 3b1a258 <vtable for GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses+0xc12e0>
+    0x25ecfb0: add    rax,0x10
+    0x25ecfb4: mov    QWORD PTR [rbx],rax
+    0x25ecfb7: pop    rbx
+    0x25ecfb8: ret
+    */
+    ::xp2::unimplemented(0x25ecfa0);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23478a0
+const char * AdjustCityRangedStrike::GetTypeName() {
+    /* XP2 assembly
+    0x23478a0: lea    rax,[rip+0xaca7c4]        # 2e1206b <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x5bb>
+    0x23478a7: ret
+    */
+    ::xp2::unimplemented(0x23478a0);
+}
+
+// XP2 pending 0x23478b0
+void AdjustCityRangedStrike::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23478b0: ret
+    */
+    ::xp2::unimplemented(0x23478b0);
+}
+
+// XP2 pending 0x2431440
+void AdjustCityRangedStrike::Destruct() {
+    /* XP2 assembly
+    0x2431440: push   rbx
+    0x2431441: mov    rbx,rdi
+    0x2431444: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431449: mov    rdi,rbx
+    0x243144c: pop    rbx
+    0x243144d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431440);
+}
+
+// XP2 pending 0x24779d0
+void AdjustCityRangedStrike::Construct() {
+    /* XP2 assembly
+    0x24779d0: push   rbx
+    0x24779d1: mov    rbx,rdi
+    0x24779d4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x24779d9: mov    rax,QWORD PTR [rip+0x169fa90]        # 3b17470 <vtable for GameEffects::Effects::AdjustCityRangedStrike+0xdbfb8>
+    0x24779e0: add    rax,0x10
+    0x24779e4: mov    QWORD PTR [rbx],rax
+    0x24779e7: pop    rbx
+    0x24779e8: ret
+    */
+    ::xp2::unimplemented(0x24779d0);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23a3b40
+const char * AdjustCitySiegeProtection::GetTypeName() {
+    /* XP2 assembly
+    0x23a3b40: lea    rax,[rip+0xa6e56a]        # 2e120b1 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x601>
+    0x23a3b47: ret
+    */
+    ::xp2::unimplemented(0x23a3b40);
+}
+
+// XP2 pending 0x23a3b50
+void AdjustCitySiegeProtection::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a3b50: ret
+    */
+    ::xp2::unimplemented(0x23a3b50);
+}
+
+// XP2 pending 0x2435c70
+void AdjustCitySiegeProtection::Destruct() {
+    /* XP2 assembly
+    0x2435c70: push   rbx
+    0x2435c71: mov    rbx,rdi
+    0x2435c74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435c79: mov    rdi,rbx
+    0x2435c7c: pop    rbx
+    0x2435c7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435c70);
+}
+
+// XP2 pending 0x257e870
+void AdjustCitySiegeProtection::Construct() {
+    /* XP2 assembly
+    0x257e870: push   rbx
+    0x257e871: mov    rbx,rdi
+    0x257e874: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x257e879: mov    rax,QWORD PTR [rip+0x1588f90]        # 3b07810 <vtable for GameEffects::Effects::AdjustCitySiegeProtection+0xb65b8>
+    0x257e880: add    rax,0x10
+    0x257e884: mov    QWORD PTR [rbx],rax
+    0x257e887: pop    rbx
+    0x257e888: ret
+    */
+    ::xp2::unimplemented(0x257e870);
+}
+
+} // namespace c6::city_combat
+
+namespace c6::city_combat {
+
+// XP2 pending 0x23cfe00
+const char * AdjustDistrictAttackRange::GetTypeName() {
+    /* XP2 assembly
+    0x23cfe00: lea    rax,[rip+0xad27eb]        # 2ea25f2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcec2>
+    0x23cfe07: ret
+    */
+    ::xp2::unimplemented(0x23cfe00);
+}
+
+// XP2 pending 0x23cfe10
+void AdjustDistrictAttackRange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23cfe10: ret
+    */
+    ::xp2::unimplemented(0x23cfe10);
+}
+
+// XP2 pending 0x2437870
+void AdjustDistrictAttackRange::Destruct() {
+    /* XP2 assembly
+    0x2437870: push   rbx
+    0x2437871: mov    rbx,rdi
+    0x2437874: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2437879: mov    rdi,rbx
+    0x243787c: pop    rbx
+    0x243787d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437870);
+}
+
+// XP2 pending 0x25f0ac0
+void AdjustDistrictAttackRange::Construct() {
+    /* XP2 assembly
+    0x25f0ac0: push   rbx
+    0x25f0ac1: mov    rbx,rdi
+    0x25f0ac4: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
+    0x25f0ac9: mov    rax,QWORD PTR [rip+0x1530298]        # 3b20d68 <vtable for GameEffects::Effects::AdjustDistrictAttackRange+0xc7720>
+    0x25f0ad0: add    rax,0x10
+    0x25f0ad4: mov    QWORD PTR [rbx],rax
+    0x25f0ad7: pop    rbx
+    0x25f0ad8: ret
+    */
+    ::xp2::unimplemented(0x25f0ac0);
+}
+
+} // namespace c6::city_combat

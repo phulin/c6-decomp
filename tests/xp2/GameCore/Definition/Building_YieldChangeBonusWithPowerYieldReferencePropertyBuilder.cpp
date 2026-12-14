@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/Building_YieldChangeBonusWithPowerYieldReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2287c20 Building_YieldChangeBonusWithPowerYieldReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2287c60 Building_YieldChangeBonusWithPowerYieldReferencePropertyBuilder::AssignProperty

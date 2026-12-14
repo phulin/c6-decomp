@@ -51,7 +51,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         [this](const init::StartingUnit&) { return inquisitor; }, indices};
     Preview preview;
     SpreadReligion base{rules, &preview};
-    xp2::SpreadReligion xp{rules};
+    c6::religious_units::xp2::SpreadReligion xp{rules};
     RemoveHeresy heresy{rules};
     ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
     ops::PathCache cache;
@@ -593,3 +593,13 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2da9ce0 RemoveHeresy::~RemoveHeresy
+
+// XP2 test 0x2dadae0 SpreadReligion::~SpreadReligion
+
+// XP2 test 0x2dc8cd0 SpreadReligion::~SpreadReligion
+
+// XP2 test 0x2c43e30 Religion::Religion
+// XP2 test 0x2c43e60 Religion::~Religion
+// XP2 test 0x2c43fb0 Religion::toString

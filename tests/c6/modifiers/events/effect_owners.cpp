@@ -367,3 +367,49 @@ int main() {
     live_owners();
     interface_queries();
 }
+
+// XP2 test 0x23de010 ImprovementReference::ImprovementReference
+// XP2 test 0x23de0a0 ImprovementReference::operator
+// XP2 test 0x242fe30 ImprovementReference::ImprovementReference
+
+// XP2 test 0x23e86b0 Belief::~Belief
+// XP2 test 0x23e86f0 Belief::GetTypeName
+// XP2 test 0x23e8730 Belief::GetName
+// XP2 test 0x23e88a0 Belief::ToString
+// XP2 test 0x23e8a40 Belief::operator
+
+// XP2 test 0x23e8ea0 City::~City
+// XP2 test 0x23e8f50 City::GetTypeName
+// XP2 test 0x23e8f90 City::GetName
+// XP2 test 0x23e9140 City::ToString
+// XP2 test 0x23e9310 City::operator
+
+// XP2 test 0x23e9f80 District::~District
+// XP2 test 0x23ea030 District::GetTypeName
+// XP2 test 0x23ea070 District::GetName
+// XP2 test 0x23ea250 District::ToString
+// XP2 test 0x23ea460 District::operator
+
+// XP2 test 0x23ec980 Improvement::~Improvement
+// XP2 test 0x23ec9c0 Improvement::GetTypeName
+// XP2 test 0x23eca00 Improvement::GetName
+// XP2 test 0x23ecc60 Improvement::ToString
+// XP2 test 0x23ece00 Improvement::operator
+
+// XP2 test 0x23ed590 Player::~Player
+// XP2 test 0x23ed5f0 Player::GetTypeName
+// XP2 test 0x23ed630 Player::GetName
+// XP2 test 0x23ed780 Player::operator
+// XP2 test 0x23ed8c0 Player::ToString
+
+// XP2 test 0x23ef800 Team::~Team
+// XP2 test 0x23ef840 Team::GetTypeName
+// XP2 test 0x23ef880 Team::GetName
+// XP2 test 0x23efa00 Team::operator
+// XP2 test 0x23efaf0 Team::ToString
+
+// XP2 test 0x23f0cc0 Unit::~Unit
+// XP2 test 0x23f0d30 Unit::GetTypeName
+// XP2 test 0x23f0d70 Unit::GetName
+// XP2 test 0x23f0f20 Unit::ToString
+// XP2 test 0x23f1160 Unit::operator

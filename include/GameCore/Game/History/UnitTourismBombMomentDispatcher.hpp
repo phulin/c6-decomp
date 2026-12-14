@@ -1,0 +1,16 @@
+#pragma once
+
+#include "xp2/types.hpp"
+#include "c6/history/history.hpp"
+
+namespace GameCore::Game::History {
+
+class UnitTourismBombMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+public:
+    // XP2 declaration 0x29ed9b0
+    virtual ~UnitTourismBombMomentDispatcher();
+    // XP2 declaration 0x29f47e0
+    static void Construct();
+};
+
+} // namespace GameCore::Game::History

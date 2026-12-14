@@ -1563,3 +1563,59 @@ int main(int argc, char** argv) try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x286e4d0 CManager::GetTypeName
+// XP2 test 0x286e520 CManager::GetTypeName
+// XP2 test 0x286e550 CManager::GetOwnerName
+// XP2 test 0x286e5d0 CManager::GetOwnerCivilizationAdjective
+// XP2 test 0x286e650 CManager::GetName
+// XP2 test 0x286e680 CManager::GetOwnerName
+// XP2 test 0x286e6c0 CManager::GetOwnerName
+
+// XP2 test 0x2cebd50 Builder::~Builder
+
+// XP2 test 0x2cec5b0 Container::~Container
+
+// XP2 test 0x2d01420 Instance::~Instance
+
+// XP2 test 0x2a41830 CityPlots::CityPlots
+// XP2 test 0x2a41870 CityPlots::~CityPlots
+// XP2 test 0x2a41ce0 CityPlots::SetWorkingCity
+// XP2 test 0x2a41da0 CityPlots::EditWorkingCity
+// XP2 test 0x2a41e20 CityPlots::GetWorkingCityID
+// XP2 test 0x2a41f70 CityPlots::SetPurchasedByCity
+// XP2 test 0x2a42040 CityPlots::EditPurchasedByCity
+// XP2 test 0x2a42370 CityPlots::Clear
+// XP2 test 0x2a423a0 CityPlots::Clear
+
+// XP2 test 0x2a44120 FeatureLayout::~FeatureLayout
+// XP2 test 0x2a44220 FeatureLayout::FeatureLayout
+
+// XP2 test 0x2a427c0 FeaturePlots::Write
+// XP2 test 0x2a42810 FeaturePlots::Read
+// XP2 test 0x2a428c0 FeaturePlots::FeaturePlots
+// XP2 test 0x2a428e0 FeaturePlots::~FeaturePlots
+// XP2 test 0x2a429b0 FeaturePlots::Clear
+// XP2 test 0x2a42aa0 FeaturePlots::GetLayout
+
+// XP2 test 0x2a47950 Instance::~Instance
+// XP2 test 0x2a47b20 Instance::~Instance
+// XP2 test 0x2a47f30 Instance::Setup
+// XP2 test 0x2a48490 Instance::RestoreVisualState
+// XP2 test 0x2a488a0 Instance::GetImprovementYields
+// XP2 test 0x2a48970 Instance::GetParent
+// XP2 test 0x2a496d0 Instance::IsKindOf
+// XP2 test 0x2a496e0 Instance::IsFinalKindOf
+
+// XP2 test 0x2a49220 InstanceValues::~InstanceValues
+
+// XP2 test 0x2a48f50 Container::~Container
+// XP2 test 0x2ceebd0 Container::GetCountOfSize
+// XP2 test 0x2ceecb0 Container::GetSizeNthSmallest
+// XP2 test 0x2ceee70 Container::First
+// XP2 test 0x2ceee90 Container::First
+// XP2 test 0x2ceeeb0 Container::Next
+// XP2 test 0x2ceeed0 Container::Next
+
+// XP2 test 0x2cefaa0 Instance::Instance
+// XP2 test 0x2d026c0 Instance::~Instance

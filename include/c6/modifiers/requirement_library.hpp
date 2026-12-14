@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/modifiers.hpp"
 
 namespace c6::modifiers {
@@ -29,5 +31,12 @@ public:
 private:
     Registry registered_;
     std::vector<std::uint32_t> leaves_, sets_;
+
+public:
+    // XP2 declaration 0x23362c0
+    void Initialize();
+    // XP2 declaration 0x241dd80
+    // XP2 declaration 0x2438de0
+    void Destruct();
 };
 }  // namespace c6::modifiers

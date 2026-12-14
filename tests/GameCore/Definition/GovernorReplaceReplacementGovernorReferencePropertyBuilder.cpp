@@ -1,0 +1,4 @@
+#include "GameCore/Definition/GovernorReplaceReplacementGovernorReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2295b10 GovernorReplaceReplacementGovernorReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2295b20 GovernorReplaceReplacementGovernorReferencePropertyBuilder::AssignProperty

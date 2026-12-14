@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2299c30 Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2299c60 Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder::AssignProperty

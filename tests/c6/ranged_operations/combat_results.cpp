@@ -154,7 +154,7 @@ void outcome() {
 
 int main() {
     try {
-        identity();
+        ::identity();
         statistics();
         slots();
         outcome();
@@ -163,3 +163,41 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2168350 Member::~Member
+// XP2 test 0x26acd50 Member::AddPreviewText
+// XP2 test 0x26acdf0 Member::FindPreviewText
+// XP2 test 0x28e27b0 Member::Clear
+// XP2 test 0x28e27e0 Member::Write
+// XP2 test 0x28e2cd0 Member::Read
+// XP2 test 0x28e3d10 Member::SetID
+// XP2 test 0x28e3d20 Member::SetLocation
+// XP2 test 0x28e3da0 Member::operator=
+// XP2 test 0x21683e0 PreviewText::~PreviewText
+// XP2 test 0x26aceb0 PreviewText::PreviewText
+// XP2 test 0x26ad350 PreviewText::PreviewText
+// XP2 test 0x28e40a0 PreviewText::operator=
+
+// XP2 test 0x21678e0 Results::~Results
+// XP2 test 0x26acd10 Results::AddPreviewText
+// XP2 test 0x28e0480 Results::SetWMDType
+// XP2 test 0x28e0510 Results::GetWMDType
+// XP2 test 0x28e07e0 Results::SetVisualizeCombat
+// XP2 test 0x28e07f0 Results::SetAttackerAdvancedVisualization
+// XP2 test 0x28e09c0 Results::GetAttackerAdvancedVisualization
+// XP2 test 0x28e0a30 Results::GetWMDStatus
+// XP2 test 0x28e3000 Results::operator=
+// XP2 test 0x28e3120 Results::Clear
+// XP2 test 0x28e3350 Results::Write
+// XP2 test 0x28e3660 Results::Read
+// XP2 test 0x28e39c0 Results::GetMemberTypeName
+// XP2 test 0x28e3ab0 Results::GetCombatName
+// XP2 test 0x28e3ac0 Results::GetCombatName
+// XP2 test 0x28e3b50 Results::GetDefenseName
+// XP2 test 0x28e3b60 Results::GetDefenseName
+// XP2 test 0x28e3ba0 Results::GetCombatVsName
+// XP2 test 0x28e3bb0 Results::GetCombatVsName
+// XP2 test 0x28e3df0 Results::SetLocation
+// XP2 test 0x28e3e00 Results::SetAltSourceLocation
+// XP2 test 0x28e3e20 Results::SetWMDStrikeRange
+// XP2 test 0x28e3e30 Results::SetWMDStatus

@@ -202,3 +202,13 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2ac9b00 DiplomacyBlackboard::~DiplomacyBlackboard
+// XP2 test 0x2ac9de0 DiplomacyBlackboard::operator=
+// XP2 test 0x2ada980 DiplomacyBlackboard::toString
+// XP2 test 0x2adb910 DiplomacyBlackboard::LogModifierActivation
+// XP2 test 0x2adbb90 DiplomacyBlackboard::LogModifierDeactivation
+// XP2 test 0x2adbe10 DiplomacyBlackboard::LogModifierUpdate
+
+// XP2 test 0x2ac9cd0 DiplomaticModifierTracker::~DiplomaticModifierTracker
+// XP2 test 0x2adae60 DiplomaticModifierTracker::toString

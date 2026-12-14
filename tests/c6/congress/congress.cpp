@@ -1431,3 +1431,67 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2c4e4d0 Discussion::LogVotes
+// XP2 test 0x2c4f630 Discussion::~Discussion
+// XP2 test 0x2c4fec0 Discussion::LogOptionsChosen
+
+// XP2 test 0x2c49d80 Manager::CreateComponent
+// XP2 test 0x2c4a260 Manager::~Manager
+// XP2 test 0x2c4a310 Manager::~Manager
+// XP2 test 0x2c4d580 Manager::GetPossibleResolutionTargets
+// XP2 test 0x2c4d630 Manager::GetPossibleResolutionTargetsForUI
+
+// XP2 test 0x2c4ff30 Policy::Policy
+// XP2 test 0x2c50a50 Policy::Policy
+
+// XP2 test 0x280cdc0 Resolution::GetTargetStringForUI
+// XP2 test 0x2c4f4c0 Resolution::~Resolution
+// XP2 test 0x2c50ec0 Resolution::operator=
+// XP2 test 0x2c542a0 Resolution::operator=
+// XP2 test 0x2c56780 Resolution::LogVotes
+// XP2 test 0x2c56820 Resolution::LogBids
+// XP2 test 0x2c568c0 Resolution::LogOptionsChosen
+// XP2 test 0x2c58420 Resolution::GetResolutionTargets
+// XP2 test 0x2c58440 Resolution::GetResolutionTargetsForUI
+// XP2 test 0x2c58460 Resolution::GetChosenTargetsForUI
+
+// XP2 test 0x2c61860 ResolutionTarget::ResolutionTarget
+
+// XP2 test 0x2037af0 Resolution::GetAITargetChooserHash
+// XP2 test 0x210e420 Resolution::GetDatabaseRowId
+// XP2 test 0x2214980 Resolution::SetAILuaTargetChooser
+// XP2 test 0x22149e0 Resolution::SetAITargetChooser
+// XP2 test 0x2214a60 Resolution::SetEarliestEra
+// XP2 test 0x2214ae0 Resolution::SetEffect1Description
+// XP2 test 0x2214b40 Resolution::SetEffect2Description
+// XP2 test 0x2214bb0 Resolution::SetLatestEra
+// XP2 test 0x2214c30 Resolution::SetName
+// XP2 test 0x2214c50 Resolution::SetResolutionType
+// XP2 test 0x2214c90 Resolution::SetTargetKind
+// XP2 test 0x2214cd0 Resolution::SetValidationLua
+// XP2 test 0x226b060 Resolution::Resolution
+// XP2 test 0x226b1e0 Resolution::SetDatabaseRowId
+// XP2 test 0x226b1f0 Resolution::SetIsInjectionOnly
+// XP2 test 0x227f9e0 Resolution::~Resolution
+// XP2 test 0x227fa80 Resolution::~Resolution
+// XP2 test 0x22fc1a0 Resolution::SetCollectionIndex
+// XP2 test 0x231dcf0 Resolution::ResolveProperties
+// XP2 test 0x231f4e0 Resolution::SetAiChangeCollectionReference
+// XP2 test 0x231f7d0 Resolution::SetEffects
+// XP2 test 0x280cd30 Resolution::GetResolutionTypeHash
+// XP2 test 0x280cd60 Resolution::GetEffect1Description
+// XP2 test 0x280cd90 Resolution::GetEffect2Description
+// XP2 test 0x295e110 Resolution::GetName
+
+// XP2 test 0x21d5ab0 Instance::begin
+// XP2 test 0x21d5ac0 Instance::end
+// XP2 test 0x272ecf0 Instance::GetStatus
+// XP2 test 0x2938ee0 Instance::~Instance
+// XP2 test 0x2939c50 Instance::operator=
+
+// XP2 test 0x2a65ae0 Congress::Create
+// XP2 test 0x2a65b50 Congress::Congress
+// XP2 test 0x2a66320 Congress::~Congress
+// XP2 test 0x2a66430 Congress::~Congress
+// XP2 test 0x2a66f70 Congress::toString

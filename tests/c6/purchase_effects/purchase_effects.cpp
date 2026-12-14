@@ -284,3 +284,61 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x23a17c0 AdjustAllBuildingsPurchaseCost::GetTypeName
+// XP2 test 0x23a17d0 AdjustAllBuildingsPurchaseCost::GetTypeInfo
+// XP2 test 0x2435830 AdjustAllBuildingsPurchaseCost::~AdjustAllBuildingsPurchaseCost
+// XP2 test 0x2574170 AdjustAllBuildingsPurchaseCost::AdjustAllBuildingsPurchaseCost
+
+// XP2 test 0x23cd130 AdjustAllDistrictsPurchaseCost::GetTypeName
+// XP2 test 0x23cd140 AdjustAllDistrictsPurchaseCost::GetTypeInfo
+// XP2 test 0x2437380 AdjustAllDistrictsPurchaseCost::~AdjustAllDistrictsPurchaseCost
+// XP2 test 0x25e3e80 AdjustAllDistrictsPurchaseCost::AdjustAllDistrictsPurchaseCost
+
+// XP2 test 0x23cd490 AdjustAllUnitsPurchaseCost::GetTypeName
+// XP2 test 0x23cd4a0 AdjustAllUnitsPurchaseCost::GetTypeInfo
+// XP2 test 0x24373e0 AdjustAllUnitsPurchaseCost::~AdjustAllUnitsPurchaseCost
+// XP2 test 0x2437410 AdjustAllUnitsPurchaseCost::~AdjustAllUnitsPurchaseCost
+// XP2 test 0x25e4ec0 AdjustAllUnitsPurchaseCost::AdjustAllUnitsPurchaseCost
+
+// XP2 test 0x2345400 AdjustBuildingPurchaseCost::GetTypeName
+// XP2 test 0x2345410 AdjustBuildingPurchaseCost::GetTypeInfo
+// XP2 test 0x24310a0 AdjustBuildingPurchaseCost::~AdjustBuildingPurchaseCost
+// XP2 test 0x246ec20 AdjustBuildingPurchaseCost::AdjustBuildingPurchaseCost
+
+// XP2 test 0x23a2d50 AdjustCityGoldFromCitizens::GetTypeName
+// XP2 test 0x23a2d60 AdjustCityGoldFromCitizens::GetTypeInfo
+// XP2 test 0x2435a90 AdjustCityGoldFromCitizens::~AdjustCityGoldFromCitizens
+// XP2 test 0x2579790 AdjustCityGoldFromCitizens::AdjustCityGoldFromCitizens
+
+// XP2 test 0x2352df0 AdjustPlotPurchaseCost::GetTypeName
+// XP2 test 0x2352e00 AdjustPlotPurchaseCost::GetTypeInfo
+// XP2 test 0x2432780 AdjustPlotPurchaseCost::~AdjustPlotPurchaseCost
+// XP2 test 0x24a6b90 AdjustPlotPurchaseCost::AdjustPlotPurchaseCost
+
+// XP2 test 0x23d5fd0 AdjustPlotPurchaseCostTerrain::GetTypeName
+// XP2 test 0x23d5fe0 AdjustPlotPurchaseCostTerrain::GetTypeInfo
+// XP2 test 0x24381a0 AdjustPlotPurchaseCostTerrain::~AdjustPlotPurchaseCostTerrain
+// XP2 test 0x2608ca0 AdjustPlotPurchaseCostTerrain::AdjustPlotPurchaseCostTerrain
+
+// XP2 test 0x235aae0 AdjustUnitPurchaseCost::GetTypeName
+// XP2 test 0x235aaf0 AdjustUnitPurchaseCost::GetTypeInfo
+// XP2 test 0x24335b0 AdjustUnitPurchaseCost::~AdjustUnitPurchaseCost
+// XP2 test 0x24335e0 AdjustUnitPurchaseCost::~AdjustUnitPurchaseCost
+// XP2 test 0x24c6a70 AdjustUnitPurchaseCost::AdjustUnitPurchaseCost
+
+// XP2 test 0x23694f0 EnableBuildingFaithPurchase::GetTypeName
+// XP2 test 0x2369500 EnableBuildingFaithPurchase::GetTypeInfo
+// XP2 test 0x2434270 EnableBuildingFaithPurchase::~EnableBuildingFaithPurchase
+// XP2 test 0x24e0430 EnableBuildingFaithPurchase::EnableBuildingFaithPurchase
+
+// XP2 test 0x23695d0 EnableSpecificBuildingFaithPurchase::GetTypeName
+// XP2 test 0x23695e0 EnableSpecificBuildingFaithPurchase::GetTypeInfo
+// XP2 test 0x2434290 EnableSpecificBuildingFaithPurchase::~EnableSpecificBuildingFaithPurchase
+// XP2 test 0x24e0990 EnableSpecificBuildingFaithPurchase::EnableSpecificBuildingFaithPurchase
+
+// XP2 test 0x23696b0 EnableUnitFaithPurchase::GetTypeName
+// XP2 test 0x23696c0 EnableUnitFaithPurchase::GetTypeInfo
+// XP2 test 0x24342b0 EnableUnitFaithPurchase::~EnableUnitFaithPurchase
+// XP2 test 0x24342e0 EnableUnitFaithPurchase::~EnableUnitFaithPurchase
+// XP2 test 0x24e0ef0 EnableUnitFaithPurchase::EnableUnitFaithPurchase

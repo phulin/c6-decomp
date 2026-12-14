@@ -1,0 +1,4 @@
+#include "GameCore/Definition/Project_XP2BuildingCostCollectionReferencePropertyBuilder.hpp"
+
+// XP2 test 0x229b9f0 Project_XP2BuildingCostCollectionReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x229bab0 Project_XP2BuildingCostCollectionReferencePropertyBuilder::AssignProperty

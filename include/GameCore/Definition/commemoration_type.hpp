@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -25,5 +27,43 @@ public:
     // Linux XP2 RVA 0x22b9e90
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CommemorationTypeHash; }
 
+public:
+    // XP2 declaration 0x2112860
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x21f0590
+    void SetCategoryDescription(const char * categoryDescription);
+    // XP2 declaration 0x21f05f0
+    void SetCommemorationType(const char * commemorationType);
+    // XP2 declaration 0x21f0630
+    void SetDarkAgeBonusDescription(const char * darkAgeBonusDescription);
+    // XP2 declaration 0x21f0690
+    void SetGoldenAgeBonusDescription(const char * goldenAgeBonusDescription);
+    // XP2 declaration 0x21f06f0
+    void SetMaximumGameEra(const char * maximumGameEra);
+    // XP2 declaration 0x21f0750
+    void SetMinimumGameEra(const char * minimumGameEra);
+    // XP2 declaration 0x21f07b0
+    void SetNormalAgeBonusDescription(const char * normalAgeBonusDescription);
+    // XP2 declaration 0x222a990
+    static void Construct();
+    // XP2 declaration 0x222aaa0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x227a220
+    // XP2 declaration 0x227a2a0
+    void Destruct();
+    // XP2 declaration 0x228b660
+    void SetCommemorationCollection(GameCore::Definition::CommemorationModifiersReferenceCollection && commemorationCollection);
+    // XP2 declaration 0x228b9e0
+    void SetComplimentCollection(GameCore::Definition::ComplimentModifiersReferenceCollection && complimentCollection);
+    // XP2 declaration 0x228baa0
+    void SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference);
+    // XP2 declaration 0x228bad0
+    void SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference);
+    // XP2 declaration 0x22b9970
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231b4d0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231b500
+    const char * GetTypeName() const;
 };
 }

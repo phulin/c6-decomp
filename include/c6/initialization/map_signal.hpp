@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <algorithm>
 #include <utility>
 #include <cstdint>
@@ -29,6 +31,9 @@ struct MessageHandle {
     bool Unsubscribe();
     std::uint64_t clear();
 
+public:
+    // XP2 declaration 0x200d9c0
+    size_t get() const;
 };
 
 template<class... Args>

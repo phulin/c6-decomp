@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/BarbarianAttackForceMinDifficultyReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2283340 BarbarianAttackForceMinDifficultyReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2283350 BarbarianAttackForceMinDifficultyReferencePropertyBuilder::AssignProperty

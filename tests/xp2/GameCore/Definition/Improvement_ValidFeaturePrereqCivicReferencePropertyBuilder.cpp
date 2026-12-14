@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/Improvement_ValidFeaturePrereqCivicReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2298df0 Improvement_ValidFeaturePrereqCivicReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2298e00 Improvement_ValidFeaturePrereqCivicReferencePropertyBuilder::AssignProperty

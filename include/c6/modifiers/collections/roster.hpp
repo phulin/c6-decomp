@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/growth.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -85,6 +87,14 @@ struct AllPlayers final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x233e730
+    // XP2 declaration 0x233e7d0
+    void Destruct();
+    // XP2 declaration 0x233e800
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2459290
+    static void Construct();
 };
 
 struct AllUnits final : RosterCollection {
@@ -93,6 +103,14 @@ struct AllUnits final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x233f340
+    // XP2 declaration 0x233f3b0
+    void Destruct();
+    // XP2 declaration 0x233f3e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x245b970
+    static void Construct();
 };
 
 struct MajorPlayers final : RosterCollection {
@@ -101,6 +119,14 @@ struct MajorPlayers final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x23404c0
+    // XP2 declaration 0x2340560
+    void Destruct();
+    // XP2 declaration 0x2340590
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x245f410
+    static void Construct();
 };
 
 struct MajorOpposingPlayers final : RosterCollection {
@@ -110,6 +136,15 @@ struct MajorOpposingPlayers final : RosterCollection {
     bool OnInitialize() override;
 private:
     Id team_ = -1;
+
+public:
+    // XP2 declaration 0x233fc50
+    // XP2 declaration 0x233fcf0
+    void Destruct();
+    // XP2 declaration 0x233fd20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x245d5d0
+    static void Construct();
 };
 
 struct MajorTeams final : RosterCollection {
@@ -118,6 +153,15 @@ struct MajorTeams final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
     void OnPlayerRemovedFromOrAddedToGame(const Player& player);
+
+public:
+    // XP2 declaration 0x2340850
+    // XP2 declaration 0x23408f0
+    void Destruct();
+    // XP2 declaration 0x2340920
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x245fd10
+    static void Construct();
 };
 
 struct TeamPlayers final : RosterCollection {
@@ -126,6 +170,15 @@ struct TeamPlayers final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
     void OnPlayerRemovedFromOrAddedToGame();
+
+public:
+    // XP2 declaration 0x2342b90
+    // XP2 declaration 0x2342c30
+    void Destruct();
+    // XP2 declaration 0x2342c60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2466d90
+    static void Construct();
 };
 
 struct OwnerCity final : RosterCollection {
@@ -136,6 +189,14 @@ struct OwnerCity final : RosterCollection {
 private:
     Object cached_;
 
+public:
+    // XP2 declaration 0x2340c10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430d20
+    // XP2 declaration 0x2430d50
+    void Destruct();
+    // XP2 declaration 0x2460600
+    static void Construct();
 };
 
 struct PlayerCapitalCity final : RosterCollection {
@@ -146,6 +207,14 @@ struct PlayerCapitalCity final : RosterCollection {
     void OnPlayerCapitalCityChanged(const City&);
     void OnCityDestroyed(const City&);
 
+public:
+    // XP2 declaration 0x2340f60
+    // XP2 declaration 0x2340fd0
+    void Destruct();
+    // XP2 declaration 0x2341000
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2461fb0
+    static void Construct();
 };
 
 struct PlayerUnits final : RosterCollection {
@@ -154,6 +223,14 @@ struct PlayerUnits final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x2341fc0
+    // XP2 declaration 0x2342030
+    void Destruct();
+    // XP2 declaration 0x2342060
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2464970
+    static void Construct();
 };
 
 struct AllCities final : RosterCollection {
@@ -162,6 +239,14 @@ struct AllCities final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x2398b60
+    // XP2 declaration 0x2398bd0
+    void Destruct();
+    // XP2 declaration 0x2398c00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2560a10
+    static void Construct();
 };
 
 struct AllDistricts final : RosterCollection {
@@ -170,6 +255,14 @@ struct AllDistricts final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x2398ea0
+    // XP2 declaration 0x2398f10
+    void Destruct();
+    // XP2 declaration 0x2398f40
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x25612e0
+    static void Construct();
 };
 
 struct CityDistricts final : RosterCollection {
@@ -178,6 +271,14 @@ struct CityDistricts final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x239b280
+    // XP2 declaration 0x239b2f0
+    void Destruct();
+    // XP2 declaration 0x239b320
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2566090
+    static void Construct();
 };
 
 struct CityTrainedUnits final : RosterCollection {
@@ -187,6 +288,14 @@ struct CityTrainedUnits final : RosterCollection {
     bool OnInitialize() override;
     bool IsStreamingCollection() const override;
 
+public:
+    // XP2 declaration 0x239b6f0
+    // XP2 declaration 0x239b750
+    void Destruct();
+    // XP2 declaration 0x239b780
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2566960
+    static void Construct();
 };
 
 struct PlayerBuiltCities final : RosterCollection {
@@ -199,6 +308,14 @@ struct PlayerBuiltCities final : RosterCollection {
 private:
     Id owner_ = -1;
 
+public:
+    // XP2 declaration 0x239e4d0
+    // XP2 declaration 0x239e530
+    void Destruct();
+    // XP2 declaration 0x239e560
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x256b930
+    static void Construct();
 };
 
 struct PlayerCities final : RosterCollection {
@@ -207,6 +324,14 @@ struct PlayerCities final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x239eaf0
+    // XP2 declaration 0x239eb60
+    void Destruct();
+    // XP2 declaration 0x239eb90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x256ccb0
+    static void Construct();
 };
 
 struct PlayerCityStateUnits final : RosterCollection {
@@ -215,6 +340,14 @@ struct PlayerCityStateUnits final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x239ee40
+    // XP2 declaration 0x239ef30
+    void Destruct();
+    // XP2 declaration 0x239ef60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x256d5a0
+    static void Construct();
 };
 
 struct PlayerDistricts final : RosterCollection {
@@ -223,6 +356,14 @@ struct PlayerDistricts final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x239f430
+    // XP2 declaration 0x239f4a0
+    void Destruct();
+    // XP2 declaration 0x239f4d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x256dee0
+    static void Construct();
 };
 
 struct PlayerGovernors final : RosterCollection {
@@ -231,6 +372,14 @@ struct PlayerGovernors final : RosterCollection {
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
+public:
+    // XP2 declaration 0x239f770
+    // XP2 declaration 0x239f7d0
+    void Destruct();
+    // XP2 declaration 0x239f800
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x256e7b0
+    static void Construct();
 };
 
 struct UnitNearestOwnerCity final : RosterCollection {
@@ -240,6 +389,14 @@ struct UnitNearestOwnerCity final : RosterCollection {
     bool OnInitialize() override;
     void OnCityBuiltOrDestroyed(const City&);
 
+public:
+    // XP2 declaration 0x23a0650
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23a0660
+    // XP2 declaration 0x23a06d0
+    void Destruct();
+    // XP2 declaration 0x2571660
+    static void Construct();
 };
 
 struct PlayerTrainedUnits final : RosterCollection {
@@ -249,6 +406,14 @@ struct PlayerTrainedUnits final : RosterCollection {
     bool OnInitialize() override;
     bool IsStreamingCollection() const override;
 
+public:
+    // XP2 declaration 0x239fa40
+    // XP2 declaration 0x239faa0
+    void Destruct();
+    // XP2 declaration 0x239fad0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x256f270
+    static void Construct();
 };
 
 } // namespace c6::modifiers::collections

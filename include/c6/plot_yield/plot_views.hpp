@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/plot_views/river_info.hpp"
 #include "c6/terrain/terrain.hpp"
 #include "c6/unit_pillage/unit_pillage.hpp"
@@ -132,6 +134,25 @@ private:
     [[nodiscard]] const plot_yield::Plot& tile() const;
     [[nodiscard]] const terrain::Edges& edges() const;
 
+public:
+    // XP2 declaration 0x2a4a020
+    GameCore::Map::Plot::Instance & Assign(const GameCore::Map::Plot::Instance &);
+    // XP2 declaration 0x2bc84a0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2bc8d20
+    // XP2 declaration 0x2bc8d50
+    void Destruct();
+    // XP2 declaration 0x2bcaa50
+    const GameCore::Map::Route::Instance GetRoute() const;
+    // XP2 declaration 0x2bcaa70
+    GameCore::Map::Route::Instance EditRoute();
+    // XP2 declaration 0x2bcaa90
+    int GetAdjacencyYield(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2cc9890
+    GameCore::Map::Plot::PlotID GetComponentID() const;
+    // XP2 declaration 0x2d66fb0
+    GameCore::EraTypes GetRouteEra() const;
 };
 
 } // namespace c6::plot_views

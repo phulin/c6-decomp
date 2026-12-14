@@ -548,3 +548,46 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x28882b0 Gold::IsBuildingFaithPurchaseEnabled
+// XP2 test 0x2888360 Gold::IsUnitFaithPurchaseEnabled
+// XP2 test 0x28887b0 Gold::GetPurchaseCostByHash
+// XP2 test 0x2888fc0 Gold::CanPlaceUnitByHash
+// XP2 test 0x28890c0 Gold::toString
+
+// XP2 test 0x2b99a40 Treasury::~Treasury
+
+// XP2 test 0x234cd20 AdjustGoldDispersal::GetTypeName
+// XP2 test 0x234cd30 AdjustGoldDispersal::GetTypeInfo
+// XP2 test 0x2431da0 AdjustGoldDispersal::~AdjustGoldDispersal
+// XP2 test 0x248d580 AdjustGoldDispersal::AdjustGoldDispersal
+
+// XP2 test 0x234dc20 AdjustMultiplyTreasury::GetTypeName
+// XP2 test 0x234dc30 AdjustMultiplyTreasury::GetTypeInfo
+// XP2 test 0x2431f20 AdjustMultiplyTreasury::~AdjustMultiplyTreasury
+// XP2 test 0x2491670 AdjustMultiplyTreasury::AdjustMultiplyTreasury
+
+// XP2 test 0x234ea80 AdjustPlayerGoldInterestPercent::GetTypeName
+// XP2 test 0x234ea90 AdjustPlayerGoldInterestPercent::GetTypeInfo
+// XP2 test 0x24320e0 AdjustPlayerGoldInterestPercent::~AdjustPlayerGoldInterestPercent
+// XP2 test 0x24961f0 AdjustPlayerGoldInterestPercent::AdjustPlayerGoldInterestPercent
+
+// XP2 test 0x23d3d40 AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeName
+// XP2 test 0x23d3d50 AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeInfo
+// XP2 test 0x2437ea0 AdjustPlayerLeviedUnitUpgradeDiscountPercent::~AdjustPlayerLeviedUnitUpgradeDiscountPercent
+// XP2 test 0x2600af0 AdjustPlayerLeviedUnitUpgradeDiscountPercent::AdjustPlayerLeviedUnitUpgradeDiscountPercent
+
+// XP2 test 0x2351e80 AdjustPlayerUnitUpgradeDiscountPercent::GetTypeName
+// XP2 test 0x2351e90 AdjustPlayerUnitUpgradeDiscountPercent::GetTypeInfo
+// XP2 test 0x24325d0 AdjustPlayerUnitUpgradeDiscountPercent::~AdjustPlayerUnitUpgradeDiscountPercent
+// XP2 test 0x24a2780 AdjustPlayerUnitUpgradeDiscountPercent::AdjustPlayerUnitUpgradeDiscountPercent
+
+// XP2 test 0x2359520 AdjustUnitMaintenanceDiscount::GetTypeName
+// XP2 test 0x2359530 AdjustUnitMaintenanceDiscount::GetTypeInfo
+// XP2 test 0x24332b0 AdjustUnitMaintenanceDiscount::~AdjustUnitMaintenanceDiscount
+// XP2 test 0x24c08c0 AdjustUnitMaintenanceDiscount::AdjustUnitMaintenanceDiscount
+
+// XP2 test 0x23a9e70 AdjustWMDMaintenanceModifier::GetTypeName
+// XP2 test 0x23a9e80 AdjustWMDMaintenanceModifier::GetTypeInfo
+// XP2 test 0x2436680 AdjustWMDMaintenanceModifier::~AdjustWMDMaintenanceModifier
+// XP2 test 0x25973b0 AdjustWMDMaintenanceModifier::AdjustWMDMaintenanceModifier

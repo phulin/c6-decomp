@@ -469,3 +469,5 @@ int main() {
     works();
     registration();
 }
+
+// XP2 test 0x2335090 ObjectPool::~ObjectPool

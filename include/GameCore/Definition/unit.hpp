@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -205,5 +207,207 @@ public:
     // Linux XP2 RVA 0x1fe5a70
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
+public:
+    // XP2 declaration 0x1fe4c90
+    const GameCore::Definition::PseudoYield * GetPseudoYieldReference() const;
+    // XP2 declaration 0x200dd30
+    uint32_t GetPurchaseYieldHash() const;
+    // XP2 declaration 0x2114a70
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2166960
+    const GameCore::Definition::UnitAiInfoReferenceCollection & GetAiInfoCollection() const;
+    // XP2 declaration 0x21d55e0
+    const GameCore::Definition::UnitUpgradeReferenceCollection & GetBaseUnitCollection() const;
+    // XP2 declaration 0x21d64f0
+    bool IsWMDCapable() const;
+    // XP2 declaration 0x221af40
+    void SetAdvisorType(const char * advisorType);
+    // XP2 declaration 0x221afb0
+    void SetCostProgressionModel(const char * costProgressionModel);
+    // XP2 declaration 0x221aff0
+    void SetDescription(const char * description);
+    // XP2 declaration 0x221b060
+    void SetDomain(const char * domain);
+    // XP2 declaration 0x221b0a0
+    void SetFlavor(const char * flavor);
+    // XP2 declaration 0x221b110
+    void SetFormationClass(const char * formationClass);
+    // XP2 declaration 0x221b150
+    void SetLeaderType(const char * leaderType);
+    // XP2 declaration 0x221b1c0
+    void SetMandatoryObsoleteCivic(const char * mandatoryObsoleteCivic);
+    // XP2 declaration 0x221b230
+    void SetMandatoryObsoleteTech(const char * mandatoryObsoleteTech);
+    // XP2 declaration 0x221b2a0
+    void SetName(const char * name);
+    // XP2 declaration 0x221b2c0
+    void SetObsoleteCivic(const char * obsoleteCivic);
+    // XP2 declaration 0x221b330
+    void SetObsoleteTech(const char * obsoleteTech);
+    // XP2 declaration 0x221b3a0
+    void SetPrereqCivic(const char * prereqCivic);
+    // XP2 declaration 0x221b410
+    void SetPrereqDistrict(const char * prereqDistrict);
+    // XP2 declaration 0x221b480
+    void SetPrereqTech(const char * prereqTech);
+    // XP2 declaration 0x221b4f0
+    void SetPromotionClass(const char * promotionClass);
+    // XP2 declaration 0x221b570
+    void SetPseudoYieldType(const char * pseudoYieldType);
+    // XP2 declaration 0x221b5e0
+    void SetPurchaseYield(const char * purchaseYield);
+    // XP2 declaration 0x221b660
+    void SetStrategicResource(const char * strategicResource);
+    // XP2 declaration 0x221b6d0
+    void SetTraitType(const char * traitType);
+    // XP2 declaration 0x221b740
+    void SetUnitType(const char * unitType);
+    // XP2 declaration 0x2273330
+    static void Construct();
+    // XP2 declaration 0x22736f0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2273700
+    void SetAirSlots(int32_t airSlots);
+    // XP2 declaration 0x2273710
+    void SetIsAllowBarbarians(bool allowBarbarians);
+    // XP2 declaration 0x2273730
+    void SetAntiAirCombat(int32_t antiAirCombat);
+    // XP2 declaration 0x2273740
+    void SetBaseMoves(int32_t baseMoves);
+    // XP2 declaration 0x2273750
+    void SetBaseSightRange(int32_t baseSightRange);
+    // XP2 declaration 0x2273760
+    void SetBombard(int32_t bombard);
+    // XP2 declaration 0x2273770
+    void SetBuildCharges(int32_t buildCharges);
+    // XP2 declaration 0x2273780
+    void SetIsCanCapture(bool canCapture);
+    // XP2 declaration 0x22737a0
+    void SetIsCanEarnExperience(bool canEarnExperience);
+    // XP2 declaration 0x22737c0
+    void SetIsCanRetreatWhenCaptured(bool canRetreatWhenCaptured);
+    // XP2 declaration 0x22737e0
+    void SetIsCanTargetAir(bool canTargetAir);
+    // XP2 declaration 0x2273800
+    void SetIsCanTrain(bool canTrain);
+    // XP2 declaration 0x2273820
+    void SetCombat(int32_t combat);
+    // XP2 declaration 0x2273830
+    void SetCost(int32_t cost);
+    // XP2 declaration 0x2273840
+    void SetCostProgressionParam1(int32_t costProgressionParam1);
+    // XP2 declaration 0x2273850
+    void SetDisasterCharges(int32_t disasterCharges);
+    // XP2 declaration 0x2273860
+    void SetIsEnabledByReligion(bool enabledByReligion);
+    // XP2 declaration 0x22738a0
+    void SetIsExtractsArtifacts(bool extractsArtifacts);
+    // XP2 declaration 0x22738c0
+    void SetIsFoundCity(bool foundCity);
+    // XP2 declaration 0x22738e0
+    void SetIsFoundReligion(bool foundReligion);
+    // XP2 declaration 0x2273900
+    void SetIsIgnoreMoves(bool ignoreMoves);
+    // XP2 declaration 0x2273920
+    void SetIsImmediatelyName(bool immediatelyName);
+    // XP2 declaration 0x2273940
+    void SetInitialLevel(int32_t initialLevel);
+    // XP2 declaration 0x2273970
+    void SetMaintenance(int32_t maintenance);
+    // XP2 declaration 0x2273980
+    void SetIsMakeTradeRoute(bool makeTradeRoute);
+    // XP2 declaration 0x22739a0
+    void SetIsMustPurchase(bool mustPurchase);
+    // XP2 declaration 0x22739c0
+    void SetNumRandomChoices(int32_t numRandomChoices);
+    // XP2 declaration 0x22739d0
+    void SetParkCharges(int32_t parkCharges);
+    // XP2 declaration 0x22739e0
+    // DWARF: void SetPopulationCost(const GameCore::Optional<int> & populationCost);
+    void SetPopulationCost(const ::xp2::Type<"GameCore::Optional<int>"> & populationCost);
+    // XP2 declaration 0x22739f0
+    // DWARF: void SetPrereqPopulation(const GameCore::Optional<int> & prereqPopulation);
+    void SetPrereqPopulation(const ::xp2::Type<"GameCore::Optional<int>"> & prereqPopulation);
+    // XP2 declaration 0x2273a00
+    void SetRange(int32_t range);
+    // XP2 declaration 0x2273a10
+    void SetRangedCombat(int32_t rangedCombat);
+    // XP2 declaration 0x2273a20
+    void SetReligionEvictPercent(int32_t religionEvictPercent);
+    // XP2 declaration 0x2273a30
+    void SetReligiousHealCharges(int32_t religiousHealCharges);
+    // XP2 declaration 0x2273a40
+    void SetReligiousStrength(int32_t religiousStrength);
+    // XP2 declaration 0x2273a50
+    void SetIsRequiresInquisition(bool requiresInquisition);
+    // XP2 declaration 0x2273a70
+    void SetSpreadCharges(int32_t spreadCharges);
+    // XP2 declaration 0x2273a80
+    void SetIsSpy(bool spy);
+    // XP2 declaration 0x2273aa0
+    void SetIsStackable(bool stackable);
+    // XP2 declaration 0x2273ac0
+    void SetIsTeamVisibility(bool teamVisibility);
+    // XP2 declaration 0x2273ae0
+    void SetIsTrackReligion(bool trackReligion);
+    // XP2 declaration 0x2273b00
+    void SetIsUseMaxMeleeTrainedStrength(bool useMaxMeleeTrainedStrength);
+    // XP2 declaration 0x2273b20
+    void SetIsWMDCapable(bool wMDCapable);
+    // XP2 declaration 0x2273b40
+    void SetIsZoneOfControl(bool zoneOfControl);
+    // XP2 declaration 0x22811d0
+    // XP2 declaration 0x2281360
+    void Destruct();
+    // XP2 declaration 0x230f6e0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231eca0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x2323b40
+    void SetAiInfoCollection(GameCore::Definition::UnitAiInfoReferenceCollection && aiInfoCollection);
+    // XP2 declaration 0x2323ec0
+    void SetBaseUnitCollection(GameCore::Definition::UnitUpgradeReferenceCollection && baseUnitCollection);
+    // XP2 declaration 0x2323f80
+    void SetBonusMinorStartingUnitCollection(GameCore::Definition::BonusMinorStartingUnitReferenceCollection && bonusMinorStartingUnitCollection);
+    // XP2 declaration 0x2324270
+    void SetCaptureCollection(GameCore::Definition::UnitCaptureReferenceCollection && captureCollection);
+    // XP2 declaration 0x2324330
+    void SetMajorStartingUnitCollection(GameCore::Definition::MajorStartingUnitReferenceCollection && majorStartingUnitCollection);
+    // XP2 declaration 0x2324360
+    void SetMandatoryObsoleteCivicReference(const GameCore::Definition::Civic * mandatoryObsoleteCivicReference);
+    // XP2 declaration 0x2324390
+    void SetMandatoryObsoleteTechReference(const GameCore::Definition::Technology * mandatoryObsoleteTechReference);
+    // XP2 declaration 0x23243c0
+    void SetObsoleteCivicReference(const GameCore::Definition::Civic * obsoleteCivicReference);
+    // XP2 declaration 0x23243f0
+    void SetObsoleteTechReference(const GameCore::Definition::Technology * obsoleteTechReference);
+    // XP2 declaration 0x2324420
+    void SetPrereqBuildingCollection(GameCore::Definition::BuildingReferenceCollection && prereqBuildingCollection);
+    // XP2 declaration 0x2324450
+    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
+    // XP2 declaration 0x2324480
+    void SetPrereqDistrictReference(const GameCore::Definition::District * prereqDistrictReference);
+    // XP2 declaration 0x23244b0
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x23244e0
+    void SetPromotionClassReference(const GameCore::Definition::UnitPromotionClass * promotionClassReference);
+    // XP2 declaration 0x2324510
+    void SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference);
+    // XP2 declaration 0x2324800
+    void SetReplacedByCollection(GameCore::Definition::UnitReplaceReferenceCollection && replacedByCollection);
+    // XP2 declaration 0x23248c0
+    void SetReplacesCollection(GameCore::Definition::UnitReplaceReferenceCollection && replacesCollection);
+    // XP2 declaration 0x23248f0
+    void SetStrategicResourceReference(const GameCore::Definition::Resource * strategicResourceReference);
+    // XP2 declaration 0x2324920
+    void SetTraitReference(const GameCore::Definition::Trait * traitReference);
+    // XP2 declaration 0x2324950
+    void SetUpgradeUnitCollection(GameCore::Definition::UnitUpgradeReferenceCollection && upgradeUnitCollection);
+    // XP2 declaration 0x2324980
+    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
+    // XP2 declaration 0x29c75d0
+    const char * GetTraitType() const;
+    // XP2 declaration 0x2d8ce50
+    bool IsImmediatelyName() const;
 };
 }

@@ -411,3 +411,10 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2c47a60 Manager::CanSeeDisplacedPlot
+
+// XP2 test 0x2c38670 PlotEntry::PlotEntry
+// XP2 test 0x2c45990 PlotEntry::toString
+
+// XP2 test 0x2c2cb60 SightModifiers::toString

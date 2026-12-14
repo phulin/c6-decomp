@@ -432,3 +432,29 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2dd2a70 Manager::Get
+// XP2 test 0x2dd2a90 Manager::Get
+// XP2 test 0x2dd2ad0 Manager::Edit
+// XP2 test 0x2dd2af0 Manager::Edit
+// XP2 test 0x2dd2b80 Manager::CreateComponent
+// XP2 test 0x2dd2fd0 Manager::Read
+// XP2 test 0x2dd35a0 Manager::Write
+// XP2 test 0x2dd54e0 Manager::SendNotification
+// XP2 test 0x2dd6060 Manager::GetVolcanoName
+// XP2 test 0x2dd61b0 Manager::GetVolcanoName
+// XP2 test 0x2dd91a0 Manager::GetParent
+// XP2 test 0x2dd9aa0 Manager::~Manager
+// XP2 test 0x2dd9b30 Manager::~Manager
+
+// XP2 test 0x2dd9810 NaturalWonderVolcano::~NaturalWonderVolcano
+// XP2 test 0x2dd9a60 NaturalWonderVolcano::~NaturalWonderVolcano
+// XP2 test 0x2dd99d0 NaturalWonderVolcano::toString
+// XP2 test 0x2dde7a0 NaturalWonderVolcano::operator=
+// XP2 test 0x2de22d0 NaturalWonderVolcano::operator=
+
+// XP2 test 0x2dd9430 Volcano::~Volcano
+// XP2 test 0x2dd9a20 Volcano::~Volcano
+// XP2 test 0x2dd9940 Volcano::toString
+// XP2 test 0x2ddd1c0 Volcano::operator=
+// XP2 test 0x2de2e00 Volcano::operator=

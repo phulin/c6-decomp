@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <array>
 #include <cstdint>
 #include <map>
@@ -35,6 +37,12 @@ struct DiplomaticModifierTracker {
     [[nodiscard]] bool IsActive() const;
     [[nodiscard]] const std::string& GetName() const;
 
+public:
+    // XP2 declaration 0x2ac9cd0
+    void Destruct();
+    // XP2 declaration 0x2adae60
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct DiplomacyBlackboard {
@@ -95,6 +103,20 @@ struct DiplomacyBlackboard {
     Slots<Int> kept_promises{}, kept_pledges{}, no_promises{}, no_pledges{};
     Slots<Int> first_impressions{}, one_sided_trade{};
 
+public:
+    // XP2 declaration 0x2ac9b00
+    void Destruct();
+    // XP2 declaration 0x2ac9de0
+    GameCore::Player::DiplomacyBlackboard & Assign(GameCore::Player::DiplomacyBlackboard &&);
+    // XP2 declaration 0x2ada980
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2adb910
+    void LogModifierActivation(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name, GameCore::FixedPoint value, GameCore::FixedPoint max, GameCore::FixedPoint accumulateAmount, int accumulateTurns, int cooldownTurns, GameCore::FixedPoint reduction);
+    // XP2 declaration 0x2adbb90
+    void LogModifierDeactivation(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name);
+    // XP2 declaration 0x2adbe10
+    void LogModifierUpdate(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name, GameCore::FixedPoint newValue);
 };
 
 } // namespace c6::diplomacy

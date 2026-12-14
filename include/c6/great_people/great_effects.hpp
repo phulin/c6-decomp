@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/great_people/great_people.hpp"
 
 namespace c6::initialization { struct StartingUnit; }
@@ -14,6 +16,15 @@ struct AdjustPlayerYieldModifierPerEarnedGreatPerson {
     bool Apply(GreatPeoplePoints&) const;
     bool Remove(GreatPeoplePoints&) const;
 
+public:
+    // XP2 declaration 0x2352af0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2352b00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432740
+    void Destruct();
+    // XP2 declaration 0x24a60d0
+    static void Construct();
 };
 
 struct AdjustGreatPersonPatronageDiscountPercent {
@@ -22,6 +33,15 @@ struct AdjustGreatPersonPatronageDiscountPercent {
     bool Apply(GreatPeoplePoints&) const;
     bool Remove(GreatPeoplePoints&) const;
 
+public:
+    // XP2 declaration 0x234d0a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234d0b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431e00
+    void Destruct();
+    // XP2 declaration 0x248e5a0
+    static void Construct();
 };
 
 struct AdjustGreatPersonPointPercent {
@@ -30,6 +50,15 @@ struct AdjustGreatPersonPointPercent {
     bool Apply(GreatPeoplePoints&) const;
     bool Remove(GreatPeoplePoints&) const;
 
+public:
+    // XP2 declaration 0x234d1c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234d1d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431e20
+    void Destruct();
+    // XP2 declaration 0x248eb00
+    static void Construct();
 };
 
 struct AdjustGreatPersonPoints {
@@ -39,6 +68,15 @@ struct AdjustGreatPersonPoints {
     bool Apply(GreatPeoplePoints&) const;
     bool Remove(GreatPeoplePoints&) const;
 
+public:
+    // XP2 declaration 0x234d2e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234d2f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431e40
+    void Destruct();
+    // XP2 declaration 0x248f090
+    static void Construct();
 };
 
 struct AdjustGreatPersonPointsRefundPercent {
@@ -47,6 +85,15 @@ struct AdjustGreatPersonPointsRefundPercent {
     bool Apply(GreatPeoplePoints&) const;
     bool Remove(GreatPeoplePoints&) const;
 
+public:
+    // XP2 declaration 0x234d460
+    static const char * GetTypeName();
+    // XP2 declaration 0x234d470
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431e60
+    void Destruct();
+    // XP2 declaration 0x248f600
+    static void Construct();
 };
 
 struct AdjustPlayerFreeGreatPersonPoints {
@@ -55,6 +102,15 @@ struct AdjustPlayerFreeGreatPersonPoints {
     bool Apply(GreatPeoplePoints&) const;
     bool Remove(GreatPeoplePoints&) const;
 
+public:
+    // XP2 declaration 0x234e770
+    static const char * GetTypeName();
+    // XP2 declaration 0x234e780
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432080
+    void Destruct();
+    // XP2 declaration 0x24951a0
+    static void Construct();
 };
 
 struct AdjustNoGreatPersonPoints {
@@ -63,6 +119,15 @@ struct AdjustNoGreatPersonPoints {
     bool Apply(GreatPeoplePoints&) const;
     bool Remove(GreatPeoplePoints&) const;
 
+public:
+    // XP2 declaration 0x23d2290
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d22a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437bc0
+    void Destruct();
+    // XP2 declaration 0x25f9410
+    static void Construct();
 };
 
 struct AdjustGreatPersonGuarantee {
@@ -72,6 +137,15 @@ struct AdjustGreatPersonGuarantee {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x234cf70
+    static const char * GetTypeName();
+    // XP2 declaration 0x234cf80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431de0
+    void Destruct();
+    // XP2 declaration 0x248e040
+    static void Construct();
 };
 
 struct GrantFreeGreatPersonClassInCity {
@@ -81,6 +155,15 @@ struct GrantFreeGreatPersonClassInCity {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236ab40
+    static const char * GetTypeName();
+    // XP2 declaration 0x236ab50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24344d0
+    void Destruct();
+    // XP2 declaration 0x24e6030
+    static void Construct();
 };
 
 struct AdjustCityGreatPersonPointsModifier {
@@ -89,6 +172,15 @@ struct AdjustCityGreatPersonPointsModifier {
     bool Apply(CityView&) const;
     bool Remove(CityView&) const;
 
+public:
+    // XP2 declaration 0x23a2e30
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a2e40
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435ab0
+    void Destruct();
+    // XP2 declaration 0x2579cf0
+    static void Construct();
 };
 
 struct AdjustCityHappinessGreatPerson {
@@ -98,6 +190,15 @@ struct AdjustCityHappinessGreatPerson {
     bool Apply(CityYields&) const;
     bool Remove(CityYields&) const;
 
+public:
+    // XP2 declaration 0x2346cd0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2346ce0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24312e0
+    void Destruct();
+    // XP2 declaration 0x2473d10
+    static void Construct();
 };
 
 struct AdjustDistrictGreatPersonPoints {
@@ -108,6 +209,15 @@ struct AdjustDistrictGreatPersonPoints {
     bool Apply(District&) const;
     bool Remove(District&) const;
 
+public:
+    // XP2 declaration 0x23a4a10
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a4a20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435de0
+    void Destruct();
+    // XP2 declaration 0x2581ed0
+    static void Construct();
 };
 
 struct AdjustUnitGreatPersonCharges {
@@ -116,6 +226,15 @@ struct AdjustUnitGreatPersonCharges {
     bool Apply(const GreatGrants&, initialization::StartingUnit&) const;
     bool Remove(const GreatGrants&, initialization::StartingUnit&) const;
 
+public:
+    // XP2 declaration 0x2357f80
+    static const char * GetTypeName();
+    // XP2 declaration 0x2357f90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24330c0
+    void Destruct();
+    // XP2 declaration 0x24bbd70
+    static void Construct();
 };
 
 struct AdjustUnitGreatPeoplePointsPerKill {
@@ -124,6 +243,15 @@ struct AdjustUnitGreatPeoplePointsPerKill {
     bool Apply(ranged_operations::Actor*) const;
     bool Remove(ranged_operations::Actor*) const;
 
+public:
+    // XP2 declaration 0x2357cf0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2357d00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433080
+    void Destruct();
+    // XP2 declaration 0x24bb2b0
+    static void Construct();
 };
 
 struct AdjustUnitGreatPeoplePointsPerKillStrength {
@@ -132,6 +260,15 @@ struct AdjustUnitGreatPeoplePointsPerKillStrength {
     bool Apply(ranged_operations::Actor*) const;
     bool Remove(ranged_operations::Actor*) const;
 
+public:
+    // XP2 declaration 0x2357e60
+    static const char * GetTypeName();
+    // XP2 declaration 0x2357e70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24330a0
+    void Destruct();
+    // XP2 declaration 0x24bb810
+    static void Construct();
 };
 
 } // namespace c6::great_people

@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustDuplicateInfluenceTokenWhenTradeRouteTo.hpp"
-
-// XP2 test 0x234b400 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeName
-// XP2 test 0x234b410 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeInfo
-// XP2 test 0x2431aa0 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::~AdjustDuplicateInfluenceTokenWhenTradeRouteTo
-// XP2 test 0x2486f10 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::AdjustDuplicateInfluenceTokenWhenTradeRouteTo

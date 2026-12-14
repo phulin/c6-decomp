@@ -1740,3 +1740,1328 @@ void growth_command(std::istream& input, std::ostream& output) {
 }
 
 }  // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x286fd20
+::xp2::Type<"AutoVariableString"> CityCitizens::toString() const {
+    /* XP2 assembly
+    0x286fd20: push   r14
+    0x286fd22: push   rbx
+    0x286fd23: push   rax
+    0x286fd24: mov    r14,rsi
+    0x286fd27: mov    rbx,rdi
+    0x286fd2a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x286fd2f: mov    esi,0x40
+    0x286fd34: mov    rdi,rbx
+    0x286fd37: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x286fd3c: mov    edx,DWORD PTR [r14+0x68]
+    0x286fd40: mov    ecx,DWORD PTR [r14+0x6c]
+    0x286fd44: lea    rsi,[rip+0x6b176b]        # 2f214b6 <typeinfo name for GameCore::City::Citizens::TryAssignAllWorkers(bool)::$_0+0x36>
+    0x286fd4b: xor    eax,eax
+    0x286fd4d: mov    rdi,rbx
+    0x286fd50: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x286fd55: lea    rsi,[rip+0x6b1795]        # 2f214f1 <typeinfo name for GameCore::City::Citizens::TryAssignAllWorkers(bool)::$_0+0x71>
+    0x286fd5c: mov    rdi,rbx
+    0x286fd5f: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x286fd64: lea    rsi,[r14+0x8]
+    0x286fd68: mov    rdi,rbx
+    0x286fd6b: call   1e26ee0 <AutoVariableString& operator<< <int, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x286fd70: lea    rsi,[rip+0x6b178d]        # 2f21504 <typeinfo name for GameCore::City::Citizens::TryAssignAllWorkers(bool)::$_0+0x84>
+    0x286fd77: mov    rdi,rbx
+    0x286fd7a: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x286fd7f: add    r14,0x20
+    0x286fd83: mov    rdi,rbx
+    0x286fd86: mov    rsi,r14
+    0x286fd89: call   1e26ee0 <AutoVariableString& operator<< <int, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x286fd8e: mov    rax,rbx
+    0x286fd91: add    rsp,0x8
+    0x286fd95: pop    rbx
+    0x286fd96: pop    r14
+    0x286fd98: ret
+    0x286fd99: mov    r14,rax
+    0x286fd9c: mov    rdi,rbx
+    0x286fd9f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x286fda4: mov    rdi,r14
+    0x286fda7: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x286fd20);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x288c220
+void CityGrowth::RestoreVisualState() {
+    /* XP2 assembly
+    0x288c220: jmp    1ebcf60 <GameCore::City::Growth::BroadcastPopulationChange()@plt>
+    */
+    ::xp2::unimplemented(0x288c220);
+}
+
+// XP2 pending 0x288c230
+::xp2::Type<"AutoVariableString"> CityGrowth::toString() const {
+    /* XP2 assembly
+    0x288c230: push   rbp
+    0x288c231: push   r14
+    0x288c233: push   rbx
+    0x288c234: sub    rsp,0x10
+    0x288c238: mov    rbx,rsi
+    0x288c23b: mov    r14,rdi
+    0x288c23e: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x288c243: mov    esi,0x40
+    0x288c248: mov    rdi,r14
+    0x288c24b: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x288c250: mov    rdi,rbx
+    0x288c253: sub    rdi,0xffffffffffffff80
+    0x288c257: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x288c25c: mov    ebp,eax
+    0x288c25e: mov    rdi,rsp
+    0x288c261: mov    esi,0x64
+    0x288c266: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x288c26b: lea    rsi,[rbx+0x84]
+    0x288c272: lea    rdi,[rsp+0x8]
+    0x288c277: mov    rdx,rsp
+    0x288c27a: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
+    0x288c27f: lea    rdi,[rsp+0x8]
+    0x288c284: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x288c289: mov    ecx,eax
+    0x288c28b: lea    rsi,[rip+0x696754]        # 2f229e6 <typeinfo name for GameCore::City::Growth::GetAmenitiesFromLuxuries() const::$_0+0x1b6>
+    0x288c292: xor    eax,eax
+    0x288c294: mov    rdi,r14
+    0x288c297: mov    edx,ebp
+    0x288c299: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x288c29e: lea    rsi,[rip+0x696767]        # 2f22a0c <typeinfo name for GameCore::City::Growth::GetAmenitiesFromLuxuries() const::$_0+0x1dc>
+    0x288c2a5: mov    rdi,r14
+    0x288c2a8: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x288c2ad: add    rbx,0x8
+    0x288c2b1: mov    rdi,r14
+    0x288c2b4: mov    rsi,rbx
+    0x288c2b7: call   1eb2630 <AutoVariableString& operator<< <GameCore::City::FeatureAppealModifier, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::City::FeatureAppealModifier, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x288c2bc: mov    rax,r14
+    0x288c2bf: add    rsp,0x10
+    0x288c2c3: pop    rbx
+    0x288c2c4: pop    r14
+    0x288c2c6: pop    rbp
+    0x288c2c7: ret
+    0x288c2c8: jmp    288c2ca
+    0x288c2ca: mov    rbx,rax
+    0x288c2cd: mov    rdi,r14
+    0x288c2d0: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x288c2d5: mov    rdi,rbx
+    0x288c2d8: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x288c230);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x20a12b0
+const GameCore::Definition::Building * GrowthBuilding::GetBuildingReference() const {
+    /* XP2 assembly
+    0x20a12b0: mov    rax,QWORD PTR [rdi+0x50]
+    0x20a12b4: ret
+    */
+    ::xp2::unimplemented(0x20a12b0);
+}
+
+// XP2 pending 0x21ee370
+void GrowthBuilding::SetBuildingType(const char * buildingType) {
+    /* XP2 assembly
+    0x21ee370: push   r14
+    0x21ee372: push   rbx
+    0x21ee373: push   rax
+    0x21ee374: mov    rbx,rsi
+    0x21ee377: mov    r14,rdi
+    0x21ee37a: lea    rdi,[r14+0x30]
+    0x21ee37e: test   rbx,rbx
+    0x21ee381: je     21ee395
+    0x21ee383: mov    rsi,rbx
+    0x21ee386: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x21ee38b: mov    rdi,rbx
+    0x21ee38e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x21ee393: jmp    21ee39c
+    0x21ee395: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    0x21ee39a: xor    eax,eax
+    0x21ee39c: mov    DWORD PTR [r14+0x18],eax
+    0x21ee3a0: add    rsp,0x8
+    0x21ee3a4: pop    rbx
+    0x21ee3a5: pop    r14
+    0x21ee3a7: ret
+    */
+    ::xp2::unimplemented(0x21ee370);
+}
+
+// XP2 pending 0x21ee3b0
+void GrowthBuilding::SetResourceTypeConvertedToPower(const char * resourceTypeConvertedToPower) {
+    /* XP2 assembly
+    0x21ee3b0: push   r14
+    0x21ee3b2: push   rbx
+    0x21ee3b3: push   rax
+    0x21ee3b4: mov    rbx,rdi
+    0x21ee3b7: test   rsi,rsi
+    0x21ee3ba: je     21ee3e6
+    0x21ee3bc: mov    r14,rsp
+    0x21ee3bf: mov    rdi,r14
+    0x21ee3c2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x21ee3c7: add    rbx,0x38
+    0x21ee3cb: mov    rdi,rbx
+    0x21ee3ce: mov    rsi,r14
+    0x21ee3d1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x21ee3d6: mov    rdi,rsp
+    0x21ee3d9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x21ee3de: add    rsp,0x8
+    0x21ee3e2: pop    rbx
+    0x21ee3e3: pop    r14
+    0x21ee3e5: ret
+    0x21ee3e6: add    rbx,0x38
+    0x21ee3ea: mov    rdi,rbx
+    0x21ee3ed: add    rsp,0x8
+    0x21ee3f1: pop    rbx
+    0x21ee3f2: pop    r14
+    0x21ee3f4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x21ee3f9: mov    rbx,rax
+    0x21ee3fc: mov    rdi,rsp
+    0x21ee3ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x21ee404: mov    rdi,rbx
+    0x21ee407: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x21ee3b0);
+}
+
+// XP2 pending 0x2227980
+void GrowthBuilding::Construct() {
+    /* XP2 assembly
+    0x2227980: push   r15
+    0x2227982: push   r14
+    0x2227984: push   rbx
+    0x2227985: mov    rbx,rdi
+    0x2227988: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
+    0x222798d: mov    rax,QWORD PTR [rip+0x18f12bc]        # 3b18c50 <vtable for GameCore::Definition::Building_XP2+0xf4ea8>
+    0x2227994: add    rax,0x10
+    0x2227998: mov    QWORD PTR [rbx],rax
+    0x222799b: lea    r14,[rbx+0x30]
+    0x222799f: mov    rdi,r14
+    0x22279a2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x22279a7: lea    rdi,[rbx+0x38]
+    0x22279ab: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x22279b0: pop    rbx
+    0x22279b1: pop    r14
+    0x22279b3: pop    r15
+    0x22279b5: ret
+    0x22279b6: mov    r15,rax
+    0x22279b9: mov    rdi,r14
+    0x22279bc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x22279c1: jmp    22279c6
+    0x22279c3: mov    r15,rax
+    0x22279c6: mov    rdi,rbx
+    0x22279c9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    0x22279ce: mov    rdi,r15
+    0x22279d1: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2227980);
+}
+
+// XP2 pending 0x22279e0
+void GrowthBuilding::SetDatabaseRowId(int32_t rowId) {
+    /* XP2 assembly
+    0x22279e0: mov    DWORD PTR [rdi+0x10],esi
+    0x22279e3: ret
+    */
+    ::xp2::unimplemented(0x22279e0);
+}
+
+// XP2 pending 0x22279f0
+void GrowthBuilding::SetIsBlocksCoastalFlooding(bool blocksCoastalFlooding) {
+    /* XP2 assembly
+    0x22279f0: mov    al,BYTE PTR [rdi+0x48]
+    0x22279f3: and    al,0xfe
+    0x22279f5: or     al,sil
+    0x22279f8: mov    BYTE PTR [rdi+0x48],al
+    0x22279fb: ret
+    */
+    ::xp2::unimplemented(0x22279f0);
+}
+
+// XP2 pending 0x2227a00
+void GrowthBuilding::SetIsBridge(bool bridge) {
+    /* XP2 assembly
+    0x2227a00: mov    al,BYTE PTR [rdi+0x48]
+    0x2227a03: add    sil,sil
+    0x2227a06: and    al,0xfd
+    0x2227a08: or     al,sil
+    0x2227a0b: mov    BYTE PTR [rdi+0x48],al
+    0x2227a0e: ret
+    */
+    ::xp2::unimplemented(0x2227a00);
+}
+
+// XP2 pending 0x2227a10
+void GrowthBuilding::SetIsCanalWonder(bool canalWonder) {
+    /* XP2 assembly
+    0x2227a10: mov    al,BYTE PTR [rdi+0x48]
+    0x2227a13: shl    sil,0x2
+    0x2227a17: and    al,0xfb
+    0x2227a19: or     al,sil
+    0x2227a1c: mov    BYTE PTR [rdi+0x48],al
+    0x2227a1f: ret
+    */
+    ::xp2::unimplemented(0x2227a10);
+}
+
+// XP2 pending 0x2227a20
+void GrowthBuilding::SetCostMultiplierPerSeaLevel(int32_t costMultiplierPerSeaLevel) {
+    /* XP2 assembly
+    0x2227a20: mov    DWORD PTR [rdi+0x1c],esi
+    0x2227a23: ret
+    */
+    ::xp2::unimplemented(0x2227a20);
+}
+
+// XP2 pending 0x2227a30
+void GrowthBuilding::SetCostMultiplierPerTile(int32_t costMultiplierPerTile) {
+    /* XP2 assembly
+    0x2227a30: mov    DWORD PTR [rdi+0x20],esi
+    0x2227a33: ret
+    */
+    ::xp2::unimplemented(0x2227a30);
+}
+
+// XP2 pending 0x2227a40
+void GrowthBuilding::SetEntertainmentBonusWithPower(int32_t entertainmentBonusWithPower) {
+    /* XP2 assembly
+    0x2227a40: mov    DWORD PTR [rdi+0x24],esi
+    0x2227a43: ret
+    */
+    ::xp2::unimplemented(0x2227a40);
+}
+
+// XP2 pending 0x2227a50
+void GrowthBuilding::SetIsNuclearReactor(bool nuclearReactor) {
+    /* XP2 assembly
+    0x2227a50: mov    al,BYTE PTR [rdi+0x48]
+    0x2227a53: shl    sil,0x3
+    0x2227a57: and    al,0xf7
+    0x2227a59: or     al,sil
+    0x2227a5c: mov    BYTE PTR [rdi+0x48],al
+    0x2227a5f: ret
+    */
+    ::xp2::unimplemented(0x2227a50);
+}
+
+// XP2 pending 0x2227a60
+void GrowthBuilding::SetIsPillage(bool pillage) {
+    /* XP2 assembly
+    0x2227a60: mov    al,BYTE PTR [rdi+0x48]
+    0x2227a63: shl    sil,0x4
+    0x2227a67: and    al,0xef
+    0x2227a69: or     al,sil
+    0x2227a6c: mov    BYTE PTR [rdi+0x48],al
+    0x2227a6f: ret
+    */
+    ::xp2::unimplemented(0x2227a60);
+}
+
+// XP2 pending 0x2227a70
+void GrowthBuilding::SetIsPreventsDrought(bool preventsDrought) {
+    /* XP2 assembly
+    0x2227a70: mov    al,BYTE PTR [rdi+0x48]
+    0x2227a73: shl    sil,0x5
+    0x2227a77: and    al,0xdf
+    0x2227a79: or     al,sil
+    0x2227a7c: mov    BYTE PTR [rdi+0x48],al
+    0x2227a7f: ret
+    */
+    ::xp2::unimplemented(0x2227a70);
+}
+
+// XP2 pending 0x2227a80
+void GrowthBuilding::SetIsPreventsFloods(bool preventsFloods) {
+    /* XP2 assembly
+    0x2227a80: mov    al,BYTE PTR [rdi+0x48]
+    0x2227a83: shl    sil,0x6
+    0x2227a87: and    al,0xbf
+    0x2227a89: or     al,sil
+    0x2227a8c: mov    BYTE PTR [rdi+0x48],al
+    0x2227a8f: ret
+    */
+    ::xp2::unimplemented(0x2227a80);
+}
+
+// XP2 pending 0x2227a90
+void GrowthBuilding::SetRequiredPower(int32_t requiredPower) {
+    /* XP2 assembly
+    0x2227a90: mov    DWORD PTR [rdi+0x28],esi
+    0x2227a93: ret
+    */
+    ::xp2::unimplemented(0x2227a90);
+}
+
+// XP2 pending 0x22796d0
+// XP2 pending 0x2279700
+void GrowthBuilding::Destruct() {
+    /* XP2 assembly
+    0x22796d0: push   rbx
+    0x22796d1: mov    rbx,rdi
+    0x22796d4: mov    rax,QWORD PTR [rip+0x189f575]        # 3b18c50 <vtable for GameCore::Definition::Building_XP2+0xf4ea8>
+    0x22796db: add    rax,0x10
+    0x22796df: mov    QWORD PTR [rbx],rax
+    0x22796e2: lea    rdi,[rbx+0x38]
+    0x22796e6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x22796eb: lea    rdi,[rbx+0x30]
+    0x22796ef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x22796f4: mov    rdi,rbx
+    0x22796f7: pop    rbx
+    0x22796f8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    */
+    /* XP2 assembly
+    0x2279700: push   rbx
+    0x2279701: mov    rbx,rdi
+    0x2279704: call   1ef9920 <GameCore::Definition::Building_XP2::~Building_XP2()@plt>
+    0x2279709: mov    rdi,rbx
+    0x227970c: pop    rbx
+    0x227970d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x22796d0);
+}
+
+// XP2 pending 0x2287b70
+int32_t GrowthBuilding::GetDatabaseRowId() const {
+    /* XP2 assembly
+    0x2287b70: mov    eax,DWORD PTR [rdi+0x10]
+    0x2287b73: ret
+    */
+    ::xp2::unimplemented(0x2287b70);
+}
+
+// XP2 pending 0x2287b90
+void GrowthBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
+    /* XP2 assembly
+    0x2287b90: mov    QWORD PTR [rdi+0x50],rsi
+    0x2287b94: ret
+    */
+    ::xp2::unimplemented(0x2287b90);
+}
+
+// XP2 pending 0x2287bc0
+void GrowthBuilding::SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference) {
+    /* XP2 assembly
+    0x2287bc0: mov    QWORD PTR [rdi+0x58],rsi
+    0x2287bc4: ret
+    */
+    ::xp2::unimplemented(0x2287bc0);
+}
+
+// XP2 pending 0x22b2920
+void GrowthBuilding::SetCollectionIndex(uint32_t index) {
+    /* XP2 assembly
+    0x22b2920: mov    DWORD PTR [rdi+0x14],esi
+    0x22b2923: ret
+    */
+    ::xp2::unimplemented(0x22b2920);
+}
+
+// XP2 pending 0x231b080
+void GrowthBuilding::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    /* XP2 assembly
+    0x231b080: push   r14
+    0x231b082: push   rbx
+    0x231b083: push   rax
+    0x231b084: mov    r14,rsi
+    0x231b087: mov    rbx,rdi
+    0x231b08a: call   1f05c30 <GameCore::Definition::Building_XP2::GetTypeName() const@plt>
+    0x231b08f: mov    rdi,rbx
+    0x231b092: mov    rsi,r14
+    0x231b095: mov    rdx,rax
+    0x231b098: add    rsp,0x8
+    0x231b09c: pop    rbx
+    0x231b09d: pop    r14
+    0x231b09f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
+    */
+    ::xp2::unimplemented(0x231b080);
+}
+
+// XP2 pending 0x231b0b0
+const char * GrowthBuilding::GetTypeName() const {
+    /* XP2 assembly
+    0x231b0b0: add    rdi,0x30
+    0x231b0b4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    */
+    ::xp2::unimplemented(0x231b0b0);
+}
+
+} // namespace c6
+
+namespace c6 {
+
+// XP2 pending 0x20a0fa0
+bool ProjectAmenities::IsWMD() const {
+    /* XP2 assembly
+    0x20a0fa0: mov    al,BYTE PTR [rdi+0xe8]
+    0x20a0fa6: and    al,0x8
+    0x20a0fa8: shr    al,0x3
+    0x20a0fab: ret
+    */
+    ::xp2::unimplemented(0x20a0fa0);
+}
+
+// XP2 pending 0x210e3b0
+int32_t ProjectAmenities::GetDatabaseRowId() const {
+    /* XP2 assembly
+    0x210e3b0: mov    eax,DWORD PTR [rdi+0x10]
+    0x210e3b3: ret
+    */
+    ::xp2::unimplemented(0x210e3b0);
+}
+
+// XP2 pending 0x21d5fd0
+const GameCore::Definition::ProjectPrereqReferenceCollection & ProjectAmenities::GetAntecedantProjectCollectionReference() const {
+    /* XP2 assembly
+    0x21d5fd0: lea    rax,[rdi+0xf0]
+    0x21d5fd7: ret
+    */
+    ::xp2::unimplemented(0x21d5fd0);
+}
+
+// XP2 pending 0x2205d80
+void ProjectAmenities::SetAdvisorType(const char * advisorType) {
+    /* XP2 assembly
+    0x2205d80: push   r14
+    0x2205d82: push   rbx
+    0x2205d83: push   rax
+    0x2205d84: mov    rbx,rdi
+    0x2205d87: test   rsi,rsi
+    0x2205d8a: je     2205db6
+    0x2205d8c: mov    r14,rsp
+    0x2205d8f: mov    rdi,r14
+    0x2205d92: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2205d97: add    rbx,0x58
+    0x2205d9b: mov    rdi,rbx
+    0x2205d9e: mov    rsi,r14
+    0x2205da1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2205da6: mov    rdi,rsp
+    0x2205da9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205dae: add    rsp,0x8
+    0x2205db2: pop    rbx
+    0x2205db3: pop    r14
+    0x2205db5: ret
+    0x2205db6: add    rbx,0x58
+    0x2205dba: mov    rdi,rbx
+    0x2205dbd: add    rsp,0x8
+    0x2205dc1: pop    rbx
+    0x2205dc2: pop    r14
+    0x2205dc4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x2205dc9: mov    rbx,rax
+    0x2205dcc: mov    rdi,rsp
+    0x2205dcf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205dd4: mov    rdi,rbx
+    0x2205dd7: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2205d80);
+}
+
+// XP2 pending 0x2205de0
+void ProjectAmenities::SetCostProgressionModel(const char * costProgressionModel) {
+    /* XP2 assembly
+    0x2205de0: push   r14
+    0x2205de2: push   rbx
+    0x2205de3: push   rax
+    0x2205de4: mov    rbx,rsi
+    0x2205de7: mov    r14,rdi
+    0x2205dea: lea    rdi,[r14+0x38]
+    0x2205dee: test   rbx,rbx
+    0x2205df1: je     2205e05
+    0x2205df3: mov    rsi,rbx
+    0x2205df6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2205dfb: mov    rdi,rbx
+    0x2205dfe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x2205e03: jmp    2205e0c
+    0x2205e05: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    0x2205e0a: xor    eax,eax
+    0x2205e0c: mov    DWORD PTR [r14+0x18],eax
+    0x2205e10: add    rsp,0x8
+    0x2205e14: pop    rbx
+    0x2205e15: pop    r14
+    0x2205e17: ret
+    */
+    ::xp2::unimplemented(0x2205de0);
+}
+
+// XP2 pending 0x2205e20
+void ProjectAmenities::SetDescription(const char * description) {
+    /* XP2 assembly
+    0x2205e20: push   r14
+    0x2205e22: push   rbx
+    0x2205e23: push   rax
+    0x2205e24: mov    rbx,rdi
+    0x2205e27: test   rsi,rsi
+    0x2205e2a: je     2205e56
+    0x2205e2c: mov    r14,rsp
+    0x2205e2f: mov    rdi,r14
+    0x2205e32: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2205e37: add    rbx,0x68
+    0x2205e3b: mov    rdi,rbx
+    0x2205e3e: mov    rsi,r14
+    0x2205e41: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2205e46: mov    rdi,rsp
+    0x2205e49: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205e4e: add    rsp,0x8
+    0x2205e52: pop    rbx
+    0x2205e53: pop    r14
+    0x2205e55: ret
+    0x2205e56: add    rbx,0x68
+    0x2205e5a: mov    rdi,rbx
+    0x2205e5d: add    rsp,0x8
+    0x2205e61: pop    rbx
+    0x2205e62: pop    r14
+    0x2205e64: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x2205e69: mov    rbx,rax
+    0x2205e6c: mov    rdi,rsp
+    0x2205e6f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205e74: mov    rdi,rbx
+    0x2205e77: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2205e20);
+}
+
+// XP2 pending 0x2205e80
+void ProjectAmenities::SetName(const char * name) {
+    /* XP2 assembly
+    0x2205e80: add    rdi,0x40
+    0x2205e84: test   rsi,rsi
+    0x2205e87: je     2205e8e
+    0x2205e89: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2205e8e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    */
+    ::xp2::unimplemented(0x2205e80);
+}
+
+// XP2 pending 0x2205ea0
+void ProjectAmenities::SetPopupText(const char * popupText) {
+    /* XP2 assembly
+    0x2205ea0: push   r14
+    0x2205ea2: push   rbx
+    0x2205ea3: push   rax
+    0x2205ea4: mov    rbx,rdi
+    0x2205ea7: test   rsi,rsi
+    0x2205eaa: je     2205ed6
+    0x2205eac: mov    r14,rsp
+    0x2205eaf: mov    rdi,r14
+    0x2205eb2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2205eb7: add    rbx,0x78
+    0x2205ebb: mov    rdi,rbx
+    0x2205ebe: mov    rsi,r14
+    0x2205ec1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2205ec6: mov    rdi,rsp
+    0x2205ec9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205ece: add    rsp,0x8
+    0x2205ed2: pop    rbx
+    0x2205ed3: pop    r14
+    0x2205ed5: ret
+    0x2205ed6: add    rbx,0x78
+    0x2205eda: mov    rdi,rbx
+    0x2205edd: add    rsp,0x8
+    0x2205ee1: pop    rbx
+    0x2205ee2: pop    r14
+    0x2205ee4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x2205ee9: mov    rbx,rax
+    0x2205eec: mov    rdi,rsp
+    0x2205eef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205ef4: mov    rdi,rbx
+    0x2205ef7: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2205ea0);
+}
+
+// XP2 pending 0x2205f00
+void ProjectAmenities::SetPrereqCivic(const char * prereqCivic) {
+    /* XP2 assembly
+    0x2205f00: push   r14
+    0x2205f02: push   rbx
+    0x2205f03: push   rax
+    0x2205f04: mov    rbx,rdi
+    0x2205f07: test   rsi,rsi
+    0x2205f0a: je     2205f39
+    0x2205f0c: mov    r14,rsp
+    0x2205f0f: mov    rdi,r14
+    0x2205f12: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2205f17: add    rbx,0x88
+    0x2205f1e: mov    rdi,rbx
+    0x2205f21: mov    rsi,r14
+    0x2205f24: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2205f29: mov    rdi,rsp
+    0x2205f2c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205f31: add    rsp,0x8
+    0x2205f35: pop    rbx
+    0x2205f36: pop    r14
+    0x2205f38: ret
+    0x2205f39: add    rbx,0x88
+    0x2205f40: mov    rdi,rbx
+    0x2205f43: add    rsp,0x8
+    0x2205f47: pop    rbx
+    0x2205f48: pop    r14
+    0x2205f4a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x2205f4f: mov    rbx,rax
+    0x2205f52: mov    rdi,rsp
+    0x2205f55: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205f5a: mov    rdi,rbx
+    0x2205f5d: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2205f00);
+}
+
+// XP2 pending 0x2205f70
+void ProjectAmenities::SetPrereqDistrict(const char * prereqDistrict) {
+    /* XP2 assembly
+    0x2205f70: push   r14
+    0x2205f72: push   rbx
+    0x2205f73: push   rax
+    0x2205f74: mov    rbx,rdi
+    0x2205f77: test   rsi,rsi
+    0x2205f7a: je     2205fa9
+    0x2205f7c: mov    r14,rsp
+    0x2205f7f: mov    rdi,r14
+    0x2205f82: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2205f87: add    rbx,0x98
+    0x2205f8e: mov    rdi,rbx
+    0x2205f91: mov    rsi,r14
+    0x2205f94: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2205f99: mov    rdi,rsp
+    0x2205f9c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205fa1: add    rsp,0x8
+    0x2205fa5: pop    rbx
+    0x2205fa6: pop    r14
+    0x2205fa8: ret
+    0x2205fa9: add    rbx,0x98
+    0x2205fb0: mov    rdi,rbx
+    0x2205fb3: add    rsp,0x8
+    0x2205fb7: pop    rbx
+    0x2205fb8: pop    r14
+    0x2205fba: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x2205fbf: mov    rbx,rax
+    0x2205fc2: mov    rdi,rsp
+    0x2205fc5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2205fca: mov    rdi,rbx
+    0x2205fcd: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2205f70);
+}
+
+// XP2 pending 0x2205fe0
+void ProjectAmenities::SetPrereqResource(const char * prereqResource) {
+    /* XP2 assembly
+    0x2205fe0: push   r14
+    0x2205fe2: push   rbx
+    0x2205fe3: push   rax
+    0x2205fe4: mov    rbx,rdi
+    0x2205fe7: test   rsi,rsi
+    0x2205fea: je     2206019
+    0x2205fec: mov    r14,rsp
+    0x2205fef: mov    rdi,r14
+    0x2205ff2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2205ff7: add    rbx,0xa8
+    0x2205ffe: mov    rdi,rbx
+    0x2206001: mov    rsi,r14
+    0x2206004: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2206009: mov    rdi,rsp
+    0x220600c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2206011: add    rsp,0x8
+    0x2206015: pop    rbx
+    0x2206016: pop    r14
+    0x2206018: ret
+    0x2206019: add    rbx,0xa8
+    0x2206020: mov    rdi,rbx
+    0x2206023: add    rsp,0x8
+    0x2206027: pop    rbx
+    0x2206028: pop    r14
+    0x220602a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x220602f: mov    rbx,rax
+    0x2206032: mov    rdi,rsp
+    0x2206035: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x220603a: mov    rdi,rbx
+    0x220603d: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2205fe0);
+}
+
+// XP2 pending 0x2206050
+void ProjectAmenities::SetPrereqTech(const char * prereqTech) {
+    /* XP2 assembly
+    0x2206050: push   r14
+    0x2206052: push   rbx
+    0x2206053: push   rax
+    0x2206054: mov    rbx,rdi
+    0x2206057: test   rsi,rsi
+    0x220605a: je     2206089
+    0x220605c: mov    r14,rsp
+    0x220605f: mov    rdi,r14
+    0x2206062: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2206067: add    rbx,0xb8
+    0x220606e: mov    rdi,rbx
+    0x2206071: mov    rsi,r14
+    0x2206074: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2206079: mov    rdi,rsp
+    0x220607c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2206081: add    rsp,0x8
+    0x2206085: pop    rbx
+    0x2206086: pop    r14
+    0x2206088: ret
+    0x2206089: add    rbx,0xb8
+    0x2206090: mov    rdi,rbx
+    0x2206093: add    rsp,0x8
+    0x2206097: pop    rbx
+    0x2206098: pop    r14
+    0x220609a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x220609f: mov    rbx,rax
+    0x22060a2: mov    rdi,rsp
+    0x22060a5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x22060aa: mov    rdi,rbx
+    0x22060ad: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2206050);
+}
+
+// XP2 pending 0x22060c0
+void ProjectAmenities::SetProjectType(const char * projectType) {
+    /* XP2 assembly
+    0x22060c0: push   r14
+    0x22060c2: push   rbx
+    0x22060c3: push   rax
+    0x22060c4: mov    rbx,rsi
+    0x22060c7: mov    r14,rdi
+    0x22060ca: lea    rdi,[r14+0x48]
+    0x22060ce: test   rbx,rbx
+    0x22060d1: je     22060e5
+    0x22060d3: mov    rsi,rbx
+    0x22060d6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x22060db: mov    rdi,rbx
+    0x22060de: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x22060e3: jmp    22060ec
+    0x22060e5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    0x22060ea: xor    eax,eax
+    0x22060ec: mov    DWORD PTR [r14+0x1c],eax
+    0x22060f0: add    rsp,0x8
+    0x22060f4: pop    rbx
+    0x22060f5: pop    r14
+    0x22060f7: ret
+    */
+    ::xp2::unimplemented(0x22060c0);
+}
+
+// XP2 pending 0x2206100
+void ProjectAmenities::SetRequiredBuilding(const char * requiredBuilding) {
+    /* XP2 assembly
+    0x2206100: push   r14
+    0x2206102: push   rbx
+    0x2206103: push   rax
+    0x2206104: mov    rbx,rdi
+    0x2206107: test   rsi,rsi
+    0x220610a: je     2206139
+    0x220610c: mov    r14,rsp
+    0x220610f: mov    rdi,r14
+    0x2206112: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2206117: add    rbx,0xc8
+    0x220611e: mov    rdi,rbx
+    0x2206121: mov    rsi,r14
+    0x2206124: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2206129: mov    rdi,rsp
+    0x220612c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2206131: add    rsp,0x8
+    0x2206135: pop    rbx
+    0x2206136: pop    r14
+    0x2206138: ret
+    0x2206139: add    rbx,0xc8
+    0x2206140: mov    rdi,rbx
+    0x2206143: add    rsp,0x8
+    0x2206147: pop    rbx
+    0x2206148: pop    r14
+    0x220614a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x220614f: mov    rbx,rax
+    0x2206152: mov    rdi,rsp
+    0x2206155: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x220615a: mov    rdi,rbx
+    0x220615d: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2206100);
+}
+
+// XP2 pending 0x2206170
+void ProjectAmenities::SetShortName(const char * shortName) {
+    /* XP2 assembly
+    0x2206170: add    rdi,0x50
+    0x2206174: test   rsi,rsi
+    0x2206177: je     220617e
+    0x2206179: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x220617e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    */
+    ::xp2::unimplemented(0x2206170);
+}
+
+// XP2 pending 0x2206190
+void ProjectAmenities::SetVisualBuildingType(const char * visualBuildingType) {
+    /* XP2 assembly
+    0x2206190: push   r14
+    0x2206192: push   rbx
+    0x2206193: push   rax
+    0x2206194: mov    rbx,rdi
+    0x2206197: test   rsi,rsi
+    0x220619a: je     22061c9
+    0x220619c: mov    r14,rsp
+    0x220619f: mov    rdi,r14
+    0x22061a2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x22061a7: add    rbx,0xd8
+    0x22061ae: mov    rdi,rbx
+    0x22061b1: mov    rsi,r14
+    0x22061b4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x22061b9: mov    rdi,rsp
+    0x22061bc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x22061c1: add    rsp,0x8
+    0x22061c5: pop    rbx
+    0x22061c6: pop    r14
+    0x22061c8: ret
+    0x22061c9: add    rbx,0xd8
+    0x22061d0: mov    rdi,rbx
+    0x22061d3: add    rsp,0x8
+    0x22061d7: pop    rbx
+    0x22061d8: pop    r14
+    0x22061da: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
+    0x22061df: mov    rbx,rax
+    0x22061e2: mov    rdi,rsp
+    0x22061e5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x22061ea: mov    rdi,rbx
+    0x22061ed: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2206190);
+}
+
+// XP2 pending 0x2241fc0
+void ProjectAmenities::Construct() {
+    /* XP2 assembly
+    0x2241fc0: push   rbp
+    0x2241fc1: push   r15
+    0x2241fc3: push   r14
+    0x2241fc5: push   r13
+    0x2241fc7: push   r12
+    0x2241fc9: push   rbx
+    0x2241fca: sub    rsp,0x48
+    0x2241fce: mov    rbx,rdi
+    0x2241fd1: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
+    0x2241fd6: mov    rax,QWORD PTR [rip+0x18d617b]        # 3b18158 <vtable for GameCore::Definition::Project+0xf1970>
+    0x2241fdd: add    rax,0x10
+    0x2241fe1: mov    QWORD PTR [rbx],rax
+    0x2241fe4: lea    rdi,[rbx+0x28]
+    0x2241fe8: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
+    0x2241fed: lea    rdi,[rbx+0x30]
+    0x2241ff1: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
+    0x2241ff6: lea    r14,[rbx+0x38]
+    0x2241ffa: mov    rdi,r14
+    0x2241ffd: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x2242002: lea    r12,[rbx+0x40]
+    0x2242006: mov    rdi,r12
+    0x2242009: mov    QWORD PTR [rsp+0x40],r14
+    0x224200e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x2242013: lea    r15,[rbx+0x48]
+    0x2242017: mov    rdi,r15
+    0x224201a: mov    QWORD PTR [rsp+0x38],r12
+    0x224201f: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x2242024: lea    rbp,[rbx+0x50]
+    0x2242028: mov    rdi,rbp
+    0x224202b: mov    QWORD PTR [rsp+0x30],r15
+    0x2242030: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x2242035: lea    r13,[rbx+0x58]
+    0x2242039: mov    rdi,r13
+    0x224203c: mov    QWORD PTR [rsp+0x28],rbp
+    0x2242041: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x2242046: lea    rdi,[rbx+0x68]
+    0x224204a: mov    QWORD PTR [rsp+0x18],rdi
+    0x224204f: mov    QWORD PTR [rsp+0x20],r13
+    0x2242054: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x2242059: lea    rbp,[rbx+0x78]
+    0x224205d: mov    rdi,rbp
+    0x2242060: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x2242065: lea    rdi,[rbx+0x88]
+    0x224206c: mov    QWORD PTR [rsp+0x8],rdi
+    0x2242071: mov    QWORD PTR [rsp+0x10],rbp
+    0x2242076: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x224207b: lea    r13,[rbx+0x98]
+    0x2242082: mov    rdi,r13
+    0x2242085: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x224208a: lea    rbp,[rbx+0xa8]
+    0x2242091: mov    rdi,rbp
+    0x2242094: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x2242099: lea    r14,[rbx+0xb8]
+    0x22420a0: mov    rdi,r14
+    0x22420a3: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x22420a8: lea    r15,[rbx+0xc8]
+    0x22420af: mov    rdi,r15
+    0x22420b2: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x22420b7: lea    rdi,[rbx+0xd8]
+    0x22420be: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x22420c3: lea    rdi,[rbx+0xf0]
+    0x22420ca: call   1e80580 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>::DefinitionReferenceCollection()@plt>
+    0x22420cf: lea    rdi,[rbx+0x108]
+    0x22420d6: call   1f24a10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_GreatPersonPoint>::DefinitionReferenceCollection()@plt>
+    0x22420db: lea    rdi,[rbx+0x130]
+    0x22420e2: call   1e80580 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>::DefinitionReferenceCollection()@plt>
+    0x22420e7: add    rbx,0x168
+    0x22420ee: mov    rdi,rbx
+    0x22420f1: add    rsp,0x48
+    0x22420f5: pop    rbx
+    0x22420f6: pop    r12
+    0x22420f8: pop    r13
+    0x22420fa: pop    r14
+    0x22420fc: pop    r15
+    0x22420fe: pop    rbp
+    0x22420ff: jmp    1eb1a80 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_YieldConversion>::DefinitionReferenceCollection()@plt>
+    0x2242104: mov    r12,rax
+    0x2242107: mov    rdi,r15
+    0x224210a: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x224210f: jmp    2242114
+    0x2242111: mov    r12,rax
+    0x2242114: mov    rdi,r14
+    0x2242117: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x224211c: jmp    2242121
+    0x224211e: mov    r12,rax
+    0x2242121: mov    rdi,rbp
+    0x2242124: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x2242129: jmp    224212e
+    0x224212b: mov    r12,rax
+    0x224212e: mov    rdi,r13
+    0x2242131: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x2242136: jmp    224213b
+    0x2242138: mov    r12,rax
+    0x224213b: mov    rdi,QWORD PTR [rsp+0x8]
+    0x2242140: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x2242145: mov    rdi,QWORD PTR [rsp+0x10]
+    0x224214a: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x224214f: mov    rdi,QWORD PTR [rsp+0x18]
+    0x2242154: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x2242159: mov    rdi,QWORD PTR [rsp+0x20]
+    0x224215e: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x2242163: mov    rdi,QWORD PTR [rsp+0x28]
+    0x2242168: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x224216d: mov    rdi,QWORD PTR [rsp+0x30]
+    0x2242172: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2242177: mov    rdi,QWORD PTR [rsp+0x38]
+    0x224217c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2242181: mov    rdi,QWORD PTR [rsp+0x40]
+    0x2242186: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x224218b: mov    rdi,rbx
+    0x224218e: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    0x2242193: mov    rdi,r12
+    0x2242196: call   1f76d40 <_Unwind_Resume@plt>
+    0x224219b: mov    r12,rax
+    0x224219e: jmp    2242145
+    0x22421a0: mov    r12,rax
+    0x22421a3: jmp    224214f
+    0x22421a5: mov    r12,rax
+    0x22421a8: jmp    2242159
+    0x22421aa: mov    r12,rax
+    0x22421ad: jmp    2242163
+    0x22421af: mov    r12,rax
+    0x22421b2: jmp    224216d
+    0x22421b4: mov    r12,rax
+    0x22421b7: jmp    2242177
+    0x22421b9: mov    r12,rax
+    0x22421bc: jmp    2242181
+    0x22421be: mov    r12,rax
+    0x22421c1: jmp    224218b
+    */
+    ::xp2::unimplemented(0x2241fc0);
+}
+
+// XP2 pending 0x22421d0
+void ProjectAmenities::SetDatabaseRowId(int32_t rowId) {
+    /* XP2 assembly
+    0x22421d0: mov    DWORD PTR [rdi+0x10],esi
+    0x22421d3: ret
+    */
+    ::xp2::unimplemented(0x22421d0);
+}
+
+// XP2 pending 0x22421e0
+void ProjectAmenities::SetAmenitiesWhileActive(const ::xp2::Type<"GameCore::Optional<int>"> & amenitiesWhileActive) {
+    /* XP2 assembly
+    0x22421e0: add    rdi,0x28
+    0x22421e4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
+    */
+    ::xp2::unimplemented(0x22421e0);
+}
+
+// XP2 pending 0x22421f0
+void ProjectAmenities::SetCost(int32_t cost) {
+    /* XP2 assembly
+    0x22421f0: mov    DWORD PTR [rdi+0x20],esi
+    0x22421f3: ret
+    */
+    ::xp2::unimplemented(0x22421f0);
+}
+
+// XP2 pending 0x2242200
+void ProjectAmenities::SetCostProgressionParam1(int32_t costProgressionParam1) {
+    /* XP2 assembly
+    0x2242200: mov    DWORD PTR [rdi+0x24],esi
+    0x2242203: ret
+    */
+    ::xp2::unimplemented(0x2242200);
+}
+
+// XP2 pending 0x2242210
+void ProjectAmenities::SetMaxPlayerInstances(const ::xp2::Type<"GameCore::Optional<int>"> & maxPlayerInstances) {
+    /* XP2 assembly
+    0x2242210: add    rdi,0x30
+    0x2242214: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
+    */
+    ::xp2::unimplemented(0x2242210);
+}
+
+// XP2 pending 0x2242220
+void ProjectAmenities::SetIsOuterDefenseRepair(bool outerDefenseRepair) {
+    /* XP2 assembly
+    0x2242220: mov    al,BYTE PTR [rdi+0xe8]
+    0x2242226: and    al,0xfe
+    0x2242228: or     al,sil
+    0x224222b: mov    BYTE PTR [rdi+0xe8],al
+    0x2242231: ret
+    */
+    ::xp2::unimplemented(0x2242220);
+}
+
+// XP2 pending 0x2242240
+void ProjectAmenities::SetIsSpaceRace(bool spaceRace) {
+    /* XP2 assembly
+    0x2242240: mov    al,BYTE PTR [rdi+0xe8]
+    0x2242246: add    sil,sil
+    0x2242249: and    al,0xfd
+    0x224224b: or     al,sil
+    0x224224e: mov    BYTE PTR [rdi+0xe8],al
+    0x2242254: ret
+    */
+    ::xp2::unimplemented(0x2242240);
+}
+
+// XP2 pending 0x2242260
+void ProjectAmenities::SetIsUnlocksFromEffect(bool unlocksFromEffect) {
+    /* XP2 assembly
+    0x2242260: mov    al,BYTE PTR [rdi+0xe8]
+    0x2242266: shl    sil,0x2
+    0x224226a: and    al,0xfb
+    0x224226c: or     al,sil
+    0x224226f: mov    BYTE PTR [rdi+0xe8],al
+    0x2242275: ret
+    */
+    ::xp2::unimplemented(0x2242260);
+}
+
+// XP2 pending 0x2242280
+void ProjectAmenities::SetIsWMD(bool wMD) {
+    /* XP2 assembly
+    0x2242280: mov    al,BYTE PTR [rdi+0xe8]
+    0x2242286: shl    sil,0x3
+    0x224228a: and    al,0xf7
+    0x224228c: or     al,sil
+    0x224228f: mov    BYTE PTR [rdi+0xe8],al
+    0x2242295: ret
+    */
+    ::xp2::unimplemented(0x2242280);
+}
+
+// XP2 pending 0x227eac0
+// XP2 pending 0x227eba0
+void ProjectAmenities::Destruct() {
+    /* XP2 assembly
+    0x227eac0: push   rbx
+    0x227eac1: mov    rbx,rdi
+    0x227eac4: mov    rax,QWORD PTR [rip+0x189968d]        # 3b18158 <vtable for GameCore::Definition::Project+0xf1970>
+    0x227eacb: add    rax,0x10
+    0x227eacf: mov    QWORD PTR [rbx],rax
+    0x227ead2: lea    rdi,[rbx+0x168]
+    0x227ead9: call   1f426a0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_YieldConversion>::~DefinitionReferenceCollection()@plt>
+    0x227eade: lea    rdi,[rbx+0x130]
+    0x227eae5: call   1ee2d70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>::~DefinitionReferenceCollection()@plt>
+    0x227eaea: lea    rdi,[rbx+0x108]
+    0x227eaf1: call   1e252e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_GreatPersonPoint>::~DefinitionReferenceCollection()@plt>
+    0x227eaf6: lea    rdi,[rbx+0xf0]
+    0x227eafd: call   1ee2d70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>::~DefinitionReferenceCollection()@plt>
+    0x227eb02: lea    rdi,[rbx+0xd8]
+    0x227eb09: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227eb0e: lea    rdi,[rbx+0xc8]
+    0x227eb15: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227eb1a: lea    rdi,[rbx+0xb8]
+    0x227eb21: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227eb26: lea    rdi,[rbx+0xa8]
+    0x227eb2d: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227eb32: lea    rdi,[rbx+0x98]
+    0x227eb39: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227eb3e: lea    rdi,[rbx+0x88]
+    0x227eb45: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227eb4a: lea    rdi,[rbx+0x78]
+    0x227eb4e: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227eb53: lea    rdi,[rbx+0x68]
+    0x227eb57: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227eb5c: lea    rdi,[rbx+0x58]
+    0x227eb60: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227eb65: lea    rdi,[rbx+0x50]
+    0x227eb69: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x227eb6e: lea    rdi,[rbx+0x48]
+    0x227eb72: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x227eb77: lea    rdi,[rbx+0x40]
+    0x227eb7b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x227eb80: lea    rdi,[rbx+0x38]
+    0x227eb84: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x227eb89: mov    rdi,rbx
+    0x227eb8c: pop    rbx
+    0x227eb8d: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    */
+    /* XP2 assembly
+    0x227eba0: push   rbx
+    0x227eba1: mov    rbx,rdi
+    0x227eba4: call   1f04cc0 <GameCore::Definition::Project::~Project()@plt>
+    0x227eba9: mov    rdi,rbx
+    0x227ebac: pop    rbx
+    0x227ebad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x227eac0);
+}
+
+// XP2 pending 0x229aee0
+void ProjectAmenities::SetAntecedantProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && antecedantProjectCollectionReference) {
+    /* XP2 assembly
+    0x229aee0: add    rdi,0xf0
+    0x229aee7: jmp    1ed0a10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>&&)@plt>
+    */
+    ::xp2::unimplemented(0x229aee0);
+}
+
+// XP2 pending 0x229b260
+void ProjectAmenities::SetGreatPersonPointsReference(GameCore::Definition::Project_GreatPersonPointReferenceCollection && greatPersonPointsReference) {
+    /* XP2 assembly
+    0x229b260: add    rdi,0x108
+    0x229b267: jmp    1e2bbc0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_GreatPersonPoint>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_GreatPersonPoint>&&)@plt>
+    */
+    ::xp2::unimplemented(0x229b260);
+}
+
+// XP2 pending 0x229b320
+void ProjectAmenities::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
+    /* XP2 assembly
+    0x229b320: mov    QWORD PTR [rdi+0x120],rsi
+    0x229b327: ret
+    */
+    ::xp2::unimplemented(0x229b320);
+}
+
+// XP2 pending 0x229b350
+void ProjectAmenities::SetPrereqDistrictReference(const GameCore::Definition::District * prereqDistrictReference) {
+    /* XP2 assembly
+    0x229b350: mov    QWORD PTR [rdi+0x128],rsi
+    0x229b357: ret
+    */
+    ::xp2::unimplemented(0x229b350);
+}
+
+// XP2 pending 0x229b380
+void ProjectAmenities::SetPrereqProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && prereqProjectCollectionReference) {
+    /* XP2 assembly
+    0x229b380: add    rdi,0x130
+    0x229b387: jmp    1ed0a10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>&&)@plt>
+    */
+    ::xp2::unimplemented(0x229b380);
+}
+
+// XP2 pending 0x229b3b0
+void ProjectAmenities::SetPrereqResourceReference(const GameCore::Definition::Resource * prereqResourceReference) {
+    /* XP2 assembly
+    0x229b3b0: mov    QWORD PTR [rdi+0x148],rsi
+    0x229b3b7: ret
+    */
+    ::xp2::unimplemented(0x229b3b0);
+}
+
+// XP2 pending 0x229b3e0
+void ProjectAmenities::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
+    /* XP2 assembly
+    0x229b3e0: mov    QWORD PTR [rdi+0x150],rsi
+    0x229b3e7: ret
+    */
+    ::xp2::unimplemented(0x229b3e0);
+}
+
+// XP2 pending 0x229b410
+void ProjectAmenities::SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference) {
+    /* XP2 assembly
+    0x229b410: mov    QWORD PTR [rdi+0x158],rsi
+    0x229b417: ret
+    */
+    ::xp2::unimplemented(0x229b410);
+}
+
+// XP2 pending 0x229b440
+void ProjectAmenities::SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference) {
+    /* XP2 assembly
+    0x229b440: mov    QWORD PTR [rdi+0x160],rsi
+    0x229b447: ret
+    */
+    ::xp2::unimplemented(0x229b440);
+}
+
+// XP2 pending 0x229b730
+void ProjectAmenities::SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference) {
+    /* XP2 assembly
+    0x229b730: add    rdi,0x168
+    0x229b737: jmp    1ec7e50 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_YieldConversion>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_YieldConversion>&&)@plt>
+    */
+    ::xp2::unimplemented(0x229b730);
+}
+
+// XP2 pending 0x22f1150
+void ProjectAmenities::SetCollectionIndex(uint32_t index) {
+    /* XP2 assembly
+    0x22f1150: mov    DWORD PTR [rdi+0x14],esi
+    0x22f1153: ret
+    */
+    ::xp2::unimplemented(0x22f1150);
+}
+
+// XP2 pending 0x231d560
+void ProjectAmenities::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    /* XP2 assembly
+    0x231d560: push   r14
+    0x231d562: push   rbx
+    0x231d563: push   rax
+    0x231d564: mov    r14,rsi
+    0x231d567: mov    rbx,rdi
+    0x231d56a: call   1f625a0 <GameCore::Definition::Project::GetTypeName() const@plt>
+    0x231d56f: mov    rdi,rbx
+    0x231d572: mov    rsi,r14
+    0x231d575: mov    rdx,rax
+    0x231d578: add    rsp,0x8
+    0x231d57c: pop    rbx
+    0x231d57d: pop    r14
+    0x231d57f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
+    */
+    ::xp2::unimplemented(0x231d560);
+}
+
+// XP2 pending 0x277ea20
+const char * ProjectAmenities::GetName() const {
+    /* XP2 assembly
+    0x277ea20: add    rdi,0x40
+    0x277ea24: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    */
+    ::xp2::unimplemented(0x277ea20);
+}
+
+// XP2 pending 0x285f7a0
+const GameCore::Definition::Building * ProjectAmenities::GetVisualBuildingReference() const {
+    /* XP2 assembly
+    0x285f7a0: mov    rax,QWORD PTR [rdi+0x160]
+    0x285f7a7: ret
+    */
+    ::xp2::unimplemented(0x285f7a0);
+}
+
+} // namespace c6

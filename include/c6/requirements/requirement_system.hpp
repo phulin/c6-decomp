@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/requirement_library.hpp"
 
 #include <unordered_map>
@@ -42,6 +44,9 @@ private:
     std::vector<std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
     std::vector<Leaf> temporary_;
 
+public:
+    // XP2 declaration 0x2337dd0
+    void Destruct();
 };
 
 } // namespace c6::modifiers

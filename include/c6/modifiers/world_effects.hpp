@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/attachment_effects.hpp"
 #include "c6/geometry.hpp"
 
@@ -33,6 +35,11 @@ struct GameEffect : BaseEffect {
 private:
     WorldBindings& data_;
 
+public:
+    // XP2 declaration 0x2434320
+    void Destruct();
+    // XP2 declaration 0x248d020
+    static void Construct();
 };
 
 class TriggerGameMechanic final : public GameEffect {
@@ -48,6 +55,14 @@ public:
 private:
     std::string name_;
 
+public:
+    // XP2 declaration 0x2371a70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434de0
+    // XP2 declaration 0x2434e10
+    void Destruct();
+    // XP2 declaration 0x24fb2f0
+    static void Construct();
 };
 
 struct PlayerEffect : BaseEffect {
@@ -60,6 +75,11 @@ struct PlayerEffect : BaseEffect {
 protected:
     WorldBindings& data_;
 
+public:
+    // XP2 declaration 0x2434d00
+    void Destruct();
+    // XP2 declaration 0x2468a90
+    static void Construct();
 };
 
 struct AdjustPlayerUnitDistrictPercent final : PlayerEffect {
@@ -72,6 +92,14 @@ struct AdjustPlayerUnitDistrictPercent final : PlayerEffect {
     bool Remove(const Player&) override;
 private:
     Id amount_ = 0;
+
+public:
+    // XP2 declaration 0x2351db0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24325b0
+    void Destruct();
+    // XP2 declaration 0x24a2220
+    static void Construct();
 };
 
 struct PlayerAdjustYieldFromDelegations final : PlayerEffect {
@@ -84,6 +112,14 @@ struct PlayerAdjustYieldFromDelegations final : PlayerEffect {
     bool Remove(const Player&) override;
 private:
     Id yield_ = -1, amount_ = 0;
+
+public:
+    // XP2 declaration 0x2370350
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434c40
+    void Destruct();
+    // XP2 declaration 0x24f7690
+    static void Construct();
 };
 
 struct PlayerAdjustYieldFromEmbassies final : PlayerEffect {
@@ -96,6 +132,14 @@ struct PlayerAdjustYieldFromEmbassies final : PlayerEffect {
     bool Remove(const Player&) override;
 private:
     Id yield_ = -1, amount_ = 0;
+
+public:
+    // XP2 declaration 0x2370470
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434c60
+    void Destruct();
+    // XP2 declaration 0x24f7bf0
+    static void Construct();
 };
 
 struct ExploreEntireMap final : PlayerEffect {
@@ -107,6 +151,13 @@ struct ExploreEntireMap final : PlayerEffect {
     bool Remove(const Player&) override;
     bool SupportsRemove() const override;
 
+public:
+    // XP2 declaration 0x2369820
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434300
+    void Destruct();
+    // XP2 declaration 0x24e1440
+    static void Construct();
 };
 
 class AddSequesteredCarbon final : public PlayerEffect {
@@ -121,6 +172,13 @@ public:
 private:
     Id amount_ = 0;
 
+public:
+    // XP2 declaration 0x23ccbe0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24372e0
+    void Destruct();
+    // XP2 declaration 0x25e23a0
+    static void Construct();
 };
 
 PlotCoord GetAdjacentPlotAtDistance(PlotCoord origin, Id direction, Id distance,
@@ -138,6 +196,13 @@ private:
     Id radius_ = 0;
     std::uint32_t directions_ = 0;
 
+public:
+    // XP2 declaration 0x236f950
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434b40
+    void Destruct();
+    // XP2 declaration 0x24f4bb0
+    static void Construct();
 };
 
 } // namespace c6::modifiers

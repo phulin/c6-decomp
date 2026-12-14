@@ -1,0 +1,4 @@
+#include "GameCore/Definition/Improvement_BonusYieldChangeImprovementReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2298a30 Improvement_BonusYieldChangeImprovementReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2298a60 Improvement_BonusYieldChangeImprovementReferencePropertyBuilder::AssignProperty

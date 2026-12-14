@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/diplomacy/diplomacy.hpp"
 
 #include <set>
@@ -118,6 +120,14 @@ struct DeclareWar {
     [[nodiscard]] static bool IsValid();
     static void Process(const Statement&, const Session*, Manager&, const WarContext&);
 
+public:
+    // XP2 declaration 0x2918e80
+    static void Construct(GameCore::Diplomacy::Statement::Types::Type eType);
+    // XP2 declaration 0x2919040
+    // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x2919260
+    void Destruct();
 };
 
 // Sessions store statement values. The native subclasses add no state beyond
@@ -132,6 +142,10 @@ struct ProposeAction : Statement {
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Process(Statement&, const Session*, Manager&, const WarContext&);
 
+public:
+    // XP2 declaration 0x291b980
+    // XP2 declaration 0x291b9c0
+    void Destruct();
 };
 
 struct MakePeace : ProposeAction {
@@ -144,6 +158,12 @@ struct MakePeace : ProposeAction {
     [[nodiscard]] static Registration Register();
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
 
+public:
+    // XP2 declaration 0x291b510
+    // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x291b6a0
+    void Destruct();
 };
 
 struct SetWarState {
@@ -155,6 +175,11 @@ struct SetWarState {
     [[nodiscard]] static bool TestProcess(const Action&, std::vector<Id>* report_keys);
     static void Process(const Action&, Manager&, WarContext&);
 
+public:
+    // XP2 declaration 0x29105a0
+    static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
+    // XP2 declaration 0x2910c00
+    void Destruct();
 };
 
 } // namespace c6::diplomacy

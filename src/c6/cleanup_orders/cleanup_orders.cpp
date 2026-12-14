@@ -221,3 +221,71 @@ void Retrain::Start(ops::Manager& manager, const ops::Node&, ops::StartData& dat
     data.remove = data.action = true;
 }
 } // namespace c6::cleanup_orders
+
+namespace c6::cleanup_orders {
+
+// XP2 pending 0x2d99fd0
+void ClearContamination::Destruct() {
+    /* XP2 assembly
+    0x2d99fd0: push   rbx
+    0x2d99fd1: mov    rbx,rdi
+    0x2d99fd4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d99fd9: mov    rdi,rbx
+    0x2d99fdc: pop    rbx
+    0x2d99fdd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d99fd0);
+}
+
+} // namespace c6::cleanup_orders
+
+namespace c6::cleanup_orders {
+
+// XP2 pending 0x2dab340
+void Retrain::Destruct() {
+    /* XP2 assembly
+    0x2dab340: push   rbx
+    0x2dab341: mov    rbx,rdi
+    0x2dab344: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dab349: mov    rdi,rbx
+    0x2dab34c: pop    rbx
+    0x2dab34d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dab340);
+}
+
+} // namespace c6::cleanup_orders
+
+namespace c6::cleanup_orders {
+
+// XP2 pending 0x238d650
+const char * PlotHasFallout::GetTypeName() {
+    /* XP2 assembly
+    0x238d650: lea    rax,[rip+0xb0fa4e]        # 2e9d0a5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7975>
+    0x238d657: ret
+    */
+    ::xp2::unimplemented(0x238d650);
+}
+
+// XP2 pending 0x238d660
+void PlotHasFallout::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238d660: ret
+    */
+    ::xp2::unimplemented(0x238d660);
+}
+
+// XP2 pending 0x238d830
+void PlotHasFallout::Destruct() {
+    /* XP2 assembly
+    0x238d830: push   rbx
+    0x238d831: mov    rbx,rdi
+    0x238d834: call   1f41440 <GameEffects::Requirements::PlotHasFallout::~PlotHasFallout()@plt>
+    0x238d839: mov    rdi,rbx
+    0x238d83c: pop    rbx
+    0x238d83d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x238d830);
+}
+
+} // namespace c6::cleanup_orders

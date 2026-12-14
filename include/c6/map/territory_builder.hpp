@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/terrain/terrain.hpp"
 #include "c6/movement/movement.hpp"
 
@@ -36,6 +38,18 @@ struct TerritoryBuilder : movement::PathCallbacks {
     terrain::Territory* current = nullptr;
     std::unique_ptr<movement::TwoLayer> finder{};
     std::function<void()> unsubscribe{};
+
+public:
+    // XP2 declaration 0x2d1a280
+    static const GameCore::Map::Territory::Builder & Get();
+    // XP2 declaration 0x2d1a2e0
+    static GameCore::Map::Territory::Builder & Edit();
+    // XP2 declaration 0x2d1a340
+    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2d1a3b0
+    static GameCore::Map::Territory::Builder * CreateComponent(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2d1a4c0
+    void Destruct();
 };
 
 struct OceanSplitter {

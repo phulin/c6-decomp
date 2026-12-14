@@ -365,3 +365,108 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x23ce6f0 AdjustCityExtraAccumulate::GetTypeName
+// XP2 test 0x23ce700 AdjustCityExtraAccumulate::GetTypeInfo
+// XP2 test 0x24375b0 AdjustCityExtraAccumulate::~AdjustCityExtraAccumulate
+// XP2 test 0x25e94c0 AdjustCityExtraAccumulate::AdjustCityExtraAccumulate
+
+// XP2 test 0x23ce7d0 AdjustCityExtraAccumulateForStrategicDiversity::GetTypeName
+// XP2 test 0x23ce7e0 AdjustCityExtraAccumulateForStrategicDiversity::GetTypeInfo
+// XP2 test 0x24375d0 AdjustCityExtraAccumulateForStrategicDiversity::~AdjustCityExtraAccumulateForStrategicDiversity
+// XP2 test 0x25e9a20 AdjustCityExtraAccumulateForStrategicDiversity::AdjustCityExtraAccumulateForStrategicDiversity
+
+// XP2 test 0x23ce8b0 AdjustCityExtraAccumulateSpecificResource::GetTypeName
+// XP2 test 0x23ce8c0 AdjustCityExtraAccumulateSpecificResource::GetTypeInfo
+// XP2 test 0x24375f0 AdjustCityExtraAccumulateSpecificResource::~AdjustCityExtraAccumulateSpecificResource
+// XP2 test 0x25e9f80 AdjustCityExtraAccumulateSpecificResource::AdjustCityExtraAccumulateSpecificResource
+
+// XP2 test 0x23ce9d0 AdjustCityExtraAmenityForLuxuryDiversity::GetTypeName
+// XP2 test 0x23ce9e0 AdjustCityExtraAmenityForLuxuryDiversity::GetTypeInfo
+// XP2 test 0x2437610 AdjustCityExtraAmenityForLuxuryDiversity::~AdjustCityExtraAmenityForLuxuryDiversity
+// XP2 test 0x25ea4e0 AdjustCityExtraAmenityForLuxuryDiversity::AdjustCityExtraAmenityForLuxuryDiversity
+
+// XP2 test 0x23a39a0 AdjustCityResourceHarvestBonus::GetTypeName
+// XP2 test 0x23a39b0 AdjustCityResourceHarvestBonus::GetTypeInfo
+// XP2 test 0x2435c30 AdjustCityResourceHarvestBonus::~AdjustCityResourceHarvestBonus
+// XP2 test 0x257ddb0 AdjustCityResourceHarvestBonus::AdjustCityResourceHarvestBonus
+
+// XP2 test 0x23d01c0 AdjustExtraAccumaltionTerrainModifier::GetTypeName
+// XP2 test 0x23d01d0 AdjustExtraAccumaltionTerrainModifier::GetTypeInfo
+// XP2 test 0x24378d0 AdjustExtraAccumaltionTerrainModifier::~AdjustExtraAccumaltionTerrainModifier
+// XP2 test 0x25f1ae0 AdjustExtraAccumaltionTerrainModifier::AdjustExtraAccumaltionTerrainModifier
+
+// XP2 test 0x23d2b00 AdjustPlayerBanResource::GetTypeName
+// XP2 test 0x23d2b10 AdjustPlayerBanResource::GetTypeInfo
+// XP2 test 0x2437cc0 AdjustPlayerBanResource::~AdjustPlayerBanResource
+// XP2 test 0x25fbef0 AdjustPlayerBanResource::AdjustPlayerBanResource
+
+// XP2 test 0x234e880 AdjustPlayerFreeResourceImport::GetTypeName
+// XP2 test 0x234e890 AdjustPlayerFreeResourceImport::GetTypeInfo
+// XP2 test 0x24320a0 AdjustPlayerFreeResourceImport::~AdjustPlayerFreeResourceImport
+// XP2 test 0x2495700 AdjustPlayerFreeResourceImport::AdjustPlayerFreeResourceImport
+
+// XP2 test 0x23d3a30 AdjustPlayerFreeResourceImportExtraction::GetTypeName
+// XP2 test 0x23d3a40 AdjustPlayerFreeResourceImportExtraction::GetTypeInfo
+// XP2 test 0x2437e40 AdjustPlayerFreeResourceImportExtraction::~AdjustPlayerFreeResourceImportExtraction
+// XP2 test 0x25ffad0 AdjustPlayerFreeResourceImportExtraction::AdjustPlayerFreeResourceImportExtraction
+
+// XP2 test 0x234e9a0 AdjustPlayerFullAccessOneStrategic::GetTypeName
+// XP2 test 0x234e9b0 AdjustPlayerFullAccessOneStrategic::GetTypeInfo
+// XP2 test 0x24320c0 AdjustPlayerFullAccessOneStrategic::~AdjustPlayerFullAccessOneStrategic
+// XP2 test 0x2495c60 AdjustPlayerFullAccessOneStrategic::AdjustPlayerFullAccessOneStrategic
+
+// XP2 test 0x23d3e20 AdjustPlayerNoCapResource::GetTypeName
+// XP2 test 0x23d3e30 AdjustPlayerNoCapResource::GetTypeInfo
+// XP2 test 0x2437ec0 AdjustPlayerNoCapResource::~AdjustPlayerNoCapResource
+// XP2 test 0x2601050 AdjustPlayerNoCapResource::AdjustPlayerNoCapResource
+
+// XP2 test 0x234f7e0 AdjustPlayerOwnedBonusResourceAmenities::GetTypeName
+// XP2 test 0x234f7f0 AdjustPlayerOwnedBonusResourceAmenities::GetTypeInfo
+// XP2 test 0x2432270 AdjustPlayerOwnedBonusResourceAmenities::~AdjustPlayerOwnedBonusResourceAmenities
+// XP2 test 0x2499dc0 AdjustPlayerOwnedBonusResourceAmenities::AdjustPlayerOwnedBonusResourceAmenities
+
+// XP2 test 0x234f8c0 AdjustPlayerOwnedLuxuryAmenities::GetTypeName
+// XP2 test 0x234f8d0 AdjustPlayerOwnedLuxuryAmenities::GetTypeInfo
+// XP2 test 0x2432290 AdjustPlayerOwnedLuxuryAmenities::~AdjustPlayerOwnedLuxuryAmenities
+// XP2 test 0x249a320 AdjustPlayerOwnedLuxuryAmenities::AdjustPlayerOwnedLuxuryAmenities
+
+// XP2 test 0x23d4140 AdjustPlayerPreventHarvestResource::GetTypeName
+// XP2 test 0x23d4150 AdjustPlayerPreventHarvestResource::GetTypeInfo
+// XP2 test 0x2437f20 AdjustPlayerPreventHarvestResource::~AdjustPlayerPreventHarvestResource
+// XP2 test 0x2602070 AdjustPlayerPreventHarvestResource::AdjustPlayerPreventHarvestResource
+
+// XP2 test 0x23d42f0 AdjustPlayerResourceAccumulationModifier::GetTypeName
+// XP2 test 0x23d4300 AdjustPlayerResourceAccumulationModifier::GetTypeInfo
+// XP2 test 0x2437f60 AdjustPlayerResourceAccumulationModifier::~AdjustPlayerResourceAccumulationModifier
+// XP2 test 0x2602b60 AdjustPlayerResourceAccumulationModifier::AdjustPlayerResourceAccumulationModifier
+
+// XP2 test 0x23d4620 AdjustPlayerResourceStockpileCap::GetTypeName
+// XP2 test 0x23d4630 AdjustPlayerResourceStockpileCap::GetTypeInfo
+// XP2 test 0x2437f80 AdjustPlayerResourceStockpileCap::~AdjustPlayerResourceStockpileCap
+// XP2 test 0x26030c0 AdjustPlayerResourceStockpileCap::AdjustPlayerResourceStockpileCap
+
+// XP2 test 0x23dcb50 GrantFreeResourceExtracted::GetTypeName
+// XP2 test 0x23dcb60 GrantFreeResourceExtracted::GetTypeInfo
+// XP2 test 0x2438b60 GrantFreeResourceExtracted::~GrantFreeResourceExtracted
+// XP2 test 0x261ea60 GrantFreeResourceExtracted::GrantFreeResourceExtracted
+
+// XP2 test 0x236aca0 GrantFreeResourceFromUnitPlot::GetTypeName
+// XP2 test 0x236acb0 GrantFreeResourceFromUnitPlot::GetTypeInfo
+// XP2 test 0x24344f0 GrantFreeResourceFromUnitPlot::~GrantFreeResourceFromUnitPlot
+// XP2 test 0x24e6590 GrantFreeResourceFromUnitPlot::GrantFreeResourceFromUnitPlot
+
+// XP2 test 0x236ade0 GrantFreeResourceInCity::GetTypeName
+// XP2 test 0x236adf0 GrantFreeResourceInCity::GetTypeInfo
+// XP2 test 0x2434510 GrantFreeResourceInCity::~GrantFreeResourceInCity
+// XP2 test 0x24e6af0 GrantFreeResourceInCity::GrantFreeResourceInCity
+
+// XP2 test 0x236af20 GrantFreeResourceVisibility::GetTypeName
+// XP2 test 0x236af30 GrantFreeResourceVisibility::GetTypeInfo
+// XP2 test 0x2434530 GrantFreeResourceVisibility::~GrantFreeResourceVisibility
+// XP2 test 0x24e7050 GrantFreeResourceVisibility::GrantFreeResourceVisibility
+
+// XP2 test 0x23dcef0 GrantPlayerFreeResourceExtracted::GetTypeName
+// XP2 test 0x23dcf00 GrantPlayerFreeResourceExtracted::GetTypeInfo
+// XP2 test 0x2438ba0 GrantPlayerFreeResourceExtracted::~GrantPlayerFreeResourceExtracted
+// XP2 test 0x261f520 GrantPlayerFreeResourceExtracted::GrantPlayerFreeResourceExtracted

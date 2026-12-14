@@ -1,0 +1,16 @@
+#pragma once
+
+#include "xp2/types.hpp"
+#include "GameCore/Definition/ScalerPropertyBuilder.hpp"
+
+namespace GameCore::Definition {
+
+class UnitObsoleteTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::UnitObsoleteTechReferencePropertyBuilder">> {
+public:
+    // XP2 declaration 0x23243d0
+    static const char * GetPropertySql();
+    // XP2 declaration 0x23243e0
+    static void AssignProperty(GameCore::Definition::Unit * unit, const GameCore::Definition::Technology * obsoleteTechReference);
+};
+
+} // namespace GameCore::Definition

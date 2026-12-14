@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/requirements/requirements.hpp"
 
@@ -140,6 +142,13 @@ private:
     bool ignore_cities_ = false;
     Id unit_type_ = none;
 
+public:
+    // XP2 declaration 0x237d2d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x237d2e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237d7f0
+    void Destruct();
 };
 
 enum class Scope { Game, Player, Team };
@@ -214,6 +223,14 @@ public:
         DefeatRequirement() = default;
         DefeatRequirement(DefeatRequirement&&) noexcept;
         DefeatRequirement& operator=(DefeatRequirement&&) = default;
+
+    public:
+        // XP2 declaration 0x2a34a20
+        static void Construct();
+        // XP2 declaration 0x2a34a60
+        void Destruct();
+        // XP2 declaration 0x2a358d0
+        VictoryManager::DefeatRequirement & Assign(VictoryManager::DefeatRequirement &&);
     };
 
     struct VictoryRequirement {
@@ -224,6 +241,14 @@ public:
         VictoryRequirement() = default;
         VictoryRequirement(VictoryRequirement&&) noexcept;
         VictoryRequirement& operator=(VictoryRequirement&&) = default;
+
+    public:
+        // XP2 declaration 0x2a34a90
+        static void Construct();
+        // XP2 declaration 0x2a34ae0
+        void Destruct();
+        // XP2 declaration 0x2a35940
+        VictoryManager::VictoryRequirement & Assign(VictoryManager::VictoryRequirement &&);
     };
 
     [[nodiscard]] const std::vector<VictoryRequirement>& GetVictoryRequirements() const;
@@ -246,6 +271,8 @@ private:
     static std::shared_ptr<RequirementSet> Lookup(
         const std::vector<Binding>& entries, Id owner, Id type);
 
+public:
+
 };
 
 // Resolved game subject and player begin signal (+0x990). The signal may
@@ -266,6 +293,15 @@ private:
     requirements::Signal<Id>& begin_;
     Unsubscribe unsubscribe_;
 
+public:
+    // XP2 declaration 0x237a720
+    static const char * GetTypeName();
+    // XP2 declaration 0x237a730
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237a740
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x237a9b0
+    void Destruct();
 };
 
 // Adapt the native constant requirement to the shared leaf interface.
@@ -282,6 +318,15 @@ private:
     std::uint64_t hash_;
     requirements::State result_ = requirements::NeverMet;
 
+public:
+    // XP2 declaration 0x237a9f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x237aa00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24350c0
+    void Destruct();
+    // XP2 declaration 0x2510df0
+    static void Construct();
 };
 
 struct DiplomaticPoints {
@@ -310,6 +355,15 @@ private:
     Unsubscribe unsubscribe_;
     std::optional<Id> LivingPlayerPoints(Id player) const;
 
+public:
+    // XP2 declaration 0x23f3e40
+    static const char * GetTypeName();
+    // XP2 declaration 0x23f3e50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23f40d0
+    void Destruct();
+    // XP2 declaration 0x23f4230
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
 };
 
 } // namespace c6::victory

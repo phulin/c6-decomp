@@ -2805,3 +2805,1080 @@ void Player::FinishFormationMoves(Id id, Reporter& reports) {
 }
 
 }  // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x213cd30
+::xp2::Type<"GameCore::AI::Planning::PlotsOnly::iterator"> PlotsOnly::begin() {
+    /* XP2 assembly
+    0x213cd30: jmp    1e08160 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
+    */
+    ::xp2::unimplemented(0x213cd30);
+}
+
+// XP2 pending 0x213cd40
+::xp2::Type<"GameCore::AI::Planning::PlotsOnly::iterator"> PlotsOnly::end() {
+    /* XP2 assembly
+    0x213cd40: jmp    1edd650 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
+    */
+    ::xp2::unimplemented(0x213cd40);
+}
+
+// XP2 pending 0x21b78b0
+void PlotsOnly::Construct() {
+    /* XP2 assembly
+    0x21b78b0: jmp    1f42af0 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
+    */
+    ::xp2::unimplemented(0x21b78b0);
+}
+
+// XP2 pending 0x21b78c0
+void PlotsOnly::Destruct() {
+    /* XP2 assembly
+    0x21b78c0: jmp    1f47f30 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    */
+    ::xp2::unimplemented(0x21b78c0);
+}
+
+} // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x293bdf0
+void Formation::Destruct() {
+    /* XP2 assembly
+    0x293bdf0: push   r15
+    0x293bdf2: push   r14
+    0x293bdf4: push   r12
+    0x293bdf6: push   rbx
+    0x293bdf7: push   rax
+    0x293bdf8: mov    r12,rdi
+    0x293bdfb: lea    r15,[r12+0x230]
+    0x293be03: mov    rdi,r15
+    0x293be06: call   1fad490 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >, GameCore::Formation::Instance>::edit()@plt>
+    0x293be0b: mov    rdi,rax
+    0x293be0e: call   1ec16f0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::begin()@plt>
+    0x293be13: mov    rbx,rax
+    0x293be16: mov    rdi,r15
+    0x293be19: call   1fad490 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >, GameCore::Formation::Instance>::edit()@plt>
+    0x293be1e: mov    rdi,rax
+    0x293be21: call   1e4fc40 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::end()@plt>
+    0x293be26: mov    r14,rax
+    0x293be29: cmp    rbx,r14
+    0x293be2c: je     293be5f
+    0x293be2e: xchg   ax,ax
+    0x293be30: mov    rdi,QWORD PTR [r12+0x98]
+    0x293be38: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
+    0x293be3d: mov    esi,DWORD PTR [rbx]
+    0x293be3f: mov    rdi,rax
+    0x293be42: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
+    0x293be47: test   rax,rax
+    0x293be4a: je     293be56
+    0x293be4c: xor    esi,esi
+    0x293be4e: mov    rdi,rax
+    0x293be51: call   1f362e0 <GameCore::Unit::Instance::SetFormation(GameCore::Formation::Instance*)@plt>
+    0x293be56: add    rbx,0x4
+    0x293be5a: cmp    r14,rbx
+    0x293be5d: jne    293be30
+    0x293be5f: mov    rdi,r15
+    0x293be62: call   1fa5c30 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293be67: lea    rdi,[r12+0x218]
+    0x293be6f: call   1f8c5c0 <FAutoVariable<GameCore::PlotCoord, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293be74: lea    rdi,[r12+0x1f0]
+    0x293be7c: call   1f1b020 <FAutoVariable<GameCore::Pathfinder::ResultNodeArray, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293be81: lea    rdi,[r12+0x1d8]
+    0x293be89: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293be8e: lea    rdi,[r12+0x1c0]
+    0x293be96: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293be9b: lea    rdi,[r12+0x1a8]
+    0x293bea3: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bea8: lea    rdi,[r12+0x190]
+    0x293beb0: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293beb5: lea    rdi,[r12+0x178]
+    0x293bebd: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bec2: lea    rdi,[r12+0x160]
+    0x293beca: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293becf: lea    rdi,[r12+0x148]
+    0x293bed7: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bedc: lea    rdi,[r12+0x130]
+    0x293bee4: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bee9: lea    rdi,[r12+0x118]
+    0x293bef1: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bef6: lea    rdi,[r12+0x100]
+    0x293befe: call   1f18a30 <FAutoVariable<GameCore::DomainTypes, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf03: lea    rdi,[r12+0xe8]
+    0x293bf0b: call   1eb5310 <FAutoVariable<FixedPointT<8u>, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf10: lea    rdi,[r12+0xd0]
+    0x293bf18: call   1f38e90 <FAutoVariable<GameCore::PlayerTypes, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf1d: lea    rdi,[r12+0xb8]
+    0x293bf25: call   1f8c5c0 <FAutoVariable<GameCore::PlotCoord, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf2a: lea    rdi,[r12+0xa0]
+    0x293bf32: call   1ecee70 <FAutoVariable<unsigned int, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf37: mov    rdi,r12
+    0x293bf3a: add    rsp,0x8
+    0x293bf3e: pop    rbx
+    0x293bf3f: pop    r12
+    0x293bf41: pop    r14
+    0x293bf43: pop    r15
+    0x293bf45: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x293bf4a: jmp    293bf4e
+    0x293bf4c: jmp    293bf4e
+    0x293bf4e: mov    r14,rax
+    0x293bf51: mov    rdi,r15
+    0x293bf54: call   1fa5c30 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf59: lea    rdi,[r12+0x218]
+    0x293bf61: call   1f8c5c0 <FAutoVariable<GameCore::PlotCoord, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf66: lea    rdi,[r12+0x1f0]
+    0x293bf6e: call   1f1b020 <FAutoVariable<GameCore::Pathfinder::ResultNodeArray, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf73: lea    rdi,[r12+0x1d8]
+    0x293bf7b: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf80: lea    rdi,[r12+0x1c0]
+    0x293bf88: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf8d: lea    rdi,[r12+0x1a8]
+    0x293bf95: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bf9a: lea    rdi,[r12+0x190]
+    0x293bfa2: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bfa7: lea    rdi,[r12+0x178]
+    0x293bfaf: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bfb4: lea    rdi,[r12+0x160]
+    0x293bfbc: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bfc1: lea    rdi,[r12+0x148]
+    0x293bfc9: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bfce: lea    rdi,[r12+0x130]
+    0x293bfd6: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bfdb: lea    rdi,[r12+0x118]
+    0x293bfe3: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bfe8: lea    rdi,[r12+0x100]
+    0x293bff0: call   1f18a30 <FAutoVariable<GameCore::DomainTypes, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293bff5: lea    rdi,[r12+0xe8]
+    0x293bffd: call   1eb5310 <FAutoVariable<FixedPointT<8u>, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293c002: lea    rdi,[r12+0xd0]
+    0x293c00a: call   1f38e90 <FAutoVariable<GameCore::PlayerTypes, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293c00f: lea    rdi,[r12+0xb8]
+    0x293c017: call   1f8c5c0 <FAutoVariable<GameCore::PlotCoord, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293c01c: lea    rdi,[r12+0xa0]
+    0x293c024: call   1ecee70 <FAutoVariable<unsigned int, GameCore::Formation::Instance>::~FAutoVariable()@plt>
+    0x293c029: mov    rdi,r12
+    0x293c02c: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x293c031: mov    rdi,r14
+    0x293c034: call   1fcd1f0 <__clang_call_terminate>
+    */
+    ::xp2::unimplemented(0x293bdf0);
+}
+
+} // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x2142ae0
+GameCore::Formation::Movement & Movement::GetInstance() {
+    /* XP2 assembly
+    0x2142ae0: mov    rax,QWORD PTR [rip+0x19d3509]        # 3b15ff0 <GameCore::Formation::Movement::ms_kInstance-0xef3f0>
+    0x2142ae7: ret
+    */
+    ::xp2::unimplemented(0x2142ae0);
+}
+
+// XP2 pending 0x2945f30
+void Movement::Destruct() {
+    /* XP2 assembly
+    0x2945f30: add    rdi,0x10
+    0x2945f34: jmp    1e90650 <std::__1::__vector_base<std::__1::unique_ptr<GameCore::Formation::MovementPathFinder, std::__1::default_delete<GameCore::Formation::MovementPathFinder> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Formation::MovementPathFinder, std::__1::default_delete<GameCore::Formation::MovementPathFinder> > > >::~__vector_base()@plt>
+    */
+    ::xp2::unimplemented(0x2945f30);
+}
+
+// XP2 pending 0x2949050
+bool Movement::ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
+    /* XP2 assembly
+    0x2949050: xor    eax,eax
+    0x2949052: ret
+    */
+    ::xp2::unimplemented(0x2949050);
+}
+
+// XP2 pending 0x2949840
+bool Movement::CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
+    /* XP2 assembly
+    0x2949840: xor    eax,eax
+    0x2949842: ret
+    */
+    ::xp2::unimplemented(0x2949840);
+}
+
+// XP2 pending 0x29498d0
+void Movement::BreadthFirstSearch(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, unsigned int uiModifiers, ::xp2::Specialization<"GameCore::AI::Planning::Instance">) {
+    /* XP2 assembly
+    0x29498d0: push   rbp
+    0x29498d1: push   r15
+    0x29498d3: push   r14
+    0x29498d5: push   r13
+    0x29498d7: push   r12
+    0x29498d9: push   rbx
+    0x29498da: sub    rsp,0x208
+    0x29498e1: mov    r13d,ecx
+    0x29498e4: mov    r12,rsi
+    0x29498e7: mov    r14,rdi
+    0x29498ea: lea    eax,[r13-0x1]
+    0x29498ee: cmp    eax,0x1
+    0x29498f1: ja     2949bd0
+    0x29498f7: mov    DWORD PTR [rsp+0xc],r8d
+    0x29498fc: mov    r15,QWORD PTR [rip+0x11cc6ed]        # 3b15ff0 <GameCore::Formation::Movement::ms_kInstance-0xef3f0>
+    0x2949903: mov    rdi,r15
+    0x2949906: mov    DWORD PTR [rsp+0x8],edx
+    0x294990a: call   1ee2f30 <GameCore::Formation::Movement::AcquirePathFinder()@plt>
+    0x294990f: mov    rbx,rax
+    0x2949912: mov    rdi,rbx
+    0x2949915: mov    rsi,r12
+    0x2949918: call   1e48250 <GameCore::Pathfinder::Instance::SetScratchPointer1(void*)@plt>
+    0x294991d: mov    rdx,QWORD PTR [rip+0x11d325c]        # 3b1cb80 <GameCore::Formation::Movement::BreadthFirstPathDest(int, int, void const*, GameCore::Pathfinder::Instance*)+0x11d7a30>
+    0x2949924: lea    rbp,[rsp+0x1f0]
+    0x294992c: xor    ecx,ecx
+    0x294992e: mov    rdi,rbp
+    0x2949931: mov    rsi,r15
+    0x2949934: call   1e1f250 <fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int> fastdelegate::MakeDelegate<GameCore::Formation::Movement, GameCore::Formation::Movement, int, int, void const*, GameCore::Pathfinder::Instance*, int>(GameCore::Formation::Movement*, int (GameCore::Formation::Movement::*)(int, int, void const*, GameCore::Pathfinder::Instance*))@plt>
+    0x2949939: lea    rdi,[rsp+0xb8]
+    0x2949941: mov    rsi,rbx
+    0x2949944: mov    rdx,rbp
+    0x2949947: call   1f13ab0 <GameCore::Pathfinder::Instance::SetIsPathDestDelegate(fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x294994c: lea    rdi,[rsp+0xa0]
+    0x2949954: call   1f474e0 <fastdelegate::FastDelegate5<int, int, int, int, FixedPointT<8u>, int>::FastDelegate5()@plt>
+    0x2949959: mov    rdx,QWORD PTR [rip+0x11cd2c0]        # 3b16c20 <GameCore::Formation::Movement::BreadthFirstPathValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*)+0x11d1ac0>
+    0x2949960: lea    rbp,[rsp+0x1d8]
+    0x2949968: xor    ecx,ecx
+    0x294996a: mov    rdi,rbp
+    0x294996d: mov    rsi,r15
+    0x2949970: call   1e69090 <fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int> fastdelegate::MakeDelegate<GameCore::Formation::Movement, GameCore::Formation::Movement, GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>(GameCore::Formation::Movement*, int (GameCore::Formation::Movement::*)(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*))@plt>
+    0x2949975: lea    rdi,[rsp+0x88]
+    0x294997d: mov    rsi,rbx
+    0x2949980: mov    rdx,rbp
+    0x2949983: call   1e8d0b0 <GameCore::Pathfinder::Instance::SetValidDelegate(fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x2949988: mov    rdx,QWORD PTR [rip+0x11be681]        # 3b08010 <int GameCore::Formation::Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*)+0x11be330>
+    0x294998f: lea    rbp,[rsp+0x1c0]
+    0x2949997: xor    ecx,ecx
+    0x2949999: mov    rdi,rbp
+    0x294999c: mov    rsi,r15
+    0x294999f: call   1e69090 <fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int> fastdelegate::MakeDelegate<GameCore::Formation::Movement, GameCore::Formation::Movement, GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>(GameCore::Formation::Movement*, int (GameCore::Formation::Movement::*)(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*))@plt>
+    0x29499a4: lea    rdi,[rsp+0x70]
+    0x29499a9: mov    rsi,rbx
+    0x29499ac: mov    rdx,rbp
+    0x29499af: call   1f7eb90 <GameCore::Pathfinder::Instance::SetNotifyListDelegate(fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x29499b4: mov    rdx,QWORD PTR [rip+0x11cd245]        # 3b16c00 <int GameCore::Formation::Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*)+0x11cccf0>
+    0x29499bb: lea    rbp,[rsp+0x1a8]
+    0x29499c3: xor    ecx,ecx
+    0x29499c5: mov    rdi,rbp
+    0x29499c8: mov    rsi,r15
+    0x29499cb: call   1e69090 <fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int> fastdelegate::MakeDelegate<GameCore::Formation::Movement, GameCore::Formation::Movement, GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>(GameCore::Formation::Movement*, int (GameCore::Formation::Movement::*)(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*))@plt>
+    0x29499d0: lea    rdi,[rsp+0x58]
+    0x29499d5: mov    rsi,rbx
+    0x29499d8: mov    rdx,rbp
+    0x29499db: call   1ee68a0 <GameCore::Pathfinder::Instance::SetNotifyChildDelegate(fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x29499e0: lea    rbp,[rsp+0x190]
+    0x29499e8: mov    rdi,rbp
+    0x29499eb: call   1f99210 <fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int>::FastDelegate4()@plt>
+    0x29499f0: lea    rdi,[rsp+0x40]
+    0x29499f5: mov    rsi,rbx
+    0x29499f8: mov    rdx,rbp
+    0x29499fb: call   1e251f0 <GameCore::Pathfinder::Instance::SetDestValidDelegate(fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x2949a00: lea    rdi,[rsp+0x28]
+    0x2949a05: mov    rsi,rbx
+    0x2949a08: call   1eb6790 <GameCore::Pathfinder::Instance::GetInitializeDelegate()@plt>
+    0x2949a0d: cmp    BYTE PTR [rsp+0x8],0x0
+    0x2949a12: je     2949a54
+    0x2949a14: mov    rsi,QWORD PTR [rip+0x11cc5d5]        # 3b15ff0 <GameCore::Formation::Movement::ms_kInstance-0xef3f0>
+    0x2949a1b: mov    rdx,QWORD PTR [rip+0x11cb1ce]        # 3b14bf0 <GameCore::Formation::Movement::CustomMovesRemainingPathInitialize(void const*, GameCore::Pathfinder::Instance*)+0x11cf680>
+    0x2949a22: lea    r15,[rsp+0x178]
+    0x2949a2a: xor    ecx,ecx
+    0x2949a2c: mov    rdi,r15
+    0x2949a2f: call   1ec9ae0 <fastdelegate::FastDelegate2<void const*, GameCore::Pathfinder::Instance*, void> fastdelegate::MakeDelegate<GameCore::Formation::Movement, GameCore::Formation::Movement, void const*, GameCore::Pathfinder::Instance*, void>(GameCore::Formation::Movement*, void (GameCore::Formation::Movement::*)(void const*, GameCore::Pathfinder::Instance*))@plt>
+    0x2949a34: lea    rbp,[rsp+0x10]
+    0x2949a39: mov    rdi,rbp
+    0x2949a3c: mov    rsi,rbx
+    0x2949a3f: mov    rdx,r15
+    0x2949a42: call   1e6f880 <GameCore::Pathfinder::Instance::SetInitializeDelegate(fastdelegate::FastDelegate2<void const*, GameCore::Pathfinder::Instance*, void>)@plt>
+    0x2949a47: lea    rdi,[rsp+0x28]
+    0x2949a4c: mov    rsi,rbp
+    0x2949a4f: call   1e3c390 <fastdelegate::FastDelegate2<void const*, GameCore::Pathfinder::Instance*, void>::operator=(fastdelegate::FastDelegate2<void const*, GameCore::Pathfinder::Instance*, void> const&)@plt>
+    0x2949a54: mov    DWORD PTR [rbx+0x3e4],r13d
+    0x2949a5b: mov    DWORD PTR [rbx+0x3e8],0x0
+    0x2949a65: mov    QWORD PTR [rbx+0x3d8],r14
+    0x2949a6c: mov    ecx,DWORD PTR [rsp+0xc]
+    0x2949a70: mov    eax,ecx
+    0x2949a72: or     eax,0x800
+    0x2949a77: mov    DWORD PTR [rbx+0x3e0],eax
+    0x2949a7d: cmp    BYTE PTR [r14+0x1a0],0x0
+    0x2949a85: jne    2949a93
+    0x2949a87: or     ecx,0x900
+    0x2949a8d: mov    DWORD PTR [rbx+0x3e0],ecx
+    0x2949a93: mov    r8d,DWORD PTR [rbx+0x3e0]
+    0x2949a9a: mov    edx,0xffffd8f1
+    0x2949a9f: mov    ecx,0xffffd8f1
+    0x2949aa4: xor    r9d,r9d
+    0x2949aa7: mov    rdi,rbx
+    0x2949aaa: mov    rsi,r14
+    0x2949aad: call   1ec3010 <GameCore::Pathfinder::TwoLayer::GeneratePathTo(GameCore::Formation::Instance const*, int, int, int, bool)@plt>
+    0x2949ab2: lea    rbp,[rsp+0x160]
+    0x2949aba: lea    rsi,[rsp+0xb8]
+    0x2949ac2: mov    rdi,rbp
+    0x2949ac5: call   1e0b200 <fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int>::FastDelegate4(fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int> const&)@plt>
+    0x2949aca: lea    rdi,[rsp+0x10]
+    0x2949acf: mov    rsi,rbx
+    0x2949ad2: mov    rdx,rbp
+    0x2949ad5: call   1f13ab0 <GameCore::Pathfinder::Instance::SetIsPathDestDelegate(fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x2949ada: lea    rbp,[rsp+0x148]
+    0x2949ae2: lea    rsi,[rsp+0xa0]
+    0x2949aea: mov    rdi,rbp
+    0x2949aed: call   1f07160 <fastdelegate::FastDelegate5<int, int, int, int, FixedPointT<8u>, int>::FastDelegate5(fastdelegate::FastDelegate5<int, int, int, int, FixedPointT<8u>, int> const&)@plt>
+    0x2949af2: lea    rdi,[rsp+0x10]
+    0x2949af7: mov    rsi,rbx
+    0x2949afa: mov    rdx,rbp
+    0x2949afd: call   1f84680 <GameCore::Pathfinder::Instance::SetHeuristicDelegate(fastdelegate::FastDelegate5<int, int, int, int, FixedPointT<8u>, int>)@plt>
+    0x2949b02: lea    rbp,[rsp+0x130]
+    0x2949b0a: lea    rsi,[rsp+0x88]
+    0x2949b12: mov    rdi,rbp
+    0x2949b15: call   1eb1090 <fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>::FastDelegate5(fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int> const&)@plt>
+    0x2949b1a: lea    rdi,[rsp+0x10]
+    0x2949b1f: mov    rsi,rbx
+    0x2949b22: mov    rdx,rbp
+    0x2949b25: call   1e8d0b0 <GameCore::Pathfinder::Instance::SetValidDelegate(fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x2949b2a: lea    rbp,[rsp+0x118]
+    0x2949b32: lea    rsi,[rsp+0x70]
+    0x2949b37: mov    rdi,rbp
+    0x2949b3a: call   1eb1090 <fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>::FastDelegate5(fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int> const&)@plt>
+    0x2949b3f: lea    rdi,[rsp+0x10]
+    0x2949b44: mov    rsi,rbx
+    0x2949b47: mov    rdx,rbp
+    0x2949b4a: call   1f7eb90 <GameCore::Pathfinder::Instance::SetNotifyListDelegate(fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x2949b4f: lea    rbp,[rsp+0x100]
+    0x2949b57: lea    rsi,[rsp+0x58]
+    0x2949b5c: mov    rdi,rbp
+    0x2949b5f: call   1eb1090 <fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>::FastDelegate5(fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int> const&)@plt>
+    0x2949b64: lea    rdi,[rsp+0x10]
+    0x2949b69: mov    rsi,rbx
+    0x2949b6c: mov    rdx,rbp
+    0x2949b6f: call   1ee68a0 <GameCore::Pathfinder::Instance::SetNotifyChildDelegate(fastdelegate::FastDelegate5<GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x2949b74: lea    rbp,[rsp+0xe8]
+    0x2949b7c: lea    rsi,[rsp+0x28]
+    0x2949b81: mov    rdi,rbp
+    0x2949b84: call   1f4a1d0 <fastdelegate::FastDelegate2<void const*, GameCore::Pathfinder::Instance*, void>::FastDelegate2(fastdelegate::FastDelegate2<void const*, GameCore::Pathfinder::Instance*, void> const&)@plt>
+    0x2949b89: lea    rdi,[rsp+0x10]
+    0x2949b8e: mov    rsi,rbx
+    0x2949b91: mov    rdx,rbp
+    0x2949b94: call   1e6f880 <GameCore::Pathfinder::Instance::SetInitializeDelegate(fastdelegate::FastDelegate2<void const*, GameCore::Pathfinder::Instance*, void>)@plt>
+    0x2949b99: lea    rbp,[rsp+0xd0]
+    0x2949ba1: lea    rsi,[rsp+0x40]
+    0x2949ba6: mov    rdi,rbp
+    0x2949ba9: call   1e0b200 <fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int>::FastDelegate4(fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int> const&)@plt>
+    0x2949bae: lea    rdi,[rsp+0x10]
+    0x2949bb3: mov    rsi,rbx
+    0x2949bb6: mov    rdx,rbp
+    0x2949bb9: call   1e251f0 <GameCore::Pathfinder::Instance::SetDestValidDelegate(fastdelegate::FastDelegate4<int, int, void const*, GameCore::Pathfinder::Instance*, int>)@plt>
+    0x2949bbe: xor    esi,esi
+    0x2949bc0: mov    rdi,rbx
+    0x2949bc3: call   1e48250 <GameCore::Pathfinder::Instance::SetScratchPointer1(void*)@plt>
+    0x2949bc8: mov    rdi,rbx
+    0x2949bcb: call   1eadcf0 <GameCore::Pathfinder::Instance::ReleaseLock()@plt>
+    0x2949bd0: add    rsp,0x208
+    0x2949bd7: pop    rbx
+    0x2949bd8: pop    r12
+    0x2949bda: pop    r13
+    0x2949bdc: pop    r14
+    0x2949bde: pop    r15
+    0x2949be0: pop    rbp
+    0x2949be1: ret
+    */
+    ::xp2::unimplemented(0x29498d0);
+}
+
+// XP2 pending 0x2949ce0
+int Movement::BreadthFirstPlanningPathNodeAdd(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder, ::xp2::Specialization<"GameCore::AI::Planning::Instance">) {
+    /* XP2 assembly
+    0x2949ce0: push   rbp
+    0x2949ce1: push   r15
+    0x2949ce3: push   r14
+    0x2949ce5: push   r13
+    0x2949ce7: push   r12
+    0x2949ce9: push   rbx
+    0x2949cea: sub    rsp,0x78
+    0x2949cee: mov    r15,r9
+    0x2949cf1: mov    QWORD PTR [rsp+0x18],r8
+    0x2949cf6: mov    r14d,ecx
+    0x2949cf9: mov    rbp,rdx
+    0x2949cfc: mov    r13,rsi
+    0x2949cff: mov    QWORD PTR [rsp+0x20],rdi
+    0x2949d04: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x2949d09: mov    rdi,r15
+    0x2949d0c: call   1e14420 <GameCore::Pathfinder::Instance::GetScratchPointer1()@plt>
+    0x2949d11: mov    r12,rax
+    0x2949d14: movsx  esi,WORD PTR [rbp+0x30]
+    0x2949d18: movsx  edx,WORD PTR [rbp+0x32]
+    0x2949d1c: lea    rdi,[rsp+0x10]
+    0x2949d21: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
+    0x2949d26: mov    rax,QWORD PTR [rbp+0x0]
+    0x2949d2a: test   rax,rax
+    0x2949d2d: je     2949d5b
+    0x2949d2f: movsx  esi,WORD PTR [rax+0x30]
+    0x2949d33: movsx  edx,WORD PTR [rax+0x32]
+    0x2949d37: lea    rdi,[rsp+0x28]
+    0x2949d3c: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
+    0x2949d41: cmp    r14d,0x5
+    0x2949d45: je     2949d70
+    0x2949d47: test   r13,r13
+    0x2949d4a: jne    2949dff
+    0x2949d50: cmp    r14d,0x3
+    0x2949d54: je     2949d70
+    0x2949d56: jmp    2949dff
+    0x2949d5b: lea    rdi,[rsp+0x28]
+    0x2949d60: lea    rsi,[rsp+0x10]
+    0x2949d65: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2949d6a: cmp    r14d,0x5
+    0x2949d6e: jne    2949d47
+    0x2949d70: test   r12,r12
+    0x2949d73: je     2949dff
+    0x2949d79: mov    ebx,DWORD PTR [rbp+0x50]
+    0x2949d7c: test   bl,0x2
+    0x2949d7f: jne    2949df7
+    0x2949d81: mov    rdi,r15
+    0x2949d84: call   1eb3e70 <GameCore::Pathfinder::Instance::GetInfo() const@plt>
+    0x2949d89: mov    edi,eax
+    0x2949d8b: call   29455b0 <GameCore::Formation::MoveOptionsToPlacementValidateOptions(unsigned int)>
+    0x2949d90: mov    QWORD PTR [rsp+0x60],0x0
+    0x2949d99: lea    rsi,[rsp+0x10]
+    0x2949d9e: lea    r9,[rsp+0x40]
+    0x2949da3: xor    ecx,ecx
+    0x2949da5: mov    r8d,0x7fffffff
+    0x2949dab: mov    rdi,QWORD PTR [rsp+0x18]
+    0x2949db0: mov    edx,eax
+    0x2949db2: call   1e26660 <GameCore::Unit::Placement::IsValidLocation(GameCore::Formation::Instance const*, GameCore::PlotCoord const&, unsigned int, GameCore::PlotCoord*, int, std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>)@plt>
+    0x2949db7: mov    ebx,eax
+    0x2949db9: lea    rdi,[rsp+0x40]
+    0x2949dbe: call   1f89d70 <std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>::~function()@plt>
+    0x2949dc3: test   ebx,ebx
+    0x2949dc5: je     2949dff
+    0x2949dc7: mov    ebx,DWORD PTR [rbp+0x2c]
+    0x2949dca: lea    rsi,[rbp+0x28]
+    0x2949dce: lea    r13,[rsp+0x30]
+    0x2949dd3: mov    rdi,r13
+    0x2949dd6: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
+    0x2949ddb: lea    rsi,[rsp+0x10]
+    0x2949de0: lea    rdx,[rsp+0x28]
+    0x2949de5: xor    r9d,r9d
+    0x2949de8: mov    rdi,r12
+    0x2949deb: mov    ecx,ebx
+    0x2949ded: mov    r8,r13
+    0x2949df0: call   1ecc200 <GameCore::AI::Planning::Instance::AddReachablePosition(GameCore::PlotCoord const&, GameCore::PlotCoord const&, unsigned int, FixedPointT<8u>, bool)@plt>
+    0x2949df5: jmp    2949dff
+    0x2949df7: and    ebx,0x4c
+    0x2949dfa: cmp    ebx,0x40
+    0x2949dfd: je     2949e26
+    0x2949dff: mov    rdi,QWORD PTR [rsp+0x20]
+    0x2949e04: mov    rdx,rbp
+    0x2949e07: mov    ecx,r14d
+    0x2949e0a: mov    r9,r15
+    0x2949e0d: call   1fb96d8 <GameCore::Formation::Movement::PathNodeAdd(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*)@plt>
+    0x2949e12: mov    eax,0x1
+    0x2949e17: add    rsp,0x78
+    0x2949e1b: pop    rbx
+    0x2949e1c: pop    r12
+    0x2949e1e: pop    r13
+    0x2949e20: pop    r14
+    0x2949e22: pop    r15
+    0x2949e24: pop    rbp
+    0x2949e25: ret
+    0x2949e26: lea    rdi,[rbp+0x50]
+    0x2949e2a: call   1ed5820 <GameCore::Pathfinder::WorkingNodeCacheData::GetNumFriendlyUnitsOfType() const@plt>
+    0x2949e2f: test   eax,eax
+    0x2949e31: je     2949d81
+    0x2949e37: mov    rdi,r15
+    0x2949e3a: call   1fa0540 <GameCore::Pathfinder::Instance::GetScratchBuffer()@plt>
+    0x2949e3f: mov    QWORD PTR [rsp+0x8],rax
+    0x2949e44: mov    rax,QWORD PTR [rsp+0x20]
+    0x2949e49: mov    rdi,QWORD PTR [rax]
+    0x2949e4c: mov    rax,QWORD PTR [rdi]
+    0x2949e4f: call   QWORD PTR [rax+0xc0]
+    0x2949e55: mov    r13,rax
+    0x2949e58: movsx  esi,WORD PTR [rbp+0x30]
+    0x2949e5c: movsx  edx,WORD PTR [rbp+0x32]
+    0x2949e60: lea    rdi,[rsp+0x38]
+    0x2949e65: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
+    0x2949e6a: mov    rax,QWORD PTR [rsp+0x8]
+    0x2949e6f: mov    edx,DWORD PTR [rax+0x24]
+    0x2949e72: mov    rdi,r13
+    0x2949e75: lea    rsi,[rsp+0x38]
+    0x2949e7a: call   1e3c3f0 <GameCore::Map::UnitContainer::GetUnits(GameCore::PlotCoord const&, unsigned int) const@plt>
+    0x2949e7f: mov    r13,rax
+    0x2949e82: mov    rdi,r13
+    0x2949e85: call   1f28b90 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::size() const@plt>
+    0x2949e8a: test   eax,eax
+    0x2949e8c: je     2949d81
+    0x2949e92: mov    rdi,QWORD PTR [rsp+0x18]
+    0x2949e97: call   1f9d130 <GameCore::Formation::Instance::GetOwner() const@plt>
+    0x2949e9c: mov    DWORD PTR [rsp+0x8],eax
+    0x2949ea0: xor    esi,esi
+    0x2949ea2: mov    rdi,r13
+    0x2949ea5: call   1eabc30 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::operator[](unsigned long) const@plt>
+    0x2949eaa: mov    rdi,rax
+    0x2949ead: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
+    0x2949eb2: cmp    ebx,0x40
+    0x2949eb5: jne    2949dff
+    0x2949ebb: cmp    DWORD PTR [rsp+0x8],eax
+    0x2949ebf: je     2949d81
+    0x2949ec5: jmp    2949dff
+    0x2949eca: mov    rbx,rax
+    0x2949ecd: lea    rdi,[rsp+0x40]
+    0x2949ed2: call   1f89d70 <std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>::~function()@plt>
+    0x2949ed7: mov    rdi,rbx
+    0x2949eda: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2949ce0);
+}
+
+// XP2 pending 0x2949f10
+int Movement::BreadthFirstPlanningChildNodeAdd(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder, ::xp2::Specialization<"GameCore::AI::Planning::Instance">) {
+    /* XP2 assembly
+    0x2949f10: push   rbp
+    0x2949f11: push   r15
+    0x2949f13: push   r14
+    0x2949f15: push   r13
+    0x2949f17: push   r12
+    0x2949f19: push   rbx
+    0x2949f1a: sub    rsp,0x28
+    0x2949f1e: mov    r14,r9
+    0x2949f21: mov    r12,r8
+    0x2949f24: mov    DWORD PTR [rsp+0x4],ecx
+    0x2949f28: mov    rbx,rdx
+    0x2949f2b: mov    rbp,rsi
+    0x2949f2e: mov    r15,rdi
+    0x2949f31: mov    rdi,r14
+    0x2949f34: call   1e14420 <GameCore::Pathfinder::Instance::GetScratchPointer1()@plt>
+    0x2949f39: mov    r13,rax
+    0x2949f3c: movsx  esi,WORD PTR [rbx+0x30]
+    0x2949f40: movsx  edx,WORD PTR [rbx+0x32]
+    0x2949f44: lea    rdi,[rsp+0x18]
+    0x2949f49: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
+    0x2949f4e: test   rbp,rbp
+    0x2949f51: je     2949f6f
+    0x2949f53: movsx  esi,WORD PTR [rbp+0x30]
+    0x2949f57: movsx  edx,WORD PTR [rbp+0x32]
+    0x2949f5b: lea    rdi,[rsp+0x10]
+    0x2949f60: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
+    0x2949f65: test   r13,r13
+    0x2949f68: jne    2949f87
+    0x2949f6a: jmp    294a049
+    0x2949f6f: lea    rdi,[rsp+0x10]
+    0x2949f74: lea    rsi,[rsp+0x18]
+    0x2949f79: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2949f7e: test   r13,r13
+    0x2949f81: je     294a049
+    0x2949f87: mov    rdi,r13
+    0x2949f8a: call   1fb4b70 <GameCore::AI::Planning::Instance::GetsCombatInfo() const@plt>
+    0x2949f8f: test   al,al
+    0x2949f91: je     294a049
+    0x2949f97: mov    rdi,r15
+    0x2949f9a: mov    rsi,rbp
+    0x2949f9d: mov    rdx,rbx
+    0x2949fa0: mov    rcx,r12
+    0x2949fa3: mov    r8,r14
+    0x2949fa6: call   1dfff50 <GameCore::Formation::Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, void const*, GameCore::Pathfinder::Instance*)@plt>
+    0x2949fab: mov    rdi,r14
+    0x2949fae: call   1fa0540 <GameCore::Pathfinder::Instance::GetScratchBuffer()@plt>
+    0x2949fb3: mov    rbp,rax
+    0x2949fb6: mov    rdi,rbp
+    0x2949fb9: call   1fa9140 <GameCore::Formation::UnitPathCacheData::GetLastMovementTurns() const@plt>
+    0x2949fbe: mov    r15d,eax
+    0x2949fc1: lea    r12,[rsp+0x20]
+    0x2949fc6: mov    rdi,r12
+    0x2949fc9: mov    rsi,rbp
+    0x2949fcc: call   1e2e680 <GameCore::Formation::UnitPathCacheData::GetLastMovementRemaining() const@plt>
+    0x2949fd1: lea    rsi,[rsp+0x18]
+    0x2949fd6: lea    rdx,[rsp+0x10]
+    0x2949fdb: mov    r9d,0x1
+    0x2949fe1: mov    rdi,r13
+    0x2949fe4: mov    ecx,r15d
+    0x2949fe7: mov    r8,r12
+    0x2949fea: call   1ecc200 <GameCore::AI::Planning::Instance::AddReachablePosition(GameCore::PlotCoord const&, GameCore::PlotCoord const&, unsigned int, FixedPointT<8u>, bool)@plt>
+    0x2949fef: cmp    DWORD PTR [rsp+0x4],0x5
+    0x2949ff4: je     294a061
+    0x2949ff6: mov    rdi,r14
+    0x2949ff9: call   1fa0540 <GameCore::Pathfinder::Instance::GetScratchBuffer()@plt>
+    0x2949ffe: mov    rbp,rax
+    0x294a001: lea    r14,[rsp+0x8]
+    0x294a006: mov    rdi,r14
+    0x294a009: mov    rsi,rbp
+    0x294a00c: call   1e2e680 <GameCore::Formation::UnitPathCacheData::GetLastMovementRemaining() const@plt>
+    0x294a011: lea    rdi,[rbx+0x28]
+    0x294a015: mov    rsi,r14
+    0x294a018: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x294a01d: mov    rdi,rbp
+    0x294a020: call   1fa9140 <GameCore::Formation::UnitPathCacheData::GetLastMovementTurns() const@plt>
+    0x294a025: mov    DWORD PTR [rbx+0x2c],eax
+    0x294a028: lea    r14,[rsp+0x8]
+    0x294a02d: mov    rdi,r14
+    0x294a030: mov    rsi,rbp
+    0x294a033: call   1e137b0 <GameCore::Formation::UnitPathCacheData::GetLastMovementExitCost() const@plt>
+    0x294a038: add    rbx,0x20
+    0x294a03c: mov    rdi,rbx
+    0x294a03f: mov    rsi,r14
+    0x294a042: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x294a047: jmp    294a061
+    0x294a049: mov    rdi,r15
+    0x294a04c: mov    rsi,rbp
+    0x294a04f: mov    rdx,rbx
+    0x294a052: mov    ecx,DWORD PTR [rsp+0x4]
+    0x294a056: mov    r8,r12
+    0x294a059: mov    r9,r14
+    0x294a05c: call   1fb91a8 <GameCore::Formation::Movement::PathAdd(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode*, int, void const*, GameCore::Pathfinder::Instance*)@plt>
+    0x294a061: mov    eax,0x1
+    0x294a066: add    rsp,0x28
+    0x294a06a: pop    rbx
+    0x294a06b: pop    r12
+    0x294a06d: pop    r13
+    0x294a06f: pop    r14
+    0x294a071: pop    r15
+    0x294a073: pop    rbp
+    0x294a074: ret
+    */
+    ::xp2::unimplemented(0x2949f10);
+}
+
+} // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x294b940
+// XP2 pending 0x294b950
+void MovementPathFinder::Destruct() {
+    /* XP2 assembly
+    0x294b940: jmp    1ead6e0 <GameCore::Pathfinder::TwoLayer::~TwoLayer()@plt>
+    */
+    /* XP2 assembly
+    0x294b950: push   rbx
+    0x294b951: mov    rbx,rdi
+    0x294b954: call   1f7f0a0 <GameCore::Formation::MovementPathFinder::~MovementPathFinder()@plt>
+    0x294b959: mov    rdi,rbx
+    0x294b95c: pop    rbx
+    0x294b95d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x294b940);
+}
+
+} // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x2a53e80
+// XP2 pending 0x2a53ec0
+void TwoLayer::Destruct() {
+    /* XP2 assembly
+    0x2a53e80: push   r14
+    0x2a53e82: push   rbx
+    0x2a53e83: push   rax
+    0x2a53e84: mov    rbx,rdi
+    0x2a53e87: mov    rax,QWORD PTR [rip+0x10b9b6a]        # 3b0d9f8 <vtable for GameCore::Pathfinder::TwoLayer+0x38018>
+    0x2a53e8e: add    rax,0x10
+    0x2a53e92: mov    QWORD PTR [rbx],rax
+    0x2a53e95: call   1f27010 <GameCore::Pathfinder::TwoLayer::Uninitialize()@plt>
+    0x2a53e9a: mov    rdi,rbx
+    0x2a53e9d: add    rsp,0x8
+    0x2a53ea1: pop    rbx
+    0x2a53ea2: pop    r14
+    0x2a53ea4: jmp    1f1f200 <GameCore::Pathfinder::Instance::~Instance()@plt>
+    0x2a53ea9: mov    r14,rax
+    0x2a53eac: mov    rdi,rbx
+    0x2a53eaf: call   1f1f200 <GameCore::Pathfinder::Instance::~Instance()@plt>
+    0x2a53eb4: mov    rdi,r14
+    0x2a53eb7: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x2a53ec0: push   rbx
+    0x2a53ec1: mov    rbx,rdi
+    0x2a53ec4: call   1ead6e0 <GameCore::Pathfinder::TwoLayer::~TwoLayer()@plt>
+    0x2a53ec9: mov    rdi,rbx
+    0x2a53ecc: pop    rbx
+    0x2a53ecd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2a53e80);
+}
+
+} // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x2a545d0
+void PathNode::Destruct() {
+    /* XP2 assembly
+    0x2a545d0: add    rdi,0x38
+    0x2a545d4: jmp    1e24e40 <GameCore::Pathfinder::NodeVector<GameCore::Pathfinder::PackedCoord, 6u, Types::LinearAlloc::Default<1u, 0u> >::~NodeVector()@plt>
+    */
+    ::xp2::unimplemented(0x2a545d0);
+}
+
+} // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x2b04de0
+void Formations::Destruct() {
+    /* XP2 assembly
+    0x2b04de0: add    rdi,0x8
+    0x2b04de4: jmp    1f4fbb0 <RecycledIDContainer<GameCore::Formation::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
+    */
+    ::xp2::unimplemented(0x2b04de0);
+}
+
+} // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x2bece70
+bool Step::IsKindOf(unsigned int uiType) const {
+    /* XP2 assembly
+    0x2bece70: mov    al,0x1
+    0x2bece72: cmp    esi,0xcd11f644
+    0x2bece78: je     2bece7e
+    0x2bece7a: test   esi,esi
+    0x2bece7c: jne    2bece7f
+    0x2bece7e: ret
+    0x2bece7f: xor    eax,eax
+    0x2bece81: ret
+    */
+    ::xp2::unimplemented(0x2bece70);
+}
+
+// XP2 pending 0x2bece90
+bool Step::IsFinalKindOf(unsigned int uiType) const {
+    /* XP2 assembly
+    0x2bece90: cmp    esi,0xcd11f644
+    0x2bece96: sete   al
+    0x2bece99: ret
+    */
+    ::xp2::unimplemented(0x2bece90);
+}
+
+// XP2 pending 0x2becea0
+void Step::Construct() {
+    /* XP2 assembly
+    0x2becea0: push   rbx
+    0x2becea1: mov    rbx,rdi
+    0x2becea4: call   1e04170 <GameCore::Rules::Movement::Shared::Instance::Instance()@plt>
+    0x2becea9: mov    rdi,rbx
+    0x2beceac: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
+    0x2beceb1: mov    rax,QWORD PTR [rip+0xf30488]        # 3b1d340 <vtable for GameCore::Rules::Movement::Instance+0x39ab0>
+    0x2beceb8: add    rax,0x10
+    0x2becebc: mov    QWORD PTR [rbx],rax
+    0x2becebf: mov    DWORD PTR [rbx+0x8],0x0
+    0x2becec6: pop    rbx
+    0x2becec7: ret
+    */
+    ::xp2::unimplemented(0x2becea0);
+}
+
+// XP2 pending 0x2beced0
+void Step::Read(Serialization::IStream & stream) {
+    /* XP2 assembly
+    0x2beced0: lea    rax,[rdi+0x8]
+    0x2beced4: mov    rdi,rsi
+    0x2beced7: mov    rsi,rax
+    0x2beceda: jmp    1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
+    */
+    ::xp2::unimplemented(0x2beced0);
+}
+
+// XP2 pending 0x2becee0
+void Step::Write(Serialization::OStream & stream) {
+    /* XP2 assembly
+    0x2becee0: ret
+    */
+    ::xp2::unimplemented(0x2becee0);
+}
+
+// XP2 pending 0x2becf10
+void Step::Uninitialize() {
+    /* XP2 assembly
+    0x2becf10: mov    rdi,QWORD PTR [rip+0x1019891]        # 3c067a8 <GameCore::Rules::Movement::ms_pkInstance>
+    0x2becf17: test   rdi,rdi
+    0x2becf1a: je     2becf27
+    0x2becf1c: push   rax
+    0x2becf1d: mov    rax,QWORD PTR [rdi]
+    0x2becf20: call   QWORD PTR [rax+0x8]
+    0x2becf23: add    rsp,0x8
+    0x2becf27: mov    QWORD PTR [rip+0x1019876],0x0        # 3c067a8 <GameCore::Rules::Movement::ms_pkInstance>
+    0x2becf32: ret
+    */
+    ::xp2::unimplemented(0x2becf10);
+}
+
+// XP2 pending 0x2bed340
+bool Step::IsInEnemyZOC(GameCore::PlayerTypes ePlayer, GameCore::DomainTypes eDomain, GameCore::ReligionTypes eReligion, GameCore::LayeredPlotCoord kLocation, GameCore::PlotCoord kFinalDestinationLocation, bool bWillBeStacked) {
+    /* XP2 assembly
+    0x2bed340: push   rbp
+    0x2bed341: push   r15
+    0x2bed343: push   r14
+    0x2bed345: push   r13
+    0x2bed347: push   r12
+    0x2bed349: push   rbx
+    0x2bed34a: sub    rsp,0x18
+    0x2bed34e: mov    rbx,r9
+    0x2bed351: mov    r14,r8
+    0x2bed354: mov    r15d,ecx
+    0x2bed357: mov    r12d,edx
+    0x2bed35a: mov    r13d,esi
+    0x2bed35d: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
+    0x2bed362: mov    rcx,QWORD PTR [rax]
+    0x2bed365: mov    esi,DWORD PTR [rbx]
+    0x2bed367: mov    edx,DWORD PTR [rbx+0x4]
+    0x2bed36a: mov    rdi,rax
+    0x2bed36d: call   QWORD PTR [rcx+0x68]
+    0x2bed370: mov    rbx,rax
+    0x2bed373: lea    rbp,[rsp+0x8]
+    0x2bed378: mov    rdi,rbp
+    0x2bed37b: mov    rsi,r14
+    0x2bed37e: call   1faf710 <GameCore::LayeredPlotCoord::LayeredPlotCoord(GameCore::LayeredPlotCoord const&)@plt>
+    0x2bed383: movzx  eax,BYTE PTR [rsp+0x50]
+    0x2bed388: mov    DWORD PTR [rsp],eax
+    0x2bed38b: mov    esi,r13d
+    0x2bed38e: mov    edx,r12d
+    0x2bed391: mov    ecx,r15d
+    0x2bed394: mov    r8,rbp
+    0x2bed397: mov    r9,rbx
+    0x2bed39a: call   1ea7490 <GameCore::Rules::Movement::Instance::IsInEnemyZOC(GameCore::PlayerTypes, GameCore::DomainTypes, GameCore::ReligionTypes, GameCore::LayeredPlotCoord, GameCore::Map::Plot::Instance const*, bool)@plt>
+    0x2bed39f: add    rsp,0x18
+    0x2bed3a3: pop    rbx
+    0x2bed3a4: pop    r12
+    0x2bed3a6: pop    r13
+    0x2bed3a8: pop    r14
+    0x2bed3aa: pop    r15
+    0x2bed3ac: pop    rbp
+    0x2bed3ad: ret
+    */
+    ::xp2::unimplemented(0x2bed340);
+}
+
+// XP2 pending 0x2beefe0
+void Step::Destruct() {
+    /* XP2 assembly
+    0x2beefe0: push   rbx
+    0x2beefe1: mov    rbx,rdi
+    0x2beefe4: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
+    0x2beefe9: mov    rdi,rbx
+    0x2beefec: pop    rbx
+    0x2beefed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2beefe0);
+}
+
+// XP2 pending 0x2bef000
+unsigned int Step::GetID() const {
+    /* XP2 assembly
+    0x2bef000: mov    eax,0xcd11f644
+    0x2bef005: ret
+    */
+    ::xp2::unimplemented(0x2bef000);
+}
+
+} // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x26ae6b0
+void Placement::Construct() {
+    /* XP2 assembly
+    0x26ae6b0: ret
+    */
+    ::xp2::unimplemented(0x26ae6b0);
+}
+
+// XP2 pending 0x26ae740
+const char * Placement::GetAgendaName(const char * szAgendaModifierID) {
+    /* XP2 assembly
+    0x26ae740: push   rbp
+    0x26ae741: push   r15
+    0x26ae743: push   r14
+    0x26ae745: push   r13
+    0x26ae747: push   r12
+    0x26ae749: push   rbx
+    0x26ae74a: push   rax
+    0x26ae74b: mov    rbx,rsi
+    0x26ae74e: test   rbx,rbx
+    0x26ae751: je     26ae876
+    0x26ae757: call   1e273b0 <GameCore::Context::Globals::GetGameplayDatabase()@plt>
+    0x26ae75c: mov    r14,rax
+    0x26ae75f: mov    rax,QWORD PTR [r14]
+    0x26ae762: lea    rsi,[rip+0x855358]        # 2f03ac1 <typeinfo name for GameCore::Message::Slot<GameCore::Quests::Manager, void, GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes>(GameCore::Quests::Manager*, void (GameCore::Quests::Manager::*)(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes))::{lambda(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes)#1}+0x1b1>
+    0x26ae769: mov    edx,0xffffffff
+    0x26ae76e: mov    rdi,r14
+    0x26ae771: call   QWORD PTR [rax+0x18]
+    0x26ae774: mov    r15,rax
+    0x26ae777: test   r15,r15
+    0x26ae77a: je     26ae876
+    0x26ae780: mov    rax,QWORD PTR [r15]
+    0x26ae783: mov    esi,0x1
+    0x26ae788: mov    ecx,0xffffffff
+    0x26ae78d: mov    rdi,r15
+    0x26ae790: mov    rdx,rbx
+    0x26ae793: call   QWORD PTR [rax+0x90]
+    0x26ae799: lea    r12,[rip+0x85535b]        # 2f03afb <typeinfo name for GameCore::Message::Slot<GameCore::Quests::Manager, void, GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes>(GameCore::Quests::Manager*, void (GameCore::Quests::Manager::*)(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes))::{lambda(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes)#1}+0x1eb>
+    0x26ae7a0: jmp    26ae7b0
+    0x26ae7a2: mov    rdi,r13
+    0x26ae7a5: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26ae7aa: nop    WORD PTR [rax+rax*1+0x0]
+    0x26ae7b0: mov    rax,QWORD PTR [r15]
+    0x26ae7b3: mov    rdi,r15
+    0x26ae7b6: call   QWORD PTR [rax+0x20]
+    0x26ae7b9: test   al,al
+    0x26ae7bb: je     26ae865
+    0x26ae7c1: mov    rax,QWORD PTR [r15]
+    0x26ae7c4: xor    esi,esi
+    0x26ae7c6: mov    rdi,r15
+    0x26ae7c9: call   QWORD PTR [rax+0xe8]
+    0x26ae7cf: mov    rbx,rax
+    0x26ae7d2: test   rbx,rbx
+    0x26ae7d5: je     26ae7b0
+    0x26ae7d7: mov    rax,QWORD PTR [r14]
+    0x26ae7da: mov    edx,0xffffffff
+    0x26ae7df: mov    rdi,r14
+    0x26ae7e2: mov    rsi,r12
+    0x26ae7e5: call   QWORD PTR [rax+0x18]
+    0x26ae7e8: mov    r13,rax
+    0x26ae7eb: test   r13,r13
+    0x26ae7ee: je     26ae7b0
+    0x26ae7f0: mov    rax,QWORD PTR [r13+0x0]
+    0x26ae7f4: mov    esi,0x1
+    0x26ae7f9: mov    ecx,0xffffffff
+    0x26ae7fe: mov    rdi,r13
+    0x26ae801: mov    rdx,rbx
+    0x26ae804: call   QWORD PTR [rax+0x90]
+    0x26ae80a: nop    WORD PTR [rax+rax*1+0x0]
+    0x26ae810: mov    rax,QWORD PTR [r13+0x0]
+    0x26ae814: mov    rdi,r13
+    0x26ae817: call   QWORD PTR [rax+0x20]
+    0x26ae81a: test   al,al
+    0x26ae81c: je     26ae856
+    0x26ae81e: mov    rax,QWORD PTR [r13+0x0]
+    0x26ae822: xor    esi,esi
+    0x26ae824: mov    rdi,r13
+    0x26ae827: call   QWORD PTR [rax+0xe8]
+    0x26ae82d: mov    rbx,rax
+    0x26ae830: test   rbx,rbx
+    0x26ae833: je     26ae810
+    0x26ae835: call   1ef1980 <GameCore::Definitions::GetAgendaDefinitions()@plt>
+    0x26ae83a: mov    rbp,rax
+    0x26ae83d: mov    rdi,rbx
+    0x26ae840: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x26ae845: mov    rdi,rbp
+    0x26ae848: mov    esi,eax
+    0x26ae84a: call   1f39790 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::Find(unsigned int) const@plt>
+    0x26ae84f: test   rax,rax
+    0x26ae852: je     26ae810
+    0x26ae854: jmp    26ae88a
+    0x26ae856: mov    rax,QWORD PTR [r13+0x0]
+    0x26ae85a: mov    rdi,r13
+    0x26ae85d: call   QWORD PTR [rax+0x38]
+    0x26ae860: jmp    26ae7a2
+    0x26ae865: mov    rax,QWORD PTR [r15]
+    0x26ae868: mov    rdi,r15
+    0x26ae86b: call   QWORD PTR [rax+0x38]
+    0x26ae86e: mov    rdi,r15
+    0x26ae871: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26ae876: xor    ebx,ebx
+    0x26ae878: mov    rax,rbx
+    0x26ae87b: add    rsp,0x8
+    0x26ae87f: pop    rbx
+    0x26ae880: pop    r12
+    0x26ae882: pop    r13
+    0x26ae884: pop    r14
+    0x26ae886: pop    r15
+    0x26ae888: pop    rbp
+    0x26ae889: ret
+    0x26ae88a: mov    rdi,rax
+    0x26ae88d: call   1f660c0 <GameCore::Definition::Agenda::GetName() const@plt>
+    0x26ae892: mov    rbx,rax
+    0x26ae895: mov    rdi,r13
+    0x26ae898: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26ae89d: mov    rdi,r15
+    0x26ae8a0: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26ae8a5: jmp    26ae878
+    0x26ae8a7: jmp    26ae8bc
+    0x26ae8a9: jmp    26ae8b3
+    0x26ae8ab: jmp    26ae8bc
+    0x26ae8ad: jmp    26ae8b3
+    0x26ae8af: jmp    26ae8bc
+    0x26ae8b1: jmp    26ae8b3
+    0x26ae8b3: mov    r14,rax
+    0x26ae8b6: jmp    26ae8c7
+    0x26ae8b8: jmp    26ae8bc
+    0x26ae8ba: jmp    26ae8bc
+    0x26ae8bc: mov    r14,rax
+    0x26ae8bf: mov    rdi,r13
+    0x26ae8c2: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26ae8c7: mov    rdi,r15
+    0x26ae8ca: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26ae8cf: mov    rdi,r14
+    0x26ae8d2: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x26ae740);
+}
+
+} // namespace c6::movement
+
+namespace c6::movement {
+
+// XP2 pending 0x2c2cac0
+::xp2::Type<"AutoVariableString"> MovementModifiers::toString() const {
+    /* XP2 assembly
+    0x2c2cac0: push   rbp
+    0x2c2cac1: push   r15
+    0x2c2cac3: push   r14
+    0x2c2cac5: push   r13
+    0x2c2cac7: push   r12
+    0x2c2cac9: push   rbx
+    0x2c2caca: push   rax
+    0x2c2cacb: mov    rbx,rsi
+    0x2c2cace: mov    r14,rdi
+    0x2c2cad1: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2c2cad6: mov    esi,0x40
+    0x2c2cadb: mov    rdi,r14
+    0x2c2cade: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2c2cae3: mov    r9d,DWORD PTR [rbx]
+    0x2c2cae6: mov    edx,DWORD PTR [rbx+0x4]
+    0x2c2cae9: mov    ecx,DWORD PTR [rbx+0x8]
+    0x2c2caec: mov    r8d,DWORD PTR [rbx+0xc]
+    0x2c2caf0: movzx  r10d,BYTE PTR [rbx+0x14]
+    0x2c2caf5: movzx  r11d,BYTE PTR [rbx+0x15]
+    0x2c2cafa: movzx  r15d,BYTE PTR [rbx+0x16]
+    0x2c2caff: movzx  r12d,BYTE PTR [rbx+0x17]
+    0x2c2cb04: movzx  r13d,BYTE PTR [rbx+0x18]
+    0x2c2cb09: movzx  ebp,BYTE PTR [rbx+0x19]
+    0x2c2cb0d: mov    ebx,DWORD PTR [rbx+0x10]
+    0x2c2cb10: sub    rsp,0x8
+    0x2c2cb14: lea    rsi,[rip+0x345cc8]        # 2f727e3 <typeinfo name for GameCore::Unit::Instance+0x9f3>
+    0x2c2cb1b: mov    eax,0x0
+    0x2c2cb20: mov    rdi,r14
+    0x2c2cb23: push   rbx
+    0x2c2cb24: push   rbp
+    0x2c2cb25: push   r13
+    0x2c2cb27: push   r12
+    0x2c2cb29: push   r15
+    0x2c2cb2b: push   r11
+    0x2c2cb2d: push   r10
+    0x2c2cb2f: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2c2cb34: add    rsp,0x40
+    0x2c2cb38: mov    rax,r14
+    0x2c2cb3b: add    rsp,0x8
+    0x2c2cb3f: pop    rbx
+    0x2c2cb40: pop    r12
+    0x2c2cb42: pop    r13
+    0x2c2cb44: pop    r14
+    0x2c2cb46: pop    r15
+    0x2c2cb48: pop    rbp
+    0x2c2cb49: ret
+    0x2c2cb4a: mov    rbx,rax
+    0x2c2cb4d: mov    rdi,r14
+    0x2c2cb50: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2c2cb55: mov    rdi,rbx
+    0x2c2cb58: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2c2cac0);
+}
+
+} // namespace c6::movement

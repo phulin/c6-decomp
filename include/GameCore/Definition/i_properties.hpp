@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <cstdint>
 #include <memory>
 
@@ -27,5 +29,8 @@ public:
 protected:
     std::unique_ptr<PropertyMap> m_pkProperties;
 
+public:
+    // XP2 declaration 0x2641270
+    void _ResolveProperties(Database::IDatabaseQuery1 * pQuery, const char * szKeyName);
 };
 }

@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerSendInfluenceTokenFavorByBonusType.hpp"
-
-// XP2 test 0x23d4d90 AdjustPlayerSendInfluenceTokenFavorByBonusType::GetTypeName
-// XP2 test 0x23d4da0 AdjustPlayerSendInfluenceTokenFavorByBonusType::GetTypeInfo
-// XP2 test 0x2438000 AdjustPlayerSendInfluenceTokenFavorByBonusType::~AdjustPlayerSendInfluenceTokenFavorByBonusType
-// XP2 test 0x26046c0 AdjustPlayerSendInfluenceTokenFavorByBonusType::AdjustPlayerSendInfluenceTokenFavorByBonusType

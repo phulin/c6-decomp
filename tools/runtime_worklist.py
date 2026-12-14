@@ -6,7 +6,7 @@ import re
 from effect_coverage import rule_names, xml_rules
 from graph import ROOT, read, require, table
 from graph_scope import RUNTIME
-from stitch_audit import MARKERS
+from stitch_audit import MARKER
 
 OUTPUT = ROOT / "docs/runtime_worklist.tsv"
 FAMILIES = ("GameEffects::Requirements::", "GameEffects::Collections::", "GameEffects::Effects::")
@@ -55,8 +55,8 @@ def homes(addresses):
         for path in sorted((ROOT / folder).rglob("*.cpp")):
             with path.open() as f:
                 for line in f:
-                    if match := MARKERS[kind].match(line):
-                        a = match[1]
+                    if (match := MARKER.match(line)) and match[2] == kind:
+                        a = match[3].split()[0].lower()
                         if a in addresses:
                             require((a, kind) not in result, f"duplicate scaffold {a} {kind}")
                             result[a, kind] = str(path.relative_to(ROOT))

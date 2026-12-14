@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/history/history.hpp"
 
 namespace c6::governors { struct Instance; }
@@ -21,6 +23,11 @@ struct ReligionDispatchers : Dispatcher {
     bool InitializeGovernorPromoted();
     void OnGovernorPromoted(const governors::Instance*, Id promotion) const;
 
+public:
+    // XP2 declaration 0x29ed590
+    void Destruct();
+    // XP2 declaration 0x29ef420
+    static void Construct();
 };
 
 } // namespace c6::history

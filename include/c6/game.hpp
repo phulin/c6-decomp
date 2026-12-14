@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/growth.hpp"
 #include "c6/random.hpp"
 #include "c6/rules/rules_catalog.hpp"
@@ -46,9 +48,67 @@ struct Game {
     Game& operator=(const Game&) = default;
     Game& operator=(Game&&) noexcept = default;
 
+public:
+    class ComponentEntry;
+    // XP2 declaration 0x1fcc330
+    GameCore::AI::GlobalAi & GetGlobalAi();
+    // XP2 declaration 0x21043d0
+    const GameCore::AI::GlobalAi & GetGlobalAi() const;
+    // XP2 declaration 0x21043e0
+    GameCore::AI::GlobalAi & EditGlobalAi();
+    // XP2 declaration 0x21043f0
+    bool HasGlobalAi() const;
+    // XP2 declaration 0x2660bf0
+    void Destruct();
+    // XP2 declaration 0x2661690
+    bool RestoreVisualState();
+    // XP2 declaration 0x26617c0
+    bool InitializeVisualState();
+    // XP2 declaration 0x2661d00
+    const char * GetCurrentTurnPhaseName() const;
+    // XP2 declaration 0x2661d20
+    const char * GetCurrentTurnSegmentName() const;
+    // XP2 declaration 0x2661dc0
+    uint32_t GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn);
+    // XP2 declaration 0x2661dd0
+    uint32_t CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers);
+    // XP2 declaration 0x2661de0
+    uint32_t GetBasePhaseTimeLimit();
+    // XP2 declaration 0x2667800
+    GameCore::GameSummary::Instance & EditGameSummary();
+    // XP2 declaration 0x2667a40
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2667a50
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x27a1060
+    const GameCore::Analysis::Manager & GetAnalysisManager() const;
+    // XP2 declaration 0x290d950
+    GameCore::GameSummary::Instance & GetGameSummary();
+    // XP2 declaration 0x2cb3d90
+    GameCore::Game::GameID GetComponentID() const;
+    // XP2 declaration 0x2d7b500
+    const GameCore::GameSummary::Instance & GetGameSummary() const;
 };
 
 // Read and execute one line of externally ordered simulation commands.
 void game_command(std::istream& input, std::ostream& output, Game& game);
 
 }  // namespace c6
+
+namespace c6 {
+
+class Game::ComponentEntry {
+public:
+    // XP2 declaration 0x2662420
+    ComponentEntry();
+    // XP2 declaration 0x2662440
+    ~ComponentEntry();
+    // XP2 declaration 0x2694ec0
+    ComponentEntry(Game::ComponentEntry &&);
+private:
+    unsigned int m_uiID;  // 0x0
+    String::BasicA m_szID;  // 0x8
+    GameCore::Game::CreateComponentFunc m_kCreator;  // 0x10
+};
+
+} // namespace c6

@@ -21,3 +21,5 @@ int main() {
             throw std::runtime_error("invalid parent omitted");
     }
 }
+
+// XP2 test 0x2c439e0 UnitMoved::~UnitMoved

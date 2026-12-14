@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -1401,5 +1403,30 @@ private:
     std::int32_t m_YIELD_MODIFIER_PER_EARNED_GREAT_PERSON_MAXIMUM;
     std::int32_t m_YIELD_PRODUCTION_CITY_TERRAIN_REPLACE;
 
+public:
+    // XP2 declaration 0x1fe4cc0
+    int AI_CURRENT_TASK_BIAS() const;
+    // XP2 declaration 0x206de20
+    int AI_TRADE_VALUE_FOR_AID() const;
+    // XP2 declaration 0x208e8e0
+    int AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() const;
+    // XP2 declaration 0x208ea50
+    int AI_TURNS_BETWEEN_PEACE_OFFERS() const;
+    // XP2 declaration 0x208ebf0
+    int AI_TURNS_BETWEEN_TRADES() const;
+    // XP2 declaration 0x20df1a0
+    float AI_ZONE_OF_CONTROL_DISCOUNT() const;
+    // XP2 declaration 0x2101ba0
+    float AI_DISCOUNT_RATE() const;
+    // XP2 declaration 0x2127c50
+    int AI_ISLAND_COAST_PERCENTAGE() const;
+    // XP2 declaration 0x29b0e20
+    float GetFloat(Database::IDatabaseQuery1 * pQuery, const char * szName) const;
+    // XP2 declaration 0x29b0e80
+    bool GetBool(Database::IDatabaseQuery1 * pQuery, const char * szName) const;
+    // XP2 declaration 0x29b0ed0
+    int GetInt(Database::IDatabaseQuery1 * pQuery, const char * szName) const;
+    // XP2 declaration 0x29b0f20
+    bool Get(Database::IDatabaseQuery1 * pQuery, const char * szName, GameCore::FixedPoint * pkValue, GameCore::FixedPoint xDefault) const;
 };
 } // namespace GameCore::Game

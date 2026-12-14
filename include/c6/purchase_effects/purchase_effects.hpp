@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/purchase.hpp"
 
 namespace c6::initialization { struct GrantPlayer; }
@@ -15,6 +17,15 @@ struct AdjustBuildingPurchaseCost {
     bool Apply(CityGold& gold, const PlayerBuildingProduction& player) const;
     bool Remove(CityGold& gold, const PlayerBuildingProduction& player) const;
 
+public:
+    // XP2 declaration 0x2345400
+    static const char * GetTypeName();
+    // XP2 declaration 0x2345410
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24310a0
+    void Destruct();
+    // XP2 declaration 0x246ec20
+    static void Construct();
 };
 
 struct AdjustUnitPurchaseCost {
@@ -23,6 +34,16 @@ struct AdjustUnitPurchaseCost {
     bool Apply(CityGold& gold, const initialization::GrantPlayer& owner) const;
     bool Remove(CityGold& gold, const initialization::GrantPlayer& owner) const;
 
+public:
+    // XP2 declaration 0x235aae0
+    static const char * GetTypeName();
+    // XP2 declaration 0x235aaf0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24335b0
+    // XP2 declaration 0x24335e0
+    void Destruct();
+    // XP2 declaration 0x24c6a70
+    static void Construct();
 };
 
 struct AdjustAllUnitsPurchaseCost {
@@ -33,6 +54,16 @@ struct AdjustAllUnitsPurchaseCost {
     bool Apply(CityGold& gold, std::span<const TrainingDefinition> definitions) const;
     bool Remove(CityGold& gold, std::span<const TrainingDefinition> definitions) const;
 
+public:
+    // XP2 declaration 0x23cd490
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cd4a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24373e0
+    // XP2 declaration 0x2437410
+    void Destruct();
+    // XP2 declaration 0x25e4ec0
+    static void Construct();
 };
 
 struct AdjustAllBuildingsPurchaseCost {
@@ -41,6 +72,15 @@ struct AdjustAllBuildingsPurchaseCost {
     bool Apply(CityGold& gold) const;
     bool Remove(CityGold& gold) const;
 
+public:
+    // XP2 declaration 0x23a17c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a17d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435830
+    void Destruct();
+    // XP2 declaration 0x2574170
+    static void Construct();
 };
 
 struct AdjustAllDistrictsPurchaseCost {
@@ -49,6 +89,15 @@ struct AdjustAllDistrictsPurchaseCost {
     bool Apply(CityGold& gold) const;
     bool Remove(CityGold& gold) const;
 
+public:
+    // XP2 declaration 0x23cd130
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cd140
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437380
+    void Destruct();
+    // XP2 declaration 0x25e3e80
+    static void Construct();
 };
 
 struct AdjustCityGoldFromCitizens {
@@ -57,6 +106,15 @@ struct AdjustCityGoldFromCitizens {
     bool Apply(CityGold& gold) const;
     bool Remove(CityGold& gold) const;
 
+public:
+    // XP2 declaration 0x23a2d50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a2d60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435a90
+    void Destruct();
+    // XP2 declaration 0x2579790
+    static void Construct();
 };
 
 struct AdjustPlotPurchaseCost {
@@ -65,6 +123,15 @@ struct AdjustPlotPurchaseCost {
     bool Apply(CityPurchase& city) const;
     bool Remove(CityPurchase& city) const;
 
+public:
+    // XP2 declaration 0x2352df0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2352e00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432780
+    void Destruct();
+    // XP2 declaration 0x24a6b90
+    static void Construct();
 };
 
 struct AdjustPlotPurchaseCostTerrain {
@@ -73,6 +140,15 @@ struct AdjustPlotPurchaseCostTerrain {
     bool Apply(CityPurchase& city) const;
     bool Remove(CityPurchase& city) const;
 
+public:
+    // XP2 declaration 0x23d5fd0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d5fe0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24381a0
+    void Destruct();
+    // XP2 declaration 0x2608ca0
+    static void Construct();
 };
 
 struct EnableBuildingFaithPurchase {
@@ -81,6 +157,15 @@ struct EnableBuildingFaithPurchase {
     bool Apply(CityGold& gold, std::span<const BuildingDefinition> definitions) const;
     bool Remove(CityGold& gold, std::span<const BuildingDefinition> definitions) const;
 
+public:
+    // XP2 declaration 0x23694f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2369500
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434270
+    void Destruct();
+    // XP2 declaration 0x24e0430
+    static void Construct();
 };
 
 struct EnableSpecificBuildingFaithPurchase {
@@ -89,6 +174,15 @@ struct EnableSpecificBuildingFaithPurchase {
     bool Apply(CityGold& gold) const;
     bool Remove(CityGold& gold) const;
 
+public:
+    // XP2 declaration 0x23695d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23695e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434290
+    void Destruct();
+    // XP2 declaration 0x24e0990
+    static void Construct();
 };
 
 struct EnableUnitFaithPurchase {
@@ -99,6 +193,16 @@ struct EnableUnitFaithPurchase {
     bool Remove(CityGold& gold, std::span<const TrainingDefinition> definitions,
         const TagRepository& tags, bool heroes_active) const;
 
+public:
+    // XP2 declaration 0x23696b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23696c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24342b0
+    // XP2 declaration 0x24342e0
+    void Destruct();
+    // XP2 declaration 0x24e0ef0
+    static void Construct();
 };
 
 } // namespace c6::purchase_effects

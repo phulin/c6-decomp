@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/city_yield.hpp"
 #include "c6/combat.hpp"
 #include "c6/congress/congress.hpp"
@@ -99,6 +101,15 @@ struct AdjustPlayerScienceVPPerTurn {
     bool Apply(Stats&) const;
     bool Remove(Stats&) const;
 
+public:
+    // XP2 declaration 0x23d4c60
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d4c70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437fe0
+    void Destruct();
+    // XP2 declaration 0x2604150
+    static void Construct();
 };
 
 struct Stats {
@@ -253,6 +264,17 @@ struct Stats {
     [[nodiscard]] Int GetPopulationLostByVolcanos() const;
     [[nodiscard]] Int GetUnitsKilledByVolcanos() const;
 
+public:
+    // XP2 declaration 0x2b7f0e0
+    void Destruct();
+    // XP2 declaration 0x2b80640
+    int GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const;
+    // XP2 declaration 0x2b82050
+    int GetNumWMDsOfType(GameCore::WMDTypes eWMD) const;
+    // XP2 declaration 0x2b828b0
+    int GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const;
+    // XP2 declaration 0x2b839e0
+    void LogStats();
 };
 
 } // namespace c6::stats

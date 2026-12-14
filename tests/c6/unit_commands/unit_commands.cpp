@@ -770,3 +770,78 @@ int main() {
     external_selection();
     std::cout << "unit commands passed\n";
 }
+
+// XP2 test 0x2805fd0 Manager::GetUnit
+// XP2 test 0x2806470 Manager::GetCommandHelpText
+// XP2 test 0x2806730 Manager::GetUnitAbilitySummaries
+// XP2 test 0x28068c0 Manager::GetTypeName
+// XP2 test 0x28068d0 Manager::GetQueuedDestination
+// XP2 test 0x28069e0 Manager::GetMoveToPath
+// XP2 test 0x2806ee0 Manager::GetReachableZonesOfControl
+// XP2 test 0x2807220 Manager::GetReachableMovement
+// XP2 test 0x28073b0 Manager::GetReachableTargets
+// XP2 test 0x2807680 Manager::GetResultProbability
+// XP2 test 0x2807700 Manager::GetTimeToComplete
+// XP2 test 0x2807760 Manager::GetOperationConfirmationText
+// XP2 test 0x28077d0 Manager::GetOperationDetailText
+// XP2 test 0x2807890 Manager::GetTravelTime
+// XP2 test 0x2807920 Manager::GetEstablishInCityTime
+
+// XP2 test 0x2c93de0 UnitCommands::operator delete
+// XP2 test 0x2c93df0 UnitCommands::operator new
+// XP2 test 0x2c93e00 UnitCommands::UnitCommands
+// XP2 test 0x2c93e20 UnitCommands::~UnitCommands
+// XP2 test 0x2c93e30 UnitCommands::QueryInterface
+// XP2 test 0x2c93e90 UnitCommands::Destroy
+// XP2 test 0x2c93f10 UnitCommands::IncrementReference
+// XP2 test 0x2c93f20 UnitCommands::DecrementReference
+
+// XP2 test 0x2807a00 UnitCommand::~UnitCommand
+// XP2 test 0x2d287e0 UnitCommand::~UnitCommand
+// XP2 test 0x2d28770 UnitCommand::DebugPrintBody
+
+// XP2 test 0x2d7d0c0 BaseHandler::BaseHandler
+// XP2 test 0x2d7d1c0 BaseHandler::~BaseHandler
+// XP2 test 0x2d7e940 BaseHandler::~BaseHandler
+// XP2 test 0x2d7e880 BaseHandler::GetCommandHelpText
+
+// XP2 test 0x2d7ef70 Cancel::Register
+// XP2 test 0x2d7eff0 Cancel::Create
+// XP2 test 0x2d7f110 Cancel::~Cancel
+
+// XP2 test 0x20216d0 Command::~Command
+// XP2 test 0x2140350 Command::Command
+// XP2 test 0x21403f0 Command::Command
+
+// XP2 test 0x2d80040 DisperseClan::GetCommandHelpText
+// XP2 test 0x2d80110 DisperseClan::~DisperseClan
+
+// XP2 test 0x2d8f3e0 PriorityTarget::~PriorityTarget
+
+// XP2 test 0x2d8f910 Promote::Register
+// XP2 test 0x2d8f990 Promote::Create
+// XP2 test 0x2d90230 Promote::~Promote
+// XP2 test 0x2d90210 ClassParameters::~ClassParameters
+
+// XP2 test 0x2d90b00 RaidClan::GetCommandHelpText
+// XP2 test 0x2d90c90 RaidClan::~RaidClan
+
+// XP2 test 0x2140310 Request::Request
+// XP2 test 0x21403b0 Request::Request
+
+// XP2 test 0x2d92040 Upgrade::~Upgrade
+
+// XP2 test 0x2d92060 Wake::Register
+// XP2 test 0x2d920e0 Wake::Create
+// XP2 test 0x2d921f0 Wake::~Wake
+
+// XP2 test 0x2d94a70 Upgrade::~Upgrade
+
+// XP2 test 0x2d7be40 Manager::CreateComponent
+// XP2 test 0x2d7beb0 Manager::Manager
+// XP2 test 0x2d7c030 Manager::~Manager
+
+// XP2 test 0x235a840 AdjustUnitPromoteNoFinishMoves::GetTypeName
+// XP2 test 0x235a850 AdjustUnitPromoteNoFinishMoves::GetTypeInfo
+// XP2 test 0x2433570 AdjustUnitPromoteNoFinishMoves::~AdjustUnitPromoteNoFinishMoves
+// XP2 test 0x24c5f50 AdjustUnitPromoteNoFinishMoves::AdjustUnitPromoteNoFinishMoves

@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/GreatWorkObjectTypePseudoYieldReferencePropertyBuilder.hpp"
-
-// XP2 test 0x22968d0 GreatWorkObjectTypePseudoYieldReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x22968e0 GreatWorkObjectTypePseudoYieldReferencePropertyBuilder::AssignProperty

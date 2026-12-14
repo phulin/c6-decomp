@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
 #include "c6/trade/trade_paths.hpp"
@@ -56,6 +58,14 @@ struct Route {
     Int GetOriginYieldAmount(Manager& game, Int yield) const;
     Int GetDestinationYieldAmount(Manager& game, Int yield) const;
 
+public:
+    // XP2 declaration 0x2c117a0
+    void Destruct();
+    // XP2 declaration 0x2c11a50
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2c11b40
+    String::Basic toLogString() const;
 };
 
 // Removal records retain graph endpoints independently of the route payload.
@@ -68,6 +78,10 @@ struct CityRouteInfo {
     CityRouteInfo(CityRouteInfo&&);
     CityRouteInfo& operator=(const CityRouteInfo&);
     CityRouteInfo& operator=(CityRouteInfo&&);
+
+public:
+    // XP2 declaration 0x2bfd7c0
+    void Destruct();
 };
 
 // Vertex payloads are two 32-bit words. Only the tag determines their meaning.
@@ -95,6 +109,14 @@ struct Vertex {
         return city.owner == other.city.owner ? city.id < other.city.id : city.owner < other.city.owner;
     }
 
+public:
+    // XP2 declaration 0x2bf7f10
+    void Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2bf7f90
+    void Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2bf8580
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 // Reverse directions have separate edges and separate cached paths.
@@ -126,6 +148,13 @@ struct Edge {
     void AddNewPathFromCacheResult(const Map& map, const std::vector<PlotCoord>& nodes);
     Int AdvancePathToNextPlot();
 
+public:
+    // XP2 declaration 0x2bf8150
+    void Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2bf83c0
+    void Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2bf8c30
+    void Destruct();
 };
 
 struct Graph {
@@ -194,6 +223,18 @@ struct Graph {
     void UpdatePaths(Manager& game, CityID from, Int owner);
     void UpdatePathsFromCity(Manager& game, CityID city);
 
+public:
+    // XP2 declaration 0x2bf9940
+    void Destruct();
+    // XP2 declaration 0x2bfbc80
+    // DWARF: FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    ::xp2::Type<"FAutoArchive"> * CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    // XP2 declaration 0x2bfbdc0
+    // DWARF: bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
+    bool DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    // XP2 declaration 0x2bfbec0
+    // DWARF: void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
+    void EdgeVertexesChanged(::xp2::Type<"FAutoVariableBase"> * desyncedVariableBase);
 };
 
 struct DistrictRow {
@@ -212,6 +253,9 @@ struct Features {
 
     Int CalculateTransportationEfficiencyScore(const Efficiency* parameters) const;
 
+public:
+    // XP2 declaration 0x2c0d710
+    static void Construct();
 };
 
 struct Plot {
@@ -297,6 +341,16 @@ struct CityTrade {
     void SetHasConstructedTradingPost(Int owner, bool value, Manager* game);
     void ChangeNumForeignRoutesPassingThrough(Int delta);
 
+public:
+    // XP2 declaration 0x20e0370
+    static void Construct(const GameCore::City::Trade &);
+    // XP2 declaration 0x28b3840
+    GameCore::City::Trade & Assign(const GameCore::City::Trade &);
+    // XP2 declaration 0x28c7c20
+    void Destruct();
+    // XP2 declaration 0x28c8850
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct DefinitionCounts {
@@ -461,6 +515,9 @@ struct Player {
     Int GetAnyonePlunderFavor() const;
     bool IsAnyonePlunder() const;
 
+public:
+    // XP2 declaration 0x2b33cd0
+    void Destruct();
 };
 
 struct Effects {
@@ -654,6 +711,28 @@ struct Manager {
     // Local adapter. Keep this manager alive while the callbacks are installed.
     void Bind(CityYields& yields);
 
+public:
+    // XP2 declaration 0x2c05290
+    static GameCore::Trade::Manager * CreateComponent();
+    // XP2 declaration 0x2c05570
+    void Destruct();
+    // XP2 declaration 0x2c055e0
+    void InitializeLogging() const;
+    // XP2 declaration 0x2c06420
+    void LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const;
+    // XP2 declaration 0x2c0bf20
+    // DWARF: static FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    static ::xp2::Type<"FAutoArchive"> * CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    // XP2 declaration 0x2c0bf50
+    // DWARF: static bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
+    static bool DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    // XP2 declaration 0x2c0bf70
+    // DWARF: static void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
+    static void EdgeVertexesChanged(::xp2::Type<"FAutoVariableBase"> * desyncedVariableBase);
+    // XP2 declaration 0x2c0bf90
+    void LogRouteEnded(GameCore::Trade::RouteEndedReason reason, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const;
+    // XP2 declaration 0x2c0c740
+    void LogEvent(const char * sEvent, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const char * sOtherInfo) const;
 };
 
 struct MakeTradeRoute {

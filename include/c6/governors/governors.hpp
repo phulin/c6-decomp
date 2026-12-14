@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/identity/identity.hpp"
 #include "c6/components/game_components.hpp"
 
@@ -55,6 +57,16 @@ struct AdjustCityYieldModifier {
     bool Apply(Governors&, Site&) const;
     bool Remove(Governors&, Site&) const;
 
+public:
+    // XP2 declaration 0x23491d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23491e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24316b0
+    // XP2 declaration 0x24316e0
+    void Destruct();
+    // XP2 declaration 0x247dc90
+    static void Construct();
 };
 
 struct AdjustCityYieldModifierPerGovernorTitle {
@@ -63,6 +75,15 @@ struct AdjustCityYieldModifierPerGovernorTitle {
     bool Apply(Governors&, Site&) const;
     bool Remove(Governors&, Site&) const;
 
+public:
+    // XP2 declaration 0x23a3ec0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a3ed0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435cb0
+    void Destruct();
+    // XP2 declaration 0x257f360
+    static void Construct();
 };
 
 struct AdjustCityAmenitiesFromGovernors {
@@ -71,6 +92,15 @@ struct AdjustCityAmenitiesFromGovernors {
     bool Apply(Governors&, Site&) const;
     bool Remove(Governors&, Site&) const;
 
+public:
+    // XP2 declaration 0x23a29a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a29b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435a10
+    void Destruct();
+    // XP2 declaration 0x2578210
+    static void Construct();
 };
 
 struct AdjustGovernorIdentityPressure {
@@ -81,6 +111,15 @@ struct AdjustGovernorIdentityPressure {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23a5120
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a5130
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435e90
+    void Destruct();
+    // XP2 declaration 0x25834d0
+    static void Construct();
 };
 
 struct GovernorAdjustIdentityPerTitle {
@@ -89,6 +128,15 @@ struct GovernorAdjustIdentityPerTitle {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23ade20
+    static const char * GetTypeName();
+    // XP2 declaration 0x23ade30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436ce0
+    void Destruct();
+    // XP2 declaration 0x25a0450
+    static void Construct();
 };
 
 struct AdjustIgnoreIdentityPressure {
@@ -97,6 +145,15 @@ struct AdjustIgnoreIdentityPressure {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23d1af0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d1b00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437b00
+    void Destruct();
+    // XP2 declaration 0x25f73d0
+    static void Construct();
 };
 
 struct AdjustPlayerGovernorPoints {
@@ -105,6 +162,15 @@ struct AdjustPlayerGovernorPoints {
     bool Apply(Governors&) const;
     bool Remove(Governors&) const;
 
+public:
+    // XP2 declaration 0x23a76c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a76d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436290
+    void Destruct();
+    // XP2 declaration 0x258e110
+    static void Construct();
 };
 
 struct AdjustChangeResourcePowerProvidedGovernor {
@@ -113,6 +179,15 @@ struct AdjustChangeResourcePowerProvidedGovernor {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23ce520
+    static const char * GetTypeName();
+    // XP2 declaration 0x23ce530
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437570
+    void Destruct();
+    // XP2 declaration 0x25e8a00
+    static void Construct();
 };
 
 struct AdjustCityCanPurchaseDistricts {
@@ -121,6 +196,15 @@ struct AdjustCityCanPurchaseDistricts {
     bool Apply(Governors&, Site&) const;
     bool Remove(Governors&, Site&) const;
 
+public:
+    // XP2 declaration 0x23a2ba0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a2bb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435a50
+    void Destruct();
+    // XP2 declaration 0x2578cd0
+    static void Construct();
 };
 
 struct AdjustCanFaithPurchaseDistricts {
@@ -129,6 +213,15 @@ struct AdjustCanFaithPurchaseDistricts {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23ce440
+    static const char * GetTypeName();
+    // XP2 declaration 0x23ce450
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437550
+    void Destruct();
+    // XP2 declaration 0x25e84a0
+    static void Construct();
 };
 
 struct AdjustExtraHealGovernor {
@@ -137,6 +230,15 @@ struct AdjustExtraHealGovernor {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23d02e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d02f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24378f0
+    void Destruct();
+    // XP2 declaration 0x25f2040
+    static void Construct();
 };
 
 struct AdjustFeatureNoImprovementAppealGovernor {
@@ -145,6 +247,15 @@ struct AdjustFeatureNoImprovementAppealGovernor {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23d03c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d03d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437910
+    void Destruct();
+    // XP2 declaration 0x25f25a0
+    static void Construct();
 };
 
 struct GovernorAdjustCityTokensGranted {
@@ -153,6 +264,15 @@ struct GovernorAdjustCityTokensGranted {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23adae0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23adaf0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436ca0
+    void Destruct();
+    // XP2 declaration 0x259f990
+    static void Construct();
 };
 
 struct GovernorAdjustCityTokensGrantedModifier {
@@ -161,6 +281,15 @@ struct GovernorAdjustCityTokensGrantedModifier {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23adc80
+    static const char * GetTypeName();
+    // XP2 declaration 0x23adc90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436cc0
+    void Destruct();
+    // XP2 declaration 0x259fef0
+    static void Construct();
 };
 
 struct GovernorAdjustCityCopyLuxuriesForImport {
@@ -168,6 +297,15 @@ struct GovernorAdjustCityCopyLuxuriesForImport {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23ad9d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23ad9e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436c80
+    void Destruct();
+    // XP2 declaration 0x259f430
+    static void Construct();
 };
 
 struct GovernorAdjustCityCopyStrategicsForImport {
@@ -175,6 +313,15 @@ struct GovernorAdjustCityCopyStrategicsForImport {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23dca40
+    static const char * GetTypeName();
+    // XP2 declaration 0x23dca50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438b40
+    void Destruct();
+    // XP2 declaration 0x261e500
+    static void Construct();
 };
 
 struct AdjustGovernorAlliancePoints {
@@ -183,6 +330,15 @@ struct AdjustGovernorAlliancePoints {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23d0d70
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d0d80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24379e0
+    void Destruct();
+    // XP2 declaration 0x25f42f0
+    static void Construct();
 };
 
 // Spelling follows the XP2 effect class.
@@ -192,6 +348,15 @@ struct AdjustGovernorGrievenceScore {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23d0e50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d0e60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437a00
+    void Destruct();
+    // XP2 declaration 0x25f4850
+    static void Construct();
 };
 
 struct AdjustPreventStructuralDamage {
@@ -200,6 +365,15 @@ struct AdjustPreventStructuralDamage {
     bool Apply(Governors&, Instance&) const;
     bool Remove(Governors&, Instance&) const;
 
+public:
+    // XP2 declaration 0x23d61d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d61e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24381e0
+    void Destruct();
+    // XP2 declaration 0x2609760
+    static void Construct();
 };
 
 struct Modifier {
@@ -248,6 +422,50 @@ struct Definition {
     const std::vector<Int>& GetPromotionCollection() const;
     Hash GetGovernorTypeHash() const;
 
+public:
+    // XP2 declaration 0x2118eb0
+    const GameCore::Definition::SecretSocietyReferenceCollection & GetSecretSocietyCollection() const;
+    // XP2 declaration 0x21fb3e0
+    void SetDescription(const char * description);
+    // XP2 declaration 0x21fb400
+    void SetGovernorType(const char * governorType);
+    // XP2 declaration 0x21fb440
+    void SetImage(const char * image);
+    // XP2 declaration 0x21fb460
+    void SetName(const char * name);
+    // XP2 declaration 0x21fb480
+    void SetShortTitle(const char * shortTitle);
+    // XP2 declaration 0x21fb4a0
+    void SetTitle(const char * title);
+    // XP2 declaration 0x21fb4c0
+    void SetTraitType(const char * traitType);
+    // XP2 declaration 0x2236850
+    static void Construct();
+    // XP2 declaration 0x2236960
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2236970
+    void SetIsAssignCityState(bool assignCityState);
+    // XP2 declaration 0x2236980
+    void SetIdentityPressure(int32_t identityPressure);
+    // XP2 declaration 0x2236990
+    void SetTransitionStrength(int32_t transitionStrength);
+    // XP2 declaration 0x227c760
+    // XP2 declaration 0x227c7d0
+    void Destruct();
+    // XP2 declaration 0x2294f30
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2295210
+    void SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection);
+    // XP2 declaration 0x2295590
+    void SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection);
+    // XP2 declaration 0x22d4070
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231c4a0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231c4d0
+    const char * GetTypeName() const;
+    // XP2 declaration 0x295d3d0
+    const char * GetName() const;
 };
 
 struct GovernorCannotAssign {
@@ -256,6 +474,26 @@ struct GovernorCannotAssign {
     Hash GetGovernorTypeHash() const;
     bool IsCannotAssign() const;
 
+public:
+    // XP2 declaration 0x21d7130
+    uint32_t GetTypeHash() const;
+    // XP2 declaration 0x21fb740
+    void SetGovernorType(const char * governorType);
+    // XP2 declaration 0x2236c00
+    static void Construct();
+    // XP2 declaration 0x2236c40
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2236c50
+    void SetIsCannotAssign(bool cannotAssign);
+    // XP2 declaration 0x227c850
+    // XP2 declaration 0x227c880
+    void Destruct();
+    // XP2 declaration 0x22d50b0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231c560
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231c590
+    const char * GetTypeName() const;
 };
 
 struct Rules {
@@ -369,6 +607,10 @@ struct Instance {
     [[nodiscard]] Int GetNeutralizedTurns(const Governors&) const;
     void ChangeNeutralizedTurns(Governors&, Int);
 
+public:
+    // XP2 declaration 0x2a37710
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 enum class Signal { established, assigned, removed, promoted, appointed };
@@ -487,6 +729,27 @@ struct Governors {
     // Linux XP2 RVA 0x23e5ee0
     void OnGovernorRemovedFromCity(Instance& g, Site& city) { OnGovernorRemovedFromCity(&g, &city); }
 
+public:
+    // XP2 declaration 0x242bd00
+    void SetTargetGovernor(GameCore::GovernorTypes eGovernor);
+    // XP2 declaration 0x242bd30
+    void ChangeDiplomaticFavor(int iDelta);
+    // XP2 declaration 0x2b09560
+    static GameCore::Player::Governors * Create();
+    // XP2 declaration 0x2b095d0
+    static void Construct();
+    // XP2 declaration 0x2b09880
+    // XP2 declaration 0x2b09900
+    void Destruct();
+    // XP2 declaration 0x2b0ae20
+    void HandleLogging(String::Basic sEventType, GameCore::Governor::Instance * pkGovernor, GameCore::City::Instance * pkCity);
+    // XP2 declaration 0x2b0b100
+    const bool CanEverEarnPromotion(GameCore::GovernorTypes eGovernor, GameCore::GovernorPromotionTypes ePromotion) const;
+    // XP2 declaration 0x2b0c910
+    bool IsGovernorEstablished(GameCore::Governor::Instance * pkGovernor);
+    // XP2 declaration 0x2b0ccb0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 // The component slot borrows the manager shared by upkeep and governor effects.

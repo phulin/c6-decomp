@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 
 #include <array>
@@ -48,6 +50,11 @@ struct RegionCell {
     void MarkPruned();
     [[nodiscard]] bool HasBeenPruned() const;
 
+public:
+    // XP2 declaration 0x2cf4d90
+    void Destruct();
+    // XP2 declaration 0x2cf4ec0
+    void Log(GameCore::Interfaces::ILogFile1 * log);
 };
 
 bool VertOrderLeft(PlotCoord, PlotCoord);
@@ -103,6 +110,11 @@ struct MergeRegion {
     Id FindTriangleContainingPoint(Verts, Center, PlotCoord&, PlotCoord&) const;
     void CreateDualGraph(Verts, bool ranged, std::vector<RegionCell>&);
 
+public:
+    // XP2 declaration 0x2cf3c50
+    void LogRegion();
+    // XP2 declaration 0x2cfc370
+    void Destruct();
 };
 
 struct Analysis {
@@ -116,11 +128,21 @@ struct Analysis {
         Line(const Builder&, const Map::Plot&, const Map::Plot&, Id, Id);
         bool operator==(const Line&) const;
 
+
+    public:
+        // XP2 declaration 0x2d006d0
+        static void Construct(const Analysis::Line &);
+        // XP2 declaration 0x2d00840
+        static void Construct(Analysis::Line &&);
     };
     struct Chain {
         std::vector<std::vector<const Line*>> branches{};
         bool InChain(const Line*) const;
 
+
+    public:
+        // XP2 declaration 0x2cfebe0
+        void Destruct();
     };
 
     bool initialized = false;
@@ -162,6 +184,11 @@ struct Analysis {
     void IdentifyChokePoints(const Builder&);
     void MarkMapCells(const Builder&, PlotCoord a, PlotCoord b);
 
+public:
+    // XP2 declaration 0x2cf5560
+    void Destruct();
+    // XP2 declaration 0x2cf7a30
+    void LogRegions();
 };
 
 } // namespace c6::regions

@@ -440,3 +440,26 @@ int main() {
     decisions();
     std::cout << "espionage checks passed\n";
 }
+
+// XP2 test 0x2af0df0 Espionage::~Espionage
+
+// XP2 test 0x2af5460 MissionHistoryRecord::toString
+
+// XP2 test 0x2af4b60 OffMapSpy::~OffMapSpy
+// XP2 test 0x2af5340 OffMapSpy::toString
+// XP2 test 0x2af8990 OffMapSpy::operator=
+// XP2 test 0x2afe670 OffMapSpy::operator=
+
+// XP2 test 0x2c180e0 Experience::~Experience
+// XP2 test 0x2c18dd0 Experience::toString
+// XP2 test 0x2c3b410 Experience::operator=
+
+// XP2 test 0x236e7b0 GrantUnitTypeUnlimitedPromotionChoices::GetTypeName
+// XP2 test 0x236e7c0 GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo
+// XP2 test 0x24349f0 GrantUnitTypeUnlimitedPromotionChoices::~GrantUnitTypeUnlimitedPromotionChoices
+// XP2 test 0x24f1a90 GrantUnitTypeUnlimitedPromotionChoices::GrantUnitTypeUnlimitedPromotionChoices
+
+// XP2 test 0x2370e50 PlayerUnitsGrantRandomBasePromotion::GetTypeName
+// XP2 test 0x2370e60 PlayerUnitsGrantRandomBasePromotion::GetTypeInfo
+// XP2 test 0x2434d10 PlayerUnitsGrantRandomBasePromotion::~PlayerUnitsGrantRandomBasePromotion
+// XP2 test 0x24f96c0 PlayerUnitsGrantRandomBasePromotion::PlayerUnitsGrantRandomBasePromotion

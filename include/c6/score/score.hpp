@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/religion/religion.hpp"
 #include "c6/treasury.hpp"
@@ -172,6 +174,9 @@ struct Scoring {
     [[nodiscard]] Int GetCategoryScore(std::size_t index) const;
     [[nodiscard]] Int GetRawScore(const LineItem& item) const;
 
+public:
+    // XP2 declaration 0x2b7bf00
+    void Destruct();
 };
 
 } // namespace c6::score

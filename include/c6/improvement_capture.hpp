@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 
 #include "c6/turn.hpp"
@@ -42,6 +44,22 @@ private:
     std::map<std::uint64_t, std::vector<Key>> children;
     std::map<std::uint64_t, Key> parents;
 
+public:
+    // XP2 declaration 0x2696480
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2696500
+    static GameCore::ObjectPairing::Manager * CreateComponent();
+    // XP2 declaration 0x26966e0
+    // XP2 declaration 0x2696720
+    void Destruct();
+    using c6::components::Component::Uninitialize;
+    // XP2 declaration 0x2696750
+    void Uninitialize(::xp2::NativeCall);
+    // XP2 declaration 0x26967a0
+    static GameCore::ObjectPairing::Manager & GetInstance();
+    // XP2 declaration 0x2696df0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct CaptureDistrict {

@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/DistrictReplaceReplacementDistrictReferencePropertyBuilder.hpp"
-
-// XP2 test 0x228f9e0 DistrictReplaceReplacementDistrictReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x228f9f0 DistrictReplaceReplacementDistrictReferencePropertyBuilder::AssignProperty

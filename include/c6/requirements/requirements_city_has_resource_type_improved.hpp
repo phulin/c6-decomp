@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/city.hpp"
 #include "c6/requirements/resource.hpp"
 
@@ -33,6 +35,13 @@ private:
     Unsubscribe m_ImprovementDestroyedEventHandle{};
     Unsubscribe m_ImprovementPillagedEventHandle{};
     Unsubscribe m_ImprovementRepairedEventHandle{};
+
+public:
+    // XP2 declaration 0x23767e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2376cc0
+    // XP2 declaration 0x2376e30
+    void Destruct();
 };
 
 } // namespace c6::requirements

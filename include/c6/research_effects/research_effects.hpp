@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/civics/civics.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -40,6 +42,15 @@ struct GrantBoostWithGreatPerson {
     bool Apply(great_people::GreatPeoplePoints&) const;
     bool Remove(great_people::GreatPeoplePoints&) const;
 
+public:
+    // XP2 declaration 0x23adf90
+    static const char * GetTypeName();
+    // XP2 declaration 0x23adfa0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436d10
+    void Destruct();
+    // XP2 declaration 0x25a09b0
+    static void Construct();
 };
 
 struct AdjustCivicBoost {
@@ -54,6 +65,24 @@ struct AdjustCivicBoost {
     bool Remove(const Resolve&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23499d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23499e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2349b80
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x2349b90
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x2349ba0
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    // XP2 declaration 0x2431790
+    // XP2 declaration 0x24317b0
+    void Destruct();
+    // XP2 declaration 0x247f840
+    static void Construct();
 };
 
 struct AdjustTechnologyBoost {
@@ -68,6 +97,24 @@ struct AdjustTechnologyBoost {
     bool Remove(const Resolve&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23545e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23545f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23547a0
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x23547b0
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x23547c0
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    // XP2 declaration 0x2432a30
+    // XP2 declaration 0x2432a50
+    void Destruct();
+    // XP2 declaration 0x24acf60
+    static void Construct();
 };
 
 struct AdjustFreeCivicBoostWonderEra {
@@ -77,6 +124,15 @@ struct AdjustFreeCivicBoostWonderEra {
     bool Remove(Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x234c6e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234c6f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431ce0
+    void Destruct();
+    // XP2 declaration 0x248b520
+    static void Construct();
 };
 
 struct AdjustFreeTechBoostWonderEra {
@@ -86,6 +142,15 @@ struct AdjustFreeTechBoostWonderEra {
     bool Remove(Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x234c8c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234c8d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431d20
+    void Destruct();
+    // XP2 declaration 0x248bfe0
+    static void Construct();
 };
 
 struct GrantPlayerRandomCivic {
@@ -94,6 +159,15 @@ struct GrantPlayerRandomCivic {
     bool Apply(Player*) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236bcd0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236bce0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24346b0
+    void Destruct();
+    // XP2 declaration 0x24ea1d0
+    static void Construct();
 };
 
 struct GrantPlayerRandomTechnology {
@@ -102,6 +176,15 @@ struct GrantPlayerRandomTechnology {
     bool Apply(Player*) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236bdc0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236bdd0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24346d0
+    void Destruct();
+    // XP2 declaration 0x24ea730
+    static void Construct();
 };
 
 struct GrantPlayerSpecificTechBoostGreatPerson {
@@ -117,6 +200,23 @@ struct GrantPlayerSpecificTechBoostGreatPerson {
     bool Remove(const Resolve&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236bf90
+    static const char * GetTypeName();
+    // XP2 declaration 0x236bfa0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x236c1c0
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x236c1d0
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x236c1e0
+    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
+    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    // XP2 declaration 0x24eb1f0
+    static void Construct();
+    // XP2 declaration 0x24eb240
+    void Destruct();
 };
 
 struct GrantPlayerSpecificTechnology {
@@ -126,6 +226,15 @@ struct GrantPlayerSpecificTechnology {
     bool Remove(Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236c1f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236c200
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434710
+    void Destruct();
+    // XP2 declaration 0x24eb770
+    static void Construct();
 };
 
 struct GrantAllTechnologyBoostByEra {
@@ -135,6 +244,15 @@ struct GrantAllTechnologyBoostByEra {
     bool Remove(Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x2369ac0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2369ad0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434370
+    void Destruct();
+    // XP2 declaration 0x24e2460
+    static void Construct();
 };
 
 struct GrantRandomCivicBoostByEra {
@@ -144,6 +262,15 @@ struct GrantRandomCivicBoostByEra {
     bool Remove(Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236c920
+    static const char * GetTypeName();
+    // XP2 declaration 0x236c930
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24347e0
+    void Destruct();
+    // XP2 declaration 0x24ed460
+    static void Construct();
 };
 
 struct GrantRandomTechnologyBoostByEra {
@@ -153,6 +280,15 @@ struct GrantRandomTechnologyBoostByEra {
     bool Remove(Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236cc20
+    static const char * GetTypeName();
+    // XP2 declaration 0x236cc30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434820
+    void Destruct();
+    // XP2 declaration 0x24edf20
+    static void Construct();
 };
 
 struct GrantRandomCivicBoostsOnNewEra {
@@ -162,6 +298,15 @@ struct GrantRandomCivicBoostsOnNewEra {
     bool Apply(Player&) const;
     bool Remove(Player&) const;
 
+public:
+    // XP2 declaration 0x236cb10
+    static const char * GetTypeName();
+    // XP2 declaration 0x236cb20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434800
+    void Destruct();
+    // XP2 declaration 0x24ed9c0
+    static void Construct();
 };
 
 struct GrantRandomTechnologyBoostsOnNewEra {
@@ -171,6 +316,15 @@ struct GrantRandomTechnologyBoostsOnNewEra {
     bool Apply(Player&) const;
     bool Remove(Player&) const;
 
+public:
+    // XP2 declaration 0x236ce10
+    static const char * GetTypeName();
+    // XP2 declaration 0x236ce20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434840
+    void Destruct();
+    // XP2 declaration 0x24ee480
+    static void Construct();
 };
 
 // Local adapters for DynamicModifier. Only the owner effects retain the original context.

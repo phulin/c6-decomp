@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/diplomacy/diplomacy.hpp"
 #include "c6/eras/eras.hpp"
 #include "c6/components/game_components.hpp"
@@ -32,6 +34,22 @@ struct DiplomacyRules final : components::Component {
     [[nodiscard]] Int GetWorldCongressTurnsBetweenSessions() const;
     [[nodiscard]] Int GetWorldCongressTurnsBetweenSpecialSessions() const;
 
+public:
+    // XP2 declaration 0x2be2680
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2be26a0
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2be26e0
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2be26f0
+    void Write(Serialization::OStream & stream);
+    using c6::components::Component::Uninitialize;
+    // XP2 declaration 0x2be2720
+    void Uninitialize(::xp2::NativeCall);
+    // XP2 declaration 0x2be2b60
+    void Destruct();
+    // XP2 declaration 0x2be2b80
+    unsigned int GetID() const;
 };
 
 // The alliance type is stored in movement::Relations for shared lookups.
@@ -63,6 +81,15 @@ struct AdjustPlayerEnforceBorders {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x234e5b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234e5c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432040
+    void Destruct();
+    // XP2 declaration 0x24946e0
+    static void Construct();
 };
 
 struct AdjustBlockEntryUnitType {
@@ -72,6 +99,15 @@ struct AdjustBlockEntryUnitType {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23ce080
+    static const char * GetTypeName();
+    // XP2 declaration 0x23ce090
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24374f0
+    void Destruct();
+    // XP2 declaration 0x25e7480
+    static void Construct();
 };
 
 struct AdjustPlayerOtherGovernmentIntolerance {
@@ -80,6 +116,15 @@ struct AdjustPlayerOtherGovernmentIntolerance {
     bool Apply(civics::PlayerCulture&) const;
     bool Remove(civics::PlayerCulture&) const;
 
+public:
+    // XP2 declaration 0x234f670
+    static const char * GetTypeName();
+    // XP2 declaration 0x234f680
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432250
+    void Destruct();
+    // XP2 declaration 0x2499860
+    static void Construct();
 };
 
 struct AdjustPlayerWarmongerMultiplier {
@@ -90,6 +135,13 @@ struct AdjustPlayerWarmongerMultiplier {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23a83c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a83d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24363b0
+    void Destruct();
 };
 
 struct PlayerAdjustFavorFromDelegations {
@@ -98,6 +150,15 @@ struct PlayerAdjustFavorFromDelegations {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x23dd4e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23dd4f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438c00
+    void Destruct();
+    // XP2 declaration 0x26206c0
+    static void Construct();
 };
 
 struct PlayerAdjustFavorFromEmbassies {
@@ -106,6 +167,15 @@ struct PlayerAdjustFavorFromEmbassies {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x23dd5c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23dd5d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438c20
+    void Destruct();
+    // XP2 declaration 0x2620c20
+    static void Construct();
 };
 
 struct AdjustPlayerAlliedWarWarmongerDiscount {
@@ -114,6 +184,15 @@ struct AdjustPlayerAlliedWarWarmongerDiscount {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x234dfc0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234dfd0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431f80
+    void Destruct();
+    // XP2 declaration 0x24926a0
+    static void Construct();
 };
 
 struct AdjustPlayerJointWarExperience {
@@ -122,6 +201,15 @@ struct AdjustPlayerJointWarExperience {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x234f180
+    static const char * GetTypeName();
+    // XP2 declaration 0x234f190
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432190
+    void Destruct();
+    // XP2 declaration 0x2497820
+    static void Construct();
 };
 
 struct AdjustPlayerJointWarPlunder {
@@ -130,6 +218,15 @@ struct AdjustPlayerJointWarPlunder {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x234f260
+    static const char * GetTypeName();
+    // XP2 declaration 0x234f270
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24321b0
+    void Destruct();
+    // XP2 declaration 0x2497d80
+    static void Construct();
 };
 
 struct AdjustPlayerMaxWarmongerPercent {
@@ -138,6 +235,15 @@ struct AdjustPlayerMaxWarmongerPercent {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x234f420
+    static const char * GetTypeName();
+    // XP2 declaration 0x234f430
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24321f0
+    void Destruct();
+    // XP2 declaration 0x2498840
+    static void Construct();
 };
 
 struct AdjustWarWeariness {
@@ -147,6 +253,15 @@ struct AdjustWarWeariness {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x235c440
+    static const char * GetTypeName();
+    // XP2 declaration 0x235c450
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433880
+    void Destruct();
+    // XP2 declaration 0x24ccba0
+    static void Construct();
 };
 
 struct AdjustPlayerAlliancePointsForCommonEnemyModifier {
@@ -155,6 +270,15 @@ struct AdjustPlayerAlliancePointsForCommonEnemyModifier {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x23a5700
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a5710
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435f10
+    void Destruct();
+    // XP2 declaration 0x2584a90
+    static void Construct();
 };
 
 struct AdjustPlayerAlliancePointsForModifier {
@@ -163,6 +287,15 @@ struct AdjustPlayerAlliancePointsForModifier {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x23a57e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a57f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435f30
+    void Destruct();
+    // XP2 declaration 0x2584ff0
+    static void Construct();
 };
 
 struct AdjustPlayerAlliancePointsForTradeModifier {
@@ -171,6 +304,15 @@ struct AdjustPlayerAlliancePointsForTradeModifier {
     bool Apply(PlayerDiplomacy&) const;
     bool Remove(PlayerDiplomacy&) const;
 
+public:
+    // XP2 declaration 0x23a58c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a58d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435f50
+    void Destruct();
+    // XP2 declaration 0x2585550
+    static void Construct();
 };
 
 struct AdjustGrievanceDecay {
@@ -180,6 +322,15 @@ struct AdjustGrievanceDecay {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23d14d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d14e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437a80
+    void Destruct();
+    // XP2 declaration 0x25f5dd0
+    static void Construct();
 };
 
 struct AdjustGrievanceGeneration {
@@ -189,6 +340,15 @@ struct AdjustGrievanceGeneration {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23d15e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d15f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437aa0
+    void Destruct();
+    // XP2 declaration 0x25f6330
+    static void Construct();
 };
 
 struct DisableGrievanceDecay {
@@ -198,6 +358,15 @@ struct DisableGrievanceDecay {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23dc710
+    static const char * GetTypeName();
+    // XP2 declaration 0x23dc720
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438ae0
+    void Destruct();
+    // XP2 declaration 0x261d500
+    static void Construct();
 };
 
 struct AlliancePlayerCultureSharingWithAlly {
@@ -207,6 +376,16 @@ struct AlliancePlayerCultureSharingWithAlly {
     bool Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
+public:
+    // XP2 declaration 0x23aa1d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aa1e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436700
+    // XP2 declaration 0x2436730
+    void Destruct();
+    // XP2 declaration 0x2597e90
+    static void Construct();
 };
 
 struct AlliancePlayerEnvoyPointsPerAllyTributary {
@@ -216,6 +395,16 @@ struct AlliancePlayerEnvoyPointsPerAllyTributary {
     bool Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
+public:
+    // XP2 declaration 0x23aa340
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aa350
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436750
+    // XP2 declaration 0x2436780
+    void Destruct();
+    // XP2 declaration 0x25983f0
+    static void Construct();
 };
 
 struct AlliancePlayerReligiousPressure {
@@ -225,6 +414,16 @@ struct AlliancePlayerReligiousPressure {
     bool Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
+public:
+    // XP2 declaration 0x23aa4b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aa4c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24367a0
+    // XP2 declaration 0x24367d0
+    void Destruct();
+    // XP2 declaration 0x2598950
+    static void Construct();
 };
 
 struct AlliancePlayerResearchAgreement {
@@ -234,6 +433,16 @@ struct AlliancePlayerResearchAgreement {
     bool Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
+public:
+    // XP2 declaration 0x23aa620
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aa630
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24367f0
+    // XP2 declaration 0x2436820
+    void Destruct();
+    // XP2 declaration 0x2598eb0
+    static void Construct();
 };
 
 struct AlliancePlayerScienceForAllyTechs {
@@ -243,6 +452,16 @@ struct AlliancePlayerScienceForAllyTechs {
     bool Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
+public:
+    // XP2 declaration 0x23aa7a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aa7b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436840
+    // XP2 declaration 0x2436870
+    void Destruct();
+    // XP2 declaration 0x2599410
+    static void Construct();
 };
 
 struct AlliancePlayerTourismSharingWithAlly {
@@ -252,6 +471,16 @@ struct AlliancePlayerTourismSharingWithAlly {
     bool Apply(tourism::Player& first, tourism::Player& second) const;
     bool Remove(tourism::Player& first, tourism::Player& second) const;
 
+public:
+    // XP2 declaration 0x23aa910
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aa920
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436890
+    // XP2 declaration 0x24368c0
+    void Destruct();
+    // XP2 declaration 0x2599970
+    static void Construct();
 };
 
 struct AlliancePlayerFaithIncomeFromAllyReligion {
@@ -261,6 +490,16 @@ struct AlliancePlayerFaithIncomeFromAllyReligion {
     bool Apply(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
+public:
+    // XP2 declaration 0x23aaa80
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aaa90
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24368e0
+    // XP2 declaration 0x2436910
+    void Destruct();
+    // XP2 declaration 0x2599ed0
+    static void Construct();
 };
 
 struct RelationSources {
@@ -303,6 +542,13 @@ struct GrievanceLogItem {
 
     Int player, other, turn, amount;
     std::string reason, detail;
+
+public:
+    // XP2 declaration 0x2988a30
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x298a660
+    void Destruct();
 };
 
 struct RelationEffects {
@@ -400,6 +646,95 @@ struct DiplomaticRelations : movement::Relations, components::Component {
     using components::Component::DoTurn;
     void DoTurn(Int turn, std::span<const Int> living);
 
+public:
+    // XP2 declaration 0x2981860
+    // XP2 declaration 0x29819b0
+    void Destruct();
+    // XP2 declaration 0x29820f0
+    void LogAllianceMade(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, unsigned int alliance);
+    // XP2 declaration 0x2982190
+    void LogAllianceEnded(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, unsigned int alliance);
+    // XP2 declaration 0x2982250
+    void LogDeal(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::Diplomacy::Deal::ProposalAction status, const GameCore::Diplomacy::Deal::Instance & deal);
+    // XP2 declaration 0x2983d30
+    void LogDiplomaticEvent(GameCore::PlayerTypes eInitiator, GameCore::PlayerTypes eRecipient, String::Basic szEvent, String::Basic szDetails);
+    // XP2 declaration 0x2984c20
+    String::Basic GetWarTypeString(GameCore::WarTypes war) const;
+    // XP2 declaration 0x2985c20
+    String::Basic GetGrievanceChangeTooltip(GameCore::PlayerTypes eTarget, GameCore::PlayerTypes eInitiator);
+    // XP2 declaration 0x2985c70
+    void LogGaveInfluence(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2, int iNumTokens);
+    // XP2 declaration 0x2985d10
+    void LogDenouncement(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2);
+    // XP2 declaration 0x2985db0
+    void LogCityConquered(GameCore::PlayerTypes ePrevOwner, const GameCore::City::Instance * pkNewCity);
+    // XP2 declaration 0x2985e40
+    void LogDelegation(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2);
+    // XP2 declaration 0x2985ee0
+    void LogEmbassy(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2);
+    // XP2 declaration 0x2985f80
+    void LogPromiseMade(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise);
+    // XP2 declaration 0x2986070
+    void LogPromiseRefused(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise);
+    // XP2 declaration 0x2986160
+    void LogPromiseKept(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise);
+    // XP2 declaration 0x2986250
+    void LogPromiseBroken(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise, bool bPromiseMade);
+    // XP2 declaration 0x29863a0
+    void LogTeamWarDeclaration(const GameCore::Player::Instance * initiator, GameCore::TeamTypes eTargetTeam, GameCore::WarTypes warType, bool start) const;
+    // XP2 declaration 0x2986500
+    void GetAllianceTypeLevelEffectText(String::Basic & sText, GameCore::AllianceTypes eAllianceType, int iAllianceLevel, bool bIncludePrevious) const;
+    // XP2 declaration 0x2988110
+    // DWARF: GameCore::Game::DiplomaticRelationship<bool> & GetSymmetricDeal<bool>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> > & vector);
+    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<bool>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"bool">);
+    // XP2 declaration 0x2988140
+    // DWARF: const bool GetSymmetricDealValue<bool>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    const bool GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"bool">) const;
+    // XP2 declaration 0x2988180
+    // DWARF: int GetSymmetricDealGameTurn<bool>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    int GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"bool">) const;
+    // XP2 declaration 0x2988350
+    // DWARF: GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes> & GetSymmetricDeal<GameCore::AllianceTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
+    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::AllianceTypes">);
+    // XP2 declaration 0x2988430
+    // DWARF: const GameCore::AllianceTypes GetSymmetricDealValue<GameCore::AllianceTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    const GameCore::AllianceTypes GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::AllianceTypes">) const;
+    // XP2 declaration 0x2988470
+    // DWARF: int GetSymmetricDealGameTurn<GameCore::AllianceTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    int GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::AllianceTypes">) const;
+    // XP2 declaration 0x2988500
+    // DWARF: GameCore::Game::DiplomaticRelationship<GameCore::TechTypes> & GetSymmetricDeal<GameCore::TechTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
+    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::TechTypes">);
+    // XP2 declaration 0x2988530
+    // DWARF: const GameCore::TechTypes GetSymmetricDealValue<GameCore::TechTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    const GameCore::TechTypes GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::TechTypes">) const;
+    // XP2 declaration 0x2988570
+    // DWARF: GameCore::Game::DiplomaticRelationship<GameCore::WarTypes> & GetSymmetricDeal<GameCore::WarTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
+    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">);
+    // XP2 declaration 0x29885a0
+    // DWARF: GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes> & GetSymmetricDeal<GameCore::PlayerTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
+    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::PlayerTypes">);
+    // XP2 declaration 0x29885d0
+    // DWARF: const GameCore::WarTypes GetSymmetricDealValue<GameCore::WarTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    const GameCore::WarTypes GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">) const;
+    // XP2 declaration 0x2988610
+    // DWARF: const GameCore::PlayerTypes GetSymmetricDealValue<GameCore::PlayerTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    const GameCore::PlayerTypes GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::PlayerTypes">) const;
+    // XP2 declaration 0x2988650
+    // DWARF: int GetSymmetricDealGameTurn<GameCore::WarTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    int GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">) const;
+    // XP2 declaration 0x29886e0
+    // DWARF: int & EditSymmetricDealGameTurn<GameCore::WarTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
+    int & EditSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">);
+    // XP2 declaration 0x29887e0
+    // DWARF: GameCore::Game::DiplomaticRelationship<int> & GetSymmetricDeal<int>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> > & vector);
+    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<int>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"int">);
+    // XP2 declaration 0x2988810
+    // DWARF: const int GetSymmetricDealValue<int>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    const int GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"int">) const;
+    // XP2 declaration 0x2988850
+    // DWARF: int GetSymmetricDealGameTurn<int>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> > & vector) const;
+    int GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"int">) const;
 };
 
 [[nodiscard]] Int CountOutgoingRoutesTo(const trade::Manager&, Int owner, Int other);

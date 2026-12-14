@@ -589,3 +589,30 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x290e1b0 Instance::~Instance
+// XP2 test 0x290e1c0 Instance::~Instance
+
+// XP2 test 0x2911220 Manager::GetSafeKeyName
+// XP2 test 0x2911240 Manager::GetKeyNameOrNumber
+// XP2 test 0x2912270 Manager::Log
+// XP2 test 0x2912990 Manager::Log
+// XP2 test 0x2912fe0 Manager::Log
+// XP2 test 0x2914040 Manager::FindTextKey
+// XP2 test 0x29143a0 Manager::FindReasonTextKey
+// XP2 test 0x2914760 Manager::FindReasonAgendaTextKey
+
+// XP2 test 0x2916d70 Instance::~Instance
+
+// XP2 test 0x2918110 Instance::~Instance
+// XP2 test 0x2918120 Instance::~Instance
+// XP2 test 0x29187a0 Instance::GetDefaultNotificationText
+// XP2 test 0x2918960 Instance::GetDefaultNotificationText
+
+// XP2 test 0x2aa0a90 Diplomacy::~Diplomacy
+// XP2 test 0x2aa7920 Diplomacy::NeverMakePeaceWith
+// XP2 test 0x2aaec30 Diplomacy::GetDiplomaticState
+
+// XP2 test 0x2ab8ba0 IncursionData::toString
+
+// XP2 test 0x2ab8b40 PromiseData::toString

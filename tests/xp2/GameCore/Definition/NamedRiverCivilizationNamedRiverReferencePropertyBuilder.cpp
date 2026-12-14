@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/NamedRiverCivilizationNamedRiverReferencePropertyBuilder.hpp"
-
-// XP2 test 0x229a390 NamedRiverCivilizationNamedRiverReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x229a420 NamedRiverCivilizationNamedRiverReferencePropertyBuilder::AssignProperty

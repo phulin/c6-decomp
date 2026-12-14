@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/found_city/found_city.hpp"
 #include "c6/modifiers/events/effect_owners.hpp"
 
@@ -13,6 +15,15 @@ struct AdjustBorderExpansion {
     bool Apply(Record&) const;
     bool Remove(Record&) const;
 
+public:
+    // XP2 declaration 0x2344dc0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2344dd0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431010
+    void Destruct();
+    // XP2 declaration 0x246db30
+    static void Construct();
 };
 
 struct NoCultureBorderExpansion {
@@ -20,6 +31,15 @@ struct NoCultureBorderExpansion {
     bool Apply(Record&) const;
     bool Remove(Record&) const;
 
+public:
+    // XP2 declaration 0x23dd460
+    static const char * GetTypeName();
+    // XP2 declaration 0x23dd470
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438be0
+    void Destruct();
+    // XP2 declaration 0x2620160
+    static void Construct();
 };
 
 struct AdjustDisableSettling {
@@ -29,6 +49,15 @@ struct AdjustDisableSettling {
     bool Remove(initialization::GrantPlayer&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23a4930
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a4940
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435dc0
+    void Destruct();
+    // XP2 declaration 0x2581930
+    static void Construct();
 };
 
 struct AdjustCityReligionOnCapture {
@@ -38,6 +67,15 @@ struct AdjustCityReligionOnCapture {
     bool Remove(StartingUnit&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x2347a60
+    static const char * GetTypeName();
+    // XP2 declaration 0x2347a70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431480
+    void Destruct();
+    // XP2 declaration 0x2478490
+    static void Construct();
 };
 
 struct GrantPlot {
@@ -45,6 +83,15 @@ struct GrantPlot {
     bool Remove(const StartingUnit&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236c540
+    static const char * GetTypeName();
+    // XP2 declaration 0x236c550
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434750
+    void Destruct();
+    // XP2 declaration 0x24ec210
+    static void Construct();
 };
 
 // Run while the city's borrowed production and placement managers are still live.
@@ -59,6 +106,12 @@ struct PlotYieldBindings {
     modifiers::ModifierSystem* system = nullptr;
     requirements::Signal<const modifiers::Object&> added{};
 
+public:
+    // XP2 declaration 0x23f1810
+    void Destruct();
+    // XP2 declaration 0x23f1b40
+    // DWARF: GameEffects::ModifierReferenceList GetModifiers(GameEffects::PlotYields::Handle handle);
+    GameEffects::ModifierReferenceList GetModifiers(::xp2::Type<"GameEffects::PlotYields::Handle"> handle);
 };
 
 struct PlotYieldInterface : modifiers::events::ObjectInterface {
@@ -99,6 +152,24 @@ struct PlotYieldObject final : modifiers::ModifierObject, modifiers::events::Gam
     Id improvement;
     plot_yield::PlotYieldData data{};
 
+public:
+    using modifiers::ModifierObject::GetTypeId;
+    // XP2 declaration 0x23ede20
+    c6::modifiers::ObjectTypeId GetTypeId(::xp2::NativeCall) const;
+    // XP2 declaration 0x23ede40
+    // DWARF: virtual std::__1::string GetTypeName() const;
+    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    // XP2 declaration 0x23ede80
+    // DWARF: virtual std::__1::string GetName() const;
+    ::xp2::Type<"std::__1::string"> GetName() const;
+    // XP2 declaration 0x23ee010
+    // DWARF: virtual std::__1::string ToString() const;
+    ::xp2::Type<"std::__1::string"> ToString() const;
+    // XP2 declaration 0x23ee150
+    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    // XP2 declaration 0x2438c80
+    // XP2 declaration 0x2438d00
+    void Destruct();
 };
 
 struct AdjustPlotYield {
@@ -110,6 +181,16 @@ struct AdjustPlotYield {
     bool Remove(const modifiers::Object&, Id modifier) const;
     [[nodiscard]] modifiers::Effect Bind() const;
 
+public:
+    // XP2 declaration 0x2352ed0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2352ee0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24327a0
+    // XP2 declaration 0x24327d0
+    void Destruct();
+    // XP2 declaration 0x24a7110
+    static void Construct();
 };
 
 // Resolve the owner's interface at initialization. A disengaged result
@@ -137,6 +218,16 @@ struct CityPlotYields final : PlotYieldCollection {
 private:
     std::optional<WorkerCityID> key{};
 
+public:
+    // XP2 declaration 0x233f7b0
+    // XP2 declaration 0x233f810
+    void Destruct();
+    // XP2 declaration 0x233f830
+    static const char * GetTypeName();
+    // XP2 declaration 0x233f840
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x245c440
+    static void Construct();
 };
 
 struct PlayerPlotYields final : PlotYieldCollection {
@@ -149,6 +240,16 @@ struct PlayerPlotYields final : PlotYieldCollection {
 private:
     Id owner = -1;
 
+public:
+    // XP2 declaration 0x2341d50
+    // XP2 declaration 0x2341db0
+    void Destruct();
+    // XP2 declaration 0x2341dd0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2341de0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24640b0
+    static void Construct();
 };
 
 struct SinglePlotYields final : PlotYieldCollection {
@@ -161,6 +262,16 @@ struct SinglePlotYields final : PlotYieldCollection {
 private:
     Id index = 0;
 
+public:
+    // XP2 declaration 0x2342310
+    // XP2 declaration 0x2342370
+    void Destruct();
+    // XP2 declaration 0x2342390
+    static const char * GetTypeName();
+    // XP2 declaration 0x23423a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2465240
+    static void Construct();
 };
 
 } // namespace c6::found_city

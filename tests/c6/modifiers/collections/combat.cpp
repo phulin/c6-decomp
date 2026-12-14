@@ -247,3 +247,22 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x2399710 AllianceCombats::~AllianceCombats
+// XP2 test 0x2399780 AllianceCombats::~AllianceCombats
+// XP2 test 0x23997b0 AllianceCombats::GetTypeInfo
+// XP2 test 0x25626c0 AllianceCombats::AllianceCombats
+
+// XP2 test 0x239c240 EmergencyCombats::~EmergencyCombats
+// XP2 test 0x239c2b0 EmergencyCombats::~EmergencyCombats
+// XP2 test 0x239c2e0 EmergencyCombats::GetTypeInfo
+// XP2 test 0x25683d0 EmergencyCombats::EmergencyCombats
+
+// XP2 test 0x2341330 PlayerCombat::~PlayerCombat
+// XP2 test 0x2341390 PlayerCombat::~PlayerCombat
+// XP2 test 0x23413c0 PlayerCombat::GetTypeInfo
+// XP2 test 0x2462890 PlayerCombat::PlayerCombat
+
+// XP2 test 0x2343340 UnitCombat::~UnitCombat
+// XP2 test 0x23433a0 UnitCombat::~UnitCombat
+// XP2 test 0x23433d0 UnitCombat::GetTypeInfo

@@ -1,0 +1,4 @@
+#include "GameCore/Definition/RandomAgendaForCivicVisibilityReferencePropertyBuilder.hpp"
+
+// XP2 test 0x229c5e0 RandomAgendaForCivicVisibilityReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x229c640 RandomAgendaForCivicVisibilityReferencePropertyBuilder::AssignProperty

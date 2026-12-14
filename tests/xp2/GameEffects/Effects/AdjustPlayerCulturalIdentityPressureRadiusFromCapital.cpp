@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerCulturalIdentityPressureRadiusFromCapital.hpp"
-
-// XP2 test 0x23a5ba0 AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeName
-// XP2 test 0x23a5bb0 AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeInfo
-// XP2 test 0x2435fb0 AdjustPlayerCulturalIdentityPressureRadiusFromCapital::~AdjustPlayerCulturalIdentityPressureRadiusFromCapital
-// XP2 test 0x2586570 AdjustPlayerCulturalIdentityPressureRadiusFromCapital::AdjustPlayerCulturalIdentityPressureRadiusFromCapital

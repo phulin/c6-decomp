@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -19,5 +21,25 @@ public:
     // Linux XP2 RVA 0x21d72d0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProjectTypeHash; }
 
+public:
+    // XP2 declaration 0x2206f00
+    void SetProjectType(const char * projectType);
+    // XP2 declaration 0x2243810
+    static void Construct();
+    // XP2 declaration 0x2243850
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2243860
+    void SetIdentityPerCitizenChange(float identityPerCitizenChange);
+    // XP2 declaration 0x2243870
+    void SetIsUnlocksFromEffect(bool unlocksFromEffect);
+    // XP2 declaration 0x227ee00
+    // XP2 declaration 0x227ee30
+    void Destruct();
+    // XP2 declaration 0x22f2a90
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231d640
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231d670
+    const char * GetTypeName() const;
 };
 }

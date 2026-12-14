@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/requirements.hpp"
 
 namespace c6::requirements {
@@ -16,6 +18,19 @@ private:
     Unsubscribe m_OnUnitCreatedHandle{};
     Unsubscribe m_OnUnitPromotionEarnedHandle{};
     Unsubscribe m_OnUnitDestroyedHandle{};
+
+public:
+    // XP2 declaration 0x2388e10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2388e20
+    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
+    // XP2 declaration 0x23890e0
+    // XP2 declaration 0x2389190
+    void Destruct();
+    // XP2 declaration 0x23891b0
+    GameEffects::RequirementState Test();
+    // XP2 declaration 0x2389290
+    void OnUnitChanged();
 };
 
 } // namespace c6::requirements

@@ -909,3 +909,199 @@ void PlayerDiplomacy::SetBlockedEntry(Int unit, bool blocked) {
 }
 
 } // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23a0b40
+const char * AddDiploCombatModifier::GetTypeName() {
+    /* XP2 assembly
+    0x23a0b40: lea    rax,[rip+0xafcfaf]        # 2e9daf6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x83c6>
+    0x23a0b47: ret
+    */
+    ::xp2::unimplemented(0x23a0b40);
+}
+
+// XP2 pending 0x23a0b50
+void AddDiploCombatModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a0b50: ret
+    */
+    ::xp2::unimplemented(0x23a0b50);
+}
+
+// XP2 pending 0x2435770
+void AddDiploCombatModifier::Destruct() {
+    /* XP2 assembly
+    0x2435770: push   rbx
+    0x2435771: mov    rbx,rdi
+    0x2435774: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435779: mov    rdi,rbx
+    0x243577c: pop    rbx
+    0x243577d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435770);
+}
+
+// XP2 pending 0x2572160
+void AddDiploCombatModifier::Construct() {
+    /* XP2 assembly
+    0x2572160: push   rbx
+    0x2572161: mov    rbx,rdi
+    0x2572164: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2572169: mov    rax,QWORD PTR [rip+0x159d060]        # 3b0f1d0 <vtable for GameEffects::Effects::AddDiploCombatModifier+0xbf678>
+    0x2572170: add    rax,0x10
+    0x2572174: mov    QWORD PTR [rbx],rax
+    0x2572177: pop    rbx
+    0x2572178: ret
+    */
+    ::xp2::unimplemented(0x2572160);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23a0e50
+const char * AddDiploMovementModifier::GetTypeName() {
+    /* XP2 assembly
+    0x23a0e50: lea    rax,[rip+0xafcd97]        # 2e9dbee <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x84be>
+    0x23a0e57: ret
+    */
+    ::xp2::unimplemented(0x23a0e50);
+}
+
+// XP2 pending 0x23a0e60
+void AddDiploMovementModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a0e60: ret
+    */
+    ::xp2::unimplemented(0x23a0e60);
+}
+
+// XP2 pending 0x2435790
+void AddDiploMovementModifier::Destruct() {
+    /* XP2 assembly
+    0x2435790: push   rbx
+    0x2435791: mov    rbx,rdi
+    0x2435794: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435799: mov    rdi,rbx
+    0x243579c: pop    rbx
+    0x243579d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435790);
+}
+
+// XP2 pending 0x25726c0
+void AddDiploMovementModifier::Construct() {
+    /* XP2 assembly
+    0x25726c0: push   rbx
+    0x25726c1: mov    rbx,rdi
+    0x25726c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x25726c9: mov    rax,QWORD PTR [rip+0x159ef80]        # 3b11650 <vtable for GameEffects::Effects::AddDiploMovementModifier+0xc1a58>
+    0x25726d0: add    rax,0x10
+    0x25726d4: mov    QWORD PTR [rbx],rax
+    0x25726d7: pop    rbx
+    0x25726d8: ret
+    */
+    ::xp2::unimplemented(0x25726c0);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2343bc0
+const char * AddDiploVisibility::GetTypeName() {
+    /* XP2 assembly
+    0x2343bc0: lea    rax,[rip+0xb534da]        # 2e970a1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1971>
+    0x2343bc7: ret
+    */
+    ::xp2::unimplemented(0x2343bc0);
+}
+
+// XP2 pending 0x2343bd0
+void AddDiploVisibility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2343bd0: ret
+    */
+    ::xp2::unimplemented(0x2343bd0);
+}
+
+// XP2 pending 0x2430e70
+void AddDiploVisibility::Destruct() {
+    /* XP2 assembly
+    0x2430e70: push   rbx
+    0x2430e71: mov    rbx,rdi
+    0x2430e74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2430e79: mov    rdi,rbx
+    0x2430e7c: pop    rbx
+    0x2430e7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2430e70);
+}
+
+// XP2 pending 0x2469550
+void AddDiploVisibility::Construct() {
+    /* XP2 assembly
+    0x2469550: push   rbx
+    0x2469551: mov    rbx,rdi
+    0x2469554: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2469559: mov    rax,QWORD PTR [rip+0x16a1458]        # 3b0a9b8 <vtable for GameEffects::Effects::AddDiploVisibility+0xd0f80>
+    0x2469560: add    rax,0x10
+    0x2469564: mov    QWORD PTR [rbx],rax
+    0x2469567: pop    rbx
+    0x2469568: ret
+    */
+    ::xp2::unimplemented(0x2469550);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23a1130
+const char * AddDiploYieldModifier::GetTypeName() {
+    /* XP2 assembly
+    0x23a1130: lea    rax,[rip+0xafcadf]        # 2e9dc16 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x84e6>
+    0x23a1137: ret
+    */
+    ::xp2::unimplemented(0x23a1130);
+}
+
+// XP2 pending 0x23a1140
+void AddDiploYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a1140: ret
+    */
+    ::xp2::unimplemented(0x23a1140);
+}
+
+// XP2 pending 0x24357b0
+void AddDiploYieldModifier::Destruct() {
+    /* XP2 assembly
+    0x24357b0: push   rbx
+    0x24357b1: mov    rbx,rdi
+    0x24357b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24357b9: mov    rdi,rbx
+    0x24357bc: pop    rbx
+    0x24357bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24357b0);
+}
+
+// XP2 pending 0x2572c10
+void AddDiploYieldModifier::Construct() {
+    /* XP2 assembly
+    0x2572c10: push   rbx
+    0x2572c11: mov    rbx,rdi
+    0x2572c14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2572c19: mov    rax,QWORD PTR [rip+0x1593770]        # 3b06390 <vtable for GameEffects::Effects::AddDiploYieldModifier+0xb66f8>
+    0x2572c20: add    rax,0x10
+    0x2572c24: mov    QWORD PTR [rbx],rax
+    0x2572c27: pop    rbx
+    0x2572c28: ret
+    */
+    ::xp2::unimplemented(0x2572c10);
+}
+
+} // namespace c6::diplomacy

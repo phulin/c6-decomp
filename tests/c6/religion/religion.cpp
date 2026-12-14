@@ -1107,3 +1107,59 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x20ddec0 Religious::GetFavoredReligion
+// XP2 test 0x2127fa0 Religious::YieldBonus
+// XP2 test 0x2171d60 Religious::Initialize
+// XP2 test 0x2171ea0 Religious::InitializeBeliefAnalyzers
+// XP2 test 0x2172470 Religious::Religious
+// XP2 test 0x2172b00 Religious::~Religious
+// XP2 test 0x2172c20 Religious::~Religious
+// XP2 test 0x2172c40 Religious::InitializeArchive
+// XP2 test 0x2172cb0 Religious::InitializeSignals
+// XP2 test 0x2173190 Religious::InitializePostLoad
+// XP2 test 0x21731e0 Religious::Uninitialize
+// XP2 test 0x21733a0 Religious::ChoosePantheonBelief
+// XP2 test 0x21734a0 Religious::TryPurchaseUnit
+// XP2 test 0x2173700 Religious::TryPurchaseBuilding
+// XP2 test 0x21738a0 Religious::GetOwner
+// XP2 test 0x21738b0 Religious::GetBestCityForMissionary
+// XP2 test 0x2173990 Religious::DoTurnActivate
+// XP2 test 0x2173ee0 Religious::DoTurn
+// XP2 test 0x2174670 Religious::OnReligionCreated
+// XP2 test 0x2174a00 Religious::OnReligiousBeliefAdded
+// XP2 test 0x2174bb0 Religious::ReceiveContract
+// XP2 test 0x2174c30 Religious::ClaimedHeroes
+// XP2 test 0x2174c80 Religious::OnReligionFounded
+// XP2 test 0x2174cc0 Religious::DoOffTurn
+// XP2 test 0x21758a0 Religious::CalculateMissionaryMoves
+// XP2 test 0x2175d90 Religious::PurchaseGreatPeople
+// XP2 test 0x21760c0 Religious::LogBeliefAnalyzers
+// XP2 test 0x21761c0 Religious::PostAutoArchiveCreate
+// XP2 test 0x2183460 Religious::GetAutoArchive
+// XP2 test 0x21d6410 Religious::IsReligionComplete
+// XP2 test 0x2ca03e0 Religious::SetFavoredReligion
+
+// XP2 test 0x271fac0 Religion::GetNextReligion
+// XP2 test 0x271fad0 Religion::GetTurnsToNextReligion
+// XP2 test 0x28af250 Religion::operator=
+// XP2 test 0x28c2c50 Religion::~Religion
+// XP2 test 0x28c2d40 Religion::DoFoundCity
+// XP2 test 0x28c3ef0 Religion::GetAdjacentCityReligiousPressure
+// XP2 test 0x28c3fe0 Religion::GetReligiousPressureBreakdown
+// XP2 test 0x28c4dc0 Religion::toString
+
+// XP2 test 0x2a15cf0 Religion::CreateComponent
+// XP2 test 0x2a15f30 Religion::~Religion
+// XP2 test 0x2a15f80 Religion::~Religion
+// XP2 test 0x2a16e70 Religion::HasBeenFounded
+// XP2 test 0x2a170a0 Religion::IsTooManyForReligion
+// XP2 test 0x2a17120 Religion::GetNumBeliefsOfClass
+
+// XP2 test 0x28c56a0 ReligionData::~ReligionData
+// XP2 test 0x2a159f0 ReligionData::GetName
+// XP2 test 0x2a15b00 ReligionData::toString
+// XP2 test 0x2a19de0 ReligionData::operator=
+// XP2 test 0x2a1b070 ReligionData::operator=
+
+// XP2 test 0x2b5e670 Religion::~Religion

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/relation.hpp"
 
 namespace c6 { class Economic; }
@@ -46,6 +48,12 @@ public:
 private:
     bool Counts(Int&, Int&, bool& automatic) const;
 
+public:
+    // XP2 declaration 0x2395ba0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2395c60
+    // XP2 declaration 0x2395cc0
+    void Destruct();
 };
 
 class PlayerHasScienceVP final : public VictoryRequirement {
@@ -62,6 +70,14 @@ private:
     Int minimum_vp_q8_ = 0;
     const stats::Stats* Stats() const;
 
+public:
+    // XP2 declaration 0x23f3390
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23f3440
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x23f3600
+    // XP2 declaration 0x23f3660
+    void Destruct();
 };
 
 class PlayerHasHighestRankInAnyVictory final : public VictoryRequirement {
@@ -73,6 +89,12 @@ public:
     State Test() override;
     void OnGameTurnIncremented();
 
+public:
+    // XP2 declaration 0x23bdd40
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23bde00
+    // XP2 declaration 0x23bde60
+    void Destruct();
 };
 
 class PlayerIsCloseToVictory final : public VictoryRequirement {
@@ -84,6 +106,12 @@ public:
     State Test() override;
     void OnTurnStart(const PlayerView*);
 
+public:
+    // XP2 declaration 0x2385f10
+    // XP2 declaration 0x2385f70
+    void Destruct();
+    // XP2 declaration 0x2386050
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
 } // namespace c6::requirements

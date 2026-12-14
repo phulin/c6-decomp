@@ -146,3 +146,222 @@ bool TradeRouteDestinationIsCityState::OnInitialize(const req::Parameters& param
 }
 
 } // namespace c6::trade
+
+namespace c6::trade {
+
+// XP2 pending 0x23af9e0
+void AllianceCityHasRouteBetweenAllies::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23af9e0: ret
+    */
+    ::xp2::unimplemented(0x23af9e0);
+}
+
+// XP2 pending 0x23afb30
+// XP2 pending 0x23afbb0
+void AllianceCityHasRouteBetweenAllies::Destruct() {
+    /* XP2 assembly
+    0x23afb30: push   r15
+    0x23afb32: push   r14
+    0x23afb34: push   rbx
+    0x23afb35: mov    r15,rdi
+    0x23afb38: mov    rax,QWORD PTR [rip+0x176e409]        # 3b1df48 <vtable for GameEffects::Requirements::AllianceCityHasRouteBetweenAllies+0xec808>
+    0x23afb3f: add    rax,0x10
+    0x23afb43: mov    QWORD PTR [r15],rax
+    0x23afb46: lea    r14,[r15+0x88]
+    0x23afb4d: mov    rdi,r14
+    0x23afb50: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23afb55: lea    rbx,[r15+0x98]
+    0x23afb5c: mov    rdi,rbx
+    0x23afb5f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23afb64: mov    rdi,rbx
+    0x23afb67: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23afb6c: mov    rdi,r14
+    0x23afb6f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23afb74: mov    rdi,r15
+    0x23afb77: pop    rbx
+    0x23afb78: pop    r14
+    0x23afb7a: pop    r15
+    0x23afb7c: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23afb81: mov    rbx,rax
+    0x23afb84: lea    rdi,[r15+0x98]
+    0x23afb8b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23afb90: mov    rdi,r14
+    0x23afb93: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23afb98: mov    rdi,r15
+    0x23afb9b: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23afba0: mov    rdi,rbx
+    0x23afba3: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23afbb0: push   rbx
+    0x23afbb1: mov    rbx,rdi
+    0x23afbb4: call   1e48500 <GameEffects::Requirements::AllianceCityHasRouteBetweenAllies::~AllianceCityHasRouteBetweenAllies()@plt>
+    0x23afbb9: mov    rdi,rbx
+    0x23afbbc: pop    rbx
+    0x23afbbd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23afb30);
+}
+
+} // namespace c6::trade
+
+namespace c6::trade {
+
+// XP2 pending 0x23c9880
+void TradeRouteBetweenAllianceMembers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c9880: ret
+    */
+    ::xp2::unimplemented(0x23c9880);
+}
+
+// XP2 pending 0x24371d0
+void TradeRouteBetweenAllianceMembers::Destruct() {
+    /* XP2 assembly
+    0x24371d0: push   rbx
+    0x24371d1: mov    rbx,rdi
+    0x24371d4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24371d9: mov    rdi,rbx
+    0x24371dc: pop    rbx
+    0x24371dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24371d0);
+}
+
+// XP2 pending 0x25dc2b0
+void TradeRouteBetweenAllianceMembers::Construct() {
+    /* XP2 assembly
+    0x25dc2b0: push   rbx
+    0x25dc2b1: mov    rbx,rdi
+    0x25dc2b4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25dc2b9: mov    rax,QWORD PTR [rip+0x1537bd0]        # 3b13e90 <vtable for GameEffects::Requirements::TradeRouteBetweenAllianceMembers+0xbc888>
+    0x25dc2c0: add    rax,0x10
+    0x25dc2c4: mov    QWORD PTR [rbx],rax
+    0x25dc2c7: pop    rbx
+    0x25dc2c8: ret
+    */
+    ::xp2::unimplemented(0x25dc2b0);
+}
+
+} // namespace c6::trade
+
+namespace c6::trade {
+
+// XP2 pending 0x23c99b0
+void TradeRouteBetweenEmergencyMemberAndTarget::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c99b0: ret
+    */
+    ::xp2::unimplemented(0x23c99b0);
+}
+
+// XP2 pending 0x24371f0
+void TradeRouteBetweenEmergencyMemberAndTarget::Destruct() {
+    /* XP2 assembly
+    0x24371f0: push   rbx
+    0x24371f1: mov    rbx,rdi
+    0x24371f4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x24371f9: mov    rdi,rbx
+    0x24371fc: pop    rbx
+    0x24371fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24371f0);
+}
+
+// XP2 pending 0x25dca90
+void TradeRouteBetweenEmergencyMemberAndTarget::Construct() {
+    /* XP2 assembly
+    0x25dca90: push   rbx
+    0x25dca91: mov    rbx,rdi
+    0x25dca94: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25dca99: mov    rax,QWORD PTR [rip+0x1542ed8]        # 3b1f978 <vtable for GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget+0xc8290>
+    0x25dcaa0: add    rax,0x10
+    0x25dcaa4: mov    QWORD PTR [rbx],rax
+    0x25dcaa7: pop    rbx
+    0x25dcaa8: ret
+    */
+    ::xp2::unimplemented(0x25dca90);
+}
+
+} // namespace c6::trade
+
+namespace c6::trade {
+
+// XP2 pending 0x23c9ad0
+void TradeRouteBetweenEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c9ad0: ret
+    */
+    ::xp2::unimplemented(0x23c9ad0);
+}
+
+// XP2 pending 0x2437210
+void TradeRouteBetweenEmergencyMembers::Destruct() {
+    /* XP2 assembly
+    0x2437210: push   rbx
+    0x2437211: mov    rbx,rdi
+    0x2437214: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2437219: mov    rdi,rbx
+    0x243721c: pop    rbx
+    0x243721d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437210);
+}
+
+// XP2 pending 0x25dd270
+void TradeRouteBetweenEmergencyMembers::Construct() {
+    /* XP2 assembly
+    0x25dd270: push   rbx
+    0x25dd271: mov    rbx,rdi
+    0x25dd274: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25dd279: mov    rax,QWORD PTR [rip+0x153bfa8]        # 3b19228 <vtable for GameEffects::Requirements::TradeRouteBetweenEmergencyMembers+0xc1a60>
+    0x25dd280: add    rax,0x10
+    0x25dd284: mov    QWORD PTR [rbx],rax
+    0x25dd287: pop    rbx
+    0x25dd288: ret
+    */
+    ::xp2::unimplemented(0x25dd270);
+}
+
+} // namespace c6::trade
+
+namespace c6::trade {
+
+// XP2 pending 0x23c9bf0
+void TradeRouteDestinationIsCityState::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c9bf0: ret
+    */
+    ::xp2::unimplemented(0x23c9bf0);
+}
+
+// XP2 pending 0x2437230
+void TradeRouteDestinationIsCityState::Destruct() {
+    /* XP2 assembly
+    0x2437230: push   rbx
+    0x2437231: mov    rbx,rdi
+    0x2437234: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
+    0x2437239: mov    rdi,rbx
+    0x243723c: pop    rbx
+    0x243723d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2437230);
+}
+
+// XP2 pending 0x25dda50
+void TradeRouteDestinationIsCityState::Construct() {
+    /* XP2 assembly
+    0x25dda50: push   rbx
+    0x25dda51: mov    rbx,rdi
+    0x25dda54: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
+    0x25dda59: mov    rax,QWORD PTR [rip+0x1535268]        # 3b12cc8 <vtable for GameEffects::Requirements::TradeRouteDestinationIsCityState+0xbb420>
+    0x25dda60: add    rax,0x10
+    0x25dda64: mov    QWORD PTR [rbx],rax
+    0x25dda67: pop    rbx
+    0x25dda68: ret
+    */
+    ::xp2::unimplemented(0x25dda50);
+}
+
+} // namespace c6::trade

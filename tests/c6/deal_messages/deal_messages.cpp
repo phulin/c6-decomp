@@ -718,3 +718,21 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x27228f0 Manager::Initialize
+// XP2 test 0x2722900 Manager::Uninitialize
+// XP2 test 0x2722910 Manager::GetPlayerDeals
+// XP2 test 0x2722950 Manager::CreateDeal
+// XP2 test 0x2722960 Manager::CreateDealItem
+// XP2 test 0x2722970 Manager::GetPossibleDealItems
+// XP2 test 0x2722990 Manager::ViewPendingDeal
+
+// XP2 test 0x291afc0 MakeDeal::GetNotificationText
+// XP2 test 0x291b2b0 MakeDeal::~MakeDeal
+// XP2 test 0x291b2e0 MakeDeal::~MakeDeal
+
+// XP2 test 0x291b460 MakeDemand::~MakeDemand
+
+// XP2 test 0x2c76110 DiplomacyDeal::~DiplomacyDeal
+// XP2 test 0x2d227b0 DiplomacyDeal::~DiplomacyDeal
+// XP2 test 0x2d22730 DiplomacyDeal::DebugPrintBody

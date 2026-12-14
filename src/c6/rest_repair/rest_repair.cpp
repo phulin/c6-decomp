@@ -332,3 +332,88 @@ void QueueHealth::ClearOperations(combat::MeleeUnit& unit) {
 }
 
 }  // namespace c6::rest_repair
+
+namespace c6::rest_repair {
+
+// XP2 pending 0x2d95cf0
+void Alert::Destruct() {
+    /* XP2 assembly
+    0x2d95cf0: push   rbx
+    0x2d95cf1: mov    rbx,rdi
+    0x2d95cf4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d95cf9: mov    rdi,rbx
+    0x2d95cfc: pop    rbx
+    0x2d95cfd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d95cf0);
+}
+
+} // namespace c6::rest_repair
+
+namespace c6::rest_repair {
+
+// XP2 pending 0x2d9e0b0
+void Fortify::Destruct() {
+    /* XP2 assembly
+    0x2d9e0b0: push   rbx
+    0x2d9e0b1: mov    rbx,rdi
+    0x2d9e0b4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9e0b9: mov    rdi,rbx
+    0x2d9e0bc: pop    rbx
+    0x2d9e0bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d9e0b0);
+}
+
+} // namespace c6::rest_repair
+
+namespace c6::rest_repair {
+
+// XP2 pending 0x2d9ff80
+void Heal::Destruct() {
+    /* XP2 assembly
+    0x2d9ff80: push   rbx
+    0x2d9ff81: mov    rbx,rdi
+    0x2d9ff84: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9ff89: mov    rdi,rbx
+    0x2d9ff8c: pop    rbx
+    0x2d9ff8d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d9ff80);
+}
+
+} // namespace c6::rest_repair
+
+namespace c6::rest_repair {
+
+// XP2 pending 0x2dab1d0
+void RestRepair::Destruct() {
+    /* XP2 assembly
+    0x2dab1d0: push   rbx
+    0x2dab1d1: mov    rbx,rdi
+    0x2dab1d4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dab1d9: mov    rdi,rbx
+    0x2dab1dc: pop    rbx
+    0x2dab1dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2dab1d0);
+}
+
+} // namespace c6::rest_repair
+
+namespace c6::rest_repair {
+
+// XP2 pending 0x2daccd0
+void Sleep::Destruct() {
+    /* XP2 assembly
+    0x2daccd0: push   rbx
+    0x2daccd1: mov    rbx,rdi
+    0x2daccd4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2daccd9: mov    rdi,rbx
+    0x2daccdc: pop    rbx
+    0x2daccdd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2daccd0);
+}
+
+} // namespace c6::rest_repair

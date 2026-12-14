@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/history/history.hpp"
 
 namespace c6::ranged_operations { struct Results; }
@@ -15,6 +17,11 @@ struct CombatOccurredMomentDispatcher : Dispatcher {
     bool Initialize();
     void OnSignal(const ranged_operations::Results&) const;
 
+public:
+    // XP2 declaration 0x29ed6b0
+    void Destruct();
+    // XP2 declaration 0x29f1050
+    static void Construct();
 };
 
 } // namespace c6::history

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -25,5 +27,31 @@ public:
     // Linux XP2 RVA 0x2082e90
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AllianceTypeHash; }
 
+public:
+    // XP2 declaration 0x208ebd0
+    uint32_t GetAllianceTypeHash() const;
+    // XP2 declaration 0x2112910
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x21e8dd0
+    void SetAllianceType(const char * allianceType);
+    // XP2 declaration 0x21e8e50
+    void SetDescription(const char * description);
+    // XP2 declaration 0x21e8e70
+    void SetName(const char * name);
+    // XP2 declaration 0x2221860
+    static void Construct();
+    // XP2 declaration 0x22218f0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2278570
+    // XP2 declaration 0x22785b0
+    void Destruct();
+    // XP2 declaration 0x2283240
+    void SetActionCollection(GameCore::Definition::DiplomaticActionReferenceCollection && actionCollection);
+    // XP2 declaration 0x22aa2a0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231ab90
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x295c0b0
+    const char * GetName() const;
 };
 }

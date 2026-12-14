@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/initialization/slot_order.hpp"
 #include "c6/skip_turn/path_cache.hpp"
@@ -174,6 +176,25 @@ struct Step {
 private:
     void CrossShore(Values&) const;
 
+public:
+    // XP2 declaration 0x2bece70
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bece90
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2becea0
+    static void Construct();
+    // XP2 declaration 0x2beced0
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2becee0
+    void Write(Serialization::OStream & stream);
+    // XP2 declaration 0x2becf10
+    void Uninitialize();
+    // XP2 declaration 0x2bed340
+    bool IsInEnemyZOC(GameCore::PlayerTypes ePlayer, GameCore::DomainTypes eDomain, GameCore::ReligionTypes eReligion, GameCore::LayeredPlotCoord kLocation, GameCore::PlotCoord kFinalDestinationLocation, bool bWillBeStacked);
+    // XP2 declaration 0x2beefe0
+    void Destruct();
+    // XP2 declaration 0x2bef000
+    unsigned int GetID() const;
 };
 
 struct PackedCoord {
@@ -231,6 +252,9 @@ struct PathNode {
     void PushChild(const PathNode& child);
     [[nodiscard]] PlotCoord location() const { return {x, y}; }
 
+public:
+    // XP2 declaration 0x2a545d0
+    void Destruct();
 };
 
 struct PathPreview {
@@ -389,6 +413,10 @@ struct MovementModifiers {
     void SetJumpRange(std::int32_t);
     [[nodiscard]] std::int32_t GetJumpRange() const;
 
+public:
+    // XP2 declaration 0x2c2cac0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 using Id = std::uint32_t;
@@ -558,6 +586,9 @@ struct Formation {
         const UnitPlacement& validate) const;
     void SetHasMoved(Units&, bool value);
 
+public:
+    // XP2 declaration 0x293bdf0
+    void Destruct();
 };
 
 struct PathFormation {
@@ -719,6 +750,10 @@ private:
     std::list<PathNode*> open;
     std::vector<PathNode*> closed, pending;
 
+public:
+    // XP2 declaration 0x2a53e80
+    // XP2 declaration 0x2a53ec0
+    void Destruct();
 };
 
 // Occupancy for the bounded search is independent of the visibility cache.
@@ -745,6 +780,17 @@ struct PlotsOnly {
     void AddReachablePosition(PlotCoord, PlotCoord parent, std::uint32_t turn,
                               std::int32_t remaining_q8, bool combat);
 
+public:
+    // XP2 declaration 0x213cd30
+    // DWARF: GameCore::AI::Planning::PlotsOnly::iterator begin();
+    ::xp2::Type<"GameCore::AI::Planning::PlotsOnly::iterator"> begin();
+    // XP2 declaration 0x213cd40
+    // DWARF: GameCore::AI::Planning::PlotsOnly::iterator end();
+    ::xp2::Type<"GameCore::AI::Planning::PlotsOnly::iterator"> end();
+    // XP2 declaration 0x21b78b0
+    static void Construct();
+    // XP2 declaration 0x21b78c0
+    void Destruct();
 };
 
 struct MovementPathFinder final : TwoLayer {
@@ -764,6 +810,10 @@ struct MovementPathFinder final : TwoLayer {
     bool BreadthFirstPlanningPathNodeAdd(PathNode*, PathNode&, std::int32_t event);
     bool BreadthFirstPlanningChildNodeAdd(PathNode*, PathNode&, std::int32_t event);
 
+public:
+    // XP2 declaration 0x294b940
+    // XP2 declaration 0x294b950
+    void Destruct();
 };
 
 // A bound finder is borrowed until the pool changes.
@@ -786,6 +836,24 @@ struct Movement {
 private:
     std::uint32_t maximum = 1;
 
+public:
+    // XP2 declaration 0x2142ae0
+    static GameCore::Formation::Movement & GetInstance();
+    // XP2 declaration 0x2945f30
+    void Destruct();
+    // XP2 declaration 0x2949050
+    static bool ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
+    // XP2 declaration 0x2949840
+    static bool CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
+    // XP2 declaration 0x29498d0
+    // DWARF: static void BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, uint uiModifiers);
+    static void BreadthFirstSearch(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, unsigned int uiModifiers, ::xp2::Specialization<"GameCore::AI::Planning::Instance">);
+    // XP2 declaration 0x2949ce0
+    // DWARF: int BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
+    int BreadthFirstPlanningPathNodeAdd(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder, ::xp2::Specialization<"GameCore::AI::Planning::Instance">);
+    // XP2 declaration 0x2949f10
+    // DWARF: int BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
+    int BreadthFirstPlanningChildNodeAdd(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder, ::xp2::Specialization<"GameCore::AI::Planning::Instance">);
 };
 
 enum class EventType : std::uint32_t {
@@ -844,6 +912,9 @@ public:
     std::int32_t owner;
     initialization::ComponentSlots slots{};
 
+public:
+    // XP2 declaration 0x2b04de0
+    void Destruct();
 };
 
 // One owner's live units and formations, addressed by resolved component IDs.
@@ -993,6 +1064,11 @@ private:
     [[nodiscard]] const UnitDefinition* Definition(std::int32_t type) const;
     [[nodiscard]] bool ShoreAllowed(const Plot& from, const Plot& to, std::uint32_t options) const;
 
+public:
+    // XP2 declaration 0x26ae6b0
+    static void Construct();
+    // XP2 declaration 0x26ae740
+    const char * GetAgendaName(const char * szAgendaModifierID);
 };
 
 [[nodiscard]] bool AreSameFormationClass(const UnitDefinition*, const UnitDefinition*);

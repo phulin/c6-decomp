@@ -1677,3 +1677,31 @@ int main() {
     }
     return 0;
 }
+
+// XP2 test 0x28079d0 UnitOperation::~UnitOperation
+// XP2 test 0x2d28d70 UnitOperation::~UnitOperation
+// XP2 test 0x2d28b30 UnitOperation::DebugPrintBody
+
+// XP2 test 0x2d95600 BaseHandler::BaseHandler
+// XP2 test 0x2d95620 BaseHandler::~BaseHandler
+// XP2 test 0x2d96880 BaseHandler::~BaseHandler
+// XP2 test 0x2d96840 BaseHandler::GetOperationConfirmationText
+// XP2 test 0x2d96860 BaseHandler::GetOperationDetailText
+
+// XP2 test 0x2da12a0 Manager::RegisterComponent
+// XP2 test 0x2da1320 Manager::CreateComponent
+// XP2 test 0x2da16b0 Manager::GetHandlerName
+// XP2 test 0x2da2d40 Manager::GetOperationConfirmationText
+// XP2 test 0x2da2da0 Manager::GetOperationDetailText
+// XP2 test 0x2da3230 Manager::~Manager
+// XP2 test 0x2da3260 Manager::~Manager
+
+// XP2 test 0x2da4df0 MoveTo::~MoveTo
+
+// XP2 test 0x2bea5d0 Node::operator=
+// XP2 test 0x2c3eef0 Node::Node
+// XP2 test 0x2da4200 Node::Node
+// XP2 test 0x2da6a40 Node::toString
+// XP2 test 0x2dba540 Node::operator=
+
+// XP2 test 0x2daca60 SkipTurn::~SkipTurn

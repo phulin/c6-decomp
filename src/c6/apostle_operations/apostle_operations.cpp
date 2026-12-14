@@ -267,3 +267,167 @@ void ConvertBarbarians::Start(ops::Manager& manager, const ops::Node&, ops::Star
 }
 
 } // namespace c6::apostle_operations
+
+namespace c6::apostle_operations {
+
+// XP2 pending 0x2d9b910
+void ConvertBarbarians::Destruct() {
+    /* XP2 assembly
+    0x2d9b910: push   rbx
+    0x2d9b911: mov    rbx,rdi
+    0x2d9b914: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9b919: mov    rdi,rbx
+    0x2d9b91c: pop    rbx
+    0x2d9b91d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d9b910);
+}
+
+} // namespace c6::apostle_operations
+
+namespace c6::apostle_operations {
+
+// XP2 pending 0x2d9d0a0
+void EvangelizeBelief::Destruct() {
+    /* XP2 assembly
+    0x2d9d0a0: push   rbx
+    0x2d9d0a1: mov    rbx,rdi
+    0x2d9d0a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9d0a9: mov    rdi,rbx
+    0x2d9d0ac: pop    rbx
+    0x2d9d0ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d9d0a0);
+}
+
+} // namespace c6::apostle_operations
+
+namespace c6::apostle_operations {
+
+// XP2 pending 0x2da0400
+void LaunchInquisition::Destruct() {
+    /* XP2 assembly
+    0x2da0400: push   rbx
+    0x2da0401: mov    rbx,rdi
+    0x2da0404: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2da0409: mov    rdi,rbx
+    0x2da040c: pop    rbx
+    0x2da040d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2da0400);
+}
+
+} // namespace c6::apostle_operations
+
+namespace c6::apostle_operations {
+
+// XP2 pending 0x23a5500
+const char * AdjustInquisitionStartCharges::GetTypeName() {
+    /* XP2 assembly
+    0x23a5500: lea    rax,[rip+0xaf8ea6]        # 2e9e3ad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8c7d>
+    0x23a5507: ret
+    */
+    ::xp2::unimplemented(0x23a5500);
+}
+
+// XP2 pending 0x23a5510
+void AdjustInquisitionStartCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a5510: ret
+    */
+    ::xp2::unimplemented(0x23a5510);
+}
+
+// XP2 pending 0x2435ed0
+void AdjustInquisitionStartCharges::Destruct() {
+    /* XP2 assembly
+    0x2435ed0: push   rbx
+    0x2435ed1: mov    rbx,rdi
+    0x2435ed4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435ed9: mov    rdi,rbx
+    0x2435edc: pop    rbx
+    0x2435edd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435ed0);
+}
+
+// XP2 pending 0x2583fd0
+void AdjustInquisitionStartCharges::Construct() {
+    /* XP2 assembly
+    0x2583fd0: push   rbx
+    0x2583fd1: mov    rbx,rdi
+    0x2583fd4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2583fd9: mov    rax,QWORD PTR [rip+0x159a088]        # 3b1e068 <vtable for GameEffects::Effects::AdjustInquisitionStartCharges+0xcc410>
+    0x2583fe0: add    rax,0x10
+    0x2583fe4: mov    QWORD PTR [rbx],rax
+    0x2583fe7: pop    rbx
+    0x2583fe8: ret
+    */
+    ::xp2::unimplemented(0x2583fd0);
+}
+
+} // namespace c6::apostle_operations
+
+namespace c6::apostle_operations {
+
+// XP2 pending 0x23568b0
+const char * AdjustUnitConvertsBarbarians::GetTypeName() {
+    /* XP2 assembly
+    0x23568b0: lea    rax,[rip+0xb4232b]        # 2e98be2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x34b2>
+    0x23568b7: ret
+    */
+    ::xp2::unimplemented(0x23568b0);
+}
+
+// XP2 pending 0x23568c0
+void AdjustUnitConvertsBarbarians::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23568c0: ret
+    */
+    ::xp2::unimplemented(0x23568c0);
+}
+
+// XP2 pending 0x2432d40
+// XP2 pending 0x2432d70
+void AdjustUnitConvertsBarbarians::Destruct() {
+    /* XP2 assembly
+    0x2432d40: push   rbx
+    0x2432d41: mov    rbx,rdi
+    0x2432d44: mov    rax,QWORD PTR [rip+0x16e790d]        # 3b1a658 <vtable for GameEffects::Effects::AdjustUnitConvertsBarbarians+0xd82a0>
+    0x2432d4b: add    rax,0x10
+    0x2432d4f: mov    QWORD PTR [rbx],rax
+    0x2432d52: lea    rdi,[rbx+0x10]
+    0x2432d56: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2432d5b: mov    rdi,rbx
+    0x2432d5e: pop    rbx
+    0x2432d5f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2432d70: push   rbx
+    0x2432d71: mov    rbx,rdi
+    0x2432d74: call   1e7f340 <GameEffects::Effects::AdjustUnitConvertsBarbarians::~AdjustUnitConvertsBarbarians()@plt>
+    0x2432d79: mov    rdi,rbx
+    0x2432d7c: pop    rbx
+    0x2432d7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432d40);
+}
+
+// XP2 pending 0x24b4710
+void AdjustUnitConvertsBarbarians::Construct() {
+    /* XP2 assembly
+    0x24b4710: push   rbx
+    0x24b4711: mov    rbx,rdi
+    0x24b4714: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24b4719: mov    rax,QWORD PTR [rip+0x1665f38]        # 3b1a658 <vtable for GameEffects::Effects::AdjustUnitConvertsBarbarians+0xd82a0>
+    0x24b4720: add    rax,0x10
+    0x24b4724: mov    QWORD PTR [rbx],rax
+    0x24b4727: xorps  xmm0,xmm0
+    0x24b472a: movups XMMWORD PTR [rbx+0x10],xmm0
+    0x24b472e: pop    rbx
+    0x24b472f: ret
+    */
+    ::xp2::unimplemented(0x24b4710);
+}
+
+} // namespace c6::apostle_operations

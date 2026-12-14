@@ -1,0 +1,4 @@
+#include "GameCore/Definition/District_TradeRouteYieldDistrictReferencePropertyBuilder.hpp"
+
+// XP2 test 0x228fc30 District_TradeRouteYieldDistrictReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x228fc60 District_TradeRouteYieldDistrictReferencePropertyBuilder::AssignProperty

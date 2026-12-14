@@ -1,0 +1,4 @@
+#include "GameCore/Definition/ResourceImprovementAdjacentResourceCollectionPropertyBuilder.hpp"
+
+// XP2 test 0x231fbf0 ResourceImprovementAdjacentResourceCollectionPropertyBuilder::GetPropertySql
+// XP2 test 0x231fc00 ResourceImprovementAdjacentResourceCollectionPropertyBuilder::AssignProperty

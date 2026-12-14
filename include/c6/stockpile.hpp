@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
 
@@ -105,6 +107,14 @@ struct ResourceConsumption {
     void SetResourceType(const char* value);
     [[nodiscard]] std::optional<std::int32_t> GetTechnologyReference() const noexcept;
 
+public:
+    // XP2 declaration 0x226c610
+    static void Construct();
+    // XP2 declaration 0x227fdd0
+    // XP2 declaration 0x227fe00
+    void Destruct();
+    // XP2 declaration 0x231de30
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 
 struct ResourceCity;
@@ -303,6 +313,9 @@ private:
     [[nodiscard]] bool HasDefinition(std::int32_t id) const noexcept;
     [[nodiscard]] std::int32_t Extraction(const ResourceCity& city, const ResourcePlot& plot) const;
 
+public:
+    // XP2 declaration 0x2b6c440
+    void Destruct();
 };
 
 }  // namespace c6

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/formation_commands/formation_commands.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
 
@@ -50,6 +52,9 @@ struct AutomateExplore final : unit_operations::PreviewHandler {
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
+public:
+    // XP2 declaration 0x2d96450
+    void Destruct();
 };
 
 struct Embark final : ops::MoveTo {
@@ -61,6 +66,9 @@ struct Embark final : ops::MoveTo {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2d9ccb0
+    void Destruct();
 };
 
 struct Disembark final : ops::MoveTo {
@@ -72,6 +80,9 @@ struct Disembark final : ops::MoveTo {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2d9cb40
+    void Destruct();
 };
 
 // Operation-side adapter for the shared SingleUnit payload.
@@ -99,6 +110,9 @@ struct MoveToUnit final : ops::BaseHandler {
     Id CalculateTimer(const ops::Manager&, const ops::Node&, Id base, Id steps) const override;
     bool TimerComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
+public:
+    // XP2 declaration 0x2da51a0
+    void Destruct();
 };
 
 struct RouteTo final : ops::BaseHandler {
@@ -118,6 +132,9 @@ struct RouteTo final : ops::BaseHandler {
     Id CalculateTimer(const ops::Manager&, const ops::Node&, Id base, Id steps) const override;
     bool TimerComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
+public:
+    // XP2 declaration 0x2dab6c0
+    void Destruct();
 };
 
 struct WaitFor final : ops::BaseHandler {
@@ -134,6 +151,9 @@ struct WaitFor final : ops::BaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
     static void Insert(ops::Manager& actor, const ops::Manager& target);
 
+public:
+    // XP2 declaration 0x2dba4a0
+    void Destruct();
 };
 
 struct SwapUnits final : ops::BaseHandler {
@@ -151,6 +171,9 @@ struct SwapUnits final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2db7e90
+    void Destruct();
 };
 
 } // namespace c6::movement_operations

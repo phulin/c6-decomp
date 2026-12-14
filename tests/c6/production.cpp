@@ -3379,3 +3379,95 @@ int main() {
     }
     return 0;
 }
+
+// XP2 test 0x285ce10 BuildQueue::RestoreVisualState
+// XP2 test 0x285ce20 BuildQueue::RestoreVisibility
+// XP2 test 0x285ce30 BuildQueue::toString
+// XP2 test 0x285d290 BuildQueue::GetConstructionLocationListSize
+// XP2 test 0x285d2a0 BuildQueue::GetConstructionLocationList
+// XP2 test 0x285d300 BuildQueue::GetUnitListSize
+// XP2 test 0x285d310 BuildQueue::GetUnitsProgress
+// XP2 test 0x285d370 BuildQueue::GetUnitsCost
+// XP2 test 0x285d3d0 BuildQueue::GetUnitsCorpsCost
+// XP2 test 0x285d430 BuildQueue::GetUnitsArmyCost
+// XP2 test 0x285d490 BuildQueue::GetUnitsResourceCost
+// XP2 test 0x285d510 BuildQueue::GetUnitsCorpsResourceCost
+// XP2 test 0x285d5a0 BuildQueue::GetUnitsArmyResourceCost
+// XP2 test 0x285d630 BuildQueue::GetBuildingListSize
+// XP2 test 0x285d640 BuildQueue::GetBuildingsProgress
+// XP2 test 0x285d6a0 BuildQueue::GetBuildingsCost
+// XP2 test 0x285d700 BuildQueue::GetDistrictListSize
+// XP2 test 0x285d710 BuildQueue::GetDistrictsProgress
+// XP2 test 0x285d770 BuildQueue::GetDistrictsCost
+// XP2 test 0x285d7d0 BuildQueue::GetProjectListSize
+// XP2 test 0x285d7e0 BuildQueue::GetProjectsProgress
+// XP2 test 0x285d840 BuildQueue::GetProjectsCost
+// XP2 test 0x285f5d0 ProgressUpdateParameters::~ProgressUpdateParameters
+
+// XP2 test 0x28608a0 BuildQueueNode::~BuildQueueNode
+
+// XP2 test 0x2863730 Buildings::~Buildings
+// XP2 test 0x2863c30 Buildings::operator=
+// XP2 test 0x2864f30 Buildings::RestoreVisualState
+// XP2 test 0x2865260 Buildings::RestoreVisibility
+// XP2 test 0x2865ee0 Buildings::CanTradeGreatWorks
+// XP2 test 0x28682c0 Buildings::toString
+// XP2 test 0x28683a0 Buildings::HasGreatWorkInTile
+
+// XP2 test 0x2429840 Districts::size
+// XP2 test 0x2884c70 Districts::Districts
+// XP2 test 0x2884cb0 Districts::~Districts
+// XP2 test 0x2885490 Districts::toString
+// XP2 test 0x28864a0 Districts::GetNext
+// XP2 test 0x2886660 Districts::GetNext
+// XP2 test 0x28868f0 Districts::EditNext
+// XP2 test 0x28869f0 Districts::GetMatchContaminated
+// XP2 test 0x2886a20 Districts::GetMatchOccupiedByEnemy
+// XP2 test 0x28b0180 Districts::operator=
+
+// XP2 test 0x28215f0 BaseHandler::Start
+// XP2 test 0x2821690 BaseHandler::~BaseHandler
+// XP2 test 0x28216a0 BaseHandler::~BaseHandler
+// XP2 test 0x28216d0 BaseHandler::EditParameters
+// XP2 test 0x28216e0 BaseHandler::GetParameters
+// XP2 test 0x2822940 BaseHandler::BaseHandler
+
+// XP2 test 0x28219d0 Build::Create
+// XP2 test 0x2821a10 Build::Build
+// XP2 test 0x2822a90 Build::~Build
+// XP2 test 0x270c060 ClassParameters::ClassParameters
+// XP2 test 0x270c0e0 ClassParameters::ClassParameters
+// XP2 test 0x28218c0 ClassParameters::Write
+// XP2 test 0x2822a70 ClassParameters::~ClassParameters
+// XP2 test 0x2861a80 ClassParameters::operator=
+// XP2 test 0x2861b50 ClassParameters::operator=
+
+// XP2 test 0x2822c80 Manager::~Manager
+// XP2 test 0x2822cb0 Manager::~Manager
+
+// XP2 test 0x1fe4b60 Operation::~Operation
+// XP2 test 0x2824260 Operation::toString
+
+// XP2 test 0x20a11b0 Districts::begin
+// XP2 test 0x20a11c0 Districts::end
+// XP2 test 0x2ae08f0 Districts::~Districts
+// XP2 test 0x2ae1960 Districts::GetDistrictCreationYield
+// XP2 test 0x2ae21f0 Districts::toString
+// XP2 test 0x2ae22b0 Districts::FindDistrictUnlockModifiedCivic
+// XP2 test 0x2ae23c0 Districts::FindDistrictUnlockModifiedTech
+// XP2 test 0x2ae2460 Districts::FindCityConstructing
+// XP2 test 0x2c8f590 Districts::Begin
+// XP2 test 0x2c8f5d0 Districts::End
+
+// XP2 test 0x290dfa0 Repository::~Repository
+// XP2 test 0x2d52e00 Repository::GetTaggedTypes
+// XP2 test 0x2d52ec0 Repository::GetTagTypeRange
+// XP2 test 0x2d52f10 Repository::GetTaggedTypes
+// XP2 test 0x2d52f80 Repository::GetTaggedTypesByKind
+// XP2 test 0x2d530b0 Repository::GetTaggedTypesByKind
+// XP2 test 0x2d53110 Repository::GetTypeTags
+// XP2 test 0x2d53280 Repository::GetTypeTags
+// XP2 test 0x2d53350 Repository::GetTagName
+// XP2 test 0x2d53560 Repository::GetVocabularyTags
+// XP2 test 0x2d53670 Repository::GetTagVocabulary
+// XP2 test 0x2d536f0 Repository::GetTagVocabulary

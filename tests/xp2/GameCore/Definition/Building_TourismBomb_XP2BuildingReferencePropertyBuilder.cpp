@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/Building_TourismBomb_XP2BuildingReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2287ae0 Building_TourismBomb_XP2BuildingReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2287b20 Building_TourismBomb_XP2BuildingReferencePropertyBuilder::AssignProperty

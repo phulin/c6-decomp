@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/argument_definition.hpp"
 
 #include <algorithm>
@@ -92,6 +94,12 @@ struct Definition {
     [[nodiscard]] bool IsPersistent() const;
     [[nodiscard]] bool IsTriggered() const;
 
+public:
+    // XP2 declaration 0x233b720
+    bool Matches(GameEffects::IRequirementDefinition * other) const;
+    // XP2 declaration 0x2430c80
+    // XP2 declaration 0x2430cb0
+    void Destruct();
 };
 
 struct Parameters {
@@ -153,6 +161,14 @@ private:
     StateChanged<SimpleRequirement> changed_;
     State state_ = NotMet;
 
+public:
+    // XP2 declaration 0x233abb0
+    void Destruct();
+    // XP2 declaration 0x233ae30
+    // DWARF: virtual const std::__1::string & ToString() const;
+    const ::xp2::Type<"std::__1::string"> & ToString() const;
+    // XP2 declaration 0x233b050
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
 };
 
 // Constant leaves bind the same registry objects but never activate listeners.
@@ -182,6 +198,15 @@ public:
     [[nodiscard]] std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const override;
     [[nodiscard]] bool References(const Object&) const override;
 
+public:
+    // XP2 declaration 0x233a7c0
+    // DWARF: virtual const std::__1::string & ToString() const;
+    const ::xp2::Type<"std::__1::string"> & ToString() const;
+    // XP2 declaration 0x233a9e0
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x2430ba0
+    // XP2 declaration 0x2436f40
+    void Destruct();
 };
 
 struct SetDefinition {
@@ -194,6 +219,10 @@ struct SetDefinition {
     [[nodiscard]] std::uint32_t GetTypeId() const;
     [[nodiscard]] const std::vector<std::string>& GetRequirements() const;
 
+public:
+    // XP2 declaration 0x2430cd0
+    // XP2 declaration 0x2430d00
+    void Destruct();
 };
 
 // The host resolves a definition ID to an initialized, possibly shared leaf.
@@ -248,6 +277,14 @@ private:
     std::vector<Leaf> members_;
     std::vector<Unsubscribe> handles_;
 
+public:
+    // XP2 declaration 0x2336710
+    void Destruct();
+    // XP2 declaration 0x23372b0
+    // DWARF: virtual const std::__1::string & ToString() const;
+    const ::xp2::Type<"std::__1::string"> & ToString() const;
+    // XP2 declaration 0x23374e0
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
 };
 
 class TestAll final : public SimpleRequirementSet {
@@ -255,6 +292,15 @@ public:
     State Test() override;
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
 
+public:
+    // XP2 declaration 0x23376c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23376d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430aa0
+    void Destruct();
+    // XP2 declaration 0x244d4a0
+    static void Construct();
 };
 
 class TestAny final : public SimpleRequirementSet {
@@ -262,6 +308,15 @@ public:
     State Test() override;
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
 
+public:
+    // XP2 declaration 0x23379f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2337a00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430ac0
+    void Destruct();
+    // XP2 declaration 0x244dab0
+    static void Construct();
 };
 
 } // namespace c6::requirements

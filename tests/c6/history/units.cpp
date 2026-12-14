@@ -483,3 +483,6 @@ int main() {
     concerts();
     std::cout << "history unit dispatchers passed\n";
 }
+
+// XP2 test 0x29ed970 UnitCorpsFormedMomentDispatcher::~UnitCorpsFormedMomentDispatcher
+// XP2 test 0x29f4030 UnitCorpsFormedMomentDispatcher::UnitCorpsFormedMomentDispatcher

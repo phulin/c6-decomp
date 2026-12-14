@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 #include "c6/rivers.hpp"
 
@@ -34,6 +36,34 @@ struct FeatureManager {
     void GetEruptionSusceptibleTiles(Id player, std::vector<Id>& out,
         const std::function<bool(Id, Id)>& is_revealed) const;
 
+public:
+    // XP2 declaration 0x2dd2a70
+    static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2dd2a90
+    static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2dd2ad0
+    static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2dd2af0
+    static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance & kParent);
+    // XP2 declaration 0x2dd2b80
+    static GameCore::Map::Feature::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2dd2fd0
+    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
+    // XP2 declaration 0x2dd35a0
+    bool Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2dd54e0
+    void SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
+    // XP2 declaration 0x2dd6060
+    // DWARF: virtual Localization::String GetVolcanoName(int iPlotIndex) const;
+    ::xp2::Type<"Localization::String"> GetVolcanoName(int iPlotIndex) const;
+    // XP2 declaration 0x2dd61b0
+    // DWARF: virtual Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
+    ::xp2::Type<"Localization::String"> GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
+    // XP2 declaration 0x2dd91a0
+    const GameCore::XP2::Map::Instance & GetParent() const;
+    // XP2 declaration 0x2dd9aa0
+    // XP2 declaration 0x2dd9b30
+    void Destruct();
 };
 
 } // namespace map_turn
@@ -86,6 +116,17 @@ struct Volcano {
     void SetErupting(const Eruption& eruption, const map_turn::FeatureManager& manager);
     void DoTurn(Id turn, const map_turn::FeatureManager& manager);
 
+public:
+    // XP2 declaration 0x2dd9430
+    // XP2 declaration 0x2dd9a20
+    void Destruct();
+    // XP2 declaration 0x2dd9940
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2ddd1c0
+    GameCore::Map::Feature::Volcano & Assign(GameCore::Map::Feature::Volcano &&);
+    // XP2 declaration 0x2de2e00
+    GameCore::Map::Feature::Volcano & Assign(const GameCore::Map::Feature::Volcano &);
 };
 
 struct NaturalWonderVolcano {
@@ -113,6 +154,17 @@ struct NaturalWonderVolcano {
     void SetErupting(const Eruption& eruption, const map_turn::FeatureManager& manager);
     void DoTurn(Id turn, const map_turn::FeatureManager& manager);
 
+public:
+    // XP2 declaration 0x2dd9810
+    // XP2 declaration 0x2dd9a60
+    void Destruct();
+    // XP2 declaration 0x2dd99d0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2dde7a0
+    GameCore::Map::Feature::NaturalWonderVolcano & Assign(GameCore::Map::Feature::NaturalWonderVolcano &&);
+    // XP2 declaration 0x2de22d0
+    GameCore::Map::Feature::NaturalWonderVolcano & Assign(const GameCore::Map::Feature::NaturalWonderVolcano &);
 };
 
 struct Volcanoes {

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/unit_pillage/unit_pillage.hpp"
 #include "c6/unit_lifetime/unit_lifetime.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
@@ -33,6 +35,15 @@ struct AdjustUnitRaiding {
     bool Apply(Modifiers&) const;
     bool Remove(Modifiers&) const;
 
+public:
+    // XP2 declaration 0x235ae40
+    static const char * GetTypeName();
+    // XP2 declaration 0x235ae50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433600
+    void Destruct();
+    // XP2 declaration 0x24c7010
+    static void Construct();
 };
 
 struct AdjustUnitAdvancedCoastalRaid {
@@ -41,6 +52,15 @@ struct AdjustUnitAdvancedCoastalRaid {
     bool Apply(Modifiers&) const;
     bool Remove(Modifiers&) const;
 
+public:
+    // XP2 declaration 0x23d75f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d7600
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2438440
+    void Destruct();
+    // XP2 declaration 0x260fd80
+    static void Construct();
 };
 
 // The combat manager also accepts ordinary melee/ranged captures. Bind the
@@ -100,6 +120,15 @@ struct CoastalRaid : ops::BaseHandler {
     static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
     [[nodiscard]] bool CanRaidPlot(const ops::Manager&, const Plot*) const;
 
+public:
+    // XP2 declaration 0x2d9a0e0
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2d9a140
+    void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
+    // XP2 declaration 0x2d9a7c0
+    bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
+    // XP2 declaration 0x2d9b040
+    void Destruct();
 };
 
 namespace xp2 {
@@ -114,6 +143,11 @@ struct CoastalRaid final : coastal_raid::CoastalRaid {
                                 bool visible_only, Preview*) const;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2dc5e60
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2dc68e0
+    void Destruct();
 };
 } // namespace xp2
 } // namespace c6::coastal_raid

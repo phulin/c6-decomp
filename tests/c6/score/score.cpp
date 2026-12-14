@@ -386,3 +386,5 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2b7bf00 Scoring::~Scoring

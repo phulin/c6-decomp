@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/SharedParameters/shared_parameters.hpp"
 
 #include "c6/blocking.hpp"
@@ -135,6 +137,9 @@ struct Command {
     Command& operator=(const Command&) = default;
     [[nodiscard]] CityCommand Decode(const Map*) const;
 
+public:
+    // XP2 declaration 0x1fe4bf0
+    void Destruct();
 };
 
 struct Request : Command {
@@ -173,6 +178,14 @@ struct Message {
     void SetFromBufferBody(std::istream&, const CityCommandRegistry&);
     void Execute(const World&) const;
 
+public:
+    // XP2 declaration 0x271c9a0
+    // XP2 declaration 0x2d213b0
+    void Destruct();
+    // XP2 declaration 0x2d21290
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
+    // XP2 declaration 0x2d21350
+    static const char * GetInstanceName();
 };
 
 struct Cache {
@@ -191,6 +204,23 @@ struct CityCommands {
         CityCommandResults* = nullptr) const;
     void Request(Target, Hash, const Arguments&) const;
 
+public:
+    // XP2 declaration 0x2c7b250
+    static void Deallocate(void * p);
+    // XP2 declaration 0x2c7b260
+    static void* Allocate(size_t bytes);
+    // XP2 declaration 0x2c7b270
+    static void Construct();
+    // XP2 declaration 0x2c7b290
+    void Destruct();
+    // XP2 declaration 0x2c7b2a0
+    void * QueryInterface(::Types::GUID guidInterface);
+    // XP2 declaration 0x2c7b300
+    void Destroy();
+    // XP2 declaration 0x2c7b590
+    unsigned int IncrementReference();
+    // XP2 declaration 0x2c7b5a0
+    unsigned int DecrementReference();
 };
 
 } // namespace c6::city_command_requests

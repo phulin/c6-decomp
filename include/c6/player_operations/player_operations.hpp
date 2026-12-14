@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 
 #include <cstdint>
@@ -109,6 +111,9 @@ struct Request {
     [[nodiscard]] const Parameters& GetParameters() const;
     Parameters& EditParameters();
 
+public:
+    // XP2 declaration 0x203b620
+    void Destruct();
 };
 
 struct BaseHandler {
@@ -127,6 +132,22 @@ struct BaseHandler {
     [[nodiscard]] virtual bool CanStart(bool visible_only, Parameters* results) const = 0;
     virtual void Start() = 0;
 
+public:
+    // XP2 declaration 0x26a4d70
+    // XP2 declaration 0x2b56080
+    void Destruct();
+    // XP2 declaration 0x2b55fc0
+    static void Construct();
+    // XP2 declaration 0x2b55fe0
+    void Initialize(GameCore::PlayerTypes ePlayer, const GameCore::Player::Operations::ParameterMap & kParameters);
+    // XP2 declaration 0x2b56040
+    bool Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2b56050
+    bool Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2b56070
+    GameCore::Player::Operations::Types::TypeHash GetType() const;
+    // XP2 declaration 0x2b56090
+    void Start(::xp2::Specialization<"native">);
 };
 
 using Handler = std::unique_ptr<BaseHandler>;
@@ -152,6 +173,16 @@ struct Registry {
     [[nodiscard]] Handler CreateHandler(Operation) const;
     [[nodiscard]] Handler CreateHandler(Id, const Request&) const;
 
+public:
+    // XP2 declaration 0x2b562f0
+    // DWARF: static AutoVariableString toString(const GameCore::Player::Operations::Request & kRequest);
+    static ::xp2::Type<"AutoVariableString"> toString(const GameCore::Player::Operations::Request & kRequest);
+    // XP2 declaration 0x2b567e0
+    static const char * GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, unsigned int uiBufferSize);
+    // XP2 declaration 0x2b56970
+    static const char * GetSafeKeyName(unsigned int uiKey);
+    // XP2 declaration 0x2b56d50
+    static void Uninitialize();
 };
 
 struct Effects {
@@ -238,6 +269,10 @@ struct Archaeology {
     void SetChoosingArtifact(bool);
     void SetCanExtractSeaArtifacts(bool);
 
+public:
+    // XP2 declaration 0x2c12520
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct Artifacts {
@@ -314,6 +349,15 @@ struct StartObserverMode : BaseHandler {
     bool CanStart(bool, Parameters*) const override;
     void Start() override;
 
+public:
+    // XP2 declaration 0x2b5a570
+    bool Write(Serialization::OStream & saveTo) const;
+    // XP2 declaration 0x2b5a580
+    bool Read(Serialization::IStream & loadFrom);
+    // XP2 declaration 0x2b5a590
+    static GameCore::Player::Operations::BaseHandler * Create();
+    // XP2 declaration 0x2b5a600
+    void Destruct();
 };
 
 } // namespace c6::player_operations

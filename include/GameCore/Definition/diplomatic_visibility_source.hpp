@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -43,5 +45,55 @@ public:
     // Linux XP2 RVA 0x21b6f80
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VisibilitySourceTypeHash; }
 
+public:
+    // XP2 declaration 0x21f3fc0
+    void SetActionDescription(const char * actionDescription);
+    // XP2 declaration 0x21f3fe0
+    void SetDescription(const char * description);
+    // XP2 declaration 0x21f4000
+    void SetGossipString(const char * gossipString);
+    // XP2 declaration 0x21f4020
+    void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
+    // XP2 declaration 0x21f4080
+    void SetPrereqTech(const char * prereqTech);
+    // XP2 declaration 0x21f40e0
+    void SetTraitType(const char * traitType);
+    // XP2 declaration 0x21f4140
+    void SetVisibilitySourceType(const char * visibilitySourceType);
+    // XP2 declaration 0x222db90
+    static void Construct();
+    // XP2 declaration 0x222dc90
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x222dca0
+    void SetIsAlly(bool ally);
+    // XP2 declaration 0x222dcb0
+    void SetIsDelegate(bool delegate);
+    // XP2 declaration 0x222dcc0
+    void SetIsFromCitizen(bool fromCitizen);
+    // XP2 declaration 0x222dcd0
+    void SetLevelRequired(int32_t levelRequired);
+    // XP2 declaration 0x222dce0
+    void SetIsSpy(bool spy);
+    // XP2 declaration 0x222dcf0
+    void SetIsTrader(bool trader);
+    // XP2 declaration 0x227aae0
+    // XP2 declaration 0x227ab40
+    void Destruct();
+    // XP2 declaration 0x228cc70
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x228ccf0
+    void SetGreatPersonIndividualReference(const GameCore::Definition::GreatPersonIndividual * greatPersonIndividualReference);
+    // XP2 declaration 0x228cd20
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x228cd50
+    void SetTraitReference(const GameCore::Definition::Trait * traitReference);
+    // XP2 declaration 0x22c1310
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231b970
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x29b36c0
+    const char * GetGossipString() const;
+    // XP2 declaration 0x29b36d0
+    bool IsFromCitizen() const;
 };
 }

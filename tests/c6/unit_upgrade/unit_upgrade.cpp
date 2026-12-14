@@ -747,3 +747,18 @@ int main() {
     promotion_draws();
     failed_creation();
 }
+
+// XP2 test 0x2db9360 Upgrade::MakeRequest
+// XP2 test 0x2db9390 Upgrade::~Upgrade
+
+// XP2 test 0x2c48a60 Manager::RegisterComponent
+// XP2 test 0x2c48ae0 Manager::CreateComponent
+// XP2 test 0x2c48b60 Manager::GetParent
+// XP2 test 0x2c48b70 Manager::EditParent
+// XP2 test 0x2c49660 Manager::Manager
+// XP2 test 0x2c496c0 Manager::~Manager
+
+// XP2 test 0x23d5ea0 AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeName
+// XP2 test 0x23d5eb0 AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeInfo
+// XP2 test 0x2438180 AdjustPlayerUnitUpgradeResourceCostDiscount::~AdjustPlayerUnitUpgradeResourceCostDiscount
+// XP2 test 0x2608740 AdjustPlayerUnitUpgradeResourceCostDiscount::AdjustPlayerUnitUpgradeResourceCostDiscount

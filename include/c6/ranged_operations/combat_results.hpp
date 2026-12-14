@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/blocking.hpp"
 #include "c6/combat.hpp"
 
@@ -79,6 +81,30 @@ private:
     Hash sub_type;
     std::uint16_t flags;
 
+public:
+    class PreviewText;
+    // XP2 declaration 0x2168350
+    void Destruct();
+    // XP2 declaration 0x26acd50
+    // DWARF: void AddPreviewText(GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str);
+    void AddPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const ::xp2::Type<"Localization::String"> & str);
+    // XP2 declaration 0x26acdf0
+    // DWARF: GameCore::Combat::Member::PreviewText * FindPreviewText(GameCore::Combat::Member::PreviewTextType eType);
+    ::xp2::Type<"GameCore::Combat::Member::PreviewText"> * FindPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType);
+    // XP2 declaration 0x28e27b0
+    void Clear();
+    // XP2 declaration 0x28e27e0
+    // DWARF: void Write(Data::TypedVariantMap & kTo);
+    void Write(::xp2::Type<"Data::TypedVariantMap"> & kTo);
+    // XP2 declaration 0x28e2cd0
+    // DWARF: bool Read(const Data::TypedVariantMap & kFrom);
+    bool Read(const ::xp2::Type<"Data::TypedVariantMap"> & kFrom);
+    // XP2 declaration 0x28e3d10
+    void SetID(const GameCore::Player::ComponentID * pid);
+    // XP2 declaration 0x28e3d20
+    void SetLocation(const GameCore::PlotCoord * pkLocation);
+    // XP2 declaration 0x28e3da0
+    GameCore::Combat::Member & Assign(const GameCore::Combat::Member &);
 };
 
 struct AirSupport {
@@ -159,6 +185,76 @@ struct Results {
     void SetStrengthModifier(Slot, Id);
     void SetEra(Slot, Id);
 
+public:
+    // XP2 declaration 0x21678e0
+    void Destruct();
+    // XP2 declaration 0x26acd10
+    // DWARF: void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str);
+    void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, ::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const ::xp2::Type<"Localization::String"> & str);
+    // XP2 declaration 0x28e0480
+    void SetWMDType(GameCore::WMDTypes eWMD);
+    // XP2 declaration 0x28e0510
+    GameCore::WMDTypes GetWMDType() const;
+    // XP2 declaration 0x28e07e0
+    void SetVisualizeCombat(bool bVisualize);
+    // XP2 declaration 0x28e07f0
+    void SetAttackerAdvancedVisualization(bool bAdvance);
+    // XP2 declaration 0x28e09c0
+    bool GetAttackerAdvancedVisualization() const;
+    // XP2 declaration 0x28e0a30
+    GameCore::WMDStatus GetWMDStatus() const;
+    // XP2 declaration 0x28e3000
+    GameCore::Combat::Results & Assign(const GameCore::Combat::Results & rhs);
+    // XP2 declaration 0x28e3120
+    void Clear();
+    // XP2 declaration 0x28e3350
+    // DWARF: void Write(Data::TypedVariantMap & kTo);
+    void Write(::xp2::Type<"Data::TypedVariantMap"> & kTo);
+    // XP2 declaration 0x28e3660
+    // DWARF: bool Read(const Data::TypedVariantMap & kFrom);
+    bool Read(const ::xp2::Type<"Data::TypedVariantMap"> & kFrom);
+    // XP2 declaration 0x28e39c0
+    const char * GetMemberTypeName(GameCore::Combat::CombatMemberTypes eMemberType) const;
+    // XP2 declaration 0x28e3ab0
+    const char * GetCombatName() const;
+    // XP2 declaration 0x28e3ac0
+    static const char * GetCombatName(GameCore::CombatTypes eType);
+    // XP2 declaration 0x28e3b50
+    const char * GetDefenseName() const;
+    // XP2 declaration 0x28e3b60
+    static const char * GetDefenseName(GameCore::DefenseTypes eType);
+    // XP2 declaration 0x28e3ba0
+    const char * GetCombatVsName() const;
+    // XP2 declaration 0x28e3bb0
+    static const char * GetCombatVsName(GameCore::CombatVersusTypes eType);
+    // XP2 declaration 0x28e3df0
+    void SetLocation(const GameCore::PlotCoord * pkLocation);
+    // XP2 declaration 0x28e3e00
+    void SetAltSourceLocation(const GameCore::PlotCoord * pkLocation);
+    // XP2 declaration 0x28e3e20
+    void SetWMDStrikeRange(int iRange);
+    // XP2 declaration 0x28e3e30
+    void SetWMDStatus(GameCore::WMDStatus eWMDStatus);
+};
+
+} // namespace c6::ranged_operations
+
+namespace c6::ranged_operations {
+
+class Member::PreviewText {
+public:
+    // XP2 declaration 0x21683e0
+    ~PreviewText();
+    // XP2 declaration 0x26aceb0
+    // DWARF: PreviewText(GameCore::Combat::Member::PreviewTextType eTypeIn);
+    PreviewText(xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eTypeIn);
+    // XP2 declaration 0x26ad350
+    PreviewText(const Member::PreviewText &);
+    // XP2 declaration 0x28e40a0
+    Member::PreviewText & Assign(const Member::PreviewText &);
+private:
+    xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType;  // 0x0
+    xp2::Type<"GameCore::Combat::Member::PreviewText::StringArray"> aTextStrings;  // 0x8
 };
 
 } // namespace c6::ranged_operations

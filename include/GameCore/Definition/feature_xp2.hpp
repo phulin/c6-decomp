@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -28,5 +30,31 @@ public:
     // Linux XP2 RVA 0x21d6c60
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_FeatureTypeHash; }
 
+public:
+    // XP2 declaration 0x21f9690
+    void SetFeatureType(const char * featureType);
+    // XP2 declaration 0x2234e30
+    static void Construct();
+    // XP2 declaration 0x2234e70
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2234e80
+    void SetIsEruptable(bool eruptable);
+    // XP2 declaration 0x2234e90
+    void SetIsValidDistrictPlacement(bool validDistrictPlacement);
+    // XP2 declaration 0x2234ea0
+    void SetIsValidForReplacement(bool validForReplacement);
+    // XP2 declaration 0x2234eb0
+    void SetIsValidWonderPlacement(bool validWonderPlacement);
+    // XP2 declaration 0x2234ec0
+    void SetIsVolcano(bool volcano);
+    // XP2 declaration 0x227bff0
+    // XP2 declaration 0x227c020
+    void Destruct();
+    // XP2 declaration 0x22cca70
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231c030
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231c060
+    const char * GetTypeName() const;
 };
 }

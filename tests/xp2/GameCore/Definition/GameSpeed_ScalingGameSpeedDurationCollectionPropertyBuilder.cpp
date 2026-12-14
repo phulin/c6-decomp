@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder.hpp"
-
-// XP2 test 0x2294180 GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::GetPropertySql
-// XP2 test 0x2294230 GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::AssignProperty

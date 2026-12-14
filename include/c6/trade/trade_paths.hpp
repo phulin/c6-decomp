@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/movement/movement.hpp"
 
 #include <array>
@@ -67,6 +69,10 @@ struct MovementPathFinder final : movement::PathCallbacks {
     std::thread::id holder{};
     unsigned depth = 0;
 
+public:
+    // XP2 declaration 0x26aebd0
+    // XP2 declaration 0x26aebe0
+    void Destruct();
 };
 
 struct Movement {
@@ -92,6 +98,15 @@ struct Movement {
 private:
     std::uint32_t maximum = 1;
 
+public:
+    // XP2 declaration 0x26677e0
+    static GameCore::Trade::Movement & GetInstance();
+    // XP2 declaration 0x2c0f420
+    static void Construct();
+    // XP2 declaration 0x2c0f440
+    void Destruct();
+    // XP2 declaration 0x2c10730
+    int PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost);
 };
 
 struct PathfinderCachingJob {
@@ -99,6 +114,14 @@ struct PathfinderCachingJob {
         Int owner;
         PlotCoord from, to;
         Edge* edge;
+
+    public:
+        // XP2 declaration 0x2bfdc20
+        static void Construct();
+        // XP2 declaration 0x2c04c10
+        static void Construct(const PathfinderCachingJob::WorkEntry &);
+        // XP2 declaration 0x2c04cd0
+        static void Construct(PathfinderCachingJob::WorkEntry &&);
     };
     using Work = std::vector<WorkEntry>;
     using Claims = std::vector<long>;
@@ -113,6 +136,10 @@ struct PathfinderCachingJob {
     void Execute(MovementPathFinder* finder, WorkEntry& entry);
     void Execute();
 
+public:
+    // XP2 declaration 0x2bf95d0
+    // XP2 declaration 0x2bf9600
+    void Destruct();
 };
 
 struct JobSet {

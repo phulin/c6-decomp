@@ -494,3 +494,19 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x1fe4bf0 Command::~Command
+
+// XP2 test 0x2c7b250 CityCommands::operator delete
+// XP2 test 0x2c7b260 CityCommands::operator new
+// XP2 test 0x2c7b270 CityCommands::CityCommands
+// XP2 test 0x2c7b290 CityCommands::~CityCommands
+// XP2 test 0x2c7b2a0 CityCommands::QueryInterface
+// XP2 test 0x2c7b300 CityCommands::Destroy
+// XP2 test 0x2c7b590 CityCommands::IncrementReference
+// XP2 test 0x2c7b5a0 CityCommands::DecrementReference
+
+// XP2 test 0x271c9a0 CityCommand::~CityCommand
+// XP2 test 0x2d213b0 CityCommand::~CityCommand
+// XP2 test 0x2d21290 CityCommand::DebugPrintBody
+// XP2 test 0x2d21350 CityCommand::GetInstanceName

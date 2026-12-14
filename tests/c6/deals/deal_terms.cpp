@@ -644,3 +644,26 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2c6dc50 Captive::~Captive
+// XP2 test 0x2c6dc60 Captive::~Captive
+// XP2 test 0x2c6e390 Captive::GetValueTypeID
+// XP2 test 0x2c6e450 Captive::GetValueTypeNameID
+// XP2 test 0x2c6e460 Captive::ItemDescription
+
+// XP2 test 0x2c6e5c0 Cities::~Cities
+// XP2 test 0x2c6e5d0 Cities::~Cities
+// XP2 test 0x2c6e970 Cities::ItemDescription
+// XP2 test 0x2c6f800 Cities::GetValueTypeID
+// XP2 test 0x2c6f830 Cities::GetValueTypeNameID
+
+// XP2 test 0x2c702b0 Favor::GetValueTypeID
+// XP2 test 0x2c702e0 Favor::GetValueTypeNameID
+// XP2 test 0x2c70400 Favor::ItemDescription
+// XP2 test 0x2c70450 Favor::~Favor
+
+// XP2 test 0x2c71110 GreatWork::~GreatWork
+// XP2 test 0x2c71120 GreatWork::~GreatWork
+// XP2 test 0x2c71b40 GreatWork::GetValueTypeID
+// XP2 test 0x2c71bc0 GreatWork::GetValueTypeNameID
+// XP2 test 0x2c71c30 GreatWork::ItemDescription

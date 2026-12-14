@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/diplomacy/relations.hpp"
 
 namespace c6::deals {
@@ -91,6 +93,19 @@ private:
     [[nodiscard]] Id Value() const;
     [[nodiscard]] Treaties& State() const;
 
+public:
+    // XP2 declaration 0x2c6b260
+    void Destruct();
+    // XP2 declaration 0x2c6b6e0
+    const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
+    // XP2 declaration 0x2c6d1b0
+    const char * GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const;
+    // XP2 declaration 0x2c6d1f0
+    const char * GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const;
+    // XP2 declaration 0x2c6d230
+    const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
+    // XP2 declaration 0x2c6d2d0
+    const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
 };
 
 } // namespace c6::deals

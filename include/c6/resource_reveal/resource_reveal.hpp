@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/visibility/visibility.hpp"
 
@@ -30,6 +32,11 @@ struct Builder {
     [[nodiscard]] bool CanHaveResource(const Plot*, Id resource, bool replace,
                                        const wonders::World& land) const;
 
+public:
+    // XP2 declaration 0x2d0c760
+    bool RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x2d0c860
+    bool RestoreVisualState();
 };
 
 // One listener per player. The viewer is the mutable player in the same Rules slot.

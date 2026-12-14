@@ -1,0 +1,4 @@
+#include "GameCore/Definition/Unit_BuildingPrereqPrereqBuildingReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2325760 Unit_BuildingPrereqPrereqBuildingReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2325780 Unit_BuildingPrereqPrereqBuildingReferencePropertyBuilder::AssignProperty

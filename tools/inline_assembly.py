@@ -9,7 +9,7 @@ from xp2 import evidence
 BODY = re.compile(
     r'^(?P<head>(?:// XP2 pending 0x[0-9a-f]+\n)+[^\n]+ \{\n)'
     r'(?:    /\* XP2 assembly\n(?:(?!^    \*/).)*^    \*/\n)*'
-    r'(?P<tail>    xp2::unimplemented\((?P<addr>0x[0-9a-f]+)\);\n\})', re.M | re.S)
+    r'(?P<tail>    (?:::)?xp2::unimplemented\((?P<addr>0x[0-9a-f]+)\);\n\})', re.M | re.S)
 MARKER = re.compile(r"^// XP2 pending (0x[0-9a-f]+)$", re.M)
 
 

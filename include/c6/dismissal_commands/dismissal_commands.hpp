@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/influence/influence.hpp"
 #include "c6/player_operations/player_operations.hpp"
 #include "c6/unit_commands/unit_commands.hpp"
@@ -77,6 +79,15 @@ struct CityLevyUnitsInTerritory {
     bool Remove(const found_city::Record&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x235eec0
+    static const char * GetTypeName();
+    // XP2 declaration 0x235eed0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433be0
+    void Destruct();
+    // XP2 declaration 0x24d2a70
+    static void Construct();
 };
 
 struct Delete final : BaseHandler {
@@ -91,6 +102,9 @@ struct Delete final : BaseHandler {
     void Start(Actor&, const Command&) override;
     void Start(Unit*);
 
+public:
+    // XP2 declaration 0x2d7fc80
+    void Destruct();
 };
 
 struct Unlevy final : BaseHandler {
@@ -106,6 +120,9 @@ struct Unlevy final : BaseHandler {
     void Start(Actor&, const Command&) override;
     void Start(Actor*, const Command&);
 
+public:
+    // XP2 declaration 0x2d91790
+    void Destruct();
 };
 
 } // namespace c6::dismissal_commands

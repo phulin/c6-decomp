@@ -960,3 +960,27 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2b341c0 Quests::~Quests
+
+// XP2 test 0x26a6f10 Manager::CreateComponent
+// XP2 test 0x26a71e0 Manager::~Manager
+// XP2 test 0x26a7260 Manager::~Manager
+// XP2 test 0x26a78c0 Manager::GetActiveQuestName
+// XP2 test 0x26a7a10 Manager::GetActiveQuestDescription
+// XP2 test 0x26a7b60 Manager::GetActiveQuestReward
+
+// XP2 test 0x2d2abf0 CommemorationAvailable::CommemorationAvailable
+// XP2 test 0x2d2aca0 CommemorationAvailable::Create
+// XP2 test 0x2d2acc0 CommemorationAvailable::Register
+// XP2 test 0x2d2ad80 CommemorationAvailable::~CommemorationAvailable
+
+// XP2 test 0x23a5a70 AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeName
+// XP2 test 0x23a5a80 AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeInfo
+// XP2 test 0x2435f90 AdjustPlayerAlwaysAllowCommemorationQuestCount::~AdjustPlayerAlwaysAllowCommemorationQuestCount
+// XP2 test 0x2586010 AdjustPlayerAlwaysAllowCommemorationQuestCount::AdjustPlayerAlwaysAllowCommemorationQuestCount
+
+// XP2 test 0x23b7170 PlayerAlwaysAllowedCommemorationQuest::GetTypeName
+// XP2 test 0x23b7180 PlayerAlwaysAllowedCommemorationQuest::GetTypeInfo
+// XP2 test 0x23b7240 PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest
+// XP2 test 0x23b72a0 PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest

@@ -517,3 +517,152 @@ relocation_commands::Location* relocation_commands::Paradrop::EditParameters(con
 }
 
 }  // namespace c6
+
+namespace c6::relocation_commands {
+
+// XP2 pending 0x2d7e620
+void Airlift::Destruct() {
+    /* XP2 assembly
+    0x2d7e620: push   rbx
+    0x2d7e621: mov    rbx,rdi
+    0x2d7e624: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d7e629: mov    rdi,rbx
+    0x2d7e62c: pop    rbx
+    0x2d7e62d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d7e620);
+}
+
+} // namespace c6::relocation_commands
+
+namespace c6::relocation_commands {
+
+// XP2 pending 0x2d8b3a0
+void Jump::Destruct() {
+    /* XP2 assembly
+    0x2d8b3a0: push   rbx
+    0x2d8b3a1: mov    rbx,rdi
+    0x2d8b3a4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d8b3a9: mov    rdi,rbx
+    0x2d8b3ac: pop    rbx
+    0x2d8b3ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d8b3a0);
+}
+
+} // namespace c6::relocation_commands
+
+namespace c6::relocation_commands {
+
+// XP2 pending 0x2d8de70
+void Paradrop::Destruct() {
+    /* XP2 assembly
+    0x2d8de70: push   rbx
+    0x2d8de71: mov    rbx,rdi
+    0x2d8de74: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d8de79: mov    rdi,rbx
+    0x2d8de7c: pop    rbx
+    0x2d8de7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2d8de70);
+}
+
+} // namespace c6::relocation_commands
+
+namespace c6::relocation_commands {
+
+// XP2 pending 0x23d8210
+const char * AdjustUnitJumpAbility::GetTypeName() {
+    /* XP2 assembly
+    0x23d8210: lea    rax,[rip+0xacbba1]        # 2ea3db8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe688>
+    0x23d8217: ret
+    */
+    ::xp2::unimplemented(0x23d8210);
+}
+
+// XP2 pending 0x23d8220
+void AdjustUnitJumpAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d8220: ret
+    */
+    ::xp2::unimplemented(0x23d8220);
+}
+
+// XP2 pending 0x2438610
+void AdjustUnitJumpAbility::Destruct() {
+    /* XP2 assembly
+    0x2438610: push   rbx
+    0x2438611: mov    rbx,rdi
+    0x2438614: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2438619: mov    rdi,rbx
+    0x243861c: pop    rbx
+    0x243861d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2438610);
+}
+
+// XP2 pending 0x2614360
+void AdjustUnitJumpAbility::Construct() {
+    /* XP2 assembly
+    0x2614360: push   rbx
+    0x2614361: mov    rbx,rdi
+    0x2614364: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x2614369: mov    rax,QWORD PTR [rip+0x14f3620]        # 3b07990 <vtable for GameEffects::Effects::AdjustUnitJumpAbility+0xaa188>
+    0x2614370: add    rax,0x10
+    0x2614374: mov    QWORD PTR [rbx],rax
+    0x2614377: pop    rbx
+    0x2614378: ret
+    */
+    ::xp2::unimplemented(0x2614360);
+}
+
+} // namespace c6::relocation_commands
+
+namespace c6::relocation_commands {
+
+// XP2 pending 0x23a95f0
+const char * AdjustUnitParadropAbility::GetTypeName() {
+    /* XP2 assembly
+    0x23a95f0: lea    rax,[rip+0xa69e55]        # 2e1344c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x199c>
+    0x23a95f7: ret
+    */
+    ::xp2::unimplemented(0x23a95f0);
+}
+
+// XP2 pending 0x23a9600
+void AdjustUnitParadropAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a9600: ret
+    */
+    ::xp2::unimplemented(0x23a9600);
+}
+
+// XP2 pending 0x2436580
+void AdjustUnitParadropAbility::Destruct() {
+    /* XP2 assembly
+    0x2436580: push   rbx
+    0x2436581: mov    rbx,rdi
+    0x2436584: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2436589: mov    rdi,rbx
+    0x243658c: pop    rbx
+    0x243658d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436580);
+}
+
+// XP2 pending 0x25958a0
+void AdjustUnitParadropAbility::Construct() {
+    /* XP2 assembly
+    0x25958a0: push   rbx
+    0x25958a1: mov    rbx,rdi
+    0x25958a4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x25958a9: mov    rax,QWORD PTR [rip+0x15780a8]        # 3b0d958 <vtable for GameEffects::Effects::AdjustUnitParadropAbility+0xb9c70>
+    0x25958b0: add    rax,0x10
+    0x25958b4: mov    QWORD PTR [rbx],rax
+    0x25958b7: pop    rbx
+    0x25958b8: ret
+    */
+    ::xp2::unimplemented(0x25958a0);
+}
+
+} // namespace c6::relocation_commands

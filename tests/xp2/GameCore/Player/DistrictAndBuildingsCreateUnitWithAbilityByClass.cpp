@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Player/DistrictAndBuildingsCreateUnitWithAbilityByClass.hpp"
-
-// XP2 test 0x2ae44b0 DistrictAndBuildingsCreateUnitWithAbilityByClass::DistrictAndBuildingsCreateUnitWithAbilityByClass
-// XP2 test 0x2ae4910 DistrictAndBuildingsCreateUnitWithAbilityByClass::toString

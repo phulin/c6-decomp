@@ -9,7 +9,9 @@ The directories under `include`, `src` and `tests` follow C++ namespaces.
 Use the [worklist](docs/runtime_worklist.md) to find pending functions by
 address and the [implementation guide](docs/stitching.md) to read their
 inline assembly and add tests. [Function records](docs/functions/) list
-reconstructed behavior and any remaining limits.
+reconstructed behavior and any remaining limits. Calling a pending body
+prints its original address and aborts. The [address accounting](docs/classification.md)
+separates pending code from unplaced symbols and implemented gameplay.
 
 The simulation target includes [barbarian and city-state decisions](docs/npc.md#autonomous-barbarians-and-city-states).
 Major civilizations receive external orders.

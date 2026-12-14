@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 #include "c6/great_people/great_people.hpp"
 #include "c6/influence/influence.hpp"
@@ -42,6 +44,9 @@ struct PlayerQuests {
     [[nodiscard]] bool CanProposeQuests() const;
     [[nodiscard]] bool CanCompleteQuests() const;
 
+public:
+    // XP2 declaration 0x2b341c0
+    void Destruct();
 };
 
 // Registration order. The position in Manager::definitions supplies the live type ID.
@@ -250,6 +255,18 @@ private:
     void register_quest(Id, Kind);
     void cancel_upgraded_units(Id actor);
 
+public:
+    // XP2 declaration 0x26a6f10
+    static GameCore::Quests::Manager * CreateComponent();
+    // XP2 declaration 0x26a71e0
+    // XP2 declaration 0x26a7260
+    void Destruct();
+    // XP2 declaration 0x26a78c0
+    void GetActiveQuestName(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const;
+    // XP2 declaration 0x26a7a10
+    void GetActiveQuestDescription(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const;
+    // XP2 declaration 0x26a7b60
+    void GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const;
 };
 
 struct CommemorationDefinition {
@@ -276,6 +293,15 @@ struct AdjustPlayerAlwaysAllowCommemorationQuestCount {
     bool Apply(eras::GameEras&, Id player) const;
     bool Remove(eras::GameEras&, Id player) const;
 
+public:
+    // XP2 declaration 0x23a5a70
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a5a80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435f90
+    void Destruct();
+    // XP2 declaration 0x2586010
+    static void Construct();
 };
 
 struct CommemorationAvailable {
@@ -284,6 +310,16 @@ struct CommemorationAvailable {
     [[nodiscard]] bool IsExpired(const eras::GameEras&) const;
     [[nodiscard]] bool IsValidForPhase(const Processor&) const;
 
+public:
+    // XP2 declaration 0x2d2abf0
+    static void Construct();
+    // XP2 declaration 0x2d2aca0
+    // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
+    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters);
+    // XP2 declaration 0x2d2acc0
+    static void Register();
+    // XP2 declaration 0x2d2ad80
+    void Destruct();
 };
 
 } // namespace c6::quests
@@ -303,6 +339,14 @@ public:
 private:
     Begun& begun_;
 
+public:
+    // XP2 declaration 0x23b7170
+    static const char * GetTypeName();
+    // XP2 declaration 0x23b7180
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b7240
+    // XP2 declaration 0x23b72a0
+    void Destruct();
 };
 
 } // namespace c6::requirements

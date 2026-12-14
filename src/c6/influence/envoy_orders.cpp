@@ -1033,3 +1033,753 @@ bool AdjustPlayerYieldModifierPerTributary::Remove(EnvoyPlayer& p) const {
 }
 
 } // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x23a4730
+const char * AdjustDisableInfluence::GetTypeName() {
+    /* XP2 assembly
+    0x23a4730: lea    rax,[rip+0xaf99ab]        # 2e9e0e2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x89b2>
+    0x23a4737: ret
+    */
+    ::xp2::unimplemented(0x23a4730);
+}
+
+// XP2 pending 0x23a4740
+void AdjustDisableInfluence::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a4740: ret
+    */
+    ::xp2::unimplemented(0x23a4740);
+}
+
+// XP2 pending 0x2435d80
+void AdjustDisableInfluence::Destruct() {
+    /* XP2 assembly
+    0x2435d80: push   rbx
+    0x2435d81: mov    rbx,rdi
+    0x2435d84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435d89: mov    rdi,rbx
+    0x2435d8c: pop    rbx
+    0x2435d8d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435d80);
+}
+
+// XP2 pending 0x2580e70
+void AdjustDisableInfluence::Construct() {
+    /* XP2 assembly
+    0x2580e70: push   rbx
+    0x2580e71: mov    rbx,rdi
+    0x2580e74: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2580e79: mov    rax,QWORD PTR [rip+0x1586210]        # 3b07090 <vtable for GameEffects::Effects::AdjustDisableInfluence+0xb59f8>
+    0x2580e80: add    rax,0x10
+    0x2580e84: mov    QWORD PTR [rbx],rax
+    0x2580e87: pop    rbx
+    0x2580e88: ret
+    */
+    ::xp2::unimplemented(0x2580e70);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x234b200
+const char * AdjustDuplicateFirstInfluenceToken::GetTypeName() {
+    /* XP2 assembly
+    0x234b200: lea    rax,[rip+0xac729b]        # 2e124a2 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x9f2>
+    0x234b207: ret
+    */
+    ::xp2::unimplemented(0x234b200);
+}
+
+// XP2 pending 0x234b210
+void AdjustDuplicateFirstInfluenceToken::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234b210: ret
+    */
+    ::xp2::unimplemented(0x234b210);
+}
+
+// XP2 pending 0x2431a60
+void AdjustDuplicateFirstInfluenceToken::Destruct() {
+    /* XP2 assembly
+    0x2431a60: push   rbx
+    0x2431a61: mov    rbx,rdi
+    0x2431a64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431a69: mov    rdi,rbx
+    0x2431a6c: pop    rbx
+    0x2431a6d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431a60);
+}
+
+// XP2 pending 0x2486450
+void AdjustDuplicateFirstInfluenceToken::Construct() {
+    /* XP2 assembly
+    0x2486450: push   rbx
+    0x2486451: mov    rbx,rdi
+    0x2486454: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2486459: mov    rax,QWORD PTR [rip+0x1685cc8]        # 3b0c128 <vtable for GameEffects::Effects::AdjustDuplicateFirstInfluenceToken+0xcf180>
+    0x2486460: add    rax,0x10
+    0x2486464: mov    QWORD PTR [rbx],rax
+    0x2486467: pop    rbx
+    0x2486468: ret
+    */
+    ::xp2::unimplemented(0x2486450);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x234b320
+const char * AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeName() {
+    /* XP2 assembly
+    0x234b320: lea    rax,[rip+0xac71a9]        # 2e124d0 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xa20>
+    0x234b327: ret
+    */
+    ::xp2::unimplemented(0x234b320);
+}
+
+// XP2 pending 0x234b330
+void AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234b330: ret
+    */
+    ::xp2::unimplemented(0x234b330);
+}
+
+// XP2 pending 0x2431a80
+void AdjustDuplicateInfluenceTokenWhenRivalGovernment::Destruct() {
+    /* XP2 assembly
+    0x2431a80: push   rbx
+    0x2431a81: mov    rbx,rdi
+    0x2431a84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431a89: mov    rdi,rbx
+    0x2431a8c: pop    rbx
+    0x2431a8d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431a80);
+}
+
+// XP2 pending 0x24869b0
+void AdjustDuplicateInfluenceTokenWhenRivalGovernment::Construct() {
+    /* XP2 assembly
+    0x24869b0: push   rbx
+    0x24869b1: mov    rbx,rdi
+    0x24869b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24869b9: mov    rax,QWORD PTR [rip+0x169a158]        # 3b20b18 <vtable for GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment+0xe3ad0>
+    0x24869c0: add    rax,0x10
+    0x24869c4: mov    QWORD PTR [rbx],rax
+    0x24869c7: pop    rbx
+    0x24869c8: ret
+    */
+    ::xp2::unimplemented(0x24869b0);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x23a4f60
+const char * AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeName() {
+    /* XP2 assembly
+    0x23a4f60: lea    rax,[rip+0xaf91e9]        # 2e9e150 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8a20>
+    0x23a4f67: ret
+    */
+    ::xp2::unimplemented(0x23a4f60);
+}
+
+// XP2 pending 0x23a4f70
+void AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a4f70: ret
+    */
+    ::xp2::unimplemented(0x23a4f70);
+}
+
+// XP2 pending 0x2435e50
+void AdjustDuplicateInfluenceTokenWhenSameReligion::Destruct() {
+    /* XP2 assembly
+    0x2435e50: push   rbx
+    0x2435e51: mov    rbx,rdi
+    0x2435e54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2435e59: mov    rdi,rbx
+    0x2435e5c: pop    rbx
+    0x2435e5d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2435e50);
+}
+
+// XP2 pending 0x2582a10
+void AdjustDuplicateInfluenceTokenWhenSameReligion::Construct() {
+    /* XP2 assembly
+    0x2582a10: push   rbx
+    0x2582a11: mov    rbx,rdi
+    0x2582a14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2582a19: mov    rax,QWORD PTR [rip+0x158fcb8]        # 3b126d8 <vtable for GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion+0xc0d20>
+    0x2582a20: add    rax,0x10
+    0x2582a24: mov    QWORD PTR [rbx],rax
+    0x2582a27: pop    rbx
+    0x2582a28: ret
+    */
+    ::xp2::unimplemented(0x2582a10);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x234b400
+const char * AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeName() {
+    /* XP2 assembly
+    0x234b400: lea    rax,[rip+0xb4c66f]        # 2e97a76 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2346>
+    0x234b407: ret
+    */
+    ::xp2::unimplemented(0x234b400);
+}
+
+// XP2 pending 0x234b410
+void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234b410: ret
+    */
+    ::xp2::unimplemented(0x234b410);
+}
+
+// XP2 pending 0x2431aa0
+void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Destruct() {
+    /* XP2 assembly
+    0x2431aa0: push   rbx
+    0x2431aa1: mov    rbx,rdi
+    0x2431aa4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431aa9: mov    rdi,rbx
+    0x2431aac: pop    rbx
+    0x2431aad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431aa0);
+}
+
+// XP2 pending 0x2486f10
+void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Construct() {
+    /* XP2 assembly
+    0x2486f10: push   rbx
+    0x2486f11: mov    rbx,rdi
+    0x2486f14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2486f19: mov    rax,QWORD PTR [rip+0x169af88]        # 3b21ea8 <vtable for GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo+0xe4dc0>
+    0x2486f20: add    rax,0x10
+    0x2486f24: mov    QWORD PTR [rbx],rax
+    0x2486f27: pop    rbx
+    0x2486f28: ret
+    */
+    ::xp2::unimplemented(0x2486f10);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x234db00
+const char * AdjustInfluencePointsPerTurn::GetTypeName() {
+    /* XP2 assembly
+    0x234db00: lea    rax,[rip+0xac4c67]        # 2e1276e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xcbe>
+    0x234db07: ret
+    */
+    ::xp2::unimplemented(0x234db00);
+}
+
+// XP2 pending 0x234db10
+void AdjustInfluencePointsPerTurn::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234db10: ret
+    */
+    ::xp2::unimplemented(0x234db10);
+}
+
+// XP2 pending 0x2431f00
+void AdjustInfluencePointsPerTurn::Destruct() {
+    /* XP2 assembly
+    0x2431f00: push   rbx
+    0x2431f01: mov    rbx,rdi
+    0x2431f04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431f09: mov    rdi,rbx
+    0x2431f0c: pop    rbx
+    0x2431f0d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2431f00);
+}
+
+// XP2 pending 0x24910e0
+void AdjustInfluencePointsPerTurn::Construct() {
+    /* XP2 assembly
+    0x24910e0: push   rbx
+    0x24910e1: mov    rbx,rdi
+    0x24910e4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24910e9: mov    rax,QWORD PTR [rip+0x168d258]        # 3b1e348 <vtable for GameEffects::Effects::AdjustInfluencePointsPerTurn+0xdffb0>
+    0x24910f0: add    rax,0x10
+    0x24910f4: mov    QWORD PTR [rbx],rax
+    0x24910f7: pop    rbx
+    0x24910f8: ret
+    */
+    ::xp2::unimplemented(0x24910e0);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x234f340
+const char * AdjustPlayerLevyDiscount::GetTypeName() {
+    /* XP2 assembly
+    0x234f340: lea    rax,[rip+0xb48dd7]        # 2e9811e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x29ee>
+    0x234f347: ret
+    */
+    ::xp2::unimplemented(0x234f340);
+}
+
+// XP2 pending 0x234f350
+void AdjustPlayerLevyDiscount::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234f350: ret
+    */
+    ::xp2::unimplemented(0x234f350);
+}
+
+// XP2 pending 0x24321d0
+void AdjustPlayerLevyDiscount::Destruct() {
+    /* XP2 assembly
+    0x24321d0: push   rbx
+    0x24321d1: mov    rbx,rdi
+    0x24321d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24321d9: mov    rdi,rbx
+    0x24321dc: pop    rbx
+    0x24321dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24321d0);
+}
+
+// XP2 pending 0x24982e0
+void AdjustPlayerLevyDiscount::Construct() {
+    /* XP2 assembly
+    0x24982e0: push   rbx
+    0x24982e1: mov    rbx,rdi
+    0x24982e4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24982e9: mov    rax,QWORD PTR [rip+0x1686360]        # 3b1e650 <vtable for GameEffects::Effects::AdjustPlayerLevyDiscount+0xdf598>
+    0x24982f0: add    rax,0x10
+    0x24982f4: mov    QWORD PTR [rbx],rax
+    0x24982f7: pop    rbx
+    0x24982f8: ret
+    */
+    ::xp2::unimplemented(0x24982e0);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x234f5e0
+const char * AdjustPlayerOpenBordersFromInfluence::GetTypeName() {
+    /* XP2 assembly
+    0x234f5e0: lea    rax,[rip+0xac34a3]        # 2e12a8a <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xfda>
+    0x234f5e7: ret
+    */
+    ::xp2::unimplemented(0x234f5e0);
+}
+
+// XP2 pending 0x234f5f0
+void AdjustPlayerOpenBordersFromInfluence::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234f5f0: ret
+    */
+    ::xp2::unimplemented(0x234f5f0);
+}
+
+// XP2 pending 0x2432230
+void AdjustPlayerOpenBordersFromInfluence::Destruct() {
+    /* XP2 assembly
+    0x2432230: push   rbx
+    0x2432231: mov    rbx,rdi
+    0x2432234: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432239: mov    rdi,rbx
+    0x243223c: pop    rbx
+    0x243223d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432230);
+}
+
+// XP2 pending 0x2499300
+void AdjustPlayerOpenBordersFromInfluence::Construct() {
+    /* XP2 assembly
+    0x2499300: push   rbx
+    0x2499301: mov    rbx,rdi
+    0x2499304: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2499309: mov    rax,QWORD PTR [rip+0x167ffc0]        # 3b192d0 <vtable for GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence+0xda038>
+    0x2499310: add    rax,0x10
+    0x2499314: mov    QWORD PTR [rbx],rax
+    0x2499317: pop    rbx
+    0x2499318: ret
+    */
+    ::xp2::unimplemented(0x2499300);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x23d5110
+const char * AdjustPlayerSuzerainBonusDisabled::GetTypeName() {
+    /* XP2 assembly
+    0x23d5110: lea    rax,[rip+0xace3e0]        # 2ea34f7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xddc7>
+    0x23d5117: ret
+    */
+    ::xp2::unimplemented(0x23d5110);
+}
+
+// XP2 pending 0x23d5120
+void AdjustPlayerSuzerainBonusDisabled::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d5120: ret
+    */
+    ::xp2::unimplemented(0x23d5120);
+}
+
+// XP2 pending 0x2438060
+void AdjustPlayerSuzerainBonusDisabled::Destruct() {
+    /* XP2 assembly
+    0x2438060: push   rbx
+    0x2438061: mov    rbx,rdi
+    0x2438064: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2438069: mov    rdi,rbx
+    0x243806c: pop    rbx
+    0x243806d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2438060);
+}
+
+// XP2 pending 0x26056e0
+void AdjustPlayerSuzerainBonusDisabled::Construct() {
+    /* XP2 assembly
+    0x26056e0: push   rbx
+    0x26056e1: mov    rbx,rdi
+    0x26056e4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x26056e9: mov    rax,QWORD PTR [rip+0x1517b10]        # 3b1d200 <vtable for GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled+0xc1578>
+    0x26056f0: add    rax,0x10
+    0x26056f4: mov    QWORD PTR [rbx],rax
+    0x26056f7: pop    rbx
+    0x26056f8: ret
+    */
+    ::xp2::unimplemented(0x26056e0);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x2350ab0
+const char * AdjustPlayerTokenOnFirstMeeting::GetTypeName() {
+    /* XP2 assembly
+    0x2350ab0: lea    rax,[rip+0xb478dc]        # 2e98393 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2c63>
+    0x2350ab7: ret
+    */
+    ::xp2::unimplemented(0x2350ab0);
+}
+
+// XP2 pending 0x2350ac0
+void AdjustPlayerTokenOnFirstMeeting::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2350ac0: ret
+    */
+    ::xp2::unimplemented(0x2350ac0);
+}
+
+// XP2 pending 0x2432410
+void AdjustPlayerTokenOnFirstMeeting::Destruct() {
+    /* XP2 assembly
+    0x2432410: push   rbx
+    0x2432411: mov    rbx,rdi
+    0x2432414: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432419: mov    rdi,rbx
+    0x243241c: pop    rbx
+    0x243241d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432410);
+}
+
+// XP2 pending 0x249dac0
+void AdjustPlayerTokenOnFirstMeeting::Construct() {
+    /* XP2 assembly
+    0x249dac0: push   rbx
+    0x249dac1: mov    rbx,rdi
+    0x249dac4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x249dac9: mov    rax,QWORD PTR [rip+0x1681be8]        # 3b1f6b8 <vtable for GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting+0xdfc10>
+    0x249dad0: add    rax,0x10
+    0x249dad4: mov    QWORD PTR [rbx],rax
+    0x249dad7: pop    rbx
+    0x249dad8: ret
+    */
+    ::xp2::unimplemented(0x249dac0);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x2350bd0
+const char * AdjustPlayerTokenOnTradeRouteStarted::GetTypeName() {
+    /* XP2 assembly
+    0x2350bd0: lea    rax,[rip+0xac203a]        # 2e12c11 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1161>
+    0x2350bd7: ret
+    */
+    ::xp2::unimplemented(0x2350bd0);
+}
+
+// XP2 pending 0x2350be0
+void AdjustPlayerTokenOnTradeRouteStarted::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2350be0: ret
+    */
+    ::xp2::unimplemented(0x2350be0);
+}
+
+// XP2 pending 0x2432430
+void AdjustPlayerTokenOnTradeRouteStarted::Destruct() {
+    /* XP2 assembly
+    0x2432430: push   rbx
+    0x2432431: mov    rbx,rdi
+    0x2432434: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432439: mov    rdi,rbx
+    0x243243c: pop    rbx
+    0x243243d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432430);
+}
+
+// XP2 pending 0x249e020
+void AdjustPlayerTokenOnTradeRouteStarted::Construct() {
+    /* XP2 assembly
+    0x249e020: push   rbx
+    0x249e021: mov    rbx,rdi
+    0x249e024: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x249e029: mov    rax,QWORD PTR [rip+0x167b708]        # 3b19738 <vtable for GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted+0xd9bf0>
+    0x249e030: add    rax,0x10
+    0x249e034: mov    QWORD PTR [rbx],rax
+    0x249e037: pop    rbx
+    0x249e038: ret
+    */
+    ::xp2::unimplemented(0x249e020);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x23527f0
+const char * AdjustPlayerYieldChangePerTributary::GetTypeName() {
+    /* XP2 assembly
+    0x23527f0: lea    rax,[rip+0xac0581]        # 2e12d78 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x12c8>
+    0x23527f7: ret
+    */
+    ::xp2::unimplemented(0x23527f0);
+}
+
+// XP2 pending 0x2352800
+void AdjustPlayerYieldChangePerTributary::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2352800: ret
+    */
+    ::xp2::unimplemented(0x2352800);
+}
+
+// XP2 pending 0x2432700
+void AdjustPlayerYieldChangePerTributary::Destruct() {
+    /* XP2 assembly
+    0x2432700: push   rbx
+    0x2432701: mov    rbx,rdi
+    0x2432704: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432709: mov    rdi,rbx
+    0x243270c: pop    rbx
+    0x243270d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432700);
+}
+
+// XP2 pending 0x24a5610
+void AdjustPlayerYieldChangePerTributary::Construct() {
+    /* XP2 assembly
+    0x24a5610: push   rbx
+    0x24a5611: mov    rbx,rdi
+    0x24a5614: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24a5619: mov    rax,QWORD PTR [rip+0x16746e8]        # 3b19d08 <vtable for GameEffects::Effects::AdjustPlayerYieldChangePerTributary+0xd94a0>
+    0x24a5620: add    rax,0x10
+    0x24a5624: mov    QWORD PTR [rbx],rax
+    0x24a5627: pop    rbx
+    0x24a5628: ret
+    */
+    ::xp2::unimplemented(0x24a5610);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x2352970
+const char * AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeName() {
+    /* XP2 assembly
+    0x2352970: lea    rax,[rip+0xac0431]        # 2e12da8 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x12f8>
+    0x2352977: ret
+    */
+    ::xp2::unimplemented(0x2352970);
+}
+
+// XP2 pending 0x2352980
+void AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2352980: ret
+    */
+    ::xp2::unimplemented(0x2352980);
+}
+
+// XP2 pending 0x2432720
+void AdjustPlayerYieldChangePerUsedInfluenceToken::Destruct() {
+    /* XP2 assembly
+    0x2432720: push   rbx
+    0x2432721: mov    rbx,rdi
+    0x2432724: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432729: mov    rdi,rbx
+    0x243272c: pop    rbx
+    0x243272d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432720);
+}
+
+// XP2 pending 0x24a5b70
+void AdjustPlayerYieldChangePerUsedInfluenceToken::Construct() {
+    /* XP2 assembly
+    0x24a5b70: push   rbx
+    0x24a5b71: mov    rbx,rdi
+    0x24a5b74: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24a5b79: mov    rax,QWORD PTR [rip+0x167a0b0]        # 3b1fc30 <vtable for GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken+0xdf328>
+    0x24a5b80: add    rax,0x10
+    0x24a5b84: mov    QWORD PTR [rbx],rax
+    0x24a5b87: pop    rbx
+    0x24a5b88: ret
+    */
+    ::xp2::unimplemented(0x24a5b70);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x2352c70
+const char * AdjustPlayerYieldModifierPerTributary::GetTypeName() {
+    /* XP2 assembly
+    0x2352c70: lea    rax,[rip+0xac016c]        # 2e12de3 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1333>
+    0x2352c77: ret
+    */
+    ::xp2::unimplemented(0x2352c70);
+}
+
+// XP2 pending 0x2352c80
+void AdjustPlayerYieldModifierPerTributary::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2352c80: ret
+    */
+    ::xp2::unimplemented(0x2352c80);
+}
+
+// XP2 pending 0x2432760
+void AdjustPlayerYieldModifierPerTributary::Destruct() {
+    /* XP2 assembly
+    0x2432760: push   rbx
+    0x2432761: mov    rbx,rdi
+    0x2432764: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432769: mov    rdi,rbx
+    0x243276c: pop    rbx
+    0x243276d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2432760);
+}
+
+// XP2 pending 0x24a6630
+void AdjustPlayerYieldModifierPerTributary::Construct() {
+    /* XP2 assembly
+    0x24a6630: push   rbx
+    0x24a6631: mov    rbx,rdi
+    0x24a6634: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24a6639: mov    rax,QWORD PTR [rip+0x1671108]        # 3b17748 <vtable for GameEffects::Effects::AdjustPlayerYieldModifierPerTributary+0xd6d00>
+    0x24a6640: add    rax,0x10
+    0x24a6644: mov    QWORD PTR [rbx],rax
+    0x24a6647: pop    rbx
+    0x24a6648: ret
+    */
+    ::xp2::unimplemented(0x24a6630);
+}
+
+} // namespace c6::influence
+
+namespace c6::influence {
+
+// XP2 pending 0x23aabf0
+const char * AlliancePlayersShareSuzerain::GetTypeName() {
+    /* XP2 assembly
+    0x23aabf0: lea    rax,[rip+0xaf444f]        # 2e9f046 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9916>
+    0x23aabf7: ret
+    */
+    ::xp2::unimplemented(0x23aabf0);
+}
+
+// XP2 pending 0x23aac00
+void AlliancePlayersShareSuzerain::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23aac00: ret
+    */
+    ::xp2::unimplemented(0x23aac00);
+}
+
+// XP2 pending 0x2436930
+// XP2 pending 0x2436960
+void AlliancePlayersShareSuzerain::Destruct() {
+    /* XP2 assembly
+    0x2436930: push   rbx
+    0x2436931: mov    rbx,rdi
+    0x2436934: mov    rax,QWORD PTR [rip+0x16dfc6d]        # 3b165a8 <vtable for GameEffects::Effects::AlliancePlayersShareSuzerain+0xc1f70>
+    0x243693b: add    rax,0x10
+    0x243693f: mov    QWORD PTR [rbx],rax
+    0x2436942: lea    rdi,[rbx+0x8]
+    0x2436946: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x243694b: mov    rdi,rbx
+    0x243694e: pop    rbx
+    0x243694f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2436960: push   rbx
+    0x2436961: mov    rbx,rdi
+    0x2436964: call   1e3c5b0 <GameEffects::Effects::AlliancePlayersShareSuzerain::~AlliancePlayersShareSuzerain()@plt>
+    0x2436969: mov    rdi,rbx
+    0x243696c: pop    rbx
+    0x243696d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436930);
+}
+
+// XP2 pending 0x259a430
+void AlliancePlayersShareSuzerain::Construct() {
+    /* XP2 assembly
+    0x259a430: push   rbx
+    0x259a431: mov    rbx,rdi
+    0x259a434: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
+    0x259a439: mov    rax,QWORD PTR [rip+0x157c168]        # 3b165a8 <vtable for GameEffects::Effects::AlliancePlayersShareSuzerain+0xc1f70>
+    0x259a440: add    rax,0x10
+    0x259a444: mov    QWORD PTR [rbx],rax
+    0x259a447: xorps  xmm0,xmm0
+    0x259a44a: movups XMMWORD PTR [rbx+0x8],xmm0
+    0x259a44e: pop    rbx
+    0x259a44f: ret
+    */
+    ::xp2::unimplemented(0x259a430);
+}
+
+} // namespace c6::influence

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/i_properties.hpp"
 
 namespace GameCore::Definition {
@@ -28,5 +30,33 @@ public:
     // Linux XP2 RVA 0x22e5150
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MapSizeTypeHash; }
 
+public:
+    // XP2 declaration 0x22025b0
+    void SetMapSizeType(const char * mapSizeType);
+    // XP2 declaration 0x223ec10
+    static void Construct();
+    // XP2 declaration 0x223ec50
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x223ec60
+    void SetCO2For1DegreeTempRise(int32_t cO2For1DegreeTempRise);
+    // XP2 declaration 0x223ec70
+    void SetDesertPlotCountToLabel(int32_t desertPlotCountToLabel);
+    // XP2 declaration 0x223ec80
+    void SetLakePlotCountToLabel(int32_t lakePlotCountToLabel);
+    // XP2 declaration 0x223ec90
+    void SetMountainPlotCountToLabel(int32_t mountainPlotCountToLabel);
+    // XP2 declaration 0x223eca0
+    void SetOceanPlotCountToLabel(int32_t oceanPlotCountToLabel);
+    // XP2 declaration 0x223ecb0
+    void SetSeaPlotCountToLabel(int32_t seaPlotCountToLabel);
+    // XP2 declaration 0x227dee0
+    // XP2 declaration 0x227df10
+    void Destruct();
+    // XP2 declaration 0x22e4c20
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231ce40
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231ce70
+    const char * GetTypeName() const;
 };
 }

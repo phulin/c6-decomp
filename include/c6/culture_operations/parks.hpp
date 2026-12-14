@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/plot_unit.hpp"
 
 namespace c6::harvest { struct World; }
@@ -23,6 +25,11 @@ public:
 private:
     bool same_owner_ = false;
 
+public:
+    // XP2 declaration 0x23f4530
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23f48a0
+    void Destruct();
 };
 
 } // namespace c6::requirements

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/message_stream/message_stream.hpp"
 #include "c6/turn.hpp"
 #include "c6/player_operations/player_operations.hpp"
@@ -41,6 +43,11 @@ struct GamePaused {
     void SetFromBufferBody(std::istream&);
     void Execute(PauseState&) const;
 
+public:
+    // XP2 declaration 0x2d23190
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
+    // XP2 declaration 0x2d231c0
+    void Destruct();
 };
 
 struct PlayerRetire {
@@ -57,6 +64,11 @@ struct PlayerRetire {
     void SetFromBufferBody(std::istream&);
     void Execute(victory::VictoryManager&) const;
 
+public:
+    // XP2 declaration 0x2d27080
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
+    // XP2 declaration 0x2d270b0
+    void Destruct();
 };
 
 struct GameUpdate {
@@ -75,6 +87,11 @@ struct GameUpdate {
     void SetFromBufferBody(std::istream&);
     void Execute(Processor&, TurnEffects&, const std::function<void(Hash)>& notify) const;
 
+public:
+    // XP2 declaration 0x2d23730
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
+    // XP2 declaration 0x2d23770
+    void Destruct();
 };
 
 struct Session {
@@ -99,6 +116,11 @@ struct PlayerSwap {
     static std::unique_ptr<PlayerSwap> CreateMessage();
     bool GetUnreadiesTurn() const;
 
+public:
+    // XP2 declaration 0x2d279e0
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
+    // XP2 declaration 0x2d27a10
+    void Destruct();
 };
 
 struct PlayerSnapshotStatus {
@@ -117,6 +139,11 @@ struct PlayerSnapshotStatus {
     static std::unique_ptr<PlayerSnapshotStatus> CreateMessage();
     bool GetUnreadiesTurn() const;
 
+public:
+    // XP2 declaration 0x2d27680
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
+    // XP2 declaration 0x2d27700
+    void Destruct();
 };
 
 struct PlayerConnectionChange {
@@ -135,6 +162,11 @@ struct PlayerConnectionChange {
     static std::unique_ptr<PlayerConnectionChange> CreateMessage();
     bool GetUnreadiesTurn() const;
 
+public:
+    // XP2 declaration 0x2d26b60
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
+    // XP2 declaration 0x2d26ba0
+    void Destruct();
 };
 
 struct BaseMessage {
@@ -145,6 +177,12 @@ struct BaseMessage {
     // Allow the host to register an opaque type and supply its own receiver.
     auto CreateMessage() const { return std::make_unique<BaseMessage>(*this); }
 
+public:
+    // XP2 declaration 0x203bd50
+    // XP2 declaration 0x2d21450
+    void Destruct();
+    // XP2 declaration 0x2d20f20
+    void DebugPrint(char * szAddendum, size_t lenAddendum) const;
 };
 
 struct MessageEntry {
@@ -155,6 +193,9 @@ struct MessageEntry {
     MessageEntry(const MessageEntry&);
     MessageEntry& operator=(const MessageEntry&) = default;
 
+public:
+    // XP2 declaration 0x2d25470
+    void Destruct();
 };
 
 void WriteRecordQueueEntry(std::ostream&, const MessageEntry&);
@@ -340,6 +381,156 @@ struct Context {
         local(Encode(message, stream));
     }
 
+public:
+    // XP2 declaration 0x2c7c680
+    static void Delete(void * p);
+    // XP2 declaration 0x2c7c690
+    static void Free(void * p);
+    // XP2 declaration 0x2c7c6a0
+    static void* New(size_t bytes);
+    // XP2 declaration 0x2c7c6b0
+    static void * Allocate(size_t bytes);
+    // XP2 declaration 0x2c7c6d0
+    static void Construct();
+    // XP2 declaration 0x2c7c760
+    void Destruct();
+    // XP2 declaration 0x2c7c7a0
+    void Uninitialize();
+    // XP2 declaration 0x2c7c7c0
+    void * QueryInterface(::Types::GUID guidInterface);
+    // XP2 declaration 0x2c7c810
+    ::Types::GUID GetDLLGUID();
+    // XP2 declaration 0x2c7c820
+    const char * GetDLLVersion();
+    // XP2 declaration 0x2c7c830
+    void GetSerializationVersion(unsigned int * puiMajor, unsigned int * puiMinor, const char ** ppszExtended) const;
+    // XP2 declaration 0x2c7c870
+    void Destroy();
+    // XP2 declaration 0x2c7c880
+    static GameCore::Exports::Context * Create();
+    // XP2 declaration 0x2c7c8d0
+    static void Destroy(GameCore::Exports::Context * pkContext);
+    // XP2 declaration 0x2c7c960
+    static void DestroyAll();
+    // XP2 declaration 0x2c7c9a0
+    void Initialize();
+    // XP2 declaration 0x2c7c9b0
+    bool IsInitialied();
+    // XP2 declaration 0x2c7c9d0
+    bool InitializeDatabase(Database::IDatabaseConnection1 * db) const;
+    // XP2 declaration 0x2c7c9e0
+    bool ValidateDatabase(Database::IDatabaseConnection1 * db) const;
+    // XP2 declaration 0x2c7c9f0
+    void SetEngineInterface(GameCore::Interfaces::IEngineUtility1 * pkInterface);
+    // XP2 declaration 0x2c7ca00
+    GameCore::Interfaces::IScriptSystemUtility1 * GetScriptSystemUtility();
+    // XP2 declaration 0x2c7ca70
+    int GetMaxPlayers() const;
+    // XP2 declaration 0x2c7ca80
+    GameCore::PlayerTypes GetLocalPlayer() const;
+    // XP2 declaration 0x2c7cab0
+    GameCore::PlayerTypes GetLocalObserver() const;
+    // XP2 declaration 0x2c7cae0
+    GameCore::Interfaces::IGame1 * GetGame();
+    // XP2 declaration 0x2c7cb40
+    GameCore::Interfaces::IGameAsynch1 * GetGameAsynch();
+    // XP2 declaration 0x2c7cb90
+    const GameCore::Interfaces::IGame1 * GetCacheGame() const;
+    // XP2 declaration 0x2c7cbd0
+    GameCore::Interfaces::IMap1 * GetMap();
+    // XP2 declaration 0x2c7cc40
+    const GameCore::Interfaces::IMap1 * GetCacheMap() const;
+    // XP2 declaration 0x2c7cc80
+    GameCore::Interfaces::IPlayer1 * GetPlayer(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2c7cd00
+    const GameCore::Interfaces::IPlayer1 * GetCachePlayer(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2c7cd50
+    GameCore::Interfaces::IPlayerVisibilityManager1 * GetPlayerVisibilityManager();
+    // XP2 declaration 0x2c7cdc0
+    const GameCore::Interfaces::IPlayerVisibilityManager1 * GetCachePlayerVisibilityManager() const;
+    // XP2 declaration 0x2c7ce10
+    GameCore::Interfaces::IUnitOperations1 * GetUnitOperations();
+    // XP2 declaration 0x2c7ce50
+    GameCore::Interfaces::IUnitCommands1 * GetUnitCommands();
+    // XP2 declaration 0x2c7ce90
+    GameCore::Interfaces::ICityCommands1 * GetCityCommands();
+    // XP2 declaration 0x2c7ced0
+    GameCore::Interfaces::ICityOperations1 * GetCityOperations();
+    // XP2 declaration 0x2c7cf10
+    GameCore::Interfaces::ICalendar1 * GetCalendar();
+    // XP2 declaration 0x2c7cf50
+    GameCore::Interfaces::IDefinitions1 * GetDefinitions();
+    // XP2 declaration 0x2c7cf90
+    GameCore::Interfaces::IDiplomacyManager1 * GetDiplomacyManager();
+    // XP2 declaration 0x2c7cfd0
+    GameCore::Interfaces::IYieldManager1 * GetYieldManager();
+    // XP2 declaration 0x2c7d030
+    GameCore::Interfaces::IGameCapabilities1 * GetGameCapabilities();
+    // XP2 declaration 0x2c7d080
+    // DWARF: virtual void SetConfiguration(const Data::TypedVariantMap & kSourceConfig);
+    void SetConfiguration(const ::xp2::Type<"Data::TypedVariantMap"> & kSourceConfig);
+    // XP2 declaration 0x2c7d090
+    // DWARF: virtual const Data::TypedVariantMap & GetConfiguration() const;
+    const ::xp2::Type<"Data::TypedVariantMap"> & GetConfiguration() const;
+    // XP2 declaration 0x2c7d0b0
+    // DWARF: virtual bool InitializeNewGame(const Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkErrors);
+    bool InitializeNewGame(const ::xp2::Type<"Data::TypedVariantMap"> * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkErrors);
+    // XP2 declaration 0x2c7d0d0
+    // DWARF: virtual bool ResolveScriptedValues(Data::TypedVariantMap * pkConfig);
+    bool ResolveScriptedValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfig);
+    // XP2 declaration 0x2c7d120
+    // DWARF: virtual bool ResolveRandomValues(Data::TypedVariantMap * pkConfig);
+    bool ResolveRandomValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfig);
+    // XP2 declaration 0x2c7d170
+    // DWARF: virtual bool ResolveDependentValues(Data::TypedVariantMap * pkConfig);
+    bool ResolveDependentValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfig);
+    // XP2 declaration 0x2c7d1c0
+    // DWARF: virtual bool SetCivilizationDefaults(Data::TypedVariantMap * pkConfig, GameCore::PlayerTypes ePlayer);
+    bool SetCivilizationDefaults(::xp2::Type<"Data::TypedVariantMap"> * pkConfig, GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2c7d220
+    void InitializeSyncRandomSeed(int iSeed);
+    // XP2 declaration 0x2c7d230
+    GameCore::Serializer::Result Save(Serialization::OStream & saveStream);
+    // XP2 declaration 0x2c7d240
+    GameCore::Serializer::Result Load(Serialization::IStream & loadStream);
+    // XP2 declaration 0x2c7d280
+    bool EnableCacheUpdates(bool bState);
+    // XP2 declaration 0x2c7d290
+    // DWARF: virtual void OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, Data::TypedVariantKeyedContainer * pkValues);
+    void OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkValues);
+    // XP2 declaration 0x2c7d2b0
+    GameCore::Serializer::Result RestoreVisualState();
+    // XP2 declaration 0x2c7d2e0
+    GameCore::Serializer::Result InitializeVisualState();
+    // XP2 declaration 0x2c7d2f0
+    void StartupGame();
+    // XP2 declaration 0x2c7d300
+    void ShutdownGame();
+    // XP2 declaration 0x2c7d3d0
+    void UpdateCache(const GameCore::Events::CacheEventData & kEvent);
+    // XP2 declaration 0x2c7d3e0
+    void UpdateCache(const GameCore::Player::ComponentID & kID, bool bUpdateChildren);
+    // XP2 declaration 0x2c7d410
+    void CachingEventPlaybackComplete();
+    // XP2 declaration 0x2c7d440
+    GameCore::Interfaces::IWorldBuilder1 * GetWorldBuilder();
+    // XP2 declaration 0x2c7e3d0
+    void InitializeTuner();
+    // XP2 declaration 0x2c7e3f0
+    bool IsTunerStateLoaded(const ::Types::IOPath * pszPath);
+    // XP2 declaration 0x2c7e410
+    void LoadTunerState(const ::Types::IOPath * pszPath);
+    // XP2 declaration 0x2c7e430
+    void UnloadTunerState(const ::Types::IOPath * pszPath);
+    // XP2 declaration 0x2c7e450
+    void UnloadAllTunerStates(const ::Types::IOPath * pszPath);
+    // XP2 declaration 0x2c7e480
+    void WriteHistoryLog();
+    // XP2 declaration 0x2c7e4a0
+    // DWARF: virtual void SetProfileParameter(uint uiParameter, const Data::TypedVariant & kValue);
+    void SetProfileParameter(unsigned int uiParameter, const ::xp2::Type<"Data::TypedVariant"> & kValue);
+    // XP2 declaration 0x2c7e4e0
+    void SetProfileParameters(unsigned int uiParameter, const GameCore::Interfaces::VariantParameters & kParameters);
 };
 
 } // namespace c6::messages

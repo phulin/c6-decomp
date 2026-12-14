@@ -33,6 +33,8 @@ struct PowerFuel {
 };
 
 struct ConvertResourceResults {
+    // XP2 declaration 0x2b74c30
+    ConvertResourceResults& Assign(ConvertResourceResults&&);
     std::int32_t consumed, generated_q8, surplus_q8;
 
     ConvertResourceResults();

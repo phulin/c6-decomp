@@ -29,7 +29,7 @@ struct Fixture : owner_tests::Fixture {
     improvement_entry::Rules entry{build, relations, *this};
     Capture capture{lifetime, *this, *this};
     World world{pillage, entry, capture};
-    xp2::CoastalRaid raid{world};
+    c6::coastal_raid::xp2::CoastalRaid raid{world};
     const Map::Plot& site = *map.GetAdjacentPlot(center, 4);
     py::Plot& tile = yields.plots.at(site.index);
     ops::Context context{0, 0, 0, -1, 4, 9, 8, true, true, true, false, false, true, true, 1, 1};
@@ -125,23 +125,23 @@ void requests() {
     check(!CoastalRaid::MakeRequest(registry, center, request) && request.runtime_id == -1,
           "missing handler");
     CoastalRaid base{f.world};
-    xp2::CoastalRaid expansion{f.world};
-    check(CoastalRaid::GetOperationHash() == hash && xp2::CoastalRaid::GetOperationHash() == hash &&
+    c6::coastal_raid::xp2::CoastalRaid expansion{f.world};
+    check(CoastalRaid::GetOperationHash() == hash && c6::coastal_raid::xp2::CoastalRaid::GetOperationHash() == hash &&
           base.hash == hash && expansion.hash == hash, "same definition");
     auto first = CoastalRaid::Create(f.world);
-    auto second = xp2::CoastalRaid::Create(f.world);
+    auto second = c6::coastal_raid::xp2::CoastalRaid::Create(f.world);
     check(first->hash == hash && &second->world == &f.world, "factories");
     check(CoastalRaid::Register(registry, f.world) &&
-          !dynamic_cast<xp2::CoastalRaid*>(registry.GetHandler(1)), "base slot");
+          !dynamic_cast<c6::coastal_raid::xp2::CoastalRaid*>(registry.GetHandler(1)), "base slot");
     auto params = base.MakeParameters();
     check(dynamic_cast<uo::SingleLocation*>(params.get()) && !params->target.IsValid(),
           "single location");
-    check(xp2::CoastalRaid::Register(registry, f.world) && registry.SlotCount() == 2 &&
-          dynamic_cast<xp2::CoastalRaid*>(registry.GetHandler(1)), "XP2 replaces base");
+    check(c6::coastal_raid::xp2::CoastalRaid::Register(registry, f.world) && registry.SlotCount() == 2 &&
+          dynamic_cast<c6::coastal_raid::xp2::CoastalRaid*>(registry.GetHandler(1)), "XP2 replaces base");
     registry.Uninitialize();
     registry.Initialize();
     registry.RegisterAvailable({.coastal_raid = &f.world});
-    check(dynamic_cast<xp2::CoastalRaid*>(registry.GetHandler(1)), "shared registry replaces base raid");
+    check(dynamic_cast<c6::coastal_raid::xp2::CoastalRaid*>(registry.GetHandler(1)), "shared registry replaces base raid");
     check(CoastalRaid::MakeRequest(registry, center, request) && request.runtime_id == 1 &&
           request.parameters->target == center && request.flags == 17, "typed request");
     const auto target = f.site.location;
@@ -585,3 +585,21 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2d9a0e0 CoastalRaid::GetOperationType
+// XP2 test 0x2d9a140 CoastalRaid::Start
+// XP2 test 0x2d9a7c0 CoastalRaid::CanStart
+// XP2 test 0x2d9b040 CoastalRaid::~CoastalRaid
+
+// XP2 test 0x2dc5e60 CoastalRaid::GetOperationType
+// XP2 test 0x2dc68e0 CoastalRaid::~CoastalRaid
+
+// XP2 test 0x23d75f0 AdjustUnitAdvancedCoastalRaid::GetTypeName
+// XP2 test 0x23d7600 AdjustUnitAdvancedCoastalRaid::GetTypeInfo
+// XP2 test 0x2438440 AdjustUnitAdvancedCoastalRaid::~AdjustUnitAdvancedCoastalRaid
+// XP2 test 0x260fd80 AdjustUnitAdvancedCoastalRaid::AdjustUnitAdvancedCoastalRaid
+
+// XP2 test 0x235ae40 AdjustUnitRaiding::GetTypeName
+// XP2 test 0x235ae50 AdjustUnitRaiding::GetTypeInfo
+// XP2 test 0x2433600 AdjustUnitRaiding::~AdjustUnitRaiding
+// XP2 test 0x24c7010 AdjustUnitRaiding::AdjustUnitRaiding

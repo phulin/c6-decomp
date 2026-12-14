@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass.hpp"
-
-// XP2 test 0x23707f0 PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeName
-// XP2 test 0x2370800 PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeInfo
-// XP2 test 0x2434ca0 PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::~PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass
-// XP2 test 0x24f86b0 PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass

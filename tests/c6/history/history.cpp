@@ -926,3 +926,53 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x29ed570 ArtifactExtracted::~ArtifactExtracted
+// XP2 test 0x29eeed0 ArtifactExtracted::ArtifactExtracted
+
+// XP2 test 0x29ed5b0 BuildingConstructedMomentDispatcher::~BuildingConstructedMomentDispatcher
+// XP2 test 0x29ef690 BuildingConstructedMomentDispatcher::BuildingConstructedMomentDispatcher
+
+// XP2 test 0x29ed770 GovernmentEnactedMomentDispatcher::~GovernmentEnactedMomentDispatcher
+// XP2 test 0x29f1db0 GovernmentEnactedMomentDispatcher::GovernmentEnactedMomentDispatcher
+
+// XP2 test 0x29eb750 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29eb890 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29eb980 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ebac0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ebbe0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ebd00 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ebe40 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ebf30 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec020 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec110 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec200 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec300 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec3f0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec4f0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec5e0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec6e0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec7d0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec8f0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ec9e0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ecb00 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ecc50 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ecd50 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ece40 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ecf40 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ed080 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ed1c0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ed300 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ed3f0 IHistoricMomentDispatcher::Listen
+// XP2 test 0x29ed4f0 IHistoricMomentDispatcher::Shutdown
+// XP2 test 0x29ed790 IHistoricMomentDispatcher::~IHistoricMomentDispatcher
+// XP2 test 0x29eda10 IHistoricMomentDispatcher::~IHistoricMomentDispatcher
+// XP2 test 0x29ee6a0 IHistoricMomentDispatcher::IHistoricMomentDispatcher
+
+// XP2 test 0x29dbb70 Manager::~Manager
+
+// XP2 test 0x29dfba0 Moment::toString
+// XP2 test 0x29dfe70 Moment::GenerateInstanceDescription
+
+// XP2 test 0x29ed9f0 WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSuccessful
+// XP2 test 0x29f4fa0 WorldCongressResolutionVoteSuccessful::WorldCongressResolutionVoteSuccessful

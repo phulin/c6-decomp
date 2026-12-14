@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 #include "c6/geometry.hpp"
 #include "c6/initialization/map_signal.hpp"
@@ -24,6 +26,10 @@ struct FalloutPlot {
     bool prevents_work;
     FalloutPlot();
 
+public:
+    // XP2 declaration 0x29aacc0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct Reactor {
@@ -100,6 +106,16 @@ private:
     initialization::MessageHandle map_initialized;
     void changed(PlotCoord location, FalloutPlot value) const;
 
+public:
+    // XP2 declaration 0x29a9cc0
+    void SendNotification(const GameCore::City::Instance * pkCity, const GameCore::PlotCoord & kLocation, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost);
+    // XP2 declaration 0x29aa2c0
+    bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
+    // XP2 declaration 0x29aa440
+    bool InitializeVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
+    // XP2 declaration 0x29aa510
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 } // namespace c6::world

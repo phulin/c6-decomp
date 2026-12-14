@@ -61,6 +61,18 @@ class StitchAudit(unittest.TestCase):
             self.assertIn(message, errors)
         self.assertFalse(self.report.exists())
 
+    def test_split_owner(self):
+        with (self.root / "docs/scaffold_import.tsv").open("a") as output:
+            output.write("split-owner\tNative\tA\n")
+        self.write("docs/scaffold_owners.tsv", "owner\tmodule\ttarget\tdwarf\nNative\tNative/A\tView\tNative.h:8\n")
+        self.write("target/classes/classes.tsv", "owner\tfile\tline\nNative\tNative.h\t8\n")
+        self.write("target/classes/methods.tsv", "owner\trva\nNative\t0x10\n")
+        with (self.root / "include/Native/A.hpp").open("a") as output:
+            output.write("struct View {};\n")
+        with (self.root / "src/Native/A.cpp").open("a") as output:
+            output.write("void Wrong::Call(int) {}\n")
+        self.assertIn("0x10: missing definition on View", self.check()["problems"])
+
     def test_library_ownership(self):
         self.assertEqual(library_owner("std::__1::vector<GameCore::City>::size() const"), "std")
         self.assertEqual(library_owner("GameCore::Definition::TurnPhase const** eastl::move_backward<int>(int)"), "eastl")
@@ -82,6 +94,8 @@ class StitchAudit(unittest.TestCase):
         self.assertEqual(rendered.count("/* XP2 assembly"), 2)
         self.assertLess(rendered.index(first.decode()), rendered.index(second.decode()))
         self.assertEqual(listings.render(rendered, "test.cpp"), rendered)
+        qualified = rendered.replace("xp2::unimplemented", "::xp2::unimplemented")
+        self.assertEqual(listings.render(qualified, "test.cpp"), qualified)
         with self.assertRaises(ValueError):
             listings.render(source.replace("unimplemented(0x10)", "unimplemented(0x20)"), "test.cpp")
 

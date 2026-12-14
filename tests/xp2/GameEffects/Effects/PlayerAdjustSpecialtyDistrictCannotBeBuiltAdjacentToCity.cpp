@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity.hpp"
-
-// XP2 test 0x23700e0 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeName
-// XP2 test 0x23700f0 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeInfo
-// XP2 test 0x2434c00 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::~PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity
-// XP2 test 0x24f6bd0 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity

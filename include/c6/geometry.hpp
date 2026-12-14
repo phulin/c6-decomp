@@ -1,5 +1,6 @@
-#ifndef C6_GEOMETRY_HPP
-#define C6_GEOMETRY_HPP
+#pragma once
+
+#include "xp2/types.hpp"
 
 #include <array>
 #include <cstdint>
@@ -229,10 +230,31 @@ private:
     bool wrap_y_;
     std::vector<Plot> plots_;
 
+public:
+    class ComponentEntry;
+    // XP2 declaration 0x2a443f0
+    void Destruct();
 };
 
 void geometry_command(std::istream& input, std::ostream& output);
 
 }  // namespace c6
 
-#endif
+
+namespace c6 {
+
+class Map::ComponentEntry {
+public:
+    // XP2 declaration 0x2a45bd0
+    ComponentEntry();
+    // XP2 declaration 0x2a45bf0
+    ~ComponentEntry();
+    // XP2 declaration 0x2a46620
+    ComponentEntry(Map::ComponentEntry &&);
+private:
+    unsigned int m_uiID;  // 0x0
+    String::BasicA m_szID;  // 0x8
+    GameCore::Map::CreateComponentFunc m_kCreator;  // 0x10
+};
+
+} // namespace c6

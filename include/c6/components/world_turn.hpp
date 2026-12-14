@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/components/game_components.hpp"
 #include "c6/turn.hpp"
 
@@ -11,6 +13,20 @@ struct MapComponent : Component {
     void DoTurn() override;
     void Update() override;
 
+public:
+    // XP2 declaration 0x2a42660
+    static void Construct(GameCore::Map::IInstance * pkParent);
+    // XP2 declaration 0x2a42680
+    // XP2 declaration 0x2a42690
+    void Destruct();
+    // XP2 declaration 0x2a426c0
+    bool RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence);
+    // XP2 declaration 0x2a426d0
+    bool InitializeVisualState(GameCore::Map::Component::VisualStateSequence eSequence);
+    // XP2 declaration 0x2a426e0
+    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
+    // XP2 declaration 0x2a426f0
+    bool Write(Serialization::OStream & saveTo) const;
 };
 
 // These adapters borrow the same simulation objects as the player and map

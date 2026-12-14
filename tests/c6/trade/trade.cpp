@@ -1879,3 +1879,41 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x20e0370 Trade::Trade
+// XP2 test 0x28b3840 Trade::operator=
+// XP2 test 0x28c7c20 Trade::~Trade
+// XP2 test 0x28c8850 Trade::toString
+
+// XP2 test 0x2b33cd0 Trade::~Trade
+
+// XP2 test 0x2bfd7c0 CityRouteInfo::~CityRouteInfo
+
+// XP2 test 0x2bf8150 Edge::Write
+// XP2 test 0x2bf83c0 Edge::Read
+// XP2 test 0x2bf8c30 Edge::~Edge
+
+// XP2 test 0x2bf9940 Graph::~Graph
+// XP2 test 0x2bfbc80 Graph::CreateEdge
+// XP2 test 0x2bfbdc0 Graph::DestroyEdge
+// XP2 test 0x2bfbec0 Graph::EdgeVertexesChanged
+
+// XP2 test 0x2c05290 Manager::CreateComponent
+// XP2 test 0x2c05570 Manager::~Manager
+// XP2 test 0x2c055e0 Manager::InitializeLogging
+// XP2 test 0x2c06420 Manager::LogRouteStarted
+// XP2 test 0x2c0bf20 Manager::CreateEdge
+// XP2 test 0x2c0bf50 Manager::DestroyEdge
+// XP2 test 0x2c0bf70 Manager::EdgeVertexesChanged
+// XP2 test 0x2c0bf90 Manager::LogRouteEnded
+// XP2 test 0x2c0c740 Manager::LogEvent
+
+// XP2 test 0x2c0d710 PathTransportationFeatures::PathTransportationFeatures
+
+// XP2 test 0x2c117a0 Route::~Route
+// XP2 test 0x2c11a50 Route::toString
+// XP2 test 0x2c11b40 Route::toLogString
+
+// XP2 test 0x2bf7f10 Vertex::Write
+// XP2 test 0x2bf7f90 Vertex::Read
+// XP2 test 0x2bf8580 Vertex::toString

@@ -312,3 +312,117 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x23cd2d0 AdjustAllGreatWorksTourismModifier::GetTypeName
+// XP2 test 0x23cd2e0 AdjustAllGreatWorksTourismModifier::GetTypeInfo
+// XP2 test 0x24373a0 AdjustAllGreatWorksTourismModifier::~AdjustAllGreatWorksTourismModifier
+// XP2 test 0x25e43e0 AdjustAllGreatWorksTourismModifier::AdjustAllGreatWorksTourismModifier
+
+// XP2 test 0x23cd3b0 AdjustAllGreatWorksYieldsModifier::GetTypeName
+// XP2 test 0x23cd3c0 AdjustAllGreatWorksYieldsModifier::GetTypeInfo
+// XP2 test 0x24373c0 AdjustAllGreatWorksYieldsModifier::~AdjustAllGreatWorksYieldsModifier
+// XP2 test 0x25e4940 AdjustAllGreatWorksYieldsModifier::AdjustAllGreatWorksYieldsModifier
+
+// XP2 test 0x23cdce0 AdjustAutoThemedBuildingsWithXSlots::GetTypeName
+// XP2 test 0x23cdcf0 AdjustAutoThemedBuildingsWithXSlots::GetTypeInfo
+// XP2 test 0x2437490 AdjustAutoThemedBuildingsWithXSlots::~AdjustAutoThemedBuildingsWithXSlots
+// XP2 test 0x25e6450 AdjustAutoThemedBuildingsWithXSlots::AdjustAutoThemedBuildingsWithXSlots
+
+// XP2 test 0x2346980 AdjustCityGreatWorkYield::GetTypeName
+// XP2 test 0x2346990 AdjustCityGreatWorkYield::GetTypeInfo
+// XP2 test 0x24312a0 AdjustCityGreatWorkYield::~AdjustCityGreatWorkYield
+// XP2 test 0x2473250 AdjustCityGreatWorkYield::AdjustCityGreatWorkYield
+
+// XP2 test 0x23cee50 AdjustCityGreenEnergyTourism::GetTypeInfo
+// XP2 test 0x2437670 AdjustCityGreenEnergyTourism::~AdjustCityGreenEnergyTourism
+// XP2 test 0x25eb500 AdjustCityGreenEnergyTourism::AdjustCityGreenEnergyTourism
+
+// XP2 test 0x23cef20 AdjustCityImprovementTourism::GetTypeName
+// XP2 test 0x23cef30 AdjustCityImprovementTourism::GetTypeInfo
+// XP2 test 0x2437690 AdjustCityImprovementTourism::~AdjustCityImprovementTourism
+// XP2 test 0x25eba60 AdjustCityImprovementTourism::AdjustCityImprovementTourism
+
+// XP2 test 0x23cf000 AdjustCityNationalParkTourism::GetTypeName
+// XP2 test 0x23cf010 AdjustCityNationalParkTourism::GetTypeInfo
+// XP2 test 0x24376b0 AdjustCityNationalParkTourism::~AdjustCityNationalParkTourism
+// XP2 test 0x25ebfc0 AdjustCityNationalParkTourism::AdjustCityNationalParkTourism
+
+// XP2 test 0x23a3c10 AdjustCityTourism::GetTypeName
+// XP2 test 0x23a3c20 AdjustCityTourism::GetTypeInfo
+// XP2 test 0x2435c90 AdjustCityTourism::~AdjustCityTourism
+// XP2 test 0x257edd0 AdjustCityTourism::AdjustCityTourism
+
+// XP2 test 0x2347f10 AdjustCityTourismLateEras::GetTypeName
+// XP2 test 0x2347f20 AdjustCityTourismLateEras::GetTypeInfo
+// XP2 test 0x2431500 AdjustCityTourismLateEras::~AdjustCityTourismLateEras
+// XP2 test 0x2479a10 AdjustCityTourismLateEras::AdjustCityTourismLateEras
+
+// XP2 test 0x23cf4f0 AdjustCityTourismPerFeature::GetTypeName
+// XP2 test 0x23cf500 AdjustCityTourismPerFeature::GetTypeInfo
+// XP2 test 0x2437770 AdjustCityTourismPerFeature::~AdjustCityTourismPerFeature
+// XP2 test 0x25edfc0 AdjustCityTourismPerFeature::AdjustCityTourismPerFeature
+
+// XP2 test 0x234abd0 AdjustDistrictTourismAdjacencyYieldModifier::GetTypeName
+// XP2 test 0x234abe0 AdjustDistrictTourismAdjacencyYieldModifier::GetTypeInfo
+// XP2 test 0x24319a0 AdjustDistrictTourismAdjacencyYieldModifier::~AdjustDistrictTourismAdjacencyYieldModifier
+// XP2 test 0x2484410 AdjustDistrictTourismAdjacencyYieldModifier::AdjustDistrictTourismAdjacencyYieldModifier
+
+// XP2 test 0x234acf0 AdjustDistrictTourismChange::GetTypeName
+// XP2 test 0x234ad00 AdjustDistrictTourismChange::GetTypeInfo
+// XP2 test 0x24319c0 AdjustDistrictTourismChange::~AdjustDistrictTourismChange
+// XP2 test 0x2484970 AdjustDistrictTourismChange::AdjustDistrictTourismChange
+
+// XP2 test 0x234b6c0 AdjustExtraGreatWorkSlots::GetTypeName
+// XP2 test 0x234b6d0 AdjustExtraGreatWorkSlots::GetTypeInfo
+// XP2 test 0x2431b00 AdjustExtraGreatWorkSlots::~AdjustExtraGreatWorkSlots
+// XP2 test 0x2487f30 AdjustExtraGreatWorkSlots::AdjustExtraGreatWorkSlots
+
+// XP2 test 0x23d12a0 AdjustGreatWorkObjectNoTourism::GetTypeName
+// XP2 test 0x23d12b0 AdjustGreatWorkObjectNoTourism::GetTypeInfo
+// XP2 test 0x2437a40 AdjustGreatWorkObjectNoTourism::~AdjustGreatWorkObjectNoTourism
+// XP2 test 0x25f5310 AdjustGreatWorkObjectNoTourism::AdjustGreatWorkObjectNoTourism
+
+// XP2 test 0x23d13b0 AdjustGreatWorkObjectTourismModifier::GetTypeName
+// XP2 test 0x23d13c0 AdjustGreatWorkObjectTourismModifier::GetTypeInfo
+// XP2 test 0x2437a60 AdjustGreatWorkObjectTourismModifier::~AdjustGreatWorkObjectTourismModifier
+// XP2 test 0x25f5870 AdjustGreatWorkObjectTourismModifier::AdjustGreatWorkObjectTourismModifier
+
+// XP2 test 0x234e0a0 AdjustPlayerAlwaysFullReligiousTourism::GetTypeName
+// XP2 test 0x234e0b0 AdjustPlayerAlwaysFullReligiousTourism::GetTypeInfo
+// XP2 test 0x2431fa0 AdjustPlayerAlwaysFullReligiousTourism::~AdjustPlayerAlwaysFullReligiousTourism
+// XP2 test 0x2492c00 AdjustPlayerAlwaysFullReligiousTourism::AdjustPlayerAlwaysFullReligiousTourism
+
+// XP2 test 0x234e170 AdjustPlayerAutoThemedBuilding::GetTypeName
+// XP2 test 0x234e180 AdjustPlayerAutoThemedBuilding::GetTypeInfo
+// XP2 test 0x2431fc0 AdjustPlayerAutoThemedBuilding::~AdjustPlayerAutoThemedBuilding
+// XP2 test 0x2493160 AdjustPlayerAutoThemedBuilding::AdjustPlayerAutoThemedBuilding
+
+// XP2 test 0x23d3ef0 AdjustPlayerOverallTourismReduction::GetTypeName
+// XP2 test 0x23d3f00 AdjustPlayerOverallTourismReduction::GetTypeInfo
+// XP2 test 0x2437ee0 AdjustPlayerOverallTourismReduction::~AdjustPlayerOverallTourismReduction
+// XP2 test 0x26015b0 AdjustPlayerOverallTourismReduction::AdjustPlayerOverallTourismReduction
+
+// XP2 test 0x234ff70 AdjustPlayerReligiousTourismReduction::GetTypeName
+// XP2 test 0x234ff80 AdjustPlayerReligiousTourismReduction::GetTypeInfo
+// XP2 test 0x2432330 AdjustPlayerReligiousTourismReduction::~AdjustPlayerReligiousTourismReduction
+// XP2 test 0x249bf70 AdjustPlayerReligiousTourismReduction::AdjustPlayerReligiousTourismReduction
+
+// XP2 test 0x2350cf0 AdjustPlayerTourism::GetTypeName
+// XP2 test 0x2350d00 AdjustPlayerTourism::GetTypeInfo
+// XP2 test 0x2432450 AdjustPlayerTourism::~AdjustPlayerTourism
+// XP2 test 0x249e580 AdjustPlayerTourism::AdjustPlayerTourism
+
+// XP2 test 0x23a7f00 AdjustPlayerTourismFromNationalParks::GetTypeName
+// XP2 test 0x23a7f10 AdjustPlayerTourismFromNationalParks::GetTypeInfo
+// XP2 test 0x2436350 AdjustPlayerTourismFromNationalParks::~AdjustPlayerTourismFromNationalParks
+// XP2 test 0x2590190 AdjustPlayerTourismFromNationalParks::AdjustPlayerTourismFromNationalParks
+
+// XP2 test 0x23513f0 AdjustPlayerTradeRouteTourismModifier::GetTypeName
+// XP2 test 0x2351400 AdjustPlayerTradeRouteTourismModifier::GetTypeInfo
+// XP2 test 0x24324f0 AdjustPlayerTradeRouteTourismModifier::~AdjustPlayerTradeRouteTourismModifier
+// XP2 test 0x24a0160 AdjustPlayerTradeRouteTourismModifier::AdjustPlayerTradeRouteTourismModifier
+
+// XP2 test 0x236f2e0 GrantYieldPerGreatWorkInCity::GetTypeName
+// XP2 test 0x236f2f0 GrantYieldPerGreatWorkInCity::GetTypeInfo
+// XP2 test 0x2434ab0 GrantYieldPerGreatWorkInCity::~GrantYieldPerGreatWorkInCity
+// XP2 test 0x24f3b20 GrantYieldPerGreatWorkInCity::GrantYieldPerGreatWorkInCity

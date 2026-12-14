@@ -1135,3 +1135,25 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2c70bf0 Gold::GetValueTypeID
+// XP2 test 0x2c70c20 Gold::GetValueTypeNameID
+// XP2 test 0x2c70e10 Gold::ItemDescription
+// XP2 test 0x2c70ec0 Gold::~Gold
+
+// XP2 test 0x2c71d80 Instance::~Instance
+// XP2 test 0x2c71da0 Instance::~Instance
+// XP2 test 0x2c72520 Instance::GetSubTypeID
+// XP2 test 0x2c72530 Instance::GetSubTypeNameID
+// XP2 test 0x2c72540 Instance::GetValueTypeID
+// XP2 test 0x2c72550 Instance::GetValueTypeNameID
+// XP2 test 0x2c726a0 Instance::MakeLoggingDescription
+
+// XP2 test 0x2c72d70 Resources::~Resources
+// XP2 test 0x2c72f50 Resources::ItemDescription
+// XP2 test 0x2c73780 Resources::GetValueTypeID
+// XP2 test 0x2c737c0 Resources::GetValueTypeNameID
+
+// XP2 test 0x2c75ae0 Manager::Log
+// XP2 test 0x2c75b30 Manager::IsLoggingEnabledA
+// XP2 test 0x2c75b60 Manager::GetLogFile

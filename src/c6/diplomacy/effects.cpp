@@ -891,3 +891,1443 @@ bool DiplomacyThirdPartyWarmonger::Remove(Int other, Int id) {
 bool DiplomacyThirdPartyWarmonger::SupportsRemove() const { return false; }
 
 } // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2365be0
+const char * DiplomacyArchaeology::GetTypeName() {
+    /* XP2 assembly
+    0x2365be0: lea    rax,[rip+0xb34bb7]        # 2e9a79e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x506e>
+    0x2365be7: ret
+    */
+    ::xp2::unimplemented(0x2365be0);
+}
+
+// XP2 pending 0x2365bf0
+void DiplomacyArchaeology::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2365bf0: ret
+    */
+    ::xp2::unimplemented(0x2365bf0);
+}
+
+// XP2 pending 0x2365e40
+void DiplomacyArchaeology::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x2365e40: push   rbx
+    0x2365e41: sub    rsp,0x10
+    0x2365e45: mov    rax,QWORD PTR [rcx]
+    0x2365e48: mov    QWORD PTR [rsp],rax
+    0x2365e4c: mov    rax,QWORD PTR [rcx+0x8]
+    0x2365e50: mov    QWORD PTR [rsp+0x8],rax
+    0x2365e55: test   rax,rax
+    0x2365e58: je     2365e63
+    0x2365e5a: lock add QWORD PTR [rax+0x8],0x1
+    0x2365e63: mov    rcx,rsp
+    0x2365e66: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x2365e6b: mov    rdi,rsp
+    0x2365e6e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2365e73: add    rsp,0x10
+    0x2365e77: pop    rbx
+    0x2365e78: ret
+    0x2365e79: mov    rbx,rax
+    0x2365e7c: mov    rdi,rsp
+    0x2365e7f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2365e84: mov    rdi,rbx
+    0x2365e87: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2365e40);
+}
+
+// XP2 pending 0x2434020
+void DiplomacyArchaeology::Destruct() {
+    /* XP2 assembly
+    0x2434020: push   rbx
+    0x2434021: mov    rbx,rdi
+    0x2434024: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2434029: mov    rdi,rbx
+    0x243402c: pop    rbx
+    0x243402d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434020);
+}
+
+// XP2 pending 0x2434040
+const char * DiplomacyArchaeology::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2434040: lea    rax,[rip+0xa719ca]        # 2ea5a11 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x102e1>
+    0x2434047: ret
+    */
+    ::xp2::unimplemented(0x2434040);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2366580
+void DiplomacyBaseEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x2366580: push   rbp
+    0x2366581: push   r15
+    0x2366583: push   r14
+    0x2366585: push   r12
+    0x2366587: push   rbx
+    0x2366588: sub    rsp,0x10
+    0x236658c: mov    rbx,rcx
+    0x236658f: mov    r14d,edx
+    0x2366592: mov    r12,rsi
+    0x2366595: mov    rbp,rdi
+    0x2366598: mov    rdi,QWORD PTR [rbx]
+    0x236659b: test   rdi,rdi
+    0x236659e: je     2366615
+    0x23665a0: call   1eafba0 <GameEffects::IPlayerInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IPlayerInterface>()@plt>
+    0x23665a5: test   rax,rax
+    0x23665a8: je     2366615
+    0x23665aa: mov    rdi,QWORD PTR [rbx]
+    0x23665ad: call   1eafba0 <GameEffects::IPlayerInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IPlayerInterface>()@plt>
+    0x23665b2: mov    rcx,QWORD PTR [rax]
+    0x23665b5: mov    rdi,rax
+    0x23665b8: call   QWORD PTR [rcx+0x8]
+    0x23665bb: mov    r15,rax
+    0x23665be: mov    rdi,r15
+    0x23665c1: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
+    0x23665c6: mov    rbx,rax
+    0x23665c9: mov    rdi,QWORD PTR [rbp+0x28]
+    0x23665cd: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x23665d2: mov    rdi,rbx
+    0x23665d5: mov    esi,eax
+    0x23665d7: call   1fb89b8 <GameCore::Player::Diplomacy::GetVisibilityOn(GameCore::PlayerTypes) const@plt>
+    0x23665dc: cmp    eax,DWORD PTR [rbp+0xc]
+    0x23665df: jge    2366641
+    0x23665e1: mov    rdi,r15
+    0x23665e4: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
+    0x23665e9: mov    rbx,rax
+    0x23665ec: mov    rdi,QWORD PTR [rbp+0x28]
+    0x23665f0: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x23665f5: mov    rdi,rbx
+    0x23665f8: mov    esi,eax
+    0x23665fa: call   1fb89b8 <GameCore::Player::Diplomacy::GetVisibilityOn(GameCore::PlayerTypes) const@plt>
+    0x23665ff: cmp    eax,DWORD PTR [rbp+0x8]
+    0x2366602: jge    2366668
+    0x2366604: lea    rsi,[rip+0xb34258]        # 2e9a863 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5133>
+    0x236660b: mov    rdi,r12
+    0x236660e: call   1f27430 <Localization::String& operator<< <27u>(Localization::String&, char const (&) [27u])@plt>
+    0x2366613: jmp    2366677
+    0x2366615: mov    rax,QWORD PTR [rbp+0x0]
+    0x2366619: mov    esi,0xffffffff
+    0x236661e: mov    rdi,rbp
+    0x2366621: call   QWORD PTR [rax+0x80]
+    0x2366627: mov    rdi,r12
+    0x236662a: mov    rsi,rax
+    0x236662d: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x2366632: xor    esi,esi
+    0x2366634: mov    rdi,rax
+    0x2366637: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
+    0x236663c: jmp    23666ef
+    0x2366641: mov    rax,QWORD PTR [rbp+0x0]
+    0x2366645: mov    rbx,QWORD PTR [rax+0x80]
+    0x236664c: mov    rdi,r15
+    0x236664f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x2366654: mov    rdi,rbp
+    0x2366657: mov    esi,eax
+    0x2366659: call   rbx
+    0x236665b: mov    rdi,r12
+    0x236665e: mov    rsi,rax
+    0x2366661: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x2366666: jmp    2366677
+    0x2366668: lea    rsi,[rip+0xa9d9e8]        # 2e04057 <typeinfo name for GameCore::AI::Diplomatic::InitializeLists(GameCore::Player::Instance const*)::$_7+0x4b7>
+    0x236666f: mov    rdi,r12
+    0x2366672: call   1e6f460 <Localization::String& operator<< <37u>(Localization::String&, char const (&) [37u])@plt>
+    0x2366677: mov    rdi,r12
+    0x236667a: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x236667f: lea    rdx,[rip+0xb341f8]        # 2e9a87e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x514e>
+    0x2366686: mov    rdi,r12
+    0x2366689: mov    esi,eax
+    0x236668b: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x2366690: mov    rdi,QWORD PTR [rbp+0x28]
+    0x2366694: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
+    0x2366699: mov    rdi,rax
+    0x236669c: call   1f49a30 <GameCore::Player::Diplomacy::GetBlackboard() const@plt>
+    0x23666a1: mov    rbx,rax
+    0x23666a4: mov    rdi,r15
+    0x23666a7: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x23666ac: mov    ecx,DWORD PTR [rbp+0x8]
+    0x23666af: lea    rbp,[rsp+0x8]
+    0x23666b4: mov    rdi,rbp
+    0x23666b7: mov    rsi,rbx
+    0x23666ba: mov    edx,eax
+    0x23666bc: mov    r8d,r14d
+    0x23666bf: call   1ee30f0 <GameCore::Player::DiplomacyBlackboard::GetDiplomaticModifierFrom(GameCore::PlayerTypes, GameCore::DiplomaticVisibilityTypes, unsigned int) const@plt>
+    0x23666c4: mov    rdi,rbp
+    0x23666c7: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x23666cc: mov    rdi,r12
+    0x23666cf: mov    esi,eax
+    0x23666d1: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
+    0x23666d6: mov    rdi,r12
+    0x23666d9: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x23666de: lea    rdx,[rip+0xb341aa]        # 2e9a88f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x515f>
+    0x23666e5: mov    rdi,r12
+    0x23666e8: mov    esi,eax
+    0x23666ea: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x23666ef: add    rsp,0x10
+    0x23666f3: pop    rbx
+    0x23666f4: pop    r12
+    0x23666f6: pop    r14
+    0x23666f8: pop    r15
+    0x23666fa: pop    rbp
+    0x23666fb: ret
+    */
+    ::xp2::unimplemented(0x2366580);
+}
+
+// XP2 pending 0x2434050
+// XP2 pending 0x2434060
+void DiplomacyBaseEffect::Destruct() {
+    /* XP2 assembly
+    0x2434050: ret
+    */
+    /* XP2 assembly
+    0x2434060: ud2
+    */
+    ::xp2::unimplemented(0x2434050);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23ac770
+const char * DiplomacyBrokenPledge::GetTypeName() {
+    /* XP2 assembly
+    0x23ac770: lea    rax,[rip+0xaf2bbf]        # 2e9f336 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9c06>
+    0x23ac777: ret
+    */
+    ::xp2::unimplemented(0x23ac770);
+}
+
+// XP2 pending 0x23ac780
+void DiplomacyBrokenPledge::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23ac780: ret
+    */
+    ::xp2::unimplemented(0x23ac780);
+}
+
+// XP2 pending 0x23ac900
+void DiplomacyBrokenPledge::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x23ac900: push   rbx
+    0x23ac901: sub    rsp,0x10
+    0x23ac905: mov    rax,QWORD PTR [rcx]
+    0x23ac908: mov    QWORD PTR [rsp],rax
+    0x23ac90c: mov    rax,QWORD PTR [rcx+0x8]
+    0x23ac910: mov    QWORD PTR [rsp+0x8],rax
+    0x23ac915: test   rax,rax
+    0x23ac918: je     23ac923
+    0x23ac91a: lock add QWORD PTR [rax+0x8],0x1
+    0x23ac923: mov    rcx,rsp
+    0x23ac926: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x23ac92b: mov    rdi,rsp
+    0x23ac92e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23ac933: add    rsp,0x10
+    0x23ac937: pop    rbx
+    0x23ac938: ret
+    0x23ac939: mov    rbx,rax
+    0x23ac93c: mov    rdi,rsp
+    0x23ac93f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23ac944: mov    rdi,rbx
+    0x23ac947: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x23ac900);
+}
+
+// XP2 pending 0x2436af0
+void DiplomacyBrokenPledge::Destruct() {
+    /* XP2 assembly
+    0x2436af0: push   rbx
+    0x2436af1: mov    rbx,rdi
+    0x2436af4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2436af9: mov    rdi,rbx
+    0x2436afc: pop    rbx
+    0x2436afd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436af0);
+}
+
+// XP2 pending 0x2436b10
+const char * DiplomacyBrokenPledge::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2436b10: lea    rax,[rip+0xa6f0ca]        # 2ea5be1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x104b1>
+    0x2436b17: ret
+    */
+    ::xp2::unimplemented(0x2436b10);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2366800
+const char * DiplomacyBrokenPromise::GetTypeName() {
+    /* XP2 assembly
+    0x2366800: lea    rax,[rip+0xb34098]        # 2e9a89f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x516f>
+    0x2366807: ret
+    */
+    ::xp2::unimplemented(0x2366800);
+}
+
+// XP2 pending 0x2366810
+void DiplomacyBrokenPromise::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2366810: ret
+    */
+    ::xp2::unimplemented(0x2366810);
+}
+
+// XP2 pending 0x2366990
+void DiplomacyBrokenPromise::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x2366990: push   rbx
+    0x2366991: sub    rsp,0x10
+    0x2366995: mov    rax,QWORD PTR [rcx]
+    0x2366998: mov    QWORD PTR [rsp],rax
+    0x236699c: mov    rax,QWORD PTR [rcx+0x8]
+    0x23669a0: mov    QWORD PTR [rsp+0x8],rax
+    0x23669a5: test   rax,rax
+    0x23669a8: je     23669b3
+    0x23669aa: lock add QWORD PTR [rax+0x8],0x1
+    0x23669b3: mov    rcx,rsp
+    0x23669b6: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x23669bb: mov    rdi,rsp
+    0x23669be: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23669c3: add    rsp,0x10
+    0x23669c7: pop    rbx
+    0x23669c8: ret
+    0x23669c9: mov    rbx,rax
+    0x23669cc: mov    rdi,rsp
+    0x23669cf: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23669d4: mov    rdi,rbx
+    0x23669d7: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2366990);
+}
+
+// XP2 pending 0x2434070
+void DiplomacyBrokenPromise::Destruct() {
+    /* XP2 assembly
+    0x2434070: push   rbx
+    0x2434071: mov    rbx,rdi
+    0x2434074: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2434079: mov    rdi,rbx
+    0x243407c: pop    rbx
+    0x243407d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434070);
+}
+
+// XP2 pending 0x2434090
+const char * DiplomacyBrokenPromise::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2434090: lea    rax,[rip+0xa719a3]        # 2ea5a3a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1030a>
+    0x2434097: ret
+    */
+    ::xp2::unimplemented(0x2434090);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2366bf0
+const char * DiplomacyEspionage::GetTypeName() {
+    /* XP2 assembly
+    0x2366bf0: lea    rax,[rip+0xb33cf8]        # 2e9a8ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x51bf>
+    0x2366bf7: ret
+    */
+    ::xp2::unimplemented(0x2366bf0);
+}
+
+// XP2 pending 0x2366c00
+void DiplomacyEspionage::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2366c00: ret
+    */
+    ::xp2::unimplemented(0x2366c00);
+}
+
+// XP2 pending 0x2366e60
+void DiplomacyEspionage::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x2366e60: push   rbx
+    0x2366e61: sub    rsp,0x10
+    0x2366e65: mov    rax,QWORD PTR [rcx]
+    0x2366e68: mov    QWORD PTR [rsp],rax
+    0x2366e6c: mov    rax,QWORD PTR [rcx+0x8]
+    0x2366e70: mov    QWORD PTR [rsp+0x8],rax
+    0x2366e75: test   rax,rax
+    0x2366e78: je     2366e83
+    0x2366e7a: lock add QWORD PTR [rax+0x8],0x1
+    0x2366e83: mov    rcx,rsp
+    0x2366e86: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x2366e8b: mov    rdi,rsp
+    0x2366e8e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2366e93: add    rsp,0x10
+    0x2366e97: pop    rbx
+    0x2366e98: ret
+    0x2366e99: mov    rbx,rax
+    0x2366e9c: mov    rdi,rsp
+    0x2366e9f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2366ea4: mov    rdi,rbx
+    0x2366ea7: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2366e60);
+}
+
+// XP2 pending 0x24340d0
+void DiplomacyEspionage::Destruct() {
+    /* XP2 assembly
+    0x24340d0: push   rbx
+    0x24340d1: mov    rbx,rdi
+    0x24340d4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x24340d9: mov    rdi,rbx
+    0x24340dc: pop    rbx
+    0x24340dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24340d0);
+}
+
+// XP2 pending 0x24340f0
+const char * DiplomacyEspionage::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x24340f0: lea    rax,[rip+0xa71999]        # 2ea5a90 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x10360>
+    0x24340f7: ret
+    */
+    ::xp2::unimplemented(0x24340f0);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2366eb0
+const char * DiplomacyForceIncursion::GetTypeName() {
+    /* XP2 assembly
+    0x2366eb0: lea    rax,[rip+0xb33a53]        # 2e9a90a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x51da>
+    0x2366eb7: ret
+    */
+    ::xp2::unimplemented(0x2366eb0);
+}
+
+// XP2 pending 0x2366ec0
+void DiplomacyForceIncursion::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2366ec0: ret
+    */
+    ::xp2::unimplemented(0x2366ec0);
+}
+
+// XP2 pending 0x2367050
+void DiplomacyForceIncursion::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x2367050: push   rbx
+    0x2367051: sub    rsp,0x10
+    0x2367055: mov    rax,QWORD PTR [rcx]
+    0x2367058: mov    QWORD PTR [rsp],rax
+    0x236705c: mov    rax,QWORD PTR [rcx+0x8]
+    0x2367060: mov    QWORD PTR [rsp+0x8],rax
+    0x2367065: test   rax,rax
+    0x2367068: je     2367073
+    0x236706a: lock add QWORD PTR [rax+0x8],0x1
+    0x2367073: mov    rcx,rsp
+    0x2367076: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x236707b: mov    rdi,rsp
+    0x236707e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367083: add    rsp,0x10
+    0x2367087: pop    rbx
+    0x2367088: ret
+    0x2367089: mov    rbx,rax
+    0x236708c: mov    rdi,rsp
+    0x236708f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367094: mov    rdi,rbx
+    0x2367097: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2367050);
+}
+
+// XP2 pending 0x2434100
+void DiplomacyForceIncursion::Destruct() {
+    /* XP2 assembly
+    0x2434100: push   rbx
+    0x2434101: mov    rbx,rdi
+    0x2434104: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2434109: mov    rdi,rbx
+    0x243410c: pop    rbx
+    0x243410d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434100);
+}
+
+// XP2 pending 0x2434120
+const char * DiplomacyForceIncursion::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2434120: lea    rax,[rip+0xa71990]        # 2ea5ab7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x10387>
+    0x2434127: ret
+    */
+    ::xp2::unimplemented(0x2434120);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23670a0
+const char * DiplomacyGovernments::GetTypeName() {
+    /* XP2 assembly
+    0x23670a0: lea    rax,[rip+0xb33884]        # 2e9a92b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x51fb>
+    0x23670a7: ret
+    */
+    ::xp2::unimplemented(0x23670a0);
+}
+
+// XP2 pending 0x23670b0
+void DiplomacyGovernments::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23670b0: ret
+    */
+    ::xp2::unimplemented(0x23670b0);
+}
+
+// XP2 pending 0x2367300
+void DiplomacyGovernments::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x2367300: push   rbx
+    0x2367301: sub    rsp,0x10
+    0x2367305: mov    rax,QWORD PTR [rcx]
+    0x2367308: mov    QWORD PTR [rsp],rax
+    0x236730c: mov    rax,QWORD PTR [rcx+0x8]
+    0x2367310: mov    QWORD PTR [rsp+0x8],rax
+    0x2367315: test   rax,rax
+    0x2367318: je     2367323
+    0x236731a: lock add QWORD PTR [rax+0x8],0x1
+    0x2367323: mov    rcx,rsp
+    0x2367326: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x236732b: mov    rdi,rsp
+    0x236732e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367333: add    rsp,0x10
+    0x2367337: pop    rbx
+    0x2367338: ret
+    0x2367339: mov    rbx,rax
+    0x236733c: mov    rdi,rsp
+    0x236733f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367344: mov    rdi,rbx
+    0x2367347: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2367300);
+}
+
+// XP2 pending 0x2434130
+void DiplomacyGovernments::Destruct() {
+    /* XP2 assembly
+    0x2434130: push   rbx
+    0x2434131: mov    rbx,rdi
+    0x2434134: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2434139: mov    rdi,rbx
+    0x243413c: pop    rbx
+    0x243413d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434130);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23ac950
+const char * DiplomacyKeptPledge::GetTypeName() {
+    /* XP2 assembly
+    0x23ac950: lea    rax,[rip+0xaf29fe]        # 2e9f355 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9c25>
+    0x23ac957: ret
+    */
+    ::xp2::unimplemented(0x23ac950);
+}
+
+// XP2 pending 0x23ac960
+void DiplomacyKeptPledge::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23ac960: ret
+    */
+    ::xp2::unimplemented(0x23ac960);
+}
+
+// XP2 pending 0x23acae0
+void DiplomacyKeptPledge::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x23acae0: push   rbx
+    0x23acae1: sub    rsp,0x10
+    0x23acae5: mov    rax,QWORD PTR [rcx]
+    0x23acae8: mov    QWORD PTR [rsp],rax
+    0x23acaec: mov    rax,QWORD PTR [rcx+0x8]
+    0x23acaf0: mov    QWORD PTR [rsp+0x8],rax
+    0x23acaf5: test   rax,rax
+    0x23acaf8: je     23acb03
+    0x23acafa: lock add QWORD PTR [rax+0x8],0x1
+    0x23acb03: mov    rcx,rsp
+    0x23acb06: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x23acb0b: mov    rdi,rsp
+    0x23acb0e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23acb13: add    rsp,0x10
+    0x23acb17: pop    rbx
+    0x23acb18: ret
+    0x23acb19: mov    rbx,rax
+    0x23acb1c: mov    rdi,rsp
+    0x23acb1f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23acb24: mov    rdi,rbx
+    0x23acb27: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x23acae0);
+}
+
+// XP2 pending 0x2436b20
+void DiplomacyKeptPledge::Destruct() {
+    /* XP2 assembly
+    0x2436b20: push   rbx
+    0x2436b21: mov    rbx,rdi
+    0x2436b24: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2436b29: mov    rdi,rbx
+    0x2436b2c: pop    rbx
+    0x2436b2d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436b20);
+}
+
+// XP2 pending 0x2436b40
+const char * DiplomacyKeptPledge::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2436b40: lea    rax,[rip+0xa6f0c5]        # 2ea5c0c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x104dc>
+    0x2436b47: ret
+    */
+    ::xp2::unimplemented(0x2436b40);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2367350
+const char * DiplomacyKeptPromise::GetTypeName() {
+    /* XP2 assembly
+    0x2367350: lea    rax,[rip+0xb335f1]        # 2e9a948 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5218>
+    0x2367357: ret
+    */
+    ::xp2::unimplemented(0x2367350);
+}
+
+// XP2 pending 0x2367360
+void DiplomacyKeptPromise::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2367360: ret
+    */
+    ::xp2::unimplemented(0x2367360);
+}
+
+// XP2 pending 0x23674e0
+void DiplomacyKeptPromise::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x23674e0: push   rbx
+    0x23674e1: sub    rsp,0x10
+    0x23674e5: mov    rax,QWORD PTR [rcx]
+    0x23674e8: mov    QWORD PTR [rsp],rax
+    0x23674ec: mov    rax,QWORD PTR [rcx+0x8]
+    0x23674f0: mov    QWORD PTR [rsp+0x8],rax
+    0x23674f5: test   rax,rax
+    0x23674f8: je     2367503
+    0x23674fa: lock add QWORD PTR [rax+0x8],0x1
+    0x2367503: mov    rcx,rsp
+    0x2367506: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x236750b: mov    rdi,rsp
+    0x236750e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367513: add    rsp,0x10
+    0x2367517: pop    rbx
+    0x2367518: ret
+    0x2367519: mov    rbx,rax
+    0x236751c: mov    rdi,rsp
+    0x236751f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367524: mov    rdi,rbx
+    0x2367527: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x23674e0);
+}
+
+// XP2 pending 0x2434160
+void DiplomacyKeptPromise::Destruct() {
+    /* XP2 assembly
+    0x2434160: push   rbx
+    0x2434161: mov    rbx,rdi
+    0x2434164: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2434169: mov    rdi,rbx
+    0x243416c: pop    rbx
+    0x243416d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434160);
+}
+
+// XP2 pending 0x2434180
+const char * DiplomacyKeptPromise::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2434180: lea    rax,[rip+0xa71957]        # 2ea5ade <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x103ae>
+    0x2434187: ret
+    */
+    ::xp2::unimplemented(0x2434180);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23dc170
+const char * DiplomacyNewWarmonger::GetTypeName() {
+    /* XP2 assembly
+    0x23dc170: lea    rax,[rip+0xac827b]        # 2ea43f2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xecc2>
+    0x23dc177: ret
+    */
+    ::xp2::unimplemented(0x23dc170);
+}
+
+// XP2 pending 0x23dc180
+void DiplomacyNewWarmonger::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23dc180: ret
+    */
+    ::xp2::unimplemented(0x23dc180);
+}
+
+// XP2 pending 0x23dc300
+void DiplomacyNewWarmonger::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x23dc300: push   rbx
+    0x23dc301: sub    rsp,0x10
+    0x23dc305: mov    rax,QWORD PTR [rcx]
+    0x23dc308: mov    QWORD PTR [rsp],rax
+    0x23dc30c: mov    rax,QWORD PTR [rcx+0x8]
+    0x23dc310: mov    QWORD PTR [rsp+0x8],rax
+    0x23dc315: test   rax,rax
+    0x23dc318: je     23dc323
+    0x23dc31a: lock add QWORD PTR [rax+0x8],0x1
+    0x23dc323: mov    rcx,rsp
+    0x23dc326: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x23dc32b: mov    rdi,rsp
+    0x23dc32e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23dc333: add    rsp,0x10
+    0x23dc337: pop    rbx
+    0x23dc338: ret
+    0x23dc339: mov    rbx,rax
+    0x23dc33c: mov    rdi,rsp
+    0x23dc33f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23dc344: mov    rdi,rbx
+    0x23dc347: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x23dc300);
+}
+
+// XP2 pending 0x2438a50
+void DiplomacyNewWarmonger::Destruct() {
+    /* XP2 assembly
+    0x2438a50: push   rbx
+    0x2438a51: mov    rbx,rdi
+    0x2438a54: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2438a59: mov    rdi,rbx
+    0x2438a5c: pop    rbx
+    0x2438a5d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2438a50);
+}
+
+// XP2 pending 0x2438a70
+const char * DiplomacyNewWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2438a70: lea    rax,[rip+0xa6d3df]        # 2ea5e56 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x10726>
+    0x2438a77: ret
+    */
+    ::xp2::unimplemented(0x2438a70);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23acb30
+const char * DiplomacyNoPledge::GetTypeName() {
+    /* XP2 assembly
+    0x23acb30: lea    rax,[rip+0xaf2851]        # 2e9f388 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9c58>
+    0x23acb37: ret
+    */
+    ::xp2::unimplemented(0x23acb30);
+}
+
+// XP2 pending 0x23acb40
+void DiplomacyNoPledge::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23acb40: ret
+    */
+    ::xp2::unimplemented(0x23acb40);
+}
+
+// XP2 pending 0x23accc0
+void DiplomacyNoPledge::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x23accc0: push   rbx
+    0x23accc1: sub    rsp,0x10
+    0x23accc5: mov    rax,QWORD PTR [rcx]
+    0x23accc8: mov    QWORD PTR [rsp],rax
+    0x23acccc: mov    rax,QWORD PTR [rcx+0x8]
+    0x23accd0: mov    QWORD PTR [rsp+0x8],rax
+    0x23accd5: test   rax,rax
+    0x23accd8: je     23acce3
+    0x23accda: lock add QWORD PTR [rax+0x8],0x1
+    0x23acce3: mov    rcx,rsp
+    0x23acce6: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x23acceb: mov    rdi,rsp
+    0x23accee: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23accf3: add    rsp,0x10
+    0x23accf7: pop    rbx
+    0x23accf8: ret
+    0x23accf9: mov    rbx,rax
+    0x23accfc: mov    rdi,rsp
+    0x23accff: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23acd04: mov    rdi,rbx
+    0x23acd07: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x23accc0);
+}
+
+// XP2 pending 0x2436b50
+void DiplomacyNoPledge::Destruct() {
+    /* XP2 assembly
+    0x2436b50: push   rbx
+    0x2436b51: mov    rbx,rdi
+    0x2436b54: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2436b59: mov    rdi,rbx
+    0x2436b5c: pop    rbx
+    0x2436b5d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436b50);
+}
+
+// XP2 pending 0x2436b70
+const char * DiplomacyNoPledge::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2436b70: lea    rax,[rip+0xa6f0be]        # 2ea5c35 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x10505>
+    0x2436b77: ret
+    */
+    ::xp2::unimplemented(0x2436b70);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2367530
+const char * DiplomacyNoPromise::GetTypeName() {
+    /* XP2 assembly
+    0x2367530: lea    rax,[rip+0xb33446]        # 2e9a97d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x524d>
+    0x2367537: ret
+    */
+    ::xp2::unimplemented(0x2367530);
+}
+
+// XP2 pending 0x2367540
+void DiplomacyNoPromise::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2367540: ret
+    */
+    ::xp2::unimplemented(0x2367540);
+}
+
+// XP2 pending 0x23676c0
+void DiplomacyNoPromise::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x23676c0: push   rbx
+    0x23676c1: sub    rsp,0x10
+    0x23676c5: mov    rax,QWORD PTR [rcx]
+    0x23676c8: mov    QWORD PTR [rsp],rax
+    0x23676cc: mov    rax,QWORD PTR [rcx+0x8]
+    0x23676d0: mov    QWORD PTR [rsp+0x8],rax
+    0x23676d5: test   rax,rax
+    0x23676d8: je     23676e3
+    0x23676da: lock add QWORD PTR [rax+0x8],0x1
+    0x23676e3: mov    rcx,rsp
+    0x23676e6: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x23676eb: mov    rdi,rsp
+    0x23676ee: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23676f3: add    rsp,0x10
+    0x23676f7: pop    rbx
+    0x23676f8: ret
+    0x23676f9: mov    rbx,rax
+    0x23676fc: mov    rdi,rsp
+    0x23676ff: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367704: mov    rdi,rbx
+    0x2367707: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x23676c0);
+}
+
+// XP2 pending 0x2434190
+void DiplomacyNoPromise::Destruct() {
+    /* XP2 assembly
+    0x2434190: push   rbx
+    0x2434191: mov    rbx,rdi
+    0x2434194: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2434199: mov    rdi,rbx
+    0x243419c: pop    rbx
+    0x243419d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434190);
+}
+
+// XP2 pending 0x24341b0
+const char * DiplomacyNoPromise::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x24341b0: lea    rax,[rip+0xa71951]        # 2ea5b08 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x103d8>
+    0x24341b7: ret
+    */
+    ::xp2::unimplemented(0x24341b0);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2367710
+const char * DiplomacyOneSidedTrades::GetTypeName() {
+    /* XP2 assembly
+    0x2367710: lea    rax,[rip+0xb33282]        # 2e9a999 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5269>
+    0x2367717: ret
+    */
+    ::xp2::unimplemented(0x2367710);
+}
+
+// XP2 pending 0x2367720
+void DiplomacyOneSidedTrades::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2367720: ret
+    */
+    ::xp2::unimplemented(0x2367720);
+}
+
+// XP2 pending 0x23678d0
+void DiplomacyOneSidedTrades::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x23678d0: push   rbx
+    0x23678d1: sub    rsp,0x10
+    0x23678d5: mov    rax,QWORD PTR [rcx]
+    0x23678d8: mov    QWORD PTR [rsp],rax
+    0x23678dc: mov    rax,QWORD PTR [rcx+0x8]
+    0x23678e0: mov    QWORD PTR [rsp+0x8],rax
+    0x23678e5: test   rax,rax
+    0x23678e8: je     23678f3
+    0x23678ea: lock add QWORD PTR [rax+0x8],0x1
+    0x23678f3: mov    rcx,rsp
+    0x23678f6: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x23678fb: mov    rdi,rsp
+    0x23678fe: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367903: add    rsp,0x10
+    0x2367907: pop    rbx
+    0x2367908: ret
+    0x2367909: mov    rbx,rax
+    0x236790c: mov    rdi,rsp
+    0x236790f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367914: mov    rdi,rbx
+    0x2367917: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x23678d0);
+}
+
+// XP2 pending 0x24341c0
+void DiplomacyOneSidedTrades::Destruct() {
+    /* XP2 assembly
+    0x24341c0: push   rbx
+    0x24341c1: mov    rbx,rdi
+    0x24341c4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x24341c9: mov    rdi,rbx
+    0x24341cc: pop    rbx
+    0x24341cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24341c0);
+}
+
+// XP2 pending 0x24341e0
+const char * DiplomacyOneSidedTrades::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x24341e0: lea    rax,[rip+0xa71949]        # 2ea5b30 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x10400>
+    0x24341e7: ret
+    */
+    ::xp2::unimplemented(0x24341e0);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23acd10
+const char * DiplomacyRandomEffect::GetTypeName() {
+    /* XP2 assembly
+    0x23acd10: lea    rax,[rip+0xaf269d]        # 2e9f3b4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9c84>
+    0x23acd17: ret
+    */
+    ::xp2::unimplemented(0x23acd10);
+}
+
+// XP2 pending 0x23acd20
+void DiplomacyRandomEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23acd20: ret
+    */
+    ::xp2::unimplemented(0x23acd20);
+}
+
+// XP2 pending 0x23acf50
+void DiplomacyRandomEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x23acf50: push   rbx
+    0x23acf51: sub    rsp,0x10
+    0x23acf55: mov    rax,QWORD PTR [rcx]
+    0x23acf58: mov    QWORD PTR [rsp],rax
+    0x23acf5c: mov    rax,QWORD PTR [rcx+0x8]
+    0x23acf60: mov    QWORD PTR [rsp+0x8],rax
+    0x23acf65: test   rax,rax
+    0x23acf68: je     23acf73
+    0x23acf6a: lock add QWORD PTR [rax+0x8],0x1
+    0x23acf73: mov    rcx,rsp
+    0x23acf76: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x23acf7b: mov    rdi,rsp
+    0x23acf7e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23acf83: add    rsp,0x10
+    0x23acf87: pop    rbx
+    0x23acf88: ret
+    0x23acf89: mov    rbx,rax
+    0x23acf8c: mov    rdi,rsp
+    0x23acf8f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23acf94: mov    rdi,rbx
+    0x23acf97: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x23acf50);
+}
+
+// XP2 pending 0x2436b80
+void DiplomacyRandomEffect::Destruct() {
+    /* XP2 assembly
+    0x2436b80: push   rbx
+    0x2436b81: mov    rbx,rdi
+    0x2436b84: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2436b89: mov    rdi,rbx
+    0x2436b8c: pop    rbx
+    0x2436b8d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436b80);
+}
+
+// XP2 pending 0x2436ba0
+const char * DiplomacyRandomEffect::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2436ba0: lea    rax,[rip+0xa6f0b5]        # 2ea5c5c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1052c>
+    0x2436ba7: ret
+    */
+    ::xp2::unimplemented(0x2436ba0);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2367920
+const char * DiplomacySettledCities::GetTypeName() {
+    /* XP2 assembly
+    0x2367920: lea    rax,[rip+0xb330af]        # 2e9a9d6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x52a6>
+    0x2367927: ret
+    */
+    ::xp2::unimplemented(0x2367920);
+}
+
+// XP2 pending 0x2367930
+void DiplomacySettledCities::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2367930: ret
+    */
+    ::xp2::unimplemented(0x2367930);
+}
+
+// XP2 pending 0x2367c20
+void DiplomacySettledCities::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x2367c20: push   r14
+    0x2367c22: push   rbx
+    0x2367c23: sub    rsp,0x18
+    0x2367c27: mov    rbx,rsi
+    0x2367c2a: mov    r14,rdi
+    0x2367c2d: mov    rax,QWORD PTR [rcx]
+    0x2367c30: mov    QWORD PTR [rsp+0x8],rax
+    0x2367c35: mov    rax,QWORD PTR [rcx+0x8]
+    0x2367c39: mov    QWORD PTR [rsp+0x10],rax
+    0x2367c3e: test   rax,rax
+    0x2367c41: je     2367c4c
+    0x2367c43: lock add QWORD PTR [rax+0x8],0x1
+    0x2367c4c: lea    rcx,[rsp+0x8]
+    0x2367c51: mov    rdi,r14
+    0x2367c54: mov    rsi,rbx
+    0x2367c57: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x2367c5c: lea    rdi,[rsp+0x8]
+    0x2367c61: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367c66: movzx  esi,BYTE PTR [r14+0x78]
+    0x2367c6b: mov    rdi,rbx
+    0x2367c6e: call   1f2b080 <Localization::String& operator<< <bool>(Localization::String&, bool)@plt>
+    0x2367c73: mov    esi,DWORD PTR [r14+0x7c]
+    0x2367c77: mov    rdi,rax
+    0x2367c7a: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
+    0x2367c7f: mov    rdi,rbx
+    0x2367c82: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x2367c87: lea    esi,[rax-0x1]
+    0x2367c8a: lea    rdx,[rip+0xb32d74]        # 2e9aa05 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x52d5>
+    0x2367c91: mov    rdi,rbx
+    0x2367c94: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x2367c99: mov    rdi,rbx
+    0x2367c9c: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x2367ca1: lea    rdx,[rip+0xb32a05]        # 2e9a6ad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4f7d>
+    0x2367ca8: mov    rdi,rbx
+    0x2367cab: mov    esi,eax
+    0x2367cad: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x2367cb2: add    rsp,0x18
+    0x2367cb6: pop    rbx
+    0x2367cb7: pop    r14
+    0x2367cb9: ret
+    0x2367cba: mov    rbx,rax
+    0x2367cbd: lea    rdi,[rsp+0x8]
+    0x2367cc2: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2367cc7: mov    rdi,rbx
+    0x2367cca: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2367c20);
+}
+
+// XP2 pending 0x24341f0
+void DiplomacySettledCities::Destruct() {
+    /* XP2 assembly
+    0x24341f0: push   rbx
+    0x24341f1: mov    rbx,rdi
+    0x24341f4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x24341f9: mov    rdi,rbx
+    0x24341fc: pop    rbx
+    0x24341fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24341f0);
+}
+
+// XP2 pending 0x2434210
+const char * DiplomacySettledCities::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2434210: lea    rax,[rip+0xa71947]        # 2ea5b5e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1042e>
+    0x2434217: ret
+    */
+    ::xp2::unimplemented(0x2434210);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x235f870
+void DiplomacySimpleEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x235f870: push   r14
+    0x235f872: push   rbx
+    0x235f873: sub    rsp,0x18
+    0x235f877: mov    r14,rsi
+    0x235f87a: mov    rbx,rdi
+    0x235f87d: mov    rax,QWORD PTR [rcx]
+    0x235f880: mov    QWORD PTR [rsp+0x8],rax
+    0x235f885: mov    rax,QWORD PTR [rcx+0x8]
+    0x235f889: mov    QWORD PTR [rsp+0x10],rax
+    0x235f88e: test   rax,rax
+    0x235f891: je     235f89c
+    0x235f893: lock add QWORD PTR [rax+0x8],0x1
+    0x235f89c: lea    rcx,[rsp+0x8]
+    0x235f8a1: mov    rdi,rbx
+    0x235f8a4: mov    rsi,r14
+    0x235f8a7: call   1ed3c70 <GameEffects::Effects::DiplomacyBaseEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x235f8ac: lea    rdi,[rsp+0x8]
+    0x235f8b1: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x235f8b6: add    rbx,0x50
+    0x235f8ba: mov    rdi,rbx
+    0x235f8bd: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x235f8c2: mov    rdi,r14
+    0x235f8c5: mov    rsi,rax
+    0x235f8c8: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x235f8cd: mov    rdi,r14
+    0x235f8d0: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
+    0x235f8d5: lea    rdx,[rip+0xb3b1cc]        # 2e9aaa8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5378>
+    0x235f8dc: mov    rdi,r14
+    0x235f8df: mov    esi,eax
+    0x235f8e1: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
+    0x235f8e6: add    rsp,0x18
+    0x235f8ea: pop    rbx
+    0x235f8eb: pop    r14
+    0x235f8ed: ret
+    0x235f8ee: mov    rbx,rax
+    0x235f8f1: lea    rdi,[rsp+0x8]
+    0x235f8f6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x235f8fb: mov    rdi,rbx
+    0x235f8fe: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x235f870);
+}
+
+// XP2 pending 0x2367d70
+const char * DiplomacySimpleEffect::GetTypeName() {
+    /* XP2 assembly
+    0x2367d70: lea    rax,[rip+0xb32cb0]        # 2e9aa27 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x52f7>
+    0x2367d77: ret
+    */
+    ::xp2::unimplemented(0x2367d70);
+}
+
+// XP2 pending 0x2367d80
+void DiplomacySimpleEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2367d80: ret
+    */
+    ::xp2::unimplemented(0x2367d80);
+}
+
+// XP2 pending 0x2433e90
+// XP2 pending 0x2434220
+void DiplomacySimpleEffect::Destruct() {
+    /* XP2 assembly
+    0x2433e90: push   rbx
+    0x2433e91: mov    rbx,rdi
+    0x2433e94: mov    rax,QWORD PTR [rip+0x16e2fdd]        # 3b16e78 <vtable for GameEffects::Effects::DiplomacySimpleEffect+0xed3a8>
+    0x2433e9b: add    rax,0x10
+    0x2433e9f: mov    QWORD PTR [rbx],rax
+    0x2433ea2: lea    rdi,[rbx+0x70]
+    0x2433ea6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2433eab: lea    rdi,[rbx+0x68]
+    0x2433eaf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2433eb4: lea    rdi,[rbx+0x50]
+    0x2433eb8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2433ebd: mov    rdi,rbx
+    0x2433ec0: pop    rbx
+    0x2433ec1: jmp    1f0e960 <GameEffects::Effects::DiplomacyBaseEffect::~DiplomacyBaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2434220: push   rbx
+    0x2434221: mov    rbx,rdi
+    0x2434224: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2434229: mov    rdi,rbx
+    0x243422c: pop    rbx
+    0x243422d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2433e90);
+}
+
+// XP2 pending 0x2434150
+const char * DiplomacySimpleEffect::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2434150: add    rdi,0x70
+    0x2434154: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    */
+    ::xp2::unimplemented(0x2434150);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x2368240
+const char * DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2368240: mov    eax,DWORD PTR [rdi+0x78]
+    0x2368243: add    eax,0xffffffff
+    0x2368246: cmp    eax,0x7
+    0x2368249: ja     2368259
+    0x236824b: cdqe
+    0x236824d: lea    rcx,[rip+0x170780c]        # 3a6fa60 <typeinfo for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x38>
+    0x2368254: mov    rax,QWORD PTR [rcx+rax*8]
+    0x2368258: ret
+    0x2368259: xor    eax,eax
+    0x236825b: ret
+    */
+    ::xp2::unimplemented(0x2368240);
+}
+
+// XP2 pending 0x2368260
+const char * DiplomacyThirdPartyEffects::GetTypeName() {
+    /* XP2 assembly
+    0x2368260: lea    rax,[rip+0xb32aa6]        # 2e9ad0d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x55dd>
+    0x2368267: ret
+    */
+    ::xp2::unimplemented(0x2368260);
+}
+
+// XP2 pending 0x2368270
+void DiplomacyThirdPartyEffects::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2368270: ret
+    */
+    ::xp2::unimplemented(0x2368270);
+}
+
+// XP2 pending 0x2369410
+void DiplomacyThirdPartyEffects::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x2369410: push   rbx
+    0x2369411: sub    rsp,0x10
+    0x2369415: mov    rax,QWORD PTR [rcx]
+    0x2369418: mov    QWORD PTR [rsp],rax
+    0x236941c: mov    rax,QWORD PTR [rcx+0x8]
+    0x2369420: mov    QWORD PTR [rsp+0x8],rax
+    0x2369425: test   rax,rax
+    0x2369428: je     2369433
+    0x236942a: lock add QWORD PTR [rax+0x8],0x1
+    0x2369433: mov    rcx,rsp
+    0x2369436: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x236943b: mov    rdi,rsp
+    0x236943e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2369443: add    rsp,0x10
+    0x2369447: pop    rbx
+    0x2369448: ret
+    0x2369449: mov    rbx,rax
+    0x236944c: mov    rdi,rsp
+    0x236944f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2369454: mov    rdi,rbx
+    0x2369457: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x2369410);
+}
+
+// XP2 pending 0x2434240
+void DiplomacyThirdPartyEffects::Destruct() {
+    /* XP2 assembly
+    0x2434240: push   rbx
+    0x2434241: mov    rbx,rdi
+    0x2434244: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2434249: mov    rdi,rbx
+    0x243424c: pop    rbx
+    0x243424d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434240);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23dc460
+const char * DiplomacyThirdPartyWarmonger::GetTypeName() {
+    /* XP2 assembly
+    0x23dc460: lea    rax,[rip+0xac7fe2]        # 2ea4449 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xed19>
+    0x23dc467: ret
+    */
+    ::xp2::unimplemented(0x23dc460);
+}
+
+// XP2 pending 0x23dc470
+void DiplomacyThirdPartyWarmonger::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23dc470: ret
+    */
+    ::xp2::unimplemented(0x23dc470);
+}
+
+// XP2 pending 0x23dc6c0
+void DiplomacyThirdPartyWarmonger::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
+    /* XP2 assembly
+    0x23dc6c0: push   rbx
+    0x23dc6c1: sub    rsp,0x10
+    0x23dc6c5: mov    rax,QWORD PTR [rcx]
+    0x23dc6c8: mov    QWORD PTR [rsp],rax
+    0x23dc6cc: mov    rax,QWORD PTR [rcx+0x8]
+    0x23dc6d0: mov    QWORD PTR [rsp+0x8],rax
+    0x23dc6d5: test   rax,rax
+    0x23dc6d8: je     23dc6e3
+    0x23dc6da: lock add QWORD PTR [rax+0x8],0x1
+    0x23dc6e3: mov    rcx,rsp
+    0x23dc6e6: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x23dc6eb: mov    rdi,rsp
+    0x23dc6ee: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23dc6f3: add    rsp,0x10
+    0x23dc6f7: pop    rbx
+    0x23dc6f8: ret
+    0x23dc6f9: mov    rbx,rax
+    0x23dc6fc: mov    rdi,rsp
+    0x23dc6ff: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x23dc704: mov    rdi,rbx
+    0x23dc707: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x23dc6c0);
+}
+
+// XP2 pending 0x2438ab0
+void DiplomacyThirdPartyWarmonger::Destruct() {
+    /* XP2 assembly
+    0x2438ab0: push   rbx
+    0x2438ab1: mov    rbx,rdi
+    0x2438ab4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2438ab9: mov    rdi,rbx
+    0x2438abc: pop    rbx
+    0x2438abd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2438ab0);
+}
+
+// XP2 pending 0x2438ad0
+const char * DiplomacyThirdPartyWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2438ad0: lea    rax,[rip+0xa6d3cc]        # 2ea5ea3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x10773>
+    0x2438ad7: ret
+    */
+    ::xp2::unimplemented(0x2438ad0);
+}
+
+} // namespace c6::diplomacy
+
+namespace c6::diplomacy {
+
+// XP2 pending 0x23acfa0
+const char * DiplomacyTradeRelations::GetTypeName() {
+    /* XP2 assembly
+    0x23acfa0: lea    rax,[rip+0xaf2442]        # 2e9f3e9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9cb9>
+    0x23acfa7: ret
+    */
+    ::xp2::unimplemented(0x23acfa0);
+}
+
+// XP2 pending 0x23acfb0
+void DiplomacyTradeRelations::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23acfb0: ret
+    */
+    ::xp2::unimplemented(0x23acfb0);
+}
+
+// XP2 pending 0x2436bb0
+void DiplomacyTradeRelations::Destruct() {
+    /* XP2 assembly
+    0x2436bb0: push   rbx
+    0x2436bb1: mov    rbx,rdi
+    0x2436bb4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
+    0x2436bb9: mov    rdi,rbx
+    0x2436bbc: pop    rbx
+    0x2436bbd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2436bb0);
+}
+
+// XP2 pending 0x2436bd0
+const char * DiplomacyTradeRelations::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
+    /* XP2 assembly
+    0x2436bd0: lea    rax,[rip+0xa6f0a9]        # 2ea5c80 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x10550>
+    0x2436bd7: ret
+    */
+    ::xp2::unimplemented(0x2436bd0);
+}
+
+} // namespace c6::diplomacy

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/random_events/random_events.hpp"
 
 #include <functional>
@@ -41,6 +43,16 @@ struct Storm {
     bool active = true;
     [[nodiscard]] Id GetTurnEndPlot() const;
 
+public:
+    // XP2 declaration 0x2730510
+    GameCore::Game::Climate::Storm & Assign(const GameCore::Game::Climate::Storm & rhs);
+    // XP2 declaration 0x2730580
+    GameCore::Game::Climate::Storm & Assign(GameCore::Game::Climate::Storm && rhs);
+    // XP2 declaration 0x2734ab0
+    void Destruct();
+    // XP2 declaration 0x29750b0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct Drought {
@@ -73,6 +85,16 @@ struct Drought {
     [[nodiscard]] Id GetEndTurn() const { return end_turn; }
     [[nodiscard]] Id GetTurnEndPlot() const;
 
+public:
+    // XP2 declaration 0x2730720
+    GameCore::Game::Climate::Drought & Assign(const GameCore::Game::Climate::Drought & rhs);
+    // XP2 declaration 0x2730790
+    GameCore::Game::Climate::Drought & Assign(GameCore::Game::Climate::Drought && rhs);
+    // XP2 declaration 0x27334a0
+    void Destruct();
+    // XP2 declaration 0x2975140
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct OneOff {
@@ -96,6 +118,18 @@ struct OneOff {
     // Linux XP2 RVA 0x29740e0
     [[nodiscard]] const std::vector<Id>& GetPlots() const { return plots; }
 
+public:
+    // XP2 declaration 0x2730a40
+    GameCore::Game::Climate::OneOff & Assign(const GameCore::Game::Climate::OneOff & rhs);
+    // XP2 declaration 0x2731e90
+    void Destruct();
+    // XP2 declaration 0x2732430
+    GameCore::Game::Climate::OneOff & Assign(GameCore::Game::Climate::OneOff && rhs);
+    // XP2 declaration 0x2974680
+    const char * GetName() const;
+    // XP2 declaration 0x29751d0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct Wind {
@@ -236,6 +270,28 @@ struct Manager {
     void DoActiveOneOffs(Id turn, Random&);
     void ContinueEvents(Id turn, Random&);
 
+public:
+    // XP2 declaration 0x2967d70
+    // DWARF: ClimateData(FAutoArchive & kParentArchive);
+    static void Construct(::xp2::Type<"FAutoArchive"> & kParentArchive);
+    // XP2 declaration 0x2968d10
+    GameCore::FixedPoint GetCurrentAverageTemperature() const;
+    // XP2 declaration 0x2969be0
+    bool IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x296a5f0
+    bool IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x296a8a0
+    bool IsOneOffRevealed(const GameCore::OneOffID kID, GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x296a8f0
+    bool IsOneOffRevealed(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2c87e50
+    int GetCumulativeDeforestationPoints() const;
+    // XP2 declaration 0x2c87e60
+    GameCore::DeforestationTypes GetDeforestationType() const;
+    // XP2 declaration 0x2c87e70
+    int GetNextIceLossTurns() const;
+    // XP2 declaration 0x2c87e80
+    int GetNextSeaLevelRiseTurns() const;
 };
 
 // Tile predicates and visitors retained by the footprint search.
@@ -322,6 +378,31 @@ struct StormModel {
         return values.HasHexSufferedStorm(plot);
     }
 
+public:
+    // XP2 declaration 0x2730d00
+    static void Construct();
+    // XP2 declaration 0x2730db0
+    void Destruct();
+    // XP2 declaration 0x2c87c70
+    int GetNumStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
+    // XP2 declaration 0x2c87c90
+    int GetNumStorms() const;
+    // XP2 declaration 0x2c87ca0
+    int GetNumActiveStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
+    // XP2 declaration 0x2c87cb0
+    int GetNumActiveStorms() const;
+    // XP2 declaration 0x2c87cc0
+    GameCore::RandomEventTypes GetActiveStormTypeAtPlot(int iPlotIndex) const;
+    // XP2 declaration 0x2c87cd0
+    GameCore::StormID GetActiveStormIDAtPlot(int iPlotIndex) const;
+    // XP2 declaration 0x2c87cf0
+    GameCore::StormID GetNextActiveStorm(const GameCore::StormID kID) const;
+    // XP2 declaration 0x2c87d40
+    bool IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2cb7480
+    const GameCore::Game::Climate::Storm * GetActiveStormByIndex(int iStormIndex) const;
+    // XP2 declaration 0x2cb74e0
+    const GameCore::Game::Climate::Storm * GetStormByIndex(int iStormIndex) const;
 };
 
 struct DroughtModel {
@@ -347,6 +428,29 @@ struct DroughtModel {
     [[nodiscard]] bool IsDroughtRelatedImprovement(Int type, Int improvement,
                                                    const builder::World& rules) const;
 
+public:
+    // XP2 declaration 0x2730d10
+    static void Construct();
+    // XP2 declaration 0x2730da0
+    void Destruct();
+    // XP2 declaration 0x2c87d80
+    int GetNumDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
+    // XP2 declaration 0x2c87da0
+    int GetNumDroughts() const;
+    // XP2 declaration 0x2c87db0
+    int GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
+    // XP2 declaration 0x2c87dc0
+    int GetNumActiveDroughts() const;
+    // XP2 declaration 0x2c87dd0
+    unsigned int GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const;
+    // XP2 declaration 0x2cb7490
+    const GameCore::Game::Climate::Drought * GetActiveDroughtByIndex(int iDroughtIndex) const;
+    // XP2 declaration 0x2cb74a0
+    unsigned int GetDroughtPlots(const GameCore::Game::Climate::Drought & kDrought, GameCore::Game::Climate::PlotIndexVector & kPlots) const;
+    // XP2 declaration 0x2cb74b0
+    const GameCore::Game::Climate::Drought * GetActiveDroughtAtPlot(int iPlotIndex) const;
+    // XP2 declaration 0x2cb74c0
+    GameCore::DroughtID GetActiveDroughtIDAtPlot(int iPlotIndex) const;
 };
 
 } // namespace c6::climate

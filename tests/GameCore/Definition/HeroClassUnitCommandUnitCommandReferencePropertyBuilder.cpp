@@ -1,0 +1,4 @@
+#include "GameCore/Definition/HeroClassUnitCommandUnitCommandReferencePropertyBuilder.hpp"
+
+// XP2 test 0x2296be0 HeroClassUnitCommandUnitCommandReferencePropertyBuilder::GetPropertySql
+// XP2 test 0x2296c40 HeroClassUnitCommandUnitCommandReferencePropertyBuilder::AssignProperty

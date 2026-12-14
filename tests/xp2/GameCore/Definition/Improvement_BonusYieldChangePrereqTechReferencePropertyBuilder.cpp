@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2298ab0 Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2298ac0 Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder::AssignProperty

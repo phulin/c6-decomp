@@ -1432,3 +1432,36 @@ int main() {
     eruption_cities();
     volcano_sites();
 }
+
+// XP2 test 0x2d01810 Instance::Instance
+// XP2 test 0x2d01830 Instance::~Instance
+// XP2 test 0x2d01840 Instance::Initialize
+
+// XP2 test 0x2d45630 FeatureParam::FeatureParam
+// XP2 test 0x2cce670 CheckMultiTiled::operator=
+// XP2 test 0x2cce6d0 CheckMultiTiled::CheckMultiTiled
+// XP2 test 0x2d19c90 CheckMultiTiled::operator bool
+// XP2 test 0x2cce660 IgnoreExistingFeature::operator=
+// XP2 test 0x2cce6e0 IgnoreExistingFeature::IgnoreExistingFeature
+// XP2 test 0x2d19bb0 IgnoreExistingFeature::operator bool
+
+// XP2 test 0x2ccea80 Manager::ClearCoastalFlooding
+// XP2 test 0x2deda40 Manager::Get
+// XP2 test 0x2deda60 Manager::Get
+// XP2 test 0x2dedaa0 Manager::Edit
+// XP2 test 0x2dedac0 Manager::Edit
+// XP2 test 0x2dedae0 Manager::RegisterComponent
+// XP2 test 0x2dedb50 Manager::CreateComponent
+// XP2 test 0x2df0190 Manager::Read
+// XP2 test 0x2df02b0 Manager::Write
+// XP2 test 0x2df1450 Manager::FillCache
+// XP2 test 0x2df3290 Manager::~Manager
+// XP2 test 0x2df3300 Manager::~Manager
+
+// XP2 test 0x2d1e1d0 Container::Get
+// XP2 test 0x2d1e290 Container::RegisterComponent
+// XP2 test 0x2d1e300 Container::CreateComponent
+// XP2 test 0x2d1e3e0 Container::~Container
+// XP2 test 0x2d1e410 Container::~Container
+// XP2 test 0x2d1e9d0 Container::Read
+// XP2 test 0x2d1ea10 Container::Write

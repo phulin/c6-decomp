@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 
 #include "c6/builder/builder.hpp"
@@ -56,6 +58,44 @@ struct Route {
     [[nodiscard]] bool IsSupportsBridges() const;
     [[nodiscard]] Id GetBuildWithUnitChargeCost() const;
 
+public:
+    // XP2 declaration 0x2216840
+    void SetDescription(const char * description);
+    // XP2 declaration 0x2216860
+    void SetName(const char * name);
+    // XP2 declaration 0x2216880
+    void SetPrereqEra(const char * prereqEra);
+    // XP2 declaration 0x22168e0
+    void SetRouteType(const char * routeType);
+    // XP2 declaration 0x226d110
+    static void Construct();
+    // XP2 declaration 0x226d1b0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x226d1c0
+    void SetMovementCost(float movementCost);
+    // XP2 declaration 0x226d1d0
+    void SetIsPlacementRequiresOwnedTile(bool placementRequiresOwnedTile);
+    // XP2 declaration 0x226d1e0
+    void SetIsPlacementRequiresRoutePresent(bool placementRequiresRoutePresent);
+    // XP2 declaration 0x226d1f0
+    void SetPlacementValue(int32_t placementValue);
+    // XP2 declaration 0x226d200
+    void SetIsSupportsBridges(bool supportsBridges);
+    // XP2 declaration 0x227ffe0
+    // XP2 declaration 0x2280030
+    void Destruct();
+    // XP2 declaration 0x2300a70
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231e0a0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x23205f0
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2320610
+    void SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference);
+    // XP2 declaration 0x2320900
+    void SetValidBuildUnits(GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits);
+    // XP2 declaration 0x295bdd0
+    const char * GetName() const;
 };
 
 struct RouteXP2 {
@@ -67,6 +107,36 @@ struct RouteXP2 {
     // Linux XP2 RVA 0x2189e50
     [[nodiscard]] const GameCore::Definition::Technology* GetPrereqTechReference() const { return prerequisite_tech; }
 
+public:
+    // XP2 declaration 0x2189e60
+    uint32_t GetCollectionIndex() const;
+    // XP2 declaration 0x2216d00
+    void SetPrereqTech(const char * prereqTech);
+    // XP2 declaration 0x2216d60
+    void SetRouteType(const char * routeType);
+    // XP2 declaration 0x226d930
+    static void Construct();
+    // XP2 declaration 0x226d990
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x226d9a0
+    void SetIsBuildOnlyWithUnit(bool buildOnlyWithUnit);
+    // XP2 declaration 0x226d9b0
+    void SetBuildWithUnitChargeCost(int32_t buildWithUnitChargeCost);
+    // XP2 declaration 0x2280120
+    // XP2 declaration 0x2280150
+    void Destruct();
+    // XP2 declaration 0x23018a0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231e160
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231e190
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2320ad0
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2320af0
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x2320b20
+    void SetRouteReference(const GameCore::Definition::Route * routeReference);
 };
 
 struct RouteCost {
@@ -81,6 +151,30 @@ struct RouteCost {
 
     [[nodiscard]] Id GetBuildWithUnitCost() const;
 
+public:
+    // XP2 declaration 0x2216ae0
+    void SetResourceType(const char * resourceType);
+    // XP2 declaration 0x2216b00
+    void SetRouteType(const char * routeType);
+    // XP2 declaration 0x226d440
+    static void Construct();
+    // XP2 declaration 0x226d4a0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x226d4b0
+    void SetBuildWithUnitCost(int32_t buildWithUnitCost);
+    // XP2 declaration 0x2280080
+    // XP2 declaration 0x22800b0
+    void Destruct();
+    // XP2 declaration 0x2301280
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231e100
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
+    // XP2 declaration 0x23209b0
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x23209d0
+    void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
+    // XP2 declaration 0x2320a50
+    void SetRouteReference(const GameCore::Definition::Route * routeReference);
 };
 
 struct Routes {
@@ -126,6 +220,11 @@ struct Routes {
     void SetRouteType(PlotCoord, Id type, Id player);
     void SetRouteType(Id x, Id y, Id type, Id player);
 
+public:
+    // XP2 declaration 0x2bcd8d0
+    void SetRoutePillaged(int iX, int iY, bool bPillaged);
+    // XP2 declaration 0x2bce230
+    bool RestoreVisualState();
 };
 
 struct RouteParameters final : skip_turn::Parameters {
@@ -145,7 +244,14 @@ struct AdjacentParameters final : skip_turn::Parameters {
     explicit AdjacentParameters(const World&);
     bool Read(const unit_operations::Arguments&) override;
 
-};
+
+    public:
+        // XP2 declaration 0x2dc3c50
+        // DWARF: virtual AutoVariableString toString() const;
+        std::string toString() const;
+        // XP2 declaration 0x2dc5240
+        void Destruct();
+    };
 
 struct AdjacentPreview : Description {
     std::vector<Id> improvements{}, plots{};
@@ -163,6 +269,9 @@ struct PlantForest final : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2da6690
+    void Destruct();
 };
 
 namespace base {
@@ -188,6 +297,9 @@ struct RemoveImprovement final : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2dc7b40
+    void Destruct();
 };
 
 namespace base {
@@ -212,6 +324,9 @@ struct BuildRoute final : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2dc5da0
+    void Destruct();
 };
 
 struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
@@ -235,6 +350,9 @@ struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only, AdjacentPreview*) const;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2dc5260
+    void Destruct();
 };
 
 } // namespace c6::builder

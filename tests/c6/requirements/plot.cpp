@@ -783,3 +783,155 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x2434f90 AdjacentPlotRequirement::~AdjacentPlotRequirement
+// XP2 test 0x2539b20 AdjacentPlotRequirement::AdjacentPlotRequirement
+
+// XP2 test 0x2389e70 PlotAdjacentBuildingTypeMatches::GetTypeInfo
+// XP2 test 0x238a0d0 PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches
+// XP2 test 0x238a180 PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches
+
+// XP2 test 0x23c4770 PlotAdjacentDistrictTypeMatches::GetTypeInfo
+// XP2 test 0x23c4910 PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches
+// XP2 test 0x23c4990 PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches
+
+// XP2 test 0x238a280 PlotAdjacentFeatureTypeMatches::GetTypeInfo
+// XP2 test 0x238a440 PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches
+// XP2 test 0x238a4c0 PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches
+
+// XP2 test 0x238b5a0 PlotAdjacentImprovementTypeMatches::GetTypeInfo
+// XP2 test 0x238b830 PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches
+// XP2 test 0x238b900 PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches
+
+// XP2 test 0x238b990 PlotAdjacentResourceClassTypeMatches::GetTypeInfo
+// XP2 test 0x238bb40 PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches
+// XP2 test 0x238bbb0 PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches
+
+// XP2 test 0x238bc60 PlotAdjacentToCoast::GetTypeInfo
+// XP2 test 0x2435380 PlotAdjacentToCoast::~PlotAdjacentToCoast
+// XP2 test 0x253d4e0 PlotAdjacentToCoast::PlotAdjacentToCoast
+
+// XP2 test 0x238bcc0 PlotAdjacentToLake::GetTypeInfo
+// XP2 test 0x24353a0 PlotAdjacentToLake::~PlotAdjacentToLake
+// XP2 test 0x253dcd0 PlotAdjacentToLake::PlotAdjacentToLake
+
+// XP2 test 0x238bd20 PlotAdjacentToMountain::GetTypeInfo
+// XP2 test 0x24353c0 PlotAdjacentToMountain::~PlotAdjacentToMountain
+// XP2 test 0x253e4c0 PlotAdjacentToMountain::PlotAdjacentToMountain
+
+// XP2 test 0x238bd80 PlotAdjacentToNaturalWonder::GetTypeInfo
+// XP2 test 0x24353e0 PlotAdjacentToNaturalWonder::~PlotAdjacentToNaturalWonder
+// XP2 test 0x253ecb0 PlotAdjacentToNaturalWonder::PlotAdjacentToNaturalWonder
+
+// XP2 test 0x238c300 PlotAdjacentToRiver::GetTypeInfo
+// XP2 test 0x2435400 PlotAdjacentToRiver::~PlotAdjacentToRiver
+// XP2 test 0x253fcb0 PlotAdjacentToRiver::PlotAdjacentToRiver
+
+// XP2 test 0x238c360 PlotAdjacentToWonder::GetTypeInfo
+// XP2 test 0x238c540 PlotAdjacentToWonder::~PlotAdjacentToWonder
+// XP2 test 0x238c5f0 PlotAdjacentToWonder::~PlotAdjacentToWonder
+
+// XP2 test 0x238cbf0 PlotDistrictIsDefended::GetTypeInfo
+// XP2 test 0x2435420 PlotDistrictIsDefended::~PlotDistrictIsDefended
+// XP2 test 0x2541510 PlotDistrictIsDefended::PlotDistrictIsDefended
+
+// XP2 test 0x23c5ca0 PlotDistrictIsFunctioning::GetTypeInfo
+// XP2 test 0x23c5ed0 PlotDistrictIsFunctioning::~PlotDistrictIsFunctioning
+// XP2 test 0x23c5fa0 PlotDistrictIsFunctioning::~PlotDistrictIsFunctioning
+
+// XP2 test 0x23c60a0 PlotDistrictTagMatches::GetTypeInfo
+// XP2 test 0x23c6480 PlotDistrictTagMatches::~PlotDistrictTagMatches
+// XP2 test 0x23c6560 PlotDistrictTagMatches::~PlotDistrictTagMatches
+
+// XP2 test 0x23c6690 PlotDistrictTypeMatches::GetTypeInfo
+// XP2 test 0x23c6a60 PlotDistrictTypeMatches::~PlotDistrictTypeMatches
+// XP2 test 0x23c6b30 PlotDistrictTypeMatches::~PlotDistrictTypeMatches
+
+// XP2 test 0x238cc60 PlotFeatureTagMatches::GetTypeInfo
+// XP2 test 0x238ce70 PlotFeatureTagMatches::~PlotFeatureTagMatches
+// XP2 test 0x238cf00 PlotFeatureTagMatches::~PlotFeatureTagMatches
+
+// XP2 test 0x238cfa0 PlotFeatureTypeMatches::GetTypeInfo
+// XP2 test 0x238d190 PlotFeatureTypeMatches::~PlotFeatureTypeMatches
+// XP2 test 0x238d210 PlotFeatureTypeMatches::~PlotFeatureTypeMatches
+
+// XP2 test 0x23c6c50 PlotHasAnyDistrict::GetTypeInfo
+// XP2 test 0x23c6f10 PlotHasAnyDistrict::~PlotHasAnyDistrict
+// XP2 test 0x23c6fe0 PlotHasAnyDistrict::~PlotHasAnyDistrict
+
+// XP2 test 0x23c7100 PlotHasAnyFeature::GetTypeInfo
+// XP2 test 0x23c7410 PlotHasAnyFeature::~PlotHasAnyFeature
+// XP2 test 0x23c7490 PlotHasAnyFeature::~PlotHasAnyFeature
+
+// XP2 test 0x238d280 PlotHasAnyImprovement::GetTypeInfo
+// XP2 test 0x238d4e0 PlotHasAnyImprovement::~PlotHasAnyImprovement
+// XP2 test 0x238d5b0 PlotHasAnyImprovement::~PlotHasAnyImprovement
+
+// XP2 test 0x23c7540 PlotHasAnyResource::GetTypeInfo
+// XP2 test 0x23c7970 PlotHasAnyResource::~PlotHasAnyResource
+// XP2 test 0x23c7a20 PlotHasAnyResource::~PlotHasAnyResource
+
+// XP2 test 0x2641530 PlotImprovedResourceClassTypeMatches::GetTypeInfo
+// XP2 test 0x2641a90 PlotImprovedResourceClassTypeMatches::~PlotImprovedResourceClassTypeMatches
+// XP2 test 0x2641bc0 PlotImprovedResourceClassTypeMatches::~PlotImprovedResourceClassTypeMatches
+
+// XP2 test 0x238ddd0 PlotImprovementTypeMatches::GetTypeInfo
+// XP2 test 0x238e1c0 PlotImprovementTypeMatches::~PlotImprovementTypeMatches
+// XP2 test 0x238e2b0 PlotImprovementTypeMatches::~PlotImprovementTypeMatches
+
+// XP2 test 0x238e6c0 PlotIsCoast::GetTypeInfo
+// XP2 test 0x2435440 PlotIsCoast::~PlotIsCoast
+// XP2 test 0x2545b80 PlotIsCoast::PlotIsCoast
+
+// XP2 test 0x238e700 PlotIsCoastalLand::GetTypeInfo
+// XP2 test 0x2435460 PlotIsCoastalLand::~PlotIsCoastalLand
+// XP2 test 0x2546360 PlotIsCoastalLand::PlotIsCoastalLand
+
+// XP2 test 0x238e740 PlotIsFreshWater::GetTypeInfo
+// XP2 test 0x2435480 PlotIsFreshWater::~PlotIsFreshWater
+// XP2 test 0x2546b40 PlotIsFreshWater::PlotIsFreshWater
+
+// XP2 test 0x238e780 PlotIsHills::GetTypeInfo
+// XP2 test 0x24354a0 PlotIsHills::~PlotIsHills
+// XP2 test 0x2547320 PlotIsHills::PlotIsHills
+
+// XP2 test 0x23c7b60 PlotIsImpassable::GetTypeInfo
+// XP2 test 0x2437190 PlotIsImpassable::~PlotIsImpassable
+// XP2 test 0x25d88f0 PlotIsImpassable::PlotIsImpassable
+
+// XP2 test 0x238e7c0 PlotIsLake::GetTypeInfo
+// XP2 test 0x24354c0 PlotIsLake::~PlotIsLake
+// XP2 test 0x2547b00 PlotIsLake::PlotIsLake
+
+// XP2 test 0x23c7bb0 PlotIsMountain::GetTypeInfo
+// XP2 test 0x24371b0 PlotIsMountain::~PlotIsMountain
+// XP2 test 0x25d90d0 PlotIsMountain::PlotIsMountain
+
+// XP2 test 0x238e800 PlotIsOwnerCapitalContinent::GetTypeInfo
+// XP2 test 0x24354e0 PlotIsOwnerCapitalContinent::~PlotIsOwnerCapitalContinent
+// XP2 test 0x25482e0 PlotIsOwnerCapitalContinent::PlotIsOwnerCapitalContinent
+
+// XP2 test 0x238f250 PlotResourceClassTypeMatches::GetTypeInfo
+// XP2 test 0x238f520 PlotResourceClassTypeMatches::~PlotResourceClassTypeMatches
+// XP2 test 0x238f590 PlotResourceClassTypeMatches::~PlotResourceClassTypeMatches
+
+// XP2 test 0x238f690 PlotResourceTagMatches::GetTypeInfo
+// XP2 test 0x2435500 PlotResourceTagMatches::~PlotResourceTagMatches
+// XP2 test 0x2435530 PlotResourceTagMatches::~PlotResourceTagMatches
+// XP2 test 0x254a590 PlotResourceTagMatches::PlotResourceTagMatches
+
+// XP2 test 0x238f810 PlotResourceTypeMatches::GetTypeInfo
+// XP2 test 0x238f820 PlotResourceTypeMatches::~PlotResourceTypeMatches
+// XP2 test 0x238f890 PlotResourceTypeMatches::~PlotResourceTypeMatches
+
+// XP2 test 0x238fbf0 PlotResourceVisible::~PlotResourceVisible
+// XP2 test 0x238fc50 PlotResourceVisible::~PlotResourceVisible
+// XP2 test 0x238fc80 PlotResourceVisible::GetTypeInfo
+
+// XP2 test 0x238fe20 PlotTerrainClassMatches::GetTypeInfo
+// XP2 test 0x2435550 PlotTerrainClassMatches::~PlotTerrainClassMatches
+// XP2 test 0x254bdf0 PlotTerrainClassMatches::PlotTerrainClassMatches
+
+// XP2 test 0x238ffc0 PlotTerrainTypeMatches::GetTypeInfo
+// XP2 test 0x2435570 PlotTerrainTypeMatches::~PlotTerrainTypeMatches
+// XP2 test 0x254c600 PlotTerrainTypeMatches::PlotTerrainTypeMatches

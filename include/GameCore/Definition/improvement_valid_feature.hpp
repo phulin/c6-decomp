@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -31,5 +33,33 @@ public:
     // Linux XP2 RVA 0x2a3e4f0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
+public:
+    // XP2 declaration 0x22008d0
+    void SetFeatureType(const char * featureType);
+    // XP2 declaration 0x22008f0
+    void SetImprovementType(const char * improvementType);
+    // XP2 declaration 0x2200910
+    void SetPrereqCivic(const char * prereqCivic);
+    // XP2 declaration 0x2200970
+    void SetPrereqTech(const char * prereqTech);
+    // XP2 declaration 0x223cae0
+    static void Construct();
+    // XP2 declaration 0x223cb70
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x227d8c0
+    // XP2 declaration 0x227d900
+    void Destruct();
+    // XP2 declaration 0x2298dc0
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2298de0
+    void SetFeatureReference(const GameCore::Definition::Feature * featureReference);
+    // XP2 declaration 0x2298e10
+    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
+    // XP2 declaration 0x2298e40
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x22e02f0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231cb60
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

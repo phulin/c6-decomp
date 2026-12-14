@@ -15,3 +15,6 @@ int main() {
         slot->type != 2 || !slot->bytes.empty() || slot->AsInt() || values.size() != 1)
         throw std::runtime_error("forced default replaces the payload in place");
 }
+
+// XP2 test 0x28ec4c0 Utility::SetDefaultValue
+// XP2 test 0x28ec520 Utility::SetDefaultValue

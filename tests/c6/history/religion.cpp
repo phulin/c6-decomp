@@ -358,3 +358,6 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x29ed590 BeliefAddedToReligionMomentDispatcher::~BeliefAddedToReligionMomentDispatcher
+// XP2 test 0x29ef420 BeliefAddedToReligionMomentDispatcher::BeliefAddedToReligionMomentDispatcher

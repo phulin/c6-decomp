@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/capabilities/capabilities.hpp"
 
 #include <array>
@@ -45,6 +47,27 @@ struct UnitRules final : Component {
     Hash last_read_version = 0;
     void Initialize() override;
 
+public:
+    // XP2 declaration 0x2bf3fb0
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bf3fd0
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bf3fe0
+    static void Construct();
+    // XP2 declaration 0x2bf4010
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2bf4020
+    void Write(Serialization::OStream & stream);
+    using c6::components::Component::InitializePostLoad;
+    // XP2 declaration 0x2bf4040
+    void InitializePostLoad(::xp2::NativeCall);
+    using c6::components::Component::Uninitialize;
+    // XP2 declaration 0x2bf4050
+    void Uninitialize(::xp2::NativeCall);
+    // XP2 declaration 0x2bf56c0
+    void Destruct();
+    // XP2 declaration 0x2bf56e0
+    unsigned int GetID() const;
 };
 
 struct DistrictRules final : Component {
@@ -53,6 +76,24 @@ struct DistrictRules final : Component {
     void Initialize() override;
     void InitializePostLoad() override;
 
+public:
+    // XP2 declaration 0x2be2c20
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2be2c40
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2be2c50
+    static void Construct();
+    // XP2 declaration 0x2be2c80
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2be2c90
+    void Write(Serialization::OStream & stream);
+    using c6::components::Component::Uninitialize;
+    // XP2 declaration 0x2be2cc0
+    void Uninitialize(::xp2::NativeCall);
+    // XP2 declaration 0x2be2d50
+    void Destruct();
+    // XP2 declaration 0x2be2d70
+    unsigned int GetID() const;
 };
 
 struct ImprovementRules final : Component {
@@ -61,6 +102,24 @@ struct ImprovementRules final : Component {
     void Initialize() override;
     void InitializePostLoad() override;
 
+public:
+    // XP2 declaration 0x2bea8c0
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bea8e0
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bea8f0
+    static void Construct();
+    // XP2 declaration 0x2bea920
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2bea930
+    void Write(Serialization::OStream & stream);
+    using c6::components::Component::Uninitialize;
+    // XP2 declaration 0x2bea960
+    void Uninitialize(::xp2::NativeCall);
+    // XP2 declaration 0x2bec190
+    void Destruct();
+    // XP2 declaration 0x2bec1b0
+    unsigned int GetID() const;
 };
 
 struct YieldRules final : Component {
@@ -69,6 +128,26 @@ struct YieldRules final : Component {
     void Initialize() override;
     void InitializePostLoad() override;
 
+public:
+    // XP2 declaration 0x2bf5a00
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bf5a20
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bf5a30
+    static void Construct();
+    // XP2 declaration 0x2bf5a60
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2bf5a70
+    void Write(Serialization::OStream & stream);
+    using c6::components::Component::Uninitialize;
+    // XP2 declaration 0x2bf5aa0
+    void Uninitialize(::xp2::NativeCall);
+    // XP2 declaration 0x2bf6880
+    int GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield);
+    // XP2 declaration 0x2bf6ba0
+    void Destruct();
+    // XP2 declaration 0x2bf6bc0
+    unsigned int GetID() const;
 };
 
 struct EconomicRules final : Component {
@@ -78,6 +157,34 @@ struct EconomicRules final : Component {
     void InitializePostLoad() override;
     [[nodiscard]] Id GetGoldPerPlayerForEmergency(const eras::GameEras&, Id gold_per_member_per_era) const;
 
+public:
+    // XP2 declaration 0x2be2de0
+    bool IsKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2be2e00
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2be2e10
+    static void Construct();
+    // XP2 declaration 0x2be2e30
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2be2e40
+    void Write(Serialization::OStream & stream);
+    using c6::components::Component::Uninitialize;
+    // XP2 declaration 0x2be2e70
+    void Uninitialize(::xp2::NativeCall);
+    // XP2 declaration 0x2be36f0
+    bool IsPopulationDistrict(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2be3930
+    int AdjustForGameSpeedInverted(int iStandardSpeedValue);
+    // XP2 declaration 0x2be52f0
+    int GetFavorForEmergency();
+    // XP2 declaration 0x2be5300
+    int GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2be5350
+    int GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2be5c70
+    void Destruct();
+    // XP2 declaration 0x2be5c90
+    unsigned int GetID() const;
 };
 
 using Factory = std::function<std::unique_ptr<Component>()>;
@@ -140,6 +247,15 @@ struct RuleManager {
     void Initialize();
     void Uninitialize();
 
+public:
+    class Entry;
+    // XP2 declaration 0x2bec250
+    // XP2 declaration 0x2bec2a0
+    void Destruct();
+    // XP2 declaration 0x2bec650
+    static void Create();
+    // XP2 declaration 0x2bec830
+    static void Construct();
 };
 
 template<class Parent>
@@ -158,6 +274,9 @@ struct PlayerComponent : CorePlayerComponent {
     PlayerComponent();
     ~PlayerComponent() override;
 
+public:
+    // XP2 declaration 0x2a65390
+    void Destruct();
 };
 
 struct PlayerComponents {
@@ -178,6 +297,9 @@ struct PlayerComponents {
     void AddComponent(std::unique_ptr<Component>);
     void AddAIComponent(std::unique_ptr<Component>);
 
+public:
+    // XP2 declaration 0x2b1c630
+    void Destruct();
 };
 
 struct PlayerSlot;
@@ -264,6 +386,9 @@ struct XP2Map final : Map {
     explicit XP2Map(Game&);
     void RegisterComponents() override;
 
+public:
+    // XP2 declaration 0x2d7b7c0
+    void Destruct();
 };
 
 struct Context {
@@ -276,6 +401,21 @@ struct Context {
 struct XP2Context : Context {
     void RegisterComponents(Hash) override;
 
+public:
+    // XP2 declaration 0x2d769b0
+    static void Construct();
+    // XP2 declaration 0x2d769d0
+    GameCore::Game::Instance * CreateGame();
+    // XP2 declaration 0x2d76a50
+    GameCore::Cache::Context::Instance * CreateCacheContext();
+    // XP2 declaration 0x2d76ad0
+    ::Types::GUID GetDLLGUID() const;
+    // XP2 declaration 0x2d76ae0
+    const char * GetDLLVersion() const;
+    // XP2 declaration 0x2d76af0
+    void GetSerializationVersion(unsigned int * puiMajor, unsigned int * puiMinor, const char ** ppszExtended) const;
+    // XP2 declaration 0x2d76b50
+    void Destruct();
 };
 
 // Map registers factories before their instances exist. Only the live prefix is addressable.
@@ -378,6 +518,28 @@ struct XP2Game final : Game {
     std::unique_ptr<Map> CreateMap() override;
     void RegisterComponents() override;
 
+public:
+    // XP2 declaration 0x2d787c0
+    void Destruct();
+};
+
+} // namespace c6::components
+
+namespace c6::components {
+
+class RuleManager::Entry {
+public:
+    // XP2 declaration 0x2bec7e0
+    Entry();
+    // XP2 declaration 0x2bec810
+    ~Entry();
+    // XP2 declaration 0x2becb40
+    Entry(RuleManager::Entry &&);
+private:
+    GameCore::Rules::IInstance * m_pkRule;  // 0x0
+    unsigned int m_uiID;  // 0x8
+    String::BasicA m_szID;  // 0x10
+    GameCore::Rules::CreateRuleFunc m_kCreator;  // 0x20
 };
 
 } // namespace c6::components

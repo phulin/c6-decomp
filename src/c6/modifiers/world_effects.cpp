@@ -251,3 +251,369 @@ bool MapRemoveCliffsInDirection::Apply(const Object& object) {
 bool MapRemoveCliffsInDirection::Remove(const Object&) { return false; }
 
 } // namespace c6::modifiers
+
+namespace c6::modifiers {
+
+// XP2 pending 0x23ccbe0
+void AddSequesteredCarbon::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23ccbe0: ret
+    */
+    ::xp2::unimplemented(0x23ccbe0);
+}
+
+// XP2 pending 0x24372e0
+void AddSequesteredCarbon::Destruct() {
+    /* XP2 assembly
+    0x24372e0: push   rbx
+    0x24372e1: mov    rbx,rdi
+    0x24372e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24372e9: mov    rdi,rbx
+    0x24372ec: pop    rbx
+    0x24372ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24372e0);
+}
+
+// XP2 pending 0x25e23a0
+void AddSequesteredCarbon::Construct() {
+    /* XP2 assembly
+    0x25e23a0: push   rbx
+    0x25e23a1: mov    rbx,rdi
+    0x25e23a4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x25e23a9: mov    rax,QWORD PTR [rip+0x152b620]        # 3b0d9d0 <vtable for GameEffects::Effects::AddSequesteredCarbon+0xb5e38>
+    0x25e23b0: add    rax,0x10
+    0x25e23b4: mov    QWORD PTR [rbx],rax
+    0x25e23b7: pop    rbx
+    0x25e23b8: ret
+    */
+    ::xp2::unimplemented(0x25e23a0);
+}
+
+} // namespace c6::modifiers
+
+namespace c6::modifiers {
+
+// XP2 pending 0x2351db0
+void AdjustPlayerUnitDistrictPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2351db0: ret
+    */
+    ::xp2::unimplemented(0x2351db0);
+}
+
+// XP2 pending 0x24325b0
+void AdjustPlayerUnitDistrictPercent::Destruct() {
+    /* XP2 assembly
+    0x24325b0: push   rbx
+    0x24325b1: mov    rbx,rdi
+    0x24325b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24325b9: mov    rdi,rbx
+    0x24325bc: pop    rbx
+    0x24325bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x24325b0);
+}
+
+// XP2 pending 0x24a2220
+void AdjustPlayerUnitDistrictPercent::Construct() {
+    /* XP2 assembly
+    0x24a2220: push   rbx
+    0x24a2221: mov    rbx,rdi
+    0x24a2224: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24a2229: mov    rax,QWORD PTR [rip+0x1675190]        # 3b173c0 <vtable for GameEffects::Effects::AdjustPlayerUnitDistrictPercent+0xd70f8>
+    0x24a2230: add    rax,0x10
+    0x24a2234: mov    QWORD PTR [rbx],rax
+    0x24a2237: pop    rbx
+    0x24a2238: ret
+    */
+    ::xp2::unimplemented(0x24a2220);
+}
+
+} // namespace c6::modifiers
+
+namespace c6::modifiers {
+
+// XP2 pending 0x2369820
+void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2369820: ret
+    */
+    ::xp2::unimplemented(0x2369820);
+}
+
+// XP2 pending 0x2434300
+void ExploreEntireMap::Destruct() {
+    /* XP2 assembly
+    0x2434300: push   rbx
+    0x2434301: mov    rbx,rdi
+    0x2434304: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434309: mov    rdi,rbx
+    0x243430c: pop    rbx
+    0x243430d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434300);
+}
+
+// XP2 pending 0x24e1440
+void ExploreEntireMap::Construct() {
+    /* XP2 assembly
+    0x24e1440: push   rbx
+    0x24e1441: mov    rbx,rdi
+    0x24e1444: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24e1449: mov    rax,QWORD PTR [rip+0x162d6c0]        # 3b0eb10 <vtable for GameEffects::Effects::ExploreEntireMap+0xc7148>
+    0x24e1450: add    rax,0x10
+    0x24e1454: mov    QWORD PTR [rbx],rax
+    0x24e1457: pop    rbx
+    0x24e1458: ret
+    */
+    ::xp2::unimplemented(0x24e1440);
+}
+
+} // namespace c6::modifiers
+
+namespace c6::modifiers {
+
+// XP2 pending 0x2434320
+void GameEffect::Destruct() {
+    /* XP2 assembly
+    0x2434320: ud2
+    */
+    ::xp2::unimplemented(0x2434320);
+}
+
+// XP2 pending 0x248d020
+void GameEffect::Construct() {
+    /* XP2 assembly
+    0x248d020: push   rbx
+    0x248d021: mov    rbx,rdi
+    0x248d024: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
+    0x248d029: mov    rax,QWORD PTR [rip+0x168b758]        # 3b18788 <vtable for GameEffects::Effects::GameEffect+0xd0d20>
+    0x248d030: add    rax,0x10
+    0x248d034: mov    QWORD PTR [rbx],rax
+    0x248d037: pop    rbx
+    0x248d038: ret
+    */
+    ::xp2::unimplemented(0x248d020);
+}
+
+} // namespace c6::modifiers
+
+namespace c6::modifiers {
+
+// XP2 pending 0x236f950
+void MapRemoveCliffsInDirection::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x236f950: ret
+    */
+    ::xp2::unimplemented(0x236f950);
+}
+
+// XP2 pending 0x2434b40
+void MapRemoveCliffsInDirection::Destruct() {
+    /* XP2 assembly
+    0x2434b40: push   rbx
+    0x2434b41: mov    rbx,rdi
+    0x2434b44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434b49: mov    rdi,rbx
+    0x2434b4c: pop    rbx
+    0x2434b4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434b40);
+}
+
+// XP2 pending 0x24f4bb0
+void MapRemoveCliffsInDirection::Construct() {
+    /* XP2 assembly
+    0x24f4bb0: push   rbx
+    0x24f4bb1: mov    rbx,rdi
+    0x24f4bb4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
+    0x24f4bb9: mov    rax,QWORD PTR [rip+0x1613860]        # 3b08420 <vtable for GameEffects::Effects::MapRemoveCliffsInDirection+0xbe698>
+    0x24f4bc0: add    rax,0x10
+    0x24f4bc4: mov    QWORD PTR [rbx],rax
+    0x24f4bc7: pop    rbx
+    0x24f4bc8: ret
+    */
+    ::xp2::unimplemented(0x24f4bb0);
+}
+
+} // namespace c6::modifiers
+
+namespace c6::modifiers {
+
+// XP2 pending 0x2370350
+void PlayerAdjustYieldFromDelegations::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2370350: ret
+    */
+    ::xp2::unimplemented(0x2370350);
+}
+
+// XP2 pending 0x2434c40
+void PlayerAdjustYieldFromDelegations::Destruct() {
+    /* XP2 assembly
+    0x2434c40: push   rbx
+    0x2434c41: mov    rbx,rdi
+    0x2434c44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434c49: mov    rdi,rbx
+    0x2434c4c: pop    rbx
+    0x2434c4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434c40);
+}
+
+// XP2 pending 0x24f7690
+void PlayerAdjustYieldFromDelegations::Construct() {
+    /* XP2 assembly
+    0x24f7690: push   rbx
+    0x24f7691: mov    rbx,rdi
+    0x24f7694: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24f7699: mov    rax,QWORD PTR [rip+0x161c890]        # 3b13f30 <vtable for GameEffects::Effects::PlayerAdjustYieldFromDelegations+0xc9cb8>
+    0x24f76a0: add    rax,0x10
+    0x24f76a4: mov    QWORD PTR [rbx],rax
+    0x24f76a7: pop    rbx
+    0x24f76a8: ret
+    */
+    ::xp2::unimplemented(0x24f7690);
+}
+
+} // namespace c6::modifiers
+
+namespace c6::modifiers {
+
+// XP2 pending 0x2370470
+void PlayerAdjustYieldFromEmbassies::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2370470: ret
+    */
+    ::xp2::unimplemented(0x2370470);
+}
+
+// XP2 pending 0x2434c60
+void PlayerAdjustYieldFromEmbassies::Destruct() {
+    /* XP2 assembly
+    0x2434c60: push   rbx
+    0x2434c61: mov    rbx,rdi
+    0x2434c64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434c69: mov    rdi,rbx
+    0x2434c6c: pop    rbx
+    0x2434c6d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434c60);
+}
+
+// XP2 pending 0x24f7bf0
+void PlayerAdjustYieldFromEmbassies::Construct() {
+    /* XP2 assembly
+    0x24f7bf0: push   rbx
+    0x24f7bf1: mov    rbx,rdi
+    0x24f7bf4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24f7bf9: mov    rax,QWORD PTR [rip+0x161aa90]        # 3b12690 <vtable for GameEffects::Effects::PlayerAdjustYieldFromEmbassies+0xc8378>
+    0x24f7c00: add    rax,0x10
+    0x24f7c04: mov    QWORD PTR [rbx],rax
+    0x24f7c07: pop    rbx
+    0x24f7c08: ret
+    */
+    ::xp2::unimplemented(0x24f7bf0);
+}
+
+} // namespace c6::modifiers
+
+namespace c6::modifiers {
+
+// XP2 pending 0x2434d00
+void PlayerEffect::Destruct() {
+    /* XP2 assembly
+    0x2434d00: ud2
+    */
+    ::xp2::unimplemented(0x2434d00);
+}
+
+// XP2 pending 0x2468a90
+void PlayerEffect::Construct() {
+    /* XP2 assembly
+    0x2468a90: push   rbx
+    0x2468a91: mov    rbx,rdi
+    0x2468a94: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
+    0x2468a99: mov    rax,QWORD PTR [rip+0x16b4048]        # 3b1cae8 <vtable for GameEffects::Effects::PlayerEffect+0xd24b0>
+    0x2468aa0: add    rax,0x10
+    0x2468aa4: mov    QWORD PTR [rbx],rax
+    0x2468aa7: pop    rbx
+    0x2468aa8: ret
+    */
+    ::xp2::unimplemented(0x2468a90);
+}
+
+} // namespace c6::modifiers
+
+namespace c6::modifiers {
+
+// XP2 pending 0x2371a70
+void TriggerGameMechanic::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2371a70: push   rax
+    0x2371a71: lea    rsi,[rip+0xb29e5f]        # 2e9b8d7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x61a7>
+    0x2371a78: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x2371a7d: lea    rsi,[rip+0xc0dfd9]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
+    0x2371a84: mov    rdi,rax
+    0x2371a87: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x2371a8c: mov    rdi,rax
+    0x2371a8f: pop    rax
+    0x2371a90: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    */
+    ::xp2::unimplemented(0x2371a70);
+}
+
+// XP2 pending 0x2434de0
+// XP2 pending 0x2434e10
+void TriggerGameMechanic::Destruct() {
+    /* XP2 assembly
+    0x2434de0: push   rbx
+    0x2434de1: mov    rbx,rdi
+    0x2434de4: mov    rax,QWORD PTR [rip+0x16d75d5]        # 3b0c3c0 <vtable for GameEffects::Effects::TriggerGameMechanic+0xc19e8>
+    0x2434deb: add    rax,0x10
+    0x2434def: mov    QWORD PTR [rbx],rax
+    0x2434df2: lea    rdi,[rbx+0x8]
+    0x2434df6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2434dfb: mov    rdi,rbx
+    0x2434dfe: pop    rbx
+    0x2434dff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    */
+    /* XP2 assembly
+    0x2434e10: push   rbx
+    0x2434e11: mov    rbx,rdi
+    0x2434e14: call   1f910c0 <GameEffects::Effects::TriggerGameMechanic::~TriggerGameMechanic()@plt>
+    0x2434e19: mov    rdi,rbx
+    0x2434e1c: pop    rbx
+    0x2434e1d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2434de0);
+}
+
+// XP2 pending 0x24fb2f0
+void TriggerGameMechanic::Construct() {
+    /* XP2 assembly
+    0x24fb2f0: push   r14
+    0x24fb2f2: push   rbx
+    0x24fb2f3: push   rax
+    0x24fb2f4: mov    rbx,rdi
+    0x24fb2f7: call   1e18760 <GameEffects::Effects::GameEffect::GameEffect()@plt>
+    0x24fb2fc: mov    rax,QWORD PTR [rip+0x16110bd]        # 3b0c3c0 <vtable for GameEffects::Effects::TriggerGameMechanic+0xc19e8>
+    0x24fb303: add    rax,0x10
+    0x24fb307: mov    QWORD PTR [rbx],rax
+    0x24fb30a: lea    rdi,[rbx+0x8]
+    0x24fb30e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x24fb313: add    rsp,0x8
+    0x24fb317: pop    rbx
+    0x24fb318: pop    r14
+    0x24fb31a: ret
+    0x24fb31b: mov    r14,rax
+    0x24fb31e: mov    rdi,rbx
+    0x24fb321: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24fb326: mov    rdi,r14
+    0x24fb329: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x24fb2f0);
+}
+
+} // namespace c6::modifiers

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -28,5 +30,39 @@ public:
     // Linux XP2 RVA 0x2b2c400
     [[nodiscard]] std::int32_t GetQuantity() const { return m_Quantity; }
 
+public:
+    // XP2 declaration 0x21eb310
+    void SetDistrict(const char * district);
+    // XP2 declaration 0x21eb350
+    void SetEra(const char * era);
+    // XP2 declaration 0x21eb370
+    void SetMinDifficulty(const char * minDifficulty);
+    // XP2 declaration 0x21eb3d0
+    void SetUnit(const char * unit);
+    // XP2 declaration 0x2223150
+    static void Construct();
+    // XP2 declaration 0x22231e0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x22231f0
+    void SetDifficultyDelta(float difficultyDelta);
+    // XP2 declaration 0x2223200
+    void SetIsOnDistrictCreated(bool onDistrictCreated);
+    // XP2 declaration 0x2223210
+    void SetQuantity(int32_t quantity);
+    // XP2 declaration 0x2278c70
+    // XP2 declaration 0x2278cb0
+    void Destruct();
+    // XP2 declaration 0x2284140
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2284160
+    void SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference);
+    // XP2 declaration 0x22841f0
+    void SetEraReference(const GameCore::Definition::Era * eraReference);
+    // XP2 declaration 0x2284220
+    void SetUnitReference(const GameCore::Definition::Unit * unitReference);
+    // XP2 declaration 0x22af8a0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231af10
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

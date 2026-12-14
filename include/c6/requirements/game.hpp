@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/player.hpp"
 #include "c6/requirements/requirements_game_climate_change_level_at_least.hpp"
 #include "c6/requirements/requirements_game_turn_at_least.hpp"
@@ -52,6 +54,13 @@ struct CivilizationLevel final : GameRequirement {
 private:
     std::uint32_t owner_ = UINT32_MAX, opponent_ = UINT32_MAX;
 
+public:
+    // XP2 declaration 0x2377b50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435020
+    void Destruct();
+    // XP2 declaration 0x2506140
+    static void Construct();
 };
 
 struct MapHasFeature final : ConstRequirement {
@@ -61,6 +70,13 @@ struct MapHasFeature final : ConstRequirement {
 private:
     GameConditions& data_;
 
+public:
+    // XP2 declaration 0x237ad30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24350e0
+    void Destruct();
+    // XP2 declaration 0x2511de0
+    static void Construct();
 };
 
 struct PlayerHasCivilizationOrLeaderTrait final : GameRequirement {
@@ -71,6 +87,13 @@ struct PlayerHasCivilizationOrLeaderTrait final : GameRequirement {
 private:
     std::string trait_{};
 
+public:
+    // XP2 declaration 0x2380280
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2380320
+    void Destruct();
+    // XP2 declaration 0x25210d0
+    static void Construct();
 };
 
 struct GameEraAtLeastExpansion final : GameRequirement {
@@ -83,6 +106,12 @@ struct GameEraAtLeastExpansion final : GameRequirement {
 private:
     Int target_ = -1;
 
+public:
+    // XP2 declaration 0x23b4de0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b4f30
+    // XP2 declaration 0x23b4f90
+    void Destruct();
 };
 
 struct GameEraAtMostExpansion final : GameRequirement {
@@ -95,6 +124,12 @@ struct GameEraAtMostExpansion final : GameRequirement {
 private:
     Int target_ = -1;
 
+public:
+    // XP2 declaration 0x23b5060
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b51b0
+    // XP2 declaration 0x23b5210
+    void Destruct();
 };
 
 struct GameEraIs final : GameRequirement {
@@ -107,6 +142,12 @@ struct GameEraIs final : GameRequirement {
 private:
     Int target_ = -1;
 
+public:
+    // XP2 declaration 0x23b52e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b5430
+    // XP2 declaration 0x23b5490
+    void Destruct();
 };
 
 struct GameHasCivilizationOrLeaderTrait final : GameRequirement {
@@ -117,6 +158,15 @@ struct GameHasCivilizationOrLeaderTrait final : GameRequirement {
 private:
     std::string trait_{};
 
+public:
+    // XP2 declaration 0x23b5560
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23b5570
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x23b5610
+    void Destruct();
+    // XP2 declaration 0x25b3d50
+    static void Construct();
 };
 
 struct PlayerIsSameSex final : GameRequirement {
@@ -125,6 +175,13 @@ struct PlayerIsSameSex final : GameRequirement {
     bool OnInitialize(const Parameters&) override;
     State Test() override;
 
+public:
+    // XP2 declaration 0x23bfd10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437170
+    void Destruct();
+    // XP2 declaration 0x25cb650
+    static void Construct();
 };
 
 } // namespace c6::requirements

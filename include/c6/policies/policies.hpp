@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 
 namespace GameCore::Definition { class GameSpeed_Scaling; class GameSpeed_Turn; }
@@ -79,6 +81,44 @@ struct UnlockSpeed {
     [[nodiscard]] std::int32_t GetCivicUnlockMinCost() const;
     [[nodiscard]] std::int32_t GetCivicUnlockPerTurnDrop() const;
 
+public:
+    // XP2 declaration 0x21e3cd0
+    const char * GetGameSpeedType() const;
+    // XP2 declaration 0x21f9a50
+    void SetDescription(const char * description);
+    // XP2 declaration 0x21f9ab0
+    void SetGameSpeedType(const char * gameSpeedType);
+    // XP2 declaration 0x21f9af0
+    void SetName(const char * name);
+    // XP2 declaration 0x22350a0
+    static void Construct();
+    // XP2 declaration 0x2235130
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2235140
+    void SetCivicUnlockMaxCost(int32_t civicUnlockMaxCost);
+    // XP2 declaration 0x2235150
+    void SetCivicUnlockMinCost(int32_t civicUnlockMinCost);
+    // XP2 declaration 0x2235160
+    void SetCivicUnlockPerTurnDrop(int32_t civicUnlockPerTurnDrop);
+    // XP2 declaration 0x2235170
+    void SetCostMultiplier(int32_t costMultiplier);
+    // XP2 declaration 0x227c100
+    // XP2 declaration 0x227c150
+    void Destruct();
+    // XP2 declaration 0x2293a80
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2293d60
+    void SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection);
+    // XP2 declaration 0x22940e0
+    void SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection);
+    // XP2 declaration 0x22cddc0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231c0e0
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231c110
+    const char * GetTypeName() const;
+    // XP2 declaration 0x295bd70
+    const char * GetName() const;
 };
 
 struct UnlockRules {
@@ -238,6 +278,15 @@ struct AdjustGovernmentSlotType {
     bool Apply(const SlotTarget&) const;
     bool Remove(const SlotTarget&) const;
 
+public:
+    // XP2 declaration 0x234cea0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234ceb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2431dc0
+    void Destruct();
+    // XP2 declaration 0x248dae0
+    static void Construct();
 };
 
 struct ReplaceGovernmentSlotType {
@@ -246,6 +295,15 @@ struct ReplaceGovernmentSlotType {
     bool Apply(const SlotTarget&) const;
     bool Remove(const SlotTarget&) const;
 
+public:
+    // XP2 declaration 0x23aeda0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23aedb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2436e30
+    void Destruct();
+    // XP2 declaration 0x25a2a30
+    static void Construct();
 };
 
 struct AdjustGovernmentSlots {
@@ -256,6 +314,16 @@ struct AdjustGovernmentSlots {
     bool Apply(const SlotTarget&) const;
     bool Remove(const SlotTarget&) const;
 
+public:
+    // XP2 declaration 0x23d0a30
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d0a40
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437990
+    // XP2 declaration 0x24379c0
+    void Destruct();
+    // XP2 declaration 0x25f3b80
+    static void Construct();
 };
 
 struct PlayerPolicies {

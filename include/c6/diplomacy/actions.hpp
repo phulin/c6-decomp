@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/diplomacy/messages.hpp"
 
 namespace c6::civics { struct PlayerCulture; struct GameCulture; }
@@ -13,6 +15,15 @@ struct AddDiploActionOverride {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23a09f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a0a00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435750
+    void Destruct();
+    // XP2 declaration 0x2571c00
+    static void Construct();
 };
 
 struct AdjustBannedDiplomaticActions {
@@ -22,6 +33,15 @@ struct AdjustBannedDiplomaticActions {
     bool Apply(WarPlayer&) const;
     bool Remove(WarPlayer&) const;
 
+public:
+    // XP2 declaration 0x23cde30
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cde40
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24374b0
+    void Destruct();
+    // XP2 declaration 0x25e69b0
+    static void Construct();
 };
 
 struct AdjustBannedDiplomaticActionsSpecificCivilization {
@@ -30,6 +50,15 @@ struct AdjustBannedDiplomaticActionsSpecificCivilization {
     bool Apply(WarPlayer&) const;
     bool Remove(WarPlayer&) const;
 
+public:
+    // XP2 declaration 0x23cdf70
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cdf80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24374d0
+    void Destruct();
+    // XP2 declaration 0x25e6f10
+    static void Construct();
 };
 
 struct StateAction {

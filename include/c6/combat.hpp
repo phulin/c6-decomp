@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 
 #include <cstdint>
@@ -94,6 +96,10 @@ struct HealingModifiers {
     [[nodiscard]] std::int32_t GetExtraNeutralHeal() const;
     [[nodiscard]] std::int32_t GetExtraEnemyHeal() const;
 
+public:
+    // XP2 declaration 0x2c2ca00
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct HealthReligionModifiers {
@@ -109,6 +115,10 @@ struct HealthReligionModifiers {
     [[nodiscard]] std::int32_t GetExtraNeutralHealReligion() const;
     [[nodiscard]] std::int32_t GetExtraEnemyHealReligion() const;
 
+public:
+    // XP2 declaration 0x2c2ca60
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 // Supply the converted dynamic property if present.

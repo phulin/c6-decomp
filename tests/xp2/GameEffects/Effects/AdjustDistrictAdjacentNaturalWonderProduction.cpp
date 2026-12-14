@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustDistrictAdjacentNaturalWonderProduction.hpp"
-
-// XP2 test 0x23cfcc0 AdjustDistrictAdjacentNaturalWonderProduction::GetTypeName
-// XP2 test 0x23cfcd0 AdjustDistrictAdjacentNaturalWonderProduction::GetTypeInfo
-// XP2 test 0x2437850 AdjustDistrictAdjacentNaturalWonderProduction::~AdjustDistrictAdjacentNaturalWonderProduction
-// XP2 test 0x25f0560 AdjustDistrictAdjacentNaturalWonderProduction::AdjustDistrictAdjacentNaturalWonderProduction

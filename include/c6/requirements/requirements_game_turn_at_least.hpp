@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/requirements.hpp"
 
 namespace c6::requirements {
@@ -22,6 +24,15 @@ private:
     Unsubscribe m_OnGameTurnIncrementedEventHandle{};
     std::int32_t m_MinGameTurn{};
     bool m_AdjustForGameSpeed{};
+
+public:
+    // XP2 declaration 0x237a3d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237a3e0
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x237a680
+    // XP2 declaration 0x237a6e0
+    void Destruct();
 };
 
 } // namespace c6::requirements

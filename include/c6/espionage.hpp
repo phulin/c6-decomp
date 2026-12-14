@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/blocking.hpp"
 #include "c6/growth.hpp"
 #include "c6/movement/movement.hpp"
@@ -58,6 +60,17 @@ struct OffMapSpy {
           controller(controller), destination(destination), destination_owner(owner),
           promotions(std::move(promotions)), previous_id(previous) {}
     bool operator==(const OffMapSpy&) const = default;
+
+public:
+    // XP2 declaration 0x2af4b60
+    void Destruct();
+    // XP2 declaration 0x2af5340
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2af8990
+    GameCore::Player::OffMapSpy & Assign(GameCore::Player::OffMapSpy &&);
+    // XP2 declaration 0x2afe670
+    GameCore::Player::OffMapSpy & Assign(const GameCore::Player::OffMapSpy &);
 };
 
 struct PromotionUnitType {
@@ -119,6 +132,15 @@ struct GrantUnitTypeUnlimitedPromotionChoices {
     bool Apply(PlayerPromotions&) const;
     bool Remove(PlayerPromotions&) const;
 
+public:
+    // XP2 declaration 0x236e7b0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236e7c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24349f0
+    void Destruct();
+    // XP2 declaration 0x24f1a90
+    static void Construct();
 };
 
 struct PlayerUnitsGrantRandomBasePromotion {
@@ -127,6 +149,15 @@ struct PlayerUnitsGrantRandomBasePromotion {
     bool Apply(PlayerPromotions&, initialization::StartingGrants&, std::int32_t owner) const;
     bool Remove() const;
 
+public:
+    // XP2 declaration 0x2370e50
+    static const char * GetTypeName();
+    // XP2 declaration 0x2370e60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434d10
+    void Destruct();
+    // XP2 declaration 0x24f96c0
+    static void Construct();
 };
 
 // Share the unit's citizen name and promotion set. Bind the two flags to
@@ -169,6 +200,14 @@ struct UnitExperience {
     void SetVeteranName(std::int32_t name);
     void SetLevelAndExperience(std::int32_t new_level, std::int32_t experience);
 
+public:
+    // XP2 declaration 0x2c180e0
+    void Destruct();
+    // XP2 declaration 0x2c18dd0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2c3b410
+    GameCore::Unit::Experience & Assign(const GameCore::Unit::Experience &);
 };
 
 struct SpyUnit {
@@ -190,6 +229,10 @@ struct MissionHistoryRecord {
     MissionHistoryRecord();
     bool operator==(const MissionHistoryRecord&) const = default;
 
+public:
+    // XP2 declaration 0x2af5460
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct PlayerEspionage {
@@ -273,6 +316,9 @@ struct PlayerEspionage {
     [[nodiscard]] const TurnUnit* GetNextEscapingSpy(std::span<const SpyDecisionUnit> own) const;
     [[nodiscard]] const TurnUnit* GetNextPursuedSpy(std::span<const SpyDecisionUnit> majors) const;
 
+public:
+    // XP2 declaration 0x2af0df0
+    void Destruct();
 };
 
 } // namespace c6

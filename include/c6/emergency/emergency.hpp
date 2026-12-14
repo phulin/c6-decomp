@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/congress/congress.hpp"
 #include "c6/diplomacy/diplomacy.hpp"
 #include "c6/eras/eras.hpp"
@@ -47,6 +49,9 @@ struct EmergencySignal {
     Hash event;
     EmergencySignal(Int player, const Instance&, Hash event);
 
+public:
+    // XP2 declaration 0x293a520
+    static void Construct();
 };
 
 struct Modifier {
@@ -249,6 +254,19 @@ struct Manager {
     void ScoreFromBuilding(const ScoreSource&);
     void ScoreFromDistrict(const ScoreSource&);
 
+public:
+    // XP2 declaration 0x292a450
+    static GameCore::Emergency::Manager * CreateComponent();
+    // XP2 declaration 0x292a620
+    // XP2 declaration 0x292a680
+    void Destruct();
+    // XP2 declaration 0x292d0c0
+    const GameCore::Game::Instance * GetParent() const;
+    // XP2 declaration 0x2931400
+    void CheckNuclearStart(const GameCore::Player::Instance * pTarget, const GameCore::PlotCoord &, const GameCore::Definition::EmergencyAllianceReference & kEmergency);
+    // XP2 declaration 0x29319a0
+    // DWARF: void GetLowestLoyaltyCities(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & sortedCities, uint numCities, GameCore::PlayerTypes ePlayer) const;
+    void GetLowestLoyaltyCities(::xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & sortedCities, unsigned int numCities, GameCore::PlayerTypes ePlayer) const;
 };
 
 } // namespace c6::emergency

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/diplomacy/diplomacy.hpp"
 #include "c6/messages/messages.hpp"
 #include "c6/variant_keys.hpp"
@@ -92,6 +94,12 @@ struct Defeat : Statement {
     static void Register(StatementRegistry&);
     static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
 
+public:
+    // XP2 declaration 0x2919330
+    // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x29194c0
+    void Destruct();
 };
 
 struct Denounce : Statement {
@@ -105,6 +113,12 @@ struct Denounce : Statement {
     static void Register(StatementRegistry&);
     static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
 
+public:
+    // XP2 declaration 0x2919820
+    // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x29199c0
+    void Destruct();
 };
 
 struct Greeting : Statement {
@@ -122,6 +136,12 @@ struct Greeting : Statement {
     static void Register(StatementRegistry&);
     static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
 
+public:
+    // XP2 declaration 0x291a5c0
+    // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x291a6d0
+    void Destruct();
 };
 
 struct GenericResponse : Statement {
@@ -135,6 +155,12 @@ struct GenericResponse : Statement {
     static void Register(StatementRegistry&);
     static void Process(const Statement&, Session*);
 
+public:
+    // XP2 declaration 0x291c0a0
+    // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x291c1e0
+    void Destruct();
 };
 
 struct MeetingStatement : Statement {
@@ -147,6 +173,12 @@ struct MeetingStatement : Statement {
     static bool IsValid();
     static void Register(StatementRegistry&);
 
+public:
+    // XP2 declaration 0x291a180
+    // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x291a3a0
+    void Destruct();
 };
 
 struct Warning : Statement {
@@ -160,6 +192,12 @@ struct Warning : Statement {
     static void Register(StatementRegistry&);
     static void Process(const Statement&, const Session*, Manager&, const ProposalEffects&);
 
+public:
+    // XP2 declaration 0x291c7d0
+    // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x291cb10
+    void Destruct();
 };
 
 struct SetDenounced : Action {
@@ -169,6 +207,15 @@ struct SetDenounced : Action {
     static bool IsValid(const Action&, const ProposalEffects&);
     static void Process(const Action&, Manager&, const ProposalEffects&);
 
+public:
+    // XP2 declaration 0x290f010
+    // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
+    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    // XP2 declaration 0x290f040
+    // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
+    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    // XP2 declaration 0x290f390
+    void Destruct();
 };
 
 struct SetPromise : Action {
@@ -180,6 +227,9 @@ struct SetPromise : Action {
     static bool TestProcess(std::vector<Id>*);
     static void Process(const Action&, const Manager&, const ProposalEffects&);
 
+public:
+    // XP2 declaration 0x2910580
+    void Destruct();
 };
 
 struct StatementResult : Action {
@@ -189,6 +239,10 @@ struct StatementResult : Action {
     static bool IsValid();
     static bool TestProcess(std::vector<Id>*);
 
+public:
+    // XP2 declaration 0x29110c0
+    // XP2 declaration 0x29110f0
+    void Destruct();
 };
 
 struct PromiseRule {
@@ -206,6 +260,13 @@ struct DeclareFriend : ProposeAction {
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
 
+public:
+    // XP2 declaration 0x290f800
+    static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
+    // XP2 declaration 0x290fb30
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // XP2 declaration 0x290fc90
+    void Destruct();
 };
 
 struct Delegation : ProposeAction {
@@ -218,6 +279,13 @@ struct Delegation : ProposeAction {
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
 
+public:
+    // XP2 declaration 0x290eb00
+    static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
+    // XP2 declaration 0x290eea0
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // XP2 declaration 0x290efd0
+    void Destruct();
 };
 
 struct Embassy : ProposeAction {
@@ -230,6 +298,19 @@ struct Embassy : ProposeAction {
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
 
+public:
+    // XP2 declaration 0x290f3b0
+    static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
+    // XP2 declaration 0x290f3d0
+    // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
+    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    // XP2 declaration 0x290f400
+    // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
+    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    // XP2 declaration 0x290f6b0
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // XP2 declaration 0x290f7e0
+    void Destruct();
 };
 
 struct MakeAlliance : ProposeAction {
@@ -242,6 +323,19 @@ struct MakeAlliance : ProposeAction {
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
 
+public:
+    // XP2 declaration 0x290e900
+    static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
+    // XP2 declaration 0x290e920
+    // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
+    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    // XP2 declaration 0x290e950
+    // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
+    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    // XP2 declaration 0x290e9b0
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // XP2 declaration 0x290eae0
+    void Destruct();
 };
 
 struct OpenBorders : ProposeAction {
@@ -254,6 +348,19 @@ struct OpenBorders : ProposeAction {
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
 
+public:
+    // XP2 declaration 0x290fcb0
+    static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
+    // XP2 declaration 0x290fcd0
+    // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
+    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    // XP2 declaration 0x290fd00
+    // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
+    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    // XP2 declaration 0x2910000
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // XP2 declaration 0x2910130
+    void Destruct();
 };
 
 struct RenewAlliance : ProposeAction {
@@ -266,6 +373,19 @@ struct RenewAlliance : ProposeAction {
     static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
     static void Register(StatementRegistry&);
 
+public:
+    // XP2 declaration 0x290e450
+    static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
+    // XP2 declaration 0x290e470
+    // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
+    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    // XP2 declaration 0x290e4a0
+    // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
+    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    // XP2 declaration 0x290e770
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // XP2 declaration 0x290e8e0
+    void Destruct();
 };
 
 // The world holds the shared treaties, player treasuries, visibility and reports.
@@ -338,6 +458,12 @@ struct DiplomacyStatement {
     void SetFromBufferBody(std::istream&);
     void Execute(diplomacy::Manager&) const;
 
+public:
+    // XP2 declaration 0x2917d30
+    // XP2 declaration 0x2d23030
+    void Destruct();
+    // XP2 declaration 0x2d22fb0
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
 struct DiplomacyAction {
@@ -357,6 +483,12 @@ struct DiplomacyAction {
     void SetFromBufferBody(std::istream&);
     void Execute(diplomacy::Manager&, Processor&, TurnEffects&) const;
 
+public:
+    // XP2 declaration 0x29155b0
+    // XP2 declaration 0x2d224c0
+    void Destruct();
+    // XP2 declaration 0x2d22440
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
 struct DiplomacySession {
@@ -378,6 +510,12 @@ struct DiplomacySession {
     void SetFromBufferBody(std::istream&);
     void Execute(diplomacy::Manager&, Processor&, TurnEffects&) const;
 
+public:
+    // XP2 declaration 0x2917d60
+    // XP2 declaration 0x2d22cd0
+    void Destruct();
+    // XP2 declaration 0x2d22c30
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
 // Bind after Initialize. The queue and gameplay owners must outlive dispatch.

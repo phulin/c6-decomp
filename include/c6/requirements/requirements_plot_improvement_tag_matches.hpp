@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/requirements/plot.hpp"
 
 namespace c6::requirements {
@@ -16,6 +18,13 @@ public:
 private:
     PlotSubscriptions events_{};
     std::string m_Tag{};
+
+public:
+    // XP2 declaration 0x238d9f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x238dc30
+    // XP2 declaration 0x238dcc0
+    void Destruct();
 };
 
 } // namespace c6::requirements

@@ -1,4 +1,0 @@
-#include "xp2/GameCore/Definition/GovernorPromotionPrereqGovernorPromotionsPropertyBuilder.hpp"
-
-// XP2 test 0x22959c0 GovernorPromotionPrereqGovernorPromotionsPropertyBuilder::GetPropertySql
-// XP2 test 0x22959d0 GovernorPromotionPrereqGovernorPromotionsPropertyBuilder::AssignProperty

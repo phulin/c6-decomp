@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -163,5 +165,154 @@ public:
     // Linux XP2 RVA 0x21d5e20
     [[nodiscard]] std::int32_t GetYieldFromAppealPercent() const { return m_YieldFromAppealPercent; }
 
+public:
+    // XP2 declaration 0x21d5e30
+    const GameCore::Definition::Improvement_TourismReferenceCollection & GetTourismCollection() const;
+    // XP2 declaration 0x21ff060
+    void SetDescription(const char * description);
+    // XP2 declaration 0x21ff0d0
+    void SetDomain(const char * domain);
+    // XP2 declaration 0x21ff110
+    void SetIcon(const char * icon);
+    // XP2 declaration 0x21ff130
+    void SetImprovementOnRemove(const char * improvementOnRemove);
+    // XP2 declaration 0x21ff1b0
+    void SetImprovementType(const char * improvementType);
+    // XP2 declaration 0x21ff1f0
+    void SetName(const char * name);
+    // XP2 declaration 0x21ff210
+    void SetPlunderType(const char * plunderType);
+    // XP2 declaration 0x21ff250
+    void SetPrereqCivic(const char * prereqCivic);
+    // XP2 declaration 0x21ff2c0
+    void SetPrereqTech(const char * prereqTech);
+    // XP2 declaration 0x21ff330
+    void SetTraitType(const char * traitType);
+    // XP2 declaration 0x21ff3a0
+    void SetYieldFromAppeal(const char * yieldFromAppeal);
+    // XP2 declaration 0x223a0a0
+    static void Construct();
+    // XP2 declaration 0x223a2e0
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x223a2f0
+    void SetIsAdjacentSeaResource(bool adjacentSeaResource);
+    // XP2 declaration 0x223a310
+    void SetIsAdjacentToLand(bool adjacentToLand);
+    // XP2 declaration 0x223a330
+    void SetAirSlots(int32_t airSlots);
+    // XP2 declaration 0x223a340
+    void SetAppeal(int32_t appeal);
+    // XP2 declaration 0x223a350
+    void SetIsBarbarianCamp(bool barbarianCamp);
+    // XP2 declaration 0x223a370
+    void SetIsBuildable(bool buildable);
+    // XP2 declaration 0x223a390
+    void SetIsBuildInLine(bool buildInLine);
+    // XP2 declaration 0x223a3b0
+    void SetIsBuildOnFrontier(bool buildOnFrontier);
+    // XP2 declaration 0x223a3d0
+    void SetIsCanBuildOutsideTerritory(bool canBuildOutsideTerritory);
+    // XP2 declaration 0x223a3f0
+    void SetIsCapturable(bool capturable);
+    // XP2 declaration 0x223a410
+    void SetIsCoast(bool coast);
+    // XP2 declaration 0x223a430
+    void SetDefenseModifier(int32_t defenseModifier);
+    // XP2 declaration 0x223a440
+    void SetDispersalGold(int32_t dispersalGold);
+    // XP2 declaration 0x223a450
+    void SetIsEnforceTerrain(bool enforceTerrain);
+    // XP2 declaration 0x223a470
+    void SetIsGoody(bool goody);
+    // XP2 declaration 0x223a490
+    void SetIsGoodyNotify(bool goodyNotify);
+    // XP2 declaration 0x223a4b0
+    // DWARF: void SetGoodyRange(const GameCore::Optional<int> & goodyRange);
+    void SetGoodyRange(const ::xp2::Type<"GameCore::Optional<int>"> & goodyRange);
+    // XP2 declaration 0x223a4c0
+    void SetGrantFortification(int32_t grantFortification);
+    // XP2 declaration 0x223a4d0
+    void SetHousing(int32_t housing);
+    // XP2 declaration 0x223a4e0
+    // DWARF: void SetMinimumAppeal(const GameCore::Optional<int> & minimumAppeal);
+    void SetMinimumAppeal(const ::xp2::Type<"GameCore::Optional<int>"> & minimumAppeal);
+    // XP2 declaration 0x223a4f0
+    void SetMovementChange(int32_t movementChange);
+    // XP2 declaration 0x223a500
+    void SetIsNoAdjacentSpecialtyDistrict(bool noAdjacentSpecialtyDistrict);
+    // XP2 declaration 0x223a520
+    void SetIsOnePerCity(bool onePerCity);
+    // XP2 declaration 0x223a540
+    void SetIsOnlyOpenBorders(bool onlyOpenBorders);
+    // XP2 declaration 0x223a560
+    void SetPlunderAmount(int32_t plunderAmount);
+    // XP2 declaration 0x223a570
+    void SetReligiousUnitHealRate(int32_t religiousUnitHealRate);
+    // XP2 declaration 0x223a580
+    void SetIsRemovable(bool removable);
+    // XP2 declaration 0x223a5a0
+    void SetIsRemoveOnEntry(bool removeOnEntry);
+    // XP2 declaration 0x223a5c0
+    void SetIsRequiresAdjacentBonusOrLuxury(bool requiresAdjacentBonusOrLuxury);
+    // XP2 declaration 0x223a5e0
+    void SetIsRequiresAdjacentLuxury(bool requiresAdjacentLuxury);
+    // XP2 declaration 0x223a600
+    void SetRequiresRiver(int32_t requiresRiver);
+    // XP2 declaration 0x223a610
+    void SetIsSameAdjacentValid(bool sameAdjacentValid);
+    // XP2 declaration 0x223a630
+    // DWARF: void SetTilesPerGoody(const GameCore::Optional<int> & tilesPerGoody);
+    void SetTilesPerGoody(const ::xp2::Type<"GameCore::Optional<int>"> & tilesPerGoody);
+    // XP2 declaration 0x223a640
+    void SetTilesRequired(int32_t tilesRequired);
+    // XP2 declaration 0x223a650
+    void SetValidAdjacentTerrainAmount(int32_t validAdjacentTerrainAmount);
+    // XP2 declaration 0x223a660
+    void SetWeaponSlots(int32_t weaponSlots);
+    // XP2 declaration 0x223a670
+    void SetIsWorkable(bool workable);
+    // XP2 declaration 0x223a690
+    void SetYieldFromAppealPercent(int32_t yieldFromAppealPercent);
+    // XP2 declaration 0x227d350
+    // XP2 declaration 0x227d480
+    void Destruct();
+    // XP2 declaration 0x2282070
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2296f70
+    void SetAdjacencyYieldChanges(GameCore::Definition::Improvement_AdjacencyReferenceCollection && adjacencyYieldChanges);
+    // XP2 declaration 0x22972f0
+    void SetBonusYieldChanges(GameCore::Definition::Improvement_BonusYieldChangeReferenceCollection && bonusYieldChanges);
+    // XP2 declaration 0x2297670
+    void SetInvalidAdjacentFeature(GameCore::Definition::Improvement_InvalidAdjacentFeatureReferenceCollection && invalidAdjacentFeature);
+    // XP2 declaration 0x2297730
+    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
+    // XP2 declaration 0x2297760
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x2297790
+    void SetTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && tourismCollection);
+    // XP2 declaration 0x22977c0
+    void SetTraitReference(const GameCore::Definition::Trait * traitReference);
+    // XP2 declaration 0x2297ab0
+    void SetValidAdjacentResources(GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection && validAdjacentResources);
+    // XP2 declaration 0x2297e30
+    void SetValidAdjacentTerrains(GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection && validAdjacentTerrains);
+    // XP2 declaration 0x22981b0
+    void SetValidBuildUnits(GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection && validBuildUnits);
+    // XP2 declaration 0x2298270
+    void SetValidFeatures(GameCore::Definition::FeatureReferenceCollection && validFeatures);
+    // XP2 declaration 0x2298560
+    void SetValidResources(GameCore::Definition::Improvement_ValidResourceReferenceCollection && validResources);
+    // XP2 declaration 0x2298620
+    void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
+    // XP2 declaration 0x2298910
+    void SetYieldChanges(GameCore::Definition::Improvement_YieldChangeReferenceCollection && yieldChanges);
+    // XP2 declaration 0x22989d0
+    void SetYieldFromAppealReference(const GameCore::Definition::Yield * yieldFromAppealReference);
+    // XP2 declaration 0x22dd8a0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231ca30
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x281fc20
+    int32_t GetWeaponSlots() const;
 };
 }

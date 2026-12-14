@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/religion/religion.hpp"
 #include "c6/skip_turn/skip_turn.hpp"
 
@@ -85,6 +87,14 @@ private:
     std::vector<InitiationYieldPopulation> population{};
     void ChangeCharges(Id& charges, Id delta, ops::Effects&);
 
+public:
+    // XP2 declaration 0x2c43e30
+    static void Construct();
+    // XP2 declaration 0x2c43e60
+    void Destruct();
+    // XP2 declaration 0x2c43fb0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 // A city report uses the city component ID. Preserve the localization
@@ -134,6 +144,9 @@ protected:
     bool CheckTarget(const ops::Manager&, std::optional<PlotCoord>, bool visible_only) const;
     void ApplySpread(ops::Manager&, ops::StartData&, bool per_population) const;
 
+public:
+    // XP2 declaration 0x2dadae0
+    void Destruct();
 };
 
 struct RemoveHeresy : SpreadReligion {
@@ -146,6 +159,9 @@ struct RemoveHeresy : SpreadReligion {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>,
                   bool visible_only) const override;
 
+public:
+    // XP2 declaration 0x2da9ce0
+    void Destruct();
 };
 
 namespace xp2 {
@@ -157,6 +173,9 @@ struct SpreadReligion : religious_units::SpreadReligion {
     [[nodiscard]] static Id GetOperationType(const ops::Context&);
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2dc8cd0
+    void Destruct();
 };
 } // namespace xp2
 } // namespace c6::religious_units

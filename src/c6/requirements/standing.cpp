@@ -559,3 +559,959 @@ void PlayerWallThreshold::OnBuildingPillageChanged(const WorkerCityID* city, Int
 }
 
 } // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237c060
+void PlayerBuiltWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237c060: ret
+    */
+    ::xp2::unimplemented(0x237c060);
+}
+
+// XP2 pending 0x237c1a0
+// XP2 pending 0x237c200
+void PlayerBuiltWonder::Destruct() {
+    /* XP2 assembly
+    0x237c1a0: push   r15
+    0x237c1a2: push   r14
+    0x237c1a4: push   rbx
+    0x237c1a5: mov    rbx,rdi
+    0x237c1a8: mov    rax,QWORD PTR [rip+0x1795841]        # 3b119f0 <vtable for GameEffects::Requirements::PlayerBuiltWonder+0xe6080>
+    0x237c1af: add    rax,0x10
+    0x237c1b3: mov    QWORD PTR [rbx],rax
+    0x237c1b6: lea    r14,[rbx+0x90]
+    0x237c1bd: mov    rdi,r14
+    0x237c1c0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x237c1c5: mov    rdi,r14
+    0x237c1c8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237c1cd: mov    rdi,rbx
+    0x237c1d0: pop    rbx
+    0x237c1d1: pop    r14
+    0x237c1d3: pop    r15
+    0x237c1d5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x237c1da: mov    r15,rax
+    0x237c1dd: mov    rdi,r14
+    0x237c1e0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237c1e5: mov    rdi,rbx
+    0x237c1e8: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x237c1ed: mov    rdi,r15
+    0x237c1f0: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x237c200: push   rbx
+    0x237c201: mov    rbx,rdi
+    0x237c204: call   1e345b0 <GameEffects::Requirements::PlayerBuiltWonder::~PlayerBuiltWonder()@plt>
+    0x237c209: mov    rdi,rbx
+    0x237c20c: pop    rbx
+    0x237c20d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x237c1a0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23b8230
+void PlayerCanEverEarnGreatPersonClass::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23b8230: ret
+    */
+    ::xp2::unimplemented(0x23b8230);
+}
+
+// XP2 pending 0x23b8350
+// XP2 pending 0x23b83b0
+void PlayerCanEverEarnGreatPersonClass::Destruct() {
+    /* XP2 assembly
+    0x23b8350: push   r15
+    0x23b8352: push   r14
+    0x23b8354: push   rbx
+    0x23b8355: mov    rbx,rdi
+    0x23b8358: mov    rax,QWORD PTR [rip+0x174fe61]        # 3b081c0 <vtable for GameEffects::Requirements::PlayerCanEverEarnGreatPersonClass+0xd52f0>
+    0x23b835f: add    rax,0x10
+    0x23b8363: mov    QWORD PTR [rbx],rax
+    0x23b8366: lea    r14,[rbx+0x90]
+    0x23b836d: mov    rdi,r14
+    0x23b8370: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23b8375: mov    rdi,r14
+    0x23b8378: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b837d: mov    rdi,rbx
+    0x23b8380: pop    rbx
+    0x23b8381: pop    r14
+    0x23b8383: pop    r15
+    0x23b8385: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b838a: mov    r15,rax
+    0x23b838d: mov    rdi,r14
+    0x23b8390: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23b8395: mov    rdi,rbx
+    0x23b8398: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23b839d: mov    rdi,r15
+    0x23b83a0: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23b83b0: push   rbx
+    0x23b83b1: mov    rbx,rdi
+    0x23b83b4: call   1e7d210 <GameEffects::Requirements::PlayerCanEverEarnGreatPersonClass::~PlayerCanEverEarnGreatPersonClass()@plt>
+    0x23b83b9: mov    rdi,rbx
+    0x23b83bc: pop    rbx
+    0x23b83bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23b8350);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23f2760
+const char * PlayerDiploVPLead::GetTypeName() {
+    /* XP2 assembly
+    0x23f2760: lea    rax,[rip+0xab2cb7]        # 2ea541e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfcee>
+    0x23f2767: ret
+    */
+    ::xp2::unimplemented(0x23f2760);
+}
+
+// XP2 pending 0x23f2770
+void PlayerDiploVPLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23f2770: ret
+    */
+    ::xp2::unimplemented(0x23f2770);
+}
+
+// XP2 pending 0x23f2910
+// XP2 pending 0x23f2970
+void PlayerDiploVPLead::Destruct() {
+    /* XP2 assembly
+    0x23f2910: push   r15
+    0x23f2912: push   r14
+    0x23f2914: push   rbx
+    0x23f2915: mov    rbx,rdi
+    0x23f2918: mov    rax,QWORD PTR [rip+0x172e151]        # 3b20a70 <vtable for GameEffects::Requirements::PlayerDiploVPLead+0xe8c10>
+    0x23f291f: add    rax,0x10
+    0x23f2923: mov    QWORD PTR [rbx],rax
+    0x23f2926: lea    r14,[rbx+0x90]
+    0x23f292d: mov    rdi,r14
+    0x23f2930: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23f2935: mov    rdi,r14
+    0x23f2938: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23f293d: mov    rdi,rbx
+    0x23f2940: pop    rbx
+    0x23f2941: pop    r14
+    0x23f2943: pop    r15
+    0x23f2945: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23f294a: mov    r15,rax
+    0x23f294d: mov    rdi,r14
+    0x23f2950: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23f2955: mov    rdi,rbx
+    0x23f2958: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23f295d: mov    rdi,r15
+    0x23f2960: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23f2970: push   rbx
+    0x23f2971: mov    rbx,rdi
+    0x23f2974: call   1f85170 <GameEffects::Requirements::PlayerDiploVPLead::~PlayerDiploVPLead()@plt>
+    0x23f2979: mov    rdi,rbx
+    0x23f297c: pop    rbx
+    0x23f297d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23f2910);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237e750
+const char * PlayerExplorationLead::GetTypeName() {
+    /* XP2 assembly
+    0x237e750: lea    rax,[rip+0xb1dd16]        # 2e9c46d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6d3d>
+    0x237e757: ret
+    */
+    ::xp2::unimplemented(0x237e750);
+}
+
+// XP2 pending 0x237e760
+void PlayerExplorationLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237e760: ret
+    */
+    ::xp2::unimplemented(0x237e760);
+}
+
+// XP2 pending 0x237e900
+// XP2 pending 0x237e960
+void PlayerExplorationLead::Destruct() {
+    /* XP2 assembly
+    0x237e900: push   r15
+    0x237e902: push   r14
+    0x237e904: push   rbx
+    0x237e905: mov    rbx,rdi
+    0x237e908: mov    rax,QWORD PTR [rip+0x17a2ce9]        # 3b215f8 <vtable for GameEffects::Requirements::PlayerExplorationLead+0xf5538>
+    0x237e90f: add    rax,0x10
+    0x237e913: mov    QWORD PTR [rbx],rax
+    0x237e916: lea    r14,[rbx+0x90]
+    0x237e91d: mov    rdi,r14
+    0x237e920: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x237e925: mov    rdi,r14
+    0x237e928: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237e92d: mov    rdi,rbx
+    0x237e930: pop    rbx
+    0x237e931: pop    r14
+    0x237e933: pop    r15
+    0x237e935: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x237e93a: mov    r15,rax
+    0x237e93d: mov    rdi,r14
+    0x237e940: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237e945: mov    rdi,rbx
+    0x237e948: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x237e94d: mov    rdi,r15
+    0x237e950: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x237e960: push   rbx
+    0x237e961: mov    rbx,rdi
+    0x237e964: call   1f22e80 <GameEffects::Requirements::PlayerExplorationLead::~PlayerExplorationLead()@plt>
+    0x237e969: mov    rdi,rbx
+    0x237e96c: pop    rbx
+    0x237e96d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x237e900);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23f2af0
+const char * PlayerFavorLead::GetTypeName() {
+    /* XP2 assembly
+    0x23f2af0: lea    rax,[rip+0xab2948]        # 2ea543f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfd0f>
+    0x23f2af7: ret
+    */
+    ::xp2::unimplemented(0x23f2af0);
+}
+
+// XP2 pending 0x23f2b00
+void PlayerFavorLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23f2b00: ret
+    */
+    ::xp2::unimplemented(0x23f2b00);
+}
+
+// XP2 pending 0x23f2ca0
+// XP2 pending 0x23f2d00
+void PlayerFavorLead::Destruct() {
+    /* XP2 assembly
+    0x23f2ca0: push   r15
+    0x23f2ca2: push   r14
+    0x23f2ca4: push   rbx
+    0x23f2ca5: mov    rbx,rdi
+    0x23f2ca8: mov    rax,QWORD PTR [rip+0x172b611]        # 3b1e2c0 <vtable for GameEffects::Requirements::PlayerFavorLead+0xe6390>
+    0x23f2caf: add    rax,0x10
+    0x23f2cb3: mov    QWORD PTR [rbx],rax
+    0x23f2cb6: lea    r14,[rbx+0x90]
+    0x23f2cbd: mov    rdi,r14
+    0x23f2cc0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23f2cc5: mov    rdi,r14
+    0x23f2cc8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23f2ccd: mov    rdi,rbx
+    0x23f2cd0: pop    rbx
+    0x23f2cd1: pop    r14
+    0x23f2cd3: pop    r15
+    0x23f2cd5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23f2cda: mov    r15,rax
+    0x23f2cdd: mov    rdi,r14
+    0x23f2ce0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23f2ce5: mov    rdi,rbx
+    0x23f2ce8: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23f2ced: mov    rdi,r15
+    0x23f2cf0: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23f2d00: push   rbx
+    0x23f2d01: mov    rbx,rdi
+    0x23f2d04: call   1eb7f60 <GameEffects::Requirements::PlayerFavorLead::~PlayerFavorLead()@plt>
+    0x23f2d09: mov    rdi,rbx
+    0x23f2d0c: pop    rbx
+    0x23f2d0d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23f2ca0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23bb0b0
+void PlayerGotGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23bb0b0: ret
+    */
+    ::xp2::unimplemented(0x23bb0b0);
+}
+
+// XP2 pending 0x23bb240
+// XP2 pending 0x23bb2a0
+void PlayerGotGreatPerson::Destruct() {
+    /* XP2 assembly
+    0x23bb240: push   r15
+    0x23bb242: push   r14
+    0x23bb244: push   rbx
+    0x23bb245: mov    rbx,rdi
+    0x23bb248: mov    rax,QWORD PTR [rip+0x174de89]        # 3b090d8 <vtable for GameEffects::Requirements::PlayerGotGreatPerson+0xd5b88>
+    0x23bb24f: add    rax,0x10
+    0x23bb253: mov    QWORD PTR [rbx],rax
+    0x23bb256: lea    r14,[rbx+0x90]
+    0x23bb25d: mov    rdi,r14
+    0x23bb260: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23bb265: mov    rdi,r14
+    0x23bb268: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb26d: mov    rdi,rbx
+    0x23bb270: pop    rbx
+    0x23bb271: pop    r14
+    0x23bb273: pop    r15
+    0x23bb275: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23bb27a: mov    r15,rax
+    0x23bb27d: mov    rdi,r14
+    0x23bb280: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb285: mov    rdi,rbx
+    0x23bb288: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23bb28d: mov    rdi,r15
+    0x23bb290: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23bb2a0: push   rbx
+    0x23bb2a1: mov    rbx,rdi
+    0x23bb2a4: call   1ec6020 <GameEffects::Requirements::PlayerGotGreatPerson::~PlayerGotGreatPerson()@plt>
+    0x23bb2a9: mov    rdi,rbx
+    0x23bb2ac: pop    rbx
+    0x23bb2ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23bb240);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23bb420
+const char * PlayerHappinessLead::GetTypeName() {
+    /* XP2 assembly
+    0x23bb420: lea    rax,[rip+0xae4d05]        # 2ea012c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa9fc>
+    0x23bb427: ret
+    */
+    ::xp2::unimplemented(0x23bb420);
+}
+
+// XP2 pending 0x23bb430
+void PlayerHappinessLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23bb430: ret
+    */
+    ::xp2::unimplemented(0x23bb430);
+}
+
+// XP2 pending 0x23bb7f0
+// XP2 pending 0x23bb8e0
+void PlayerHappinessLead::Destruct() {
+    /* XP2 assembly
+    0x23bb7f0: push   rbp
+    0x23bb7f1: push   r15
+    0x23bb7f3: push   r14
+    0x23bb7f5: push   r13
+    0x23bb7f7: push   r12
+    0x23bb7f9: push   rbx
+    0x23bb7fa: push   rax
+    0x23bb7fb: mov    rbx,rdi
+    0x23bb7fe: mov    rax,QWORD PTR [rip+0x1763603]        # 3b1ee08 <vtable for GameEffects::Requirements::PlayerHappinessLead+0xeb7e8>
+    0x23bb805: add    rax,0x10
+    0x23bb809: mov    QWORD PTR [rbx],rax
+    0x23bb80c: lea    r14,[rbx+0x90]
+    0x23bb813: mov    rdi,r14
+    0x23bb816: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23bb81b: lea    r15,[rbx+0xa0]
+    0x23bb822: mov    rdi,r15
+    0x23bb825: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23bb82a: lea    r12,[rbx+0xb0]
+    0x23bb831: mov    rdi,r12
+    0x23bb834: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23bb839: lea    r13,[rbx+0xc0]
+    0x23bb840: mov    rdi,r13
+    0x23bb843: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23bb848: lea    rbp,[rbx+0xd0]
+    0x23bb84f: mov    rdi,rbp
+    0x23bb852: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23bb857: mov    rdi,rbp
+    0x23bb85a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb85f: mov    rdi,r13
+    0x23bb862: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb867: mov    rdi,r12
+    0x23bb86a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb86f: mov    rdi,r15
+    0x23bb872: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb877: mov    rdi,r14
+    0x23bb87a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb87f: mov    rdi,rbx
+    0x23bb882: add    rsp,0x8
+    0x23bb886: pop    rbx
+    0x23bb887: pop    r12
+    0x23bb889: pop    r13
+    0x23bb88b: pop    r14
+    0x23bb88d: pop    r15
+    0x23bb88f: pop    rbp
+    0x23bb890: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23bb895: mov    rbp,rax
+    0x23bb898: lea    rdi,[rbx+0xd0]
+    0x23bb89f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb8a4: lea    rdi,[rbx+0xc0]
+    0x23bb8ab: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb8b0: lea    rdi,[rbx+0xb0]
+    0x23bb8b7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb8bc: lea    rdi,[rbx+0xa0]
+    0x23bb8c3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb8c8: mov    rdi,r14
+    0x23bb8cb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23bb8d0: mov    rdi,rbx
+    0x23bb8d3: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23bb8d8: mov    rdi,rbp
+    0x23bb8db: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23bb8e0: push   rbx
+    0x23bb8e1: mov    rbx,rdi
+    0x23bb8e4: call   1effc40 <GameEffects::Requirements::PlayerHappinessLead::~PlayerHappinessLead()@plt>
+    0x23bb8e9: mov    rdi,rbx
+    0x23bb8ec: pop    rbx
+    0x23bb8ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23bb7f0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x237f970
+void PlayerHasAtLeastNumMilitaryUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x237f970: ret
+    */
+    ::xp2::unimplemented(0x237f970);
+}
+
+// XP2 pending 0x237fb40
+// XP2 pending 0x237fbc0
+void PlayerHasAtLeastNumMilitaryUnits::Destruct() {
+    /* XP2 assembly
+    0x237fb40: push   r15
+    0x237fb42: push   r14
+    0x237fb44: push   rbx
+    0x237fb45: mov    r15,rdi
+    0x237fb48: mov    rax,QWORD PTR [rip+0x179be01]        # 3b1b950 <vtable for GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits+0xef480>
+    0x237fb4f: add    rax,0x10
+    0x237fb53: mov    QWORD PTR [r15],rax
+    0x237fb56: lea    r14,[r15+0x90]
+    0x237fb5d: mov    rdi,r14
+    0x237fb60: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x237fb65: lea    rbx,[r15+0xa0]
+    0x237fb6c: mov    rdi,rbx
+    0x237fb6f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x237fb74: mov    rdi,rbx
+    0x237fb77: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237fb7c: mov    rdi,r14
+    0x237fb7f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237fb84: mov    rdi,r15
+    0x237fb87: pop    rbx
+    0x237fb88: pop    r14
+    0x237fb8a: pop    r15
+    0x237fb8c: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x237fb91: mov    rbx,rax
+    0x237fb94: lea    rdi,[r15+0xa0]
+    0x237fb9b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237fba0: mov    rdi,r14
+    0x237fba3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x237fba8: mov    rdi,r15
+    0x237fbab: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x237fbb0: mov    rdi,rbx
+    0x237fbb3: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x237fbc0: push   rbx
+    0x237fbc1: mov    rbx,rdi
+    0x237fbc4: call   1f8ca00 <GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::~PlayerHasAtLeastNumMilitaryUnits()@plt>
+    0x237fbc9: mov    rdi,rbx
+    0x237fbcc: pop    rbx
+    0x237fbcd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x237fb40);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x2385970
+const char * PlayerIncomeLead::GetTypeName() {
+    /* XP2 assembly
+    0x2385970: lea    rax,[rip+0xb1706a]        # 2e9c9e1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x72b1>
+    0x2385977: ret
+    */
+    ::xp2::unimplemented(0x2385970);
+}
+
+// XP2 pending 0x2385980
+void PlayerIncomeLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2385980: ret
+    */
+    ::xp2::unimplemented(0x2385980);
+}
+
+// XP2 pending 0x2385b20
+// XP2 pending 0x2385b80
+void PlayerIncomeLead::Destruct() {
+    /* XP2 assembly
+    0x2385b20: push   r15
+    0x2385b22: push   r14
+    0x2385b24: push   rbx
+    0x2385b25: mov    rbx,rdi
+    0x2385b28: mov    rax,QWORD PTR [rip+0x1787f81]        # 3b0dab0 <vtable for GameEffects::Requirements::PlayerIncomeLead+0xe0810>
+    0x2385b2f: add    rax,0x10
+    0x2385b33: mov    QWORD PTR [rbx],rax
+    0x2385b36: lea    r14,[rbx+0x90]
+    0x2385b3d: mov    rdi,r14
+    0x2385b40: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2385b45: mov    rdi,r14
+    0x2385b48: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2385b4d: mov    rdi,rbx
+    0x2385b50: pop    rbx
+    0x2385b51: pop    r14
+    0x2385b53: pop    r15
+    0x2385b55: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x2385b5a: mov    r15,rax
+    0x2385b5d: mov    rdi,r14
+    0x2385b60: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2385b65: mov    rdi,rbx
+    0x2385b68: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x2385b6d: mov    rdi,r15
+    0x2385b70: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x2385b80: push   rbx
+    0x2385b81: mov    rbx,rdi
+    0x2385b84: call   1fb4cf0 <GameEffects::Requirements::PlayerIncomeLead::~PlayerIncomeLead()@plt>
+    0x2385b89: mov    rdi,rbx
+    0x2385b8c: pop    rbx
+    0x2385b8d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2385b20);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x2387ed0
+const char * PlayerMilitaryStrengthLead::GetTypeName() {
+    /* XP2 assembly
+    0x2387ed0: lea    rax,[rip+0xb14d50]        # 2e9cc27 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x74f7>
+    0x2387ed7: ret
+    */
+    ::xp2::unimplemented(0x2387ed0);
+}
+
+// XP2 pending 0x2387ee0
+void PlayerMilitaryStrengthLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2387ee0: ret
+    */
+    ::xp2::unimplemented(0x2387ee0);
+}
+
+// XP2 pending 0x23880e0
+// XP2 pending 0x2388140
+void PlayerMilitaryStrengthLead::Destruct() {
+    /* XP2 assembly
+    0x23880e0: push   r15
+    0x23880e2: push   r14
+    0x23880e4: push   rbx
+    0x23880e5: mov    rbx,rdi
+    0x23880e8: mov    rax,QWORD PTR [rip+0x1782219]        # 3b0a308 <vtable for GameEffects::Requirements::PlayerMilitaryStrengthLead+0xdc918>
+    0x23880ef: add    rax,0x10
+    0x23880f3: mov    QWORD PTR [rbx],rax
+    0x23880f6: lea    r14,[rbx+0x98]
+    0x23880fd: mov    rdi,r14
+    0x2388100: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2388105: mov    rdi,r14
+    0x2388108: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238810d: mov    rdi,rbx
+    0x2388110: pop    rbx
+    0x2388111: pop    r14
+    0x2388113: pop    r15
+    0x2388115: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x238811a: mov    r15,rax
+    0x238811d: mov    rdi,r14
+    0x2388120: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2388125: mov    rdi,rbx
+    0x2388128: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x238812d: mov    rdi,r15
+    0x2388130: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x2388140: push   rbx
+    0x2388141: mov    rbx,rdi
+    0x2388144: call   1f26fa0 <GameEffects::Requirements::PlayerMilitaryStrengthLead::~PlayerMilitaryStrengthLead()@plt>
+    0x2388149: mov    rdi,rbx
+    0x238814c: pop    rbx
+    0x238814d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23880e0);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23c27d0
+const char * PlayerPillageLead::GetTypeName() {
+    /* XP2 assembly
+    0x23c27d0: lea    rax,[rip+0xadddf5]        # 2ea05cc <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xae9c>
+    0x23c27d7: ret
+    */
+    ::xp2::unimplemented(0x23c27d0);
+}
+
+// XP2 pending 0x23c27e0
+void PlayerPillageLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c27e0: ret
+    */
+    ::xp2::unimplemented(0x23c27e0);
+}
+
+// XP2 pending 0x23c2980
+// XP2 pending 0x23c29e0
+void PlayerPillageLead::Destruct() {
+    /* XP2 assembly
+    0x23c2980: push   r15
+    0x23c2982: push   r14
+    0x23c2984: push   rbx
+    0x23c2985: mov    rbx,rdi
+    0x23c2988: mov    rax,QWORD PTR [rip+0x1748189]        # 3b0ab18 <vtable for GameEffects::Requirements::PlayerPillageLead+0xd5e38>
+    0x23c298f: add    rax,0x10
+    0x23c2993: mov    QWORD PTR [rbx],rax
+    0x23c2996: lea    r14,[rbx+0x90]
+    0x23c299d: mov    rdi,r14
+    0x23c29a0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c29a5: mov    rdi,r14
+    0x23c29a8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c29ad: mov    rdi,rbx
+    0x23c29b0: pop    rbx
+    0x23c29b1: pop    r14
+    0x23c29b3: pop    r15
+    0x23c29b5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23c29ba: mov    r15,rax
+    0x23c29bd: mov    rdi,r14
+    0x23c29c0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c29c5: mov    rdi,rbx
+    0x23c29c8: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23c29cd: mov    rdi,r15
+    0x23c29d0: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23c29e0: push   rbx
+    0x23c29e1: mov    rbx,rdi
+    0x23c29e4: call   1efa6c0 <GameEffects::Requirements::PlayerPillageLead::~PlayerPillageLead()@plt>
+    0x23c29e9: mov    rdi,rbx
+    0x23c29ec: pop    rbx
+    0x23c29ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23c2980);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23c2b20
+const char * PlayerPopulationLead::GetTypeName() {
+    /* XP2 assembly
+    0x23c2b20: lea    rax,[rip+0xaddac5]        # 2ea05ec <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaebc>
+    0x23c2b27: ret
+    */
+    ::xp2::unimplemented(0x23c2b20);
+}
+
+// XP2 pending 0x23c2b30
+void PlayerPopulationLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c2b30: ret
+    */
+    ::xp2::unimplemented(0x23c2b30);
+}
+
+// XP2 pending 0x23c2d60
+// XP2 pending 0x23c2de0
+void PlayerPopulationLead::Destruct() {
+    /* XP2 assembly
+    0x23c2d60: push   r15
+    0x23c2d62: push   r14
+    0x23c2d64: push   rbx
+    0x23c2d65: mov    r15,rdi
+    0x23c2d68: mov    rax,QWORD PTR [rip+0x174b359]        # 3b0e0c8 <vtable for GameEffects::Requirements::PlayerPopulationLead+0xd9318>
+    0x23c2d6f: add    rax,0x10
+    0x23c2d73: mov    QWORD PTR [r15],rax
+    0x23c2d76: lea    r14,[r15+0x90]
+    0x23c2d7d: mov    rdi,r14
+    0x23c2d80: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c2d85: lea    rbx,[r15+0xa0]
+    0x23c2d8c: mov    rdi,rbx
+    0x23c2d8f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c2d94: mov    rdi,rbx
+    0x23c2d97: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c2d9c: mov    rdi,r14
+    0x23c2d9f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c2da4: mov    rdi,r15
+    0x23c2da7: pop    rbx
+    0x23c2da8: pop    r14
+    0x23c2daa: pop    r15
+    0x23c2dac: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23c2db1: mov    rbx,rax
+    0x23c2db4: lea    rdi,[r15+0xa0]
+    0x23c2dbb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c2dc0: mov    rdi,r14
+    0x23c2dc3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c2dc8: mov    rdi,r15
+    0x23c2dcb: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23c2dd0: mov    rdi,rbx
+    0x23c2dd3: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23c2de0: push   rbx
+    0x23c2de1: mov    rbx,rdi
+    0x23c2de4: call   1e63160 <GameEffects::Requirements::PlayerPopulationLead::~PlayerPopulationLead()@plt>
+    0x23c2de9: mov    rdi,rbx
+    0x23c2dec: pop    rbx
+    0x23c2ded: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23c2d60);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23c34a0
+const char * PlayerTourismLead::GetTypeName() {
+    /* XP2 assembly
+    0x23c34a0: lea    rax,[rip+0xadd1a1]        # 2ea0648 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaf18>
+    0x23c34a7: ret
+    */
+    ::xp2::unimplemented(0x23c34a0);
+}
+
+// XP2 pending 0x23c34b0
+void PlayerTourismLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c34b0: ret
+    */
+    ::xp2::unimplemented(0x23c34b0);
+}
+
+// XP2 pending 0x23c3650
+// XP2 pending 0x23c36b0
+void PlayerTourismLead::Destruct() {
+    /* XP2 assembly
+    0x23c3650: push   r15
+    0x23c3652: push   r14
+    0x23c3654: push   rbx
+    0x23c3655: mov    rbx,rdi
+    0x23c3658: mov    rax,QWORD PTR [rip+0x175ca51]        # 3b200b0 <vtable for GameEffects::Requirements::PlayerTourismLead+0xeb160>
+    0x23c365f: add    rax,0x10
+    0x23c3663: mov    QWORD PTR [rbx],rax
+    0x23c3666: lea    r14,[rbx+0x90]
+    0x23c366d: mov    rdi,r14
+    0x23c3670: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c3675: mov    rdi,r14
+    0x23c3678: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c367d: mov    rdi,rbx
+    0x23c3680: pop    rbx
+    0x23c3681: pop    r14
+    0x23c3683: pop    r15
+    0x23c3685: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23c368a: mov    r15,rax
+    0x23c368d: mov    rdi,r14
+    0x23c3690: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c3695: mov    rdi,rbx
+    0x23c3698: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23c369d: mov    rdi,r15
+    0x23c36a0: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23c36b0: push   rbx
+    0x23c36b1: mov    rbx,rdi
+    0x23c36b4: call   1f119c0 <GameEffects::Requirements::PlayerTourismLead::~PlayerTourismLead()@plt>
+    0x23c36b9: mov    rdi,rbx
+    0x23c36bc: pop    rbx
+    0x23c36bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23c3650);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x23c3830
+void PlayerWallThreshold::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c3830: ret
+    */
+    ::xp2::unimplemented(0x23c3830);
+}
+
+// XP2 pending 0x23c4240
+// XP2 pending 0x23c4330
+void PlayerWallThreshold::Destruct() {
+    /* XP2 assembly
+    0x23c4240: push   rbp
+    0x23c4241: push   r15
+    0x23c4243: push   r14
+    0x23c4245: push   r13
+    0x23c4247: push   r12
+    0x23c4249: push   rbx
+    0x23c424a: push   rax
+    0x23c424b: mov    rbx,rdi
+    0x23c424e: mov    rax,QWORD PTR [rip+0x175ab73]        # 3b1edc8 <vtable for GameEffects::Requirements::PlayerWallThreshold+0xe9da8>
+    0x23c4255: add    rax,0x10
+    0x23c4259: mov    QWORD PTR [rbx],rax
+    0x23c425c: lea    r14,[rbx+0x90]
+    0x23c4263: mov    rdi,r14
+    0x23c4266: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c426b: lea    r15,[rbx+0xa0]
+    0x23c4272: mov    rdi,r15
+    0x23c4275: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c427a: lea    r12,[rbx+0xb0]
+    0x23c4281: mov    rdi,r12
+    0x23c4284: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c4289: lea    r13,[rbx+0xc0]
+    0x23c4290: mov    rdi,r13
+    0x23c4293: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c4298: lea    rbp,[rbx+0xd0]
+    0x23c429f: mov    rdi,rbp
+    0x23c42a2: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c42a7: mov    rdi,rbp
+    0x23c42aa: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c42af: mov    rdi,r13
+    0x23c42b2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c42b7: mov    rdi,r12
+    0x23c42ba: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c42bf: mov    rdi,r15
+    0x23c42c2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c42c7: mov    rdi,r14
+    0x23c42ca: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c42cf: mov    rdi,rbx
+    0x23c42d2: add    rsp,0x8
+    0x23c42d6: pop    rbx
+    0x23c42d7: pop    r12
+    0x23c42d9: pop    r13
+    0x23c42db: pop    r14
+    0x23c42dd: pop    r15
+    0x23c42df: pop    rbp
+    0x23c42e0: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23c42e5: mov    rbp,rax
+    0x23c42e8: lea    rdi,[rbx+0xd0]
+    0x23c42ef: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c42f4: lea    rdi,[rbx+0xc0]
+    0x23c42fb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c4300: lea    rdi,[rbx+0xb0]
+    0x23c4307: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c430c: lea    rdi,[rbx+0xa0]
+    0x23c4313: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c4318: mov    rdi,r14
+    0x23c431b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c4320: mov    rdi,rbx
+    0x23c4323: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x23c4328: mov    rdi,rbp
+    0x23c432b: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x23c4330: push   rbx
+    0x23c4331: mov    rbx,rdi
+    0x23c4334: call   1eba6c0 <GameEffects::Requirements::PlayerWallThreshold::~PlayerWallThreshold()@plt>
+    0x23c4339: mov    rdi,rbx
+    0x23c433c: pop    rbx
+    0x23c433d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x23c4240);
+}
+
+} // namespace c6::requirements
+
+namespace c6::requirements {
+
+// XP2 pending 0x2389a30
+const char * PlayerYieldLead::GetTypeName() {
+    /* XP2 assembly
+    0x2389a30: lea    rax,[rip+0xb1338c]        # 2e9cdc3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7693>
+    0x2389a37: ret
+    */
+    ::xp2::unimplemented(0x2389a30);
+}
+
+// XP2 pending 0x2389a40
+void PlayerYieldLead::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2389a40: ret
+    */
+    ::xp2::unimplemented(0x2389a40);
+}
+
+// XP2 pending 0x2389c10
+// XP2 pending 0x2389c70
+void PlayerYieldLead::Destruct() {
+    /* XP2 assembly
+    0x2389c10: push   r15
+    0x2389c12: push   r14
+    0x2389c14: push   rbx
+    0x2389c15: mov    rbx,rdi
+    0x2389c18: mov    rax,QWORD PTR [rip+0x1782db1]        # 3b0c9d0 <vtable for GameEffects::Requirements::PlayerYieldLead+0xdea30>
+    0x2389c1f: add    rax,0x10
+    0x2389c23: mov    QWORD PTR [rbx],rax
+    0x2389c26: lea    r14,[rbx+0x98]
+    0x2389c2d: mov    rdi,r14
+    0x2389c30: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2389c35: mov    rdi,r14
+    0x2389c38: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2389c3d: mov    rdi,rbx
+    0x2389c40: pop    rbx
+    0x2389c41: pop    r14
+    0x2389c43: pop    r15
+    0x2389c45: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x2389c4a: mov    r15,rax
+    0x2389c4d: mov    rdi,r14
+    0x2389c50: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2389c55: mov    rdi,rbx
+    0x2389c58: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x2389c5d: mov    rdi,r15
+    0x2389c60: call   1fcd1f0 <__clang_call_terminate>
+    */
+    /* XP2 assembly
+    0x2389c70: push   rbx
+    0x2389c71: mov    rbx,rdi
+    0x2389c74: call   1f94220 <GameEffects::Requirements::PlayerYieldLead::~PlayerYieldLead()@plt>
+    0x2389c79: mov    rdi,rbx
+    0x2389c7c: pop    rbx
+    0x2389c7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2389c10);
+}
+
+} // namespace c6::requirements

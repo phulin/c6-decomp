@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerAlliancePointsForCommonEnemyModifier.hpp"
-
-// XP2 test 0x23a5700 AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeName
-// XP2 test 0x23a5710 AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeInfo
-// XP2 test 0x2435f10 AdjustPlayerAlliancePointsForCommonEnemyModifier::~AdjustPlayerAlliancePointsForCommonEnemyModifier
-// XP2 test 0x2584a90 AdjustPlayerAlliancePointsForCommonEnemyModifier::AdjustPlayerAlliancePointsForCommonEnemyModifier

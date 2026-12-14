@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/blocking.hpp"
 
 namespace c6::reporting {
@@ -22,6 +24,47 @@ struct Value {
     Value(std::uint32_t key, const PlotCoord& plot) : key(key), value(plot) {}
     // Linux XP2 RVA 0x2d4b2b0
     [[nodiscard]] const Variant& GetValue() const { return value; }
+
+public:
+    // XP2 declaration 0x2d4b2a0
+    unsigned int GetKey() const;
+    // XP2 declaration 0x2d4c920
+    void Destruct();
+    // XP2 declaration 0x2d4c970
+    static void Construct(unsigned int key, bool bValue);
+    // XP2 declaration 0x2d4c9b0
+    static void Construct(unsigned int key, int32_t iValue);
+    // XP2 declaration 0x2d4c9f0
+    static void Construct(unsigned int key, uint32_t uiValue);
+    // XP2 declaration 0x2d4ca30
+    static void Construct(unsigned int key, float fValue);
+    // XP2 declaration 0x2d4ca80
+    static void Construct(unsigned int key, int64_t iValue);
+    // XP2 declaration 0x2d4cac0
+    static void Construct(unsigned int key, uint64_t uiValue);
+    // XP2 declaration 0x2d4cb00
+    static void Construct(unsigned int key, const char * pszString);
+    // XP2 declaration 0x2d4cb40
+    // DWARF: Value(uint key, const char16 * pszString);
+    static void Construct(unsigned int key, const ::xp2::Type<"char16"> * pszString);
+    // XP2 declaration 0x2d4cb90
+    static void Construct(unsigned int key, const bool * pbValue, unsigned int uiElementCount);
+    // XP2 declaration 0x2d4cbe0
+    static void Construct(unsigned int key, const int32_t * piValue, unsigned int uiElementCount);
+    // XP2 declaration 0x2d4cc30
+    static void Construct(unsigned int key, const uint32_t * puiValue, unsigned int uiElementCount);
+    // XP2 declaration 0x2d4cc80
+    static void Construct(unsigned int key, const int64_t * piValue, unsigned int uiElementCount);
+    // XP2 declaration 0x2d4ccd0
+    static void Construct(unsigned int key, const uint64_t * puiValue, unsigned int uiElementCount);
+    // XP2 declaration 0x2d4cd20
+    static void Construct(unsigned int key, const float * pfValue, unsigned int uiElementCount);
+    // XP2 declaration 0x2d4ce30
+    // DWARF: Value(uint key, const Data::TypedVariant & kVariant);
+    static void Construct(unsigned int key, const ::xp2::Type<"Data::TypedVariant"> & kVariant);
+    // XP2 declaration 0x2d4ce80
+    // DWARF: Value(uint key, Data::TypedVariant * pkVariant);
+    static void Construct(unsigned int key, ::xp2::Type<"Data::TypedVariant"> * pkVariant);
 };
 
 struct Recipient {

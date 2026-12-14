@@ -1,0 +1,30 @@
+#pragma once
+
+#include "xp2/types.hpp"
+
+namespace GameCore::Player {
+
+class TourismLocation {
+public:
+    // XP2 declaration 0x2a81580
+    TourismLocation();
+    // XP2 declaration 0x2a815e0
+    ~TourismLocation();
+    // XP2 declaration 0x2a81b20
+    // DWARF: AutoVariableString toString() const;
+    xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2a8edc0
+    TourismLocation(GameCore::Player::TourismLocation &&);
+    // XP2 declaration 0x2a8f140
+    GameCore::Player::TourismLocation & operator=(GameCore::Player::TourismLocation &&);
+    // XP2 declaration 0x2a98c90
+    GameCore::Player::TourismLocation & operator=(const GameCore::Player::TourismLocation &);
+    // XP2 declaration 0x2a98fd0
+    TourismLocation(const GameCore::Player::TourismLocation &);
+private:
+    int m_iPlotIndex;  // 0x0
+    int m_iLifetimeTourism;  // 0x4
+    xp2::Type<"eastl::vector<GameCore::Player::TouristCount, eastl::allocator>"> m_aTouristCounts;  // 0x8
+};
+
+} // namespace GameCore::Player

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -11,5 +13,27 @@ public:
     // Linux XP2 RVA 0x2a3e460
     [[nodiscard]] const Terrain* GetTerrainReference() const { return m_TerrainReference; }
 
+public:
+    // XP2 declaration 0x2200660
+    void SetImprovementType(const char * improvementType);
+    // XP2 declaration 0x2200680
+    void SetTerrainType(const char * terrainType);
+    // XP2 declaration 0x223c6e0
+    static void Construct();
+    // XP2 declaration 0x223c740
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x227d820
+    // XP2 declaration 0x227d850
+    void Destruct();
+    // XP2 declaration 0x2297bf0
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x2298d00
+    void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
+    // XP2 declaration 0x2298d30
+    void SetTerrainReference(const GameCore::Definition::Terrain * terrainReference);
+    // XP2 declaration 0x22dfcf0
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231cb40
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/initialization/initialization.hpp"
 
 #include <span>
@@ -28,6 +30,11 @@ struct StartPositions {
     void SetStartPosition(Id plot, Leader);
     void SetStartPosition(Id plot, Civilization);
 
+public:
+    // XP2 declaration 0x2d134e0
+    static GameCore::Map::StartPosInfo None();
+    // XP2 declaration 0x2d14250
+    static void Construct();
 };
 
 struct MapDefinition {

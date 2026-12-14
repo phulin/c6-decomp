@@ -413,3 +413,47 @@ bool Manager::GetMoveToPath(NotificationTarget key, std::uint32_t destination, s
 }
 
 } // namespace c6::unit_lifetime
+
+namespace c6::unit_lifetime {
+
+// XP2 pending 0x26aee30
+// XP2 pending 0x26aee40
+void Manager::Destruct() {
+    /* XP2 assembly
+    0x26aee30: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
+    */
+    /* XP2 assembly
+    0x26aee40: push   rbx
+    0x26aee41: mov    rbx,rdi
+    0x26aee44: call   1f4c800 <GameCore::Unit::Manager::~Manager()@plt>
+    0x26aee49: mov    rdi,rbx
+    0x26aee4c: pop    rbx
+    0x26aee4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x26aee30);
+}
+
+} // namespace c6::unit_lifetime
+
+namespace c6::unit_lifetime {
+
+// XP2 pending 0x26b1700
+void MovementNode::Construct(GameCore::Unit::MovementNode &&) {
+    /* XP2 assembly
+    0x26b1700: push   r14
+    0x26b1702: push   rbx
+    0x26b1703: push   rax
+    0x26b1704: mov    rbx,rsi
+    0x26b1707: mov    r14,rdi
+    0x26b170a: call   1f4ccf0 <GameCore::Pathfinder::ResultNode::ResultNode(GameCore::Pathfinder::ResultNode&&)@plt>
+    0x26b170f: mov    eax,DWORD PTR [rbx+0x10]
+    0x26b1712: mov    DWORD PTR [r14+0x10],eax
+    0x26b1716: add    rsp,0x8
+    0x26b171a: pop    rbx
+    0x26b171b: pop    r14
+    0x26b171d: ret
+    */
+    ::xp2::unimplemented(0x26b1700);
+}
+
+} // namespace c6::unit_lifetime

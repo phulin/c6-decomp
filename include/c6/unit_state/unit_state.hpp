@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/initialization/starting_grants.hpp"
 
 namespace c6::unit_state {
@@ -15,6 +17,10 @@ struct AttackRangeModifiers {
     void Reset();
     void ChangeAttackRange(std::int32_t delta);
 
+public:
+    // XP2 declaration 0x2c2cbc0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 } // namespace c6::unit_state

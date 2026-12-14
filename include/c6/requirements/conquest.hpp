@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/modifiers/modifier_arguments.hpp"
 
@@ -32,6 +34,13 @@ private:
     Id threshold_q8_ = 0;
     Unsubscribe handle_;
 
+public:
+    // XP2 declaration 0x237cc60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x237cc70
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x237cf30
+    void Destruct();
 };
 
 class TeamConqueredXCityStates final : public SimpleRequirement {
@@ -51,6 +60,13 @@ private:
     std::array<Unsubscribe, 3> handles_{};
     void changed(Id, const found_city::Record*);
 
+public:
+    // XP2 declaration 0x2391a70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2391a80
+    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    // XP2 declaration 0x2391f20
+    void Destruct();
 };
 
 } // namespace c6::requirements

@@ -95,3 +95,273 @@ ObjectTypeId IUnitInterface::GetInterfaceTypeId() {
 }
 
 } // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fb80
+void IAllianceInterface::Construct() {
+    /* XP2 assembly
+    0x242fb80: mov    rax,QWORD PTR [rip+0x16e74b9]        # 3b17040 <vtable for GameEffects::IAllianceInterface+0xa6538>
+    0x242fb87: add    rax,0x10
+    0x242fb8b: mov    QWORD PTR [rdi],rax
+    0x242fb8e: ret
+    */
+    ::xp2::unimplemented(0x242fb80);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fbc0
+void IBeliefInterface::Construct() {
+    /* XP2 assembly
+    0x242fbc0: mov    rax,QWORD PTR [rip+0x16e0751]        # 3b10318 <vtable for GameEffects::IBeliefInterface+0x9f7f8>
+    0x242fbc7: add    rax,0x10
+    0x242fbcb: mov    QWORD PTR [rdi],rax
+    0x242fbce: ret
+    */
+    ::xp2::unimplemented(0x242fbc0);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fc20
+void ICityInterface::Construct() {
+    /* XP2 assembly
+    0x242fc20: mov    rax,QWORD PTR [rip+0x16f0309]        # 3b1ff30 <vtable for GameEffects::ICityInterface+0xaf3e0>
+    0x242fc27: add    rax,0x10
+    0x242fc2b: mov    QWORD PTR [rdi],rax
+    0x242fc2e: ret
+    */
+    ::xp2::unimplemented(0x242fc20);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x2424a70
+void ICombatResultsInterface::Construct() {
+    /* XP2 assembly
+    0x2424a70: mov    rax,QWORD PTR [rip+0x16f4789]        # 3b19200 <vtable for GameEffects::ICombatResultsInterface+0xa8848>
+    0x2424a77: add    rax,0x10
+    0x2424a7b: mov    QWORD PTR [rdi],rax
+    0x2424a7e: ret
+    */
+    ::xp2::unimplemented(0x2424a70);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fcb0
+void IDistrictInterface::Construct() {
+    /* XP2 assembly
+    0x242fcb0: mov    rax,QWORD PTR [rip+0x16da239]        # 3b09ef0 <vtable for GameEffects::IDistrictInterface+0x99330>
+    0x242fcb7: add    rax,0x10
+    0x242fcbb: mov    QWORD PTR [rdi],rax
+    0x242fcbe: ret
+    */
+    ::xp2::unimplemented(0x242fcb0);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fd10
+void IEmergencyInterface::Construct() {
+    /* XP2 assembly
+    0x242fd10: mov    rax,QWORD PTR [rip+0x16ef1a1]        # 3b1eeb8 <vtable for GameEffects::IEmergencyInterface+0xae2d0>
+    0x242fd17: add    rax,0x10
+    0x242fd1b: mov    QWORD PTR [rdi],rax
+    0x242fd1e: ret
+    */
+    ::xp2::unimplemented(0x242fd10);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x2424970
+void IGameInterface::Construct() {
+    /* XP2 assembly
+    0x2424970: mov    rax,QWORD PTR [rip+0x16f7229]        # 3b1bba0 <vtable for GameEffects::IGameInterface+0xab250>
+    0x2424977: add    rax,0x10
+    0x242497b: mov    QWORD PTR [rdi],rax
+    0x242497e: ret
+    */
+    ::xp2::unimplemented(0x2424970);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fd80
+void IGovernorInterface::Construct() {
+    /* XP2 assembly
+    0x242fd80: mov    rax,QWORD PTR [rip+0x16ebb41]        # 3b1b8c8 <vtable for GameEffects::IGovernorInterface+0xaacc8>
+    0x242fd87: add    rax,0x10
+    0x242fd8b: mov    QWORD PTR [rdi],rax
+    0x242fd8e: ret
+    */
+    ::xp2::unimplemented(0x242fd80);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fc30
+void IPlayerInterface::Construct() {
+    /* XP2 assembly
+    0x242fc30: mov    rax,QWORD PTR [rip+0x16d9be1]        # 3b09818 <vtable for GameEffects::IPlayerInterface+0x98ca0>
+    0x242fc37: add    rax,0x10
+    0x242fc3b: mov    QWORD PTR [rdi],rax
+    0x242fc3e: ret
+    */
+    ::xp2::unimplemented(0x242fc30);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x2424980
+void IPlotInterface::Construct() {
+    /* XP2 assembly
+    0x2424980: mov    rax,QWORD PTR [rip+0x16f42a1]        # 3b18c28 <vtable for GameEffects::IPlotInterface+0xa82b8>
+    0x2424987: add    rax,0x10
+    0x242498b: mov    QWORD PTR [rdi],rax
+    0x242498e: ret
+    */
+    ::xp2::unimplemented(0x2424980);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fed0
+void IPlotYieldsInterface::Construct() {
+    /* XP2 assembly
+    0x242fed0: mov    rax,QWORD PTR [rip+0x16e94d1]        # 3b193a8 <vtable for GameEffects::IPlotYieldsInterface+0xa8760>
+    0x242fed7: add    rax,0x10
+    0x242fedb: mov    QWORD PTR [rdi],rax
+    0x242fede: ret
+    */
+    ::xp2::unimplemented(0x242fed0);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242ff50
+void IProposedCombatInterface::Construct() {
+    /* XP2 assembly
+    0x242ff50: mov    rax,QWORD PTR [rip+0x16e19b1]        # 3b11908 <vtable for GameEffects::IProposedCombatInterface+0xa0c70>
+    0x242ff57: add    rax,0x10
+    0x242ff5b: mov    QWORD PTR [rdi],rax
+    0x242ff5e: ret
+    */
+    ::xp2::unimplemented(0x242ff50);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x2424990
+void IRandomInterface::Construct() {
+    /* XP2 assembly
+    0x2424990: mov    rax,QWORD PTR [rip+0x16f3299]        # 3b17c30 <vtable for GameEffects::IRandomInterface+0xa7290>
+    0x2424997: add    rax,0x10
+    0x242499b: mov    QWORD PTR [rdi],rax
+    0x242499e: ret
+    */
+    ::xp2::unimplemented(0x2424990);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fbd0
+void IReligionInterface::Construct() {
+    /* XP2 assembly
+    0x242fbd0: mov    rax,QWORD PTR [rip+0x16dc2e1]        # 3b0beb8 <vtable for GameEffects::IReligionInterface+0x9b380>
+    0x242fbd7: add    rax,0x10
+    0x242fbdb: mov    QWORD PTR [rdi],rax
+    0x242fbde: ret
+    */
+    ::xp2::unimplemented(0x242fbd0);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fc40
+void ITeamInterface::Construct() {
+    /* XP2 assembly
+    0x242fc40: mov    rax,QWORD PTR [rip+0x16eac61]        # 3b1a8a8 <vtable for GameEffects::ITeamInterface+0xa9d08>
+    0x242fc47: add    rax,0x10
+    0x242fc4b: mov    QWORD PTR [rdi],rax
+    0x242fc4e: ret
+    */
+    ::xp2::unimplemented(0x242fc40);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x242fee0
+void ITradeRouteInterface::Construct() {
+    /* XP2 assembly
+    0x242fee0: mov    rax,QWORD PTR [rip+0x16e0d81]        # 3b10c68 <vtable for GameEffects::ITradeRouteInterface+0xa0000>
+    0x242fee7: add    rax,0x10
+    0x242feeb: mov    QWORD PTR [rdi],rax
+    0x242feee: ret
+    */
+    ::xp2::unimplemented(0x242fee0);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x2424a80
+void IUnitDeathInterface::Construct() {
+    /* XP2 assembly
+    0x2424a80: mov    rax,QWORD PTR [rip+0x16f0f09]        # 3b15990 <vtable for GameEffects::IUnitDeathInterface+0xa4fc0>
+    0x2424a87: add    rax,0x10
+    0x2424a8b: mov    QWORD PTR [rdi],rax
+    0x2424a8e: ret
+    */
+    ::xp2::unimplemented(0x2424a80);
+}
+
+} // namespace c6::modifiers::events
+
+namespace c6::modifiers::events {
+
+// XP2 pending 0x24300f0
+void IUnitInterface::Construct() {
+    /* XP2 assembly
+    0x24300f0: mov    rax,QWORD PTR [rip+0x16e2859]        # 3b12950 <vtable for GameEffects::IUnitInterface+0xa1c98>
+    0x24300f7: add    rax,0x10
+    0x24300fb: mov    QWORD PTR [rdi],rax
+    0x24300fe: ret
+    */
+    ::xp2::unimplemented(0x24300f0);
+}
+
+} // namespace c6::modifiers::events

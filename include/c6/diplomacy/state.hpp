@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/contact/contact.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/diplomacy/messages.hpp"
@@ -78,6 +80,15 @@ struct AddDiploVisibility {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x2343bc0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2343bd0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2430e70
+    void Destruct();
+    // XP2 declaration 0x2469550
+    static void Construct();
 };
 
 struct AddDiploCombatModifier {
@@ -88,6 +99,15 @@ struct AddDiploCombatModifier {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23a0b40
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a0b50
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435770
+    void Destruct();
+    // XP2 declaration 0x2572160
+    static void Construct();
 };
 
 struct AddDiploMovementModifier {
@@ -97,6 +117,15 @@ struct AddDiploMovementModifier {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23a0e50
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a0e60
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435790
+    void Destruct();
+    // XP2 declaration 0x25726c0
+    static void Construct();
 };
 
 struct AddDiploYieldModifier {
@@ -108,6 +137,15 @@ struct AddDiploYieldModifier {
     bool Remove(PlayerDiplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23a1130
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a1140
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24357b0
+    void Destruct();
+    // XP2 declaration 0x2572c10
+    static void Construct();
 };
 
 } // namespace c6::diplomacy

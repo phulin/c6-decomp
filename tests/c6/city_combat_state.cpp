@@ -264,3 +264,68 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x23458e0 AdjustCitiesUrbanDefenses::GetTypeName
+// XP2 test 0x23458f0 AdjustCitiesUrbanDefenses::GetTypeInfo
+// XP2 test 0x2431120 AdjustCitiesUrbanDefenses::~AdjustCitiesUrbanDefenses
+// XP2 test 0x24701a0 AdjustCitiesUrbanDefenses::AdjustCitiesUrbanDefenses
+
+// XP2 test 0x23a24c0 AdjustCityAirDefenseBonus::GetTypeName
+// XP2 test 0x23a24d0 AdjustCityAirDefenseBonus::GetTypeInfo
+// XP2 test 0x2435970 AdjustCityAirDefenseBonus::~AdjustCityAirDefenseBonus
+// XP2 test 0x2576730 AdjustCityAirDefenseBonus::AdjustCityAirDefenseBonus
+
+// XP2 test 0x23a2a80 AdjustCityAttacksPerTurn::GetTypeName
+// XP2 test 0x23a2a90 AdjustCityAttacksPerTurn::GetTypeInfo
+// XP2 test 0x2435a30 AdjustCityAttacksPerTurn::~AdjustCityAttacksPerTurn
+// XP2 test 0x2578770 AdjustCityAttacksPerTurn::AdjustCityAttacksPerTurn
+
+// XP2 test 0x23a2c70 AdjustCityCombatBonus::GetTypeName
+// XP2 test 0x23a2c80 AdjustCityCombatBonus::GetTypeInfo
+// XP2 test 0x2435a70 AdjustCityCombatBonus::~AdjustCityCombatBonus
+// XP2 test 0x2579230 AdjustCityCombatBonus::AdjustCityCombatBonus
+
+// XP2 test 0x23ced60 AdjustCityFriendlyCombatBonus::GetTypeName
+// XP2 test 0x23ced70 AdjustCityFriendlyCombatBonus::GetTypeInfo
+// XP2 test 0x2437650 AdjustCityFriendlyCombatBonus::~AdjustCityFriendlyCombatBonus
+// XP2 test 0x25eafa0 AdjustCityFriendlyCombatBonus::AdjustCityFriendlyCombatBonus
+
+// XP2 test 0x23437e0 AdjustCityHitPoints::GetTypeName
+// XP2 test 0x23437f0 AdjustCityHitPoints::GetTypeInfo
+// XP2 test 0x2430e10 AdjustCityHitPoints::~AdjustCityHitPoints
+// XP2 test 0x24684f0 AdjustCityHitPoints::AdjustCityHitPoints
+
+// XP2 test 0x2347170 AdjustCityInnerDefense::GetTypeName
+// XP2 test 0x2347180 AdjustCityInnerDefense::GetTypeInfo
+// XP2 test 0x2431360 AdjustCityInnerDefense::~AdjustCityInnerDefense
+// XP2 test 0x24752c0 AdjustCityInnerDefense::AdjustCityInnerDefense
+
+// XP2 test 0x2347250 AdjustCityOuterDefense::GetTypeName
+// XP2 test 0x2347260 AdjustCityOuterDefense::GetTypeInfo
+// XP2 test 0x2431380 AdjustCityOuterDefense::~AdjustCityOuterDefense
+// XP2 test 0x2475820 AdjustCityOuterDefense::AdjustCityOuterDefense
+
+// XP2 test 0x23cf200 AdjustCityPreventBypassOuterDefenses::GetTypeName
+// XP2 test 0x23cf210 AdjustCityPreventBypassOuterDefenses::GetTypeInfo
+// XP2 test 0x24376f0 AdjustCityPreventBypassOuterDefenses::~AdjustCityPreventBypassOuterDefenses
+// XP2 test 0x25eca60 AdjustCityPreventBypassOuterDefenses::AdjustCityPreventBypassOuterDefenses
+
+// XP2 test 0x23cf250 AdjustCityPreventMeleeAttackOuterDefenses::GetTypeName
+// XP2 test 0x23cf260 AdjustCityPreventMeleeAttackOuterDefenses::GetTypeInfo
+// XP2 test 0x2437710 AdjustCityPreventMeleeAttackOuterDefenses::~AdjustCityPreventMeleeAttackOuterDefenses
+// XP2 test 0x25ecfa0 AdjustCityPreventMeleeAttackOuterDefenses::AdjustCityPreventMeleeAttackOuterDefenses
+
+// XP2 test 0x23478a0 AdjustCityRangedStrike::GetTypeName
+// XP2 test 0x23478b0 AdjustCityRangedStrike::GetTypeInfo
+// XP2 test 0x2431440 AdjustCityRangedStrike::~AdjustCityRangedStrike
+// XP2 test 0x24779d0 AdjustCityRangedStrike::AdjustCityRangedStrike
+
+// XP2 test 0x23a3b40 AdjustCitySiegeProtection::GetTypeName
+// XP2 test 0x23a3b50 AdjustCitySiegeProtection::GetTypeInfo
+// XP2 test 0x2435c70 AdjustCitySiegeProtection::~AdjustCitySiegeProtection
+// XP2 test 0x257e870 AdjustCitySiegeProtection::AdjustCitySiegeProtection
+
+// XP2 test 0x23cfe00 AdjustDistrictAttackRange::GetTypeName
+// XP2 test 0x23cfe10 AdjustDistrictAttackRange::GetTypeInfo
+// XP2 test 0x2437870 AdjustDistrictAttackRange::~AdjustDistrictAttackRange
+// XP2 test 0x25f0ac0 AdjustDistrictAttackRange::AdjustDistrictAttackRange

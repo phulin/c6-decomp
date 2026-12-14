@@ -1,5 +1,0 @@
-#include "xp2/GameEffects/Requirements/TradeRouteBetweenEmergencyMemberAndTarget.hpp"
-
-// XP2 test 0x23c99b0 TradeRouteBetweenEmergencyMemberAndTarget::GetTypeInfo
-// XP2 test 0x24371f0 TradeRouteBetweenEmergencyMemberAndTarget::~TradeRouteBetweenEmergencyMemberAndTarget
-// XP2 test 0x25dca90 TradeRouteBetweenEmergencyMemberAndTarget::TradeRouteBetweenEmergencyMemberAndTarget

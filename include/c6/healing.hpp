@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/combat.hpp"
 #include "c6/requirements/requirements.hpp"
 
@@ -35,6 +37,15 @@ struct AdjustUnitHeal {
     bool Remove(MeleeUnit&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x2358060
+    static const char * GetTypeName();
+    // XP2 declaration 0x2358070
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24330e0
+    void Destruct();
+    // XP2 declaration 0x24bc2d0
+    static void Construct();
 };
 
 struct AdjustUnitHealingModifiers {
@@ -44,6 +55,15 @@ struct AdjustUnitHealingModifiers {
     bool Apply(MeleeUnit*) const;
     bool Remove(MeleeUnit*) const;
 
+public:
+    // XP2 declaration 0x2358160
+    static const char * GetTypeName();
+    // XP2 declaration 0x2358170
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433100
+    void Destruct();
+    // XP2 declaration 0x24bc830
+    static void Construct();
 };
 
 struct AdjustUnitHealingReligionModifiers {
@@ -53,6 +73,15 @@ struct AdjustUnitHealingReligionModifiers {
     bool Apply(MeleeUnit*) const;
     bool Remove(MeleeUnit*) const;
 
+public:
+    // XP2 declaration 0x23583f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2358400
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433120
+    void Destruct();
+    // XP2 declaration 0x24bcd90
+    static void Construct();
 };
 
 struct AdjustCityReligiousHeal {
@@ -61,6 +90,15 @@ struct AdjustCityReligiousHeal {
     bool Apply(religion::CityReligion&) const;
     bool Remove(religion::CityReligion&) const;
 
+public:
+    // XP2 declaration 0x23a38c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a38d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435c10
+    void Destruct();
+    // XP2 declaration 0x257d850
+    static void Construct();
 };
 
 struct AdjustDisableHealing {
@@ -70,6 +108,15 @@ struct AdjustDisableHealing {
     bool Remove(PlayerHealing&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x23a45e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a45f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435d60
+    void Destruct();
+    // XP2 declaration 0x2580910
+    static void Construct();
 };
 
 // These counters already live on the movement unit and the combat actor.
@@ -81,6 +128,15 @@ struct GrantHealAfterAction {
     bool Remove(movement::Unit&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236b9a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236b9b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434630
+    void Destruct();
+    // XP2 declaration 0x24e8c50
+    static void Construct();
 };
 
 void ChangePostCombatHeal(ranged_operations::Actor&, std::int32_t delta);
@@ -91,6 +147,15 @@ struct AdjustUnitPostCombatHeal {
     bool Apply(ranged_operations::Actor&) const;
     bool Remove(ranged_operations::Actor&) const;
 
+public:
+    // XP2 declaration 0x235a130
+    static const char * GetTypeName();
+    // XP2 declaration 0x235a140
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24334d0
+    void Destruct();
+    // XP2 declaration 0x24c5400
+    static void Construct();
 };
 
 struct ParticipantID {
@@ -130,6 +195,13 @@ struct PlayerIsAttacking final : CombatCondition {
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
 
+public:
+    // XP2 declaration 0x2385e00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435240
+    void Destruct();
+    // XP2 declaration 0x252c540
+    static void Construct();
 };
 
 struct OpponentIsWounded final : CombatCondition {
@@ -137,6 +209,13 @@ struct OpponentIsWounded final : CombatCondition {
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
 
+public:
+    // XP2 declaration 0x237b8c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2435180
+    void Destruct();
+    // XP2 declaration 0x2514da0
+    static void Construct();
 };
 
 struct UnitDamageMinimum final : CombatCondition {
@@ -144,6 +223,13 @@ struct UnitDamageMinimum final : CombatCondition {
     static std::string_view GetTypeName();
     bool OnInitialize(const requirements::Parameters&) override;
 
+public:
+    // XP2 declaration 0x23961c0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24355b0
+    void Destruct();
+    // XP2 declaration 0x2555ca0
+    static void Construct();
 };
 
 } // namespace c6::combat

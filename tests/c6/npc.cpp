@@ -1564,3 +1564,90 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x200dc90 Instance::GetCallbacks
+// XP2 test 0x201ce00 Instance::Write
+// XP2 test 0x201ce70 Instance::Read
+// XP2 test 0x201cee0 Instance::Instance
+// XP2 test 0x201cf10 Instance::~Instance
+// XP2 test 0x201cf20 Instance::Initialize
+// XP2 test 0x2021440 Instance::GetRecruitPriority
+// XP2 test 0x213c870 Instance::SetRunPriority
+
+// XP2 test 0x2018e10 Manager::IsInitialized
+// XP2 test 0x201cf80 Manager::Write
+// XP2 test 0x201d0c0 Manager::Read
+// XP2 test 0x201d2b0 Manager::Manager
+// XP2 test 0x201d690 Manager::~Manager
+// XP2 test 0x201d810 Manager::Uninitialize
+// XP2 test 0x201d9a0 Manager::Initialize
+// XP2 test 0x201dbd0 Manager::InitArchive
+// XP2 test 0x201dc60 Manager::OnUnitCreated
+// XP2 test 0x201dd70 Manager::OnPlayerConnectionChange
+// XP2 test 0x201dde0 Manager::InitializePostLoad
+// XP2 test 0x201e410 Manager::CreateController
+// XP2 test 0x201f040 Manager::SubmitContract
+// XP2 test 0x201f0e0 Manager::DirectlyAddContract
+// XP2 test 0x201f100 Manager::RemoveContract
+// XP2 test 0x201f1e0 Manager::FindContract
+// XP2 test 0x201f250 Manager::CheckContract
+// XP2 test 0x201f3a0 Manager::GetMyCities
+// XP2 test 0x201f470 Manager::RecruitUnits
+// XP2 test 0x201f930 Manager::AssignCity
+
+// XP2 test 0x2833270 CampLocation::toString
+// XP2 test 0x28337f0 CampLocation::operator=
+// XP2 test 0x2839610 CampLocation::operator=
+
+// XP2 test 0x2831f50 CampLocationEvaluation::toString
+// XP2 test 0x283cc80 CampLocationEvaluation::CampLocationEvaluation
+// XP2 test 0x283ce40 CampLocationEvaluation::operator=
+// XP2 test 0x283d590 CampLocationEvaluation::operator=
+
+// XP2 test 0x2636e20 ClansManager::ClansManager
+// XP2 test 0x26376a0 ClansManager::InitializeLogging
+// XP2 test 0x2638560 ClansManager::LogStats
+// XP2 test 0x2638c40 ClansManager::SelectTribeTypeForPlot
+// XP2 test 0x2638d60 ClansManager::GetTribePriorityForPlot
+// XP2 test 0x2638ec0 ClansManager::TestBarbarianTribeMapCondition
+// XP2 test 0x263a260 ClansManager::GetBestTechStealForTribe
+// XP2 test 0x263b140 ClansManager::OnTribeStoleTech
+// XP2 test 0x263b250 ClansManager::OnTribeClaimedUniqueUnit
+// XP2 test 0x263b360 ClansManager::OnTribeConvertedToCiv
+// XP2 test 0x263c460 ClansManager::OnGameTurnEnded
+// XP2 test 0x263c5c0 ClansManager::LogEvent
+// XP2 test 0x263c7a0 ClansManager::toString
+// XP2 test 0x283b040 ClansManager::~ClansManager
+// XP2 test 0x283b160 ClansManager::operator=
+
+// XP2 test 0x2825470 Instance::toString
+// XP2 test 0x2827590 Instance::AdjustForceNeeded
+// XP2 test 0x28276a0 Instance::GetAttackForceForTribe
+// XP2 test 0x2827970 Instance::GetNearestPlayerCity
+// XP2 test 0x2838390 Instance::~Instance
+// XP2 test 0x2829cf0 ClanPlayerStats::toString
+// XP2 test 0x282a970 ClanPlayerStats::~ClanPlayerStats
+// XP2 test 0x282a9f0 ClanPlayerStats::operator=
+// XP2 test 0x282ad90 ClanPlayerStats::ClanPlayerStats
+// XP2 test 0x282b140 ClanPlayerStats::ClanPlayerStats
+// XP2 test 0x282b510 ClanPlayerStats::operator=
+
+// XP2 test 0x282ea30 Manager::AdjustForceNeeded
+// XP2 test 0x282eb00 Manager::GetAttackForceForTribe
+// XP2 test 0x28332c0 Manager::~Manager
+// XP2 test 0x28333e0 Manager::~Manager
+
+// XP2 test 0x294bbc0 Instance::InitializeSignals
+// XP2 test 0x294bc20 Instance::toString
+// XP2 test 0x294cbd0 Instance::StartRetaliationBehaviorTree
+// XP2 test 0x29507b0 Instance::~Instance
+// XP2 test 0x2cb2630 Instance::GetLocation
+// XP2 test 0x2cb2690 Instance::GetIndex
+// XP2 test 0x2cb26a0 Instance::GetX
+// XP2 test 0x2cb26b0 Instance::GetY
+
+// XP2 test 0x294dd90 Manager::RegisterComponent
+// XP2 test 0x294de10 Manager::CreateComponent
+// XP2 test 0x294ede0 Manager::~Manager
+// XP2 test 0x294ee70 Manager::~Manager
+// XP2 test 0x2cead50 Manager::GetPlayer

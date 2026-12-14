@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin.hpp"
-
-// XP2 test 0x23a77a0 AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeName
-// XP2 test 0x23a77b0 AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeInfo
-// XP2 test 0x24362b0 AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::~AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin
-// XP2 test 0x258e6a0 AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/builder/builder.hpp"
 #include "c6/world/fallout.hpp"
 #include "c6/requirements/requirements.hpp"
@@ -62,6 +64,13 @@ struct PlotHasFallout final : requirements::SimpleRequirement {
 private:
     requirements::Unsubscribe stop_changed{}, stop_moved{};
 
+public:
+    // XP2 declaration 0x238d650
+    static const char * GetTypeName();
+    // XP2 declaration 0x238d660
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x238d830
+    void Destruct();
 };
 
 struct ClearContamination final : ops::BaseHandler {
@@ -75,6 +84,9 @@ struct ClearContamination final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2d99fd0
+    void Destruct();
 };
 
 struct Retrain final : ops::BaseHandler {
@@ -86,6 +98,9 @@ struct Retrain final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2dab340
+    void Destruct();
 };
 
 } // namespace c6::cleanup_orders

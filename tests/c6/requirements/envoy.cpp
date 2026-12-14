@@ -388,3 +388,48 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x237c360 PlayerCityStateProtector::GetTypeName
+// XP2 test 0x237c370 PlayerCityStateProtector::GetTypeInfo
+// XP2 test 0x237c560 PlayerCityStateProtector::~PlayerCityStateProtector
+// XP2 test 0x237c5c0 PlayerCityStateProtector::~PlayerCityStateProtector
+
+// XP2 test 0x23b8c20 PlayerCompetingMinors::GetTypeName
+// XP2 test 0x23b8c30 PlayerCompetingMinors::GetTypeInfo
+// XP2 test 0x23b8d70 PlayerCompetingMinors::~PlayerCompetingMinors
+// XP2 test 0x23b8dd0 PlayerCompetingMinors::~PlayerCompetingMinors
+
+// XP2 test 0x23b8f60 PlayerConqueringAllyingMinors::GetTypeName
+// XP2 test 0x23b8f70 PlayerConqueringAllyingMinors::GetTypeInfo
+// XP2 test 0x23b9150 PlayerConqueringAllyingMinors::~PlayerConqueringAllyingMinors
+// XP2 test 0x23b9200 PlayerConqueringAllyingMinors::~PlayerConqueringAllyingMinors
+
+// XP2 test 0x23bd270 PlayerHasGivenInfluenceTokens::GetTypeName
+// XP2 test 0x23bd280 PlayerHasGivenInfluenceTokens::GetTypeInfo
+// XP2 test 0x23bd3c0 PlayerHasGivenInfluenceTokens::~PlayerHasGivenInfluenceTokens
+// XP2 test 0x23bd420 PlayerHasGivenInfluenceTokens::~PlayerHasGivenInfluenceTokens
+
+// XP2 test 0x23c0610 PlayerIsSuzerain::GetTypeName
+// XP2 test 0x23c0620 PlayerIsSuzerain::GetTypeInfo
+// XP2 test 0x23c0870 PlayerIsSuzerain::~PlayerIsSuzerain
+// XP2 test 0x23c0940 PlayerIsSuzerain::~PlayerIsSuzerain
+
+// XP2 test 0x23f3c50 PlayerIsSuzerainBonusEnabled::GetTypeName
+// XP2 test 0x23f3c60 PlayerIsSuzerainBonusEnabled::GetTypeInfo
+// XP2 test 0x23f3d20 PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled
+// XP2 test 0x23f3d80 PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled
+
+// XP2 test 0x23c0b00 PlayerIsSuzerainXType::GetTypeName
+// XP2 test 0x23c0b10 PlayerIsSuzerainXType::GetTypeInfo
+// XP2 test 0x23c0c90 PlayerIsSuzerainXType::~PlayerIsSuzerainXType
+// XP2 test 0x23c0d00 PlayerIsSuzerainXType::~PlayerIsSuzerainXType
+
+// XP2 test 0x23c1700 PlayerNotCompetingMinors::GetTypeName
+// XP2 test 0x23c1710 PlayerNotCompetingMinors::GetTypeInfo
+// XP2 test 0x23c17d0 PlayerNotCompetingMinors::~PlayerNotCompetingMinors
+// XP2 test 0x23c1830 PlayerNotCompetingMinors::~PlayerNotCompetingMinors
+
+// XP2 test 0x23c19c0 PlayerNotInvolvedMinors::GetTypeName
+// XP2 test 0x23c19d0 PlayerNotInvolvedMinors::GetTypeInfo
+// XP2 test 0x23c1bb0 PlayerNotInvolvedMinors::~PlayerNotInvolvedMinors
+// XP2 test 0x23c1c60 PlayerNotInvolvedMinors::~PlayerNotInvolvedMinors

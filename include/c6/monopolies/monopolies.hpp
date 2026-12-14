@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/modifiers/attachment_effects.hpp"
 #include "c6/geometry.hpp"
 #include "c6/components/game_components.hpp"
@@ -34,6 +36,10 @@ struct ResourceMonopolySummary {
     Int player, count;
     ResourceMonopolySummary();
 
+public:
+    // XP2 declaration 0x264d060
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct Business {
@@ -43,6 +49,10 @@ struct Business {
     Business(Int owner, Int type, bool inactive = false)
         : player(owner), resource(type), deactivated(inactive) {}
 
+public:
+    // XP2 declaration 0x264d0c0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct PlayerCorporation : Business {
@@ -53,6 +63,18 @@ struct PlayerCorporation : Business {
     PlayerCorporation(const PlayerCorporation&);
     PlayerCorporation& operator=(const PlayerCorporation&) = default;
 
+public:
+    // XP2 declaration 0x264cc80
+    void Destruct();
+    // XP2 declaration 0x264d140
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2651ea0
+    static void Construct(GameCore::Game::Economic::PlayerCorporation &&);
+    // XP2 declaration 0x2652010
+    GameCore::Game::Economic::PlayerCorporation & Assign(GameCore::Game::Economic::PlayerCorporation &&);
+    // XP2 declaration 0x2654610
+    GameCore::Game::Economic::PlayerCorporation & Assign(const GameCore::Game::Economic::PlayerCorporation &);
 };
 
 [[nodiscard]] bool IsResourceExtractableAt(const builder::World&, Int player, const Map::Plot*);
@@ -170,6 +192,11 @@ private:
     std::vector<ResourceMonopolySummary> summaries_{};
     std::vector<std::vector<Int>> controlled_{};
 
+public:
+    // XP2 declaration 0x2646990
+    void Destruct();
+    // XP2 declaration 0x26471e0
+    void HandleLogging(String::Basic sEventType, GameCore::ResourceTypes eResource, int iAmount, GameCore::PlayerTypes ePlayer);
 };
 
 struct CityGrantRandomResourceProduct final : modifiers::BaseEffect {
@@ -184,6 +211,13 @@ struct CityGrantRandomResourceProduct final : modifiers::BaseEffect {
     bool Remove(const modifiers::Object&) override;
     bool SupportsRemove() const override;
 
+public:
+    // XP2 declaration 0x235edb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433bc0
+    void Destruct();
+    // XP2 declaration 0x24d2510
+    static void Construct();
 };
 
 } // namespace c6::monopolies

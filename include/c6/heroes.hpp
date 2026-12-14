@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/identity/identity.hpp"
 
 #include <cstdint>
@@ -54,6 +56,10 @@ struct Claim {
     Claim(Int type, Int first, Int when, Int last) : hero(type), era(first), turn(when), last_era(last) {}
     bool operator==(const Claim&) const = default;
 
+public:
+    // XP2 declaration 0x269df60
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct Source {
@@ -93,6 +99,37 @@ struct Player {
     [[nodiscard]] Int GetHeroTotalLifespanMod(Int hero) const;
     [[nodiscard]] bool IsHeroUnitAlive(Int hero) const;
 
+public:
+    // XP2 declaration 0x265b010
+    GameCore::Player::HeroDiscoveryWeightArray GetDiscoveryOrder() const;
+    // XP2 declaration 0x269b610
+    static void Construct(GameCore::Player::Instance * pkParent);
+    // XP2 declaration 0x269b910
+    void Destruct();
+    // XP2 declaration 0x269b9a0
+    void Initialize(GameCore::Player::Instance * pkPlayer);
+    // XP2 declaration 0x269bb90
+    void SubscribeToSignals();
+    // XP2 declaration 0x269bdb0
+    void Uninitialize();
+    // XP2 declaration 0x269be30
+    void UnsubscribeFromSignals();
+    // XP2 declaration 0x269c3c0
+    String::Basic DiscoveryOrderToString() const;
+    // XP2 declaration 0x269cad0
+    bool AIAttemptDiscoverHero();
+    // XP2 declaration 0x269cf90
+    GameCore::HeroClassTypes InfluenceCityStateAttemptDiscoverHero(GameCore::Player::Instance * pkToPlayer, bool bForce);
+    // XP2 declaration 0x269d7f0
+    bool CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const;
+    // XP2 declaration 0x269da30
+    void OnPlayerInitialized(GameCore::Player::Instance * pkPlayer);
+    // XP2 declaration 0x269da70
+    void OnPlayerPropertyChanged(const GameCore::Player::Instance * pkPlayer, unsigned int uiKey, int iDelta);
+    // XP2 declaration 0x269dc40
+    void OnCityPropertyChanged(const GameCore::City::Instance * pkCity, unsigned int uiKey, int iDelta);
+    // XP2 declaration 0x269de80
+    void OnBuildingConstructed(GameCore::City::Instance * pkCity, GameCore::BuildingTypes eBuilding, int iPlotIndex, bool bOriginalConstruction);
 };
 
 struct PlayerTotals {
@@ -178,6 +215,64 @@ struct Manager {
     [[nodiscard]] Int CalculateLoyaltyChangePerTurn(const identity::CulturalIdentity& city,
                                                     TurnUnit* unit) const;
 
+public:
+    class HeroTrackingData;
+    class PlayerHeroesTrackingData;
+    // XP2 declaration 0x2654b60
+    static const GameCore::Game::HeroesManager & Get();
+    // XP2 declaration 0x2654c20
+    static GameCore::Game::HeroesManager * CreateComponent();
+    // XP2 declaration 0x2654c90
+    static void Construct();
+    // XP2 declaration 0x26550c0
+    // XP2 declaration 0x26551e0
+    void Destruct();
+    // XP2 declaration 0x2655220
+    void Initialize(GameCore::Game::IInstance * pkParent);
+    // XP2 declaration 0x2655360
+    void SubscribeToSignals();
+    // XP2 declaration 0x2655c50
+    void InitializeLogging();
+    // XP2 declaration 0x2655da0
+    void Uninitialize();
+    // XP2 declaration 0x2655df0
+    void UnsubscribeFromSignals();
+    // XP2 declaration 0x2656090
+    const GameCore::Game::Instance * GetParent() const;
+    // XP2 declaration 0x26560a0
+    GameCore::Game::Instance * EditParent();
+    // XP2 declaration 0x2657370
+    void OnArtifactExtracted(GameCore::Unit::Instance * pkUnit, GameCore::Map::Plot::Instance * pkPlot, GameCore::GreatWorkTypes eGreatWork);
+    // XP2 declaration 0x2657600
+    void OnUnitFindWonder(const GameCore::Unit::Instance * pkViewingUnit, GameCore::FeatureTypes eNaturalWonderFeature, GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2657720
+    void OnUnitFindNewContinent(const GameCore::Unit::Instance * pkViewingUnit, GameCore::ContinentTypes eContinent);
+    // XP2 declaration 0x2657840
+    void OnCheckNewFaithPurchases(GameCore::PlayerTypes ePlayer, GameCore::FixedPoint xNewFaithTotal, GameCore::FixedPoint xOldFaithTotal);
+    // XP2 declaration 0x2657a00
+    void LogEvent(GameCore::HeroClassTypes eHeroClass, GameCore::PlayerTypes ePlayer, String::Basic sEvent) const;
+    // XP2 declaration 0x2657c60
+    void SendHeroClaimedByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const;
+    // XP2 declaration 0x2658210
+    void SendHeroExpiredNotifications(const GameCore::Unit::Instance & pkHeroUnit, const GameCore::PlotCoord & kLocation, const bool bKilled) const;
+    // XP2 declaration 0x2658530
+    void OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, GameCore::Player::Instance * pkSecondPlayer);
+    // XP2 declaration 0x26585d0
+    void OnPlayerGaveInfluenceToken(GameCore::Player::Instance * pkFromPlayer, GameCore::Player::Instance * pkToPlayer, int iTokensReceived);
+    // XP2 declaration 0x2658660
+    static bool CanResurrectKill(const GameCore::Unit::Instance * pkHeroUnit, const GameCore::Unit::Instance * pkVictimUnit);
+    // XP2 declaration 0x26586f0
+    static void ResurrectKill(const GameCore::Unit::Instance * pkHeroUnit, const GameCore::Unit::Instance * pkVictimUnit, const GameCore::PlotCoord & kLocation, int iPreCombatDamage);
+    // XP2 declaration 0x2658840
+    void SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const;
+    // XP2 declaration 0x2658930
+    void SendHeroRecalledByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const;
+    // XP2 declaration 0x2658c00
+    bool IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const;
+    // XP2 declaration 0x2659750
+    bool TryAddHeroArtifactToBuilding(GameCore::Unit::Instance * pkUnit);
+    // XP2 declaration 0x2659c60
+    static bool CanStartCommand(const uint32_t uiCommandHash, const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
 };
 
 // The creation and destruction signals use the persistent roster component.
@@ -190,6 +285,22 @@ struct RosterHero {
     [[nodiscard]] NotificationTarget GetOriginCityID() const;
     void SetOriginCityID(NotificationTarget);
 
+public:
+    // XP2 declaration 0x265af40
+    static void Construct(const GameCore::Unit::Hero &);
+    // XP2 declaration 0x265afb0
+    void Destruct();
+    // XP2 declaration 0x265b2c0
+    const GameCore::Unit::Instance * GetUnit() const;
+    // XP2 declaration 0x2c1bbe0
+    static void Construct();
+    // XP2 declaration 0x2c1bd40
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2c2d5d0
+    GameCore::Unit::Hero & Assign(const GameCore::Unit::Hero &);
+    // XP2 declaration 0x2c40820
+    GameCore::Unit::Hero & Assign(GameCore::Unit::Hero &&);
 };
 
 struct Hero {
@@ -202,3 +313,37 @@ struct Hero {
 
 } // namespace heroes
 } // namespace c6
+
+namespace c6::heroes {
+
+class Manager::HeroTrackingData {
+public:
+    // XP2 declaration 0x265a680
+    HeroTrackingData();
+    // XP2 declaration 0x265a700
+    ~HeroTrackingData();
+private:
+    GameCore::HeroClassTypes eClass;  // 0x0
+    int iNumDiscoveries;  // 0x4
+    int iNumAppearances;  // 0x8
+    GameCore::PlayerTypes eClaimPlayer;  // 0xc
+};
+
+} // namespace c6::heroes
+
+namespace c6::heroes {
+
+class Manager::PlayerHeroesTrackingData {
+public:
+    // XP2 declaration 0x265a630
+    PlayerHeroesTrackingData();
+    // XP2 declaration 0x265a670
+    ~PlayerHeroesTrackingData();
+private:
+    GameCore::PlayerTypes ePlayer;  // 0x0
+    int iNumDiscovered;  // 0x4
+    int iNumClaimed;  // 0x8
+    int iNumRecalled;  // 0xc
+};
+
+} // namespace c6::heroes

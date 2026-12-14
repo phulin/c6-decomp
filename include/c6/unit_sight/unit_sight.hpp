@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/geometry.hpp"
 
 #include <cstdint>
@@ -28,6 +30,12 @@ struct PlotEntry {
     PlotEntry(Index index, Id ring);
     bool operator==(const PlotEntry&) const = default;
 
+public:
+    // XP2 declaration 0x2c38670
+    static void Construct();
+    // XP2 declaration 0x2c45990
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct State {
@@ -44,6 +52,10 @@ struct SightModifiers {
     static Id GetSeeHiddenType(const Unit&);
     static void SetSeeHiddenType(Unit&, Id);
 
+public:
+    // XP2 declaration 0x2c2cb60
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct Manager {
@@ -75,6 +87,9 @@ struct Manager {
     void SetCanSeeThroughFeatures(Unit&, bool);
     void SetCanSeeThroughTerrain(Unit&, bool);
 
+public:
+    // XP2 declaration 0x2c47a60
+    static bool CanSeeDisplacedPlot(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * origin, const GameCore::Map::Plot::Instance * destination, int dX, int dY, bool firstPlot, bool outerRing);
 };
 
 } // namespace c6::unit_sight

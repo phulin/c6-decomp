@@ -1,0 +1,4 @@
+#include "GameCore/Definition/CivilizationLevelDiplomaticStartCollectionPropertyBuilder.hpp"
+
+// XP2 test 0x228afb0 CivilizationLevelDiplomaticStartCollectionPropertyBuilder::GetPropertySql
+// XP2 test 0x228b070 CivilizationLevelDiplomaticStartCollectionPropertyBuilder::AssignProperty

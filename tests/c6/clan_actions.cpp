@@ -463,3 +463,18 @@ int main() {
     }
     std::cout << "clan_actions checks passed\n";
 }
+
+// XP2 test 0x26a5620 HireClan::GetOperationHelpText
+// XP2 test 0x26a5780 HireClan::Write
+// XP2 test 0x26a5790 HireClan::Read
+// XP2 test 0x26a58b0 HireClan::~HireClan
+
+// XP2 test 0x26a5fc0 InciteClan::GetOperationHelpText
+// XP2 test 0x26a60e0 InciteClan::Write
+// XP2 test 0x26a60f0 InciteClan::Read
+// XP2 test 0x26a6230 InciteClan::~InciteClan
+
+// XP2 test 0x26a6950 RansomClan::GetOperationHelpText
+// XP2 test 0x26a6a20 RansomClan::Write
+// XP2 test 0x26a6a30 RansomClan::Read
+// XP2 test 0x26a6b50 RansomClan::~RansomClan

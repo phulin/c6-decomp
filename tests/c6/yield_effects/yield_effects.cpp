@@ -362,3 +362,125 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x23a2010 AdjustBuildingYieldChange::GetTypeName
+// XP2 test 0x23a2020 AdjustBuildingYieldChange::GetTypeInfo
+// XP2 test 0x2435930 AdjustBuildingYieldChange::~AdjustBuildingYieldChange
+// XP2 test 0x2575c70 AdjustBuildingYieldChange::AdjustBuildingYieldChange
+
+// XP2 test 0x2345690 AdjustBuildingYieldModifier::GetTypeName
+// XP2 test 0x23456a0 AdjustBuildingYieldModifier::GetTypeInfo
+// XP2 test 0x24310e0 AdjustBuildingYieldModifier::~AdjustBuildingYieldModifier
+// XP2 test 0x246f6e0 AdjustBuildingYieldModifier::AdjustBuildingYieldModifier
+
+// XP2 test 0x23a2230 AdjustBuildingYieldModifiersForDistrict::GetTypeName
+// XP2 test 0x23a2240 AdjustBuildingYieldModifiersForDistrict::GetTypeInfo
+// XP2 test 0x2435950 AdjustBuildingYieldModifiersForDistrict::~AdjustBuildingYieldModifiersForDistrict
+// XP2 test 0x25761d0 AdjustBuildingYieldModifiersForDistrict::AdjustBuildingYieldModifiersForDistrict
+
+// XP2 test 0x23a25a0 AdjustCityAllYieldsChange::GetTypeName
+// XP2 test 0x23a25b0 AdjustCityAllYieldsChange::GetTypeInfo
+// XP2 test 0x2435990 AdjustCityAllYieldsChange::~AdjustCityAllYieldsChange
+// XP2 test 0x2576c90 AdjustCityAllYieldsChange::AdjustCityAllYieldsChange
+
+// XP2 test 0x23a2810 AdjustCityAllowedIncomingRegionalStacking::GetTypeName
+// XP2 test 0x23a2820 AdjustCityAllowedIncomingRegionalStacking::GetTypeInfo
+// XP2 test 0x24359d0 AdjustCityAllowedIncomingRegionalStacking::~AdjustCityAllowedIncomingRegionalStacking
+// XP2 test 0x2577750 AdjustCityAllowedIncomingRegionalStacking::AdjustCityAllowedIncomingRegionalStacking
+
+// XP2 test 0x2348db0 AdjustCityYieldChange::GetTypeName
+// XP2 test 0x2348dc0 AdjustCityYieldChange::GetTypeInfo
+// XP2 test 0x2431640 AdjustCityYieldChange::~AdjustCityYieldChange
+// XP2 test 0x2431670 AdjustCityYieldChange::~AdjustCityYieldChange
+// XP2 test 0x247d130 AdjustCityYieldChange::AdjustCityYieldChange
+
+// XP2 test 0x23cf5d0 AdjustCityYieldFromPoweredBuilding::GetTypeName
+// XP2 test 0x23cf5e0 AdjustCityYieldFromPoweredBuilding::GetTypeInfo
+// XP2 test 0x2437790 AdjustCityYieldFromPoweredBuilding::~AdjustCityYieldFromPoweredBuilding
+// XP2 test 0x25ee520 AdjustCityYieldFromPoweredBuilding::AdjustCityYieldFromPoweredBuilding
+
+// XP2 test 0x2349470 AdjustCityYieldModifierFromFaith::GetTypeName
+// XP2 test 0x2349480 AdjustCityYieldModifierFromFaith::GetTypeInfo
+// XP2 test 0x2431700 AdjustCityYieldModifierFromFaith::~AdjustCityYieldModifierFromFaith
+// XP2 test 0x247e230 AdjustCityYieldModifierFromFaith::AdjustCityYieldModifierFromFaith
+
+// XP2 test 0x2349590 AdjustCityYieldPerDistrict::GetTypeName
+// XP2 test 0x23495a0 AdjustCityYieldPerDistrict::GetTypeInfo
+// XP2 test 0x2431720 AdjustCityYieldPerDistrict::~AdjustCityYieldPerDistrict
+// XP2 test 0x247e790 AdjustCityYieldPerDistrict::AdjustCityYieldPerDistrict
+
+// XP2 test 0x23a4030 AdjustCityYieldPerPopulation::GetTypeName
+// XP2 test 0x23a4040 AdjustCityYieldPerPopulation::GetTypeInfo
+// XP2 test 0x2435cd0 AdjustCityYieldPerPopulation::~AdjustCityYieldPerPopulation
+// XP2 test 0x257f8d0 AdjustCityYieldPerPopulation::AdjustCityYieldPerPopulation
+
+// XP2 test 0x23cf810 AdjustCityYieldPerTerrainClassCities::GetTypeName
+// XP2 test 0x23cf820 AdjustCityYieldPerTerrainClassCities::GetTypeInfo
+// XP2 test 0x24377d0 AdjustCityYieldPerTerrainClassCities::~AdjustCityYieldPerTerrainClassCities
+// XP2 test 0x25eefe0 AdjustCityYieldPerTerrainClassCities::AdjustCityYieldPerTerrainClassCities
+
+// XP2 test 0x2349840 AdjustCityYieldPerTerrainType::GetTypeName
+// XP2 test 0x2349850 AdjustCityYieldPerTerrainType::GetTypeInfo
+// XP2 test 0x2431760 AdjustCityYieldPerTerrainType::~AdjustCityYieldPerTerrainType
+// XP2 test 0x247f2d0 AdjustCityYieldPerTerrainType::AdjustCityYieldPerTerrainType
+
+// XP2 test 0x234a2a0 AdjustDistrictBaseYieldChange::GetTypeName
+// XP2 test 0x234a2b0 AdjustDistrictBaseYieldChange::GetTypeInfo
+// XP2 test 0x24318a0 AdjustDistrictBaseYieldChange::~AdjustDistrictBaseYieldChange
+// XP2 test 0x2481910 AdjustDistrictBaseYieldChange::AdjustDistrictBaseYieldChange
+
+// XP2 test 0x234a660 AdjustDistrictExtraRegionalYield::GetTypeName
+// XP2 test 0x234a670 AdjustDistrictExtraRegionalYield::GetTypeInfo
+// XP2 test 0x2431920 AdjustDistrictExtraRegionalYield::~AdjustDistrictExtraRegionalYield
+// XP2 test 0x2482e90 AdjustDistrictExtraRegionalYield::AdjustDistrictExtraRegionalYield
+
+// XP2 test 0x234aeb0 AdjustDistrictYieldBasedOnAdjacencyBonus::GetTypeName
+// XP2 test 0x234aec0 AdjustDistrictYieldBasedOnAdjacencyBonus::GetTypeInfo
+// XP2 test 0x2431a00 AdjustDistrictYieldBasedOnAdjacencyBonus::~AdjustDistrictYieldBasedOnAdjacencyBonus
+// XP2 test 0x2485430 AdjustDistrictYieldBasedOnAdjacencyBonus::AdjustDistrictYieldBasedOnAdjacencyBonus
+
+// XP2 test 0x23a4c20 AdjustDistrictYieldBasedOnAppeal::GetTypeName
+// XP2 test 0x23a4c30 AdjustDistrictYieldBasedOnAppeal::GetTypeInfo
+// XP2 test 0x2435e00 AdjustDistrictYieldBasedOnAppeal::~AdjustDistrictYieldBasedOnAppeal
+// XP2 test 0x2435e30 AdjustDistrictYieldBasedOnAppeal::~AdjustDistrictYieldBasedOnAppeal
+// XP2 test 0x2582490 AdjustDistrictYieldBasedOnAppeal::AdjustDistrictYieldBasedOnAppeal
+
+// XP2 test 0x234afc0 AdjustDistrictYieldChange::GetTypeName
+// XP2 test 0x234afd0 AdjustDistrictYieldChange::GetTypeInfo
+// XP2 test 0x2431a20 AdjustDistrictYieldChange::~AdjustDistrictYieldChange
+// XP2 test 0x2485990 AdjustDistrictYieldChange::AdjustDistrictYieldChange
+
+// XP2 test 0x234b0e0 AdjustDistrictYieldModifier::GetTypeName
+// XP2 test 0x234b0f0 AdjustDistrictYieldModifier::GetTypeInfo
+// XP2 test 0x2431a40 AdjustDistrictYieldModifier::~AdjustDistrictYieldModifier
+// XP2 test 0x2485ef0 AdjustDistrictYieldModifier::AdjustDistrictYieldModifier
+
+// XP2 test 0x234c3e0 AdjustFollowerYieldModifier::GetTypeName
+// XP2 test 0x234c3f0 AdjustFollowerYieldModifier::GetTypeInfo
+// XP2 test 0x2431c80 AdjustFollowerYieldModifier::~AdjustFollowerYieldModifier
+// XP2 test 0x248a500 AdjustFollowerYieldModifier::AdjustFollowerYieldModifier
+
+// XP2 test 0x2352520 AdjustPlayerYieldChange::GetTypeName
+// XP2 test 0x2352530 AdjustPlayerYieldChange::GetTypeInfo
+// XP2 test 0x24326c0 AdjustPlayerYieldChange::~AdjustPlayerYieldChange
+// XP2 test 0x24a4b50 AdjustPlayerYieldChange::AdjustPlayerYieldChange
+
+// XP2 test 0x2353da0 AdjustResourceYieldByCount::GetTypeName
+// XP2 test 0x2353db0 AdjustResourceYieldByCount::GetTypeInfo
+// XP2 test 0x2432940 AdjustResourceYieldByCount::~AdjustResourceYieldByCount
+// XP2 test 0x24aa9c0 AdjustResourceYieldByCount::AdjustResourceYieldByCount
+
+// XP2 test 0x235cc90 AdjustWonderYieldChange::GetTypeName
+// XP2 test 0x235cca0 AdjustWonderYieldChange::GetTypeInfo
+// XP2 test 0x2433900 AdjustWonderYieldChange::~AdjustWonderYieldChange
+// XP2 test 0x24ce120 AdjustWonderYieldChange::AdjustWonderYieldChange
+
+// XP2 test 0x235cdb0 AdjustYieldByNumberOfResources::GetTypeName
+// XP2 test 0x235cdc0 AdjustYieldByNumberOfResources::GetTypeInfo
+// XP2 test 0x2433920 AdjustYieldByNumberOfResources::~AdjustYieldByNumberOfResources
+// XP2 test 0x24ce680 AdjustYieldByNumberOfResources::AdjustYieldByNumberOfResources
+
+// XP2 test 0x235e940 CityAdjustBuildingFeatureYieldChange::GetTypeName
+// XP2 test 0x235e950 CityAdjustBuildingFeatureYieldChange::GetTypeInfo
+// XP2 test 0x2433b70 CityAdjustBuildingFeatureYieldChange::~CityAdjustBuildingFeatureYieldChange
+// XP2 test 0x24d1a50 CityAdjustBuildingFeatureYieldChange::CityAdjustBuildingFeatureYieldChange

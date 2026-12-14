@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/attribute.hpp"
 #include "c6/requirements/requirement_results.hpp"
 #include "c6/Utilities/estimates.hpp"
@@ -82,6 +84,9 @@ struct BuildQueueNode {
     [[nodiscard]] std::int32_t GetProjectType() const noexcept;
     [[nodiscard]] std::int32_t GetBuildingType() const noexcept;
 
+public:
+    // XP2 declaration 0x28608a0
+    void Destruct();
 };
 
 enum class BuildInsertMode : std::int32_t {
@@ -140,7 +145,22 @@ struct BuildParameters : BuildQueueNode {
     // Linux XP2 RVA 0x28229b0
     BuildParameters() = default;
 
-};
+
+    public:
+        // XP2 declaration 0x270c060
+        static void Construct(BuildParameters &&);
+        // XP2 declaration 0x270c0e0
+        static void Construct(const BuildParameters &);
+        // XP2 declaration 0x28218c0
+        // DWARF: virtual bool Write(Data::TypedVariantMap & kParameters) const;
+        bool Write(xp2::Type<"Data::TypedVariantMap"> & kParameters) const;
+        // XP2 declaration 0x2822a70
+        void Destruct();
+        // XP2 declaration 0x2861a80
+        BuildParameters & Assign(BuildParameters &&);
+        // XP2 declaration 0x2861b50
+        BuildParameters & Assign(const BuildParameters &);
+    };
 
 struct BuildOperation {
     std::int32_t operation = -1;
@@ -154,6 +174,12 @@ struct BuildOperation {
     BuildOperation& operator=(const BuildOperation&) = default;
     BuildOperation& operator=(BuildOperation&&) noexcept = default;
 
+public:
+    // XP2 declaration 0x1fe4b60
+    void Destruct();
+    // XP2 declaration 0x2824260
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 struct BuildRequest : BuildOperation {
@@ -185,6 +211,18 @@ struct CityOperationHandler {
     [[nodiscard]] std::uint32_t GetHash() const;
     bool MakeRequest(const CityOperationManager&, const BuildFields&, BuildRequest&) const;
 
+public:
+    // XP2 declaration 0x28215f0
+    void Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest);
+    // XP2 declaration 0x2821690
+    // XP2 declaration 0x28216a0
+    void Destruct();
+    // XP2 declaration 0x28216d0
+    GameCore::SharedParameters::Instance * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
+    // XP2 declaration 0x28216e0
+    const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
+    // XP2 declaration 0x2822940
+    static void Construct();
 };
 
 // A standalone binding represents the standard initialized XP2 registry.
@@ -213,6 +251,13 @@ struct CityBuildOperation {
     bool Start(CityBuildQueue&, const BuildRequest&) const;
     bool StartBase(CityBuildQueue&, const BuildRequest&) const;
 
+public:
+    // XP2 declaration 0x28219d0
+    static GameCore::City::Operations::Build * Create();
+    // XP2 declaration 0x2821a10
+    static void Construct();
+    // XP2 declaration 0x2822a90
+    void Destruct();
 };
 
 // Bound to one city's owner. The return from Add and Start exposes the
@@ -257,6 +302,10 @@ private:
     std::map<std::uint32_t, std::int32_t> types_;
     std::map<std::uint32_t, std::vector<std::uint32_t>> aliases_;
 
+public:
+    // XP2 declaration 0x2822c80
+    // XP2 declaration 0x2822cb0
+    void Destruct();
 };
 
 // Resolved for one item at the time of the query or update. Use identity
@@ -369,6 +418,22 @@ struct CityBuildings {
     [[nodiscard]] std::int32_t GetEraCreated(std::int32_t index) const;
     void SetEraCreatedToGameEra(std::int32_t index, std::int32_t game_era);
 
+public:
+    // XP2 declaration 0x2863730
+    void Destruct();
+    // XP2 declaration 0x2863c30
+    GameCore::City::Buildings & Assign(const GameCore::City::Buildings & source);
+    // XP2 declaration 0x2864f30
+    void RestoreVisualState();
+    // XP2 declaration 0x2865260
+    void RestoreVisibility();
+    // XP2 declaration 0x2865ee0
+    bool CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const;
+    // XP2 declaration 0x28682c0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x28683a0
+    bool HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const;
 };
 
 struct BuildingStats {
@@ -462,6 +527,41 @@ struct TagRepository {
     [[nodiscard]] bool HasTag(const char* type, const char* tag) const;
     [[nodiscard]] bool HasTag(const char* type, const std::string& tag) const;
 
+public:
+    // XP2 declaration 0x290dfa0
+    void Destruct();
+    // XP2 declaration 0x2d52e00
+    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTaggedTypes(GameCore::Tag::Repository::TagLookupId tagId) const;
+    ::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> GetTaggedTypes(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId) const;
+    // XP2 declaration 0x2d52ec0
+    // DWARF: std::__1::tuple<std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *>, std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *> > GetTagTypeRange(GameCore::Tag::Repository::ContainerIndex tag_index) const;
+    ::xp2::Type<"std::__1::tuple<std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *>, std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *> >"> GetTagTypeRange(::xp2::Type<"GameCore::Tag::Repository::ContainerIndex"> tag_index) const;
+    // XP2 declaration 0x2d52f10
+    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTaggedTypes(const char * szTagName) const;
+    ::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> GetTaggedTypes(const char * szTagName) const;
+    // XP2 declaration 0x2d52f80
+    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTaggedTypesByKind(GameCore::Tag::Repository::TagLookupId tagId, const char * szKindName) const;
+    ::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> GetTaggedTypesByKind(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId, const char * szKindName) const;
+    // XP2 declaration 0x2d530b0
+    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTaggedTypesByKind(const char * szTagName, const char * szKindName) const;
+    ::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> GetTaggedTypesByKind(const char * szTagName, const char * szKindName) const;
+    // XP2 declaration 0x2d53110
+    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTypeTags(GameCore::Tag::Repository::TypeHash typeHash) const;
+    ::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> GetTypeTags(::xp2::Type<"GameCore::Tag::Repository::TypeHash"> typeHash) const;
+    // XP2 declaration 0x2d53280
+    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTypeTags(const char * szTypeName) const;
+    ::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> GetTypeTags(const char * szTypeName) const;
+    // XP2 declaration 0x2d53350
+    // DWARF: const char * GetTagName(GameCore::Tag::Repository::TagLookupId tagId) const;
+    const char * GetTagName(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId) const;
+    // XP2 declaration 0x2d53560
+    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetVocabularyTags(const char * szVocabularyName) const;
+    ::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> GetVocabularyTags(const char * szVocabularyName) const;
+    // XP2 declaration 0x2d53670
+    // DWARF: const char * GetTagVocabulary(GameCore::Tag::Repository::TagLookupId tagId) const;
+    const char * GetTagVocabulary(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId) const;
+    // XP2 declaration 0x2d536f0
+    const char * GetTagVocabulary(const char * szTagName) const;
 };
 
 struct CompletionYields {
@@ -961,6 +1061,32 @@ struct PlayerDistrictProduction {
     std::int32_t RecomputeCost(std::int32_t index);
     [[nodiscard]] std::int32_t GetDistrictCreationUnit(std::int32_t index) const;
 
+public:
+    // XP2 declaration 0x20a11b0
+    // DWARF: RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator begin() const;
+    ::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator"> begin() const;
+    // XP2 declaration 0x20a11c0
+    // DWARF: RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator end() const;
+    ::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator"> end() const;
+    // XP2 declaration 0x2ae08f0
+    void Destruct();
+    // XP2 declaration 0x2ae1960
+    int GetDistrictCreationYield(GameCore::YieldTypes & eYield, GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * pkPlot) const;
+    // XP2 declaration 0x2ae21f0
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x2ae22b0
+    GameCore::CivicTypes FindDistrictUnlockModifiedCivic(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae23c0
+    GameCore::TechTypes FindDistrictUnlockModifiedTech(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae2460
+    GameCore::IDType FindCityConstructing(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2c8f590
+    // DWARF: RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator Begin();
+    ::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator"> Begin(::xp2::Specialization<"mutable">);
+    // XP2 declaration 0x2c8f5d0
+    // DWARF: RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator End();
+    ::xp2::Type<"RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator"> End(::xp2::Specialization<"mutable">);
 };
 
 // Shares complete and pillaged flags with plot and city yield calculation.
@@ -1108,6 +1234,31 @@ struct DistrictProduction {
     void SetPillaged(DistrictWork* district, bool value, std::int32_t actor,
         std::int32_t transfer, CityBuildQueue& queue);
 
+public:
+    // XP2 declaration 0x2429840
+    unsigned int size() const;
+    // XP2 declaration 0x2884c70
+    static void Construct();
+    // XP2 declaration 0x2884cb0
+    void Destruct();
+    // XP2 declaration 0x2885490
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x28864a0
+    // DWARF: const GameCore::District::Instance * GetNext(GameCore::City::Districts::MatchNextFunction kFunc, uint uiWantIndex) const;
+    const GameCore::District::Instance * GetNext(::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> kFunc, unsigned int uiWantIndex) const;
+    // XP2 declaration 0x2886660
+    const GameCore::District::Instance * GetNext(GameCore::DistrictTypes eDistrictType, unsigned int uiWantIndex) const;
+    // XP2 declaration 0x28868f0
+    GameCore::District::Instance * EditNext(GameCore::DistrictTypes eDistrictType, unsigned int uiWantIndex);
+    // XP2 declaration 0x28869f0
+    // DWARF: GameCore::City::Districts::MatchNextFunction GetMatchContaminated() const;
+    ::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> GetMatchContaminated() const;
+    // XP2 declaration 0x2886a20
+    // DWARF: GameCore::City::Districts::MatchNextFunction GetMatchOccupiedByEnemy() const;
+    ::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> GetMatchOccupiedByEnemy() const;
+    // XP2 declaration 0x28b0180
+    GameCore::City::Districts & Assign(GameCore::City::Districts && other);
 };
 
 struct ProjectStartCost {
@@ -1180,7 +1331,11 @@ struct ProgressUpdateParameters {
     // Linux XP2 RVA 0x285f560
     ProgressUpdateParameters() = default;
 
-};
+
+    public:
+        // XP2 declaration 0x285f5d0
+        void Destruct();
+    };
 
 struct BuildProgressStatus {
     // Linux XP2 RVA 0x285f5a0
@@ -1464,6 +1619,52 @@ struct CityBuildQueue {
         const BuildingCompletion* completion = nullptr);
     void ClearOverflow() noexcept;
 
+public:
+    // XP2 declaration 0x285ce10
+    void RestoreVisualState();
+    // XP2 declaration 0x285ce20
+    void RestoreVisibility();
+    // XP2 declaration 0x285ce30
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
+    // XP2 declaration 0x285d290
+    unsigned int GetConstructionLocationListSize() const;
+    // XP2 declaration 0x285d2a0
+    unsigned int GetConstructionLocationList(short * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d300
+    unsigned int GetUnitListSize() const;
+    // XP2 declaration 0x285d310
+    void GetUnitsProgress(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d370
+    void GetUnitsCost(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d3d0
+    void GetUnitsCorpsCost(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d430
+    void GetUnitsArmyCost(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d490
+    void GetUnitsResourceCost(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d510
+    void GetUnitsCorpsResourceCost(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d5a0
+    void GetUnitsArmyResourceCost(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d630
+    unsigned int GetBuildingListSize() const;
+    // XP2 declaration 0x285d640
+    void GetBuildingsProgress(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d6a0
+    void GetBuildingsCost(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d700
+    unsigned int GetDistrictListSize() const;
+    // XP2 declaration 0x285d710
+    void GetDistrictsProgress(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d770
+    void GetDistrictsCost(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d7d0
+    unsigned int GetProjectListSize() const;
+    // XP2 declaration 0x285d7e0
+    void GetProjectsProgress(int * pkBuffer, unsigned int uiBufferSize) const;
+    // XP2 declaration 0x285d840
+    void GetProjectsCost(int * pkBuffer, unsigned int uiBufferSize) const;
 };
 
 }  // namespace c6

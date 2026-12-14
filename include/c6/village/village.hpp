@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/espionage.hpp"
 #include "c6/influence/influence.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -72,6 +74,15 @@ struct GrantYield {
     [[nodiscard]] bool SupportsRemove() const;
     bool operator()(GoodyHut&, const Subject&);
 
+public:
+    // XP2 declaration 0x236ebd0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236ebe0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434a30
+    void Destruct();
+    // XP2 declaration 0x24f2550
+    static void Construct();
 };
 
 struct GrantYieldBasedOnCurrentYieldRate {
@@ -81,6 +92,15 @@ struct GrantYieldBasedOnCurrentYieldRate {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236ed60
+    static const char * GetTypeName();
+    // XP2 declaration 0x236ed70
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434a50
+    void Destruct();
+    // XP2 declaration 0x24f2af0
+    static void Construct();
 };
 
 struct AdjustUnitHeal {
@@ -95,6 +115,15 @@ struct AdjustUnitGrantExperience {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x2357bb0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2357bc0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2433060
+    void Destruct();
+    // XP2 declaration 0x24bad50
+    static void Construct();
 };
 
 struct GrantRelic {
@@ -106,6 +135,15 @@ struct GrantRelic {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236cf20
+    static const char * GetTypeName();
+    // XP2 declaration 0x236cf30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434860
+    void Destruct();
+    // XP2 declaration 0x24ee9e0
+    static void Construct();
 };
 
 struct AdjustPlayerRandomTechnologyBoostGoodyHut {
@@ -116,6 +154,15 @@ struct AdjustPlayerRandomTechnologyBoostGoodyHut {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x234fdf0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234fe00
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2432310
+    void Destruct();
+    // XP2 declaration 0x249ba10
+    static void Construct();
 };
 
 struct AdjustPlayerRandomCivicBoostGoodyHut {
@@ -126,6 +173,15 @@ struct AdjustPlayerRandomCivicBoostGoodyHut {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x234fc70
+    static const char * GetTypeName();
+    // XP2 declaration 0x234fc80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24322f0
+    void Destruct();
+    // XP2 declaration 0x249b4b0
+    static void Construct();
 };
 
 struct GrantInfluenceToken {
@@ -137,6 +193,15 @@ struct GrantInfluenceToken {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x236ba10
+    static const char * GetTypeName();
+    // XP2 declaration 0x236ba20
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434650
+    void Destruct();
+    // XP2 declaration 0x24e91b0
+    static void Construct();
 };
 
 struct AddFavor {
@@ -159,6 +224,15 @@ struct AdjustMostAdvancedStrategicResourceCount {
     ResourceEffects effects{};
     bool operator()(GoodyHut&, const Subject&) const;
 
+public:
+    // XP2 declaration 0x23d1eb0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d1ec0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2437b80
+    void Destruct();
+    // XP2 declaration 0x25f8950
+    static void Construct();
 };
 
 struct Upgrade {
@@ -178,6 +252,15 @@ struct AdjustUnitUpgradeGoodyHut {
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
+public:
+    // XP2 declaration 0x235be20
+    static const char * GetTypeName();
+    // XP2 declaration 0x235be30
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24337e0
+    void Destruct();
+    // XP2 declaration 0x24cb0c0
+    static void Construct();
 };
 
 using CityRecord = found_city::Record;
@@ -195,6 +278,15 @@ struct AdjustCityPopulation {
     bool operator()(CityRecord&) const;
     bool Remove(CityRecord&) const;
 
+public:
+    // XP2 declaration 0x2347330
+    static const char * GetTypeName();
+    // XP2 declaration 0x2347340
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24313a0
+    void Destruct();
+    // XP2 declaration 0x2475d80
+    static void Construct();
 };
 
 struct TrainingView {
@@ -212,6 +304,15 @@ struct GrantFreeUnitInCity {
     [[nodiscard]] bool SupportsRemove() const;
     bool operator()(CityRecord&) const;
 
+public:
+    // XP2 declaration 0x236b380
+    static const char * GetTypeName();
+    // XP2 declaration 0x236b390
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x24345c0
+    void Destruct();
+    // XP2 declaration 0x24e81b0
+    static void Construct();
 };
 
 struct GrantFreeUnitByClass {
@@ -223,6 +324,15 @@ struct GrantFreeUnitByClass {
     [[nodiscard]] bool SupportsRemove() const;
     bool operator()(CityRecord&) const;
 
+public:
+    // XP2 declaration 0x236aff0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236b000
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2434550
+    void Destruct();
+    // XP2 declaration 0x24e75b0
+    static void Construct();
 };
 
 struct SubType {
@@ -287,6 +397,9 @@ struct GoodyHut {
     void GrantRandomTechs(Int player, Int count);
     void ApplyGoodyHut(Unit*, const Plot*, Int improvement);
 
+public:
+    // XP2 declaration 0x2b06290
+    void Destruct();
 };
 
 } // namespace c6::village

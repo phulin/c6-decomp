@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -51,5 +53,49 @@ public:
     // Linux XP2 RVA 0x2b07a70
     [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
 
+public:
+    // XP2 declaration 0x21fa260
+    void SetDescription(const char * description);
+    // XP2 declaration 0x21fa2c0
+    void SetGoodyHut(const char * goodyHut);
+    // XP2 declaration 0x21fa2e0
+    void SetModifierID(const char * modifierID);
+    // XP2 declaration 0x21fa300
+    void SetSubTypeGoodyHut(const char * subTypeGoodyHut);
+    // XP2 declaration 0x2235a70
+    static void Construct();
+    // XP2 declaration 0x2235b00
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2235b10
+    void SetIsExperience(bool experience);
+    // XP2 declaration 0x2235b20
+    void SetHeal(int32_t heal);
+    // XP2 declaration 0x2235b30
+    void SetIsMinOneCity(bool minOneCity);
+    // XP2 declaration 0x2235b40
+    void SetIsRelic(bool relic);
+    // XP2 declaration 0x2235b50
+    void SetIsRequiresUnit(bool requiresUnit);
+    // XP2 declaration 0x2235b60
+    void SetIsTrader(bool trader);
+    // XP2 declaration 0x2235b70
+    void SetTurn(int32_t turn);
+    // XP2 declaration 0x2235b80
+    void SetIsUpgradeUnit(bool upgradeUnit);
+    // XP2 declaration 0x2235b90
+    void SetWeight(int32_t weight);
+    // XP2 declaration 0x227c3b0
+    // XP2 declaration 0x227c3f0
+    void Destruct();
+    // XP2 declaration 0x22946c0
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x22cfc40
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231c200
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231c230
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2b07dd0
+    const char * GetDescription() const;
 };
 }

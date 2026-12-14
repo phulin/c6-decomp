@@ -357,3 +357,11 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x2d99fd0 ClearContamination::~ClearContamination
+
+// XP2 test 0x2dab340 Retrain::~Retrain
+
+// XP2 test 0x238d650 PlotHasFallout::GetTypeName
+// XP2 test 0x238d660 PlotHasFallout::GetTypeInfo
+// XP2 test 0x238d830 PlotHasFallout::~PlotHasFallout

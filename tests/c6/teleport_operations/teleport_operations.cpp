@@ -838,3 +838,11 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2da8260 ReBase::~ReBase
+
+// XP2 test 0x2db85f0 TeleportTo::~TeleportTo
+
+// XP2 test 0x2db8d70 TeleportToCity::~TeleportToCity
+
+// XP2 test 0x2dc2000 TeleportToCity::~TeleportToCity

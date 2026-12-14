@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/climate/climate.hpp"
 #include "c6/components/game_components.hpp"
 #include "c6/map_turn.hpp"
@@ -91,6 +93,13 @@ struct HistoricalEvent {
     std::string name{};
     bool spread = false;
 
+public:
+    // XP2 declaration 0x2a137c0
+    void Destruct();
+    // XP2 declaration 0x2a13f20
+    GameCore::Game::HistoricalEvent & Assign(const GameCore::Game::HistoricalEvent &);
+    // XP2 declaration 0x2a14520
+    GameCore::Game::HistoricalEvent & Assign(GameCore::Game::HistoricalEvent &&);
 };
 
 struct Manager;
@@ -114,6 +123,9 @@ struct DamageByPlayer {
     [[nodiscard]] Id GetFertilityAdded(Id player) const;
     [[nodiscard]] const std::vector<Id>& GetDistrictsPillaged() const;
 
+public:
+    // XP2 declaration 0x2974b50
+    void Destruct();
 };
 using Trigger = std::function<void(PossibleEvent&, HistoricalEvent&, Random&)>;
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/growth.hpp"
 
 #include <array>
@@ -50,6 +52,12 @@ struct Unit {
     bool IsOnActiveRoute(const Manager* game) const;
     void SetActiveRoute(CityID from, CityID to, const std::function<void(UnitID)>& report);
 
+public:
+    // XP2 declaration 0x2c3e040
+    void Destruct();
+    // XP2 declaration 0x2c48860
+    // DWARF: AutoVariableString toString() const;
+    ::xp2::Type<"AutoVariableString"> toString() const;
 };
 
 } // namespace c6::trade

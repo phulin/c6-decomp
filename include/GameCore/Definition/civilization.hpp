@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -44,5 +46,51 @@ public:
     // Linux XP2 RVA 0x1fce710
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivilizationTypeHash; }
 
+public:
+    // XP2 declaration 0x217a4a0
+    const GameCore::Definition::ReligionReferenceCollection & GetReligionCollection() const;
+    // XP2 declaration 0x21ef930
+    void SetAdjective(const char * adjective);
+    // XP2 declaration 0x21ef950
+    void SetCivilizationType(const char * civilizationType);
+    // XP2 declaration 0x21ef990
+    void SetDescription(const char * description);
+    // XP2 declaration 0x21ef9f0
+    void SetEthnicity(const char * ethnicity);
+    // XP2 declaration 0x21efa50
+    void SetName(const char * name);
+    // XP2 declaration 0x21efa70
+    void SetStartingCivilizationLevelType(const char * startingCivilizationLevelType);
+    // XP2 declaration 0x2229950
+    static void Construct();
+    // XP2 declaration 0x2229a80
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2229a90
+    void SetRandomCityNameDepth(int32_t randomCityNameDepth);
+    // XP2 declaration 0x2279d90
+    // XP2 declaration 0x2279e40
+    void Destruct();
+    // XP2 declaration 0x2289700
+    int32_t GetDatabaseRowId() const;
+    // XP2 declaration 0x22899e0
+    void SetCitizenNameCollection(GameCore::Definition::CivilizationCitizenNameReferenceCollection && citizenNameCollection);
+    // XP2 declaration 0x2289d60
+    void SetCityNameCollection(GameCore::Definition::CityNameReferenceCollection && cityNameCollection);
+    // XP2 declaration 0x228a0e0
+    void SetReligionCollection(GameCore::Definition::ReligionReferenceCollection && religionCollection);
+    // XP2 declaration 0x228a460
+    void SetStartBiasFeatureCollection(GameCore::Definition::StartBiasFeatureReferenceCollection && startBiasFeatureCollection);
+    // XP2 declaration 0x228a7e0
+    void SetStartBiasResourceCollection(GameCore::Definition::StartBiasResourceReferenceCollection && startBiasResourceCollection);
+    // XP2 declaration 0x228ab60
+    void SetStartBiasRiverCollection(GameCore::Definition::StartBiasRiverReferenceCollection && startBiasRiverCollection);
+    // XP2 declaration 0x228aee0
+    void SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection);
+    // XP2 declaration 0x228afa0
+    void SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection);
+    // XP2 declaration 0x22b7500
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231b330
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

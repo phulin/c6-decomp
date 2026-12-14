@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
@@ -30,5 +32,31 @@ public:
     // Linux XP2 RVA 0x21d6dd0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DistrictTypeHash; }
 
+public:
+    // XP2 declaration 0x21f5be0
+    void SetDistrictType(const char * districtType);
+    // XP2 declaration 0x2230e30
+    static void Construct();
+    // XP2 declaration 0x2230e70
+    void SetDatabaseRowId(int32_t rowId);
+    // XP2 declaration 0x2230e80
+    void SetAttackRange(int32_t attackRange);
+    // XP2 declaration 0x2230e90
+    void SetIsCanal(bool canal);
+    // XP2 declaration 0x2230ea0
+    void SetIsOnePerRiver(bool onePerRiver);
+    // XP2 declaration 0x2230eb0
+    void SetIsPreventsDrought(bool preventsDrought);
+    // XP2 declaration 0x2230ec0
+    void SetIsPreventsFloods(bool preventsFloods);
+    // XP2 declaration 0x227b2d0
+    // XP2 declaration 0x227b300
+    void Destruct();
+    // XP2 declaration 0x22c4570
+    void SetCollectionIndex(uint32_t index);
+    // XP2 declaration 0x231bb00
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    // XP2 declaration 0x231bb30
+    const char * GetTypeName() const;
 };
 }

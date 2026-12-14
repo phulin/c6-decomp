@@ -1747,3 +1747,76 @@ int main() {
     }
     return 0;
 }
+
+// XP2 test 0x286fd20 Citizens::toString
+
+// XP2 test 0x288c220 Growth::RestoreVisualState
+// XP2 test 0x288c230 Growth::toString
+
+// XP2 test 0x20a12b0 Building_XP2::GetBuildingReference
+// XP2 test 0x21ee370 Building_XP2::SetBuildingType
+// XP2 test 0x21ee3b0 Building_XP2::SetResourceTypeConvertedToPower
+// XP2 test 0x2227980 Building_XP2::Building_XP2
+// XP2 test 0x22279e0 Building_XP2::SetDatabaseRowId
+// XP2 test 0x22279f0 Building_XP2::SetIsBlocksCoastalFlooding
+// XP2 test 0x2227a00 Building_XP2::SetIsBridge
+// XP2 test 0x2227a10 Building_XP2::SetIsCanalWonder
+// XP2 test 0x2227a20 Building_XP2::SetCostMultiplierPerSeaLevel
+// XP2 test 0x2227a30 Building_XP2::SetCostMultiplierPerTile
+// XP2 test 0x2227a40 Building_XP2::SetEntertainmentBonusWithPower
+// XP2 test 0x2227a50 Building_XP2::SetIsNuclearReactor
+// XP2 test 0x2227a60 Building_XP2::SetIsPillage
+// XP2 test 0x2227a70 Building_XP2::SetIsPreventsDrought
+// XP2 test 0x2227a80 Building_XP2::SetIsPreventsFloods
+// XP2 test 0x2227a90 Building_XP2::SetRequiredPower
+// XP2 test 0x22796d0 Building_XP2::~Building_XP2
+// XP2 test 0x2279700 Building_XP2::~Building_XP2
+// XP2 test 0x2287b70 Building_XP2::GetDatabaseRowId
+// XP2 test 0x2287b90 Building_XP2::SetBuildingReference
+// XP2 test 0x2287bc0 Building_XP2::SetResourceTypeConvertedToPowerReference
+// XP2 test 0x22b2920 Building_XP2::SetCollectionIndex
+// XP2 test 0x231b080 Building_XP2::ResolveProperties
+// XP2 test 0x231b0b0 Building_XP2::GetTypeName
+
+// XP2 test 0x20a0fa0 Project::IsWMD
+// XP2 test 0x210e3b0 Project::GetDatabaseRowId
+// XP2 test 0x21d5fd0 Project::GetAntecedantProjectCollectionReference
+// XP2 test 0x2205d80 Project::SetAdvisorType
+// XP2 test 0x2205de0 Project::SetCostProgressionModel
+// XP2 test 0x2205e20 Project::SetDescription
+// XP2 test 0x2205e80 Project::SetName
+// XP2 test 0x2205ea0 Project::SetPopupText
+// XP2 test 0x2205f00 Project::SetPrereqCivic
+// XP2 test 0x2205f70 Project::SetPrereqDistrict
+// XP2 test 0x2205fe0 Project::SetPrereqResource
+// XP2 test 0x2206050 Project::SetPrereqTech
+// XP2 test 0x22060c0 Project::SetProjectType
+// XP2 test 0x2206100 Project::SetRequiredBuilding
+// XP2 test 0x2206170 Project::SetShortName
+// XP2 test 0x2206190 Project::SetVisualBuildingType
+// XP2 test 0x2241fc0 Project::Project
+// XP2 test 0x22421d0 Project::SetDatabaseRowId
+// XP2 test 0x22421e0 Project::SetAmenitiesWhileActive
+// XP2 test 0x22421f0 Project::SetCost
+// XP2 test 0x2242200 Project::SetCostProgressionParam1
+// XP2 test 0x2242210 Project::SetMaxPlayerInstances
+// XP2 test 0x2242220 Project::SetIsOuterDefenseRepair
+// XP2 test 0x2242240 Project::SetIsSpaceRace
+// XP2 test 0x2242260 Project::SetIsUnlocksFromEffect
+// XP2 test 0x2242280 Project::SetIsWMD
+// XP2 test 0x227eac0 Project::~Project
+// XP2 test 0x227eba0 Project::~Project
+// XP2 test 0x229aee0 Project::SetAntecedantProjectCollectionReference
+// XP2 test 0x229b260 Project::SetGreatPersonPointsReference
+// XP2 test 0x229b320 Project::SetPrereqCivicReference
+// XP2 test 0x229b350 Project::SetPrereqDistrictReference
+// XP2 test 0x229b380 Project::SetPrereqProjectCollectionReference
+// XP2 test 0x229b3b0 Project::SetPrereqResourceReference
+// XP2 test 0x229b3e0 Project::SetPrereqTechReference
+// XP2 test 0x229b410 Project::SetRequiredBuildingReference
+// XP2 test 0x229b440 Project::SetVisualBuildingReference
+// XP2 test 0x229b730 Project::SetYieldConversionsCollectionReference
+// XP2 test 0x22f1150 Project::SetCollectionIndex
+// XP2 test 0x231d560 Project::ResolveProperties
+// XP2 test 0x277ea20 Project::GetName
+// XP2 test 0x285f7a0 Project::GetVisualBuildingReference

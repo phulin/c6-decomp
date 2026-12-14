@@ -770,3 +770,26 @@ int main(int argc, char** argv) try {
     std::cerr << e.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x2d04570 Builder::~Builder
+
+// XP2 test 0x2d02bd0 Chokepoint::~Chokepoint
+
+// XP2 test 0x2127a30 Container::begin
+// XP2 test 0x2127a40 Container::end
+// XP2 test 0x2d06470 Container::begin
+// XP2 test 0x2d06480 Container::end
+// XP2 test 0x2d09920 Container::~Container
+
+// XP2 test 0x2127e90 Instance::begin
+// XP2 test 0x2127ea0 Instance::end
+// XP2 test 0x2d02890 Instance::Reset
+// XP2 test 0x2d029e0 Instance::~Instance
+// XP2 test 0x2d0a2f0 Instance::Instance
+
+// XP2 test 0x2d07140 RegionSplitter::~RegionSplitter
+// XP2 test 0x2d07cd0 ContinentData::ContinentData
+// XP2 test 0x2d08ab0 ContinentData::ContinentData
+// XP2 test 0x2d08b30 ContinentData::ContinentData
+// XP2 test 0x2d075e0 MarkData::MarkData
+// XP2 test 0x2d090a0 MarkData::MarkData

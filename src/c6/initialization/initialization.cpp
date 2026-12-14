@@ -1949,3 +1949,2025 @@ bool Initializer::InitializeNewGame() {
 }
 
 } // namespace c6::initialization
+
+namespace c6::initialization {
+
+// XP2 pending 0x28e45f0
+void Configuration::Construct(::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * pkVariants, bool bOwnsValues) {
+    /* XP2 assembly
+    0x28e45f0: push   rbp
+    0x28e45f1: push   r15
+    0x28e45f3: push   r14
+    0x28e45f5: push   r13
+    0x28e45f7: push   r12
+    0x28e45f9: push   rbx
+    0x28e45fa: push   rax
+    0x28e45fb: mov    r12d,edx
+    0x28e45fe: mov    r13,rsi
+    0x28e4601: mov    rbx,rdi
+    0x28e4604: call   1f18200 <Data::TypedVariantManager::TypedVariantManager()@plt>
+    0x28e4609: lea    rbp,[rbx+0x90]
+    0x28e4610: mov    rdi,rbp
+    0x28e4613: call   1ee4bc0 <eastl::fixed_vector<GameCore::Configuration::Player::Instance, 64ul, true, eastl::allocator>::fixed_vector()@plt>
+    0x28e4618: lea    rdi,[rbx+0x8b8]
+    0x28e461f: mov    QWORD PTR [rsp],rbp
+    0x28e4623: call   1e7bf00 <GameCore::Configuration::Player::Instance::Instance()@plt>
+    0x28e4628: lea    r15,[rbx+0x8d8]
+    0x28e462f: mov    rdi,r15
+    0x28e4632: call   1e2d780 <eastl::fixed_vector<GameCore::PlayerTypes, 64ul, true, eastl::allocator>::fixed_vector()@plt>
+    0x28e4637: lea    rbp,[rbx+0xa00]
+    0x28e463e: mov    rdi,rbp
+    0x28e4641: call   1ed2b20 <eastl::fixed_vector<GameCore::Configuration::Player::Instance const*, 64ul, true, eastl::allocator>::fixed_vector()@plt>
+    0x28e4646: lea    rdi,[rbx+0xc28]
+    0x28e464d: call   1ef53b0 <GameCore::Configuration::Map::Instance::Instance()@plt>
+    0x28e4652: lea    r14,[rbx+0xc38]
+    0x28e4659: mov    rdi,r14
+    0x28e465c: call   1f9be20 <Data::TypedVariantMap::TypedVariantMap()@plt>
+    0x28e4661: mov    QWORD PTR [rbx+0x80],r13
+    0x28e4668: mov    BYTE PTR [rbx+0xc90],r12b
+    0x28e466f: mov    rdi,rbx
+    0x28e4672: call   1e7fd40 <GameCore::Configuration::Game::Instance::Initialize()@plt>
+    0x28e4677: add    rsp,0x8
+    0x28e467b: pop    rbx
+    0x28e467c: pop    r12
+    0x28e467e: pop    r13
+    0x28e4680: pop    r14
+    0x28e4682: pop    r15
+    0x28e4684: pop    rbp
+    0x28e4685: ret
+    0x28e4686: mov    r12,rax
+    0x28e4689: mov    rdi,r14
+    0x28e468c: call   1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
+    0x28e4691: jmp    28e46a0
+    0x28e4693: mov    r12,rax
+    0x28e4696: jmp    28e46a8
+    0x28e4698: mov    r12,rax
+    0x28e469b: jmp    28e46be
+    0x28e469d: mov    r12,rax
+    0x28e46a0: mov    rdi,rbp
+    0x28e46a3: call   1e680d0 <eastl::vector<GameCore::Configuration::Player::Instance const*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::~vector()@plt>
+    0x28e46a8: mov    rdi,r15
+    0x28e46ab: call   1ee08f0 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 64ul, 4ul, 0ul, true, eastl::allocator> >::~vector()@plt>
+    0x28e46b0: jmp    28e46b5
+    0x28e46b2: mov    r12,rax
+    0x28e46b5: mov    rdi,QWORD PTR [rsp]
+    0x28e46b9: call   1e5e600 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::~vector()@plt>
+    0x28e46be: mov    rdi,rbx
+    0x28e46c1: call   1fb8ed8 <Data::VariantManager::~VariantManager()@plt>
+    0x28e46c6: mov    rdi,r12
+    0x28e46c9: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28e45f0);
+}
+
+// XP2 pending 0x28e4730
+::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * Configuration::DisconnectValues() {
+    /* XP2 assembly
+    0x28e4730: push   rbx
+    0x28e4731: mov    rbx,QWORD PTR [rdi+0x80]
+    0x28e4738: xorps  xmm0,xmm0
+    0x28e473b: movups XMMWORD PTR [rdi+0x80],xmm0
+    0x28e4742: call   1e7fd40 <GameCore::Configuration::Game::Instance::Initialize()@plt>
+    0x28e4747: mov    rax,rbx
+    0x28e474a: pop    rbx
+    0x28e474b: ret
+    */
+    ::xp2::unimplemented(0x28e4730);
+}
+
+// XP2 pending 0x28e4750
+const char * Configuration::GetRuleSet() const {
+    /* XP2 assembly
+    0x28e4750: push   rax
+    0x28e4751: mov    rdi,QWORD PTR [rdi+0x88]
+    0x28e4758: mov    rax,QWORD PTR [rdi]
+    0x28e475b: mov    rcx,QWORD PTR [rip+0x122a46e]        # 3b0ebd0 <GameCore::Configuration::Game::Key_RuleSet-0xf4ff8>
+    0x28e4762: mov    esi,DWORD PTR [rcx]
+    0x28e4764: call   QWORD PTR [rax+0x70]
+    0x28e4767: mov    rdi,rax
+    0x28e476a: pop    rax
+    0x28e476b: jmp    1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    */
+    ::xp2::unimplemented(0x28e4750);
+}
+
+// XP2 pending 0x28e4770
+void Configuration::SetRuleSet(const char * pszRuleset) {
+    /* XP2 assembly
+    0x28e4770: mov    rax,rsi
+    0x28e4773: mov    rdi,QWORD PTR [rdi+0x88]
+    0x28e477a: test   rax,rax
+    0x28e477d: je     28e4797
+    0x28e477f: mov    rcx,QWORD PTR [rdi]
+    0x28e4782: mov    rcx,QWORD PTR [rcx+0xb8]
+    0x28e4789: mov    rdx,QWORD PTR [rip+0x122a440]        # 3b0ebd0 <GameCore::Configuration::Game::Key_RuleSet-0xf4ff8>
+    0x28e4790: mov    esi,DWORD PTR [rdx]
+    0x28e4792: mov    rdx,rax
+    0x28e4795: jmp    rcx
+    0x28e4797: mov    rax,QWORD PTR [rdi]
+    0x28e479a: mov    rax,QWORD PTR [rax+0x148]
+    0x28e47a1: mov    rcx,QWORD PTR [rip+0x122a428]        # 3b0ebd0 <GameCore::Configuration::Game::Key_RuleSet-0xf4ff8>
+    0x28e47a8: mov    esi,DWORD PTR [rcx]
+    0x28e47aa: jmp    rax
+    */
+    ::xp2::unimplemented(0x28e4770);
+}
+
+// XP2 pending 0x28e4850
+GameCore::TurnTimerTypes Configuration::GetTurnTimerType() const {
+    /* XP2 assembly
+    0x28e4850: push   rax
+    0x28e4851: mov    rdi,QWORD PTR [rdi+0x88]
+    0x28e4858: mov    rax,QWORD PTR [rdi]
+    0x28e485b: mov    rcx,QWORD PTR [rip+0x123191e]        # 3b16180 <GameCore::Configuration::Game::Key_TurnTimerType-0xeda5c>
+    0x28e4862: mov    esi,DWORD PTR [rcx]
+    0x28e4864: call   QWORD PTR [rax+0x70]
+    0x28e4867: mov    rdi,rax
+    0x28e486a: pop    rax
+    0x28e486b: jmp    1f8f990 <Data::TypedVariant::operator int() const@plt>
+    */
+    ::xp2::unimplemented(0x28e4850);
+}
+
+// XP2 pending 0x28e4d20
+bool Configuration::IsLAN() const {
+    /* XP2 assembly
+    0x28e4d20: push   rax
+    0x28e4d21: mov    rdi,QWORD PTR [rdi+0x88]
+    0x28e4d28: mov    rax,QWORD PTR [rdi]
+    0x28e4d2b: mov    rcx,QWORD PTR [rip+0x1239e06]        # 3b1eb38 <GameCore::Configuration::Game::Key_GameMode-0xe50c8>
+    0x28e4d32: mov    esi,DWORD PTR [rcx]
+    0x28e4d34: call   QWORD PTR [rax+0x70]
+    0x28e4d37: mov    rdi,rax
+    0x28e4d3a: call   1ed79b0 <Data::TypedVariant::operator unsigned int() const@plt>
+    0x28e4d3f: cmp    eax,0x138409a
+    0x28e4d44: sete   al
+    0x28e4d47: pop    rcx
+    0x28e4d48: ret
+    */
+    ::xp2::unimplemented(0x28e4d20);
+}
+
+// XP2 pending 0x28e4e60
+GameCore::Configuration::GameModeTypes Configuration::GetGameMode() const {
+    /* XP2 assembly
+    0x28e4e60: push   rax
+    0x28e4e61: mov    rdi,QWORD PTR [rdi+0x88]
+    0x28e4e68: mov    rax,QWORD PTR [rdi]
+    0x28e4e6b: mov    rcx,QWORD PTR [rip+0x1239cc6]        # 3b1eb38 <GameCore::Configuration::Game::Key_GameMode-0xe50c8>
+    0x28e4e72: mov    esi,DWORD PTR [rcx]
+    0x28e4e74: call   QWORD PTR [rax+0x70]
+    0x28e4e77: mov    rdi,rax
+    0x28e4e7a: pop    rax
+    0x28e4e7b: jmp    1f8f990 <Data::TypedVariant::operator int() const@plt>
+    */
+    ::xp2::unimplemented(0x28e4e60);
+}
+
+// XP2 pending 0x28e4f50
+unsigned int Configuration::GetAvailablePlayerCount() const {
+    /* XP2 assembly
+    0x28e4f50: push   rbp
+    0x28e4f51: push   r14
+    0x28e4f53: push   rbx
+    0x28e4f54: mov    rbp,rdi
+    0x28e4f57: add    rbp,0x90
+    0x28e4f5e: mov    rdi,rbp
+    0x28e4f61: call   1eb9e20 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
+    0x28e4f66: mov    rbx,rax
+    0x28e4f69: mov    rdi,rbp
+    0x28e4f6c: call   1f649f0 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
+    0x28e4f71: mov    r14,rax
+    0x28e4f74: xor    ebp,ebp
+    0x28e4f76: cmp    rbx,r14
+    0x28e4f79: je     28e4f96
+    0x28e4f7b: nop    DWORD PTR [rax+rax*1+0x0]
+    0x28e4f80: mov    rdi,rbx
+    0x28e4f83: call   1e732a0 <GameCore::Configuration::Player::Instance::IsAvailable() const@plt>
+    0x28e4f88: movzx  eax,al
+    0x28e4f8b: add    ebp,eax
+    0x28e4f8d: add    rbx,0x20
+    0x28e4f91: cmp    r14,rbx
+    0x28e4f94: jne    28e4f80
+    0x28e4f96: mov    eax,ebp
+    0x28e4f98: pop    rbx
+    0x28e4f99: pop    r14
+    0x28e4f9b: pop    rbp
+    0x28e4f9c: ret
+    */
+    ::xp2::unimplemented(0x28e4f50);
+}
+
+// XP2 pending 0x28e5080
+unsigned int Configuration::GetInUsePlayerCount() const {
+    /* XP2 assembly
+    0x28e5080: push   rbp
+    0x28e5081: push   r14
+    0x28e5083: push   rbx
+    0x28e5084: mov    rbp,rdi
+    0x28e5087: add    rbp,0x90
+    0x28e508e: mov    rdi,rbp
+    0x28e5091: call   1eb9e20 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
+    0x28e5096: mov    rbx,rax
+    0x28e5099: mov    rdi,rbp
+    0x28e509c: call   1f649f0 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
+    0x28e50a1: mov    r14,rax
+    0x28e50a4: xor    ebp,ebp
+    0x28e50a6: cmp    rbx,r14
+    0x28e50a9: je     28e50c6
+    0x28e50ab: nop    DWORD PTR [rax+rax*1+0x0]
+    0x28e50b0: mov    rdi,rbx
+    0x28e50b3: call   1f52cc0 <GameCore::Configuration::Player::Instance::IsInUse() const@plt>
+    0x28e50b8: movzx  eax,al
+    0x28e50bb: add    ebp,eax
+    0x28e50bd: add    rbx,0x20
+    0x28e50c1: cmp    r14,rbx
+    0x28e50c4: jne    28e50b0
+    0x28e50c6: mov    eax,ebp
+    0x28e50c8: pop    rbx
+    0x28e50c9: pop    r14
+    0x28e50cb: pop    rbp
+    0x28e50cc: ret
+    */
+    ::xp2::unimplemented(0x28e5080);
+}
+
+// XP2 pending 0x28e50d0
+unsigned int Configuration::GetHumanPlayerCount() const {
+    /* XP2 assembly
+    0x28e50d0: push   rbp
+    0x28e50d1: push   r14
+    0x28e50d3: push   rbx
+    0x28e50d4: mov    rbp,rdi
+    0x28e50d7: add    rbp,0x90
+    0x28e50de: mov    rdi,rbp
+    0x28e50e1: call   1eb9e20 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
+    0x28e50e6: mov    rbx,rax
+    0x28e50e9: mov    rdi,rbp
+    0x28e50ec: call   1f649f0 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
+    0x28e50f1: mov    r14,rax
+    0x28e50f4: xor    ebp,ebp
+    0x28e50f6: cmp    rbx,r14
+    0x28e50f9: je     28e5116
+    0x28e50fb: nop    DWORD PTR [rax+rax*1+0x0]
+    0x28e5100: mov    rdi,rbx
+    0x28e5103: call   1f363a0 <GameCore::Configuration::Player::Instance::IsHuman() const@plt>
+    0x28e5108: movzx  eax,al
+    0x28e510b: add    ebp,eax
+    0x28e510d: add    rbx,0x20
+    0x28e5111: cmp    r14,rbx
+    0x28e5114: jne    28e5100
+    0x28e5116: mov    eax,ebp
+    0x28e5118: pop    rbx
+    0x28e5119: pop    r14
+    0x28e511b: pop    rbp
+    0x28e511c: ret
+    */
+    ::xp2::unimplemented(0x28e50d0);
+}
+
+// XP2 pending 0x28e5120
+unsigned int Configuration::GetAIPlayerCount() const {
+    /* XP2 assembly
+    0x28e5120: push   rbp
+    0x28e5121: push   r14
+    0x28e5123: push   rbx
+    0x28e5124: mov    rbp,rdi
+    0x28e5127: add    rbp,0x90
+    0x28e512e: mov    rdi,rbp
+    0x28e5131: call   1eb9e20 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
+    0x28e5136: mov    rbx,rax
+    0x28e5139: mov    rdi,rbp
+    0x28e513c: call   1f649f0 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
+    0x28e5141: mov    r14,rax
+    0x28e5144: xor    ebp,ebp
+    0x28e5146: cmp    rbx,r14
+    0x28e5149: je     28e5166
+    0x28e514b: nop    DWORD PTR [rax+rax*1+0x0]
+    0x28e5150: mov    rdi,rbx
+    0x28e5153: call   1f29970 <GameCore::Configuration::Player::Instance::IsAI() const@plt>
+    0x28e5158: movzx  eax,al
+    0x28e515b: add    ebp,eax
+    0x28e515d: add    rbx,0x20
+    0x28e5161: cmp    r14,rbx
+    0x28e5164: jne    28e5150
+    0x28e5166: mov    eax,ebp
+    0x28e5168: pop    rbx
+    0x28e5169: pop    r14
+    0x28e516b: pop    rbp
+    0x28e516c: ret
+    */
+    ::xp2::unimplemented(0x28e5120);
+}
+
+// XP2 pending 0x28e51c0
+unsigned int Configuration::GetObserverCount() const {
+    /* XP2 assembly
+    0x28e51c0: push   rbp
+    0x28e51c1: push   r14
+    0x28e51c3: push   rbx
+    0x28e51c4: mov    rbp,rdi
+    0x28e51c7: add    rbp,0x90
+    0x28e51ce: mov    rdi,rbp
+    0x28e51d1: call   1eb9e20 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
+    0x28e51d6: mov    rbx,rax
+    0x28e51d9: mov    rdi,rbp
+    0x28e51dc: call   1f649f0 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
+    0x28e51e1: mov    r14,rax
+    0x28e51e4: xor    ebp,ebp
+    0x28e51e6: cmp    rbx,r14
+    0x28e51e9: je     28e5206
+    0x28e51eb: nop    DWORD PTR [rax+rax*1+0x0]
+    0x28e51f0: mov    rdi,rbx
+    0x28e51f3: call   1e0b900 <GameCore::Configuration::Player::Instance::IsObserver() const@plt>
+    0x28e51f8: movzx  eax,al
+    0x28e51fb: add    ebp,eax
+    0x28e51fd: add    rbx,0x20
+    0x28e5201: cmp    r14,rbx
+    0x28e5204: jne    28e51f0
+    0x28e5206: mov    eax,ebp
+    0x28e5208: pop    rbx
+    0x28e5209: pop    r14
+    0x28e520b: pop    rbp
+    0x28e520c: ret
+    */
+    ::xp2::unimplemented(0x28e51c0);
+}
+
+// XP2 pending 0x28e5210
+bool Configuration::IsValidTeam(GameCore::TeamTypes eTeam) const {
+    /* XP2 assembly
+    0x28e5210: push   rbp
+    0x28e5211: push   r14
+    0x28e5213: push   rbx
+    0x28e5214: mov    r14d,esi
+    0x28e5217: mov    rbp,rdi
+    0x28e521a: add    rbp,0x90
+    0x28e5221: mov    rdi,rbp
+    0x28e5224: call   1eb9e20 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
+    0x28e5229: mov    rbx,rax
+    0x28e522c: mov    rdi,rbp
+    0x28e522f: call   1f649f0 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
+    0x28e5234: mov    rbp,rax
+    0x28e5237: cmp    rbx,rbp
+    0x28e523a: je     28e5262
+    0x28e523c: nop    DWORD PTR [rax+0x0]
+    0x28e5240: mov    rdi,rbx
+    0x28e5243: call   1f3fa80 <GameCore::Configuration::Player::Instance::IsParticipant() const@plt>
+    0x28e5248: test   al,al
+    0x28e524a: je     28e5259
+    0x28e524c: mov    rdi,rbx
+    0x28e524f: call   1f315f0 <GameCore::Configuration::Player::Instance::GetTeam() const@plt>
+    0x28e5254: cmp    eax,r14d
+    0x28e5257: je     28e5266
+    0x28e5259: add    rbx,0x20
+    0x28e525d: cmp    rbp,rbx
+    0x28e5260: jne    28e5240
+    0x28e5262: xor    eax,eax
+    0x28e5264: jmp    28e5268
+    0x28e5266: mov    al,0x1
+    0x28e5268: pop    rbx
+    0x28e5269: pop    r14
+    0x28e526b: pop    rbp
+    0x28e526c: ret
+    */
+    ::xp2::unimplemented(0x28e5210);
+}
+
+// XP2 pending 0x28e5270
+unsigned int Configuration::GetTeamPlayerCount(GameCore::TeamTypes eTeam) const {
+    /* XP2 assembly
+    0x28e5270: push   rbp
+    0x28e5271: push   r15
+    0x28e5273: push   r14
+    0x28e5275: push   rbx
+    0x28e5276: push   rax
+    0x28e5277: mov    r14d,esi
+    0x28e527a: mov    rbp,rdi
+    0x28e527d: add    rbp,0x90
+    0x28e5284: mov    rdi,rbp
+    0x28e5287: call   1eb9e20 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
+    0x28e528c: mov    rbx,rax
+    0x28e528f: mov    rdi,rbp
+    0x28e5292: call   1f649f0 <eastl::vector<GameCore::Configuration::Player::Instance, eastl::fixed_vector_allocator<32ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
+    0x28e5297: mov    rbp,rax
+    0x28e529a: xor    r15d,r15d
+    0x28e529d: cmp    rbx,rbp
+    0x28e52a0: je     28e52d8
+    0x28e52a2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x28e52b0: mov    rdi,rbx
+    0x28e52b3: call   1f3fa80 <GameCore::Configuration::Player::Instance::IsParticipant() const@plt>
+    0x28e52b8: test   al,al
+    0x28e52ba: je     28e52cf
+    0x28e52bc: mov    rdi,rbx
+    0x28e52bf: call   1f315f0 <GameCore::Configuration::Player::Instance::GetTeam() const@plt>
+    0x28e52c4: xor    ecx,ecx
+    0x28e52c6: cmp    eax,r14d
+    0x28e52c9: sete   cl
+    0x28e52cc: add    r15d,ecx
+    0x28e52cf: add    rbx,0x20
+    0x28e52d3: cmp    rbp,rbx
+    0x28e52d6: jne    28e52b0
+    0x28e52d8: mov    eax,r15d
+    0x28e52db: add    rsp,0x8
+    0x28e52df: pop    rbx
+    0x28e52e0: pop    r14
+    0x28e52e2: pop    r15
+    0x28e52e4: pop    rbp
+    0x28e52e5: ret
+    */
+    ::xp2::unimplemented(0x28e5270);
+}
+
+// XP2 pending 0x28e52f0
+::xp2::Type<"Localization::String"> Configuration::GetTeamName(GameCore::TeamTypes eTeam) const {
+    /* XP2 assembly
+    0x28e52f0: push   rbp
+    0x28e52f1: push   rbx
+    0x28e52f2: push   rax
+    0x28e52f3: mov    ebp,edx
+    0x28e52f5: mov    rbx,rdi
+    0x28e52f8: cmp    ebp,0xffffffff
+    0x28e52fb: je     28e5318
+    0x28e52fd: lea    rsi,[rip+0x640371]        # 2f25675 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xb85>
+    0x28e5304: mov    rdi,rbx
+    0x28e5307: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x28e530c: mov    rdi,rbx
+    0x28e530f: mov    esi,ebp
+    0x28e5311: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
+    0x28e5316: jmp    28e5327
+    0x28e5318: lea    rsi,[rip+0x640340]        # 2f2565f <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xb6f>
+    0x28e531f: mov    rdi,rbx
+    0x28e5322: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x28e5327: mov    rax,rbx
+    0x28e532a: add    rsp,0x8
+    0x28e532e: pop    rbx
+    0x28e532f: pop    rbp
+    0x28e5330: ret
+    0x28e5331: mov    rbp,rax
+    0x28e5334: mov    rdi,rbx
+    0x28e5337: call   1e2f960 <Localization::String::~String()@plt>
+    0x28e533c: mov    rdi,rbp
+    0x28e533f: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28e52f0);
+}
+
+// XP2 pending 0x28e5650
+::xp2::Type<"std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > >"> Configuration::GetRequiredMods() const {
+    /* XP2 assembly
+    0x28e5650: push   rbp
+    0x28e5651: push   r15
+    0x28e5653: push   r14
+    0x28e5655: push   r13
+    0x28e5657: push   r12
+    0x28e5659: push   rbx
+    0x28e565a: sub    rsp,0x18
+    0x28e565e: mov    r14,rdi
+    0x28e5661: xorps  xmm0,xmm0
+    0x28e5664: movups XMMWORD PTR [r14],xmm0
+    0x28e5668: mov    QWORD PTR [r14+0x10],0x0
+    0x28e5670: mov    rdi,QWORD PTR [rsi+0x88]
+    0x28e5677: mov    rax,QWORD PTR [rdi]
+    0x28e567a: mov    rcx,QWORD PTR [rip+0x122352f]        # 3b08bb0 <GameCore::Configuration::Game::Key_RequiredMods-0xfb060>
+    0x28e5681: mov    esi,DWORD PTR [rcx]
+    0x28e5683: call   QWORD PTR [rax+0x68]
+    0x28e5686: test   rax,rax
+    0x28e5689: je     28e57ac
+    0x28e568f: mov    rdi,rax
+    0x28e5692: call   1e2e080 <Data::TypedVariant::operator Data::TypedVariantVector const*() const@plt>
+    0x28e5697: mov    r13,rax
+    0x28e569a: test   r13,r13
+    0x28e569d: je     28e57ac
+    0x28e56a3: mov    rdi,r13
+    0x28e56a6: call   1e2aee0 <Data::TypedVariantVector::GetSize() const@plt>
+    0x28e56ab: mov    r15d,eax
+    0x28e56ae: mov    esi,r15d
+    0x28e56b1: mov    rdi,r14
+    0x28e56b4: call   1efc610 <std::__1::vector<std::__1::pair<char const*, char const*>, std::__1::allocator<std::__1::pair<char const*, char const*> > >::reserve(unsigned long)@plt>
+    0x28e56b9: test   r15d,r15d
+    0x28e56bc: je     28e57ac
+    0x28e56c2: xor    ebp,ebp
+    0x28e56c4: mov    rbx,QWORD PTR [rip+0x12380ad]        # 3b1d778 <GameCore::Configuration::Game::Key_ModID-0xe649c>
+    0x28e56cb: nop    DWORD PTR [rax+rax*1+0x0]
+    0x28e56d0: mov    rdi,r13
+    0x28e56d3: mov    esi,ebp
+    0x28e56d5: call   1e3b460 <Data::TypedVariantVector::GetVariant(unsigned int) const@plt>
+    0x28e56da: test   rax,rax
+    0x28e56dd: je     28e57a0
+    0x28e56e3: mov    rdi,rax
+    0x28e56e6: call   1f49100 <Data::TypedVariant::operator Data::TypedVariantMap const*() const@plt>
+    0x28e56eb: mov    r12,rax
+    0x28e56ee: test   r12,r12
+    0x28e56f1: je     28e57a0
+    0x28e56f7: mov    rax,QWORD PTR [r12]
+    0x28e56fb: mov    esi,DWORD PTR [rbx]
+    0x28e56fd: mov    rdi,r12
+    0x28e5700: call   QWORD PTR [rax+0x60]
+    0x28e5703: test   rax,rax
+    0x28e5706: je     28e57a0
+    0x28e570c: mov    rdi,rax
+    0x28e570f: call   1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    0x28e5714: mov    QWORD PTR [rsp+0x10],rax
+    0x28e5719: test   rax,rax
+    0x28e571c: je     28e57a0
+    0x28e5722: lea    rax,[rip+0x517629]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x28e5729: mov    QWORD PTR [rsp+0x8],rax
+    0x28e572e: mov    rax,QWORD PTR [r12]
+    0x28e5732: mov    rcx,QWORD PTR [rip+0x1231ab7]        # 3b171f0 <GameCore::Configuration::Game::Key_ModTitle_Loc-0xeca28>
+    0x28e5739: mov    esi,DWORD PTR [rcx]
+    0x28e573b: mov    rdi,r12
+    0x28e573e: call   QWORD PTR [rax+0x60]
+    0x28e5741: mov    rbx,rax
+    0x28e5744: test   rbx,rbx
+    0x28e5747: je     28e5763
+    0x28e5749: mov    rdi,rbx
+    0x28e574c: call   1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    0x28e5751: test   rax,rax
+    0x28e5754: je     28e5763
+    0x28e5756: mov    rdi,rbx
+    0x28e5759: call   1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    0x28e575e: mov    QWORD PTR [rsp+0x8],rax
+    0x28e5763: mov    rax,QWORD PTR [r14+0x8]
+    0x28e5767: cmp    rax,QWORD PTR [r14+0x10]
+    0x28e576b: jae    28e5785
+    0x28e576d: mov    rcx,QWORD PTR [rsp+0x10]
+    0x28e5772: mov    QWORD PTR [rax],rcx
+    0x28e5775: mov    rcx,QWORD PTR [rsp+0x8]
+    0x28e577a: mov    QWORD PTR [rax+0x8],rcx
+    0x28e577e: add    QWORD PTR [r14+0x8],0x10
+    0x28e5783: jmp    28e5797
+    0x28e5785: mov    rdi,r14
+    0x28e5788: lea    rsi,[rsp+0x10]
+    0x28e578d: lea    rdx,[rsp+0x8]
+    0x28e5792: call   1ef80c0 <void std::__1::vector<std::__1::pair<char const*, char const*>, std::__1::allocator<std::__1::pair<char const*, char const*> > >::__emplace_back_slow_path<char const*&, char const*&>(char const*&, char const*&)@plt>
+    0x28e5797: mov    rbx,QWORD PTR [rip+0x1237fda]        # 3b1d778 <GameCore::Configuration::Game::Key_ModID-0xe649c>
+    0x28e579e: xchg   ax,ax
+    0x28e57a0: add    ebp,0x1
+    0x28e57a3: cmp    ebp,r15d
+    0x28e57a6: jb     28e56d0
+    0x28e57ac: mov    rax,r14
+    0x28e57af: add    rsp,0x18
+    0x28e57b3: pop    rbx
+    0x28e57b4: pop    r12
+    0x28e57b6: pop    r13
+    0x28e57b8: pop    r14
+    0x28e57ba: pop    r15
+    0x28e57bc: pop    rbp
+    0x28e57bd: ret
+    0x28e57be: jmp    28e57c8
+    0x28e57c0: jmp    28e57c8
+    0x28e57c2: jmp    28e57c8
+    0x28e57c4: jmp    28e57c8
+    0x28e57c6: jmp    28e57c8
+    0x28e57c8: mov    rbx,rax
+    0x28e57cb: mov    rdi,r14
+    0x28e57ce: call   1ec4d90 <std::__1::__vector_base<std::__1::pair<char const*, char const*>, std::__1::allocator<std::__1::pair<char const*, char const*> > >::~__vector_base()@plt>
+    0x28e57d3: mov    rdi,rbx
+    0x28e57d6: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28e5650);
+}
+
+// XP2 pending 0x28e57e0
+::xp2::Type<"std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > >"> Configuration::GetEnabledMods() const {
+    /* XP2 assembly
+    0x28e57e0: push   rbp
+    0x28e57e1: push   r15
+    0x28e57e3: push   r14
+    0x28e57e5: push   r13
+    0x28e57e7: push   r12
+    0x28e57e9: push   rbx
+    0x28e57ea: sub    rsp,0x18
+    0x28e57ee: mov    r14,rdi
+    0x28e57f1: xorps  xmm0,xmm0
+    0x28e57f4: movups XMMWORD PTR [r14],xmm0
+    0x28e57f8: mov    QWORD PTR [r14+0x10],0x0
+    0x28e5800: mov    rdi,QWORD PTR [rsi+0x88]
+    0x28e5807: mov    rax,QWORD PTR [rdi]
+    0x28e580a: mov    rcx,QWORD PTR [rip+0x122e9a7]        # 3b141b8 <GameCore::Configuration::Game::Key_EnabledMods-0xefa64>
+    0x28e5811: mov    esi,DWORD PTR [rcx]
+    0x28e5813: call   QWORD PTR [rax+0x68]
+    0x28e5816: test   rax,rax
+    0x28e5819: je     28e593c
+    0x28e581f: mov    rdi,rax
+    0x28e5822: call   1e2e080 <Data::TypedVariant::operator Data::TypedVariantVector const*() const@plt>
+    0x28e5827: mov    r13,rax
+    0x28e582a: test   r13,r13
+    0x28e582d: je     28e593c
+    0x28e5833: mov    rdi,r13
+    0x28e5836: call   1e2aee0 <Data::TypedVariantVector::GetSize() const@plt>
+    0x28e583b: mov    r15d,eax
+    0x28e583e: mov    esi,r15d
+    0x28e5841: mov    rdi,r14
+    0x28e5844: call   1efc610 <std::__1::vector<std::__1::pair<char const*, char const*>, std::__1::allocator<std::__1::pair<char const*, char const*> > >::reserve(unsigned long)@plt>
+    0x28e5849: test   r15d,r15d
+    0x28e584c: je     28e593c
+    0x28e5852: xor    ebp,ebp
+    0x28e5854: mov    rbx,QWORD PTR [rip+0x1237f1d]        # 3b1d778 <GameCore::Configuration::Game::Key_ModID-0xe649c>
+    0x28e585b: nop    DWORD PTR [rax+rax*1+0x0]
+    0x28e5860: mov    rdi,r13
+    0x28e5863: mov    esi,ebp
+    0x28e5865: call   1e3b460 <Data::TypedVariantVector::GetVariant(unsigned int) const@plt>
+    0x28e586a: test   rax,rax
+    0x28e586d: je     28e5930
+    0x28e5873: mov    rdi,rax
+    0x28e5876: call   1f49100 <Data::TypedVariant::operator Data::TypedVariantMap const*() const@plt>
+    0x28e587b: mov    r12,rax
+    0x28e587e: test   r12,r12
+    0x28e5881: je     28e5930
+    0x28e5887: mov    rax,QWORD PTR [r12]
+    0x28e588b: mov    esi,DWORD PTR [rbx]
+    0x28e588d: mov    rdi,r12
+    0x28e5890: call   QWORD PTR [rax+0x60]
+    0x28e5893: test   rax,rax
+    0x28e5896: je     28e5930
+    0x28e589c: mov    rdi,rax
+    0x28e589f: call   1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    0x28e58a4: mov    QWORD PTR [rsp+0x10],rax
+    0x28e58a9: test   rax,rax
+    0x28e58ac: je     28e5930
+    0x28e58b2: lea    rax,[rip+0x517499]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x28e58b9: mov    QWORD PTR [rsp+0x8],rax
+    0x28e58be: mov    rax,QWORD PTR [r12]
+    0x28e58c2: mov    rcx,QWORD PTR [rip+0x1231927]        # 3b171f0 <GameCore::Configuration::Game::Key_ModTitle_Loc-0xeca28>
+    0x28e58c9: mov    esi,DWORD PTR [rcx]
+    0x28e58cb: mov    rdi,r12
+    0x28e58ce: call   QWORD PTR [rax+0x60]
+    0x28e58d1: mov    rbx,rax
+    0x28e58d4: test   rbx,rbx
+    0x28e58d7: je     28e58f3
+    0x28e58d9: mov    rdi,rbx
+    0x28e58dc: call   1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    0x28e58e1: test   rax,rax
+    0x28e58e4: je     28e58f3
+    0x28e58e6: mov    rdi,rbx
+    0x28e58e9: call   1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    0x28e58ee: mov    QWORD PTR [rsp+0x8],rax
+    0x28e58f3: mov    rax,QWORD PTR [r14+0x8]
+    0x28e58f7: cmp    rax,QWORD PTR [r14+0x10]
+    0x28e58fb: jae    28e5915
+    0x28e58fd: mov    rcx,QWORD PTR [rsp+0x10]
+    0x28e5902: mov    QWORD PTR [rax],rcx
+    0x28e5905: mov    rcx,QWORD PTR [rsp+0x8]
+    0x28e590a: mov    QWORD PTR [rax+0x8],rcx
+    0x28e590e: add    QWORD PTR [r14+0x8],0x10
+    0x28e5913: jmp    28e5927
+    0x28e5915: mov    rdi,r14
+    0x28e5918: lea    rsi,[rsp+0x10]
+    0x28e591d: lea    rdx,[rsp+0x8]
+    0x28e5922: call   1ef80c0 <void std::__1::vector<std::__1::pair<char const*, char const*>, std::__1::allocator<std::__1::pair<char const*, char const*> > >::__emplace_back_slow_path<char const*&, char const*&>(char const*&, char const*&)@plt>
+    0x28e5927: mov    rbx,QWORD PTR [rip+0x1237e4a]        # 3b1d778 <GameCore::Configuration::Game::Key_ModID-0xe649c>
+    0x28e592e: xchg   ax,ax
+    0x28e5930: add    ebp,0x1
+    0x28e5933: cmp    ebp,r15d
+    0x28e5936: jb     28e5860
+    0x28e593c: mov    rax,r14
+    0x28e593f: add    rsp,0x18
+    0x28e5943: pop    rbx
+    0x28e5944: pop    r12
+    0x28e5946: pop    r13
+    0x28e5948: pop    r14
+    0x28e594a: pop    r15
+    0x28e594c: pop    rbp
+    0x28e594d: ret
+    0x28e594e: jmp    28e5958
+    0x28e5950: jmp    28e5958
+    0x28e5952: jmp    28e5958
+    0x28e5954: jmp    28e5958
+    0x28e5956: jmp    28e5958
+    0x28e5958: mov    rbx,rax
+    0x28e595b: mov    rdi,r14
+    0x28e595e: call   1ec4d90 <std::__1::__vector_base<std::__1::pair<char const*, char const*>, std::__1::allocator<std::__1::pair<char const*, char const*> > >::~__vector_base()@plt>
+    0x28e5963: mov    rdi,rbx
+    0x28e5966: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x28e57e0);
+}
+
+// XP2 pending 0x2c7e600
+const ::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> & Configuration::GetRootValues() const {
+    /* XP2 assembly
+    0x2c7e600: mov    rax,QWORD PTR [rdi+0x80]
+    0x2c7e607: ret
+    */
+    ::xp2::unimplemented(0x2c7e600);
+}
+
+} // namespace c6::initialization
+
+namespace c6::initialization {
+
+// XP2 pending 0x28eae80
+void Slot::UnInitialize() {
+    /* XP2 assembly
+    0x28eae80: push   r14
+    0x28eae82: push   rbx
+    0x28eae83: push   rax
+    0x28eae84: mov    rbx,rdi
+    0x28eae87: mov    esi,0x2
+    0x28eae8c: call   1fb29c0 <GameCore::Configuration::Player::Instance::SetSlotStatus(GameCore::SlotStatus)@plt>
+    0x28eae91: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eae95: mov    rax,QWORD PTR [rdi]
+    0x28eae98: mov    r14,QWORD PTR [rip+0x12348a9]        # 3b1f748 <GameCore::Configuration::Player::Key_CivilizationTypeID-0xe5678>
+    0x28eae9f: mov    esi,DWORD PTR [r14]
+    0x28eaea2: call   QWORD PTR [rax+0x148]
+    0x28eaea8: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaeac: mov    rax,QWORD PTR [rdi]
+    0x28eaeaf: mov    rcx,QWORD PTR [rip+0x1223dda]        # 3b0ec90 <GameCore::Configuration::Player::Key_CivilizationTypeName-0xf6134>
+    0x28eaeb6: mov    esi,DWORD PTR [rcx]
+    0x28eaeb8: call   QWORD PTR [rax+0x148]
+    0x28eaebe: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaec2: mov    rax,QWORD PTR [rdi]
+    0x28eaec5: mov    esi,DWORD PTR [r14]
+    0x28eaec8: call   QWORD PTR [rax+0x148]
+    0x28eaece: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaed2: mov    rax,QWORD PTR [rdi]
+    0x28eaed5: mov    rcx,QWORD PTR [rip+0x122bcac]        # 3b16b88 <GameCore::Configuration::Player::Key_CivilizationDescription-0xee240>
+    0x28eaedc: mov    esi,DWORD PTR [rcx]
+    0x28eaede: call   QWORD PTR [rax+0x148]
+    0x28eaee4: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaee8: mov    rax,QWORD PTR [rdi]
+    0x28eaeeb: mov    rcx,QWORD PTR [rip+0x1228fbe]        # 3b13eb0 <GameCore::Configuration::Player::Key_CivilizationShortDescription-0xf0f1c>
+    0x28eaef2: mov    esi,DWORD PTR [rcx]
+    0x28eaef4: call   QWORD PTR [rax+0x148]
+    0x28eaefa: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaefe: mov    rax,QWORD PTR [rdi]
+    0x28eaf01: mov    rcx,QWORD PTR [rip+0x121bf50]        # 3b06e58 <GameCore::Configuration::Player::Key_LeaderTypeID-0xfdf78>
+    0x28eaf08: mov    esi,DWORD PTR [rcx]
+    0x28eaf0a: call   QWORD PTR [rax+0x148]
+    0x28eaf10: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaf14: mov    rax,QWORD PTR [rdi]
+    0x28eaf17: mov    rcx,QWORD PTR [rip+0x121b502]        # 3b06420 <GameCore::Configuration::Player::Key_LeaderTypeName-0xfe9b4>
+    0x28eaf1e: mov    esi,DWORD PTR [rcx]
+    0x28eaf20: call   QWORD PTR [rax+0x148]
+    0x28eaf26: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaf2a: mov    rax,QWORD PTR [rdi]
+    0x28eaf2d: mov    rcx,QWORD PTR [rip+0x1235a94]        # 3b209c8 <GameCore::Configuration::Player::Key_LeaderDescription-0xe4410>
+    0x28eaf34: mov    esi,DWORD PTR [rcx]
+    0x28eaf36: call   QWORD PTR [rax+0x148]
+    0x28eaf3c: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaf40: mov    rax,QWORD PTR [rdi]
+    0x28eaf43: mov    rcx,QWORD PTR [rip+0x1220fee]        # 3b0bf38 <GameCore::Configuration::Player::Key_LeaderShortDescription-0xf8ea4>
+    0x28eaf4a: mov    esi,DWORD PTR [rcx]
+    0x28eaf4c: call   QWORD PTR [rax+0x148]
+    0x28eaf52: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaf56: mov    rax,QWORD PTR [rdi]
+    0x28eaf59: mov    rcx,QWORD PTR [rip+0x121f428]        # 3b0a388 <GameCore::Configuration::Player::Key_LeaderName-0xfaa58>
+    0x28eaf60: mov    esi,DWORD PTR [rcx]
+    0x28eaf62: call   QWORD PTR [rax+0x148]
+    0x28eaf68: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaf6c: mov    rax,QWORD PTR [rdi]
+    0x28eaf6f: mov    rcx,QWORD PTR [rip+0x121f5ba]        # 3b0a530 <GameCore::Configuration::Player::Key_LeaderRandomPoolID-0xfa8b4>
+    0x28eaf76: mov    esi,DWORD PTR [rcx]
+    0x28eaf78: call   QWORD PTR [rax+0x148]
+    0x28eaf7e: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaf82: mov    rax,QWORD PTR [rdi]
+    0x28eaf85: mov    rcx,QWORD PTR [rip+0x122a424]        # 3b153b0 <GameCore::Configuration::Player::Key_Team-0xefa38>
+    0x28eaf8c: mov    esi,DWORD PTR [rcx]
+    0x28eaf8e: call   QWORD PTR [rax+0x148]
+    0x28eaf94: mov    rdi,QWORD PTR [rbx+0x10]
+    0x28eaf98: mov    rax,QWORD PTR [rdi]
+    0x28eaf9b: mov    rax,QWORD PTR [rax+0x148]
+    0x28eafa2: mov    rcx,QWORD PTR [rip+0x1236067]        # 3b21010 <GameCore::Configuration::Player::Key_NickName-0xe3ddc>
+    0x28eafa9: mov    esi,DWORD PTR [rcx]
+    0x28eafab: add    rsp,0x8
+    0x28eafaf: pop    rbx
+    0x28eafb0: pop    r14
+    0x28eafb2: jmp    rax
+    */
+    ::xp2::unimplemented(0x28eae80);
+}
+
+// XP2 pending 0x28eb2f0
+const char * Slot::GetCivilizationLevelTypeName() const {
+    /* XP2 assembly
+    0x28eb2f0: push   rax
+    0x28eb2f1: mov    rdi,QWORD PTR [rdi+0x10]
+    0x28eb2f5: mov    rax,QWORD PTR [rdi]
+    0x28eb2f8: mov    rcx,QWORD PTR [rip+0x122d8a1]        # 3b18ba0 <GameCore::Configuration::Player::Key_CivilizationLevelTypeName-0xec258>
+    0x28eb2ff: mov    esi,DWORD PTR [rcx]
+    0x28eb301: call   QWORD PTR [rax+0x70]
+    0x28eb304: mov    rdi,rax
+    0x28eb307: pop    rax
+    0x28eb308: jmp    1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    */
+    ::xp2::unimplemented(0x28eb2f0);
+}
+
+// XP2 pending 0x28ebf40
+const char * Slot::GetAgendaTypeName() const {
+    /* XP2 assembly
+    0x28ebf40: push   rax
+    0x28ebf41: mov    rdi,QWORD PTR [rdi+0x10]
+    0x28ebf45: mov    rax,QWORD PTR [rdi]
+    0x28ebf48: mov    rcx,QWORD PTR [rip+0x121bca1]        # 3b07bf0 <GameCore::Configuration::Player::Key_AgendaTypeName-0xfd214>
+    0x28ebf4f: mov    esi,DWORD PTR [rcx]
+    0x28ebf51: call   QWORD PTR [rax+0x70]
+    0x28ebf54: mov    rdi,rax
+    0x28ebf57: pop    rax
+    0x28ebf58: jmp    1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    */
+    ::xp2::unimplemented(0x28ebf40);
+}
+
+// XP2 pending 0x28ebf60
+void Slot::SetStartingEraTypeName(const char * pszTypeName) {
+    /* XP2 assembly
+    0x28ebf60: push   r14
+    0x28ebf62: push   rbx
+    0x28ebf63: push   rax
+    0x28ebf64: mov    rbx,rsi
+    0x28ebf67: mov    r14,rdi
+    0x28ebf6a: test   rbx,rbx
+    0x28ebf6d: je     28ebfa3
+    0x28ebf6f: cmp    BYTE PTR [rbx],0x0
+    0x28ebf72: je     28ebfa3
+    0x28ebf74: lea    rdi,[rip+0x639dff]        # 2f25d7a <GameCore::Configuration::Game::CurrentVersion+0x49e>
+    0x28ebf7b: mov    rsi,rbx
+    0x28ebf7e: call   1e80620 <Platform::_stricmp(char const*, char const*)@plt>
+    0x28ebf83: mov    rdi,QWORD PTR [r14+0x10]
+    0x28ebf87: test   eax,eax
+    0x28ebf89: je     28ebfca
+    0x28ebf8b: mov    rax,QWORD PTR [rdi]
+    0x28ebf8e: mov    rax,QWORD PTR [rax+0xb8]
+    0x28ebf95: mov    rcx,QWORD PTR [rip+0x121f2ac]        # 3b0b248 <GameCore::Configuration::Player::Key_StartingEraTypeName-0xf9bc0>
+    0x28ebf9c: mov    esi,DWORD PTR [rcx]
+    0x28ebf9e: mov    rdx,rbx
+    0x28ebfa1: jmp    28ebfc1
+    0x28ebfa3: mov    rdi,QWORD PTR [r14+0x10]
+    0x28ebfa7: mov    rax,QWORD PTR [rdi]
+    0x28ebfaa: mov    rax,QWORD PTR [rax+0xb8]
+    0x28ebfb1: mov    rcx,QWORD PTR [rip+0x121f290]        # 3b0b248 <GameCore::Configuration::Player::Key_StartingEraTypeName-0xf9bc0>
+    0x28ebfb8: mov    esi,DWORD PTR [rcx]
+    0x28ebfba: lea    rdx,[rip+0x510d91]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x28ebfc1: add    rsp,0x8
+    0x28ebfc5: pop    rbx
+    0x28ebfc6: pop    r14
+    0x28ebfc8: jmp    rax
+    0x28ebfca: mov    rax,QWORD PTR [rdi]
+    0x28ebfcd: mov    rax,QWORD PTR [rax+0x148]
+    0x28ebfd4: mov    rcx,QWORD PTR [rip+0x121f26d]        # 3b0b248 <GameCore::Configuration::Player::Key_StartingEraTypeName-0xf9bc0>
+    0x28ebfdb: mov    esi,DWORD PTR [rcx]
+    0x28ebfdd: add    rsp,0x8
+    0x28ebfe1: pop    rbx
+    0x28ebfe2: pop    r14
+    0x28ebfe4: jmp    rax
+    */
+    ::xp2::unimplemented(0x28ebf60);
+}
+
+// XP2 pending 0x28ec020
+GameCore::PlayerColorTypes Slot::GetColor() const {
+    /* XP2 assembly
+    0x28ec020: push   rax
+    0x28ec021: mov    rdi,QWORD PTR [rdi+0x10]
+    0x28ec025: mov    rax,QWORD PTR [rdi]
+    0x28ec028: mov    rcx,QWORD PTR [rip+0x121fe31]        # 3b0be60 <GameCore::Configuration::Player::Key_PlayerColorType-0xf8fac>
+    0x28ec02f: mov    esi,DWORD PTR [rcx]
+    0x28ec031: call   QWORD PTR [rax+0x68]
+    0x28ec034: test   rax,rax
+    0x28ec037: je     28ec042
+    0x28ec039: mov    rdi,rax
+    0x28ec03c: pop    rax
+    0x28ec03d: jmp    1f8f990 <Data::TypedVariant::operator int() const@plt>
+    0x28ec042: xor    eax,eax
+    0x28ec044: pop    rcx
+    0x28ec045: ret
+    */
+    ::xp2::unimplemented(0x28ec020);
+}
+
+// XP2 pending 0x28ec0b0
+const char * Slot::GetStartingEraTypeName(bool bReturnUnresolvedTypes) const {
+    /* XP2 assembly
+    0x28ec0b0: push   rax
+    0x28ec0b1: mov    rdi,QWORD PTR [rdi+0x10]
+    0x28ec0b5: mov    rax,QWORD PTR [rdi]
+    0x28ec0b8: mov    rcx,QWORD PTR [rip+0x121f189]        # 3b0b248 <GameCore::Configuration::Player::Key_StartingEraTypeName-0xf9bc0>
+    0x28ec0bf: test   esi,esi
+    0x28ec0c1: je     28ec0ed
+    0x28ec0c3: mov    esi,DWORD PTR [rcx]
+    0x28ec0c5: call   QWORD PTR [rax+0x68]
+    0x28ec0c8: test   rax,rax
+    0x28ec0cb: je     28ec0fb
+    0x28ec0cd: mov    rdi,rax
+    0x28ec0d0: call   1f9cda0 <char const* Data::TypedVariant::GetAs<char>() const@plt>
+    0x28ec0d5: test   rax,rax
+    0x28ec0d8: je     28ec104
+    0x28ec0da: cmp    BYTE PTR [rax],0x0
+    0x28ec0dd: lea    rcx,[rip+0x652259]        # 2f3e33d <typeinfo name for GameCore::Message::Slot<GameCore::Game::Fallout::Manager, void, GameCore::Map::Instance*>(GameCore::Game::Fallout::Manager*, void (GameCore::Game::Fallout::Manager::*)(GameCore::Map::Instance*))::{lambda(GameCore::Map::Instance*)#1}+0x327d>
+    0x28ec0e4: cmovne rcx,rax
+    0x28ec0e8: mov    rax,rcx
+    0x28ec0eb: pop    rcx
+    0x28ec0ec: ret
+    0x28ec0ed: mov    esi,DWORD PTR [rcx]
+    0x28ec0ef: call   QWORD PTR [rax+0x70]
+    0x28ec0f2: mov    rdi,rax
+    0x28ec0f5: pop    rax
+    0x28ec0f6: jmp    1f73750 <Data::TypedVariant::operator char const*() const@plt>
+    0x28ec0fb: lea    rax,[rip+0x639c78]        # 2f25d7a <GameCore::Configuration::Game::CurrentVersion+0x49e>
+    0x28ec102: pop    rcx
+    0x28ec103: ret
+    0x28ec104: lea    rax,[rip+0x652232]        # 2f3e33d <typeinfo name for GameCore::Message::Slot<GameCore::Game::Fallout::Manager, void, GameCore::Map::Instance*>(GameCore::Game::Fallout::Manager*, void (GameCore::Game::Fallout::Manager::*)(GameCore::Map::Instance*))::{lambda(GameCore::Map::Instance*)#1}+0x327d>
+    0x28ec10b: pop    rcx
+    0x28ec10c: ret
+    */
+    ::xp2::unimplemented(0x28ec0b0);
+}
+
+// XP2 pending 0x28ec240
+bool Slot::IsAI() const {
+    /* XP2 assembly
+    0x28ec240: push   rax
+    0x28ec241: call   1fb9118 <GameCore::Configuration::Player::Instance::GetSlotStatus() const@plt>
+    0x28ec246: cmp    eax,0x1
+    0x28ec249: sete   al
+    0x28ec24c: pop    rcx
+    0x28ec24d: ret
+    */
+    ::xp2::unimplemented(0x28ec240);
+}
+
+// XP2 pending 0x28ec250
+bool Slot::IsClosed() const {
+    /* XP2 assembly
+    0x28ec250: push   rax
+    0x28ec251: call   1fb9118 <GameCore::Configuration::Player::Instance::GetSlotStatus() const@plt>
+    0x28ec256: cmp    eax,0x2
+    0x28ec259: sete   al
+    0x28ec25c: pop    rcx
+    0x28ec25d: ret
+    */
+    ::xp2::unimplemented(0x28ec250);
+}
+
+// XP2 pending 0x28ec260
+bool Slot::IsLocked() const {
+    /* XP2 assembly
+    0x28ec260: push   rax
+    0x28ec261: mov    rdi,QWORD PTR [rdi+0x10]
+    0x28ec265: mov    rax,QWORD PTR [rdi]
+    0x28ec268: mov    rcx,QWORD PTR [rip+0x1222201]        # 3b0e470 <GameCore::Configuration::Player::Key_IsLocked-0xf69ac>
+    0x28ec26f: mov    esi,DWORD PTR [rcx]
+    0x28ec271: call   QWORD PTR [rax+0x70]
+    0x28ec274: mov    rdi,rax
+    0x28ec277: pop    rax
+    0x28ec278: jmp    1ed1610 <Data::TypedVariant::operator bool() const@plt>
+    */
+    ::xp2::unimplemented(0x28ec260);
+}
+
+// XP2 pending 0x28ec280
+void Slot::SetLocked(bool bState) {
+    /* XP2 assembly
+    0x28ec280: mov    eax,esi
+    0x28ec282: mov    rdi,QWORD PTR [rdi+0x10]
+    0x28ec286: mov    rcx,QWORD PTR [rdi]
+    0x28ec289: mov    rcx,QWORD PTR [rcx+0x88]
+    0x28ec290: mov    rdx,QWORD PTR [rip+0x12221d9]        # 3b0e470 <GameCore::Configuration::Player::Key_IsLocked-0xf69ac>
+    0x28ec297: mov    esi,DWORD PTR [rdx]
+    0x28ec299: mov    edx,eax
+    0x28ec29b: jmp    rcx
+    */
+    ::xp2::unimplemented(0x28ec280);
+}
+
+// XP2 pending 0x28ec310
+bool Slot::IsAlive() const {
+    /* XP2 assembly
+    0x28ec310: push   rax
+    0x28ec311: mov    rdi,QWORD PTR [rdi+0x10]
+    0x28ec315: mov    rax,QWORD PTR [rdi]
+    0x28ec318: mov    rcx,QWORD PTR [rip+0x121aaf1]        # 3b06e10 <GameCore::Configuration::Player::Key_IsAlive-0xfe014>
+    0x28ec31f: mov    esi,DWORD PTR [rcx]
+    0x28ec321: call   QWORD PTR [rax+0x68]
+    0x28ec324: test   rax,rax
+    0x28ec327: je     28ec338
+    0x28ec329: mov    rdi,rax
+    0x28ec32c: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
+    0x28ec331: test   eax,eax
+    0x28ec333: setne  al
+    0x28ec336: pop    rcx
+    0x28ec337: ret
+    0x28ec338: mov    al,0x1
+    0x28ec33a: pop    rcx
+    0x28ec33b: ret
+    */
+    ::xp2::unimplemented(0x28ec310);
+}
+
+// XP2 pending 0x28ec340
+bool Slot::IsBarbarian() const {
+    /* XP2 assembly
+    0x28ec340: push   rax
+    0x28ec341: call   1fb9160 <GameCore::Configuration::Player::Instance::GetCivilizationLevelTypeID() const@plt>
+    0x28ec346: cmp    eax,0xd959ec24
+    0x28ec34b: sete   al
+    0x28ec34e: pop    rcx
+    0x28ec34f: ret
+    */
+    ::xp2::unimplemented(0x28ec340);
+}
+
+} // namespace c6::initialization
+
+namespace c6::initialization {
+
+// XP2 pending 0x22180c0
+void StartEra::SetEraType(const char * eraType) {
+    /* XP2 assembly
+    0x22180c0: push   r14
+    0x22180c2: push   rbx
+    0x22180c3: push   rax
+    0x22180c4: mov    rbx,rsi
+    0x22180c7: mov    r14,rdi
+    0x22180ca: lea    rdi,[r14+0x60]
+    0x22180ce: test   rbx,rbx
+    0x22180d1: je     22180e5
+    0x22180d3: mov    rsi,rbx
+    0x22180d6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x22180db: mov    rdi,rbx
+    0x22180de: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x22180e3: jmp    22180ec
+    0x22180e5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
+    0x22180ea: xor    eax,eax
+    0x22180ec: mov    DWORD PTR [r14+0x18],eax
+    0x22180f0: add    rsp,0x8
+    0x22180f4: pop    rbx
+    0x22180f5: pop    r14
+    0x22180f7: ret
+    */
+    ::xp2::unimplemented(0x22180c0);
+}
+
+// XP2 pending 0x226edf0
+void StartEra::Construct() {
+    /* XP2 assembly
+    0x226edf0: push   r14
+    0x226edf2: push   rbx
+    0x226edf3: push   rax
+    0x226edf4: mov    rbx,rdi
+    0x226edf7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
+    0x226edfc: mov    rax,QWORD PTR [rip+0x18a1005]        # 3b0fe08 <vtable for GameCore::Definition::StartEra+0xe86a0>
+    0x226ee03: add    rax,0x10
+    0x226ee07: mov    QWORD PTR [rbx],rax
+    0x226ee0a: lea    rdi,[rbx+0x60]
+    0x226ee0e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x226ee13: add    rsp,0x8
+    0x226ee17: pop    rbx
+    0x226ee18: pop    r14
+    0x226ee1a: ret
+    0x226ee1b: mov    r14,rax
+    0x226ee1e: mov    rdi,rbx
+    0x226ee21: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    0x226ee26: mov    rdi,r14
+    0x226ee29: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    ::xp2::unimplemented(0x226edf0);
+}
+
+// XP2 pending 0x226ee30
+void StartEra::SetDatabaseRowId(int32_t rowId) {
+    /* XP2 assembly
+    0x226ee30: mov    DWORD PTR [rdi+0x10],esi
+    0x226ee33: ret
+    */
+    ::xp2::unimplemented(0x226ee30);
+}
+
+// XP2 pending 0x226ee40
+void StartEra::SetDistrictProductionRate(int32_t districtProductionRate) {
+    /* XP2 assembly
+    0x226ee40: mov    DWORD PTR [rdi+0x1c],esi
+    0x226ee43: ret
+    */
+    ::xp2::unimplemented(0x226ee40);
+}
+
+// XP2 pending 0x226ee50
+void StartEra::SetFaith(int32_t faith) {
+    /* XP2 assembly
+    0x226ee50: mov    DWORD PTR [rdi+0x20],esi
+    0x226ee53: ret
+    */
+    ::xp2::unimplemented(0x226ee50);
+}
+
+// XP2 pending 0x226ee60
+void StartEra::SetIsFirstTurnCivicChange(bool firstTurnCivicChange) {
+    /* XP2 assembly
+    0x226ee60: mov    al,BYTE PTR [rdi+0x68]
+    0x226ee63: and    al,0xfe
+    0x226ee65: or     al,sil
+    0x226ee68: mov    BYTE PTR [rdi+0x68],al
+    0x226ee6b: ret
+    */
+    ::xp2::unimplemented(0x226ee60);
+}
+
+// XP2 pending 0x226ee70
+void StartEra::SetGold(int32_t gold) {
+    /* XP2 assembly
+    0x226ee70: mov    DWORD PTR [rdi+0x24],esi
+    0x226ee73: ret
+    */
+    ::xp2::unimplemented(0x226ee70);
+}
+
+// XP2 pending 0x226ee80
+void StartEra::SetGrowthRate(int32_t growthRate) {
+    /* XP2 assembly
+    0x226ee80: mov    DWORD PTR [rdi+0x28],esi
+    0x226ee83: ret
+    */
+    ::xp2::unimplemented(0x226ee80);
+}
+
+// XP2 pending 0x226ee90
+void StartEra::SetIsIgnoreGoodyHutTurn(bool ignoreGoodyHutTurn) {
+    /* XP2 assembly
+    0x226ee90: mov    al,BYTE PTR [rdi+0x68]
+    0x226ee93: add    sil,sil
+    0x226ee96: and    al,0xfd
+    0x226ee98: or     al,sil
+    0x226ee9b: mov    BYTE PTR [rdi+0x68],al
+    0x226ee9e: ret
+    */
+    ::xp2::unimplemented(0x226ee90);
+}
+
+// XP2 pending 0x226eea0
+void StartEra::SetIsObsoleteReligion(bool obsoleteReligion) {
+    /* XP2 assembly
+    0x226eea0: mov    al,BYTE PTR [rdi+0x68]
+    0x226eea3: shl    sil,0x2
+    0x226eea7: and    al,0xfb
+    0x226eea9: or     al,sil
+    0x226eeac: mov    BYTE PTR [rdi+0x68],al
+    0x226eeaf: ret
+    */
+    ::xp2::unimplemented(0x226eea0);
+}
+
+// XP2 pending 0x226eeb0
+void StartEra::SetProductionRate(int32_t productionRate) {
+    /* XP2 assembly
+    0x226eeb0: mov    DWORD PTR [rdi+0x2c],esi
+    0x226eeb3: ret
+    */
+    ::xp2::unimplemented(0x226eeb0);
+}
+
+// XP2 pending 0x226eec0
+void StartEra::SetStartingAmenitiesCapital(int32_t startingAmenitiesCapital) {
+    /* XP2 assembly
+    0x226eec0: mov    DWORD PTR [rdi+0x30],esi
+    0x226eec3: ret
+    */
+    ::xp2::unimplemented(0x226eec0);
+}
+
+// XP2 pending 0x226eed0
+void StartEra::SetStartingAmenitiesOtherCities(int32_t startingAmenitiesOtherCities) {
+    /* XP2 assembly
+    0x226eed0: mov    DWORD PTR [rdi+0x34],esi
+    0x226eed3: ret
+    */
+    ::xp2::unimplemented(0x226eed0);
+}
+
+// XP2 pending 0x226eee0
+void StartEra::SetStartingHousingCapital(int32_t startingHousingCapital) {
+    /* XP2 assembly
+    0x226eee0: mov    DWORD PTR [rdi+0x38],esi
+    0x226eee3: ret
+    */
+    ::xp2::unimplemented(0x226eee0);
+}
+
+// XP2 pending 0x226eef0
+void StartEra::SetStartingHousingOtherCities(int32_t startingHousingOtherCities) {
+    /* XP2 assembly
+    0x226eef0: mov    DWORD PTR [rdi+0x3c],esi
+    0x226eef3: ret
+    */
+    ::xp2::unimplemented(0x226eef0);
+}
+
+// XP2 pending 0x226ef00
+void StartEra::SetStartingMeleeStrengthMajor(int32_t startingMeleeStrengthMajor) {
+    /* XP2 assembly
+    0x226ef00: mov    DWORD PTR [rdi+0x40],esi
+    0x226ef03: ret
+    */
+    ::xp2::unimplemented(0x226ef00);
+}
+
+// XP2 pending 0x226ef10
+void StartEra::SetStartingMeleeStrengthMinor(int32_t startingMeleeStrengthMinor) {
+    /* XP2 assembly
+    0x226ef10: mov    DWORD PTR [rdi+0x44],esi
+    0x226ef13: ret
+    */
+    ::xp2::unimplemented(0x226ef10);
+}
+
+// XP2 pending 0x226ef20
+void StartEra::SetStartingPopulationCapital(int32_t startingPopulationCapital) {
+    /* XP2 assembly
+    0x226ef20: mov    DWORD PTR [rdi+0x48],esi
+    0x226ef23: ret
+    */
+    ::xp2::unimplemented(0x226ef20);
+}
+
+// XP2 pending 0x226ef30
+void StartEra::SetStartingPopulationOtherCities(int32_t startingPopulationOtherCities) {
+    /* XP2 assembly
+    0x226ef30: mov    DWORD PTR [rdi+0x4c],esi
+    0x226ef33: ret
+    */
+    ::xp2::unimplemented(0x226ef30);
+}
+
+// XP2 pending 0x226ef40
+void StartEra::SetStartingRangedStrengthMajor(int32_t startingRangedStrengthMajor) {
+    /* XP2 assembly
+    0x226ef40: mov    DWORD PTR [rdi+0x50],esi
+    0x226ef43: ret
+    */
+    ::xp2::unimplemented(0x226ef40);
+}
+
+// XP2 pending 0x226ef50
+void StartEra::SetStartingRangedStrengthMinor(int32_t startingRangedStrengthMinor) {
+    /* XP2 assembly
+    0x226ef50: mov    DWORD PTR [rdi+0x54],esi
+    0x226ef53: ret
+    */
+    ::xp2::unimplemented(0x226ef50);
+}
+
+// XP2 pending 0x226ef60
+void StartEra::SetTiles(int32_t tiles) {
+    /* XP2 assembly
+    0x226ef60: mov    DWORD PTR [rdi+0x58],esi
+    0x226ef63: ret
+    */
+    ::xp2::unimplemented(0x226ef60);
+}
+
+// XP2 pending 0x226ef70
+void StartEra::SetYear(int32_t year) {
+    /* XP2 assembly
+    0x226ef70: mov    DWORD PTR [rdi+0x5c],esi
+    0x226ef73: ret
+    */
+    ::xp2::unimplemented(0x226ef70);
+}
+
+// XP2 pending 0x2280590
+// XP2 pending 0x22805c0
+void StartEra::Destruct() {
+    /* XP2 assembly
+    0x2280590: push   rbx
+    0x2280591: mov    rbx,rdi
+    0x2280594: mov    rax,QWORD PTR [rip+0x188f86d]        # 3b0fe08 <vtable for GameCore::Definition::StartEra+0xe86a0>
+    0x228059b: add    rax,0x10
+    0x228059f: mov    QWORD PTR [rbx],rax
+    0x22805a2: lea    rdi,[rbx+0x60]
+    0x22805a6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x22805ab: mov    rdi,rbx
+    0x22805ae: pop    rbx
+    0x22805af: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    */
+    /* XP2 assembly
+    0x22805c0: push   rbx
+    0x22805c1: mov    rbx,rdi
+    0x22805c4: call   1e05d60 <GameCore::Definition::StartEra::~StartEra()@plt>
+    0x22805c9: mov    rdi,rbx
+    0x22805cc: pop    rbx
+    0x22805cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2280590);
+}
+
+// XP2 pending 0x2291af0
+int32_t StartEra::GetDatabaseRowId() const {
+    /* XP2 assembly
+    0x2291af0: mov    eax,DWORD PTR [rdi+0x10]
+    0x2291af3: ret
+    */
+    ::xp2::unimplemented(0x2291af0);
+}
+
+// XP2 pending 0x23065f0
+void StartEra::SetCollectionIndex(uint32_t index) {
+    /* XP2 assembly
+    0x23065f0: mov    DWORD PTR [rdi+0x14],esi
+    0x23065f3: ret
+    */
+    ::xp2::unimplemented(0x23065f0);
+}
+
+// XP2 pending 0x231e540
+void StartEra::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    /* XP2 assembly
+    0x231e540: push   r14
+    0x231e542: push   rbx
+    0x231e543: push   rax
+    0x231e544: mov    r14,rsi
+    0x231e547: mov    rbx,rdi
+    0x231e54a: call   1e3f250 <GameCore::Definition::StartEra::GetTypeName() const@plt>
+    0x231e54f: mov    rdi,rbx
+    0x231e552: mov    rsi,r14
+    0x231e555: mov    rdx,rax
+    0x231e558: add    rsp,0x8
+    0x231e55c: pop    rbx
+    0x231e55d: pop    r14
+    0x231e55f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
+    */
+    ::xp2::unimplemented(0x231e540);
+}
+
+// XP2 pending 0x231e570
+const char * StartEra::GetTypeName() const {
+    /* XP2 assembly
+    0x231e570: add    rdi,0x60
+    0x231e574: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    */
+    ::xp2::unimplemented(0x231e570);
+}
+
+// XP2 pending 0x23210e0
+void StartEra::SetEraReference(const GameCore::Definition::Era * eraReference) {
+    /* XP2 assembly
+    0x23210e0: mov    QWORD PTR [rdi+0x70],rsi
+    0x23210e4: ret
+    */
+    ::xp2::unimplemented(0x23210e0);
+}
+
+} // namespace c6::initialization
+
+namespace c6::initialization {
+
+// XP2 pending 0x1fcc8d0
+GameCore::AI::GrandStrategic & Player::GetGrandStrategicAI() {
+    /* XP2 assembly
+    0x1fcc8d0: mov    rax,QWORD PTR [rdi+0x678]
+    0x1fcc8d7: ret
+    */
+    ::xp2::unimplemented(0x1fcc8d0);
+}
+
+// XP2 pending 0x1fcca90
+GameCore::AI::Control::Manager & Player::GetAiControlManager() {
+    /* XP2 assembly
+    0x1fcca90: mov    rax,QWORD PTR [rdi+0x6b8]
+    0x1fcca97: ret
+    */
+    ::xp2::unimplemented(0x1fcca90);
+}
+
+// XP2 pending 0x1fccde0
+GameCore::AI::BehaviorTree::Manager & Player::GetBehaviorTreeManager() {
+    /* XP2 assembly
+    0x1fccde0: mov    rax,QWORD PTR [rdi+0x6b0]
+    0x1fccde7: ret
+    */
+    ::xp2::unimplemented(0x1fccde0);
+}
+
+// XP2 pending 0x1fcce80
+GameCore::AI::Military & Player::GetMilitaryAI() {
+    /* XP2 assembly
+    0x1fcce80: mov    rax,QWORD PTR [rdi+0x688]
+    0x1fcce87: ret
+    */
+    ::xp2::unimplemented(0x1fcce80);
+}
+
+// XP2 pending 0x1fcd150
+const GameCore::AI::Targets & Player::GetTargets() const {
+    /* XP2 assembly
+    0x1fcd150: mov    rax,QWORD PTR [rdi+0x6a0]
+    0x1fcd157: ret
+    */
+    ::xp2::unimplemented(0x1fcd150);
+}
+
+// XP2 pending 0x1fceb10
+GameCore::AI::CultureAi & Player::GetCultureAI() {
+    /* XP2 assembly
+    0x1fceb10: mov    rax,QWORD PTR [rdi+0x660]
+    0x1fceb17: ret
+    */
+    ::xp2::unimplemented(0x1fceb10);
+}
+
+// XP2 pending 0x1fcebf0
+GameCore::AI::Research & Player::GetResearchAI() {
+    /* XP2 assembly
+    0x1fcebf0: mov    rax,QWORD PTR [rdi+0x690]
+    0x1fcebf7: ret
+    */
+    ::xp2::unimplemented(0x1fcebf0);
+}
+
+// XP2 pending 0x1fd02a0
+GameCore::Player::Signals & Player::GetSignals() {
+    /* XP2 assembly
+    0x1fd02a0: mov    rax,QWORD PTR [rdi+0x7a0]
+    0x1fd02a7: ret
+    */
+    ::xp2::unimplemented(0x1fd02a0);
+}
+
+// XP2 pending 0x1fe23c0
+const GameCore::AI::GrandStrategic & Player::GetGrandStrategicAI() const {
+    /* XP2 assembly
+    0x1fe23c0: mov    rax,QWORD PTR [rdi+0x678]
+    0x1fe23c7: ret
+    */
+    ::xp2::unimplemented(0x1fe23c0);
+}
+
+// XP2 pending 0x1fe2560
+const GameCore::AI::Research & Player::GetResearchAI() const {
+    /* XP2 assembly
+    0x1fe2560: mov    rax,QWORD PTR [rdi+0x690]
+    0x1fe2567: ret
+    */
+    ::xp2::unimplemented(0x1fe2560);
+}
+
+// XP2 pending 0x1fe2580
+const GameCore::AI::CultureAi & Player::GetCultureAI() const {
+    /* XP2 assembly
+    0x1fe2580: mov    rax,QWORD PTR [rdi+0x660]
+    0x1fe2587: ret
+    */
+    ::xp2::unimplemented(0x1fe2580);
+}
+
+// XP2 pending 0x1fe2640
+const GameCore::AI::Military & Player::GetMilitaryAI() const {
+    /* XP2 assembly
+    0x1fe2640: mov    rax,QWORD PTR [rdi+0x688]
+    0x1fe2647: ret
+    */
+    ::xp2::unimplemented(0x1fe2640);
+}
+
+// XP2 pending 0x1fe50a0
+GameCore::AI::Economic & Player::GetEconomicAI() {
+    /* XP2 assembly
+    0x1fe50a0: mov    rax,QWORD PTR [rdi+0x670]
+    0x1fe50a7: ret
+    */
+    ::xp2::unimplemented(0x1fe50a0);
+}
+
+// XP2 pending 0x1fe5110
+const GameCore::AI::Diplomatic & Player::GetDiplomaticAI() const {
+    /* XP2 assembly
+    0x1fe5110: mov    rax,QWORD PTR [rdi+0x668]
+    0x1fe5117: ret
+    */
+    ::xp2::unimplemented(0x1fe5110);
+}
+
+// XP2 pending 0x1fe58f0
+const GameCore::AI::Control::Manager & Player::GetAiControlManager() const {
+    /* XP2 assembly
+    0x1fe58f0: mov    rax,QWORD PTR [rdi+0x6b8]
+    0x1fe58f7: ret
+    */
+    ::xp2::unimplemented(0x1fe58f0);
+}
+
+// XP2 pending 0x2020230
+GameCore::AI::Planning::Manager & Player::EditUnitPlanning() {
+    /* XP2 assembly
+    0x2020230: mov    rax,QWORD PTR [rdi+0x6a8]
+    0x2020237: ret
+    */
+    ::xp2::unimplemented(0x2020230);
+}
+
+// XP2 pending 0x2020280
+GameCore::AI::Diplomatic & Player::GetDiplomaticAI() {
+    /* XP2 assembly
+    0x2020280: mov    rax,QWORD PTR [rdi+0x668]
+    0x2020287: ret
+    */
+    ::xp2::unimplemented(0x2020280);
+}
+
+// XP2 pending 0x20204a0
+GameCore::AI::Homeland & Player::GetHomelandAI() {
+    /* XP2 assembly
+    0x20204a0: mov    rax,QWORD PTR [rdi+0x680]
+    0x20204a7: ret
+    */
+    ::xp2::unimplemented(0x20204a0);
+}
+
+// XP2 pending 0x2020570
+GameCore::AI::Tactical & Player::GetTacticalAI() {
+    /* XP2 assembly
+    0x2020570: mov    rax,QWORD PTR [rdi+0x698]
+    0x2020577: ret
+    */
+    ::xp2::unimplemented(0x2020570);
+}
+
+// XP2 pending 0x208ea40
+const GameCore::Player::WMDs & Player::GetWMDs() const {
+    /* XP2 assembly
+    0x208ea40: mov    rax,QWORD PTR [rdi+0x760]
+    0x208ea47: ret
+    */
+    ::xp2::unimplemented(0x208ea40);
+}
+
+// XP2 pending 0x208ea90
+const GameCore::AI::Economic & Player::GetEconomicAI() const {
+    /* XP2 assembly
+    0x208ea90: mov    rax,QWORD PTR [rdi+0x670]
+    0x208ea97: ret
+    */
+    ::xp2::unimplemented(0x208ea90);
+}
+
+// XP2 pending 0x20f31f0
+const GameCore::AI::BehaviorTree::Manager & Player::GetBehaviorTreeManager() const {
+    /* XP2 assembly
+    0x20f31f0: mov    rax,QWORD PTR [rdi+0x6b0]
+    0x20f31f7: ret
+    */
+    ::xp2::unimplemented(0x20f31f0);
+}
+
+// XP2 pending 0x21269d0
+const GameCore::AI::InfluenceMap & Player::GetInfluenceMap() const {
+    /* XP2 assembly
+    0x21269d0: mov    rax,QWORD PTR [rdi+0x6c0]
+    0x21269d7: ret
+    */
+    ::xp2::unimplemented(0x21269d0);
+}
+
+// XP2 pending 0x2421ef0
+GameCore::Player::WMDs & Player::EditWMDs() {
+    /* XP2 assembly
+    0x2421ef0: mov    rax,QWORD PTR [rdi+0x760]
+    0x2421ef7: ret
+    */
+    ::xp2::unimplemented(0x2421ef0);
+}
+
+// XP2 pending 0x24245b0
+GameCore::Player::Heroes & Player::EditHeroes() {
+    /* XP2 assembly
+    0x24245b0: mov    rax,QWORD PTR [rdi+0x770]
+    0x24245b7: ret
+    */
+    ::xp2::unimplemented(0x24245b0);
+}
+
+// XP2 pending 0x265a690
+const GameCore::Player::Heroes & Player::GetHeroes() const {
+    /* XP2 assembly
+    0x265a690: mov    rax,QWORD PTR [rdi+0x770]
+    0x265a697: ret
+    */
+    ::xp2::unimplemented(0x265a690);
+}
+
+// XP2 pending 0x27a30a0
+const GameCore::Player::NameManager & Player::GetNameManager() const {
+    /* XP2 assembly
+    0x27a30a0: mov    rax,QWORD PTR [rdi+0x6e0]
+    0x27a30a7: ret
+    */
+    ::xp2::unimplemented(0x27a30a0);
+}
+
+// XP2 pending 0x2974bb0
+GameCore::Player::NameManager & Player::EditNameManager() {
+    /* XP2 assembly
+    0x2974bb0: mov    rax,QWORD PTR [rdi+0x6e0]
+    0x2974bb7: ret
+    */
+    ::xp2::unimplemented(0x2974bb0);
+}
+
+// XP2 pending 0x2b2f4a0
+void Player::Destruct() {
+    /* XP2 assembly
+    0x2b2f4a0: push   rbx
+    0x2b2f4a1: mov    rbx,rdi
+    0x2b2f4a4: call   1fa05a0 <GameCore::Player::Instance::~Instance()@plt>
+    0x2b2f4a9: mov    rdi,rbx
+    0x2b2f4ac: pop    rbx
+    0x2b2f4ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
+    ::xp2::unimplemented(0x2b2f4a0);
+}
+
+// XP2 pending 0x2b30cd0
+void Player::InitializeAiSystems() {
+    /* XP2 assembly
+    0x2b30cd0: push   rbx
+    0x2b30cd1: mov    rbx,rdi
+    0x2b30cd4: call   1f14190 <GameCore::AI::GlobalAi::IsInstanced()@plt>
+    0x2b30cd9: test   al,al
+    0x2b30cdb: je     2b30ddd
+    0x2b30ce1: call   1f5c540 <GameCore::AI::GlobalAi::Get()@plt>
+    0x2b30ce6: mov    rdi,rax
+    0x2b30ce9: call   1eb0d80 <GameCore::AI::GlobalAi::IsInitialized() const@plt>
+    0x2b30cee: test   al,al
+    0x2b30cf0: je     2b30ddd
+    0x2b30cf6: mov    rdi,QWORD PTR [rbx+0x6b8]
+    0x2b30cfd: mov    rsi,rbx
+    0x2b30d00: call   1ef3fe0 <GameCore::AI::Control::Manager::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30d05: mov    rdi,QWORD PTR [rbx+0x6a8]
+    0x2b30d0c: mov    rsi,rbx
+    0x2b30d0f: call   1e19310 <GameCore::AI::Planning::Manager::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30d14: mov    rdi,QWORD PTR [rbx+0x6c0]
+    0x2b30d1b: mov    rsi,rbx
+    0x2b30d1e: call   1f90ad0 <GameCore::AI::InfluenceMap::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30d23: mov    rdi,QWORD PTR [rbx+0x658]
+    0x2b30d2a: mov    rsi,rbx
+    0x2b30d2d: call   1f59e30 <GameCore::AI::CityManager::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30d32: mov    rdi,QWORD PTR [rbx+0x660]
+    0x2b30d39: mov    rsi,rbx
+    0x2b30d3c: call   1e9e270 <GameCore::AI::CultureAi::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30d41: mov    rdi,QWORD PTR [rbx+0x668]
+    0x2b30d48: mov    rsi,rbx
+    0x2b30d4b: call   1eb1690 <GameCore::AI::Diplomatic::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30d50: mov    rdi,QWORD PTR [rbx+0x670]
+    0x2b30d57: mov    rsi,rbx
+    0x2b30d5a: call   1f18260 <GameCore::AI::Economic::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30d5f: mov    rdi,rbx
+    0x2b30d62: call   1e8f930 <GameCore::AI::Governors::Edit(GameCore::Player::IInstance*)@plt>
+    0x2b30d67: mov    rcx,QWORD PTR [rax]
+    0x2b30d6a: mov    rdi,rax
+    0x2b30d6d: mov    rsi,rbx
+    0x2b30d70: call   QWORD PTR [rcx+0x10]
+    0x2b30d73: mov    rdi,QWORD PTR [rbx+0x678]
+    0x2b30d7a: mov    rsi,rbx
+    0x2b30d7d: call   1f5f170 <GameCore::AI::GrandStrategic::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30d82: mov    rdi,QWORD PTR [rbx+0x680]
+    0x2b30d89: mov    rsi,rbx
+    0x2b30d8c: call   1e69300 <GameCore::AI::Homeland::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30d91: mov    rdi,QWORD PTR [rbx+0x688]
+    0x2b30d98: mov    rsi,rbx
+    0x2b30d9b: call   1f86c30 <GameCore::AI::Military::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30da0: mov    rdi,QWORD PTR [rbx+0x690]
+    0x2b30da7: mov    rsi,rbx
+    0x2b30daa: call   1ec4660 <GameCore::AI::Research::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30daf: mov    rdi,QWORD PTR [rbx+0x698]
+    0x2b30db6: mov    rsi,rbx
+    0x2b30db9: call   1e12120 <GameCore::AI::Tactical::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30dbe: mov    rdi,QWORD PTR [rbx+0x6a0]
+    0x2b30dc5: mov    rsi,rbx
+    0x2b30dc8: call   1e05460 <GameCore::AI::Targets::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30dcd: mov    rdi,QWORD PTR [rbx+0x6b0]
+    0x2b30dd4: mov    rsi,rbx
+    0x2b30dd7: pop    rbx
+    0x2b30dd8: jmp    1ec92f0 <GameCore::AI::BehaviorTree::Manager::Initialize(GameCore::Player::Instance*)@plt>
+    0x2b30ddd: pop    rbx
+    0x2b30dde: ret
+    */
+    ::xp2::unimplemented(0x2b30cd0);
+}
+
+// XP2 pending 0x2b312f0
+bool Player::RestoreVisualState() {
+    /* XP2 assembly
+    0x2b312f0: push   r15
+    0x2b312f2: push   r14
+    0x2b312f4: push   r13
+    0x2b312f6: push   r12
+    0x2b312f8: push   rbx
+    0x2b312f9: sub    rsp,0x10
+    0x2b312fd: mov    r14,rdi
+    0x2b31300: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
+    0x2b31305: mov    r15,rax
+    0x2b31308: mov    rdi,r15
+    0x2b3130b: call   1fa1310 <GameCore::Player::Cities::Begin()@plt>
+    0x2b31310: mov    QWORD PTR [rsp+0x8],rax
+    0x2b31315: mov    rdi,r15
+    0x2b31318: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
+    0x2b3131d: mov    QWORD PTR [rsp],rax
+    0x2b31321: lea    rdi,[rsp+0x8]
+    0x2b31326: mov    rsi,rsp
+    0x2b31329: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2b3132e: mov    bl,0x1
+    0x2b31330: test   al,al
+    0x2b31332: je     2b31375
+    0x2b31334: mov    bl,0x1
+    0x2b31336: lea    r12,[rsp+0x8]
+    0x2b3133b: mov    r13,rsp
+    0x2b3133e: xchg   ax,ax
+    0x2b31340: mov    rdi,r12
+    0x2b31343: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
+    0x2b31348: mov    rdi,rax
+    0x2b3134b: call   1e8d1b0 <GameCore::City::Instance::RestoreVisualState()@plt>
+    0x2b31350: and    bl,al
+    0x2b31352: mov    rdi,r12
+    0x2b31355: call   1fa5a50 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator++()@plt>
+    0x2b3135a: mov    rdi,r15
+    0x2b3135d: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
+    0x2b31362: mov    QWORD PTR [rsp],rax
+    0x2b31366: mov    rdi,r12
+    0x2b31369: mov    rsi,r13
+    0x2b3136c: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2b31371: test   al,al
+    0x2b31373: jne    2b31340
+    0x2b31375: mov    rdi,r14
+    0x2b31378: call   1f9dbc0 <GameCore::Player::Instance::EditUnits()@plt>
+    0x2b3137d: mov    r14,rax
+    0x2b31380: mov    rdi,r14
+    0x2b31383: call   1f84760 <GameCore::Player::Units::Begin()@plt>
+    0x2b31388: mov    QWORD PTR [rsp+0x8],rax
+    0x2b3138d: mov    rdi,r14
+    0x2b31390: call   1e9f1d0 <GameCore::Player::Units::End()@plt>
+    0x2b31395: mov    QWORD PTR [rsp],rax
+    0x2b31399: lea    rdi,[rsp+0x8]
+    0x2b3139e: mov    rsi,rsp
+    0x2b313a1: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2b313a6: test   al,al
+    0x2b313a8: je     2b313f5
+    0x2b313aa: lea    r15,[rsp+0x8]
+    0x2b313af: mov    r12,rsp
+    0x2b313b2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2b313c0: mov    rdi,r15
+    0x2b313c3: call   1e522b0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator*()@plt>
+    0x2b313c8: mov    rdi,rax
+    0x2b313cb: call   1ed2ef0 <GameCore::Unit::Instance::RestoreVisualState()@plt>
+    0x2b313d0: and    bl,al
+    0x2b313d2: mov    rdi,r15
+    0x2b313d5: call   1e055c0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator++()@plt>
+    0x2b313da: mov    rdi,r14
+    0x2b313dd: call   1e9f1d0 <GameCore::Player::Units::End()@plt>
+    0x2b313e2: mov    QWORD PTR [rsp],rax
+    0x2b313e6: mov    rdi,r15
+    0x2b313e9: mov    rsi,r12
+    0x2b313ec: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2b313f1: test   al,al
+    0x2b313f3: jne    2b313c0
+    0x2b313f5: mov    eax,ebx
+    0x2b313f7: add    rsp,0x10
+    0x2b313fb: pop    rbx
+    0x2b313fc: pop    r12
+    0x2b313fe: pop    r13
+    0x2b31400: pop    r14
+    0x2b31402: pop    r15
+    0x2b31404: ret
+    */
+    ::xp2::unimplemented(0x2b312f0);
+}
+
+// XP2 pending 0x2b31410
+bool Player::RestoreVisibility() {
+    /* XP2 assembly
+    0x2b31410: push   r15
+    0x2b31412: push   r14
+    0x2b31414: push   r13
+    0x2b31416: push   r12
+    0x2b31418: push   rbx
+    0x2b31419: sub    rsp,0x10
+    0x2b3141d: mov    r14,rdi
+    0x2b31420: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
+    0x2b31425: mov    r15,rax
+    0x2b31428: mov    rdi,r15
+    0x2b3142b: call   1fa1310 <GameCore::Player::Cities::Begin()@plt>
+    0x2b31430: mov    QWORD PTR [rsp+0x8],rax
+    0x2b31435: mov    rdi,r15
+    0x2b31438: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
+    0x2b3143d: mov    QWORD PTR [rsp],rax
+    0x2b31441: lea    rdi,[rsp+0x8]
+    0x2b31446: mov    rsi,rsp
+    0x2b31449: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2b3144e: mov    bl,0x1
+    0x2b31450: test   al,al
+    0x2b31452: je     2b31495
+    0x2b31454: mov    bl,0x1
+    0x2b31456: lea    r12,[rsp+0x8]
+    0x2b3145b: mov    r13,rsp
+    0x2b3145e: xchg   ax,ax
+    0x2b31460: mov    rdi,r12
+    0x2b31463: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
+    0x2b31468: mov    rdi,rax
+    0x2b3146b: call   1f605e0 <GameCore::City::Instance::RestoreVisibility()@plt>
+    0x2b31470: and    bl,al
+    0x2b31472: mov    rdi,r12
+    0x2b31475: call   1fa5a50 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator++()@plt>
+    0x2b3147a: mov    rdi,r15
+    0x2b3147d: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
+    0x2b31482: mov    QWORD PTR [rsp],rax
+    0x2b31486: mov    rdi,r12
+    0x2b31489: mov    rsi,r13
+    0x2b3148c: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2b31491: test   al,al
+    0x2b31493: jne    2b31460
+    0x2b31495: mov    rdi,r14
+    0x2b31498: call   1f9dbc0 <GameCore::Player::Instance::EditUnits()@plt>
+    0x2b3149d: mov    r14,rax
+    0x2b314a0: mov    rdi,r14
+    0x2b314a3: call   1f84760 <GameCore::Player::Units::Begin()@plt>
+    0x2b314a8: mov    QWORD PTR [rsp+0x8],rax
+    0x2b314ad: mov    rdi,r14
+    0x2b314b0: call   1e9f1d0 <GameCore::Player::Units::End()@plt>
+    0x2b314b5: mov    QWORD PTR [rsp],rax
+    0x2b314b9: lea    rdi,[rsp+0x8]
+    0x2b314be: mov    rsi,rsp
+    0x2b314c1: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2b314c6: test   al,al
+    0x2b314c8: je     2b31515
+    0x2b314ca: lea    r15,[rsp+0x8]
+    0x2b314cf: mov    r12,rsp
+    0x2b314d2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2b314e0: mov    rdi,r15
+    0x2b314e3: call   1e522b0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator*()@plt>
+    0x2b314e8: mov    rdi,rax
+    0x2b314eb: call   1f1ab10 <GameCore::Unit::Instance::RestoreVisibility()@plt>
+    0x2b314f0: and    bl,al
+    0x2b314f2: mov    rdi,r15
+    0x2b314f5: call   1e055c0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator++()@plt>
+    0x2b314fa: mov    rdi,r14
+    0x2b314fd: call   1e9f1d0 <GameCore::Player::Units::End()@plt>
+    0x2b31502: mov    QWORD PTR [rsp],rax
+    0x2b31506: mov    rdi,r15
+    0x2b31509: mov    rsi,r12
+    0x2b3150c: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
+    0x2b31511: test   al,al
+    0x2b31513: jne    2b314e0
+    0x2b31515: mov    eax,ebx
+    0x2b31517: add    rsp,0x10
+    0x2b3151b: pop    rbx
+    0x2b3151c: pop    r12
+    0x2b3151e: pop    r13
+    0x2b31520: pop    r14
+    0x2b31522: pop    r15
+    0x2b31524: ret
+    */
+    ::xp2::unimplemented(0x2b31410);
+}
+
+// XP2 pending 0x2b31a90
+const char * Player::GetName() const {
+    /* XP2 assembly
+    0x2b31a90: push   rbx
+    0x2b31a91: mov    rbx,rdi
+    0x2b31a94: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
+    0x2b31a99: mov    esi,DWORD PTR [rbx+0xe0]
+    0x2b31a9f: mov    rdi,rax
+    0x2b31aa2: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
+    0x2b31aa7: mov    rdi,rax
+    0x2b31aaa: pop    rbx
+    0x2b31aab: jmp    1fb9510 <GameCore::Configuration::Player::Instance::GetPlayerName() const@plt>
+    */
+    ::xp2::unimplemented(0x2b31a90);
+}
+
+// XP2 pending 0x2b31ab0
+const char * Player::GetCivilizationDescription() const {
+    /* XP2 assembly
+    0x2b31ab0: push   rbx
+    0x2b31ab1: mov    rbx,rdi
+    0x2b31ab4: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
+    0x2b31ab9: mov    esi,DWORD PTR [rbx+0xe0]
+    0x2b31abf: mov    rdi,rax
+    0x2b31ac2: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
+    0x2b31ac7: mov    rdi,rax
+    0x2b31aca: pop    rbx
+    0x2b31acb: jmp    1fb9280 <GameCore::Configuration::Player::Instance::GetCivilizationDescription() const@plt>
+    */
+    ::xp2::unimplemented(0x2b31ab0);
+}
+
+// XP2 pending 0x2b32ae0
+GameCore::AI::Espionage & Player::GetEspionageAI() {
+    /* XP2 assembly
+    0x2b32ae0: push   r14
+    0x2b32ae2: push   rbx
+    0x2b32ae3: push   rax
+    0x2b32ae4: mov    r14,rdi
+    0x2b32ae7: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x2b32aec: mov    rdi,rax
+    0x2b32aef: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
+    0x2b32af4: mov    rdi,rax
+    0x2b32af7: call   1f34de0 <GameCore::AI::GlobalAi::GetEspionageManager()@plt>
+    0x2b32afc: mov    rbx,rax
+    0x2b32aff: mov    rdi,r14
+    0x2b32b02: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x2b32b07: mov    rdi,rbx
+    0x2b32b0a: mov    esi,eax
+    0x2b32b0c: add    rsp,0x8
+    0x2b32b10: pop    rbx
+    0x2b32b11: pop    r14
+    0x2b32b13: jmp    1ec5ab0 <GameCore::AI::EspionageManager::GetEspionageAi(GameCore::PlayerTypes)@plt>
+    */
+    ::xp2::unimplemented(0x2b32ae0);
+}
+
+// XP2 pending 0x2b32b20
+const GameCore::AI::Espionage & Player::GetEspionageAI() const {
+    /* XP2 assembly
+    0x2b32b20: push   r14
+    0x2b32b22: push   rbx
+    0x2b32b23: push   rax
+    0x2b32b24: mov    r14,rdi
+    0x2b32b27: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x2b32b2c: mov    rdi,rax
+    0x2b32b2f: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
+    0x2b32b34: mov    rdi,rax
+    0x2b32b37: call   1f34de0 <GameCore::AI::GlobalAi::GetEspionageManager()@plt>
+    0x2b32b3c: mov    rbx,rax
+    0x2b32b3f: mov    rdi,r14
+    0x2b32b42: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x2b32b47: mov    rdi,rbx
+    0x2b32b4a: mov    esi,eax
+    0x2b32b4c: add    rsp,0x8
+    0x2b32b50: pop    rbx
+    0x2b32b51: pop    r14
+    0x2b32b53: jmp    1ec5ab0 <GameCore::AI::EspionageManager::GetEspionageAi(GameCore::PlayerTypes)@plt>
+    */
+    ::xp2::unimplemented(0x2b32b20);
+}
+
+// XP2 pending 0x2b32b60
+GameCore::AI::Religious & Player::GetReligiousAI() {
+    /* XP2 assembly
+    0x2b32b60: push   r14
+    0x2b32b62: push   rbx
+    0x2b32b63: push   rax
+    0x2b32b64: mov    r14,rdi
+    0x2b32b67: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x2b32b6c: mov    rdi,rax
+    0x2b32b6f: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
+    0x2b32b74: mov    rdi,rax
+    0x2b32b77: call   1e267a0 <GameCore::AI::GlobalAi::GetReligiousManager()@plt>
+    0x2b32b7c: mov    rbx,rax
+    0x2b32b7f: mov    rdi,r14
+    0x2b32b82: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x2b32b87: mov    rdi,rbx
+    0x2b32b8a: mov    esi,eax
+    0x2b32b8c: call   1e2ab80 <GameCore::AI::ReligiousManager::GetReligiousAi(GameCore::PlayerTypes)@plt>
+    0x2b32b91: add    rsp,0x8
+    0x2b32b95: pop    rbx
+    0x2b32b96: pop    r14
+    0x2b32b98: ret
+    */
+    ::xp2::unimplemented(0x2b32b60);
+}
+
+// XP2 pending 0x2b32ba0
+const GameCore::AI::Religious & Player::GetReligiousAI() const {
+    /* XP2 assembly
+    0x2b32ba0: push   r14
+    0x2b32ba2: push   rbx
+    0x2b32ba3: push   rax
+    0x2b32ba4: mov    r14,rdi
+    0x2b32ba7: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x2b32bac: mov    rdi,rax
+    0x2b32baf: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
+    0x2b32bb4: mov    rdi,rax
+    0x2b32bb7: call   1e267a0 <GameCore::AI::GlobalAi::GetReligiousManager()@plt>
+    0x2b32bbc: mov    rbx,rax
+    0x2b32bbf: mov    rdi,r14
+    0x2b32bc2: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x2b32bc7: mov    rdi,rbx
+    0x2b32bca: mov    esi,eax
+    0x2b32bcc: call   1e2ab80 <GameCore::AI::ReligiousManager::GetReligiousAi(GameCore::PlayerTypes)@plt>
+    0x2b32bd1: add    rsp,0x8
+    0x2b32bd5: pop    rbx
+    0x2b32bd6: pop    r14
+    0x2b32bd8: ret
+    */
+    ::xp2::unimplemented(0x2b32ba0);
+}
+
+// XP2 pending 0x2cd3630
+GameCore::Player::PlayerID Player::GetComponentID() const {
+    /* XP2 assembly
+    0x2cd3630: push   rbx
+    0x2cd3631: mov    rbx,rdi
+    0x2cd3634: mov    esi,DWORD PTR [rsi+0xe0]
+    0x2cd363a: xor    edx,edx
+    0x2cd363c: mov    ecx,0x12
+    0x2cd3641: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
+    0x2cd3646: mov    rax,rbx
+    0x2cd3649: pop    rbx
+    0x2cd364a: ret
+    */
+    ::xp2::unimplemented(0x2cd3630);
+}
+
+} // namespace c6::initialization

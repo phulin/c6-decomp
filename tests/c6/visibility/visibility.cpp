@@ -436,3 +436,42 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x28e04c0 Instance::GetParent
+// XP2 test 0x2bba740 Instance::toString
+// XP2 test 0x2bbb120 Instance::OnLayerDesync
+// XP2 test 0x2bbb130 Instance::~Instance
+// XP2 test 0x2bbb6d0 Instance::Uninitialize
+// XP2 test 0x2bbb760 Instance::GetGroupLayerArray
+// XP2 test 0x2bbb890 Instance::IsGroupLayerIndexVisible
+// XP2 test 0x2bba5f0 Layer::ReadCountData
+// XP2 test 0x2bba830 Layer::toString
+// XP2 test 0x2bba970 Layer::Write
+// XP2 test 0x2bba9e0 Layer::Read
+// XP2 test 0x2bbaa40 Layer::~Layer
+// XP2 test 0x2bbab20 Layer::WriteCountData
+// XP2 test 0x2bbfb90 Layer::Layer
+
+// XP2 test 0x2bc13d0 Manager::Validate
+// XP2 test 0x2bc1430 Manager::toString
+// XP2 test 0x2bc14d0 Manager::Manager
+// XP2 test 0x2bc1510 Manager::~Manager
+// XP2 test 0x2bc5210 Manager::GetNoVisibilityInstance
+// XP2 test 0x2bc5220 Manager::EditNoVisibilityInstance
+// XP2 test 0x2bc5230 Manager::GetAllVisibilityInstance
+// XP2 test 0x2bc5240 Manager::EditAllVisibilityInstance
+// XP2 test 0x2bc5250 Manager::GetInstance
+// XP2 test 0x2c91ea0 Manager::IsValid
+// XP2 test 0x2c91ec0 Manager::IsValid
+// XP2 test 0x2c91f00 Manager::IsValid
+
+// XP2 test 0x23a59a0 AdjustPlayerAllAlliancesProvideSharedVis::GetTypeName
+// XP2 test 0x23a59b0 AdjustPlayerAllAlliancesProvideSharedVis::GetTypeInfo
+// XP2 test 0x2435f70 AdjustPlayerAllAlliancesProvideSharedVis::~AdjustPlayerAllAlliancesProvideSharedVis
+// XP2 test 0x2585ab0 AdjustPlayerAllAlliancesProvideSharedVis::AdjustPlayerAllAlliancesProvideSharedVis
+
+// XP2 test 0x23aa050 AllianceGrantSharedVis::GetTypeName
+// XP2 test 0x23aa060 AllianceGrantSharedVis::GetTypeInfo
+// XP2 test 0x24366b0 AllianceGrantSharedVis::~AllianceGrantSharedVis
+// XP2 test 0x24366e0 AllianceGrantSharedVis::~AllianceGrantSharedVis
+// XP2 test 0x2597910 AllianceGrantSharedVis::AllianceGrantSharedVis

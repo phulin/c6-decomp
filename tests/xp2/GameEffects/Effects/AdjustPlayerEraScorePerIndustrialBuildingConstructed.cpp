@@ -1,6 +1,0 @@
-#include "xp2/GameEffects/Effects/AdjustPlayerEraScorePerIndustrialBuildingConstructed.hpp"
-
-// XP2 test 0x23a6c60 AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeName
-// XP2 test 0x23a6c70 AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeInfo
-// XP2 test 0x2436170 AdjustPlayerEraScorePerIndustrialBuildingConstructed::~AdjustPlayerEraScorePerIndustrialBuildingConstructed
-// XP2 test 0x258b0b0 AdjustPlayerEraScorePerIndustrialBuildingConstructed::AdjustPlayerEraScorePerIndustrialBuildingConstructed

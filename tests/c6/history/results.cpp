@@ -357,3 +357,6 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
+
+// XP2 test 0x29ed6b0 CombatOccurredMomentDispatcher::~CombatOccurredMomentDispatcher
+// XP2 test 0x29f1050 CombatOccurredMomentDispatcher::CombatOccurredMomentDispatcher

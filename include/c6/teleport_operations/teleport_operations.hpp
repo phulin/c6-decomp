@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/rebase.hpp"
 #include "c6/training.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
@@ -57,6 +59,9 @@ struct TeleportTo final : ops::BaseHandler {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
+public:
+    // XP2 declaration 0x2db85f0
+    void Destruct();
 };
 
 struct TeleportToCity : unit_operations::PreviewHandler {
@@ -79,6 +84,9 @@ protected:
     bool CheckTargets(const ops::Manager&, const ops::Operation&, const plot_yield::Plot&,
                       unit_operations::Results*) const;
 
+public:
+    // XP2 declaration 0x2db8d70
+    void Destruct();
 };
 
 namespace xp1 {
@@ -92,6 +100,9 @@ struct TeleportToCity final : teleport_operations::TeleportToCity {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
                   unit_operations::Results* = nullptr) const override;
 
+public:
+    // XP2 declaration 0x2dc2000
+    void Destruct();
 };
 } // namespace xp1
 
@@ -114,6 +125,9 @@ struct ReBase final : unit_operations::PreviewHandler {
         Start(&actor, node, data);
     }
 
+public:
+    // XP2 declaration 0x2da8260
+    void Destruct();
 };
 
 } // namespace c6::teleport_operations

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "xp2/types.hpp"
+
 #include "c6/deals/deals.hpp"
 #include "c6/diplomacy/diplomacy.hpp"
 #include "c6/messages/messages.hpp"
@@ -39,6 +41,12 @@ struct DiplomacyDeal {
     void SetFromBufferBody(std::istream&);
     void Execute(diplomacy::Manager&, deals::Manager&, Processor&, TurnEffects&) const;
 
+public:
+    // XP2 declaration 0x2c76110
+    // XP2 declaration 0x2d227b0
+    void Destruct();
+    // XP2 declaration 0x2d22730
+    void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
 void Bind(messages::Context&, diplomacy::Manager&, deals::Manager&);
@@ -55,6 +63,13 @@ struct MakeDeal : diplomacy::Statement {
     static void SendNotification(const diplomacy::Statement&, const diplomacy::Session*, bool delivered,
                                  diplomacy::Manager&);
 
+public:
+    // XP2 declaration 0x291afc0
+    // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    // XP2 declaration 0x291b2b0
+    // XP2 declaration 0x291b2e0
+    void Destruct();
 };
 
 struct MakeDemand : MakeDeal {
@@ -63,6 +78,9 @@ struct MakeDemand : MakeDeal {
     static diplomacy::Statement Create(Id, Int from, Int to);
     static void Register(diplomacy::StatementRegistry&);
 
+public:
+    // XP2 declaration 0x291b460
+    void Destruct();
 };
 
 void ToVariants(const deals::Instance&, diplomacy::DealFields&);
@@ -107,6 +125,21 @@ struct Cache {
     Int SendWorkingDeal(Action, Int from, Int to, Action responding_to = Action::none) const;
     void ClearWorkingDeal(deals::Direction, Int first, Int second) const;
 
+public:
+    // XP2 declaration 0x27228f0
+    static void Initialize();
+    // XP2 declaration 0x2722900
+    static void Uninitialize();
+    // XP2 declaration 0x2722910
+    static const GameCore::Cache::Diplomacy::Deal::DealArray & GetPlayerDeals(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2722950
+    static GameCore::Cache::Diplomacy::Deal::DealRef CreateDeal(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer);
+    // XP2 declaration 0x2722960
+    static GameCore::Cache::Diplomacy::Deal::ItemRef CreateDealItem(GameCore::Diplomacy::Deal::Item::Types eType);
+    // XP2 declaration 0x2722970
+    static void GetPossibleDealItems(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer, GameCore::Diplomacy::Deal::Item::Types eType, GameCore::Cache::Diplomacy::Deal::ItemArray & kItems);
+    // XP2 declaration 0x2722990
+    static bool ViewPendingDeal(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer);
 };
 
 } // namespace c6::deal_messages
