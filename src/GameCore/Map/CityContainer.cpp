@@ -3,7 +3,7 @@
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a415f0
-CityContainer::CityContainer(const GameCore::Map::Improvement::Yields* parent)
+CityContainer::CityContainer(IInstance* parent)
     : m_uiWidth(0), m_uiHeight(0), m_pkParent(parent) {}
 
 // Linux XP2 RVA 0x2a41600

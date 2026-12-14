@@ -18,17 +18,19 @@
 
 // Linux XP2 RVA 0x2a416a0
 GameCore::Player::ComponentID GameCore::Map::CityContainer::GetCity(const Simulation::PlotCoord& location) const {
-    if (auto* cache = std::get_if<GameCore::Cache::Map::Instance*>(&m_pkParent)) {
-        const auto* plot = (*cache)->GetPlot(location);
+    if (const auto* cache = dynamic_cast<const GameCore::Cache::Map::Instance*>(m_pkParent)) {
+        const auto* plot = cache->GetPlot(location);
         if (!plot || !plot->GetCityAttributes().city) return GameCore::ObjectPairing::Manager::invalid;
-        return (*cache)->GetCityPlots().GetPurchasedByCityID(location);
+        return cache->GetCityPlots().GetPurchasedByCityID(location);
     }
-    const auto* rules = std::get<const GameCore::Map::Improvement::Yields*>(m_pkParent);
-    const auto* plot = rules->map.GetPlot(location);
+    const auto* live = dynamic_cast<const Simulation::Map::LiveCityMap*>(m_pkParent);
+    if (!live) return GameCore::ObjectPairing::Manager::invalid;
+    const auto& rules = live->yields;
+    const auto* plot = rules.map.GetPlot(location);
     if (!plot) return GameCore::ObjectPairing::Manager::invalid;
-    const auto& tile = rules->plots.at(plot->index);
-    return tile.IsCity(rules->defs) ? Simulation::TeleportOperations::GetOwningCity(tile)
-                                         : GameCore::ObjectPairing::Manager::invalid;
+    const auto& tile = rules.plots.at(plot->index);
+    return tile.IsCity(rules.defs) ? Simulation::TeleportOperations::GetOwningCity(tile)
+                                   : GameCore::ObjectPairing::Manager::invalid;
 }
 
 namespace Simulation::Map {
@@ -1430,7 +1432,8 @@ const Instance* CManager::GetCity(Core core, GameCore::Player::ComponentID key) 
 const Instance* CManager::GetCityAt(Core core, Simulation::PlotCoord location) const {
     const auto* source = core == Core::live ? &live : cache;
     if (!source) return nullptr;
-    const GameCore::Map::CityContainer cities(&source->build.yields);
+    Simulation::Map::LiveCityMap parent(source->build.yields);
+    const GameCore::Map::CityContainer cities(&parent);
     return GetCity(core, cities.GetCity(location));
 }
 

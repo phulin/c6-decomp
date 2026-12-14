@@ -3,7 +3,7 @@ rva	implementation	test	status	limits
 0x26618f0	GameCore::Map::Instance::GameRestoreVisibility	tests/GameCore/Map/Instance.cpp observer	implemented	Uses the game-bound map.
 0x2661910	GameCore::Map::Instance::GameSwapVisibility	tests/GameCore/Map/Instance.cpp observer	implemented	Uses the game-bound map.
 0x27c4550	GameCore::Map::SparseComponentIDGridEntry::GetGrid	tests/GameCore/Map/Instance.cpp storage	implemented	Layer entries own their grids directly.
-0x2a415f0	GameCore::Map::CityContainer::CityContainer	tests/GameCore/Map/Instance.cpp storage	implemented	Live plot rules bind geometry and city attributes. Width and height start at zero.
+0x2a415f0	GameCore::Map::CityContainer::CityContainer	tests/GameCore/Map/Instance.cpp storage	implemented	Stores the borrowed IInstance pointer at +8 and zeros width and height at +0/+4. Live simulator queries use a scoped map view over the plot rules.
 0x2a41610	GameCore::Map::CityContainer::Initialize	tests/GameCore/Map/Instance.cpp storage	implemented	Stores both dimensions.
 0x2a41620	GameCore::Map::CityContainer::Uninitialize	tests/GameCore/Map/Instance.cpp storage	implemented	Single ret.
 0x2a41630	GameCore::Map::Instance::GetCity	tests/GameCore/Map/Instance.cpp storage	implemented	Reads the live district and owner from plot rules.

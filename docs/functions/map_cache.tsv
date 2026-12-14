@@ -16,7 +16,7 @@ rva	implementation	test	status	limits	assembly
 0x2799f40	GameCore::Cache::Map::Player::Visibility::Instance::IsRevealed	tests/GameCore/Map/Instance.cpp map_children	implemented	Combined sight with own-layer fallback. Host visibility allocation order supplies player slots until the cache player manager is available.	none
 0x27aa890	GameCore::Cache::Map::Player::Visibility::Instance::GetLayerEntry	tests/GameCore/Map/Instance.cpp map_children	implemented	Combined sight with own-layer fallback. Host visibility allocation order supplies player slots until the cache player manager is available.	none
 0x27aa900	GameCore::Cache::Map::Player::Visibility::Instance::Layer::GetEntry	tests/GameCore/Map/Instance.cpp map_cache	implemented	Host visibility storage.	none
-0x27bb220	GameCore::Cache::Map::CityContainer::CityContainer	tests/GameCore/Map/Instance.cpp map_cache	implemented	Host containers bound to cache geometry.	none
+0x27bb220	GameCore::Cache::Map::CityContainer::CityContainer	tests/GameCore/Map/Instance.cpp map_cache	implemented	Forwards the borrowed Map::IInstance pointer to the base constructor.	none
 0x27bb230	GameCore::Cache::Map::CityPlots::CityPlots	tests/GameCore/Map/Instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage.	none
 0x27bb270	GameCore::Cache::Map::CityPlots::~CityPlots	tests/GameCore/Map/Instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage.	none
 0x27bb280	GameCore::Cache::Map::CityPlots::Initialize	tests/GameCore/Map/Instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage.	none

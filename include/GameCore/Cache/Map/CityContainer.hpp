@@ -7,7 +7,7 @@ namespace GameCore::Cache::Map {
 
 class CityContainer : public GameCore::Map::CityContainer {
 public:
-    CityContainer(GameCore::Cache::Map::Instance * pkParent);
+    CityContainer(GameCore::Map::IInstance* pkParent);
 };
 
 } // namespace GameCore::Cache::Map

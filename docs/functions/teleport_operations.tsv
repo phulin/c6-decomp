@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x23fcec0	GameEffects::Effects::UnitTeleport::Destinations::operator()	tests/GameCore/Unit/Operations/TeleportTo.cpp teleport_limit	implemented	Shared TeleportTo destination checks with supplied placement validation.
 0x286dc40	GameCore::City::CManager::GetCity	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x286dc80	Simulation::TeleportOperations::World::GetCityAt	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
-0x2a416a0	GameCore::Map::CityContainer::GetCity(PlotCoord)	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
+0x2a416a0	GameCore::Map::CityContainer::GetCity(PlotCoord)	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	The host resolves IInstance via RTTI on the cache or a borrowed live rules view in place of XP2 virtual plot and attribute calls.
 0x2a597e0	Simulation::TeleportOperations::FindCity	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x2a5cc90	Simulation::TeleportOperations::FindSlot	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x2c41520	Simulation::TeleportOperations::World::SetUnit	tests/GameCore/Unit/Operations/TeleportTo.cpp placement, ocean_start, city_start	implemented	Shared UnitPlacement::Set with options 0 and 8, movement rules and live carrier view. External listeners.

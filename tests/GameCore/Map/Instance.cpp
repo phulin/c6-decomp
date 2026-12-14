@@ -5,6 +5,9 @@
 #include "Fixture.hpp"
 #include "GameCore/Player/Stats.hpp"
 
+#include <cstddef>
+#include <type_traits>
+
 namespace {
 void check(bool passed, const char* message) {
     if (!passed) throw std::runtime_error(message);
@@ -526,7 +529,21 @@ void storage() {
     const py::DistrictState center{0};
     live.district = &center;
     const GameCore::Player::ComponentID identity{0, 2, key.id};
-    GameCore::Map::CityContainer container(&f.yields);
+    Simulation::Map::LiveCityMap parent(f.yields);
+    struct Cities : GameCore::Map::CityContainer {
+        using CityContainer::CityContainer;
+        using CityContainer::m_uiWidth;
+        using CityContainer::m_uiHeight;
+        using CityContainer::m_pkParent;
+    };
+    static_assert(sizeof(GameCore::Map::CityContainer) == 16);
+    static_assert(sizeof(GameCore::Cache::Map::CityContainer) == 16);
+    static_assert(std::is_same_v<decltype(Cities::m_pkParent), GameCore::Map::IInstance*>);
+    static_assert(offsetof(Cities, m_uiWidth) == 0 && offsetof(Cities, m_uiHeight) == 4 &&
+                  offsetof(Cities, m_pkParent) == 8);
+    Cities container(&parent);
+    check(container.m_pkParent == &parent && !container.m_uiWidth && !container.m_uiHeight,
+          "city container borrows its parent and starts with zero dimensions");
     container.Initialize(f.map.GetGridWidth(), f.map.GetGridHeight());
     check(w.GetCity(7) == identity && container.GetCity(p.location.x, p.location.y) == identity &&
           !container.GetCity(-1, -1).IsValid(), "city center identity");

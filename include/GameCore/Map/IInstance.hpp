@@ -13,6 +13,7 @@ namespace GameCore::Map { struct Instance; }
 
 namespace Simulation {
 namespace Components { struct Map; }
+namespace Map { struct LiveCityMap; }
 
 using GameCore::PlotCoord;
 
@@ -61,6 +62,14 @@ struct IInstance {
     using Visitor = std::function<void(const Plot*)>;
 
     IInstance(std::int32_t width, std::int32_t height, bool wrap_x, bool wrap_y);
+
+    // XP2 has a polymorphic map interface. The factory teardown remains in
+    // Simulation::Components::Map, separate from this host geometry.
+    virtual ~IInstance() = default;
+    IInstance(const IInstance&) = default;
+    IInstance(IInstance&&) = default;
+    IInstance& operator=(const IInstance&) = default;
+    IInstance& operator=(IInstance&&) = default;
 
     [[nodiscard]] bool IsWrapX() const;
     [[nodiscard]] bool IsWrapY() const;
@@ -168,6 +177,7 @@ private:
     friend struct Instance;
     friend class GameCore::Cache::Map::Instance;
     friend struct Simulation::Components::Map;
+    friend struct Simulation::Map::LiveCityMap;
     // Only the map interface exists before the first grid is allocated.
     IInstance() : width_(0), height_(0), wrap_x_(false), wrap_y_(false) {}
     std::int32_t top_latitude_ = 90, bottom_latitude_ = -90;

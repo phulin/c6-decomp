@@ -2,18 +2,14 @@
 
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
-#include <variant>
 
 namespace GameCore::Map::Improvement { struct Yields; }
 
 namespace GameCore::Map {
 
 class CityContainer {
-protected:
-    explicit CityContainer(GameCore::Cache::Map::Instance* parent)
-        : m_uiWidth(0), m_uiHeight(0), m_pkParent(parent) {}
 public:
-    explicit CityContainer(const GameCore::Map::Improvement::Yields* parent);
+    explicit CityContainer(IInstance* parent);
     ~CityContainer();
     void Initialize(unsigned int width, unsigned int height);
     void Uninitialize();
@@ -22,10 +18,21 @@ public:
     void Clear();
     [[nodiscard]] GameCore::Player::ComponentID GetCity(const Simulation::PlotCoord&) const;
     [[nodiscard]] GameCore::Player::ComponentID GetCity(int x, int y) const;
-private:
+protected:
     unsigned int m_uiWidth;
     unsigned int m_uiHeight;
-    std::variant<const GameCore::Map::Improvement::Yields*, GameCore::Cache::Map::Instance*> m_pkParent;
+    IInstance* m_pkParent;
 };
 
 } // namespace GameCore::Map
+
+namespace Simulation::Map {
+
+// Live rules and geometry are stored separately in the simulator. Borrow
+// both for the duration of a CityContainer query without copying the grid.
+struct LiveCityMap final : GameCore::Map::IInstance {
+    explicit LiveCityMap(const GameCore::Map::Improvement::Yields& rules) : yields(rules) {}
+    const GameCore::Map::Improvement::Yields& yields;
+};
+
+} // namespace Simulation::Map
