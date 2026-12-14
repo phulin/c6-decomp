@@ -620,9 +620,9 @@ void test_rates() {
     Simulation::ResourceClimate resources;
     GameCore::Game::Climate::Manager climate{resources};
     m.climate = &climate;
-    climate.average_last_co2 = 60;
-    climate.this_co2[0] = 179;
-    climate.last_co2[0] = 100;
+    climate.EditValues().average_last_co2 = 60;
+    climate.EditValues().this_co2[0] = 179;
+    climate.EditValues().last_co2[0] = 100;
     check(m.CalculateCO2Favor(0) == -2, "live climate overrides supplied values");
     Simulation::Policies::Rules definitions;
     Simulation::Policies::PlayerPolicies policies(definitions);
@@ -634,7 +634,7 @@ void test_rates() {
     check(live.value_q8 == 24 * 256 && live.steps_q8.at(4) == std::pair{Source::policies, 4 * 256} &&
           live.steps_q8.at(6) == std::pair{Source::co2, -2 * 256}, "live policies and climate");
     policies.slots.clear();
-    climate.last_co2[0] = 120;
+    climate.EditValues().last_co2[0] = 120;
     check(p.GetDiplomaticFavorPerTurn(m, false).value_q8 == 22 * 256, "sources re-evaluated each time");
 }
 

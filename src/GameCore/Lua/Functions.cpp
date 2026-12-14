@@ -38,7 +38,7 @@ static const GameCore::Game::Climate::Manager& sharedClimateManager(lua_State* L
     }
     auto* terrain = host.map.world.terrain_manager;
     if (!terrain) luaL_error(L, "No terrain manager bound to this map.");
-    return terrain->GetCoastalLowlands();
+    return terrain->climate;
 }
 
 // Linux XP2 RVA 0x2cb6e20

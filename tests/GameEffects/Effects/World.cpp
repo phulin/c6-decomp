@@ -295,14 +295,14 @@ void players() {
     GameEffects::Effects::AddSequesteredCarbon carbon(f.bindings);
     check(carbon.GetTypeName() == "EFFECT_ADD_PLAYER_SEQUESTERED_CARBON" &&
           carbon.Initialize(definition({{"Amount", "-1.25"}})) && !carbon.Apply(f.invalid) &&
-          f.climate.sequestered.empty(), "no carbon without player");
-    check(carbon.Apply(f.player) && !carbon.Remove(f.player) && f.climate.GetPlayerCarbonSequestered(0) == -2,
+          f.climate.EditValues().sequestered.empty(), "no carbon without player");
+    check(carbon.Apply(f.player) && !carbon.Remove(f.player) && f.climate.GetValues().GetPlayerCarbonSequestered(0) == -2,
           "signed arithmetic shift and permanent change");
     f.game.players[0].id = 2;
-    check(carbon.Apply(f.player) && f.climate.sequestered.size() == 1, "ignored by climate for non-major");
+    check(carbon.Apply(f.player) && f.climate.EditValues().sequestered.size() == 1, "ignored by climate for non-major");
     f.game.players[0].id = 0;
     check(carbon.Initialize(definition()) && carbon.Apply(f.player) &&
-          f.climate.GetPlayerCarbonSequestered(0) == -2, "missing amount zero");
+          f.climate.GetValues().GetPlayerCarbonSequestered(0) == -2, "missing amount zero");
 }
 
 void unit_production() {

@@ -1,3 +1,4 @@
+#include "GameCore/DroughtID.hpp"
 #include "GameCore/Exports/GameClimateManager.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
 
@@ -29,7 +30,7 @@ struct Fixture {
     ResourceClimate resources{};
     GameCore::Game::Climate::Manager atmosphere{resources, &map};
     re::Manager events{atmosphere};
-    GameCore::Game::Climate::ClimateData w{events};
+    Simulation::Weather::Context w{events};
     World::RandomEvents world{};
     GameCore::Random rng{};
     std::vector<std::pair<Id, Notice>> sent{};
@@ -101,23 +102,23 @@ void edit_history() {
     auto& c = f.atmosphere;
     auto& w = f.w;
     const auto calls = f.rng.GetCallCount();
-    check(!c.EditStormByID(0) && !c.EditDroughtByID(0) && !c.EditOneOffByID(0),
+    check(!c.m_kValues.EditStormByID(0) && !c.m_kValues.EditDroughtByID(0) && !c.m_kValues.EditOneOffByID(0),
           "empty histories have no editable sites");
     w.storms = {{0, 1, 3, 3, 0, 1}, {0, 2, 7, 7, 1, 2}};
     w.droughts = {{1, 2, 8, 10, 8, 2}};
     w.one_offs = {{2, 4, 5, 0}};
     w.active_storms = {0};
-    check(c.EditStormByID(1) == w.GetStormByID(1) && c.EditDroughtByID(0) == w.GetDroughtByID(0) &&
-          c.EditOneOffByID(0) == w.GetOneOffByID(0), "edit addresses full histories without active filter");
-    c.EditStormByID(1)->current_plot = 5;
-    c.EditDroughtByID(0)->end_turn = 6;
-    c.EditOneOffByID(0)->plots = {7};
+    check(c.m_kValues.EditStormByID(1) == w.GetStormByID(1) && c.m_kValues.EditDroughtByID(0) == w.GetDroughtByID(0) &&
+          c.m_kValues.EditOneOffByID(0) == w.GetOneOffByID(0), "edit addresses full histories without active filter");
+    c.m_kValues.EditStormByID(1)->current_plot = 5;
+    c.m_kValues.EditDroughtByID(0)->end_turn = 6;
+    c.m_kValues.EditOneOffByID(0)->plots = {7};
     check(w.storms[1].current_plot == 5 && w.droughts[0].end_turn == 6 && w.one_offs[0].plots == Plots{7},
           "weather observes climate edits");
     for (Id id : {-1, std::numeric_limits<Id>::min(), 2})
-        check(!c.EditStormByID(id) && !c.EditDroughtByID(id) && !c.EditOneOffByID(id),
+        check(!c.m_kValues.EditStormByID(id) && !c.m_kValues.EditDroughtByID(id) && !c.m_kValues.EditOneOffByID(id),
               "out-of-range history edits rejected");
-    check(!c.EditDroughtByID(1) && !c.EditOneOffByID(1) && w.active_storms == StormIDs{0} &&
+    check(!c.m_kValues.EditDroughtByID(1) && !c.m_kValues.EditOneOffByID(1) && w.active_storms == StormIDs{0} &&
           w.active_droughts.empty() && w.active_one_offs.empty() && calls == f.rng.GetCallCount(),
           "no active list or RNG changes");
     c.Reset();
@@ -130,7 +131,7 @@ void climate_queries() {
     auto& w = f.w;
     auto& c = f.atmosphere;
     c.Initialize(&w);
-    const auto model = c.GetDroughtModel();
+    const auto& model = c.GetDroughtModel();
     using GameCore::Exports::GameClimateManager;
     const GameClimateManager live{&c}, cached{c}, empty{nullptr};
     constexpr auto type = static_cast<GameCore::RandomEventTypes>(1);
@@ -145,19 +146,19 @@ void climate_queries() {
     w.one_offs = {{2, 1, 7, 1, {7, 5, 8}}, {2, 2, 8, 2}};
     w.active_storms = {1, GameCore::StormID{}};
     w.active_droughts = {2, 9, 0};
-    check(c.EditStormByIndex(0) == &w.storms[0] && c.EditActiveStormByIndex(0) == &w.storms[1] &&
-          c.EditDroughtByIndex(1) == &w.droughts[1] && c.EditActiveDroughtByIndex(2) == &w.droughts[0] &&
-          !c.EditActiveStormByIndex(1) && !c.EditActiveDroughtByIndex(1),
+    check(c.m_kValues.EditStormByIndex(0) == &w.storms[0] && c.m_kValues.EditActiveStormByIndex(0) == &w.storms[1] &&
+          c.m_kValues.EditDroughtByIndex(1) == &w.droughts[1] && c.m_kValues.EditActiveDroughtByIndex(2) == &w.droughts[0] &&
+          !c.m_kValues.EditActiveStormByIndex(1) && !c.m_kValues.EditActiveDroughtByIndex(1),
           "active positions resolve through IDs, history positions are direct");
     for (Id bad : {-1, std::numeric_limits<Id>::min(), 3}) {
-        check(!c.EditStormByIndex(bad) && !c.EditActiveStormByIndex(bad) &&
-              !c.EditDroughtByIndex(bad) && !c.EditActiveDroughtByIndex(bad),
+        check(!c.m_kValues.EditStormByIndex(bad) && !c.m_kValues.EditActiveStormByIndex(bad) &&
+              !c.m_kValues.EditDroughtByIndex(bad) && !c.m_kValues.EditActiveDroughtByIndex(bad),
               "invalid history and list positions");
     }
-    c.EditActiveStormByIndex(0)->current_plot = 9;
-    c.EditDroughtByIndex(1)->active = false;
-    c.forested_tiles = 17;
-    c.cumulative_points = -4;
+    c.m_kValues.EditActiveStormByIndex(0)->current_plot = 9;
+    c.m_kValues.EditDroughtByIndex(1)->active = false;
+    c.EditValues().forested_tiles = 17;
+    c.EditValues().cumulative_points = -4;
     check(w.GetStormByID(1)->current_plot == 9 && model.GetNumDroughts() == 3 &&
           model.GetNumDroughts(1, 2) == 2 && model.GetNumActiveDroughts(1, 2) == 1 &&
           !model.GetNumActiveDroughts(1, -1), "edits reach live counts");
@@ -197,8 +198,8 @@ void rebuild() {
     c.Initialize(&w);
     check(c.weather == &w && w.storms.empty() && w.active_storms.empty(),
           "initialization binds and clears weather");
-    const auto storms = c.GetStormModel();
-    const auto droughts = c.GetDroughtModel();
+    const auto& storms = c.GetStormModel();
+    const auto& droughts = c.GetDroughtModel();
     check(!storms.HaveActiveStorm() && !droughts.HaveActiveDrought() &&
           w.GetFirstActiveStorm() == GameCore::StormID{} && w.GetFirstActiveDrought() == -1,
           "empty model and component ID sentinels");
@@ -212,12 +213,12 @@ void rebuild() {
     f.resources.definitions[1] = {4, 500};
     f.resources.ConsumeResource(2, 1, 3, 0, true);
     f.resources.co2_by_usage.fill(99);
-    c.last_co2[0] = 2;
+    c.EditValues().last_co2[0] = 2;
     c.InitializeLists(5);
     check(w.active_storms == StormIDs{0, 2} && w.active_droughts == Plots{1} &&
           w.active_one_offs == Plots{1, 3}, "ordered active IDs, strict one-off cutoff and missing row");
     check(f.resources.co2_by_usage == std::array<int, 4>{} && !f.resources.consumed.empty() &&
-          c.last_co2[0] == 2, "rebuild clears usage alone");
+          c.EditValues().last_co2[0] == 2, "rebuild clears usage alone");
     check(storms.HaveActiveStorm() && droughts.HaveActiveDrought() &&
           droughts.GetActiveDroughtTypeAtPlot(4) == 1 &&
           f.map.climate.GetActiveDroughtTypeAtPlot(4) == 1 &&
@@ -234,15 +235,15 @@ void rebuild() {
     check(c.weather == &w && !storms.HaveActiveStorm() && !droughts.HaveActiveDrought() &&
           w.storms.empty() && w.droughts.empty() && w.one_offs.empty() && w.active_one_offs.empty() &&
           w.pending.size() == 1 && f.map.climate.droughts.empty() && f.resources.consumed.empty() &&
-          !c.last_co2[0] && !f.rng.calls, "reset retains bindings and pending notices");
+          !c.EditValues().last_co2[0] && !f.rng.calls, "reset retains bindings and pending notices");
 }
 
 void weather_queries() {
     Fixture f;
     auto& w = f.w;
     f.atmosphere.Initialize(&w);
-    const auto storms = f.atmosphere.GetStormModel();
-    const auto droughts = f.atmosphere.GetDroughtModel();
+    const auto& storms = f.atmosphere.GetStormModel();
+    const auto& droughts = f.atmosphere.GetDroughtModel();
     w.effects.revealed = [](Id player, Id plot) { return player == 4 && plot == 12; };
     check(w.IsTerrainValid(PossibleEvent{0}, 0) && !w.IsTerrainValid(PossibleEvent{0}, 1),
           "possible event forwards type");
@@ -254,6 +255,11 @@ void weather_queries() {
           w.GetStormByIndex(1) == &w.storms[1] && !w.GetStormByIndex(-1) &&
           w.GetActiveStormByIndex(2) == &w.storms[2] && !w.GetActiveStormByIndex(0) &&
           !w.GetActiveStormByIndex(4), "storm ID and active index are distinct");
+    const auto type = GameCore::RandomEventTypes(0);
+    const auto severity = GameCore::RandomEventSeverityTypes(3);
+    check(storms.GetNumStorms(type, severity) == 2 && storms.GetNumActiveStorms(type, severity) == 2 &&
+          storms.GetNextActiveStorm(1) == GameCore::StormID{2} &&
+          storms.GetNextActiveStorm(8) == GameCore::StormID{}, "virtual storm base reads shared history and IDs");
     check(w.GetNumStorms() == 3 && w.GetNumStorms(0, 3) == 2 && !w.GetNumStorms(-1, -1) &&
           w.GetNumActiveStorms() == 4 && w.GetNumActiveStorms(0, 3) == 2 &&
           !w.GetNumActiveStorms(5, 3), "storm counts use exact type and severity and listed IDs");
@@ -275,6 +281,13 @@ void weather_queries() {
                   {6, 3, 12, 9, 12, 1, {12, 4}}};
     w.droughts[1].active = false;
     w.active_droughts = {9, 1, 2, 0};
+    const GameCore::DroughtID drought{1};
+    const GameCore::DroughtID copy{drought};
+    GameCore::Game::Climate::PlotIndexVector footprint{99};
+    check(copy.GetID() == 1 && copy.GetOwner() == -1 && copy.type == 0x53 &&
+          droughts.GetDroughtPlots(copy, footprint) == 2 && footprint[0] == 5 && footprint[1] == 12 &&
+          droughts.GetDroughtPlots(GameCore::DroughtID{UINT32_MAX}, footprint) == 0 && footprint.empty(),
+          "typed drought lookup uses full history and clears output on a missing ID");
     check(w.GetDroughtByID(2) == &w.droughts[2] && !w.GetDroughtByID(-1) &&
           droughts.GetDroughtByID(1) == &w.droughts[1] && !droughts.GetDroughtByID(3) &&
           w.GetDroughtByIndex(1) == &w.droughts[1] && !w.GetDroughtByIndex(3) &&
@@ -502,7 +515,7 @@ void storm_effects() {
     f.map.plots[12].owner = 2;
     f.map.plots[17].terrain = 15;
     f.map.plots[16].impassable = true;
-    f.atmosphere.lowlands = {{1, 12}};
+    f.atmosphere.EditList() = {{1, 12}};
     GameCore::Game::Climate::Storm site{0, 1, 12, 12, 0, 1};
     Id fertility = 2;
     Damage damage{1, 2, 3};
@@ -522,8 +535,8 @@ void storm_effects() {
     w.ApplyStormEffects(site, 100, 2, damage, fertility, f.rng);
     check(signals == 2 && f.rng.calls == 4, "no duplicate draws");
     row.damage.clear();
-    f.atmosphere.halt_storm_fertility = true;
-    f.atmosphere.fertility_removal_chance = 100;
+    f.atmosphere.EditValues().halt_storm_fertility = true;
+    f.atmosphere.EditValues().fertility_removal_chance = 100;
     site.affected.clear();
     w.ApplyStormEffects(site, 100, 3, damage, fertility, f.rng);
     check(fertility == 0 && f.rng.calls == 5 && !f.map.features.GetPlotYield(12, 0), "loss branch");
@@ -574,7 +587,7 @@ void storm_iteration() {
     Fixture f;
     auto& w = f.w;
     f.atmosphere.Initialize(&w);
-    const auto model = f.atmosphere.GetStormModel();
+    const auto& model = f.atmosphere.GetStormModel();
     w.winds = {{1, -90, 90, 10}};
     auto& row = f.events.definitions[0];
     row.hexes = 1;
@@ -620,9 +633,9 @@ void droughts() {
     f.events.effects.deal_damage = [&](Id, Id, GameCore::Game::PlayerRandomDamageArray& players, GameCore::Random&) {
         ++players[4].tiles;
     };
-    f.atmosphere.lowlands = {{1, 12}};
+    f.atmosphere.EditList() = {{1, 12}};
     f.map.features.changes[12] = {4, 0, 0};
-    f.atmosphere.fertility_removal_chance = 100;
+    f.atmosphere.EditValues().fertility_removal_chance = 100;
     w.alive_majors = {2, 4};
     w.effects.revealed = [](Id p, Id plot) { return p == 2 && plot == 17; };
     GameCore::Game::Climate::Drought example{1, 7, 12, 11, 12, 1};
@@ -662,7 +675,7 @@ void one_offs() {
     row.yields = {{0, 1, 0, true, 3, 0}, {1, -1, 100, false, 2, 1}};
     row.damage = {{1, 0, 0, 0, {}, 100}};
     row.improvements = {-1, 3, 4};
-    f.atmosphere.lowlands = {{2, 12}};
+    f.atmosphere.EditList() = {{2, 12}};
     f.events.effects.deal_damage = [&](Id, Id plot, GameCore::Game::PlayerRandomDamageArray& players, GameCore::Random&) {
         check(f.map.plots[plot].feature == 1, "feature before damage");
         ++players[4].units;
@@ -727,7 +740,7 @@ void continuation() {
     f.atmosphere.events.push_back({3, 420, 13, 0});
     f.events.definitions.push_back({3, Climate::sea_level});
     w.TriggerEvent({3}, record, f.rng);
-    check(f.atmosphere.last_sea_level_points == 13 && f.rng.calls == 0, "shared sea dispatch");
+    check(f.atmosphere.EditValues().last_sea_level_points == 13 && f.rng.calls == 0, "shared sea dispatch");
     f.events.ApplyEvent(f.world, {3}, 5, f.rng);
     check(f.events.history.back().start_plot == -1, "sea event stays location free");
     w.TriggerEvent({.type=0, .plot=12}, record, f.rng);
@@ -784,9 +797,6 @@ int main() {
 // XP2 test 0x27334a0 Drought::~Drought
 // XP2 test 0x2975140 Drought::toString
 
-// XP2 test 0x2730d10 DroughtModel::DroughtModel
-// XP2 test 0x2730da0 DroughtModel::~DroughtModel
-// XP2 test 0x2c87dd0 DroughtModel::GetDroughtPlots
 
 // XP2 test 0x2730a40 OneOff::operator=
 // XP2 test 0x2731e90 OneOff::~OneOff
@@ -798,9 +808,3 @@ int main() {
 // XP2 test 0x2730580 Storm::operator=
 // XP2 test 0x2734ab0 Storm::~Storm
 // XP2 test 0x29750b0 Storm::toString
-
-// XP2 test 0x2730d00 StormModel::StormModel
-// XP2 test 0x2730db0 StormModel::~StormModel
-// XP2 test 0x2c87c70 StormModel::GetNumStorms
-// XP2 test 0x2c87ca0 StormModel::GetNumActiveStorms
-// XP2 test 0x2c87cf0 StormModel::GetNextActiveStorm

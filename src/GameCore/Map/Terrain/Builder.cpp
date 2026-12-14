@@ -25,11 +25,11 @@ namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2defea0
 Manager::Manager(GameCore::Game::Climate::Manager& handler, const GameCore::Map::IInstance* map)
-    : lowlands(handler), parent(map ? map : handler.map ? &handler.map->map : nullptr) {}
+    : climate(handler), parent(map ? map : handler.map ? &handler.map->map : nullptr) {}
 
 // Linux XP2 RVA 0x2bd7ac0
 void Manager::ClearCoastalFlooding(const GameCore::City::Instance* city) {
-    EditCoastalLowlands().ClearCoastalFlooding(city);
+    climate.ClearCoastalFlooding(city);
 }
 
 // Linux XP2 RVA 0x2deda20
@@ -74,23 +74,23 @@ bool contains(const std::vector<Id>& rows, Id type) {
 namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x21d5420
-const GameCore::Game::Climate::Manager& Manager::GetCoastalLowlands() const {
-    return lowlands;
+const CoastalLowlandDataModel& Manager::GetCoastalLowlands() const {
+    return climate.m_kCoastalLowlandData;
 }
 
 // Linux XP2 RVA 0x285fc60
-GameCore::Game::Climate::Manager& Manager::EditCoastalLowlands() {
-    return lowlands;
+CoastalLowlandDataHandler& Manager::EditCoastalLowlands() {
+    return climate.m_kCoastalLowlandData;
 }
 
 // Linux XP2 RVA 0x2974540
 void Manager::FloodCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event) {
-    EditCoastalLowlands().FloodCoast(type, event);
+    climate.FloodCoast(type, event);
 }
 
 // Linux XP2 RVA 0x2974560
 void Manager::SubmergeCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event) {
-    EditCoastalLowlands().SubmergeCoast(type, event);
+    climate.SubmergeCoast(type, event);
 }
 
 } // namespace GameCore::Map::Terrain
@@ -1945,7 +1945,7 @@ namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2ccea80
 void Manager::ClearCoastalFlooding(Simulation::WorkerCityID city) {
-    EditCoastalLowlands().ClearCoastalFlooding(city);
+    climate.ClearCoastalFlooding(city);
 }
 
 // Linux XP2 RVA 0x2deda40
@@ -2163,7 +2163,7 @@ bool Manager::Write(Serialization::OStream & saveTo) const {
 }
 
 // Linux XP2 RVA 0x2df1450
-bool Manager::FillCache(Simulation::Terrain::Id plot, Simulation::Climate::Lowland* out) const {
+bool Manager::FillCache(Simulation::Terrain::Id plot, GameCore::Map::Reflection::CoastalLowLand1* out) const {
     if (!out) return false;
     const auto* tile = GetCoastalLowlands().GetCoastalLowLand(plot);
     if (!tile) return false;

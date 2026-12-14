@@ -1,16 +1,17 @@
 #pragma once
 
-#include "FAutoArchive.hpp"
-#include "XP2/Types.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
 
 namespace GameCore::Map::Terrain {
 
-class CoastalLowlandDataHandler : public GameCore::Map::Terrain::CoastalLowlandDataModel {
+class CoastalLowlandDataHandler : public CoastalLowlandDataModel {
 public:
-    // XP2 declaration 0x2df22f0
-    // DWARF: CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive);
-    CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, ::FAutoArchive & kParentArchive);
+    using CoastalLowlandDataModel::CoastalLowlandDataModel;
+    CoastalLowlandDataHandler(ParentType*, FAutoArchive&, std::span<const Simulation::BuildingDefinition> = {});
+    const ParentType& GetParent() const;
+    ParentType& EditParent();
+    CoastalLowlandList& EditList();
+    CoastalLowland* EditCoastalLowLand(int plot);
 };
 
 } // namespace GameCore::Map::Terrain

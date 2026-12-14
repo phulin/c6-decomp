@@ -102,7 +102,7 @@ void submergence() {
     resources.roster = &f.game;
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
     f.world.climate = &climate;
-    climate.lowlands = {{0, f.p->index}};
+    climate.EditList() = {{0, f.p->index}};
     std::array<BuildingDefinition, 5> definitions{};
     for (int i : {0, 1, 3, 4}) definitions[i].blocks_coastal_flooding = true;
     f.game.GetSignals().buildings = definitions;

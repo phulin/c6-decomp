@@ -2,17 +2,8 @@
 
 namespace GameCore {
 
-// XP2 pending 0x27306a0
-DroughtID::DroughtID(unsigned int objectID) {
-    /* XP2 assembly
-    0x27306a0: mov    eax,esi
-    0x27306a2: mov    esi,0xffffffff
-    0x27306a7: mov    ecx,0x53
-    0x27306ac: mov    edx,eax
-    0x27306ae: jmp    1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    */
-    xp2::unimplemented(0x27306a0);
-}
+// Linux XP2 RVA 0x27306a0
+DroughtID::DroughtID(unsigned int objectID) : Player::ComponentID{-1, 0x53, objectID} {}
 
 // XP2 pending 0x273bb30
 GameCore::DroughtID & DroughtID::operator=(const GameCore::DroughtID &) {
@@ -27,13 +18,8 @@ GameCore::DroughtID & DroughtID::operator=(const GameCore::DroughtID &) {
     xp2::unimplemented(0x273bb30);
 }
 
-// XP2 pending 0x273bc30
-DroughtID::DroughtID(const GameCore::DroughtID &) {
-    /* XP2 assembly
-    0x273bc30: jmp    1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    */
-    xp2::unimplemented(0x273bc30);
-}
+// Linux XP2 RVA 0x273bc30
+DroughtID::DroughtID(const DroughtID&) = default;
 
 // XP2 pending 0x273c5e0
 DroughtID::DroughtID(GameCore::DroughtID &&) {

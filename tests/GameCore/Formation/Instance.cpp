@@ -1990,7 +1990,7 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     definitions.game.map_instance = f.game.map_instance = &map;
     GameCore::Game::Climate::Manager atmosphere{f.climate, &f.yields};
     RandomEvents::Manager events{atmosphere};
-    GameCore::Game::Climate::ClimateData weather{events};
+    Simulation::Weather::Context weather{events};
     atmosphere.Initialize(&weather);
     GameCore::Map::Terrain::Manager terrainManager{atmosphere, &f.map};
     map.terrain_manager = &terrainManager;

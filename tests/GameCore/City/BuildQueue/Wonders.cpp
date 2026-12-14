@@ -635,7 +635,7 @@ void building_removal() {
     f.other(1).city_id = f.city.key.id;
     ResourceClimate resources;
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
-    climate.lowlands = {{0, site, false, false, true}, {1, submerged, false, true}, {2, foreign, false, false, true}};
+    climate.EditList() = {{0, site, false, false, true}, {1, submerged, false, true}, {2, foreign, false, false, true}};
     f.world.climate = &climate;
     GameCore::Game::Fallout::Manager fallout{f.map};
     f.world.fallout = &fallout;
@@ -735,7 +735,7 @@ void coastal_sites() {
     auto& other = f.other(0);
     other.owner = key.owner;
     other.city_id = key.id + 1;
-    climate.lowlands = {{0, adjacent->index}, {1, f.p->index, true, true}};
+    climate.EditList() = {{0, adjacent->index}, {1, f.p->index, true, true}};
     const BuildingTerrain terrain{f.yields, climate};
     check(terrain.GetCoastalLowlandType(f.p->index) == 1 && terrain.GetCoastalLowlandType(-1) == -1 &&
           terrain.IsFlooded(f.p->index) && terrain.IsSubmerged(f.p->index) && !terrain.IsFlooded(adjacent->index),
@@ -805,11 +805,11 @@ void coastal_sites() {
     ConstructionResults result;
     check(!f.queue.CanConstruct(0, result) && result.blocked && !f.queue.CanConstruct(0, -1, true),
           "flood barrier requires an eligible lowland even on preview");
-    climate.lowlands[1].submerged = false;
+    climate.EditList()[1].submerged = false;
     test(f.p->location);
     test(adjacent->location);
     check(test.found && f.queue.CanConstruct(0, -1), "flooded but unsubmerged coast qualifies");
-    climate.lowlands[1].type = -1;
+    climate.EditList()[1].type = GameCore::CoastalLowlandTypes(-1);
     check(!f.queue.CanConstruct(0, -1) && f.queue.GetBuildingProductionCost(0) == 0,
           "invalid coastal type does not qualify or add cost");
     check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "no coastal eligibility RNG");
@@ -1049,8 +1049,8 @@ void coastal_completion() {
     f.other(0).city_id = f.city.key.id;
     f.other(1).owner = 1;
     f.other(1).city_id = f.city.key.id;
-    climate.lowlands = {{0, plot, true}, {1, submerged, false, true}, {2, foreign, true}};
-    climate.tiles_flooded = 2;
+    climate.EditList() = {{0, plot, true}, {1, submerged, false, true}, {2, foreign, true}};
+    climate.EditValues().tiles_flooded = 2;
     f.row.rules.wonder = f.row.requires_placement = false;
     f.row.blocks_coastal_flooding = true;
     const int center = f.map.GetPlotIndex(f.city.identity.location);
@@ -1081,7 +1081,7 @@ void coastal_completion() {
     coast.Changed(plot, 25, false);
     climate.SetProtected(plot, true);
     climate.SetProtected(-1, true);
-    check(log == std::vector{1,2,100,25} && climate.tiles_flooded == 1, "coastal clearing and protection");
+    check(log == std::vector{1,2,100,25} && climate.EditValues().tiles_flooded == 1, "coastal clearing and protection");
     resources.generating = true;
     climate.SetProtected(plot, false);
     climate.SetFlooded(plot, true);

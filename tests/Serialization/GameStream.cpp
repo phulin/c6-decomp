@@ -358,12 +358,12 @@ void world_registry() {
     std::vector<std::string> log;
     features.reports.revealed_state = [](int, int) { return 2; };
     features.reports.send = [&](const MapTurn::Report& report) {
-        check(!report.active && climate.first_resource_turn == -1, "map expiry before climate");
+        check(!report.active && climate.EditValues().first_resource_turn == -1, "map expiry before climate");
         log.emplace_back(report.type == MapTurn::Report::Type::eruption ? "eruption" : "flood");
     };
     rivers.reports = features.reports;
     people.report_timeline = [&] {
-        check(climate.first_resource_turn == 7 && routes.temporary.empty() && f.faith.pantheon_player == -1 &&
+        check(climate.EditValues().first_resource_turn == 7 && routes.temporary.empty() && f.faith.pantheon_player == -1 &&
               records.current.size() == 2 && people.turn == 8 && state.gameplay_changed,
               "map, climate and trade precede timeline and the report observes the dirty RNG");
         log.emplace_back("timeline");
@@ -412,7 +412,7 @@ void world_registry() {
     check(routes.turn == 8 && routes.ever_alive == game.GetWasEverAlive() && quests.turn == 8 &&
           quests.ever_alive == game.GetWasEverAlive() && records.current.empty() &&
           records.completed.front().id == 4 && events->alive_players == game.GetAlive() &&
-          events->alive_majors == game.GetAliveMajors() && climate.realism == 3 &&
+          events->alive_majors == game.GetAliveMajors() && climate.EditValues().realism == 3 &&
           event_state.GetExpectedGameTurns() == 500 && world.congress.era == 0 &&
           session.alive_majors == game.GetAliveMajors(), "current player lists and game settings");
     const auto after = rng(state.gameplay);
@@ -429,25 +429,25 @@ void world_registry() {
     next_heroes.track = {};
     economy.capability = {};
     event_state.choices.events = {{9}};
-    GameCore::Game::Climate::ClimateData weather{*events};
+    Simulation::Weather::Context weather{*events};
     events->weather = &weather;
     climate.weather = &weather;
     climate.map = &f.yields;
     events->definitions = {{.type = 0, .effect_operator = Simulation::RandomEvents::drought, .frequencies = {{3, 1.f}}}};
-    climate.droughts.emplace_back(0, 7, 3, 9, 3, 1, std::vector<Id>{3});
+    climate.EditValues().droughts.emplace_back(0, 7, 3, 9, 3, 1, std::vector<Id>{3});
     climate.InitializeLists(8);
     capabilities.Initialize(Capabilities::Rules{});
     world.DoBeginTurn(9);
     check(routes.temporary.empty() && quests.turn == 9 && session.alive_majors == std::vector<Id>{0} &&
           session.players[0].favor == 2 && event_state.choices.events.size() == 1 &&
-          events->alive_majors == game.GetAliveMajors() && climate.ever_alive_majors == std::vector<Id>{1, 0} &&
+          events->alive_majors == game.GetAliveMajors() && climate.EditValues().ever_alive_majors == std::vector<Id>{1, 0} &&
           rng(state.gameplay) == after && !state.gameplay_changed && rng(f.map_rng) == map_before,
           "changed roster, disabled capabilities and initialized timeline consume no RNG");
     check(climate.GetDroughtModel().HaveActiveDrought() && f.yields.climate.droughts[0]->active,
           "disabled random events defer drought expiry");
     capabilities.Initialize(Capabilities::Rules{{0x72ce2afbu}});
     world.DoBeginTurn(10);
-    check(!weather.HaveActiveDrought() && !climate.EditDroughtByID(0)->active &&
+    check(!weather.HaveActiveDrought() && !climate.m_kValues.EditDroughtByID(0)->active &&
           !f.yields.climate.droughts[0]->active && events->features == &features,
           "world turn expires the same drought in climate, weather and plot yields");
     check(event_state.choices.GetTotalWeight() == 5000 && event_state.choices.events.size() == 2 &&

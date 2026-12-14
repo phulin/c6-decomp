@@ -6,33 +6,47 @@ rva	implementation	test	status	limits
 0x2730900	GameCore::Game::Climate::Manager::GetClimateModel	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2730910	GameCore::Game::Climate::ClimateDataModel::GetValues	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2730cc0	GameCore::Game::Climate::Manager::GetValues	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2730df0	Simulation::Climate::ClimateData::~ClimateData	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Release parent registrations in reverse before storage destruction. Fuel rows belong to the shared ResourceClimate.
+0x2730cd0	GameCore::Game::Climate::SeaLevelModel::SeaLevelModel()	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	C2 installs the virtual base table from the VTT. C++ supplies the shared ClimateData base.
+0x2730ce0	GameCore::Game::Climate::AtmosphereModel::AtmosphereModel()	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	C2 installs the virtual base table from the VTT. C++ supplies the shared ClimateData base.
+0x2730cf0	GameCore::Game::Climate::ResourceModel::ResourceModel()	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	C2 installs the virtual base table from the VTT. C++ supplies the shared ClimateData base.
+0x2730d00	GameCore::Game::Climate::StormModel::StormModel()	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	C2 installs the virtual base table from the VTT. C++ supplies the shared ClimateData base.
+0x2730d10	GameCore::Game::Climate::DroughtModel::DroughtModel()	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	C2 installs the virtual base table from the VTT. C++ supplies the shared ClimateData base.
+0x2730d20	GameCore::Game::Climate::OneOffModel::OneOffModel()	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	C2 installs the virtual base table from the VTT. C++ supplies the shared ClimateData base.
+0x2730d30	GameCore::Game::Climate::ClimateDataModel::ClimateDataModel()	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Cache handler C2 path. Six public virtual models share one protected virtual ClimateData. The standalone test owns its fuel.
+0x2730d90	GameCore::Game::Climate::OneOffModel::~OneOffModel	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Artificial return-only D2. The complete handler releases virtual bases. See tools/climate_lifetimes.py.
+0x2730da0	GameCore::Game::Climate::DroughtModel::~DroughtModel	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Artificial return-only D2. The complete handler releases virtual bases. See tools/climate_lifetimes.py.
+0x2730db0	GameCore::Game::Climate::StormModel::~StormModel	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Artificial return-only D2. The complete handler releases virtual bases. See tools/climate_lifetimes.py.
+0x2730dc0	GameCore::Game::Climate::ResourceModel::~ResourceModel	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Artificial return-only D2. The complete handler releases virtual bases. See tools/climate_lifetimes.py.
+0x2730dd0	GameCore::Game::Climate::AtmosphereModel::~AtmosphereModel	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Artificial return-only D2. The complete handler releases virtual bases. See tools/climate_lifetimes.py.
+0x2730de0	GameCore::Game::Climate::SeaLevelModel::~SeaLevelModel	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Artificial return-only D2. The complete handler releases virtual bases. See tools/climate_lifetimes.py.
+0x2730df0	GameCore::Game::Climate::ClimateData::~ClimateData	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Release parent registrations in reverse before storage destruction. Fuel rows belong to the shared ResourceClimate.
+0x273a880	GameCore::Game::Climate::ClimateDataModel::~ClimateDataModel	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Artificial return-only D2. The complete handler releases virtual bases. See tools/climate_lifetimes.py.
 0x2939330	GameCore::Game::Climate::Manager::GetPlayerThisTurnCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2939350	GameCore::Game::Climate::Manager::GetPlayerLastTurnCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2939370	GameCore::Game::Climate::Manager::GetLastTurnWorstCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2939390	GameCore::Game::Climate::Manager::GetLastTurnAverageCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2939640	GameCore::Game::Climate::AtmosphereModel::GetPlayerThisTurnCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2939650	Simulation::Climate::ClimateData::GetPlayerThisTurnCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2939650	GameCore::Game::Climate::ClimateData::GetPlayerThisTurnCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2939670	GameCore::Game::Climate::AtmosphereModel::GetPlayerLastTurnCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2939680	Simulation::Climate::ClimateData::GetPlayerLastTurnCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2939680	GameCore::Game::Climate::ClimateData::GetPlayerLastTurnCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x29396a0	GameCore::Game::Climate::AtmosphereModel::GetLastTurnWorstCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x29396b0	Simulation::Climate::ClimateData::GetLastTurnWorstCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x29396b0	GameCore::Game::Climate::ClimateData::GetLastTurnWorstCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x29396c0	GameCore::Game::Climate::AtmosphereModel::GetLastTurnAverageCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x29396d0	Simulation::Climate::ClimateData::GetLastTurnAverageCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x29396d0	GameCore::Game::Climate::ClimateData::GetLastTurnAverageCO2	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x295b870	Simulation::Climate::CoastalLowlandTypeIndex	tests/GameCore/Game/Climate/Manager.cpp register_lowland	implemented	Supply dense collection indices and unique hashes.
-0x2967940	Simulation::Climate::ClimateData::ClimateData	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Borrows ResourceClimate. Fixed-size emission arrays. Archive registration omitted.
-0x29686e0	Simulation::Climate::ClimateData::Initialize	tests/GameCore/Game/Climate/Manager.cpp initialize, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
-0x2968950	Simulation::Climate::ClimateData::InitializeLists	tests/GameCore/Game/Climate/Manager.cpp initialize, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
-0x2968b00	Simulation::Climate::ClimateData::GetClimateChangeLevel	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2968b20	Simulation::Climate::ClimateData::GetClimateChangeFromRealism	tests/GameCore/Game/Climate/Manager.cpp models	implemented	Supplied realism index and lookup.
-0x2968b60	Simulation::Climate::ClimateData::GetClimateChangeFromTemperature	tests/GameCore/Game/Climate/Manager.cpp temperature	implemented	-
-0x2968b90	Simulation::Climate::ClimateData::GetTemperatureChange	tests/GameCore/Game/Climate/Manager.cpp models	implemented	Resolved map size and XP2 row.
-0x2968c50	Simulation::Climate::ClimateData::GetTotalCO2Footprint	tests/GameCore/Game/Climate/Manager.cpp models	implemented	Supplied ever-alive major IDs.
-0x2968e30	Simulation::Climate::ClimateData::GetPlayerCO2Footprint	tests/GameCore/Game/Climate/Manager.cpp models	implemented	Supplied resource and fuel joins and speed.
-0x2968f90	Simulation::Climate::ClimateData::GetPlayerResourceConsumption	tests/GameCore/Game/Climate/Manager.cpp consumption	implemented	-
-0x2969010	Simulation::Climate::ClimateData::GetPlayerCarbonSequestered	tests/GameCore/Game/Climate/Manager.cpp consumption	implemented	-
-0x2969060	Simulation::Climate::ClimateData::GetPlayerRawResourceConsumption	tests/GameCore/Game/Climate/Manager.cpp consumption	implemented	-
-0x29690e0	Simulation::Climate::ClimateData::GetPlayerResourceCO2Footprint	tests/GameCore/Game/Climate/Manager.cpp consumption	implemented	Supplied resource and fuel join and speed.
+0x2967940	GameCore::Game::Climate::ClimateData::ClimateData	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Borrows ResourceClimate. Fixed-size emission arrays. Archive registration omitted.
+0x29686e0	GameCore::Game::Climate::ClimateData::Initialize	tests/GameCore/Game/Climate/Manager.cpp initialize, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
+0x2968950	GameCore::Game::Climate::ClimateData::InitializeLists	tests/GameCore/Game/Climate/Manager.cpp initialize, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
+0x2968b00	GameCore::Game::Climate::ClimateData::GetClimateChangeLevel	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2968b20	GameCore::Game::Climate::ClimateData::GetClimateChangeFromRealism	tests/GameCore/Game/Climate/Manager.cpp models	implemented	Supplied realism index and lookup.
+0x2968b60	GameCore::Game::Climate::ClimateData::GetClimateChangeFromTemperature	tests/GameCore/Game/Climate/Manager.cpp temperature	implemented	-
+0x2968b90	GameCore::Game::Climate::ClimateData::GetTemperatureChange	tests/GameCore/Game/Climate/Manager.cpp models	implemented	Resolved map size and XP2 row.
+0x2968c50	GameCore::Game::Climate::ClimateData::GetTotalCO2Footprint	tests/GameCore/Game/Climate/Manager.cpp models	implemented	Supplied ever-alive major IDs.
+0x2968e30	GameCore::Game::Climate::ClimateData::GetPlayerCO2Footprint	tests/GameCore/Game/Climate/Manager.cpp models	implemented	Supplied resource and fuel joins and speed.
+0x2968f90	GameCore::Game::Climate::ClimateData::GetPlayerResourceConsumption	tests/GameCore/Game/Climate/Manager.cpp consumption	implemented	-
+0x2969010	GameCore::Game::Climate::ClimateData::GetPlayerCarbonSequestered	tests/GameCore/Game/Climate/Manager.cpp consumption	implemented	-
+0x2969060	GameCore::Game::Climate::ClimateData::GetPlayerRawResourceConsumption	tests/GameCore/Game/Climate/Manager.cpp consumption	implemented	-
+0x29690e0	GameCore::Game::Climate::ClimateData::GetPlayerResourceCO2Footprint	tests/GameCore/Game/Climate/Manager.cpp consumption	implemented	Supplied resource and fuel join and speed.
 0x296aa60	GameCore::Game::Climate::ClimateDataHandler::EditStormByID	tests/GameCore/Game/Climate/ClimateData.cpp edit_history	implemented	Resolved integer ID. No archive synchronization.
 0x296ac40	GameCore::Game::Climate::ClimateDataHandler::EditDroughtByID	tests/GameCore/Game/Climate/ClimateData.cpp edit_history	implemented	Resolved integer ID. No archive synchronization.
 0x296ad60	GameCore::Game::Climate::ClimateDataHandler::EditOneOffByID	tests/GameCore/Game/Climate/ClimateData.cpp edit_history	implemented	Resolved integer ID. No archive synchronization.
@@ -40,7 +54,7 @@ rva	implementation	test	status	limits
 0x296aea0	GameCore::Game::Climate::Manager::Edit	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Per-game component slot.
 0x296aec0	GameCore::Game::Climate::Manager::RegisterComponent	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Game supplies the factory and stores the slot and name hash.
 0x296af40	GameCore::Game::Climate::Manager::CreateComponent	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Standard allocation, host binds game and fuel records.
-0x296afb0	GameCore::Game::Climate::Manager::Manager	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Logical archive ID and data. Native synchronization and allocator metadata excluded.
+0x296afb0	GameCore::Game::Climate::Manager::Manager	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Owns the Game::Climate archive and handler. The simulator also keeps the terrain archive and coastal handler here so their rows survive map binding. No native sync manager.
 0x296b090	GameCore::Game::Climate::Manager::~Manager	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	C++ member destruction. Borrowed game, weather, map and fuel survive.
 0x296b0c0	GameCore::Game::Climate::Manager::operator delete	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	C++20 destroying delete and standard allocation.
 0x296b0e0	GameCore::Game::Climate::Manager::Initialize	tests/GameCore/Game/Climate/Manager.cpp lifecycle, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Host supplies game and weather bindings.
@@ -52,10 +66,11 @@ rva	implementation	test	status	limits
 0x296c600	GameCore::Game::Climate::Manager::TriggerEvent	tests/GameCore/Game/Climate/Manager.cpp sea_level, tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Sea-level branch. Weather manager handles other operators.
 0x2972150	GameCore::Game::Climate::Manager::InitializeLists	tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Supplied weather component and game turn.
 0x29735b0	GameCore::Game::Climate::Manager::EditValues	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	-
-0x2973ee0	Simulation::Climate::ClimateData::GetCO2FootprintModifier	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2974190	GameCore::Game::Climate::ClimateDataHandler::ClimateDataHandler	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Single data base. Model views constructed on demand. No archive or virtual table bookkeeping.
+0x2973ee0	GameCore::Game::Climate::ClimateData::GetCO2FootprintModifier	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2974190	GameCore::Game::Climate::ClimateDataHandler::ClimateDataHandler	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	The complete handler constructs default climate data with supplied fuel and passes the archive only to the model base. No registration in this path.
+0x2974280	GameCore::Game::Climate::ClimateDataHandler::~ClimateDataHandler	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Artificial D1 destroys the model, the six virtual models in reverse order and finally the single ClimateData.
 0x2974320	GameCore::Game::Climate::ClimateDataHandler::EditValues	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2974390	Simulation::Climate::ClimateData::GetTotalForestedTiles	tests/GameCore/Game/Climate/Manager.cpp turns	implemented	-
+0x2974390	GameCore::Game::Climate::ClimateData::GetTotalForestedTiles	tests/GameCore/Game/Climate/Manager.cpp turns	implemented	-
 0x29743a0	GameCore::Game::Climate::AtmosphereModel::GetTurnFirstResourceConsumed	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x29743f0	GameCore::Game::Climate::Manager::GetCO2FootprintModifier	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2974420	GameCore::Game::Climate::Manager::GetClimateChangeForLastSeaLevelEvent	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
@@ -67,47 +82,48 @@ rva	implementation	test	status	limits
 0x29746f0	GameCore::Game::Climate::Manager::GetTemperatureChange	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2974ab0	GameCore::Game::Climate::Manager::HaltStormFertility	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2974b30	GameCore::Game::Climate::Manager::GetFertilityRemovalChance	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2975250	GameCore::Game::Climate::ClimateDataModel::ClimateDataModel	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Non-owning view represents virtual base sharing. Archive and virtual tables omitted.
-0x29752c0	Simulation::Climate::ClimateData::GetTurnFirstResourceConsumed	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2975250	GameCore::Game::Climate::ClimateDataModel::ClimateDataModel(FAutoArchive&)	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Game C2 path has the same VTT setup as 0x2730d30. The archive argument is unused.
+0x29752b0	GameCore::Game::Climate::ClimateDataHandler::~ClimateDataHandler	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Artificial D2 adjusts the VTT pointer and tails to 0x273a880. Both variants use the same defaulted destructor.
+0x29752c0	GameCore::Game::Climate::ClimateData::GetTurnFirstResourceConsumed	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x29752d0	GameCore::Game::Climate::AtmosphereModel::GetCO2FootprintModifier	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x29752e0	GameCore::Game::Climate::SeaLevelModel::GetClimateChangeForLastSeaLevelEvent	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x29752f0	Simulation::Climate::ClimateData::GetClimateChangeForLastSeaLevelEvent	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x29752f0	GameCore::Game::Climate::ClimateData::GetClimateChangeForLastSeaLevelEvent	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2975300	GameCore::Game::Climate::ClimateDataModel::GetClimateChangeFromRealism	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2975310	GameCore::Game::Climate::SeaLevelModel::GetSeverityForLastSeaLevelEvent	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2975320	Simulation::Climate::ClimateData::GetSeverityForLastSeaLevelEvent	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2975320	GameCore::Game::Climate::ClimateData::GetSeverityForLastSeaLevelEvent	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2975330	GameCore::Game::Climate::ClimateDataHandler::SetClimateChangeForLastSeaLevelEvent	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2975360	GameCore::Game::Climate::ClimateDataHandler::SetSeverityForLastSeaLevelEvent	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2975390	GameCore::Game::Climate::AtmosphereModel::HaltStormFertility	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x29753a0	Simulation::Climate::ClimateData::HaltStormFertility	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x29753a0	GameCore::Game::Climate::ClimateData::HaltStormFertility	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x29753b0	GameCore::Game::Climate::AtmosphereModel::GetFertilityRemovalChance	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x29753c0	Simulation::Climate::ClimateData::GetFertilityRemovalChance	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x29753c0	GameCore::Game::Climate::ClimateData::GetFertilityRemovalChance	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2a13500	GameCore::Game::Climate::Manager::GetTotalCO2Footprint	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2a13520	GameCore::Game::Climate::Manager::GetResourceModel	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2a13540	GameCore::Game::Climate::ResourceModel::GetCO2ByUsageTypeList	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2a13b60	GameCore::Game::Climate::AtmosphereModel::GetTotalCO2Footprint	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2a13b70	Simulation::Climate::ClimateData::GetCO2ByUsageTypeList	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2a13b70	GameCore::Game::Climate::ClimateData::GetCO2ByUsageTypeList	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2c87b40	GameCore::Game::Climate::Manager::GetSeaLevelModel	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2c87b70	GameCore::Game::Climate::SeaLevelModel::GetTilesFlooded	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2c87b80	GameCore::Game::Climate::SeaLevelModel::GetTilesSubmerged	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2c87b90	GameCore::Game::Climate::Manager::GetAtmosphereModel	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2c87e30	Simulation::Climate::ClimateData::GetTilesFlooded	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2c87e40	Simulation::Climate::ClimateData::GetTilesSubmerged	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2c87e30	GameCore::Game::Climate::ClimateData::GetTilesFlooded	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2c87e40	GameCore::Game::Climate::ClimateData::GetTilesSubmerged	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2dd8170	GameCore::Game::Climate::Manager::AddIce	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	Volatile flag stored in a parallel plot set.
 0x2dd81f0	GameCore::Game::Climate::Manager::MeltIce	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	Shared feature field and report. Terrain builder subscribers external.
 0x2dd82c0	GameCore::Game::Climate::Manager::GetIceLossEvent	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
 0x2dea090	GameCore::Game::Climate::AtmosphereModel::HaltFloodFertility	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2dea550	Simulation::Climate::ClimateData::HaltFloodFertility	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
-0x2dedc20	Simulation::Climate::CoastalLowlandDataModel::InitializeCoastalLowlands	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	BuildingDefinition carries the resolved XP2 flag.
-0x2dedd70	GameCore::Game::Climate::Manager::GetCoastalLowLand	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
-0x2deddc0	GameCore::Game::Climate::Manager::GetCoastalLowlandType	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
-0x2dedde0	GameCore::Game::Climate::Manager::IsFlooded	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
-0x2dede00	GameCore::Game::Climate::Manager::IsSubmerged	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
-0x2dede20	GameCore::Game::Climate::Manager::IsProtected	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	-
+0x2dea550	GameCore::Game::Climate::ClimateData::HaltFloodFertility	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
+0x2dedc20	GameCore::Map::Terrain::CoastalLowlandDataModel::Initialize	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	Appends ordered BuildingTypes. Supplied definitions carry the resolved Building_XP2 flag. Native hash joins and absent definitions are external.
+0x2dedd70	GameCore::Map::Terrain::CoastalLowlandDataModel::GetCoastalLowLand	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
+0x2deddc0	GameCore::Map::Terrain::CoastalLowlandDataModel::GetCoastalLowlandType	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
+0x2dedde0	GameCore::Map::Terrain::CoastalLowlandDataModel::IsFlooded	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
+0x2dede00	GameCore::Map::Terrain::CoastalLowlandDataModel::IsSubmerged	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
+0x2dede20	GameCore::Map::Terrain::CoastalLowlandDataModel::IsProtected	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	-
 0x2dede40	GameCore::Game::Climate::Manager::GetProtectedPlots	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	Requires live terrain and city roster.
 0x2dedf30	GameCore::Game::Climate::Manager::HasFloodProtection	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	Uses live buildings and whole queue progress.
 0x2dee130	GameCore::Game::Climate::Manager::HasFloodProtectionAt	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	Requires live terrain and city roster.
 0x2dee2b0	GameCore::Game::Climate::Manager::AddCoastalLowland	tests/GameCore/Game/Climate/Manager.cpp register_lowland, tests/GameCore/Map/Terrain/Builder.cpp lowland_rivers	implemented	Bind terrain for river snapshots. Missing plot has empty river state. Reports use a host subscriber.
-0x2dee610	GameCore::Game::Climate::Manager::EditCoastalLowLand	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
+0x2dee610	GameCore::Map::Terrain::CoastalLowlandDataHandler::EditCoastalLowLand	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	-
 0x2dee660	GameCore::Game::Climate::Manager::SetFlooded	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	External reports and city domain refresh.
 0x2dee7f0	GameCore::Game::Climate::Manager::SetSubmerged	tests/GameCore/Game/Climate/Manager.cpp ice_and_flags	implemented	External reports and city domain refresh.
 0x2dee980	GameCore::Game::Climate::Manager::SetProtected	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Local observer visibility and event delivery are external.

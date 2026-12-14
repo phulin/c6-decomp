@@ -314,8 +314,8 @@ void CheckLiveMaintenance() {
     Simulation::ResourceClimate resources;
     GameCore::Game::Climate::Manager climate{resources};
     climate.map = &f.yields;
-    climate.lowlands = {{1, f.p->index}};
-    climate.last_severity = 2;
+    climate.EditList() = {{1, f.p->index}};
+    climate.EditValues().last_severity = 2;
     GameCore::Player::Treasury t{0};
     Simulation::MaintenanceSteps steps;
     const Simulation::BuildingUpkeep buildings[]{{4, 1, 0}, {99, 2, 3}, {-1}, {7}};

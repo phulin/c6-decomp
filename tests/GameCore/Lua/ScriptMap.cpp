@@ -71,18 +71,18 @@ void climate_queries() {
     GameCore::Map::Terrain::Manager terrain{climate};
     f.world.terrain_manager = &terrain;
     climate.effects.terrain = &f.terrain;
-    climate.ever_alive_majors = {2};
-    climate.co2_per_degree = 4000;
-    climate.realism = 2;
-    climate.realism_points[2] = 5;
-    climate.last_sea_level_points = 3;
-    climate.last_severity = 8;
-    climate.deforestation_type = 6;
-    climate.next_ice_loss_turns = 25;
-    climate.next_sea_level_turns = 31;
-    climate.lowlands = {{2, 6, true}, {4, 7, false, true, true}};
-    climate.tiles_flooded = 1;
-    climate.tiles_submerged = 2;
+    climate.EditValues().ever_alive_majors = {2};
+    climate.EditValues().co2_per_degree = 4000;
+    climate.EditValues().realism = 2;
+    climate.EditValues().realism_points[2] = 5;
+    climate.EditValues().last_sea_level_points = 3;
+    climate.EditValues().last_severity = 8;
+    climate.EditValues().deforestation_type = 6;
+    climate.EditValues().next_ice_loss_turns = 25;
+    climate.EditValues().next_sea_level_turns = 31;
+    climate.EditList() = {{2, 6, true}, {4, 7, false, true, true}};
+    climate.EditValues().tiles_flooded = 1;
+    climate.EditValues().tiles_submerged = 2;
     const WorkerCityID key{0, 99};
     GameCore::Player::Religion faith{0};
     auto& city = f.cities.players[0].cities.try_emplace(key.id, key, faith).first->second;
@@ -91,7 +91,7 @@ void climate_queries() {
     f.yields.plots[6].city_id = key.id;
 
     Simulation::RandomEvents::Manager events{climate};
-    GameCore::Game::Climate::ClimateData weather{events};
+    Simulation::Weather::Context weather{events};
     climate.weather = events.weather = &weather;
     weather.storms = {{31, 7, 4, 5, 3, 8, {6}, {}, {}, false},
                       {41, 8, 2, 6, 1, 4, {6}}, {51, 9, 5, 7, 0, 3}};
@@ -117,14 +117,14 @@ void climate_queries() {
           events.GetFloodPercentChance().raw == 1025 && events.GetFloodClimateIncreasedChance().raw == 2307 &&
           events.GetEruptionPercentChance().raw == 1281 && events.GetEruptionClimateIncreasedChance().raw == 2564,
           "all ten distinct Q8 event fields skip one-offs");
-    const auto air = climate.GetAtmosphereModel();
+    const auto& air = climate.GetAtmosphereModel();
     check(air.GetCurrentAverageTemperature().raw == 2368, "8.5 baseline plus three quarters");
-    climate.map_temperature_average = -0.001f;
+    climate.EditValues().map_temperature_average = -0.001f;
     check(air.GetCurrentAverageTemperature().raw == 191, "negative map baseline rounds down in Q8");
-    climate.starting_temperature_average = 11.125f;
+    climate.EditValues().starting_temperature_average = 11.125f;
     check(climate.GetStormModel().GetActiveStormByIndex(0) == &weather.storms[1] &&
           climate.GetDroughtModel().GetActiveDroughtByIndex(0) == &weather.droughts[1] &&
-          Climate::OneOffModel{weather}.GetOneOffByID(-1) == nullptr, "active and history IDs");
+          climate.GetClimateModel().GetOneOffByID(-1) == nullptr, "active and history IDs");
 
     GameCore::Map::River::Instance river{2, {12, 7, 6}};
     GameCore::Map::River::Manager rivers{f.yields, {&river}};
@@ -151,7 +151,7 @@ void climate_queries() {
     )");
     ResourceClimate cachedResources;
     GameCore::Game::Climate::Manager cache{cachedResources, &f.yields};
-    cache.lowlands = {{1, 6}};
+    cache.EditList() = {{1, 6}};
     host.cachedClimate = &cache;
     f.gameplay.Reset(137);
     f.map_rng.Reset(483);
@@ -422,7 +422,7 @@ void builders() {
     check(f.yields.plots[6].improvement == 1 && f.cities.plots[6].improvement_owner == 0 &&
           f.build.players.at(0).improved == std::vector<int>{6} && !f.build.tiles.at(6).directions,
           "owner and default direction survive invalid replacement");
-    check(climate.ice.empty() && climate.lowlands.empty() && river->floodplains.empty() &&
+    check(climate.ice.empty() && climate.GetList().empty() && river->floodplains.empty() &&
           river->periods_q8.empty(), "invalid arguments precede component edits");
     run(L, R"(
         assert(select('#',T.SetWOfCliff(p,true)) == 0)
@@ -436,8 +436,8 @@ void builders() {
     check(f.terrain.edges.at(6).cliffs == 2 && f.yields.plots[6].improvement == -1 &&
           f.cities.plots[6].improvement_owner == -1 && f.build.players.at(0).improved.empty(),
           "west cliff and removal ignoring owner argument");
-    check(climate.lowlands.size() == 1 && climate.lowlands[0].plot == 6 &&
-          climate.lowlands[0].type == 0 && climate.lowlands[0].original_terrain == 0,
+    check(climate.GetList().size() == 1 && climate.GetList()[0].plot == 6 &&
+          int(climate.GetList()[0].type) == 0 && int(climate.GetList()[0].original_terrain) == 0,
           "lowland resolved by hash");
     check(climate.ice.size() == 2 && climate.ice[0].plot == 8 && climate.ice[0].event == -1 &&
           climate.GetIceLossEvent(9) == 23 && climate.volatile_features == std::set<int>{9},
@@ -450,7 +450,7 @@ void builders() {
         T.AddCoastalLowland(6,-1)
         T.GenerateFloodplains(false,5,6)
     )");
-    check(!f.terrain.edges.at(6).cliffs && climate.lowlands.empty() && river->floodplains.size() == 2,
+    check(!f.terrain.edges.at(6).cliffs && climate.GetList().empty() && river->floodplains.size() == 2,
           "clear cliff and lowland, skip short river");
     check(!f.map_rng.calls && !f.gameplay.calls, "map builder mutations consume no RNG");
 }

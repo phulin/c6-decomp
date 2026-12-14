@@ -13,7 +13,6 @@
 
 namespace Simulation { struct CityStream; }
 namespace GameCore::Game::Climate { struct Manager; }
-namespace Simulation::Climate { struct Lowland; }
 
 namespace Simulation::Terrain {
 
@@ -190,10 +189,10 @@ struct Manager {
     static Manager& Edit(Simulation::Initialization::Initializer&);
     // The existing climate component holds the live lowland model and handler.
     explicit Manager(GameCore::Game::Climate::Manager&, const GameCore::Map::IInstance* map = nullptr);
-    GameCore::Game::Climate::Manager& lowlands;
+    GameCore::Game::Climate::Manager& climate;
     void ClearCoastalFlooding(const GameCore::City::Instance*);
-    [[nodiscard]] const GameCore::Game::Climate::Manager& GetCoastalLowlands() const;
-    [[nodiscard]] GameCore::Game::Climate::Manager& EditCoastalLowlands();
+    [[nodiscard]] const CoastalLowlandDataModel& GetCoastalLowlands() const;
+    [[nodiscard]] CoastalLowlandDataHandler& EditCoastalLowlands();
     void FloodCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event);
     void SubmergeCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event);
 
@@ -234,7 +233,7 @@ public:
     bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
     // XP2 declaration 0x2df02b0
     bool Write(Serialization::OStream & saveTo) const;
-    [[nodiscard]] bool FillCache(Simulation::Terrain::Id plot, Simulation::Climate::Lowland* out) const;
+    [[nodiscard]] bool FillCache(Simulation::Terrain::Id plot, GameCore::Map::Reflection::CoastalLowLand1* out) const;
     // XP2 declaration 0x2df3290
     // XP2 declaration 0x2df3300
     void Destruct();

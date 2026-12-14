@@ -38,7 +38,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Game::Climate::Manager climate{resources, &yields};
     re::Manager events{climate};
     World::RandomEvents world{};
-    GameCore::Game::Climate::ClimateData weather{events};
+    Simulation::Weather::Context weather{events};
     GameCore::Game::Fallout::Manager fallout{map};
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;

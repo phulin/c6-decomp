@@ -1303,7 +1303,7 @@ void update_event_inputs(Initialization::Initializer& game, World::RandomEvents&
 
 void update_climate_players(Initialization::Initializer& game, GameCore::Game::Climate::Manager& manager) {
     manager.ever_alive = game.GetWasEverAlive();
-    manager.ever_alive_majors = game.GetWasEverAliveMajors();
+    manager.EditValues().ever_alive_majors = game.GetWasEverAliveMajors();
     manager.alive_barbarians.clear();
     for (const auto id : game.GetAliveBarbarians()) {
         if (auto* owner = game.GetPlayer(id))

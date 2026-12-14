@@ -54,6 +54,22 @@ PlotYield::Plot& map_tile(GameCore::Game::Climate::Manager& climate, Int index) 
     return climate.map->plots.at(index);
 }
 } // namespace
+} // namespace Simulation::Climate
+
+namespace GameCore::Game::Climate {
+
+using Simulation::Climate::Int;
+using Simulation::Climate::Hash;
+using Simulation::Climate::Wide;
+using Simulation::Climate::narrow;
+using Simulation::Climate::truncate;
+using Simulation::Climate::scale;
+using Simulation::Climate::emissions;
+using Simulation::Climate::adjust_speed;
+using Simulation::Climate::Carbon;
+using Simulation::ResourceClimate;
+
+ClimateData::ClimateData() : owned_resources(std::make_unique<ResourceClimate>()), resources(*owned_resources) {}
 
 // Linux XP2 RVA 0x2967940
 ClimateData::ClimateData(ResourceClimate& fuel) : resources(fuel) {}
@@ -112,12 +128,58 @@ ClimateData::~ClimateData() {
     vars.erase(first, last + 1);
 }
 
-}
+// Linux XP2 RVA 0x2730cd0
+SeaLevelModel::SeaLevelModel() = default;
 
-namespace GameCore::Game::Climate {
+// Linux XP2 RVA 0x2730de0
+SeaLevelModel::~SeaLevelModel() = default;
+
+// Linux XP2 RVA 0x2730ce0
+AtmosphereModel::AtmosphereModel() = default;
+
+// Linux XP2 RVA 0x2730dd0
+AtmosphereModel::~AtmosphereModel() = default;
+
+// Linux XP2 RVA 0x2730cf0
+ResourceModel::ResourceModel() = default;
+
+// Linux XP2 RVA 0x2730dc0
+ResourceModel::~ResourceModel() = default;
+
+// Linux XP2 RVA 0x2730d00
+StormModel::StormModel() = default;
+
+// Linux XP2 RVA 0x2730db0
+StormModel::~StormModel() = default;
+
+// Linux XP2 RVA 0x2730d10
+DroughtModel::DroughtModel() = default;
+
+// Linux XP2 RVA 0x2730da0
+DroughtModel::~DroughtModel() = default;
+
+// Linux XP2 RVA 0x2730d20
+OneOffModel::OneOffModel() = default;
+
+// Linux XP2 RVA 0x2730d90
+OneOffModel::~OneOffModel() = default;
+
+// Linux XP2 RVA 0x2730d30
+ClimateDataModel::ClimateDataModel() = default;
+
+// Linux XP2 RVA 0x273a880
+ClimateDataModel::~ClimateDataModel() = default;
+
+// Linux XP2 RVA 0x2975250
+ClimateDataModel::ClimateDataModel(FAutoArchive&) {}
 
 // Linux XP2 RVA 0x2974190
-ClimateDataHandler::ClimateDataHandler(Simulation::ResourceClimate& fuel) : Simulation::Climate::ClimateData(fuel) {}
+ClimateDataHandler::ClimateDataHandler(FAutoArchive& archive, Simulation::ResourceClimate& fuel)
+    : ClimateData(fuel), ClimateDataModel(archive) {}
+
+// Linux XP2 RVA 0x2974280
+// Linux XP2 RVA 0x29752b0
+ClimateDataHandler::~ClimateDataHandler() = default;
 
 // Linux XP2 RVA 0x296aa60
 Storm* ClimateDataHandler::EditStormByID(GameCore::StormID id) {
@@ -134,12 +196,8 @@ OneOff* ClimateDataHandler::EditOneOffByID(Simulation::Climate::Int id) {
     return static_cast<Simulation::Climate::Hash>(id) < one_offs.size() ? &one_offs[id] : nullptr;
 }
 
-} // namespace GameCore::Game::Climate
-
-namespace Simulation::Climate {
-
 // Linux XP2 RVA 0x2968950
-void ClimateData::InitializeLists(GameCore::Game::Climate::ClimateData* weather, Int turn) {
+void ClimateData::InitializeLists(Simulation::Weather::Context* weather, Int turn) {
     active_storms.clear();
     for (Int i = 0; i < std::ssize(storms); ++i) {
         if (storms[i].active) active_storms.emplace_back(i);
@@ -162,14 +220,14 @@ void ClimateData::InitializeLists(GameCore::Game::Climate::ClimateData* weather,
         rows.clear();
         for (auto& site : droughts) {
             site.yield_index = rows.size();
-            rows.push_back(PlotYield::Drought{site.type, site.active, site.plots});
+            rows.push_back(Simulation::PlotYield::Drought{site.type, site.active, site.plots});
         }
     }
     resources.co2_by_usage.fill(0);
 }
 
 // Linux XP2 RVA 0x29686e0
-void ClimateData::Initialize(GameCore::Game::Climate::ClimateData* weather) {
+void ClimateData::Initialize(Simulation::Weather::Context* weather) {
     resources.consumed.clear();
     sequestered.clear();
     last_sea_level_points = -1;
@@ -188,10 +246,6 @@ void ClimateData::Initialize(GameCore::Game::Climate::ClimateData* weather) {
     // With no one-offs left the current game turn cannot affect the result.
     InitializeLists(weather, 0);
 }
-
-}
-
-namespace GameCore::Game::Climate {
 
 // Linux XP2 RVA 0x296ae80
 const Manager* Manager::Get(const Simulation::Components::Game& game) {
@@ -218,8 +272,12 @@ std::unique_ptr<Manager> Manager::CreateComponent(Simulation::Components::Game& 
 
 // Linux XP2 RVA 0x296afb0
 Manager::Manager(Simulation::ResourceClimate& fuel, GameCore::Map::Improvement::Yields* rules, std::span<Simulation::Movement::Plot> plots)
-    : ClimateDataHandler{fuel}, Simulation::Climate::CoastalLowlandDataHandler(rules, {}), archive_id(GameCore::Player::ComponentID{-1, 0x4f, 0}.GetBits()),
-      movement_plots(plots) {}
+    : m_syncArchive(*this, "Game::Climate"), m_kValues(m_syncArchive, fuel),
+      terrain_archive(this, "Terrain::Manager"),
+      m_kCoastalLowlandData(rules ? const_cast<GameCore::Map::IInstance*>(&rules->map) : nullptr, terrain_archive),
+      map(rules), movement_plots(plots) {
+    m_syncArchive.SetID(GameCore::Player::ComponentID{-1, 0x4f, 0}.GetBits());
+}
 
 // Linux XP2 RVA 0x296b090
 Manager::~Manager() = default;
@@ -231,10 +289,10 @@ void Manager::operator delete(Manager* manager, std::destroying_delete_t) noexce
 }
 
 // Linux XP2 RVA 0x296b0e0
-void Manager::Initialize(Simulation::Components::Game* parent, GameCore::Game::Climate::ClimateData* component) {
+void Manager::Initialize(Simulation::Components::Game* parent, Simulation::Weather::Context* component) {
     game = parent;
     weather = component;
-    ClimateDataHandler::EditValues().Initialize(weather);
+    m_kValues.EditValues().Initialize(weather);
 }
 
 // Linux XP2 RVA 0x296b100
@@ -246,13 +304,13 @@ void Manager::Reset() {
 }
 
 // Linux XP2 RVA 0x29735b0
-Simulation::Climate::ClimateData& Manager::EditValues() {
-    return ClimateDataHandler::EditValues();
+GameCore::Game::Climate::ClimateData& Manager::EditValues() {
+    return m_kValues.EditValues();
 }
 
 // Linux XP2 RVA 0x2972150
 void Manager::InitializeLists(Simulation::Climate::Int turn) {
-    ClimateDataHandler::EditValues().InitializeLists(weather, turn);
+    m_kValues.EditValues().InitializeLists(weather, turn);
 }
 
 // Linux XP2 RVA 0x2967930
@@ -265,12 +323,8 @@ void Manager::SequesterCarbon(Simulation::Climate::Int player, Simulation::Clima
     auto row = std::ranges::find(rows, player, &Simulation::Climate::Carbon::owner);
     if (row == rows.end()) rows.push_back({player, amount});
     else row->amount = Simulation::Climate::narrow(Simulation::Climate::Wide{row->amount} + amount);
-    if (!resources.generating && report_sequestered) report_sequestered(player, amount);
+    if (!GetValues().resources.generating && report_sequestered) report_sequestered(player, amount);
 }
-
-} // namespace GameCore::Game::Climate
-
-namespace Simulation::Climate {
 
 // Linux XP2 RVA 0x2969010
 Int ClimateData::GetPlayerCarbonSequestered(Int player) const {
@@ -371,19 +425,11 @@ Int ClimateData::GetNextSeaLevelRiseTurns() const {
     return next_sea_level_turns;
 }
 
-}
-
-namespace GameCore::Game::Climate {
-
 // Linux XP2 RVA 0x2defe80
 void Manager::ClearCoastalFlooding(Simulation::WorkerCityID city) {
     const auto* record = effects.terrain ? effects.terrain->world.Find(city.owner, city.id) : nullptr;
     ClearCoastalFlooding(record);
 }
-
-} // namespace GameCore::Game::Climate
-
-namespace Simulation::Climate {
 
 // Linux XP2 RVA 0x2968b90
 float ClimateData::GetTemperatureChange() const {
@@ -419,13 +465,10 @@ Int ClimateData::GetCumulativeDeforestationPoints() const {
     return cumulative_points;
 }
 
-}
-
-namespace GameCore::Game::Climate {
-
 // Linux XP2 RVA 0x296bc30
 Simulation::Climate::Int Manager::GetCurrentTurnDeforestationPoints() {
-    if (forested_tiles <= 0) return 0;
+    auto& data = EditValues();
+    if (data.forested_tiles <= 0) return 0;
     Simulation::Climate::Wide net = 0;
     for (const auto id : ever_alive) {
         for (const auto* observer : alive_barbarians) {
@@ -435,10 +478,10 @@ Simulation::Climate::Int Manager::GetCurrentTurnDeforestationPoints() {
             break;
         }
     }
-    const Simulation::Climate::Int percent = Simulation::Climate::narrow(net * 100) / forested_tiles;
+    const Simulation::Climate::Int percent = Simulation::Climate::narrow(net * 100) / data.forested_tiles;
     for (const auto& level : levels) {
         if (percent < level.max_percent) {
-            deforestation_type = level.type;
+            data.deforestation_type = level.type;
             return level.points;
         }
     }
@@ -447,19 +490,20 @@ Simulation::Climate::Int Manager::GetCurrentTurnDeforestationPoints() {
 
 // Linux XP2 RVA 0x296b470
 void Manager::DoTurn(Simulation::Climate::Int turn, std::span<const Simulation::Climate::Int> alive_majors, Simulation::Climate::Int setting) {
-    realism = setting;
-    worst_last_co2 = 0;
+    auto& data = EditValues();
+    data.realism = setting;
+    data.worst_last_co2 = 0;
     Simulation::Climate::Int total = 0;
     for (const auto player : alive_majors) {
-        last_co2.at(player) = this_co2.at(player);
-        this_co2[player] = GetPlayerCO2Footprint(player, false);
-        const Simulation::Climate::Int delta = Simulation::Climate::narrow(Simulation::Climate::Wide{this_co2[player]} - last_co2[player]);
-        worst_last_co2 = std::max(worst_last_co2, delta);
+        data.last_co2.at(player) = data.this_co2.at(player);
+        data.this_co2[player] = GetPlayerCO2Footprint(player, false);
+        const Simulation::Climate::Int delta = Simulation::Climate::narrow(Simulation::Climate::Wide{data.this_co2[player]} - data.last_co2[player]);
+        data.worst_last_co2 = std::max(data.worst_last_co2, delta);
         total = Simulation::Climate::narrow(Simulation::Climate::Wide{total} + delta);
     }
-    average_last_co2 = total / std::max<Simulation::Climate::Int>(1, static_cast<Simulation::Climate::Int>(alive_majors.size()));
+    data.average_last_co2 = total / std::max<Simulation::Climate::Int>(1, static_cast<Simulation::Climate::Int>(alive_majors.size()));
 
-    if (GetTotalForestedTiles() == -1) {
+    if (GetAtmosphereModel().GetTotalForestedTiles() == -1) {
         Simulation::Climate::Int count = 0;
         if (map) {
             const auto& grid = map->map;
@@ -471,18 +515,18 @@ void Manager::DoTurn(Simulation::Climate::Int turn, std::span<const Simulation::
                 }
             }
         }
-        forested_tiles = count;
+        data.forested_tiles = count;
     }
-    if (GetAtmosphereModel().GetTurnFirstResourceConsumed() == -1 && !resources.consumed.empty())
-        first_resource_turn = Simulation::Climate::narrow(Simulation::Climate::Wide{turn} - 1);
+    if (GetAtmosphereModel().GetTurnFirstResourceConsumed() == -1 && !GetValues().resources.consumed.empty())
+        data.first_resource_turn = Simulation::Climate::narrow(Simulation::Climate::Wide{turn} - 1);
     if (GetAtmosphereModel().GetTurnFirstResourceConsumed() < 0) return;
 
-    cumulative_points = Simulation::Climate::narrow(Simulation::Climate::Wide{cumulative_points} + GetCurrentTurnDeforestationPoints());
-    if (turn > first_resource_turn) {
-        const float average = static_cast<float>(cumulative_points) / (turn - first_resource_turn);
+    data.cumulative_points = Simulation::Climate::narrow(Simulation::Climate::Wide{data.cumulative_points} + GetCurrentTurnDeforestationPoints());
+    if (turn > data.first_resource_turn) {
+        const float average = static_cast<float>(data.cumulative_points) / (turn - data.first_resource_turn);
         for (const auto& effect : deforestation_effects) {
             if (average < effect.max_average) {
-                co2_modifier = effect.co2_percent;
+                data.co2_modifier = effect.co2_percent;
                 break;
             }
         }
@@ -506,16 +550,16 @@ void Manager::DoTurn(Simulation::Climate::Int turn, std::span<const Simulation::
         }
         if (ice_points != -1 && coast_points != -1) break;
     }
-    if (!co2_per_degree) return;
+    if (!data.co2_per_degree) return;
     const auto forecast = [&](Simulation::Climate::Int points) {
         const Simulation::Climate::Int difference = Simulation::Climate::narrow(Simulation::Climate::Wide{points} - GetClimateChangeFromRealism());
         const float degrees = static_cast<float>(difference) * 0.5f - GetAtmosphereModel().GetTemperatureChange();
-        const Simulation::Climate::Int remaining = Simulation::Climate::truncate(static_cast<float>(*co2_per_degree / 1000) * degrees);
+        const Simulation::Climate::Int remaining = Simulation::Climate::truncate(static_cast<float>(*data.co2_per_degree / 1000) * degrees);
         return Simulation::Climate::narrow(Simulation::Climate::Wide{remaining / (adjusted / 100)} + 1);
     };
     // No match (or no positive rate) leaves the previous estimate in place.
-    if (ice_points != -1) next_ice_loss_turns = forecast(ice_points);
-    if (coast_points != -1) next_sea_level_turns = forecast(coast_points);
+    if (ice_points != -1) data.next_ice_loss_turns = forecast(ice_points);
+    if (coast_points != -1) data.next_sea_level_turns = forecast(coast_points);
 }
 
 // Linux XP2 RVA 0x2dd8170
@@ -540,36 +584,6 @@ void Manager::MeltIce(Simulation::Climate::Int event) {
     }
 }
 
-// Linux XP2 RVA 0x2dedd70
-const Simulation::Climate::Lowland* Manager::GetCoastalLowLand(Simulation::Climate::Int plot) const {
-    const auto row = std::ranges::find(lowlands, plot, &Simulation::Climate::Lowland::plot);
-    return row == lowlands.end() ? nullptr : &*row;
-}
-
-// Linux XP2 RVA 0x2dee610
-Simulation::Climate::Lowland* Manager::EditCoastalLowLand(Simulation::Climate::Int plot) {
-    const auto row = std::ranges::find(lowlands, plot, &Simulation::Climate::Lowland::plot);
-    return row == lowlands.end() ? nullptr : &*row;
-}
-
-// Linux XP2 RVA 0x2deddc0
-Simulation::Climate::Int Manager::GetCoastalLowlandType(Simulation::Climate::Int plot) const {
-    const auto* tile = GetCoastalLowLand(plot);
-    return tile ? tile->type : -1;
-}
-
-// Linux XP2 RVA 0x2dedde0
-bool Manager::IsFlooded(Simulation::Climate::Int plot) const {
-    const auto* tile = GetCoastalLowLand(plot);
-    return tile && tile->flooded;
-}
-
-// Linux XP2 RVA 0x2dede00
-bool Manager::IsSubmerged(Simulation::Climate::Int plot) const {
-    const auto* tile = GetCoastalLowLand(plot);
-    return tile && tile->submerged;
-}
-
 // Linux XP2 RVA 0x2df3320
 void ClimateDataHandler::ChangeTilesFlooded(Simulation::Climate::Int delta) {
     tiles_flooded = Simulation::Climate::narrow(Simulation::Climate::Wide{tiles_flooded} + delta);
@@ -580,50 +594,12 @@ void ClimateDataHandler::ChangeTilesSubmerged(Simulation::Climate::Int delta) {
     tiles_submerged = Simulation::Climate::narrow(Simulation::Climate::Wide{tiles_submerged} + delta);
 }
 
-} // namespace GameCore::Game::Climate
-
-namespace Simulation::Climate {
-
-// Linux XP2 RVA 0x2dedcd0
-CoastalLowlandDataModel::CoastalLowlandDataModel(GameCore::Map::Improvement::Yields* parent,
-                                               std::span<const BuildingDefinition> definitions)
-    : map(parent) {
-    InitializeCoastalLowlands(definitions);
-}
-
-// Linux XP2 RVA 0x2df1ec0
-const GameCore::Map::Improvement::Yields* CoastalLowlandDataModel::GetParent() const { return map; }
-// Linux XP2 RVA 0x2df1f50
-const GameCore::Map::Improvement::Yields* CoastalLowlandDataHandler::GetParent() const { return map; }
-// Linux XP2 RVA 0x2df1f70
-GameCore::Map::Improvement::Yields* CoastalLowlandDataHandler::EditParent() { return map; }
-// Linux XP2 RVA 0x2df2660
-std::vector<Lowland>& CoastalLowlandDataHandler::EditList() { return lowlands; }
-// Linux XP2 RVA 0x2df2700
-const std::vector<Lowland>& CoastalLowlandDataModel::GetList() const { return lowlands; }
-
-// Linux XP2 RVA 0x2dedc20
-void CoastalLowlandDataModel::InitializeCoastalLowlands(std::span<const BuildingDefinition> buildings) {
-    for (Int i = 0; i < std::ssize(buildings); ++i)
-        if (buildings[i].blocks_coastal_flooding) flood_protection_buildings.push_back(i);
-}
-
-}
-
-namespace GameCore::Game::Climate {
-
-// Linux XP2 RVA 0x2dede20
-bool Manager::IsProtected(Simulation::Climate::Int plot) const {
-    const auto* row = GetCoastalLowLand(plot);
-    return row && row->protected_from_flooding;
-}
-
 // Linux XP2 RVA 0x2dede40
 void Manager::GetProtectedPlots(std::vector<Simulation::Climate::Int>& out, Simulation::WorkerCityID city, Simulation::Climate::Int type) const {
     out.clear();
     if (!HasFloodProtection(city) || !map) return;
     for (const auto& row : GetList()) {
-        if (type != -1 && type != row.type) continue;
+        if (type != -1 && type != int(row.type)) continue;
         const auto& tile = map->plots.at(row.plot);
         if (Simulation::WorkerCityID{tile.owner, tile.city_id} == city) out.push_back(row.plot);
     }
@@ -635,7 +611,8 @@ bool Manager::HasFloodProtection(Simulation::WorkerCityID id, Simulation::Climat
     if (!city) return false;
 
     Simulation::Climate::Int best = -1, amount = 0;
-    for (Simulation::Climate::Int type : flood_protection_buildings) {
+    for (const auto building_type : m_kCoastalLowlandData.ProtectionBuildings()) {
+        const int type = int(building_type);
         if (city->buildings.HasBuilding(type)) {
             if (building) *building = type;
             if (progress) *progress = 100;
@@ -701,7 +678,7 @@ Int CoastalLowlandTypeIndex(std::span<const CoastalLowland> definitions, Hash ke
     return row == definitions.end() ? -1 : row->type;
 }
 
-}
+} // namespace Simulation::Climate
 
 namespace GameCore::Game::Climate {
 
@@ -714,18 +691,19 @@ void Manager::AddCoastalLowland(Simulation::Climate::Int plot, Simulation::Clima
     const Simulation::Climate::Int type = GetCoastalLowlandIndex(key);
     Simulation::Climate::LowlandChange change;
     if (type == -1) {
-        const auto row = std::ranges::find(lowlands, plot, &Simulation::Climate::Lowland::plot);
+        auto& lowlands = EditList();
+        const auto row = std::ranges::find(lowlands, plot, &GameCore::Map::Terrain::CoastalLowland::plot);
         if (row == lowlands.end()) return;
         lowlands.erase(row);
         change = Simulation::Climate::LowlandChange::removed;
     } else if (auto* row = EditCoastalLowLand(plot)) {
-        if (row->type == type) return;
-        row->type = type;
+        if (int(row->type) == type) return;
+        row->type = CoastalLowlandTypes(type);
         change = Simulation::Climate::LowlandChange::updated;
     } else {
-        Simulation::Climate::Lowland fresh{type, plot};
+        GameCore::Map::Terrain::CoastalLowland fresh{type, plot};
         const auto* tile = map ? map->map.GetPlot(plot) : nullptr;
-        if (tile) fresh.original_terrain = map->plots.at(plot).terrain;
+        if (tile) fresh.original_terrain = TerrainTypes(map->plots.at(plot).terrain);
         if (tile && effects.terrain) {
             auto& terrain = *effects.terrain;
             if (&terrain.world.build.yields != map)
@@ -750,7 +728,7 @@ void Manager::AddCoastalLowland(Simulation::Climate::Int plot, Simulation::Clima
         EditList().push_back(fresh);
         change = Simulation::Climate::LowlandChange::added;
     }
-    if (!resources.generating && effects.report_lowland) {
+    if (!GetValues().resources.generating && effects.report_lowland) {
         if (!map) throw std::logic_error("lowland report requires map coordinates");
         effects.report_lowland(map->map.GetPlotXY(plot), type, change);
     }
@@ -761,7 +739,7 @@ void Manager::SetFlooded(Simulation::Climate::Int plot, bool value) {
     auto* tile = EditCoastalLowLand(plot);
     if (!tile || tile->flooded == value) return;
     tile->flooded = value;
-    if (!resources.generating && effects.report_change) effects.report_change(plot, false, value);
+    if (!GetValues().resources.generating && effects.report_change) effects.report_change(plot, false, value);
     ChangeTilesFlooded(value ? 1 : -1);
     if (effects.set_valid_domains) effects.set_valid_domains(plot);
 }
@@ -771,7 +749,7 @@ void Manager::SetProtected(Simulation::Climate::Int plot, bool value) {
     auto* tile = EditCoastalLowLand(plot);
     if (!tile || tile->protected_from_flooding == value) return;
     tile->protected_from_flooding = value;
-    if (!resources.generating && effects.report_protection) effects.report_protection(plot, value);
+    if (!GetValues().resources.generating && effects.report_protection) effects.report_protection(plot, value);
 }
 
 // Linux XP2 RVA 0x2dee7f0
@@ -779,7 +757,7 @@ void Manager::SetSubmerged(Simulation::Climate::Int plot, bool value) {
     auto* tile = EditCoastalLowLand(plot);
     if (!tile || tile->submerged == value) return;
     tile->submerged = value;
-    if (!resources.generating && effects.report_change) effects.report_change(plot, true, value);
+    if (!GetValues().resources.generating && effects.report_change) effects.report_change(plot, true, value);
     ChangeTilesSubmerged(value ? 1 : -1);
     if (effects.set_valid_domains) effects.set_valid_domains(plot);
 }
@@ -840,7 +818,7 @@ void displace(const MapEffects& effects, Initialization::StartingGrants& grants,
 }
 } // namespace
 
-}
+} // namespace Simulation::Climate
 
 namespace GameCore::Game::Climate {
 
@@ -909,7 +887,7 @@ void Manager::SubmergeTile(Simulation::Climate::Int plot) {
     const Simulation::Climate::Int resource = tile.resource;
     set_resource(-1, 0);
     if (resource != -1 && sea_resources.contains(resource)) set_resource(resource, 1);
-    const auto* roster = world ? &world->build.game.grants.game : resources.roster;
+    const auto* roster = world ? &world->build.game.grants.game : GetValues().resources.roster;
     if (roster) roster->signals->plot_submerged_state_changed.Emit(p.location, true);
     if (effects.submerge_signal) effects.submerge_signal(plot, false);
 }
@@ -975,7 +953,7 @@ BestPlotEntry* BestPlotEntry::MoveImpl(
     return std::move(first, last, out);
 }
 
-}
+} // namespace Simulation::Climate
 
 namespace GameCore::Game::Climate {
 
@@ -987,8 +965,8 @@ void Manager::FloodCoast(Simulation::Climate::Int type, Simulation::Climate::Int
     std::vector<Simulation::Climate::BestPlotEntry> best(majors.size());
     // ComponentID compares its packed bits, with the instance ID in the high word.
     std::set<std::pair<std::uint32_t, Simulation::Climate::Int>> protected_cities;
-    for (const auto& row : lowlands) {
-        if (row.type != type) continue;
+    for (const auto& row : GetList()) {
+        if (int(row.type) != type) continue;
         const auto& tile = Simulation::Climate::map_tile(*this, row.plot);
         if (tile.IsCity(map->defs)) continue;
         const Simulation::WorkerCityID city{tile.owner, tile.city_id};
@@ -1016,7 +994,7 @@ void Manager::FloodCoast(Simulation::Climate::Int type, Simulation::Climate::Int
         }
     }
     for (const auto& [id, owner] : protected_cities) {
-        if (const auto* roster = resources.roster; roster && roster->game_attached)
+        if (const auto* roster = GetValues().resources.roster; roster && roster->game_attached)
             roster->signals->coastal_flood_mitigated.Emit({owner, id}, type);
         if (effects.protected_city) effects.protected_city({owner, id}, type);
         if (effects.report_protected) effects.report_protected({owner, id});
@@ -1033,8 +1011,8 @@ void Manager::FloodCoast(Simulation::Climate::Int type, Simulation::Climate::Int
 
 // Linux XP2 RVA 0x2def3f0
 void Manager::SubmergeCoast(Simulation::Climate::Int type, Simulation::Climate::Int /*event*/) {
-    for (const auto& row : lowlands) {
-        if (row.type != type) continue;
+    for (const auto& row : GetList()) {
+        if (int(row.type) != type) continue;
         const auto& tile = Simulation::Climate::map_tile(*this, row.plot);
         if (tile.IsCity(map->defs)) continue;
         if (tile.owner != -1) {
@@ -1049,6 +1027,7 @@ void Manager::SubmergeCoast(Simulation::Climate::Int type, Simulation::Climate::
 // Sea-level branch. The other operators are in weather::Manager::TriggerEvent.
 // Linux XP2 RVA 0x296c600
 bool Manager::TriggerEvent(const Simulation::World::PossibleEvent& event) {
+    auto& data = EditValues();
     const auto row = std::ranges::find(events, event.type, &Simulation::Climate::Event::type);
     if (row == events.end() || row->effect_operator != Simulation::Climate::sea_level) return false;
     GameCore::Map::Terrain::Manager local{*this};
@@ -1061,63 +1040,45 @@ bool Manager::TriggerEvent(const Simulation::World::PossibleEvent& event) {
     }
     SetClimateChangeForLastSeaLevelEvent(row->points);
     SetSeverityForLastSeaLevelEvent(row->severity);
-    halt_flood_fertility = row->halt_flood_fertility;
-    halt_storm_fertility = row->halt_storm_fertility;
-    fertility_removal_chance = row->fertility_removal_chance;
+    data.halt_flood_fertility = row->halt_flood_fertility;
+    data.halt_storm_fertility = row->halt_storm_fertility;
+    data.fertility_removal_chance = row->fertility_removal_chance;
     MeltIce(row->type);
-    if (const auto* roster = resources.roster; roster && roster->game_attached)
+    if (const auto* roster = GetValues().resources.roster; roster && roster->game_attached)
         roster->signals->random_event_sea_level.Emit(event.type);
     if (effects.sea_level_signal) effects.sea_level_signal(event.type);
     if (effects.report_event) effects.report_event(*row);
     return true;
 }
 
-// XP2 pending 0x2730ce0
-void AtmosphereModel::Construct() {
-    /* XP2 assembly
-    0x2730ce0: mov    rax,QWORD PTR [rsi]
-    0x2730ce3: mov    QWORD PTR [rdi],rax
-    0x2730ce6: ret
-    */
-    ::xp2::unimplemented(0x2730ce0);
-}
-
-// XP2 pending 0x2730dd0
-void AtmosphereModel::Destruct() {
-    /* XP2 assembly
-    0x2730dd0: ret
-    */
-    ::xp2::unimplemented(0x2730dd0);
-}
-
 // Linux XP2 RVA 0x2c87bc0
 FixedPointT<8> AtmosphereModel::GetCurrentAverageTemperature() const {
-    return values.GetCurrentAverageTemperature();
+    return ClimateData::GetCurrentAverageTemperature();
 }
 
 // Linux XP2 RVA 0x2c87be0
 Simulation::Climate::Int AtmosphereModel::GetTotalForestedTiles() const {
-    return values.GetTotalForestedTiles();
+    return ClimateData::GetTotalForestedTiles();
 }
 
 // Linux XP2 RVA 0x2c87bf0
 Simulation::Climate::Int AtmosphereModel::GetCumulativeDeforestationPoints() const {
-    return values.GetCumulativeDeforestationPoints();
+    return ClimateData::GetCumulativeDeforestationPoints();
 }
 
 // Linux XP2 RVA 0x2c87c00
 Simulation::Climate::Int AtmosphereModel::GetDeforestationType() const {
-    return values.GetDeforestationType();
+    return ClimateData::GetDeforestationType();
 }
 
 // Linux XP2 RVA 0x2c87c10
 Simulation::Climate::Int AtmosphereModel::GetNextIceLossTurns() const {
-    return values.GetNextIceLossTurns();
+    return ClimateData::GetNextIceLossTurns();
 }
 
 // Linux XP2 RVA 0x2c87c20
 Simulation::Climate::Int AtmosphereModel::GetNextSeaLevelRiseTurns() const {
-    return values.GetNextSeaLevelRiseTurns();
+    return ClimateData::GetNextSeaLevelRiseTurns();
 }
 
 // Linux XP2 RVA 0x296a9a0
@@ -1142,95 +1103,9 @@ Drought* ClimateDataHandler::EditActiveDroughtByIndex(Simulation::Climate::Int i
     return EditDroughtByID(active_droughts[index]);
 }
 
-// XP2 pending 0x2974280
-// XP2 pending 0x29752b0
-void ClimateDataHandler::Destruct() {
-    /* XP2 assembly
-    0x2974280: push   r14
-    0x2974282: push   rbx
-    0x2974283: push   rax
-    0x2974284: mov    r14,rdi
-    0x2974287: mov    rbx,QWORD PTR [rip+0x1192cda]        # 3b06f68 <VTT for GameCore::Game::Climate::ClimateDataHandler+0x3e908>
-    0x297428e: mov    rsi,rbx
-    0x2974291: call   1f8ba80 <GameCore::Game::Climate::ClimateDataHandler::~ClimateDataHandler()@plt>
-    0x2974296: lea    rdi,[r14+0x3a0]
-    0x297429d: lea    rsi,[rbx+0x98]
-    0x29742a4: call   1f81bf0 <GameCore::Game::Climate::OneOffModel::~OneOffModel()@plt>
-    0x29742a9: lea    rdi,[r14+0x398]
-    0x29742b0: lea    rsi,[rbx+0x90]
-    0x29742b7: call   1f98e50 <GameCore::Game::Climate::DroughtModel::~DroughtModel()@plt>
-    0x29742bc: lea    rdi,[r14+0x390]
-    0x29742c3: lea    rsi,[rbx+0x88]
-    0x29742ca: call   1f37a80 <GameCore::Game::Climate::StormModel::~StormModel()@plt>
-    0x29742cf: lea    rdi,[r14+0x388]
-    0x29742d6: mov    rsi,rbx
-    0x29742d9: sub    rsi,0xffffffffffffff80
-    0x29742dd: call   1ea1310 <GameCore::Game::Climate::ResourceModel::~ResourceModel()@plt>
-    0x29742e2: lea    rdi,[r14+0x380]
-    0x29742e9: lea    rsi,[rbx+0x78]
-    0x29742ed: call   1f3dbe0 <GameCore::Game::Climate::AtmosphereModel::~AtmosphereModel()@plt>
-    0x29742f2: add    rbx,0x70
-    0x29742f6: mov    rdi,r14
-    0x29742f9: mov    rsi,rbx
-    0x29742fc: call   1f1dfe0 <GameCore::Game::Climate::SeaLevelModel::~SeaLevelModel()@plt>
-    0x2974301: add    r14,0x8
-    0x2974305: mov    rdi,r14
-    0x2974308: add    rsp,0x8
-    0x297430c: pop    rbx
-    0x297430d: pop    r14
-    0x297430f: jmp    1eb2830 <GameCore::Game::Climate::ClimateData::~ClimateData()@plt>
-    */
-    /* XP2 assembly
-    0x29752b0: add    rsi,0x8
-    0x29752b4: jmp    1f73590 <GameCore::Game::Climate::ClimateDataModel::~ClimateDataModel()@plt>
-    */
-    ::xp2::unimplemented(0x2974280);
-}
-
-// XP2 pending 0x2730d30
-void ClimateDataModel::Construct() {
-    /* XP2 assembly
-    0x2730d30: mov    rax,QWORD PTR [rsi]
-    0x2730d33: mov    QWORD PTR [rdi],rax
-    0x2730d36: mov    rcx,QWORD PTR [rsi+0x8]
-    0x2730d3a: mov    rax,QWORD PTR [rax-0x20]
-    0x2730d3e: mov    QWORD PTR [rdi+rax*1],rcx
-    0x2730d42: mov    rax,QWORD PTR [rsi+0x10]
-    0x2730d46: mov    rcx,QWORD PTR [rdi]
-    0x2730d49: mov    rcx,QWORD PTR [rcx-0x28]
-    0x2730d4d: mov    QWORD PTR [rdi+rcx*1],rax
-    0x2730d51: mov    rax,QWORD PTR [rsi+0x18]
-    0x2730d55: mov    rcx,QWORD PTR [rdi]
-    0x2730d58: mov    rcx,QWORD PTR [rcx-0x30]
-    0x2730d5c: mov    QWORD PTR [rdi+rcx*1],rax
-    0x2730d60: mov    rax,QWORD PTR [rsi+0x20]
-    0x2730d64: mov    rcx,QWORD PTR [rdi]
-    0x2730d67: mov    rcx,QWORD PTR [rcx-0x38]
-    0x2730d6b: mov    QWORD PTR [rdi+rcx*1],rax
-    0x2730d6f: mov    rax,QWORD PTR [rsi+0x28]
-    0x2730d73: mov    rcx,QWORD PTR [rdi]
-    0x2730d76: mov    rcx,QWORD PTR [rcx-0x40]
-    0x2730d7a: mov    QWORD PTR [rdi+rcx*1],rax
-    0x2730d7e: mov    rax,QWORD PTR [rsi+0x30]
-    0x2730d82: mov    rcx,QWORD PTR [rdi]
-    0x2730d85: mov    rcx,QWORD PTR [rcx-0x48]
-    0x2730d89: mov    QWORD PTR [rdi+rcx*1],rax
-    0x2730d8d: ret
-    */
-    ::xp2::unimplemented(0x2730d30);
-}
-
-// XP2 pending 0x273a880
-void ClimateDataModel::Destruct() {
-    /* XP2 assembly
-    0x273a880: ret
-    */
-    ::xp2::unimplemented(0x273a880);
-}
-
 // Linux XP2 RVA 0x2c87e20
 Simulation::Climate::Int ClimateDataModel::GetClimateChangeFromTemperature() const {
-    return values.GetClimateChangeFromTemperature();
+    return ClimateData::GetClimateChangeFromTemperature();
 }
 
 // XP2 pending 0x296b120
@@ -1484,65 +1359,24 @@ String::Basic Manager::GetDirectionString(GameCore::DirectionTypes eDirection) {
     ::xp2::unimplemented(0x29719e0);
 }
 
-// XP2 pending 0x2730cf0
-void ResourceModel::Construct() {
-    /* XP2 assembly
-    0x2730cf0: mov    rax,QWORD PTR [rsi]
-    0x2730cf3: mov    QWORD PTR [rdi],rax
-    0x2730cf6: ret
-    */
-    ::xp2::unimplemented(0x2730cf0);
-}
-
-// XP2 pending 0x2730dc0
-void ResourceModel::Destruct() {
-    /* XP2 assembly
-    0x2730dc0: ret
-    */
-    ::xp2::unimplemented(0x2730dc0);
-}
-
 // Linux XP2 RVA 0x2c87c30
 Simulation::Climate::Int ResourceModel::GetPlayerResourceConsumption(Simulation::Climate::Int player, Simulation::Climate::Int resource, bool turn) const {
-    return values.GetPlayerResourceConsumption(player, resource, turn);
+    return ClimateData::GetPlayerResourceConsumption(player, resource, turn);
 }
 
 // Linux XP2 RVA 0x2c87c50
 Simulation::Climate::Int ResourceModel::GetPlayerResourceCO2Footprint(Simulation::Climate::Int player, Simulation::Climate::Int resource, bool turn) const {
-    return values.GetPlayerResourceCO2Footprint(player, resource, turn);
+    return ClimateData::GetPlayerResourceCO2Footprint(player, resource, turn);
 }
 
-// XP2 pending 0x2c87c60
+// Linux XP2 RVA 0x2c87c60
 int ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2c87c60: mov    rax,QWORD PTR [rdi]
-    0x2c87c63: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87c67: jmp    1e00600 <GameCore::Game::Climate::ClimateData::GetPlayerCarbonSequestered(GameCore::PlayerTypes) const@plt>
-    */
-    ::xp2::unimplemented(0x2c87c60);
+    return ClimateData::GetPlayerCarbonSequestered(static_cast<int>(ePlayer));
 }
 
 // Linux XP2 RVA 0x2cb7330
 Simulation::Climate::Int ResourceModel::GetPlayerRawResourceConsumption(Simulation::Climate::Int player, Simulation::Climate::Int resource, bool turn) const {
-    return values.GetPlayerRawResourceConsumption(player, resource, turn);
-}
-
-// XP2 pending 0x2730cd0
-void SeaLevelModel::Construct() {
-    /* XP2 assembly
-    0x2730cd0: mov    rax,QWORD PTR [rsi]
-    0x2730cd3: mov    QWORD PTR [rdi],rax
-    0x2730cd6: ret
-    */
-    ::xp2::unimplemented(0x2730cd0);
-}
-
-// XP2 pending 0x2730de0
-void SeaLevelModel::Destruct() {
-    /* XP2 assembly
-    0x2730de0: ret
-    */
-    ::xp2::unimplemented(0x2730de0);
+    return ClimateData::GetPlayerRawResourceConsumption(player, resource, turn);
 }
 
 } // namespace GameCore::Game::Climate

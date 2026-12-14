@@ -433,9 +433,9 @@ void repair() {
     ResourceClimate resources{};
     GameCore::Game::Climate::Manager climate{resources};
     f.world.climate = &climate;
-    climate.lowlands.push_back({0, f.p->index, true});
+    climate.EditList().push_back({0, f.p->index, true});
     check(!f.allowed() && !f.queue.CanZoneFront(1, f.p->index), "live flood blocks repair");
-    climate.lowlands.clear();
+    climate.EditList().clear();
     GameCore::Game::Fallout::Manager fallout{f.map};
     fallout.OnMapInitialized();
     f.world.fallout = &fallout;

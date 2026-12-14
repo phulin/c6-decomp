@@ -1424,7 +1424,7 @@ bool BuildingTerrain::IsFlooded(std::int32_t plot) const {
 void BuildingTerrain::EnumerateCityCoastalLowlands(WorkerCityID city,
     const std::function<void(PlotCoord)>& visit) const {
     if (!world.FindCity(city.owner, city.id)) return;
-    for (const auto& lowland : climate.lowlands) {
+    for (const auto& lowland : climate.GetList()) {
         const auto& plot = world.plots.at(lowland.plot);
         if (WorkerCityID{plot.owner, plot.city_id} == city) visit(world.map.GetPlotXY(lowland.plot));
     }

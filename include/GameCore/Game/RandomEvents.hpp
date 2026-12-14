@@ -18,7 +18,6 @@
 #include <vector>
 
 namespace GameCore::City { struct Buildings; }
-namespace GameCore::Game::Climate { struct ClimateData; }
 namespace GameCore::Game { struct RandomEvents; }
 
 namespace Simulation::RandomEvents {
@@ -190,7 +189,7 @@ struct Manager {
     std::map<Id, Id> prevention_districts{}, prevention_wonders{};
     MapEffects effects{};
     GameCore::Game::RandomEvents* damage_manager = nullptr;
-    GameCore::Game::Climate::ClimateData* weather = nullptr;
+    Simulation::Weather::Context* weather = nullptr;
     GameCore::Game::Fallout::Manager* fallout = nullptr;
     std::function<GameCore::City::Buildings*(Id plot)> buildings_at{};
     std::function<void(Id plot, Id building)> pillage_reactor{};

@@ -668,7 +668,7 @@ void Manager::TriggerRiverEvent(const PossibleEvent& event, GameCore::Game::Hist
     Damage damage;
     const bool prevented = FloodRiver(event.river, event.type, record.start_turn, protector, damage, gameplay);
     Id fertility = 0;
-    if (!climate.halt_flood_fertility)
+    if (!climate.GetAtmosphereModel().HaltFloodFertility())
         SpreadRiverYields(event.river, event.type, prevented, fertility, gameplay);
     if (effects.notify) effects.notify(event, protector != -1, damage, fertility);
     const auto* site = rivers->GetRiver(event.river);
@@ -676,7 +676,7 @@ void Manager::TriggerRiverEvent(const PossibleEvent& event, GameCore::Game::Hist
     record_site(*this, event, record, site->floodplains.at(0), damage, fertility);
     if (!effects.site_name) record.name = rivers->GetRiverName(event.river);
     if (protector != -1) {
-        if (const auto* roster = climate.resources.roster; roster && roster->game_attached)
+        if (const auto* roster = climate.GetValues().resources.roster; roster && roster->game_attached)
             roster->signals->river_flood_mitigated.Emit(protector, event.river, event.type);
         if (effects.prevention_signal) effects.prevention_signal(protector, event.river, event.type);
     }

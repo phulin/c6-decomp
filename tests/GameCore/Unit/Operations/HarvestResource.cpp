@@ -443,7 +443,7 @@ void submerge_units() {
     ResourceClimate carbon;
     GameCore::Game::Climate::Manager climate{carbon, &f.yields};
     climate.effects.terrain = &terrain;
-    climate.lowlands = {{0, plot}};
+    climate.EditList() = {{0, plot}};
     climate.sea_resources = {copper};
     auto& roster = f.roster();
     auto& occupants = f.grants.occupants;

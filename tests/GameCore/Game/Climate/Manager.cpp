@@ -31,7 +31,7 @@ struct Fixture {
 
     Fixture() {
         definitions.districts = {{PlotYield::city_center}, {13}};
-        climate.ever_alive_majors = {2, 4, 7};
+        climate.EditValues().ever_alive_majors = {2, 4, 7};
         climate.ever_alive = {2, 4, 7, 11};
         resources.definitions[1] = {4, 500};
     }
@@ -42,7 +42,7 @@ void climate_storage() {
     ResourceClimate fuel;
     fuel.consumed.push_back(row);
     {
-        Climate::ClimateData data{fuel};
+        GameCore::Game::Climate::ClimateData data{fuel};
         check(&data.resources == &fuel && data.sequestered.empty() && data.storms.empty() &&
               data.droughts.empty() && data.one_offs.empty() && data.pending.empty() &&
               data.active_storms.empty() && data.active_droughts.empty() && data.active_one_offs.empty(),
@@ -54,10 +54,15 @@ void climate_storage() {
     }
     check(fuel.consumed.size() == 1 && fuel.consumed.front() == row,
           "climate destruction leaves borrowed fuel intact");
-    GameCore::Game::Climate::ClimateDataHandler handler{fuel};
-    GameCore::Game::Climate::ClimateDataModel model{handler};
-    check(&handler.EditValues() == &model.GetValues() && handler.storms.empty() &&
-          &handler.resources == &fuel, "handler owns one fresh data set");
+    GameCore::Game::Climate::ClimateDataModel standalone;
+    check(!standalone.HaveActiveStorm() && !standalone.HaveActiveDrought() &&
+          !standalone.GetOneOffByID(0) && !standalone.GetClimateChangeLevel(),
+          "standalone model constructs one empty virtual data base");
+    FAutoArchive archive{&fuel, "climate"};
+    GameCore::Game::Climate::ClimateDataHandler handler{archive, fuel};
+    const GameCore::Game::Climate::ClimateDataModel& model = handler;
+    check(&handler.EditValues() == &model.GetValues() && handler.EditValues().storms.empty() && archive.variables.empty() &&
+          &handler.EditValues().resources == &fuel, "handler owns one fresh data set");
     handler.SetSeverityForLastSeaLevelEvent(9);
     check(model.GetValues().last_severity == 9, "model observes subsequent handler writes");
 }
@@ -78,7 +83,7 @@ void climate_archive() {
     FAutoArchive parent{&fuel, "parent", &trace};
     parent.Register("before", &fuel);
     {
-        Climate::ClimateData data{fuel, parent};
+        GameCore::Game::Climate::ClimateData data{fuel, parent};
         const auto& rows = parent.variables;
         check(rows.size() == 25 && rows[1].value == &fuel.consumed &&
               rows[2].value == &fuel.co2_by_usage && rows[10].value == &data.cumulative_points &&
@@ -101,7 +106,7 @@ void climate_archive() {
     trace.fail = true;
     trace.count = 0;
     try {
-        Climate::ClimateData failed{fuel, parent};
+        GameCore::Game::Climate::ClimateData failed{fuel, parent};
     } catch (const std::runtime_error&) {
         check(trace.count == 22 && trace.released.front() == "m_aStorms" &&
               trace.released[21] == "m_aResourcesExpended" && parent.variables.size() == 2,
@@ -116,8 +121,8 @@ void lifecycle() {
     std::weak_ptr<int> listener;
     {
         GameCore::Game::Climate::Manager standalone{resources};
-        check(!standalone.game && standalone.archive_id == 0x4fffff &&
-              standalone.sequestered.empty(), "global climate archive and unbound game");
+        check(!standalone.game && standalone.m_syncArchive.GetID() == 0x4fffff &&
+              standalone.GetValues().sequestered.empty(), "global climate archive and unbound game");
         auto state = std::make_shared<int>();
         listener = state;
         standalone.report_sequestered = [state](int, int) {};
@@ -140,17 +145,17 @@ void lifecycle() {
     game.CreateComponents();
     auto* c = GameCore::Game::Climate::Manager::Edit(game);
     check(c && c == GameCore::Game::Climate::Manager::Get(game) && c == game.GetComponentByIndex(27) &&
-          c->archive_id == 0x4fffff && &c->resources == &resources && game.GetComponentCount() == 34,
+          c->m_syncArchive.GetID() == 0x4fffff && &c->EditValues().resources == &resources && game.GetComponentCount() == 34,
           "replacement factory retains the XP2 slot and binds shared resources");
-    c->last_severity = 5;
+    c->EditValues().last_severity = 5;
     game.EditComponentByIndex(27)->Initialize();
-    check(c->game == &game && c->last_severity == 0, "registry initializes climate values");
+    check(c->game == &game && c->EditValues().last_severity == 0, "registry initializes climate values");
     auto& values = c->EditValues();
     values.last_severity = 7;
     c->SequesterCarbon(3, 8, true);
     c->Uninitialize();
     check(&values == &GameCore::Game::Climate::Manager::Get(game)->GetValues() && c->GetSeverityForLastSeaLevelEvent() == 7 &&
-          c->GetPlayerCarbonSequestered(3) == 8 && c->game == &game && c->archive_id == 0x4fffff,
+          c->GetValues().GetPlayerCarbonSequestered(3) == 8 && c->game == &game && c->m_syncArchive.GetID() == 0x4fffff,
           "uninitialize leaves values, parent and identity intact");
     Components::Game other{context, {}};
     c->Initialize(&other, nullptr);
@@ -173,12 +178,16 @@ void lifecycle() {
 void models() {
     Fixture f;
     auto& c = f.climate;
-    const auto climate = c.GetClimateModel();
-    const auto air = c.GetAtmosphereModel();
-    const auto sea = c.GetSeaLevelModel();
-    const auto fuel = c.GetResourceModel();
-    GameCore::Game::Climate::ClimateDataHandler& handler = c;
+    const auto& climate = c.GetClimateModel();
+    const auto& air = c.GetAtmosphereModel();
+    const auto& sea = c.GetSeaLevelModel();
+    const auto& fuel = c.GetResourceModel();
+    GameCore::Game::Climate::ClimateDataHandler& handler = c.m_kValues;
     auto& data = handler.EditValues();
+    check(&climate == &handler && &air == &static_cast<const GameCore::Game::Climate::AtmosphereModel&>(handler) &&
+          &sea == &static_cast<const GameCore::Game::Climate::SeaLevelModel&>(handler) &&
+          &fuel == &static_cast<const GameCore::Game::Climate::ResourceModel&>(handler),
+          "manager returns its handler and virtual model bases");
     check(&data == &c.GetValues() && &data == &climate.GetValues() &&
           &fuel.GetCO2ByUsageTypeList() == &f.resources.co2_by_usage &&
           &data.GetCO2ByUsageTypeList() == &fuel.GetCO2ByUsageTypeList(), "model storage identity");
@@ -246,51 +255,52 @@ void initialize() {
     Fixture f;
     auto& c = f.climate;
     auto& data = c.EditValues();
-    c.lowlands.push_back({3, 1, true, true});
+    c.EditList().push_back({3, 1, true, true});
     c.AddIce(0, 2);
-    c.this_co2.fill(7);
-    c.last_co2.fill(1);
-    c.worst_last_co2 = c.average_last_co2 = 4;
-    c.first_resource_turn = c.forested_tiles = c.cumulative_points = c.co2_modifier = 2;
-    c.deforestation_type = c.next_ice_loss_turns = c.next_sea_level_turns = 6;
-    c.last_sea_level_points = c.last_severity = c.fertility_removal_chance = 3;
-    c.halt_flood_fertility = c.halt_storm_fertility = true;
-    c.tiles_flooded = c.tiles_submerged = 1;
+    data.this_co2.fill(7);
+    data.last_co2.fill(1);
+    data.worst_last_co2 = data.average_last_co2 = 4;
+    data.first_resource_turn = data.forested_tiles = data.cumulative_points = data.co2_modifier = 2;
+    data.deforestation_type = data.next_ice_loss_turns = data.next_sea_level_turns = 6;
+    data.last_sea_level_points = data.last_severity = data.fertility_removal_chance = 3;
+    data.halt_flood_fertility = data.halt_storm_fertility = true;
+    data.tiles_flooded = data.tiles_submerged = 1;
     f.resources.ConsumeResource(2, 1, 3, 0, true);
     c.SequesterCarbon(2, 1, true);
     data.Initialize(nullptr);
-    check(c.this_co2 == std::array<int, 64>{} && c.last_co2 == c.this_co2 &&
-          !c.worst_last_co2 && !c.average_last_co2 && f.resources.consumed.empty() &&
-          f.resources.co2_by_usage == std::array<int, 4>{} && c.sequestered.empty(),
+    check(data.this_co2 == std::array<int, 64>{} && data.last_co2 == data.this_co2 &&
+          !data.worst_last_co2 && !data.average_last_co2 && f.resources.consumed.empty() &&
+          f.resources.co2_by_usage == std::array<int, 4>{} && data.sequestered.empty(),
           "clear both snapshots, usage and accounting");
-    check(c.first_resource_turn == -1 && c.forested_tiles == -1 && !c.cumulative_points &&
-          !c.co2_modifier && c.deforestation_type == -1 && c.next_ice_loss_turns == -1 &&
-          c.next_sea_level_turns == -1 && c.last_sea_level_points == -1 && !c.last_severity &&
-          !c.halt_flood_fertility && !c.halt_storm_fertility && !c.fertility_removal_chance &&
-          !c.tiles_flooded && !c.tiles_submerged, "fresh climate fields");
+    check(data.first_resource_turn == -1 && data.forested_tiles == -1 && !data.cumulative_points &&
+          !data.co2_modifier && data.deforestation_type == -1 && data.next_ice_loss_turns == -1 &&
+          data.next_sea_level_turns == -1 && data.last_sea_level_points == -1 && !data.last_severity &&
+          !data.halt_flood_fertility && !data.halt_storm_fertility && !data.fertility_removal_chance &&
+          !data.tiles_flooded && !data.tiles_submerged, "fresh climate fields");
     check(c.IsFlooded(1) && c.IsSubmerged(1) && c.GetIceLossEvent(0) == 2 &&
-          f.resources.definitions.size() == 1 && c.ever_alive_majors.size() == 3,
+          f.resources.definitions.size() == 1 && data.ever_alive_majors.size() == 3,
           "map, rules and roster survive climate initialization");
     f.resources.co2_by_usage.fill(1);
-    c.this_co2[2] = 1;
+    data.this_co2[2] = 1;
     data.InitializeLists(nullptr, 6);
-    check(f.resources.co2_by_usage == std::array<int, 4>{} && c.this_co2[2] == 1,
+    check(f.resources.co2_by_usage == std::array<int, 4>{} && data.this_co2[2] == 1,
           "list rebuild leaves emissions snapshots intact");
-    c.storms.resize(3);
-    c.storms[0].active = c.storms[2].active = true;
-    c.storms[1].active = false;
-    c.active_storms = {1};
-    c.active_one_offs = {99};
+    data.storms.resize(3);
+    data.storms[0].active = data.storms[2].active = true;
+    data.storms[1].active = false;
+    data.active_storms = {1};
+    data.active_one_offs = {99};
     f.resources.co2_by_usage.fill(4);
     c.PostUnserialize(6);
-    check(c.active_storms == std::vector<GameCore::StormID>{0, 2} && c.active_one_offs.empty() &&
-          f.resources.co2_by_usage == std::array<int, 4>{} && c.this_co2[2] == 1 &&
+    check(data.active_storms == std::vector<GameCore::StormID>{0, 2} && data.active_one_offs.empty() &&
+          f.resources.co2_by_usage == std::array<int, 4>{} && data.this_co2[2] == 1 &&
           c.IsFlooded(1), "post-load rebuilds active lists without resetting loaded records");
 }
 
 void consumption() {
     ResourceClimate r{};
     GameCore::Game::Climate::Manager c{r};
+    auto& data = c.EditValues();
     r.speed_percent = 150;
     r.definitions = {{1, {4, 280}}, {2, {2, 400}}};
     r.ConsumeResource(3, 1, 1, 0, true);
@@ -298,75 +308,77 @@ void consumption() {
     r.ResetPlayerTurnResourceConsumption(2);
     r.ConsumeResource(2, 1, 1, 3, true);
     r.ConsumeResource(2, 2, 1, 0, true);
-    check(c.GetPlayerResourceConsumption(2, 1, false) == 2 &&
-          c.GetPlayerResourceConsumption(2, 1, true) == 0 &&
-          c.GetPlayerResourceConsumption(1, 2, false) == 0, "whole weighted Q8 by owner and turn");
-    check(c.GetPlayerRawResourceConsumption(2, 1, false) == 4 &&
-          c.GetPlayerRawResourceConsumption(2, 1, true) == 1 &&
-          c.GetPlayerRawResourceConsumption(2, 8, false) == 0, "whole unweighted consumption");
-    check(c.GetPlayerResourceCO2Footprint(2, 1, false) == 1 &&
-          c.GetPlayerResourceCO2Footprint(2, 2, false) == 0 &&
-          c.GetPlayerResourceCO2Footprint(2, 3, true) == 0, "individual resource speed scaling");
+    check(c.GetValues().GetPlayerResourceConsumption(2, 1, false) == 2 &&
+          c.GetValues().GetPlayerResourceConsumption(2, 1, true) == 0 &&
+          c.GetValues().GetPlayerResourceConsumption(1, 2, false) == 0, "whole weighted Q8 by owner and turn");
+    check(c.GetValues().GetPlayerRawResourceConsumption(2, 1, false) == 4 &&
+          c.GetValues().GetPlayerRawResourceConsumption(2, 1, true) == 1 &&
+          c.GetValues().GetPlayerRawResourceConsumption(2, 8, false) == 0, "whole unweighted consumption");
+    check(c.GetValues().GetPlayerResourceCO2Footprint(2, 1, false) == 1 &&
+          c.GetValues().GetPlayerResourceCO2Footprint(2, 2, false) == 0 &&
+          c.GetValues().GetPlayerResourceCO2Footprint(2, 3, true) == 0, "individual resource speed scaling");
     check(c.GetPlayerCO2Footprint(2, false) == 2 && c.GetPlayerCO2Footprint(2, true) == 0,
           "sum fuel emissions before rounding");
     int reports = 0;
     c.report_sequestered = [&](int owner, int amount) {
-        check(owner == 2 && amount == 1 && c.GetPlayerCarbonSequestered(owner) == 1,
+        check(owner == 2 && amount == 1 && c.GetResourceModel().GetPlayerCarbonSequestered(GameCore::PlayerTypes(owner)) == 1,
               "sequestration report follows write");
         ++reports;
     };
     c.SequesterCarbon(7, 1, false);
-    check(!c.GetPlayerCarbonSequestered(7) && c.sequestered.empty(), "minor sequestration rejected");
+    check(!c.GetValues().GetPlayerCarbonSequestered(7) && data.sequestered.empty(), "minor sequestration rejected");
     c.SequesterCarbon(2, 1, true);
     check(c.GetPlayerCO2Footprint(2, false) == 1, "divide by speed before multiplying by 100");
     r.generating = true;
     c.SequesterCarbon(2, 2000, true);
     check(c.GetPlayerCO2Footprint(2, false) == 0 && c.GetPlayerCO2Footprint(2, true) == -1 &&
-          c.GetPlayerResourceCO2Footprint(2, 1, false) == 1, "negative net truncates toward zero");
+          c.GetValues().GetPlayerResourceCO2Footprint(2, 1, false) == 1, "negative net truncates toward zero");
     c.SequesterCarbon(2, -2001, true);
-    check(c.sequestered.size() == 1 && !c.GetPlayerCarbonSequestered(2) && reports == 1,
+    check(data.sequestered.size() == 1 && !c.GetValues().GetPlayerCarbonSequestered(2) && reports == 1,
           "signed changes merge and generation suppresses reports");
     r.speed_percent = 0;
     check(c.GetPlayerCO2Footprint(2, false) == 3, "nonpositive speed skips adjustment");
     r.consumed[1].weighted_q8 = -1;
-    check(c.GetPlayerResourceConsumption(2, 1, false) == -1 &&
-          c.GetPlayerResourceCO2Footprint(2, 1, false) == 0, "negative Q8 and nonpositive power");
+    check(c.GetValues().GetPlayerResourceConsumption(2, 1, false) == -1 &&
+          c.GetValues().GetPlayerResourceCO2Footprint(2, 1, false) == 0, "negative Q8 and nonpositive power");
     r.definitions[1] = {2000000, 2000000};
     r.consumed[1].weighted_q8 = 256;
-    c.ever_alive_majors = {2, 3};
+    data.ever_alive_majors = {2, 3};
     constexpr auto cap = std::numeric_limits<int>::max();
     check(c.GetPlayerCO2Footprint(2, false) == cap &&
-          c.GetPlayerResourceCO2Footprint(2, 1, false) == cap &&
+          c.GetValues().GetPlayerResourceCO2Footprint(2, 1, false) == cap &&
           c.GetTotalCO2Footprint() == cap, "64-bit products saturate at each return");
 }
 
 void temperature() {
     Fixture f;
     auto& c = f.climate;
+    auto& data = c.EditValues();
     f.resources.ConsumeResource(2, 1, 2, 0, true);
     f.resources.ConsumeResource(7, 1, 3, 0, true);
     f.resources.ConsumeResource(9, 1, 1, 0, true);
-    c.co2_modifier = 25;
+    data.co2_modifier = 25;
     check(c.GetCO2FootprintModifier() == 25 && c.GetTotalCO2Footprint() == 12,
           "all ever-alive majors and one global modifier");
     check(c.GetTemperatureChange() == 0 && c.GetClimateChangeFromRealism() == 0,
           "missing map and realism rows");
-    c.co2_per_degree = 999;
+    data.co2_per_degree = 999;
     check(c.GetTemperatureChange() == 0, "zero whole divisor");
-    c.co2_per_degree = 16999;
-    c.realism = 3;
-    c.realism_points[3] = 2;
-    check(c.GetTemperatureChange() == 0.75f && c.GetClimateChangeFromTemperature() == 1 &&
+    data.co2_per_degree = 16999;
+    data.realism = 3;
+    data.realism_points[3] = 2;
+    check(c.GetTemperatureChange() == 0.75f && c.GetValues().GetClimateChangeFromTemperature() == 1 &&
           c.GetClimateChangeFromRealism() == 2 && c.GetClimateChangeLevel() == 3,
           "whole map scale, half degrees and realism");
     c.SequesterCarbon(2, 11000, true);
-    check(c.GetTemperatureChange() == -0.0625f && c.GetClimateChangeFromTemperature() == -1 &&
+    check(c.GetTemperatureChange() == -0.0625f && c.GetValues().GetClimateChangeFromTemperature() == -1 &&
           c.GetClimateChangeLevel() == 1, "floor below zero");
 }
 
 void deforestation() {
     Fixture f;
     auto& c = f.climate;
+    auto& data = c.EditValues();
     GameCore::Player::Treasury treasury{63};
     GameCore::Player::Congress player{};
     GameCore::Player::Stats observer{treasury, player}, other{treasury, player};
@@ -378,25 +390,26 @@ void deforestation() {
     seen.removed[19] = 10;
     other.history.observations.removed[2] = 7;
     c.levels = {{1, 0, -3}, {2, 33, 2}, {4, 34, 5}};
-    check(c.GetCurrentTurnDeforestationPoints() == 0 && c.deforestation_type == -1,
+    check(c.GetCurrentTurnDeforestationPoints() == 0 && data.deforestation_type == -1,
           "absent forest baseline");
-    c.forested_tiles = 12;
-    check(c.GetCurrentTurnDeforestationPoints() == 5 && c.deforestation_type == 4,
+    data.forested_tiles = 12;
+    check(c.GetCurrentTurnDeforestationPoints() == 5 && data.deforestation_type == 4,
           "first live observer, all ever-alive IDs, strict percentage comparison");
     seen.removed[2] = 2;
-    check(c.GetCurrentTurnDeforestationPoints() == 0 && c.deforestation_type == 4,
+    check(c.GetCurrentTurnDeforestationPoints() == 0 && data.deforestation_type == 4,
           "unmatched level keeps old type");
     seen.forests[2] = 7;
-    check(c.GetCurrentTurnDeforestationPoints() == -3 && c.deforestation_type == 1,
+    check(c.GetCurrentTurnDeforestationPoints() == -3 && data.deforestation_type == 1,
           "reforestation can produce a negative percentage");
     c.alive_barbarians.clear();
-    check(c.GetCurrentTurnDeforestationPoints() == 2 && c.deforestation_type == 2,
+    check(c.GetCurrentTurnDeforestationPoints() == 2 && data.deforestation_type == 2,
           "no observations mean zero percent");
 }
 
 void turns() {
     Fixture f;
     auto& c = f.climate;
+    auto& data = c.EditValues();
     auto& r = f.resources;
     const std::array alive{2, 4};
     f.map.plots[0].feature = f.map.plots[11].feature = 7;
@@ -404,86 +417,88 @@ void turns() {
     c.removable_features = {7};
     c.levels = {{9, 20, 2}};
     c.deforestation_effects = {{2.0f, -25}, {2.1f, 50}};
-    c.realism_points[3] = 1;
-    c.co2_per_degree = 32999;
-    c.last_sea_level_points = 1;
+    data.realism_points[3] = 1;
+    data.co2_per_degree = 32999;
+    data.last_sea_level_points = 1;
     c.events = {{0, 90, 8, 90, 0, 0, false, false, 42}, {1, 10, 1, 10},
                 {2, 20, 2, 12}, {3, 30, 3, 10}, {4, 40, 4, 20}, {5, 50, 5, 30}};
     c.coastal_types = {{0, 70, 30}, {1, 40, 50}};
-    c.this_co2[7] = 99;
+    data.this_co2[7] = 99;
     c.DoTurn(4, alive, 3);
-    check(c.GetTotalForestedTiles() == 2 && c.GetTurnFirstResourceConsumed() == -1 &&
-          !c.cumulative_points && c.next_ice_loss_turns == -1, "baseline before first consumption");
+    check(c.GetValues().GetTotalForestedTiles() == 2 && c.GetValues().GetTurnFirstResourceConsumed() == -1 &&
+          !data.cumulative_points && data.next_ice_loss_turns == -1, "baseline before first consumption");
     f.map.plots[0].feature = -1;
     r.ConsumeResource(2, 1, 5, 3, true);
     r.ConsumeResource(4, 1, 1, 0, true);
     r.ConsumeResource(7, 1, 3, 0, true);
     c.DoTurn(5, alive, 3);
-    check(c.first_resource_turn == 4 && c.forested_tiles == 2 && c.cumulative_points == 2 &&
-          c.co2_modifier == 50 && c.deforestation_type == 9, "previous turn starts the strict average");
-    check(c.GetPlayerThisTurnCO2(2) == 4 && c.this_co2[4] == 2 && c.this_co2[7] == 99 &&
+    check(data.first_resource_turn == 4 && data.forested_tiles == 2 && data.cumulative_points == 2 &&
+          data.co2_modifier == 50 && data.deforestation_type == 9, "previous turn starts the strict average");
+    check(c.GetPlayerThisTurnCO2(2) == 4 && data.this_co2[4] == 2 && data.this_co2[7] == 99 &&
           c.GetPlayerLastTurnCO2(2) == 0 && c.GetLastTurnAverageCO2() == 3 &&
           c.GetLastTurnWorstCO2() == 4,
           "alive player changes preserve eliminated player snapshot");
     // Global 18 / 32 degrees, level 2, adjusted alive delta 9.
-    check(c.GetClimateChangeLevel() == 2 && c.next_ice_loss_turns == 4 &&
-          c.next_sea_level_turns == 2 && c.GetClimateChangeForLastSeaLevelEvent() == 1,
+    check(c.GetClimateChangeLevel() == 2 && data.next_ice_loss_turns == 4 &&
+          data.next_sea_level_turns == 2 && c.GetClimateChangeForLastSeaLevelEvent() == 1,
           "skip current level and repeated ice loss, use first coastal match independently");
     r.ResetPlayerTurnResourceConsumption(2);
     c.SequesterCarbon(2, 3000, true);
     c.DoTurn(6, alive, 3);
-    check(c.GetPlayerLastTurnCO2(2) == 4 && c.GetPlayerThisTurnCO2(2) == 1 && c.worst_last_co2 == 0 &&
-          c.average_last_co2 == -1 && c.cumulative_points == 4 && c.first_resource_turn == 4 &&
-          c.next_ice_loss_turns == 4 && c.next_sea_level_turns == 2,
+    check(c.GetPlayerLastTurnCO2(2) == 4 && c.GetPlayerThisTurnCO2(2) == 1 && data.worst_last_co2 == 0 &&
+          data.average_last_co2 == -1 && data.cumulative_points == 4 && data.first_resource_turn == 4 &&
+          data.next_ice_loss_turns == 4 && data.next_sea_level_turns == 2,
           "negative delta and stale forecasts, independent of per-turn consumption");
     c.deforestation_effects.clear();
-    c.co2_per_degree.reset();
+    data.co2_per_degree.reset();
     r.ConsumeResource(4, 1, 1, 0, true);
     c.DoTurn(7, alive, 3);
-    check(c.co2_modifier == 50 && c.next_sea_level_turns == 2 && c.next_ice_loss_turns == 4,
+    check(data.co2_modifier == 50 && data.next_sea_level_turns == 2 && data.next_ice_loss_turns == 4,
           "missing rows preserve previous estimates and modifier");
-    c.co2_per_degree = 16000;
+    data.co2_per_degree = 16000;
     c.events = {{1, 40, 6, 0}};
     r.ConsumeResource(4, 1, 1, 0, true);
     c.DoTurn(8, alive, 3);
-    check(c.next_ice_loss_turns == 4 && c.next_sea_level_turns == 8,
+    check(data.next_ice_loss_turns == 4 && data.next_sea_level_turns == 8,
           "coast only, exact division still adds one");
     c.DoTurn(9, {}, 3);
-    check(c.average_last_co2 == 0 && c.worst_last_co2 == 0 && c.cumulative_points == 10,
+    check(data.average_last_co2 == 0 && data.worst_last_co2 == 0 && data.cumulative_points == 10,
           "empty alive list still advances deforestation");
 }
 
 void forecast_gates() {
     ResourceClimate resources;
     GameCore::Game::Climate::Manager c{resources};
+    auto& data = c.EditValues();
     resources.definitions[0] = {1, 1000};
     c.events = {{1, 2, 1, 10}};
-    c.ever_alive_majors = {4};
-    c.co2_per_degree = 16000;
-    c.co2_modifier = -1;
+    data.ever_alive_majors = {4};
+    data.co2_per_degree = 16000;
+    data.co2_modifier = -1;
     const std::array alive{4};
     resources.ConsumeResource(4, 0, 1, 0, true);
     c.DoTurn(0, alive, 0);
-    check(c.first_resource_turn == -1 && c.this_co2[4] == 1 && c.next_ice_loss_turns == -1,
+    check(data.first_resource_turn == -1 && data.this_co2[4] == 1 && data.next_ice_loss_turns == -1,
           "turn zero retains sentinel after snapshot");
     resources.ConsumeResource(4, 0, 1, 0, true);
     c.DoTurn(1, alive, 0);
-    check(c.first_resource_turn == 0 && c.next_ice_loss_turns == -1,
+    check(data.first_resource_turn == 0 && data.next_ice_loss_turns == -1,
           "positive adjusted rate under one cannot advance a forecast");
-    c.co2_modifier = 0;
+    data.co2_modifier = 0;
     resources.ConsumeResource(4, 0, 1, 0, true);
     c.DoTurn(2, alive, 0);
-    check(c.next_ice_loss_turns == 6 && c.next_sea_level_turns == -1,
+    check(data.next_ice_loss_turns == 6 && data.next_sea_level_turns == -1,
           "one whole unit enables the ice-only forecast");
     c.events.clear();
     resources.ConsumeResource(4, 0, 1, 0, true);
     c.DoTurn(3, alive, 0);
-    check(c.next_ice_loss_turns == 6, "no events keeps previous estimate");
+    check(data.next_ice_loss_turns == 6, "no events keeps previous estimate");
 }
 
 void ice_and_flags() {
     Fixture f;
     auto& c = f.climate;
+    auto& data = c.EditValues();
     f.map.plots[1].feature = f.map.plots[3].feature = 4;
     c.AddIce(1, 5);
     c.AddIce(1, 7);
@@ -498,23 +513,23 @@ void ice_and_flags() {
     };
     c.MeltIce(7);
     check(melts == 1 && c.ice.size() == 4 && f.map.plots[3].feature == 4, "melt retains registry");
-    c.lowlands = {{2, 0}, {3, 1}, {7, 0}};
-    check(c.GetCoastalLowLand(0) == &c.lowlands[0] && c.EditCoastalLowLand(0) == &c.lowlands[0] &&
+    c.EditList() = {{2, 0}, {3, 1}, {7, 0}};
+    check(c.GetCoastalLowLand(0) == &c.GetList()[0] && c.EditCoastalLowLand(0) == &c.GetList()[0] &&
           c.GetCoastalLowlandType(0) == 2 && c.GetCoastalLowlandType(4) == -1 &&
           !c.GetCoastalLowLand(4) && !c.EditCoastalLowLand(4) && !c.IsFlooded(4) && !c.IsSubmerged(4),
           "first lowland and absent lookups");
     c.ChangeTilesFlooded(2);
     c.ChangeTilesSubmerged(3);
-    check(c.tiles_flooded == 2 && c.tiles_submerged == 3, "direct counter changes");
+    check(data.tiles_flooded == 2 && data.tiles_submerged == 3, "direct counter changes");
     std::string log;
     c.effects.report_change = [&](int plot, bool submerged, bool value) {
         check(plot == 0 && value && (submerged ? c.IsSubmerged(0) : c.IsFlooded(0)) &&
-              (submerged ? c.tiles_submerged == 3 : c.tiles_flooded == 2), "flag precedes counter");
+              (submerged ? data.tiles_submerged == 3 : data.tiles_flooded == 2), "flag precedes counter");
         log += submerged ? 's' : 'f';
     };
     c.effects.set_valid_domains = [&](int plot) {
-        check(plot == 0 && c.tiles_flooded == 2 + c.IsFlooded(plot) &&
-              c.tiles_submerged == 3 + c.IsSubmerged(plot), "domain refresh follows counter");
+        check(plot == 0 && data.tiles_flooded == 2 + c.IsFlooded(plot) &&
+              data.tiles_submerged == 3 + c.IsSubmerged(plot), "domain refresh follows counter");
         log += 'd';
     };
     c.SetFlooded(4, true);
@@ -526,7 +541,7 @@ void ice_and_flags() {
     f.resources.generating = true;
     c.SetFlooded(0, false);
     c.SetSubmerged(0, false);
-    check(log == "fdsddd" && c.tiles_flooded == 2 && c.tiles_submerged == 3,
+    check(log == "fdsddd" && data.tiles_flooded == 2 && data.tiles_submerged == 3,
           "unchanged and missing ignored, generating suppresses reports alone");
 }
 
@@ -547,27 +562,27 @@ void register_lowland() {
     };
     f.map.plots[3].terrain = 5;
     c.AddCoastalLowland(3, 0xff001122u);
-    check(c.lowlands.size() == 1 && c.lowlands[0].type == 1 && !c.lowlands[0].flooded &&
-          !c.lowlands[0].submerged && !c.lowlands[0].protected_from_flooding, "fresh lowland");
+    check(c.GetList().size() == 1 && int(c.GetList()[0].type) == 1 && !c.GetList()[0].flooded &&
+          !c.GetList()[0].submerged && !c.GetList()[0].protected_from_flooding, "fresh lowland");
     c.SetFlooded(3, true);
     c.SetProtected(3, true);
     c.AddCoastalLowland(3, 1);
     f.map.plots[3].terrain = 2;
     c.AddCoastalLowland(3, 0);
-    check(c.lowlands.size() == 1 && c.lowlands[0].original_terrain == 5 &&
-          c.lowlands[0].protected_from_flooding && c.IsFlooded(3), "retyping retains flags and terrain");
+    check(c.GetList().size() == 1 && int(c.GetList()[0].original_terrain) == 5 &&
+          c.GetList()[0].protected_from_flooding && c.IsFlooded(3), "retyping retains flags and terrain");
     c.AddCoastalLowland(3, 2);
     c.AddCoastalLowland(3, -1);
     using enum Simulation::Climate::LowlandChange;
-    check(changes == std::vector{added, updated, removed} && c.lowlands.empty() && c.tiles_flooded == 1,
+    check(changes == std::vector{added, updated, removed} && c.GetList().empty() && c.EditValues().tiles_flooded == 1,
           "unresolved type erases without adjusting counters and repeated erasure is silent");
     f.resources.generating = true;
     c.AddCoastalLowland(80, 0);
     c.AddCoastalLowland(3, 0);
-    c.lowlands.push_back({1, 3});
+    c.EditList().push_back({1, 3});
     c.AddCoastalLowland(3, -1);
-    check(changes.size() == 3 && c.lowlands.size() == 2 && c.lowlands[0].original_terrain == -1 &&
-          c.lowlands[1].type == 1, "generation skips reports, missing plot and first-match removal");
+    check(changes.size() == 3 && c.GetList().size() == 2 && int(c.GetList()[0].original_terrain) == -1 &&
+          int(c.GetList()[1].type) == 1, "generation skips reports, missing plot and first-match removal");
 }
 
 void flood_entries() {
@@ -601,20 +616,23 @@ void terrain_lowlands() {
     Fixture f;
     GameCore::Map::Terrain::Manager m{f.climate};
     const auto& model = m.GetCoastalLowlands();
-    check(&model == &f.climate && &m.EditCoastalLowlands() == &model, "one lowland component");
-    m.EditCoastalLowlands().lowlands = {{3, 0}, {2, 1}};
+    check(&model == &f.climate.m_kCoastalLowlandData && &m.EditCoastalLowlands() == &model &&
+          f.climate.terrain_archive.variables.size() == 1 &&
+          f.climate.terrain_archive.variables.front().value == &model.GetList(), "one archived lowland component");
+    m.EditCoastalLowlands().EditList() = {{3, 0}, {2, 1}};
     m.FloodCoast(2, 7);
-    check(model.IsFlooded(1) && !model.IsFlooded(0) && model.tiles_flooded == 1, "flood by type");
+    check(model.IsFlooded(1) && !model.IsFlooded(0) && f.climate.GetSeaLevelModel().GetTilesFlooded() == 1, "flood by type");
     m.SubmergeCoast(2, 8);
     check(!model.IsFlooded(1) && model.IsSubmerged(1) && !model.IsSubmerged(0) &&
-          model.tiles_flooded == 0 && model.tiles_submerged == 1, "submerge the same lowland");
+          f.climate.GetSeaLevelModel().GetTilesFlooded() == 0 && f.climate.GetSeaLevelModel().GetTilesSubmerged() == 1, "submerge the same lowland");
 }
 
 void coastline() {
     Fixture f;
     auto& c = f.climate;
+    auto& data = c.EditValues();
     auto& tiles = f.map.plots;
-    c.lowlands = {{0, 1}, {0, 2}, {0, 3}, {1, 4}, {0, 5}, {0, 6}, {0, 7}};
+    c.EditList() = {{0, 1}, {0, 2}, {0, 3}, {1, 4}, {0, 5}, {0, 6}, {0, 7}};
     for (int i : {1, 2, 3, 4, 5, 7}) {
         tiles[i].owner = 2;
         tiles[i].city_id = i == 2 ? 1 : 9;
@@ -643,16 +661,16 @@ void coastline() {
         f.district.pillaged = true;
     };
     c.FloodCoast(0);
-    check(queries == 3 && protected_ids == std::vector{1, 9} && c.tiles_flooded == 2 &&
+    check(queries == 3 && protected_ids == std::vector{1, 9} && data.tiles_flooded == 2 &&
           tiles[7].pillaged && !f.district.pillaged, "cache protected cities and prefer improvement");
     tiles[7].improvement = -1;
     c.FloodTile(7);
-    check(f.district.pillaged && c.tiles_flooded == 2, "repeat flood still pillages");
+    check(f.district.pillaged && data.tiles_flooded == 2, "repeat flood still pillages");
     c.effects.remove_district = [&](int plot) { tiles[plot].district = nullptr; };
     tiles[6].resource = 3;
     tiles[7].resource = 8;
     c.SubmergeCoast(0);
-    check(queries == 7 && c.tiles_submerged == 2 && c.tiles_flooded == 0 &&
+    check(queries == 7 && data.tiles_submerged == 2 && data.tiles_flooded == 0 &&
           c.IsSubmerged(7) && !tiles[7].district && tiles[6].improvement == -1 &&
           tiles[6].resource == -1 && tiles[7].resource == -1 && !f.roads[6].route &&
           !c.IsSubmerged(4) && !c.IsSubmerged(5), "submerge rechecks every owned noncity tile");
@@ -661,8 +679,9 @@ void coastline() {
 void sea_level() {
     Fixture f;
     auto& c = f.climate;
+    auto& data = c.EditValues();
     auto& tile = f.map.plots[3];
-    c.lowlands = {{1, 3}};
+    c.EditList() = {{1, 3}};
     c.sea_resources = {7};
     tile.improvement = 1;
     tile.resource = 7;
@@ -697,19 +716,19 @@ void sea_level() {
     check(log == "<SFP0123-+>" && tile.resource == 7 && f.roads[3].water &&
           f.roads[3].terrain == 15, "sea resource restored as singleton after four layers");
     c.effects = {};
-    c.lowlands.push_back({2, 4});
+    c.EditList().push_back({2, 4});
     c.coastal_types = {{2, 71, 71}};
     c.events = {{6, 71, 4, 20, 3, 85, true, false}, {7, 72, 5, 40, 0, 0, false, false, 42}};
     c.AddIce(0, 6);
     f.map.plots[0].feature = 10;
     log.clear();
     c.effects.report_change = [&](int plot, bool submerged, bool value) {
-        check(plot == 4 && c.last_sea_level_points == -1, "coast before climate event state");
+        check(plot == 4 && data.last_sea_level_points == -1, "coast before climate event state");
         log += submerged ? 'S' : (value ? 'F' : 'C');
     };
     c.effects.report_melt = [&](int plot) {
-        check(plot == 0 && c.last_sea_level_points == 4 && c.last_severity == 3 &&
-              c.halt_flood_fertility && !c.halt_storm_fertility && c.fertility_removal_chance == 85,
+        check(plot == 0 && data.last_sea_level_points == 4 && data.last_severity == 3 &&
+              data.halt_flood_fertility && !data.halt_storm_fertility && data.fertility_removal_chance == 85,
               "climate state before melt");
         log += 'I';
     };
@@ -746,21 +765,8 @@ int main() {
     }
 }
 
-// XP2 test 0x2730ce0 AtmosphereModel::AtmosphereModel
-// XP2 test 0x2730dd0 AtmosphereModel::~AtmosphereModel
 
-// XP2 test 0x2974280 ClimateDataHandler::~ClimateDataHandler
-// XP2 test 0x29752b0 ClimateDataHandler::~ClimateDataHandler
 
-// XP2 test 0x2730d30 ClimateDataModel::ClimateDataModel
-// XP2 test 0x273a880 ClimateDataModel::~ClimateDataModel
 
 // XP2 test 0x296b120 Manager::RestoreVisualState
 // XP2 test 0x29719e0 Manager::GetDirectionString
-
-// XP2 test 0x2730cf0 ResourceModel::ResourceModel
-// XP2 test 0x2730dc0 ResourceModel::~ResourceModel
-// XP2 test 0x2c87c60 ResourceModel::GetPlayerCarbonSequestered
-
-// XP2 test 0x2730cd0 SeaLevelModel::SeaLevelModel
-// XP2 test 0x2730de0 SeaLevelModel::~SeaLevelModel

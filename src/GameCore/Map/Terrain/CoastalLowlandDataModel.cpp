@@ -1,51 +1,86 @@
 #include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+
+#include <algorithm>
 
 namespace GameCore::Map::Terrain {
 
-// XP2 pending 0x2817900
-CoastalLowlandDataModel::~CoastalLowlandDataModel() {
-    /* XP2 assembly
-    0x2817900: push   rbx
-    0x2817901: mov    rbx,rdi
-    0x2817904: lea    rdi,[rbx+0x28]
-    0x2817908: call   1ebc0a0 <FAutoVariable<eastl::vector<GameCore::Map::Terrain::CoastalLowland, eastl::allocator>, GameCore::Map::Terrain::CoastalLowlandDataModel>::~FAutoVariable()@plt>
-    0x281790d: mov    rdi,rbx
-    0x2817910: pop    rbx
-    0x2817911: jmp    1ee1000 <eastl::vector<GameCore::BuildingTypes, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x2817900);
+// Linux XP2 RVA 0x2dedbd0
+CoastalLowlandDataModel::CoastalLowlandDataModel(ParentType* parent,
+                                                 std::span<const Simulation::BuildingDefinition> buildings)
+    : m_pkParent(parent) {
+    Initialize(buildings);
 }
 
-// XP2 pending 0x2dedbd0
-CoastalLowlandDataModel::CoastalLowlandDataModel(ParentType * pkParent) {
-    /* XP2 assembly
-    0x2dedbd0: push   r15
-    0x2dedbd2: push   r14
-    0x2dedbd4: push   rbx
-    0x2dedbd5: mov    r14,rsi
-    0x2dedbd8: mov    rbx,rdi
-    0x2dedbdb: call   1f12a00 <eastl::vector<GameCore::BuildingTypes, eastl::allocator>::vector()@plt>
-    0x2dedbe0: mov    QWORD PTR [rbx+0x20],r14
-    0x2dedbe4: lea    r14,[rbx+0x28]
-    0x2dedbe8: mov    rdi,r14
-    0x2dedbeb: call   1efbdc0 <FAutoVariable<eastl::vector<GameCore::Map::Terrain::CoastalLowland, eastl::allocator>, GameCore::Map::Terrain::CoastalLowlandDataModel>::FAutoVariable()@plt>
-    0x2dedbf0: mov    rdi,rbx
-    0x2dedbf3: call   1eef6a0 <GameCore::Map::Terrain::CoastalLowlandDataModel::Initialize()@plt>
-    0x2dedbf8: pop    rbx
-    0x2dedbf9: pop    r14
-    0x2dedbfb: pop    r15
-    0x2dedbfd: ret
-    0x2dedbfe: mov    r15,rax
-    0x2dedc01: mov    rdi,r14
-    0x2dedc04: call   1ebc0a0 <FAutoVariable<eastl::vector<GameCore::Map::Terrain::CoastalLowland, eastl::allocator>, GameCore::Map::Terrain::CoastalLowlandDataModel>::~FAutoVariable()@plt>
-    0x2dedc09: jmp    2dedc0e
-    0x2dedc0b: mov    r15,rax
-    0x2dedc0e: mov    rdi,rbx
-    0x2dedc11: call   1ee1000 <eastl::vector<GameCore::BuildingTypes, eastl::allocator>::~vector()@plt>
-    0x2dedc16: mov    rdi,r15
-    0x2dedc19: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2dedbd0);
+// Linux XP2 RVA 0x2dedcd0
+CoastalLowlandDataModel::CoastalLowlandDataModel(ParentType* parent, FAutoArchive& archive,
+                                                 std::span<const Simulation::BuildingDefinition> buildings)
+    : m_pkParent(parent), m_aCoastalLowlands("m_aCoastalLowlands", archive) {
+    try {
+        Initialize(buildings);
+    } catch (...) {
+        ReleaseList();
+        throw;
+    }
+}
+
+// The simulator archive borrows field addresses until release.
+void CoastalLowlandDataModel::ReleaseList() noexcept {
+    auto* archive = m_aCoastalLowlands.m_owner;
+    if (!archive) return;
+    auto& fields = archive->variables;
+    auto it = std::ranges::find(fields, &GetList(), &FAutoArchive::Variable::value);
+    if (it == fields.end()) return;
+    if (archive->sync) archive->sync->Release(*archive, *it);
+    fields.erase(it);
+}
+
+// Linux XP2 RVA 0x2817900
+CoastalLowlandDataModel::~CoastalLowlandDataModel() {
+    ReleaseList();
+}
+
+// Linux XP2 RVA 0x2dedc20
+void CoastalLowlandDataModel::Initialize(std::span<const Simulation::BuildingDefinition> buildings) {
+    for (int i = 0; i < std::ssize(buildings); ++i)
+        if (buildings[i].blocks_coastal_flooding) m_aFloodProtectionBuildingTypes.push_back(BuildingTypes(i));
+}
+
+// Linux XP2 RVA 0x2df1ec0
+const IInstance& CoastalLowlandDataModel::GetParent() const { return *m_pkParent; }
+
+// Linux XP2 RVA 0x2df2700
+const CoastalLowlandList& CoastalLowlandDataModel::GetList() const { return m_aCoastalLowlands.m_value; }
+
+// Linux XP2 RVA 0x2dedd70
+const CoastalLowland* CoastalLowlandDataModel::GetCoastalLowLand(int plot) const {
+    const auto& rows = GetList();
+    const auto row = std::ranges::find(rows, plot, &CoastalLowland::plot);
+    return row == rows.end() ? nullptr : &*row;
+}
+
+// Linux XP2 RVA 0x2deddc0
+CoastalLowlandTypes CoastalLowlandDataModel::GetCoastalLowlandType(int plot) const {
+    const auto* row = GetCoastalLowLand(plot);
+    return row ? row->type : CoastalLowlandTypes(-1);
+}
+
+// Linux XP2 RVA 0x2dedde0
+bool CoastalLowlandDataModel::IsFlooded(int plot) const {
+    const auto* row = GetCoastalLowLand(plot);
+    return row && row->flooded;
+}
+
+// Linux XP2 RVA 0x2dede00
+bool CoastalLowlandDataModel::IsSubmerged(int plot) const {
+    const auto* row = GetCoastalLowLand(plot);
+    return row && row->submerged;
+}
+
+// Linux XP2 RVA 0x2dede20
+bool CoastalLowlandDataModel::IsProtected(int plot) const {
+    const auto* row = GetCoastalLowLand(plot);
+    return row && row->protected_from_flooding;
 }
 
 } // namespace GameCore::Map::Terrain

@@ -727,9 +727,9 @@ void test_bound_sea_level() {
     resources.definitions[0] = {4, 500};
     GameCore::Game::Climate::Manager atmosphere{resources};
     atmosphere.map = &tiles;
-    atmosphere.ever_alive_majors = w.majors;
-    atmosphere.co2_per_degree = 2000;
-    atmosphere.lowlands = {{1, 3}};
+    atmosphere.EditValues().ever_alive_majors = w.majors;
+    atmosphere.EditValues().co2_per_degree = 2000;
+    atmosphere.EditList() = {{1, 3}};
     atmosphere.coastal_types = {{1, 99, 100}};
     atmosphere.events = {{5, 99, 2, 0, 2, 11, true}};
     Simulation::RandomEvents::Manager events{atmosphere};
@@ -741,7 +741,7 @@ void test_bound_sea_level() {
           "no event at the initial temperature");
     resources.ConsumeResource(0, 0, 2, 3, true);
     w.manager.DoBeginTurn(2);
-    check(atmosphere.IsFlooded(3) && coast.pillaged && atmosphere.last_sea_level_points == 2 &&
+    check(atmosphere.IsFlooded(3) && coast.pillaged && atmosphere.EditValues().last_sea_level_points == 2 &&
           events.history.size() == 1 && events.history[0].type == 5 &&
           events.history[0].start_turn == 2 && events.history[0].end_turn == 2 &&
           w.manager.gameplay.calls == 1 && w.applied.empty(),
@@ -764,7 +764,7 @@ void test_weather_turn() {
     ResourceClimate resources;
     GameCore::Game::Climate::Manager atmosphere{resources, &tiles};
     Simulation::RandomEvents::Manager events{atmosphere};
-    GameCore::Game::Climate::ClimateData weather{events};
+    Simulation::Weather::Context weather{events};
     events.weather = &weather;
     state.manager = &events;
     state.enabled = true;
@@ -4083,7 +4083,7 @@ void test_bound_congress() {
           b.GetGrievancesFromPlayer(0, relations) == -7 &&
           session.CalculateGrievancesFavor(1) == -1 && session.CalculateGrievancesFavor(0) == 0,
           "grievance decay precedes Congress and preserves direction");
-    check(emissions.first_resource_turn == 120 && session.players[0].this_co2 == 2 &&
+    check(emissions.GetValues().first_resource_turn == 120 && session.players[0].this_co2 == 2 &&
           session.players[0].last_co2 == 0 && session.average_last_co2 == 1 &&
           session.CalculateCO2Favor(0) == -1 && session.CalculateCO2Favor(1) == 0,
           "unit consumption reaches Congress before favor awards");

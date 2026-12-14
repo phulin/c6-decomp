@@ -448,9 +448,9 @@ void requests() {
     ResourceClimate fuel{};
     GameCore::Game::Climate::Manager climate{fuel, &f.yields};
     Simulation::RandomEvents::Manager events{climate};
-    GameCore::Game::Climate::ClimateData weather{events};
+    Simulation::Weather::Context weather{events};
     climate.Initialize(&weather);
-    const auto drought = climate.GetDroughtModel();
+    const auto& drought = climate.GetDroughtModel();
     check(drought.IsDroughtRelatedImprovement(3, plantation, f.w) &&
           !drought.IsDroughtRelatedImprovement(3, farm, f.w) &&
           !drought.IsDroughtRelatedImprovement(9, plantation, f.w), "drought model uses builder rules");

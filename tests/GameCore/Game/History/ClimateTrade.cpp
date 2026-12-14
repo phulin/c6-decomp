@@ -121,12 +121,14 @@ void coastal() {
     dispatcher.OnSignal(f.city.key, -1);
     check(f.list.empty(), "invalid component, missing city or lowland");
 
-    f.climate.lowlands = {{1, f.p->index}};
+    f.climate.EditList() = {{1, f.p->index}};
     GameCore::Map::Player::Visibility::Manager visibility{f.game};
     Harvest::World harvest{f.builder, visibility};
     GameCore::Map::Terrain::Builder terrain{harvest, f.world};
     f.climate.effects.terrain = &terrain;
-    f.climate.flood_protection_buildings = {0};
+    std::array<BuildingDefinition, 2> barriers{};
+    barriers[0].blocks_coastal_flooding = true;
+    f.climate.InitializeCoastalLowlands(barriers);
     f.city.buildings.entries[0] = {3};
     f.climate.FloodCoast(1, 9);
     dispatcher.OnSignal(f.add(0, 60, {2, 3}, "South").key, 2);
@@ -198,7 +200,7 @@ void sea_level() {
     f.climate.ice = {{f.p->index, 8}};
     f.plot.feature = 2;
     f.history.report = [&](Hash, Id, Hash) {
-        check(f.plot.feature == -1 && f.climate.last_severity == 3, "after ice loss and severity");
+        check(f.plot.feature == -1 && f.climate.EditValues().last_severity == 3, "after ice loss and severity");
     };
     check(f.climate.TriggerEvent({8}) && f.list.size() == 8 && f.list[6].actor == 2 &&
           f.list[7].actor == 0 && f.list[7].GetExtraData(0x35283dd0) == 8 &&
@@ -352,7 +354,7 @@ void connections() {
     f.define({0xa2307f6a, 0xb1d48314});
     f.climate.events = {{12, 500, 40, 0}};
     f.climate.coastal_types = {{1, 500, 501}};
-    f.climate.lowlands = {{1, f.p->index}};
+    f.climate.EditList() = {{1, f.p->index}};
     f.climate.effects.has_flood_protection = [](WorkerCityID) { return true; };
     check(f.climate.TriggerEvent({12}) && f.list.size() == 4 && f.list[0].type == 0xa2307f6a &&
           f.list[1].type == 0xb1d48314 && f.list[3].actor == 0 && f.list[3].id == 3 &&

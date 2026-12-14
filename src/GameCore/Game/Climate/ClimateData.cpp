@@ -214,8 +214,31 @@ bool ClimateData::HaveActiveDrought() const {
     return !active_droughts.empty();
 }
 
+// Linux XP2 RVA 0x2969fc0
+unsigned int ClimateData::GetDroughtPlots(const Drought& site, PlotIndexVector& plots) const {
+    plots.clear();
+    if (!site.plots.empty()) plots.assign(site.plots.data(), site.plots.data() + site.plots.size());
+    return static_cast<unsigned int>(plots.size());
+}
+
+// Linux XP2 RVA 0x296a4a0
+unsigned int ClimateData::GetDroughtPlots(GameCore::DroughtID id, PlotIndexVector& plots) const {
+    if (const auto* site = GetDroughtByID(static_cast<int>(id.GetID()))) return GetDroughtPlots(*site, plots);
+    plots.clear();
+    return 0;
+}
+
+const Simulation::Weather::Context& ClimateData::Weather() const {
+    if (!weather) throw std::logic_error("climate query requires weather state");
+    return *weather;
+}
+
+} // namespace GameCore::Game::Climate
+
+namespace Simulation::Weather {
+
 // Linux XP2 RVA 0x2969450
-Simulation::Weather::Plots ClimateData::GetStormPlots(const Storm& site) const {
+Simulation::Weather::Plots Context::GetStormPlots(const Storm& site) const {
     Simulation::Weather::Plots plots;
     if (!site.active || site.current_plot < 0) return plots;
     const auto& grid = Simulation::RandomEvents::Detail::map_rules(events).map;
@@ -240,44 +263,40 @@ Simulation::Weather::Plots ClimateData::GetStormPlots(const Storm& site) const {
 }
 
 // Linux XP2 RVA 0x2969ad0
-Simulation::Weather::Id ClimateData::GetStormPlots(GameCore::StormID id, Simulation::Weather::Plots& out) const {
+Simulation::Weather::Id Context::GetStormPlots(GameCore::StormID id, Simulation::Weather::Plots& out) const {
     const auto* site = GetStormByID(id);
     if (site) out = GetStormPlots(*site);
     else out.clear();
     return static_cast<Simulation::Weather::Id>(out.size());
 }
 
-// Linux XP2 RVA 0x2969fc0
-Simulation::Weather::Id ClimateData::GetDroughtPlots(const Drought& site, Simulation::Weather::Plots& out) const {
-    out.clear();
-    out = site.plots;
-    return static_cast<Simulation::Weather::Id>(out.size());
+Id Context::GetDroughtPlots(const Drought& site, Plots& out) const {
+    GameCore::Game::Climate::PlotIndexVector plots;
+    const auto count = events.climate.GetValues().GetDroughtPlots(site, plots);
+    out.assign(plots.begin(), plots.end());
+    return static_cast<Id>(count);
 }
 
-// Linux XP2 RVA 0x296a4a0
-Simulation::Weather::Id ClimateData::GetDroughtPlots(Simulation::Weather::Id id, Simulation::Weather::Plots& out) const {
-    if (const auto* site = GetDroughtByID(id)) return GetDroughtPlots(*site, out);
-    out.clear();
-    return 0;
+Id Context::GetDroughtPlots(Id id, Plots& out) const {
+    GameCore::Game::Climate::PlotIndexVector plots;
+    const auto count = events.climate.GetValues().GetDroughtPlots(GameCore::DroughtID(id), plots);
+    out.assign(plots.begin(), plots.end());
+    return static_cast<Id>(count);
 }
 
 // Linux XP2 RVA 0x296a860
-Simulation::Weather::Id ClimateData::GetOneOffPlots(const OneOff& site, Simulation::Weather::Plots& out) const {
+Simulation::Weather::Id Context::GetOneOffPlots(const OneOff& site, Simulation::Weather::Plots& out) const {
     out.clear();
     out = site.GetPlots();
     return static_cast<Simulation::Weather::Id>(out.size());
 }
 
 // Linux XP2 RVA 0x296a810
-Simulation::Weather::Id ClimateData::GetOneOffPlots(Simulation::Weather::Id id, Simulation::Weather::Plots& out) const {
+Simulation::Weather::Id Context::GetOneOffPlots(Simulation::Weather::Id id, Simulation::Weather::Plots& out) const {
     if (const auto* site = GetOneOffByID(id)) return GetOneOffPlots(*site, out);
     out.clear();
     return 0;
 }
-
-} // namespace GameCore::Game::Climate
-
-namespace Simulation::Weather {
 
 namespace {
 
@@ -287,7 +306,7 @@ struct Match {
     Id id = -1;
 };
 
-Match<GameCore::Game::Climate::Storm> storm_at(const GameCore::Game::Climate::ClimateData& weather, Id plot) {
+Match<GameCore::Game::Climate::Storm> storm_at(const Simulation::Weather::Context& weather, Id plot) {
     for (const auto& id : weather.active_storms) {
         const auto* site = weather.GetStormByID(id);
         if (site && contains(weather.GetStormPlots(*site), plot)) return {site, static_cast<Id>(id.GetID())};
@@ -295,7 +314,7 @@ Match<GameCore::Game::Climate::Storm> storm_at(const GameCore::Game::Climate::Cl
     return {};
 }
 
-Match<GameCore::Game::Climate::Drought> drought_at(const GameCore::Game::Climate::ClimateData& weather, Id plot) {
+Match<GameCore::Game::Climate::Drought> drought_at(const Simulation::Weather::Context& weather, Id plot) {
     Plots plots;
     for (Id id : weather.active_droughts) {
         const auto* site = weather.GetDroughtByID(id);
@@ -310,52 +329,52 @@ Match<GameCore::Game::Climate::Drought> drought_at(const GameCore::Game::Climate
 
 }
 
-namespace GameCore::Game::Climate {
+namespace Simulation::Weather {
 
 // Linux XP2 RVA 0x2969640
-const Storm* ClimateData::GetActiveStormAtPlot(Simulation::Weather::Id plot) const {
+const Storm* Context::GetActiveStormAtPlot(Simulation::Weather::Id plot) const {
     return Simulation::Weather::storm_at(*this, plot).site;
 }
 
 // Linux XP2 RVA 0x2969760
-Simulation::Weather::Id ClimateData::GetActiveStormIDAtPlot(Simulation::Weather::Id plot) const {
+Simulation::Weather::Id Context::GetActiveStormIDAtPlot(Simulation::Weather::Id plot) const {
     return Simulation::Weather::storm_at(*this, plot).id;
 }
 
 // Linux XP2 RVA 0x29692e0
-Simulation::Weather::Id ClimateData::GetActiveStormTypeAtPlot(Simulation::Weather::Id plot) const {
+Simulation::Weather::Id Context::GetActiveStormTypeAtPlot(Simulation::Weather::Id plot) const {
     const auto* site = Simulation::Weather::storm_at(*this, plot).site;
     return site ? site->type : -1;
 }
 
 // Linux XP2 RVA 0x2969ff0
-const Drought* ClimateData::GetActiveDroughtAtPlot(Simulation::Weather::Id plot) const {
+const Drought* Context::GetActiveDroughtAtPlot(Simulation::Weather::Id plot) const {
     return Simulation::Weather::drought_at(*this, plot).site;
 }
 
 // Linux XP2 RVA 0x296a120
-Simulation::Weather::Id ClimateData::GetActiveDroughtIDAtPlot(Simulation::Weather::Id plot) const {
+Simulation::Weather::Id Context::GetActiveDroughtIDAtPlot(Simulation::Weather::Id plot) const {
     return Simulation::Weather::drought_at(*this, plot).id;
 }
 
 // Linux XP2 RVA 0x2969e40
-Simulation::Weather::Id ClimateData::GetActiveDroughtTypeAtPlot(Simulation::Weather::Id plot) const {
+Simulation::Weather::Id Context::GetActiveDroughtTypeAtPlot(Simulation::Weather::Id plot) const {
     const auto* site = Simulation::Weather::drought_at(*this, plot).site;
     return site ? site->type : -1;
 }
 
 // Linux XP2 RVA 0x2969a50
-Simulation::Weather::Id ClimateData::GetPreviousStormDistanceFromPlot(Simulation::Weather::Id plot) const {
+Simulation::Weather::Id Context::GetPreviousStormDistanceFromPlot(Simulation::Weather::Id plot) const {
     return Simulation::Weather::previous_distance(Simulation::RandomEvents::Detail::map_rules(events).map, storms, plot);
 }
 
 // Linux XP2 RVA 0x296a420
-Simulation::Weather::Id ClimateData::GetPreviousDroughtDistanceFromPlot(Simulation::Weather::Id plot) const {
+Simulation::Weather::Id Context::GetPreviousDroughtDistanceFromPlot(Simulation::Weather::Id plot) const {
     return Simulation::Weather::previous_distance(Simulation::RandomEvents::Detail::map_rules(events).map, droughts, plot);
 }
 
 // Linux XP2 RVA 0x2969b20
-bool ClimateData::IsStormRevealed(const Storm& site, Simulation::Weather::Id player) const {
+bool Context::IsStormRevealed(const Storm& site, Simulation::Weather::Id player) const {
     for (Simulation::Weather::Id plot : GetStormPlots(site)) {
         if (effects.revealed && effects.revealed(player, plot)) return true;
     }
@@ -363,7 +382,7 @@ bool ClimateData::IsStormRevealed(const Storm& site, Simulation::Weather::Id pla
 }
 
 // Linux XP2 RVA 0x296a530
-bool ClimateData::IsDroughtRevealed(const Drought& site, Simulation::Weather::Id player) const {
+bool Context::IsDroughtRevealed(const Drought& site, Simulation::Weather::Id player) const {
     if (!site.active) return false;
     for (Simulation::Weather::Id plot : site.plots) {
         if (effects.revealed && effects.revealed(player, plot)) return true;
@@ -372,7 +391,7 @@ bool ClimateData::IsDroughtRevealed(const Drought& site, Simulation::Weather::Id
 }
 
 // Linux XP2 RVA 0x2969cb0
-bool ClimateData::HasHexSufferedStorm(Simulation::Weather::Id plot) const {
+bool Context::HasHexSufferedStorm(Simulation::Weather::Id plot) const {
     for (const auto& site : storms) {
         if (Simulation::Weather::contains(site.affected, plot)) return true;
     }
@@ -380,14 +399,14 @@ bool ClimateData::HasHexSufferedStorm(Simulation::Weather::Id plot) const {
 }
 
 // Linux XP2 RVA 0x296aad0
-void ClimateData::SetStormInactive(GameCore::StormID id) {
-    if (auto* site = events.climate.EditStormByID(id)) site->active = false;
+void Context::SetStormInactive(GameCore::StormID id) {
+    if (auto* site = events.climate.m_kValues.EditStormByID(id)) site->active = false;
     Simulation::Weather::erase_first(active_storms, id);
 }
 
 // Linux XP2 RVA 0x296acb0
-void ClimateData::SetDroughtInactive(Simulation::Weather::Id id) {
-    if (auto* site = events.climate.EditDroughtByID(id)) {
+void Context::SetDroughtInactive(Simulation::Weather::Id id) {
+    if (auto* site = events.climate.m_kValues.EditDroughtByID(id)) {
         site->active = false;
         if (site->yield_index)
             Simulation::RandomEvents::Detail::map_rules(events).climate.droughts.at(*site->yield_index).value().active = false;
@@ -396,31 +415,31 @@ void ClimateData::SetDroughtInactive(Simulation::Weather::Id id) {
 }
 
 // Linux XP2 RVA 0x296add0
-void ClimateData::SetOneOffInactive(Simulation::Weather::Id id) {
-    if (events.climate.EditOneOffByID(id)) Simulation::Weather::erase_first(active_one_offs, id);
+void Context::SetOneOffInactive(Simulation::Weather::Id id) {
+    if (events.climate.m_kValues.EditOneOffByID(id)) Simulation::Weather::erase_first(active_one_offs, id);
 }
 
 // Linux XP2 RVA 0x296d790
-bool ClimateData::IsTerrainValid(Simulation::Weather::Id type, Simulation::Weather::Id terrain) const {
+bool Context::IsTerrainValid(Simulation::Weather::Id type, Simulation::Weather::Id terrain) const {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, type);
     return row && Simulation::Weather::matches(row->terrains, terrain);
 }
 
 // Linux XP2 RVA 0x29718f0
-bool ClimateData::IsFeatureValid(Simulation::Weather::Id type, Simulation::Weather::Id feature) const {
+bool Context::IsFeatureValid(Simulation::Weather::Id type, Simulation::Weather::Id feature) const {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, type);
     return row && Simulation::Weather::matches(row->features, feature);
 }
 
 // Linux XP2 RVA 0x296ece0
-bool ClimateData::IsValidDroughtTile(Simulation::Weather::Id type, Simulation::Weather::Id plot) const {
+bool Context::IsValidDroughtTile(Simulation::Weather::Id type, Simulation::Weather::Id plot) const {
     const auto& tile = Simulation::RandomEvents::Detail::map_rules(events).plots.at(plot);
     return tile.feature == -1 && !tile.river && !coastal_land.contains(plot) &&
-           IsTerrainValid(type, tile.terrain) && !StormModel{*this}.HasHexSufferedStorm(plot);
+           IsTerrainValid(type, tile.terrain) && !HasHexSufferedStorm(plot);
 }
 
 // Linux XP2 RVA 0x296f7c0
-bool ClimateData::IsValidOneOffTile(Simulation::Weather::Id type, Simulation::Weather::Id plot) const {
+bool Context::IsValidOneOffTile(Simulation::Weather::Id type, Simulation::Weather::Id plot) const {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, type);
     if (!row) return false;
     const auto& map = Simulation::RandomEvents::Detail::map_rules(events);
@@ -431,9 +450,6 @@ bool ClimateData::IsValidOneOffTile(Simulation::Weather::Id type, Simulation::We
            !tile.impassable;
 }
 
-} // namespace GameCore::Game::Climate
-
-namespace Simulation::Weather {
 
 // Linux XP2 RVA 0x2972da0
 bool StormCandidate::operator()(Id plot) const {
@@ -475,10 +491,10 @@ void OuterRing::operator()(const GameCore::Map::IInstance::Plot* tile) const {
 
 }
 
-namespace GameCore::Game::Climate {
+namespace Simulation::Weather {
 
 // Linux XP2 RVA 0x29713c0
-bool ClimateData::FindRequiredTilesAroundPlot(Simulation::Weather::Id plot, Simulation::Weather::Hash count, const std::function<bool(Simulation::Weather::Id)>& valid,
+bool Context::FindRequiredTilesAroundPlot(Simulation::Weather::Id plot, Simulation::Weather::Hash count, const std::function<bool(Simulation::Weather::Id)>& valid,
                                           Simulation::Weather::Plots& out) const {
     out.clear();
     if (!valid(plot) || !count) return false;
@@ -530,33 +546,33 @@ bool ClimateData::FindRequiredTilesAroundPlot(Simulation::Weather::Id plot, Simu
 }
 
 // Linux XP2 RVA 0x29712e0
-Simulation::Weather::Id ClimateData::ScoreStormPlot(Simulation::Weather::Id type, Simulation::Weather::Id plot, Simulation::Weather::Id count, Simulation::Weather::Id spacing) const {
+Simulation::Weather::Id Context::ScoreStormPlot(Simulation::Weather::Id type, Simulation::Weather::Id plot, Simulation::Weather::Id count, Simulation::Weather::Id spacing) const {
     Simulation::Weather::Plots found;
     if (!FindRequiredTilesAroundPlot(plot, count, Simulation::Weather::StormCandidate{*this, type}, found)) return 0;
     const auto base = Simulation::Weather::add(spacing, 1);
     if (base <= 0) return base;
-    const auto distance = StormModel{*this}.GetPreviousStormDistanceFromPlot(plot);
+    const auto distance = GetPreviousStormDistanceFromPlot(plot);
     return Simulation::Weather::add(std::min(spacing, distance), 1);
 }
 
 // Linux XP2 RVA 0x2972030
-Simulation::Weather::Id ClimateData::ScoreDroughtPlot(Simulation::Weather::Id type, Simulation::Weather::Id plot, Simulation::Weather::Id count, Simulation::Weather::Id spacing) const {
+Simulation::Weather::Id Context::ScoreDroughtPlot(Simulation::Weather::Id type, Simulation::Weather::Id plot, Simulation::Weather::Id count, Simulation::Weather::Id spacing) const {
     Simulation::Weather::Plots found;
     if (!FindRequiredTilesAroundPlot(plot, count, Simulation::Weather::DroughtCandidate{*this, type}, found)) return 0;
     const auto base = Simulation::Weather::add(spacing, 1);
     if (base <= 0) return base;
-    const auto distance = DroughtModel{*this}.GetPreviousDroughtDistanceFromPlot(plot);
+    const auto distance = GetPreviousDroughtDistanceFromPlot(plot);
     return Simulation::Weather::add(std::min(spacing, distance), 1);
 }
 
 // Linux XP2 RVA 0x2972170
-Simulation::Weather::Id ClimateData::ScoreOneOffPlot(Simulation::Weather::Id type, Simulation::Weather::Id plot, Simulation::Weather::Id count) const {
+Simulation::Weather::Id Context::ScoreOneOffPlot(Simulation::Weather::Id type, Simulation::Weather::Id plot, Simulation::Weather::Id count) const {
     Simulation::Weather::Plots found;
     return FindRequiredTilesAroundPlot(plot, count, Simulation::Weather::OneOffCandidate{*this, type}, found);
 }
 
 // Linux XP2 RVA 0x296f010
-Simulation::Weather::Plots ClimateData::ComputeDroughtPlots(const Drought& site) const {
+Simulation::Weather::Plots Context::ComputeDroughtPlots(const Drought& site) const {
     Simulation::Weather::Plots found;
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, site.type);
     if (row && Simulation::RandomEvents::Detail::map_rules(events).map.GetPlot(site.GetCurrentPlot())) {
@@ -567,7 +583,7 @@ Simulation::Weather::Plots ClimateData::ComputeDroughtPlots(const Drought& site)
 }
 
 // Linux XP2 RVA 0x296f9c0
-Simulation::Weather::Plots ClimateData::ComputeOneOffPlots(const OneOff& site, Simulation::Weather::Id plot) const {
+Simulation::Weather::Plots Context::ComputeOneOffPlots(const OneOff& site, Simulation::Weather::Id plot) const {
     Simulation::Weather::Plots found;
     const auto& grid = Simulation::RandomEvents::Detail::map_rules(events).map;
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, site.type);
@@ -582,7 +598,7 @@ Simulation::Weather::Plots ClimateData::ComputeOneOffPlots(const OneOff& site, S
 }
 
 // Linux XP2 RVA 0x296d840
-Simulation::Weather::Id ClimateData::ChooseStormStartPlot(Simulation::Weather::Id type, GameCore::Random& gameplay) const {
+Simulation::Weather::Id Context::ChooseStormStartPlot(Simulation::Weather::Id type, GameCore::Random& gameplay) const {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, type);
     if (!row) return -1;
     const auto count = row->hexes >= 19 ? 2 : Simulation::Weather::Id(row->hexes > 2);
@@ -592,7 +608,7 @@ Simulation::Weather::Id ClimateData::ChooseStormStartPlot(Simulation::Weather::I
 }
 
 // Linux XP2 RVA 0x296ed60
-Simulation::Weather::Id ClimateData::ChooseDroughtStartPlot(Simulation::Weather::Id type, GameCore::Random& gameplay) const {
+Simulation::Weather::Id Context::ChooseDroughtStartPlot(Simulation::Weather::Id type, GameCore::Random& gameplay) const {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, type);
     if (!row) return -1;
     return Simulation::Weather::choose_start(Simulation::RandomEvents::Detail::map_rules(events).map, [&](Simulation::Weather::Id p) {
@@ -601,7 +617,7 @@ Simulation::Weather::Id ClimateData::ChooseDroughtStartPlot(Simulation::Weather:
 }
 
 // Linux XP2 RVA 0x296f860
-Simulation::Weather::Id ClimateData::ChooseOneOffStartPlot(Simulation::Weather::Id type, GameCore::Random& gameplay) const {
+Simulation::Weather::Id Context::ChooseOneOffStartPlot(Simulation::Weather::Id type, GameCore::Random& gameplay) const {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, type);
     if (!row) return -1;
     if (row->global) return 0;
@@ -611,7 +627,7 @@ Simulation::Weather::Id ClimateData::ChooseOneOffStartPlot(Simulation::Weather::
 }
 
 // Linux XP2 RVA 0x2a44760
-Simulation::Weather::Id ClimateData::GetPlotLatitude(Simulation::Weather::Id plot) const {
+Simulation::Weather::Id Context::GetPlotLatitude(Simulation::Weather::Id plot) const {
     const auto& grid = Simulation::RandomEvents::Detail::map_rules(events).map;
     const auto point = grid.GetPlotXY(plot);
     const auto width = grid.GetPlotIndex(0, 1);
@@ -621,7 +637,7 @@ Simulation::Weather::Id ClimateData::GetPlotLatitude(Simulation::Weather::Id plo
 }
 
 // Linux XP2 RVA 0x296d9a0
-Simulation::Weather::Id ClimateData::GetStormDirection(Simulation::Weather::Id plot, GameCore::Random& gameplay) const {
+Simulation::Weather::Id Context::GetStormDirection(Simulation::Weather::Id plot, GameCore::Random& gameplay) const {
     const Simulation::Weather::Id latitude = GetPlotLatitude(plot);
     Simulation::World::EventChoices choices;
     for (const auto& wind : winds) {
@@ -632,7 +648,7 @@ Simulation::Weather::Id ClimateData::GetStormDirection(Simulation::Weather::Id p
 }
 
 // Linux XP2 RVA 0x29710f0
-Simulation::Weather::Id ClimateData::GetNextStormPlot(Simulation::Weather::Id type, Simulation::Weather::Id plot, Simulation::Weather::Id& movement, GameCore::Random& gameplay) const {
+Simulation::Weather::Id Context::GetNextStormPlot(Simulation::Weather::Id type, Simulation::Weather::Id plot, Simulation::Weather::Id& movement, GameCore::Random& gameplay) const {
     const auto& map = Simulation::RandomEvents::Detail::map_rules(events);
     const Simulation::Weather::Id latitude = GetPlotLatitude(plot);
     Simulation::World::EventChoices choices;
@@ -649,9 +665,6 @@ Simulation::Weather::Id ClimateData::GetNextStormPlot(Simulation::Weather::Id ty
     return next;
 }
 
-} // namespace GameCore::Game::Climate
-
-namespace Simulation::Weather {
 
 namespace {
 
@@ -675,13 +688,13 @@ const PlotYield::CityState* closest(const GameCore::Map::Improvement::Yields& ma
 
 }
 
-namespace GameCore::Game::Climate {
+namespace Simulation::Weather {
 
 // Linux XP2 RVA 0x2971a50
-Simulation::Weather::Id ClimateData::GetStormNearestPlayer(Simulation::Weather::Id plot) const {
+Simulation::Weather::Id Context::GetStormNearestPlayer(Simulation::Weather::Id plot) const {
     const auto& map = Simulation::RandomEvents::Detail::map_rules(events);
     const Simulation::Weather::Id owner = map.plots.at(plot).owner;
-    if (owner != -1 && (Simulation::Weather::contains(alive_majors, owner) || Simulation::Weather::contains(events.climate.ever_alive_majors, owner)))
+    if (owner != -1 && (Simulation::Weather::contains(alive_majors, owner) || Simulation::Weather::contains(events.climate.GetValues().ever_alive_majors, owner)))
         return owner;
     if (auto* city = Simulation::Weather::closest(map, alive_majors, plot)) return city->key.owner;
     Simulation::Weather::Id best = std::numeric_limits<Simulation::Weather::Id>::max(), chosen = -1;
@@ -698,7 +711,7 @@ Simulation::Weather::Id ClimateData::GetStormNearestPlayer(Simulation::Weather::
 }
 
 // Linux XP2 RVA 0x296daf0
-std::string ClimateData::GetStormName(Simulation::Weather::Id plot, GameCore::Random& gameplay) const {
+std::string Context::GetStormName(Simulation::Weather::Id plot, GameCore::Random& gameplay) const {
     const Simulation::Weather::Id player = GetStormNearestPlayer(plot);
     if (player == -1) return {};
     if (!effects.citizen_name) throw std::logic_error("missing citizen name manager");
@@ -706,7 +719,7 @@ std::string ClimateData::GetStormName(Simulation::Weather::Id plot, GameCore::Ra
 }
 
 // Linux XP2 RVA 0x296eea0
-std::string ClimateData::GetDroughtName(Simulation::Weather::Id plot) const {
+std::string Context::GetDroughtName(Simulation::Weather::Id plot) const {
     const auto* city = Simulation::Weather::closest(Simulation::RandomEvents::Detail::map_rules(events), events.alive_players, plot);
     const auto& names = city ? city_names : continent_names;
     const auto it = names.find(city ? city->center : plot);
@@ -714,13 +727,10 @@ std::string ClimateData::GetDroughtName(Simulation::Weather::Id plot) const {
 }
 
 // Linux XP2 RVA 0x296fae0
-std::string ClimateData::GetOneOffName(Simulation::Weather::Id plot) const {
+std::string Context::GetOneOffName(Simulation::Weather::Id plot) const {
     return GetDroughtName(plot);
 }
 
-} // namespace GameCore::Game::Climate
-
-namespace Simulation::Weather {
 
 namespace {
 
@@ -747,16 +757,16 @@ void damage_tile(Simulation::RandomEvents::Manager& events, const Definition& ro
 
 }
 
-namespace GameCore::Game::Climate {
+namespace Simulation::Weather {
 
 // Linux XP2 RVA 0x296db70
-void ClimateData::ApplyStormEffects(Storm& site, Simulation::Weather::Id scale, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage& total,
+void Context::ApplyStormEffects(Storm& site, Simulation::Weather::Id scale, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage& total,
                                 Simulation::Weather::Id& fertility, GameCore::Random& gameplay) {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, site.type);
     if (!row) return;
     const auto& map = Simulation::RandomEvents::Detail::map_rules(events);
     GameCore::Game::PlayerRandomDamageArray damage;
-    for (Simulation::Weather::Id plot : StormModel{*this}.GetStormPlots(site)) {
+    for (Simulation::Weather::Id plot : GetStormPlots(site)) {
         if (Simulation::Weather::contains(site.affected, plot)) continue;
         Simulation::Weather::damage_tile(events, *row, plot, Simulation::Weather::subtract(turn, site.start_turn), scale, damage, gameplay);
         const auto& tile = map.plots.at(plot);
@@ -780,7 +790,7 @@ void ClimateData::ApplyStormEffects(Storm& site, Simulation::Weather::Id scale, 
 }
 
 // Linux XP2 RVA 0x296f0e0
-void ClimateData::ApplyDroughtEffects(const Drought& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage& total,
+void Context::ApplyDroughtEffects(const Drought& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage& total,
                                   Simulation::Weather::Id& fertility, GameCore::Random& gameplay) {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, site.type);
     if (!row) return;
@@ -795,7 +805,7 @@ void ClimateData::ApplyDroughtEffects(const Drought& site, Simulation::Weather::
 }
 
 // Linux XP2 RVA 0x296faf0
-void ClimateData::ApplyOneOffEffects(const OneOff& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage& total,
+void Context::ApplyOneOffEffects(const OneOff& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage& total,
                                  Simulation::Weather::Id& fertility, GameCore::Random& gameplay) {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, site.type);
     if (!row || site.GetPlots().empty()) return;
@@ -833,7 +843,7 @@ void ClimateData::ApplyOneOffEffects(const OneOff& site, Simulation::Weather::Id
 }
 
 // Linux XP2 RVA 0x296e330
-void ClimateData::SendNotification(const Storm& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage damage, Simulation::Weather::Id fertility) const {
+void Context::SendNotification(const Storm& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage damage, Simulation::Weather::Id fertility) const {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, site.type);
     const Simulation::Weather::Id plot = site.GetTurnEndPlot();
     if (!row || plot < 0) return;
@@ -843,25 +853,25 @@ void ClimateData::SendNotification(const Storm& site, Simulation::Weather::Id tu
     const Simulation::Weather::Notice notice{hash, site.type, plot, damage, fertility, site.name, site.direction,
                         Simulation::Weather::subtract(row->duration, Simulation::Weather::add(elapsed, 1))};
     for (Simulation::Weather::Id player : alive_majors) {
-        if (StormModel{*this}.IsStormRevealed(site, player) && effects.notify)
+        if (IsStormRevealed(site, player) && effects.notify)
             effects.notify(player, notice);
     }
 }
 
 // Linux XP2 RVA 0x296f3c0
-void ClimateData::SendNotification(const Drought& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage damage, Simulation::Weather::Id fertility) const {
+void Context::SendNotification(const Drought& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage damage, Simulation::Weather::Id fertility) const {
     const Simulation::Weather::Id plot = site.GetTurnEndPlot();
     if (plot < 0 || !Simulation::RandomEvents::Detail::find_event(events, site.type)) return;
     const Simulation::Weather::Notice notice{0xaaebfd2a, site.type, plot, damage, fertility, site.name, -1,
                         Simulation::Weather::subtract(site.GetEndTurn(), turn)};
     for (Simulation::Weather::Id player : alive_majors) {
-        if (DroughtModel{*this}.IsDroughtRevealed(site, player) && effects.notify)
+        if (IsDroughtRevealed(site, player) && effects.notify)
             effects.notify(player, notice);
     }
 }
 
 // Linux XP2 RVA 0x2970410
-void ClimateData::SendNotification(const OneOff& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage damage, Simulation::Weather::Id fertility) {
+void Context::SendNotification(const OneOff& site, Simulation::Weather::Id turn, Simulation::RandomEvents::Damage damage, Simulation::Weather::Id fertility) {
     if (site.plots.empty() || site.plots.front() < 0 || !Simulation::RandomEvents::Detail::find_event(events, site.type)) return;
     const auto& grid = Simulation::RandomEvents::Detail::map_rules(events).map;
     const Simulation::Weather::Id plot = site.plots.front();
@@ -882,7 +892,7 @@ void ClimateData::SendNotification(const OneOff& site, Simulation::Weather::Id t
 }
 
 // Linux XP2 RVA 0x29724d0
-void ClimateData::SendNotifications(Simulation::Weather::Id) {
+void Context::SendNotifications(Simulation::Weather::Id) {
     for (const auto& entry : pending) {
         if (!Simulation::Weather::in_range(notices, entry.rule)) continue;
         const auto& rule = notices[entry.rule];
@@ -900,13 +910,10 @@ void ClimateData::SendNotifications(Simulation::Weather::Id) {
     pending.clear();
 }
 
-} // namespace GameCore::Game::Climate
-
-namespace Simulation::Weather {
 
 namespace {
 
-void report(const GameCore::Game::Climate::ClimateData& manager, Hash hash, Id id, Id type, Id plot, std::span<const Id> path = {}) {
+void report(const Simulation::Weather::Context& manager, Hash hash, Id id, Id type, Id plot, std::span<const Id> path = {}) {
     if (manager.effects.report) manager.effects.report(hash, id, type, plot, path);
 }
 
@@ -921,10 +928,10 @@ void update_history(GameCore::Game::HistoricalEvent& record, Id plot, Id directi
 
 }
 
-namespace GameCore::Game::Climate {
+namespace Simulation::Weather {
 
 // Linux XP2 RVA 0x296c600
-void ClimateData::TriggerEvent(const Simulation::World::PossibleEvent& event, GameCore::Game::HistoricalEvent& record, GameCore::Random& gameplay) {
+void Context::TriggerEvent(const Simulation::World::PossibleEvent& event, GameCore::Game::HistoricalEvent& record, GameCore::Random& gameplay) {
     const auto* row = Simulation::RandomEvents::Detail::find_event(events, event.type);
     if (!row) return;
     if (row->effect_operator == Simulation::Climate::sea_level) {
@@ -1019,10 +1026,10 @@ void ClimateData::TriggerEvent(const Simulation::World::PossibleEvent& event, Ga
 }
 
 // Linux XP2 RVA 0x2971c10
-void ClimateData::CheckForEndingDroughts(Simulation::Weather::Id turn) {
+void Context::CheckForEndingDroughts(Simulation::Weather::Id turn) {
     const auto ids = active_droughts;
     for (Simulation::Weather::Id id : ids) {
-        const auto* current = events.climate.EditDroughtByID(id);
+        const auto* current = events.climate.m_kValues.EditDroughtByID(id);
         if (!current) continue;
         const auto& site = *current;
         if (site.GetEndTurn() > turn) continue;
@@ -1030,7 +1037,7 @@ void ClimateData::CheckForEndingDroughts(Simulation::Weather::Id turn) {
         if (plot < 0 || !Simulation::RandomEvents::Detail::find_event(events, site.type)) continue;
         const Simulation::Weather::Notice notice{0x14d54449, site.type, plot, {}, 0, site.name};
         for (Simulation::Weather::Id player : alive_majors) {
-            if (DroughtModel{*this}.IsDroughtRevealed(site, player) && effects.notify)
+            if (IsDroughtRevealed(site, player) && effects.notify)
                 effects.notify(player, notice);
         }
         SetDroughtInactive(id);
@@ -1039,10 +1046,10 @@ void ClimateData::CheckForEndingDroughts(Simulation::Weather::Id turn) {
 }
 
 // Linux XP2 RVA 0x2970a50
-void ClimateData::MoveActiveStorms(Simulation::Weather::Id turn, GameCore::Random& gameplay) {
-    const auto ids = events.climate.EditValues().active_storms;
+void Context::MoveActiveStorms(Simulation::Weather::Id turn, GameCore::Random& gameplay) {
+    const auto ids = events.climate.m_kValues.EditValues().active_storms;
     for (const auto& id : ids) {
-        auto* current = events.climate.EditStormByID(id);
+        auto* current = events.climate.m_kValues.EditStormByID(id);
         if (!current) continue;
         auto& site = *current;
         const auto* row = Simulation::RandomEvents::Detail::find_event(events, site.type);
@@ -1076,10 +1083,10 @@ void ClimateData::MoveActiveStorms(Simulation::Weather::Id turn, GameCore::Rando
 }
 
 // Linux XP2 RVA 0x2972300
-void ClimateData::DoActiveOneOffs(Simulation::Weather::Id turn, GameCore::Random& gameplay) {
+void Context::DoActiveOneOffs(Simulation::Weather::Id turn, GameCore::Random& gameplay) {
     const auto ids = active_one_offs;
     for (Simulation::Weather::Id id : ids) {
-        const auto* current = events.climate.EditOneOffByID(id);
+        const auto* current = events.climate.m_kValues.EditOneOffByID(id);
         if (!current) continue;
         const auto site = *current;
         const auto* row = Simulation::RandomEvents::Detail::find_event(events, site.GetType());
@@ -1096,40 +1103,110 @@ void ClimateData::DoActiveOneOffs(Simulation::Weather::Id turn, GameCore::Random
 }
 
 // Linux XP2 RVA 0x29722a0
-void ClimateData::ContinueEvents(Simulation::Weather::Id turn, GameCore::Random& gameplay) {
-    if (DroughtModel{*this}.HaveActiveDrought()) CheckForEndingDroughts(turn);
-    if (StormModel{*this}.HaveActiveStorm()) MoveActiveStorms(turn, gameplay);
+void Context::ContinueEvents(Simulation::Weather::Id turn, GameCore::Random& gameplay) {
+    if (HaveActiveDrought()) CheckForEndingDroughts(turn);
+    if (HaveActiveStorm()) MoveActiveStorms(turn, gameplay);
     DoActiveOneOffs(turn, gameplay);
 }
 
-} // namespace GameCore::Game::Climate
+} // namespace Simulation::Weather
 
-namespace Simulation::Climate {
+namespace GameCore::Game::Climate {
 
 // Linux XP2 RVA 0x2cb74f0
-const GameCore::Game::Climate::OneOff* OneOffModel::GetOneOffByID(Int id) const {
-    return values.GetOneOffByID(id);
+const GameCore::Game::Climate::OneOff* OneOffModel::GetOneOffByID(int id) const {
+    return ClimateData::GetOneOffByID(id);
 }
 
 // Linux XP2 RVA 0x2cb7520
-Int OneOffModel::GetOneOffPlots(const GameCore::Game::Climate::OneOff& site, std::vector<Int>& out) const {
-    return values.GetOneOffPlots(site, out);
+int OneOffModel::GetOneOffPlots(const GameCore::Game::Climate::OneOff& site, std::vector<int>& out) const {
+    return Weather().GetOneOffPlots(site, out);
 }
 
 }
 
 namespace GameCore::Game::Climate {
 
+// Linux XP2 RVA 0x2974330
+const Storm* StormModel::GetStormByID(GameCore::StormID id) const {
+    return ClimateData::GetStormByID(id);
+}
+
+// Linux XP2 RVA 0x2974f10
+bool StormModel::HaveActiveStorm() const {
+    return ClimateData::HaveActiveStorm();
+}
+
+// Linux XP2 RVA 0x213d1e0
+const Storm* StormModel::GetActiveStormAtPlot(Simulation::Climate::Int plot) const {
+    return Weather().GetActiveStormAtPlot(plot);
+}
+
+// Linux XP2 RVA 0x2a135e0
+GameCore::StormID StormModel::GetFirstActiveStorm() const {
+    return ClimateData::GetFirstActiveStorm();
+}
+
+// Linux XP2 RVA 0x2a13600
+Simulation::Climate::Int StormModel::GetStormPlots(GameCore::StormID id, std::vector<Simulation::Climate::Int>& out) const {
+    return Weather().GetStormPlots(id, out);
+}
+
+// Linux XP2 RVA 0x29749f0
+std::vector<Simulation::Climate::Int> StormModel::GetStormPlots(const Storm& site) const {
+    return Weather().GetStormPlots(site);
+}
+
+// Linux XP2 RVA 0x2974950
+Simulation::Climate::Int StormModel::GetPreviousStormDistanceFromPlot(Simulation::Climate::Int plot) const {
+    return Weather().GetPreviousStormDistanceFromPlot(plot);
+}
+
+// Linux XP2 RVA 0x2974b60
+bool StormModel::IsStormRevealed(const Storm& site, Simulation::Climate::Int player) const {
+    return Weather().IsStormRevealed(site, player);
+}
+
+// Linux XP2 RVA 0x2974c40
+bool StormModel::HasHexSufferedStorm(Simulation::Climate::Int plot) const {
+    return Weather().HasHexSufferedStorm(plot);
+}
+
+// Linux XP2 RVA 0x2974360
+const Drought* DroughtModel::GetDroughtByID(Simulation::Climate::Int id) const {
+    return ClimateData::GetDroughtByID(id);
+}
+
+// Linux XP2 RVA 0x2974f00
+bool DroughtModel::HaveActiveDrought() const {
+    return ClimateData::HaveActiveDrought();
+}
+
+// Linux XP2 RVA 0x21d5d40
+Simulation::Climate::Int DroughtModel::GetActiveDroughtTypeAtPlot(Simulation::Climate::Int plot) const {
+    return Weather().GetActiveDroughtTypeAtPlot(plot);
+}
+
+// Linux XP2 RVA 0x2974c20
+Simulation::Climate::Int DroughtModel::GetPreviousDroughtDistanceFromPlot(Simulation::Climate::Int plot) const {
+    return Weather().GetPreviousDroughtDistanceFromPlot(plot);
+}
+
+// Linux XP2 RVA 0x2974c10
+bool DroughtModel::IsDroughtRevealed(const Drought& site, Simulation::Climate::Int player) const {
+    return Weather().IsDroughtRevealed(site, player);
+}
+
 // Linux XP2 RVA 0x213d1c0
-StormModel Manager::GetStormModel() const {
+const StormModel& Manager::GetStormModel() const {
     if (!weather) throw std::logic_error("storm queries require weather state");
-    return {*weather};
+    return m_kValues;
 }
 
 // Linux XP2 RVA 0x21d5d20
-DroughtModel Manager::GetDroughtModel() const {
+const DroughtModel& Manager::GetDroughtModel() const {
     if (!weather) throw std::logic_error("drought queries require weather state");
-    return {*weather};
+    return m_kValues;
 }
 
 // Linux XP2 RVA 0x21d5d50
@@ -1154,17 +1231,17 @@ bool any_revealed(const Effects& effects, Id player, const Plots& plots) {
 
 }
 
-namespace GameCore::Game::Climate {
+namespace Simulation::Weather {
 
 // Linux XP2 RVA 0x2969be0
-bool ClimateData::IsStormRevealed(Simulation::Weather::Id id, Simulation::Weather::Id player) const {
+bool Context::IsStormRevealed(Simulation::Weather::Id id, Simulation::Weather::Id player) const {
     Simulation::Weather::Plots plots;
     GetStormPlots(id, plots);
     return Simulation::Weather::any_revealed(effects, player, plots);
 }
 
 // Linux XP2 RVA 0x296a5f0
-bool ClimateData::IsDroughtRevealed(Simulation::Weather::Id id, Simulation::Weather::Id player) const {
+bool Context::IsDroughtRevealed(Simulation::Weather::Id id, Simulation::Weather::Id player) const {
     if (!IsDroughtActive(id)) return false;
     Simulation::Weather::Plots plots;
     GetDroughtPlots(id, plots);
@@ -1172,17 +1249,21 @@ bool ClimateData::IsDroughtRevealed(Simulation::Weather::Id id, Simulation::Weat
 }
 
 // Linux XP2 RVA 0x296a8a0
-bool ClimateData::IsOneOffRevealed(Simulation::Weather::Id id, Simulation::Weather::Id player) const {
+bool Context::IsOneOffRevealed(Simulation::Weather::Id id, Simulation::Weather::Id player) const {
     const auto* site = GetOneOffByID(id);
     return site && IsOneOffRevealed(*site, player);
 }
 
 // Linux XP2 RVA 0x296a8f0
-bool ClimateData::IsOneOffRevealed(const OneOff& site, Simulation::Weather::Id player) const {
+bool Context::IsOneOffRevealed(const OneOff& site, Simulation::Weather::Id player) const {
     Simulation::Weather::Plots plots;
     GetOneOffPlots(site, plots);
     return Simulation::Weather::any_revealed(effects, player, plots);
 }
+
+} // namespace Simulation::Weather
+
+namespace GameCore::Game::Climate {
 
 // XP2 pending 0x2730720
 GameCore::Game::Climate::Drought & Drought::Assign(const GameCore::Game::Climate::Drought & rhs) {
@@ -1325,89 +1406,49 @@ AutoVariableString Drought::toString() const {
     ::xp2::unimplemented(0x2975140);
 }
 
-// XP2 pending 0x2730d10
-void DroughtModel::Construct() {
-    /* XP2 assembly
-    0x2730d10: mov    rax,QWORD PTR [rsi]
-    0x2730d13: mov    QWORD PTR [rdi],rax
-    0x2730d16: ret
-    */
-    ::xp2::unimplemented(0x2730d10);
-}
-
-// XP2 pending 0x2730da0
-void DroughtModel::Destruct() {
-    /* XP2 assembly
-    0x2730da0: ret
-    */
-    ::xp2::unimplemented(0x2730da0);
-}
-
 // Linux XP2 RVA 0x2c87d80
 Simulation::Climate::Int DroughtModel::GetNumDroughts(Simulation::Climate::Int type, Simulation::Climate::Int severity) const {
-    return values.GetNumDroughts(type, severity);
+    return ClimateData::GetNumDroughts(type, severity);
 }
 
 // Linux XP2 RVA 0x2c87da0
 Simulation::Climate::Int DroughtModel::GetNumDroughts() const {
-    return values.GetNumDroughts();
+    return ClimateData::GetNumDroughts();
 }
 
 // Linux XP2 RVA 0x2c87db0
 Simulation::Climate::Int DroughtModel::GetNumActiveDroughts(Simulation::Climate::Int type, Simulation::Climate::Int severity) const {
-    return values.GetNumActiveDroughts(type, severity);
+    return ClimateData::GetNumActiveDroughts(type, severity);
 }
 
 // Linux XP2 RVA 0x2c87dc0
 Simulation::Climate::Int DroughtModel::GetNumActiveDroughts() const {
-    return values.GetNumActiveDroughts();
+    return ClimateData::GetNumActiveDroughts();
 }
 
-// XP2 pending 0x2c87dd0
-unsigned int DroughtModel::GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
-    /* XP2 assembly
-    0x2c87dd0: push   r15
-    0x2c87dd2: push   r14
-    0x2c87dd4: push   rbx
-    0x2c87dd5: sub    rsp,0x10
-    0x2c87dd9: mov    r14,rdx
-    0x2c87ddc: mov    rbx,rdi
-    0x2c87ddf: mov    rax,QWORD PTR [rbx]
-    0x2c87de2: add    rbx,QWORD PTR [rax-0x18]
-    0x2c87de6: lea    r15,[rsp+0x8]
-    0x2c87deb: mov    rdi,r15
-    0x2c87dee: call   1f74e00 <GameCore::DroughtID::DroughtID(GameCore::DroughtID const&)@plt>
-    0x2c87df3: mov    rdi,rbx
-    0x2c87df6: mov    rsi,r15
-    0x2c87df9: mov    rdx,r14
-    0x2c87dfc: call   1f4b740 <GameCore::Game::Climate::ClimateData::GetDroughtPlots(GameCore::DroughtID, eastl::vector<int, eastl::allocator>&) const@plt>
-    0x2c87e01: add    rsp,0x10
-    0x2c87e05: pop    rbx
-    0x2c87e06: pop    r14
-    0x2c87e08: pop    r15
-    0x2c87e0a: ret
-    */
-    ::xp2::unimplemented(0x2c87dd0);
+// Linux XP2 RVA 0x2c87dd0
+unsigned int DroughtModel::GetDroughtPlots(const GameCore::DroughtID id, PlotIndexVector& plots) const {
+    return ClimateData::GetDroughtPlots(id, plots);
 }
 
 // Linux XP2 RVA 0x2cb7490
 const Drought* DroughtModel::GetActiveDroughtByIndex(Simulation::Climate::Int index) const {
-    return values.GetActiveDroughtByIndex(index);
+    return ClimateData::GetActiveDroughtByIndex(index);
 }
 
 // Linux XP2 RVA 0x2cb74a0
 Simulation::Climate::Int DroughtModel::GetDroughtPlots(const Drought& site, std::vector<Simulation::Climate::Int>& out) const {
-    return values.GetDroughtPlots(site, out);
+    return Weather().GetDroughtPlots(site, out);
 }
 
 // Linux XP2 RVA 0x2cb74b0
 const Drought* DroughtModel::GetActiveDroughtAtPlot(Simulation::Climate::Int plot) const {
-    return values.GetActiveDroughtAtPlot(plot);
+    return Weather().GetActiveDroughtAtPlot(plot);
 }
 
 // Linux XP2 RVA 0x2cb74c0
 Simulation::Climate::Int DroughtModel::GetActiveDroughtIDAtPlot(Simulation::Climate::Int plot) const {
-    return values.GetActiveDroughtIDAtPlot(plot);
+    return Weather().GetActiveDroughtIDAtPlot(plot);
 }
 
 // XP2 pending 0x2730a40
@@ -1692,106 +1733,54 @@ AutoVariableString Storm::toString() const {
     ::xp2::unimplemented(0x29750b0);
 }
 
-// XP2 pending 0x2730d00
-void StormModel::Construct() {
-    /* XP2 assembly
-    0x2730d00: mov    rax,QWORD PTR [rsi]
-    0x2730d03: mov    QWORD PTR [rdi],rax
-    0x2730d06: ret
-    */
-    ::xp2::unimplemented(0x2730d00);
-}
-
-// XP2 pending 0x2730db0
-void StormModel::Destruct() {
-    /* XP2 assembly
-    0x2730db0: ret
-    */
-    ::xp2::unimplemented(0x2730db0);
-}
-
-// XP2 pending 0x2c87c70
+// Linux XP2 RVA 0x2c87c70
 int StormModel::GetNumStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
-    /* XP2 assembly
-    0x2c87c70: mov    rax,QWORD PTR [rdi]
-    0x2c87c73: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87c77: jmp    1ef0740 <GameCore::Game::Climate::ClimateData::GetNumStorms(GameCore::RandomEventTypes, GameCore::RandomEventSeverityTypes) const@plt>
-    */
-    ::xp2::unimplemented(0x2c87c70);
+    return ClimateData::GetNumStorms(int(eEvent), int(eSeverity));
 }
 
 // Linux XP2 RVA 0x2c87c90
 Simulation::Climate::Int StormModel::GetNumStorms() const {
-    return values.GetNumStorms();
+    return ClimateData::GetNumStorms();
 }
 
-// XP2 pending 0x2c87ca0
+// Linux XP2 RVA 0x2c87ca0
 int StormModel::GetNumActiveStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
-    /* XP2 assembly
-    0x2c87ca0: mov    rax,QWORD PTR [rdi]
-    0x2c87ca3: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87ca7: jmp    1e1b400 <GameCore::Game::Climate::ClimateData::GetNumActiveStorms(GameCore::RandomEventTypes, GameCore::RandomEventSeverityTypes) const@plt>
-    */
-    ::xp2::unimplemented(0x2c87ca0);
+    return ClimateData::GetNumActiveStorms(int(eEvent), int(eSeverity));
 }
 
 // Linux XP2 RVA 0x2c87cb0
 Simulation::Climate::Int StormModel::GetNumActiveStorms() const {
-    return values.GetNumActiveStorms();
+    return ClimateData::GetNumActiveStorms();
 }
 
 // Linux XP2 RVA 0x2c87cc0
 Simulation::Climate::Int StormModel::GetActiveStormTypeAtPlot(Simulation::Climate::Int plot) const {
-    return values.GetActiveStormTypeAtPlot(plot);
+    return Weather().GetActiveStormTypeAtPlot(plot);
 }
 
 // Linux XP2 RVA 0x2c87cd0
 Simulation::Climate::Int StormModel::GetActiveStormIDAtPlot(Simulation::Climate::Int plot) const {
-    return values.GetActiveStormIDAtPlot(plot);
+    return Weather().GetActiveStormIDAtPlot(plot);
 }
 
-// XP2 pending 0x2c87cf0
+// Linux XP2 RVA 0x2c87cf0
 GameCore::StormID StormModel::GetNextActiveStorm(const GameCore::StormID kID) const {
-    /* XP2 assembly
-    0x2c87cf0: push   r15
-    0x2c87cf2: push   r14
-    0x2c87cf4: push   rbx
-    0x2c87cf5: sub    rsp,0x10
-    0x2c87cf9: mov    rbx,rsi
-    0x2c87cfc: mov    r14,rdi
-    0x2c87cff: mov    rax,QWORD PTR [rbx]
-    0x2c87d02: add    rbx,QWORD PTR [rax-0x18]
-    0x2c87d06: lea    r15,[rsp+0x8]
-    0x2c87d0b: mov    rdi,r15
-    0x2c87d0e: mov    rsi,rdx
-    0x2c87d11: call   1f48000 <GameCore::StormID::StormID(GameCore::StormID const&)@plt>
-    0x2c87d16: mov    rdi,r14
-    0x2c87d19: mov    rsi,rbx
-    0x2c87d1c: mov    rdx,r15
-    0x2c87d1f: call   1f8a920 <GameCore::Game::Climate::ClimateData::GetNextActiveStorm(GameCore::StormID) const@plt>
-    0x2c87d24: mov    rax,r14
-    0x2c87d27: add    rsp,0x10
-    0x2c87d2b: pop    rbx
-    0x2c87d2c: pop    r14
-    0x2c87d2e: pop    r15
-    0x2c87d30: ret
-    */
-    ::xp2::unimplemented(0x2c87cf0);
+    return ClimateData::GetNextActiveStorm(kID);
 }
 
 // Linux XP2 RVA 0x2c87d40
 bool StormModel::IsStormRevealed(Simulation::Climate::Int id, Simulation::Climate::Int player) const {
-    return values.IsStormRevealed(id, player);
+    return Weather().IsStormRevealed(id, player);
 }
 
 // Linux XP2 RVA 0x2cb7480
 const Storm* StormModel::GetActiveStormByIndex(Simulation::Climate::Int index) const {
-    return values.GetActiveStormByIndex(index);
+    return ClimateData::GetActiveStormByIndex(index);
 }
 
 // Linux XP2 RVA 0x2cb74e0
 const Storm* StormModel::GetStormByIndex(Simulation::Climate::Int index) const {
-    return values.GetStormByIndex(index);
+    return ClimateData::GetStormByIndex(index);
 }
 
 } // namespace GameCore::Game::Climate

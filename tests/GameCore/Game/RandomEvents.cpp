@@ -48,8 +48,8 @@ struct Fixture {
     }
 
     void warm() {
-        atmosphere.co2_per_degree = 4000;
-        atmosphere.ever_alive_majors = {1};
+        atmosphere.EditValues().co2_per_degree = 4000;
+        atmosphere.EditValues().ever_alive_majors = {1};
         resources.definitions[1] = {1, 1000};
         resources.ConsumeResource(1, 1, 3, 0, true);
         check(atmosphere.GetTemperatureChange() == 0.75f, "fixture temperature");
@@ -269,9 +269,9 @@ void sea_level() {
         {.type=6, .effect_operator=Climate::sea_level, .climate_points=4, .frequencies={{1, 1}}}
     };
     auto& climate = f.atmosphere;
-    climate.realism = 1;
-    climate.realism_points[1] = 6;
-    climate.last_sea_level_points = 2;
+    climate.EditValues().realism = 1;
+    climate.EditValues().realism_points[1] = 6;
+    climate.EditValues().last_sea_level_points = 2;
     climate.events = {{5, 99, 6, 0, 2, 11, true}};
     auto& choices = f.state.choices;
     m.CompilePossibleEvents(f.state, 1, 9, f.rng);
@@ -280,11 +280,11 @@ void sea_level() {
           "first qualifying threshold takes priority while retaining counters");
     bool signal = false;
     climate.effects.sea_level_signal = [&](Id type) {
-        check(type == 5 && climate.halt_flood_fertility && m.history.empty(), "signal before history");
+        check(type == 5 && climate.EditValues().halt_flood_fertility && m.history.empty(), "signal before history");
         signal = true;
     };
     m.ApplyEvent(f.state, choices.ChooseEvent(f.rng), 9, f.rng);
-    check(signal && f.rng.calls == 1 && f.rng.seed == 0x3039 && climate.last_sea_level_points == 6 &&
+    check(signal && f.rng.calls == 1 && f.rng.seed == 0x3039 && climate.EditValues().last_sea_level_points == 6 &&
           m.history.size() == 1 && m.history[0].type == 5 && m.history[0].end_turn == 9,
           "forced selection still draws once, sea trigger writes climate and history");
     m.CompilePossibleEvents(f.state, 1, 10, f.rng);
@@ -497,9 +497,9 @@ void affected_cities() {
     check(affected() == Cities{{5, 9}, {1, 9}, {5, 10}, {5, UINT32_MAX}},
           "affected city list reads current ownership");
     event.type = 1;
-    GameCore::Game::Climate::ClimateData weather{events};
+    Simulation::Weather::Context weather{events};
     f.atmosphere.Initialize(&weather);
-    const auto model = f.atmosphere.GetStormModel();
+    const auto& model = f.atmosphere.GetStormModel();
     std::vector<Id> plots{33};
     check(model.GetFirstActiveStorm() == GameCore::StormID{} && !model.GetStormPlots(-1, plots) &&
           plots.empty() && affected().empty(), "empty storm list clears the output");
@@ -583,7 +583,7 @@ void flooding() {
     m.prevention_districts.clear();
     m.effects.notify = {};
     m.effects.prevention_signal = {};
-    f.atmosphere.halt_flood_fertility = true;
+    f.atmosphere.EditValues().halt_flood_fertility = true;
     trace.clear();
     m.ApplyEvent(f.state, {9, -1, 4}, 4, f.rng);
     check(trace == std::vector<Id>{1} && m.history.back().fertility_added == 0 &&

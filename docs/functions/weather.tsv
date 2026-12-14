@@ -21,78 +21,78 @@ rva	implementation	test	status	limits
 0x29691f0	GameCore::Game::Climate::ClimateData::HaveActiveStorm	tests/GameCore/Game/Climate/ClimateData.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
 0x2969210	GameCore::Game::Climate::ClimateData::GetFirstActiveStorm	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x2969260	GameCore::Game::Climate::ClimateData::GetNextActiveStorm	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries, tests/GameCore/Game/Climate/ClimateData.cpp storm_iteration	implemented	First match compares owner, type and object ID.
-0x29692e0	GameCore::Game::Climate::ClimateData::GetActiveStormTypeAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Shared map and event definitions.
+0x29692e0	Simulation::Weather::Context::GetActiveStormTypeAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Shared map and event definitions.
 0x2969400	GameCore::Game::Climate::ClimateData::GetStormByID	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries, tests/GameCore/Game/Climate/ClimateData.cpp storm_iteration	implemented	Unsigned object index only.
-0x2969450	GameCore::Game::Climate::ClimateData::GetStormPlots	tests/GameCore/Game/Climate/ClimateData.cpp footprints	implemented	-
-0x2969640	GameCore::Game::Climate::ClimateData::GetActiveStormAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Shared map and event definitions.
-0x2969760	GameCore::Game::Climate::ClimateData::GetActiveStormIDAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Shared map and event definitions.
+0x2969450	Simulation::Weather::Context::GetStormPlots	tests/GameCore/Game/Climate/ClimateData.cpp footprints	implemented	-
+0x2969640	Simulation::Weather::Context::GetActiveStormAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Shared map and event definitions.
+0x2969760	Simulation::Weather::Context::GetActiveStormIDAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Shared map and event definitions.
 0x2969880	GameCore::Game::Climate::ClimateData::GetNumStorms(type, severity)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x29698e0	GameCore::Game::Climate::ClimateData::GetNumStorms()	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x29698f0	GameCore::Game::Climate::ClimateData::GetNumActiveStorms(type, severity)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x29699a0	GameCore::Game::Climate::ClimateData::GetNumActiveStorms()	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x29699b0	GameCore::Game::Climate::ClimateData::GetStormByIndex	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x29699f0	GameCore::Game::Climate::ClimateData::GetActiveStormByIndex	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x2969a50	GameCore::Game::Climate::ClimateData::GetPreviousStormDistanceFromPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x2969ad0	GameCore::Game::Climate::ClimateData::GetStormPlots(id)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Shared map and event definitions.
-0x2969b20	GameCore::Game::Climate::ClimateData::IsStormRevealed	tests/GameCore/Game/Climate/ClimateData.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
-0x2969cb0	GameCore::Game::Climate::ClimateData::HasHexSufferedStorm	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x2969a50	Simulation::Weather::Context::GetPreviousStormDistanceFromPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x2969ad0	Simulation::Weather::Context::GetStormPlots(id)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Shared map and event definitions.
+0x2969b20	Simulation::Weather::Context::IsStormRevealed	tests/GameCore/Game/Climate/ClimateData.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
+0x2969cb0	Simulation::Weather::Context::HasHexSufferedStorm	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
 0x2969d50	GameCore::Game::Climate::ClimateData::HaveActiveDrought	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
 0x2969d70	GameCore::Game::Climate::ClimateData::GetFirstActiveDrought	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x2969dc0	GameCore::Game::Climate::ClimateData::GetNextActiveDrought	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x2969e40	GameCore::Game::Climate::ClimateData::GetActiveDroughtTypeAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Live weather records. Plot yields query a projection of the same sites.
+0x2969e40	Simulation::Weather::Context::GetActiveDroughtTypeAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Live weather records. Plot yields query a projection of the same sites.
 0x2969f70	GameCore::Game::Climate::ClimateData::GetDroughtByID	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x2969fc0	GameCore::Game::Climate::ClimateData::GetDroughtPlots(site)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x2969ff0	GameCore::Game::Climate::ClimateData::GetActiveDroughtAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x296a120	GameCore::Game::Climate::ClimateData::GetActiveDroughtIDAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
+0x2969ff0	Simulation::Weather::Context::GetActiveDroughtAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
+0x296a120	Simulation::Weather::Context::GetActiveDroughtIDAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a250	GameCore::Game::Climate::ClimateData::GetNumDroughts(type, severity)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a2b0	GameCore::Game::Climate::ClimateData::GetNumDroughts()	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a2c0	GameCore::Game::Climate::ClimateData::GetNumActiveDroughts(type, severity)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a370	GameCore::Game::Climate::ClimateData::GetNumActiveDroughts()	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a380	GameCore::Game::Climate::ClimateData::GetDroughtByIndex	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a3c0	GameCore::Game::Climate::ClimateData::GetActiveDroughtByIndex	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x296a420	GameCore::Game::Climate::ClimateData::GetPreviousDroughtDistanceFromPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296a420	Simulation::Weather::Context::GetPreviousDroughtDistanceFromPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
 0x296a4a0	GameCore::Game::Climate::ClimateData::GetDroughtPlots(id)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a4f0	GameCore::Game::Climate::ClimateData::IsDroughtActive	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x296a530	GameCore::Game::Climate::ClimateData::IsDroughtRevealed	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296a530	Simulation::Weather::Context::IsDroughtRevealed	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
 0x296a780	GameCore::Game::Climate::ClimateData::GetOneOffByIndex	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a7c0	GameCore::Game::Climate::ClimateData::GetOneOffByID	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x296a810	GameCore::Game::Climate::ClimateData::GetOneOffPlots(id)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x296a860	GameCore::Game::Climate::ClimateData::GetOneOffPlots(site)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x296aad0	GameCore::Game::Climate::ClimateData::SetStormInactive	tests/GameCore/Game/Climate/ClimateData.cpp storms, tests/GameCore/Game/Climate/ClimateData.cpp storm_iteration	implemented	Erase the first matching active ID even if the history index is out of range.
-0x296acb0	GameCore::Game::Climate::ClimateData::SetDroughtInactive	tests/GameCore/Game/Climate/ClimateData.cpp droughts, tests/GameCore/Game/Climate/ClimateData.cpp storm_iteration	implemented	Erase the first matching active ID even if the history index is out of range.
-0x296add0	GameCore::Game::Climate::ClimateData::SetOneOffInactive	tests/GameCore/Game/Climate/ClimateData.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
-0x296c600	GameCore::Game::Climate::ClimateData::TriggerEvent, GameCore::Game::Climate::Manager::TriggerEvent	tests/GameCore/Game/Climate/ClimateData.cpp continuation, tests/GameCore/Game/Climate/Manager.cpp sea_level	implemented	Initialized managers, roster, definitions and supplied effects.
-0x296d790	GameCore::Game::Climate::ClimateData::IsTerrainValid	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x296d840	GameCore::Game::Climate::ClimateData::ChooseStormStartPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x296d9a0	GameCore::Game::Climate::ClimateData::GetStormDirection	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
-0x296daf0	GameCore::Game::Climate::ClimateData::GetStormName	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
-0x296db70	GameCore::Game::Climate::ClimateData::ApplyStormEffects	tests/GameCore/Game/Climate/ClimateData.cpp storm_effects	implemented	Individual damage callee and subscribers supplied.
-0x296e330	GameCore::Game::Climate::ClimateData::SendNotification(Storm)	tests/GameCore/Game/Climate/ClimateData.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
-0x296ece0	GameCore::Game::Climate::ClimateData::IsValidDroughtTile	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x296ed60	GameCore::Game::Climate::ClimateData::ChooseDroughtStartPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x296eea0	GameCore::Game::Climate::ClimateData::GetDroughtName	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
-0x296f010	GameCore::Game::Climate::ClimateData::ComputeDroughtPlots	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
-0x296f0e0	GameCore::Game::Climate::ClimateData::ApplyDroughtEffects	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
-0x296f3c0	GameCore::Game::Climate::ClimateData::SendNotification(Drought)	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
-0x296f7c0	GameCore::Game::Climate::ClimateData::IsValidOneOffTile	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x296f860	GameCore::Game::Climate::ClimateData::ChooseOneOffStartPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x296f9c0	GameCore::Game::Climate::ClimateData::ComputeOneOffPlots	tests/GameCore/Game/Climate/ClimateData.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
-0x296fae0	GameCore::Game::Climate::ClimateData::GetOneOffName	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
-0x296faf0	GameCore::Game::Climate::ClimateData::ApplyOneOffEffects	tests/GameCore/Game/Climate/ClimateData.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
-0x2970410	GameCore::Game::Climate::ClimateData::SendNotification(OneOff)	tests/GameCore/Game/Climate/ClimateData.cpp notifications	implemented	Supplied notification definitions, visibility and delivery. Excludes localization.
-0x2970a50	GameCore::Game::Climate::ClimateData::MoveActiveStorms	tests/GameCore/Game/Climate/ClimateData.cpp storms, tests/GameCore/Game/Climate/ClimateData.cpp storm_iteration	implemented	Supplied name selection, damage, visibility and subscribers. Typed ID snapshot preserves order across expiry. Computed two-storm RNG and fertility check.
-0x29710f0	GameCore::Game::Climate::ClimateData::GetNextStormPlot	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
-0x29712d0	GameCore::Game::Climate::ClimateData::IsTerrainValid(PossibleEvent)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x29712e0	GameCore::Game::Climate::ClimateData::ScoreStormPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x29713c0	GameCore::Game::Climate::ClimateData::FindRequiredTilesAroundPlot	tests/GameCore/Game/Climate/ClimateData.cpp footprints	implemented	-
-0x29718f0	GameCore::Game::Climate::ClimateData::IsFeatureValid	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x2971a50	GameCore::Game::Climate::ClimateData::GetStormNearestPlayer	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
-0x2971c10	GameCore::Game::Climate::ClimateData::CheckForEndingDroughts	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
-0x2972030	GameCore::Game::Climate::ClimateData::ScoreDroughtPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x2972170	GameCore::Game::Climate::ClimateData::ScoreOneOffPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
-0x29722a0	GameCore::Game::Climate::ClimateData::ContinueEvents	tests/GameCore/Game/Climate/ClimateData.cpp continuation	implemented	Initialized managers, roster, definitions and supplied effects.
-0x2972300	GameCore::Game::Climate::ClimateData::DoActiveOneOffs	tests/GameCore/Game/Climate/ClimateData.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
-0x29724d0	GameCore::Game::Climate::ClimateData::SendNotifications	tests/GameCore/Game/Climate/ClimateData.cpp notifications	implemented	Supplied notification definitions, visibility and delivery. Excludes localization.
+0x296a810	Simulation::Weather::Context::GetOneOffPlots(id)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
+0x296a860	Simulation::Weather::Context::GetOneOffPlots(site)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
+0x296aad0	Simulation::Weather::Context::SetStormInactive	tests/GameCore/Game/Climate/ClimateData.cpp storms, tests/GameCore/Game/Climate/ClimateData.cpp storm_iteration	implemented	Erase the first matching active ID even if the history index is out of range.
+0x296acb0	Simulation::Weather::Context::SetDroughtInactive	tests/GameCore/Game/Climate/ClimateData.cpp droughts, tests/GameCore/Game/Climate/ClimateData.cpp storm_iteration	implemented	Erase the first matching active ID even if the history index is out of range.
+0x296add0	Simulation::Weather::Context::SetOneOffInactive	tests/GameCore/Game/Climate/ClimateData.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
+0x296c600	Simulation::Weather::Context::TriggerEvent, GameCore::Game::Climate::Manager::TriggerEvent	tests/GameCore/Game/Climate/ClimateData.cpp continuation, tests/GameCore/Game/Climate/Manager.cpp sea_level	implemented	Initialized managers, roster, definitions and supplied effects.
+0x296d790	Simulation::Weather::Context::IsTerrainValid	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296d840	Simulation::Weather::Context::ChooseStormStartPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296d9a0	Simulation::Weather::Context::GetStormDirection	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x296daf0	Simulation::Weather::Context::GetStormName	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x296db70	Simulation::Weather::Context::ApplyStormEffects	tests/GameCore/Game/Climate/ClimateData.cpp storm_effects	implemented	Individual damage callee and subscribers supplied.
+0x296e330	Simulation::Weather::Context::SendNotification(Storm)	tests/GameCore/Game/Climate/ClimateData.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
+0x296ece0	Simulation::Weather::Context::IsValidDroughtTile	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296ed60	Simulation::Weather::Context::ChooseDroughtStartPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296eea0	Simulation::Weather::Context::GetDroughtName	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x296f010	Simulation::Weather::Context::ComputeDroughtPlots	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296f0e0	Simulation::Weather::Context::ApplyDroughtEffects	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296f3c0	Simulation::Weather::Context::SendNotification(Drought)	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296f7c0	Simulation::Weather::Context::IsValidOneOffTile	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296f860	Simulation::Weather::Context::ChooseOneOffStartPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x296f9c0	Simulation::Weather::Context::ComputeOneOffPlots	tests/GameCore/Game/Climate/ClimateData.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
+0x296fae0	Simulation::Weather::Context::GetOneOffName	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x296faf0	Simulation::Weather::Context::ApplyOneOffEffects	tests/GameCore/Game/Climate/ClimateData.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
+0x2970410	Simulation::Weather::Context::SendNotification(OneOff)	tests/GameCore/Game/Climate/ClimateData.cpp notifications	implemented	Supplied notification definitions, visibility and delivery. Excludes localization.
+0x2970a50	Simulation::Weather::Context::MoveActiveStorms	tests/GameCore/Game/Climate/ClimateData.cpp storms, tests/GameCore/Game/Climate/ClimateData.cpp storm_iteration	implemented	Supplied name selection, damage, visibility and subscribers. Typed ID snapshot preserves order across expiry. Computed two-storm RNG and fertility check.
+0x29710f0	Simulation::Weather::Context::GetNextStormPlot	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x29712d0	Simulation::Weather::Context::IsTerrainValid(PossibleEvent)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
+0x29712e0	Simulation::Weather::Context::ScoreStormPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x29713c0	Simulation::Weather::Context::FindRequiredTilesAroundPlot	tests/GameCore/Game/Climate/ClimateData.cpp footprints	implemented	-
+0x29718f0	Simulation::Weather::Context::IsFeatureValid	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x2971a50	Simulation::Weather::Context::GetStormNearestPlayer	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x2971c10	Simulation::Weather::Context::CheckForEndingDroughts	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x2972030	Simulation::Weather::Context::ScoreDroughtPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x2972170	Simulation::Weather::Context::ScoreOneOffPlot	tests/GameCore/Game/Climate/ClimateData.cpp selection	implemented	Resolved definition joins and coastal predicates.
+0x29722a0	Simulation::Weather::Context::ContinueEvents	tests/GameCore/Game/Climate/ClimateData.cpp continuation	implemented	Initialized managers, roster, definitions and supplied effects.
+0x2972300	Simulation::Weather::Context::DoActiveOneOffs	tests/GameCore/Game/Climate/ClimateData.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
+0x29724d0	Simulation::Weather::Context::SendNotifications	tests/GameCore/Game/Climate/ClimateData.cpp notifications	implemented	Supplied notification definitions, visibility and delivery. Excludes localization.
 0x2972da0	Simulation::Weather::StormCandidate::operator()	tests/GameCore/Game/Climate/ClimateData.cpp tile_visitors	implemented	-
 0x2972e90	Simulation::Weather::DroughtCandidate::operator()	tests/GameCore/Game/Climate/ClimateData.cpp tile_visitors	implemented	-
 0x2972f80	Simulation::Weather::DroughtFootprint::operator()	tests/GameCore/Game/Climate/ClimateData.cpp tile_visitors	implemented	-
@@ -118,7 +118,10 @@ rva	implementation	test	status	limits
 0x2974dc0	GameCore::Game::Climate::OneOff::GetType	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x2974f00	GameCore::Game::Climate::DroughtModel::HaveActiveDrought	tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	-
 0x2974f10	GameCore::Game::Climate::StormModel::HaveActiveStorm	tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	-
-0x2a44760	GameCore::Game::Climate::ClimateData::GetPlotLatitude	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
+0x2a44760	Simulation::Weather::Context::GetPlotLatitude	tests/GameCore/Game/Climate/ClimateData.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
 0x2dd39d0	Simulation::RandomEvents::Manager::RemovePlotYield	tests/GameCore/Game/Climate/ClimateData.cpp yield_drops	implemented	Supplied visibility and report delivery.
 0x2dd3c90	Simulation::RandomEvents::Manager::ComputePlotYieldDrop	tests/GameCore/Game/Climate/ClimateData.cpp yield_drops	implemented	Supplied visibility and report delivery.
 0x2dd3d50	Simulation::RandomEvents::Manager::DropAllYields	tests/GameCore/Game/Climate/ClimateData.cpp yield_drops	implemented	Supplied visibility and report delivery.
+0x27306a0	GameCore::DroughtID::DroughtID(unsigned int)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Unowned component type 0x53 with the supplied object index.
+0x273bc30	GameCore::DroughtID::DroughtID(const DroughtID&)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Copies the ComponentID base.
+0x2c87dd0	GameCore::Game::Climate::DroughtModel::GetDroughtPlots(DroughtID, PlotIndexVector&)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Passes the ID by value through the shared data base. The simulator stores the source plot sequence in std::vector.

@@ -191,7 +191,7 @@ struct HotseatScouts::World final : ops::Effects {
     ResourceClimate climate;
     GameCore::Game::Climate::Manager atmosphere{climate, &build.yields};
     RandomEvents::Manager events{atmosphere};
-    GameCore::Game::Climate::ClimateData weather{events};
+    Simulation::Weather::Context weather{events};
     GameCore::Map::Terrain::Manager terrainManager{atmosphere, &grid};
     GameCore::Game::DiplomaticRelations diplomacy;
     GameCore::Formation::Instance empty;

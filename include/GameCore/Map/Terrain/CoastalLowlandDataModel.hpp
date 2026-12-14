@@ -1,28 +1,45 @@
 #pragma once
 
-#include "FAutoVariable.hpp"
-#include <EASTL/vector.h>
+#include "FAutoArchive.hpp"
 #include "GameCore/Map/Terrain/CoastalLowland.hpp"
-#include "XP2/Types.hpp"
+#include <EASTL/vector.h>
+#include <span>
+
+namespace Simulation { struct BuildingDefinition; }
 
 namespace GameCore::Map::Terrain {
 
+using CoastalLowlandList = eastl::vector<CoastalLowland>;
+
 class CoastalLowlandDataModel {
-protected:
-    CoastalLowlandDataModel() = default;
 public:
     using ParentType = GameCore::Map::IInstance;
-
-    // XP2 declaration 0x2817900
-    ~CoastalLowlandDataModel();
-    // XP2 declaration 0x2dedbd0
-    CoastalLowlandDataModel(ParentType * pkParent);
-private:
     using BuildingTypesArray = eastl::vector<GameCore::BuildingTypes>;
 
-    BuildingTypesArray m_aFloodProtectionBuildingTypes;  // 0x0
-    ParentType * m_pkParent;  // 0x20
-    ::FAutoVariable<eastl::vector<GameCore::Map::Terrain::CoastalLowland>, GameCore::Map::Terrain::CoastalLowlandDataModel> m_aCoastalLowlands;  // 0x28
+    explicit CoastalLowlandDataModel(ParentType*, std::span<const Simulation::BuildingDefinition> = {});
+    ~CoastalLowlandDataModel();
+    CoastalLowlandDataModel(const CoastalLowlandDataModel&) = delete;
+    CoastalLowlandDataModel& operator=(const CoastalLowlandDataModel&) = delete;
+
+    const ParentType& GetParent() const;
+    const CoastalLowlandList& GetList() const;
+    const CoastalLowland* GetCoastalLowLand(int plot) const;
+    CoastalLowlandTypes GetCoastalLowlandType(int plot) const;
+    bool IsFlooded(int plot) const;
+    bool IsSubmerged(int plot) const;
+    bool IsProtected(int plot) const;
+    void Initialize(std::span<const Simulation::BuildingDefinition>);
+    const BuildingTypesArray& ProtectionBuildings() const { return m_aFloodProtectionBuildingTypes; }
+
+protected:
+    CoastalLowlandList& MutableList() { return m_aCoastalLowlands.edit(); }
+    CoastalLowlandDataModel(ParentType*, FAutoArchive&, std::span<const Simulation::BuildingDefinition>);
+    BuildingTypesArray m_aFloodProtectionBuildingTypes;
+    ParentType* m_pkParent;
+
+private:
+    void ReleaseList() noexcept;
+    FAutoVariable<CoastalLowlandList, CoastalLowlandDataModel> m_aCoastalLowlands;
 };
 
 } // namespace GameCore::Map::Terrain

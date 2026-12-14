@@ -137,5 +137,5 @@ rva	implementation	test	status	limits
 0x2df13f0	GameCore::Map::Terrain::Manager::IsOceanInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
 0x2df1400	GameCore::Map::Terrain::Manager::IsSeaInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
 0x2df1410	Simulation::Terrain::IsNamedTerritoryInList	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df1450	GameCore::Map::Terrain::Manager::FillCache(Id plot, Simulation::Climate::Lowland* out) const	tests/GameCore/Map/Terrain/Builder.cpp lowland_rivers	implemented	Copies all seven CoastalLowLand1 fields via the simulation lowland row, without ABI padding.
+0x2df1450	GameCore::Map::Terrain::Manager::FillCache(int, GameCore::Map::Reflection::CoastalLowLand1*) const	tests/GameCore/Map/Terrain/Builder.cpp lowland_rivers	implemented	Copies all seven fields of the reflected base. River direction bytes and flags are grouped in arrays.
 0x2df2770	GameCore::Map::Terrain::Manager::GetParent	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-

@@ -462,7 +462,7 @@ void prevention() {
     dam.pillaged = true;
     GameCore::Game::HistoricalEvent record;
     record.start_turn = 2;
-    f.climate.halt_flood_fertility = true;
+    f.climate.EditValues().halt_flood_fertility = true;
     int signal = -1;
     f.events.effects.prevention_signal = [&](int p,int,int) { signal = p; };
     f.events.TriggerRiverEvent({1,0,6},record,gameplay);

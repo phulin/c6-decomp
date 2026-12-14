@@ -187,7 +187,7 @@ int32_t IMapTerrainBuilder::lAddCoastalLowland(lua_State* L) {
     const int type = int(luaL_checkinteger(L, 2));
     auto* manager = ScriptMapBindings::Get(L).map.world.terrain_manager;
     if (!manager) return luaL_error(L, "No terrain manager bound to this map.");
-    manager->EditCoastalLowlands().AddCoastalLowland(plot, type);
+    manager->climate.AddCoastalLowland(plot, type);
     return 0;
 }
 
@@ -197,7 +197,7 @@ int32_t IMapTerrainBuilder::lAddIce(lua_State* L) {
     const int type = int(luaL_checkinteger(L, 2));
     auto* manager = ScriptMapBindings::Get(L).map.world.terrain_manager;
     if (!manager) return luaL_error(L, "No terrain manager bound to this map.");
-    manager->lowlands.AddIce(plot, type);
+    manager->climate.AddIce(plot, type);
     return 0;
 }
 
