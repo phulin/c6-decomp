@@ -1,5 +1,10 @@
 #include "BehaviorTreeGame.hpp"
 #include "CampAttackRules.hpp"
+#include "GameCore/AI/Tactical.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAiInfo.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
@@ -77,6 +82,9 @@ int sqlite3_close(sqlite3*);
 #include <stdexcept>
 
 namespace GameCore::AI {
+struct MilitaryTest {
+    static void Update(Military& military) { military.UpdateOps(); }
+};
 struct InfluenceMapTest {
     static constexpr auto allocate = [](InfluenceMap& map) { map.Allocate(); };
     static constexpr auto player = [](const InfluenceMap& map, const auto& p) { return map.ShouldIgnorePlayer(p); };
@@ -726,7 +734,58 @@ void operationMoveNode() {
     unit.SetAiPlanner(nullptr);
 }
 
-void campOrders(bool disperse, bool active = true) {
+GameCore::AI::Operation::OperationDef campOperation(GameCore::Definition::Repository& repo) {
+    using namespace GameCore::Definition;
+    using GameCore::Utilities::MakeHash;
+    auto& types = const_cast<UnitAiTypeCollection&>(repo.GetUnitAiTypeDefinitions());
+    auto& infos = const_cast<UnitAiInfoCollection&>(repo.GetUnitAiInfoDefinitions());
+    auto& units = const_cast<UnitCollection&>(repo.GetUnitDefinitions());
+    check(!units.size(), "first unit row supplies the camp warrior");
+    UnitAiInfoReferenceCollection roles;
+    for (const auto* tag : {"UNITAI_COMBAT", "UNITTYPE_MELEE"}) {
+        auto type = std::make_unique<UnitAiType>();
+        type->SetCollectionIndex(types.size());
+        type->SetAiType(tag);
+        auto info = std::make_unique<UnitAiInfo>();
+        info->SetAiType(tag);
+        info->SetUnitAiTypeReference(type.get());
+        roles.push_back(info.get());
+        types.push_back(std::move(type));
+        infos.push_back(std::move(info));
+    }
+    auto warrior = std::make_unique<GameCore::Definition::Unit>();
+    warrior->SetCollectionIndex(0);
+    warrior->SetUnitType("UNIT_WARRIOR");
+    warrior->SetAiInfoCollection(std::move(roles));
+    units.push_back(std::move(warrior));
+
+    // Simple Early Attack Force, as in the military catalog in check_npc.
+    GameCore::AI::Operation::OperationDef def{"Attack Barb Camp", int(MakeHash("Attack Barb Camp")),
+        GameCore::AI::AiTargetType{0}, "Simple Operation Attack"};
+    def.SelfStart = true;
+    def.MinOddsOfSuccess = 0.5f;
+    def.MaxDistInRegion = -1;
+    def.MaxDistInArea = 25;
+    auto& team = def.Teams.emplace_back();
+    team.MinUnits = 1;
+    team.OngoingStrengthAdvantage = 0.5f;
+    const auto require = [&](const char* tag, int minimum, int maximum) {
+        auto& row = team.Requirements.emplace_back();
+        row.UnitTagHash = int(MakeHash(tag));
+        row.MinUnits = minimum;
+        row.MaxUnits = maximum;
+    };
+    require("UNITAI_COMBAT", 1, 10);
+    require("UNITTYPE_MELEE", 1, -1);
+    require("UNITTYPE_RANGED", 0, 3);
+    require("UNITTYPE_CIVILIAN_LEADER", -1, 1);
+    require("UNITTYPE_CIVILIAN", -1, 0);
+    require("UNITTYPE_NAVAL", -1, 0);
+    require("UNITTYPE_AIR", -1, 0);
+    return def;
+}
+
+void campOrders(bool disperse, bool active = true, const GameCore::AI::Operation::OperationDef* recruit = nullptr) {
     namespace AI = GameCore::AI;
     namespace BT = AI::BehaviorTree;
     using enum BT::ACTION_STATE;
@@ -811,37 +870,97 @@ void campOrders(bool disperse, bool active = true) {
     GameCore::Map::Player::Visibility::Manager sight{f.game};
     Harvest::World harvest{f.builder, sight};
     GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    targets.EditKnowledgeBase().m_barbarians.emplace_back(GameCore::Map::Plot::Instance{terrain, *site});
-    auto* tree = manager.CreateBehaviorTree("Simple Operation Attack", "Attack Barb Camp", nullptr, nullptr);
-    check(tree && tree->m_numNodes == 22 && tree->m_definitions[21].NodeType == BT::NODE_TYPE::NT_OPERATION_ATTACK,
-          "SQL camp attack leaf");
-    auto& op = military.install(0x10003, player);
-    op.m_target.TargetType = AI::AiTargetType{0};
-    op.m_target.Location = target;
-    auto& team = op.m_teams.emplace_back();
-    team.m_teamMembers = {UINT32_MAX, unit.GetID()};
-    tree->AssignOperation(&op);
-    tree->AddToAiControl(player, AI::Control::ControlPriority{3});
-    NpcUnit controlled{.controller = tree->GetControlId(), .record = &unit};
+    NpcUnit controlled{.record = &unit};
     control.units.push_back(&controlled);
-    auto& node = tree->m_definitions[21];
-    auto execute = [&] { BT::OperationAttackTarget::Execute(node.Data, *tree, manager, player); };
-    team.SetTargetPoint(PlotCoord::Default());
-    execute();
-    team.SetTargetPoint(target);
-    slot.status = 3;
-    execute();
-    slot.status = 1;
-    slot.level = Initialization::major;
-    execute();
-    slot.level = Religion::minor_level;
-    check(!unit.HasProcessedTurn() && unit.GetLocation() == origin && !f.stats.GetBarbarianCampsCleared(),
-          "invalid team target, human and external major leave camp untouched");
-
+    BT::BehaviorTree* tree;
+    AI::GrandStrategic strategy;
+    AI::Tactical tactical;
+    Initialization::UnitManager unitManager{f.player, f.training, f.pool};
+    GameCore::Map::Instance map{f.map, terrain};
+    DistrictConstruction::World sites{f.world, {}};
+    CityRangeAttack::DistrictStrength strength{f.grants, rules};
+    GameCore::Game::GlobalParameters parameters;
     f.processor.players[0].active = active;
-    tree->m_actionStates[21] = tree->UpdateNode(21, player, node, tree->m_decisionStates[21]);
-    check(tree->m_actionStates[21] == BT_RUNNING, "known camp and controlled unit run the attack");
-    tree->DoGameCoreActions(tree->m_requestPriority);
+    if (recruit) {
+        f.cities.BindPlotYields(f.yields);
+        f.game.player_to_index[0] = 0;
+        f.game.map_instance = &map;
+        f.game.visibility = &sight;
+        sight.Initialize(16, 12, true, false);
+        sight.InitializePlayer(0);
+        sight.EditVisibility(0).SetGroupRevealed(Visibility::combined, site->index, true);
+        f.builder.areas.try_emplace(4);
+        for (auto at : {f.city.GetLocation(), target})
+            f.builder.tiles.at(f.map.GetPlotIndex(at)).area = 4;
+        f.stats.player = &f.player;
+        f.player.statistics = &f.stats;
+        f.player.max_melee = unit.health.GetCombat(false);
+        f.player.unit_manager = &unitManager;
+        player.grand_strategic_ai = &strategy;
+        strategy.GetUnitProduction().Initialize(&player);
+        player.tactical_ai = &tactical;
+        tactical.bindTurn(player, {unit.GetID()});
+        military.bind(player);
+        auto& knowledge = targets.EditKnowledgeBase();
+        knowledge.parameters = &parameters;
+        knowledge.m_playerArmies[0].m_armySize.resize(f.grants.types.size());
+        targets.UpdateKnowledgeBase(recruit->Priority, player, sites, strength);
+        knowledge.UpdateUnit(GameCore::PlayerTypes{0}, GameCore::UnitTypes{0}, origin, 0,
+                             GameCore::MilitaryFormationTypes{0}, unit.GetID());
+        auto& candidate = military.addEvaluator(*recruit);
+        candidate.Execute(0);
+        check(candidate.IsValid() && candidate.GetTarget() == target && candidate.GetRally() == f.city.GetLocation() &&
+              candidate.Value().AsInt() == 50, "the city and revealed camp supply the rally and target");
+        AI::MilitaryTest::Update(military);
+        auto* op = military.EditOperation(0x10000);
+        check(op && op->IsActive() && !op->IsReady() && op->m_teams.size() == 1 &&
+              !op->m_teams.front().size() && unit.GetAiController() == UINT32_MAX, "free warrior before recruitment");
+        const auto treeId = op->GetTreeManagerId();
+        const auto priority = recruit->Priority;
+        manager.DoTurnActivate(priority, true);
+        check(manager.DoTurn(priority), "camp tree finished its decision pass");
+        tree = manager.FindById(treeId);
+        check(tree && tree->GetOperation() == op && tree->GetActionState() == BT_RUNNING &&
+              tree->GetPresentValue().AsInt() == 50 && tree->m_actionStates[5] == BT_SUCCESS &&
+              tree->m_actionStates[8] == BT_SUCCESS && tree->m_actionStates[11] == BT_SUCCESS &&
+              tree->m_actionStates[12] == BT_READY && tree->m_actionStates[17] == BT_SUCCESS &&
+              tree->m_actionStates[21] == BT_RUNNING, "recruit, skip rally movement and run the SQL attack");
+        const auto& team = op->m_teams.front();
+        check(team.m_teamMembers == GameCore::IdList{unit.GetID()} && team.GetNewUnits() == team.m_teamMembers &&
+              team.m_perRequirement[0] == 1 && team.m_perRequirement[1] == 1 && op->IsReady() &&
+              op->GetCombatStrength() == 20 && controlled.controller == tree->GetControlId() &&
+              unit.GetAiController() == controlled.controller, "one warrior fills both roles under the tree controller");
+    } else {
+        targets.EditKnowledgeBase().m_barbarians.emplace_back(GameCore::Map::Plot::Instance{terrain, *site});
+        tree = manager.CreateBehaviorTree("Simple Operation Attack", "Attack Barb Camp", nullptr, nullptr);
+        check(tree && tree->m_numNodes == 22 && tree->m_definitions[21].NodeType == BT::NODE_TYPE::NT_OPERATION_ATTACK,
+              "SQL camp attack leaf");
+        auto& op = military.install(0x10003, player);
+        op.m_target.TargetType = AI::AiTargetType{0};
+        op.m_target.Location = target;
+        auto& team = op.m_teams.emplace_back();
+        team.m_teamMembers = {UINT32_MAX, unit.GetID()};
+        tree->AssignOperation(&op);
+        tree->AddToAiControl(player, AI::Control::ControlPriority{3});
+        controlled.controller = tree->GetControlId();
+        auto& node = tree->m_definitions[21];
+        auto execute = [&] { BT::OperationAttackTarget::Execute(node.Data, *tree, manager, player); };
+        team.SetTargetPoint(PlotCoord::Default());
+        execute();
+        team.SetTargetPoint(target);
+        slot.status = 3;
+        execute();
+        slot.status = 1;
+        slot.level = Initialization::major;
+        execute();
+        slot.level = Religion::minor_level;
+        check(!unit.HasProcessedTurn() && unit.GetLocation() == origin && !f.stats.GetBarbarianCampsCleared(),
+              "invalid team target, human and external major leave camp untouched");
+
+        tree->m_actionStates[21] = tree->UpdateNode(21, player, node, tree->m_decisionStates[21]);
+        check(tree->m_actionStates[21] == BT_RUNNING, "known camp and controlled unit run the attack");
+        tree->DoGameCoreActions(tree->m_requestPriority);
+    }
     check(unit.GetLocation() == target && actor.operations.formation->formation.location == target &&
           f.grants.occupants.GetUnitCount(target, 0) == 1 && unit.HasProcessedTurn() &&
           !actor.operations.unit.CanMove() && unit.operations.queue.empty(), "live camp order and movement exhaustion");
@@ -857,9 +976,9 @@ void campOrders(bool disperse, bool active = true) {
           !f.gameplay.calls && f.gameplay.seed == 123, "entry pays gold, clan command disperses without gold or RNG");
     if (!disperse) check(!f.grants.occupants.GetUnitCount(origin, 0), "entry vacates the origin");
     roster.manager.SetProcessedTurn(unit.GetID(), false);
-    execute();
+    BT::OperationAttackTarget::Execute(tree->m_definitions[21].Data, *tree, manager, player);
     check(!unit.HasProcessedTurn() && !f.gameplay.calls, "exhausted units skipped on every pass");
-    manager.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+    manager.DestroyTree(tree->GetTreeId(), recruit ? tree->m_operationId : UINT32_MAX);
     unit.SetAiPlanner(nullptr);
 }
 
@@ -2979,6 +3098,7 @@ int main() {
     merge_army();
     promotionMoves(definitions);
     {
+        const auto attack = campOperation(*definitions.context.m_pkDefinitions);
         std::optional<Test::CampAttackRules> rows;
         Test::BehaviorTreeGame game(&definitions.global_ai);
         definitions.global_ai.Initialize();
@@ -2988,6 +3108,7 @@ int main() {
         campOrders(false);
         campOrders(true, false);
         campOrders(true);
+        campOrders(false, true, &attack);
     }
 }
 
