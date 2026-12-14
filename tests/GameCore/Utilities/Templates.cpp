@@ -1,5 +1,8 @@
 #include "Database/Sqlite.hpp"
 #include "GameCore/AI/BoostSupport.hpp"
+#include "GameCore/AI/Functions.hpp"
+#include "GameCore/Definition/AiEvent.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/AI/Lists/Functions.hpp"
 #include "GameCore/AI/MoveList.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -261,6 +264,60 @@ struct HandlerTest {
         check(seen == std::vector{42, 43, 44, 41, 70}, "leader order by indexer row, civilization last");
     }
 
+    static void indices(Game::Instance& first) {
+        const auto& original = first.GetGlobalAi().indices;
+        check(original.MOVE_TO_SAFETY == MoveType{0} && original.MOVE_EXPLORE == MoveType{1} &&
+              original.MOVE_END_TURN == MoveType{2} && original.MOVE_PROMOTE_UNIT == MoveType{3} &&
+              original.MOVE_PLUNDER_TRADER == MoveType{4} && original.MOVE_HEAL == MoveType{-1},
+              "global startup uses collection indexes despite sparse row IDs and move values");
+
+        auto* previous = Context::Globals::GetContext();
+        auto second = std::make_unique<Simulation::Test::DefinitionContext>();
+        second->context.m_pkDefinitions = std::make_unique<Definition::Repository>();
+        Game::Instance game;
+        game.global_ai = &second->global_ai;
+        Context::Globals::ms_pkCurrentGame = &game;
+        const auto seed = game.gameplay.GetSeed();
+        const auto draws = game.gameplay.GetCallCount();
+        auto& moves = const_cast<Definition::AllowedMoveCollection&>(Definitions::GetAllowedMoveDefinitions());
+        for (const char* name : {"Promotion", "Zombie Horde Attack", "Heal", "Move to Safety"}) {
+            auto row = std::make_unique<Definition::AllowedMove>();
+            row->SetCollectionIndex(moves.GetCount());
+            row->SetAllowedMoveType(name);
+            moves.push_back(std::move(row));
+        }
+        auto& events = const_cast<Definition::AiEventCollection&>(Definitions::GetAiEventDefinitions());
+        for (const char* name : {"AI_EVENT_GAIN_CIVIC", "AI_EVENT_GREAT_PERSON_GAINED", "AI_EVENT_GAIN_civic"}) {
+            auto row = std::make_unique<Definition::AiEvent>();
+            row->SetCollectionIndex(events.GetCount());
+            row->SetEventType(name);
+            events.push_back(std::move(row));
+        }
+        auto& units = const_cast<Definition::UnitCollection&>(Definitions::GetUnitDefinitions());
+        auto builder = std::make_unique<Definition::Unit>();
+        builder->SetUnitType("UNIT_BUILDER");
+        builder->SetCollectionIndex(0);
+        units.push_back(std::move(builder));
+        InitializeIndices();
+        const auto& ids = GlobalAi::Get().indices;
+        check(ids.MOVE_PROMOTE_UNIT == MoveType{0} && ids.MOVE_ZOMBIE_HORDE == MoveType{1} &&
+              ids.MOVE_HEAL == MoveType{2} && ids.MOVE_TO_SAFETY == MoveType{3} &&
+              ids.MOVE_EXPLORE == MoveType{-1} && original.MOVE_PROMOTE_UNIT == MoveType{3},
+              "reordered independent catalog keeps the first session intact");
+        check(ids.UNIT_BUILDER == UnitTypes{0} && ids.AI_EVENT_GAIN_CIVIC == AiEvent{2} &&
+              ids.AI_EVENT_MANAGE_GREAT_PERSON == AiEvent{1}, "literal spelling and case from the pinned image");
+        moves.clear();
+        units.clear();
+        events.clear();
+        InitializeIndices();
+        check(ids.MOVE_PROMOTE_UNIT == MoveType{-1} && ids.MOVE_ZOMBIE_HORDE == MoveType{-1} &&
+              ids.UNIT_BUILDER == UnitTypes{-1} && ids.AI_EVENT_GAIN_CIVIC == AiEvent{-1} &&
+              game.gameplay.GetSeed() == seed && game.gameplay.GetCallCount() == draws,
+              "empty definitions replace prior indices without gameplay draws");
+        Context::Globals::ms_pkCurrentGame = &first;
+        Context::Globals::ms_pkCurrentContext = previous;
+    }
+
     static void moveQueries() {
         sqlite3* raw{};
         check(sqlite3_open(":memory:", &raw) == 0, "open move catalog");
@@ -334,11 +391,13 @@ struct HandlerTest {
             failed = true;
         }
         const auto& partial = ai.GetHomelandMoveHandler();
-        check(failed && !ai.IsInitialized() && !partial.m_leaderQuery && !partial.m_civilizationQuery &&
+        check(failed && !ai.IsInitialized() && ai.indices.MOVE_EXPLORE == MoveType{-1} &&
+              !partial.m_leaderQuery && !partial.m_civilizationQuery &&
               !partial.m_agendaQuery && !partial.m_listQuery, "release partially prepared move queries");
         check(!sqlite3_exec(raw, "ALTER TABLE TempAgendaTraits RENAME TO AgendaTraits", nullptr, nullptr, nullptr),
               "restore agenda table for retry");
         ai.Initialize();
+        indices(game);
         const auto* civ = Definitions::GetCivilizationDefinitions().Find("CIVILIZATION_BARBARIAN");
         check(civ && Definitions::GetAllowedMoveDefinitions().GetCount() == 5, "loaded definition indexes");
         const auto barbarian = static_cast<CivilizationTypes>(civ->GetTypeHash());
@@ -419,6 +478,7 @@ struct HandlerTest {
         traversal<String::Basic>();
         traversal<bool>();
         ai.Uninitialize();
+        check(ai.indices.MOVE_EXPLORE == MoveType{-1}, "teardown clears game-scoped indices");
         homeland.ExecuteLeaderQuery(priorities, "LEADER_BARBARIAN", barbarian, HandicapTypes{0});
         expect({48, -1, -1, -1, -1});
         Context::Globals::ms_pkCurrentGame = previous;

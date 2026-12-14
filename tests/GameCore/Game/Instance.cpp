@@ -284,6 +284,24 @@ void test_hotseat_rules(const char* path) {
     session.game.gameplay.calls = 30;
     session.game.gameplay.seed = 899892879;
     run(session, std::string("hotseat-rules 9 6 \"") + path + "\"");
+    const auto& indices = session.game.GetGlobalAi().indices;
+    using namespace GameCore::AI;
+    check(indices.MOVE_FIRST_TURN_SETTLER == MoveType{0} && indices.MOVE_TO_SAFETY == MoveType{1} &&
+          indices.MOVE_PROMOTE_UNIT == MoveType{17} && indices.MOVE_PLUNDER_TRADER == MoveType{23} &&
+          indices.MOVE_AIR_REBASE == MoveType{28} && indices.MOVE_AIR_ASSAULT == MoveType{29} &&
+          indices.MOVE_BARBARIAN_RAMPAGE == MoveType{32} && indices.MOVE_RELIGIOUS_HEAL == MoveType{33} &&
+          indices.MOVE_ATTACK_SUPPORT_FORMATION == MoveType{34} && indices.MOVE_ROCKBAND == MoveType{35} &&
+          indices.MOVE_ZOMBIE_HORDE == MoveType{-1}, "stock moves use row order including late expansion rows");
+    check(indices.TARGET_MY_CITY == AiTargetType{0} && indices.TARGET_NEUTRAL_CIVILIAN == AiTargetType{5} &&
+          indices.TARGET_CIVILIAN == AiTargetType{6} && indices.TARGET_RELIGIOUS_UNIT == AiTargetType{7} &&
+          indices.TARGET_SCRIPT_SUPPLIED == AiTargetType{18} && indices.TARGET_DISASTER_CAPABLE == AiTargetType{-1},
+          "stock target literals and missing disaster target");
+    check(indices.PSEUDOYIELD_UNIT_EXPLORER == GameCore::PseudoYieldTypes{17} &&
+          indices.AI_EVENT_MANAGE_GREAT_PERSON == AiEvent{5} && indices.AI_EVENT_GAIN_CIVIC == AiEvent{-1} &&
+          indices.YIELD_INNER == CitySiteConditions{3} &&
+          indices.SETTLEMENT_DECAY_AMOUNT == CitySettlementPreferences{3} &&
+          indices.DEFAULT_NAVAL_SCOUTS == AiScoutUseType{1} && indices.ROUTE_RAILROAD == GameCore::RouteTypes{4},
+          "stock AI indices from the active rules catalog");
     const auto& params = session.game.GetParameters();
     const auto* world = session.capital(0).districts.world;
     check(world && world->plot_influence.max_distance == params.PLOT_INFLUENCE_MAX_ACQUIRE_DISTANCE() &&
@@ -620,6 +638,14 @@ void test_hotseat_camps() {
                 check(&Factory::Get() == &Factory::Edit() &&
                       &Factory::Get() == game.game.components->GetComponentByName("BehaviorTreeFactory"),
                       "active game resolves its own behavior tree factory");
+                const auto& ids = GameCore::AI::GlobalAi::Get().indices;
+                check(ids.MOVE_TO_SAFETY == GameCore::AI::MoveType{0} &&
+                      ids.MOVE_EXPLORE == GameCore::AI::MoveType{1} &&
+                      ids.MOVE_BARBARIAN_RAMPAGE == GameCore::AI::MoveType{14} &&
+                      ids.MOVE_PROMOTE_UNIT == GameCore::AI::MoveType{-1} &&
+                      ids.TARGET_MY_CITY == GameCore::AI::AiTargetType{10} &&
+                      ids.PSEUDOYIELD_UNIT_EXPLORER == GameCore::PseudoYieldTypes{0},
+                      "camp indices survive the temporary behavior tree database switch");
                 // Query this session's actual catalog while its context is active.
                 const auto leader = GameCore::AI::GlobalAi::GetLeaderType(&owner);
                 check(leader != GameCore::LeaderTypes{-1}, "barbarian leader resolved from scenario catalog");

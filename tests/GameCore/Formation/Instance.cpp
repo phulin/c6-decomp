@@ -1,3 +1,4 @@
+#include "GameCore/AI/Functions.hpp"
 #include "TacticalRules.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "Simulation/CampLocation.hpp"
@@ -1677,7 +1678,8 @@ void plunderTraderMoves(sqlite3* db, Fixture& f, Actor& a, PlotCoord destination
     check(targets.GetTargetList().size() == 2 && targets.begin()->TargetType == AI::AiTargetType{1},
           "both visible enemy traders selected");
     AI::Homeland focused;
-    focused.bindTurn(player, 27, moves, std::array{-1, -1, -1, 0});
+    AI::InitializeIndices();
+    focused.bindTurn(player, 27, std::array{-1, -1, -1, 0});
     planner.Reinitialize(targets, 1);
     check(focused.DoTurn(Priority{0}) && focused.remainingUnits() == GameCore::IdList{unit.GetID()} &&
           !unit.HasProcessedTurn() && unit.operations.queue.empty(), "unsearched target is not reachable");
@@ -2077,13 +2079,15 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     forbidden.clear();
     check(find(true) == nearest->plot.GetLocation() && forbidden.size() == 1,
           "first pass tests the closest unrevealed area destination");
-    GameCore::Definition::AllowedMoveCollection moves;
+    auto& moves = const_cast<GameCore::Definition::AllowedMoveCollection&>(
+        GameCore::Definitions::GetAllowedMoveDefinitions());
     auto row = std::make_unique<GameCore::Definition::AllowedMove>();
     row->SetAllowedMoveType("Explore Land");
     row->SetCollectionIndex(0);
     moves.push_back(std::move(row));
     AI::Homeland homeland;
-    homeland.bindTurn(player, 27, moves, std::array{1});
+    AI::InitializeIndices();
+    homeland.bindTurn(player, 27, std::array{1});
     const auto run = [&] { return homeland.DoTurn(AI::Control::ControlPriority{0}); };
     {
         // A city four steps west reaches the western neighbor of the scout on its third ring.
@@ -2232,6 +2236,7 @@ void explorerMoves(Test::DefinitionContext& definitions) {
           "unreleased order avoids enemy territory");
     a.operations.Clear();
     homeland.DoTurnEnd(AI::Control::ControlPriority{0});
+    moves.clear();
     scheduledScout(definitions, f, a, destination, targets, planner, rules);
     unit.SetAiPlanner(nullptr);
     f.grants.unit_sight = nullptr;
@@ -3457,13 +3462,15 @@ void promotionMoves(Test::DefinitionContext& definitions) {
           value(0, 3, 3, &empty) == Q8{5} && value(0, 4, 3, &empty).raw == AICities::invalid_value &&
           value(2, 0, 3, &empty) == Q8{}, "healing cap, discounted interval, optional level floor and legality");
 
-    GameCore::Definition::AllowedMoveCollection moves;
+    auto& moves = const_cast<GameCore::Definition::AllowedMoveCollection&>(
+        GameCore::Definitions::GetAllowedMoveDefinitions());
     auto move = std::make_unique<GameCore::Definition::AllowedMove>();
     move->SetAllowedMoveType("Promotion");
     move->SetCollectionIndex(0);
     moves.push_back(std::move(move));
     AI::Homeland homeland;
-    homeland.bindTurn(player, 27, moves, std::array{1});
+    AI::InitializeIndices();
+    homeland.bindTurn(player, 27, std::array{1});
     const auto run = [&] { return homeland.DoTurn(AI::Control::ControlPriority{0}); };
     check(run() && !unit.HasProcessedTurn() && unit.promotions.empty(), "readiness guard");
     xp.can_promote = xp.notify_needed = true;
@@ -3554,6 +3561,7 @@ void promotionMoves(Test::DefinitionContext& definitions) {
           !a.operations.unit.CanMove() && !f.gameplay.calls,
           "protection clears pending order, promotes first tied choice, heals and exhausts before retreat");
     homeland.DoTurnEnd(AI::Control::ControlPriority{0});
+    moves.clear();
     tacticalTurns(raw, f, a, *global);
     definitions.game.map_instance = previousMap;
     Globals::ms_pkParameters = previousParams;
@@ -3599,7 +3607,8 @@ void homelandMoves() {
     control.trackUpgrade(unit);
     auto& slot = f.config.slots[0];
 
-    GameCore::Definition::AllowedMoveCollection moves;
+    auto& moves = const_cast<GameCore::Definition::AllowedMoveCollection&>(
+        GameCore::Definitions::GetAllowedMoveDefinitions());
     for (auto name : {"Heal", "Move to Safety", "End Turn", "Explore Land"}) {
         auto row = std::make_unique<GameCore::Definition::AllowedMove>();
         row->SetAllowedMoveType(name);
@@ -3607,8 +3616,9 @@ void homelandMoves() {
         moves.push_back(std::move(row));
     }
     AI::Homeland homeland;
+    AI::InitializeIndices();
     auto bind = [&](int safety, int end) {
-        homeland.bindTurn(player, 27, moves, std::array{5, safety, end, -1});
+        homeland.bindTurn(player, 27, std::array{5, safety, end, -1});
     };
     bind(5, 1);
     const auto& list = homeland.priorities();
@@ -3742,6 +3752,7 @@ void homelandMoves() {
               command.lock() == saved.GetUnitCommand().parameters, "orders own both deferred payloads");
     }
     check(movement.expired() && command.expired(), "last order releases both payloads");
+    moves.clear();
 }
 
 void formationNode() {
@@ -4186,9 +4197,15 @@ int main() {
     operationProtectUnits(false);
     operationProtectUnits(true);
     decodeUnits();
-    homelandMoves();
-    planningTurns();
-    explorerMoves(definitions);
+    {
+        GameCore::Game::Instance active;
+        active.global_ai = &definitions.global_ai;
+        auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
+        homelandMoves();
+        planningTurns();
+        explorerMoves(definitions);
+        GameCore::Context::Globals::ms_pkCurrentGame = previous;
+    }
     check(!definitions.game.map_instance && GameCore::Context::Globals::GetContext() == &definitions.context,
           "exploration releases the borrowed map without replacing the definitions context");
     formationNode();

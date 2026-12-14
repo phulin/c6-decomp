@@ -4,6 +4,7 @@
 #include "FixedPointT.hpp"
 #include "Types/Vector.hpp"
 #include "Platform/JobSet.hpp"
+#include "Simulation/AiIndices.hpp"
 #include "GameCore/AI/BoostSupport.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
@@ -615,6 +616,7 @@ public:
     GameEffectAnalyzer m_effectAnalyzer;
     // Uninitialize publishes state 3 before waiting for role readers.
     std::atomic<InitializationState> m_eState{InitializationState::UNINITIALIZED};
+    Simulation::AiIndices indices;
     Simulation::AiJobList job_list;
     Platform::JobListHandle m_aiJobList = job_list.handle;
     bool m_bJobsRunning{};

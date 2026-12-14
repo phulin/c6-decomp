@@ -1,885 +1,172 @@
 #include "GameCore/AI/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x1fc84a0
+// Linux XP2 RVA 0x1fc84a0
 void InitializeIndices() {
-    /* XP2 assembly
-    0x1fc84a0: push   rax
-    0x1fc84a1: lea    rdi,[rip+0xe31b48]        # 2df9ff0 <_fini+0x1c>
-    0x1fc84a8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc84ad: mov    edi,eax
-    0x1fc84af: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc84b4: mov    rcx,QWORD PTR [rip+0x1b4c2ad]        # 3b14768 <GameCore::PSEUDOYIELD_CLEAR_BANDIT_CAMPS-0xebf40>
-    0x1fc84bb: mov    DWORD PTR [rcx],eax
-    0x1fc84bd: lea    rdi,[rip+0xe31b4b]        # 2dfa00f <_fini+0x3b>
-    0x1fc84c4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc84c9: mov    edi,eax
-    0x1fc84cb: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc84d0: mov    rcx,QWORD PTR [rip+0x1b42be9]        # 3b0b0c0 <GameCore::PSEUDOYIELD_CITY_BASE-0xf55ec>
-    0x1fc84d7: mov    DWORD PTR [rcx],eax
-    0x1fc84d9: lea    rdi,[rip+0xe31b45]        # 2dfa025 <_fini+0x51>
-    0x1fc84e0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc84e5: mov    edi,eax
-    0x1fc84e7: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc84ec: mov    rcx,QWORD PTR [rip+0x1b5335d]        # 3b1b850 <GameCore::PSEUDOYIELD_CITY_DEFENSES-0xe4e60>
-    0x1fc84f3: mov    DWORD PTR [rcx],eax
-    0x1fc84f5: lea    rdi,[rip+0xe31b43]        # 2dfa03f <_fini+0x6b>
-    0x1fc84fc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8501: mov    edi,eax
-    0x1fc8503: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8508: mov    rcx,QWORD PTR [rip+0x1b46211]        # 3b0e720 <GameCore::PSEUDOYIELD_CITY_DEFENDING_UNITS-0xf1f94>
-    0x1fc850f: mov    DWORD PTR [rcx],eax
-    0x1fc8511: lea    rdi,[rip+0xe31b48]        # 2dfa060 <_fini+0x8c>
-    0x1fc8518: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc851d: mov    edi,eax
-    0x1fc851f: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8524: mov    rcx,QWORD PTR [rip+0x1b4366d]        # 3b0bb98 <GameCore::PSEUDOYIELD_CITY_ORIGINAL_CAPITAL-0xf4b20>
-    0x1fc852b: mov    DWORD PTR [rcx],eax
-    0x1fc852d: lea    rdi,[rip+0xe31b4e]        # 2dfa082 <_fini+0xae>
-    0x1fc8534: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8539: mov    edi,eax
-    0x1fc853b: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8540: mov    rcx,QWORD PTR [rip+0x1b51569]        # 3b19ab0 <GameCore::PSEUDOYIELD_CITY_POPULATION-0xe6c0c>
-    0x1fc8547: mov    DWORD PTR [rcx],eax
-    0x1fc8549: lea    rdi,[rip+0xe31b4e]        # 2dfa09e <_fini+0xca>
-    0x1fc8550: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8555: mov    edi,eax
-    0x1fc8557: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc855c: mov    rcx,QWORD PTR [rip+0x1b4abcd]        # 3b13130 <GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR-0xed590>
-    0x1fc8563: mov    DWORD PTR [rcx],eax
-    0x1fc8565: lea    rdi,[rip+0xe31b4f]        # 2dfa0bb <_fini+0xe7>
-    0x1fc856c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8571: mov    edi,eax
-    0x1fc8573: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8578: mov    rcx,QWORD PTR [rip+0x1b446b9]        # 3b0cc38 <GameCore::PSEUDOYIELD_DIPLOMATIC_GRIEVANCE-0xf3a8c>
-    0x1fc857f: mov    DWORD PTR [rcx],eax
-    0x1fc8581: lea    rdi,[rip+0xe31b54]        # 2dfa0dc <_fini+0x108>
-    0x1fc8588: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc858d: mov    edi,eax
-    0x1fc858f: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8594: mov    rcx,QWORD PTR [rip+0x1b4554d]        # 3b0dae8 <GameCore::PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT-0xf2be0>
-    0x1fc859b: mov    DWORD PTR [rcx],eax
-    0x1fc859d: lea    rdi,[rip+0xe31b5d]        # 2dfa101 <_fini+0x12d>
-    0x1fc85a4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc85a9: mov    edi,eax
-    0x1fc85ab: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc85b0: mov    rcx,QWORD PTR [rip+0x1b58101]        # 3b206b8 <GameCore::PSEUDOYIELD_GOLDENAGE_POINT-0xe0014>
-    0x1fc85b7: mov    DWORD PTR [rcx],eax
-    0x1fc85b9: lea    rdi,[rip+0xe31b5d]        # 2dfa11d <_fini+0x149>
-    0x1fc85c0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc85c5: mov    edi,eax
-    0x1fc85c7: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc85cc: mov    rcx,QWORD PTR [rip+0x1b57115]        # 3b1f6e8 <GameCore::PSEUDOYIELD_GOVERNOR-0xe0fe8>
-    0x1fc85d3: mov    DWORD PTR [rcx],eax
-    0x1fc85d5: lea    rdi,[rip+0xe31b56]        # 2dfa132 <_fini+0x15e>
-    0x1fc85dc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc85e1: mov    edi,eax
-    0x1fc85e3: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc85e8: mov    rcx,QWORD PTR [rip+0x1b51821]        # 3b19e10 <GameCore::PSEUDOYIELD_GPP_GENERAL-0xe68c4>
-    0x1fc85ef: mov    DWORD PTR [rcx],eax
-    0x1fc85f1: lea    rdi,[rip+0xe31b52]        # 2dfa14a <_fini+0x176>
-    0x1fc85f8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc85fd: mov    edi,eax
-    0x1fc85ff: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8604: mov    rcx,QWORD PTR [rip+0x1b4e975]        # 3b16f80 <GameCore::PSEUDOYIELD_GPP_ADMIRAL-0xe9758>
-    0x1fc860b: mov    DWORD PTR [rcx],eax
-    0x1fc860d: lea    rdi,[rip+0xe31b4e]        # 2dfa162 <_fini+0x18e>
-    0x1fc8614: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8619: mov    edi,eax
-    0x1fc861b: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8620: mov    rcx,QWORD PTR [rip+0x1b40749]        # 3b08d70 <GameCore::PSEUDOYIELD_GPP_ENGINEER-0xf796c>
-    0x1fc8627: mov    DWORD PTR [rcx],eax
-    0x1fc8629: lea    rdi,[rip+0xe31b4b]        # 2dfa17b <_fini+0x1a7>
-    0x1fc8630: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8635: mov    edi,eax
-    0x1fc8637: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc863c: mov    rcx,QWORD PTR [rip+0x1b4dee5]        # 3b16528 <GameCore::PSEUDOYIELD_GPP_MERCHANT-0xea1b8>
-    0x1fc8643: mov    DWORD PTR [rcx],eax
-    0x1fc8645: lea    rdi,[rip+0xe31b48]        # 2dfa194 <_fini+0x1c0>
-    0x1fc864c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8651: mov    edi,eax
-    0x1fc8653: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8658: mov    rcx,QWORD PTR [rip+0x1b3fd31]        # 3b08390 <GameCore::PSEUDOYIELD_GPP_PROPHET-0xf8354>
-    0x1fc865f: mov    DWORD PTR [rcx],eax
-    0x1fc8661: lea    rdi,[rip+0xe31b44]        # 2dfa1ac <_fini+0x1d8>
-    0x1fc8668: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc866d: mov    edi,eax
-    0x1fc866f: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8674: mov    rcx,QWORD PTR [rip+0x1b469cd]        # 3b0f048 <GameCore::PSEUDOYIELD_GPP_SCIENTIST-0xf16a0>
-    0x1fc867b: mov    DWORD PTR [rcx],eax
-    0x1fc867d: lea    rdi,[rip+0xe31b42]        # 2dfa1c6 <_fini+0x1f2>
-    0x1fc8684: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8689: mov    edi,eax
-    0x1fc868b: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8690: mov    rcx,QWORD PTR [rip+0x1b50cf9]        # 3b19390 <GameCore::PSEUDOYIELD_GPP_WRITER-0xe735c>
-    0x1fc8697: mov    DWORD PTR [rcx],eax
-    0x1fc8699: lea    rdi,[rip+0xe31b3d]        # 2dfa1dd <_fini+0x209>
-    0x1fc86a0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc86a5: mov    edi,eax
-    0x1fc86a7: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc86ac: mov    rcx,QWORD PTR [rip+0x1b4f1dd]        # 3b17890 <GameCore::PSEUDOYIELD_GPP_ARTIST-0xe8e60>
-    0x1fc86b3: mov    DWORD PTR [rcx],eax
-    0x1fc86b5: lea    rdi,[rip+0xe31b38]        # 2dfa1f4 <_fini+0x220>
-    0x1fc86bc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc86c1: mov    edi,eax
-    0x1fc86c3: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc86c8: mov    rcx,QWORD PTR [rip+0x1b46f81]        # 3b0f650 <GameCore::PSEUDOYIELD_GPP_MUSICIAN-0xf10a4>
-    0x1fc86cf: mov    DWORD PTR [rcx],eax
-    0x1fc86d1: lea    rdi,[rip+0xe31b35]        # 2dfa20d <_fini+0x239>
-    0x1fc86d8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc86dd: mov    edi,eax
-    0x1fc86df: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc86e4: mov    rcx,QWORD PTR [rip+0x1b57f0d]        # 3b205f8 <GameCore::PSEUDOYIELD_HAPPINESS-0xe0100>
-    0x1fc86eb: mov    DWORD PTR [rcx],eax
-    0x1fc86ed: lea    rdi,[rip+0xe31b2f]        # 2dfa223 <_fini+0x24f>
-    0x1fc86f4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc86f9: mov    edi,eax
-    0x1fc86fb: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8700: mov    rcx,QWORD PTR [rip+0x1b40a31]        # 3b09138 <GameCore::PSEUDOYIELD_INFLUENCE-0xf75c4>
-    0x1fc8707: mov    DWORD PTR [rcx],eax
-    0x1fc8709: lea    rdi,[rip+0xe31b29]        # 2dfa239 <_fini+0x265>
-    0x1fc8710: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8715: mov    edi,eax
-    0x1fc8717: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc871c: mov    rcx,QWORD PTR [rip+0x1b3da8d]        # 3b061b0 <GameCore::PSEUDOYIELD_IMPROVEMENT-0xfa550>
-    0x1fc8723: mov    DWORD PTR [rcx],eax
-    0x1fc8725: lea    rdi,[rip+0xe31b25]        # 2dfa251 <_fini+0x27d>
-    0x1fc872c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8731: mov    edi,eax
-    0x1fc8733: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8738: mov    rcx,QWORD PTR [rip+0x1b4ed01]        # 3b17440 <GameCore::PSEUDOYIELD_ENVIRONMENT-0xe92c4>
-    0x1fc873f: mov    DWORD PTR [rcx],eax
-    0x1fc8741: lea    rdi,[rip+0xe31b21]        # 2dfa269 <_fini+0x295>
-    0x1fc8748: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc874d: mov    edi,eax
-    0x1fc874f: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8754: mov    rcx,QWORD PTR [rip+0x1b518f5]        # 3b1a050 <GameCore::PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE-0xe66b8>
-    0x1fc875b: mov    DWORD PTR [rcx],eax
-    0x1fc875d: lea    rdi,[rip+0xe31b2a]        # 2dfa28e <_fini+0x2ba>
-    0x1fc8764: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8769: mov    edi,eax
-    0x1fc876b: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8770: mov    rcx,QWORD PTR [rip+0x1b49509]        # 3b11c80 <GameCore::PSEUDOYIELD_UNIT_ARCHAEOLOGIST-0xeea8c>
-    0x1fc8777: mov    DWORD PTR [rcx],eax
-    0x1fc8779: lea    rdi,[rip+0xe31b2d]        # 2dfa2ad <_fini+0x2d9>
-    0x1fc8780: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8785: mov    edi,eax
-    0x1fc8787: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc878c: mov    rcx,QWORD PTR [rip+0x1b40335]        # 3b08ac8 <GameCore::PSEUDOYIELD_UNIT_COMBAT-0xf7c48>
-    0x1fc8793: mov    DWORD PTR [rcx],eax
-    0x1fc8795: lea    rdi,[rip+0xe31b29]        # 2dfa2c5 <_fini+0x2f1>
-    0x1fc879c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc87a1: mov    edi,eax
-    0x1fc87a3: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc87a8: mov    rcx,QWORD PTR [rip+0x1b57ab1]        # 3b20260 <GameCore::PSEUDOYIELD_UNIT_NAVAL_COMBAT-0xe04b4>
-    0x1fc87af: mov    DWORD PTR [rcx],eax
-    0x1fc87b1: lea    rdi,[rip+0xe31b2b]        # 2dfa2e3 <_fini+0x30f>
-    0x1fc87b8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc87bd: mov    edi,eax
-    0x1fc87bf: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc87c4: mov    rcx,QWORD PTR [rip+0x1b3e545]        # 3b06d10 <GameCore::PSEUDOYIELD_UNIT_AIR_COMBAT-0xf9a08>
-    0x1fc87cb: mov    DWORD PTR [rcx],eax
-    0x1fc87cd: lea    rdi,[rip+0xe31b2b]        # 2dfa2ff <_fini+0x32b>
-    0x1fc87d4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc87d9: mov    edi,eax
-    0x1fc87db: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc87e0: mov    rcx,QWORD PTR [rip+0x1b49969]        # 3b12150 <GameCore::PSEUDOYIELD_UNIT_EXPLORER-0xee5cc>
-    0x1fc87e7: mov    DWORD PTR [rcx],eax
-    0x1fc87e9: lea    rdi,[rip+0xe31b29]        # 2dfa319 <_fini+0x345>
-    0x1fc87f0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc87f5: mov    edi,eax
-    0x1fc87f7: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc87fc: mov    rcx,QWORD PTR [rip+0x1b5944d]        # 3b21c50 <GameCore::PSEUDOYIELD_UNIT_SETTLER-0xdead0>
-    0x1fc8803: mov    DWORD PTR [rcx],eax
-    0x1fc8805: lea    rdi,[rip+0xe31b26]        # 2dfa332 <_fini+0x35e>
-    0x1fc880c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8811: mov    edi,eax
-    0x1fc8813: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8818: mov    rcx,QWORD PTR [rip+0x1b516f1]        # 3b19f10 <GameCore::PSEUDOYIELD_UNIT_RELIGIOUS-0xe6814>
-    0x1fc881f: mov    DWORD PTR [rcx],eax
-    0x1fc8821: lea    rdi,[rip+0xe31b25]        # 2dfa34d <_fini+0x379>
-    0x1fc8828: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc882d: mov    edi,eax
-    0x1fc882f: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8834: mov    rcx,QWORD PTR [rip+0x1b44575]        # 3b0cdb0 <GameCore::PSEUDOYIELD_UNIT_TRADE-0xf3978>
-    0x1fc883b: mov    DWORD PTR [rcx],eax
-    0x1fc883d: lea    rdi,[rip+0xe31b20]        # 2dfa364 <_fini+0x390>
-    0x1fc8844: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8849: mov    edi,eax
-    0x1fc884b: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8850: mov    rcx,QWORD PTR [rip+0x1b432c1]        # 3b0bb18 <GameCore::PSEUDOYIELD_UNIT_SPY-0xf4c14>
-    0x1fc8857: mov    DWORD PTR [rcx],eax
-    0x1fc8859: lea    rdi,[rip+0xe31b19]        # 2dfa379 <_fini+0x3a5>
-    0x1fc8860: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8865: mov    edi,eax
-    0x1fc8867: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc886c: mov    rcx,QWORD PTR [rip+0x1b54a2d]        # 3b1d2a0 <GameCore::PSEUDOYIELD_DISTRICT-0xe3490>
-    0x1fc8873: mov    DWORD PTR [rcx],eax
-    0x1fc8875: lea    rdi,[rip+0xe31b12]        # 2dfa38e <_fini+0x3ba>
-    0x1fc887c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8881: mov    edi,eax
-    0x1fc8883: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8888: mov    rcx,QWORD PTR [rip+0x1b4e6f9]        # 3b16f88 <GameCore::PSEUDOYIELD_WONDER-0xe97ac>
-    0x1fc888f: mov    DWORD PTR [rcx],eax
-    0x1fc8891: lea    rdi,[rip+0xe31b09]        # 2dfa3a1 <_fini+0x3cd>
-    0x1fc8898: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc889d: mov    edi,eax
-    0x1fc889f: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc88a4: mov    rcx,QWORD PTR [rip+0x1b5116d]        # 3b19a18 <GameCore::PSEUDOYIELD_GREATWORK_SCULPTURE-0xe6d20>
-    0x1fc88ab: mov    DWORD PTR [rcx],eax
-    0x1fc88ad: lea    rdi,[rip+0xe31b0d]        # 2dfa3c1 <_fini+0x3ed>
-    0x1fc88b4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc88b9: mov    edi,eax
-    0x1fc88bb: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc88c0: mov    rcx,QWORD PTR [rip+0x1b537e1]        # 3b1c0a8 <GameCore::PSEUDOYIELD_GREATWORK_PORTRAIT-0xe4694>
-    0x1fc88c7: mov    DWORD PTR [rcx],eax
-    0x1fc88c9: lea    rdi,[rip+0xe31b10]        # 2dfa3e0 <_fini+0x40c>
-    0x1fc88d0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc88d5: mov    edi,eax
-    0x1fc88d7: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc88dc: mov    rcx,QWORD PTR [rip+0x1b4d8c5]        # 3b161a8 <GameCore::PSEUDOYIELD_GREATWORK_LANDSCAPE-0xea598>
-    0x1fc88e3: mov    DWORD PTR [rcx],eax
-    0x1fc88e5: lea    rdi,[rip+0xe31b14]        # 2dfa400 <_fini+0x42c>
-    0x1fc88ec: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc88f1: mov    edi,eax
-    0x1fc88f3: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc88f8: mov    rcx,QWORD PTR [rip+0x1b3d4b9]        # 3b05db8 <GameCore::PSEUDOYIELD_GREATWORK_RELIGIOUS-0xfa98c>
-    0x1fc88ff: mov    DWORD PTR [rcx],eax
-    0x1fc8901: lea    rdi,[rip+0xe31b18]        # 2dfa420 <_fini+0x44c>
-    0x1fc8908: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc890d: mov    edi,eax
-    0x1fc890f: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8914: mov    rcx,QWORD PTR [rip+0x1b54855]        # 3b1d170 <GameCore::PSEUDOYIELD_GREATWORK_ARTIFACT-0xe35d8>
-    0x1fc891b: mov    DWORD PTR [rcx],eax
-    0x1fc891d: lea    rdi,[rip+0xe31b1b]        # 2dfa43f <_fini+0x46b>
-    0x1fc8924: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8929: mov    edi,eax
-    0x1fc892b: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8930: mov    rcx,QWORD PTR [rip+0x1b58951]        # 3b21288 <GameCore::PSEUDOYIELD_GREATWORK_WRITING-0xdf4c4>
-    0x1fc8937: mov    DWORD PTR [rcx],eax
-    0x1fc8939: lea    rdi,[rip+0xe31b1d]        # 2dfa45d <_fini+0x489>
-    0x1fc8940: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8945: mov    edi,eax
-    0x1fc8947: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc894c: mov    rcx,QWORD PTR [rip+0x1b50315]        # 3b18c68 <GameCore::PSEUDOYIELD_GREATWORK_MUSIC-0xe7ae8>
-    0x1fc8953: mov    DWORD PTR [rcx],eax
-    0x1fc8955: lea    rdi,[rip+0xe31b1d]        # 2dfa479 <_fini+0x4a5>
-    0x1fc895c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8961: mov    edi,eax
-    0x1fc8963: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8968: mov    rcx,QWORD PTR [rip+0x1b44a81]        # 3b0d3f0 <GameCore::PSEUDOYIELD_GREATWORK_RELIC-0xf3364>
-    0x1fc896f: mov    DWORD PTR [rcx],eax
-    0x1fc8971: lea    rdi,[rip+0xe31b1d]        # 2dfa495 <_fini+0x4c1>
-    0x1fc8978: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc897d: mov    edi,eax
-    0x1fc897f: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8984: mov    rcx,QWORD PTR [rip+0x1b59315]        # 3b21ca0 <GameCore::PSEUDOYIELD_DIPLOMATIC_BONUS-0xdeab8>
-    0x1fc898b: mov    DWORD PTR [rcx],eax
-    0x1fc898d: lea    rdi,[rip+0xe31b1e]        # 2dfa4b2 <_fini+0x4de>
-    0x1fc8994: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8999: mov    edi,eax
-    0x1fc899b: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc89a0: mov    rcx,QWORD PTR [rip+0x1b4d5a9]        # 3b15f50 <GameCore::PSEUDOYIELD_NUCLEAR_WEAPON-0xea80c>
-    0x1fc89a7: mov    DWORD PTR [rcx],eax
-    0x1fc89a9: lea    rdi,[rip+0xe31b1d]        # 2dfa4cd <_fini+0x4f9>
-    0x1fc89b0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc89b5: mov    edi,eax
-    0x1fc89b7: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc89bc: mov    rcx,QWORD PTR [rip+0x1b4f9e5]        # 3b183a8 <GameCore::PSEUDOYIELD_RESOURCE_LUXURY-0xe83b8>
-    0x1fc89c3: mov    DWORD PTR [rcx],eax
-    0x1fc89c5: lea    rdi,[rip+0xe31b1d]        # 2dfa4e9 <_fini+0x515>
-    0x1fc89cc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc89d1: mov    edi,eax
-    0x1fc89d3: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc89d8: mov    rcx,QWORD PTR [rip+0x1b411e9]        # 3b09bc8 <GameCore::PSEUDOYIELD_CIVIC-0xf6b9c>
-    0x1fc89df: mov    DWORD PTR [rcx],eax
-    0x1fc89e1: lea    rdi,[rip+0xe31b13]        # 2dfa4fb <_fini+0x527>
-    0x1fc89e8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc89ed: mov    edi,eax
-    0x1fc89ef: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc89f4: mov    rcx,QWORD PTR [rip+0x1b4e5e5]        # 3b16fe0 <GameCore::PSEUDOYIELD_SPACE_RACE-0xe9788>
-    0x1fc89fb: mov    DWORD PTR [rcx],eax
-    0x1fc89fd: lea    rdi,[rip+0xe31b0e]        # 2dfa512 <_fini+0x53e>
-    0x1fc8a04: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8a09: mov    edi,eax
-    0x1fc8a0b: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8a10: mov    rcx,QWORD PTR [rip+0x1b49a79]        # 3b12490 <GameCore::PSEUDOYIELD_STANDING_ARMY_NUMBER-0xee2dc>
-    0x1fc8a17: mov    DWORD PTR [rcx],eax
-    0x1fc8a19: lea    rdi,[rip+0xe31b13]        # 2dfa533 <_fini+0x55f>
-    0x1fc8a20: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8a25: mov    edi,eax
-    0x1fc8a27: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8a2c: mov    rcx,QWORD PTR [rip+0x1b49a7d]        # 3b124b0 <GameCore::PSEUDOYIELD_STANDING_ARMY_VALUE-0xee2c0>
-    0x1fc8a33: mov    DWORD PTR [rcx],eax
-    0x1fc8a35: lea    rdi,[rip+0xe31b17]        # 2dfa553 <_fini+0x57f>
-    0x1fc8a3c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8a41: mov    edi,eax
-    0x1fc8a43: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8a48: mov    rcx,QWORD PTR [rip+0x1b534e1]        # 3b1bf30 <GameCore::PSEUDOYIELD_TECHNOLOGY-0xe4844>
-    0x1fc8a4f: mov    DWORD PTR [rcx],eax
-    0x1fc8a51: lea    rdi,[rip+0xe31b12]        # 2dfa56a <_fini+0x596>
-    0x1fc8a58: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8a5d: mov    edi,eax
-    0x1fc8a5f: call   1f65060 <GameCore::Types::GetIndex(GameCore::PseudoYieldTypes)@plt>
-    0x1fc8a64: mov    rcx,QWORD PTR [rip+0x1b54cfd]        # 3b1d768 <GameCore::PSEUDOYIELD_TOURISM-0xe3010>
-    0x1fc8a6b: mov    DWORD PTR [rcx],eax
-    0x1fc8a6d: lea    rdi,[rip+0xe31b0a]        # 2dfa57e <_fini+0x5aa>
-    0x1fc8a74: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8a79: mov    edi,eax
-    0x1fc8a7b: call   1ee7a10 <GameCore::Types::GetIndex(GameCore::UnitTypes)@plt>
-    0x1fc8a80: mov    rcx,QWORD PTR [rip+0x1b4bec9]        # 3b14950 <GameCore::UNIT_BUILDER-0xebe2c>
-    0x1fc8a87: mov    DWORD PTR [rcx],eax
-    0x1fc8a89: lea    rdi,[rip+0xe31afb]        # 2dfa58b <_fini+0x5b7>
-    0x1fc8a90: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8a95: mov    edi,eax
-    0x1fc8a97: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8a9c: mov    rcx,QWORD PTR [rip+0x1b54195]        # 3b1cc38 <GameCore::AI::AI_EVENT_GAIN_TECH-0xe3b48>
-    0x1fc8aa3: mov    DWORD PTR [rcx],eax
-    0x1fc8aa5: lea    rdi,[rip+0xe31af2]        # 2dfa59e <_fini+0x5ca>
-    0x1fc8aac: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ab1: mov    edi,eax
-    0x1fc8ab3: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8ab8: mov    rcx,QWORD PTR [rip+0x1b4b699]        # 3b14158 <GameCore::AI::AI_EVENT_GAIN_CIVIC-0xec62c>
-    0x1fc8abf: mov    DWORD PTR [rcx],eax
-    0x1fc8ac1: lea    rdi,[rip+0xe31aea]        # 2dfa5b2 <_fini+0x5de>
-    0x1fc8ac8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8acd: mov    edi,eax
-    0x1fc8acf: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8ad4: mov    rcx,QWORD PTR [rip+0x1b58c45]        # 3b21720 <GameCore::AI::AI_EVENT_UNIT_CAPTURED-0xdf068>
-    0x1fc8adb: mov    DWORD PTR [rcx],eax
-    0x1fc8add: lea    rdi,[rip+0xe31ae5]        # 2dfa5c9 <_fini+0x5f5>
-    0x1fc8ae4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ae9: mov    edi,eax
-    0x1fc8aeb: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8af0: mov    rcx,QWORD PTR [rip+0x1b51b49]        # 3b1a640 <GameCore::AI::AI_EVENT_DESIRE_SETTLE-0xe614c>
-    0x1fc8af7: mov    DWORD PTR [rcx],eax
-    0x1fc8af9: lea    rdi,[rip+0xe31ae0]        # 2dfa5e0 <_fini+0x60c>
-    0x1fc8b00: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8b05: mov    edi,eax
-    0x1fc8b07: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8b0c: mov    rcx,QWORD PTR [rip+0x1b576c5]        # 3b201d8 <GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON-0xe05b8>
-    0x1fc8b13: mov    DWORD PTR [rcx],eax
-    0x1fc8b15: lea    rdi,[rip+0xe31ae1]        # 2dfa5fd <_fini+0x629>
-    0x1fc8b1c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8b21: mov    edi,eax
-    0x1fc8b23: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8b28: mov    rcx,QWORD PTR [rip+0x1b4b7b9]        # 3b142e8 <GameCore::AI::AI_EVENT_MANAGE_SPY-0xec4ac>
-    0x1fc8b2f: mov    DWORD PTR [rcx],eax
-    0x1fc8b31: lea    rdi,[rip+0xe31ad9]        # 2dfa611 <_fini+0x63d>
-    0x1fc8b38: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8b3d: mov    edi,eax
-    0x1fc8b3f: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8b44: mov    rcx,QWORD PTR [rip+0x1b4748d]        # 3b0ffd8 <GameCore::AI::AI_EVENT_MANAGE_ARCHAEOLOGIST-0xf07c0>
-    0x1fc8b4b: mov    DWORD PTR [rcx],eax
-    0x1fc8b4d: lea    rdi,[rip+0xe31adb]        # 2dfa62f <_fini+0x65b>
-    0x1fc8b54: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8b59: mov    edi,eax
-    0x1fc8b5b: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8b60: mov    rcx,QWORD PTR [rip+0x1b49a69]        # 3b125d0 <GameCore::AI::AI_EVENT_NEEDS_RAILROAD-0xee1cc>
-    0x1fc8b67: mov    DWORD PTR [rcx],eax
-    0x1fc8b69: lea    rdi,[rip+0xe31ad7]        # 2dfa647 <_fini+0x673>
-    0x1fc8b70: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8b75: mov    edi,eax
-    0x1fc8b77: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8b7c: mov    rcx,QWORD PTR [rip+0x1b46b7d]        # 3b0f700 <GameCore::AI::AI_EVENT_RELIGIOUS_CITY_CONVERTED-0xf10a0>
-    0x1fc8b83: mov    DWORD PTR [rcx],eax
-    0x1fc8b85: lea    rdi,[rip+0xe31add]        # 2dfa669 <_fini+0x695>
-    0x1fc8b8c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8b91: mov    edi,eax
-    0x1fc8b93: call   1ec2cb0 <GameCore::Types::GetIndex(GameCore::AI::AiEvent)@plt>
-    0x1fc8b98: mov    rcx,QWORD PTR [rip+0x1b562e9]        # 3b1ee88 <GameCore::AI::AI_EVENT_FOUNDED_RELIGION-0xe191c>
-    0x1fc8b9f: mov    DWORD PTR [rcx],eax
-    0x1fc8ba1: lea    rdi,[rip+0xe31adb]        # 2dfa683 <_fini+0x6af>
-    0x1fc8ba8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8bad: mov    edi,eax
-    0x1fc8baf: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8bb4: mov    rcx,QWORD PTR [rip+0x1b50f1d]        # 3b19ad8 <GameCore::AI::NEAREST_ENEMY_CITY-0xe6cd0>
-    0x1fc8bbb: mov    DWORD PTR [rcx],eax
-    0x1fc8bbd: lea    rdi,[rip+0xe31ad2]        # 2dfa696 <_fini+0x6c2>
-    0x1fc8bc4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8bc9: mov    edi,eax
-    0x1fc8bcb: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8bd0: mov    rcx,QWORD PTR [rip+0x1b57e59]        # 3b20a30 <GameCore::AI::NEAREST_FRIENDLY_CITY-0xdfd7c>
-    0x1fc8bd7: mov    DWORD PTR [rcx],eax
-    0x1fc8bd9: lea    rdi,[rip+0xe31acc]        # 2dfa6ac <_fini+0x6d8>
-    0x1fc8be0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8be5: mov    edi,eax
-    0x1fc8be7: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8bec: mov    rcx,QWORD PTR [rip+0x1b4a93d]        # 3b13530 <GameCore::AI::NEW_RESOURCES-0xed280>
-    0x1fc8bf3: mov    DWORD PTR [rcx],eax
-    0x1fc8bf5: lea    rdi,[rip+0xe31abe]        # 2dfa6ba <_fini+0x6e6>
-    0x1fc8bfc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8c01: mov    edi,eax
-    0x1fc8c03: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8c08: mov    rcx,QWORD PTR [rip+0x1b47e19]        # 3b10a28 <GameCore::AI::YIELD_INNER-0xefd8c>
-    0x1fc8c0f: mov    DWORD PTR [rcx],eax
-    0x1fc8c11: lea    rdi,[rip+0xe31ab3]        # 2dfa6cb <_fini+0x6f7>
-    0x1fc8c18: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8c1d: mov    edi,eax
-    0x1fc8c1f: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8c24: mov    rcx,QWORD PTR [rip+0x1b46715]        # 3b0f340 <GameCore::AI::YIELD_TOTAL-0xf1478>
-    0x1fc8c2b: mov    DWORD PTR [rcx],eax
-    0x1fc8c2d: lea    rdi,[rip+0xe31aa3]        # 2dfa6d7 <_fini+0x703>
-    0x1fc8c34: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8c39: mov    edi,eax
-    0x1fc8c3b: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8c40: mov    rcx,QWORD PTR [rip+0x1b3fdf9]        # 3b08a40 <GameCore::AI::COAST-0xf7d7c>
-    0x1fc8c47: mov    DWORD PTR [rcx],eax
-    0x1fc8c49: lea    rdi,[rip+0xe31a8f]        # 2dfa6df <_fini+0x70b>
-    0x1fc8c50: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8c55: mov    edi,eax
-    0x1fc8c57: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8c5c: mov    rcx,QWORD PTR [rip+0x1b4882d]        # 3b11490 <GameCore::AI::FRESH_WATER-0xef330>
-    0x1fc8c63: mov    DWORD PTR [rcx],eax
-    0x1fc8c65: lea    rdi,[rip+0xe31a7f]        # 2dfa6eb <_fini+0x717>
-    0x1fc8c6c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8c71: mov    edi,eax
-    0x1fc8c73: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8c78: mov    rcx,QWORD PTR [rip+0x1b4cac9]        # 3b15748 <GameCore::AI::SPECIFIC_RESOURCE-0xeb07c>
-    0x1fc8c7f: mov    DWORD PTR [rcx],eax
-    0x1fc8c81: lea    rdi,[rip+0xe31a75]        # 2dfa6fd <_fini+0x729>
-    0x1fc8c88: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8c8d: mov    edi,eax
-    0x1fc8c8f: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8c94: mov    rcx,QWORD PTR [rip+0x1b56f75]        # 3b1fc10 <GameCore::AI::SPECIFIC_FEATURE-0xe0bb8>
-    0x1fc8c9b: mov    DWORD PTR [rcx],eax
-    0x1fc8c9d: lea    rdi,[rip+0xe31a6a]        # 2dfa70e <_fini+0x73a>
-    0x1fc8ca4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ca9: mov    edi,eax
-    0x1fc8cab: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8cb0: mov    rcx,QWORD PTR [rip+0x1b4d731]        # 3b163e8 <GameCore::AI::RESOURCE_CLASS-0xea3e4>
-    0x1fc8cb7: mov    DWORD PTR [rcx],eax
-    0x1fc8cb9: lea    rdi,[rip+0xe31a5d]        # 2dfa71d <_fini+0x749>
-    0x1fc8cc0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8cc5: mov    edi,eax
-    0x1fc8cc7: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8ccc: mov    rcx,QWORD PTR [rip+0x1b4b98d]        # 3b14660 <GameCore::AI::FOREIGN_CONTINENT-0xec170>
-    0x1fc8cd3: mov    DWORD PTR [rcx],eax
-    0x1fc8cd5: lea    rdi,[rip+0xe31a53]        # 2dfa72f <_fini+0x75b>
-    0x1fc8cdc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ce1: mov    edi,eax
-    0x1fc8ce3: call   1e7d240 <GameCore::Types::GetIndex(GameCore::AI::CitySiteConditions)@plt>
-    0x1fc8ce8: mov    rcx,QWORD PTR [rip+0x1b41541]        # 3b0a230 <GameCore::AI::CULTURAL_PRESSURE-0xf65a4>
-    0x1fc8cef: mov    DWORD PTR [rcx],eax
-    0x1fc8cf1: lea    rdi,[rip+0xe31a49]        # 2dfa741 <_fini+0x76d>
-    0x1fc8cf8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8cfd: mov    edi,eax
-    0x1fc8cff: call   1e018a0 <GameCore::Types::GetIndex(GameCore::AI::CitySettlementPreferences)@plt>
-    0x1fc8d04: mov    rcx,QWORD PTR [rip+0x1b528d5]        # 3b1b5e0 <GameCore::AI::SETTLEMENT_MIN_VALUE_NEEDED-0xe51f8>
-    0x1fc8d0b: mov    DWORD PTR [rcx],eax
-    0x1fc8d0d: lea    rdi,[rip+0xe31a49]        # 2dfa75d <_fini+0x789>
-    0x1fc8d14: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8d19: mov    edi,eax
-    0x1fc8d1b: call   1e018a0 <GameCore::Types::GetIndex(GameCore::AI::CitySettlementPreferences)@plt>
-    0x1fc8d20: mov    rcx,QWORD PTR [rip+0x1b43879]        # 3b0c5a0 <GameCore::AI::SETTLEMENT_ADDITIONAL_VALUE_PER_CITY-0xf423c>
-    0x1fc8d27: mov    DWORD PTR [rcx],eax
-    0x1fc8d29: lea    rdi,[rip+0xe31a52]        # 2dfa782 <_fini+0x7ae>
-    0x1fc8d30: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8d35: mov    edi,eax
-    0x1fc8d37: call   1e018a0 <GameCore::Types::GetIndex(GameCore::AI::CitySettlementPreferences)@plt>
-    0x1fc8d3c: mov    rcx,QWORD PTR [rip+0x1b439b5]        # 3b0c6f8 <GameCore::AI::SETTLEMENT_DECAY_TURNS-0xf40e8>
-    0x1fc8d43: mov    DWORD PTR [rcx],eax
-    0x1fc8d45: lea    rdi,[rip+0xe31a4d]        # 2dfa799 <_fini+0x7c5>
-    0x1fc8d4c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8d51: mov    edi,eax
-    0x1fc8d53: call   1e018a0 <GameCore::Types::GetIndex(GameCore::AI::CitySettlementPreferences)@plt>
-    0x1fc8d58: mov    rcx,QWORD PTR [rip+0x1b46659]        # 3b0f3b8 <GameCore::AI::SETTLEMENT_DECAY_AMOUNT-0xf142c>
-    0x1fc8d5f: mov    DWORD PTR [rcx],eax
-    0x1fc8d61: lea    rdi,[rip+0xe31a49]        # 2dfa7b1 <_fini+0x7dd>
-    0x1fc8d68: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8d6d: mov    edi,eax
-    0x1fc8d6f: call   1e018a0 <GameCore::Types::GetIndex(GameCore::AI::CitySettlementPreferences)@plt>
-    0x1fc8d74: mov    rcx,QWORD PTR [rip+0x1b55f45]        # 3b1ecc0 <GameCore::AI::SETTLEMENT_CITY_MINIMUM_VALUE-0xe1b28>
-    0x1fc8d7b: mov    DWORD PTR [rcx],eax
-    0x1fc8d7d: lea    rdi,[rip+0xe31a4b]        # 2dfa7cf <_fini+0x7fb>
-    0x1fc8d84: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8d89: mov    edi,eax
-    0x1fc8d8b: call   1e018a0 <GameCore::Types::GetIndex(GameCore::AI::CitySettlementPreferences)@plt>
-    0x1fc8d90: mov    rcx,QWORD PTR [rip+0x1b52d29]        # 3b1bac0 <GameCore::AI::SETTLEMENT_CITY_VALUE_MULTIPLIER-0xe4d2c>
-    0x1fc8d97: mov    DWORD PTR [rcx],eax
-    0x1fc8d99: lea    rdi,[rip+0xe31a50]        # 2dfa7f0 <_fini+0x81c>
-    0x1fc8da0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8da5: mov    edi,eax
-    0x1fc8da7: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8dac: mov    rcx,QWORD PTR [rip+0x1b449d5]        # 3b0d788 <GameCore::AI::MOVE_FIRST_TURN_SETTLER-0xf3068>
-    0x1fc8db3: mov    DWORD PTR [rcx],eax
-    0x1fc8db5: lea    rdi,[rip+0xe31a47]        # 2dfa803 <_fini+0x82f>
-    0x1fc8dbc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8dc1: mov    edi,eax
-    0x1fc8dc3: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8dc8: mov    rcx,QWORD PTR [rip+0x1b4fb01]        # 3b188d0 <GameCore::AI::MOVE_TO_SAFETY-0xe7f24>
-    0x1fc8dcf: mov    DWORD PTR [rcx],eax
-    0x1fc8dd1: lea    rdi,[rip+0xe31a3a]        # 2dfa812 <_fini+0x83e>
-    0x1fc8dd8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ddd: mov    edi,eax
-    0x1fc8ddf: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8de4: mov    rcx,QWORD PTR [rip+0x1b5052d]        # 3b19318 <GameCore::AI::MOVE_EXPLORE-0xe74e0>
-    0x1fc8deb: mov    DWORD PTR [rcx],eax
-    0x1fc8ded: lea    rdi,[rip+0xe616e9]        # 2e2a4dd <typeinfo name for GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::City::Instance const*, int>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::City::Instance const*, int))::{lambda(GameCore::City::Instance const*, int)#1}+0x2bd>
-    0x1fc8df4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8df9: mov    edi,eax
-    0x1fc8dfb: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8e00: mov    rcx,QWORD PTR [rip+0x1b4d299]        # 3b160a0 <GameCore::AI::MOVE_END_TURN-0xea75c>
-    0x1fc8e07: mov    DWORD PTR [rcx],eax
-    0x1fc8e09: lea    rdi,[rip+0xe31a0f]        # 2dfa81f <_fini+0x84b>
-    0x1fc8e10: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8e15: mov    edi,eax
-    0x1fc8e17: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8e1c: mov    rcx,QWORD PTR [rip+0x1b54d15]        # 3b1db38 <GameCore::AI::MOVE_ATTACK_HIGH_PRIORITY-0xe2cc8>
-    0x1fc8e23: mov    DWORD PTR [rcx],eax
-    0x1fc8e25: lea    rdi,[rip+0xe31a08]        # 2dfa834 <_fini+0x860>
-    0x1fc8e2c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8e31: mov    edi,eax
-    0x1fc8e33: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8e38: mov    rcx,QWORD PTR [rip+0x1b4a269]        # 3b130a8 <GameCore::AI::MOVE_ATTACK_MEDIUM_PRIORITY-0xed75c>
-    0x1fc8e3f: mov    DWORD PTR [rcx],eax
-    0x1fc8e41: lea    rdi,[rip+0xe31a03]        # 2dfa84b <_fini+0x877>
-    0x1fc8e48: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8e4d: mov    edi,eax
-    0x1fc8e4f: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8e54: mov    rcx,QWORD PTR [rip+0x1b4cbe5]        # 3b15a40 <GameCore::AI::MOVE_ATTACK_LOW_PRIORITY-0xeadc8>
-    0x1fc8e5b: mov    DWORD PTR [rcx],eax
-    0x1fc8e5d: lea    rdi,[rip+0xe319fb]        # 2dfa85f <_fini+0x88b>
-    0x1fc8e64: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8e69: mov    edi,eax
-    0x1fc8e6b: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8e70: mov    rcx,QWORD PTR [rip+0x1b57129]        # 3b1ffa0 <GameCore::AI::MOVE_ATTACK_CIVILIANS-0xe086c>
-    0x1fc8e77: mov    DWORD PTR [rcx],eax
-    0x1fc8e79: lea    rdi,[rip+0xe319f0]        # 2dfa870 <_fini+0x89c>
-    0x1fc8e80: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8e85: mov    edi,eax
-    0x1fc8e87: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8e8c: mov    rcx,QWORD PTR [rip+0x1b4c375]        # 3b15208 <GameCore::AI::MOVE_ATTACK_ENEMY_DISTRICT-0xeb608>
-    0x1fc8e93: mov    DWORD PTR [rcx],eax
-    0x1fc8e95: lea    rdi,[rip+0xe319e4]        # 2dfa880 <_fini+0x8ac>
-    0x1fc8e9c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ea1: mov    edi,eax
-    0x1fc8ea3: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8ea8: mov    rcx,QWORD PTR [rip+0x1b47269]        # 3b10118 <GameCore::AI::MOVE_ATTACK_LEADER_FORMATION-0xf06fc>
-    0x1fc8eaf: mov    DWORD PTR [rcx],eax
-    0x1fc8eb1: lea    rdi,[rip+0xe319d9]        # 2dfa891 <_fini+0x8bd>
-    0x1fc8eb8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ebd: mov    edi,eax
-    0x1fc8ebf: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8ec4: mov    rcx,QWORD PTR [rip+0x1b57995]        # 3b20860 <GameCore::AI::MOVE_ATTACK_SUPPORT_FORMATION-0xdffb8>
-    0x1fc8ecb: mov    DWORD PTR [rcx],eax
-    0x1fc8ecd: lea    rdi,[rip+0xe319cf]        # 2dfa8a3 <_fini+0x8cf>
-    0x1fc8ed4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ed9: mov    edi,eax
-    0x1fc8edb: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8ee0: mov    rcx,QWORD PTR [rip+0x1b3d9b1]        # 3b06898 <GameCore::AI::MOVE_BUILDER_OUTSIDE_RING-0xf9f84>
-    0x1fc8ee7: mov    DWORD PTR [rcx],eax
-    0x1fc8ee9: lea    rdi,[rip+0xe319c8]        # 2dfa8b8 <_fini+0x8e4>
-    0x1fc8ef0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ef5: mov    edi,eax
-    0x1fc8ef7: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8efc: mov    rcx,QWORD PTR [rip+0x1b4cd05]        # 3b15c08 <GameCore::AI::MOVE_DEFEND_CAMP-0xeac18>
-    0x1fc8f03: mov    DWORD PTR [rcx],eax
-    0x1fc8f05: lea    rdi,[rip+0xe319b9]        # 2dfa8c5 <_fini+0x8f1>
-    0x1fc8f0c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8f11: mov    edi,eax
-    0x1fc8f13: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8f18: mov    rcx,QWORD PTR [rip+0x1b49399]        # 3b122b8 <GameCore::AI::MOVE_ATTACK_CAMP-0xee56c>
-    0x1fc8f1f: mov    DWORD PTR [rcx],eax
-    0x1fc8f21: lea    rdi,[rip+0xe31a66]        # 2dfa98e <_fini+0x9ba>
-    0x1fc8f28: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8f2d: mov    edi,eax
-    0x1fc8f2f: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8f34: mov    rcx,QWORD PTR [rip+0x1b4ae8d]        # 3b13dc8 <GameCore::AI::MOVE_HEAL-0xeca60>
-    0x1fc8f3b: mov    DWORD PTR [rcx],eax
-    0x1fc8f3d: lea    rdi,[rip+0xe3198e]        # 2dfa8d2 <_fini+0x8fe>
-    0x1fc8f44: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8f49: mov    edi,eax
-    0x1fc8f4b: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8f50: mov    rcx,QWORD PTR [rip+0x1b552c1]        # 3b1e218 <GameCore::AI::MOVE_MAKE_MILITARY_FORMATION-0xe2614>
-    0x1fc8f57: mov    DWORD PTR [rcx],eax
-    0x1fc8f59: lea    rdi,[rip+0xe3198a]        # 2dfa8ea <_fini+0x916>
-    0x1fc8f60: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8f65: mov    edi,eax
-    0x1fc8f67: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8f6c: mov    rcx,QWORD PTR [rip+0x1b4f875]        # 3b187e8 <GameCore::AI::MOVE_CHASE_TARGET-0xe8048>
-    0x1fc8f73: mov    DWORD PTR [rcx],eax
-    0x1fc8f75: lea    rdi,[rip+0xe3197b]        # 2dfa8f7 <_fini+0x923>
-    0x1fc8f7c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8f81: mov    edi,eax
-    0x1fc8f83: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8f88: mov    rcx,QWORD PTR [rip+0x1b44d99]        # 3b0dd28 <GameCore::AI::MOVE_WANDER-0xf2b0c>
-    0x1fc8f8f: mov    DWORD PTR [rcx],eax
-    0x1fc8f91: lea    rdi,[rip+0xe31966]        # 2dfa8fe <_fini+0x92a>
-    0x1fc8f98: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8f9d: mov    edi,eax
-    0x1fc8f9f: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8fa4: mov    rcx,QWORD PTR [rip+0x1b51485]        # 3b1a430 <GameCore::AI::MOVE_PILLAGE_IMPROVEMENT-0xe6408>
-    0x1fc8fab: mov    DWORD PTR [rcx],eax
-    0x1fc8fad: lea    rdi,[rip+0xe3195e]        # 2dfa912 <_fini+0x93e>
-    0x1fc8fb4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8fb9: mov    edi,eax
-    0x1fc8fbb: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8fc0: mov    rcx,QWORD PTR [rip+0x1b3cf41]        # 3b05f08 <GameCore::AI::MOVE_PILLAGE_DISTRICT-0xfa934>
-    0x1fc8fc7: mov    DWORD PTR [rcx],eax
-    0x1fc8fc9: lea    rdi,[rip+0xe31953]        # 2dfa923 <_fini+0x94f>
-    0x1fc8fd0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8fd5: mov    edi,eax
-    0x1fc8fd7: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8fdc: mov    rcx,QWORD PTR [rip+0x1b420e5]        # 3b0b0c8 <GameCore::AI::MOVE_PLUNDER_TRADER-0xf5778>
-    0x1fc8fe3: mov    DWORD PTR [rcx],eax
-    0x1fc8fe5: lea    rdi,[rip+0xe31946]        # 2dfa932 <_fini+0x95e>
-    0x1fc8fec: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc8ff1: mov    edi,eax
-    0x1fc8ff3: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc8ff8: mov    rcx,QWORD PTR [rip+0x1b4e809]        # 3b17808 <GameCore::AI::MOVE_GATHER_GOODY_HUT-0xe903c>
-    0x1fc8fff: mov    DWORD PTR [rcx],eax
-    0x1fc9001: lea    rdi,[rip+0xe3193b]        # 2dfa943 <_fini+0x96f>
-    0x1fc9008: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc900d: mov    edi,eax
-    0x1fc900f: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc9014: mov    rcx,QWORD PTR [rip+0x1b44095]        # 3b0d0b0 <GameCore::AI::MOVE_GREAT_PERSON-0xf3798>
-    0x1fc901b: mov    DWORD PTR [rcx],eax
-    0x1fc901d: lea    rdi,[rip+0xfa1044]        # 2f6a068 <RecycledIDContainerVersion_Current+0x454>
-    0x1fc9024: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9029: mov    edi,eax
-    0x1fc902b: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc9030: mov    rcx,QWORD PTR [rip+0x1b497d9]        # 3b12810 <GameCore::AI::MOVE_PROMOTE_UNIT-0xee03c>
-    0x1fc9037: mov    DWORD PTR [rcx],eax
-    0x1fc9039: lea    rdi,[rip+0xe61591]        # 2e2a5d1 <typeinfo name for GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::City::Instance const*, int>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::City::Instance const*, int))::{lambda(GameCore::City::Instance const*, int)#1}+0x3b1>
-    0x1fc9040: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9045: mov    edi,eax
-    0x1fc9047: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc904c: mov    rcx,QWORD PTR [rip+0x1b3f3e5]        # 3b08438 <GameCore::AI::MOVE_ROCKBAND-0xf8418>
-    0x1fc9053: mov    DWORD PTR [rcx],eax
-    0x1fc9055: lea    rdi,[rip+0xe318f9]        # 2dfa955 <_fini+0x981>
-    0x1fc905c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9061: mov    edi,eax
-    0x1fc9063: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc9068: mov    rcx,QWORD PTR [rip+0x1b481f9]        # 3b11268 <GameCore::AI::MOVE_MISSIONARIES-0xef5ec>
-    0x1fc906f: mov    DWORD PTR [rcx],eax
-    0x1fc9071: lea    rdi,[rip+0xe318ed]        # 2dfa965 <_fini+0x991>
-    0x1fc9078: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc907d: mov    edi,eax
-    0x1fc907f: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc9084: mov    rcx,QWORD PTR [rip+0x1b4c4fd]        # 3b15588 <GameCore::AI::MOVE_WANDER_NEAR_CAMP-0xeb2d0>
-    0x1fc908b: mov    DWORD PTR [rcx],eax
-    0x1fc908d: lea    rdi,[rip+0xe318e2]        # 2dfa976 <_fini+0x9a2>
-    0x1fc9094: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9099: mov    edi,eax
-    0x1fc909b: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc90a0: mov    rcx,QWORD PTR [rip+0x1b41e01]        # 3b0aea8 <GameCore::AI::MOVE_RELIGIOUS_COMBAT-0xf59b4>
-    0x1fc90a7: mov    DWORD PTR [rcx],eax
-    0x1fc90a9: lea    rdi,[rip+0xe318d7]        # 2dfa987 <_fini+0x9b3>
-    0x1fc90b0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc90b5: mov    edi,eax
-    0x1fc90b7: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc90bc: mov    rcx,QWORD PTR [rip+0x1b4bacd]        # 3b14b90 <GameCore::AI::MOVE_RELIGIOUS_HEAL-0xebcd0>
-    0x1fc90c3: mov    DWORD PTR [rcx],eax
-    0x1fc90c5: lea    rdi,[rip+0xe318c7]        # 2dfa993 <_fini+0x9bf>
-    0x1fc90cc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc90d1: mov    edi,eax
-    0x1fc90d3: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc90d8: mov    rcx,QWORD PTR [rip+0x1b4adf1]        # 3b13ed0 <GameCore::AI::MOVE_WANDER_NEAR_CITY-0xec994>
-    0x1fc90df: mov    DWORD PTR [rcx],eax
-    0x1fc90e1: lea    rdi,[rip+0xe318bc]        # 2dfa9a4 <_fini+0x9d0>
-    0x1fc90e8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc90ed: mov    edi,eax
-    0x1fc90ef: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc90f4: mov    rcx,QWORD PTR [rip+0x1b4015d]        # 3b09258 <GameCore::AI::MOVE_COASTAL_RAID-0xf7610>
-    0x1fc90fb: mov    DWORD PTR [rcx],eax
-    0x1fc90fd: lea    rdi,[rip+0xe318ad]        # 2dfa9b1 <_fini+0x9dd>
-    0x1fc9104: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9109: mov    edi,eax
-    0x1fc910b: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc9110: mov    rcx,QWORD PTR [rip+0x1b54a61]        # 3b1db78 <GameCore::AI::MOVE_FOUND_NATIONAL_PARK-0xe2cf4>
-    0x1fc9117: mov    DWORD PTR [rcx],eax
-    0x1fc9119: lea    rdi,[rip+0xe3189c]        # 2dfa9bc <_fini+0x9e8>
-    0x1fc9120: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9125: mov    edi,eax
-    0x1fc9127: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc912c: mov    rcx,QWORD PTR [rip+0x1b51275]        # 3b1a3a8 <GameCore::AI::MOVE_AIR_DEPLOY-0xe64c8>
-    0x1fc9133: mov    DWORD PTR [rcx],eax
-    0x1fc9135: lea    rdi,[rip+0xf3b6cd]        # 2f04809 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x2c9>
-    0x1fc913c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9141: mov    edi,eax
-    0x1fc9143: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc9148: mov    rcx,QWORD PTR [rip+0x1b429a9]        # 3b0baf8 <GameCore::AI::MOVE_AIR_ASSAULT-0xf4d7c>
-    0x1fc914f: mov    DWORD PTR [rcx],eax
-    0x1fc9151: lea    rdi,[rip+0xe3186f]        # 2dfa9c7 <_fini+0x9f3>
-    0x1fc9158: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc915d: mov    edi,eax
-    0x1fc915f: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc9164: mov    rcx,QWORD PTR [rip+0x1b4a46d]        # 3b135d8 <GameCore::AI::MOVE_AIR_REBASE-0xed2a0>
-    0x1fc916b: mov    DWORD PTR [rcx],eax
-    0x1fc916d: lea    rdi,[rip+0xe3185e]        # 2dfa9d2 <_fini+0x9fe>
-    0x1fc9174: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9179: mov    edi,eax
-    0x1fc917b: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc9180: mov    rcx,QWORD PTR [rip+0x1b466e1]        # 3b0f868 <GameCore::AI::MOVE_BARBARIAN_RAMPAGE-0xf1014>
-    0x1fc9187: mov    DWORD PTR [rcx],eax
-    0x1fc9189: lea    rdi,[rip+0xe31854]        # 2dfa9e4 <_fini+0xa10>
-    0x1fc9190: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9195: mov    edi,eax
-    0x1fc9197: call   1e2ab00 <GameCore::Types::GetIndex(GameCore::AI::MoveType)@plt>
-    0x1fc919c: mov    rcx,QWORD PTR [rip+0x1b4f68d]        # 3b18830 <GameCore::AI::MOVE_ZOMBIE_HORDE-0xe8050>
-    0x1fc91a3: mov    DWORD PTR [rcx],eax
-    0x1fc91a5: lea    rdi,[rip+0xe3184c]        # 2dfa9f8 <_fini+0xa24>
-    0x1fc91ac: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc91b1: mov    edi,eax
-    0x1fc91b3: call   1f421e0 <GameCore::Types::GetIndex(GameCore::AI::AiScoutUseType)@plt>
-    0x1fc91b8: mov    rcx,QWORD PTR [rip+0x1b3ee31]        # 3b07ff0 <GameCore::AI::DEFAULT_LAND_SCOUTS-0xf8894>
-    0x1fc91bf: mov    DWORD PTR [rcx],eax
-    0x1fc91c1: lea    rdi,[rip+0xe31844]        # 2dfaa0c <_fini+0xa38>
-    0x1fc91c8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc91cd: mov    edi,eax
-    0x1fc91cf: call   1f421e0 <GameCore::Types::GetIndex(GameCore::AI::AiScoutUseType)@plt>
-    0x1fc91d4: mov    rcx,QWORD PTR [rip+0x1b54355]        # 3b1d530 <GameCore::AI::DEFAULT_NAVAL_SCOUTS-0xe3358>
-    0x1fc91db: mov    DWORD PTR [rcx],eax
-    0x1fc91dd: lea    rdi,[rip+0xe3183d]        # 2dfaa21 <_fini+0xa4d>
-    0x1fc91e4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc91e9: mov    edi,eax
-    0x1fc91eb: call   1f421e0 <GameCore::Types::GetIndex(GameCore::AI::AiScoutUseType)@plt>
-    0x1fc91f0: mov    rcx,QWORD PTR [rip+0x1b4f5a1]        # 3b18798 <GameCore::AI::LAND_SCOUTS_PER_PRIMARY_REGION-0xe80f4>
-    0x1fc91f7: mov    DWORD PTR [rcx],eax
-    0x1fc91f9: lea    rdi,[rip+0xe31840]        # 2dfaa40 <_fini+0xa6c>
-    0x1fc9200: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9205: mov    edi,eax
-    0x1fc9207: call   1f421e0 <GameCore::Types::GetIndex(GameCore::AI::AiScoutUseType)@plt>
-    0x1fc920c: mov    rcx,QWORD PTR [rip+0x1b45735]        # 3b0e948 <GameCore::AI::LAND_SCOUTS_PER_SECONDARY_REGION-0xf1f48>
-    0x1fc9213: mov    DWORD PTR [rcx],eax
-    0x1fc9215: lea    rdi,[rip+0xe31845]        # 2dfaa61 <_fini+0xa8d>
-    0x1fc921c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9221: mov    edi,eax
-    0x1fc9223: call   1f421e0 <GameCore::Types::GetIndex(GameCore::AI::AiScoutUseType)@plt>
-    0x1fc9228: mov    rcx,QWORD PTR [rip+0x1b544a1]        # 3b1d6d0 <GameCore::AI::NAVAL_SCOUTS_FOR_WORLD_EXPLORATION-0xe31c4>
-    0x1fc922f: mov    DWORD PTR [rcx],eax
-    0x1fc9231: lea    rdi,[rip+0xe3184c]        # 2dfaa84 <_fini+0xab0>
-    0x1fc9238: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc923d: mov    edi,eax
-    0x1fc923f: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9244: mov    rcx,QWORD PTR [rip+0x1b4363d]        # 3b0c888 <GameCore::AI::TARGET_MY_CITY-0xf4010>
-    0x1fc924b: mov    DWORD PTR [rcx],eax
-    0x1fc924d: lea    rdi,[rip+0xe31845]        # 2dfaa99 <_fini+0xac5>
-    0x1fc9254: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9259: mov    edi,eax
-    0x1fc925b: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9260: mov    rcx,QWORD PTR [rip+0x1b4aeb1]        # 3b14118 <GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT-0xec784>
-    0x1fc9267: mov    DWORD PTR [rcx],eax
-    0x1fc9269: lea    rdi,[rip+0xe31846]        # 2dfaab6 <_fini+0xae2>
-    0x1fc9270: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9275: mov    edi,eax
-    0x1fc9277: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc927c: mov    rcx,QWORD PTR [rip+0x1b41ae5]        # 3b0ad68 <GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT-0xf5b38>
-    0x1fc9283: mov    DWORD PTR [rcx],eax
-    0x1fc9285: lea    rdi,[rip+0xe31848]        # 2dfaad4 <_fini+0xb00>
-    0x1fc928c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9291: mov    edi,eax
-    0x1fc9293: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9298: mov    rcx,QWORD PTR [rip+0x1b42d19]        # 3b0bfb8 <GameCore::AI::TARGET_NEUTRAL_CITY-0xf48ec>
-    0x1fc929f: mov    DWORD PTR [rcx],eax
-    0x1fc92a1: lea    rdi,[rip+0xe31840]        # 2dfaae8 <_fini+0xb14>
-    0x1fc92a8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc92ad: mov    edi,eax
-    0x1fc92af: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc92b4: mov    rcx,QWORD PTR [rip+0x1b40d7d]        # 3b0a038 <GameCore::AI::TARGET_BARBARIAN_CAMP-0xf6870>
-    0x1fc92bb: mov    DWORD PTR [rcx],eax
-    0x1fc92bd: lea    rdi,[rip+0xe3183a]        # 2dfaafe <_fini+0xb2a>
-    0x1fc92c4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc92c9: mov    edi,eax
-    0x1fc92cb: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc92d0: mov    rcx,QWORD PTR [rip+0x1b3ecb9]        # 3b07f90 <GameCore::AI::TARGET_NEUTRAL_CIVILIAN-0xf891c>
-    0x1fc92d7: mov    DWORD PTR [rcx],eax
-    0x1fc92d9: lea    rdi,[rip+0xe3183b]        # 2dfab1b <_fini+0xb47>
-    0x1fc92e0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc92e5: mov    edi,eax
-    0x1fc92e7: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc92ec: mov    rcx,QWORD PTR [rip+0x1b3fccd]        # 3b08fc0 <GameCore::AI::TARGET_RELIGIOUS_UNIT-0xf78f0>
-    0x1fc92f3: mov    DWORD PTR [rcx],eax
-    0x1fc92f5: lea    rdi,[rip+0xe31839]        # 2dfab35 <_fini+0xb61>
-    0x1fc92fc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9301: mov    edi,eax
-    0x1fc9303: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9308: mov    rcx,QWORD PTR [rip+0x1b44f41]        # 3b0e250 <GameCore::AI::TARGET_TRADER-0xf2664>
-    0x1fc930f: mov    DWORD PTR [rcx],eax
-    0x1fc9311: lea    rdi,[rip+0xe3182b]        # 2dfab43 <_fini+0xb6f>
-    0x1fc9318: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc931d: mov    edi,eax
-    0x1fc931f: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9324: mov    rcx,QWORD PTR [rip+0x1b528d5]        # 3b1bc00 <GameCore::AI::TARGET_CIVILIAN-0xe4cb8>
-    0x1fc932b: mov    DWORD PTR [rcx],eax
-    0x1fc932d: lea    rdi,[rip+0xe31824]        # 2dfab58 <_fini+0xb84>
-    0x1fc9334: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9339: mov    edi,eax
-    0x1fc933b: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9340: mov    rcx,QWORD PTR [rip+0x1b56d31]        # 3b20078 <GameCore::AI::TARGET_LOW_PRIORITY_UNIT-0xe0844>
-    0x1fc9347: mov    DWORD PTR [rcx],eax
-    0x1fc9349: lea    rdi,[rip+0xe31821]        # 2dfab71 <_fini+0xb9d>
-    0x1fc9350: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9355: mov    edi,eax
-    0x1fc9357: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc935c: mov    rcx,QWORD PTR [rip+0x1b533bd]        # 3b1c720 <GameCore::AI::TARGET_MEDIUM_PRIORITY_UNIT-0xe41a0>
-    0x1fc9363: mov    DWORD PTR [rcx],eax
-    0x1fc9365: lea    rdi,[rip+0xe31821]        # 2dfab8d <_fini+0xbb9>
-    0x1fc936c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9371: mov    edi,eax
-    0x1fc9373: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9378: mov    rcx,QWORD PTR [rip+0x1b3cfc9]        # 3b06348 <GameCore::AI::TARGET_HIGH_PRIORITY_UNIT-0xfa57c>
-    0x1fc937f: mov    DWORD PTR [rcx],eax
-    0x1fc9381: lea    rdi,[rip+0xe3181f]        # 2dfaba7 <_fini+0xbd3>
-    0x1fc9388: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc938d: mov    edi,eax
-    0x1fc938f: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9394: mov    rcx,QWORD PTR [rip+0x1b3d60d]        # 3b069a8 <GameCore::AI::TARGET_ENEMY_IMPROVEMENT-0xf9f20>
-    0x1fc939b: mov    DWORD PTR [rcx],eax
-    0x1fc939d: lea    rdi,[rip+0xe3181c]        # 2dfabc0 <_fini+0xbec>
-    0x1fc93a4: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc93a9: mov    edi,eax
-    0x1fc93ab: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc93b0: mov    rcx,QWORD PTR [rip+0x1b53c01]        # 3b1cfb8 <GameCore::AI::TARGET_SETTLE_LOCATION-0xe3914>
-    0x1fc93b7: mov    DWORD PTR [rcx],eax
-    0x1fc93b9: lea    rdi,[rip+0xe31817]        # 2dfabd7 <_fini+0xc03>
-    0x1fc93c0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc93c5: mov    edi,eax
-    0x1fc93c7: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc93cc: mov    rcx,QWORD PTR [rip+0x1b44305]        # 3b0d6d8 <GameCore::AI::TARGET_GOODY_HUT-0xf31f8>
-    0x1fc93d3: mov    DWORD PTR [rcx],eax
-    0x1fc93d5: lea    rdi,[rip+0xe3180c]        # 2dfabe8 <_fini+0xc14>
-    0x1fc93dc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc93e1: mov    edi,eax
-    0x1fc93e3: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc93e8: mov    rcx,QWORD PTR [rip+0x1b52761]        # 3b1bb50 <GameCore::AI::TARGET_ALLY_SUPPORT-0xe4d84>
-    0x1fc93ef: mov    DWORD PTR [rcx],eax
-    0x1fc93f1: lea    rdi,[rip+0xe31804]        # 2dfabfc <_fini+0xc28>
-    0x1fc93f8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc93fd: mov    edi,eax
-    0x1fc93ff: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9404: mov    rcx,QWORD PTR [rip+0x1b4b1c5]        # 3b145d0 <GameCore::AI::TARGET_AIR_UNIT-0xec308>
-    0x1fc940b: mov    DWORD PTR [rcx],eax
-    0x1fc940d: lea    rdi,[rip+0xe317f8]        # 2dfac0c <_fini+0xc38>
-    0x1fc9414: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9419: mov    edi,eax
-    0x1fc941b: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9420: mov    rcx,QWORD PTR [rip+0x1b4d141]        # 3b16568 <GameCore::AI::TARGET_NAVAL_SUPERIORITY-0xea374>
-    0x1fc9427: mov    DWORD PTR [rcx],eax
-    0x1fc9429: lea    rdi,[rip+0xe317f5]        # 2dfac25 <_fini+0xc51>
-    0x1fc9430: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9435: mov    edi,eax
-    0x1fc9437: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc943c: mov    rcx,QWORD PTR [rip+0x1b56c05]        # 3b20048 <GameCore::AI::TARGET_SCRIPT_SUPPLIED-0xe0898>
-    0x1fc9443: mov    DWORD PTR [rcx],eax
-    0x1fc9445: lea    rdi,[rip+0xe317f0]        # 2dfac3c <_fini+0xc68>
-    0x1fc944c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc9451: mov    edi,eax
-    0x1fc9453: call   1f458f0 <GameCore::Types::GetIndex(GameCore::AI::AiTargetType)@plt>
-    0x1fc9458: mov    rcx,QWORD PTR [rip+0x1b3e2c9]        # 3b07728 <GameCore::AI::TARGET_DISASTER_CAPABLE-0xf91bc>
-    0x1fc945f: mov    DWORD PTR [rcx],eax
-    0x1fc9461: lea    rdi,[rip+0xe317ec]        # 2dfac54 <_fini+0xc80>
-    0x1fc9468: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fc946d: mov    edi,eax
-    0x1fc946f: call   1fa52b0 <GameCore::Types::GetIndex(GameCore::RouteTypes)@plt>
-    0x1fc9474: mov    rcx,QWORD PTR [rip+0x1b4bb3d]        # 3b14fb8 <GameCore::AI::ROUTE_RAILROAD-0xeb930>
-    0x1fc947b: mov    DWORD PTR [rcx],eax
-    0x1fc947d: pop    rax
-    0x1fc947e: ret
-    */
-    xp2::unimplemented(0x1fc84a0);
+    auto& indices = Context::Globals::GetGame()->GetGlobalAi().indices;
+    const auto resolve = []<class T>(T& index, const char* name) {
+        index = Types::GetIndex(static_cast<T>(Utilities::MakeHash(name)));
+    };
+
+    resolve(indices.PSEUDOYIELD_CLEAR_BANDIT_CAMPS, "PSEUDOYIELD_CLEAR_BANDIT_CAMPS");
+    resolve(indices.PSEUDOYIELD_CITY_BASE, "PSEUDOYIELD_CITY_BASE");
+    resolve(indices.PSEUDOYIELD_CITY_DEFENSES, "PSEUDOYIELD_CITY_DEFENSES");
+    resolve(indices.PSEUDOYIELD_CITY_DEFENDING_UNITS, "PSEUDOYIELD_CITY_DEFENDING_UNITS");
+    resolve(indices.PSEUDOYIELD_CITY_ORIGINAL_CAPITAL, "PSEUDOYIELD_CITY_ORIGINAL_CAPITAL");
+    resolve(indices.PSEUDOYIELD_CITY_POPULATION, "PSEUDOYIELD_CITY_POPULATION");
+    resolve(indices.PSEUDOYIELD_DIPLOMATIC_FAVOR, "PSEUDOYIELD_DIPLOMATIC_FAVOR");
+    resolve(indices.PSEUDOYIELD_DIPLOMATIC_GRIEVANCE, "PSEUDOYIELD_DIPLOMATIC_GRIEVANCE");
+    resolve(indices.PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT, "PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT");
+    resolve(indices.PSEUDOYIELD_GOLDENAGE_POINT, "PSEUDOYIELD_GOLDENAGE_POINT");
+    resolve(indices.PSEUDOYIELD_GOVERNOR, "PSEUDOYIELD_GOVERNOR");
+    resolve(indices.PSEUDOYIELD_GPP_GENERAL, "PSEUDOYIELD_GPP_GENERAL");
+    resolve(indices.PSEUDOYIELD_GPP_ADMIRAL, "PSEUDOYIELD_GPP_ADMIRAL");
+    resolve(indices.PSEUDOYIELD_GPP_ENGINEER, "PSEUDOYIELD_GPP_ENGINEER");
+    resolve(indices.PSEUDOYIELD_GPP_MERCHANT, "PSEUDOYIELD_GPP_MERCHANT");
+    resolve(indices.PSEUDOYIELD_GPP_PROPHET, "PSEUDOYIELD_GPP_PROPHET");
+    resolve(indices.PSEUDOYIELD_GPP_SCIENTIST, "PSEUDOYIELD_GPP_SCIENTIST");
+    resolve(indices.PSEUDOYIELD_GPP_WRITER, "PSEUDOYIELD_GPP_WRITER");
+    resolve(indices.PSEUDOYIELD_GPP_ARTIST, "PSEUDOYIELD_GPP_ARTIST");
+    resolve(indices.PSEUDOYIELD_GPP_MUSICIAN, "PSEUDOYIELD_GPP_MUSICIAN");
+    resolve(indices.PSEUDOYIELD_HAPPINESS, "PSEUDOYIELD_HAPPINESS");
+    resolve(indices.PSEUDOYIELD_INFLUENCE, "PSEUDOYIELD_INFLUENCE");
+    resolve(indices.PSEUDOYIELD_IMPROVEMENT, "PSEUDOYIELD_IMPROVEMENT");
+    resolve(indices.PSEUDOYIELD_ENVIRONMENT, "PSEUDOYIELD_ENVIRONMENT");
+    resolve(indices.PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE, "PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE");
+    resolve(indices.PSEUDOYIELD_UNIT_ARCHAEOLOGIST, "PSEUDOYIELD_UNIT_ARCHAEOLOGIST");
+    resolve(indices.PSEUDOYIELD_UNIT_COMBAT, "PSEUDOYIELD_UNIT_COMBAT");
+    resolve(indices.PSEUDOYIELD_UNIT_NAVAL_COMBAT, "PSEUDOYIELD_UNIT_NAVAL_COMBAT");
+    resolve(indices.PSEUDOYIELD_UNIT_AIR_COMBAT, "PSEUDOYIELD_UNIT_AIR_COMBAT");
+    resolve(indices.PSEUDOYIELD_UNIT_EXPLORER, "PSEUDOYIELD_UNIT_EXPLORER");
+    resolve(indices.PSEUDOYIELD_UNIT_SETTLER, "PSEUDOYIELD_UNIT_SETTLER");
+    resolve(indices.PSEUDOYIELD_UNIT_RELIGIOUS, "PSEUDOYIELD_UNIT_RELIGIOUS");
+    resolve(indices.PSEUDOYIELD_UNIT_TRADE, "PSEUDOYIELD_UNIT_TRADE");
+    resolve(indices.PSEUDOYIELD_UNIT_SPY, "PSEUDOYIELD_UNIT_SPY");
+    resolve(indices.PSEUDOYIELD_DISTRICT, "PSEUDOYIELD_DISTRICT");
+    resolve(indices.PSEUDOYIELD_WONDER, "PSEUDOYIELD_WONDER");
+    resolve(indices.PSEUDOYIELD_GREATWORK_SCULPTURE, "PSEUDOYIELD_GREATWORK_SCULPTURE");
+    resolve(indices.PSEUDOYIELD_GREATWORK_PORTRAIT, "PSEUDOYIELD_GREATWORK_PORTRAIT");
+    resolve(indices.PSEUDOYIELD_GREATWORK_LANDSCAPE, "PSEUDOYIELD_GREATWORK_LANDSCAPE");
+    resolve(indices.PSEUDOYIELD_GREATWORK_RELIGIOUS, "PSEUDOYIELD_GREATWORK_RELIGIOUS");
+    resolve(indices.PSEUDOYIELD_GREATWORK_ARTIFACT, "PSEUDOYIELD_GREATWORK_ARTIFACT");
+    resolve(indices.PSEUDOYIELD_GREATWORK_WRITING, "PSEUDOYIELD_GREATWORK_WRITING");
+    resolve(indices.PSEUDOYIELD_GREATWORK_MUSIC, "PSEUDOYIELD_GREATWORK_MUSIC");
+    resolve(indices.PSEUDOYIELD_GREATWORK_RELIC, "PSEUDOYIELD_GREATWORK_RELIC");
+    resolve(indices.PSEUDOYIELD_DIPLOMATIC_BONUS, "PSEUDOYIELD_DIPLOMATIC_BONUS");
+    resolve(indices.PSEUDOYIELD_NUCLEAR_WEAPON, "PSEUDOYIELD_NUCLEAR_WEAPON");
+    resolve(indices.PSEUDOYIELD_RESOURCE_LUXURY, "PSEUDOYIELD_RESOURCE_LUXURY");
+    resolve(indices.PSEUDOYIELD_CIVIC, "PSEUDOYIELD_CIVIC");
+    resolve(indices.PSEUDOYIELD_SPACE_RACE, "PSEUDOYIELD_SPACE_RACE");
+    resolve(indices.PSEUDOYIELD_STANDING_ARMY_NUMBER, "PSEUDOYIELD_STANDING_ARMY_NUMBER");
+    resolve(indices.PSEUDOYIELD_STANDING_ARMY_VALUE, "PSEUDOYIELD_STANDING_ARMY_VALUE");
+    resolve(indices.PSEUDOYIELD_TECHNOLOGY, "PSEUDOYIELD_TECHNOLOGY");
+    resolve(indices.PSEUDOYIELD_TOURISM, "PSEUDOYIELD_TOURISM");
+
+    resolve(indices.UNIT_BUILDER, "UNIT_BUILDER");
+
+    resolve(indices.AI_EVENT_GAIN_TECH, "AI_EVENT_GAIN_TECH");
+    resolve(indices.AI_EVENT_GAIN_CIVIC, "AI_EVENT_GAIN_civic");
+    resolve(indices.AI_EVENT_UNIT_CAPTURED, "AI_EVENT_UNIT_CAPTURED");
+    resolve(indices.AI_EVENT_DESIRE_SETTLE, "AI_EVENT_DESIRE_SETTLE");
+    resolve(indices.AI_EVENT_MANAGE_GREAT_PERSON, "AI_EVENT_GREAT_PERSON_GAINED");
+    resolve(indices.AI_EVENT_MANAGE_SPY, "AI_EVENT_MANAGE_SPY");
+    resolve(indices.AI_EVENT_MANAGE_ARCHAEOLOGIST, "AI_EVENT_MANAGE_ARCHAEOLOGIST");
+    resolve(indices.AI_EVENT_NEEDS_RAILROAD, "AI_EVENT_NEEDS_RAILROAD");
+    resolve(indices.AI_EVENT_RELIGIOUS_CITY_CONVERTED, "AI_EVENT_RELIGIOUS_CITY_CONVERTED");
+    resolve(indices.AI_EVENT_FOUNDED_RELIGION, "AI_EVENT_FOUNDED_RELIGION");
+
+    resolve(indices.NEAREST_ENEMY_CITY, "Nearest Enemy City");
+    resolve(indices.NEAREST_FRIENDLY_CITY, "Nearest Friendly City");
+    resolve(indices.NEW_RESOURCES, "New Resources");
+    resolve(indices.YIELD_INNER, "Inner Ring Yield");
+    resolve(indices.YIELD_TOTAL, "Total Yield");
+    resolve(indices.COAST, "Coastal");
+    resolve(indices.FRESH_WATER, "Fresh Water");
+    resolve(indices.SPECIFIC_RESOURCE, "Specific Resource");
+    resolve(indices.SPECIFIC_FEATURE, "Specific Feature");
+    resolve(indices.RESOURCE_CLASS, "Resource Class");
+    resolve(indices.FOREIGN_CONTINENT, "Foreign Continent");
+    resolve(indices.CULTURAL_PRESSURE, "Cultural Pressure");
+
+    resolve(indices.SETTLEMENT_MIN_VALUE_NEEDED, "SETTLEMENT_MIN_VALUE_NEEDED");
+    resolve(indices.SETTLEMENT_ADDITIONAL_VALUE_PER_CITY, "SETTLEMENT_ADDITIONAL_VALUE_PER_CITY");
+    resolve(indices.SETTLEMENT_DECAY_TURNS, "SETTLEMENT_DECAY_TURNS");
+    resolve(indices.SETTLEMENT_DECAY_AMOUNT, "SETTLEMENT_DECAY_AMOUNT");
+    resolve(indices.SETTLEMENT_CITY_MINIMUM_VALUE, "SETTLEMENT_CITY_MINIMUM_VALUE");
+    resolve(indices.SETTLEMENT_CITY_VALUE_MULTIPLIER, "SETTLEMENT_CITY_VALUE_MULTIPLIER");
+
+    resolve(indices.MOVE_FIRST_TURN_SETTLER, "First Turn Settler");
+    resolve(indices.MOVE_TO_SAFETY, "Move to Safety");
+    resolve(indices.MOVE_EXPLORE, "Explore Land");
+    resolve(indices.MOVE_END_TURN, "End Turn");
+    resolve(indices.MOVE_ATTACK_HIGH_PRIORITY, "Attack High Priority");
+    resolve(indices.MOVE_ATTACK_MEDIUM_PRIORITY, "Attack Medium Priority");
+    resolve(indices.MOVE_ATTACK_LOW_PRIORITY, "Attack Low Priority");
+    resolve(indices.MOVE_ATTACK_CIVILIANS, "Attack Civilians");
+    resolve(indices.MOVE_ATTACK_ENEMY_DISTRICT, "Attack District");
+    resolve(indices.MOVE_ATTACK_LEADER_FORMATION, "Leader Formation");
+    resolve(indices.MOVE_ATTACK_SUPPORT_FORMATION, "Support Formation");
+    resolve(indices.MOVE_BUILDER_OUTSIDE_RING, "Builder Outside Ring");
+    resolve(indices.MOVE_DEFEND_CAMP, "Defend Camps");
+    resolve(indices.MOVE_ATTACK_CAMP, "Attack Camps");
+    resolve(indices.MOVE_HEAL, "Heal");
+    resolve(indices.MOVE_MAKE_MILITARY_FORMATION, "Make Military Formation");
+    resolve(indices.MOVE_CHASE_TARGET, "Chase Target");
+    resolve(indices.MOVE_WANDER, "Wander");
+    resolve(indices.MOVE_PILLAGE_IMPROVEMENT, "Pillage Improvement");
+    resolve(indices.MOVE_PILLAGE_DISTRICT, "Pillage District");
+    resolve(indices.MOVE_PLUNDER_TRADER, "Plunder Trader");
+    resolve(indices.MOVE_GATHER_GOODY_HUT, "Gather Goody Hut");
+    resolve(indices.MOVE_GREAT_PERSON, "Great Person Move");
+    resolve(indices.MOVE_PROMOTE_UNIT, "Promotion");
+    resolve(indices.MOVE_ROCKBAND, "Rock Band Move");
+    resolve(indices.MOVE_MISSIONARIES, "Missionary Move");
+    resolve(indices.MOVE_WANDER_NEAR_CAMP, "Wander Near Camp");
+    resolve(indices.MOVE_RELIGIOUS_COMBAT, "Religious Combat");
+    resolve(indices.MOVE_RELIGIOUS_HEAL, "Charge Heal");
+    resolve(indices.MOVE_WANDER_NEAR_CITY, "Wander Near City");
+    resolve(indices.MOVE_COASTAL_RAID, "Coastal Raid");
+    resolve(indices.MOVE_FOUND_NATIONAL_PARK, "Found Park");
+    resolve(indices.MOVE_AIR_DEPLOY, "Air Deploy");
+    resolve(indices.MOVE_AIR_ASSAULT, "Air Assault");
+    resolve(indices.MOVE_AIR_REBASE, "Air Rebase");
+    resolve(indices.MOVE_BARBARIAN_RAMPAGE, "Barbarian Rampage");
+    resolve(indices.MOVE_ZOMBIE_HORDE, "Zombie Horde Attack");
+
+    resolve(indices.DEFAULT_LAND_SCOUTS, "DEFAULT_LAND_SCOUTS");
+    resolve(indices.DEFAULT_NAVAL_SCOUTS, "DEFAULT_NAVAL_SCOUTS");
+    resolve(indices.LAND_SCOUTS_PER_PRIMARY_REGION, "LAND_SCOUTS_PER_PRIMARY_REGION");
+    resolve(indices.LAND_SCOUTS_PER_SECONDARY_REGION, "LAND_SCOUTS_PER_SECONDARY_REGION");
+    resolve(indices.NAVAL_SCOUTS_FOR_WORLD_EXPLORATION, "NAVAL_SCOUTS_FOR_WORLD_EXPLORATION");
+
+    resolve(indices.TARGET_MY_CITY, "TARGET_FRIENDLY_CITY");
+    resolve(indices.TARGET_ENEMY_COMBAT_DISTRICT, "TARGET_ENEMY_COMBAT_DISTRICT");
+    resolve(indices.TARGET_ENEMY_PASSIVE_DISTRICT, "TARGET_ENEMY_PASSIVE_DISTRICT");
+    resolve(indices.TARGET_NEUTRAL_CITY, "TARGET_NEUTRAL_CITY");
+    resolve(indices.TARGET_BARBARIAN_CAMP, "TARGET_BARBARIAN_CAMP");
+    resolve(indices.TARGET_NEUTRAL_CIVILIAN, "TARGET_NEUTRAL_CIVILIAN_UNIT");
+    resolve(indices.TARGET_RELIGIOUS_UNIT, "TARGET_RELIGIOUS_CIVILIAN");
+    resolve(indices.TARGET_TRADER, "TARGET_TRADER");
+    resolve(indices.TARGET_CIVILIAN, "TARGET_CIVILIAN_UNIT");
+    resolve(indices.TARGET_LOW_PRIORITY_UNIT, "TARGET_LOW_PRIORITY_UNIT");
+    resolve(indices.TARGET_MEDIUM_PRIORITY_UNIT, "TARGET_MEDIUM_PRIORITY_UNIT");
+    resolve(indices.TARGET_HIGH_PRIORITY_UNIT, "TARGET_HIGH_PRIORITY_UNIT");
+    resolve(indices.TARGET_ENEMY_IMPROVEMENT, "TARGET_ENEMY_IMPROVEMENT");
+    resolve(indices.TARGET_SETTLE_LOCATION, "TARGET_SETTLE_LOCATION");
+    resolve(indices.TARGET_GOODY_HUT, "TARGET_GOODY_HUT");
+    resolve(indices.TARGET_ALLY_SUPPORT, "TARGET_ALLY_SUPPORT");
+    resolve(indices.TARGET_AIR_UNIT, "TARGET_AIR_UNIT");
+    resolve(indices.TARGET_NAVAL_SUPERIORITY, "TARGET_NAVAL_SUPERIORITY");
+    resolve(indices.TARGET_SCRIPT_SUPPLIED, "TARGET_SCRIPT_SUPPLIED");
+    resolve(indices.TARGET_DISASTER_CAPABLE, "TARGET_DISASTER_CAPABLE");
+
+    resolve(indices.ROUTE_RAILROAD, "ROUTE_RAILROAD");
 }
 
 // XP2 pending 0x1fc9480

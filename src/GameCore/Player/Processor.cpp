@@ -1,6 +1,7 @@
 #include <exception>
 #include <utility>
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/Lists/Functions.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
@@ -5007,11 +5008,12 @@ void GlobalAi::Initialize() {
     0x20f7e6a: mov    rdi,r14
     0x20f7e6d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    if (IsInitialized() || !Context::Globals::GetGame() || !Context::Globals::GetContext() ||
+    if (IsInitialized() || !IsInstanced() || &Get() != this || !Context::Globals::GetContext() ||
         !Context::Globals::GetDefinitions()) return;
     m_eState = InitializationState::INITIALIZING;
     m_barbarianLeader = -1;
     try {
+        InitializeIndices();
         // TurnEffects may predate the active game and its definition repository.
         m_citySiteQuery.m_defaultValue.ResetDefinitionValues();
         m_controlFactory.edit().Initialize();
@@ -5117,6 +5119,7 @@ void GlobalAi::Initialize() {
     } catch (...) {
         m_unitEfficiencies.Uninitialize();
         m_operationsSupport.Uninitialize();
+        indices = {};
         m_citySpecializationQuery = {};
         m_cityTriggersQuery = {};
         m_favoredWonderQuery = {};
@@ -6239,6 +6242,7 @@ void GlobalAi::Uninitialize() {
     m_playerYieldBonusQuery.Uninitialize();
     m_playerYieldSensitivityQuery.Uninitialize();
     m_unitPreferenceQuery.Uninitialize();
+    indices = {};
     m_eState = InitializationState::UNINITIALIZED;
     if (failure) std::rethrow_exception(failure);
 }

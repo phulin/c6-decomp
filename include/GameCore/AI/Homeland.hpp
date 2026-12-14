@@ -15,27 +15,6 @@
 
 namespace Simulation {
 template<class Receiver> struct UnitAiTurns;
-// The host may run several independent catalogs. Keep each set of resolved indices by value.
-struct HomelandMoves {
-    using MoveType = GameCore::AI::MoveType;
-    MoveType attackCivilians{-1};
-    MoveType explore{-1};
-    MoveType endTurn{-1};
-    MoveType firstTurnSettler{-1};
-    MoveType greatPerson{-1};
-    MoveType gatherGoodyHut{-1};
-    MoveType missionaries{-1};
-    MoveType plunderTrader{-1};
-    MoveType promoteUnit{-1};
-    MoveType religiousCombat{-1};
-    MoveType religiousHeal{-1};
-    MoveType rockband{-1};
-    MoveType toSafety{-1};
-    MoveType foundNationalPark{-1};
-    MoveType wander{-1};
-    MoveType attackSupportFormation{-1};
-    MoveType builderOutsideRing{-1};
-};
 } // namespace Simulation
 
 namespace GameCore::AI {
@@ -49,15 +28,13 @@ class Homeland {
 public:
     Homeland();
     // Bind the existing controller and the result of the leader move query.
-    void bindTurn(Player::Instance& player, unsigned controller, const Definition::AllowedMoveCollection& definitions,
-                  std::span<const int> priorities);
+    void bindTurn(Player::Instance& player, unsigned controller, std::span<const int> priorities);
     const MoveList& priorities() const { return m_prioritizedMoves.m_value; }
     const IdList& remainingUnits() const { return m_CurrentTurnUnits; }
     ~Homeland();
     bool Initialize(GameCore::Player::Instance * pPlayer);
 private:
     void InitArchive();
-    void resolveMoves(const Definition::AllowedMoveCollection& definitions);
 public:
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
@@ -128,7 +105,6 @@ private:
     GameCore::IdList m_CurrentTurnUnits;  // 0x130
     OrderList m_currentMoves;  // 0x148
     FAutoVariable<MoveList, Homeland> m_prioritizedMoves;  // 0x160
-    Simulation::HomelandMoves moveTypes_;
     static const unsigned int AI_TACTICAL_LOGGING = 2776734332U;
 };
 

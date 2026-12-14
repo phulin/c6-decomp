@@ -32,40 +32,15 @@
 
 namespace GameCore::AI {
 
-void Homeland::bindTurn(Player::Instance& player, unsigned controller, const Definition::AllowedMoveCollection& definitions,
-                        std::span<const int> priorities) {
+void Homeland::bindTurn(Player::Instance& player, unsigned controller, std::span<const int> priorities) {
+    const auto& definitions = Definitions::GetAllowedMoveDefinitions();
     if (priorities.size() != definitions.GetCount()) throw std::invalid_argument("missing allowed move priorities");
     m_pPlayer = &player;
     m_controlId.m_value = controller;
-    resolveMoves(definitions);
     auto& base = m_prioritizedMoves.m_value.m_baseMoves;
     base.clear();
     base.push_back(priorities.data(), definitions.GetCount());
     EstablishPriorities();
-}
-
-void Homeland::resolveMoves(const Definition::AllowedMoveCollection& definitions) {
-    // XP2 resolves MOVE_* globals with MakeHash and GetIndex at 0x1fc8d99.
-    const auto index = [&](unsigned hash) { return MoveType{definitions.FindIndex(hash)}; };
-    moveTypes_ = {
-        .attackCivilians = index(0xb5c32573),
-        .explore = index(0xe6a7daec),
-        .endTurn = index(0xd3dbdc8a),
-        .firstTurnSettler = index(0x5b382d36),
-        .greatPerson = index(0x42668c12),
-        .gatherGoodyHut = index(0xb72d864e),
-        .missionaries = index(0x137e3e48),
-        .plunderTrader = index(0xb2b52f6c),
-        .promoteUnit = index(0xbc13008d),
-        .religiousCombat = index(0x399c70c8),
-        .religiousHeal = index(0x4338bb79),
-        .rockband = index(0xa986b339),
-        .toSafety = index(0x2387facf),
-        .foundNationalPark = index(0x24e7690e),
-        .wander = index(0xc94254d0),
-        .attackSupportFormation = index(0xa27d2bba),
-        .builderOutsideRing = index(0x48da9cee),
-    };
 }
 
 namespace {
@@ -435,7 +410,6 @@ bool Homeland::Initialize(GameCore::Player::Instance * pPlayer) {
         const auto leader = GlobalAi::GetLeaderType(pPlayer);
         if (leader != LeaderTypes{-1}) {
             const auto* row = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
-            resolveMoves(Definitions::GetAllowedMoveDefinitions());
             m_prioritizedMoves.m_value.Initialize(row->GetLeaderType(),
                 CivilizationTypes{pPlayer->GetCivilizationType(pPlayer->game->config)},
                 MoveListType{1}, HandicapTypes{pPlayer->difficulty});
@@ -471,8 +445,8 @@ void Homeland::InitArchive() {
 void Homeland::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     if (priority != m_priority.m_value || !firstActivation) return;
     bool additional = false;
-    if (!m_pPlayer->game->IsBarbarian(m_pPlayer->id)) {
-        const MoveType settler = moveTypes_.firstTurnSettler;
+    if (!m_pPlayer->game->IsBarbarian(m_pPlayer->id) && priorities().begin() != priorities().end()) {
+        const MoveType settler = GlobalAi::Get().indices.MOVE_FIRST_TURN_SETTLER;
         for (const auto& move : priorities()) {
             if (settler != MoveType{-1} && move.GetType() == settler) {
                 additional = m_pPlayer->GetCities()->GetList().empty();
@@ -768,27 +742,29 @@ void Homeland::AssignMoves() {
     const int turn = m_pPlayer->game->GetCurrentGameTurn();
     const int release = m_pPlayer->GetTargets().GetReleaseTurn();
     const auto& moves = priorities();
+    if (moves.begin() == moves.end()) return;
+    const auto& indices = GlobalAi::Get().indices;
     for (auto it = moves.begin(); it != moves.end(); ++it) {
         m_currentMoves.clear();
         const auto move = it->GetType();
         if (move == MoveType{-1}) continue;
-        if (move == moveTypes_.attackCivilians) PlotUnescortedCivilianAttackMoves();
-        else if (move == moveTypes_.explore) PlotExplorerMoves(turn >= release);
-        else if (move == moveTypes_.endTurn) PlotEndTurnMoves();
-        else if (move == moveTypes_.firstTurnSettler) PlotFirstTurnSettlerMoves();
-        else if (move == moveTypes_.greatPerson) PlotGreatPersonMoves();
-        else if (move == moveTypes_.gatherGoodyHut) PlotGoodyHutMoves();
-        else if (move == moveTypes_.missionaries) PlotMissionaryMoves();
-        else if (move == moveTypes_.plunderTrader) PlotPlunderTraderMoves();
-        else if (move == moveTypes_.promoteUnit) PlotPromotionMoves();
-        else if (move == moveTypes_.religiousCombat) PlotReligiousCombatMoves();
-        else if (move == moveTypes_.religiousHeal) PlotReligiousHealMoves();
-        else if (move == moveTypes_.rockband) PlotRockbandMoves();
-        else if (move == moveTypes_.toSafety) PlotMoveToSafety();
-        else if (move == moveTypes_.foundNationalPark) PlotFoundNationalPark();
-        else if (move == moveTypes_.wander) PlotWanderMoves();
-        else if (move == moveTypes_.attackSupportFormation) PlotSupportFormationMoves();
-        else if (move == moveTypes_.builderOutsideRing) PlotBuilderResourceGrab();
+        if (move == indices.MOVE_ATTACK_CIVILIANS) PlotUnescortedCivilianAttackMoves();
+        else if (move == indices.MOVE_EXPLORE) PlotExplorerMoves(turn >= release);
+        else if (move == indices.MOVE_END_TURN) PlotEndTurnMoves();
+        else if (move == indices.MOVE_FIRST_TURN_SETTLER) PlotFirstTurnSettlerMoves();
+        else if (move == indices.MOVE_GREAT_PERSON) PlotGreatPersonMoves();
+        else if (move == indices.MOVE_GATHER_GOODY_HUT) PlotGoodyHutMoves();
+        else if (move == indices.MOVE_MISSIONARIES) PlotMissionaryMoves();
+        else if (move == indices.MOVE_PLUNDER_TRADER) PlotPlunderTraderMoves();
+        else if (move == indices.MOVE_PROMOTE_UNIT) PlotPromotionMoves();
+        else if (move == indices.MOVE_RELIGIOUS_COMBAT) PlotReligiousCombatMoves();
+        else if (move == indices.MOVE_RELIGIOUS_HEAL) PlotReligiousHealMoves();
+        else if (move == indices.MOVE_ROCKBAND) PlotRockbandMoves();
+        else if (move == indices.MOVE_TO_SAFETY) PlotMoveToSafety();
+        else if (move == indices.MOVE_FOUND_NATIONAL_PARK) PlotFoundNationalPark();
+        else if (move == indices.MOVE_WANDER) PlotWanderMoves();
+        else if (move == indices.MOVE_ATTACK_SUPPORT_FORMATION) PlotSupportFormationMoves();
+        else if (move == indices.MOVE_BUILDER_OUTSIDE_RING) PlotBuilderResourceGrab();
     }
 }
 

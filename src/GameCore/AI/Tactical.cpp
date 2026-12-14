@@ -6,7 +6,6 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
-#include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -1063,48 +1062,30 @@ void Tactical::AssignMoves() {
     0x219691a: ret
     */
     if (priorities().begin() == priorities().end()) return;
-    const auto& definitions = Definitions::GetAllowedMoveDefinitions();
-    const MoveType rampage{definitions.FindIndex("Barbarian Rampage")};
-    const MoveType high{definitions.FindIndex("Attack High Priority")};
-    const MoveType medium{definitions.FindIndex("Attack Medium Priority")};
-    const MoveType low{definitions.FindIndex("Attack Low Priority")};
-    const MoveType civilians{definitions.FindIndex("Attack Civilians")};
-    const MoveType coastalRaid{definitions.FindIndex("Coastal Raid")};
-    const MoveType chase{definitions.FindIndex("Chase Target")};
-    const MoveType camp{definitions.FindIndex("Defend Camps")};
-    const MoveType support{definitions.FindIndex("Support Formation")};
-    const MoveType military{definitions.FindIndex("Make Military Formation")};
-    const MoveType heal{definitions.FindIndex("Heal")};
-    const MoveType promote{definitions.FindIndex(0xbc13008d)};
-    const MoveType safety{definitions.FindIndex(0x2387facf)};
-    const MoveType improvement{definitions.FindIndex("Pillage Improvement")};
-    const MoveType district{definitions.FindIndex("Pillage District")};
-    const MoveType plunder{definitions.FindIndex("Plunder Trader")};
-    const MoveType wanderCamp{definitions.FindIndex("Wander Near Camp")};
-    const MoveType wanderCity{definitions.FindIndex("Wander Near City")};
+    const auto& indices = GlobalAi::Get().indices;
     for (const auto& move : priorities()) {
         m_UnitsForMove.clear();
         m_usedUnits.clear();
         const auto type = move.GetType();
         if (type == MoveType{-1}) continue;
-        if (type == rampage) PlotBarbarianRampageMoves();
-        else if (type == high) PlotAttackUnitMoves(m_pPlayer->GetTargets().resolve("TARGET_HIGH_PRIORITY_UNIT"), true);
-        else if (type == medium) PlotAttackUnitMoves(m_pPlayer->GetTargets().resolve("TARGET_MEDIUM_PRIORITY_UNIT"), false);
-        else if (type == low) PlotAttackUnitMoves(m_pPlayer->GetTargets().resolve("TARGET_LOW_PRIORITY_UNIT"), false);
-        else if (type == civilians) PlotCivilianAttackMoves();
-        else if (type == coastalRaid) PlotCoastalRaids();
-        else if (type == chase) PlotChaseTargetMoves();
-        else if (type == camp) PlotCampDefenseMoves();
-        else if (type == support) PlotSupportFormationMoves();
-        else if (type == military) PlotMakeFormationMoves();
-        else if (type == heal) PlotHealMoves();
-        else if (type == promote) PlotPromotionMoves();
-        else if (type == safety) PlotMoveToSafety();
-        else if (type == improvement) PlotPillageMoves(m_pPlayer->GetTargets().resolve("TARGET_ENEMY_IMPROVEMENT"));
-        else if (type == district) PlotPillageMoves(m_pPlayer->GetTargets().resolve("TARGET_ENEMY_PASSIVE_DISTRICT"));
-        else if (type == plunder) PlotPlunderTrader();
-        else if (type == wanderCamp) PlotWanderNearCampMoves();
-        else if (type == wanderCity) PlotWanderNearCityMoves();
+        if (type == indices.MOVE_BARBARIAN_RAMPAGE) PlotBarbarianRampageMoves();
+        else if (type == indices.MOVE_ATTACK_HIGH_PRIORITY) PlotAttackUnitMoves(m_pPlayer->GetTargets().resolve("TARGET_HIGH_PRIORITY_UNIT"), true);
+        else if (type == indices.MOVE_ATTACK_MEDIUM_PRIORITY) PlotAttackUnitMoves(m_pPlayer->GetTargets().resolve("TARGET_MEDIUM_PRIORITY_UNIT"), false);
+        else if (type == indices.MOVE_ATTACK_LOW_PRIORITY) PlotAttackUnitMoves(m_pPlayer->GetTargets().resolve("TARGET_LOW_PRIORITY_UNIT"), false);
+        else if (type == indices.MOVE_ATTACK_CIVILIANS) PlotCivilianAttackMoves();
+        else if (type == indices.MOVE_COASTAL_RAID) PlotCoastalRaids();
+        else if (type == indices.MOVE_CHASE_TARGET) PlotChaseTargetMoves();
+        else if (type == indices.MOVE_DEFEND_CAMP) PlotCampDefenseMoves();
+        else if (type == indices.MOVE_ATTACK_SUPPORT_FORMATION) PlotSupportFormationMoves();
+        else if (type == indices.MOVE_MAKE_MILITARY_FORMATION) PlotMakeFormationMoves();
+        else if (type == indices.MOVE_HEAL) PlotHealMoves();
+        else if (type == indices.MOVE_PROMOTE_UNIT) PlotPromotionMoves();
+        else if (type == indices.MOVE_TO_SAFETY) PlotMoveToSafety();
+        else if (type == indices.MOVE_PILLAGE_IMPROVEMENT) PlotPillageMoves(m_pPlayer->GetTargets().resolve("TARGET_ENEMY_IMPROVEMENT"));
+        else if (type == indices.MOVE_PILLAGE_DISTRICT) PlotPillageMoves(m_pPlayer->GetTargets().resolve("TARGET_ENEMY_PASSIVE_DISTRICT"));
+        else if (type == indices.MOVE_PLUNDER_TRADER) PlotPlunderTrader();
+        else if (type == indices.MOVE_WANDER_NEAR_CAMP) PlotWanderNearCampMoves();
+        else if (type == indices.MOVE_WANDER_NEAR_CITY) PlotWanderNearCityMoves();
         // Other tactical orders still require their native plotting functions.
         for (const auto id : m_usedUnits) {
             auto found = std::find(m_CurrentTurnUnits.begin(), m_CurrentTurnUnits.end(), id);

@@ -6,6 +6,22 @@
 
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Definition/AiEvent.hpp"
+#include "GameCore/Definition/AiEventCollectionBuilder.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/AiScoutUseCollectionBuilder.hpp"
+#include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/AllowedMoveCollectionBuilder.hpp"
+#include "GameCore/Definition/PlotEvalCondition.hpp"
+#include "GameCore/Definition/PlotEvalConditionCollectionBuilder.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/PseudoYieldCollectionBuilder.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Definition/RouteCollectionBuilder.hpp"
+#include "GameCore/Definition/SettlementPreference.hpp"
+#include "GameCore/Definition/SettlementPreferenceCollectionBuilder.hpp"
+#include "GameCore/Definition/TargetType.hpp"
+#include "GameCore/Definition/TargetTypeCollectionBuilder.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "GameCore/Definition/BehaviorTreeCollectionBuilder.hpp"
 #include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
@@ -589,6 +605,28 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         techs.current_era = techs.definitions[pottery].era;
         civics.current_era = civics.definitions[laws].era;
         const auto& db = gameplayCatalog.emplace(catalog);
+        // Load these before GlobalAi reads the collection indices. The
+        // scenario supplies its own unit roster and grant IDs.
+        using namespace GameCore::Definition;
+        auto connection = db.connection();
+        DefinitionCollectionBuilder builder(connection.get());
+        auto& repo = *definitions.m_pkDefinitions;
+        builder.BuildCollection<AiEventCollectionBuilder>(
+            const_cast<AiEventCollection&>(repo.GetAiEventDefinitions()));
+        builder.BuildCollection<AiScoutUseCollectionBuilder>(
+            const_cast<AiScoutUseCollection&>(repo.GetAiScoutUseDefinitions()));
+        builder.BuildCollection<AllowedMoveCollectionBuilder>(
+            const_cast<AllowedMoveCollection&>(repo.GetAllowedMoveDefinitions()));
+        builder.BuildCollection<PlotEvalConditionCollectionBuilder>(
+            const_cast<PlotEvalConditionCollection&>(repo.GetPlotEvalConditionDefinitions()));
+        builder.BuildCollection<PseudoYieldCollectionBuilder>(
+            const_cast<PseudoYieldCollection&>(repo.GetPseudoYieldDefinitions()));
+        builder.BuildCollection<RouteCollectionBuilder>(
+            const_cast<RouteCollection&>(repo.GetRouteDefinitions()));
+        builder.BuildCollection<SettlementPreferenceCollectionBuilder>(
+            const_cast<SettlementPreferenceCollection&>(repo.GetSettlementPreferenceDefinitions()));
+        builder.BuildCollection<TargetTypeCollectionBuilder>(
+            const_cast<TargetTypeCollection&>(repo.GetTargetTypeDefinitions()));
         source.parameters.Initialize(&db);
         parameters = &source.GetParameters();
         civics.InitializeNewGame(source.gameplay);
@@ -695,10 +733,10 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         });
     context.broadcast = [this](std::string_view bytes) { context.QueueMessage(turns.local_player, bytes); };
     if (barbarian_end) scouts.emplace(definitions, context, map, sites, *barbarian_end);
-    global_ai.Initialize();
     source.global_ai = &global_ai;
     source.components = &components;
     try {
+        global_ai.Initialize();
         using Factory = GameCore::AI::BehaviorTree::Factory;
         Factory::RegisterComponent("BehaviorTreeFactory", &Factory::CreateComponent);
         for (auto& entry : components.factories)

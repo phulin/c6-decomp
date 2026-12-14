@@ -4,7 +4,6 @@
 
 namespace GameCore::AI {
 
-// XP2 declaration 0x1fc84a0
 void InitializeIndices();
 // XP2 declaration 0x1fc9480
 bool IsActive();
