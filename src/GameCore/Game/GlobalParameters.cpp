@@ -723,22 +723,14 @@ int GlobalParameters::AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() const {
     ::xp2::unimplemented(0x208e8e0);
 }
 
-// XP2 pending 0x208ea50
+// Linux XP2 RVA 0x208ea50
 int GlobalParameters::AI_TURNS_BETWEEN_PEACE_OFFERS() const {
-    /* XP2 assembly
-    0x208ea50: mov    eax,DWORD PTR [rdi+0x20]
-    0x208ea53: ret
-    */
-    ::xp2::unimplemented(0x208ea50);
+    return m_AI_TURNS_BETWEEN_PEACE_OFFERS;
 }
 
-// XP2 pending 0x208ebf0
+// Linux XP2 RVA 0x208ebf0
 int GlobalParameters::AI_TURNS_BETWEEN_TRADES() const {
-    /* XP2 assembly
-    0x208ebf0: mov    eax,DWORD PTR [rdi+0x24]
-    0x208ebf3: ret
-    */
-    ::xp2::unimplemented(0x208ebf0);
+    return m_AI_TURNS_BETWEEN_TRADES;
 }
 
 // Linux XP2 RVA 0x20df1a0

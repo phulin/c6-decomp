@@ -1427,9 +1427,7 @@ public:
     int AI_TRADE_VALUE_FOR_AID() const;
     // XP2 declaration 0x208e8e0
     int AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() const;
-    // XP2 declaration 0x208ea50
     int AI_TURNS_BETWEEN_PEACE_OFFERS() const;
-    // XP2 declaration 0x208ebf0
     int AI_TURNS_BETWEEN_TRADES() const;
     float AI_ZONE_OF_CONTROL_DISCOUNT() const;
     // XP2 declaration 0x2101ba0

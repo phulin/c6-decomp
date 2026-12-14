@@ -655,6 +655,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     GameCore::AI::InfluenceMap* influence_map = nullptr;
     GameCore::AI::Diplomatic* m_pkDiplomaticAi = nullptr; // 0x668, borrowed from the roster world
     GameCore::AI::Homeland* m_pkHomelandAI = nullptr; // 0x680
+    GameCore::Player::WMDs* m_pkWMDs = nullptr; // 0x760, borrowed from the player component host
     GameCore::AI::Military* military_ai = nullptr;
     GameCore::AI::Tactical* m_pkTacticalAI = nullptr;
     GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
@@ -792,7 +793,6 @@ public:
     GameCore::AI::Diplomatic & GetDiplomaticAI();
     GameCore::AI::Homeland & GetHomelandAI();
     GameCore::AI::Tactical & GetTacticalAI();
-    // XP2 declaration 0x208ea40
     const GameCore::Player::WMDs & GetWMDs() const;
     // XP2 declaration 0x208ea90
     const GameCore::AI::Economic & GetEconomicAI() const;

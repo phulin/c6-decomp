@@ -3233,13 +3233,9 @@ GameCore::AI::Tactical & Instance::GetTacticalAI() {
     return *m_pkTacticalAI;
 }
 
-// XP2 pending 0x208ea40
+// Linux XP2 RVA 0x208ea40
 const GameCore::Player::WMDs & Instance::GetWMDs() const {
-    /* XP2 assembly
-    0x208ea40: mov    rax,QWORD PTR [rdi+0x760]
-    0x208ea47: ret
-    */
-    ::xp2::unimplemented(0x208ea40);
+    return *m_pkWMDs;
 }
 
 // XP2 pending 0x208ea90
