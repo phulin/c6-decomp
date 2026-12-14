@@ -1,5 +1,7 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/BehaviorTree/ConcurrentNode.hpp"
 #include "GameCore/AI/BehaviorTree/SequenceNode.hpp"
 #include "GameCore/AI/BehaviorTree/PriorityNode.hpp"
@@ -2411,26 +2413,10 @@ void BehaviorTree::InitializeTreeId(unsigned index) {
     m_syncArchive.debug_full_payload_delta_union = true;
 }
 
-// XP2 pending 0x26b6480
+// Linux XP2 RVA 0x26b6480
 GameCore::AI::Operation::Operation * BehaviorTree::EditOperation() {
-    /* XP2 assembly
-    0x26b6480: push   rbx
-    0x26b6481: mov    rbx,rdi
-    0x26b6484: mov    rdi,QWORD PTR [rbx+0x230]
-    0x26b648b: test   rdi,rdi
-    0x26b648e: je     26b64ac
-    0x26b6490: call   1e3e7a0 <GameCore::AI::BehaviorTree::Manager::GetOwner()@plt>
-    0x26b6495: mov    rdi,rax
-    0x26b6498: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x26b649d: mov    esi,DWORD PTR [rbx+0x378]
-    0x26b64a3: mov    rdi,rax
-    0x26b64a6: pop    rbx
-    0x26b64a7: jmp    1e404a0 <GameCore::AI::Military::EditOperation(unsigned int)@plt>
-    0x26b64ac: xor    eax,eax
-    0x26b64ae: pop    rbx
-    0x26b64af: ret
-    */
-    xp2::unimplemented(0x26b6480);
+    if (!m_treeManager) return nullptr;
+    return manager().GetOwner()->GetMilitaryAI().EditOperation(m_operationId);
 }
 
 // Linux XP2 RVA 0x26b64b0
@@ -2705,46 +2691,17 @@ Blackboard & BehaviorTree::EditBlackboard() {
     return manager().EditBlackboard();
 }
 
-// XP2 pending 0x26b7000
+// Linux XP2 RVA 0x26b7000
 void BehaviorTree::AssignOperation(GameCore::AI::Operation::Operation * operation) {
-    /* XP2 assembly
-    0x26b7000: push   rbx
-    0x26b7001: sub    rsp,0x10
-    0x26b7005: mov    rbx,rdi
-    0x26b7008: mov    rdi,rsi
-    0x26b700b: call   1e0b8c0 <GameCore::AI::Operation::Operation::GetControlId() const@plt>
-    0x26b7010: mov    DWORD PTR [rsp+0xc],eax
-    0x26b7014: add    rbx,0x368
-    0x26b701b: lea    rsi,[rsp+0xc]
-    0x26b7020: mov    rdi,rbx
-    0x26b7023: call   1f3a110 <FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(unsigned int&&)@plt>
-    0x26b7028: add    rsp,0x10
-    0x26b702c: pop    rbx
-    0x26b702d: ret
-    */
-    xp2::unimplemented(0x26b7000);
+    const auto id = operation->GetControlId();
+    m_syncArchive.variables[17].dirty = true;
+    m_operationId = id;
 }
 
-// XP2 pending 0x26b7030
+// Linux XP2 RVA 0x26b7030
 const GameCore::AI::Operation::Operation * BehaviorTree::GetOperation() const {
-    /* XP2 assembly
-    0x26b7030: push   rbx
-    0x26b7031: mov    rbx,rdi
-    0x26b7034: mov    rdi,QWORD PTR [rbx+0x230]
-    0x26b703b: test   rdi,rdi
-    0x26b703e: je     26b705c
-    0x26b7040: call   1e3e7a0 <GameCore::AI::BehaviorTree::Manager::GetOwner()@plt>
-    0x26b7045: mov    rdi,rax
-    0x26b7048: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x26b704d: mov    esi,DWORD PTR [rbx+0x378]
-    0x26b7053: mov    rdi,rax
-    0x26b7056: pop    rbx
-    0x26b7057: jmp    1e77280 <GameCore::AI::Military::GetOperation(unsigned int) const@plt>
-    0x26b705c: xor    eax,eax
-    0x26b705e: pop    rbx
-    0x26b705f: ret
-    */
-    xp2::unimplemented(0x26b7030);
+    if (!m_treeManager) return nullptr;
+    return manager().GetOwner()->GetMilitaryAI().GetOperation(m_operationId);
 }
 
 // XP2 pending 0x26b7060

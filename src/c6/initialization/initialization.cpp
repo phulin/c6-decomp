@@ -3047,13 +3047,9 @@ GameCore::AI::BehaviorTree::Manager & Player::GetBehaviorTreeManager() {
     return *behavior_trees;
 }
 
-// XP2 pending 0x1fcce80
+// Linux XP2 RVA 0x1fcce80
 GameCore::AI::Military & Player::GetMilitaryAI() {
-    /* XP2 assembly
-    0x1fcce80: mov    rax,QWORD PTR [rdi+0x688]
-    0x1fcce87: ret
-    */
-    ::xp2::unimplemented(0x1fcce80);
+    return *military_ai;
 }
 
 // XP2 pending 0x1fcd150
@@ -3115,13 +3111,9 @@ const GameCore::AI::CultureAi & Player::GetCultureAI() const {
     ::xp2::unimplemented(0x1fe2580);
 }
 
-// XP2 pending 0x1fe2640
+// Linux XP2 RVA 0x1fe2640
 const GameCore::AI::Military & Player::GetMilitaryAI() const {
-    /* XP2 assembly
-    0x1fe2640: mov    rax,QWORD PTR [rdi+0x688]
-    0x1fe2647: ret
-    */
-    ::xp2::unimplemented(0x1fe2640);
+    return *military_ai;
 }
 
 // XP2 pending 0x1fe50a0

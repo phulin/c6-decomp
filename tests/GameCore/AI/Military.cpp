@@ -1,6 +1,5 @@
 #include "GameCore/AI/Military.hpp"
 
-// XP2 test 0x1fe2650 Military::CanConstructUnits
 // XP2 test 0x1fe4a80 Military::IsOnWarFooting
 // XP2 test 0x206da10 Military::HasAnalyzedForces
 // XP2 test 0x206df40 Military::GetRegionalStrengthOf
@@ -11,16 +10,12 @@
 // XP2 test 0x2127f10 Military::PseudoYieldBonus
 // XP2 test 0x2145be0 Military::InitializeLists
 // XP2 test 0x2146360 Military::InitArchive
-// XP2 test 0x2146900 Military::Military
-// XP2 test 0x2147540 Military::~Military
 // XP2 test 0x2147700 Military::Initialize
 // XP2 test 0x2147880 Military::Uninitialize
 // XP2 test 0x2147a50 Military::StartMilitaryOperation
 // XP2 test 0x2147d40 Military::StartMilitaryOperation
 // XP2 test 0x2147e70 Military::StartEmergencyOperation
 // XP2 test 0x2148300 Military::HasActiveOperationAgainst
-// XP2 test 0x2148410 Military::GetOperation
-// XP2 test 0x2148450 Military::EditOperation
 // XP2 test 0x2148490 Military::IsActivelyTargeting
 // XP2 test 0x2148540 Military::EndOperationsAgainst
 // XP2 test 0x2148600 Military::EndNonwarOperations
@@ -55,4 +50,3 @@
 // XP2 test 0x21d6320 Military::GetDesiredTech
 // XP2 test 0x2702c10 Military::GetLevyCosts
 // XP2 test 0x2702c20 Military::GetLevyValues
-// XP2 test 0x2c9ff00 Military::AllowUnitConstruction

@@ -35,9 +35,9 @@ ACTION_STATE BarbarianRecruitNode::Update(NodeData& data, ACTION_STATE, bool,
         manager.SetNeededSpawns(tribe, recruiter.GetNeededUnitTags());
         return ACTION_STATE::BT_RUNNING;
     }
-    if (tree.m_operationId != UINT32_MAX) {
-        if (auto* operation = tree.EditOperation())
-            for (auto id : units) operation->AssignToTeam(control.findUnit(id)->record, 0);
+    if (auto* operation = tree.EditOperation()) {
+        auto& roster = tree.manager().grants->State(owner.GetID());
+        for (auto id : units) operation->AssignToTeam(roster.FindByID(id), 0);
     }
     return ACTION_STATE::BT_SUCCESS;
 }

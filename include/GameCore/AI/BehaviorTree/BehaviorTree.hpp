@@ -48,7 +48,6 @@ public:
     // XP2 declaration 0x26b63a0
     void InitializePostLoad();
     void InitializeTreeId(unsigned index);
-    // XP2 declaration 0x26b6480
     GameCore::AI::Operation::Operation * EditOperation();
     void AddToAiControl(GameCore::Player::Instance & player, GameCore::AI::Control::ControlPriority priority);
 
@@ -69,9 +68,7 @@ public:
     GameCore::AI::BehaviorTree::BehaviorTree & GetNextChild();
     const GameCore::AI::BehaviorTree::Blackboard & GetBlackboard() const;
     GameCore::AI::BehaviorTree::Blackboard & EditBlackboard();
-    // XP2 declaration 0x26b7000
     void AssignOperation(GameCore::AI::Operation::Operation * operation);
-    // XP2 declaration 0x26b7030
     const GameCore::AI::Operation::Operation * GetOperation() const;
     // XP2 declaration 0x26b7060
     void ManageContract(GameCore::AI::Control::Handle & contract);

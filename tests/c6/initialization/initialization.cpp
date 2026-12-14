@@ -3235,14 +3235,12 @@ int main(int argc, char** argv) {
 // XP2 test 0x22805c0 StartEra::~StartEra
 
 // XP2 test 0x1fcc8d0 Instance::GetGrandStrategicAI
-// XP2 test 0x1fcce80 Instance::GetMilitaryAI
 // XP2 test 0x1fcd150 Instance::GetTargets
 // XP2 test 0x1fceb10 Instance::GetCultureAI
 // XP2 test 0x1fcebf0 Instance::GetResearchAI
 // XP2 test 0x1fe23c0 Instance::GetGrandStrategicAI
 // XP2 test 0x1fe2560 Instance::GetResearchAI
 // XP2 test 0x1fe2580 Instance::GetCultureAI
-// XP2 test 0x1fe2640 Instance::GetMilitaryAI
 // XP2 test 0x1fe50a0 Instance::GetEconomicAI
 // XP2 test 0x1fe5110 Instance::GetDiplomaticAI
 // XP2 test 0x2020230 Instance::EditUnitPlanning

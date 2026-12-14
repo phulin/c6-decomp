@@ -1,14 +1,26 @@
 #include "GameCore/AI/Military.hpp"
 
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "c6/initialization/initialization.hpp"
+#include "c6/recycled_id_container.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x1fe2650
+// Bind a configured operation without running strategy selection or allocating a generation.
+Operation::Operation& Military::install(unsigned id, Player::Instance& owner) {
+    if (id == UINT32_MAX || owner.military_ai != this || (m_player && m_player != &owner))
+        throw std::invalid_argument("invalid military operation binding");
+    auto [it, inserted] = m_activeOperations.try_emplace(c6::RecycledIDContainer<Operation::Operation>::Slot(id));
+    if (!inserted) throw std::logic_error("occupied military operation slot");
+    m_player = &owner;
+    it->second.m_player = m_player;
+    it->second.m_controlId = id;
+    return it->second;
+}
+
+// Linux XP2 RVA 0x1fe2650
 bool Military::CanConstructUnits() const {
-    /* XP2 assembly
-    0x1fe2650: mov    al,BYTE PTR [rdi+0x578]
-    0x1fe2656: ret
-    */
-    xp2::unimplemented(0x1fe2650);
+    return m_allowUnitConstruction;
 }
 
 // XP2 pending 0x1fe4a80
@@ -652,7 +664,7 @@ void Military::InitArchive() {
     xp2::unimplemented(0x2146360);
 }
 
-// XP2 pending 0x2146900
+// Linux XP2 RVA 0x2146900
 Military::Military() {
     /* XP2 assembly
     0x2146900: push   rbp
@@ -1260,10 +1272,13 @@ Military::Military() {
     0x2147533: mov    rdi,QWORD PTR [rsp+0x8]
     0x2147538: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2146900);
+    m_syncArchive.Register("m_priority", &m_priority);
+    m_syncArchive.Register("m_desiredNumNavalExplorers", &m_desiredNumNavalExplorers);
+    m_syncArchive.Register("m_allowUnitConstruction", &m_allowUnitConstruction);
+    m_syncArchive.Register("m_mostDesiredTech", &m_mostDesiredTech);
 }
 
-// XP2 pending 0x2147540
+// Linux XP2 RVA 0x2147540
 Military::~Military() {
     /* XP2 assembly
     0x2147540: push   rbx
@@ -1344,7 +1359,6 @@ Military::~Military() {
     0x21476f7: pop    rbx
     0x21476f8: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
     */
-    xp2::unimplemented(0x2147540);
 }
 
 // XP2 pending 0x2147700
@@ -2201,56 +2215,16 @@ bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool must
     xp2::unimplemented(0x2148300);
 }
 
-// XP2 pending 0x2148410
-const GameCore::AI::Operation::Operation * Military::GetOperation(GameCore::IDType id) const {
-    /* XP2 assembly
-    0x2148410: push   rbp
-    0x2148411: push   rbx
-    0x2148412: push   rax
-    0x2148413: mov    ebp,esi
-    0x2148415: add    rdi,0x1c0
-    0x214841c: call   1ed03b0 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::Find(unsigned int) const@plt>
-    0x2148421: mov    rbx,rax
-    0x2148424: test   rbx,rbx
-    0x2148427: je     2148437
-    0x2148429: mov    rdi,rbx
-    0x214842c: call   1e0b8c0 <GameCore::AI::Operation::Operation::GetControlId() const@plt>
-    0x2148431: cmp    eax,ebp
-    0x2148433: je     2148437
-    0x2148435: xor    ebx,ebx
-    0x2148437: mov    rax,rbx
-    0x214843a: add    rsp,0x8
-    0x214843e: pop    rbx
-    0x214843f: pop    rbp
-    0x2148440: ret
-    */
-    xp2::unimplemented(0x2148410);
+// Linux XP2 RVA 0x2148410
+const GameCore::AI::Operation::Operation * Military::GetOperation(unsigned id) const {
+    const auto* operation = c6::RecycledIDContainer<const Operation::Operation>::Find(m_activeOperations, id);
+    return operation && operation->GetControlId() == id ? operation : nullptr;
 }
 
-// XP2 pending 0x2148450
-GameCore::AI::Operation::Operation * Military::EditOperation(GameCore::IDType id) {
-    /* XP2 assembly
-    0x2148450: push   rbp
-    0x2148451: push   rbx
-    0x2148452: push   rax
-    0x2148453: mov    ebp,esi
-    0x2148455: add    rdi,0x1c0
-    0x214845c: call   1ed03b0 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::Find(unsigned int) const@plt>
-    0x2148461: mov    rbx,rax
-    0x2148464: test   rbx,rbx
-    0x2148467: je     2148477
-    0x2148469: mov    rdi,rbx
-    0x214846c: call   1e0b8c0 <GameCore::AI::Operation::Operation::GetControlId() const@plt>
-    0x2148471: cmp    eax,ebp
-    0x2148473: je     2148477
-    0x2148475: xor    ebx,ebx
-    0x2148477: mov    rax,rbx
-    0x214847a: add    rsp,0x8
-    0x214847e: pop    rbx
-    0x214847f: pop    rbp
-    0x2148480: ret
-    */
-    xp2::unimplemented(0x2148450);
+// Linux XP2 RVA 0x2148450
+GameCore::AI::Operation::Operation * Military::EditOperation(unsigned id) {
+    auto* operation = c6::RecycledIDContainer<Operation::Operation>::Find(m_activeOperations, id);
+    return operation && operation->GetControlId() == id ? operation : nullptr;
 }
 
 // XP2 pending 0x2148490
@@ -7576,18 +7550,10 @@ const std::vector<c6::FixedPointT<8>> & Military::GetLevyValues() const {
     xp2::unimplemented(0x2702c20);
 }
 
-// XP2 pending 0x2c9ff00
+// Linux XP2 RVA 0x2c9ff00
 void Military::AllowUnitConstruction(bool allow) {
-    /* XP2 assembly
-    0x2c9ff00: push   rax
-    0x2c9ff01: mov    BYTE PTR [rsp+0x7],sil
-    0x2c9ff06: add    rdi,0x568
-    0x2c9ff0d: lea    rsi,[rsp+0x7]
-    0x2c9ff12: call   1e2d2a0 <void CopyAssignment<bool, FAutoVariable<bool, GameCore::AI::Military> >(FAutoVariable<bool, GameCore::AI::Military>&, bool const&)@plt>
-    0x2c9ff17: pop    rax
-    0x2c9ff18: ret
-    */
-    xp2::unimplemented(0x2c9ff00);
+    m_syncArchive.variables[2].dirty = true;
+    m_allowUnitConstruction = allow;
 }
 
 } // namespace GameCore::AI

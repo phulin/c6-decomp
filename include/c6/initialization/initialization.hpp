@@ -690,7 +690,6 @@ public:
     GameCore::AI::GrandStrategic & GetGrandStrategicAI();
     GameCore::AI::Control::Manager & GetAiControlManager();
     GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager();
-    // XP2 declaration 0x1fcce80
     GameCore::AI::Military & GetMilitaryAI();
     // XP2 declaration 0x1fcd150
     const GameCore::AI::Targets & GetTargets() const;
@@ -705,7 +704,6 @@ public:
     const GameCore::AI::Research & GetResearchAI() const;
     // XP2 declaration 0x1fe2580
     const GameCore::AI::CultureAi & GetCultureAI() const;
-    // XP2 declaration 0x1fe2640
     const GameCore::AI::Military & GetMilitaryAI() const;
     // XP2 declaration 0x1fe50a0
     GameCore::AI::Economic & GetEconomicAI();

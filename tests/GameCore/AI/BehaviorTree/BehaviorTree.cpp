@@ -1,15 +1,14 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
 
 // XP2 test 0x26b38d0 BehaviorTree::Write
 // XP2 test 0x26b3a60 BehaviorTree::Read
 // XP2 test 0x26b5c20 BehaviorTree::SynchronizeDefinitions
 // XP2 test 0x26b63a0 BehaviorTree::InitializePostLoad
-// XP2 test 0x26b6480 BehaviorTree::EditOperation
 // XP2 test 0x26b6fb0 BehaviorTree::CreateChildTree
 // XP2 test 0x26b6fc0 BehaviorTree::GetChildTree
 // XP2 test 0x26b6fd0 BehaviorTree::GetNextChild
-// XP2 test 0x26b7000 BehaviorTree::AssignOperation
-// XP2 test 0x26b7030 BehaviorTree::GetOperation
 // XP2 test 0x26b7060 BehaviorTree::ManageContract
 // XP2 test 0x26b7080 BehaviorTree::GetContract
 // XP2 test 0x26b7110 BehaviorTree::GetContract
@@ -58,10 +57,12 @@ struct World : c6::test::ConstructionFixture {
         *(game.players[0].player_signals = std::make_unique<c6::initialization::PlayerSignals>());
     c6::BarbarianManager barbarians;
     c6::initialization::Player& player = game.players[0];
+    GameCore::AI::Military military;
     Manager trees;
     World() {
         control.initialized = true;
         player.ai_control = &control;
+        player.military_ai = &military;
         player.behavior_trees = &trees;
         player.id = 0;
         player.game = &game;
@@ -99,6 +100,42 @@ void Trigger() {
     check(assigned.UnitList == trigger.UnitList);
     copy = std::move(assigned);
     check(copy.UnitList == trigger.UnitList && copy.CollectionIndex.IteratorIndex3 == 11);
+}
+
+void Operations(World& w) {
+    auto& military = w.player.GetMilitaryAI();
+    check(&military == &w.military && &std::as_const(w.player).GetMilitaryAI() == &military);
+    check(military.CanConstructUnits());
+    military.AllowUnitConstruction(false);
+    check(!std::as_const(w.player).GetMilitaryAI().CanConstructUnits());
+    military.AllowUnitConstruction(true);
+    check(military.CanConstructUnits());
+    BehaviorTree tree;
+    check(tree.m_operationId == UINT32_MAX && !tree.EditOperation() && !tree.GetOperation());
+    tree.Initialize(0, w.trees, true);
+    check(!tree.EditOperation() && !tree.GetOperation());
+    constexpr unsigned first = 0x10008, stale = 0x20008, last = 0xfffeffff;
+    check(!military.GetOperation(first) && !military.EditOperation(first));
+    auto& operation = military.install(first, w.player);
+    auto& other = military.install(last, w.player);
+    check(military.GetOperation(first) == &operation && military.EditOperation(first) == &operation);
+    check(!military.GetOperation(stale) && !military.EditOperation(stale));
+    check(!military.GetOperation(UINT32_MAX) && !military.EditOperation(UINT32_MAX));
+    check(!military.GetOperation(7) && !military.EditOperation(7));
+    auto& field = tree.GetAutoArchive().variables.at(17);
+    check(field.value == &tree.m_operationId && !field.dirty);
+    tree.AssignOperation(&operation);
+    check(field.dirty && tree.GetOperation() == &operation && tree.EditOperation() == &operation);
+    field.dirty = false;
+    tree.AssignOperation(&operation);
+    check(field.dirty && tree.m_operationId == first);
+    operation.m_controlId = stale;
+    check(!tree.GetOperation() && !tree.EditOperation());
+    tree.AssignOperation(&other);
+    check(tree.m_operationId == last && tree.GetOperation() == &other && tree.EditOperation() == &other);
+    tree.Uninitialize();
+    check(!tree.GetOperation() && !tree.EditOperation() && tree.m_operationId == last);
+    check(w.gameplay.GetCallCount() == 0 && w.gameplay.GetSeed() == 321);
 }
 
 void Control(World& w) {
@@ -308,7 +345,7 @@ void Execution(World& w) {
     check(!t.CheckForDestroy(high));
 }
 
-void Recruitment(World& w) {
+void Recruitment(World& w, bool assigned) {
     using Unit = c6::initialization::StartingUnit;
     using GameCore::HandicapTypes;
     using GameCore::Definition::BarbarianAttackForce;
@@ -329,8 +366,11 @@ void Recruitment(World& w) {
     type.support = "U";
     auto& tribe = m.tribes.front();
     tribe.name = 0;
-    Unit a{0, 0, 31}, b{0, 0, 30}, c{0, 0, 32}, zombie{0, 1, 33};
-    Unit siege{0, 2, 34}, support{0, 3, 35}, other{0, 0, 36}, multi{0, 4, 37};
+    auto add = [&](unsigned id, int type) -> Unit& {
+        return w.grants.State(0).units.try_emplace(id, 0, type, id).first->second;
+    };
+    auto &a = add(31, 0), &b = add(30, 0), &c = add(32, 0), &zombie = add(33, 1);
+    auto &siege = add(34, 2), &support = add(35, 3), &other = add(36, 0), &multi = add(37, 4);
     std::vector<Unit*> units{&other, &a, &b, &c, &zombie, &support, &siege, &multi};
     std::vector<c6::NpcUnit> views(units.size());
     auto& roster = w.grants.State(0).movement;
@@ -426,7 +466,15 @@ void Recruitment(World& w) {
         unit->health.damage = 0;
         w.control.findUnit(unit->id)->controller = unit->controller = donor.GetControlId();
     }
+    auto& operation = w.military.install(0x10003, w.player);
+    operation.m_treeControlId = tree.GetControlId();
+    operation.m_treeManagerId = tree.GetTreeId();
+    operation.m_teams = std::vector<GameCore::AI::Operation::OperationTeam>(1);
+    auto& team = operation.m_teams.front();
+    if (assigned) tree.AssignOperation(&operation);
     check(update(1) == BT_SUCCESS);
+    const GameCore::IdList expected = assigned ? GameCore::IdList{30, 37} : GameCore::IdList{};
+    check(team.m_teamMembers == expected && team.m_newTeamMembers == expected);
     // First pass takes multi. The lower-priority tree offers 31 then 30.
     check(multi.controller == tree.GetControlId() && b.controller == tree.GetControlId());
     check(a.controller == donor.GetControlId() && c.controller == UINT32_MAX);
@@ -489,9 +537,11 @@ void Turns(World& w) {
 int main() {
     auto world = std::make_unique<World>();
     Trigger();
+    Operations(*std::make_unique<World>());
     Control(*world);
     Nodes(*world);
     Execution(*world);
     Turns(*world);
-    Recruitment(*std::make_unique<World>());
+    Recruitment(*std::make_unique<World>(), false);
+    Recruitment(*std::make_unique<World>(), true);
 }
