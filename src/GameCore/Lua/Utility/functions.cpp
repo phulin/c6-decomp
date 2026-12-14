@@ -1,3 +1,9 @@
+#include "GameCore/Lua/IDistrict.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Lua/IUnit.hpp"
+#include "GameCore/Lua/ScriptUnits.hpp"
+#include "c6/district_placement.hpp"
+#include "c6/growth_effects/growth_effects.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Cache/Lua/ICity.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
@@ -829,84 +835,42 @@ void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantVecto
     xp2::unimplemented(0x2ce84f0);
 }
 
-// XP2 pending 0x2ce8520
-bool PushObject(lua_State * L, const GameCore::Player::ComponentID & kID) {
-    /* XP2 assembly
-    0x2ce8520: push   r15
-    0x2ce8522: push   r14
-    0x2ce8524: push   r12
-    0x2ce8526: push   rbx
-    0x2ce8527: push   rax
-    0x2ce8528: mov    rbx,rsi
-    0x2ce852b: mov    r14,rdi
-    0x2ce852e: mov    rdi,rbx
-    0x2ce8531: call   1f53740 <GameCore::Player::ComponentID::GetType() const@plt>
-    0x2ce8536: mov    ecx,eax
-    0x2ce8538: xor    eax,eax
-    0x2ce853a: lea    edx,[rcx-0x1]
-    0x2ce853d: cmp    edx,0x11
-    0x2ce8540: ja     2ce856f
-    0x2ce8542: lea    rcx,[rip+0x29a9bf]        # 2f82f08 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x608>
-    0x2ce8549: movsxd rdx,DWORD PTR [rcx+rdx*4]
-    0x2ce854d: add    rdx,rcx
-    0x2ce8550: jmp    rdx
-    0x2ce8552: mov    rdi,rbx
-    0x2ce8555: call   1ee48d0 <GameCore::Unit::CManager::EditUnit(GameCore::Player::ComponentID const&)@plt>
-    0x2ce855a: test   rax,rax
-    0x2ce855d: je     2ce85d9
-    0x2ce855f: mov    rdi,r14
-    0x2ce8562: mov    rsi,rax
-    0x2ce8565: call   1f911e0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::Push(lua_State*, GameCore::Unit::Instance*)@plt>
-    0x2ce856a: jmp    2ce85ef
-    0x2ce856f: cmp    ecx,0x4e
-    0x2ce8572: jne    2ce85f1
-    0x2ce8574: call   1faa8a0 <GameCore::Map::EditInstance()@plt>
-    0x2ce8579: mov    r15,rax
-    0x2ce857c: mov    rax,QWORD PTR [r15]
-    0x2ce857f: mov    r12,QWORD PTR [rax+0x40]
-    0x2ce8583: mov    rdi,rbx
-    0x2ce8586: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x2ce858b: mov    rdi,r15
-    0x2ce858e: mov    esi,eax
-    0x2ce8590: call   r12
-    0x2ce8593: test   rax,rax
-    0x2ce8596: je     2ce85d9
-    0x2ce8598: mov    rdi,r14
-    0x2ce859b: mov    rsi,rax
-    0x2ce859e: call   1f48b30 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::Push(lua_State*, GameCore::Map::Plot::Instance*)@plt>
-    0x2ce85a3: jmp    2ce85ef
-    0x2ce85a5: mov    rdi,rbx
-    0x2ce85a8: call   1f70cd0 <GameCore::City::CManager::EditCity(GameCore::Player::ComponentID const&)@plt>
-    0x2ce85ad: test   rax,rax
-    0x2ce85b0: je     2ce85d9
-    0x2ce85b2: mov    rdi,r14
-    0x2ce85b5: mov    rsi,rax
-    0x2ce85b8: call   1e74570 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::Push(lua_State*, GameCore::City::Instance*)@plt>
-    0x2ce85bd: jmp    2ce85ef
-    0x2ce85bf: mov    rdi,rbx
-    0x2ce85c2: call   1e5fb60 <GameCore::City::CManager::EditDistrict(GameCore::Player::ComponentID const&)@plt>
-    0x2ce85c7: test   rax,rax
-    0x2ce85ca: je     2ce85d9
-    0x2ce85cc: mov    rdi,r14
-    0x2ce85cf: mov    rsi,rax
-    0x2ce85d2: call   1e0baf0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::Push(lua_State*, GameCore::District::Instance*)@plt>
-    0x2ce85d7: jmp    2ce85ef
-    0x2ce85d9: xor    eax,eax
-    0x2ce85db: jmp    2ce85f1
-    0x2ce85dd: mov    rdi,rbx
-    0x2ce85e0: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x2ce85e5: mov    rdi,r14
-    0x2ce85e8: mov    esi,eax
-    0x2ce85ea: call   1fabf00 <GameCore::Lua::IPlayer::PushPlayer(lua_State*, GameCore::PlayerTypes)@plt>
-    0x2ce85ef: mov    al,0x1
-    0x2ce85f1: add    rsp,0x8
-    0x2ce85f5: pop    rbx
-    0x2ce85f6: pop    r12
-    0x2ce85f8: pop    r14
-    0x2ce85fa: pop    r15
-    0x2ce85fc: ret
-    */
-    xp2::unimplemented(0x2ce8520);
+// Linux XP2 RVA 0x2ce8520
+bool PushObject(lua_State* L, const GameCore::Player::ComponentID& key) {
+    switch (key.GetType()) {
+    case 1: {
+        auto* unit = unitManager(L).EditUnit({key.GetPlayer(), key.GetID()});
+        if (!unit) return false;
+        IUnit::Push(L, unit);
+        return true;
+    }
+    case 2: {
+        auto* city = c6::growth_effects::EditCity(ScriptMapBindings::Get(L).map.world.build, key);
+        if (!city) return false;
+        ICity::Push(L, city);
+        return true;
+    }
+    case 3: {
+        auto* districts = ScriptMapBindings::Get(L).districts;
+        if (!districts) return false;
+        auto* district = districts->EditDistrict(key);
+        if (!district) return false;
+        IDistrict::Push(L, district);
+        return true;
+    }
+    case 0x12:
+        IPlayer::PushPlayer(L, PlayerTypes(key.GetPlayer()));
+        return true;
+    case 0x4e: {
+        auto& host = ScriptMapBindings::Get(L);
+        auto* plot = host.map.world.grid.GetPlot(static_cast<int>(key.GetID()));
+        if (!plot) return false;
+        IMapPlot::Push(L, host.PlotView(plot));
+        return true;
+    }
+    default:
+        return false;
+    }
 }
 
 // XP2 pending 0x2ce8600

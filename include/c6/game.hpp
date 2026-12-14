@@ -38,10 +38,10 @@ struct Game {
 
     [[nodiscard]] bool IsTurnProcessing(const Processor&) const noexcept;
     [[nodiscard]] bool IsHumanFirstActivated(const Processor&) const noexcept;
-    [[nodiscard]] std::int32_t GetCurrentTurnPhase(const Processor&) const noexcept;
-    [[nodiscard]] std::uint32_t GetCurrentTurnSegment(const Processor&) const;
-    [[nodiscard]] bool IsAllowStrategicCommands(const Processor&, std::int32_t player) const;
-    [[nodiscard]] bool IsAllowTacticalCommands(const Processor&, std::int32_t player) const;
+    [[nodiscard]] static std::int32_t GetCurrentTurnPhase(const Processor&) noexcept;
+    [[nodiscard]] static std::uint32_t GetCurrentTurnSegment(const Processor&);
+    [[nodiscard]] static bool IsAllowStrategicCommands(const Processor&, std::int32_t player);
+    [[nodiscard]] static bool IsAllowTacticalCommands(const Processor&, std::int32_t player);
 
     Game() = default;
     Game(const Game& other);
@@ -64,10 +64,8 @@ public:
     bool RestoreVisualState();
     // XP2 declaration 0x26617c0
     bool InitializeVisualState();
-    // XP2 declaration 0x2661d00
-    const char * GetCurrentTurnPhaseName() const;
-    // XP2 declaration 0x2661d20
-    const char * GetCurrentTurnSegmentName() const;
+    [[nodiscard]] static const char* GetCurrentTurnPhaseName(const Processor&);
+    [[nodiscard]] static const char* GetCurrentTurnSegmentName(const Processor&);
     // XP2 declaration 0x2661dc0
     uint32_t GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn);
     // XP2 declaration 0x2661dd0
@@ -84,8 +82,7 @@ public:
     const GameCore::Analysis::Manager & GetAnalysisManager() const;
     // XP2 declaration 0x290d950
     GameCore::GameSummary::Instance & GetGameSummary();
-    // XP2 declaration 0x2cb3d90
-    GameCore::Game::GameID GetComponentID() const;
+    [[nodiscard]] static GameCore::Game::GameID GetComponentID();
     // XP2 declaration 0x2d7b500
     const GameCore::GameSummary::Instance & GetGameSummary() const;
 };

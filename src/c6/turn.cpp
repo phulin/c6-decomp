@@ -7545,25 +7545,11 @@ const char * Processor::GetPhaseSound() {
     ::xp2::unimplemented(0x2a55340);
 }
 
-// XP2 pending 0x2a553d0
-const char * Processor::GetCurrentTurnSegmentName() {
-    /* XP2 assembly
-    0x2a553d0: push   rax
-    0x2a553d1: call   1f26780 <GameCore::Phase::Processor::GetCurrentPhaseDefinition()@plt>
-    0x2a553d6: test   rax,rax
-    0x2a553d9: je     2a553f1
-    0x2a553db: mov    rdi,rax
-    0x2a553de: call   1f2dc70 <GameCore::Definition::TurnPhase::GetActiveSegment() const@plt>
-    0x2a553e3: test   rax,rax
-    0x2a553e6: je     2a553f1
-    0x2a553e8: mov    rdi,rax
-    0x2a553eb: pop    rax
-    0x2a553ec: jmp    1f25890 <GameCore::Definition::TurnSegment::GetName() const@plt>
-    0x2a553f1: xor    eax,eax
-    0x2a553f3: pop    rcx
-    0x2a553f4: ret
-    */
-    ::xp2::unimplemented(0x2a553d0);
+// Linux XP2 RVA 0x2a553d0
+const char* Processor::GetCurrentTurnSegmentName() const {
+    const auto* phaseDef = GetCurrentPhaseDefinition();
+    const auto* segment = phaseDef ? phaseDef->GetActiveSegment() : nullptr;
+    return segment ? segment->GetName() : nullptr;
 }
 
 } // namespace c6

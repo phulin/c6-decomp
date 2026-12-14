@@ -1100,8 +1100,7 @@ public:
     static void Uninitialize();
     // XP2 declaration 0x2a55340
     static const char * GetPhaseSound();
-    // XP2 declaration 0x2a553d0
-    static const char * GetCurrentTurnSegmentName();
+    [[nodiscard]] const char* GetCurrentTurnSegmentName() const;
 };
 
 // Delivery is distinct from the driver's active-player request checks.

@@ -1,3 +1,4 @@
+#include "GameCore/Lua/IGame.hpp"
 #include "map/fixture.hpp"
 #include "GameCore/Lua/ICityManager.hpp"
 #include "GameCore/Lua/IMap.hpp"
@@ -111,6 +112,7 @@ void exercise() {
     check(L, "Lua state");
     luaL_openlibs(L);
     lua::ICityManager::Register(L);
+    lua::IGame::Register(L);
     lua::XP1::ICity::Register(L);
     lua::IMap::Register(L);
     host.Bind(L);
@@ -177,6 +179,10 @@ void exercise() {
         r:RemoveOtherReligions(3,100,1)
         assert(select('#',M.GetDistrictAt(1,2,3))==0)
         d = M.GetDistrict({player=1,type=3,id=65540})
+        assert(Game.GetObjectFromComponentID({player=1,type=2,id=65538}) == c)
+        assert(Game.GetObjectFromComponentID({player=1,type=3,id=65540}) == d)
+        assert(select('#',Game.GetObjectFromComponentID({player=1,type=3,id=5})) == 0)
+        assert(select('#',Game.GetObjectFromComponentID({player=1,type=2,id=-1})) == 0)
         assert(d == M.GetDistrictAt(2,1) and d == M.GetDistrict(1,65540) and d:GetCity()==c)
         c:SetProperty("test", 19)
         d:SetProperty("test", 23)

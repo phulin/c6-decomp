@@ -114,7 +114,6 @@ bool GetNumberOrHashArray(lua_State * L, int iParamIndex, GameCore::Lua::Utility
 void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantMap * pkVariant);
 // XP2 declaration 0x2ce84f0
 void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantVectorMap * pkVariant);
-// XP2 declaration 0x2ce8520
 bool PushObject(lua_State * L, const GameCore::Player::ComponentID & kID);
 // XP2 declaration 0x2ce8600
 bool StringParamEquals(lua_State * L, int iParam, const char * pszString, bool bCaseSensitive);

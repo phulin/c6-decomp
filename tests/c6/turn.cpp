@@ -4867,6 +4867,5 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x2a54850 Processor::Uninitialize
 // XP2 test 0x2a55340 Processor::GetPhaseSound
-// XP2 test 0x2a553d0 Processor::GetCurrentTurnSegmentName
 
 // XP2 test 0x2ba0b20 TurnManager::~TurnManager

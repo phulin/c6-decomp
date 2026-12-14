@@ -591,8 +591,6 @@ int main() {
 // XP2 test 0x2660bf0 Instance::~Instance
 // XP2 test 0x2661690 Instance::RestoreVisualState
 // XP2 test 0x26617c0 Instance::InitializeVisualState
-// XP2 test 0x2661d00 Instance::GetCurrentTurnPhaseName
-// XP2 test 0x2661d20 Instance::GetCurrentTurnSegmentName
 // XP2 test 0x2661dc0 Instance::GetPhaseTimeLimitForPlayer
 // XP2 test 0x2661dd0 Instance::CountSeqHumanTurnsUntilPlayerTurn
 // XP2 test 0x2661de0 Instance::GetBasePhaseTimeLimit
@@ -601,7 +599,6 @@ int main() {
 // XP2 test 0x2667a50 Instance::IsFinalKindOf
 // XP2 test 0x27a1060 Instance::GetAnalysisManager
 // XP2 test 0x290d950 Instance::GetGameSummary
-// XP2 test 0x2cb3d90 Instance::GetComponentID
 // XP2 test 0x2d7b500 Instance::GetGameSummary
 // XP2 test 0x2662420 ComponentEntry::ComponentEntry
 // XP2 test 0x2662440 ComponentEntry::~ComponentEntry

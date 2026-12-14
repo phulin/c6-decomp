@@ -191,22 +191,22 @@ bool Game::IsHumanFirstActivated(const Processor& processor) const noexcept {
 }
 
 // Linux XP2 RVA 0x2661cd0
-std::int32_t Game::GetCurrentTurnPhase(const Processor& processor) const noexcept {
+std::int32_t Game::GetCurrentTurnPhase(const Processor& processor) noexcept {
     return processor.GetCurrentPhase();
 }
 
 // Linux XP2 RVA 0x2661ce0
-bool Game::IsAllowStrategicCommands(const Processor& processor, std::int32_t player) const {
+bool Game::IsAllowStrategicCommands(const Processor& processor, std::int32_t player) {
     return processor.IsAllowStrategicCommands(player);
 }
 
 // Linux XP2 RVA 0x2661cf0
-bool Game::IsAllowTacticalCommands(const Processor& processor, std::int32_t player) const {
+bool Game::IsAllowTacticalCommands(const Processor& processor, std::int32_t player) {
     return processor.IsAllowTacticalCommands(player);
 }
 
 // Linux XP2 RVA 0x2661d10
-std::uint32_t Game::GetCurrentTurnSegment(const Processor& processor) const {
+std::uint32_t Game::GetCurrentTurnSegment(const Processor& processor) {
     return processor.GetCurrentTurnSegment();
 }
 
@@ -511,20 +511,14 @@ bool Game::InitializeVisualState() {
     ::xp2::unimplemented(0x26617c0);
 }
 
-// XP2 pending 0x2661d00
-const char * Game::GetCurrentTurnPhaseName() const {
-    /* XP2 assembly
-    0x2661d00: jmp    1eab600 <GameCore::Phase::Processor::GetPhaseName()@plt>
-    */
-    ::xp2::unimplemented(0x2661d00);
+// Linux XP2 RVA 0x2661d00
+const char* Game::GetCurrentTurnPhaseName(const Processor& processor) {
+    return processor.GetPhaseName();
 }
 
-// XP2 pending 0x2661d20
-const char * Game::GetCurrentTurnSegmentName() const {
-    /* XP2 assembly
-    0x2661d20: jmp    1e90250 <GameCore::Phase::Processor::GetCurrentTurnSegmentName()@plt>
-    */
-    ::xp2::unimplemented(0x2661d20);
+// Linux XP2 RVA 0x2661d20
+const char* Game::GetCurrentTurnSegmentName(const Processor& processor) {
+    return processor.GetCurrentTurnSegmentName();
 }
 
 // XP2 pending 0x2661dc0
@@ -602,20 +596,9 @@ GameCore::GameSummary::Instance & Game::GetGameSummary() {
     ::xp2::unimplemented(0x290d950);
 }
 
-// XP2 pending 0x2cb3d90
-GameCore::Game::GameID Game::GetComponentID() const {
-    /* XP2 assembly
-    0x2cb3d90: push   rbx
-    0x2cb3d91: mov    rbx,rdi
-    0x2cb3d94: mov    esi,0xffffffff
-    0x2cb3d99: xor    edx,edx
-    0x2cb3d9b: mov    ecx,0x4
-    0x2cb3da0: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x2cb3da5: mov    rax,rbx
-    0x2cb3da8: pop    rbx
-    0x2cb3da9: ret
-    */
-    ::xp2::unimplemented(0x2cb3d90);
+// Linux XP2 RVA 0x2cb3d90
+GameCore::Game::GameID Game::GetComponentID() {
+    return {-1, 4, 0};
 }
 
 // XP2 pending 0x2d7b500

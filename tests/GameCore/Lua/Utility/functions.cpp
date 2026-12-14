@@ -16,7 +16,6 @@
 // XP2 test 0x2ce8360 GetNumberOrHash
 // XP2 test 0x2ce84c0 TableToTypedVariantMap
 // XP2 test 0x2ce84f0 TableToTypedVariantMap
-// XP2 test 0x2ce8520 PushObject
 // XP2 test 0x2ce8600 StringParamEquals
 // XP2 test 0x2ce8660 AnyStringParamEquals
 // XP2 test 0x2ce86c0 GetTableNumberOrHashValue
