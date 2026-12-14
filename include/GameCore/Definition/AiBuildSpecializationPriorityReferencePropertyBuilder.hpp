@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class AiBuildSpecializationPriorityReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::AiBuildSpecializationPriorityReferencePropertyBuilder">> {
+class AiBuildSpecializationPriorityReferencePropertyBuilder : public ScalerPropertyBuilder<AiBuildSpecializationPriorityReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2282e30
     static const char * GetPropertySql();

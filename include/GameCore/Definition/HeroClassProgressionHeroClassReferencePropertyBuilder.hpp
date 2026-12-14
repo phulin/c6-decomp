@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class HeroClassProgressionHeroClassReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::HeroClassProgressionHeroClassReferencePropertyBuilder">> {
+class HeroClassProgressionHeroClassReferencePropertyBuilder : public ScalerPropertyBuilder<HeroClassProgressionHeroClassReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2296ad0
     static const char * GetPropertySql();

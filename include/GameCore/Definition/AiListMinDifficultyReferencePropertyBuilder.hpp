@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class AiListMinDifficultyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::AiListMinDifficultyReferencePropertyBuilder">> {
+class AiListMinDifficultyReferencePropertyBuilder : public ScalerPropertyBuilder<AiListMinDifficultyReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2282f70
     static const char * GetPropertySql();

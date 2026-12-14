@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Resource_HarvestYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Resource_HarvestYieldReferencePropertyBuilder">> {
+class Resource_HarvestYieldReferencePropertyBuilder : public ScalerPropertyBuilder<Resource_HarvestYieldReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2320550
     static const char * GetPropertySql();

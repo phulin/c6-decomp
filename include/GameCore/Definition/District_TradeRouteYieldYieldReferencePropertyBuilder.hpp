@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class District_TradeRouteYieldYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::District_TradeRouteYieldYieldReferencePropertyBuilder">> {
+class District_TradeRouteYieldYieldReferencePropertyBuilder : public ScalerPropertyBuilder<District_TradeRouteYieldYieldReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x228fc80
     static const char * GetPropertySql();

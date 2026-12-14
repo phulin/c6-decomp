@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Policy_XP1MaximumGameEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Policy_XP1MaximumGameEraReferencePropertyBuilder">> {
+class Policy_XP1MaximumGameEraReferencePropertyBuilder : public ScalerPropertyBuilder<Policy_XP1MaximumGameEraReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229ab50
     static const char * GetPropertySql();

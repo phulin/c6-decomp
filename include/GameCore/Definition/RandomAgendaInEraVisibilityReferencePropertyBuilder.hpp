@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class RandomAgendaInEraVisibilityReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::RandomAgendaInEraVisibilityReferencePropertyBuilder">> {
+class RandomAgendaInEraVisibilityReferencePropertyBuilder : public ScalerPropertyBuilder<RandomAgendaInEraVisibilityReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229c700
     static const char * GetPropertySql();

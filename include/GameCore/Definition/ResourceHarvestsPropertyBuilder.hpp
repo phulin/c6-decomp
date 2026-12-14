@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ResourceHarvestsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ResourceHarvestsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_Harvest>">> {
+class ResourceHarvestsPropertyBuilder : public CollectionPropertyBuilder<ResourceHarvestsPropertyBuilder, Resource_HarvestReferenceCollection> {
 public:
     // XP2 declaration 0x231f870
     static const char * GetPropertySql();

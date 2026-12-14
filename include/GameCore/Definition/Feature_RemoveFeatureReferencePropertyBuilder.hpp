@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Feature_RemoveFeatureReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Feature_RemoveFeatureReferencePropertyBuilder">> {
+class Feature_RemoveFeatureReferencePropertyBuilder : public ScalerPropertyBuilder<Feature_RemoveFeatureReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2293980
     static const char * GetPropertySql();

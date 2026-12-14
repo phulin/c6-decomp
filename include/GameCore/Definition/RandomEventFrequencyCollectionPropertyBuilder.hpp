@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class RandomEventFrequencyCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::RandomEventFrequencyCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_Frequency>">> {
+class RandomEventFrequencyCollectionPropertyBuilder : public CollectionPropertyBuilder<RandomEventFrequencyCollectionPropertyBuilder, RandomEvent_FrequencyReferenceCollection> {
 public:
     // XP2 declaration 0x229cb70
     static const char * GetPropertySql();

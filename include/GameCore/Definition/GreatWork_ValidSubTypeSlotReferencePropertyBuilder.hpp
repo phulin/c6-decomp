@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GreatWork_ValidSubTypeSlotReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::GreatWork_ValidSubTypeSlotReferencePropertyBuilder">> {
+class GreatWork_ValidSubTypeSlotReferencePropertyBuilder : public ScalerPropertyBuilder<GreatWork_ValidSubTypeSlotReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2296960
     static const char * GetPropertySql();

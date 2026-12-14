@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class FeatureAdjacentYieldsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::FeatureAdjacentYieldsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_AdjacentYield>">> {
+class FeatureAdjacentYieldsPropertyBuilder : public CollectionPropertyBuilder<FeatureAdjacentYieldsPropertyBuilder, Feature_AdjacentYieldReferenceCollection> {
 public:
     // XP2 declaration 0x2292a40
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DistrictBuildingCollectionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::DistrictBuildingCollectionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>">> {
+class DistrictBuildingCollectionReferencePropertyBuilder : public CollectionPropertyBuilder<DistrictBuildingCollectionReferencePropertyBuilder, BuildingReferenceCollection> {
 public:
     // XP2 declaration 0x228dc70
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Project_YieldConversionProjectReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Project_YieldConversionProjectReferencePropertyBuilder">> {
+class Project_YieldConversionProjectReferencePropertyBuilder : public ScalerPropertyBuilder<Project_YieldConversionProjectReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229be20
     static const char * GetPropertySql();

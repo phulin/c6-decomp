@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ProjectAntecedantProjectCollectionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ProjectAntecedantProjectCollectionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>">> {
+class ProjectAntecedantProjectCollectionReferencePropertyBuilder : public CollectionPropertyBuilder<ProjectAntecedantProjectCollectionReferencePropertyBuilder, ProjectPrereqReferenceCollection> {
 public:
     // XP2 declaration 0x229abe0
     static const char * GetPropertySql();

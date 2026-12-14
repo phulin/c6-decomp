@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Building_YieldDistrictCopyBuildingReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Building_YieldDistrictCopyBuildingReferencePropertyBuilder">> {
+class Building_YieldDistrictCopyBuildingReferencePropertyBuilder : public ScalerPropertyBuilder<Building_YieldDistrictCopyBuildingReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2287c80
     static const char * GetPropertySql();

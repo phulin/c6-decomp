@@ -54,6 +54,8 @@ def main():
     groups = template_assembly.group(evidence(), template_assembly.universe(ROOT), listings)
     template_assembly.review(groups, write=False)
     print(f"{sum(map(len, groups.values())):,} template listings verified")
+    import property_assembly
+    property_assembly.review(evidence(), listings)
     total = files = changed = 0
     for path in sorted((ROOT / "src").rglob("*.cpp")):
         before = path.read_text()

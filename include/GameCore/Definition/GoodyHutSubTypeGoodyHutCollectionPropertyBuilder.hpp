@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GoodyHutSubTypeGoodyHutCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::GoodyHutSubTypeGoodyHutCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GoodyHutSubType>">> {
+class GoodyHutSubTypeGoodyHutCollectionPropertyBuilder : public CollectionPropertyBuilder<GoodyHutSubTypeGoodyHutCollectionPropertyBuilder, GoodyHutSubTypeReferenceCollection> {
 public:
     // XP2 declaration 0x2294620
     static const char * GetPropertySql();

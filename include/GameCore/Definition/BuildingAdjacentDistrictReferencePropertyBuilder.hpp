@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BuildingAdjacentDistrictReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::BuildingAdjacentDistrictReferencePropertyBuilder">> {
+class BuildingAdjacentDistrictReferencePropertyBuilder : public ScalerPropertyBuilder<BuildingAdjacentDistrictReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x22845b0
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Terrain_YieldChangeYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Terrain_YieldChangeYieldReferencePropertyBuilder">> {
+class Terrain_YieldChangeYieldReferencePropertyBuilder : public ScalerPropertyBuilder<Terrain_YieldChangeYieldReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x23232c0
     static const char * GetPropertySql();

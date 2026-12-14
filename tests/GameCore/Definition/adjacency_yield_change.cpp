@@ -13,7 +13,6 @@
 // XP2 test 0x21e7870 Adjacency_YieldChange::SetPrereqTech
 // XP2 test 0x21e78e0 Adjacency_YieldChange::SetYieldType
 // XP2 test 0x221f9f0 Adjacency_YieldChange::Adjacency_YieldChange
-// XP2 test 0x221fba0 Adjacency_YieldChange::SetDatabaseRowId
 // XP2 test 0x221fbb0 Adjacency_YieldChange::SetIsAdjacentNaturalWonder
 // XP2 test 0x221fbd0 Adjacency_YieldChange::SetIsAdjacentResource
 // XP2 test 0x221fbf0 Adjacency_YieldChange::SetIsAdjacentRiver
@@ -25,8 +24,6 @@
 // XP2 test 0x221fca0 Adjacency_YieldChange::SetYieldChange
 // XP2 test 0x2278030 Adjacency_YieldChange::~Adjacency_YieldChange
 // XP2 test 0x22780d0 Adjacency_YieldChange::~Adjacency_YieldChange
-// XP2 test 0x2281f40 Adjacency_YieldChange::GetDatabaseRowId
-// XP2 test 0x2281f60 Adjacency_YieldChange::SetDistrictReference
 // XP2 test 0x2281ff0 Adjacency_YieldChange::SetFeatureReference
 // XP2 test 0x2282080 Adjacency_YieldChange::SetImprovementReference
 // XP2 test 0x22820b0 Adjacency_YieldChange::SetObsoleteCivicReference

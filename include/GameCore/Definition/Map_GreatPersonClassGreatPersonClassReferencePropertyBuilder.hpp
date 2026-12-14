@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder">> {
+class Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder : public ScalerPropertyBuilder<Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2299c30
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GameSpeed_TurnGameSpeedReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::GameSpeed_TurnGameSpeedReferencePropertyBuilder">> {
+class GameSpeed_TurnGameSpeedReferencePropertyBuilder : public ScalerPropertyBuilder<GameSpeed_TurnGameSpeedReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2294520
     static const char * GetPropertySql();

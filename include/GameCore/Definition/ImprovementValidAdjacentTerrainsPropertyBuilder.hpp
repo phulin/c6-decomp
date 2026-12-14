@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ImprovementValidAdjacentTerrainsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ImprovementValidAdjacentTerrainsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentTerrain>">> {
+class ImprovementValidAdjacentTerrainsPropertyBuilder : public CollectionPropertyBuilder<ImprovementValidAdjacentTerrainsPropertyBuilder, Improvement_ValidAdjacentTerrainReferenceCollection> {
 public:
     // XP2 declaration 0x2297b50
     static const char * GetPropertySql();

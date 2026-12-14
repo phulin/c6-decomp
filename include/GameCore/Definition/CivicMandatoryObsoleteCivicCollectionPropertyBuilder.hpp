@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CivicMandatoryObsoleteCivicCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::CivicMandatoryObsoleteCivicCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>">> {
+class CivicMandatoryObsoleteCivicCollectionPropertyBuilder : public CollectionPropertyBuilder<CivicMandatoryObsoleteCivicCollectionPropertyBuilder, UnitReferenceCollection> {
 public:
     // XP2 declaration 0x2288b40
     static const char * GetPropertySql();

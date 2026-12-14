@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CommemorationTypeComplimentCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::CommemorationTypeComplimentCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ComplimentModifiers>">> {
+class CommemorationTypeComplimentCollectionPropertyBuilder : public CollectionPropertyBuilder<CommemorationTypeComplimentCollectionPropertyBuilder, ComplimentModifiersReferenceCollection> {
 public:
     // XP2 declaration 0x228b700
     static const char * GetPropertySql();

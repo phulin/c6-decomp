@@ -2,13 +2,9 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x210b400
+// Linux XP2 RVA 0x210b400
 int32_t Agenda::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x210b400: mov    eax,DWORD PTR [rdi+0x10]
-    0x210b403: ret
-    */
-    ::xp2::unimplemented(0x210b400);
+    return m_DatabaseRowId;
 }
 
 // XP2 pending 0x214f8a0
@@ -180,13 +176,9 @@ void Agenda::Construct() {
     ::xp2::unimplemented(0x2220790);
 }
 
-// XP2 pending 0x2220850
+// Linux XP2 RVA 0x2220850
 void Agenda::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2220850: mov    DWORD PTR [rdi+0x10],esi
-    0x2220853: ret
-    */
-    ::xp2::unimplemented(0x2220850);
+    m_DatabaseRowId = rowId;
 }
 
 // XP2 pending 0x2278180
@@ -229,13 +221,9 @@ void Agenda::Destruct() {
     ::xp2::unimplemented(0x2278180);
 }
 
-// XP2 pending 0x2282510
+// Linux XP2 RVA 0x2282510
 void Agenda::SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection && firstExclusions) {
-    /* XP2 assembly
-    0x2282510: add    rdi,0x48
-    0x2282514: jmp    1f7fbc0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2282510);
+    m_FirstExclusions = std::move(firstExclusions);
 }
 
 // XP2 pending 0x2282890

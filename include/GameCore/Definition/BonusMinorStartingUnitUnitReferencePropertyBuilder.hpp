@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BonusMinorStartingUnitUnitReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::BonusMinorStartingUnitUnitReferencePropertyBuilder">> {
+class BonusMinorStartingUnitUnitReferencePropertyBuilder : public ScalerPropertyBuilder<BonusMinorStartingUnitUnitReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2284200
     static const char * GetPropertySql();

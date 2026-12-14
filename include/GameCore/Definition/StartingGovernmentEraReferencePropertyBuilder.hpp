@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class StartingGovernmentEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::StartingGovernmentEraReferencePropertyBuilder">> {
+class StartingGovernmentEraReferencePropertyBuilder : public ScalerPropertyBuilder<StartingGovernmentEraReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x23212d0
     static const char * GetPropertySql();

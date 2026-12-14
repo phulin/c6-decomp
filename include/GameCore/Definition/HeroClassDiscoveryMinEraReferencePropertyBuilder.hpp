@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class HeroClassDiscoveryMinEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::HeroClassDiscoveryMinEraReferencePropertyBuilder">> {
+class HeroClassDiscoveryMinEraReferencePropertyBuilder : public ScalerPropertyBuilder<HeroClassDiscoveryMinEraReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2296a40
     static const char * GetPropertySql();

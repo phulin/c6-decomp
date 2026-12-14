@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DiplomaticStateTransitionActionCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::DiplomaticStateTransitionActionCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticStateAction>">> {
+class DiplomaticStateTransitionActionCollectionPropertyBuilder : public CollectionPropertyBuilder<DiplomaticStateTransitionActionCollectionPropertyBuilder, DiplomaticStateActionReferenceCollection> {
 public:
     // XP2 declaration 0x228c1f0
     static const char * GetPropertySql();

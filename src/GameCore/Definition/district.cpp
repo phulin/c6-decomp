@@ -2,13 +2,9 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21127d0
+// Linux XP2 RVA 0x21127d0
 int32_t District::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x21127d0: mov    eax,DWORD PTR [rdi+0x10]
-    0x21127d3: ret
-    */
-    ::xp2::unimplemented(0x21127d0);
+    return m_DatabaseRowId;
 }
 
 // XP2 pending 0x21d5920
@@ -474,13 +470,9 @@ void District::Construct() {
     ::xp2::unimplemented(0x222e470);
 }
 
-// XP2 pending 0x222e6c0
+// Linux XP2 RVA 0x222e6c0
 void District::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222e6c0: mov    DWORD PTR [rdi+0x10],esi
-    0x222e6c3: ret
-    */
-    ::xp2::unimplemented(0x222e6c0);
+    m_DatabaseRowId = rowId;
 }
 
 // XP2 pending 0x222e6d0

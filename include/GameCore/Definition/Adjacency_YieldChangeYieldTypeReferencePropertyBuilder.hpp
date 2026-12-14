@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Adjacency_YieldChangeYieldTypeReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Adjacency_YieldChangeYieldTypeReferencePropertyBuilder">> {
+class Adjacency_YieldChangeYieldTypeReferencePropertyBuilder : public ScalerPropertyBuilder<Adjacency_YieldChangeYieldTypeReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x22821e0
     static const char * GetPropertySql();

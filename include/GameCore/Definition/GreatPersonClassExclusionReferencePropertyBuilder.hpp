@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GreatPersonClassExclusionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::GreatPersonClassExclusionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ExcludedGreatPersonClass>">> {
+class GreatPersonClassExclusionReferencePropertyBuilder : public CollectionPropertyBuilder<GreatPersonClassExclusionReferencePropertyBuilder, ExcludedGreatPersonClassReferenceCollection> {
 public:
     // XP2 declaration 0x2295b90
     static const char * GetPropertySql();

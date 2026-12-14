@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BuildingMutuallyExclusiveBuildingReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::BuildingMutuallyExclusiveBuildingReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::MutuallyExclusiveBuilding>">> {
+class BuildingMutuallyExclusiveBuildingReferencePropertyBuilder : public CollectionPropertyBuilder<BuildingMutuallyExclusiveBuildingReferencePropertyBuilder, MutuallyExclusiveBuildingReferenceCollection> {
 public:
     // XP2 declaration 0x2285430
     static const char * GetPropertySql();

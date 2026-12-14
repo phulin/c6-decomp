@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ImprovementInvalidAdjacentFeaturePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ImprovementInvalidAdjacentFeaturePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_InvalidAdjacentFeature>">> {
+class ImprovementInvalidAdjacentFeaturePropertyBuilder : public CollectionPropertyBuilder<ImprovementInvalidAdjacentFeaturePropertyBuilder, Improvement_InvalidAdjacentFeatureReferenceCollection> {
 public:
     // XP2 declaration 0x2297390
     static const char * GetPropertySql();

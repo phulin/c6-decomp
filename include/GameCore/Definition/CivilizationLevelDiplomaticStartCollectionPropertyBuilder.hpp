@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CivilizationLevelDiplomaticStartCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::CivilizationLevelDiplomaticStartCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticStartState>">> {
+class CivilizationLevelDiplomaticStartCollectionPropertyBuilder : public CollectionPropertyBuilder<CivilizationLevelDiplomaticStartCollectionPropertyBuilder, DiplomaticStartStateReferenceCollection> {
 public:
     // XP2 declaration 0x228afb0
     static const char * GetPropertySql();

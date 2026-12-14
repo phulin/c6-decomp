@@ -7,6 +7,8 @@
 
 namespace GameCore::Definition {
 class District : public IProperties {
+    std::int32_t m_DatabaseRowId{};
+
 public:
     bool m_AdjacentToLand{};
 
@@ -163,7 +165,6 @@ public:
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DistrictTypeHash; }
 
 public:
-    // XP2 declaration 0x21127d0
     int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x21d5920
     const GameCore::Definition::District_GreatPersonPointReferenceCollection & GetGreatPersonPointsReference() const;
@@ -191,7 +192,6 @@ public:
     void SetTraitType(const char * traitType);
     // XP2 declaration 0x222e470
     static void Construct();
-    // XP2 declaration 0x222e6c0
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x222e6d0
     void SetIsAdjacentToLand(bool adjacentToLand);

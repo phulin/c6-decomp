@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class AgendaTagRandomAgendaCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::AgendaTagRandomAgendaCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>">> {
+class AgendaTagRandomAgendaCollectionPropertyBuilder : public CollectionPropertyBuilder<AgendaTagRandomAgendaCollectionPropertyBuilder, AgendaReferenceCollection> {
 public:
     // XP2 declaration 0x2282dd0
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BarbarianAttackForceMaxDifficultyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::BarbarianAttackForceMaxDifficultyReferencePropertyBuilder">> {
+class BarbarianAttackForceMaxDifficultyReferencePropertyBuilder : public ScalerPropertyBuilder<BarbarianAttackForceMaxDifficultyReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x22832e0
     static const char * GetPropertySql();

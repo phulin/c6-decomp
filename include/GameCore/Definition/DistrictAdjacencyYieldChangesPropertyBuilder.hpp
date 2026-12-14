@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DistrictAdjacencyYieldChangesPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::DistrictAdjacencyYieldChangesPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District_Adjacency>">> {
+class DistrictAdjacencyYieldChangesPropertyBuilder : public CollectionPropertyBuilder<DistrictAdjacencyYieldChangesPropertyBuilder, District_AdjacencyReferenceCollection> {
 public:
     // XP2 declaration 0x228d570
     static const char * GetPropertySql();

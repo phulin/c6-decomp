@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class NamedDesertCivilizationNamedDesertReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::NamedDesertCivilizationNamedDesertReferencePropertyBuilder">> {
+class NamedDesertCivilizationNamedDesertReferencePropertyBuilder : public ScalerPropertyBuilder<NamedDesertCivilizationNamedDesertReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2299f50
     static const char * GetPropertySql();

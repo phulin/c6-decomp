@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ImprovementTourismCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ImprovementTourismCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_Tourism>">> {
+class ImprovementTourismCollectionPropertyBuilder : public CollectionPropertyBuilder<ImprovementTourismCollectionPropertyBuilder, Improvement_TourismReferenceCollection> {
 public:
     // XP2 declaration 0x2297770
     static const char * GetPropertySql();

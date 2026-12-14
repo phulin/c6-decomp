@@ -465,13 +465,9 @@ void Adjacency_YieldChange::Construct() {
     ::xp2::unimplemented(0x221f9f0);
 }
 
-// XP2 pending 0x221fba0
+// Linux XP2 RVA 0x221fba0
 void Adjacency_YieldChange::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x221fba0: mov    DWORD PTR [rdi+0x10],esi
-    0x221fba3: ret
-    */
-    ::xp2::unimplemented(0x221fba0);
+    m_DatabaseRowId = rowId;
 }
 
 // XP2 pending 0x221fbb0
@@ -631,22 +627,14 @@ void Adjacency_YieldChange::Destruct() {
     ::xp2::unimplemented(0x2278030);
 }
 
-// XP2 pending 0x2281f40
+// Linux XP2 RVA 0x2281f40
 int32_t Adjacency_YieldChange::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2281f40: mov    eax,DWORD PTR [rdi+0x10]
-    0x2281f43: ret
-    */
-    ::xp2::unimplemented(0x2281f40);
+    return m_DatabaseRowId;
 }
 
-// XP2 pending 0x2281f60
+// Linux XP2 RVA 0x2281f60
 void Adjacency_YieldChange::SetDistrictReference(const GameCore::Definition::District * districtReference) {
-    /* XP2 assembly
-    0x2281f60: mov    QWORD PTR [rdi+0xc8],rsi
-    0x2281f67: ret
-    */
-    ::xp2::unimplemented(0x2281f60);
+    m_DistrictReference = districtReference;
 }
 
 // XP2 pending 0x2281ff0

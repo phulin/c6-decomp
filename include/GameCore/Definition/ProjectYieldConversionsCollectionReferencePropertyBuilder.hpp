@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ProjectYieldConversionsCollectionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ProjectYieldConversionsCollectionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_YieldConversion>">> {
+class ProjectYieldConversionsCollectionReferencePropertyBuilder : public CollectionPropertyBuilder<ProjectYieldConversionsCollectionReferencePropertyBuilder, Project_YieldConversionReferenceCollection> {
 public:
     // XP2 declaration 0x229b450
     static const char * GetPropertySql();

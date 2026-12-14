@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CivicBoostCollectionRefPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::CivicBoostCollectionRefPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost>">> {
+class CivicBoostCollectionRefPropertyBuilder : public CollectionPropertyBuilder<CivicBoostCollectionRefPropertyBuilder, BoostReferenceCollection> {
 public:
     // XP2 declaration 0x2287d30
     static const char * GetPropertySql();

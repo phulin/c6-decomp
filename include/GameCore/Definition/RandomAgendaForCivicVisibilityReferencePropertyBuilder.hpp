@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class RandomAgendaForCivicVisibilityReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::RandomAgendaForCivicVisibilityReferencePropertyBuilder">> {
+class RandomAgendaForCivicVisibilityReferencePropertyBuilder : public ScalerPropertyBuilder<RandomAgendaForCivicVisibilityReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229c5e0
     static const char * GetPropertySql();

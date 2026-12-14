@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class StartingBoostedCivicEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::StartingBoostedCivicEraReferencePropertyBuilder">> {
+class StartingBoostedCivicEraReferencePropertyBuilder : public ScalerPropertyBuilder<StartingBoostedCivicEraReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2321120
     static const char * GetPropertySql();

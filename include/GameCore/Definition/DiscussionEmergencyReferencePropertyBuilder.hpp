@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DiscussionEmergencyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::DiscussionEmergencyReferencePropertyBuilder">> {
+class DiscussionEmergencyReferencePropertyBuilder : public ScalerPropertyBuilder<DiscussionEmergencyReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x228d150
     static const char * GetPropertySql();

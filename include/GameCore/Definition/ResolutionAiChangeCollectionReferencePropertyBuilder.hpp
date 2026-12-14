@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ResolutionAiChangeCollectionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ResolutionAiChangeCollectionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>">> {
+class ResolutionAiChangeCollectionReferencePropertyBuilder : public CollectionPropertyBuilder<ResolutionAiChangeCollectionReferencePropertyBuilder, CongressAiChangeReferenceCollection> {
 public:
     // XP2 declaration 0x231f4c0
     static const char * GetPropertySql();

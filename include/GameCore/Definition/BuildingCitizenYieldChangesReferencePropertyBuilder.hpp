@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BuildingCitizenYieldChangesReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::BuildingCitizenYieldChangesReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building_CitizenYieldChange>">> {
+class BuildingCitizenYieldChangesReferencePropertyBuilder : public CollectionPropertyBuilder<BuildingCitizenYieldChangesReferencePropertyBuilder, Building_CitizenYieldChangeReferenceCollection> {
 public:
     // XP2 declaration 0x2284660
     static const char * GetPropertySql();

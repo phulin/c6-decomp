@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class StartingBuildingDifficultyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::StartingBuildingDifficultyReferencePropertyBuilder">> {
+class StartingBuildingDifficultyReferencePropertyBuilder : public ScalerPropertyBuilder<StartingBuildingDifficultyReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x23211e0
     static const char * GetPropertySql();

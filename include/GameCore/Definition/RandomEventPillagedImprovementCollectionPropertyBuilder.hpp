@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class RandomEventPillagedImprovementCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::RandomEventPillagedImprovementCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_PillagedImprovement>">> {
+class RandomEventPillagedImprovementCollectionPropertyBuilder : public CollectionPropertyBuilder<RandomEventPillagedImprovementCollectionPropertyBuilder, RandomEvent_PillagedImprovementReferenceCollection> {
 public:
     // XP2 declaration 0x229cf20
     static const char * GetPropertySql();

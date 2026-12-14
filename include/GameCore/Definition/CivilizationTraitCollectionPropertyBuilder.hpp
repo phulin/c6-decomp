@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CivilizationTraitCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::CivilizationTraitCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>">> {
+class CivilizationTraitCollectionPropertyBuilder : public CollectionPropertyBuilder<CivilizationTraitCollectionPropertyBuilder, TraitReferenceCollection> {
 public:
     // XP2 declaration 0x228af80
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class MomentObsoleteEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::MomentObsoleteEraReferencePropertyBuilder">> {
+class MomentObsoleteEraReferencePropertyBuilder : public ScalerPropertyBuilder<MomentObsoleteEraReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2299dc0
     static const char * GetPropertySql();

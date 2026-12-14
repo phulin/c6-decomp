@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class NamedSeaSeaCivilizationsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::NamedSeaSeaCivilizationsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>">> {
+class NamedSeaSeaCivilizationsPropertyBuilder : public CollectionPropertyBuilder<NamedSeaSeaCivilizationsPropertyBuilder, CivilizationReferenceCollection> {
 public:
     // XP2 declaration 0x229a440
     static const char * GetPropertySql();

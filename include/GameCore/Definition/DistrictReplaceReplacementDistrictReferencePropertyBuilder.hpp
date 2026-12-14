@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DistrictReplaceReplacementDistrictReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::DistrictReplaceReplacementDistrictReferencePropertyBuilder">> {
+class DistrictReplaceReplacementDistrictReferencePropertyBuilder : public ScalerPropertyBuilder<DistrictReplaceReplacementDistrictReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x228f9e0
     static const char * GetPropertySql();

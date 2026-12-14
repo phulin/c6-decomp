@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ExclusiveAgendaAgendaOneReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::ExclusiveAgendaAgendaOneReferencePropertyBuilder">> {
+class ExclusiveAgendaAgendaOneReferencePropertyBuilder : public ScalerPropertyBuilder<ExclusiveAgendaAgendaOneReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2292900
     static const char * GetPropertySql();

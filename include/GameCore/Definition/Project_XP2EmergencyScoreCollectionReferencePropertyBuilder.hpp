@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Project_XP2EmergencyScoreCollectionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::Project_XP2EmergencyScoreCollectionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyScoreSource>">> {
+class Project_XP2EmergencyScoreCollectionReferencePropertyBuilder : public CollectionPropertyBuilder<Project_XP2EmergencyScoreCollectionReferencePropertyBuilder, EmergencyScoreSourceReferenceCollection> {
 public:
     // XP2 declaration 0x229bdc0
     static const char * GetPropertySql();

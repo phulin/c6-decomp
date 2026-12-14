@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ResourceStrategicUnitCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ResourceStrategicUnitCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>">> {
+class ResourceStrategicUnitCollectionPropertyBuilder : public CollectionPropertyBuilder<ResourceStrategicUnitCollectionPropertyBuilder, UnitReferenceCollection> {
 public:
     // XP2 declaration 0x231fd10
     static const char * GetPropertySql();

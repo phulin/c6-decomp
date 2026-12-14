@@ -7,6 +7,8 @@
 
 namespace GameCore::Definition {
 class Adjacency_YieldChange : public IProperties {
+    std::int32_t m_DatabaseRowId{};
+
 public:
     std::string m_AdjacentResourceClass{};
     std::string m_ID{};
@@ -99,7 +101,6 @@ public:
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x221f9f0
     static void Construct();
-    // XP2 declaration 0x221fba0
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x221fbb0
     void SetIsAdjacentNaturalWonder(bool adjacentNaturalWonder);
@@ -122,9 +123,7 @@ public:
     // XP2 declaration 0x2278030
     // XP2 declaration 0x22780d0
     void Destruct();
-    // XP2 declaration 0x2281f40
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2281f60
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
     // XP2 declaration 0x2281ff0
     void SetFeatureReference(const GameCore::Definition::Feature * featureReference);

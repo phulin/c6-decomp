@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class StrategyConditionCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::StrategyConditionCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StrategyCondition>">> {
+class StrategyConditionCollectionPropertyBuilder : public CollectionPropertyBuilder<StrategyConditionCollectionPropertyBuilder, StrategyConditionReferenceCollection> {
 public:
     // XP2 declaration 0x2321330
     static const char * GetPropertySql();

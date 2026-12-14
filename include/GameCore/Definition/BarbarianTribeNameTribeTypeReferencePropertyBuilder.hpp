@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BarbarianTribeNameTribeTypeReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::BarbarianTribeNameTribeTypeReferencePropertyBuilder">> {
+class BarbarianTribeNameTribeTypeReferencePropertyBuilder : public ScalerPropertyBuilder<BarbarianTribeNameTribeTypeReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2283b70
     static const char * GetPropertySql();

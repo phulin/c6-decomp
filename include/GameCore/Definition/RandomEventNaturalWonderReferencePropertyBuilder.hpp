@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class RandomEventNaturalWonderReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::RandomEventNaturalWonderReferencePropertyBuilder">> {
+class RandomEventNaturalWonderReferencePropertyBuilder : public ScalerPropertyBuilder<RandomEventNaturalWonderReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229cef0
     static const char * GetPropertySql();

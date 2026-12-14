@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class PolicyPolicyModifiersPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::PolicyPolicyModifiersPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::PolicyModifier>">> {
+class PolicyPolicyModifiersPropertyBuilder : public CollectionPropertyBuilder<PolicyPolicyModifiersPropertyBuilder, PolicyModifierReferenceCollection> {
 public:
     // XP2 declaration 0x229a720
     static const char * GetPropertySql();

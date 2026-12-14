@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GreatWorkBuildingCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::GreatWorkBuildingCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>">> {
+class GreatWorkBuildingCollectionPropertyBuilder : public CollectionPropertyBuilder<GreatWorkBuildingCollectionPropertyBuilder, BuildingReferenceCollection> {
 public:
     // XP2 declaration 0x2296420
     static const char * GetPropertySql();

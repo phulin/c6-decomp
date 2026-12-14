@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class UnitOperationPrereqCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::UnitOperationPrereqCivicReferencePropertyBuilder">> {
+class UnitOperationPrereqCivicReferencePropertyBuilder : public ScalerPropertyBuilder<UnitOperationPrereqCivicReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2324e40
     static const char * GetPropertySql();

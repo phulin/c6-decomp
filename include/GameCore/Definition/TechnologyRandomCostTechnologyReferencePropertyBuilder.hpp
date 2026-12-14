@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class TechnologyRandomCostTechnologyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::TechnologyRandomCostTechnologyReferencePropertyBuilder">> {
+class TechnologyRandomCostTechnologyReferencePropertyBuilder : public ScalerPropertyBuilder<TechnologyRandomCostTechnologyReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x23227e0
     static const char * GetPropertySql();

@@ -1,6 +1,5 @@
 #include "GameCore/Definition/district.hpp"
 
-// XP2 test 0x21127d0 District::GetDatabaseRowId
 // XP2 test 0x21d5920 District::GetGreatPersonPointsReference
 // XP2 test 0x21d5a50 District::GetProjectCollection
 // XP2 test 0x21f4860 District::SetAdvisorType
@@ -14,7 +13,6 @@
 // XP2 test 0x21f4ad0 District::SetPrereqTech
 // XP2 test 0x21f4b40 District::SetTraitType
 // XP2 test 0x222e470 District::District
-// XP2 test 0x222e6c0 District::SetDatabaseRowId
 // XP2 test 0x222e6d0 District::SetIsAdjacentToLand
 // XP2 test 0x222e6f0 District::SetAirSlots
 // XP2 test 0x222e700 District::SetIsAllowsHolyCity

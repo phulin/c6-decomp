@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class LeaderTraitCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::LeaderTraitCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>">> {
+class LeaderTraitCollectionPropertyBuilder : public CollectionPropertyBuilder<LeaderTraitCollectionPropertyBuilder, TraitReferenceCollection> {
 public:
     // XP2 declaration 0x22997a0
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class TechnologyBuildingCollectionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::TechnologyBuildingCollectionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>">> {
+class TechnologyBuildingCollectionReferencePropertyBuilder : public CollectionPropertyBuilder<TechnologyBuildingCollectionReferencePropertyBuilder, BuildingReferenceCollection> {
 public:
     // XP2 declaration 0x2321f00
     static const char * GetPropertySql();

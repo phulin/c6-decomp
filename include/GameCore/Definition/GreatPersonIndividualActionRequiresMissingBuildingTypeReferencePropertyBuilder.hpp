@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder">> {
+class GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder : public ScalerPropertyBuilder<GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2295fe0
     static const char * GetPropertySql();

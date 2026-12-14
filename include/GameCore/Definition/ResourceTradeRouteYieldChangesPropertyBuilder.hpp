@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ResourceTradeRouteYieldChangesPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ResourceTradeRouteYieldChangesPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_TradeRouteYield>">> {
+class ResourceTradeRouteYieldChangesPropertyBuilder : public CollectionPropertyBuilder<ResourceTradeRouteYieldChangesPropertyBuilder, Resource_TradeRouteYieldReferenceCollection> {
 public:
     // XP2 declaration 0x231fd40
     static const char * GetPropertySql();

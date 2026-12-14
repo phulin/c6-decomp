@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder">> {
+class Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder : public ScalerPropertyBuilder<Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2298ab0
     static const char * GetPropertySql();

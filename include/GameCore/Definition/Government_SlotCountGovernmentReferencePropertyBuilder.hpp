@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Government_SlotCountGovernmentReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Government_SlotCountGovernmentReferencePropertyBuilder">> {
+class Government_SlotCountGovernmentReferencePropertyBuilder : public ScalerPropertyBuilder<Government_SlotCountGovernmentReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2294e20
     static const char * GetPropertySql();

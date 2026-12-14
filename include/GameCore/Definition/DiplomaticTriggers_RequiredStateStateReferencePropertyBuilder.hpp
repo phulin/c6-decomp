@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder">> {
+class DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder : public ScalerPropertyBuilder<DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x228cbe0
     static const char * GetPropertySql();

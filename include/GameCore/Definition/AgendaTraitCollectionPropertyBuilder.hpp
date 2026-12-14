@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class AgendaTraitCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::AgendaTraitCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>">> {
+class AgendaTraitCollectionPropertyBuilder : public CollectionPropertyBuilder<AgendaTraitCollectionPropertyBuilder, TraitReferenceCollection> {
 public:
     // XP2 declaration 0x2282960
     static const char * GetPropertySql();

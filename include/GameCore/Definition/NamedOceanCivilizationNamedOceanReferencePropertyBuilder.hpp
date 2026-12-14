@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class NamedOceanCivilizationNamedOceanReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::NamedOceanCivilizationNamedOceanReferencePropertyBuilder">> {
+class NamedOceanCivilizationNamedOceanReferencePropertyBuilder : public ScalerPropertyBuilder<NamedOceanCivilizationNamedOceanReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229a280
     static const char * GetPropertySql();

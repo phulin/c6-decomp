@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Project_XP2BuildingCostCollectionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::Project_XP2BuildingCostCollectionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_BuildingCost>">> {
+class Project_XP2BuildingCostCollectionReferencePropertyBuilder : public CollectionPropertyBuilder<Project_XP2BuildingCostCollectionReferencePropertyBuilder, Project_BuildingCostReferenceCollection> {
 public:
     // XP2 declaration 0x229b9f0
     static const char * GetPropertySql();

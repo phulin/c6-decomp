@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder">> {
+class NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder : public ScalerPropertyBuilder<NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229a5b0
     static const char * GetPropertySql();

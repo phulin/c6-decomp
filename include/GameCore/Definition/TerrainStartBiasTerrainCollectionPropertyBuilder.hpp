@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class TerrainStartBiasTerrainCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::TerrainStartBiasTerrainCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasTerrain>">> {
+class TerrainStartBiasTerrainCollectionPropertyBuilder : public CollectionPropertyBuilder<TerrainStartBiasTerrainCollectionPropertyBuilder, StartBiasTerrainReferenceCollection> {
 public:
     // XP2 declaration 0x2322bc0
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class NamedRiverRiverCivilizationsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::NamedRiverRiverCivilizationsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>">> {
+class NamedRiverRiverCivilizationsPropertyBuilder : public CollectionPropertyBuilder<NamedRiverRiverCivilizationsPropertyBuilder, CivilizationReferenceCollection> {
 public:
     // XP2 declaration 0x229a330
     static const char * GetPropertySql();

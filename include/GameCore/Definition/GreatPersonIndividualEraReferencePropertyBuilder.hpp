@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GreatPersonIndividualEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::GreatPersonIndividualEraReferencePropertyBuilder">> {
+class GreatPersonIndividualEraReferencePropertyBuilder : public ScalerPropertyBuilder<GreatPersonIndividualEraReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2296040
     static const char * GetPropertySql();

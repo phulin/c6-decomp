@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GameSpeedGameSpeedScalingCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::GameSpeedGameSpeedScalingCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Scaling>">> {
+class GameSpeedGameSpeedScalingCollectionPropertyBuilder : public CollectionPropertyBuilder<GameSpeedGameSpeedScalingCollectionPropertyBuilder, GameSpeed_ScalingReferenceCollection> {
 public:
     // XP2 declaration 0x2293a50
     static const char * GetPropertySql();

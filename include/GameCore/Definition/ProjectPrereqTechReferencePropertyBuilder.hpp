@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ProjectPrereqTechReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::ProjectPrereqTechReferencePropertyBuilder">> {
+class ProjectPrereqTechReferencePropertyBuilder : public ScalerPropertyBuilder<ProjectPrereqTechReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229b3c0
     static const char * GetPropertySql();

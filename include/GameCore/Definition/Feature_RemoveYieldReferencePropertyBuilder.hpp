@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Feature_RemoveYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Feature_RemoveYieldReferencePropertyBuilder">> {
+class Feature_RemoveYieldReferencePropertyBuilder : public ScalerPropertyBuilder<Feature_RemoveYieldReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x22939d0
     static const char * GetPropertySql();

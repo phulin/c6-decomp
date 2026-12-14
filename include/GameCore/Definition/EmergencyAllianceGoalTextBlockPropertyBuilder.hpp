@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class EmergencyAllianceGoalTextBlockPropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::EmergencyAllianceGoalTextBlockPropertyBuilder">> {
+class EmergencyAllianceGoalTextBlockPropertyBuilder : public ScalerPropertyBuilder<EmergencyAllianceGoalTextBlockPropertyBuilder> {
 public:
     // XP2 declaration 0x22900e0
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class FeatureUnitMovementsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::FeatureUnitMovementsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_UnitMovement>">> {
+class FeatureUnitMovementsPropertyBuilder : public CollectionPropertyBuilder<FeatureUnitMovementsPropertyBuilder, Feature_UnitMovementReferenceCollection> {
 public:
     // XP2 declaration 0x2293200
     static const char * GetPropertySql();

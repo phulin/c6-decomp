@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class FeatureYieldChangesPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::FeatureYieldChangesPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>">> {
+class FeatureYieldChangesPropertyBuilder : public CollectionPropertyBuilder<FeatureYieldChangesPropertyBuilder, Feature_YieldChangeReferenceCollection> {
 public:
     // XP2 declaration 0x22935b0
     static const char * GetPropertySql();

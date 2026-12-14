@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class StartBiasFeatureFeatureReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::StartBiasFeatureFeatureReferencePropertyBuilder">> {
+class StartBiasFeatureFeatureReferencePropertyBuilder : public ScalerPropertyBuilder<StartBiasFeatureFeatureReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2320fa0
     static const char * GetPropertySql();

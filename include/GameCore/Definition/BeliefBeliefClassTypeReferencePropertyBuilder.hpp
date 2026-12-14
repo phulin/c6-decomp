@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BeliefBeliefClassTypeReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::BeliefBeliefClassTypeReferencePropertyBuilder">> {
+class BeliefBeliefClassTypeReferencePropertyBuilder : public ScalerPropertyBuilder<BeliefBeliefClassTypeReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2284050
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CongressAiChangeDiscussionReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::CongressAiChangeDiscussionReferencePropertyBuilder">> {
+class CongressAiChangeDiscussionReferencePropertyBuilder : public ScalerPropertyBuilder<CongressAiChangeDiscussionReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x228bae0
     static const char * GetPropertySql();

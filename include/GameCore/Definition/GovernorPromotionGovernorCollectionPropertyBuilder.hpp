@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GovernorPromotionGovernorCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::GovernorPromotionGovernorCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Governor>">> {
+class GovernorPromotionGovernorCollectionPropertyBuilder : public CollectionPropertyBuilder<GovernorPromotionGovernorCollectionPropertyBuilder, GovernorReferenceCollection> {
 public:
     // XP2 declaration 0x2295630
     static const char * GetPropertySql();

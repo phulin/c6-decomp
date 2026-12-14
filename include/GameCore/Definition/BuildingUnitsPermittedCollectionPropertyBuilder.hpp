@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BuildingUnitsPermittedCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::BuildingUnitsPermittedCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>">> {
+class BuildingUnitsPermittedCollectionPropertyBuilder : public CollectionPropertyBuilder<BuildingUnitsPermittedCollectionPropertyBuilder, UnitReferenceCollection> {
 public:
     // XP2 declaration 0x2286320
     static const char * GetPropertySql();

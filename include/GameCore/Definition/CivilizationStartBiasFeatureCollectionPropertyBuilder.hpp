@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CivilizationStartBiasFeatureCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::CivilizationStartBiasFeatureCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasFeature>">> {
+class CivilizationStartBiasFeatureCollectionPropertyBuilder : public CollectionPropertyBuilder<CivilizationStartBiasFeatureCollectionPropertyBuilder, StartBiasFeatureReferenceCollection> {
 public:
     // XP2 declaration 0x228a180
     static const char * GetPropertySql();

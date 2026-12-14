@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class NamedVolcanoVolcanoCivilizationsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::NamedVolcanoVolcanoCivilizationsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>">> {
+class NamedVolcanoVolcanoCivilizationsPropertyBuilder : public CollectionPropertyBuilder<NamedVolcanoVolcanoCivilizationsPropertyBuilder, CivilizationReferenceCollection> {
 public:
     // XP2 declaration 0x229a550
     static const char * GetPropertySql();

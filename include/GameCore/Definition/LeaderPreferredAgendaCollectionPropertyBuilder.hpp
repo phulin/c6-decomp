@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class LeaderPreferredAgendaCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::LeaderPreferredAgendaCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaPreferredLeader>">> {
+class LeaderPreferredAgendaCollectionPropertyBuilder : public CollectionPropertyBuilder<LeaderPreferredAgendaCollectionPropertyBuilder, AgendaPreferredLeaderReferenceCollection> {
 public:
     // XP2 declaration 0x2299400
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class TraitModifierCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::TraitModifierCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TraitModifier>">> {
+class TraitModifierCollectionPropertyBuilder : public CollectionPropertyBuilder<TraitModifierCollectionPropertyBuilder, TraitModifierReferenceCollection> {
 public:
     // XP2 declaration 0x2323300
     static const char * GetPropertySql();

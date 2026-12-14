@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GreatPersonClassPseudoYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::GreatPersonClassPseudoYieldReferencePropertyBuilder">> {
+class GreatPersonClassPseudoYieldReferencePropertyBuilder : public ScalerPropertyBuilder<GreatPersonClassPseudoYieldReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2295f00
     static const char * GetPropertySql();

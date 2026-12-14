@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ImprovementYieldFromAppealReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::ImprovementYieldFromAppealReferencePropertyBuilder">> {
+class ImprovementYieldFromAppealReferencePropertyBuilder : public ScalerPropertyBuilder<ImprovementYieldFromAppealReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x22989b0
     static const char * GetPropertySql();

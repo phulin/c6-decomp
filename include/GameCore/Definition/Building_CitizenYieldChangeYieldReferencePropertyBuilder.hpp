@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Building_CitizenYieldChangeYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Building_CitizenYieldChangeYieldReferencePropertyBuilder">> {
+class Building_CitizenYieldChangeYieldReferencePropertyBuilder : public ScalerPropertyBuilder<Building_CitizenYieldChangeYieldReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2287580
     static const char * GetPropertySql();

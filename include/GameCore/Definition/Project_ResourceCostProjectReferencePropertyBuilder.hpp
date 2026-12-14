@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Project_ResourceCostProjectReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Project_ResourceCostProjectReferencePropertyBuilder">> {
+class Project_ResourceCostProjectReferencePropertyBuilder : public ScalerPropertyBuilder<Project_ResourceCostProjectReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229b960
     static const char * GetPropertySql();

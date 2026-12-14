@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BoostDistrictReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::BoostDistrictReferencePropertyBuilder">> {
+class BoostDistrictReferencePropertyBuilder : public ScalerPropertyBuilder<BoostDistrictReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x22843b0
     static const char * GetPropertySql();

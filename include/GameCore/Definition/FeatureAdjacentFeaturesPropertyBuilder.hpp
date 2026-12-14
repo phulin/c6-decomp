@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class FeatureAdjacentFeaturesPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::FeatureAdjacentFeaturesPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>">> {
+class FeatureAdjacentFeaturesPropertyBuilder : public CollectionPropertyBuilder<FeatureAdjacentFeaturesPropertyBuilder, FeatureReferenceCollection> {
 public:
     // XP2 declaration 0x22929e0
     static const char * GetPropertySql();

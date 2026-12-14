@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class EmergencyAllianceEffectsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::EmergencyAllianceEffectsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyBuff>">> {
+class EmergencyAllianceEffectsPropertyBuilder : public CollectionPropertyBuilder<EmergencyAllianceEffectsPropertyBuilder, EmergencyBuffReferenceCollection> {
 public:
     // XP2 declaration 0x228fcb0
     static const char * GetPropertySql();

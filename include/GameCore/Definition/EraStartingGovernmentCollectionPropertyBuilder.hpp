@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class EraStartingGovernmentCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::EraStartingGovernmentCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingGovernment>">> {
+class EraStartingGovernmentCollectionPropertyBuilder : public CollectionPropertyBuilder<EraStartingGovernmentCollectionPropertyBuilder, StartingGovernmentReferenceCollection> {
 public:
     // XP2 declaration 0x2291dd0
     static const char * GetPropertySql();

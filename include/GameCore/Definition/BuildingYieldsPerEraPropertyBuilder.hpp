@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class BuildingYieldsPerEraPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::BuildingYieldsPerEraPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building_YieldPerEra>">> {
+class BuildingYieldsPerEraPropertyBuilder : public CollectionPropertyBuilder<BuildingYieldsPerEraPropertyBuilder, Building_YieldPerEraReferenceCollection> {
 public:
     // XP2 declaration 0x2287090
     static const char * GetPropertySql();

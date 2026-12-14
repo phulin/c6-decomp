@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class EmergencyAlliance_XP2EmergencyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::EmergencyAlliance_XP2EmergencyReferencePropertyBuilder">> {
+class EmergencyAlliance_XP2EmergencyReferencePropertyBuilder : public ScalerPropertyBuilder<EmergencyAlliance_XP2EmergencyReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2290840
     static const char * GetPropertySql();

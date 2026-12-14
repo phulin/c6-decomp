@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Strategy_YieldPriorityYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Strategy_YieldPriorityYieldReferencePropertyBuilder">> {
+class Strategy_YieldPriorityYieldReferencePropertyBuilder : public ScalerPropertyBuilder<Strategy_YieldPriorityYieldReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2321ea0
     static const char * GetPropertySql();

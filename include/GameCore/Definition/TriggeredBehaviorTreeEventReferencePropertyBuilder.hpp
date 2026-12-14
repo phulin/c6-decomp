@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class TriggeredBehaviorTreeEventReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::TriggeredBehaviorTreeEventReferencePropertyBuilder">> {
+class TriggeredBehaviorTreeEventReferencePropertyBuilder : public ScalerPropertyBuilder<TriggeredBehaviorTreeEventReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2323680
     static const char * GetPropertySql();

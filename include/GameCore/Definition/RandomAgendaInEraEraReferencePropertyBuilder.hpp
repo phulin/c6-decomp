@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class RandomAgendaInEraEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::RandomAgendaInEraEraReferencePropertyBuilder">> {
+class RandomAgendaInEraEraReferencePropertyBuilder : public ScalerPropertyBuilder<RandomAgendaInEraEraReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229c6d0
     static const char * GetPropertySql();

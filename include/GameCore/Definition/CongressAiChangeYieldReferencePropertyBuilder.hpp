@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CongressAiChangeYieldReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::CongressAiChangeYieldReferencePropertyBuilder">> {
+class CongressAiChangeYieldReferencePropertyBuilder : public ScalerPropertyBuilder<CongressAiChangeYieldReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x228bba0
     static const char * GetPropertySql();

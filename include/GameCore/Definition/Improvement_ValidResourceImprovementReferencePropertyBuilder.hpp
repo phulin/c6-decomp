@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Improvement_ValidResourceImprovementReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Improvement_ValidResourceImprovementReferencePropertyBuilder">> {
+class Improvement_ValidResourceImprovementReferencePropertyBuilder : public ScalerPropertyBuilder<Improvement_ValidResourceImprovementReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2298e50
     static const char * GetPropertySql();

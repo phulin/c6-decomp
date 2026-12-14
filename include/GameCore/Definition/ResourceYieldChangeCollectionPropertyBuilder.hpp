@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ResourceYieldChangeCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ResourceYieldChangeCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>">> {
+class ResourceYieldChangeCollectionPropertyBuilder : public CollectionPropertyBuilder<ResourceYieldChangeCollectionPropertyBuilder, Resource_YieldChangeReferenceCollection> {
 public:
     // XP2 declaration 0x23200f0
     static const char * GetPropertySql();

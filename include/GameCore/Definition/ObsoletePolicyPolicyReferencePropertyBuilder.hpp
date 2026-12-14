@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ObsoletePolicyPolicyReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::ObsoletePolicyPolicyReferencePropertyBuilder">> {
+class ObsoletePolicyPolicyReferencePropertyBuilder : public ScalerPropertyBuilder<ObsoletePolicyPolicyReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229a6c0
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class NamedMountainCivilizationNamedMountainReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::NamedMountainCivilizationNamedMountainReferencePropertyBuilder">> {
+class NamedMountainCivilizationNamedMountainReferencePropertyBuilder : public ScalerPropertyBuilder<NamedMountainCivilizationNamedMountainReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x229a170
     static const char * GetPropertySql();

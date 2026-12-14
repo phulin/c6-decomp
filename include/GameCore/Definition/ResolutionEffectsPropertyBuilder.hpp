@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class ResolutionEffectsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::ResolutionEffectsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ResolutionEffect>">> {
+class ResolutionEffectsPropertyBuilder : public CollectionPropertyBuilder<ResolutionEffectsPropertyBuilder, ResolutionEffectReferenceCollection> {
 public:
     // XP2 declaration 0x231f4f0
     static const char * GetPropertySql();

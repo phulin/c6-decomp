@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class RandomEventYieldCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::RandomEventYieldCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_Yield>">> {
+class RandomEventYieldCollectionPropertyBuilder : public CollectionPropertyBuilder<RandomEventYieldCollectionPropertyBuilder, RandomEvent_YieldReferenceCollection> {
 public:
     // XP2 declaration 0x229d620
     static const char * GetPropertySql();

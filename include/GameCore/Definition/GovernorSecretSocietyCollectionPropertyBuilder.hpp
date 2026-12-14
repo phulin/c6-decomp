@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GovernorSecretSocietyCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::GovernorSecretSocietyCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::SecretSociety>">> {
+class GovernorSecretSocietyCollectionPropertyBuilder : public CollectionPropertyBuilder<GovernorSecretSocietyCollectionPropertyBuilder, SecretSocietyReferenceCollection> {
 public:
     // XP2 declaration 0x22952b0
     static const char * GetPropertySql();

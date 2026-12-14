@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CommemorationTypeCommemorationCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::CommemorationTypeCommemorationCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CommemorationModifiers>">> {
+class CommemorationTypeCommemorationCollectionPropertyBuilder : public CollectionPropertyBuilder<CommemorationTypeCommemorationCollectionPropertyBuilder, CommemorationModifiersReferenceCollection> {
 public:
     // XP2 declaration 0x228b360
     static const char * GetPropertySql();

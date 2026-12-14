@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class GoodyHutImprovementReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::GoodyHutImprovementReferencePropertyBuilder">> {
+class GoodyHutImprovementReferencePropertyBuilder : public ScalerPropertyBuilder<GoodyHutImprovementReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x22945c0
     static const char * GetPropertySql();

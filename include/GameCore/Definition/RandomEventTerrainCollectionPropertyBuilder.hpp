@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class RandomEventTerrainCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::RandomEventTerrainCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_Terrain>">> {
+class RandomEventTerrainCollectionPropertyBuilder : public CollectionPropertyBuilder<RandomEventTerrainCollectionPropertyBuilder, RandomEvent_TerrainReferenceCollection> {
 public:
     // XP2 declaration 0x229d2a0
     static const char * GetPropertySql();

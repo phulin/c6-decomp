@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class UnitPromotionClassUnitCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::UnitPromotionClassUnitCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>">> {
+class UnitPromotionClassUnitCollectionPropertyBuilder : public CollectionPropertyBuilder<UnitPromotionClassUnitCollectionPropertyBuilder, UnitReferenceCollection> {
 public:
     // XP2 declaration 0x2325610
     static const char * GetPropertySql();

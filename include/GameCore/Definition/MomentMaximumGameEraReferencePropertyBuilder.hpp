@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class MomentMaximumGameEraReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::MomentMaximumGameEraReferencePropertyBuilder">> {
+class MomentMaximumGameEraReferencePropertyBuilder : public ScalerPropertyBuilder<MomentMaximumGameEraReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2299d60
     static const char * GetPropertySql();

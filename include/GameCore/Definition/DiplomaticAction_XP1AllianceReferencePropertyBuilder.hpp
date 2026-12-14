@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DiplomaticAction_XP1AllianceReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::DiplomaticAction_XP1AllianceReferencePropertyBuilder">> {
+class DiplomaticAction_XP1AllianceReferencePropertyBuilder : public ScalerPropertyBuilder<DiplomaticAction_XP1AllianceReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x228c060
     static const char * GetPropertySql();

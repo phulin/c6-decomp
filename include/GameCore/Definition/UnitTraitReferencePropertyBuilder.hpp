@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class UnitTraitReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::UnitTraitReferencePropertyBuilder">> {
+class UnitTraitReferencePropertyBuilder : public ScalerPropertyBuilder<UnitTraitReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2324900
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DiplomaticTriggeredTransitionTransitionStateReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::DiplomaticTriggeredTransitionTransitionStateReferencePropertyBuilder">> {
+class DiplomaticTriggeredTransitionTransitionStateReferencePropertyBuilder : public ScalerPropertyBuilder<DiplomaticTriggeredTransitionTransitionStateReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x228cb30
     static const char * GetPropertySql();

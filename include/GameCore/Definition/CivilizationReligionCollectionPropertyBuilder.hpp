@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class CivilizationReligionCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::CivilizationReligionCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Religion>">> {
+class CivilizationReligionCollectionPropertyBuilder : public CollectionPropertyBuilder<CivilizationReligionCollectionPropertyBuilder, ReligionReferenceCollection> {
 public:
     // XP2 declaration 0x2289e00
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class RandomEventDamageCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::RandomEventDamageCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_Damage>">> {
+class RandomEventDamageCollectionPropertyBuilder : public CollectionPropertyBuilder<RandomEventDamageCollectionPropertyBuilder, RandomEvent_DamageReferenceCollection> {
 public:
     // XP2 declaration 0x229c7c0
     static const char * GetPropertySql();

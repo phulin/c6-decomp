@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class EmergencyAlliance_XP2DiscussionCollectionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::EmergencyAlliance_XP2DiscussionCollectionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Discussion>">> {
+class EmergencyAlliance_XP2DiscussionCollectionReferencePropertyBuilder : public CollectionPropertyBuilder<EmergencyAlliance_XP2DiscussionCollectionReferencePropertyBuilder, DiscussionReferenceCollection> {
 public:
     // XP2 declaration 0x22904f0
     static const char * GetPropertySql();

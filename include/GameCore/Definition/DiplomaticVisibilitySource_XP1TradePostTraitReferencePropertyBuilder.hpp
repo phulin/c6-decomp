@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder">> {
+class DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder : public ScalerPropertyBuilder<DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x228cd60
     static const char * GetPropertySql();

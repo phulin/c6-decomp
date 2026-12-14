@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class Improvement_TourismPrereqCivicReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::Improvement_TourismPrereqCivicReferencePropertyBuilder">> {
+class Improvement_TourismPrereqCivicReferencePropertyBuilder : public ScalerPropertyBuilder<Improvement_TourismPrereqCivicReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2298be0
     static const char * GetPropertySql();

@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class AgendaSecondExclusionsPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::AgendaSecondExclusionsPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>">> {
+class AgendaSecondExclusionsPropertyBuilder : public CollectionPropertyBuilder<AgendaSecondExclusionsPropertyBuilder, AgendaReferenceCollection> {
 public:
     // XP2 declaration 0x2282930
     static const char * GetPropertySql();

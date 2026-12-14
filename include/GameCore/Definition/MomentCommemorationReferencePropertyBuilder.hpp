@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class MomentCommemorationReferencePropertyBuilder : public GameCore::Definition::ScalerPropertyBuilder<xp2::Type<"GameCore::Definition::MomentCommemorationReferencePropertyBuilder">> {
+class MomentCommemorationReferencePropertyBuilder : public ScalerPropertyBuilder<MomentCommemorationReferencePropertyBuilder> {
 public:
     // XP2 declaration 0x2299d00
     static const char * GetPropertySql();

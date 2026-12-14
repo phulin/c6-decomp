@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class DistrictExclusionReferencePropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::DistrictExclusionReferencePropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ExcludedDistrict>">> {
+class DistrictExclusionReferencePropertyBuilder : public CollectionPropertyBuilder<DistrictExclusionReferencePropertyBuilder, ExcludedDistrictReferenceCollection> {
 public:
     // XP2 declaration 0x228e3a0
     static const char * GetPropertySql();

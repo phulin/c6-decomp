@@ -5,7 +5,7 @@
 
 namespace GameCore::Definition {
 
-class UnitAiInfoCollectionPropertyBuilder : public GameCore::Definition::CollectionPropertyBuilder<xp2::Type<"GameCore::Definition::UnitAiInfoCollectionPropertyBuilder, GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitAiInfo>">> {
+class UnitAiInfoCollectionPropertyBuilder : public CollectionPropertyBuilder<UnitAiInfoCollectionPropertyBuilder, UnitAiInfoReferenceCollection> {
 public:
     // XP2 declaration 0x2323860
     static const char * GetPropertySql();
