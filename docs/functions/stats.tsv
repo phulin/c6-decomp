@@ -43,6 +43,7 @@ rva	implementation	test	status	limits
 0x2b801c0	c6::stats::Stats::GetScienceVictoryPointsPerTurn	tests/c6/stats/stats.cpp TestProgress	implemented	Raw signed Q8
 0x2b801e0	c6::stats::Stats::ChangeScienceVictoryPoints	tests/c6/stats/stats.cpp TestProgress, TestLifecycle	implemented	External player signal subscriber
 0x2b80370	c6::stats::Stats::GetNumImprovedTiles	tests/c6/stats/stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
+0x2b80640	c6::stats::Stats::GetNumCitiesOnLandmassOfSize	tests/c6/map/instance.cpp landmass_cities	implemented	Requires live owner, valid city locations and resolved plot landmasses. Uses the same pre-activation roster fallback as the religion query. Both signed bounds inclusive.
 0x2b80770	c6::stats::Stats::GetNumOwnedTiles	tests/c6/stats/stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
 0x2b807f0	c6::stats::Stats::GetNumOwnedCoastalLandTiles	tests/c6/stats/stats.cpp TestPlots	implemented	Caller supplies IsCoastalLand
 0x2b80880	c6::stats::Stats::GetOverallHappiness	tests/c6/stats/stats.cpp TestPlots	implemented	Resolved city happiness indices

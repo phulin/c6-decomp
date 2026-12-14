@@ -216,6 +216,8 @@ struct Landmass {
     bool water;
     PlotCoord sum, centroid;
     Landmass();
+    Landmass(const Landmass&);
+    ~Landmass();
     void Initialize(Id, bool);
     void SetID(Id);
     [[nodiscard]] Id GetID() const;
@@ -224,16 +226,11 @@ struct Landmass {
     void ChangePlotCount(Id);
     void ChangeCentroid(PlotCoord);
     [[nodiscard]] const PlotCoord& GetCentroid() const;
-
-public:
-    // XP2 declaration 0x2cefaa0
-    static void Construct(const GameCore::Map::Landmass::Instance &);
-    // XP2 declaration 0x2d026c0
-    void Destruct();
 };
 
 struct Landmasses {
     explicit Landmasses(Instance&);
+    ~Landmasses();
     Instance& parent;
     regions::Slots<Landmass> slots{};
     [[nodiscard]] const regions::Slots<Landmass>& GetLandmasses() const;
@@ -244,21 +241,12 @@ struct Landmasses {
     void Clear();
     void Publish();
 
-public:
-    // XP2 declaration 0x2a48f50
-    void Destruct();
-    // XP2 declaration 0x2ceebd0
-    int GetCountOfSize(int iPlotCount, bool bMustBeLand) const;
-    // XP2 declaration 0x2ceecb0
-    int GetSizeNthSmallest(int n, bool bMustBeLand) const;
-    // XP2 declaration 0x2ceee70
-    const GameCore::Map::Landmass::Instance * First(int * pIterIdx, bool bRev) const;
-    // XP2 declaration 0x2ceee90
-    GameCore::Map::Landmass::Instance * First(int * pIterIdx, bool bRev);
-    // XP2 declaration 0x2ceeeb0
-    const GameCore::Map::Landmass::Instance * Next(int * pIterIdx, bool bRev) const;
-    // XP2 declaration 0x2ceeed0
-    GameCore::Map::Landmass::Instance * Next(int * pIterIdx, bool bRev);
+    [[nodiscard]] int GetCountOfSize(int minimum, bool land_only) const;
+    [[nodiscard]] int GetSizeNthSmallest(int rank, bool land_only) const;
+    const Landmass* First(int* index, bool reverse) const;
+    Landmass* First(int* index, bool reverse);
+    const Landmass* Next(int* index, bool reverse) const;
+    Landmass* Next(int* index, bool reverse);
 };
 
 struct LandmassBuilder {

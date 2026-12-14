@@ -316,9 +316,16 @@ void boundaries() {
     owners[f.p.index] = region;
     check(v.GetRegion() == region && c.GetRegion() == region, "live region owners");
     auto& city = f.cities.plots[f.p.index];
-    city.landmass = 19;
-    f.cities.landmass_sizes[19] = 90;
-    check(v.GetLandmass() == &*f.cities.landmass_sizes.find(19), "landmass identity");
+    map::Instance world(f.map, f.terrain);
+    f.game.map_instance = &world;
+    auto* mass = world.EditLandmasses().Add();
+    city.landmass = mass->GetID();
+    Instance snapshot(v);
+    mass->ChangePlotCount(90);
+    check(v.GetLandmass() == mass && snapshot.GetLandmass() == mass &&
+          c.GetLandmass()->GetPlotCount() == 90, "live landmass identity before publication");
+    city.landmass = -1;
+    check(!v.GetLandmass() && snapshot.GetLandmass() == mass, "copied plot retains its landmass");
     f.build.areas[1] = {};
     f.build.areas[2] = {};
     for (auto& tile : f.build.tiles) tile.area = 1;

@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x286dc00	c6::plot_views::FindCity	tests/c6/plot_yield/plot_views.cpp workers	implemented	Component ID overload via the city roster.
 0x286e0b0	c6::plot_views::FindDistrict	tests/c6/plot_yield/plot_views.cpp workers	implemented	Valid player mapping and supplied district spans.
 0x28bdf20	c6::plot_views::Instance::IsDistrict	tests/c6/plot_yield/plot_views.cpp terrain_flags	implemented	-
-0x28bdf40	c6::plot_views::Instance::GetLandmass	tests/c6/plot_yield/plot_views.cpp boundaries	implemented	Landmass ID and size table.
+0x28bdf40	c6::plot_views::Instance::GetLandmass	tests/c6/plot_yield/plot_views.cpp boundaries	implemented	Resolves plot ID against the live map pool. Missing map or unresolved ID yields null. Copied plots borrow the resolved pointer.
 0x293b370	c6::plot_views::Feature::GetType	tests/c6/plot_yield/plot_views.cpp features	implemented	-
 0x293b380	c6::plot_views::Feature::GetLayout	tests/c6/plot_yield/plot_views.cpp features	implemented	-
 0x293b390	c6::plot_views::Feature::GetDirection	tests/c6/plot_yield/plot_views.cpp features	implemented	Keyed property or existing optional terrain direction.

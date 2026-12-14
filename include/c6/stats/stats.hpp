@@ -265,8 +265,7 @@ struct Stats {
 public:
     // XP2 declaration 0x2b7f0e0
     void Destruct();
-    // XP2 declaration 0x2b80640
-    int GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const;
+    [[nodiscard]] int GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const;
     // XP2 declaration 0x2b82050
     int GetNumWMDsOfType(GameCore::WMDTypes eWMD) const;
     int GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const;

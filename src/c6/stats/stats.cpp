@@ -1245,92 +1245,34 @@ void Stats::Destruct() {
     ::xp2::unimplemented(0x2b7f0e0);
 }
 
-// XP2 pending 0x2b80640
-int Stats::GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const {
-    /* XP2 assembly
-    0x2b80640: push   rbp
-    0x2b80641: push   r15
-    0x2b80643: push   r14
-    0x2b80645: push   r13
-    0x2b80647: push   r12
-    0x2b80649: push   rbx
-    0x2b8064a: sub    rsp,0x18
-    0x2b8064e: mov    DWORD PTR [rsp+0xc],edx
-    0x2b80652: mov    r15d,esi
-    0x2b80655: mov    r12,rdi
-    0x2b80658: call   1eeb950 <GameCore::Player::Stats::GetPlayer() const@plt>
-    0x2b8065d: mov    rdi,rax
-    0x2b80660: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2b80665: mov    rdi,rax
-    0x2b80668: call   1f08c80 <GameCore::Player::Cities::Begin() const@plt>
-    0x2b8066d: mov    QWORD PTR [rsp+0x10],rax
-    0x2b80672: mov    rdi,r12
-    0x2b80675: call   1eeb950 <GameCore::Player::Stats::GetPlayer() const@plt>
-    0x2b8067a: mov    rdi,rax
-    0x2b8067d: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2b80682: mov    rdi,rax
-    0x2b80685: call   1e216b0 <GameCore::Player::Cities::End() const@plt>
-    0x2b8068a: mov    QWORD PTR [rsp],rax
-    0x2b8068e: lea    rdi,[rsp+0x10]
-    0x2b80693: mov    rsi,rsp
-    0x2b80696: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x2b8069b: xor    r13d,r13d
-    0x2b8069e: test   al,al
-    0x2b806a0: je     2b8074f
-    0x2b806a6: xor    r13d,r13d
-    0x2b806a9: lea    rbx,[rsp+0x10]
-    0x2b806ae: mov    rbp,rsp
-    0x2b806b1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2b806c0: mov    rdi,rbx
-    0x2b806c3: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x2b806c8: mov    rdi,rax
-    0x2b806cb: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x2b806d0: mov    rdi,rbp
-    0x2b806d3: mov    rsi,rax
-    0x2b806d6: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2b806db: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x2b806e0: mov    rcx,QWORD PTR [rax]
-    0x2b806e3: mov    rdi,rax
-    0x2b806e6: mov    rsi,rbp
-    0x2b806e9: call   QWORD PTR [rcx+0x78]
-    0x2b806ec: mov    rdi,rax
-    0x2b806ef: call   1f5cb80 <GameCore::Map::Plot::Instance::GetLandmass() const@plt>
-    0x2b806f4: mov    r14,rax
-    0x2b806f7: mov    rdi,r14
-    0x2b806fa: call   1f5bc30 <GameCore::Map::Landmass::Instance::GetPlotCount() const@plt>
-    0x2b806ff: cmp    eax,r15d
-    0x2b80702: jl     2b80718
-    0x2b80704: mov    rdi,r14
-    0x2b80707: call   1f5bc30 <GameCore::Map::Landmass::Instance::GetPlotCount() const@plt>
-    0x2b8070c: xor    ecx,ecx
-    0x2b8070e: cmp    eax,DWORD PTR [rsp+0xc]
-    0x2b80712: setle  cl
-    0x2b80715: add    r13d,ecx
-    0x2b80718: mov    rdi,rbx
-    0x2b8071b: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x2b80720: mov    rdi,r12
-    0x2b80723: call   1eeb950 <GameCore::Player::Stats::GetPlayer() const@plt>
-    0x2b80728: mov    rdi,rax
-    0x2b8072b: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2b80730: mov    rdi,rax
-    0x2b80733: call   1e216b0 <GameCore::Player::Cities::End() const@plt>
-    0x2b80738: mov    QWORD PTR [rsp],rax
-    0x2b8073c: mov    rdi,rbx
-    0x2b8073f: mov    rsi,rbp
-    0x2b80742: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x2b80747: test   al,al
-    0x2b80749: jne    2b806c0
-    0x2b8074f: mov    eax,r13d
-    0x2b80752: add    rsp,0x18
-    0x2b80756: pop    rbx
-    0x2b80757: pop    r12
-    0x2b80759: pop    r13
-    0x2b8075b: pop    r14
-    0x2b8075d: pop    r15
-    0x2b8075f: pop    rbp
-    0x2b80760: ret
-    */
-    ::xp2::unimplemented(0x2b80640);
+namespace {
+auto city_roster(const initialization::GrantPlayer& owner, const initialization::Initializer& game) {
+    const auto& instance = required(game.GetPlayer(owner.religion.id));
+    const auto* roster = instance.GetCities();
+    // Before turn activation Lua can create cities in the map's shared store.
+    if (!roster && game.GetMap()) {
+        const auto& players = game.GetMap()->GetCities().players;
+        if (const auto it = players.find(instance.GetID()); it != players.end()) roster = &it->second;
+    }
+    return roster;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2b80640
+int Stats::GetNumCitiesOnLandmassOfSize(int minimum, int maximum) const {
+    const auto& owner = required(GetPlayer());
+    const auto& game = required(owner.grants).game;
+    const auto* roster = city_roster(owner, game);
+    if (!roster) return 0;
+    int count = 0;
+    for (auto it = roster->Begin(); it != roster->End(); ++it) {
+        const auto location = it->second.GetLocation();
+        const auto& map = required(game.GetMap());
+        const auto& plot = required(map.grid.GetPlot(location));
+        const auto& mass = required(map.View(plot.index).GetLandmass());
+        if (mass.GetPlotCount() >= minimum && mass.GetPlotCount() <= maximum) ++count;
+    }
+    return count;
 }
 
 // XP2 pending 0x2b82050
@@ -1369,14 +1311,7 @@ int Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
 int Stats::GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const {
     if (Int(eReligion) == -1) return 0;
     const auto& owner = required(GetPlayer());
-    const auto& game = required(owner.grants).game;
-    const auto& instance = required(game.GetPlayer(owner.religion.id));
-    const auto* roster = instance.GetCities();
-    // Before turn activation Lua can create cities in the map's shared store.
-    if (!roster && game.GetMap()) {
-        const auto& players = game.GetMap()->GetCities().players;
-        if (const auto it = players.find(instance.GetID()); it != players.end()) roster = &it->second;
-    }
+    const auto* roster = city_roster(owner, required(owner.grants).game);
     if (!roster) return 0;
     int count = 0;
     for (auto it = roster->Begin(); it != roster->End(); ++it)

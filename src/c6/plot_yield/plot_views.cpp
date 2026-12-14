@@ -503,8 +503,8 @@ Id Instance::GetAreaID() const {
 const Landmass* Instance::GetLandmass() const {
     if (copy) return copy->landmass;
     const auto& game = terrain.world.build.game;
-    const auto it = game.landmass_sizes.find(game.plots.at(plot.index).landmass);
-    return it == game.landmass_sizes.end() ? nullptr : &*it;
+    const auto* map = game.grants.game.GetMap();
+    return map ? map->GetLandmasses().Get(game.plots.at(plot.index).landmass) : nullptr;
 }
 
 // Linux XP2 RVA 0x2002a50

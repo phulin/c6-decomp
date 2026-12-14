@@ -1,5 +1,6 @@
 #include "GameCore/Map/CityContainer.hpp"
 #include "fixture.hpp"
+#include "c6/stats/stats.hpp"
 
 namespace {
 void check(bool passed, const char* message) {
@@ -1205,13 +1206,99 @@ void landmasses() {
     land->ChangeCentroid({2, 3});
     land->ChangePlotCount(0);
     check(land->GetCentroid() == PlotCoord{-1, 5}, "centroid after movement");
+    const Landmass copy(*land);
     land->ChangePlotCount(-3);
+    check(copy.GetID() == 0x10000 && copy.GetPlotCount() == 2 && !copy.IsWater() &&
+          copy.sum == PlotCoord{-3, 10} && copy.GetCentroid() == PlotCoord{-1, 5},
+          "landmass copy owns both coordinates");
     check(land->GetPlotCount() == -1 && land->GetCentroid() == PlotCoord{-1, -1},
           "nonpositive size invalidates centroid");
     pool.Remove(0);
     check(!pool.Get(0) && pool.Add()->GetID() == 0x20000, "landmass removal");
     pool.Clear();
     check(!pool.Get(0) && pool.Add()->GetID() == 0x10000, "landmass clear");
+}
+
+void landmass_iteration() {
+    Fixture f;
+    auto& pool = f.world.EditLandmasses();
+    const auto& read = f.world.GetLandmasses();
+    int i = 77;
+    check(!pool.First(&i, false) && i == 1 && !read.First(&i, true) && i == -1 &&
+          !read.GetCountOfSize(0, false) && read.GetSizeNthSmallest(1, false) == -1,
+          "empty landmass scan probes slot zero");
+    for (int size : {1, 5, 2, 14, 5, 8, 6, 3, 9, 2}) {
+        auto* mass = pool.Add();
+        mass->Initialize(mass->GetID(), size == 14);
+        mass->ChangePlotCount(size);
+    }
+    for (int slot : {0, 2, 5, 6, 7, 9}) pool.Remove(slot);
+    const auto scan = [&](auto& masses) {
+        check(masses.First(&i, false) == read.Get(1) && i == 2 &&
+              masses.Next(&i, false) == read.Get(3) && i == 4 &&
+              masses.Next(&i, false) == read.Get(4) && i == 5 &&
+              masses.Next(&i, false) == read.Get(8) && i == 9 &&
+              !masses.Next(&i, false) && i == 10 && !masses.Next(&i, false) && i == 10,
+              "forward cursor scans holes through highest allocated slot");
+        check(masses.First(&i, true) == read.Get(8) && i == 7 &&
+              masses.Next(&i, true) == read.Get(4) && i == 3 &&
+              masses.Next(&i, true) == read.Get(3) && i == 2 &&
+              masses.Next(&i, true) == read.Get(1) && i == 0 &&
+              !masses.Next(&i, true) && i == -1 && !masses.Next(&i, true) && i == -1,
+              "reverse cursor scans holes across block boundary");
+    };
+    scan(pool);
+    scan(read);
+    check(read.GetCountOfSize(5, false) == 4 && read.GetCountOfSize(5, true) == 3 &&
+          read.GetCountOfSize(6, true) == 1 && read.GetCountOfSize(15, false) == 0,
+          "inclusive landmass threshold and water exclusion");
+    check(read.GetSizeNthSmallest(1, false) == 14 && read.GetSizeNthSmallest(2, false) == 9 &&
+          read.GetSizeNthSmallest(1, true) == 9 && read.GetSizeNthSmallest(2, true) == 5 &&
+          read.GetSizeNthSmallest(3, true) == 5 && read.GetSizeNthSmallest(4, true) == -1 &&
+          read.GetSizeNthSmallest(5, false) == -1 && read.GetSizeNthSmallest(0, false) == -1,
+          "descending one-based ranks, duplicate sizes and both bounds");
+    auto* reused = pool.Add();
+    reused->ChangePlotCount(-3);
+    check(read.First(&i, true) == reused && i == 8 && read.GetSizeNthSmallest(5, false) == -3,
+          "recycled tail and signed size");
+    pool.Clear();
+    check(!read.First(&i, false) && i == 1 && !pool.First(&i, true) && i == -1,
+          "clear resets both cursor bounds");
+}
+
+void landmass_cities() {
+    Fixture f;
+    f.world.Initialize();
+    f.game.InitializePlayerManager();
+    f.game.AllocateInstance(0);
+    f.game.grants = &f.grants;
+    auto& player = f.grants.State(0);
+    congress::Player congress;
+    auto stats = stats::Stats::Construct(player, congress);
+    check(!stats.GetNumCitiesOnLandmassOfSize(0, 10), "empty city roster");
+    auto* first = f.world.EditLandmasses().Add();
+    auto* second = f.world.EditLandmasses().Add();
+    first->Initialize(first->GetID(), false);
+    first->ChangePlotCount(5);
+    second->ChangePlotCount(10);
+    const auto add_city = [&](Id owner, Hash key, Id index, Landmass& mass) {
+        auto& cities = f.cities.players[owner].cities;
+        auto& city = cities.try_emplace(key, WorkerCityID{owner, key}, player.religion).first->second;
+        city.identity.location = f.map.GetPlot(index)->location;
+        f.cities.plots.at(index).landmass = mass.GetID();
+    };
+    add_city(0, 1, 2, *first);
+    add_city(0, 4, 6, *first);
+    add_city(0, 7, 9, *second);
+    add_city(1, 2, 1, *first);
+    check(stats.GetNumCitiesOnLandmassOfSize(5, 10) == 3 &&
+          stats.GetNumCitiesOnLandmassOfSize(5, 5) == 2 &&
+          stats.GetNumCitiesOnLandmassOfSize(6, 9) == 0 &&
+          stats.GetNumCitiesOnLandmassOfSize(10, 5) == 0,
+          "count owned cities independently, inclusive bounds and no water exclusion");
+    first->ChangePlotCount(6);
+    check(stats.GetNumCitiesOnLandmassOfSize(5, 10) == 1 && !f.gameplay.calls && !f.map_rng.calls,
+          "live landmass mutation is visible without publication or RNG");
 }
 
 void fill() {
@@ -1270,7 +1357,7 @@ void fill() {
           middle->GetCoastalHillMountainCount() == 1 && middle->GetTotalNaturalWonders() == 1 &&
           middle->GetRiverEdgeCount() == 1 && middle->GetResourceCount(1) == 8 &&
           w.areas.Get(2)->IsMountains() && w.areas.Get(2)->plots == 1, "area partition");
-    check(w.View(12).GetAreaID() == middle->id && w.View(19).GetLandmass()->second == 18 &&
+    check(w.View(12).GetAreaID() == middle->id && w.View(19).GetLandmass()->GetPlotCount() == 18 &&
           w.View(19).GetLandmass() == w.View(12).GetLandmass() &&
           w.starts.landmasses.size() == 2 && f.terrain.landmass_centroids.at(0x20001) == PlotCoord{2, 3} &&
           w.regions.areas.size() == 3 && w.regions.areas[2].mountains &&
@@ -1471,6 +1558,8 @@ int main(int argc, char** argv) try {
     area_copies();
     records();
     landmasses();
+    landmass_iteration();
+    landmass_cities();
     fill();
     seam();
 } catch (const std::exception& e) {
@@ -1513,14 +1602,3 @@ int main(int argc, char** argv) try {
 // XP2 test 0x2a496e0 Instance::IsFinalKindOf
 
 // XP2 test 0x2a49220 InstanceValues::~InstanceValues
-
-// XP2 test 0x2a48f50 Container::~Container
-// XP2 test 0x2ceebd0 Container::GetCountOfSize
-// XP2 test 0x2ceecb0 Container::GetSizeNthSmallest
-// XP2 test 0x2ceee70 Container::First
-// XP2 test 0x2ceee90 Container::First
-// XP2 test 0x2ceeeb0 Container::Next
-// XP2 test 0x2ceeed0 Container::Next
-
-// XP2 test 0x2cefaa0 Instance::Instance
-// XP2 test 0x2d026c0 Instance::~Instance

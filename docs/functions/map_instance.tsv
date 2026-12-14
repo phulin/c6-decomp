@@ -88,6 +88,7 @@ rva	implementation	test	status	limits
 0x2a48db0	c6::Map::GetPlotUnchecked(int32_t, int32_t)	tests/c6/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
 0x2a48dd0	c6::map::Instance::EditPlotUnchecked	tests/c6/map/instance.cpp access	implemented	PlotCoord. Requires a valid linear index.
 0x2a48e10	c6::Map::GetPlotUnchecked(PlotCoord)	tests/c6/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
+0x2a48f50	c6::map::Landmasses::~Landmasses	tests/c6/map/instance.cpp landmass_iteration	implemented	Owned slots release live records on scope exit. XP2 0x2a497c0 destroys recycled blocks. Simulator uses stable individually owned entries.
 0x2a49520	c6::map::GetLowestPlotIndex	tests/c6/map/instance.cpp counts	implemented	Minimum derived from a nonempty layout. The native field caches it.
 0x2a496f0	c6::map::Instance::EditPlot	tests/c6/map/instance.cpp access	implemented	Index overload checks allocated size. Replication tracking omitted.
 0x2a49760	c6::map::Instance::EditPlotUnchecked	tests/c6/map/instance.cpp access	implemented	Requires a valid index. Replication tracking omitted.
@@ -140,11 +141,18 @@ rva	implementation	test	status	limits
 0x2ceea20	c6::map::LandmassBuilder::JoinLandmass	tests/c6/map/instance.cpp fill	implemented	-
 0x2ceea90	c6::map::AreaBuilder::GetPathfinder	tests/c6/map/instance.cpp fill	implemented	-
 0x2ceeb90	c6::map::Landmasses::Landmasses	tests/c6/map/instance.cpp landmasses	implemented	-
+0x2ceebd0	c6::map::Landmasses::GetCountOfSize	tests/c6/map/instance.cpp landmass_iteration	implemented	Copies each occupied entry in slot order before the inclusive signed comparison and optional water exclusion.
+0x2ceecb0	c6::map::Landmasses::GetSizeNthSmallest	tests/c6/map/instance.cpp landmass_iteration	implemented	Signed descending predicate at 0x2cef3e0. Positive one-based ranks. Simulator returns -1 for nonpositive ranks where XP2 would index out of bounds.
 0x2ceee10	c6::map::Landmasses::Get(Id id) const	tests/c6/map/instance.cpp landmasses	implemented	-
 0x2ceee20	c6::map::Landmasses::Get(Id id)	tests/c6/map/instance.cpp landmasses	implemented	-
 0x2ceee30	c6::map::Landmasses::Add	tests/c6/map/instance.cpp landmasses	implemented	-
 0x2ceee60	c6::map::Landmasses::Remove	tests/c6/map/instance.cpp landmasses	implemented	-
+0x2ceee70	c6::map::Landmasses::First(int*, bool) const	tests/c6/map/instance.cpp landmass_iteration	implemented	Requires writable cursor. XP2 scans through the high slot (initially zero), including removed entries.
+0x2ceee90	c6::map::Landmasses::First(int*, bool)	tests/c6/map/instance.cpp landmass_iteration	implemented	Requires writable cursor. XP2 scans through the high slot (initially zero), including removed entries.
+0x2ceeeb0	c6::map::Landmasses::Next(int*, bool) const	tests/c6/map/instance.cpp landmass_iteration	implemented	Advances past each probed slot. Direct slot lookup ignores generation bits only for Get, never for the cursor.
+0x2ceeed0	c6::map::Landmasses::Next(int*, bool)	tests/c6/map/instance.cpp landmass_iteration	implemented	Advances past each probed slot. Direct slot lookup ignores generation bits only for Get, never for the cursor.
 0x2ceeef0	c6::map::Landmasses::Clear	tests/c6/map/instance.cpp landmasses	implemented	-
+0x2cefaa0	c6::map::Landmass::Landmass(const Landmass&)	tests/c6/map/instance.cpp landmasses	implemented	DWARF size 28. Copies both scalars, water flag and both plot coordinates. Used by GetCountOfSize.
 0x2cefcd0	c6::map::Landmass::SetID	tests/c6/map/instance.cpp landmasses	implemented	-
 0x2d011d0	c6::map::Area::Reset	tests/c6/map/instance.cpp records	implemented	Requires the live area container and resolved definition counts.
 0x2d01350	c6::map::Area::Area	tests/c6/map/instance.cpp area_copies	implemented	Empty containers and default boundaries. Simulator initializes remaining scalars before Initialize.
@@ -165,6 +173,7 @@ rva	implementation	test	status	limits
 0x2d016f0	c6::map::Area::GetAreaMaxLatitude	tests/c6/map/instance.cpp records	implemented	-
 0x2d01710	c6::map::Area::GetAreaMinLatitude	tests/c6/map/instance.cpp records	implemented	-
 0x2d02680	c6::map::Landmass::Landmass	tests/c6/map/instance.cpp landmasses	implemented	-
+0x2d026c0	c6::map::Landmass::~Landmass	tests/c6/map/instance.cpp landmasses	implemented	Native return only. Default destruction on removal and after each by-value iteration.
 0x2d026d0	c6::map::Landmass::Initialize	tests/c6/map/instance.cpp landmasses	implemented	-
 0x2d026f0	c6::map::Landmass::ChangePlotCount	tests/c6/map/instance.cpp landmasses	implemented	The native unused lake query has no modeled side effect.
 0x2d02770	c6::map::Landmass::ChangeCentroid	tests/c6/map/instance.cpp landmasses	implemented	-

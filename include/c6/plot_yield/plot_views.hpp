@@ -16,7 +16,7 @@ namespace c6::plot_views {
 using builder::Id;
 using builder::Hash;
 using Area = std::pair<const Id, builder::Area>;
-using Landmass = std::pair<const Id, Id>;
+using Landmass = map::Landmass;
 using Layout = std::vector<std::uint16_t>;
 
 // Sparse city slots are stored on their owning plots. The handle remains
