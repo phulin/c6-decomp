@@ -16,6 +16,7 @@
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
 #include "GameCore/AI/Operation/OperationConditionFunctions.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"
@@ -639,6 +640,7 @@ public:
     FixedPointT<8> m_defaultAiDiscount{};
     std::vector<int> m_valueHorizons{};
     using ModList = ::Types::Vector<ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0>>;
+    TreeModifierLists m_allianceModifiers[4]; // 0x2c60
     using ProjectModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using ImprovementModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using BuildingModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
@@ -710,9 +712,8 @@ public:
     Lists::Handler<DiplomaticPreference>& GetAllianceHandler();
     Lists::Handler<int>& GetDiploActionHandler();
     GameCore::AI::DiplomaticActionEvaluators & GetDiplomaticActionEvaluators();
-    // XP2 declaration 0x208ebb0
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetAllianceModifierAnalyzers(int allianceLevel) const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetAllianceModifierAnalyzers(int allianceLevel) const;
+    const TreeModifierLists& GetAllianceModifierAnalyzers(int allianceLevel) const;
     const GameCore::AI::DiplomaticSupport & GetDiplomaticSupport() const;
     Lists::Handler<int>& GetSavingsHandler();
     // XP2 declaration 0x20b9ee0
@@ -732,9 +733,7 @@ public:
     void InitArchive();
     // XP2 declaration 0x20f9a10
     void InitializeAiSystems();
-    // XP2 declaration 0x20f9a30
     void InitializeAnalyzers();
-    // XP2 declaration 0x20f9a40
     void InitializeModifierAnalyzers();
     void Uninitialize();
     void WaitForJobs();

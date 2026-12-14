@@ -1,331 +1,85 @@
 #include "GameCore/AI/ProposeAllianceEvaluator.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/DiploActions/Functions.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Player/Processor.hpp"
+
+#include <stdexcept>
 
 namespace GameCore::AI {
 
-// XP2 pending 0x2089960
-GameCore::FixedPoint ProposeAllianceEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo, GameCore::AllianceTypes allianceType) {
-    /* XP2 assembly
-    0x2089960: push   rbp
-    0x2089961: push   r15
-    0x2089963: push   r14
-    0x2089965: push   r13
-    0x2089967: push   r12
-    0x2089969: push   rbx
-    0x208996a: sub    rsp,0x38
-    0x208996e: mov    r13d,r8d
-    0x2089971: mov    r15,rcx
-    0x2089974: mov    rbp,rdx
-    0x2089977: mov    rbx,rsi
-    0x208997a: mov    r12,rdi
-    0x208997d: lea    rdi,[rsp+0x10]
-    0x2089982: xor    esi,esi
-    0x2089984: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2089989: mov    rdi,r15
-    0x208998c: mov    esi,r13d
-    0x208998f: call   1ef8730 <GameCore::AI::Diplomatic::GetAllianceDesirability(GameCore::AllianceTypes) const@plt>
-    0x2089994: cmp    eax,0x1
-    0x2089997: jne    20899a8
-    0x2089999: xor    esi,esi
-    0x208999b: mov    rdi,r12
-    0x208999e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20899a3: jmp    2089b78
-    0x20899a8: mov    QWORD PTR [rsp+0x30],rbp
-    0x20899ad: cmp    r13d,0xffffffff
-    0x20899b1: je     2089b6b
-    0x20899b7: call   1e39020 <GameCore::Definitions::GetAllianceDefinitions()@plt>
-    0x20899bc: mov    rdi,rax
-    0x20899bf: mov    esi,r13d
-    0x20899c2: call   1fa2080 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>::At(unsigned int) const@plt>
-    0x20899c7: test   rax,rax
-    0x20899ca: je     2089b6b
-    0x20899d0: mov    rdi,rax
-    0x20899d3: call   1f88cc0 <GameCore::Definition::Alliance::GetActionCollection() const@plt>
-    0x20899d8: mov    r14,rax
-    0x20899db: mov    rdi,r14
-    0x20899de: call   1e87450 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticAction>::begin() const@plt>
-    0x20899e3: mov    rbp,rax
-    0x20899e6: mov    rdi,r14
-    0x20899e9: call   1ea8c50 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticAction>::end() const@plt>
-    0x20899ee: cmp    rbp,rax
-    0x20899f1: je     2089b6b
-    0x20899f7: mov    rdi,QWORD PTR [rbp+0x0]
-    0x20899fb: call   1f55530 <GameCore::Definition::DiplomaticAction::GetCollectionIndex() const@plt>
-    0x2089a00: cmp    eax,0xffffffff
-    0x2089a03: je     2089b6b
-    0x2089a09: lea    rbp,[rsp+0x18]
-    0x2089a0e: mov    rdi,rbp
-    0x2089a11: mov    rsi,rbx
-    0x2089a14: mov    r14,QWORD PTR [rsp+0x30]
-    0x2089a19: mov    rdx,r14
-    0x2089a1c: mov    rcx,r15
-    0x2089a1f: mov    r8d,eax
-    0x2089a22: call   1ec45b0 <GameCore::AI::DiploActions::GetActionCost(GameCore::Player::Instance const&, GameCore::Player::Instance const&, GameCore::AI::Diplomatic const*, GameCore::AI::DiplomaticActions)@plt>
-    0x2089a27: lea    rdi,[rsp+0x10]
-    0x2089a2c: mov    rsi,rbp
-    0x2089a2f: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2089a34: mov    rdi,r15
-    0x2089a37: mov    r15,rbx
-    0x2089a3a: call   1e08e50 <GameCore::AI::Diplomatic::GetDiploActionEvaluators() const@plt>
-    0x2089a3f: mov    rbx,rax
-    0x2089a42: mov    rdi,r14
-    0x2089a45: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089a4a: mov    rdi,rbx
-    0x2089a4d: mov    esi,eax
-    0x2089a4f: call   1e00e80 <GameCore::AI::ActionEvalVector::operator[](int) const@plt>
-    0x2089a54: lea    rbx,[rsp+0x18]
-    0x2089a59: mov    rdi,rbx
-    0x2089a5c: mov    rsi,rax
-    0x2089a5f: call   1fad500 <GameCore::AI::DiplomaticActionHandler::GetAllianceValue() const@plt>
-    0x2089a64: lea    rdi,[rsp+0x10]
-    0x2089a69: mov    rsi,rbx
-    0x2089a6c: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x2089a71: mov    rdi,r15
-    0x2089a74: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x2089a79: mov    rbx,rax
-    0x2089a7c: mov    rdi,r14
-    0x2089a7f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089a84: lea    esi,[rax-0x1]
-    0x2089a87: mov    rdi,rbx
-    0x2089a8a: call   1e1cb80 <GameCore::Player::Diplomacy::GetAllianceLevelWithPlayer(GameCore::PlayerTypes) const@plt>
-    0x2089a8f: mov    ebx,eax
-    0x2089a91: test   ebx,ebx
-    0x2089a93: js     2089b8a
-    0x2089a99: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2089a9e: mov    rdi,rax
-    0x2089aa1: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2089aa6: add    ebx,0xffffffff
-    0x2089aa9: mov    rdi,rax
-    0x2089aac: mov    esi,ebx
-    0x2089aae: call   1e6e180 <GameCore::AI::GlobalAi::GetAllianceModifierAnalyzers(int) const@plt>
-    0x2089ab3: mov    rbx,rax
-    0x2089ab6: mov    rdi,r15
-    0x2089ab9: call   1f5d820 <GameCore::Player::Instance::GetGrandStrategicAI() const@plt>
-    0x2089abe: lea    rbp,[rsp+0x18]
-    0x2089ac3: mov    rdi,rbp
-    0x2089ac6: mov    rsi,rax
-    0x2089ac9: call   1f8b0a0 <GameCore::AI::GrandStrategic::GetPlayerDiscount() const@plt>
-    0x2089ace: lea    rdi,[rsp+0x20]
-    0x2089ad3: mov    rsi,rbp
-    0x2089ad6: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2089adb: mov    rdi,r14
-    0x2089ade: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089ae3: mov    ebp,eax
-    0x2089ae5: movsxd rsi,r13d
-    0x2089ae8: mov    rdi,rbx
-    0x2089aeb: call   1f72c80 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x2089af0: mov    QWORD PTR [rsp],rax
-    0x2089af4: lea    rbx,[rsp+0x28]
-    0x2089af9: xor    ecx,ecx
-    0x2089afb: mov    rdi,rbx
-    0x2089afe: mov    esi,r13d
-    0x2089b01: lea    rdx,[rsp+0x20]
-    0x2089b06: mov    r8,r15
-    0x2089b09: mov    r9d,ebp
-    0x2089b0c: call   1e14710 <GameCore::AI::ValueManager::AllianceBenefits(GameCore::AllianceTypes, FixedPointT<8u>, int, GameCore::Player::Instance const&, GameCore::PlayerTypes, Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> > const*)@plt>
-    0x2089b11: lea    rdi,[rsp+0x10]
-    0x2089b16: mov    rsi,rbx
-    0x2089b19: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x2089b1e: call   1e8ff20 <GameCore::Game::SecretSocietyManager::Get()@plt>
-    0x2089b23: mov    rbx,rax
-    0x2089b26: mov    rdi,r15
-    0x2089b29: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089b2e: mov    ebp,eax
-    0x2089b30: mov    rdi,r14
-    0x2089b33: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089b38: mov    rdi,rbx
-    0x2089b3b: mov    esi,ebp
-    0x2089b3d: mov    edx,eax
-    0x2089b3f: call   1eb1d60 <GameCore::Game::SecretSocietyManager::AreMembersOfSameSociety(GameCore::PlayerTypes, GameCore::PlayerTypes) const@plt>
-    0x2089b44: cmp    eax,0xffffffff
-    0x2089b47: je     2089b6b
-    0x2089b49: lea    rbx,[rsp+0x28]
-    0x2089b4e: movss  xmm0,DWORD PTR [rip+0xd727fe]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x2089b56: mov    rdi,rbx
-    0x2089b59: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x2089b5e: lea    rdi,[rsp+0x10]
-    0x2089b63: mov    rsi,rbx
-    0x2089b66: call   1f43590 <FixedPointT<8u>::operator*=(FixedPointT<8u> const&)@plt>
-    0x2089b6b: lea    rsi,[rsp+0x10]
-    0x2089b70: mov    rdi,r12
-    0x2089b73: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2089b78: mov    rax,r12
-    0x2089b7b: add    rsp,0x38
-    0x2089b7f: pop    rbx
-    0x2089b80: pop    r12
-    0x2089b82: pop    r13
-    0x2089b84: pop    r14
-    0x2089b86: pop    r15
-    0x2089b88: pop    rbp
-    0x2089b89: ret
-    0x2089b8a: mov    rsi,QWORD PTR [rip+0x1a827f7]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x2089b91: mov    rdi,r12
-    0x2089b94: call   1e27920 <FixedPointT<8u>::operator-() const@plt>
-    0x2089b99: jmp    2089b78
-    */
-    xp2::unimplemented(0x2089960);
+namespace {
+DiplomaticActions firstAllianceAction(AllianceTypes type) {
+    if (type == AllianceTypes{-1}) return DiplomaticActions{-1};
+    const auto* row = Definitions::GetAllianceDefinitions().At(unsigned(type));
+    if (!row) return DiplomaticActions{-1};
+    const auto& actions = row->GetActionCollection();
+    if (actions.begin() == actions.end()) return DiplomaticActions{-1};
+    return static_cast<DiplomaticActions>((*actions.begin())->GetCollectionIndex());
 }
 
-// XP2 pending 0x2089ba0
+int proposalLevel(const Player::Instance& owner, const Player::Instance& other) {
+    const auto* diplomacy = owner.GetDiplomacy();
+    const auto* world = DiplomaticRelationsFor(owner);
+    if (!diplomacy || !world) throw std::logic_error("missing alliance level state");
+    // Both XP2 evaluators subtract one from the opponent ID before querying the level.
+    return diplomacy->GetAllianceLevelWithPlayer(other.GetID() - 1, *world);
+}
+
+FixedPoint proposalBenefits(const Player::Instance& owner, const Player::Instance& other,
+                            AllianceTypes type, int level) {
+    if (level == 0) throw std::logic_error("alliance level has no modifier list");
+    const auto& lists = GlobalAi::Get().GetAllianceModifierAnalyzers(level - 1);
+    const auto discount = owner.grand_strategic_ai ? owner.GetGrandStrategicAI().GetPlayerDiscount()
+                                                   : GlobalAi::Get().GetDefaultAiDiscount();
+    return ValueManager::AllianceBenefits(type, discount, 0, owner, PlayerTypes{other.GetID()},
+                                          &lists.at(unsigned(type)));
+}
+
+bool shareSecretSociety(const Player::Instance& owner, const Player::Instance& other) {
+    const auto* components = Context::Globals::GetGame()->components;
+    const auto* societies = components ? Game::SecretSocietyManager::Get(*components) : nullptr;
+    return societies && societies->AreMembersOfSameSociety(owner.GetID(), other.GetID()) != -1;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2089960
+GameCore::FixedPoint ProposeAllianceEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo, GameCore::AllianceTypes allianceType) {
+    if (diplo->GetAllianceDesirability(allianceType) == DiplomaticPreference::FAVORED)
+        return FixedPoint{};
+    const auto action = firstAllianceAction(allianceType);
+    if (action == DiplomaticActions{-1}) return FixedPoint{};
+    auto value = DiploActions::GetActionCost(owner, other, diplo, action);
+    value -= diplo->GetDiploActionEvaluators()[other.GetID()].GetAllianceValue();
+    const int level = proposalLevel(owner, other);
+    if (level < 0) return FixedPoint::FromRaw(-Simulation::AICities::invalid_value);
+    value -= proposalBenefits(owner, other, allianceType, level);
+    if (shareSecretSociety(owner, other)) value *= FixedPoint{0.5f};
+    return value;
+}
+
+// Linux XP2 RVA 0x2089ba0
 GameCore::FixedPoint ProposeAllianceEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo, GameCore::AllianceTypes allianceType) {
-    /* XP2 assembly
-    0x2089ba0: push   rbp
-    0x2089ba1: push   r15
-    0x2089ba3: push   r14
-    0x2089ba5: push   r13
-    0x2089ba7: push   r12
-    0x2089ba9: push   rbx
-    0x2089baa: sub    rsp,0x38
-    0x2089bae: mov    r13d,r8d
-    0x2089bb1: mov    r14,rcx
-    0x2089bb4: mov    rbx,rdx
-    0x2089bb7: mov    rbp,rsi
-    0x2089bba: mov    r12,rdi
-    0x2089bbd: lea    rdi,[rsp+0x10]
-    0x2089bc2: xor    esi,esi
-    0x2089bc4: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2089bc9: mov    rdi,r14
-    0x2089bcc: mov    esi,r13d
-    0x2089bcf: call   1ef8730 <GameCore::AI::Diplomatic::GetAllianceDesirability(GameCore::AllianceTypes) const@plt>
-    0x2089bd4: cmp    eax,0xffffffff
-    0x2089bd7: je     2089daa
-    0x2089bdd: mov    QWORD PTR [rsp+0x30],rbx
-    0x2089be2: mov    rbx,rbp
-    0x2089be5: cmp    r13d,0xffffffff
-    0x2089be9: je     2089da3
-    0x2089bef: call   1e39020 <GameCore::Definitions::GetAllianceDefinitions()@plt>
-    0x2089bf4: mov    rdi,rax
-    0x2089bf7: mov    esi,r13d
-    0x2089bfa: call   1fa2080 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>::At(unsigned int) const@plt>
-    0x2089bff: test   rax,rax
-    0x2089c02: je     2089da3
-    0x2089c08: mov    rdi,rax
-    0x2089c0b: call   1f88cc0 <GameCore::Definition::Alliance::GetActionCollection() const@plt>
-    0x2089c10: mov    r15,rax
-    0x2089c13: mov    rdi,r15
-    0x2089c16: call   1e87450 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticAction>::begin() const@plt>
-    0x2089c1b: mov    rbp,rax
-    0x2089c1e: mov    rdi,r15
-    0x2089c21: call   1ea8c50 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticAction>::end() const@plt>
-    0x2089c26: cmp    rbp,rax
-    0x2089c29: je     2089da3
-    0x2089c2f: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2089c33: call   1f55530 <GameCore::Definition::DiplomaticAction::GetCollectionIndex() const@plt>
-    0x2089c38: cmp    eax,0xffffffff
-    0x2089c3b: je     2089da3
-    0x2089c41: lea    rbp,[rsp+0x18]
-    0x2089c46: mov    rdi,rbp
-    0x2089c49: mov    r15,rbx
-    0x2089c4c: mov    rsi,r15
-    0x2089c4f: mov    rbx,QWORD PTR [rsp+0x30]
-    0x2089c54: mov    rdx,rbx
-    0x2089c57: mov    rcx,r14
-    0x2089c5a: mov    r8d,eax
-    0x2089c5d: call   1f69890 <GameCore::AI::DiploActions::GetActionWorth(GameCore::Player::Instance const&, GameCore::Player::Instance const&, GameCore::AI::Diplomatic const*, GameCore::AI::DiplomaticActions)@plt>
-    0x2089c62: lea    rdi,[rsp+0x10]
-    0x2089c67: mov    rsi,rbp
-    0x2089c6a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2089c6f: mov    rdi,r14
-    0x2089c72: mov    r14,rbx
-    0x2089c75: call   1e08e50 <GameCore::AI::Diplomatic::GetDiploActionEvaluators() const@plt>
-    0x2089c7a: mov    rbx,rax
-    0x2089c7d: mov    rdi,r14
-    0x2089c80: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089c85: mov    rdi,rbx
-    0x2089c88: mov    esi,eax
-    0x2089c8a: call   1e00e80 <GameCore::AI::ActionEvalVector::operator[](int) const@plt>
-    0x2089c8f: lea    rbx,[rsp+0x18]
-    0x2089c94: mov    rdi,rbx
-    0x2089c97: mov    rsi,rax
-    0x2089c9a: call   1fad500 <GameCore::AI::DiplomaticActionHandler::GetAllianceValue() const@plt>
-    0x2089c9f: lea    rdi,[rsp+0x10]
-    0x2089ca4: mov    rsi,rbx
-    0x2089ca7: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2089cac: mov    rdi,r15
-    0x2089caf: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x2089cb4: mov    rbx,rax
-    0x2089cb7: mov    rdi,r14
-    0x2089cba: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089cbf: lea    esi,[rax-0x1]
-    0x2089cc2: mov    rdi,rbx
-    0x2089cc5: call   1e1cb80 <GameCore::Player::Diplomacy::GetAllianceLevelWithPlayer(GameCore::PlayerTypes) const@plt>
-    0x2089cca: mov    ebx,eax
-    0x2089ccc: test   ebx,ebx
-    0x2089cce: js     2089dcb
-    0x2089cd4: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2089cd9: mov    rdi,rax
-    0x2089cdc: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2089ce1: add    ebx,0xffffffff
-    0x2089ce4: mov    rdi,rax
-    0x2089ce7: mov    esi,ebx
-    0x2089ce9: call   1e6e180 <GameCore::AI::GlobalAi::GetAllianceModifierAnalyzers(int) const@plt>
-    0x2089cee: mov    rbx,rax
-    0x2089cf1: mov    rdi,r15
-    0x2089cf4: call   1f5d820 <GameCore::Player::Instance::GetGrandStrategicAI() const@plt>
-    0x2089cf9: lea    rbp,[rsp+0x18]
-    0x2089cfe: mov    rdi,rbp
-    0x2089d01: mov    rsi,rax
-    0x2089d04: call   1f8b0a0 <GameCore::AI::GrandStrategic::GetPlayerDiscount() const@plt>
-    0x2089d09: lea    rdi,[rsp+0x20]
-    0x2089d0e: mov    rsi,rbp
-    0x2089d11: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2089d16: mov    rdi,r14
-    0x2089d19: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089d1e: mov    ebp,eax
-    0x2089d20: movsxd rsi,r13d
-    0x2089d23: mov    rdi,rbx
-    0x2089d26: call   1f72c80 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x2089d2b: mov    QWORD PTR [rsp],rax
-    0x2089d2f: lea    rbx,[rsp+0x28]
-    0x2089d34: xor    ecx,ecx
-    0x2089d36: mov    rdi,rbx
-    0x2089d39: mov    esi,r13d
-    0x2089d3c: lea    rdx,[rsp+0x20]
-    0x2089d41: mov    r8,r15
-    0x2089d44: mov    r9d,ebp
-    0x2089d47: call   1e14710 <GameCore::AI::ValueManager::AllianceBenefits(GameCore::AllianceTypes, FixedPointT<8u>, int, GameCore::Player::Instance const&, GameCore::PlayerTypes, Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> > const*)@plt>
-    0x2089d4c: lea    rdi,[rsp+0x10]
-    0x2089d51: mov    rsi,rbx
-    0x2089d54: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2089d59: call   1e8ff20 <GameCore::Game::SecretSocietyManager::Get()@plt>
-    0x2089d5e: mov    rbx,rax
-    0x2089d61: mov    rdi,r15
-    0x2089d64: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089d69: mov    ebp,eax
-    0x2089d6b: mov    rdi,r14
-    0x2089d6e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2089d73: mov    rdi,rbx
-    0x2089d76: mov    esi,ebp
-    0x2089d78: mov    edx,eax
-    0x2089d7a: call   1eb1d60 <GameCore::Game::SecretSocietyManager::AreMembersOfSameSociety(GameCore::PlayerTypes, GameCore::PlayerTypes) const@plt>
-    0x2089d7f: cmp    eax,0xffffffff
-    0x2089d82: je     2089da3
-    0x2089d84: lea    rbx,[rsp+0x28]
-    0x2089d89: mov    esi,0x2
-    0x2089d8e: mov    rdi,rbx
-    0x2089d91: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2089d96: lea    rdi,[rsp+0x10]
-    0x2089d9b: mov    rsi,rbx
-    0x2089d9e: call   1f43590 <FixedPointT<8u>::operator*=(FixedPointT<8u> const&)@plt>
-    0x2089da3: lea    rsi,[rsp+0x10]
-    0x2089da8: jmp    2089db1
-    0x2089daa: mov    rsi,QWORD PTR [rip+0x1a825d7]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x2089db1: mov    rdi,r12
-    0x2089db4: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2089db9: mov    rax,r12
-    0x2089dbc: add    rsp,0x38
-    0x2089dc0: pop    rbx
-    0x2089dc1: pop    r12
-    0x2089dc3: pop    r13
-    0x2089dc5: pop    r14
-    0x2089dc7: pop    r15
-    0x2089dc9: pop    rbp
-    0x2089dca: ret
-    0x2089dcb: xor    esi,esi
-    0x2089dcd: mov    rdi,r12
-    0x2089dd0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2089dd5: jmp    2089db9
-    */
-    xp2::unimplemented(0x2089ba0);
+    if (diplo->GetAllianceDesirability(allianceType) == DiplomaticPreference::DISFAVORED)
+        return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    const auto action = firstAllianceAction(allianceType);
+    if (action == DiplomaticActions{-1}) return FixedPoint{};
+    auto value = DiploActions::GetActionWorth(owner, other, diplo, action);
+    value += diplo->GetDiploActionEvaluators()[other.GetID()].GetAllianceValue();
+    const int level = proposalLevel(owner, other);
+    if (level < 0) return FixedPoint{};
+    value += proposalBenefits(owner, other, allianceType, level);
+    if (shareSecretSociety(owner, other)) value *= FixedPoint{2};
+    return value;
 }
 
 // XP2 pending 0x2089de0

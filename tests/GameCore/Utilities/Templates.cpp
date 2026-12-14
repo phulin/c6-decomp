@@ -7,6 +7,8 @@
 #include "GameCore/AI/MoveList.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/City/Transfer.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "DefinitionContext.hpp"
@@ -326,6 +328,9 @@ struct HandlerTest {
         // and AiFavoredItems.rowid. The difficulty and civilization overlays are synthetic.
         check(sqlite3_exec(raw, R"(
             CREATE TABLE TypeProperties(Type TEXT, Name TEXT, Value TEXT);
+            CREATE TABLE Alliances(AllianceType TEXT PRIMARY KEY, Description TEXT, Name TEXT);
+            INSERT INTO Alliances VALUES ('ALLIANCE_RESEARCH','Research','Research'),
+                                         ('ALLIANCE_MILITARY','Military','Military');
             CREATE TABLE AllowedMoves(AllowedMoveType TEXT PRIMARY KEY, Value INTEGER NOT NULL,
                 IsHomeland BOOLEAN NOT NULL DEFAULT 0, IsTactical BOOLEAN NOT NULL DEFAULT 0);
             CREATE TABLE Leaders(LeaderType TEXT PRIMARY KEY, Name TEXT NOT NULL, InheritFrom TEXT,
@@ -371,6 +376,10 @@ struct HandlerTest {
                 (49,'Default Barbarian','Move to Safety',-9), (55,'Minor Civ Homeland','Move to Safety',0),
                 (56,'Minor Civ Homeland','Promotion',0), (58,'Minor Civ Homeland','End Turn',0),
                 (60,'Range','Promotion',4), (70,'Civ','Explore Land',7), (80,'Test Agenda','End Turn',5);
+            INSERT INTO AiLists VALUES ('Minor alliances','MINOR_CIV_DEFAULT_TRAIT',NULL,'Alliances',NULL,NULL),
+                                       ('Civ alliances','OVERLAY',NULL,'Alliances',NULL,NULL);
+            INSERT INTO AiFavoredItems(ListType,Item,Favored) VALUES
+                ('Minor alliances','ALLIANCE_MILITARY',1),('Civ alliances','ALLIANCE_MILITARY',0);
         )", nullptr, nullptr, nullptr) == 0, "seed move catalog");
 
         Simulation::Test::DefinitionContext fixture;
@@ -413,6 +422,19 @@ struct HandlerTest {
         auto* current = homeland.m_listQuery.get();
         Military military;
         auto& owner = fixture.game.players[0];
+        Diplomatic diplomacy;
+        owner.m_pkDiplomaticAi = &diplomacy;
+        auto& alliances = ai.GetAllianceHandler();
+        auto& preferences = alliances.m_listRetrievalFcn(owner);
+        check(&preferences == &diplomacy.EditAlliancePreferences().edit(), "retrieve owner alliance list");
+        alliances.ExecuteLeaderQuery(preferences, "LEADER_MINOR_CIV_GENEVA", CivilizationTypes{-1}, HandicapTypes{0});
+        check(preferences.size() == 2 && preferences[0] == DiplomaticPreference::NEUTRAL &&
+              preferences[1] == DiplomaticPreference::FAVORED, "inherited leader alliance preference");
+        alliances.ExecuteLeaderQuery(preferences, "LEADER_MINOR_CIV_GENEVA", barbarian, HandicapTypes{0});
+        check(preferences[1] == DiplomaticPreference::DISFAVORED, "civilization replaces leader preference");
+        alliances.m_modValueFcn(current, preferences[0], true);
+        check(preferences[0] == DiplomaticPreference::DISFAVORED, "removing favored reverses preference");
+        owner.m_pkDiplomaticAi = nullptr;
         owner.military_ai = &military;
         auto& operations = ai.GetOperationsHandler();
         auto& perWar = ai.GetPerWarOperationsHandler();

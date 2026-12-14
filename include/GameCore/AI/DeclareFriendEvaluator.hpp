@@ -6,9 +6,7 @@ namespace GameCore::AI {
 
 class DeclareFriendEvaluator {
 public:
-    // XP2 declaration 0x2086450
     static GameCore::FixedPoint Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
-    // XP2 declaration 0x2086640
     static GameCore::FixedPoint Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
     // XP2 declaration 0x20867d0
     static bool IsReady(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, bool isPrepped);

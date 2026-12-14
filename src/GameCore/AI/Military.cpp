@@ -4524,132 +4524,25 @@ void Military::PrepareForWarWith(GameCore::PlayerTypes player, bool prepare) {
     xp2::unimplemented(0x214c710);
 }
 
-// XP2 pending 0x214c780
+// Linux XP2 RVA 0x214c780
 bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady, int unitRange, GameCore::AI::Operation::OPERATION_POINTS position) const {
-    /* XP2 assembly
-    0x214c780: push   rbp
-    0x214c781: push   r15
-    0x214c783: push   r14
-    0x214c785: push   r13
-    0x214c787: push   r12
-    0x214c789: push   rbx
-    0x214c78a: sub    rsp,0x38
-    0x214c78e: mov    DWORD PTR [rsp+0x8],r8d
-    0x214c793: mov    DWORD PTR [rsp+0xc],ecx
-    0x214c797: mov    r13d,edx
-    0x214c79a: mov    ebx,esi
-    0x214c79c: mov    r14,rdi
-    0x214c79f: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x214c7a4: mov    QWORD PTR [rsp+0x28],rax
-    0x214c7a9: lea    rbp,[r14+0x1c0]
-    0x214c7b0: mov    rdi,rbp
-    0x214c7b3: call   1ecb910 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::begin() const@plt>
-    0x214c7b8: mov    QWORD PTR [rsp+0x18],rax
-    0x214c7bd: mov    rdi,rbp
-    0x214c7c0: call   1f50010 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::end() const@plt>
-    0x214c7c5: mov    QWORD PTR [rsp+0x10],rax
-    0x214c7ca: lea    rdi,[rsp+0x18]
-    0x214c7cf: lea    rsi,[rsp+0x10]
-    0x214c7d4: call   1edbe30 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator const&)@plt>
-    0x214c7d9: test   al,al
-    0x214c7db: je     214c847
-    0x214c7dd: lea    rbp,[rsp+0x18]
-    0x214c7e2: lea    r15,[rsp+0x10]
-    0x214c7e7: nop    WORD PTR [rax+rax*1+0x0]
-    0x214c7f0: mov    rdi,rbp
-    0x214c7f3: call   1e8f560 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x214c7f8: mov    r12,rax
-    0x214c7fb: mov    rdi,r12
-    0x214c7fe: call   1f45910 <GameCore::AI::Operation::Operation::IsActive() const@plt>
-    0x214c803: test   al,al
-    0x214c805: je     214c830
-    0x214c807: mov    rdi,r12
-    0x214c80a: call   1ec51a0 <GameCore::AI::Operation::Operation::GetEnemyPlayer() const@plt>
-    0x214c80f: cmp    eax,ebx
-    0x214c811: jne    214c830
-    0x214c813: test   r13b,r13b
-    0x214c816: je     214c85c
-    0x214c818: mov    rdi,r12
-    0x214c81b: call   1e58290 <GameCore::AI::Operation::Operation::IsReady() const@plt>
-    0x214c820: test   al,al
-    0x214c822: je     214c830
-    0x214c824: mov    rdi,r12
-    0x214c827: call   1f769d0 <GameCore::AI::Operation::Operation::IsWarReady() const@plt>
-    0x214c82c: test   al,al
-    0x214c82e: jne    214c85c
-    0x214c830: mov    rdi,rbp
-    0x214c833: call   1e30650 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator++()@plt>
-    0x214c838: mov    rdi,rbp
-    0x214c83b: mov    rsi,r15
-    0x214c83e: call   1edbe30 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator const&)@plt>
-    0x214c843: test   al,al
-    0x214c845: jne    214c7f0
-    0x214c847: xor    r13d,r13d
-    0x214c84a: mov    eax,r13d
-    0x214c84d: add    rsp,0x38
-    0x214c851: pop    rbx
-    0x214c852: pop    r12
-    0x214c854: pop    r13
-    0x214c856: pop    r14
-    0x214c858: pop    r15
-    0x214c85a: pop    rbp
-    0x214c85b: ret
-    0x214c85c: mov    r13b,0x1
-    0x214c85f: cmp    DWORD PTR [rsp+0x8],0xffffffff
-    0x214c864: je     214c84a
-    0x214c866: mov    rdi,r12
-    0x214c869: call   1e00fd0 <GameCore::AI::Operation::Operation::begin() const@plt>
-    0x214c86e: mov    r15,rax
-    0x214c871: mov    rdi,r12
-    0x214c874: call   1f57870 <GameCore::AI::Operation::Operation::end() const@plt>
-    0x214c879: mov    QWORD PTR [rsp+0x20],rax
-    0x214c87e: cmp    r15,rax
-    0x214c881: je     214c847
-    0x214c883: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x214c890: mov    rdi,r15
-    0x214c893: mov    esi,DWORD PTR [rsp+0x8]
-    0x214c897: call   1eafe00 <GameCore::AI::Operation::OperationTeam::GetOpPosition(GameCore::AI::Operation::OPERATION_POINTS) const@plt>
-    0x214c89c: lea    rdi,[rsp+0x30]
-    0x214c8a1: mov    rsi,rax
-    0x214c8a4: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x214c8a9: mov    rdi,r15
-    0x214c8ac: call   1e68370 <GameCore::AI::Operation::OperationTeam::begin() const@plt>
-    0x214c8b1: mov    rbx,rax
-    0x214c8b4: mov    rdi,r15
-    0x214c8b7: call   1e05da0 <GameCore::AI::Operation::OperationTeam::end() const@plt>
-    0x214c8bc: mov    r12,rax
-    0x214c8bf: cmp    rbx,r12
-    0x214c8c2: je     214c927
-    0x214c8c4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x214c8d0: mov    rdi,QWORD PTR [r14+0x98]
-    0x214c8d7: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x214c8dc: mov    esi,DWORD PTR [rbx]
-    0x214c8de: mov    rdi,rax
-    0x214c8e1: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x214c8e6: mov    rbp,rax
-    0x214c8e9: test   rbp,rbp
-    0x214c8ec: je     214c91e
-    0x214c8ee: mov    rdi,rbp
-    0x214c8f1: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x214c8f6: test   al,al
-    0x214c8f8: jne    214c91e
-    0x214c8fa: mov    rdi,rbp
-    0x214c8fd: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x214c902: mov    rdi,QWORD PTR [rsp+0x28]
-    0x214c907: lea    rsi,[rsp+0x30]
-    0x214c90c: mov    rdx,rax
-    0x214c90f: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x214c914: cmp    eax,DWORD PTR [rsp+0xc]
-    0x214c918: jle    214c84a
-    0x214c91e: add    rbx,0x4
-    0x214c922: cmp    r12,rbx
-    0x214c925: jne    214c8d0
-    0x214c927: add    r15,0x118
-    0x214c92e: cmp    r15,QWORD PTR [rsp+0x20]
-    0x214c933: jne    214c890
-    0x214c939: jmp    214c847
-    */
-    xp2::unimplemented(0x214c780);
+    for (const auto& [slot, operation] : GetAllOperations()) {
+        if (!operation.IsActive() || operation.GetEnemyPlayer() != player) continue;
+        if (mustBeReady && (!operation.IsReady() || !operation.IsWarReady())) continue;
+        if (position == Operation::OPERATION_POINTS{-1}) return true;
+        for (const auto& team : operation) {
+            const auto target = team.GetOpPosition(position);
+            for (unsigned id : team) {
+                const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(m_player->GetUnits()->units, id);
+                if (!unit || unit->operations.IsDelayedDeath()) continue;
+                if (m_player->game->map->GetPlotDistance(target, unit->GetLocation()) <= unitRange)
+                    return true;
+            }
+        }
+        // XP2 stops after the first matching operation, even when no unit is near the point.
+        return false;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x214c940

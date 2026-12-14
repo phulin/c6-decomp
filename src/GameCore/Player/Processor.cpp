@@ -2,6 +2,8 @@
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
 #include "GameCore/Definition/Strategy.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include <utility>
 #include "GameCore/Context/Globals.hpp"
@@ -2864,16 +2866,9 @@ GameCore::AI::DiplomaticActionEvaluators & GlobalAi::GetDiplomaticActionEvaluato
     return *m_diplomaticActionEvaluators;
 }
 
-// XP2 pending 0x208ebb0
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetAllianceModifierAnalyzers(int allianceLevel) const {
-    /* XP2 assembly
-    0x208ebb0: movsxd rax,esi
-    0x208ebb3: lea    rax,[rax+rax*2]
-    0x208ebb7: lea    rax,[rdi+rax*8]
-    0x208ebbb: add    rax,0x2c60
-    0x208ebc1: ret
-    */
-    ::xp2::unimplemented(0x208ebb0);
+// Linux XP2 RVA 0x208ebb0
+const TreeModifierLists& GlobalAi::GetAllianceModifierAnalyzers(int allianceLevel) const {
+    return m_allianceModifiers[allianceLevel];
 }
 
 // Linux XP2 RVA 0x2096830
@@ -5069,6 +5064,23 @@ void GlobalAi::Initialize() {
                     return player.GetGrandStrategicAI().GetCityPlanner().EditDistrictPreferences();
                 });
 
+            const auto& alliances = Definitions::GetAllianceDefinitions();
+            m_favoredAllianceQuery.Initialize("Alliances", "AllianceType", "Alliances", DiplomaticPreference::NEUTRAL,
+                // Linux XP2 RVA 0x20fe6a0
+                [&alliances] { return alliances.GetCount(); },
+                // Linux XP2 RVA 0x20fe7a0
+                [&alliances](int row) { return alliances.AtRow(row)->GetCollectionIndex(); },
+                [](Lists::Handler<DiplomaticPreference>::LIST&) {},
+                // Linux XP2 RVA 0x20fe930
+                [](Database::IDatabaseQuery1* query, DiplomaticPreference& value, bool remove) {
+                    value = Lists::GetQueryVal<bool>(query) != remove
+                        ? DiplomaticPreference::FAVORED : DiplomaticPreference::DISFAVORED;
+                },
+                // Linux XP2 RVA 0x20fea10
+                [](Player::Instance& player) -> auto& {
+                    return player.GetDiplomaticAI().EditAlliancePreferences().edit();
+                });
+
             const auto& conditions = Definitions::GetPlotEvalConditionDefinitions();
             m_citySiteQuery.Initialize("PlotEvalConditions", "ConditionType", "PlotEvaluations", CitySiteEvaluation{},
                 // Linux XP2 RVA 0x20ff160
@@ -5174,6 +5186,7 @@ void GlobalAi::Initialize() {
         m_favoredDiploActionQuery = {};
         m_favoredWonderQuery = {};
         m_favoredDistrictQuery = {};
+        m_favoredAllianceQuery = {};
         m_citySiteQuery = {};
         m_homelandMoveQuery = {};
         m_tacticalMoveQuery = {};
@@ -5261,15 +5274,12 @@ void GlobalAi::InitializeAiSystems() {
     ::xp2::unimplemented(0x20f9a10);
 }
 
-// XP2 pending 0x20f9a30
+// Linux XP2 RVA 0x20f9a30
 void GlobalAi::InitializeAnalyzers() {
-    /* XP2 assembly
-    0x20f9a30: jmp    1ea4210 <GameCore::AI::GlobalAi::InitializeModifierAnalyzers()@plt>
-    */
-    ::xp2::unimplemented(0x20f9a30);
+    InitializeModifierAnalyzers();
 }
 
-// XP2 pending 0x20f9a40
+// Linux XP2 RVA 0x20f9a40
 void GlobalAi::InitializeModifierAnalyzers() {
     /* XP2 assembly
     0x20f9a40: push   rbp
@@ -6165,7 +6175,21 @@ void GlobalAi::InitializeModifierAnalyzers() {
     0x20fa80d: mov    rdi,rbx
     0x20fa810: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x20f9a40);
+    if (!Context::Globals::GetGame()) return;
+    const auto& alliances = Definitions::GetAllianceDefinitions();
+    for (auto& level : m_allianceModifiers) {
+        level.clear();
+        level.reserve(alliances.GetCount());
+    }
+    const auto* query = GameEffects::DatabaseUtility::GetAllianceModifiersSql();
+    for (const auto& alliance : alliances) {
+        for (int level = 0; level < 4; ++level) {
+            const auto requirement = std::to_string(level + 1);
+            Simulation::AICities::AppendTreeModifiers(
+                m_allianceModifiers[level], query, alliance->GetAllianceType(), requirement.c_str());
+        }
+    }
+    // Other modifier families still use their existing host bindings.
 }
 
 // Linux XP2 RVA 0x20fa820

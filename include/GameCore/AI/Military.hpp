@@ -41,6 +41,8 @@ public:
     void Remove(unsigned id);
     void Clear();
     std::size_t size() const { return rows.size(); }
+    auto begin() const { return rows.begin(); }
+    auto end() const { return rows.end(); }
 };
 
 class Military {
@@ -118,7 +120,6 @@ public:
     GameCore::AI::Operation::Operation * GetOperationForTree(GameCore::IDType treeId);
     // XP2 declaration 0x214c710
     void PrepareForWarWith(GameCore::PlayerTypes player, bool prepare);
-    // XP2 declaration 0x214c780
     bool HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady, int unitRange, GameCore::AI::Operation::OPERATION_POINTS position) const;
     void SetRival(GameCore::PlayerTypes rival);
     // XP2 declaration 0x214c970

@@ -28,7 +28,6 @@ public:
     void SetIsEmergency(bool emergency);
     unsigned GetControlId() const;
     const GameCore::AI::Operation::OperationDef & GetOpDef() const;
-    // XP2 declaration 0x214f330
     bool IsWarReady() const;
     // DWARF: GameCore::AI::Operation::Operation::const_iterator begin() const;
     const_iterator begin() const;

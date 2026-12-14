@@ -132,7 +132,16 @@ private:
 };
 }
 
+namespace GameCore {
+template<>
+struct IndexListStorage<AI::DiplomaticPreference, Definition::AllianceCollection> {
+    using type = ::Types::Vector<AI::DiplomaticPreference, ::Types::LinearAlloc::Default<1, 0>>;
+};
+}
+
 namespace GameCore::AI {
+
+const Game::DiplomaticRelations* DiplomaticRelationsFor(const Player::Instance& player);
 
 template<class T>
 using AllianceIndexType = IndexList<T, Definition::AllianceCollection, &Definitions::GetAllianceDefinitions>;
@@ -166,6 +175,7 @@ private:
     FAutoVariable<Preferences, Diplomatic> m_actionPreference; // 0x5fa8
     FAutoVariable<PartnerActions<int>, Diplomatic> m_partnerActionPreference; // 0x5fd0
     FAutoVariable<PartnerActions<FixedPoint>, Diplomatic> m_partnerActionWorth; // 0x5ff8
+    AllianceIndexType<DiplomaticPreference> m_favoredAlliances; // 0x6048
     FAutoVariable<int, Diplomatic> m_numMajorsMet; // 0x6068
     FAutoVariable<::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerThreats; // 0x6080
     FAutoVariable<::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerMajorThreats; // 0x60a8
@@ -341,14 +351,12 @@ public:
     GameCore::FixedPoint GetThreatValue(GameCore::PlayerTypes opponent) const;
     int GetNumMajorsMet() const;
     void SetTradeWithHuman(bool trade);
-    // XP2 declaration 0x208eb70
     GameCore::AI::DiplomaticPreference GetAllianceDesirability(GameCore::AllianceTypes alliance) const;
     bool GetTradeWithHuman() const;
     void ClearRequestedItems();
     const TreeModifierList& GetInfluenceModifiers() const;
     // XP2 declaration 0x20a09a0
     GameCore::AI::ActionEvalVector & EditDiploActionEvaluators();
-    // XP2 declaration 0x2112e60
     // DWARF: GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference> & EditAlliancePreferences();
     AllianceIndexType<DiplomaticPreference> & EditAlliancePreferences();
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditDiplomaticPreferences();

@@ -3725,7 +3725,6 @@ int main() {
 // XP2 test 0x20634c0 Diplomatic::GetTradeDiscountValue
 // XP2 test 0x20635a0 Diplomatic::GetOpponentThreatRatingOfMe
 // XP2 test 0x2063660 Diplomatic::GetOpponentTrustRatingOfMe
-// XP2 test 0x2063730 Diplomatic::IsItemExcluded
 // XP2 test 0x20637c0 Diplomatic::ClearExcludedItem
 // XP2 test 0x2063960 Diplomatic::DisposeOfCapturedCity
 // XP2 test 0x2063bc0 Diplomatic::PostAutoArchiveCreate
@@ -3747,10 +3746,5 @@ int main() {
 // XP2 test 0x206f310 Diplomatic::GetFavorTradedThisTurn
 // XP2 test 0x206f9e0 Diplomatic::GetMinimalForceStrengthToWatch
 // XP2 test 0x206fa00 Diplomatic::GetMinimalForceStrengthToWorry
-// XP2 test 0x208ea70 Diplomatic::SetTradeWithHuman
-// XP2 test 0x208eb70 Diplomatic::GetAllianceDesirability
-// XP2 test 0x208ebe0 Diplomatic::GetTradeWithHuman
-// XP2 test 0x208ec00 Diplomatic::ClearRequestedItems
 // XP2 test 0x20a09a0 Diplomatic::EditDiploActionEvaluators
-// XP2 test 0x2112e60 Diplomatic::EditAlliancePreferences
 // XP2 test 0x2c70430 Diplomatic::TrackTradedFavor

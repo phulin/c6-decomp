@@ -15214,69 +15214,17 @@ GameCore::FixedPoint ValueManager::AllianceValue(GameCore::FixedPoint discountRa
     return value;
 }
 
-// XP2 pending 0x21d2860
+// Linux XP2 RVA 0x21d2860
 GameCore::FixedPoint ValueManager::AllianceBenefits(GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const ModList * mods) {
-    /* XP2 assembly
-    0x21d2860: push   rbp
-    0x21d2861: push   r15
-    0x21d2863: push   r14
-    0x21d2865: push   r13
-    0x21d2867: push   r12
-    0x21d2869: push   rbx
-    0x21d286a: sub    rsp,0x108
-    0x21d2871: mov    r12d,r9d
-    0x21d2874: mov    rbx,r8
-    0x21d2877: mov    ebp,ecx
-    0x21d2879: mov    r13,rdx
-    0x21d287c: mov    r15,rdi
-    0x21d287f: mov    r14,QWORD PTR [rsp+0x140]
-    0x21d2887: xor    esi,esi
-    0x21d2889: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d288e: lea    rdi,[rsp+0x28]
-    0x21d2893: call   1eb9b30 <GameCore::AI::GameModifierAnalysis::GameModifierAnalysis()@plt>
-    0x21d2898: mov    DWORD PTR [rsp+0xdc],ebp
-    0x21d289f: mov    DWORD PTR [rsp+0xe0],0x1e
-    0x21d28aa: mov    QWORD PTR [rsp+0xa8],rbx
-    0x21d28b2: mov    DWORD PTR [rsp+0x68],r12d
-    0x21d28b7: mov    rdi,r13
-    0x21d28ba: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x21d28bf: movss  DWORD PTR [rsp+0xe4],xmm0
-    0x21d28c8: test   r14,r14
-    0x21d28cb: je     21d2905
-    0x21d28cd: lea    rdi,[rsp+0x10]
-    0x21d28d2: call   1e2b250 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d28d7: lea    rdi,[rsp+0x8]
-    0x21d28dc: lea    rsi,[rsp+0x28]
-    0x21d28e1: lea    rcx,[rsp+0x10]
-    0x21d28e6: mov    rdx,r14
-    0x21d28e9: call   1f800a0 <GameCore::AI::ValueManager::ModifierValue(GameCore::AI::GameModifierAnalysis&, Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> > const&, Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x21d28ee: lea    rsi,[rsp+0x8]
-    0x21d28f3: mov    rdi,r15
-    0x21d28f6: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21d28fb: lea    rdi,[rsp+0x10]
-    0x21d2900: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d2905: lea    rdi,[rsp+0x28]
-    0x21d290a: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21d290f: mov    rax,r15
-    0x21d2912: add    rsp,0x108
-    0x21d2919: pop    rbx
-    0x21d291a: pop    r12
-    0x21d291c: pop    r13
-    0x21d291e: pop    r14
-    0x21d2920: pop    r15
-    0x21d2922: pop    rbp
-    0x21d2923: ret
-    0x21d2924: mov    rbx,rax
-    0x21d2927: lea    rdi,[rsp+0x10]
-    0x21d292c: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d2931: jmp    21d2936
-    0x21d2933: mov    rbx,rax
-    0x21d2936: lea    rdi,[rsp+0x28]
-    0x21d293b: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21d2940: mov    rdi,rbx
-    0x21d2943: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21d2860);
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = startTurn;
+    analysis.TimeHorizon = 30;
+    analysis.Player = &player;
+    analysis.Opponent = opponent;
+    analysis.DiscountRate = static_cast<float>(discountRate.raw) / FixedPoint::scale;
+    if (!mods) return FixedPoint{};
+    AiMapChanges changes;
+    return ModifierValue(analysis, *mods, changes);
 }
 
 // Linux XP2 RVA 0x21d2950

@@ -187,13 +187,9 @@ const GameCore::AI::Operation::OperationDef & Operation::GetOpDef() const {
     return m_opDefinition;
 }
 
-// XP2 pending 0x214f330
+// Linux XP2 RVA 0x214f330
 bool Operation::IsWarReady() const {
-    /* XP2 assembly
-    0x214f330: mov    al,BYTE PTR [rdi+0x288]
-    0x214f336: ret
-    */
-    xp2::unimplemented(0x214f330);
+    return m_warReady;
 }
 
 // Linux XP2 RVA 0x214f340

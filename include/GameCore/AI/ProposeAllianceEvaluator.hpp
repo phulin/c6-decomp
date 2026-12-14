@@ -6,9 +6,7 @@ namespace GameCore::AI {
 
 class ProposeAllianceEvaluator {
 public:
-    // XP2 declaration 0x2089960
     static GameCore::FixedPoint Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo, GameCore::AllianceTypes allianceType);
-    // XP2 declaration 0x2089ba0
     static GameCore::FixedPoint Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo, GameCore::AllianceTypes allianceType);
     // XP2 declaration 0x2089de0
     static bool IsReady(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent, bool, GameCore::AllianceTypes allianceType);

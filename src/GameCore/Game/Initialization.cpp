@@ -14,6 +14,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/District/Pillage.hpp"
 #include "Serialization/MessageStream.hpp"
+#include "Serialization/GameStream.hpp"
 #include "Serialization/PropertyStream.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "Serialization/PlayerStream.hpp"
@@ -1041,7 +1042,13 @@ void Initializer::InitializeGameInstance() {
         else effects.Run(Step::game_component, static_cast<Id>(i));
     }
     effects.Run(Step::analysis);
-    if (effects.AIActive()) effects.Run(Step::ai_analyzers);
+    if (effects.AIActive()) {
+        const auto* context = GameCore::Context::Globals::GetContext();
+        if (context && &context->stream.game == this && context->GetDefinitions() &&
+            GameCore::AI::GlobalAi::IsInstanced())
+            GameCore::Context::Globals::GetGame()->GetGlobalAi().InitializeAnalyzers();
+        effects.Run(Step::ai_analyzers);
+    }
 }
 
 // Linux XP2 RVA 0x2b51770

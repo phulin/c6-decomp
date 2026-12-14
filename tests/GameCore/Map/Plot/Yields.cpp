@@ -1255,7 +1255,6 @@ int main() {
 // XP2 test 0x21cfab0 ValueManager::Value
 // XP2 test 0x21d0010 ValueManager::Value
 // XP2 test 0x21d0d00 ValueManager::Value
-// XP2 test 0x21d2860 ValueManager::AllianceBenefits
 
 // XP2 test 0x27f82e0 Instance::Update
 // XP2 test 0x27f8300 Instance::SetCachedProperties

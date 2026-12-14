@@ -26,5 +26,5 @@ using TreeModifierLists = ::Types::Vector<TreeModifierList, ::Types::LinearAlloc
 } // namespace GameCore::AI
 
 namespace Simulation::AICities {
-void AppendTreeModifiers(GameCore::AI::TreeModifierLists& lists, const char* query, const char* type);
+void AppendTreeModifiers(GameCore::AI::TreeModifierLists& lists, const char* query, const char* type, const char* level = nullptr);
 }

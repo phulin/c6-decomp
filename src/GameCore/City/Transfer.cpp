@@ -9,6 +9,7 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/Victory.hpp"
+#include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Message/Functions.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -1704,7 +1705,7 @@ const CityCommandRequests::Destroy* CityTransfer::Destroy::GetParameters(const C
 
 namespace GameCore::AI {
 
-static const Game::DiplomaticRelations* DiplomaticRelationsFor(const Player::Instance& player) {
+const Game::DiplomaticRelations* DiplomaticRelationsFor(const Player::Instance& player) {
     const auto& game = *player.game;
     const auto* state = game.player_lifecycle.diplomacy;
     return state ? &state->contacts.relations :
@@ -2680,6 +2681,9 @@ void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
             EditDiplomaticPreferences().assign(Definitions::GetDiplomaticActionDefinitions().GetCount(), 0);
         } else if (auto* active = Context::Globals::GetGame(); active && active->HasGlobalAi()) {
             const auto* row = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
+            active->GetGlobalAi().GetAllianceHandler().ExecuteLeaderQuery(
+                m_favoredAlliances.edit(), row->GetLeaderType(),
+                CivilizationTypes{player->GetCivilizationType(game.config)}, HandicapTypes{player->difficulty});
             active->GetGlobalAi().GetDiploActionHandler().ExecuteLeaderQuery(
                 EditDiplomaticPreferences(), row->GetLeaderType(),
                 CivilizationTypes{player->GetCivilizationType(game.config)}, HandicapTypes{player->difficulty});
@@ -3960,6 +3964,10 @@ void Diplomatic::Initialize(GameCore::Player::Instance * pPlayer) {
     m_visibleScores.m_value.resize(5);
     for (auto& scores : m_visibleScores.m_value) scores.resize(64);
     m_diploActionEvaluator.m_value.Initialize(64);
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+        m_favoredAlliances.Initialize(DiplomaticPreference::NEUTRAL);
+    else
+        m_favoredAlliances = {};
     m_numMajorsMet.m_value = 0;
     m_playerThreats.m_value.assign(64, FixedPoint{});
     m_playerMajorThreats.m_value.assign(64, false);
@@ -13929,22 +13937,9 @@ void Diplomatic::SetTradeWithHuman(bool trade) {
     m_tradeWithHuman = trade;
 }
 
-// XP2 pending 0x208eb70
+// Linux XP2 RVA 0x208eb70
 GameCore::AI::DiplomaticPreference Diplomatic::GetAllianceDesirability(GameCore::AllianceTypes alliance) const {
-    /* XP2 assembly
-    0x208eb70: push   rax
-    0x208eb71: cmp    esi,0xffffffff
-    0x208eb74: je     208eb86
-    0x208eb76: add    rdi,0x6048
-    0x208eb7d: call   1f24630 <GameCore::IndexList<GameCore::AI::DiplomaticPreference, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>, &GameCore::Definitions::GetAllianceDefinitions, void>::operator[](int) const@plt>
-    0x208eb82: mov    eax,DWORD PTR [rax]
-    0x208eb84: pop    rcx
-    0x208eb85: ret
-    0x208eb86: xor    eax,eax
-    0x208eb88: pop    rcx
-    0x208eb89: ret
-    */
-    ::xp2::unimplemented(0x208eb70);
+    return alliance == AllianceTypes{-1} ? DiplomaticPreference::NEUTRAL : m_favoredAlliances[int(alliance)];
 }
 
 // Linux XP2 RVA 0x208ebe0
@@ -13971,13 +13966,9 @@ GameCore::AI::ActionEvalVector & Diplomatic::EditDiploActionEvaluators() {
     ::xp2::unimplemented(0x20a09a0);
 }
 
-// XP2 pending 0x2112e60
+// Linux XP2 RVA 0x2112e60
 AllianceIndexType<DiplomaticPreference> & Diplomatic::EditAlliancePreferences() {
-    /* XP2 assembly
-    0x2112e60: lea    rax,[rdi+0x6048]
-    0x2112e67: ret
-    */
-    ::xp2::unimplemented(0x2112e60);
+    return m_favoredAlliances;
 }
 
 // Linux XP2 RVA 0x2112ed0

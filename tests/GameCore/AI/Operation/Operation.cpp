@@ -2,7 +2,6 @@
 #include "GameCore/AI/Operation/Operation.hpp"
 
 // XP2 test 0x214ee60 Operation::SetIsEmergency
-// XP2 test 0x214f330 Operation::IsWarReady
 // XP2 test 0x214f3c0 Operation::ForceReadiness
 // XP2 test 0x215c970 Operation::toString
 // XP2 test 0x2163cf0 Operation::LogStatus
@@ -1199,6 +1198,13 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     check(op->IsActive() && military.HasActiveOperationAgainst(Enemy{1}, false, city.GetLocation(), 0));
     check(military.IsActivelyTargeting(city.GetLocation()) && !military.IsActivelyTargeting(tribe.camp));
     auto* live = military.EditOperation(op->GetControlId());
+    constexpr GameCore::AI::Operation::OPERATION_POINTS any{-1};
+    check(military.HasOperationAgainst(Enemy{1}, false, 0, any) &&
+          !military.HasOperationAgainst(Enemy{0}, false, 0, any));
+    check(!live->IsWarReady() && !military.HasOperationAgainst(Enemy{1}, true, 0, any));
+    live->m_forceReady = live->m_warReady = true;
+    check(live->IsWarReady() && military.HasOperationAgainst(Enemy{1}, true, 0, any));
+    check(!military.HasOperationAgainst(Enemy{1}, true, 5, GameCore::AI::Operation::OPERATION_POINTS{1}));
     live->m_backupTarget = op->m_target;
     live->m_backupTarget.Rally = tribe.camp;
     live->m_backupTarget.TargetId.id = 23;
@@ -1223,6 +1229,7 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     check(op && op->GetTreeManagerId() == UINT32_MAX && op->GetEnemyPlayer() == Enemy{1});
     check(!military.IsActivelyTargeting(city.GetLocation()));
     check(!op->IsActive() && !military.HasActiveOperationAgainst(Enemy{1}, false, Coord::Default(), 5));
+    check(!military.HasOperationAgainst(Enemy{1}, false, 0, any));
     military.Uninitialize();
     check(!world.gameplay.GetCallCount());
     player.military_ai = nullptr;

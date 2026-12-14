@@ -51,12 +51,14 @@ ModifierAnalyzer::~ModifierAnalyzer() {
 } // namespace GameCore::AI
 
 namespace Simulation::AICities {
-void AppendTreeModifiers(GameCore::AI::TreeModifierLists& lists, const char* query, const char* type) {
+void AppendTreeModifiers(GameCore::AI::TreeModifierLists& lists, const char* query, const char* type, const char* level) {
     auto* game = GameCore::Context::Globals::GetGame();
     auto& list = lists.emplace_back();
     if (!game || !game->effects) return;
     auto& analyzer = game->GetGlobalAi().GetEffectAnalyzer();
-    const auto definitions = game->effects->GetDatabaseUtility().GetModifierDefinitions(query, type);
+    const auto& database = game->effects->GetDatabaseUtility();
+    const auto definitions = level ? database.GetModifierDefinitions(query, type, level)
+                                   : database.GetModifierDefinitions(query, type);
     list.reserve(definitions.size());
     for (const auto& definition : definitions)
         analyzer.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(definition), list.emplace_back());
