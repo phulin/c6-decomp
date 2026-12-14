@@ -31,6 +31,7 @@
 #include "ConstructionFixture.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
@@ -45,6 +46,12 @@
 #include <source_location>
 
 namespace GameCore::AI {
+struct TargetsTest {
+    static void Escorts(Targets& targets) { targets.PrioritizeCivilianEscorts(); }
+    static void Camps(Targets& targets) { targets.PrioritizeUnitsNearCamps(); }
+    static void Cities(Targets& targets) { targets.PrioritizeUnitsNearMyCities(); }
+};
+
 struct CivKnowledgeTest {
     static void Recalculate(CivKnowledge& knowledge) { knowledge.GenerateCalculatedValues(); }
 };
@@ -546,6 +553,18 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     auto& seen = add(0x10006, 0, 12, 0);
     seen.operations.location = target;
     seen.health.damage = 28;
+    seen.range = 3;
+    GameCore::Definition::TargetTypeCollection types;
+    for (const auto* name : {"TARGET_LOW_PRIORITY_UNIT", "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT",
+                             "TARGET_BARBARIAN_CAMP", "TARGET_MY_CITY", "TARGET_ALLY_SUPPORT", "TARGET_CIVILIAN",
+                             "TARGET_AIR_UNIT", "TARGET_NEUTRAL_CIVILIAN", "TARGET_ENEMY_IMPROVEMENT"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.GetCount());
+        types.push_back(std::move(row));
+    }
+    targets.targetTypes = &types;
+    map.areas.Add()->plots = 5;
     seen.military_formation = 2;
     auto& hidden = add(0x10009, 1, 8, 0);
     hidden.operations.location = target;
@@ -574,10 +593,135 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     list.push_back(candidate);
     list.clear();
     check(!list.size());
+    check(list.begin() == list.end());
     auto& collected = const_cast<GameCore::AI::TargetList&>(targets.GetTargetList());
     collected.push_back(candidate);
     targets.CollectTargets();
-    check(!targets.GetTargetList().size());
+    using Target = GameCore::AI::AiTargetType;
+    using TargetChecks = GameCore::AI::TargetsTest;
+    check(targets.GetReleaseTurn() == 1 && collected.size() == 2 && collected.end() == collected.begin() + 2);
+    check(collected.begin()[0].TargetType == Target{2} && collected.begin()[0].Location == target &&
+          collected.begin()[0].TargetId == GameCore::Player::ComponentID{1, 1, 0x10006} &&
+          collected.begin()[0].TargetPriority == 28 && collected.begin()[0].TargetRange == 3 &&
+          collected.begin()[0].RefreshLocation && collected.begin()[0].RefreshPriority &&
+          collected.begin()[0].IsCurrentlyVisible);
+    check(collected.begin()[1].TargetType == Target{3} && collected.begin()[1].Location == west &&
+          !collected.begin()[1].TargetId.IsValid() && !collected.begin()[1].TargetPriority &&
+          collected.begin()[1].TargetRange == 3 && !collected.begin()[1].RefreshLocation &&
+          !collected.begin()[1].RefreshPriority && !collected.begin()[1].IsCurrentlyVisible);
+    check(targets.NumNotVisibleTiles() == 4 && targets.NumUnrevealedTiles() == 3);
+
+    // A noncombat stack member promotes the selected defender even without a camp.
+    auto& moving = grants.State(1).movement.units.at(seen.GetID());
+    collected.begin()[0].TargetType = Target{0};
+    TargetChecks::Escorts(targets);
+    check(collected.begin()[0].TargetType == Target{1});
+    collected.begin()[1].Location = {5, 4};
+    TargetChecks::Camps(targets);
+    check(collected.begin()[0].TargetType == Target{1});
+    moving.bombard_combat = 1;
+    seen.range = 4;
+    TargetChecks::Camps(targets);
+    check(collected.begin()[0].TargetType == Target{2} && collected.begin()[0].TargetPriority == 28);
+    moving.bombard_combat = 0;
+    moving.base_moves = 2;
+    collected.begin()[0].TargetType = Target{0};
+    collected.begin()[1].TargetType = Target{5};
+    collected.begin()[1].Location = {4, 4};
+    TargetChecks::Cities(targets);
+    check(collected.begin()[0].TargetType == Target{0});
+    collected.begin()[1].Location = west;
+    TargetChecks::Cities(targets);
+    check(collected.begin()[0].TargetType == Target{1});
+    collected.begin()[1].TargetType = Target{4};
+    moving.ranged_combat = 8;
+    seen.range = 2;
+    TargetChecks::Cities(targets);
+    check(collected.begin()[0].TargetType == Target{1});
+    seen.range = 3;
+    TargetChecks::Cities(targets);
+    check(collected.begin()[0].TargetType == Target{2});
+    moving.ranged_combat = 0;
+
+    // A one-turn-old observation resolves the current location and retains the observed ID.
+    auto& absent = grants.State(1).units.try_emplace(0x1000a, 1, 1, 0x1000a).first->second;
+    auto& absentMoving = grants.State(1).movement.units[absent.GetID()];
+    absentMoving.owner = 1;
+    absentMoving.combat = 11;
+    absent.operations.location = {11, 4};
+    knowledge.UpdateUnit(Enemy{1}, Type{1}, west, 50, Rank{0}, absent.GetID());
+    auto& age = army.m_armySize[1].back().TurnsSinceObservation;
+    GameCore::AI::CivKnowledge::ArmyInfo unseen;
+    check(unseen.emplace_back(Type{1}, west).Num == 1);
+    knowledge.GetUnseenUnits(Enemy{1}, unseen, 1, 2);
+    check(!unseen.size());
+    age = 1;
+    knowledge.GetUnseenUnits(Enemy{1}, unseen, 1, 1);
+    check(!unseen.size());
+    knowledge.GetUnseenUnits(Enemy{1}, unseen, 1, 2);
+    check(unseen.size() == 1 && unseen.front().Num == absent.GetID() && unseen.front().Location == absent.GetLocation());
+    targets.CollectTargets();
+    check(collected.size() == 3 && collected.begin()[2].Location == absent.GetLocation() &&
+          collected.begin()[2].TargetId == GameCore::Player::ComponentID{1, 1, absent.GetID()} &&
+          collected.begin()[2].TargetType == Target{2} && !collected.begin()[2].TargetPriority &&
+          !collected.begin()[2].RefreshLocation && !collected.begin()[2].RefreshPriority &&
+          !collected.begin()[2].IsCurrentlyVisible);
+    absent.operations.delayed_death = true;
+    knowledge.GetUnseenUnits(Enemy{1}, unseen, 1, 2);
+    check(!unseen.size());
+    age = 2;
+
+    // The release turn only blocks visible, foreign-owned plots.
+    auto& owner = world.yields.plots.at(visible).owner;
+    const auto savedOwner = owner;
+    const auto savedTurn = world.processor.turn;
+    owner = 1;
+    world.processor.turn = 0;
+    targets.CollectTargets();
+    check(collected.size() == 1 && collected.begin()->Location == west);
+    world.processor.turn = 1;
+    targets.CollectTargets();
+    check(collected.size() == 2 && collected.begin()->Location == target);
+    world.processor.turn = savedTurn;
+    owner = savedOwner;
+
+    // A minor uses the city policy and the signed influence on its actual district.
+    world.config.slots[0].level = Simulation::Religion::minor_level;
+    GameCore::AI::Targets minor;
+    minor.relations = &relations;
+    minor.targetTypes = &types;
+    minor.UpdateKnowledgeBase({}, player, sites, strength);
+    GameCore::AI::InfluenceMap influence;
+    auto& cells = influence.bindMap(world.map);
+    cells.resize(world.map.GetPlotCount());
+    const auto center = world.map.GetPlotIndex(world.city.GetLocation());
+    cells.at(center) = -27;
+    player.influence_map = &influence;
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, center, 1);
+    Simulation::PlotYield::DistrictState state{0, true};
+    Simulation::DistrictWork district{state, center};
+    district.id = 0x30011;
+    district.SetCity(world.city);
+    GameCore::Player::Districts districts{};
+    districts.districts.emplace(district.id, &district);
+    sites.players[0] = &districts;
+    auto& cityPlot = world.cities.plots.at(center);
+    const auto savedPlot = cityPlot;
+    cityPlot.owner = 0;
+    cityPlot.district = 0;
+    cityPlot.SetDistrict(district.id);
+    moving.base_moves = 4;
+    minor.CollectTargets();
+    check(minor.GetReleaseTurn() == 0 && minor.GetTargetList().size() == 3 &&
+          minor.begin()[0].TargetType == Target{2} && minor.begin()[2].TargetType == Target{4} &&
+          minor.begin()[2].Location == world.city.GetLocation() && minor.begin()[2].TargetId == cityPlot.GetDistrict() &&
+          minor.begin()[2].TargetPriority == -27 && !minor.begin()[2].RefreshLocation &&
+          minor.begin()[2].RefreshPriority && !minor.begin()[2].IsCurrentlyVisible);
+    cityPlot = savedPlot;
+    sites.players.erase(0);
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, center, 0);
+    player.influence_map = nullptr;
+    world.config.slots[0].level = Simulation::Initialization::barbarian;
     Simulation::Test::CheckLiveTrade(world, targets, sites, strength);
     knowledge.Uninitialize();
     check(!knowledge.m_playerKnowledge.size() && !knowledge.m_warKnowledge.size());
@@ -593,6 +737,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     check(!op.GetTargetStrength() && op.m_knownEnemies.empty() && op.m_knownEnemyDistricts.empty());
     knowledge.parameters = nullptr;
     targets.relations = nullptr;
+    targets.targetTypes = nullptr;
 }
 
 void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {

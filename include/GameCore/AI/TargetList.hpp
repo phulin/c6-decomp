@@ -28,10 +28,8 @@ public:
     void reserve(unsigned int elements);
     void clear();
     void push_back(GameCore::AI::AiTarget & target);
-    // XP2 declaration 0x21acb30
     // DWARF: GameCore::AI::TargetList::iterator begin();
     iterator begin();
-    // XP2 declaration 0x21acb40
     // DWARF: GameCore::AI::TargetList::iterator end();
     iterator end();
     // XP2 declaration 0x21ad8c0

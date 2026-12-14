@@ -82,7 +82,6 @@ public:
     bool GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, ArmyInfo & info, unsigned int turnsSinceSeen) const;
     // XP2 declaration 0x2001b60
     int GetArmyStrength(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, unsigned int turnsSinceSeen) const;
-    // XP2 declaration 0x2001d20
     // DWARF: void GetUnseenUnits(GameCore::PlayerTypes playerId, GameCore::AI::CivKnowledge::ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;
     void GetUnseenUnits(GameCore::PlayerTypes playerId, ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;
     void StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, FixedPointT<8> goalScore);
@@ -128,7 +127,6 @@ public:
 class CivKnowledge::ArmyUnitInfo {
 public:
     ArmyUnitInfo(GameCore::UnitTypes unit, unsigned int num);
-    // XP2 declaration 0x20045e0
     ArmyUnitInfo(GameCore::UnitTypes unit, const GameCore::PlotCoord & location);
     ArmyUnitInfo(CivKnowledge::ArmyUnitInfo &&);
     ArmyUnitInfo(const CivKnowledge::ArmyUnitInfo &);

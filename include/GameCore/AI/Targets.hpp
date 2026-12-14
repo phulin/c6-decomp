@@ -32,7 +32,6 @@ public:
     const Definition::TargetTypeCollection* targetTypes{};
     const Simulation::Movement::Relations* relations{};
     const GameCore::AI::TargetList & GetTargetList() const;
-    // XP2 declaration 0x213c9c0
     int GetReleaseTurn() const;
     const_iterator begin() const;
     const_iterator end() const;
@@ -41,9 +40,7 @@ public:
     // DWARF: const Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & GetOperationStartPoints() const;
     const std::vector<Simulation::PlotCoord> & GetOperationStartPoints() const;
 private:
-    // XP2 declaration 0x21a7c00
     void PrioritizeUnitsNearCamps();
-    // XP2 declaration 0x21a7d80
     void PrioritizeUnitsNearMyCities();
     // XP2 declaration 0x21a7f20
     void InitializeSignals();
@@ -63,7 +60,6 @@ public:
     void CollectTargets();
     const GameCore::AI::CivKnowledge & GetKnowledgeBase() const;
 private:
-    // XP2 declaration 0x21aa8b0
     void PrioritizeCivilianEscorts();
 public:
     void UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority priority, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
@@ -92,16 +88,18 @@ public:
     float GetRegionPercentRevealed(GameCore::IDType regionId) const;
     // XP2 declaration 0x21ab790
     float GetAreaPercentRevealed(GameCore::IDType areaId) const;
-    // XP2 declaration 0x21ab820
     int NumNotVisibleTiles() const;
-    // XP2 declaration 0x21ab8b0
     int NumUnrevealedTiles() const;
 private:
+    friend struct TargetsTest;
+    AiTargetType resolve(const char* name) const;
+    Simulation::DistrictConstruction::World* sites_{};
+    const Simulation::CityRangeAttack::DistrictStrength* strength_{};
     static const int ESTIMATE_NUMBER_TARGETS = 25;
     ::FAutoArchiveClassContainer<GameCore::AI::Targets> m_syncArchive{*this, "AI::Targets"};  // 0x0
     bool m_Initialized{};  // 0x98
     GameCore::Player::Instance * m_player{};  // 0xa0
-    PrioritizeUnitsFcn m_prioritizeUnits;  // 0xa8
+    PrioritizeUnitsFcn m_prioritizeUnits{};  // 0xa8
     GameCore::TargetTypeIndexList<bool> m_desiredTargets;  // 0xb8
     ::FAutoVariable<int, GameCore::AI::Targets> m_releaseTurn;  // 0xd8
     bool m_newWarStarted{};  // 0xf0

@@ -123,22 +123,14 @@ void TargetList::push_back(GameCore::AI::AiTarget & target) {
     m_targets.push_back(target);
 }
 
-// XP2 pending 0x21acb30
+// Linux XP2 RVA 0x21acb30
 TargetList::iterator TargetList::begin() {
-    /* XP2 assembly
-    0x21acb30: add    rdi,0x8
-    0x21acb34: jmp    1ed6a60 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    */
-    xp2::unimplemented(0x21acb30);
+    return m_targets.data();
 }
 
-// XP2 pending 0x21acb40
+// Linux XP2 RVA 0x21acb40
 TargetList::iterator TargetList::end() {
-    /* XP2 assembly
-    0x21acb40: add    rdi,0x8
-    0x21acb44: jmp    1e0f700 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    */
-    xp2::unimplemented(0x21acb40);
+    return m_targets.data() + m_targets.size();
 }
 
 // XP2 pending 0x21ad8c0
