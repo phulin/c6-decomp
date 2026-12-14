@@ -1744,14 +1744,15 @@ void operation_siege() {
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_SIEGE_CITY, {}};
     const auto update = [&] { return BT::OperationSiegeCityNode::Update(node.Data, owner, tree); };
     const auto execute = [&] { BT::OperationSiegeCityNode::Execute(node.Data, tree, manager, owner); };
+    auto& config = f.config.slots[0];
+    config.level = Religion::minor_level;
+    config.status = 1;
+    check(update() == BT_FAILURE, "missing siege operation");
     auto& op = military.install(0x10003, owner);
     tree.AssignOperation(&op);
     op.m_target.TargetType = AI::AiTargetType{0};
     op.m_target.Location = to;
     op.m_target.Enemy = GameCore::PlayerTypes{-1};
-    auto& config = f.config.slots[0];
-    config.level = Religion::minor_level;
-    config.status = 1;
     check(update() == BT_SUCCESS, "finished siege precedes enemy and control checks");
     targets.EditKnowledgeBase().m_knownCities.emplace_back().m_location = to;
     check(update() == BT_ERROR, "active siege without enemy");
@@ -1826,7 +1827,29 @@ void operation_siege() {
     execute();
     check(queue.empty() && !a.unit.HasProcessedTurn(), "protected walls and bombard exclusion");
     city.prevent_melee = 0;
+    const CityWalls defenses{city};
+    f.district.walls = &defenses;
+    lifetime.districts.erase(index);
+    GameCore::FreeCities::Manager free;
+    auto& record = free.cities.emplace_back();
+    record.alive = true;
+    record.urban_defenses = 200;
+    record.location = city.identity.location = approach;
+    f.combat_world.free_cities = &free;
+    const auto previousLevel = f.config.slots[barbarian].level;
+    f.config.slots[barbarian].level = Initialization::free_cities;
+    check(game.IsFreeCities(barbarian), "siege enemy uses Free Cities defenses");
     execute();
+    check(queue.empty() && !a.unit.HasProcessedTurn(), "free city defenses use the owning city location");
+    record.alive = false;
+    city.prevent_bypass = 1;
+    execute();
+    f.config.slots[barbarian].level = previousLevel;
+    f.combat_world.free_cities = nullptr;
+    f.district.walls = nullptr;
+    lifetime.districts.emplace(index, UnitLifetime::District{city.key, f.damage});
+    city.identity.location = to;
+    city.prevent_bypass = 0;
     check(a.unit.HasProcessedTurn() && queue.size() == 1 && !queue.front().flags &&
           queue.front().parameters->target == approach, "wall bypass moves first without coverage flags");
     a.manager.Clear();
@@ -1841,7 +1864,17 @@ void operation_siege() {
     plots[f.grid.GetPlotIndex(isolated)].river_crossings = (1 << 2) | (1 << 4);
     planner.AddReachablePosition(isolated, origin, 1, FixedPointT<8>{1}, false);
     planner.AddReachablePosition(connected, origin, 1, FixedPointT<8>{1}, false);
+    // Keep the lifetime siege query off this tile while checking the assignment's occupant filter.
+    f.cities.plots.at(f.grid.GetPlotIndex(connected)).impassable = true;
+    auto& occupants = f.grants.occupants;
+    const auto key = UnitLifetime::GetComponentID(a.unit);
+    occupants.AddUnit(key, connected, 0);
     execute();
+    check(queue.empty() && !a.unit.HasProcessedTurn(), "assigned unit blocks its own occupied ring position");
+    occupants.RemoveUnit(key, connected, 0);
+    occupants.AddUnit({0, 2, archer}, connected, 0);
+    execute();
+    occupants.RemoveUnit({0, 2, archer}, connected, 0);
     check(a.unit.HasProcessedTurn() && queue.size() == 1 && queue.front().flags == 0x10 &&
           queue.front().parameters->target == connected && f.gameplay.calls == 601,
           "three covered directions beat an earlier isolated river plot without combat RNG");

@@ -1453,7 +1453,7 @@ void protectUnitNode() {
           "protection releases both shared input slots");
 }
 
-void operationPillageCity(bool barbarian) {
+void operationPillageCity(bool barbarian, bool raider = false) {
     namespace AI = GameCore::AI;
     namespace BT = AI::BehaviorTree;
     using enum BT::ACTION_STATE;
@@ -1509,6 +1509,11 @@ void operationPillageCity(bool barbarian) {
     for (auto* field : {&fields.PillageDistricts, &fields.PillageImprovements, &fields.GoodyHuts})
         field->Initialize(flags, int(BOOL_DATA), flags->emplace(false));
     check(update() == BT_ERROR, "all disabled precedes operation completion");
+    for (auto* field : {&fields.PillageDistricts, &fields.PillageImprovements, &fields.GoodyHuts}) {
+        flags->at(field->Index()) = true;
+        check(update() == BT_SUCCESS, "any enabled pillage category permits completion");
+        flags->at(field->Index()) = false;
+    }
     flags->at(fields.PillageImprovements.Index()) = true;
     op.m_target.TargetType = AI::AiTargetType{0};
     op.m_target.Location = f.neighbor(0)->location;
@@ -1535,13 +1540,18 @@ void operationPillageCity(bool barbarian) {
     f.plot.improvement = 0;
     f.plot.owner = -1;
     f.plot.city_id = UINT32_MAX;
-    UnitOperations::Definitions rows{{{ops::move_to_hash}, {GameCore::Unit::Operations::Pillage::GetOperationHash()}}};
+    Movement::Relations relations;
+    ImprovementEntry::Rules entry{f.builder, relations, f};
+    CoastalRaid::Capture capture{f.lifetime, f, f};
+    CoastalRaid::World raid{pillage, entry, capture};
+    UnitOperations::Definitions rows{{{ops::move_to_hash}, {GameCore::Unit::Operations::Pillage::GetOperationHash()},
+                                      {GameCore::Unit::Operations::CoastalRaid::GetOperationHash()}}};
     Components::Context parent;
     Components::Game components{parent, {}};
     auto operations = std::make_unique<UnitOperations::Registry>(rows);
     auto& registry = *operations;
     registry.Initialize();
-    registry.RegisterAvailable({.pillage = &pillage});
+    registry.RegisterAvailable({.pillage = &pillage, .coastal_raid = raider ? &raid : nullptr});
     check(dynamic_cast<const GameCore::Unit::Operations::XP2::Pillage*>(registry.GetHandler(1)),
           "XP2 pillage replacement registered");
     if (barbarian) {
@@ -1613,7 +1623,36 @@ void operationPillageCity(bool barbarian) {
     plots.at(f.p->index).impassable = true;
     reject("placement checked after cached reachability");
     plots.at(f.p->index).impassable = false;
-    if (barbarian) {
+    list.clear();
+    target.TargetType = AI::AiTargetType{2};
+    list.push_back(target);
+    flags->at(fields.PillageDistricts.Index()) = true;
+    // An improvement keeps the command legal while the district filters reject the target.
+    PlotYield::DistrictState district{0};
+    f.plot.district = &district;
+    reject("unfinished passive district");
+    district.complete = district.pillaged = true;
+    reject("already pillaged passive district");
+    district.pillaged = false;
+    f.plot.wonder = 0;
+    reject("completed wonder excluded from passive districts");
+    f.plot.wonder = -1;
+    f.plot.district = nullptr;
+    list.clear();
+    target.TargetType = AI::AiTargetType{1};
+    list.push_back(target);
+    if (raider) {
+        a.operations.unit.domain = 0;
+        f.plot.terrain = 1;
+        plots.at(f.p->index).water = true;
+        capture.modifiers[{0, id}].SetConductRaid(true);
+        reject("a raider needs an adjacent approach for ordinary pillage targets");
+        flags->at(fields.GoodyHuts.Index()) = true;
+        list.clear();
+        target.TargetType = AI::AiTargetType{3};
+        list.push_back(target);
+        execute();
+    } else if (barbarian) {
         list.clear();
         target.TargetType = AI::AiTargetType{3};
         list.push_back(target);
@@ -1649,16 +1688,22 @@ void operationPillageCity(bool barbarian) {
     std::vector<int> inserted;
     for (const auto& [key, event] : f.events)
         if (key == id && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
-    check(inserted == std::vector<int>{0, 1} && f.plot.pillaged && score.tiles_pillaged == 1 &&
-          a.unit.HasProcessedTurn() && !a.operations.unit.CanMove() && a.unit.GetLocation() == origin &&
-          !f.gameplay.calls, "move then XP2 pillage and finish remaining moves without RNG");
+    if (raider) {
+        check(inserted == std::vector<int>{0, 2} && !f.plot.pillaged && !score.tiles_pillaged &&
+              a.unit.HasProcessedTurn() && !a.operations.unit.CanMove() && a.unit.GetLocation() == origin &&
+              !f.gameplay.calls, "hut fallback sends a same-tile raid and finishes moves despite raid rejection");
+    } else {
+        check(inserted == std::vector<int>{0, 1} && f.plot.pillaged && score.tiles_pillaged == 1 &&
+              a.unit.HasProcessedTurn() && !a.operations.unit.CanMove() && a.unit.GetLocation() == origin &&
+              !f.gameplay.calls, "move then XP2 pillage and finish remaining moves without RNG");
+    }
     a.unit.SetAiPlanner(nullptr);
     f.game.operations = nullptr;
     f.game.components = nullptr;
     const auto slots = flags->size();
     tree.Uninitialize();
     for (int i = 0; i != 3; ++i)
-        check(flags->emplace(false) < slots, "pillage releases each shared flag");
+        check(std::size_t(flags->emplace(false)) < slots, "pillage releases each shared flag");
 }
 
 void operationProtectUnits(bool barbarian) {
@@ -5534,6 +5579,7 @@ int main() {
     protectUnitNode();
     operationPillageCity(false);
     operationPillageCity(true);
+    operationPillageCity(true, true);
     operationProtectUnits(false);
     operationProtectUnits(true);
     decodeUnits();
