@@ -75,9 +75,7 @@ private:
     void PlotMoveToSafety();
     // XP2 declaration 0x21987b0
     void PlotWanderMoves();
-    // XP2 declaration 0x2198bd0
     void PlotWanderNearCampMoves();
-    // XP2 declaration 0x21991a0
     void PlotWanderNearCityMoves();
     // XP2 declaration 0x21998f0
     void PlotAttackDistrictMoves();

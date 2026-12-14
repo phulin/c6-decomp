@@ -1,4 +1,5 @@
 #include "BehaviorTreeGame.hpp"
+#include "Simulation/CampLocation.hpp"
 #include "CampAttackRules.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Unit/Promotions.hpp"
@@ -29,11 +30,8 @@
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
-#include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
-#include "GameCore/City/Districts.hpp"
-#include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -2292,6 +2290,7 @@ struct TacticalScenario {
     }
 
     void tacticalRaids();
+    void tacticalWander();
 };
 
 void TacticalScenario::tacticalRaids() {
@@ -2404,6 +2403,170 @@ void TacticalScenario::tacticalRaids() {
     f.commands.Uninitialize();
 }
 
+void TacticalScenario::tacticalWander() {
+    namespace AI = GameCore::AI;
+    auto& cells = influence.bindMap(f.map);
+    const PlotCoord hostile{11, 6};
+    check(f.grants.InitUnit(1, 0, hostile), "foreign occupant on the fifth ring");
+    const auto id = unit.GetID();
+    const auto first = f.neighbor(0)->location;
+    const auto second = f.neighbor(1)->location;
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    f.game.visibility = &sight;
+    auto& view = sight.EditVisibility(0);
+    rules.players[1].player = &f.grants.State(1).movement;
+    rules.players[1].valid = rules.players[1].alive = true;
+    rules.relations = {2, {0}, {-1}, {false}};
+    rules.visible = [&view](int, PlotCoord p) { return view.IsVisible(p); };
+    MovementOrders orders{f, a, rules, influence};
+    const auto offer = [&](PlotCoord plot, unsigned turn = 1) {
+        planner.AddReachablePosition(plot, origin, turn, Q8{1}, false);
+    };
+    const std::vector<NpcUnitDefinition> types;
+    NpcPlayer npc{0, f.yields, types};
+    GameCore::Barbarian::Manager barbarians;
+    barbarians.player = &npc;
+    f.grants.barbarians = &barbarians;
+    auto& tribe = barbarians.tribes.emplace_back();
+    tribe.camp = origin;
+    tribe.SetAlive(false);
+    auto disconnect = BindCampLocation(f.game, &barbarians);
+    AI::Tactical tactical;
+    auto& slot = f.config.slots[0];
+    slot.status = 1;
+    const auto configure = [&](int leader, Hash level) {
+        if (tactical.IsInitialized()) tactical.Uninitialize();
+        slot.level = level;
+        slot.leader = GameCore::Definitions::GetLeaderDefinitions().At(leader)->GetTypeHash();
+        check(tactical.Initialize(&player), "wander priorities");
+    };
+    const auto run = [&](int timer = 1, int moves = 512) {
+        a.operations.Clear();
+        unit.operations.timer = timer;
+        roster.manager.SetProcessedTurn(id, false);
+        a.operations.unit.remaining_q8 = moves;
+        f.roster.UpdateAttributes(*a.operations.unit.formation, f);
+        a.operations.unit.activity = ops::awake;
+        control.DoTurnActivate(true, f.gameplay);
+        control.DoTurn(true, f.gameplay);
+        check(unit.GetAiController() == UINT32_MAX && tactical.remainingUnits() == GameCore::IdList{id} &&
+              tactical.usedUnits().empty(), "wander releases control without erasing the recruited ID");
+    };
+    const auto queued = [&](PlotCoord target, int flags) {
+        return unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.operations.queue.size() == 1 &&
+               unit.operations.queue.front().flags == flags && unit.operations.queue.front().parameters &&
+               unit.operations.queue.front().parameters->target == target;
+    };
+    configure(1, Initialization::barbarian);
+    auto* agent = control.findUnit(id);
+    agent->SetAIType(3);
+    run();
+    check(!unit.HasProcessedTurn() && a.operations.unit.CanMove(), "no camp assignment");
+    agent->SetBarbarianTribeIndex(0);
+    run();
+    check(!unit.HasProcessedTurn() && unit.operations.queue.empty(), "dead tribe leaves moves intact");
+    tribe.SetAlive(true);
+    auto& units = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    check(!units.size(), "temporary wander role definition");
+    auto warrior = std::make_unique<GameCore::Definition::Unit>();
+    warrior->SetUnitType("UNIT_WARRIOR");
+    warrior->SetCollectionIndex(0);
+    units.push_back(std::move(warrior));
+    agent->SetAIType(2);
+    run();
+    check(!unit.HasProcessedTurn() && a.operations.unit.CanMove(), "role two cannot wander around a camp");
+    agent->SetAIType(3);
+    run(1, 0);
+    check(!unit.HasProcessedTurn() && !f.gameplay.calls, "exhausted unit skips wander");
+
+    offer(origin);
+    offer(f.neighbor(2)->location);
+    offer(f.neighbor(3)->location, 2);
+    offer(hostile);
+    f.yields.plots.at(f.map.GetPlotIndex(hostile)).city_id = 42;
+    offer({12, 6});
+    f.other(3).city_id = f.yields.plots.at(f.map.GetPlotIndex({12, 6})).city_id = 42;
+    run();
+    check(queued(origin, 0x1000) && !f.gameplay.calls,
+          "friendly and enemy occupants, wrong city, second turn and radius six leave only the camp fallback");
+    f.other(0).city_id = f.other(1).city_id = 42;
+    cells.at(f.neighbor(1)->index) = 1;
+    view.SetGroupRevealed(Visibility::combined, f.neighbor(1)->index, true);
+    offer(first);
+    offer(second);
+    run();
+    check(queued(second, 0) && f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u,
+          "camp roll selects index one despite weights four and one");
+    disconnect();
+    GameCore::FreeCities::Manager free{&npc};
+    free.cities.emplace_back().location = origin;
+    disconnect = BindCampLocation(f.game, &free);
+    configure(2, Initialization::free_cities);
+    f.other(1).city_id = 43;
+    run();
+    check(queued(first, 0) && f.gameplay.calls == 2 && f.gameplay.seed == 1476151025u,
+          "Free Cities resolves the indexed center and consumes a singleton draw");
+    disconnect();
+
+    configure(0, Religion::minor_level);
+    agent->SetAIType(2);
+    unit.SetAiPlanner(nullptr);
+    auto& cities = f.cities.players.at(0).cities;
+    auto city = cities.extract(42);
+    run();
+    check(!unit.HasProcessedTurn() && a.operations.unit.CanMove() && unit.operations.queue.empty() &&
+          f.gameplay.calls == 2, "city-state without a city skips the entire priority");
+    cities.insert(std::move(city));
+    // Wander retains the ID and exhausts movement. Heal would erase it and
+    // leave the busy unit's movement intact even though both queue Fortify.
+    const auto fallback = [&] {
+        run();
+        check(unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.operations.queue.size() == 1 &&
+              unit.operations.queue.front().runtime_id == orders.registry.GetHandlerIDFromHash(Fortify::fortify_hash) &&
+              f.gameplay.calls == 2, "rejected healing falls through to city fortification without a draw");
+    };
+    fallback();
+    unit.health.damage = 1;
+    a.operations.unit.embarked = true;
+    fallback();
+    a.operations.unit.embarked = false;
+    cells.at(f.p->index) = 1;
+    fallback();
+    cells.at(f.p->index) = 0;
+    unit.health.damage = 0;
+    f.grants.plot = [&view](const Unit&, const auto& plot) {
+        return Initialization::PlacementPlot{.revealed = view.IsRevealed(plot.index)};
+    };
+    run();
+    check(queued(second, 0x1000) && f.gameplay.calls == 2, "radius three finds the revealed alternate");
+    unit.SetAiPlanner(&planner);
+    planner.Reinitialize(targets, 1);
+    offer(first);
+    offer(second);
+    auto blocker = f.add(0, 0);
+    view.SetGroupVisibilityCount(Visibility::combined, f.neighbor(1)->index, 1);
+    run(0);
+    check(unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.GetLocation() == second &&
+          group.location == second && !f.grants.occupants.GetUnitCount(origin, 0) &&
+          f.grants.occupants.GetUnitCount(second, 0) == 1 && blocker.unit.GetLocation() == first &&
+          f.gameplay.calls == 3 && f.gameplay.seed == 1668141782u,
+          "city wander rechecks live occupancy and moves across the city boundary");
+    planner.Reinitialize(targets, 1);
+    offer(origin);
+    cells.at(f.neighbor(1)->index) = 0;
+    f.contexts.at(id).move_disabled = true;
+    run(0);
+    check(unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.GetLocation() == second &&
+          unit.operations.queue.empty() && f.gameplay.calls == 4 && f.gameplay.seed == 864299351u,
+          "permission rejection consumes the selected order and its draw");
+    units.clear();
+    unit.SetAiPlanner(nullptr);
+    tactical.Uninitialize();
+}
+
+// Stock entries from Base tactics.xml and XP2 expansion1_leaders.xml.
+// Collection indexes intentionally differ from AllowedMoves.Value.
 void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& global) {
     namespace AI = GameCore::AI;
     using namespace GameCore::Definition;
@@ -2788,6 +2951,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     check(!tactical.IsInitialized() && !player.tactical_ai && player.GetSignals().turn_deactivate.Empty() &&
           control.controllers.size() == controllers && control.listeners.size() == activations &&
           control.update.size() == updates && control.finish.size() == finishes && poll(1), "shutdown disconnects every tactical receiver");
+    std::make_unique<TacticalScenario>(2)->tacticalWander();
     global.Uninitialize();
     moves.clear();
     leaders.clear();

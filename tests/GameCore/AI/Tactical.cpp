@@ -11,8 +11,6 @@
 // XP2 test 0x21977f0 Tactical::PlotGoodyHutMoves
 // XP2 test 0x2197c00 Tactical::PlotMakeFormationMoves
 // XP2 test 0x21987b0 Tactical::PlotWanderMoves
-// XP2 test 0x2198bd0 Tactical::PlotWanderNearCampMoves
-// XP2 test 0x21991a0 Tactical::PlotWanderNearCityMoves
 // XP2 test 0x21998f0 Tactical::PlotAttackDistrictMoves
 // XP2 test 0x2199cf0 Tactical::PlotAirAssaultMoves
 // XP2 test 0x219a1e0 Tactical::PlotAirDeployMoves

@@ -1,5 +1,6 @@
 #include "Simulation/Hotseat.hpp"
 #include "Simulation/BarbarianUnitEnd.hpp"
+#include "Simulation/CampLocation.hpp"
 #include "Simulation/Hotseat/Units.hpp"
 #include "Simulation/Hotseat/Scouts.hpp"
 
@@ -739,6 +740,7 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
     auto& barbarian = barbarian_owner.emplace(*this, 63);
     npc_game.occupants = &grants.occupants;
     npc_game.subscribe = [this](NpcGame::Signal signal, NpcGame::Receiver receiver) -> NpcGame::Handle {
+        if (signal == NpcGame::Signal::location) return BindCampLocation(game, receiver);
         if (signal == NpcGame::Signal::city_spotted) {
             auto* manager = std::get<GameCore::Barbarian::Manager*>(receiver);
             return game.GetSignals().plot_revealed.Subscribe([manager](const auto* unit, const auto* plot) {
