@@ -10,7 +10,8 @@ WeightedElement methods belong to their enclosing templates.
 The initial 18 families cover 7,346 RVAs in 749 concrete outer types. There were 575
 existing implementations and 6,771 pending addresses. The eight external library
 families are outside this set. The forwarding Signal constructor adds 189 addresses,
-bringing the total to 7,535 across 19 families.
+bringing the total to 7,535 across 19 families. Optional, ParentPtr, StaticRegistry and
+AutoRegister add 197 addresses, for 7,732 across 23 families.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -20,9 +21,9 @@ bringing the total to 7,535 across 19 families.
   signature, instruction, owner and address under that operation. Re-run with
   `--write` only after reviewing changes. `inline_assembly.py` checks these digests even
   when refreshing pending blocks.
-* `target/templates/assembly.txt` gives a parameterized example for each of the 203
+* `target/templates/assembly.txt` gives a parameterized example for each of the 236
   named operations. `instances.tsv` resolves each RVA to its exact variant.
-  `variants.tsv` and `variants.txt` retain all 392 strict variants and their overloads.
+  `variants.tsv` and `variants.txt` retain all 491 strict variants and their overloads.
   Use `python3 -B tools/xp2.py 0x...` for original instruction addresses.
   Local labels replace PCs. $Self, $T0, $N and $Args denote the class, argument zero,
   inline capacity and dispatch pack. Indirect calls, cleanup, offsets, immediates,
@@ -41,6 +42,10 @@ in the variant index. No class needed an explicit specialization in this set.
 | DefinitionReferenceCollection | 763 | 9 | Append retains duplicates and null. Contains compares pointer identity. Move transfers storage without deleting rows. |
 | Signal | 189 | 1 | Each forwarding constructor copies a const callback into a temporary, constructs the typed ProtoSignal base, destroys the temporary and sets the derived vptr. The exception edge also destroys the temporary. C++ supplies this cleanup. |
 | ProtoSignal | 2255 | 13 | All 52 Dispatch variants pin the current link, call CollectorInvocation for a live callable, branch on its result, pin the successor before releasing the current link and return the collector result. The two Result sites at 0x21a3700 and 0x2021560 cover empty and populated rings with copied aggregate returns. The latter also destroys the collector on unwind. Arguments use different registers, stack slots and copy constructors. Collector policies supply the continuation condition and result. A live handle requires its signal to outlive it. |
+| Optional | 69 | 16 | Nine payload types. The validity flag and payload have independent lifetimes. Get returns storage without checking the flag. Scalar default and null construction write only the flag. Initialize scalar storage before reading or copying it. |
+| ParentPtr | 49 | 14 | Five borrowed parent types. Null initialization, shallow copy, assignment with self check, pointer identity and const or mutable access. Destruction performs no release. |
+| StaticRegistry | 40 | 2 | One guarded static vector owns unique pointers. After substituting the registered type, its constructor and the slow-path pointer argument, the 39 Register listings agree. The strict index retains the exact member signatures. Host allocation and exception handling use standard C++ facilities. |
+| GameCore::AutoRegister | 39 | 1 | Every constructor tail-calls the matching Register specialization. History still uses its explicit ordered dispatcher bindings. The typed registry tests supply concrete dispatchers. |
 | IndexList | 358 | 13 | Bounds checks use unsigned indices and return a real fallback reference. The enum reset at 0x2b43da0 passes the prior fallback. Numeric, Q8 and object DoReset replace it before consulting the catalog. Owned pointers require destruction and fresh empty slots. The template takes the catalog and getter as arguments. |
 | WeightedVector | 297 | 24 | Weight location changes with value size. Signed greater-than orders descending, stable for equal weights. Value construction and unwind vary for strings, plots, pointers and Q8. Selection narrows the bound to 16 bits and subtracts full weights. Read and Write delegate vector storage and process row value before weight. |
 | Queue | 83 | 28 | Range and element overloads stay separate. Move shifts in opposite directions depending on indices. RemoveAt at 0x2860110 skips shifting past the end but pops a nonempty tail. Remove by address, first value and all excluded values have different semantics. Node formatting is external. |
@@ -61,3 +66,30 @@ Roll providers, database rows, map access, binary streams, formatting and concre
 collector policies remain caller dependencies. The focused checks exercise shared
 behavior with selected types. They do not execute all native instantiations or compare
 host code generation byte for byte.
+
+
+## Lifetime comparisons for the four added families
+
+DWARF places the definitions in Optional.h line 15, GameCore_ParentPtr.h line 11
+and StaticRegistry.h lines 16 and 36. The 197 original listings were compared against the pinned
+cache before promotion. GNU objdump on small Clang probes built with
+`-O2 -fPIC -fno-inline` gave the following comparisons.
+
+* The caller at 0x2c12090 constructs a temporary parent pointer, assigns it, destroys
+  it and then resets the component. An in-class defaulted destructor omitted the
+  third call. A user-defined empty destructor preserved it and emitted the same
+  single return as 0x243c670. The simulator archaeology component tracks the parent
+  by unit ID and needs no release.
+* The caller at 0x1fe2780 returns through the destination address and calls the
+  Optional copy constructor on the field at offset 0x30. The probe reproduced this
+  sequence. Move construction for a nontrivial 72-byte payload followed 0x2d38bf0,
+  default construction, assignment, source clear and destination destruction on
+  unwind. The string clear at 0x221f9a0 destroys its temporary on failure. The
+  tests inject both failures and count remaining live objects.
+* AutoRegister emitted a tail jump as at 0x29eb740. GetTypes registers vector
+  destruction at exit at 0x29dbaa0. History walks entries in insertion order at
+  0x29da220 and 0x29da470. Registration does not remove entries on destruction
+  of the AutoRegister object. Tests cover duplicates and registry-owned lifetimes.
+
+These comparisons use representative caller shapes and test payloads. They do
+not establish binary compatibility or execute native dispatcher constructors.

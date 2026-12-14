@@ -1,41 +1,27 @@
 #include "GameCore/AutoRegister.hpp"
 
-// XP2 test 0x29eb970 AutoRegister::AutoRegister
-// XP2 test 0x29ebab0 AutoRegister::AutoRegister
-// XP2 test 0x29ebba0 AutoRegister::AutoRegister
-// XP2 test 0x29ebbd0 AutoRegister::AutoRegister
-// XP2 test 0x29ebcf0 AutoRegister::AutoRegister
-// XP2 test 0x29ebe30 AutoRegister::AutoRegister
-// XP2 test 0x29ebf20 AutoRegister::AutoRegister
-// XP2 test 0x29ec010 AutoRegister::AutoRegister
-// XP2 test 0x29ec100 AutoRegister::AutoRegister
-// XP2 test 0x29ec1f0 AutoRegister::AutoRegister
-// XP2 test 0x29ec2e0 AutoRegister::AutoRegister
-// XP2 test 0x29ec2f0 AutoRegister::AutoRegister
-// XP2 test 0x29ec3e0 AutoRegister::AutoRegister
-// XP2 test 0x29ec4d0 AutoRegister::AutoRegister
-// XP2 test 0x29ec4e0 AutoRegister::AutoRegister
-// XP2 test 0x29ec5d0 AutoRegister::AutoRegister
-// XP2 test 0x29ec6c0 AutoRegister::AutoRegister
-// XP2 test 0x29ec7c0 AutoRegister::AutoRegister
-// XP2 test 0x29ec6d0 AutoRegister::AutoRegister
-// XP2 test 0x29eb740 AutoRegister::AutoRegister
-// XP2 test 0x29eb830 AutoRegister::AutoRegister
-// XP2 test 0x29ec8b0 AutoRegister::AutoRegister
-// XP2 test 0x29ec8e0 AutoRegister::AutoRegister
-// XP2 test 0x29ec9d0 AutoRegister::AutoRegister
-// XP2 test 0x29ecac0 AutoRegister::AutoRegister
-// XP2 test 0x29ecaf0 AutoRegister::AutoRegister
-// XP2 test 0x29ecbe0 AutoRegister::AutoRegister
-// XP2 test 0x29eb880 AutoRegister::AutoRegister
-// XP2 test 0x29ecc40 AutoRegister::AutoRegister
-// XP2 test 0x29ecd30 AutoRegister::AutoRegister
-// XP2 test 0x29ecd40 AutoRegister::AutoRegister
-// XP2 test 0x29ece30 AutoRegister::AutoRegister
-// XP2 test 0x29ecf30 AutoRegister::AutoRegister
-// XP2 test 0x29ed020 AutoRegister::AutoRegister
-// XP2 test 0x29ed070 AutoRegister::AutoRegister
-// XP2 test 0x29ecf20 AutoRegister::AutoRegister
-// XP2 test 0x29ed1b0 AutoRegister::AutoRegister
-// XP2 test 0x29ed2f0 AutoRegister::AutoRegister
-// XP2 test 0x29ed3e0 AutoRegister::AutoRegister
+#include <stdexcept>
+
+namespace {
+struct Dispatcher {
+    virtual ~Dispatcher() = default;
+    virtual int kind() const = 0;
+};
+struct Created : Dispatcher { int kind() const override { return 1; } };
+struct Expired : Dispatcher { int kind() const override { return 2; } };
+
+void registrations() {
+    using Registry = GameCore::StaticRegistry<Dispatcher>;
+    {
+        GameCore::AutoRegister<Dispatcher, Created> first;
+        GameCore::AutoRegister<Dispatcher, Expired> second;
+        GameCore::AutoRegister<Dispatcher, Created> repeated;
+    }
+    auto& types = Registry::GetTypes();
+    if (types.size() != 3 || types[0]->kind() != 1 || types[1]->kind() != 2 ||
+        types[2]->kind() != 1 || types[0] == types[2])
+        throw std::runtime_error("registration order and distinct instances");
+}
+} // namespace
+
+int main() { registrations(); }

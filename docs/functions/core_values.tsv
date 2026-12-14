@@ -1,0 +1,198 @@
+rva	implementation	test	status	limits
+0x29eb740	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29eb830	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29eb880	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29eb970	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ebab0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ebba0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ebbd0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ebcf0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ebe30	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ebf20	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec010	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec100	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec1f0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec2e0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec2f0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec3e0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec4d0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec4e0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec5d0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec6c0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec6d0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec7c0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec8b0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec8e0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ec9d0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ecac0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ecaf0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ecbe0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ecc40	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ecd30	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ecd40	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ece30	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ecf20	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ecf30	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ed020	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ed070	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ed1b0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ed2f0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x29ed3e0	GameCore::AutoRegister::AutoRegister	tests/GameCore/AutoRegister.cpp registrations	implemented	Caller supplies the dispatcher type.
+0x2d37350	GameCore::Optional::Assign	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d51530	GameCore::Optional::Assign	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x231abf0	GameCore::Optional::operator bool	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x29d3f90	GameCore::Optional::operator bool	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2a3e360	GameCore::Optional::operator bool	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x21297f0	GameCore::Optional::Clear	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x221f9a0	GameCore::Optional::Clear	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d38870	GameCore::Optional::Clear	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d388e0	GameCore::Optional::Clear	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d38c70	GameCore::Optional::Clear	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x1fe27c0	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x21c1440	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x242d360	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2cc3240	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2cc3270	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d37e40	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d37e80	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x1fe7280	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x1fe73b0	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2a25d00	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2a25d10	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2a25de0	GameCore::Optional::Get	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x1fe27a0	GameCore::Optional::IsValid	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x1fe7270	GameCore::Optional::IsValid	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x1fe7380	GameCore::Optional::IsValid	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x21c1430	GameCore::Optional::IsValid	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x242d350	GameCore::Optional::IsValid	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2a25cf0	GameCore::Optional::IsValid	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2a25dd0	GameCore::Optional::IsValid	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2cc3230	GameCore::Optional::IsValid	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2cc3260	GameCore::Optional::IsValid	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2128a60	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2278010	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2278920	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2278e90	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x227d0e0	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x1fe6cb0	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2129470	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x21c14c0	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x243d0a0	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2a29e90	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2a2ad60	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x21297b0	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d387f0	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d38bf0	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2222680	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2224a30	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2239860	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d37e60	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d37ea0	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2222690	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2224a40	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2239870	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d373c0	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d37460	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d37e50	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d37e90	GameCore::Optional::Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x26f91c0	GameCore::Optional::operator!	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x22789b0	GameCore::Optional::operator=	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x22793a0	GameCore::Optional::operator=	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x227d140	GameCore::Optional::operator=	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x271b7a0	GameCore::Optional::operator=	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2129870	GameCore::Optional::operator=	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2d388c0	GameCore::Optional::operator=	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x1fe73e0	GameCore::Optional::operator=	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x221f980	GameCore::Optional::operator=	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2cc3250	GameCore::Optional::operator=	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2278020	GameCore::Optional::~Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2a26690	GameCore::Optional::~Optional	tests/GameCore/Optional.cpp optional_values	implemented	Scalar storage is unspecified until initialized. Payload operations use T.
+0x2118d00	GameCore::ParentPtr::IsNULL	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2868fc0	GameCore::ParentPtr::IsNULL	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2c443d0	GameCore::ParentPtr::IsNULL	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2058f80	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x263cd50	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2868ff0	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2921b10	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2c126d0	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x20e2390	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x243c660	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x29509c0	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2035ba0	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x263cd80	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x285f040	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x291cbc0	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2c126e0	GameCore::ParentPtr::ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x20361d0	GameCore::ParentPtr::edit	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x285f630	GameCore::ParentPtr::edit	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2c12750	GameCore::ParentPtr::edit	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2037940	GameCore::ParentPtr::get	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x265b650	GameCore::ParentPtr::get	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x285f0e0	GameCore::ParentPtr::get	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x20377d0	GameCore::ParentPtr::operator!=	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2882d00	GameCore::ParentPtr::operator!=	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2c12730	GameCore::ParentPtr::operator!=	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2037b00	GameCore::ParentPtr::operator*	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2860a90	GameCore::ParentPtr::operator*	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x271a430	GameCore::ParentPtr::operator*	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x27cf380	GameCore::ParentPtr::operator*	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x20377e0	GameCore::ParentPtr::operator->	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x263cdc0	GameCore::ParentPtr::operator->	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x285f5c0	GameCore::ParentPtr::operator->	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x291cbf0	GameCore::ParentPtr::operator->	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2c12740	GameCore::ParentPtr::operator->	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x20357b0	GameCore::ParentPtr::operator->	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x263cf70	GameCore::ParentPtr::operator->	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x285fa50	GameCore::ParentPtr::operator->	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2c12760	GameCore::ParentPtr::operator->	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2c12770	GameCore::ParentPtr::operator==	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2035bb0	GameCore::ParentPtr::operator=	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x263cd90	GameCore::ParentPtr::operator=	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x285f0f0	GameCore::ParentPtr::operator=	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x28e1610	GameCore::ParentPtr::operator=	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x291cbd0	GameCore::ParentPtr::operator=	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x2035bc0	GameCore::ParentPtr::~ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x20e2450	GameCore::ParentPtr::~ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x243c670	GameCore::ParentPtr::~ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x263cd70	GameCore::ParentPtr::~ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x291cbe0	GameCore::ParentPtr::~ParentPtr	tests/GameCore/ParentPtr.cpp parent_pointers	implemented	Borrowed pointer. The parent must outlive access.
+0x29dbaa0	GameCore::StaticRegistry::GetTypes	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29ee3c0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29ee8a0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29eeb10	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29eee70	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29ef3c0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29ef630	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29ef7b0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29efc30	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f0180	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f03f0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f0750	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f09c0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f0c30	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f0ff0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f1140	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f14b0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f1720	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f1870	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f1ae0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f1d50	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f1ea0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f2110	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f2380	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f24e0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f2750	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f2a20	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f2b90	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f2ef0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f3160	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f34c0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f3720	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f3990	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f3c10	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f3d60	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f3fd0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f4240	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f4780	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f4cd0	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.
+0x29f4f40	GameCore::StaticRegistry::Register	tests/GameCore/StaticRegistry.cpp registrations	implemented	Standard vector and unique_ptr. Caller supplies the dispatcher type.

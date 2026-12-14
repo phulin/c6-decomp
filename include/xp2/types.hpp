@@ -2161,7 +2161,7 @@ struct IdList {};
 struct IntRange {};
 struct LocalizationString {};
 struct PlotCoord {};
-template<class> class AutoRegister;
+template<class, class> class AutoRegister;
 template<class> class CachedValue;
 template<class> class InitializeOnUse;
 template<class> class Optional;

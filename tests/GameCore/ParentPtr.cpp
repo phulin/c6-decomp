@@ -1,51 +1,45 @@
 #include "GameCore/ParentPtr.hpp"
 
-// XP2 test 0x263cd50 ParentPtr::ParentPtr
-// XP2 test 0x263cd70 ParentPtr::~ParentPtr
-// XP2 test 0x263cd80 ParentPtr::ParentPtr
-// XP2 test 0x263cd90 ParentPtr::operator=
-// XP2 test 0x263cdc0 ParentPtr::operator->
-// XP2 test 0x263cf70 ParentPtr::operator->
-// XP2 test 0x20e2390 ParentPtr::ParentPtr
-// XP2 test 0x20e2450 ParentPtr::~ParentPtr
-// XP2 test 0x271a430 ParentPtr::operator*
-// XP2 test 0x285f040 ParentPtr::ParentPtr
-// XP2 test 0x285f0e0 ParentPtr::get
-// XP2 test 0x285f0f0 ParentPtr::operator=
-// XP2 test 0x285f5c0 ParentPtr::operator->
-// XP2 test 0x285f630 ParentPtr::edit
-// XP2 test 0x285fa50 ParentPtr::operator->
-// XP2 test 0x2860a90 ParentPtr::operator*
-// XP2 test 0x2868fc0 ParentPtr::IsNULL
-// XP2 test 0x2868ff0 ParentPtr::ParentPtr
-// XP2 test 0x2882d00 ParentPtr::operator!=
-// XP2 test 0x291cbc0 ParentPtr::ParentPtr
-// XP2 test 0x291cbd0 ParentPtr::operator=
-// XP2 test 0x291cbe0 ParentPtr::~ParentPtr
-// XP2 test 0x291cbf0 ParentPtr::operator->
-// XP2 test 0x2921b10 ParentPtr::ParentPtr
-// XP2 test 0x20357b0 ParentPtr::operator->
-// XP2 test 0x2035ba0 ParentPtr::ParentPtr
-// XP2 test 0x2035bb0 ParentPtr::operator=
-// XP2 test 0x2035bc0 ParentPtr::~ParentPtr
-// XP2 test 0x20361d0 ParentPtr::edit
-// XP2 test 0x20377d0 ParentPtr::operator!=
-// XP2 test 0x20377e0 ParentPtr::operator->
-// XP2 test 0x2037940 ParentPtr::get
-// XP2 test 0x2037b00 ParentPtr::operator*
-// XP2 test 0x2058f80 ParentPtr::ParentPtr
-// XP2 test 0x2118d00 ParentPtr::IsNULL
-// XP2 test 0x27cf380 ParentPtr::operator*
-// XP2 test 0x29509c0 ParentPtr::ParentPtr
-// XP2 test 0x243c660 ParentPtr::ParentPtr
-// XP2 test 0x243c670 ParentPtr::~ParentPtr
-// XP2 test 0x265b650 ParentPtr::get
-// XP2 test 0x28e1610 ParentPtr::operator=
-// XP2 test 0x2c126d0 ParentPtr::ParentPtr
-// XP2 test 0x2c126e0 ParentPtr::ParentPtr
-// XP2 test 0x2c12730 ParentPtr::operator!=
-// XP2 test 0x2c12740 ParentPtr::operator->
-// XP2 test 0x2c12750 ParentPtr::edit
-// XP2 test 0x2c12760 ParentPtr::operator->
-// XP2 test 0x2c12770 ParentPtr::operator==
-// XP2 test 0x2c443d0 ParentPtr::IsNULL
+#include <stdexcept>
+#include <type_traits>
+
+namespace {
+void check(bool ok, const char* why) {
+    if (!ok) throw std::runtime_error(why);
+}
+
+void parent_pointers() {
+    struct Parent {
+        int value;
+        int& destroyed;
+        ~Parent() { ++destroyed; }
+    };
+    using Ptr = GameCore::ParentPtr<Parent>;
+    static_assert(sizeof(Ptr) == sizeof(Parent*));
+    int destroyed = 0;
+    {
+        Parent parent{4, destroyed}, other{4, destroyed};
+        {
+            Ptr ptr;
+            check(ptr.IsNULL() && !ptr.get() && !ptr.edit(), "empty parent");
+            check(&(ptr = Ptr(&parent)) == &ptr && !ptr.IsNULL(), "bind temporary");
+            const Ptr view(ptr);
+            static_assert(std::is_same_v<decltype(*view), const Parent&>);
+            static_assert(std::is_same_v<decltype(view.operator->()), const Parent*>);
+            ptr->value = 12;
+            check(view.get() == &parent && view->value == 12 && ptr == view, "borrow same object");
+            (*ptr).value++;
+            check((*view).value == 13 && ptr.edit() == &parent, "mutable dereference");
+            auto& alias = ptr;
+            ptr = alias;
+            check(ptr == view && ptr != Ptr(&other), "compare address only");
+            ptr = Ptr();
+            check(ptr.IsNULL() && view.get() == &parent, "independent bindings");
+        }
+        check(destroyed == 0, "releasing pointers preserves parents");
+    }
+    check(destroyed == 2, "owner lifetime");
+}
+} // namespace
+
+int main() { parent_pointers(); }

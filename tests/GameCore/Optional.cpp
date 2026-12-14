@@ -1,71 +1,87 @@
 #include "GameCore/Optional.hpp"
+#include "c6/fixed_point.hpp"
 
-// XP2 test 0x1fe7380 Optional::IsValid
-// XP2 test 0x1fe73b0 Optional::Get
-// XP2 test 0x1fe73e0 Optional::operator=
-// XP2 test 0x2128a60 Optional::Optional
-// XP2 test 0x2129470 Optional::Optional
-// XP2 test 0x21297b0 Optional::Optional
-// XP2 test 0x21297f0 Optional::Clear
-// XP2 test 0x2129870 Optional::operator=
-// XP2 test 0x271b7a0 Optional::operator=
-// XP2 test 0x2d51530 Optional::Assign
-// XP2 test 0x2a25cf0 Optional::IsValid
-// XP2 test 0x2a25d00 Optional::Get
-// XP2 test 0x2a29e90 Optional::Optional
-// XP2 test 0x2d373c0 Optional::Optional
-// XP2 test 0x2d37e40 Optional::Get
-// XP2 test 0x2d387f0 Optional::Optional
-// XP2 test 0x2d38870 Optional::Clear
-// XP2 test 0x2a25dd0 Optional::IsValid
-// XP2 test 0x2a25de0 Optional::Get
-// XP2 test 0x2a26690 Optional::~Optional
-// XP2 test 0x2a2ad60 Optional::Optional
-// XP2 test 0x2d37460 Optional::Optional
-// XP2 test 0x2d37e80 Optional::Get
-// XP2 test 0x2d38bf0 Optional::Optional
-// XP2 test 0x2d38c70 Optional::Clear
-// XP2 test 0x1fe7270 Optional::IsValid
-// XP2 test 0x1fe7280 Optional::Get
-// XP2 test 0x221f980 Optional::operator=
-// XP2 test 0x221f9a0 Optional::Clear
-// XP2 test 0x2278010 Optional::Optional
-// XP2 test 0x2278020 Optional::~Optional
-// XP2 test 0x231abf0 Optional::operator bool
-// XP2 test 0x21c1430 Optional::IsValid
-// XP2 test 0x21c1440 Optional::Get
-// XP2 test 0x21c14c0 Optional::Optional
-// XP2 test 0x2224a30 Optional::Optional
-// XP2 test 0x2224a40 Optional::Optional
-// XP2 test 0x2278e90 Optional::Optional
-// XP2 test 0x22793a0 Optional::operator=
-// XP2 test 0x26f91c0 Optional::operator!
-// XP2 test 0x2a3e360 Optional::operator bool
-// XP2 test 0x2239860 Optional::Optional
-// XP2 test 0x2239870 Optional::Optional
-// XP2 test 0x227d0e0 Optional::Optional
-// XP2 test 0x227d140 Optional::operator=
-// XP2 test 0x242d350 Optional::IsValid
-// XP2 test 0x242d360 Optional::Get
-// XP2 test 0x243d0a0 Optional::Optional
-// XP2 test 0x1fe27a0 Optional::IsValid
-// XP2 test 0x1fe27c0 Optional::Get
-// XP2 test 0x1fe6cb0 Optional::Optional
-// XP2 test 0x2222680 Optional::Optional
-// XP2 test 0x2222690 Optional::Optional
-// XP2 test 0x2278920 Optional::Optional
-// XP2 test 0x22789b0 Optional::operator=
-// XP2 test 0x29d3f90 Optional::operator bool
-// XP2 test 0x2a25d10 Optional::Get
-// XP2 test 0x2cc3250 Optional::operator=
-// XP2 test 0x2d37350 Optional::Assign
-// XP2 test 0x2d388c0 Optional::operator=
-// XP2 test 0x2d388e0 Optional::Clear
-// XP2 test 0x2cc3230 Optional::IsValid
-// XP2 test 0x2cc3240 Optional::Get
-// XP2 test 0x2d37e50 Optional::Optional
-// XP2 test 0x2d37e60 Optional::Optional
-// XP2 test 0x2cc3260 Optional::IsValid
-// XP2 test 0x2cc3270 Optional::Get
-// XP2 test 0x2d37e90 Optional::Optional
-// XP2 test 0x2d37ea0 Optional::Optional
+#include <stdexcept>
+#include <string>
+
+namespace {
+using GameCore::Optional;
+
+void check(bool ok, const char* why) {
+    if (!ok) throw std::runtime_error(why);
+}
+
+struct Payload {
+    static inline int live = 0;
+    static inline int moves = 0;
+    static inline bool fail = false;
+    int value = -1;
+
+    Payload() { ++live; }
+    Payload(const Payload& rhs) : value(rhs.value) { ++live; }
+    Payload& operator=(Payload&& rhs) {
+        ++moves;
+        if (fail) throw std::runtime_error("move");
+        value = std::exchange(rhs.value, -2);
+        return *this;
+    }
+    ~Payload() { --live; }
+};
+
+void optional_values() {
+    static_assert(sizeof(Optional<bool>) == 2);
+    static_assert(sizeof(Optional<int>) == 8);
+    static_assert(sizeof(Optional<std::pair<int, int*>>) == 24);
+    Optional<int> number;
+    check(!number && !number.IsValid(), "invalid by default");
+    number.Get() = 38;
+    const auto invalid = number;
+    check(!invalid && invalid.Get() == 38, "copy both fields even when invalid");
+    number.Assign(-7);
+    check(number && number.Get() == -7, "assign int");
+    auto copy = number;
+    check(&(copy = invalid) == &copy && !copy && copy.Get() == 38, "copy assignment");
+    check(&(copy = std::move(number)) == &copy && copy && copy.Get() == -7 &&
+          !number && number.Get() == 0, "move then clear");
+    auto& alias = copy;
+    copy = std::move(alias);
+    check(copy.IsValid() && copy.Get() == -7, "self move");
+    Optional<bool> flag(false);
+    check(flag && !flag.Get(), "false is valid");
+    Optional<float> decimal(1.25f);
+    check(decimal.IsValid() && decimal.Get() == 1.25f, "float copy");
+    Optional<std::pair<int, int*>> pair(nullptr);
+    check(!pair.IsValid() && pair.Get() == std::pair<int, int*>{}, "default pair payload");
+
+    using Fixed = c6::FixedPointT<8>;
+    Optional<Fixed> fixed;
+    check(&(fixed = Fixed{-257}) == &fixed && fixed.Get().raw == -257, "assign fixed");
+    auto shifted = std::move(fixed);
+    check(shifted.IsValid() && shifted.Get().raw == -257 && !fixed && fixed.Get().raw == 0,
+          "reset source after fixed move");
+    Optional<std::string> text;
+    text = std::string(80, 'x');
+    text.Clear();
+    check(!text && text.Get().empty(), "release string on clear");
+    {
+        Payload data;
+        data.value = 22;
+        Optional<Payload> source(data);
+        Optional<Payload> moved(std::move(source));
+        check(moved.Get().value == 22 && !source && source.Get().value == -1 &&
+              Payload::moves == 2 && Payload::live == 3, "move assigns then resets live payload");
+        Payload::fail = true;
+        bool threw = false;
+        try { Optional<Payload> failure(std::move(moved)); }
+        catch (const std::runtime_error&) { threw = true; }
+        check(threw && moved.IsValid() && Payload::live == 3, "unwind destination only");
+        threw = false;
+        try { moved.Clear(); }
+        catch (const std::runtime_error&) { threw = true; }
+        check(threw && !moved && Payload::live == 3, "invalidate before reset and clean temporary");
+    }
+    check(Payload::live == 0, "destroy invalid payload");
+}
+} // namespace
+
+int main() { optional_values(); }

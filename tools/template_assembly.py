@@ -14,6 +14,7 @@ DWARF = {
     'GameCore::AI::RegionEvaluator', 'GameCore::Definition::DefinitionCollection',
     'GameCore::Definition::DefinitionCollectionWithTypeIndex',
     'GameCore::Definition::DefinitionReferenceCollection', 'GameCore::Game::DiplomaticRelationship',
+    'GameCore::AutoRegister', 'GameCore::Optional', 'GameCore::ParentPtr', 'GameCore::StaticRegistry',
     'GameCore::IndexList', 'GameCore::Map::(anonymous namespace in Route_Instance.cpp:0)::SparseAttributeTable',
     'GameCore::Message::Signal', 'GameCore::Message::SignalBase::ProtoSignal', 'GameCore::TPlotCoord2',
     'GameCore::Utilities::Queue', 'GameCore::Utilities::WeightedVector', 'GameEffects::FactoryRepository',
@@ -186,6 +187,23 @@ def operation(family, method):
     # Group ABI variants under one named implementation. Retain overloads
     # when the source operation depends on the kind of argument.
     name, _, args = method.partition('(')
+    if family == 'AutoRegister':
+        # GameEffects::AutoRegister has a different registry and constructor.
+        return 'GameCore.AutoRegister.' + name
+    if family == 'StaticRegistry' and name.startswith('Register<'):
+        name = 'Register'
+    if family in ('Optional', 'ParentPtr'):
+        if name == 'operator bool':
+            name = 'Bool'
+        if name in (family, 'operator=') and args != ')':
+            if '$Self' in args:
+                name += 'Move' if '&&' in args else 'Copy'
+            elif 'nullptr' in args:
+                name += 'Null'
+            else:
+                name += 'Value'
+        if name in ('Get', 'operator->', 'operator*') and method.endswith(' const'):
+            name += 'Const'
     if name.startswith('DoReset<'):
         name = 'DoReset'
     if name.startswith('operator int'):

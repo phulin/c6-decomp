@@ -1,42 +1,30 @@
 #include "GameCore/StaticRegistry.hpp"
 
-// XP2 test 0x29dbaa0 StaticRegistry::GetTypes
-// XP2 test 0x29ee3c0 StaticRegistry::Register
-// XP2 test 0x29ee8a0 StaticRegistry::Register
-// XP2 test 0x29eeb10 StaticRegistry::Register
-// XP2 test 0x29eee70 StaticRegistry::Register
-// XP2 test 0x29ef3c0 StaticRegistry::Register
-// XP2 test 0x29ef630 StaticRegistry::Register
-// XP2 test 0x29ef7b0 StaticRegistry::Register
-// XP2 test 0x29efc30 StaticRegistry::Register
-// XP2 test 0x29f0180 StaticRegistry::Register
-// XP2 test 0x29f03f0 StaticRegistry::Register
-// XP2 test 0x29f0750 StaticRegistry::Register
-// XP2 test 0x29f09c0 StaticRegistry::Register
-// XP2 test 0x29f0c30 StaticRegistry::Register
-// XP2 test 0x29f0ff0 StaticRegistry::Register
-// XP2 test 0x29f1140 StaticRegistry::Register
-// XP2 test 0x29f14b0 StaticRegistry::Register
-// XP2 test 0x29f1720 StaticRegistry::Register
-// XP2 test 0x29f1870 StaticRegistry::Register
-// XP2 test 0x29f1ae0 StaticRegistry::Register
-// XP2 test 0x29f1d50 StaticRegistry::Register
-// XP2 test 0x29f1ea0 StaticRegistry::Register
-// XP2 test 0x29f2110 StaticRegistry::Register
-// XP2 test 0x29f2380 StaticRegistry::Register
-// XP2 test 0x29f24e0 StaticRegistry::Register
-// XP2 test 0x29f2750 StaticRegistry::Register
-// XP2 test 0x29f2a20 StaticRegistry::Register
-// XP2 test 0x29f2b90 StaticRegistry::Register
-// XP2 test 0x29f2ef0 StaticRegistry::Register
-// XP2 test 0x29f3160 StaticRegistry::Register
-// XP2 test 0x29f34c0 StaticRegistry::Register
-// XP2 test 0x29f3720 StaticRegistry::Register
-// XP2 test 0x29f3990 StaticRegistry::Register
-// XP2 test 0x29f3c10 StaticRegistry::Register
-// XP2 test 0x29f3d60 StaticRegistry::Register
-// XP2 test 0x29f3fd0 StaticRegistry::Register
-// XP2 test 0x29f4240 StaticRegistry::Register
-// XP2 test 0x29f4780 StaticRegistry::Register
-// XP2 test 0x29f4cd0 StaticRegistry::Register
-// XP2 test 0x29f4f40 StaticRegistry::Register
+#include <stdexcept>
+
+namespace {
+struct Dispatcher {
+    static inline int live = 0;
+    Dispatcher() { ++live; }
+    virtual ~Dispatcher() { --live; }
+};
+struct Entry : Dispatcher {};
+struct Other : Dispatcher {};
+
+void registrations() {
+    using Registry = GameCore::StaticRegistry<Dispatcher>;
+    auto& types = Registry::GetTypes();
+    if (!types.empty()) throw std::runtime_error("initial state");
+    Registry::Register<Entry>();
+    auto* first = types.front().get();
+    types.reserve(4);
+    Registry::Register<Entry>();
+    if (&types != &Registry::GetTypes() || types.size() != 2 || types[0].get() != first ||
+        !GameCore::StaticRegistry<Other>::GetTypes().empty() || Dispatcher::live != 2)
+        throw std::runtime_error("stable registry and separate interfaces");
+    types.clear();
+    if (Dispatcher::live) throw std::runtime_error("registry owns its entries");
+}
+} // namespace
+
+int main() { registrations(); }
