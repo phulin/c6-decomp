@@ -385,6 +385,7 @@ struct Cities;
 struct Favor;
 struct Gold;
 struct GreatWork;
+struct Instance;
 struct Item;
 struct Manager;
 struct Resources;
@@ -3005,7 +3006,7 @@ using ParameterMap = ::Data::TypedVariantVectorMap;
 }
 
 namespace GameCore::Diplomacy::Deal {
-class Instance;
+using Instance = c6::deals::Instance;
 using DealArray = eastl::vector<Instance*, eastl::allocator>;
 using DealRef = std::unique_ptr<Instance>;
 using ItemRef = std::unique_ptr<c6::deals::Item>;

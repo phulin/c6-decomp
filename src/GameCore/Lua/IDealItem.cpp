@@ -1,6 +1,21 @@
 #include "GameCore/Lua/IDealItem.hpp"
 
+#include "GameCore/Lua/IDeal.hpp"
+#include "c6/deals/deals.hpp"
+#include "GameCore/Lua/Utility/functions.hpp"
+
+#include <cmath>
+
 namespace GameCore::Lua {
+
+namespace {
+c6::deals::Parameter dealParameter(lua_State* L, int index) {
+    const double number = lua_tonumber(L, index);
+    if (!lua_isnumber(L, index) || number < INT32_MIN || number > INT32_MAX || number != std::trunc(number))
+        luaL_error(L, "Only integer deal parameters are supported.");
+    return {static_cast<unsigned>(static_cast<int>(number))};
+}
+} // namespace
 
 // Linux XP2 RVA 0x2ca9bd0
 void IDealItem::PushMethods(lua_State* L, int t) {
@@ -179,43 +194,15 @@ int32_t IDealItem::lGetSubTypeNameID(lua_State * L) {
     xp2::unimplemented(0x2caa330);
 }
 
-// XP2 pending 0x2caa420
-int32_t IDealItem::lGetValueType(lua_State * L) {
-    /* XP2 assembly
-    0x2caa420: push   r15
-    0x2caa422: push   r14
-    0x2caa424: push   r12
-    0x2caa426: push   rbx
-    0x2caa427: push   rax
-    0x2caa428: mov    r14,rdi
-    0x2caa42b: mov    esi,0x1
-    0x2caa430: mov    edx,0x1
-    0x2caa435: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa43a: mov    rbx,rax
-    0x2caa43d: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2caa442: mov    r15,rax
-    0x2caa445: mov    rax,QWORD PTR [r15]
-    0x2caa448: mov    r12,QWORD PTR [rax+0xa0]
-    0x2caa44f: mov    rax,QWORD PTR [rbx]
-    0x2caa452: mov    rdi,rbx
-    0x2caa455: call   QWORD PTR [rax+0x58]
-    0x2caa458: mov    rdi,r15
-    0x2caa45b: mov    rsi,r14
-    0x2caa45e: mov    rdx,rax
-    0x2caa461: call   r12
-    0x2caa464: mov    eax,0x1
-    0x2caa469: add    rsp,0x8
-    0x2caa46d: pop    rbx
-    0x2caa46e: pop    r12
-    0x2caa470: pop    r14
-    0x2caa472: pop    r15
-    0x2caa474: ret
-    */
-    xp2::unimplemented(0x2caa420);
+// Linux XP2 RVA 0x2caa420
+int32_t IDealItem::lGetValueType(lua_State* L) {
+    const auto value = GetInstance(L, 1)->GetValueType();
+    lua_pushinteger(L, static_cast<int>(value.bits));
+    return 1;
 }
 
-// XP2 pending 0x2caa480
-int32_t IDealItem::lSetValueType(lua_State * L) {
+// Linux XP2 RVA 0x2caa480
+int32_t IDealItem::lSetValueType(lua_State* L) {
     /* XP2 assembly
     0x2caa480: push   r15
     0x2caa482: push   r14
@@ -273,7 +260,9 @@ int32_t IDealItem::lSetValueType(lua_State * L) {
     0x2caa534: mov    rdi,rbx
     0x2caa537: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2caa480);
+    auto* item = GetInstance(L, 1);
+    item->SetValueType(dealParameter(L, 2));
+    return 1; // XP2 returns the existing stack top.
 }
 
 // XP2 pending 0x2caa540
@@ -412,8 +401,8 @@ int32_t IDealItem::lGetValueTypeNameID(lua_State * L) {
     xp2::unimplemented(0x2caa630);
 }
 
-// XP2 pending 0x2caa720
-int32_t IDealItem::lIsValid(lua_State * L) {
+// Linux XP2 RVA 0x2caa720
+int32_t IDealItem::lIsValid(lua_State* L) {
     /* XP2 assembly
     0x2caa720: push   rbp
     0x2caa721: push   r15
@@ -510,275 +499,90 @@ int32_t IDealItem::lIsValid(lua_State * L) {
     0x2caa853: mov    rdi,rbx
     0x2caa856: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2caa720);
+    auto* item = GetInstance(L, 1);
+    const bool hasDeal = lua_gettop(L) >= 2 && CheckScopedInstanceType(L, 2, IDeal::GetTypeName());
+    auto* deal = hasDeal ? IDeal::GetInstance(L, 2) : nullptr;
+    const int index = hasDeal ? 3 : 2;
+    const bool details = lua_gettop(L) >= index && lua_toboolean(L, index);
+    const int result = item->IsValid(deal);
+    lua_pushboolean(L, result == 1);
+    lua_pushinteger(L, result);
+    if (!details) return 2;
+    if (result != 1) return luaL_error(L, "Deal validation diagnostics are unavailable.");
+    lua_createtable(L, 0, 0);
+    return 3;
 }
 
-// XP2 pending 0x2caa860
-int32_t IDealItem::lHasPossibleValues(lua_State * L) {
-    /* XP2 assembly
-    0x2caa860: push   rbx
-    0x2caa861: mov    rbx,rdi
-    0x2caa864: mov    esi,0x1
-    0x2caa869: mov    edx,0x1
-    0x2caa86e: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa873: mov    rcx,QWORD PTR [rax]
-    0x2caa876: mov    rdi,rax
-    0x2caa879: call   QWORD PTR [rcx+0xe8]
-    0x2caa87f: movzx  esi,al
-    0x2caa882: mov    rdi,rbx
-    0x2caa885: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2caa88a: mov    eax,0x1
-    0x2caa88f: pop    rbx
-    0x2caa890: ret
-    */
-    xp2::unimplemented(0x2caa860);
+// Linux XP2 RVA 0x2caa860
+int32_t IDealItem::lHasPossibleValues(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1)->HasPossibleValues());
+    return 1;
 }
 
-// XP2 pending 0x2caa8a0
-int32_t IDealItem::lHasPossibleAmounts(lua_State * L) {
-    /* XP2 assembly
-    0x2caa8a0: push   rbx
-    0x2caa8a1: mov    rbx,rdi
-    0x2caa8a4: mov    esi,0x1
-    0x2caa8a9: mov    edx,0x1
-    0x2caa8ae: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa8b3: mov    rcx,QWORD PTR [rax]
-    0x2caa8b6: mov    rdi,rax
-    0x2caa8b9: call   QWORD PTR [rcx+0xf8]
-    0x2caa8bf: movzx  esi,al
-    0x2caa8c2: mov    rdi,rbx
-    0x2caa8c5: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2caa8ca: mov    eax,0x1
-    0x2caa8cf: pop    rbx
-    0x2caa8d0: ret
-    */
-    xp2::unimplemented(0x2caa8a0);
+// Linux XP2 RVA 0x2caa8a0
+int32_t IDealItem::lHasPossibleAmounts(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1)->HasPossibleAmounts());
+    return 1;
 }
 
-// XP2 pending 0x2caa8e0
-int32_t IDealItem::lHasPossibleDurations(lua_State * L) {
-    /* XP2 assembly
-    0x2caa8e0: push   rbx
-    0x2caa8e1: mov    rbx,rdi
-    0x2caa8e4: mov    esi,0x1
-    0x2caa8e9: mov    edx,0x1
-    0x2caa8ee: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa8f3: mov    rcx,QWORD PTR [rax]
-    0x2caa8f6: mov    rdi,rax
-    0x2caa8f9: call   QWORD PTR [rcx+0xf0]
-    0x2caa8ff: movzx  esi,al
-    0x2caa902: mov    rdi,rbx
-    0x2caa905: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2caa90a: mov    eax,0x1
-    0x2caa90f: pop    rbx
-    0x2caa910: ret
-    */
-    xp2::unimplemented(0x2caa8e0);
+// Linux XP2 RVA 0x2caa8e0
+int32_t IDealItem::lHasPossibleDurations(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1)->HasPossibleDurations());
+    return 1;
 }
 
-// XP2 pending 0x2caa920
-int32_t IDealItem::lGetFromPlayerID(lua_State * L) {
-    /* XP2 assembly
-    0x2caa920: push   rbx
-    0x2caa921: mov    rbx,rdi
-    0x2caa924: mov    esi,0x1
-    0x2caa929: mov    edx,0x1
-    0x2caa92e: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa933: mov    rdi,rax
-    0x2caa936: call   1ea6a30 <GameCore::Diplomacy::Deal::Item::Instance::GetFromPlayer() const@plt>
-    0x2caa93b: mov    rdi,rbx
-    0x2caa93e: mov    esi,eax
-    0x2caa940: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2caa945: mov    eax,0x1
-    0x2caa94a: pop    rbx
-    0x2caa94b: ret
-    */
-    xp2::unimplemented(0x2caa920);
+// Linux XP2 RVA 0x2caa920
+int32_t IDealItem::lGetFromPlayerID(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1)->GetFromPlayer());
+    return 1;
 }
 
-// XP2 pending 0x2caa950
-int32_t IDealItem::lSetFromPlayerID(lua_State * L) {
-    /* XP2 assembly
-    0x2caa950: push   r14
-    0x2caa952: push   rbx
-    0x2caa953: push   rax
-    0x2caa954: mov    rbx,rdi
-    0x2caa957: mov    esi,0x1
-    0x2caa95c: mov    edx,0x1
-    0x2caa961: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa966: mov    r14,rax
-    0x2caa969: mov    esi,0x2
-    0x2caa96e: mov    rdi,rbx
-    0x2caa971: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2caa976: mov    rdi,r14
-    0x2caa979: mov    esi,eax
-    0x2caa97b: call   1f60df0 <GameCore::Diplomacy::Deal::Item::Instance::SetFromPlayer(GameCore::PlayerTypes)@plt>
-    0x2caa980: xor    eax,eax
-    0x2caa982: add    rsp,0x8
-    0x2caa986: pop    rbx
-    0x2caa987: pop    r14
-    0x2caa989: ret
-    */
-    xp2::unimplemented(0x2caa950);
+// Linux XP2 RVA 0x2caa950
+int32_t IDealItem::lSetFromPlayerID(lua_State* L) {
+    GetInstance(L, 1)->SetFromPlayer(lua_tointeger(L, 2));
+    return 0;
 }
 
-// XP2 pending 0x2caa990
-int32_t IDealItem::lGetToPlayerID(lua_State * L) {
-    /* XP2 assembly
-    0x2caa990: push   rbx
-    0x2caa991: mov    rbx,rdi
-    0x2caa994: mov    esi,0x1
-    0x2caa999: mov    edx,0x1
-    0x2caa99e: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa9a3: mov    rdi,rax
-    0x2caa9a6: call   1eee650 <GameCore::Diplomacy::Deal::Item::Instance::GetToPlayer() const@plt>
-    0x2caa9ab: mov    rdi,rbx
-    0x2caa9ae: mov    esi,eax
-    0x2caa9b0: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2caa9b5: mov    eax,0x1
-    0x2caa9ba: pop    rbx
-    0x2caa9bb: ret
-    */
-    xp2::unimplemented(0x2caa990);
+// Linux XP2 RVA 0x2caa990
+int32_t IDealItem::lGetToPlayerID(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1)->GetToPlayer());
+    return 1;
 }
 
-// XP2 pending 0x2caa9c0
-int32_t IDealItem::lSetToPlayerID(lua_State * L) {
-    /* XP2 assembly
-    0x2caa9c0: push   r14
-    0x2caa9c2: push   rbx
-    0x2caa9c3: push   rax
-    0x2caa9c4: mov    rbx,rdi
-    0x2caa9c7: mov    esi,0x1
-    0x2caa9cc: mov    edx,0x1
-    0x2caa9d1: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa9d6: mov    r14,rax
-    0x2caa9d9: mov    esi,0x2
-    0x2caa9de: mov    rdi,rbx
-    0x2caa9e1: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2caa9e6: mov    rdi,r14
-    0x2caa9e9: mov    esi,eax
-    0x2caa9eb: call   1e81530 <GameCore::Diplomacy::Deal::Item::Instance::SetToPlayer(GameCore::PlayerTypes)@plt>
-    0x2caa9f0: xor    eax,eax
-    0x2caa9f2: add    rsp,0x8
-    0x2caa9f6: pop    rbx
-    0x2caa9f7: pop    r14
-    0x2caa9f9: ret
-    */
-    xp2::unimplemented(0x2caa9c0);
+// Linux XP2 RVA 0x2caa9c0
+int32_t IDealItem::lSetToPlayerID(lua_State* L) {
+    GetInstance(L, 1)->SetToPlayer(lua_tointeger(L, 2));
+    return 0;
 }
 
-// XP2 pending 0x2caaa00
-int32_t IDealItem::lSetPlayerIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2caaa00: push   r14
-    0x2caaa02: push   rbx
-    0x2caaa03: push   rax
-    0x2caaa04: mov    rbx,rdi
-    0x2caaa07: mov    esi,0x1
-    0x2caaa0c: mov    edx,0x1
-    0x2caaa11: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caaa16: mov    r14,rax
-    0x2caaa19: mov    esi,0x2
-    0x2caaa1e: mov    rdi,rbx
-    0x2caaa21: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2caaa26: mov    rdi,r14
-    0x2caaa29: mov    esi,eax
-    0x2caaa2b: call   1f60df0 <GameCore::Diplomacy::Deal::Item::Instance::SetFromPlayer(GameCore::PlayerTypes)@plt>
-    0x2caaa30: mov    esi,0x3
-    0x2caaa35: mov    rdi,rbx
-    0x2caaa38: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2caaa3d: mov    rdi,r14
-    0x2caaa40: mov    esi,eax
-    0x2caaa42: call   1e81530 <GameCore::Diplomacy::Deal::Item::Instance::SetToPlayer(GameCore::PlayerTypes)@plt>
-    0x2caaa47: xor    eax,eax
-    0x2caaa49: add    rsp,0x8
-    0x2caaa4d: pop    rbx
-    0x2caaa4e: pop    r14
-    0x2caaa50: ret
-    */
-    xp2::unimplemented(0x2caaa00);
+// Linux XP2 RVA 0x2caaa00
+int32_t IDealItem::lSetPlayerIDs(lua_State* L) {
+    auto* item = GetInstance(L, 1);
+    item->SetFromPlayer(lua_tointeger(L, 2));
+    item->SetToPlayer(lua_tointeger(L, 3));
+    return 0;
 }
 
-// XP2 pending 0x2caaa60
-int32_t IDealItem::lGetPlayerIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2caaa60: push   r14
-    0x2caaa62: push   rbx
-    0x2caaa63: push   rax
-    0x2caaa64: mov    r14,rdi
-    0x2caaa67: mov    esi,0x1
-    0x2caaa6c: mov    edx,0x1
-    0x2caaa71: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caaa76: mov    rbx,rax
-    0x2caaa79: mov    rdi,rbx
-    0x2caaa7c: call   1ea6a30 <GameCore::Diplomacy::Deal::Item::Instance::GetFromPlayer() const@plt>
-    0x2caaa81: mov    rdi,r14
-    0x2caaa84: mov    esi,eax
-    0x2caaa86: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2caaa8b: mov    rdi,rbx
-    0x2caaa8e: call   1eee650 <GameCore::Diplomacy::Deal::Item::Instance::GetToPlayer() const@plt>
-    0x2caaa93: mov    rdi,r14
-    0x2caaa96: mov    esi,eax
-    0x2caaa98: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2caaa9d: mov    eax,0x2
-    0x2caaaa2: add    rsp,0x8
-    0x2caaaa6: pop    rbx
-    0x2caaaa7: pop    r14
-    0x2caaaa9: ret
-    */
-    xp2::unimplemented(0x2caaa60);
+// Linux XP2 RVA 0x2caaa60
+int32_t IDealItem::lGetPlayerIDs(lua_State* L) {
+    auto* item = GetInstance(L, 1);
+    lua_pushinteger(L, item->GetFromPlayer());
+    lua_pushinteger(L, item->GetToPlayer());
+    return 2;
 }
 
-// XP2 pending 0x2caaab0
-int32_t IDealItem::lGetParameterValue(lua_State * L) {
-    /* XP2 assembly
-    0x2caaab0: push   rbp
-    0x2caaab1: push   r14
-    0x2caaab3: push   rbx
-    0x2caaab4: mov    rbx,rdi
-    0x2caaab7: mov    esi,0x1
-    0x2caaabc: mov    edx,0x1
-    0x2caaac1: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caaac6: xor    ebp,ebp
-    0x2caaac8: test   rax,rax
-    0x2caaacb: je     2caab25
-    0x2caaacd: mov    rcx,QWORD PTR [rax]
-    0x2caaad0: mov    rdi,rax
-    0x2caaad3: call   QWORD PTR [rcx+0x100]
-    0x2caaad9: mov    r14,rax
-    0x2caaadc: mov    rdi,rbx
-    0x2caaadf: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2caaae4: cmp    eax,0x2
-    0x2caaae7: jl     2caab25
-    0x2caaae9: mov    esi,0x2
-    0x2caaaee: mov    rdi,rbx
-    0x2caaaf1: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2caaaf6: mov    rcx,QWORD PTR [r14]
-    0x2caaaf9: mov    rdi,r14
-    0x2caaafc: mov    esi,eax
-    0x2caaafe: call   QWORD PTR [rcx+0x60]
-    0x2caab01: mov    r14,rax
-    0x2caab04: test   r14,r14
-    0x2caab07: je     2caab25
-    0x2caab09: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2caab0e: mov    rcx,QWORD PTR [rax]
-    0x2caab11: mov    rdi,rax
-    0x2caab14: mov    rsi,rbx
-    0x2caab17: mov    rdx,r14
-    0x2caab1a: call   QWORD PTR [rcx+0xa0]
-    0x2caab20: mov    ebp,0x1
-    0x2caab25: mov    eax,ebp
-    0x2caab27: pop    rbx
-    0x2caab28: pop    r14
-    0x2caab2a: pop    rbp
-    0x2caab2b: ret
-    */
-    xp2::unimplemented(0x2caaab0);
+// Linux XP2 RVA 0x2caaab0
+int32_t IDealItem::lGetParameterValue(lua_State* L) {
+    const auto& parameters = GetInstance(L, 1)->GetParameters();
+    if (lua_gettop(L) < 2) return 0;
+    const auto it = parameters.find(Utility::GetNumberOrHash(L, 2));
+    if (it == parameters.end()) return 0;
+    lua_pushinteger(L, static_cast<int>(it->second.bits));
+    return 1;
 }
 
-// XP2 pending 0x2caab30
-int32_t IDealItem::lSetParameterValue(lua_State * L) {
+// Linux XP2 RVA 0x2caab30
+int32_t IDealItem::lSetParameterValue(lua_State* L) {
     /* XP2 assembly
     0x2caab30: push   rbp
     0x2caab31: push   r15
@@ -843,225 +647,121 @@ int32_t IDealItem::lSetParameterValue(lua_State * L) {
     0x2caabf2: pop    rbp
     0x2caabf3: ret
     */
-    xp2::unimplemented(0x2caab30);
+    auto& parameters = GetInstance(L, 1)->EditParameters();
+    if (lua_gettop(L) < 3) return 0;
+    const unsigned key = Utility::GetNumberOrHash(L, 2);
+    if (key) {
+        if (lua_type(L, 3) == detail::nil) parameters.erase(key);
+        else parameters[key] = dealParameter(L, 3);
+    }
+    return 0;
 }
 
-// XP2 pending 0x2caac10
-GameCore::Diplomacy::Deal::Item::Types IDealItem::GetItemType(lua_State * L, int indx) {
-    /* XP2 assembly
-    0x2caac10: jmp    1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    */
-    xp2::unimplemented(0x2caac10);
+// Linux XP2 RVA 0x2caac10
+GameCore::Diplomacy::Deal::Item::Types IDealItem::GetItemType(lua_State* L, int indx) {
+    return static_cast<Diplomacy::Deal::Item::Types>(Utility::GetNumberOrHash(L, indx));
 }
 
-// XP2 pending 0x2caac20
-unsigned int IDealItem::GetItemValueType(lua_State * L, int indx, GameCore::Diplomacy::Deal::Item::Types eType, unsigned int uiSubType) {
-    /* XP2 assembly
-    0x2caac20: push   rbp
-    0x2caac21: push   rbx
-    0x2caac22: push   rax
-    0x2caac23: mov    ebx,ecx
-    0x2caac25: mov    ebp,edx
-    0x2caac27: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2caac2c: mov    edi,ebp
-    0x2caac2e: mov    esi,ebx
-    0x2caac30: mov    edx,eax
-    0x2caac32: add    rsp,0x8
-    0x2caac36: pop    rbx
-    0x2caac37: pop    rbp
-    0x2caac38: jmp    1f62f50 <GameCore::Diplomacy::Deal::Manager::GetItemValueType(GameCore::Diplomacy::Deal::Item::Types, unsigned int, unsigned int)@plt>
-    */
-    xp2::unimplemented(0x2caac20);
+// Linux XP2 RVA 0x2caac20
+unsigned int IDealItem::GetItemValueType(lua_State* L, int indx, GameCore::Diplomacy::Deal::Item::Types eType, unsigned int uiSubType) {
+    const unsigned value = Utility::GetNumberOrHash(L, indx);
+    const auto& context = IDeal::GetInstance(L, 1)->context;
+    return Diplomacy::Deal::Manager::GetItemValueType(context, static_cast<unsigned>(eType), uiSubType, value);
 }
 
-// XP2 pending 0x2caac50
-int32_t IDealItem::lGetType(lua_State * L) {
-    /* XP2 assembly
-    0x2caac50: mov    esi,0x11
-    0x2caac55: xor    edx,edx
-    0x2caac57: jmp    1f4ee90 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<unsigned int>(lua_State*, unsigned int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caac50);
+// Linux XP2 RVA 0x2caac50
+int32_t IDealItem::lGetType(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetType);
 }
 
-// XP2 pending 0x2caac60
-int32_t IDealItem::lGetID(lua_State * L) {
-    /* XP2 assembly
-    0x2caac60: mov    rsi,QWORD PTR [rip+0xe72081]        # 3b1cce8 <GameCore::Diplomacy::Deal::Item::Instance::GetID() const+0xeb2c18>
-    0x2caac67: xor    edx,edx
-    0x2caac69: jmp    1f4ee90 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<unsigned int>(lua_State*, unsigned int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caac60);
+// Linux XP2 RVA 0x2caac60
+int32_t IDealItem::lGetID(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetID);
 }
 
-// XP2 pending 0x2caac70
-int32_t IDealItem::lGetParentID(lua_State * L) {
-    /* XP2 assembly
-    0x2caac70: mov    rsi,QWORD PTR [rip+0xe670d1]        # 3b11d48 <GameCore::Diplomacy::Deal::Item::Instance::GetParentID() const+0xea7b28>
-    0x2caac77: xor    edx,edx
-    0x2caac79: jmp    1f4ee90 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<unsigned int>(lua_State*, unsigned int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caac70);
+// Linux XP2 RVA 0x2caac70
+int32_t IDealItem::lGetParentID(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetParentID);
 }
 
-// XP2 pending 0x2caac80
-int32_t IDealItem::lIsChild(lua_State * L) {
-    /* XP2 assembly
-    0x2caac80: mov    rsi,QWORD PTR [rip+0xe62db1]        # 3b0da38 <GameCore::Diplomacy::Deal::Item::Instance::IsChild() const+0xea3828>
-    0x2caac87: xor    edx,edx
-    0x2caac89: jmp    1e62690 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caac80);
+// Linux XP2 RVA 0x2caac80
+int32_t IDealItem::lIsChild(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::IsChild);
 }
 
-// XP2 pending 0x2caac90
-int32_t IDealItem::lGetSubType(lua_State * L) {
-    /* XP2 assembly
-    0x2caac90: mov    esi,0x19
-    0x2caac95: xor    edx,edx
-    0x2caac97: jmp    1f4ee90 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<unsigned int>(lua_State*, unsigned int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caac90);
+// Linux XP2 RVA 0x2caac90
+int32_t IDealItem::lGetSubType(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetSubType);
 }
 
-// XP2 pending 0x2caaca0
-int32_t IDealItem::lSetSubType(lua_State * L) {
-    /* XP2 assembly
-    0x2caaca0: mov    esi,0x21
-    0x2caaca5: xor    edx,edx
-    0x2caaca7: jmp    1e9caf0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<unsigned int>(lua_State*, void (GameCore::Diplomacy::Deal::Item::Instance::*)(unsigned int))@plt>
-    */
-    xp2::unimplemented(0x2caaca0);
+// Linux XP2 RVA 0x2caaca0
+int32_t IDealItem::lSetSubType(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetSubType);
 }
 
-// XP2 pending 0x2caacb0
-int32_t IDealItem::lGetValueCategory(lua_State * L) {
-    /* XP2 assembly
-    0x2caacb0: mov    esi,0x79
-    0x2caacb5: xor    edx,edx
-    0x2caacb7: jmp    1dff720 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<GameCore::Diplomacy::Deal::Item::Types>(lua_State*, GameCore::Diplomacy::Deal::Item::Types (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caacb0);
+// Linux XP2 RVA 0x2caacb0
+int32_t IDealItem::lGetValueCategory(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetValueCategory);
 }
 
-// XP2 pending 0x2caacc0
-int32_t IDealItem::lGetEnactedTurn(lua_State * L) {
-    /* XP2 assembly
-    0x2caacc0: mov    rsi,QWORD PTR [rip+0xe6e011]        # 3b18cd8 <GameCore::Diplomacy::Deal::Item::Instance::GetEnactedTurn() const+0xf7c388>
-    0x2caacc7: xor    edx,edx
-    0x2caacc9: jmp    1e76d20 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caacc0);
+// Linux XP2 RVA 0x2caacc0
+int32_t IDealItem::lGetEnactedTurn(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetEnactedTurn);
 }
 
-// XP2 pending 0x2caacd0
-int32_t IDealItem::lGetEndTurn(lua_State * L) {
-    /* XP2 assembly
-    0x2caacd0: mov    rsi,QWORD PTR [rip+0xe5d869]        # 3b08540 <GameCore::Diplomacy::Deal::Item::Instance::GetEndTurn() const+0xe95bb0>
-    0x2caacd7: xor    edx,edx
-    0x2caacd9: jmp    1e76d20 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caacd0);
+// Linux XP2 RVA 0x2caacd0
+int32_t IDealItem::lGetEndTurn(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetEndTurn);
 }
 
-// XP2 pending 0x2caace0
-int32_t IDealItem::lGetDuration(lua_State * L) {
-    /* XP2 assembly
-    0x2caace0: mov    rsi,QWORD PTR [rip+0xe5b5a1]        # 3b06288 <GameCore::Diplomacy::Deal::Item::Instance::GetDuration() const+0x1a96f58>
-    0x2caace7: xor    edx,edx
-    0x2caace9: jmp    1e76d20 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caace0);
+// Linux XP2 RVA 0x2caace0
+int32_t IDealItem::lGetDuration(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetDuration);
 }
 
-// XP2 pending 0x2caacf0
-int32_t IDealItem::lSetDuration(lua_State * L) {
-    /* XP2 assembly
-    0x2caacf0: mov    rsi,QWORD PTR [rip+0xe65d21]        # 3b10a18 <GameCore::Diplomacy::Deal::Item::Instance::SetDuration(int)+0xe9ea28>
-    0x2caacf7: xor    edx,edx
-    0x2caacf9: jmp    1e4cc20 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<int>(lua_State*, void (GameCore::Diplomacy::Deal::Item::Instance::*)(int))@plt>
-    */
-    xp2::unimplemented(0x2caacf0);
+// Linux XP2 RVA 0x2caacf0
+int32_t IDealItem::lSetDuration(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetDuration);
 }
 
-// XP2 pending 0x2caad00
-int32_t IDealItem::lGetAmount(lua_State * L) {
-    /* XP2 assembly
-    0x2caad00: mov    esi,0x39
-    0x2caad05: xor    edx,edx
-    0x2caad07: jmp    1e76d20 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caad00);
+// Linux XP2 RVA 0x2caad00
+int32_t IDealItem::lGetAmount(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetAmount);
 }
 
-// XP2 pending 0x2caad10
-int32_t IDealItem::lSetAmount(lua_State * L) {
-    /* XP2 assembly
-    0x2caad10: mov    esi,0x41
-    0x2caad15: xor    edx,edx
-    0x2caad17: jmp    1e4cc20 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<int>(lua_State*, void (GameCore::Diplomacy::Deal::Item::Instance::*)(int))@plt>
-    */
-    xp2::unimplemented(0x2caad10);
+// Linux XP2 RVA 0x2caad10
+int32_t IDealItem::lSetAmount(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetAmount);
 }
 
-// XP2 pending 0x2caad20
-int32_t IDealItem::lGetMaxAmount(lua_State * L) {
-    /* XP2 assembly
-    0x2caad20: mov    esi,0x49
-    0x2caad25: xor    edx,edx
-    0x2caad27: jmp    1e76d20 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caad20);
+// Linux XP2 RVA 0x2caad20
+int32_t IDealItem::lGetMaxAmount(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetMaxAmount);
 }
 
-// XP2 pending 0x2caad30
-int32_t IDealItem::lGetMinAmount(lua_State * L) {
-    /* XP2 assembly
-    0x2caad30: mov    esi,0x51
-    0x2caad35: xor    edx,edx
-    0x2caad37: jmp    1e76d20 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caad30);
+// Linux XP2 RVA 0x2caad30
+int32_t IDealItem::lGetMinAmount(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetMinAmount);
 }
 
-// XP2 pending 0x2caad40
-int32_t IDealItem::lIsExpired(lua_State * L) {
-    /* XP2 assembly
-    0x2caad40: mov    esi,0x89
-    0x2caad45: xor    edx,edx
-    0x2caad47: jmp    1e62690 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caad40);
+// Linux XP2 RVA 0x2caad40
+int32_t IDealItem::lIsExpired(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::IsExpired);
 }
 
-// XP2 pending 0x2caad50
-int32_t IDealItem::lIsLocked(lua_State * L) {
-    /* XP2 assembly
-    0x2caad50: mov    esi,0xc1
-    0x2caad55: xor    edx,edx
-    0x2caad57: jmp    1e62690 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caad50);
+// Linux XP2 RVA 0x2caad50
+int32_t IDealItem::lIsLocked(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::IsLocked);
 }
 
-// XP2 pending 0x2caad60
-int32_t IDealItem::lIsUnacceptable(lua_State * L) {
-    /* XP2 assembly
-    0x2caad60: mov    esi,0xd9
-    0x2caad65: xor    edx,edx
-    0x2caad67: jmp    1e62690 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Diplomacy::Deal::Item::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2caad60);
+// Linux XP2 RVA 0x2caad60
+int32_t IDealItem::lIsUnacceptable(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::IsUnacceptable);
 }
 
-// XP2 pending 0x2caad70
-int32_t IDealItem::lSetLocked(lua_State * L) {
-    /* XP2 assembly
-    0x2caad70: mov    esi,0xc9
-    0x2caad75: xor    edx,edx
-    0x2caad77: jmp    1f9fc80 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::BasicLuaMethod<bool>(lua_State*, void (GameCore::Diplomacy::Deal::Item::Instance::*)(bool))@plt>
-    */
-    xp2::unimplemented(0x2caad70);
+// Linux XP2 RVA 0x2caad70
+int32_t IDealItem::lSetLocked(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetLocked);
 }
 
 } // namespace GameCore::Lua

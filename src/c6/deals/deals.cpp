@@ -1022,9 +1022,9 @@ void Manager::Initialize() {
 const Manager::ParameterManager& Manager::GetParameterManager() const { return parameters_; }
 
 // Linux XP2 RVA 0x2c73ee0
-Id Manager::GetItemValueType(Id type, Id subtype, Id value) const {
-    const auto* entry = Lookup(context_, type);
-    return entry ? entry->translate(context_, subtype, value) : value;
+Id Manager::GetItemValueType(const Context& context, Id type, Id subtype, Id value) {
+    const auto* entry = Lookup(context, type);
+    return entry ? entry->translate(context, subtype, value) : value;
 }
 
 // Linux XP2 RVA 0x2c745c0

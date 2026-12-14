@@ -467,7 +467,10 @@ public:
     void Uninitialize();
     using ParameterManager = std::map<Id, std::string_view>;
     [[nodiscard]] const ParameterManager& GetParameterManager() const;
-    [[nodiscard]] Id GetItemValueType(Id type, Id subtype, Id value) const;
+    [[nodiscard]] static Id GetItemValueType(const Context&, Id type, Id subtype, Id value);
+    [[nodiscard]] Id GetItemValueType(Id type, Id subtype, Id value) const {
+        return GetItemValueType(context_, type, subtype, value);
+    }
     void CreatePossibleDealItems(const Instance*, Int from, Int to, Id type, Id subtype, Items&) const;
     void GetPossibleDealItems(const Instance*, Int from, Int to, Id type, Id subtype, Items&) const;
     void GetPossibleDealItems(const Instance*, Int from, Int to, Id type, Items&) const;

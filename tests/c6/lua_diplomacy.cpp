@@ -1,6 +1,7 @@
 #include "map/fixture.hpp"
 #include "c6/diplomacy/state.hpp"
 #include "c6/rivers.hpp"
+#include "GameCore/Lua/IDeal.hpp"
 #include "GameCore/Lua/IGame.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IPlayerVisibility.hpp"
@@ -28,6 +29,127 @@ void run(lua_State* L, const char* chunk) {
     if (luaL_loadstring(L, chunk) || lua_pcall(L, 0, 0, 0))
         throw std::runtime_error(lua_tolstring(L, -1, nullptr));
     check(lua_gettop(L) == 0, "Lua stack balance");
+}
+
+void dealChecks(lua_State* L, deals::Context& context) {
+    deals::Instance deal(context, 0, 1);
+    deal.SetIsDemand(true);
+    lua::IDeal::Push(L, &deal);
+    lua_setfield(L, lua::detail::globals, "offer");
+    lua_pushinteger(L, deals::Gold::type);
+    lua_setfield(L, lua::detail::globals, "goldType");
+    run(L, R"(
+        local d, g = offer, goldType
+        assert(d:GetPlayer1ID() == 0 and d:GetPlayer2ID() == 1)
+        assert(d:GetOtherPlayerID(0) == 1 and d:GetOtherPlayerID(1) == 0)
+        assert(d:IsDemand() and not d:IsGift() and d:GetItemCount() == 0)
+        assert(not pcall(d.GetItemCount, {}))
+        assert(select('#', d:AddItemOfType('unknown')) == 0)
+        local it, state = d:Items()
+        assert(state == d and select('#', it(state)) == 0)
+        local a = d:AddItemOfType(g)
+        assert(a:GetFromPlayerID() == 0 and a:GetToPlayerID() == 1)
+        assert(a:GetType() == g and a:GetValueCategory() == g)
+        assert(not a:HasPossibleValues() and a:HasPossibleAmounts() and a:HasPossibleDurations())
+        a:SetFromPlayerID(1)
+        a:SetToPlayerID(0)
+        local x, y = a:GetPlayerIDs()
+        assert(x == 1 and y == 0)
+        assert(select('#', a:SetPlayerIDs(0, 1)) == 0)
+        assert(a:GetEnactedTurn() == -1 and a:GetDuration() == 0 and a:IsExpired())
+        a:SetDuration(30)
+        assert(a:GetEndTurn() == 29 and not a:IsExpired())
+        a:SetDuration(0)
+        assert(a:GetMinAmount() == 0 and a:GetMaxAmount() == 0)
+        a:SetAmount(9)
+        assert(a:GetAmount() == 9)
+        local ok, result = a:IsValid(d, false)
+        assert(not ok and result == 0)
+        ok, result = d:IsValid()
+        assert(not ok and result == 0 and d:Validate() == 0)
+        assert(not pcall(d.IsValid, d, true) and not pcall(a.IsValid, a, true))
+        a:SetAmount(0)
+        local valid, status, info = a:IsValid(true)
+        assert(valid and status == 1 and next(info) == nil)
+        assert(select('#', d:IsValid(true)) == 3 and d:Validate() == 1)
+        assert(not a:IsLocked())
+        a:SetLocked(0)
+        assert(a:IsLocked())
+        a:SetLocked(false)
+        a:SetSubType(7)
+        assert(a:GetSubType() == 7 and a:GetValueType() == -1)
+        assert(a:SetValueType(42) == 42 and a:GetValueType() == 42)
+        assert(a:GetParameterValue("Value") == 42)
+        a:SetParameterValue("Value", -7)
+        assert(a:GetValueType() == -7)
+        a:SetParameterValue("Value", nil)
+        assert(select('#', a:GetParameterValue("Value")) == 0)
+        a:SetParameterValue(0, 8)
+        a:SetParameterValue(9)
+        assert(select('#', a:GetParameterValue(0)) == 0 and select('#', a:GetParameterValue()) == 0)
+        assert(not pcall(a.SetParameterValue, a, 9, {}) and not pcall(a.SetValueType, a, 1.5))
+        a:SetValueType(42)
+        local b = d:AddItemOfType(g, 1)
+        assert(b:GetFromPlayerID() == 1 and b:GetToPlayerID() == 0)
+        b:SetValueType(42)
+        local c = d:AddItemOfType(g, 0, 1, 8, 19)
+        assert(c:GetSubType() == 8 and c:GetValueType() == 19)
+        assert(d:GetItemCount() == 3 and d:GetItemCount(0) == 0 and d:GetItemCount(0, 1) == 2)
+        assert(d:GetItemCount(1, 0, g) == 1 and d:GetItemCount(0, 1, g, 19) == 1)
+        assert(d:GetItemCount(0, 1, g, 19, 1) == 0)
+        local list = d:FindItemsByType(g, 0, 0, 99)
+        assert(#list == 2 and list[1] == a and list[2] == c)
+        assert(d:FindItemByType(g) == a and d:FindItemByType(g, 0, 1) == b)
+        assert(d:FindItemByType(g, 8, 0, 1) == c and select('#', d:FindItemByType(g, 8, 0, 99)) == 0)
+        list = d:FindItemsByValueType(g, 0, 42, 99, 99)
+        assert(#list == 2 and list[1] == a and list[2] == b)
+        assert(d:FindItemByValueType(g, 0, 42, 1) == b)
+        assert(d:FindItemByValueType(g, 7, 42) == a and d:FindItemByValueType(g, 8, 19, 0, 1) == c)
+        assert(select('#', d:FindItemsByType(g, 99)) == 0 and select('#', d:FindItemsByValueType(g, 7, 19)) == 0)
+        assert(d:FindItemByID(c:GetID()) == c and select('#', d:FindItemByID(-1)) == 0)
+        assert(not a:IsChild() and select('#', d:GetItemParent(a)) == 0)
+        local order = {}
+        for i in d:Items() do order[#order + 1] = i end
+        assert(#order == 3 and order[1] == a and order[2] == b and order[3] == c)
+        assert(not d:HasUnacceptableItems())
+        d:SetUnacceptableItem(0)
+        d:SetUnacceptableItemByID(c:GetID())
+        assert(d:HasUnacceptableItems() and a:IsUnacceptable() and not b:IsUnacceptable() and c:IsUnacceptable())
+    )");
+    auto& items = deal.GetItems();
+    check(items.size() == 3 && items.front()->GetValueType().bits == 42 &&
+          items[1]->GetFromPlayer() == 1 && items[2]->IsUnacceptable(), "Lua edits the owning deal");
+    items[2]->SetParent(items[0].get());
+    run(L, R"(
+        local d, g = offer, goldType
+        local parent, child = d:FindItemByType(g, 7), d:FindItemByType(g, 8)
+        assert(child:IsChild() and child:GetParentID() == parent:GetID())
+        assert(d:GetItemParent(child) == parent and d:GetItemParent(child:GetID()) == parent)
+        d:ClearItemsByValue(0, 1, g, 8)
+        d:ClearItemsByType(0)
+        assert(d:GetItemCount() == 3)
+        d:ClearItemsByValue(0, 1, g, 8, 19)
+        assert(d:GetItemCount() == 2)
+        d:RemoveItem(parent)
+        assert(d:GetItemCount() == 1)
+        d:RemoveItem(0)
+        assert(d:GetItemCount() == 0)
+        local id = d:AddItemOfType(g):GetID()
+        assert(d:RemoveItemByID(id) and not d:RemoveItemByID(id))
+        d:AddItemOfType(g, 0, 1, 8)
+        d:AddItemOfType(g)
+        d:AddItemOfType(g, 1)
+        d:ClearItemsByType(0, 1, g, 8)
+        assert(d:GetItemCount() == 2)
+        d:ClearItemsByType(1, 0, g)
+        assert(d:GetItemCount() == 1)
+        d:ClearItemsByType(0, 1)
+        assert(d:GetItemCount() == 0)
+        d:ClearItemsByType()
+        assert(not d:IsDemand())
+        offer, goldType = nil, nil
+    )");
+    check(items.empty() && !deal.IsDemand(), "Lua clears deal state");
 }
 
 void exercise() {
@@ -75,6 +197,7 @@ void exercise() {
     check(L, "VM");
     luaL_openlibs(L);
     host.Bind(L);
+    dealChecks(L, context);
     run(L, "GameCoreState = true");
     lua::XP2::IPlayerDiplomacy::Register(L);
     lua::XP2::IGameDiplomacy::Register(L);
