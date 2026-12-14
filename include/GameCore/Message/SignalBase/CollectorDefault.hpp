@@ -1,15 +1,17 @@
 #pragma once
 
-#include "xp2/types.hpp"
-
 namespace GameCore::Message::SignalBase {
 
-template<> class CollectorDefault<xp2::Type<"void">> {
+template<class R> class CollectorDefault;
+
+template<> class CollectorDefault<void> {
 public:
-    // XP2 declaration 0x2027060
-    void Result();
-    // XP2 declaration 0x2027090
-    bool operator()();
+    using CollectorResult = void;
+
+    // Linux XP2 RVA 0x2027060
+    void Result() {}
+    // Linux XP2 RVA 0x2027090
+    bool operator()() { return true; }
 };
 
 } // namespace GameCore::Message::SignalBase

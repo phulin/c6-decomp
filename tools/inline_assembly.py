@@ -67,6 +67,9 @@ def main():
     import type_assembly
     type_groups = type_assembly.review(evidence(), listings)
     print(f"{sum(map(len, type_groups.values())):,} type lookup listings verified")
+    import signal_assembly
+    signals = signal_assembly.review(evidence(), listings)
+    print(f"{sum(map(len, signals.values())):,} signal listings verified")
     total = files = changed = 0
     for path in sorted((ROOT / "src").rglob("*.cpp")):
         before = path.read_text()

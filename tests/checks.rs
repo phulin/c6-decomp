@@ -197,6 +197,7 @@ cpp_checks!(fallout);
 cpp_checks!(emergency);
 cpp_checks!(emergency_requirements);
 cpp_checks!(turn);
+cpp_checks!(message_collectors);
 cpp_checks!(messages);
 cpp_checks!(initialization, player_events);
 cpp_checks!(game_stream);

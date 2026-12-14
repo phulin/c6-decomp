@@ -2,8 +2,14 @@
 
 #include "xp2/types.hpp"
 
+#include "GameCore/Message/CollectorOr.hpp"
+#include "GameCore/Message/Signal.hpp"
 #include "c6/geometry.hpp"
 #include "c6/requirements/requirements.hpp"
+
+namespace GameCore::AI {
+enum class OffTurnProcessingStatus : int { NOT_PROCESSED = 0, PROCESSED_CONTINUE = 1, PROCESSED_STOP = 2 };
+}
 
 namespace c6 {
 struct DistrictWork;
@@ -18,6 +24,67 @@ struct PlayerSignals {
     template<class... Args> using Signal = requirements::Signal<Args...>;
     template<class Signature> using Callbacks = std::vector<std::function<Signature>>;
 
+    using Priority = GameCore::AI::Control::ControlPriority;
+    using Status = GameCore::AI::OffTurnProcessingStatus;
+    using Units = std::vector<Index>;
+    using Any = GameCore::Message::CollectorOr<bool>;
+
+    template<class T> class CollectorFirstValid {
+    public:
+        using CollectorResult = T;
+
+        // Linux XP2 RVA 0x21a6dc0
+        CollectorFirstValid() : m_result(T::Default()) {}
+        // Linux XP2 RVA 0x21a6dd0
+        const CollectorResult& Result() { return m_result; }
+        // Linux XP2 RVA 0x21a6e50
+        bool operator()(T res) {
+            if (!m_result.IsValid() && res.IsValid()) m_result = res;
+            return true;
+        }
+
+    private:
+        CollectorResult m_result;
+    };
+
+    template<class T> class CollectorVector {
+    public:
+        using CollectorResult = T;
+
+        // Linux XP2 RVA 0x2027340
+        CollectorVector() = default;
+        // Linux XP2 RVA 0x2027350
+        const CollectorResult& Result() { return m_result; }
+        // Linux XP2 RVA 0x2027460
+        ~CollectorVector() = default;
+        // Linux XP2 RVA 0x2027470
+        bool operator()(T res) {
+            m_result.insert(m_result.end(), res.begin(), res.end());
+            return true;
+        }
+
+    private:
+        CollectorResult m_result;
+    };
+
+    class CollectorOne {
+    public:
+        using CollectorResult = bool;
+
+        // Linux XP2 RVA 0x2026f80
+        CollectorOne() : m_result(false) {}
+        // Linux XP2 RVA 0x2026f90
+        const CollectorResult& Result() { return m_result; }
+        // Linux XP2 RVA 0x2027000
+        bool operator()(Status res) {
+            m_result |= res != Status::NOT_PROCESSED;
+            return res != Status::PROCESSED_STOP;
+        }
+
+    private:
+        CollectorResult m_result;
+    };
+
     // Linux XP2 RVA 0x2b34300
     PlayerSignals() = default;
 
@@ -31,76 +98,25 @@ struct PlayerSignals {
     Signal<Int> start_district_construction;
     Signal<DistrictWork*> district_destroyed;
     Signal<Int, Int> influence_given_to, influence_received_from, era_changed;
-    Callbacks<bool(Int)> needs_unit_efficiency;
+    GameCore::Message::Signal<bool(GameCore::UnitTypes), Any> needs_unit_efficiency;
     Callbacks<Int(Int)> yield_bonus_q8;
     Signal<Int> government_policy_slots_changed;
-    Callbacks<PlotCoord(Int, Int)> request_camp_location;
-    Callbacks<std::vector<Index>(Int, Int, bool, Index)> request_units;
-    Callbacks<bool(Int)> start_new_turn;
+    GameCore::Message::Signal<PlotCoord(GameCore::PlayerTypes, Int), CollectorFirstValid<PlotCoord>> request_camp_location;
+    GameCore::Message::Signal<Units(Priority, Int, bool, Index), CollectorVector<Units>> request_units;
+    GameCore::Message::Signal<bool(Priority), Any> start_new_turn;
     Signal<Int, bool> turn_activate;
     Callbacks<bool(Int)> do_turn;
     Signal<Int> turn_deactivate, turn_end;
-    Callbacks<Int(std::function<Int()>)> off_turn_processing;
-    struct ControlHandle;
-    Callbacks<bool(ControlHandle&)> received_new_contract;
+    GameCore::Message::Signal<Status(std::function<Status()>), CollectorOne> off_turn_processing;
+    GameCore::Message::Signal<bool(GameCore::AI::Control::Handle&), Any> received_new_contract;
     Signal<Index, Int> behavior_tree_notification;
     Signal<Int, Int, Int> changed_diplomatic_state;
     struct ModifierAnalysis;
     Signal<Int, ModifierAnalysis*> unit_event;
 
-public:
-    template<class> class CollectorFirstValid;
-    template<class> class CollectorVector;
-    class CollectorOne;
     // XP2 declaration 0x2b4d1d0
     void Destruct();
 };
 
 } // namespace initialization
 } // namespace c6
-
-namespace c6::initialization {
-
-template<> class PlayerSignals::CollectorFirstValid<xp2::Type<"GameCore::PlotCoord">> {
-public:
-    // XP2 declaration 0x21a6dc0
-    CollectorFirstValid();
-    // XP2 declaration 0x21a6dd0
-    // DWARF: const GameCore::Player::Signals::CollectorFirstValid<GameCore::PlotCoord>::CollectorResult & Result();
-    const xp2::Type<"GameCore::Player::Signals::CollectorFirstValid<GameCore::PlotCoord>::CollectorResult"> & Result();
-    // XP2 declaration 0x21a6e50
-    bool operator()(GameCore::PlotCoord res);
-private:
-    xp2::Type<"GameCore::Player::Signals::CollectorFirstValid<GameCore::PlotCoord>::CollectorResult"> m_result;  // 0x0
-};
-
-template<> class PlayerSignals::CollectorVector<xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >">> {
-public:
-    // XP2 declaration 0x2027340
-    CollectorVector();
-    // XP2 declaration 0x2027350
-    // DWARF: const GameCore::Player::Signals::CollectorVector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > >::CollectorResult & Result();
-    const xp2::Type<"GameCore::Player::Signals::CollectorVector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > >::CollectorResult"> & Result();
-    // XP2 declaration 0x2027460
-    ~CollectorVector();
-    // XP2 declaration 0x2027470
-    // DWARF: bool operator()(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > res);
-    bool operator()(xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> res);
-private:
-    xp2::Type<"GameCore::Player::Signals::CollectorVector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > >::CollectorResult"> m_result;  // 0x0
-};
-
-class PlayerSignals::CollectorOne {
-public:
-    // XP2 declaration 0x2026f80
-    CollectorOne();
-    // XP2 declaration 0x2026f90
-    // DWARF: const GameCore::Player::Signals::CollectorOne::CollectorResult & Result();
-    const xp2::Type<"GameCore::Player::Signals::CollectorOne::CollectorResult"> & Result();
-    // XP2 declaration 0x2027000
-    bool operator()(GameCore::AI::OffTurnProcessingStatus res);
-private:
-    xp2::Type<"GameCore::Player::Signals::CollectorOne::CollectorResult"> m_result;  // 0x0
-};
-
-} // namespace c6::initialization

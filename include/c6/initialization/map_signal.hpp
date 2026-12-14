@@ -1,11 +1,12 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Message/SignalBase/CollectorDefault.hpp"
+#include "GameCore/Message/SignalBase/CollectorInvocation.hpp"
 
 #include <utility>
 #include <cstdint>
 #include <functional>
-#include <type_traits>
 #include <memory>
 
 namespace c6::map { struct Instance; }
@@ -36,10 +37,7 @@ public:
 };
 
 // The return value of a collector determines whether the next callback runs.
-struct NotifyAll {
-    bool operator()() const { return true; }
-    void Result() const {}
-};
+using NotifyAll = GameCore::Message::SignalBase::CollectorDefault<void>;
 
 template<class Signature, class Collector = NotifyAll>
 class ProtoSignal : public SignalReceiver {
@@ -149,10 +147,8 @@ public:
             do {
                 // Retain the callable itself if the callback drops its own handle.
                 if (auto invoke = current->callback) {
-                    if constexpr (std::is_void_v<typename Callback::result_type>) {
-                        (*invoke)(args...);
-                        if (!collector()) break;
-                    } else if (!collector((*invoke)(args...))) break;
+                    using Invocation = GameCore::Message::SignalBase::CollectorInvocation<Collector, Signature>;
+                    if (!Invocation{}.Invoke(collector, *invoke, args...)) break;
                 }
                 // Read next after invocation. A new tail is visible in this dispatch.
                 auto* next = current->next;

@@ -1,0 +1,861 @@
+rva	implementation	test	status	limits
+0x1fd02f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fd0390	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fd0430	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fd0510	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fd1520	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fd1850	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fd1b80	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fd2080	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fe4010	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fe40b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1fe4150	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1ff9420	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1ff9750	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x1ff9a80	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x200da10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x200dac0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x200db70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2014bd0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2014f00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2015230	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x201ffc0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020040	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20200f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020130	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020170	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20201b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20201f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020240	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020290	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20202d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020320	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020360	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20203a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20203e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020420	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020460	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20204b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20204f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020530	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20205d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020610	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020650	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020690	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20206d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020710	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20207a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20207e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2020820	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2024270	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20245a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20246c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2024990	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2024ab0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2024bd0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2024cf0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2024e10	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2024f30	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025050	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025170	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025290	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20253b0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20254d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20255f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025710	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025830	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025950	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025a70	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025b90	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025e60	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2025f80	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20260a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20261c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20262e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2026400	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20266d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20267f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2026e30	GameCore::Message::CollectorOr::CollectorOr	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2026e40	GameCore::Message::CollectorOr::Result	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2026e50	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2026e70	GameCore::Message::CollectorOr::operator()	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2026f80	GameCore::Player::Signals::CollectorOne::CollectorOne	tests/GameCore/Message/collectors.cpp off_turn	implemented	Host std::function.
+0x2026f90	GameCore::Player::Signals::CollectorOne::Result	tests/GameCore/Message/collectors.cpp off_turn	implemented	Host std::function.
+0x2026fa0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp off_turn	implemented	Host std::function.
+0x2027000	GameCore::Player::Signals::CollectorOne::operator()	tests/GameCore/Message/collectors.cpp off_turn	implemented	Host std::function.
+0x2027060	GameCore::Message::SignalBase::CollectorDefault::Result	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2027070	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2027090	GameCore::Message::SignalBase::CollectorDefault::operator()	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x20271e0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2027340	GameCore::Player::Signals::CollectorVector::CollectorVector	tests/GameCore/Message/collectors.cpp vectors	implemented	std::vector storage in place of Types::Vector.
+0x2027350	GameCore::Player::Signals::CollectorVector::Result	tests/GameCore/Message/collectors.cpp vectors	implemented	std::vector storage in place of Types::Vector.
+0x20273d0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp vectors	implemented	std::vector storage in place of Types::Vector.
+0x2027460	GameCore::Player::Signals::CollectorVector::~CollectorVector	tests/GameCore/Message/collectors.cpp vectors	implemented	std::vector storage in place of Types::Vector.
+0x2027470	GameCore::Player::Signals::CollectorVector::operator()	tests/GameCore/Message/collectors.cpp vectors	implemented	std::vector storage in place of Types::Vector.
+0x203a500	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x203a5a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x203a5e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x203a620	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x203a6a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x203a740	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20517e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2051b20	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2051c40	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2051da0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2052110	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2052440	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2053290	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x206e700	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206e7a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206e840	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206e8e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206e980	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206ea70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206eb80	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206ec20	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206ec80	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206ecc0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206ed00	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206eda0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x206ee20	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2080840	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2080b80	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2080ec0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20811f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2081520	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2081a50	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2082000	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2082330	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2082450	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2082570	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20826f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2082a60	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2082d90	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2083c10	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x209aa60	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x20a0310	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20a04d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20a09e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20a1ca0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20a22f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20a2be0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20a8e90	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20a8ed0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20a8f10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20af380	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20af4e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20af640	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20b4620	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20b4660	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20b8e30	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x20b8f90	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2103670	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2112040	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21193d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2119410	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x211dba0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x211dd00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2128370	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21283b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21283f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2128470	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2128510	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21285b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2128650	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2132990	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2132ab0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2132c10	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2132f90	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21332d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2133600	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2133930	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x213c890	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x213c8d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x213c910	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x213fdf0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x213ff10	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2140030	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x214f740	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x214f780	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x214f800	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x214f860	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2159a80	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2159d70	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2159ed0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x215a240	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x215a360	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2166510	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x216a5b0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2179f90	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2179fd0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x217a050	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x217a0b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x217a130	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x217a1d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x217a230	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21814f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2181610	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2181940	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2181a60	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2181d90	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21820c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2182220	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x218a160	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x218a1c0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x218a200	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x218a240	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x218a280	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21914e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2191600	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2191720	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2191850	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21919b0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21a3410	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21a3450	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21a3490	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21a6480	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21a65a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21a66c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21a6dc0	GameCore::Player::Signals::CollectorFirstValid::CollectorFirstValid	tests/GameCore/Message/collectors.cpp first_valid	implemented	Simulator PlotCoord.
+0x21a6dd0	GameCore::Player::Signals::CollectorFirstValid::Result	tests/GameCore/Message/collectors.cpp first_valid	implemented	Simulator PlotCoord.
+0x21a6df0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp first_valid	implemented	Simulator PlotCoord.
+0x21a6e50	GameCore::Player::Signals::CollectorFirstValid::operator()	tests/GameCore/Message/collectors.cpp first_valid	implemented	Simulator PlotCoord.
+0x21acb70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21acbb0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21acc30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21acc90	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21accd0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21acd10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21acd90	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21ace30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21ace70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b3410	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b3530	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b3860	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b3980	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b3ab0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b3be0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b3f10	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b4230	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b4350	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b9e30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21b9e70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21bc8a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21bc9c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21c16a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x21ddfc0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21de790	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x21df0b0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21e3f00	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x21e5020	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x241c460	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x241c4e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x241c9b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2424b70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242e7f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242e8a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242e8e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242e920	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242ea30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242ea70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242eb10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242ec20	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242ed10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242ee20	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242eef0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242ef30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242efe0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f090	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f140	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f1f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f460	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f4a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f4e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f520	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f5b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f5f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f670	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f6d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x242f750	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x243f4f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x243f570	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2443150	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x24470e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x24472b0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2448e70	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x244cc80	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2455570	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2477370	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x249ae50	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x24a4500	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x24e7b80	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x24fdbe0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x25ded90	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2625260	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26255f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26259b0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2625ae0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2625c10	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2626130	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2626260	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2626510	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2626a30	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2626fc0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2627560	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26278f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2627a20	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2627dc0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2628160	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26284f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2628890	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2629360	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2629480	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26295a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26296d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2629980	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2629aa0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2629dd0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2629f30	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x262a2a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x263dbb0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x263dc50	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x263dcf0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x263dd90	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x263de30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x263ded0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x263df70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x263dfd0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x263efb0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x263f040	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x263f2c0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x263f730	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x263f7c0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x263fd00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2640030	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2640350	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2640670	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26409a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2640cd0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2641000	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2641120	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x264c7d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x264c810	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x264c850	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x264c8d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x264c910	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x264c990	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x264c9f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2653420	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2653540	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2653660	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2653990	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2653ab0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2653de0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2653f00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26547a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26548e0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x265a7a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265a7e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265a820	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265a860	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265a910	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265a990	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265a9f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265aa30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265aa70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265aab0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265aaf0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265ab30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265ab70	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265abf0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265ac90	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265ad30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265add0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265e2f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265e410	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265e530	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265e660	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265e9f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265ed20	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265ee40	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265ef60	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265f080	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265f1a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265f2c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265f3e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265f530	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265f8a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265fc00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x265ff70	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26602e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2660360	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2667780	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2696030	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2696050	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2696120	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x269ef00	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x269ef80	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x269f000	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x269f040	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26a3e10	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26a41b0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26a4380	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26a4550	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26a4670	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26a46a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26a58d0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26a6310	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26a6b70	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26a8da0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26a8e50	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26a8e90	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26abdc0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26abee0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26ac000	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26b3670	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26b3830	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26b8360	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26c1820	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26ddcc0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x26e5ee0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26e5f20	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26e5f60	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26e5fa0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26e8dd0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26e8ef0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26e9010	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x26e9130	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x281a630	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x281a6b0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x281dcc0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x281fe10	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2829610	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x282c190	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x282c210	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x282c290	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2832790	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2832810	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2832850	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2832890	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x28328d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2832910	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2832950	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x28329d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2832a10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283b880	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283bbc0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283bd00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283be20	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283bf40	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283c060	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283c190	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283c370	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283c490	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x283e020	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2861b80	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2862000	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2862080	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2862130	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28621c0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2862310	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2862510	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x286c2a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x287ebe0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2884810	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2887020	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28b7ec0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28b7f90	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28b8010	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28bd0f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28c2120	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28c2560	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28c6080	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28c6110	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28c8e90	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28e1990	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28e1a10	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28e1a80	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28e1b00	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28e1bc0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28e26a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x28e2720	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x29068e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2906aa0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2906b20	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2906be0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2906c60	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2906ea0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2906ee0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2906f20	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2906f60	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2906fa0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2907020	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29070a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2908750	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2908c90	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2908e70	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29090f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29092c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2909960	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2909a80	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2909ba0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2909cc0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2909de0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2909fb0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x290a190	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2929ad0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2929b50	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x293a9f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x294ebd0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x294ec10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x294ec50	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x294ec90	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x294ecd0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x294ed10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2950e80	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2950fa0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29510c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29511f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2951310	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2951450	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2976010	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x297f5f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2987f90	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2988010	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2992f00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29930d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29930f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2993170	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x29931f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2993220	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x299e460	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29a71f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x29a7270	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x29a7d80	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x29a7e00	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x29a7fd0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29aa970	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ad150	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ad170	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x29d44b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29d44f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29d4530	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29d9810	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x29d9b80	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29d9d00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29d9e20	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ddfb0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x29eb7f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29eb840	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29eb930	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29eba50	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ebb60	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ebcb0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ebdd0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ebee0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ebfd0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec0c0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec1b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec2a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec3a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec490	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec590	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec680	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec780	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec870	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ec990	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29eca80	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ecba0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ecbf0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29eccf0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ecdf0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ecee0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ecfe0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ed030	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ed150	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ed290	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ed3a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ed490	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ee7c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29eeaf0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29eed70	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ef0d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ef610	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29efa00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29efe90	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f03d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f0650	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f09a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f0c10	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f0ec0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f13a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f1700	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f1ac0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f1d30	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f20f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f2360	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f2730	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f29d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f2df0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f3140	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f33c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f3970	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f3be0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f3fb0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f4220	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f44a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f49e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f4f20	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29f51a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x29ff440	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a0ac70	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a0d980	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a0da00	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a15400	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a15480	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a1ada0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a1ae30	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a1aec0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a1b230	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a1c4e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2a1f540	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2a36330	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a363b0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a38f60	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a3e5a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a3e650	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a3e6d0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a4d1a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a5c600	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2a649d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2a64a60	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a64bd0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a9a140	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a9a3a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a9a420	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a9a660	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2a9b330	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2ab63d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab6410	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab6450	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab6500	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab65b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab65f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab6630	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab6670	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab66b0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab66f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab6730	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ab6770	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad6500	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad6620	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad6750	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad6b40	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad6fa0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad70c0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad71e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad7300	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad7420	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad7540	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad7660	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad7780	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2ad7860	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2ad8190	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2ad85f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2ada300	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2aefc40	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2aefd90	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2af4700	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2af4740	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2af4780	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2aff200	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2aff320	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2aff440	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b01fa0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02020	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02060	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b020a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b020e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02120	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02160	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b021a0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02250	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b022d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02310	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02350	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02390	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b023d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02410	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02450	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02490	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02580	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b025c0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02600	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02640	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02680	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b026c0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02700	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b028a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02bc0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02ce0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02e00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b02f20	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03040	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03160	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03290	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03620	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03950	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03a70	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03b90	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03cb0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03dd0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b03ef0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b04020	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b04150	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b04590	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b046f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b04850	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b04980	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b04ab0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b04c00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b04d50	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b09160	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b091e0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b10990	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b10a10	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b1bf80	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b2ad70	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b2adf0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b2ae70	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b2af30	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b34e30	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b34ec0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b34f00	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b34f40	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b34f80	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b35000	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b35040	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b35080	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b4d4f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b4d7b0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b4d8d0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b4d9f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b4db10	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b4dce0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b4de00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b4df20	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b4df40	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b4e270	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b62300	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b6a9f0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b6ae40	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b6aee0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b7b2f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b7b370	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b7bc90	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b7bd40	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b85330	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b85370	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b89b30	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b89c50	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2b89d10	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b89e80	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b89f10	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b92790	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2b927b0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bc5cd0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bc5d50	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bc5dd0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bc5e80	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bc5f30	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bc7fa0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bcaea0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bcecc0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bd3e40	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bd7960	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2bd7a10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2bd7e40	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2bd8270	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2be5fa0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bea520	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bec1c0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bf2030	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bf20b0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2bf56f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c0d9e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c0da20	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c0da60	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c0daa0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c0e7d0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c0e8a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c0e970	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c0e9f0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c0eaa0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c0ec00	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c0ee00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c0ef20	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c0f040	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c0f170	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c126f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c12880	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c193b0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c19430	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c40ed0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c48480	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c545a0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c54e70	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c6afa0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c6b020	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2c957c0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c95870	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c959e0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c95db0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c96310	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c96480	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c967d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c96920	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c970e0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c97310	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c97aa0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c97c10	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c986f0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c98730	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c98770	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c98930	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c98a50	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c98b70	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c99450	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c995a0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c99db0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c99f00	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c9a650	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2c9a810	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2cca150	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2d0cc90	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2d19de0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2d1bf80	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2d1e1b0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2d7d210	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2d7e640	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2d99ff0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2d9dd60	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2db9fb0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2dca9e0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2dce950	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dce990	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dce9d0	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dcea10	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dcea50	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dceb00	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dceb40	GameCore::Message::Slot	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dd0ac0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2dd0c70	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dd0d90	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dd0ee0	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dd1040	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dd1180	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dd1550	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2dd1670	GameCore::Message::Slot::lambda	tests/GameCore/Message/collectors.cpp slots	implemented	Non-owning binding. Representative member signatures.
+0x2decea0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2df36c0	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.
+0x2df3760	GameCore::Message::SignalBase::CollectorInvocation::Invoke	tests/GameCore/Message/collectors.cpp invoke	implemented	Representative signature tests.

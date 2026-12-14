@@ -6529,7 +6529,7 @@ template<class, class> class Signal;
 
 namespace GameCore::Message::SignalBase {
 template<class> class CollectorDefault;
-template<class> class CollectorInvocation;
+template<class, class> class CollectorInvocation;
 }
 
 namespace GameCore::Messages {
