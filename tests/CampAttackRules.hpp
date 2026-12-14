@@ -1,0 +1,168 @@
+#pragma once
+
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "Database/Sqlite.hpp"
+#include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Definition/BehaviorTreeCollectionBuilder.hpp"
+#include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
+#include "GameCore/Definition/NodeDefinition.hpp"
+#include "GameCore/Definition/NodeDefinitionCollectionBuilder.hpp"
+#include "Serialization/GameStream.hpp"
+#include <stdexcept>
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_close(sqlite3*);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+}
+
+namespace Simulation::Test {
+
+// Project the stock Simple Operation Attack rows onto the columns read by the
+// builders and factory. Preserve SQL nulls, numeric strings and original IDs.
+struct CampAttackRules {
+    GameCore::Context::Instance& context = *GameCore::Context::Globals::GetContext();
+    GameCore::Context::Instance::Connection previous = std::move(context.m_pGameplayDatabase);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db{nullptr, sqlite3_close};
+
+    void execute(const char* sql) {
+        if (sqlite3_exec(db.get(), sql, nullptr, nullptr, nullptr) != 0)
+            throw std::runtime_error("camp attack fixture SQL failed");
+    }
+
+    CampAttackRules() {
+        using namespace GameCore::Definition;
+        sqlite3* raw{};
+        const int result = sqlite3_open(":memory:", &raw);
+        db.reset(raw);
+        if (result) throw std::runtime_error("opening camp attack fixture database");
+        execute(R"(
+            CREATE TABLE BehaviorTrees(TreeName TEXT);
+            INSERT INTO BehaviorTrees VALUES
+                ('Simple Operation Attack');
+            CREATE TABLE NodeDefinitions(NodeType TEXT, NodeId INTEGER, ShapeId INTEGER, Description TEXT);
+            INSERT INTO NodeDefinitions(NodeType, NodeId, ShapeId) VALUES
+                ('Concurrent', 0, 0), ('Priority', 1, 0), ('Sequence', 2, 0),
+                ('Operation Move', 9, 1), ('Decode Trigger', 10, 2),
+                ('Operation Attack', 14, 1), ('Recruit Units', 17, 2),
+                ('Operation Attack Units', 18, 1), ('Operation Defend Units', 27, 1),
+                ('Operation Change Target', 29, 1), ('Contract Manager Decorator', 30, 3),
+                ('Operation Is Ready', 60, 2);
+            CREATE TABLE BehaviorTreeNodes(TreeName TEXT, NodeId INTEGER, JumpTo INTEGER, NodeType TEXT);
+            INSERT INTO BehaviorTreeNodes VALUES
+                ('Simple Operation Attack', 0, 22, 'Concurrent'),
+                ('Simple Operation Attack', 1, 0, 'Operation Defend Units'),
+                ('Simple Operation Attack', 2, 0, 'Operation Attack Units'),
+                ('Simple Operation Attack', 3, 0, 'Operation Change Target'),
+                ('Simple Operation Attack', 4, 22, 'Sequence'),
+                ('Simple Operation Attack', 5, 0, 'Decode Trigger'),
+                ('Simple Operation Attack', 6, 13, 'Concurrent'),
+                ('Simple Operation Attack', 7, 9, 'Contract Manager Decorator'),
+                ('Simple Operation Attack', 8, 0, 'Recruit Units'),
+                ('Simple Operation Attack', 9, 0, 'Operation Attack Units'),
+                ('Simple Operation Attack', 10, 13, 'Priority'),
+                ('Simple Operation Attack', 11, 0, 'Operation Is Ready'),
+                ('Simple Operation Attack', 12, 0, 'Operation Move'),
+                ('Simple Operation Attack', 13, 18, 'Concurrent'),
+                ('Simple Operation Attack', 14, 0, 'Operation Change Target'),
+                ('Simple Operation Attack', 15, 0, 'Recruit Units'),
+                ('Simple Operation Attack', 16, 0, 'Operation Attack Units'),
+                ('Simple Operation Attack', 17, 0, 'Operation Move'),
+                ('Simple Operation Attack', 18, 22, 'Concurrent'),
+                ('Simple Operation Attack', 19, 0, 'Recruit Units'),
+                ('Simple Operation Attack', 20, 0, 'Operation Attack Units'),
+                ('Simple Operation Attack', 21, 0, 'Operation Attack');
+            CREATE TABLE DataTypes(TypeName TEXT, DataId INTEGER);
+            INSERT INTO DataTypes VALUES
+                ('UnitTypesList', 0), ('TechTypeList', 1), ('BuildingTypesList', 2), ('int', 3),
+                ('bool', 4), ('Map Point', 5), ('string', 6), ('ImprovementList', 7),
+                ('ID List', 8), ('float', 9), ('DistrictList', 10), ('CivicsList', 11);
+            CREATE TABLE NodeDataDefinitions(NodeType TEXT, DefnId INTEGER, DataType TEXT);
+            INSERT INTO NodeDataDefinitions VALUES
+                ('Concurrent', 0, 'int'), ('Concurrent', 1, 'bool'), ('Sequence', 0, 'bool'),
+                ('Operation Move', 0, 'int'), ('Operation Move', 1, 'int'),
+                ('Operation Move', 2, 'bool'), ('Operation Move', 3, 'int'),
+                ('Operation Move', 4, 'string'), ('Operation Move', 5, 'bool'),
+                ('Operation Move', 6, 'bool'), ('Decode Trigger', 0, 'UnitTypesList'),
+                ('Decode Trigger', 1, 'BuildingTypesList'),
+                ('Decode Trigger', 2, 'ImprovementList'), ('Decode Trigger', 3, 'DistrictList'),
+                ('Decode Trigger', 4, 'int'), ('Decode Trigger', 5, 'Map Point'),
+                ('Decode Trigger', 6, 'TechTypeList'), ('Decode Trigger', 7, 'CivicsList'),
+                ('Decode Trigger', 8, 'int'), ('Recruit Units', 0, 'bool'),
+                ('Recruit Units', 1, 'int'), ('Recruit Units', 2, 'int'),
+                ('Recruit Units', 3, 'bool'), ('Recruit Units', 4, 'int'),
+                ('Recruit Units', 5, 'int'), ('Recruit Units', 6, 'bool'),
+                ('Recruit Units', 7, 'bool'), ('Operation Attack Units', 0, 'bool'),
+                ('Operation Attack Units', 1, 'bool'), ('Operation Attack Units', 2, 'bool'),
+                ('Operation Attack Units', 3, 'bool'), ('Operation Attack Units', 4, 'bool'),
+                ('Operation Defend Units', 0, 'int'), ('Operation Defend Units', 1, 'int'),
+                ('Operation Change Target', 0, 'float'),
+                ('Operation Change Target', 1, 'float'), ('Operation Change Target', 2, 'bool'),
+                ('Operation Change Target', 3, 'string'),
+                ('Operation Change Target', 4, 'bool'),
+                ('Contract Manager Decorator', 0, 'int'),
+                ('Contract Manager Decorator', 1, 'ID List'),
+                ('Contract Manager Decorator', 2, 'int'),
+                ('Contract Manager Decorator', 3, 'bool'),
+                ('Contract Manager Decorator', 4, 'int'), ('Operation Is Ready', 0, 'int');
+            CREATE TABLE TreeData(DefnId INTEGER, NodeId INTEGER, TreeName TEXT, Tag TEXT, DefaultData TEXT, ParentTag TEXT);
+            INSERT INTO TreeData VALUES
+                (0, 1, 'Simple Operation Attack', NULL, '50', NULL),
+                (0, 2, 'Simple Operation Attack', NULL, '1', NULL),
+                (1, 2, 'Simple Operation Attack', NULL, '1', NULL),
+                (2, 2, 'Simple Operation Attack', NULL, '1', NULL),
+                (0, 3, 'Simple Operation Attack', NULL, '-100', NULL),
+                (1, 3, 'Simple Operation Attack', NULL, '-100', NULL),
+                (0, 5, 'Simple Operation Attack', 'Unused', NULL, NULL),
+                (1, 5, 'Simple Operation Attack', NULL, NULL, NULL),
+                (2, 5, 'Simple Operation Attack', NULL, NULL, NULL),
+                (3, 5, 'Simple Operation Attack', NULL, NULL, NULL),
+                (4, 5, 'Simple Operation Attack', NULL, NULL, NULL),
+                (5, 5, 'Simple Operation Attack', NULL, NULL, NULL),
+                (6, 5, 'Simple Operation Attack', NULL, NULL, NULL),
+                (7, 5, 'Simple Operation Attack', NULL, NULL, NULL),
+                (8, 5, 'Simple Operation Attack', 'Present Value', NULL, NULL),
+                (0, 7, 'Simple Operation Attack', 'Recruitment Contract', NULL, NULL),
+                (1, 7, 'Simple Operation Attack', NULL, NULL, NULL),
+                (2, 7, 'Simple Operation Attack', NULL, '5', NULL),
+                (3, 7, 'Simple Operation Attack', NULL, '0', NULL),
+                (0, 8, 'Simple Operation Attack', NULL, '0', NULL),
+                (1, 8, 'Simple Operation Attack', 'Recruitment Contract', NULL, NULL),
+                (4, 8, 'Simple Operation Attack', 'Present Value', NULL, NULL),
+                (0, 9, 'Simple Operation Attack', NULL, '1', NULL),
+                (1, 9, 'Simple Operation Attack', NULL, '0', NULL),
+                (0, 12, 'Simple Operation Attack', NULL, '0', NULL),
+                (1, 12, 'Simple Operation Attack', NULL, '2', NULL),
+                (2, 12, 'Simple Operation Attack', NULL, '1', NULL),
+                (3, 12, 'Simple Operation Attack', NULL, '2', NULL),
+                (0, 14, 'Simple Operation Attack', NULL, '0', NULL),
+                (1, 14, 'Simple Operation Attack', NULL, '-2', NULL),
+                (0, 15, 'Simple Operation Attack', NULL, '1', NULL),
+                (4, 15, 'Simple Operation Attack', 'Present Value', NULL, NULL),
+                (0, 16, 'Simple Operation Attack', NULL, '1', NULL),
+                (1, 16, 'Simple Operation Attack', NULL, '1', NULL),
+                (0, 17, 'Simple Operation Attack', NULL, '1', NULL),
+                (1, 17, 'Simple Operation Attack', NULL, '2', NULL),
+                (2, 17, 'Simple Operation Attack', NULL, '0', NULL),
+                (3, 17, 'Simple Operation Attack', NULL, '2', NULL),
+                (0, 19, 'Simple Operation Attack', NULL, '1', NULL),
+                (2, 19, 'Simple Operation Attack', NULL, '8', NULL),
+                (4, 19, 'Simple Operation Attack', 'Present Value', NULL, NULL),
+                (0, 20, 'Simple Operation Attack', NULL, '1', NULL),
+                (1, 20, 'Simple Operation Attack', NULL, '0', NULL);
+        )");
+        context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+        DefinitionCollectionBuilder builder(context.GetGameplayDatabase());
+        auto& repo = *context.m_pkDefinitions;
+        builder.BuildCollection<BehaviorTreeCollectionBuilder>(
+            const_cast<BehaviorTreeCollection&>(repo.GetBehaviorTreeDefinitions()));
+        builder.BuildCollection<NodeDefinitionCollectionBuilder>(
+            const_cast<NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions()));
+    }
+    ~CampAttackRules() {
+        context.m_pGameplayDatabase = std::move(previous);
+    }
+};
+
+} // namespace Simulation::Test

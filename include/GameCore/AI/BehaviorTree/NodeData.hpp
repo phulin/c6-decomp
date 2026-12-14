@@ -19,11 +19,20 @@ enum class NODE_TYPE : int {
     NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, NT_BUILD_FROM_CITY, NT_FINDUNIT,
     NT_OPERATION_IS_READY, NT_OPERATION_CHANGE_TARGET, NT_FIND_TARGETS, NT_MAKE_FORMATION, NT_MOVEUNIT,
     NT_DECODE_TRIGGER, NT_PROTECT_UNIT, NT_OPERATION_MOVE, NT_OPERATION_CITY_ATTACK, NT_OPERATION_MOVE_ATTACK,
-    NT_OPERATION_PROTECT, NT_OPERATION_PILLAGE, NT_OPERATION_SIEGE_CITY, NT_RECRUIT_UNITS, NT_CITY_THREATENED, Count
+    NT_OPERATION_PROTECT, NT_OPERATION_PILLAGE, NT_OPERATION_SIEGE_CITY, NT_RECRUIT_UNITS, NT_CITY_THREATENED,
+    NT_CONTRACT_DECORATOR, NT_OPERATION_ATTACK, Count
 };
 
 struct DecisionState {
     unsigned Parent{}, Jump{}, FirstChild{}, LastChild{}, StartAt{};
+};
+struct ContractData {
+    SharedData<int> Contract;
+    SharedData<PriorityList<unsigned>> MultiContracts;
+    SharedData<const int> TurnsUntilRun;
+    SharedData<const bool> BlockWhileRunning;
+    SharedData<const int> TurnsRemaining;
+    int TurnsRunning{};
 };
 struct DecodeTriggerData {
     SharedData<PriorityList<UnitTypes>> OutputUnits;
@@ -177,7 +186,7 @@ public:
                  BarbarianRecruitData, BarbarianSpawnRateData, BuildFromCityData,
                  FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData,
                  DecodeTriggerData, ProtectUnitData, OperationMoveData, OperationAttackUnitsData,
-                 OperationProtectUnitsData, OperationPillageData, RecruitUnitsData> value;
+                 OperationProtectUnitsData, OperationPillageData, RecruitUnitsData, ContractData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

@@ -464,6 +464,10 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_NOTIFY_OWNER, "Notify Owner");
     bind(NT_BARBARIAN_SPAWN, "Barbarian Spawn Change");
     bind(NT_OPERATION_MOVE, "Operation Move");
+    bind(NT_OPERATION_ATTACK, "Operation Attack");
+    bind(NT_OPERATION_CHANGE_TARGET, "Operation Change Target");
+    bind(NT_OPERATION_IS_READY, "Operation Is Ready");
+    bind(NT_CONTRACT_DECORATOR, "Contract Manager Decorator");
     bind(NT_DECODE_TRIGGER, "Decode Trigger");
     bind(NT_NOT, "Not");
     bind(NT_RECRUIT_UNITS, "Recruit Units");

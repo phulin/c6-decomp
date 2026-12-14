@@ -1,56 +1,20 @@
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26f2060
-GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackTarget::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    /* XP2 assembly
-    0x26f2060: push   rbp
-    0x26f2061: push   r14
-    0x26f2063: push   rbx
-    0x26f2064: sub    rsp,0x20
-    0x26f2068: mov    rbx,rdx
-    0x26f206b: mov    r14,rsi
-    0x26f206e: mov    rdi,rbx
-    0x26f2071: call   1e0f690 <GameCore::AI::BehaviorTree::BehaviorTree::GetOperation() const@plt>
-    0x26f2076: mov    rdi,rax
-    0x26f2079: call   1ed10e0 <GameCore::AI::Operation::Operation::IsFinished() const@plt>
-    0x26f207e: mov    ebp,0x1
-    0x26f2083: test   al,al
-    0x26f2085: jne    26f20d3
-    0x26f2087: lea    rdi,[rsp+0x8]
-    0x26f208c: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x26f2091: mov    rdi,r14
-    0x26f2094: call   1ef48e0 <GameCore::Player::Instance::GetAiControlManager() const@plt>
-    0x26f2099: mov    rbp,rax
-    0x26f209c: mov    rdi,rbx
-    0x26f209f: call   1f0b560 <GameCore::AI::BehaviorTree::BehaviorTree::GetControlId() const@plt>
-    0x26f20a4: lea    rdx,[rsp+0x8]
-    0x26f20a9: mov    rdi,rbp
-    0x26f20ac: mov    esi,eax
-    0x26f20ae: call   1f27580 <GameCore::AI::Control::Manager::GetMyUnits(unsigned int, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&) const@plt>
-    0x26f20b3: lea    rbx,[rsp+0x8]
-    0x26f20b8: mov    rdi,rbx
-    0x26f20bb: call   1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x26f20c0: xor    ebp,ebp
-    0x26f20c2: test   eax,eax
-    0x26f20c4: sete   bpl
-    0x26f20c8: or     ebp,0x2
-    0x26f20cb: mov    rdi,rbx
-    0x26f20ce: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x26f20d3: mov    eax,ebp
-    0x26f20d5: add    rsp,0x20
-    0x26f20d9: pop    rbx
-    0x26f20da: pop    r14
-    0x26f20dc: pop    rbp
-    0x26f20dd: ret
-    0x26f20de: mov    rbx,rax
-    0x26f20e1: lea    rdi,[rsp+0x8]
-    0x26f20e6: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x26f20eb: mov    rdi,rbx
-    0x26f20ee: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26f2060);
+// Linux XP2 RVA 0x26f2060
+ACTION_STATE OperationAttackTarget::Update(NodeData&, const Player::Instance& owner, BehaviorTree& tree) {
+    using enum ACTION_STATE;
+    const auto* operation = tree.GetOperation();
+    if (!operation) return BT_ERROR;
+    if (operation->IsFinished()) return BT_SUCCESS;
+    IdList units;
+    owner.GetAiControlManager().GetMyUnits(tree.GetControlId(), units);
+    return units.empty() ? BT_FAILURE : BT_RUNNING;
 }
 
 // XP2 pending 0x26f2100

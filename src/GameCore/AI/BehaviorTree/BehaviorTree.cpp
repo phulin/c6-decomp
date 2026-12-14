@@ -1,3 +1,5 @@
+#include "GameCore/AI/BehaviorTree/ContractManagerDecorator.hpp"
+#include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
 #include "GameCore/AI/BehaviorTree/OperationChangeTarget.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationSiegeCityNode.hpp"
@@ -2095,6 +2097,13 @@ void BehaviorTree::InitializeUpdateFunctions() {
     functions.fill({});
     for (auto& entry : functions) entry.next = DefaultNextIndexFunction;
     const auto slot = [](NODE_TYPE type) -> Functions& { return functions[static_cast<unsigned>(type)]; };
+    slot(NT_CONTRACT_DECORATOR).decorator = ContractManagerDecorator::Update;
+    slot(NT_CONTRACT_DECORATOR).next = ContractManagerDecorator::Next;
+    slot(NT_CONTRACT_DECORATOR).parent = [](ACTION_STATE& current, ACTION_STATE child, unsigned index,
+                                             NodeData& data, DecisionState& decision, const Manager&) {
+        return ContractManagerDecorator::ParentUpdate(current, child, index, data, decision);
+    };
+    slot(NT_OPERATION_ATTACK).leaf = OperationAttackTarget::Update;
     slot(NT_CITY_THREATENED).decision = IsCityThreatenedNode::Update;
     slot(NT_DECODE_TRIGGER).decision = DecodeTriggerNode::Update;
     slot(NT_CONCURRENT).selector = ConcurrentNode::Update;

@@ -728,6 +728,9 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_DIFFICULTY_DECORATOR: def.Data.value.emplace<InDifficultyData>(); break;
         case NT_BARBARIAN_RECRUIT: def.Data.value.emplace<BarbarianRecruitData>(); break;
         case NT_OPERATION_PROTECT: def.Data.value.emplace<OperationProtectUnitsData>(); break;
+        case NT_CONTRACT_DECORATOR: def.Data.value.emplace<ContractData>(); break;
+        case NT_OPERATION_CHANGE_TARGET: def.Data.value.emplace<OperationChangeTargetData>(); break;
+        case NT_OPERATION_IS_READY: case NT_OPERATION_ATTACK: break;
         case NT_TURNLIMIT_DECORATOR: def.Data.value.emplace<TurnLimitData>(); break;
         case NT_RECRUIT_UNITS: def.Data.value.emplace<RecruitUnitsData>(); break;
         case NT_OPERATION_MOVE: def.Data.value.emplace<OperationMoveData>(); break;
@@ -787,6 +790,12 @@ void visitHandles(NodeData& node, F visit) {
         if constexpr (std::is_same_v<T, ConcurrentNodeData>) {
             visit(d.MaxFailures);
             visit(d.ExitOnSuccess);
+        } else if constexpr (std::is_same_v<T, ContractData>) {
+            visit(d.Contract);
+            visit(d.MultiContracts);
+            visit(d.TurnsUntilRun);
+            visit(d.BlockWhileRunning);
+            visit(d.TurnsRemaining);
         } else if constexpr (std::is_same_v<T, DecodeTriggerData>) {
             visit(d.OutputUnits);
             visit(d.OutputBuildings);

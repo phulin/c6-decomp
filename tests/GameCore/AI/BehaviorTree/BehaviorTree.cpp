@@ -1,5 +1,11 @@
 #include "BehaviorTreeGame.hpp"
 #include "AssaultRules.hpp"
+#include "CampAttackRules.hpp"
+#include "GameCore/AI/BehaviorTree/ContractManagerDecorator.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Definition/TargetType.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
@@ -534,6 +540,135 @@ void Execution(World& w) {
     check(t.m_actionsTaken);
     t.MarkForDestroy();
     check(!t.CheckForDestroy(high));
+}
+
+void CampAttack(World& w) {
+    using namespace Simulation::Test;
+    using GameCore::Context::Globals;
+    using GameCore::AI::Control::Handle;
+    using enum Simulation::AICities::Progress;
+    static_assert(sizeof(ContractData) == 88);
+    struct RestoreContext {
+        GameCore::Context::Instance* previous = Globals::GetContext();
+        ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    auto catalog = std::make_unique<DefinitionContext>();
+    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    BehaviorTreeGame game(&catalog->global_ai);
+    catalog->global_ai.Initialize();
+    CampAttackRules rules;
+    BehaviorTree::InitializeUpdateFunctions();
+    Factory::Edit().Initialize();
+    w.config.slots[0].status = 1;
+    w.config.slots[0].level = Simulation::Religion::minor_level;
+    auto* tree = w.trees.CreateBehaviorTree("Simple Operation Attack", "Attack Barb Camp", nullptr, nullptr);
+    check(tree && tree->m_numNodes == 22);
+    auto& nodes = tree->m_definitions;
+    auto& states = tree->m_decisionStates;
+    auto& results = tree->m_actionStates;
+    check(nodes[7].NodeType == NT_CONTRACT_DECORATOR && nodes[7].NodeShape == NS_DECORATOR &&
+          states[7].FirstChild == 8 && states[7].Jump == 9 && states[8].Parent == 7);
+    auto& d = nodes[7].Data.get<ContractData>();
+    auto& recruit = nodes[8].Data.get<RecruitUnitsData>();
+    check(d.Contract.Get() && d.Contract.Get() == recruit.UnitContract.Get() && !d.MultiContracts.Get());
+    check(*d.TurnsUntilRun.Get() == 5 && !*d.BlockWhileRunning.Get() && !d.TurnsRemaining.Get());
+    check(nodes[3].Data.get<OperationChangeTargetData>().StrengthWithBackup.Get()->raw == -100 * 256 &&
+          nodes[14].Data.get<OperationChangeTargetData>().StrengthForFailure.Get()->raw == -2 * 256);
+    for (unsigned i : {8, 15, 19})
+        check(nodes[i].Data.get<RecruitUnitsData>().RecruitValue.Get() ==
+              nodes[5].Data.get<DecodeTriggerData>().OutputPresentValue.Get());
+
+    GameCore::AI::Targets targets;
+    GameCore::Definition::TargetTypeCollection types;
+    auto campType = std::make_unique<GameCore::Definition::TargetType>();
+    campType->SetTargetType("TARGET_BARBARIAN_CAMP");
+    campType->SetCollectionIndex(0);
+    types.push_back(std::move(campType));
+    targets.targetTypes = &types;
+    w.player.external_targets = &targets;
+    GameCore::AI::InfluenceMap influence;
+    w.player.influence_map = &influence;
+    GameCore::Map::Player::Visibility::Manager sight{w.game};
+    Simulation::Harvest::World harvest{w.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, w.world};
+    auto& camps = targets.EditKnowledgeBase().m_barbarians;
+    camps.emplace_back(GameCore::Map::Plot::Instance{terrain, *w.map.GetPlot({5, 4})});
+    auto& operation = w.military.install(0x10003, w.player);
+    operation.m_target.TargetType = GameCore::AI::AiTargetType{0};
+    operation.m_target.Location = camps[0].GetLocation();
+    tree->AssignOperation(&operation);
+    tree->AddToAiControl(w.player, high);
+    GameCore::AI::GameModifierAnalysis trigger;
+    trigger.Count = 17;
+    tree->AssignTrigger(trigger);
+    const auto step = [&](unsigned index) {
+        return results[index] = tree->UpdateNode(index, w.player, nodes[index], states[index]);
+    };
+    // An empty team list is ready. Walk the SQL parents until Priority
+    // skips the first Operation Move. Do not issue downstream orders.
+    unsigned next = 0;
+    for (unsigned i = 0; i <= 11; ++i) {
+        check(next == i && step(i) != BT_ERROR);
+        next = tree->Next(i);
+    }
+    check(next == 13 && results[3] == BT_SUCCESS && results[5] == BT_SUCCESS &&
+          results[7] == BT_SUCCESS && results[8] == BT_SUCCESS && recruit.RecruitedToReady &&
+          *recruit.RecruitValue.Get() == 17 && results[11] == BT_SUCCESS && results[12] == BT_READY);
+    check(nodes[21].NodeType == NT_OPERATION_ATTACK && step(21) == BT_FAILURE);
+    GameCore::Unit::Instance unit{0, 1, 8};
+    Simulation::NpcUnit guard{tree->GetControlId()};
+    guard.record = &unit;
+    w.control.units = {&guard};
+    check(step(21) == BT_RUNNING);
+    camps.clear();
+    check(step(21) == BT_SUCCESS && step(3) == BT_FAILURE);
+    w.control.units.clear();
+
+    auto manage = [&](unsigned id, Simulation::AICities::Progress progress) {
+        Handle handle;
+        handle.Subscribe(new GameCore::AI::Control::Contract);
+        handle->id = id;
+        handle->SetStatus(progress);
+        tree->ManageContract(handle);
+        return handle;
+    };
+    auto pending = manage(42, accepted);
+    *recruit.UnitContract.Get() = 42;
+    for (int turn = 1; turn <= 5; ++turn)
+        check(step(7) == BT_READY && states[7].StartAt == 8 && d.TurnsRunning == turn);
+    check(step(7) == BT_FAILURE && states[7].StartAt == 9 && d.TurnsRunning == 6 &&
+          pending->GetProgress() == failed && !tree->GetContract(42));
+    check(step(7) == BT_READY && d.TurnsRunning == 0);
+
+    // Synthetic optional inputs exercise blocking, strict countdown and
+    // a failure in the list cancelling the surviving scalar request.
+    auto first = manage(43, claimed);
+    *d.Contract.Get() = 43;
+    w.bind(d.BlockWhileRunning, BOOL_DATA, true);
+    check(step(7) == BT_RUNNING && states[7].StartAt == 9 && d.TurnsRunning == 1);
+    first->SetStatus(active);
+    check(step(7) == BT_RUNNING && !d.TurnsRunning);
+    first->SetStatus(completed);
+    check(step(7) == BT_SUCCESS && states[7].StartAt == 9);
+    w.bind(d.BlockWhileRunning, BOOL_DATA, false);
+    w.bind(d.TurnsRemaining, INT_DATA, 3);
+    first->SetStatus(accepted);
+    first->estimate = 3;
+    check(step(7) == BT_RUNNING && states[7].StartAt == 9);
+    first->estimate = 2;
+    check(step(7) == BT_READY && states[7].StartAt == 8);
+    auto rejected = manage(44, cancelled);
+    w.bind(d.MultiContracts, ID_LIST, PriorityList<unsigned>{{44, -1, {}}});
+    check(step(7) == BT_FAILURE && states[7].StartAt == 9 && !tree->GetContract(44) &&
+          rejected->GetProgress() == cancelled && first->GetProgress() == failed);
+    check(step(7) == BT_FAILURE && !tree->GetContract(43));
+    NodeData emptyContract{ContractData{}};
+    DecisionState decision{};
+    check(ContractManagerDecorator::Update(decision, emptyContract, w.player, *tree) == BT_ERROR);
+    check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
+    w.trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+    w.player.influence_map = nullptr;
+    w.player.external_targets = nullptr;
 }
 
 void RaidCity(World& w) {
@@ -1381,6 +1516,7 @@ int main() {
     Nodes(*world);
     Execution(*world);
     Turns(*world);
+    CampAttack(*std::make_unique<World>());
     RaidCity(*std::make_unique<World>());
     Recruitment(*std::make_unique<World>(), false);
     Recruitment(*std::make_unique<World>(), true);

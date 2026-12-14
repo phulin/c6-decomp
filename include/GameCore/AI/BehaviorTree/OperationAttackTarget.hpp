@@ -6,7 +6,6 @@ namespace GameCore::AI::BehaviorTree {
 
 class OperationAttackTarget {
 public:
-    // XP2 declaration 0x26f2060
     static GameCore::AI::BehaviorTree::ACTION_STATE Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree);
     // XP2 declaration 0x26f2100
     static const char * Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output);

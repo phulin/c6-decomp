@@ -3825,6 +3825,15 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.UnitTypeName.Release();
         break;
     }
+    case NT_CONTRACT_DECORATOR: {
+        auto& data = get<ContractData>();
+        data.Contract.Release();
+        data.MultiContracts.Release();
+        data.TurnsUntilRun.Release();
+        data.BlockWhileRunning.Release();
+        data.TurnsRemaining.Release();
+        break;
+    }
     case NT_OPERATION_CHANGE_TARGET: {
         auto& data = get<OperationChangeTargetData>();
         data.StrengthWithBackup.Release();
