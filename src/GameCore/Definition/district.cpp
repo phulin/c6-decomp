@@ -891,13 +891,9 @@ void District::SetAdjacencyAppealYieldChanges(GameCore::Definition::Adjacent_App
     ::xp2::unimplemented(0x228d4d0);
 }
 
-// XP2 pending 0x228d850
-void District::SetAdjacencyYieldChanges(GameCore::Definition::District_AdjacencyReferenceCollection && adjacencyYieldChanges) {
-    /* XP2 assembly
-    0x228d850: add    rdi,0x100
-    0x228d857: jmp    1f056d0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District_Adjacency>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District_Adjacency>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228d850);
+// Linux XP2 RVA 0x228d850
+void District::SetAdjacencyYieldChanges(District_AdjacencyReferenceCollection&& values) {
+    m_AdjacencyYieldChanges = std::move(values);
 }
 
 // XP2 pending 0x228dbd0

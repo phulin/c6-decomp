@@ -56,6 +56,8 @@ def main():
     print(f"{sum(map(len, groups.values())):,} template listings verified")
     import property_assembly
     property_assembly.review(evidence(), listings)
+    import definition_builder_assembly
+    definition_builder_assembly.review(evidence(), listings)
     import lua_template_assembly
     lua_groups = lua_template_assembly.review(evidence(), listings)
     print(f"{sum(map(len, lua_groups.values())):,} Lua template listings verified")

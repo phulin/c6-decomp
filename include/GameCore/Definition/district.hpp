@@ -261,7 +261,6 @@ public:
     void Destruct();
     // XP2 declaration 0x228d4d0
     void SetAdjacencyAppealYieldChanges(GameCore::Definition::Adjacent_AppealYieldChangeReferenceCollection && adjacencyAppealYieldChanges);
-    // XP2 declaration 0x228d850
     void SetAdjacencyYieldChanges(GameCore::Definition::District_AdjacencyReferenceCollection && adjacencyYieldChanges);
     // XP2 declaration 0x228dbd0
     void SetAppealHousingChangeReference(GameCore::Definition::AppealHousingChangeReferenceCollection && appealHousingChangeReference);

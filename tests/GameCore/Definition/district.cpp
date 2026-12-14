@@ -46,7 +46,6 @@
 // XP2 test 0x227ad20 District::~District
 // XP2 test 0x227ae70 District::~District
 // XP2 test 0x228d4d0 District::SetAdjacencyAppealYieldChanges
-// XP2 test 0x228d850 District::SetAdjacencyYieldChanges
 // XP2 test 0x228dbd0 District::SetAppealHousingChangeReference
 // XP2 test 0x228dc90 District::SetBuildingCollectionReference
 // XP2 test 0x228df80 District::SetCitizenGreatPersonPointsReference
