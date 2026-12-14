@@ -1,0 +1,6 @@
+archetype	family	method	count	example	operation
+AutoRegister	AutoRegister	AutoRegister	1156	0x241b1d0	AutoRegister.AutoRegister
+GetTypes	Registry	GetTypes	4	0x241b4f0	Registry.GetTypes
+Register-0x10	Registry	Register	771	0x243f760	Registry.Register
+Register-0x28	Registry	Register	59	0x243de00	Registry.Register
+Register-0x8	Registry	Register	326	0x244cd30	Registry.Register

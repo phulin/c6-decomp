@@ -7658,7 +7658,7 @@ struct SignalWithObject {};
 struct TypeInfo;
 struct TypeInfoArgument;
 struct UnitReference {};
-template<class> class AutoRegister;
+template<class, class> class AutoRegister;
 template<class> class FactoryRepository;
 template<class> class Registry;
 }
