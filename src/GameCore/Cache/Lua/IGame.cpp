@@ -19,7 +19,7 @@ GameCore::IntRange IGame::GetRandNum(GameCore::IntRange iNum, const char * pszLo
 }
 
 // XP2 pending 0x2786af0
-void IGame::Register(xp2::Type<"lua_State"> * L) {
+void IGame::Register(lua_State * L) {
     /* XP2 assembly
     0x2786af0: push   r15
     0x2786af2: push   r14
@@ -55,7 +55,7 @@ void IGame::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2786b60
-GameCore::Cache::Game::Instance * IGame::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Cache::Game::Instance * IGame::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2786b60: push   rax
     0x2786b61: call   1f50830 <GameCore::Cache::Context::GetGame()@plt>
@@ -66,7 +66,7 @@ GameCore::Cache::Game::Instance * IGame::GetInstance(xp2::Type<"lua_State"> *, i
 }
 
 // XP2 pending 0x2786b70
-void IGame::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGame::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2786b70: push   rbx
     0x2786b71: mov    rbx,rsi

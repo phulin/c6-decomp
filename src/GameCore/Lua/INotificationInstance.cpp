@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ccf790
-void INotificationInstance::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void INotificationInstance::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ccf790: push   rbp
     0x2ccf791: push   rbx
@@ -664,7 +664,7 @@ int32_t INotificationInstance::lGetIconName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd00c0
-void INotificationInstance::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void INotificationInstance::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cd00c0: jmp    1f5bc20 <GameCore::Lua::ScopedInstance<GameCore::Lua::INotificationInstance, GameCore::Reporting::Notification::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

@@ -12,7 +12,7 @@ const char * IPlayerTreasury::GetTypeName() {
 }
 
 // XP2 pending 0x2cddb50
-void IPlayerTreasury::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerTreasury::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cddb50: push   rbp
     0x2cddb51: push   rbx
@@ -164,7 +164,7 @@ int32_t IPlayerTreasury::lChangeGoldBalanceByPercentage(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2cddd90
-void IPlayerTreasury::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerTreasury::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cddd90: jmp    1f14690 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerTreasury, GameCore::Player::Treasury>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

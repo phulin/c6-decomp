@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2c9f3e0
-void IAiDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IAiDiplomacy::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2c9f3e0: push   rbp
     0x2c9f3e1: push   rbx
@@ -174,7 +174,7 @@ int32_t IAiDiplomacy::lGetDiplomaticModifiers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9f640
-void IAiDiplomacy::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IAiDiplomacy::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2c9f640: jmp    1f58430 <GameCore::Lua::ScopedInstance<GameCore::Lua::IAiDiplomacy, GameCore::AI::Diplomatic>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

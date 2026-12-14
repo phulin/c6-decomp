@@ -5,11 +5,11 @@
 
 namespace GameCore::Cache::Lua {
 
-class ICityPower : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Cache::Lua::ICityPower, GameCore::Cache::City::Power">> {
+class ICityPower : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::ICityPower, GameCore::Cache::City::Power> {
 public:
     // XP2 declaration 0x277c9a0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277cbc0
     // DWARF: static int32 lGetFreePowerSources(lua_State * L);
@@ -32,7 +32,7 @@ protected:
 public:
     // XP2 declaration 0x277e6b0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x277e820
     // DWARF: static int32 lGetFreePower(lua_State * L);

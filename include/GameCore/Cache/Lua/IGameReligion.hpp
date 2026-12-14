@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class IGameReligion : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion">> {
+class IGameReligion : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion> {
 public:
     // XP2 declaration 0x278b250
     static const char * GetTypeName();
     // XP2 declaration 0x27960e0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x2796150
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x2796160
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2796300
     // DWARF: static int32 lGetReligions(lua_State * L);

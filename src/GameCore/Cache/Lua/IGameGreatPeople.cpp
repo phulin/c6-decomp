@@ -12,7 +12,7 @@ const char * IGameGreatPeople::GetTypeName() {
 }
 
 // XP2 pending 0x278efd0
-void IGameGreatPeople::Register(xp2::Type<"lua_State"> * L) {
+void IGameGreatPeople::Register(lua_State * L) {
     /* XP2 assembly
     0x278efd0: push   r14
     0x278efd2: push   rbx
@@ -49,7 +49,7 @@ void IGameGreatPeople::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278f040
-void IGameGreatPeople::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameGreatPeople::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x278f040: jmp    1f94940 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IGameGreatPeople::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278f050
-void IGameGreatPeople::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameGreatPeople::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x278f050: push   rbp
     0x278f051: push   rbx

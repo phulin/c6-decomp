@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x27b60c0
-void IWorldCongress::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IWorldCongress::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27b60c0: push   rbp
     0x27b60c1: push   rbx
@@ -3990,7 +3990,7 @@ int32_t IWorldCongress::lGetPreviousVotesOnResolution(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x27ba6a0
-void IWorldCongress::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IWorldCongress::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27ba6a0: jmp    1e6e250 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IWorldCongress, GameCore::Cache::Congress::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

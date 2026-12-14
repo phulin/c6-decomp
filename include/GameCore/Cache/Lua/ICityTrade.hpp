@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class ICityTrade : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade">> {
+class ICityTrade : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade> {
 public:
     // XP2 declaration 0x2773ea0
     static const char * GetTypeName();
     // XP2 declaration 0x277f830
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x277f8a0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x277f8b0
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277f9d0
     // DWARF: static int32 lGetCity(lua_State * L);

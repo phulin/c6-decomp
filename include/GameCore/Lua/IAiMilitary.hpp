@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IAiMilitary : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IAiMilitary, GameCore::AI::Military">> {
+class IAiMilitary : public GameCore::Lua::ScopedInstance<GameCore::Lua::IAiMilitary, GameCore::AI::Military> {
 public:
     // XP2 declaration 0x2c9f9b0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x2c9fba0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2c9fbb0
     // DWARF: static int32 lHasOperationAgainst(lua_State * L);

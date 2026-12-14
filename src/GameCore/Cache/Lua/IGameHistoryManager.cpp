@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x2790050
-void IGameHistoryManager::Register(xp2::Type<"lua_State"> * L) {
+void IGameHistoryManager::Register(lua_State * L) {
     /* XP2 assembly
     0x2790050: push   r14
     0x2790052: push   rbx
@@ -40,7 +40,7 @@ void IGameHistoryManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27900c0
-void IGameHistoryManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameHistoryManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27900c0: jmp    1e28f90 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameHistoryManager, GameCore::Cache::Game::History::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IGameHistoryManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27900d0
-void IGameHistoryManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameHistoryManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27900d0: push   rbp
     0x27900d1: push   rbx

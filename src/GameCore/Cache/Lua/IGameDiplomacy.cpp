@@ -12,7 +12,7 @@ const char * IGameDiplomacy::GetTypeName() {
 }
 
 // XP2 pending 0x278b9f0
-void IGameDiplomacy::Register(xp2::Type<"lua_State"> * L) {
+void IGameDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
     0x278b9f0: push   r14
     0x278b9f2: push   rbx
@@ -49,7 +49,7 @@ void IGameDiplomacy::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278ba60
-void IGameDiplomacy::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameDiplomacy::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x278ba60: jmp    1f3c5e0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IGameDiplomacy::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278ba70
-void IGameDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameDiplomacy::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x278ba70: push   rbp
     0x278ba71: push   rbx

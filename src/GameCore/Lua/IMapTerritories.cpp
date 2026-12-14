@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cceac0
-GameCore::Map::Territory::Container * IMapTerritories::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Map::Territory::Container * IMapTerritories::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cceac0: push   rax
     0x2cceac1: call   1eb4000 <GameCore::Map::Territory::Container::Edit()@plt>
@@ -14,7 +14,7 @@ GameCore::Map::Territory::Container * IMapTerritories::GetInstance(xp2::Type<"lu
 }
 
 // XP2 pending 0x2ccead0
-void IMapTerritories::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMapTerritories::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2ccead0: push   rbx
     0x2ccead1: mov    rbx,rdi

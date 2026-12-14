@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IPlayerTechs : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IPlayerTechs, GameCore::Player::Techs">> {
+class IPlayerTechs : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerTechs, GameCore::Player::Techs> {
 public:
     // XP2 declaration 0x2cd6220
     static const char * GetTypeName();
     // XP2 declaration 0x2cdcc30
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdcf60
     // DWARF: static int32 lResearchQueue(lua_State * L);
@@ -31,7 +31,7 @@ protected:
 public:
     // XP2 declaration 0x2cdd240
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2cdd250
     // DWARF: static int32 lGetScienceYield(lua_State * L);

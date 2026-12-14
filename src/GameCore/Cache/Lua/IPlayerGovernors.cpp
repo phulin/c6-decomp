@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x27a39a0
-void IPlayerGovernors::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerGovernors::Register(lua_State * L) {
     /* XP2 assembly
     0x27a39a0: push   r14
     0x27a39a2: push   rbx
@@ -40,7 +40,7 @@ void IPlayerGovernors::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a3a10
-void IPlayerGovernors::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerGovernors::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27a3a10: jmp    1e8c950 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IPlayerGovernors::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a3a20
-void IPlayerGovernors::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerGovernors::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27a3a20: push   rbp
     0x27a3a21: push   rbx

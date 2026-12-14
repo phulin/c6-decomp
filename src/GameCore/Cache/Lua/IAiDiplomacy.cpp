@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x276dfd0
-void IAiDiplomacy::Register(xp2::Type<"lua_State"> * L) {
+void IAiDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
     0x276dfd0: push   r14
     0x276dfd2: push   rbx
@@ -40,7 +40,7 @@ void IAiDiplomacy::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e040
-void IAiDiplomacy::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IAiDiplomacy::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x276e040: jmp    1eeed20 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IAiDiplomacy::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e050
-void IAiDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IAiDiplomacy::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x276e050: push   rbp
     0x276e051: push   rbx

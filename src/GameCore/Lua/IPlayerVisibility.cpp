@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cde770
-void IPlayerVisibility::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerVisibility::Register(lua_State * L) {
     /* XP2 assembly
     0x2cde770: mov    rsi,QWORD PTR [rip+0xe35a21]        # 3b14198 <GameCore::Lua::IPlayerVisibility::pRegister(lua_State*)+0xe35a18>
     0x2cde777: xor    edx,edx
@@ -63,7 +63,7 @@ int IPlayerVisibility::pRegister(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde820
-void IPlayerVisibility::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerVisibility::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cde820: push   rbp
     0x2cde821: push   rbx
@@ -615,7 +615,7 @@ int32_t IPlayerVisibility::lGetNumRevealedHexes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdeed0
-void IPlayerVisibility::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerVisibility::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cdeed0: jmp    1eef560 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IPlayerUnits : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IPlayerUnits, GameCore::Player::Units">> {
+class IPlayerUnits : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerUnits, GameCore::Player::Units> {
 public:
     // XP2 declaration 0x2cd6210
     static const char * GetTypeName();
     // XP2 declaration 0x2cde050
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cde210
     // DWARF: static int32 lMembersAux(lua_State * L);
@@ -34,7 +34,7 @@ protected:
 public:
     // XP2 declaration 0x2cde490
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2cde4a0
     // DWARF: static int32 lIsBuildDisabled(lua_State * L);

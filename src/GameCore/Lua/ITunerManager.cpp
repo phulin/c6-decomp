@@ -12,7 +12,7 @@ const char * ITunerManager::GetInstanceName() {
 }
 
 // XP2 pending 0x2d3ec10
-GameCore::Tuner::Manager * ITunerManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Tuner::Manager * ITunerManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2d3ec10: xor    eax,eax
     0x2d3ec12: ret
@@ -21,7 +21,7 @@ GameCore::Tuner::Manager * ITunerManager::GetInstance(xp2::Type<"lua_State"> *, 
 }
 
 // XP2 pending 0x2d3ec20
-void ITunerManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void ITunerManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2d3ec20: mov    rsi,QWORD PTR [rip+0xdd2659]        # 3b11280 <GameCore::Lua::ITunerManager::lRequestUpdate(lua_State*)+0xdd2640>
     0x2d3ec27: lea    rdx,[rip+0x248a78]        # 2f876a6 <GameSummaryRepository_CurrentVersion+0x36>

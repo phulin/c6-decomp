@@ -12,7 +12,7 @@ const char * IPlayerEras::GetTypeName() {
 }
 
 // XP2 pending 0x2cd9b20
-void IPlayerEras::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerEras::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cd9b20: push   rbp
     0x2cd9b21: push   rbx
@@ -108,7 +108,7 @@ int32_t IPlayerEras::lSetStartingEra(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9c30
-void IPlayerEras::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerEras::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cd9c30: jmp    1e2d330 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerEras, GameCore::Player::Eras>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

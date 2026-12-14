@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cc5fd0
-GameCore::Map::Feature::Manager * IMapFeatureManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Map::Feature::Manager * IMapFeatureManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cc5fd0: push   rax
     0x2cc5fd1: call   1e983b0 <GameCore::Map::Feature::Manager::Edit()@plt>
@@ -14,7 +14,7 @@ GameCore::Map::Feature::Manager * IMapFeatureManager::GetInstance(xp2::Type<"lua
 }
 
 // XP2 pending 0x2cc5fe0
-void IMapFeatureManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMapFeatureManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cc5fe0: push   rbx
     0x2cc5fe1: mov    rbx,rdi

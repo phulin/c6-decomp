@@ -3,13 +3,15 @@
 #include "xp2/types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
+namespace GameCore::Map::Route::Portal { class AreaInstance; }
+
 namespace GameCore::Lua {
 
-class IMapAreaPortal : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IMapAreaPortal, GameCore::Map::Route::Portal::AreaInstance">> {
+class IMapAreaPortal : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapAreaPortal, GameCore::Map::Route::Portal::AreaInstance> {
 public:
     // XP2 declaration 0x2cca7d0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cca8d0
     // DWARF: static int32 lGetEntrancePlotIndex(lua_State * L);
@@ -29,7 +31,7 @@ protected:
 public:
     // XP2 declaration 0x2ccaa90
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x2ccaba0
     static const char * GetTypeName();
 };

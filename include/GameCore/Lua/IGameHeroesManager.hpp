@@ -5,19 +5,19 @@
 
 namespace GameCore::Lua {
 
-class IGameHeroesManager : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager">> {
+class IGameHeroesManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager> {
 public:
     // XP2 declaration 0x2cb55e0
     static const char * GetTypeName();
     // XP2 declaration 0x2cbdcb0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x2cbdd20
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x2cbdd30
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cbddf0
     // DWARF: static int32 lSetHeroDiscovered(lua_State * L);

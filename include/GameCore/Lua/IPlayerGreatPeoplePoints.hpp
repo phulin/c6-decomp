@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IPlayerGreatPeoplePoints : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IPlayerGreatPeoplePoints, GameCore::Player::GreatPeoplePoints">> {
+class IPlayerGreatPeoplePoints : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerGreatPeoplePoints, GameCore::Player::GreatPeoplePoints> {
 public:
     // XP2 declaration 0x2cd62b0
     static const char * GetTypeName();
     // XP2 declaration 0x2cda0d0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cda190
     // DWARF: static int32 lSetPointsTotal(lua_State * L);
@@ -22,7 +22,7 @@ protected:
 public:
     // XP2 declaration 0x2cda280
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2cda290
     // DWARF: static int32 lGetPointsTotal(lua_State * L);

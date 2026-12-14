@@ -12,7 +12,7 @@ const char * IUnitGreatPerson::GetTypeName() {
 }
 
 // XP2 pending 0x2ce4660
-void IUnitGreatPerson::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IUnitGreatPerson::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ce4660: push   rbp
     0x2ce4661: push   rbx
@@ -105,7 +105,7 @@ int32_t IUnitGreatPerson::lGetIndividualHash(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce4790
-void IUnitGreatPerson::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IUnitGreatPerson::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ce4790: jmp    1f7eb80 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitGreatPerson, GameCore::Unit::GreatPerson>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

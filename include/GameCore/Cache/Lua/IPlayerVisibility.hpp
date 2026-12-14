@@ -5,11 +5,11 @@
 
 namespace GameCore::Cache::Lua {
 
-class IPlayerVisibility : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference">> {
+class IPlayerVisibility : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference> {
 public:
     // XP2 declaration 0x27a9fa0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
 protected:
     // XP2 declaration 0x27aa020
     // DWARF: static int pRegister(lua_State * L);
@@ -17,7 +17,7 @@ protected:
 public:
     // XP2 declaration 0x27aa0e0
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27aa1d0
     // DWARF: static int32 lIsRevealed(lua_State * L);
@@ -37,7 +37,7 @@ protected:
 public:
     // XP2 declaration 0x27aa470
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x27aa4c0
     IPlayerVisibility();
     // XP2 declaration 0x27aa910

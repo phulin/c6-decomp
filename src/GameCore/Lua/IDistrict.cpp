@@ -12,7 +12,7 @@ const char * IDistrict::GetTypeName() {
 }
 
 // XP2 pending 0x2caba10
-void IDistrict::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IDistrict::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2caba10: push   rbp
     0x2caba11: push   rbx
@@ -390,7 +390,7 @@ int32_t IDistrict::lSetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabf30
-void IDistrict::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IDistrict::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cabf30: jmp    1e3e450 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

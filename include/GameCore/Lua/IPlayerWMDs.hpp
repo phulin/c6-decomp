@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IPlayerWMDs : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IPlayerWMDs, GameCore::Player::WMDs">> {
+class IPlayerWMDs : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerWMDs, GameCore::Player::WMDs> {
 public:
     // XP2 declaration 0x2cd6290
     static const char * GetTypeName();
     // XP2 declaration 0x2cdf370
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdf400
     // DWARF: static int32 lGetWeaponCount(lua_State * L);
@@ -25,7 +25,7 @@ protected:
 public:
     // XP2 declaration 0x2cdf500
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

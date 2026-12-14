@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cc4d60
-void IMapArea::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IMapArea::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cc4d60: push   rbp
     0x2cc4d61: push   rbx
@@ -496,7 +496,7 @@ int32_t IMapArea::lGetBoundaries(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5360
-void IMapArea::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IMapArea::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cc5360: jmp    1f85740 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapArea, GameCore::Map::Area::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

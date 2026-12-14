@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class INotificationManager : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager">> {
+class INotificationManager : public GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager> {
 public:
     // XP2 declaration 0x2cd0680
     // DWARF: static GameCore::Reporting::Notification::Manager * GetInstance(lua_State *, int);
-    static GameCore::Reporting::Notification::Manager * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Reporting::Notification::Manager * GetInstance(lua_State *, int);
     // XP2 declaration 0x2cd0690
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cd0760
     // DWARF: static int32 lFind(lua_State * L);

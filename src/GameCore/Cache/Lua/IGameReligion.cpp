@@ -12,7 +12,7 @@ const char * IGameReligion::GetTypeName() {
 }
 
 // XP2 pending 0x27960e0
-void IGameReligion::Register(xp2::Type<"lua_State"> * L) {
+void IGameReligion::Register(lua_State * L) {
     /* XP2 assembly
     0x27960e0: push   r14
     0x27960e2: push   rbx
@@ -49,7 +49,7 @@ void IGameReligion::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2796150
-void IGameReligion::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameReligion::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2796150: jmp    1ec5850 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IGameReligion::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2796160
-void IGameReligion::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameReligion::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2796160: push   rbp
     0x2796161: push   rbx

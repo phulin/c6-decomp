@@ -12,7 +12,7 @@ const char * IWorldBuilderPlayerManager::GetTypeName() {
 }
 
 // XP2 pending 0x2d46610
-void IWorldBuilderPlayerManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IWorldBuilderPlayerManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2d46610: push   rbp
     0x2d46611: push   rbx
@@ -1612,7 +1612,7 @@ int32_t IWorldBuilderPlayerManager::lGetStartPositionPlayer(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x2d47aa0
-void IWorldBuilderPlayerManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IWorldBuilderPlayerManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2d47aa0: jmp    1e102e0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderPlayerManager, GameCore::WorldBuilder::Player::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class IGameNationalParks : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks">> {
+class IGameNationalParks : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks> {
 public:
     // XP2 declaration 0x278b240
     static const char * GetTypeName();
     // XP2 declaration 0x2795470
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x27954e0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x27954f0
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2795640
     // DWARF: static int32 lIsNationalPark(lua_State * L);

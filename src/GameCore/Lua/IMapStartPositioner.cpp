@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ccca40
-GameCore::Map::StartPositioner * IMapStartPositioner::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Map::StartPositioner * IMapStartPositioner::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2ccca40: push   rax
     0x2ccca41: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
@@ -16,7 +16,7 @@ GameCore::Map::StartPositioner * IMapStartPositioner::GetInstance(xp2::Type<"lua
 }
 
 // XP2 pending 0x2ccca50
-void IMapStartPositioner::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMapStartPositioner::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2ccca50: push   rbx
     0x2ccca51: mov    rbx,rdi

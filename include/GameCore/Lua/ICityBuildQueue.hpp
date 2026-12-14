@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class ICityBuildQueue : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::ICityBuildQueue, GameCore::City::BuildQueue">> {
+class ICityBuildQueue : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityBuildQueue, GameCore::City::BuildQueue> {
 public:
     // XP2 declaration 0x2ca30a0
     static const char * GetTypeName();
     // XP2 declaration 0x2ca30c0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca3410
     // DWARF: static int32 lGetTurnsLeft(lua_State * L);
@@ -73,7 +73,7 @@ protected:
 public:
     // XP2 declaration 0x2ca3c00
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

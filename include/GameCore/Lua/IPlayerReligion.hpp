@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IPlayerReligion : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IPlayerReligion, GameCore::Player::Religion">> {
+class IPlayerReligion : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerReligion, GameCore::Player::Religion> {
 public:
     // XP2 declaration 0x2cd6280
     static const char * GetTypeName();
     // XP2 declaration 0x2cdbca0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdbe90
     // DWARF: static int32 lSetHolyCity(lua_State * L);
@@ -22,7 +22,7 @@ protected:
 public:
     // XP2 declaration 0x2cdbf10
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2cdbf20
     // DWARF: static int32 lGetFaithYield(lua_State * L);

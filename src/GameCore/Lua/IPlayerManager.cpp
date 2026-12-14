@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cdaaf0
-void IPlayerManager::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerManager::Register(lua_State * L) {
     /* XP2 assembly
     0x2cdaaf0: push   r15
     0x2cdaaf2: push   r14
@@ -39,7 +39,7 @@ void IPlayerManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdab60
-GameCore::Player::Manager * IPlayerManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Player::Manager * IPlayerManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cdab60: push   rax
     0x2cdab61: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
@@ -50,7 +50,7 @@ GameCore::Player::Manager * IPlayerManager::GetInstance(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2cdab70
-void IPlayerManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IPlayerManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cdab70: push   rbx
     0x2cdab71: mov    rbx,rsi

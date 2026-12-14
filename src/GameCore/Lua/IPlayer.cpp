@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cd1aa0
-void IPlayer::Register(xp2::Type<"lua_State"> * L) {
+void IPlayer::Register(lua_State * L) {
     /* XP2 assembly
     0x2cd1aa0: push   r15
     0x2cd1aa2: push   r14
@@ -172,7 +172,7 @@ int IPlayer::pRegister(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd1cf0
-void IPlayer::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayer::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cd1cf0: jmp    1ea6440 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -180,7 +180,7 @@ void IPlayer::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd1d00
-void IPlayer::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayer::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cd1d00: push   rbp
     0x2cd1d01: push   rbx

@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IMap : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IMap, GameCore::Map::Instance">> {
+class IMap : public GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance> {
 public:
     // XP2 declaration 0x2cc3280
     // DWARF: static GameCore::Map::Instance * GetInstance(lua_State *, int);
-    static GameCore::Map::Instance * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Map::Instance * GetInstance(lua_State *, int);
     // XP2 declaration 0x2cc3290
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cc3530
     // DWARF: static int32 lFindWater(lua_State * L);

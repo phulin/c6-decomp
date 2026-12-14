@@ -39,7 +39,7 @@ const GameCore::GameSummary::Instance * IHallofFame::GetInstance() {
 }
 
 // XP2 pending 0x2cc15a0
-void IHallofFame::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IHallofFame::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cc15a0: push   rbx
     0x2cc15a1: mov    rbx,rdi

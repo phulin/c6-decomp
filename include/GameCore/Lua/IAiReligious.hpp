@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IAiReligious : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IAiReligious, GameCore::AI::Religious">> {
+class IAiReligious : public GameCore::Lua::ScopedInstance<GameCore::Lua::IAiReligious, GameCore::AI::Religious> {
 public:
     // XP2 declaration 0x2ca0310
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x2ca0350
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2ca0360
     // DWARF: static int32 lSetFavoredReligion(lua_State * L);

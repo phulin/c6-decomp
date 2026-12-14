@@ -6242,11 +6242,11 @@ class IWorldBuilderPlayerManager;
 class IWorldBuilderUnitManager;
 enum class WorldTextParameters : int;
 struct PlayerReference {};
-template<class> class MethodWrapper;
-template<class> class ScopedInstance;
-template<class> class ScopedVirtualInstance;
-template<class> class StaticInstance;
-template<class> class StaticVirtualInstance;
+template<class, class> class MethodWrapper;
+template<class, class> class ScopedInstance;
+template<class, class> class ScopedVirtualInstance;
+template<class, class> class StaticInstance;
+template<class, class> class StaticVirtualInstance;
 }
 
 namespace GameCore::Lua::Args {

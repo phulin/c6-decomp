@@ -12,7 +12,7 @@ const char * IWorldBuilderMapManager::GetTypeName() {
 }
 
 // XP2 pending 0x2d42240
-void IWorldBuilderMapManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IWorldBuilderMapManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2d42240: push   rbp
     0x2d42241: push   rbx
@@ -3200,7 +3200,7 @@ int32_t IWorldBuilderMapManager::lSetCoastalLowland(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2d450d0
-void IWorldBuilderMapManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IWorldBuilderMapManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2d450d0: jmp    1f0db70 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderMapManager, GameCore::WorldBuilder::Map::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

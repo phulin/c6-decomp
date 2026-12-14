@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ce65a0
-void IUnitRockBand::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IUnitRockBand::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ce65a0: push   rbp
     0x2ce65a1: push   rbx
@@ -57,7 +57,7 @@ void IUnitRockBand::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2ce6660
-void IUnitRockBand::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IUnitRockBand::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ce6660: jmp    1f07810 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitRockBand, GameCore::Unit::RockBand>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

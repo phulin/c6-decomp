@@ -5,19 +5,19 @@
 
 namespace GameCore::Lua {
 
-class IPlayerStats : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Lua::IPlayerStats, GameCore::Player::Stats">> {
+class IPlayerStats : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerStats, GameCore::Player::Stats> {
 public:
     // XP2 declaration 0x2cd6240
     static const char * GetTypeName();
     // XP2 declaration 0x2cdc5a0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x2cdc610
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x2cdc620
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdc820
     // DWARF: static int32 lGetNumCitiesFollowingReligion(lua_State * L);

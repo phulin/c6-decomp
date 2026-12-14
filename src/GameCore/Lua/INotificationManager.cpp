@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cd0680
-GameCore::Reporting::Notification::Manager * INotificationManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Reporting::Notification::Manager * INotificationManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cd0680: xor    eax,eax
     0x2cd0682: ret
@@ -12,7 +12,7 @@ GameCore::Reporting::Notification::Manager * INotificationManager::GetInstance(x
 }
 
 // XP2 pending 0x2cd0690
-void INotificationManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void INotificationManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cd0690: push   rbx
     0x2cd0691: mov    rbx,rdi

@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IGameRandomEvents : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IGameRandomEvents, GameCore::Game::RandomEvents">> {
+class IGameRandomEvents : public GameCore::Lua::StaticInstance<GameCore::Lua::IGameRandomEvents, GameCore::Game::RandomEvents> {
 public:
     // XP2 declaration 0x2cbe0c0
     // DWARF: static GameCore::Game::RandomEvents * GetInstance(lua_State *, int);
-    static GameCore::Game::RandomEvents * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Game::RandomEvents * GetInstance(lua_State *, int);
     // XP2 declaration 0x2cbe0d0
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cbe160
     // DWARF: static int32 lGetCurrentTurnEvent(lua_State * L);

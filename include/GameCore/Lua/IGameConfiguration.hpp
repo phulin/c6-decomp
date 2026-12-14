@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IGameConfiguration : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance">> {
+class IGameConfiguration : public GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance> {
 public:
     // XP2 declaration 0x2cb7530
     // DWARF: static GameCore::Configuration::Game::Instance * GetInstance(lua_State *, int);
-    static GameCore::Configuration::Game::Instance * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Configuration::Game::Instance * GetInstance(lua_State *, int);
     // XP2 declaration 0x2cb7540
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cb7610
     // DWARF: static int32 lGetValue(lua_State * L);

@@ -12,7 +12,7 @@ const char * IPlayerGreatPeoplePoints::GetTypeName() {
 }
 
 // XP2 pending 0x2cda0d0
-void IPlayerGreatPeoplePoints::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerGreatPeoplePoints::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cda0d0: push   rbp
     0x2cda0d1: push   rbx
@@ -155,7 +155,7 @@ int32_t IPlayerGreatPeoplePoints::lChangePointsTotal(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cda280
-void IPlayerGreatPeoplePoints::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerGreatPeoplePoints::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cda280: jmp    1f194c0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerGreatPeoplePoints, GameCore::Player::GreatPeoplePoints>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

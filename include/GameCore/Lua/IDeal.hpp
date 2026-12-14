@@ -5,11 +5,11 @@
 
 namespace GameCore::Lua {
 
-class IDeal : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IDeal, GameCore::Diplomacy::Deal::Instance">> {
+class IDeal : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDeal, GameCore::Diplomacy::Deal::Instance> {
 public:
     // XP2 declaration 0x2ca81b0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca85b0
     // DWARF: static int32 lGetPlayer1ID(lua_State * L);
@@ -65,7 +65,7 @@ protected:
 public:
     // XP2 declaration 0x2ca9440
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2ca9450
     // DWARF: static int32 lItemsAux(lua_State * L);

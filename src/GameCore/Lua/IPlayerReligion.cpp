@@ -12,7 +12,7 @@ const char * IPlayerReligion::GetTypeName() {
 }
 
 // XP2 pending 0x2cdbca0
-void IPlayerReligion::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerReligion::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cdbca0: push   rbp
     0x2cdbca1: push   rbx
@@ -188,7 +188,7 @@ int32_t IPlayerReligion::lChangeNumBeliefsEarned(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdbf10
-void IPlayerReligion::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerReligion::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cdbf10: jmp    1f76e90 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerReligion, GameCore::Player::Religion>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

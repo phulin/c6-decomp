@@ -12,7 +12,7 @@ const char * IPlayerReligion::GetTypeName() {
 }
 
 // XP2 pending 0x27a66c0
-void IPlayerReligion::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerReligion::Register(lua_State * L) {
     /* XP2 assembly
     0x27a66c0: push   r14
     0x27a66c2: push   rbx
@@ -49,7 +49,7 @@ void IPlayerReligion::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6730
-void IPlayerReligion::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerReligion::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27a6730: jmp    1f8ec40 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IPlayerReligion::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6740
-void IPlayerReligion::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerReligion::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27a6740: push   rbp
     0x27a6741: push   rbx

@@ -12,7 +12,7 @@ const char * IPlayerWMDs::GetTypeName() {
 }
 
 // XP2 pending 0x27aab80
-void IPlayerWMDs::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerWMDs::Register(lua_State * L) {
     /* XP2 assembly
     0x27aab80: push   r14
     0x27aab82: push   rbx
@@ -49,7 +49,7 @@ void IPlayerWMDs::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aabf0
-void IPlayerWMDs::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerWMDs::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27aabf0: jmp    1ec68a0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IPlayerWMDs::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aac00
-void IPlayerWMDs::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerWMDs::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27aac00: push   rbp
     0x27aac01: push   rbx

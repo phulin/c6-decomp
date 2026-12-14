@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IUnitAbility : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IUnitAbility, GameCore::Unit::Instance">> {
+class IUnitAbility : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitAbility, GameCore::Unit::Instance> {
 public:
     // XP2 declaration 0x2ce3a00
     static const char * GetTypeName();
     // XP2 declaration 0x2ce3a10
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ce3b50
     // DWARF: static int32 lCanHaveAbility(lua_State * L);
@@ -37,7 +37,7 @@ protected:
 public:
     // XP2 declaration 0x2ce3eb0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x27824d0
-void IEmergencyManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IEmergencyManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27824d0: push   rbp
     0x27824d1: push   rbx
@@ -3120,7 +3120,7 @@ int32_t IEmergencyManager::lGetSingleEmergency(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2785d50
-void IEmergencyManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IEmergencyManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2785d50: jmp    1f42e80 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IEmergencyManager, GameCore::Cache::Emergency::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

@@ -12,7 +12,7 @@ const char * IGameEconomicManager::GetTypeName() {
 }
 
 // XP2 pending 0x278bc40
-void IGameEconomicManager::Register(xp2::Type<"lua_State"> * L) {
+void IGameEconomicManager::Register(lua_State * L) {
     /* XP2 assembly
     0x278bc40: push   r14
     0x278bc42: push   rbx
@@ -49,7 +49,7 @@ void IGameEconomicManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278bcb0
-void IGameEconomicManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameEconomicManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x278bcb0: jmp    1e87070 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IGameEconomicManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278bcc0
-void IGameEconomicManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameEconomicManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x278bcc0: push   rbp
     0x278bcc1: push   rbx

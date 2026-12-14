@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IMapImprovementBuilder : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IMapImprovementBuilder, GameCore::Map::Improvement::Builder">> {
+class IMapImprovementBuilder : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapImprovementBuilder, GameCore::Map::Improvement::Builder> {
 public:
     // XP2 declaration 0x2cc6a00
     // DWARF: static GameCore::Map::Improvement::Builder * GetInstance(lua_State *, int);
-    static GameCore::Map::Improvement::Builder * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Map::Improvement::Builder * GetInstance(lua_State *, int);
     // XP2 declaration 0x2cc6a10
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cc6a60
     // DWARF: static int32 lSetImprovementType(lua_State * L);

@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IUnitGreatPerson : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IUnitGreatPerson, GameCore::Unit::GreatPerson">> {
+class IUnitGreatPerson : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitGreatPerson, GameCore::Unit::GreatPerson> {
 public:
     // XP2 declaration 0x2ce39e0
     static const char * GetTypeName();
     // XP2 declaration 0x2ce4660
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ce4720
     // DWARF: static int32 lGetIndividualHash(lua_State * L);
@@ -19,7 +19,7 @@ protected:
 public:
     // XP2 declaration 0x2ce4790
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2ce47a0
     // DWARF: static int32 lGetIndividual(lua_State * L);

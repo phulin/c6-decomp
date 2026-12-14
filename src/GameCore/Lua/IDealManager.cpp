@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cab010
-GameCore::Diplomacy::Deal::Manager * IDealManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Diplomacy::Deal::Manager * IDealManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cab010: xor    eax,eax
     0x2cab012: ret
@@ -12,7 +12,7 @@ GameCore::Diplomacy::Deal::Manager * IDealManager::GetInstance(xp2::Type<"lua_St
 }
 
 // XP2 pending 0x2cab020
-void IDealManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IDealManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cab020: push   rbx
     0x2cab021: mov    rbx,rdi

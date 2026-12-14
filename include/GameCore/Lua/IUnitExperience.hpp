@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IUnitExperience : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IUnitExperience, GameCore::Unit::Experience">> {
+class IUnitExperience : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience> {
 public:
     // XP2 declaration 0x2ce39d0
     static const char * GetTypeName();
     // XP2 declaration 0x2ce3fc0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ce4190
     // DWARF: static int32 lGetVeteranName(lua_State * L);
@@ -22,7 +22,7 @@ protected:
 public:
     // XP2 declaration 0x2ce4280
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2ce4290
     // DWARF: static int32 lGetExperiencePoints(lua_State * L);

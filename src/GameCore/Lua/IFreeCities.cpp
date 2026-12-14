@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cb2330
-void IFreeCities::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IFreeCities::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cb2330: push   rbp
     0x2cb2331: push   rbx
@@ -138,7 +138,7 @@ int32_t IFreeCities::lGetPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb24f0
-void IFreeCities::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IFreeCities::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cb24f0: jmp    1eaeec0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IFreeCities, GameCore::FreeCities::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

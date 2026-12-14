@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x27b1210
-void IUnitManager::Register(xp2::Type<"lua_State"> * L) {
+void IUnitManager::Register(lua_State * L) {
     /* XP2 assembly
     0x27b1210: push   r15
     0x27b1212: push   r14
@@ -39,7 +39,7 @@ void IUnitManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b1280
-GameCore::Cache::Unit::Manager * IUnitManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Cache::Unit::Manager * IUnitManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x27b1280: xor    eax,eax
     0x27b1282: ret
@@ -48,7 +48,7 @@ GameCore::Cache::Unit::Manager * IUnitManager::GetInstance(xp2::Type<"lua_State"
 }
 
 // XP2 pending 0x27b1290
-void IUnitManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IUnitManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x27b1290: push   rbx
     0x27b1291: mov    rbx,rsi

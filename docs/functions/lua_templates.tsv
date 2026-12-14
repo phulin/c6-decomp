@@ -1,0 +1,969 @@
+rva	implementation	test	status	limits
+0x276d540	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276d560	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276e360	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276e3d0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276e4e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276e550	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276e560	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276e570	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276e650	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276e6c0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276e6d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276e740	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276e750	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276e7c0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276ede0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276edf0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276f580	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276f640	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276f720	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276fa10	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276fa90	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x276faa0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276fab0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276fb20	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276fb30	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276fba0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276fbb0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276fc20	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276fca0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276fd10	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276fd20	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276fdc0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x276fe30	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x276fe40	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2770c70	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2770f20	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2771d40	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2771e20	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2771f00	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2772180	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2772400	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2772680	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27728f0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2772b70	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2772df0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2773070	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27732f0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2773570	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2773970	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27739e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2773a40	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2773a50	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2773ad0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27753b0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27753c0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2776080	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2776140	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2776220	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2776290	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27762a0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27762b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2776320	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27763a0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27763b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2776430	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2776440	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27764b0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27764c0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27764d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2776540	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27765b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2776620	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27766a0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27766b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2776730	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2776900	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2776930	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2776a10	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2776a80	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2779390	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2779430	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2779890	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2779910	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2779950	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27799b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2779a00	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2779a10	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2779a70	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2779a80	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2779ad0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2779b30	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2779e70	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2779ee0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2779fc0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277a010	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277a5c0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277a620	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277a710	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277a9a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277aa40	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277aa50	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x277aa60	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277aab0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277ab20	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277af70	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277af80	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277b7c0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277ba20	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277bb00	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277bb50	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277bbb0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277bc00	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x277c820	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277c900	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x277e880	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277e890	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277ebf0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277ed00	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277f4b0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277f520	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277f620	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277f670	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x277f680	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277f6d0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x277f6e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277f740	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277f7c0	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277f7d0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x277f7e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x277fe80	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277feb0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x277ffd0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2780040	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2780310	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x27814f0	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2781d60	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2781fa0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2782010	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2782060	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27820b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2782100	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2782150	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2782160	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27821d0	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27821e0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27821f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2782250	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2785da0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2785db0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2786940	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2786960	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2786a60	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2788850	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2788ad0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2788d50	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2788fd0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2789250	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27894d0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2789750	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27899d0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2789c50	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2789ed0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278a150	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278a5c0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278a6e0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278a940	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278ace0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ad40	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ad80	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ade0	GameCore::Lua::StaticVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x278adf0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ae50	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ae90	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x278aea0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278aee0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278af20	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x278af30	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278b140	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x278b720	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278b730	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278bb50	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278bb60	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278c320	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278c390	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278c470	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278c4f0	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278c500	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x278c510	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278e8b0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278e8c0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278e9e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ea30	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x278ea40	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ea90	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278eb00	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278eb10	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ee80	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278ee90	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278f710	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278f780	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278f880	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278f900	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278f910	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x278f920	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278f9a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278fa40	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278fda0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278fde0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278fec0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ff30	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x278ff50	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x278ffe0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2791ff0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2792020	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2792af0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2792b60	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2792b70	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2792b80	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2795f40	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2795f50	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2796580	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2796600	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2796710	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2796780	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2796790	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2796810	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2796880	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2796890	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2796910	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2796d10	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2796d20	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27972d0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2797380	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27974a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2797500	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2797560	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27975c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2797620	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2797650	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2797810	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2797820	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2798dd0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27990f0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27993f0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27996c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2799710	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2799e30	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2799e40	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279a240	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279a250	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279b590	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279b5d0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279b840	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279b9a0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279bc10	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279be80	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279c0f0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279c360	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279c5d0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279c840	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279cab0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279cd20	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279cf90	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279d200	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279d470	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279d6e0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279d950	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279dbc0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279de30	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279e0a0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279e310	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279f180	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x279f190	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a0c10	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a0e80	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a10c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a1120	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a11a0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a11c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a1210	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a1280	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a1290	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a12f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a1360	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a1370	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a13e0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a13f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a14c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a1570	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a1620	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a1630	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a1680	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a1690	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a16f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a1760	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a1770	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a17e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a1850	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a18a0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a2e00	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a2fb0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a30b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a3100	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a3170	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a3180	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a31f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a3240	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a32b0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a32c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a3340	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a3350	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a33d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a3420	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a3490	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a34a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a37b0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a37c0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a4420	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a44c0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a45a0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a4890	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a48f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a4970	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a49d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a4a30	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a4a40	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a4a90	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a4ac0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a4b30	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a4cc0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a4cf0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a4d70	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a4d80	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a4e60	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a5020	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a5030	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a54a0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a55c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a5610	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a56f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a5760	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a5770	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a57d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a5820	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a5890	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a58f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a6520	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a65b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a6610	GameCore::Lua::StaticVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x27a6620	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x27a6a40	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a6af0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a6bd0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a6c30	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a6cb0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a6d00	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a6d50	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a6da0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a7720	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a7740	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a7820	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a7a40	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a7ab0	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a7e30	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a7ed0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a7f20	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a8000	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a8070	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a8080	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27a8090	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a80f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a8170	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a8960	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a8a20	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a8b80	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a8c00	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a8c80	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a8cf0	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a8d00	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a8d60	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a8dd0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a90e0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a9140	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a9190	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a9270	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a92f0	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a9620	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a96d0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a97b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a9810	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a9890	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27a9d90	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27a9da0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27aa4d0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27aa4f0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27aa760	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27aaae0	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x27aad30	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27aad40	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ab180	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ab1a0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ab280	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27ab320	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ab330	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27ac5b0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ac690	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ac8b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27ac970	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ac980	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27aca50	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27acb30	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27acc00	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27ade30	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ae1b0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ae430	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ae6b0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ae930	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27aebb0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27aef40	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27aefb0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af000	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af050	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af0b0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27af0d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af270	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af3c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af430	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af480	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af4e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af540	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27af550	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af5b0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27af5f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27af650	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27af8f0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27af900	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b0150	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b01a0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b0350	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b03b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b0410	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b0470	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b08e0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b08f0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b0f70	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b0fd0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b10b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b1100	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b1150	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27b1160	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b11b0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x27b11c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b4120	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x27b4760	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b4770	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b4850	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b48a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x27b4a80	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b4a90	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27b5d80	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x27ba6f0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x27ba700	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x280db50	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x280e090	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x280e2f0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x280e570	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x280ee00	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x280f250	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x280f660	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x280f870	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2812760	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2813820	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x28142c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2814710	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2c9f6a0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2c9f6b0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2c9f790	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2c9f800	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2c9f810	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2c9f880	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2c9f8f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2c9f940	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2c9fc60	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2c9fc70	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2c9fd20	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2c9fd30	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2c9fe10	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2c9fe30	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2c9fea0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2c9ff70	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2c9ffc0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca0020	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca00d0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2ca00e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca0160	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca01f0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2ca0200	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca0260	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca02d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca0370	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca0380	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca0400	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca0410	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca0900	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca0910	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca0990	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca09a0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca0a80	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2ca0aa0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca0b20	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2ca0b30	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca0c00	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca1070	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca12f0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca2140	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca2180	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca23d0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca2620	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca2870	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca2ac0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca2d10	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca2f60	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca2fb0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca3010	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca3020	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca3c10	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca3c20	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca3d10	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca4150	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca4160	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca4240	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca42b0	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca42c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca4330	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca4390	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca4540	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca4550	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca45c0	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca45d0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca46b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca4ce0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca4cf0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca4dd0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca5020	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca5090	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca50a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca5170	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca5210	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca55f0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca5600	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca5650	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca5730	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca5790	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca5ec0	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ca6360	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca6370	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca6450	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca64a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca95c0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca95d0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca96c0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca9950	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca9a30	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca9aa0	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ca9ab0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca9b10	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ca9b70	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2caad80	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2caad90	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2caade0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2caae30	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2caae90	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2caaea0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2caaef0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2caaf00	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2caaf50	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2caafb0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cab7c0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cac000	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cac020	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cac070	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cac0c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cac110	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cac160	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cac1b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cac220	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cac230	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cac2a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cac330	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb1b40	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb1b50	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb2540	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb2550	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb2640	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb26c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb3db0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb4000	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb4270	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb44c0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb4710	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb4960	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb4bd0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb4e40	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb50b0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb5220	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb5260	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb52b0	GameCore::Lua::StaticVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2cb52c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb5300	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb5360	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb53b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb5420	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb5480	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb54c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb5500	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2cb79a0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb79c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cb7a40	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cb7a50	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbcf20	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2cbd1d0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbd210	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbd260	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbd900	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbd910	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbd9f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbda60	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbda70	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbdaf0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbdb70	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbdc10	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbe0b0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbf1d0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbf280	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbf360	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbf3d0	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cbf3e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbf460	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbf4d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbf550	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbf5c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cbf650	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cc4b00	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cc5370	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cc5380	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cc58d0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cc5ed0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cc5ee0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cc9880	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cc98c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cc9930	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cc9c60	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cc9cb0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cc9d50	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cc9d60	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cc9db0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cc9ec0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cc9f30	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cc9f40	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cc9f90	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cc9fa0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cca010	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cca060	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cca070	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cca0c0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cca0d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cca490	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cca4a0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cca580	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ccaaa0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ccaab0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ccc7f0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cced10	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ccf600	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ccf610	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd0200	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd0210	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd0370	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd03c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd0430	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd0480	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd04a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd0500	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd0510	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd0570	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd05d0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd05e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd0630	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd10d0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd32c0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd32d0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd33c0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd3650	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd38a0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd3b10	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd3d60	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd3fb0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd4220	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd4490	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd46e0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd4950	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd4bc0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd4e10	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd5060	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd52d0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd5520	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd5770	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd59c0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd5c10	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd5e60	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd68e0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd68f0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd6f70	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd6f80	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd71d0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd72b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd7300	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd7310	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd7380	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd7390	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd73e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd7430	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd7440	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd7490	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd74a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd74f0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd7500	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd7550	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd7560	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd75b0	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd7c80	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd7e40	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd7f20	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd7f80	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8000	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd8010	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd8030	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd80c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8130	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd81a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8210	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd8220	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8280	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd82f0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd8300	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8370	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd8380	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd83f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8460	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd84d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8540	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd85a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8600	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8650	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd86a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8710	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8760	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd87c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8830	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd8fb0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd9130	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd9210	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9280	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd9290	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd92e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9390	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd93a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9410	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9480	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd94f0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd9500	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9560	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd95d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9640	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2cd9650	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd96d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9710	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9a30	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd9a40	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd9c50	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd9c60	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd9d40	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9ec0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cd9f20	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cd9f70	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cda060	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cda0c0	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cda2b0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cda2c0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cda3a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cda420	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cda430	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cda7d0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cda7e0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cda8c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cda910	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cda970	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cda9c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdaa20	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdaa30	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdaa80	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdbbb0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdbc00	GameCore::Lua::StaticVirtualInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2cdbfb0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdbfc0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdc0a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdc100	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdc170	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdc180	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdc1d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdc220	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdc290	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdc4b0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdc4c0	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdc9c0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdca20	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdcb00	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdcb70	GameCore::Lua::ScopedVirtualInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdcb80	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdcbd0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd320	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdd330	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdd410	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd470	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd4e0	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdd4f0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd540	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd5b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd630	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd6a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd710	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd780	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd7e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd870	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdd9f0	GameCore::Lua::ScopedVirtualInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdda20	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdda70	GameCore::Lua::ScopedVirtualInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdde30	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdde40	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cddf20	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cddf80	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cddff0	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cde000	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cde4e0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cde4f0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cde5d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cde640	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cde650	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cde6c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cde730	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdef20	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdef30	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdf180	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdf510	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdf520	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdf660	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdf670	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cdf710	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cdf720	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce0f60	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce0f70	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce2f30	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce2f40	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce3190	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce33e0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce3640	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce3890	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce3910	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce3920	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce3980	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce3ec0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce3ed0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce4310	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce4320	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce4400	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce4450	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce44b0	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce44c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce4530	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce45a0	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2ce45b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce4610	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce47d0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce47e0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce48c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce4910	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce4960	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce60f0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce6100	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce61e0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce6230	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce62a0	GameCore::Lua::ScopedInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce62b0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce6300	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce6360	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2ce6370	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce6410	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce6470	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce64d0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce6520	GameCore::Lua::Args::pushValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2ce6530	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce6590	GameCore::Lua::Args::toValue	tests/c6/lua_templates.cpp conversion	implemented	Lua 5.1 scalar API and C++ Q8.
+0x2ce66b0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce66c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce6710	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ce6800	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ce8ff0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9070	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce90f0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9170	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce91f0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9270	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce92f0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9370	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce93f0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9470	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce94f0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9570	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce95f0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9670	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce96f0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9760	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce97e0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9860	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce98e0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9960	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce99e0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9a60	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9ae0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9b60	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9be0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9c60	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9ce0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9d60	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9de0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9e60	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2ce9ee0	GameCore::Lua::StaticInstance::pRegister	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2cea1b0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cea4f0	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2cea860	GameCore::Lua::ScopedVirtualInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2ceabb0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ceb0c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2ceb9a0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2cebbf0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2d40240	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d40250	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d40920	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d40930	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d41260	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d414c0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d41720	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d41980	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d41be0	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d41e40	GameCore::Lua::ScopedInstance::Push	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d42110	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2d42150	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2d421b0	GameCore::Lua::StaticInstance::GetStartingArgIndex	tests/c6/lua_templates.cpp registration	implemented	Derived registration fixture. Host protection remains pending.
+0x2d421c0	GameCore::Lua::MethodWrapper::BasicLuaMethod	tests/c6/lua_templates.cpp dispatch	implemented	Representative member signatures, including virtual dispatch.
+0x2d45540	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d45550	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d464b0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d464c0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d47ac0	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d47ad0	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d48150	GameCore::Lua::ScopedInstance::DefaultHandleMissingInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d48160	GameCore::Lua::ScopedInstance::GetInstance	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d48270	GameCore::Lua::PushScopedInstanceTypeName	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.
+0x2d482b0	GameCore::Lua::CheckScopedInstanceType	tests/c6/lua_templates.cpp instances	implemented	Lua 5.1 weak tables and derived interface fixtures.

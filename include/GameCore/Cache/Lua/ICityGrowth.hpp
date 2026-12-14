@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class ICityGrowth : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth">> {
+class ICityGrowth : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth> {
 public:
     // XP2 declaration 0x2773e70
     static const char * GetTypeName();
     // XP2 declaration 0x277b060
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x277b0d0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x277b0e0
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277b780
     // DWARF: static int32 lGetCity(lua_State * L);

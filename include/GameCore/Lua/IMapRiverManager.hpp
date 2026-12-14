@@ -5,11 +5,11 @@
 
 namespace GameCore::Lua {
 
-class IMapRiverManager : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager">> {
+class IMapRiverManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager> {
 public:
     // XP2 declaration 0x2ccaeb0
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ccb040
     // DWARF: static int32 lGetNumRivers(lua_State * L);

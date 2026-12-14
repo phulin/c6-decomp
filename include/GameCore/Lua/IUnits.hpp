@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IUnits : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IUnits, GameCore::Map::UnitContainer">> {
+class IUnits : public GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameCore::Map::UnitContainer> {
 public:
     // XP2 declaration 0x2ce6850
     // DWARF: static GameCore::Map::UnitContainer * GetInstance(lua_State *, int);
-    static GameCore::Map::UnitContainer * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Map::UnitContainer * GetInstance(lua_State *, int);
     // XP2 declaration 0x2ce6870
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ce6910
     // DWARF: static int32 lAreUnitsInPlot(lua_State * L);

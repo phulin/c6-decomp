@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class ICityGold : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::ICityGold, GameCore::Cache::City::Gold">> {
+class ICityGold : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityGold, GameCore::Cache::City::Gold> {
 public:
     // XP2 declaration 0x2773e60
     static const char * GetTypeName();
     // XP2 declaration 0x277abe0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x277ac50
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x277ac60
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277ad50
     // DWARF: static int32 lGetPurchaseCost(lua_State * L);

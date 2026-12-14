@@ -12,7 +12,7 @@ const char * IGameCapabilities::GetInstanceName() {
 }
 
 // XP2 pending 0x2d3e7e0
-GameCore::Game::Capabilities::Manager * IGameCapabilities::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Game::Capabilities::Manager * IGameCapabilities::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2d3e7e0: push   rax
     0x2d3e7e1: call   1e7beb0 <GameCore::Game::Capabilities::Get()@plt>
@@ -23,7 +23,7 @@ GameCore::Game::Capabilities::Manager * IGameCapabilities::GetInstance(xp2::Type
 }
 
 // XP2 pending 0x2d3e7f0
-void IGameCapabilities::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGameCapabilities::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2d3e7f0: mov    rsi,QWORD PTR [rip+0xdd7469]        # 3b15c60 <GameCore::Lua::IGameCapabilities::lHasCapability(lua_State*)+0xdd7450>
     0x2d3e7f7: lea    rdx,[rip+0x248e76]        # 2f87674 <GameSummaryRepository_CurrentVersion+0x4>

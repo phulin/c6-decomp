@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IWorldBuilderMapManager : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IWorldBuilderMapManager, GameCore::WorldBuilder::Map::Manager">> {
+class IWorldBuilderMapManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderMapManager, GameCore::WorldBuilder::Map::Manager> {
 public:
     // XP2 declaration 0x2d42220
     static const char * GetTypeName();
     // XP2 declaration 0x2d42240
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d42670
     // DWARF: static int32 lSetTerrainType(lua_State * L);
@@ -88,7 +88,7 @@ protected:
 public:
     // XP2 declaration 0x2d450d0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

@@ -5,11 +5,11 @@
 
 namespace GameCore::Lua {
 
-class IPlayer : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference">> {
+class IPlayer : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference> {
 public:
     // XP2 declaration 0x2cd1aa0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
 protected:
     // XP2 declaration 0x2cd1b20
     // DWARF: static int pRegister(lua_State * L);
@@ -17,10 +17,10 @@ protected:
 public:
     // XP2 declaration 0x2cd1cf0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x2cd1d00
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd2530
     // DWARF: static int32 lGetID(lua_State * L);

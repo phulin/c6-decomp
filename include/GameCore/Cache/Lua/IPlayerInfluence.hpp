@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class IPlayerInfluence : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence">> {
+class IPlayerInfluence : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence> {
 public:
     // XP2 declaration 0x279e9b0
     static const char * GetTypeName();
     // XP2 declaration 0x27a5110
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x27a5180
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x27a5190
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x27a5490
     IPlayerInfluence();
 protected:

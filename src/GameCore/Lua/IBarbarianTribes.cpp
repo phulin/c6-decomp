@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ca07f0
-void IBarbarianTribes::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IBarbarianTribes::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ca07f0: push   rbp
     0x2ca07f1: push   rbx
@@ -57,7 +57,7 @@ void IBarbarianTribes::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2ca08b0
-void IBarbarianTribes::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IBarbarianTribes::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ca08b0: jmp    1e7eda0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IBarbarianTribes, GameCore::Barbarian::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

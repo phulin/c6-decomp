@@ -12,7 +12,7 @@ const char * IUnitExperience::GetTypeName() {
 }
 
 // XP2 pending 0x2ce3fc0
-void IUnitExperience::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IUnitExperience::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ce3fc0: push   rbp
     0x2ce3fc1: push   rbx
@@ -198,7 +198,7 @@ int32_t IUnitExperience::lSetVeteranName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce4280
-void IUnitExperience::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IUnitExperience::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ce4280: jmp    1e8ca70 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

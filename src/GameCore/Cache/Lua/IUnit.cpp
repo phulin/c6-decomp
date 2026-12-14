@@ -12,7 +12,7 @@ const char * IUnit::GetTypeName() {
 }
 
 // XP2 pending 0x27acd90
-void IUnit::Register(xp2::Type<"lua_State"> * L) {
+void IUnit::Register(lua_State * L) {
     /* XP2 assembly
     0x27acd90: push   r14
     0x27acd92: push   rbx
@@ -49,7 +49,7 @@ void IUnit::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ace00
-void IUnit::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IUnit::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27ace00: jmp    1f03250 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnit, GameCore::Cache::Unit::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IUnit::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ace10
-void IUnit::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IUnit::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27ace10: push   rbp
     0x27ace11: push   rbx

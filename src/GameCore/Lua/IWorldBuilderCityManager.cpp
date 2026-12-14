@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2d3ecd0
-void IWorldBuilderCityManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IWorldBuilderCityManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2d3ecd0: push   rbp
     0x2d3ecd1: push   rbx
@@ -1107,7 +1107,7 @@ int32_t IWorldBuilderCityManager::lSetDistrictValue(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2d3fb70
-void IWorldBuilderCityManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IWorldBuilderCityManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2d3fb70: jmp    1f78ed0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderCityManager, GameCore::WorldBuilder::City::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

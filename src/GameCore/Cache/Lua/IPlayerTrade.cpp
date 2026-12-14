@@ -12,7 +12,7 @@ const char * IPlayerTrade::GetTypeName() {
 }
 
 // XP2 pending 0x27a8f60
-void IPlayerTrade::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerTrade::Register(lua_State * L) {
     /* XP2 assembly
     0x27a8f60: push   r14
     0x27a8f62: push   rbx
@@ -49,7 +49,7 @@ void IPlayerTrade::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a8fd0
-void IPlayerTrade::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerTrade::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27a8fd0: jmp    1e22790 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerTrade, GameCore::Cache::Player::Trade>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IPlayerTrade::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a8fe0
-void IPlayerTrade::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerTrade::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27a8fe0: push   rbp
     0x27a8fe1: push   rbx

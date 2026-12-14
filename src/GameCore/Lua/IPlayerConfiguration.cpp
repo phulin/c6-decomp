@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cd69d0
-void IPlayerConfiguration::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerConfiguration::Register(lua_State * L) {
     /* XP2 assembly
     0x2cd69d0: mov    rsi,QWORD PTR [rip+0xe31e49]        # 3b08820 <GameCore::Lua::IPlayerConfiguration::pRegister(lua_State*)+0xe31e40>
     0x2cd69d7: xor    edx,edx
@@ -67,7 +67,7 @@ int IPlayerConfiguration::pRegister(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6a90
-void IPlayerConfiguration::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerConfiguration::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cd6a90: push   rbp
     0x2cd6a91: push   rbx
@@ -306,7 +306,7 @@ int32_t IPlayerConfiguration::lGetStartingPosition(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6e50
-void IPlayerConfiguration::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerConfiguration::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cd6e50: jmp    1e5f530 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerConfiguration, GameCore::Configuration::Player::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

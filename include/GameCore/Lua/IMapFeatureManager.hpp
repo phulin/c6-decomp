@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IMapFeatureManager : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager">> {
+class IMapFeatureManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager> {
 public:
     // XP2 declaration 0x2cc5fd0
     // DWARF: static GameCore::Map::Feature::Manager * GetInstance(lua_State *, int);
-    static GameCore::Map::Feature::Manager * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Map::Feature::Manager * GetInstance(lua_State *, int);
     // XP2 declaration 0x2cc5fe0
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cc6170
     // DWARF: static int32 lIsVolcano(lua_State * L);

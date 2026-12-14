@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cb5610
-void IGameClimate::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGameClimate::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cb5610: push   rbx
     0x2cb5611: mov    rbx,rdi

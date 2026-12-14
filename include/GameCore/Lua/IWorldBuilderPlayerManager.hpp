@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IWorldBuilderPlayerManager : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IWorldBuilderPlayerManager, GameCore::WorldBuilder::Player::Manager">> {
+class IWorldBuilderPlayerManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderPlayerManager, GameCore::WorldBuilder::Player::Manager> {
 public:
     // XP2 declaration 0x2d42200
     static const char * GetTypeName();
     // XP2 declaration 0x2d46610
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d46a70
     // DWARF: static int32 lInitializePlayer(lua_State * L);
@@ -91,7 +91,7 @@ protected:
 public:
     // XP2 declaration 0x2d47aa0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

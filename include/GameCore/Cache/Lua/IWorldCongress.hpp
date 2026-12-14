@@ -5,11 +5,11 @@
 
 namespace GameCore::Cache::Lua {
 
-class IWorldCongress : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Cache::Lua::IWorldCongress, GameCore::Cache::Congress::Manager">> {
+class IWorldCongress : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IWorldCongress, GameCore::Cache::Congress::Manager> {
 public:
     // XP2 declaration 0x27b60c0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27b6260
     // DWARF: static int32 lGetResolutions(lua_State * L);
@@ -41,7 +41,7 @@ protected:
 public:
     // XP2 declaration 0x27ba6a0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x27ba9d0
     static const char * GetTypeName();
 };

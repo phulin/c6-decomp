@@ -12,7 +12,7 @@ const char * IMapPlotUnitList::GetTypeName() {
 }
 
 // XP2 pending 0x2799f50
-void IMapPlotUnitList::Register(xp2::Type<"lua_State"> * L) {
+void IMapPlotUnitList::Register(lua_State * L) {
     /* XP2 assembly
     0x2799f50: push   r14
     0x2799f52: push   rbx
@@ -49,7 +49,7 @@ void IMapPlotUnitList::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2799fc0
-void IMapPlotUnitList::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IMapPlotUnitList::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2799fc0: jmp    1f8de20 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IMapPlotUnitList::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2799fd0
-void IMapPlotUnitList::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IMapPlotUnitList::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2799fd0: push   rbp
     0x2799fd1: push   rbx

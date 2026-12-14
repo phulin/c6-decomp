@@ -12,7 +12,7 @@ const char * IWorldBuilderManager_Inactive::GetInstanceName() {
 }
 
 // XP2 pending 0x2d411b0
-GameCore::WorldBuilder::Manager * IWorldBuilderManager_Inactive::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::WorldBuilder::Manager * IWorldBuilderManager_Inactive::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2d411b0: push   rax
     0x2d411b1: call   1ebc1b0 <GameCore::WorldBuilder::Manager::GetInstance()@plt>
@@ -23,7 +23,7 @@ GameCore::WorldBuilder::Manager * IWorldBuilderManager_Inactive::GetInstance(xp2
 }
 
 // XP2 pending 0x2d411c0
-void IWorldBuilderManager_Inactive::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IWorldBuilderManager_Inactive::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2d411c0: mov    rsi,QWORD PTR [rip+0xdcaf01]        # 3b0c0c8 <GameCore::Lua::IWorldBuilderManager_Inactive::lIsActive(lua_State*)+0xdc9fc8>
     0x2d411c7: lea    rdx,[rip+0x239e74]        # 2f7b042 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x272>

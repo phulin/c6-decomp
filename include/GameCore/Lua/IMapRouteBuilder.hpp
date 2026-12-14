@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IMapRouteBuilder : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IMapRouteBuilder, GameCore::Map::Route::Builder">> {
+class IMapRouteBuilder : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapRouteBuilder, GameCore::Map::Route::Builder> {
 public:
     // XP2 declaration 0x2ccc500
     // DWARF: static GameCore::Map::Route::Builder * GetInstance(lua_State *, int);
-    static GameCore::Map::Route::Builder * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Map::Route::Builder * GetInstance(lua_State *, int);
     // XP2 declaration 0x2ccc510
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ccc560
     // DWARF: static int32 lSetRouteType(lua_State * L);

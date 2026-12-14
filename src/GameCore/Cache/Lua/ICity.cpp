@@ -12,7 +12,7 @@ const char * ICity::GetTypeName() {
 }
 
 // XP2 pending 0x2770fd0
-void ICity::Register(xp2::Type<"lua_State"> * L) {
+void ICity::Register(lua_State * L) {
     /* XP2 assembly
     0x2770fd0: push   r14
     0x2770fd2: push   rbx
@@ -49,7 +49,7 @@ void ICity::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2771040
-void ICity::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICity::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2771040: jmp    1f4e810 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICity, GameCore::Cache::City::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void ICity::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2771050
-void ICity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICity::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2771050: push   rbp
     0x2771051: push   rbx

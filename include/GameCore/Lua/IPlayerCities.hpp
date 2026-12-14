@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IPlayerCities : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IPlayerCities, GameCore::Player::Cities">> {
+class IPlayerCities : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerCities, GameCore::Player::Cities> {
 public:
     // XP2 declaration 0x2cd61f0
     static const char * GetTypeName();
     // XP2 declaration 0x2cd62e0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd64a0
     // DWARF: static int32 lMembersAux(lua_State * L);
@@ -46,7 +46,7 @@ protected:
 public:
     // XP2 declaration 0x2cd68d0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

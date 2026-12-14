@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class IGame : public GameCore::Lua::StaticVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance">> {
+class IGame : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance> {
 public:
     // XP2 declaration 0x2786ad0
     static GameCore::IntRange GetRandNum(GameCore::IntRange iNum, const char * pszLog);
     // XP2 declaration 0x2786af0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x2786b60
     // DWARF: static GameCore::Cache::Game::Instance * GetInstance(lua_State *, int);
-    static GameCore::Cache::Game::Instance * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Cache::Game::Instance * GetInstance(lua_State *, int);
     // XP2 declaration 0x2786b70
     // DWARF: virtual void RegisterMembers(lua_State * L);
-    virtual void RegisterMembers(xp2::Type<"lua_State"> * L);
+    virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2786fd0
     // DWARF: static int32 lGetComponentID(lua_State * L);

@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ccc6d0
-GameCore::Map::Route::Manager * IMapRoutes::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Map::Route::Manager * IMapRoutes::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2ccc6d0: push   rax
     0x2ccc6d1: call   1ea3cb0 <GameCore::Map::Route::Manager::Edit()@plt>
@@ -14,7 +14,7 @@ GameCore::Map::Route::Manager * IMapRoutes::GetInstance(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2ccc6e0
-void IMapRoutes::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMapRoutes::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2ccc6e0: push   rbx
     0x2ccc6e1: mov    rbx,rdi

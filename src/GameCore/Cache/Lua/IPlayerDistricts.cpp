@@ -12,7 +12,7 @@ const char * IPlayerDistricts::GetTypeName() {
 }
 
 // XP2 pending 0x27a3520
-void IPlayerDistricts::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerDistricts::Register(lua_State * L) {
     /* XP2 assembly
     0x27a3520: push   r14
     0x27a3522: push   rbx
@@ -49,7 +49,7 @@ void IPlayerDistricts::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a3590
-void IPlayerDistricts::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerDistricts::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27a3590: jmp    1e3a2c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IPlayerDistricts::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a35a0
-void IPlayerDistricts::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerDistricts::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27a35a0: push   rbp
     0x27a35a1: push   rbx

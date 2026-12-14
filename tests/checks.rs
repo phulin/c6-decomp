@@ -33,6 +33,13 @@ cpp_checks!(definition_property_builders);
 cpp_checks!(rules_catalog, rule_services);
 cpp_checks!(utilities_weighted_vector);
 cpp_checks!(templates);
+
+#[test]
+#[ignore = "Requires a Lua 5.1 or LuaJIT runtime at CMake configuration time"]
+fn lua_templates() {
+    run(&mut Command::new(build().join("check_lua_templates")));
+}
+
 cpp_checks!(utilities);
 cpp_checks!(unit_modifiers);
 cpp_checks!(combat_effects);

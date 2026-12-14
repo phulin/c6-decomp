@@ -5,16 +5,16 @@
 
 namespace GameCore::Lua {
 
-class IWorldBuilderManager : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager">> {
+class IWorldBuilderManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager> {
 public:
     // XP2 declaration 0x2ce9a50
     static const char * GetInstanceName();
     // XP2 declaration 0x2d40a80
     // DWARF: static GameCore::WorldBuilder::Manager * GetInstance(lua_State *, int);
-    static GameCore::WorldBuilder::Manager * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::WorldBuilder::Manager * GetInstance(lua_State *, int);
     // XP2 declaration 0x2d40a90
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2d40c80
     // DWARF: static int32 lGetID(lua_State * L);

@@ -12,7 +12,7 @@ const char * IUnitArchaeology::GetTypeName() {
 }
 
 // XP2 pending 0x27afd60
-void IUnitArchaeology::Register(xp2::Type<"lua_State"> * L) {
+void IUnitArchaeology::Register(lua_State * L) {
     /* XP2 assembly
     0x27afd60: push   r14
     0x27afd62: push   rbx
@@ -49,7 +49,7 @@ void IUnitArchaeology::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27afdd0
-void IUnitArchaeology::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IUnitArchaeology::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27afdd0: jmp    1e85a50 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IUnitArchaeology::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27afde0
-void IUnitArchaeology::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IUnitArchaeology::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27afde0: push   rbp
     0x27afde1: push   rbx

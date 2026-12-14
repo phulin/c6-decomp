@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x2776a90
-void ICityCulturalIdentity::Register(xp2::Type<"lua_State"> * L) {
+void ICityCulturalIdentity::Register(lua_State * L) {
     /* XP2 assembly
     0x2776a90: push   r14
     0x2776a92: push   rbx
@@ -40,7 +40,7 @@ void ICityCulturalIdentity::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2776b00
-void ICityCulturalIdentity::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICityCulturalIdentity::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2776b00: jmp    1f4cba0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityCulturalIdentity, GameCore::Cache::City::CulturalIdentity>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void ICityCulturalIdentity::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2776b10
-void ICityCulturalIdentity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityCulturalIdentity::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2776b10: push   rbp
     0x2776b11: push   rbx

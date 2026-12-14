@@ -5,17 +5,17 @@
 
 namespace GameCore::Cache::Lua {
 
-class IDealManager : public GameCore::Lua::StaticVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager">> {
+class IDealManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager> {
 public:
     // XP2 declaration 0x2780050
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x27800c0
     // DWARF: static GameCore::Cache::Diplomacy::Deal::Manager * GetInstance(lua_State *, int);
-    static GameCore::Cache::Diplomacy::Deal::Manager * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Cache::Diplomacy::Deal::Manager * GetInstance(lua_State *, int);
     // XP2 declaration 0x27800d0
     // DWARF: virtual void RegisterMembers(lua_State * L);
-    virtual void RegisterMembers(xp2::Type<"lua_State"> * L);
+    virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x27801c0
     // DWARF: static int32 lGetWorkingDeal(lua_State * L);

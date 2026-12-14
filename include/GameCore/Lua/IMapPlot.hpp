@@ -5,11 +5,11 @@
 
 namespace GameCore::Lua {
 
-class IMapPlot : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance">> {
+class IMapPlot : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance> {
 public:
     // XP2 declaration 0x2cc6bf0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cc7bc0
     // DWARF: static int32 lIsNone(lua_State * L);
@@ -128,7 +128,7 @@ protected:
 public:
     // XP2 declaration 0x2cc9090
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x2cc90a0
     static const char * GetTypeName();
     // XP2 declaration 0x2cc90b0

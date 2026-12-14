@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ca0500
-GameCore::Game::Autoplay::Manager * IAutoplayManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Game::Autoplay::Manager * IAutoplayManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2ca0500: xor    eax,eax
     0x2ca0502: ret
@@ -12,7 +12,7 @@ GameCore::Game::Autoplay::Manager * IAutoplayManager::GetInstance(xp2::Type<"lua
 }
 
 // XP2 pending 0x2ca0510
-void IAutoplayManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IAutoplayManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2ca0510: push   rbx
     0x2ca0511: mov    rbx,rdi

@@ -5,19 +5,19 @@
 
 namespace GameCore::Lua {
 
-class IPlayerDiplomacy : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Lua::IPlayerDiplomacy, GameCore::Player::Diplomacy">> {
+class IPlayerDiplomacy : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerDiplomacy, GameCore::Player::Diplomacy> {
 public:
     // XP2 declaration 0x2cd6270
     static const char * GetTypeName();
     // XP2 declaration 0x2cd8870
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x2cd88e0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x2cd88f0
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd8d80
     // DWARF: static int32 lCanDeclareWarOn(lua_State * L);

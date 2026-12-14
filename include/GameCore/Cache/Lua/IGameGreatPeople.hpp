@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class IGameGreatPeople : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople">> {
+class IGameGreatPeople : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople> {
 public:
     // XP2 declaration 0x278b1f0
     static const char * GetTypeName();
     // XP2 declaration 0x278efd0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x278f040
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x278f050
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278f220
     // DWARF: static int32 lGetEarnConditionsText(lua_State * L);

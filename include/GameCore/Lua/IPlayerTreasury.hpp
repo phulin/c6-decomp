@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IPlayerTreasury : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IPlayerTreasury, GameCore::Player::Treasury">> {
+class IPlayerTreasury : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerTreasury, GameCore::Player::Treasury> {
 public:
     // XP2 declaration 0x2cd6250
     static const char * GetTypeName();
     // XP2 declaration 0x2cddb50
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cddd20
     // DWARF: static int32 lChangeGoldBalanceByPercentage(lua_State * L);
@@ -19,7 +19,7 @@ protected:
 public:
     // XP2 declaration 0x2cddd90
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2cddda0
     // DWARF: static int32 lGetGoldYield(lua_State * L);

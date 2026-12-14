@@ -12,7 +12,7 @@ const char * IPlayerGreatPeoplePoints::GetTypeName() {
 }
 
 // XP2 pending 0x27a4bc0
-void IPlayerGreatPeoplePoints::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerGreatPeoplePoints::Register(lua_State * L) {
     /* XP2 assembly
     0x27a4bc0: push   r14
     0x27a4bc2: push   rbx
@@ -49,7 +49,7 @@ void IPlayerGreatPeoplePoints::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4c30
-void IPlayerGreatPeoplePoints::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerGreatPeoplePoints::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27a4c30: jmp    1f74800 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerGreatPeoplePoints, GameCore::Cache::Player::GreatPeoplePoints>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IPlayerGreatPeoplePoints::HandleMissingInstance(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x27a4c40
-void IPlayerGreatPeoplePoints::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerGreatPeoplePoints::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27a4c40: push   rbp
     0x27a4c41: push   rbx

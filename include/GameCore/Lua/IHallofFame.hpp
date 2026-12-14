@@ -5,7 +5,7 @@
 
 namespace GameCore::Lua {
 
-class IHallofFame : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance">> {
+class IHallofFame : public GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance> {
 public:
     // XP2 declaration 0x2cc1560
     static GameCore::GameSummary::Instance * EditInstance();
@@ -13,7 +13,7 @@ public:
     static const GameCore::GameSummary::Instance * GetInstance();
     // XP2 declaration 0x2cc15a0
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cc1760
     // DWARF: static int32 lGetRulesetTypes(lua_State * L);

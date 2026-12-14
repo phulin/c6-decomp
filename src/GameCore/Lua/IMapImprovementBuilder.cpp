@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cc6a00
-GameCore::Map::Improvement::Builder * IMapImprovementBuilder::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Map::Improvement::Builder * IMapImprovementBuilder::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cc6a00: push   rax
     0x2cc6a01: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
@@ -16,7 +16,7 @@ GameCore::Map::Improvement::Builder * IMapImprovementBuilder::GetInstance(xp2::T
 }
 
 // XP2 pending 0x2cc6a10
-void IMapImprovementBuilder::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMapImprovementBuilder::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cc6a10: push   rbx
     0x2cc6a11: mov    rbx,rdi

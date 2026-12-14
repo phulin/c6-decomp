@@ -12,7 +12,7 @@ const char * ITradeManager::GetTypeName() {
 }
 
 // XP2 pending 0x27ab340
-void ITradeManager::Register(xp2::Type<"lua_State"> * L) {
+void ITradeManager::Register(lua_State * L) {
     /* XP2 assembly
     0x27ab340: push   r14
     0x27ab342: push   rbx
@@ -49,7 +49,7 @@ void ITradeManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ab3b0
-void ITradeManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ITradeManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27ab3b0: jmp    1ec9f10 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void ITradeManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ab3c0
-void ITradeManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ITradeManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27ab3c0: push   rbp
     0x27ab3c1: push   rbx

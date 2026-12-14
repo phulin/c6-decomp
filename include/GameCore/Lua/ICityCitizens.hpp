@@ -5,16 +5,16 @@
 
 namespace GameCore::Lua {
 
-class ICityCitizens : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::ICityCitizens, GameCore::City::Citizens">> {
+class ICityCitizens : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityCitizens, GameCore::City::Citizens> {
 public:
     // XP2 declaration 0x2ca3090
     static const char * GetTypeName();
     // XP2 declaration 0x2ca4430
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x2ca44f0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2ca4500
     // DWARF: static int32 lIsYieldFavored(lua_State * L);

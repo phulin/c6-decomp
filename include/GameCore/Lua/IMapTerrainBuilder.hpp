@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IMapTerrainBuilder : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder">> {
+class IMapTerrainBuilder : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder> {
 public:
     // XP2 declaration 0x2ccd720
     // DWARF: static GameCore::Map::Terrain::Builder * GetInstance(lua_State *, int);
-    static GameCore::Map::Terrain::Builder * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Map::Terrain::Builder * GetInstance(lua_State *, int);
     // XP2 declaration 0x2ccd730
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ccde10
     // DWARF: static int32 lGetInlandCorner(lua_State * L);

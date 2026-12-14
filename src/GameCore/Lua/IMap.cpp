@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cc3280
-GameCore::Map::Instance * IMap::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Map::Instance * IMap::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cc3280: jmp    1ec1860 <GameCore::Context::Globals::EditMap()@plt>
     */
@@ -11,7 +11,7 @@ GameCore::Map::Instance * IMap::GetInstance(xp2::Type<"lua_State"> *, int) {
 }
 
 // XP2 pending 0x2cc3290
-void IMap::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMap::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cc3290: push   rbx
     0x2cc3291: mov    rbx,rdi

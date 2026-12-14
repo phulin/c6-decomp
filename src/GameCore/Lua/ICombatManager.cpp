@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ca64f0
-GameCore::Combat::Manager * ICombatManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Combat::Manager * ICombatManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2ca64f0: xor    eax,eax
     0x2ca64f2: ret
@@ -12,7 +12,7 @@ GameCore::Combat::Manager * ICombatManager::GetInstance(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2ca6500
-void ICombatManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void ICombatManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2ca6500: push   rbx
     0x2ca6501: mov    rbx,rdi

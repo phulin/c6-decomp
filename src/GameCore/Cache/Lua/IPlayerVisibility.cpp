@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x27a9fa0
-void IPlayerVisibility::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerVisibility::Register(lua_State * L) {
     /* XP2 assembly
     0x27a9fa0: push   r15
     0x27a9fa2: push   r14
@@ -97,7 +97,7 @@ int IPlayerVisibility::pRegister(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aa0e0
-void IPlayerVisibility::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerVisibility::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27aa0e0: push   rbp
     0x27aa0e1: push   rbx
@@ -413,7 +413,7 @@ int32_t IPlayerVisibility::lGetLayerValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aa470
-void IPlayerVisibility::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerVisibility::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27aa470: jmp    1efeaa0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

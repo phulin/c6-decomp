@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cce6f0
-void IMapTerrainManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMapTerrainManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cce6f0: push   rbx
     0x2cce6f1: mov    rbx,rdi

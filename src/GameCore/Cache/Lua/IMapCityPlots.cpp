@@ -12,7 +12,7 @@ const char * IMapCityPlots::GetTypeName() {
 }
 
 // XP2 pending 0x27997d0
-void IMapCityPlots::Register(xp2::Type<"lua_State"> * L) {
+void IMapCityPlots::Register(lua_State * L) {
     /* XP2 assembly
     0x27997d0: push   r14
     0x27997d2: push   rbx
@@ -49,7 +49,7 @@ void IMapCityPlots::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2799840
-void IMapCityPlots::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IMapCityPlots::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2799840: jmp    1fb1b00 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IMapCityPlots, GameCore::Cache::Map::CityPlots>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IMapCityPlots::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2799850
-void IMapCityPlots::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IMapCityPlots::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2799850: push   rbp
     0x2799851: push   rbx

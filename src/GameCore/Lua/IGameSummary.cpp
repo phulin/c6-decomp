@@ -39,7 +39,7 @@ const GameCore::GameSummary::Instance * IGameSummary::GetInstance() {
 }
 
 // XP2 pending 0x2cbf700
-void IGameSummary::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGameSummary::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cbf700: push   rbx
     0x2cbf701: mov    rbx,rdi

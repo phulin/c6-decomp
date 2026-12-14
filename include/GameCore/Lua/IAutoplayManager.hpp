@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IAutoplayManager : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IAutoplayManager, GameCore::Game::Autoplay::Manager">> {
+class IAutoplayManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IAutoplayManager, GameCore::Game::Autoplay::Manager> {
 public:
     // XP2 declaration 0x2ca0500
     // DWARF: static GameCore::Game::Autoplay::Manager * GetInstance(lua_State *, int);
-    static GameCore::Game::Autoplay::Manager * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Game::Autoplay::Manager * GetInstance(lua_State *, int);
     // XP2 declaration 0x2ca0510
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ca05f0
     // DWARF: static int32 lSetTurns(lua_State * L);

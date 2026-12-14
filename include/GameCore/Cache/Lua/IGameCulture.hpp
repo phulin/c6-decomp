@@ -5,13 +5,13 @@
 
 namespace GameCore::Cache::Lua {
 
-class IGameCulture : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Cache::Lua::IGameCulture, GameCore::Cache::Game::Culture">> {
+class IGameCulture : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameCulture, GameCore::Cache::Game::Culture> {
 public:
     // XP2 declaration 0x278b360
     static const char * GetTypeName();
     // XP2 declaration 0x278b370
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278b3b0
     // DWARF: static int32 lGetActiveCivicNodes(lua_State * L);
@@ -19,7 +19,7 @@ protected:
 public:
     // XP2 declaration 0x278b500
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 private:
     // XP2 declaration 0x278b510
     // DWARF: static Lua::Table ExposeCivicNode(lua_State * L, const GameCore::Cache::Game::Culture::CivicNode & kCivicNode);

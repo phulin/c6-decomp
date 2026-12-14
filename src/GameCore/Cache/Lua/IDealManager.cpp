@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x2780050
-void IDealManager::Register(xp2::Type<"lua_State"> * L) {
+void IDealManager::Register(lua_State * L) {
     /* XP2 assembly
     0x2780050: push   r15
     0x2780052: push   r14
@@ -39,7 +39,7 @@ void IDealManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27800c0
-GameCore::Cache::Diplomacy::Deal::Manager * IDealManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Cache::Diplomacy::Deal::Manager * IDealManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x27800c0: xor    eax,eax
     0x27800c2: ret
@@ -48,7 +48,7 @@ GameCore::Cache::Diplomacy::Deal::Manager * IDealManager::GetInstance(xp2::Type<
 }
 
 // XP2 pending 0x27800d0
-void IDealManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IDealManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x27800d0: push   rbx
     0x27800d1: mov    rbx,rsi

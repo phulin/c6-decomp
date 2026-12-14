@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IMapStartPositioner : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner">> {
+class IMapStartPositioner : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner> {
 public:
     // XP2 declaration 0x2ccca40
     // DWARF: static GameCore::Map::StartPositioner * GetInstance(lua_State *, int);
-    static GameCore::Map::StartPositioner * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Map::StartPositioner * GetInstance(lua_State *, int);
     // XP2 declaration 0x2ccca50
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cccb70
     // DWARF: static int32 lDivideMapIntoMajorRegions(lua_State * L);

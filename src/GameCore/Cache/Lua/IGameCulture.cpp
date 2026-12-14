@@ -12,7 +12,7 @@ const char * IGameCulture::GetTypeName() {
 }
 
 // XP2 pending 0x278b370
-void IGameCulture::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameCulture::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x278b370: push   rbp
     0x278b371: push   rbx
@@ -134,7 +134,7 @@ int32_t IGameCulture::lGetActiveCivicNodes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278b500
-void IGameCulture::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameCulture::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x278b500: jmp    1e6ba90 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameCulture, GameCore::Cache::Game::Culture>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

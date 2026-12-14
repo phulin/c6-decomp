@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Lua/ScopedInstance.hpp"
 
 namespace GameCore::Lua {
 
@@ -48,8 +49,4 @@ GameCore::Player::CityID GetCityIDFromDistrict(xp2::Type<"lua_State"> * L, int i
 void FillScratchMap(GameCore::Map::Instance * pkMap, int iMapHeight, int iMapWidth);
 // XP2 declaration 0x2d451d0
 void PlaceTileOnPlot(GameCore::Map::Instance * pkMap, GameCore::Map::Plot::Instance * pkPlot, int iLayerNum, int iLayerTileBase, int iGameCoreMagic, int iParam1, int iParam2);
-// XP2 declaration 0x2d48270
-void PushScopedInstanceTypeName(xp2::Type<"lua_State"> * L, int index);
-// XP2 declaration 0x2d482b0
-bool CheckScopedInstanceType(xp2::Type<"lua_State"> * L, int index, const char * szType);
 } // namespace GameCore::Lua

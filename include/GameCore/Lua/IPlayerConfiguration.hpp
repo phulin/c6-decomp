@@ -5,11 +5,11 @@
 
 namespace GameCore::Lua {
 
-class IPlayerConfiguration : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IPlayerConfiguration, GameCore::Configuration::Player::Instance">> {
+class IPlayerConfiguration : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerConfiguration, GameCore::Configuration::Player::Instance> {
 public:
     // XP2 declaration 0x2cd69d0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
 protected:
     // XP2 declaration 0x2cd69e0
     // DWARF: static int pRegister(lua_State * L);
@@ -17,7 +17,7 @@ protected:
 public:
     // XP2 declaration 0x2cd6a90
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd6d60
     // DWARF: static int32 lGetStartingPosition(lua_State * L);
@@ -25,7 +25,7 @@ protected:
 public:
     // XP2 declaration 0x2cd6e50
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2cd6e80
     // DWARF: static int32 lGetCivilizationTypeID(lua_State * L);

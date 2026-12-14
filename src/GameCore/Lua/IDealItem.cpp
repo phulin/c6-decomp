@@ -12,7 +12,7 @@ const char * IDealItem::GetTypeName() {
 }
 
 // XP2 pending 0x2ca9bd0
-void IDealItem::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IDealItem::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ca9bd0: push   rbp
     0x2ca9bd1: push   rbx
@@ -1199,7 +1199,7 @@ int32_t IDealItem::lSetParameterValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caac00
-void IDealItem::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IDealItem::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2caac00: jmp    1f2ad80 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

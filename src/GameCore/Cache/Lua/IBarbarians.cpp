@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x276efe0
-void IBarbarians::Register(xp2::Type<"lua_State"> * L) {
+void IBarbarians::Register(lua_State * L) {
     /* XP2 assembly
     0x276efe0: push   r14
     0x276efe2: push   rbx
@@ -40,7 +40,7 @@ void IBarbarians::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276f050
-void IBarbarians::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IBarbarians::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x276f050: jmp    1eb4730 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IBarbarians::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276f060
-void IBarbarians::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IBarbarians::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x276f060: push   rbp
     0x276f061: push   rbx

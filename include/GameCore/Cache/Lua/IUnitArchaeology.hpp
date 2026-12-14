@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class IUnitArchaeology : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology">> {
+class IUnitArchaeology : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology> {
 public:
     // XP2 declaration 0x27af690
     static const char * GetTypeName();
     // XP2 declaration 0x27afd60
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x27afdd0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x27afde0
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27aff30
     // DWARF: static int32 lGetUnit(lua_State * L);

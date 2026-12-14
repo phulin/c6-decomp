@@ -5,7 +5,7 @@
 
 namespace GameCore::Lua {
 
-class IGameSummary : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IGameSummary, GameCore::GameSummary::Instance">> {
+class IGameSummary : public GameCore::Lua::StaticInstance<GameCore::Lua::IGameSummary, GameCore::GameSummary::Instance> {
 public:
     // XP2 declaration 0x2cbf6c0
     static GameCore::GameSummary::Instance * EditInstance();
@@ -13,7 +13,7 @@ public:
     static const GameCore::GameSummary::Instance * GetInstance();
     // XP2 declaration 0x2cbf700
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cbf7d0
     // DWARF: static int32 lGetDataSetCount(lua_State * L);

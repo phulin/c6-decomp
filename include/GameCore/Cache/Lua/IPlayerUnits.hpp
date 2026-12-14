@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class IPlayerUnits : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units">> {
+class IPlayerUnits : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units> {
 public:
     // XP2 declaration 0x279e9c0
     static const char * GetTypeName();
     // XP2 declaration 0x27a98e0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x27a9950
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x27a9960
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27a9aa0
     // DWARF: static int32 lMembersAux(lua_State * L);

@@ -12,7 +12,7 @@ const char * ICityBuildQueue::GetTypeName() {
 }
 
 // XP2 pending 0x2ca30c0
-void ICityBuildQueue::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityBuildQueue::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ca30c0: push   rbp
     0x2ca30c1: push   rbx
@@ -913,7 +913,7 @@ int32_t ICityBuildQueue::lCheckActiveProduction(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca3c00
-void ICityBuildQueue::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICityBuildQueue::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ca3c00: jmp    1f5e830 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityBuildQueue, GameCore::City::BuildQueue>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

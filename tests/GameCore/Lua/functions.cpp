@@ -19,5 +19,3 @@
 // XP2 test 0x2d40190 GetCityIDFromDistrict
 // XP2 test 0x2d450e0 FillScratchMap
 // XP2 test 0x2d451d0 PlaceTileOnPlot
-// XP2 test 0x2d48270 PushScopedInstanceTypeName
-// XP2 test 0x2d482b0 CheckScopedInstanceType

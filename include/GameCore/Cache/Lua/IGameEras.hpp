@@ -5,11 +5,11 @@
 
 namespace GameCore::Cache::Lua {
 
-class IGameEras : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Cache::Lua::IGameEras, GameCore::Cache::Game::Eras">> {
+class IGameEras : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameEras, GameCore::Cache::Game::Eras> {
 public:
     // XP2 declaration 0x278c580
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278ca30
     // DWARF: static int32 lGetPlayerCurrentEraScoreBreakdown(lua_State * L);
@@ -35,7 +35,7 @@ protected:
 public:
     // XP2 declaration 0x278dae0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x278daf0
     // DWARF: static String::Basic GetTextForEraScoreType(GameCore::Cache::Game::Eras * pkInstance, GameCore::Game::Eras::EraScoreTypes eEraScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra);

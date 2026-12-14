@@ -5,17 +5,17 @@
 
 namespace GameCore::Lua {
 
-class IGameEffects : public GameCore::Lua::StaticVirtualInstance<xp2::Type<"GameCore::Lua::IGameEffects, GameEffects::Instance">> {
+class IGameEffects : public GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance> {
 public:
     // XP2 declaration 0x2cb7b30
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x2cb7ba0
     // DWARF: static GameEffects::Instance * GetInstance(lua_State * L, int idx);
-    static GameEffects::Instance * GetInstance(xp2::Type<"lua_State"> * L, int idx);
+    static GameEffects::Instance * GetInstance(lua_State * L, int idx);
     // XP2 declaration 0x2cb7bb0
     // DWARF: virtual void RegisterMembers(lua_State * L);
-    virtual void RegisterMembers(xp2::Type<"lua_State"> * L);
+    virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cb7f10
     // DWARF: static int32 lGetModifierCount(lua_State * L);

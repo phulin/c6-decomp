@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x27b43c0
-void IUnitRockBand::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IUnitRockBand::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27b43c0: push   rbp
     0x27b43c1: push   rbx
@@ -253,7 +253,7 @@ int32_t IUnitRockBand::lGetAreaHighlightPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b4710
-void IUnitRockBand::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IUnitRockBand::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27b4710: jmp    1ef9370 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IUnitRockBand, GameCore::Cache::Unit::RockBand>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

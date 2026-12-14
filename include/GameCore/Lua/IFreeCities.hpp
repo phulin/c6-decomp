@@ -5,11 +5,11 @@
 
 namespace GameCore::Lua {
 
-class IFreeCities : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IFreeCities, GameCore::FreeCities::Instance">> {
+class IFreeCities : public GameCore::Lua::ScopedInstance<GameCore::Lua::IFreeCities, GameCore::FreeCities::Instance> {
 public:
     // XP2 declaration 0x2cb2330
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cb2450
     // DWARF: static int32 lGetLocation(lua_State * L);
@@ -20,7 +20,7 @@ protected:
 public:
     // XP2 declaration 0x2cb24f0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2cb2500
     // DWARF: static int32 lGetIndex(lua_State * L);

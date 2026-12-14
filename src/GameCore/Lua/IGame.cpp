@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cb2720
-void IGame::Register(xp2::Type<"lua_State"> * L) {
+void IGame::Register(lua_State * L) {
     /* XP2 assembly
     0x2cb2720: push   r15
     0x2cb2722: push   r14
@@ -39,7 +39,7 @@ void IGame::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb2790
-GameCore::Game::Instance * IGame::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Game::Instance * IGame::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cb2790: jmp    1f78450 <GameCore::Context::Globals::GetGame()@plt>
     */
@@ -47,7 +47,7 @@ GameCore::Game::Instance * IGame::GetInstance(xp2::Type<"lua_State"> *, int) {
 }
 
 // XP2 pending 0x2cb27a0
-void IGame::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGame::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cb27a0: push   rbx
     0x2cb27a1: mov    rbx,rsi

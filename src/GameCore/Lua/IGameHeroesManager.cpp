@@ -12,7 +12,7 @@ const char * IGameHeroesManager::GetTypeName() {
 }
 
 // XP2 pending 0x2cbdcb0
-void IGameHeroesManager::Register(xp2::Type<"lua_State"> * L) {
+void IGameHeroesManager::Register(lua_State * L) {
     /* XP2 assembly
     0x2cbdcb0: push   r14
     0x2cbdcb2: push   rbx
@@ -49,7 +49,7 @@ void IGameHeroesManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbdd20
-void IGameHeroesManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameHeroesManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cbdd20: jmp    1ef7b50 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IGameHeroesManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbdd30
-void IGameHeroesManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameHeroesManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cbdd30: push   rbp
     0x2cbdd31: push   rbx

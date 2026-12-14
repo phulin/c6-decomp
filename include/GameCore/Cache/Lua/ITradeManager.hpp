@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class ITradeManager : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager">> {
+class ITradeManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager> {
 public:
     // XP2 declaration 0x278b1e0
     static const char * GetTypeName();
     // XP2 declaration 0x27ab340
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x27ab3b0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x27ab3c0
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27ab7f0
     // DWARF: static int32 lCanStartRoute(lua_State * L);

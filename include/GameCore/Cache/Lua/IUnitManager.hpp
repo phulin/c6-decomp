@@ -5,17 +5,17 @@
 
 namespace GameCore::Cache::Lua {
 
-class IUnitManager : public GameCore::Lua::StaticVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager">> {
+class IUnitManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager> {
 public:
     // XP2 declaration 0x27b1210
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x27b1280
     // DWARF: static GameCore::Cache::Unit::Manager * GetInstance(lua_State *, int);
-    static GameCore::Cache::Unit::Manager * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Cache::Unit::Manager * GetInstance(lua_State *, int);
     // XP2 declaration 0x27b1290
     // DWARF: virtual void RegisterMembers(lua_State * L);
-    virtual void RegisterMembers(xp2::Type<"lua_State"> * L);
+    virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x27b1530
     // DWARF: static int32 lCanStartOperation(lua_State * L);

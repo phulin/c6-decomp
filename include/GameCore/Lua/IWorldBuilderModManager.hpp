@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IWorldBuilderModManager : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IWorldBuilderModManager, GameCore::WorldBuilder::Mod::Manager">> {
+class IWorldBuilderModManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderModManager, GameCore::WorldBuilder::Mod::Manager> {
 public:
     // XP2 declaration 0x2d42230
     static const char * GetTypeName();
     // XP2 declaration 0x2d45ef0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d46010
     // DWARF: static int32 lGetLanguageByIndex(lua_State * L);
@@ -34,7 +34,7 @@ protected:
 public:
     // XP2 declaration 0x2d464a0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ca5f60
-void ICityReligion::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityReligion::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ca5f60: push   rbp
     0x2ca5f61: push   rbx
@@ -319,7 +319,7 @@ int32_t ICityReligion::lRemovePressureOneReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca6320
-void ICityReligion::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICityReligion::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ca6320: jmp    1e83a00 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityReligion, GameCore::City::Religion>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

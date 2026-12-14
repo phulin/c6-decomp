@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x2796f20
-void IGovernor::Register(xp2::Type<"lua_State"> * L) {
+void IGovernor::Register(lua_State * L) {
     /* XP2 assembly
     0x2796f20: push   r14
     0x2796f22: push   rbx
@@ -40,7 +40,7 @@ void IGovernor::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2796f90
-void IGovernor::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGovernor::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2796f90: jmp    1ec11c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGovernor, GameCore::Cache::Governor::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IGovernor::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2796fa0
-void IGovernor::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGovernor::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2796fa0: push   rbp
     0x2796fa1: push   rbx

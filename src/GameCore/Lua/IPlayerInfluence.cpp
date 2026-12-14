@@ -12,7 +12,7 @@ const char * IPlayerInfluence::GetTypeName() {
 }
 
 // XP2 pending 0x2cda4b0
-void IPlayerInfluence::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerInfluence::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cda4b0: push   rbp
     0x2cda4b1: push   rbx
@@ -172,7 +172,7 @@ int32_t IPlayerInfluence::lGiveFreeTokenToPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda710
-void IPlayerInfluence::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerInfluence::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cda710: jmp    1f7f990 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerInfluence, GameCore::Player::Influence>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

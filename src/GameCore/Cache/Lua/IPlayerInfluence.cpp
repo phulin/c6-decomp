@@ -12,7 +12,7 @@ const char * IPlayerInfluence::GetTypeName() {
 }
 
 // XP2 pending 0x27a5110
-void IPlayerInfluence::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerInfluence::Register(lua_State * L) {
     /* XP2 assembly
     0x27a5110: push   r14
     0x27a5112: push   rbx
@@ -49,7 +49,7 @@ void IPlayerInfluence::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a5180
-void IPlayerInfluence::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerInfluence::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x27a5180: jmp    1e34790 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IPlayerInfluence::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a5190
-void IPlayerInfluence::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerInfluence::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x27a5190: push   rbp
     0x27a5191: push   rbx

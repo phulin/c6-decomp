@@ -5,11 +5,11 @@
 
 namespace GameCore::Cache::Lua {
 
-class IEmergencyManager : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Cache::Lua::IEmergencyManager, GameCore::Cache::Emergency::Manager">> {
+class IEmergencyManager : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IEmergencyManager, GameCore::Cache::Emergency::Manager> {
 public:
     // XP2 declaration 0x27824d0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2782560
     // DWARF: static int32 lGetEmergencyInfoTable(lua_State * L);
@@ -23,7 +23,7 @@ protected:
 public:
     // XP2 declaration 0x2785d50
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x27861e0
     static const char * GetTypeName();
 };

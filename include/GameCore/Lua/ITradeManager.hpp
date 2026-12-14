@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class ITradeManager : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::ITradeManager, GameCore::Trade::Manager">> {
+class ITradeManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::ITradeManager, GameCore::Trade::Manager> {
 public:
     // XP2 declaration 0x2cb55a0
     static const char * GetTypeName();
     // XP2 declaration 0x2cdf800
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdfb80
     // DWARF: static int32 lCanStartRoute(lua_State * L);
@@ -76,7 +76,7 @@ protected:
 public:
     // XP2 declaration 0x2ce0e30
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

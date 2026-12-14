@@ -12,7 +12,7 @@ const char * IPlayerDiplomacy::GetTypeName() {
 }
 
 // XP2 pending 0x2cd8870
-void IPlayerDiplomacy::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
     0x2cd8870: push   r14
     0x2cd8872: push   rbx
@@ -49,7 +49,7 @@ void IPlayerDiplomacy::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd88e0
-void IPlayerDiplomacy::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cd88e0: jmp    1f7f8c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerDiplomacy, GameCore::Player::Diplomacy>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void IPlayerDiplomacy::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd88f0
-void IPlayerDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerDiplomacy::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cd88f0: push   rbp
     0x2cd88f1: push   rbx

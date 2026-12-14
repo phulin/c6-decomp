@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class ICityGrowth : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::ICityGrowth, GameCore::City::Growth">> {
+class ICityGrowth : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityGrowth, GameCore::City::Growth> {
 public:
     // XP2 declaration 0x2ca52b0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x2ca5500
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x2ca5510
     static const char * GetTypeName();
 protected:

@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ca52b0
-void ICityGrowth::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityGrowth::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ca52b0: push   rbp
     0x2ca52b1: push   rbx
@@ -147,7 +147,7 @@ void ICityGrowth::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2ca5500
-void ICityGrowth::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICityGrowth::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ca5500: jmp    1f400f0 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityGrowth, GameCore::City::Growth>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

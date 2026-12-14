@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class ICityBuildings : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::ICityBuildings, GameCore::City::Buildings">> {
+class ICityBuildings : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityBuildings, GameCore::City::Buildings> {
 public:
     // XP2 declaration 0x2ca3080
     static const char * GetTypeName();
     // XP2 declaration 0x2ca3df0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca3f90
     // DWARF: static int32 lGetCity(lua_State * L);
@@ -25,7 +25,7 @@ protected:
 public:
     // XP2 declaration 0x2ca40e0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2ca40f0
     // DWARF: static int32 lHasBuilding(lua_State * L);

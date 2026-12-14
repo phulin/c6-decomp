@@ -12,7 +12,7 @@ const char * ICityGold::GetTypeName() {
 }
 
 // XP2 pending 0x277abe0
-void ICityGold::Register(xp2::Type<"lua_State"> * L) {
+void ICityGold::Register(lua_State * L) {
     /* XP2 assembly
     0x277abe0: push   r14
     0x277abe2: push   rbx
@@ -49,7 +49,7 @@ void ICityGold::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277ac50
-void ICityGold::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICityGold::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x277ac50: jmp    1efd7b0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityGold, GameCore::Cache::City::Gold>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void ICityGold::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277ac60
-void ICityGold::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityGold::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x277ac60: push   rbp
     0x277ac61: push   rbx

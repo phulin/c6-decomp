@@ -12,7 +12,7 @@ const char * IWorldBuilderManager::GetInstanceName() {
 }
 
 // XP2 pending 0x2d40a80
-GameCore::WorldBuilder::Manager * IWorldBuilderManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::WorldBuilder::Manager * IWorldBuilderManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2d40a80: push   rax
     0x2d40a81: call   1ebc1b0 <GameCore::WorldBuilder::Manager::GetInstance()@plt>
@@ -23,7 +23,7 @@ GameCore::WorldBuilder::Manager * IWorldBuilderManager::GetInstance(xp2::Type<"l
 }
 
 // XP2 pending 0x2d40a90
-void IWorldBuilderManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IWorldBuilderManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2d40a90: push   rbx
     0x2d40a91: mov    rbx,rdi

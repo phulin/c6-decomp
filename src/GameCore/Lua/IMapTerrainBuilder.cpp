@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ccd720
-GameCore::Map::Terrain::Builder * IMapTerrainBuilder::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Map::Terrain::Builder * IMapTerrainBuilder::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2ccd720: push   rax
     0x2ccd721: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
@@ -16,7 +16,7 @@ GameCore::Map::Terrain::Builder * IMapTerrainBuilder::GetInstance(xp2::Type<"lua
 }
 
 // XP2 pending 0x2ccd730
-void IMapTerrainBuilder::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMapTerrainBuilder::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2ccd730: push   rbx
     0x2ccd731: mov    rbx,rdi

@@ -12,7 +12,7 @@ const char * IMapConfiguration::GetInstanceName() {
 }
 
 // XP2 pending 0x2cc5b50
-const GameCore::Configuration::Map::Instance * IMapConfiguration::GetInstance(xp2::Type<"lua_State"> *, int) {
+const GameCore::Configuration::Map::Instance * IMapConfiguration::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cc5b50: push   rax
     0x2cc5b51: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
@@ -27,7 +27,7 @@ const GameCore::Configuration::Map::Instance * IMapConfiguration::GetInstance(xp
 }
 
 // XP2 pending 0x2cc5b70
-void IMapConfiguration::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMapConfiguration::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cc5b70: mov    rsi,QWORD PTR [rip+0xe48fa9]        # 3b0eb20 <GameCore::Lua::IMapConfiguration::lGetValue(lua_State*)+0xe48f90>
     0x2cc5b77: lea    rdx,[rip+0x2bbb1a]        # 2f81698 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xed8>

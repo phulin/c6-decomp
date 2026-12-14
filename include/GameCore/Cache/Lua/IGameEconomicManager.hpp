@@ -5,19 +5,19 @@
 
 namespace GameCore::Cache::Lua {
 
-class IGameEconomicManager : public GameCore::Lua::ScopedVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager">> {
+class IGameEconomicManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager> {
 public:
     // XP2 declaration 0x278b230
     static const char * GetTypeName();
     // XP2 declaration 0x278bc40
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x278bcb0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
     // XP2 declaration 0x278bcc0
     // DWARF: virtual void PushMethods(lua_State * L, int t);
-    virtual void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278bf10
     // DWARF: static int32 lGetMapResources(lua_State * L);

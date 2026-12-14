@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2c9f9b0
-void IAiMilitary::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IAiMilitary::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2c9f9b0: push   rbp
     0x2c9f9b1: push   rbx
@@ -127,7 +127,7 @@ void IAiMilitary::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2c9fba0
-void IAiMilitary::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IAiMilitary::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2c9fba0: jmp    1e14c20 <GameCore::Lua::ScopedInstance<GameCore::Lua::IAiMilitary, GameCore::AI::Military>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

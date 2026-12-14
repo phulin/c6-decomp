@@ -5,11 +5,11 @@
 
 namespace GameCore::Lua {
 
-class IGameClimate : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager">> {
+class IGameClimate : public GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager> {
 public:
     // XP2 declaration 0x2cb5610
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cb5a70
     // DWARF: static int32 lGetClimateChangeLevel(lua_State * L);

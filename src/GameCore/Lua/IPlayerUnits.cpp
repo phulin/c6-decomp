@@ -12,7 +12,7 @@ const char * IPlayerUnits::GetTypeName() {
 }
 
 // XP2 pending 0x2cde050
-void IPlayerUnits::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerUnits::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cde050: push   rbp
     0x2cde051: push   rbx
@@ -343,7 +343,7 @@ int32_t IPlayerUnits::lDestroy(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde490
-void IPlayerUnits::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerUnits::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cde490: jmp    1ed7dd0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerUnits, GameCore::Player::Units>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

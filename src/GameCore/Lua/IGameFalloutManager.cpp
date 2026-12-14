@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cb15d0
-void IGameFalloutManager::Register(xp2::Type<"lua_State"> * L) {
+void IGameFalloutManager::Register(lua_State * L) {
     /* XP2 assembly
     0x2cb15d0: push   r14
     0x2cb15d2: push   rbx
@@ -40,7 +40,7 @@ void IGameFalloutManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb1640
-void IGameFalloutManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameFalloutManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cb1640: jmp    1e72f50 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IGameFalloutManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb1650
-void IGameFalloutManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameFalloutManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cb1650: push   rbp
     0x2cb1651: push   rbx

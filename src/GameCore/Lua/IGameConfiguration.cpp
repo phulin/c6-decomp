@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cb7530
-GameCore::Configuration::Game::Instance * IGameConfiguration::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Configuration::Game::Instance * IGameConfiguration::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cb7530: push   rax
     0x2cb7531: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
@@ -16,7 +16,7 @@ GameCore::Configuration::Game::Instance * IGameConfiguration::GetInstance(xp2::T
 }
 
 // XP2 pending 0x2cb7540
-void IGameConfiguration::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGameConfiguration::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cb7540: push   rbx
     0x2cb7541: mov    rbx,rdi

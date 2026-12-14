@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x27976f0
-void IInfluenceMap::Register(xp2::Type<"lua_State"> * L) {
+void IInfluenceMap::Register(lua_State * L) {
     /* XP2 assembly
     0x27976f0: push   r14
     0x27976f2: push   rbx
@@ -40,7 +40,7 @@ void IInfluenceMap::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797760
-void IInfluenceMap::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IInfluenceMap::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2797760: jmp    1e5f0c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IInfluenceMap::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797770
-void IInfluenceMap::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IInfluenceMap::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2797770: push   rbp
     0x2797771: push   rbx

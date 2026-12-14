@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x2797930
-void IMap::Register(xp2::Type<"lua_State"> * L) {
+void IMap::Register(lua_State * L) {
     /* XP2 assembly
     0x2797930: push   r15
     0x2797932: push   r14
@@ -39,7 +39,7 @@ void IMap::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27979a0
-GameCore::Cache::Map::Instance * IMap::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Cache::Map::Instance * IMap::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x27979a0: push   rax
     0x27979a1: call   1f35400 <GameCore::Cache::Context::GetMap()@plt>
@@ -50,7 +50,7 @@ GameCore::Cache::Map::Instance * IMap::GetInstance(xp2::Type<"lua_State"> *, int
 }
 
 // XP2 pending 0x27979b0
-void IMap::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMap::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x27979b0: push   rbx
     0x27979b1: mov    rbx,rsi

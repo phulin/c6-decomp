@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IDealManager : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager">> {
+class IDealManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager> {
 public:
     // XP2 declaration 0x2cab010
     // DWARF: static GameCore::Diplomacy::Deal::Manager * GetInstance(lua_State *, int);
-    static GameCore::Diplomacy::Deal::Manager * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Diplomacy::Deal::Manager * GetInstance(lua_State *, int);
     // XP2 declaration 0x2cab020
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cab0f0
     // DWARF: static int32 lGetWorkingDeal(lua_State * L);

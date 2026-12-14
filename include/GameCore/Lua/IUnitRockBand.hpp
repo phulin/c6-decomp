@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IUnitRockBand : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IUnitRockBand, GameCore::Unit::RockBand">> {
+class IUnitRockBand : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitRockBand, GameCore::Unit::RockBand> {
 public:
     // XP2 declaration 0x2ce65a0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x2ce6660
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2ce6670
     // DWARF: static int32 lGetLevel(lua_State * L);

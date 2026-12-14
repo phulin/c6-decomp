@@ -12,7 +12,7 @@ const char * IQuestsManager::GetTypeName() {
 }
 
 // XP2 pending 0x2cdf600
-void IQuestsManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IQuestsManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cdf600: push   rbp
     0x2cdf601: push   rbx
@@ -36,7 +36,7 @@ void IQuestsManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2cdf640
-void IQuestsManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IQuestsManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cdf640: jmp    1e96290 <GameCore::Lua::ScopedInstance<GameCore::Lua::IQuestsManager, GameCore::Quests::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

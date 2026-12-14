@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2d403a0
-void IWorldBuilderConfigurationManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IWorldBuilderConfigurationManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2d403a0: push   rbp
     0x2d403a1: push   rbx
@@ -352,7 +352,7 @@ int32_t IWorldBuilderConfigurationManager::lSetMapValue(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2d408d0
-void IWorldBuilderConfigurationManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IWorldBuilderConfigurationManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2d408d0: jmp    1e5c840 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderConfigurationManager, GameCore::WorldBuilder::Configuration::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

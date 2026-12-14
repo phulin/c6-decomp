@@ -5,17 +5,17 @@
 
 namespace GameCore::Cache::Lua {
 
-class IPlayerManager : public GameCore::Lua::StaticVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager">> {
+class IPlayerManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager> {
 public:
     // XP2 declaration 0x27a5940
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x27a59b0
     // DWARF: static GameCore::Cache::Player::Manager * GetInstance(lua_State *, int);
-    static GameCore::Cache::Player::Manager * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Cache::Player::Manager * GetInstance(lua_State *, int);
     // XP2 declaration 0x27a59c0
     // DWARF: virtual void RegisterMembers(lua_State * L);
-    virtual void RegisterMembers(xp2::Type<"lua_State"> * L);
+    virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x27a5ba0
     // DWARF: static int32 lGetAlive(lua_State * L);

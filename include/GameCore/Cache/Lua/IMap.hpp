@@ -5,17 +5,17 @@
 
 namespace GameCore::Cache::Lua {
 
-class IMap : public GameCore::Lua::StaticVirtualInstance<xp2::Type<"GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance">> {
+class IMap : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance> {
 public:
     // XP2 declaration 0x2797930
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x27979a0
     // DWARF: static GameCore::Cache::Map::Instance * GetInstance(lua_State *, int);
-    static GameCore::Cache::Map::Instance * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::Cache::Map::Instance * GetInstance(lua_State *, int);
     // XP2 declaration 0x27979b0
     // DWARF: virtual void RegisterMembers(lua_State * L);
-    virtual void RegisterMembers(xp2::Type<"lua_State"> * L);
+    virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2797c20
     // DWARF: static int32 lGetGridSize(lua_State * L);

@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cdf270
-GameCore::Map::Player::Visibility::Manager * IPlayerVisibilityManager::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Map::Player::Visibility::Manager * IPlayerVisibilityManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cdf270: push   rax
     0x2cdf271: call   1f83ce0 <GameCore::Map::Player::Visibility::Manager::GetInstance()@plt>
@@ -14,7 +14,7 @@ GameCore::Map::Player::Visibility::Manager * IPlayerVisibilityManager::GetInstan
 }
 
 // XP2 pending 0x2cdf280
-void IPlayerVisibilityManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IPlayerVisibilityManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cdf280: push   rbx
     0x2cdf281: mov    rbx,rdi

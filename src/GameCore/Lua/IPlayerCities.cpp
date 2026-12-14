@@ -12,7 +12,7 @@ const char * IPlayerCities::GetTypeName() {
 }
 
 // XP2 pending 0x2cd62e0
-void IPlayerCities::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerCities::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cd62e0: push   rbp
     0x2cd62e1: push   rbx
@@ -500,7 +500,7 @@ int32_t IPlayerCities::lIsValidFoundLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd68d0
-void IPlayerCities::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerCities::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cd68d0: jmp    1e88f80 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerCities, GameCore::Player::Cities>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

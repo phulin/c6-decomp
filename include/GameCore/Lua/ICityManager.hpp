@@ -5,17 +5,17 @@
 
 namespace GameCore::Lua {
 
-class ICityManager : public GameCore::Lua::StaticVirtualInstance<xp2::Type<"GameCore::Lua::ICityManager, GameCore::City::Manager">> {
+class ICityManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Lua::ICityManager, GameCore::City::Manager> {
 public:
     // XP2 declaration 0x2ca57e0
     // DWARF: static void Register(lua_State * L);
-    static void Register(xp2::Type<"lua_State"> * L);
+    static void Register(lua_State * L);
     // XP2 declaration 0x2ca5850
     // DWARF: static GameCore::City::Manager * GetInstance(lua_State *, int);
-    static GameCore::City::Manager * GetInstance(xp2::Type<"lua_State"> *, int);
+    static GameCore::City::Manager * GetInstance(lua_State *, int);
     // XP2 declaration 0x2ca5860
     // DWARF: virtual void RegisterMembers(lua_State * L);
-    virtual void RegisterMembers(xp2::Type<"lua_State"> * L);
+    virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ca5950
     // DWARF: static int32 lGetCity(lua_State * L);

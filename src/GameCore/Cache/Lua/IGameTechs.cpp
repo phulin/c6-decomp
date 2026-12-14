@@ -12,7 +12,7 @@ const char * IGameTechs::GetTypeName() {
 }
 
 // XP2 pending 0x2796960
-void IGameTechs::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameTechs::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2796960: push   rbp
     0x2796961: push   rbx
@@ -134,7 +134,7 @@ int32_t IGameTechs::lGetActiveTechNodes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2796af0
-void IGameTechs::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameTechs::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2796af0: jmp    1e9a120 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameTechs, GameCore::Cache::Game::Techs>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

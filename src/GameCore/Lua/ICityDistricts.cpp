@@ -12,7 +12,7 @@ const char * ICityDistricts::GetTypeName() {
 }
 
 // XP2 pending 0x2ca4720
-void ICityDistricts::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityDistricts::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ca4720: push   rbp
     0x2ca4721: push   rbx
@@ -446,7 +446,7 @@ int32_t ICityDistricts::lSetDistrictPillaged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4c90
-void ICityDistricts::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICityDistricts::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ca4c90: jmp    1f97840 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

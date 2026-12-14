@@ -12,7 +12,7 @@ const char * IUnitReligion::GetTypeName() {
 }
 
 // XP2 pending 0x2ce5a70
-void IUnitReligion::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IUnitReligion::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ce5a70: push   rbp
     0x2ce5a71: push   rbx
@@ -318,7 +318,7 @@ int32_t IUnitReligion::lSetReligionType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce5f50
-void IUnitReligion::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IUnitReligion::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ce5f50: jmp    1f44e30 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitReligion, GameCore::Unit::Religion>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

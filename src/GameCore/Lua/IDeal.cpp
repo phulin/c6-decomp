@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ca81b0
-void IDeal::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IDeal::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ca81b0: push   rbp
     0x2ca81b1: push   rbx
@@ -1404,7 +1404,7 @@ int32_t IDeal::lItems(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca9440
-void IDeal::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IDeal::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ca9440: jmp    1ee4e70 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDeal, GameCore::Diplomacy::Deal::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

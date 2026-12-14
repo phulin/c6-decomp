@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ca0310
-void IAiReligious::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IAiReligious::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ca0310: push   rbp
     0x2ca0311: push   rbx
@@ -27,7 +27,7 @@ void IAiReligious::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2ca0350
-void IAiReligious::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IAiReligious::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ca0350: jmp    1e68650 <GameCore::Lua::ScopedInstance<GameCore::Lua::IAiReligious, GameCore::AI::Religious>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

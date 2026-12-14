@@ -5,11 +5,11 @@
 
 namespace GameCore::Lua {
 
-class INotificationInstance : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::INotificationInstance, GameCore::Reporting::Notification::Instance">> {
+class INotificationInstance : public GameCore::Lua::ScopedInstance<GameCore::Lua::INotificationInstance, GameCore::Reporting::Notification::Instance> {
 public:
     // XP2 declaration 0x2ccf790
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ccfc70
     // DWARF: static int32 lGetID(lua_State * L);
@@ -41,7 +41,7 @@ protected:
 public:
     // XP2 declaration 0x2cd00c0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2cd00d0
     // DWARF: static int32 lAutoExpires(lua_State * L);

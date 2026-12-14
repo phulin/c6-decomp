@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x276d0b0
-void IAiCityBuild::Register(xp2::Type<"lua_State"> * L) {
+void IAiCityBuild::Register(lua_State * L) {
     /* XP2 assembly
     0x276d0b0: push   r14
     0x276d0b2: push   rbx
@@ -40,7 +40,7 @@ void IAiCityBuild::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276d120
-void IAiCityBuild::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IAiCityBuild::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x276d120: jmp    1f14680 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IAiCityBuild::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276d130
-void IAiCityBuild::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IAiCityBuild::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x276d130: push   rbp
     0x276d131: push   rbx

@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x278c580
-void IGameEras::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameEras::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x278c580: push   rbp
     0x278c581: push   rbx
@@ -1412,7 +1412,7 @@ int32_t IGameEras::lGetPlayerDarkAgeThresholdBreakdown(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x278dae0
-void IGameEras::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameEras::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x278dae0: jmp    1e82f30 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameEras, GameCore::Cache::Game::Eras>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

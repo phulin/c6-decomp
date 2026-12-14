@@ -12,7 +12,7 @@ const char * ITradeManager::GetTypeName() {
 }
 
 // XP2 pending 0x2cdf800
-void ITradeManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ITradeManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cdf800: push   rbp
     0x2cdf801: push   rbx
@@ -1678,7 +1678,7 @@ int32_t ITradeManager::lCalculateYieldFromIncomingRoutes(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2ce0e30
-void ITradeManager::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ITradeManager::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ce0e30: jmp    1f26630 <GameCore::Lua::ScopedInstance<GameCore::Lua::ITradeManager, GameCore::Trade::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

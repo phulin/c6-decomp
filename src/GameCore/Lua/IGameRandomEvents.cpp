@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cbe0c0
-GameCore::Game::RandomEvents * IGameRandomEvents::GetInstance(xp2::Type<"lua_State"> *, int) {
+GameCore::Game::RandomEvents * IGameRandomEvents::GetInstance(lua_State *, int) {
     /* XP2 assembly
     0x2cbe0c0: push   rax
     0x2cbe0c1: call   1ebf080 <GameCore::Game::RandomEvents::Edit()@plt>
@@ -14,7 +14,7 @@ GameCore::Game::RandomEvents * IGameRandomEvents::GetInstance(xp2::Type<"lua_Sta
 }
 
 // XP2 pending 0x2cbe0d0
-void IGameRandomEvents::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGameRandomEvents::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cbe0d0: push   rbx
     0x2cbe0d1: mov    rbx,rdi

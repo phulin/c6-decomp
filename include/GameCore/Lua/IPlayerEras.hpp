@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IPlayerEras : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IPlayerEras, GameCore::Player::Eras">> {
+class IPlayerEras : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerEras, GameCore::Player::Eras> {
 public:
     // XP2 declaration 0x2cd62d0
     static const char * GetTypeName();
     // XP2 declaration 0x2cd9b20
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd9bb0
     // DWARF: static int32 lSetEra(lua_State * L);
@@ -22,7 +22,7 @@ protected:
 public:
     // XP2 declaration 0x2cd9c30
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2cd9c40
     // DWARF: static int32 lGetEra(lua_State * L);

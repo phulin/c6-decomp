@@ -12,7 +12,7 @@ const char * IMapTerritory::GetTypeName() {
 }
 
 // XP2 pending 0x2ccef90
-void IMapTerritory::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IMapTerritory::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ccef90: push   rbp
     0x2ccef91: push   rbx
@@ -536,7 +536,7 @@ int32_t IMapTerritory::lSetName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf5f0
-void IMapTerritory::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IMapTerritory::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ccf5f0: jmp    1e3d9f0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapTerritory, GameCore::Map::Territory::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

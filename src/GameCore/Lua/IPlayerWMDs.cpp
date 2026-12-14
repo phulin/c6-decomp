@@ -12,7 +12,7 @@ const char * IPlayerWMDs::GetTypeName() {
 }
 
 // XP2 pending 0x2cdf370
-void IPlayerWMDs::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerWMDs::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cdf370: push   rbp
     0x2cdf371: push   rbx
@@ -152,7 +152,7 @@ int32_t IPlayerWMDs::lChangeWeaponCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdf500
-void IPlayerWMDs::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IPlayerWMDs::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cdf500: jmp    1f5ee60 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerWMDs, GameCore::Player::WMDs>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

@@ -12,7 +12,7 @@ const char * ICityTrade::GetTypeName() {
 }
 
 // XP2 pending 0x277f830
-void ICityTrade::Register(xp2::Type<"lua_State"> * L) {
+void ICityTrade::Register(lua_State * L) {
     /* XP2 assembly
     0x277f830: push   r14
     0x277f832: push   rbx
@@ -49,7 +49,7 @@ void ICityTrade::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277f8a0
-void ICityTrade::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICityTrade::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x277f8a0: jmp    1f35ee0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void ICityTrade::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277f8b0
-void ICityTrade::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityTrade::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x277f8b0: push   rbp
     0x277f8b1: push   rbx

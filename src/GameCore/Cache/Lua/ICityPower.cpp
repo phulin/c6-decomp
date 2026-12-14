@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x277c9a0
-void ICityPower::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityPower::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x277c9a0: push   rbp
     0x277c9a1: push   rbx
@@ -1813,7 +1813,7 @@ int32_t ICityPower::lGetPlotsCoveredByRegionalPower(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x277e6b0
-void ICityPower::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICityPower::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x277e6b0: jmp    1eeee30 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::ICityPower, GameCore::Cache::City::Power>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

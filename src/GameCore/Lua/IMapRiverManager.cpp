@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2ccaeb0
-void IMapRiverManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMapRiverManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2ccaeb0: push   rbx
     0x2ccaeb1: mov    rbx,rdi

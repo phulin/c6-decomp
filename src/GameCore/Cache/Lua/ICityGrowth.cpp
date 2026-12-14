@@ -12,7 +12,7 @@ const char * ICityGrowth::GetTypeName() {
 }
 
 // XP2 pending 0x277b060
-void ICityGrowth::Register(xp2::Type<"lua_State"> * L) {
+void ICityGrowth::Register(lua_State * L) {
     /* XP2 assembly
     0x277b060: push   r14
     0x277b062: push   rbx
@@ -49,7 +49,7 @@ void ICityGrowth::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b0d0
-void ICityGrowth::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void ICityGrowth::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x277b0d0: jmp    1f5fb90 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -57,7 +57,7 @@ void ICityGrowth::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b0e0
-void ICityGrowth::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityGrowth::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x277b0e0: push   rbp
     0x277b0e1: push   rbx

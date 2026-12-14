@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cc5c80
-void IMapFeature::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IMapFeature::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cc5c80: push   rbp
     0x2cc5c81: push   rbx
@@ -178,7 +178,7 @@ int32_t IMapFeature::lGetPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5ec0
-void IMapFeature::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IMapFeature::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cc5ec0: jmp    1f5b4a0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapFeature, GameCore::Map::Plot::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

@@ -5,14 +5,14 @@
 
 namespace GameCore::Lua {
 
-class IBarbarianTribes : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IBarbarianTribes, GameCore::Barbarian::Manager">> {
+class IBarbarianTribes : public GameCore::Lua::ScopedInstance<GameCore::Lua::IBarbarianTribes, GameCore::Barbarian::Manager> {
 public:
     // XP2 declaration 0x2ca07f0
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x2ca08b0
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2ca08c0
     // DWARF: static int32 lCreateTribeOfType(lua_State * L);

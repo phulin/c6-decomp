@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cbd080
-void IGameEras::Register(xp2::Type<"lua_State"> * L) {
+void IGameEras::Register(lua_State * L) {
     /* XP2 assembly
     0x2cbd080: push   r14
     0x2cbd082: push   rbx
@@ -40,7 +40,7 @@ void IGameEras::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd0f0
-void IGameEras::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IGameEras::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2cbd0f0: jmp    1e30bf0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameEras, GameCore::Game::Eras>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IGameEras::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd100
-void IGameEras::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameEras::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cbd100: push   rbp
     0x2cbd101: push   rbx

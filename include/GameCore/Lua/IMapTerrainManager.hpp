@@ -5,11 +5,11 @@
 
 namespace GameCore::Lua {
 
-class IMapTerrainManager : public GameCore::Lua::StaticInstance<xp2::Type<"GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager">> {
+class IMapTerrainManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager> {
 public:
     // XP2 declaration 0x2cce6f0
     // DWARF: static void RegisterMembers(lua_State * L);
-    static void RegisterMembers(xp2::Type<"lua_State"> * L);
+    static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cce7b0
     // DWARF: static int32 lIsFlooded(lua_State * L);

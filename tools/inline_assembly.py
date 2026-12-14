@@ -56,6 +56,9 @@ def main():
     print(f"{sum(map(len, groups.values())):,} template listings verified")
     import property_assembly
     property_assembly.review(evidence(), listings)
+    import lua_template_assembly
+    lua_groups = lua_template_assembly.review(evidence(), listings)
+    print(f"{sum(map(len, lua_groups.values())):,} Lua template listings verified")
     total = files = changed = 0
     for path in sorted((ROOT / "src").rglob("*.cpp")):
         before = path.read_text()

@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cca7d0
-void IMapAreaPortal::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IMapAreaPortal::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cca7d0: push   rbp
     0x2cca7d1: push   rbx
@@ -234,7 +234,7 @@ int32_t IMapAreaPortal::lHasExitAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccaa90
-void IMapAreaPortal::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IMapAreaPortal::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x2ccaa90: jmp    1e99050 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapAreaPortal, GameCore::Map::Route::Portal::AreaInstance>::DefaultHandleMissingInstance(lua_State*)@plt>
     */

@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class IMapPlotUnitList : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector">> {
+class IMapPlotUnitList : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector> {
 public:
     // XP2 declaration 0x2cc4d50
     static const char * GetTypeName();
     // XP2 declaration 0x2cca200
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cca290
     // DWARF: static int32 lUnits(lua_State * L);
@@ -25,7 +25,7 @@ protected:
 public:
     // XP2 declaration 0x2cca480
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

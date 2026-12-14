@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x276e7e0
-void IAiGrandStrategic::Register(xp2::Type<"lua_State"> * L) {
+void IAiGrandStrategic::Register(lua_State * L) {
     /* XP2 assembly
     0x276e7e0: push   r14
     0x276e7e2: push   rbx
@@ -40,7 +40,7 @@ void IAiGrandStrategic::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e850
-void IAiGrandStrategic::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
+void IAiGrandStrategic::HandleMissingInstance(lua_State * L) {
     /* XP2 assembly
     0x276e850: jmp    1e3de50 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>::DefaultHandleMissingInstance(lua_State*)@plt>
     */
@@ -48,7 +48,7 @@ void IAiGrandStrategic::HandleMissingInstance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e860
-void IAiGrandStrategic::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IAiGrandStrategic::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x276e860: push   rbp
     0x276e861: push   rbx

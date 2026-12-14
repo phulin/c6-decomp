@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 
-class ICityDistricts : public GameCore::Lua::ScopedInstance<xp2::Type<"GameCore::Lua::ICityDistricts, GameCore::City::Districts">> {
+class ICityDistricts : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts> {
 public:
     // XP2 declaration 0x2ca30b0
     static const char * GetTypeName();
     // XP2 declaration 0x2ca4720
     // DWARF: static void PushMethods(lua_State * L, int t);
-    static void PushMethods(xp2::Type<"lua_State"> * L, int t);
+    static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca4940
     // DWARF: static int32 lGetDistrictLocation(lua_State * L);
@@ -40,7 +40,7 @@ protected:
 public:
     // XP2 declaration 0x2ca4c90
     // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(xp2::Type<"lua_State"> * L);
+    static void HandleMissingInstance(lua_State * L);
 protected:
     // XP2 declaration 0x2ca4ca0
     // DWARF: static int32 lGetPrereqDistrictPlotID(lua_State * L);
