@@ -9,6 +9,8 @@
 #include "GameEffects/Effects/AssignDistrictProperty.hpp"
 #include "GameEffects/Effects/AdjustUnitProperty.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
+#include "GameEffects/Effects/AttachModifierToAdjacentPlotUnits.hpp"
+#include "GameEffects/Effects/AttachModifierPlotUnitsEffect.hpp"
 #include "GameEffects/type_info.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
@@ -135,6 +137,10 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
         make = [this] { return std::make_shared<GameEffects::Effects::GrantFreeUnitByDomain>(*this); };
     else if (name == GameEffects::Effects::GrantPlayerYieldUnitCost::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::GrantPlayerYieldUnitCost>(*this); };
+    else if (name == GameEffects::Effects::AttachModifierToAdjacentPlotUnits::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierToAdjacentPlotUnits>(*this); };
+    else if (name == GameEffects::Effects::AttachModifierPlotUnitsEffect::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierPlotUnitsEffect>(*this); };
     else if (name == AttachModifierEffect::GetTypeName())
         make = [this] { return std::make_shared<AttachModifierEffect>(*this); };
     else if (name == AttachModifierIfPromotionClassMatches::GetTypeName())

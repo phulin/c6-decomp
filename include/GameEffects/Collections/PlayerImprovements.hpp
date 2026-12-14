@@ -1,33 +1,21 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/events/societies.hpp"
 
 namespace GameEffects::Collections {
 
-class PlayerImprovements : public GameEffects::Collections::SimpleCollection {
+class PlayerImprovements final : public c6::modifiers::SimpleCollection {
 public:
-    // XP2 declaration 0x2341790
-    // XP2 declaration 0x2341880
-    virtual ~PlayerImprovements();
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-protected:
-    // XP2 declaration 0x23418c0
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
+    explicit PlayerImprovements(c6::modifiers::events::SocietyBindings& data);
+    ~PlayerImprovements() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize() override;
+    bool GetItems(c6::modifiers::Objects&) override;
 private:
-    // XP2 declaration 0x2341a30
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-public:
-    // XP2 declaration 0x2463180
-    PlayerImprovements();
-private:
-    GameCore::Message::Handle OnImprovementConstructedEventHandle;  // 0x58
-    GameCore::Message::Handle OnImprovementPillagedEventHandle;  // 0x68
-    GameCore::Message::Handle OnImprovementRepairedEventHandle;  // 0x78
-    GameCore::Message::Handle OnImprovementDestroyedEventHandle;  // 0x88
-    GameCore::Message::Handle OnTileAnnexedEventHandle;  // 0x98
+    void Disconnect();
+    std::array<c6::requirements::Unsubscribe, 5> handles_{};
+    c6::modifiers::events::SocietyBindings& data_;
 };
 
 } // namespace GameEffects::Collections

@@ -1072,6 +1072,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
     const auto from = operations.location;
     if (!actor && !grants->game.map) {
         operations.SetLocation(destination);
+        grants->game.GetSignals().unit_moved.Emit(unit, from, destination);
         Signal(GrantStep::entry_effects, -1);
         return status;
     }
@@ -1236,6 +1237,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
         for (const auto turns : tile.building_fortification)
             if (turns > 0) fortify::SetFortifyTurns(operations, turns);
     }
+    if (grants && unit) grants->game.GetSignals().unit_moved.Emit(unit, from, destination);
     if (effects && effects->aftermath) effects->aftermath(*actor, initial, from);
     else Signal(GrantStep::entry_effects, prior);
     CityChanged(*dest, true);

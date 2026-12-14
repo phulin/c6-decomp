@@ -68,6 +68,7 @@ cpp_checks!(utilities);
 cpp_checks!(unit_modifiers);
 cpp_checks!(combat_effects);
 cpp_checks!(city_rewards);
+cpp_checks!(societies);
 cpp_checks!(ranged_operations);
 cpp_checks!(melee_operations);
 cpp_checks!(sight_sharing);

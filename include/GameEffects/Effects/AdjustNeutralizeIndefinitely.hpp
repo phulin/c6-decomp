@@ -5,22 +5,17 @@
 
 namespace GameEffects::Effects {
 
-class AdjustNeutralizeIndefinitely : public GameEffects::Effects::PlayerEffect {
+class AdjustNeutralizeIndefinitely final : public c6::modifiers::PlayerEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23a5620
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23a5680
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23a56d0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2435ef0
-    virtual ~AdjustNeutralizeIndefinitely();
-    // XP2 declaration 0x2584530
-    static void Construct();
+    explicit AdjustNeutralizeIndefinitely(c6::modifiers::WorldBindings& data);
+    ~AdjustNeutralizeIndefinitely() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
 private:
-    bool m_bNeutralizedIndefinitely;  // 0x8
+    bool m_bNeutralizedIndefinitely = false;
 };
 
 } // namespace GameEffects::Effects

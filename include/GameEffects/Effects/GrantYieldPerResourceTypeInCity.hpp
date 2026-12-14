@@ -1,30 +1,24 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "c6/modifiers/attachment_effects.hpp"
+#include "c6/modifiers/world_effects.hpp"
 
 namespace GameEffects::Effects {
 
-class GrantYieldPerResourceTypeInCity : public GameEffects::Effects::CityEffect {
+class GrantYieldPerResourceTypeInCity final : public c6::modifiers::CityEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x236f4e0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x236f600
-    virtual bool Apply(GameEffects::CityReference object);
-    // XP2 declaration 0x236f670
-    virtual bool Remove(GameEffects::CityReference object);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2434ad0
-    virtual ~GrantYieldPerResourceTypeInCity();
-    // XP2 declaration 0x24f4080
-    GrantYieldPerResourceTypeInCity();
+    explicit GrantYieldPerResourceTypeInCity(c6::modifiers::WorldBindings& data);
+    ~GrantYieldPerResourceTypeInCity() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(c6::found_city::Record&) override;
+    bool Remove(c6::found_city::Record&) override;
+    bool SupportsRemove() const override;
 private:
-    GameCore::ResourceTypes m_Resource;  // 0x8
-    GameCore::YieldTypes m_Yield;  // 0xc
-    int m_Amount;  // 0x10
-    bool m_Improved;  // 0x14
+    c6::modifiers::WorldBindings& data_;
+    int m_Resource = -1, m_Yield = -1, m_Amount = 0;
+    bool m_Improved = false;
 };
 
 } // namespace GameEffects::Effects

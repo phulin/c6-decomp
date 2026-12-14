@@ -1,34 +1,25 @@
 #pragma once
 
-#include "xp2/types.hpp"
-
-#include "c6/requirements/requirements.hpp"
+#include "c6/modifiers/events/societies.hpp"
 
 namespace c6::requirements {
 
-class CityHasCounterspy : public SimpleRequirement {
+class CityHasCounterspy final : public SimpleRequirement {
 public:
-    // Linux XP2 RVA 0x25007f0
-    CityHasCounterspy() = default;
+    explicit CityHasCounterspy(c6::modifiers::events::SocietyBindings& data);
+    ~CityHasCounterspy() override;
     // Linux XP2 RVA 0x2375810
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_CITY_HAS_COUNTERSPY"; }
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnUnitDestroyed(const initialization::StartingUnit*);
+    void OnUnitMoved(const initialization::StartingUnit*, const PlotCoord&, const PlotCoord&);
 private:
-    Unsubscribe m_OnUnitDestroyedHandle{};
-    Unsubscribe m_OnUnitMovedHandle{};
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2375830
-    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-    // XP2 declaration 0x2375970
-    // XP2 declaration 0x23759f0
-    void Destruct();
-    // XP2 declaration 0x2375a10
-    GameEffects::RequirementState Test();
-    // XP2 declaration 0x2375ba0
-    void OnUnitDestroyed(const GameCore::Unit::Instance * pkUnit);
-    // XP2 declaration 0x2375c30
-    void OnUnitMoved(const GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord & kFrom, const GameCore::PlotCoord & kTo);
+    void Disconnect();
+    const found_city::Record* SpyCity(const initialization::StartingUnit*) const;
+    Unsubscribe m_OnUnitDestroyedHandle{}, m_OnUnitMovedHandle{};
+    c6::modifiers::events::SocietyBindings& data_;
 };
 
 } // namespace c6::requirements

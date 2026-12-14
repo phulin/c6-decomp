@@ -1,30 +1,25 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "GameEffects/Memory/Allocator.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 
 namespace GameEffects::Effects {
 
-class AttachModifierToAdjacentPlotUnits : public GameEffects::Effects::BaseEffect {
+class AttachModifierToAdjacentPlotUnits final : public c6::modifiers::BaseEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23aad70
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23aaf50
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2436980
-    // XP2 declaration 0x24369b0
-    virtual ~AttachModifierToAdjacentPlotUnits();
-    // XP2 declaration 0x259a9d0
-    AttachModifierToAdjacentPlotUnits();
+    explicit AttachModifierToAdjacentPlotUnits(c6::modifiers::AttachmentBindings& data);
+    ~AttachModifierToAdjacentPlotUnits() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const c6::modifiers::Object&) override;
+    bool Remove(const c6::modifiers::Object&) override;
+    bool SupportsRemove() const override;
 private:
-    GameEffects::Instance * m_pGameEffects;  // 0x8
-    GameEffects::ModifierId m_ModifierId;  // 0x10
-    GameEffects::ArgumentList m_Arguments;  // 0x28
+    c6::modifiers::AttachmentBindings& data_;
+    c6::modifiers::ModifierSystem* system_ = nullptr;
+    std::string m_ModifierId;
+    c6::modifiers::ModifierArguments m_Arguments;
 };
 
 } // namespace GameEffects::Effects

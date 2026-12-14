@@ -63,7 +63,7 @@ rva	implementation	test	status	limits
 0x287fff0	c6::found_city::World::GetNumStartingPlots	tests/c6/found_city/found_city.cpp test_rules	implemented	Civilization level and modifier values supplied.
 0x28800d0	c6::found_city::World::AcquirePlots	tests/c6/found_city/found_city.cpp test_territory	implemented	Uses supplied ordered buyable plot candidates.
 0x28801d0	c6::found_city::World::OnPlayerGaveInfluenceToken	tests/c6/found_city/found_city.cpp test_territory	implemented	Resolved influence totals and civilization capability.
-0x28805e0	c6::found_city::World::AnnexPlot	tests/c6/found_city/found_city.cpp test_territory, test_annex_transition, test_culture_acquisitions, tests/c6/improvement_entry.cpp annex	implemented	Supply expulsion outcomes and subscribers. Bind improvement entry for builder effects.
+0x28805e0	c6::found_city::World::AnnexPlot	tests/c6/found_city/found_city.cpp test_territory, test_annex_transition, test_culture_acquisitions, tests/c6/improvement_entry.cpp annex, tests/c6/modifiers/societies.cpp improvements	implemented	Supply expulsion outcomes and subscribers. Bind improvement entry for builder effects. Emit plot_annexed after the recipient report and before adjusting the prior owner (0x2880884).
 0x2881db0	c6::found_city::World::AnnexPlot(Record&, Id)	tests/c6/found_city/found_city.cpp test_culture_acquisitions	implemented	Resolves the live plot location and delegates to coordinate annexation. Invalid indices throw locally.
 0x28826f0	c6::found_city::World::AcquireRingPlot	tests/c6/found_city/found_city.cpp test_territory	implemented	-
 0x2882a00	c6::found_city::World::AnnexFailure	tests/c6/found_city/found_city.cpp test_annex_transition	implemented	Air notification subscriber supplied.

@@ -9,6 +9,8 @@
 #include "GameEffects/Effects/CityGrantHero.hpp"
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
 #include "GameEffects/Effects/AdjustGameProperty.hpp"
+#include "GameEffects/Effects/AdjustNeutralizeIndefinitely.hpp"
+#include "GameEffects/Effects/GrantYieldPerResourceTypeInCity.hpp"
 #include "GameEffects/type_info.hpp"
 #include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
 #include "GameEffects/Effects/AdjustPlayerImmediateTradingPost.hpp"
@@ -69,6 +71,10 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustGameProperty>(*this); });
     if (name == GameEffects::Effects::AssignGameProperty::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignGameProperty>(*this); });
+    if (name == GameEffects::Effects::AdjustNeutralizeIndefinitely::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustNeutralizeIndefinitely>(*this); });
+    if (name == GameEffects::Effects::GrantYieldPerResourceTypeInCity::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::GrantYieldPerResourceTypeInCity>(*this); });
     if (name == TriggerGameMechanic::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<TriggerGameMechanic>(*this); });
     if (name == AdjustPlayerUnitDistrictPercent::GetTypeName())

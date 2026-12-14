@@ -1,22 +1,18 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/requirements/requirements.hpp"
+#include "c6/modifiers/events/societies.hpp"
 
 namespace GameEffects::Requirements {
 
-class PlayerIsMajor : public GameEffects::Requirements::ConstRequirement {
+class PlayerIsMajor final : public c6::requirements::ConstRequirement {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    explicit PlayerIsMajor(c6::modifiers::events::SocietyBindings& data);
+    ~PlayerIsMajor() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
 private:
-    // XP2 declaration 0x2386420
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    // XP2 declaration 0x2435280
-    virtual ~PlayerIsMajor();
-    // XP2 declaration 0x252e540
-    PlayerIsMajor();
+    bool OnInitialize(const c6::requirements::Parameters&) override;
+    c6::modifiers::events::SocietyBindings& data_;
 };
 
 } // namespace GameEffects::Requirements

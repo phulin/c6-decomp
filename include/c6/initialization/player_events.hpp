@@ -226,7 +226,7 @@ struct GameSignals {
     Signal<const StartingUnit*, const Plot*> plot_revealed;
 
     Signal<const Player&, City*, Plot*> plot_purchased;
-    Signal<Id, City*, Plot*, WorkerCityID> plot_annexed;
+    Signal<Id, City*, const Plot*, WorkerCityID> plot_annexed;
     Signal<Id, const PlotCoord&, const PlotCoord&, Id, Id, Id> plot_acquired_from_culture_bomb;
     Signal<PlotCoord, WorkerCityID, WorkerCityID> plot_city_ownership_changed;
     Signal<PlotCoord, Hash, Id> plot_property_changed;

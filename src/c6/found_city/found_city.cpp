@@ -1297,6 +1297,8 @@ void World::AnnexPlot(Record& city, PlotCoord location) {
     auto& recipient = culture.EditCity();
     recipient.EditCitizens().ReallocateCitizens(recipient.city, Workers(recipient));
     if (plot_report) plot_report(0xfb5f1edb, city.key, location);
+    grants.game.GetSignals().plot_annexed.Emit(owner, &culture.EditCity(), p,
+                                              prior.value_or(WorkerCityID{-1, UINT32_MAX}));
     if (annex_signal) annex_signal(owner, culture.EditCity(), *p, prior);
     Signal(Step::annexed, &city, nullptr, p->index);
     if (!prior || !players.contains(prior->owner)) return;
