@@ -1814,30 +1814,9 @@ FeatureCheckOptions::IgnoreExistingFeature::operator bool() const {
 
 namespace c6::terrain {
 
-// XP2 pending 0x2ccea80
-void Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {
-    /* XP2 assembly
-    0x2ccea80: push   r15
-    0x2ccea82: push   r14
-    0x2ccea84: push   rbx
-    0x2ccea85: sub    rsp,0x10
-    0x2ccea89: mov    r14,rsi
-    0x2ccea8c: call   1e50610 <GameCore::Map::Terrain::Manager::EditCoastalLowlands()@plt>
-    0x2ccea91: mov    rbx,rax
-    0x2ccea94: lea    r15,[rsp+0x8]
-    0x2ccea99: mov    rdi,r15
-    0x2ccea9c: mov    rsi,r14
-    0x2ccea9f: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x2cceaa4: mov    rdi,rbx
-    0x2cceaa7: mov    rsi,r15
-    0x2cceaaa: call   1f704c0 <GameCore::Map::Terrain::CoastalLowlandDataHandler::ClearCoastalFlooding(GameCore::Player::CityID)@plt>
-    0x2cceaaf: add    rsp,0x10
-    0x2cceab3: pop    rbx
-    0x2cceab4: pop    r14
-    0x2cceab6: pop    r15
-    0x2cceab8: ret
-    */
-    ::xp2::unimplemented(0x2ccea80);
+// Linux XP2 RVA 0x2ccea80
+void Manager::ClearCoastalFlooding(WorkerCityID city) {
+    EditCoastalLowlands().ClearCoastalFlooding(city);
 }
 
 // XP2 pending 0x2deda40

@@ -1,3 +1,7 @@
+#include "GameCore/Lua/IGameClimate.hpp"
+#include "GameCore/Lua/IMapTerrainManager.hpp"
+#include "c6/disaster_damage/disaster_damage.hpp"
+#include "c6/weather/weather.hpp"
 #include "map/fixture.hpp"
 #include "GameCore/Lua/IFractal.hpp"
 #include "GameCore/Lua/IMapStartPositioner.hpp"
@@ -32,6 +36,191 @@ void run(lua_State* L, const char* source) {
     if (luaL_loadstring(L, source) || lua_pcall(L, 0, 0, 0))
         throw std::runtime_error(lua_tolstring(L, -1, nullptr));
     check(lua_gettop(L) == 0, "stack balance");
+}
+
+struct ClimateDefense : CityEndEffects {
+    void StartDestroy(Id, int) override { throw std::logic_error("unexpected destruction"); }
+    std::span<const Id> DistrictOrder(Id) const override { return {}; }
+    TurnDistrict* FindDistrict(int, Id) override { return nullptr; }
+    void SignalBesieged(Id) override { throw std::logic_error("unexpected siege"); }
+    void NotifyBesieged(int, Id, Id) override { throw std::logic_error("unexpected notice"); }
+    int GarrisonHeal() const override { return 0; }
+    bool IsMajor(int) const override { return true; }
+    bool CanRaze(Id, int) const override { return false; }
+    void ReportDamage(Id, Id, int, int) override { throw std::logic_error("unexpected damage"); }
+};
+
+void climate_queries() {
+    Fixture f;
+    f.world.Initialize();
+    f.game.InitializePlayerManager();
+    f.config.slots[2].civilization = 200;
+    f.game.ManagerInitializePlayer(2, 0);
+    f.game.SetCurrentGameTurn(19);
+    f.sight.Initialize(5, 4, false, false);
+    visibility::Builder reveal{f.sight};
+    for (int plot : {6, 7, 12}) reveal.SetRevealed(2, plot, true);
+
+    ResourceClimate resources;
+    resources.speed_percent = 100;
+    resources.definitions = {{4, {1, 1000}}};
+    resources.consumed.emplace_back(2, 4, 3 * 256 + 19, 256, 7 * 256, 2 * 256);
+    climate::Manager climate{resources, &f.yields};
+    terrain::Manager terrain{climate};
+    f.world.terrain_manager = &terrain;
+    climate.effects.terrain = &f.terrain;
+    climate.ever_alive_majors = {2};
+    climate.co2_per_degree = 4000;
+    climate.realism = 2;
+    climate.realism_points[2] = 5;
+    climate.last_sea_level_points = 3;
+    climate.last_severity = 8;
+    climate.deforestation_type = 6;
+    climate.next_ice_loss_turns = 25;
+    climate.next_sea_level_turns = 31;
+    climate.lowlands = {{2, 6, true}, {4, 7, false, true, true}};
+    climate.tiles_flooded = 1;
+    climate.tiles_submerged = 2;
+    const WorkerCityID key{0, 99};
+    religion::PlayerReligion faith{0};
+    auto& city = f.cities.players[0].cities.try_emplace(key.id, key, faith).first->second;
+    f.yields.cities.push_back(city.plot_state);
+    f.yields.plots[6].owner = key.owner;
+    f.yields.plots[6].city_id = key.id;
+
+    random_events::Manager events{climate};
+    weather::Manager weather{events};
+    climate.weather = events.weather = &weather;
+    weather.storms = {{31, 7, 4, 5, 3, 8, {6}, {}, {}, false},
+                      {41, 8, 2, 6, 1, 4, {6}}, {51, 9, 5, 7, 0, 3}};
+    weather.active_storms = {1};
+    weather.droughts = {{14, 7, 6, 9, 6, 4, {1, 2}, {}, false},
+                        {15, 9, 7, 23, 8, 5, {7, 8, 7}}};
+    weather.active_droughts = {1, 0};
+    weather.one_offs = {{61, 12, 8, 9, {9, 10, 9}, "Site"}};
+    std::vector<int> seen;
+    weather.effects.revealed = [&](int player, int plot) {
+        seen.push_back(plot);
+        return player == 2 && plot == 6;
+    };
+    events.storms = {257, -1};
+    events.droughts = {514, 7 * 256 + 1};
+    events.fires = {769, 8 * 256 + 2};
+    events.floods = {1025, 9 * 256 + 3};
+    events.one_offs = {102, 201};
+    events.eruptions = {1281, 10 * 256 + 4};
+    check(events.GetStormPercentChance().raw == 257 && events.GetStormClimateIncreasedChance().raw == -1 &&
+          events.GetDroughtPercentChance().raw == 514 && events.GetDroughtClimateIncreasedChance().raw == 1793 &&
+          events.GetFirePercentChance().raw == 769 && events.GetFireClimateIncreasedChance().raw == 2050 &&
+          events.GetFloodPercentChance().raw == 1025 && events.GetFloodClimateIncreasedChance().raw == 2307 &&
+          events.GetEruptionPercentChance().raw == 1281 && events.GetEruptionClimateIncreasedChance().raw == 2564,
+          "all ten distinct Q8 event fields skip one-offs");
+    const auto air = climate.GetAtmosphereModel();
+    check(air.GetCurrentAverageTemperature().raw == 2368, "8.5 baseline plus three quarters");
+    climate.map_temperature_average = -0.001f;
+    check(air.GetCurrentAverageTemperature().raw == 191, "negative map baseline rounds down in Q8");
+    climate.starting_temperature_average = 11.125f;
+    check(climate.GetStormModel().GetActiveStormByIndex(0) == &weather.storms[1] &&
+          climate.GetDroughtModel().GetActiveDroughtByIndex(0) == &weather.droughts[1] &&
+          climate::OneOffModel{weather}.GetOneOffByID(-1) == nullptr, "active and history IDs");
+
+    py::River river{2, {12, 7, 6}};
+    map_turn::RiverManager rivers{f.yields, {&river}};
+    events.rivers = &rivers;
+    events.definitions = {{.type=1, .effect_operator=random_events::floodplain}};
+    events.triggerable = {{1, 5, 2}};
+    world::RandomEvents world{};
+    ClimateDefense defenses;
+    unit_lifetime::Manager lifetime{f.cities};
+    disaster_damage::Manager damage{events, world, f.build, lifetime, f, defenses};
+    events.damage_manager = &damage;
+
+    lua::ScriptMapBindings host{{f.world}, rivers};
+    std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
+    auto* L = state.get();
+    check(L, "climate Lua state");
+    luaL_openlibs(L);
+    host.Bind(L);
+    lua::IGameClimate::Register(L);
+    lua::IMapTerrainManager::Register(L);
+    run(L, R"(
+        C, T = GameClimate, TerrainManager
+        assert(not pcall(C.GetDeforestationType) and not T.ClearCoastalFlooding)
+    )");
+    ResourceClimate cachedResources;
+    climate::Manager cache{cachedResources, &f.yields};
+    cache.lowlands = {{1, 6}};
+    host.cachedClimate = &cache;
+    f.gameplay.Reset(137);
+    f.map_rng.Reset(483);
+    const auto gameSeed = f.gameplay.seed, mapSeed = f.map_rng.seed;
+    run(L, R"(
+        assert(C.GetDeforestationType() == -1 and C.GetStormPercentChance() == 1)
+        assert(T.GetCoastalLowlandType(6) == 1 and not T.IsFlooded(6))
+        assert(not pcall(C.GetNumStorms))
+        GameCoreState = true
+        assert(C.GetClimateChangeLevel() == 6 and C.GetClimateChangeFromTemperature() == 1)
+        assert(C.GetClimateChangeFromRealism() == 5 and C.GetClimateChangeForLastSeaLevelEvent() == 3)
+        assert(C.GetSeverityForLastSeaLevelEvent() == 8 and C.GetTemperatureChange() == 0.75)
+        assert(C.GetCurrentAverageTemperature() == 11.875 and C.GetTotalCO2Footprint() == 3)
+        assert(C.GetPlayerCO2Footprint('2', true) == 3 and C.GetPlayerCO2Footprint(2, nil, 0) == 1)
+        assert(C.GetCO2FootprintModifier() == 0 and C.GetDeforestationType() == 6)
+        assert(C.GetNextIceLossTurns() == 25 and C.GetNextSeaLevelRiseTurns() == 31)
+        assert(C.GetPlayerResourceConsumption(2, '4') == 3 and C.GetPlayerResourceConsumption(2, 4, true) == 1)
+        assert(C.GetPlayerRawResourceConsumption(2, 4) == 7 and C.GetPlayerRawResourceConsumption(2, 4, 0) == 2)
+        assert(C.GetPlayerResourceCO2Footprint(2, 4) == 3 and C.GetPlayerResourceCO2Footprint(2, 4, true) == 1)
+        assert(C.GetPlayerResourceConsumption(3, 4) == 0 and C.GetPlayerRawResourceConsumption(2, 'missing') == 0)
+        assert(C.GetDroughtPercentChance() == 2 and C.GetFirePercentChance() == 3)
+        assert(C.GetFloodPercentChance() == 4 and C.GetEruptionPercentChance() == 5)
+        assert(C.GetStormClimateIncreasedChance() == -1 and C.GetDroughtClimateIncreasedChance() == 7)
+        assert(C.GetFireClimateIncreasedChance() == 8 and C.GetFloodClimateIncreasedChance() == 9)
+        assert(C.GetEruptionClimateIncreasedChance() == 10)
+        assert(C.GetNumStorms() == 3 and C.GetNumActiveStorms() == 1 and C.GetNumActiveDroughts() == 2)
+        local s = C.GetActiveStormByIndex('0')
+        assert(s.StormType == 41 and s.Severity == 4 and s.StartTurn == 8)
+        assert(s.CurrentDirection == 1 and s.CurrentLocation == 6 and s.Name == nil)
+        assert(C.GetStormByID(0).StormType == 31 and #C.GetStormPlotsByID(0) == 0)
+        assert(C.GetActiveStormAtPlot(1, 1).StormType == 41 and C.GetActiveStormIDAtPlot(6) == 1)
+        assert(C.GetActiveStormTypeAtPlot(6) == 41 and C.GetActiveStormTypeAtPlot() == -1)
+        assert(C.GetActiveStormIDAtPlot(7) == -1 and C.GetActiveStormIDAtPlot() == nil)
+        assert(C.GetStormPlotsByID(1)[1] == 6 and C.GetActiveStormPlotsByIndex(0)[1] == 6)
+        assert(select('#', C.GetActiveStormByIndex(-1)) == 0 and select('#', C.GetStormPlotsByID(9)) == 0)
+        assert(C.IsStormRevealed(0, 2) and C.IsStormRevealed(1, 3) == false)
+        assert(select('#', C.IsStormRevealed(2, 2)) == 0 and select('#', C.IsStormRevealed(-1, 2)) == 0)
+        local d = C.GetActiveDroughtByIndex(0)
+        assert(d.DroughtType == 15 and d.CurrentLocation == 8 and d.StartTurn == 9 and d.Severity == 5)
+        assert(C.GetActiveDroughtIDAtPlot(7) == 1 and C.GetActiveDroughtAtPlot(8).DroughtType == 15)
+        assert(C.GetActiveDroughtTypeAtPlot(8) == 15 and C.GetActiveDroughtTypeAtPlot() == -1)
+        assert(C.GetDroughtTurnsAtPlot(7) == 4 and select('#', C.GetDroughtTurnsAtPlot(1)) == 0)
+        assert(C.GetDroughtByID(0).DroughtType == 14 and C.GetActiveDroughtIDAtPlot() == nil)
+        assert(table.concat(C.GetActiveDroughtPlotsByIndex(0), ',') == '7,8,7')
+        assert(select('#', C.GetActiveDroughtPlotsByIndex(1)) == 0)
+        assert(table.concat(C.GetDroughtPlotsByID(0), ',') == '1,2')
+        local o = C.GetOneOffByID(0)
+        assert(o.Type == 61 and o.StartLocation == 8 and o.Name == 'Site' and o.Severity == 9 and o.StartTurn == 12)
+        assert(table.concat(C.GetOneOffPlotsByID(0), ',') == '9,10,9' and select('#', C.GetOneOffByID(1)) == 0)
+        assert(C.GetLocationsForPossibleTriggerableEvents(-1) == -1)
+        assert(table.concat(C.GetLocationsForPossibleTriggerableEvents(2), ',') == '7,12')
+        assert(T.IsFlooded(6) and T.IsProtected(7) and T.IsSubmerged(7) and T.GetCoastalLowlandType(6) == 2)
+        assert(C.GetTilesFlooded() == 1 and C.GetTilesSubmerged() == 2)
+    )");
+    check(seen == std::vector<int>{6, 6}, "historical endpoint chooses active storm before visibility");
+    weather.effects.revealed = {};
+    run(L, "assert(not pcall(C.IsStormRevealed, 0, 2))");
+    lua::IMapTerrainManager::Register(L);
+    run(L, R"(
+        T.ClearCoastalFlooding({player=0, type=1, id=99})
+        T.ClearCoastalFlooding(0, 98)
+        assert(T.IsFlooded(6))
+        assert(select('#', T.ClearCoastalFlooding(0, 99)) == 0 and not T.IsFlooded(6))
+        T.FloodCoast(2, 5)
+        assert(T.IsFlooded(6))
+        T.ClearCoastalFlooding({player=0, type=2, id=99})
+        assert(not T.IsFlooded(6))
+        assert(select('#', T.SubmergeCoast(44, 5)) == 0 and not T.IsSubmerged(6))
+    )");
+    check(!f.gameplay.calls && !f.map_rng.calls && f.gameplay.seed == gameSeed && f.map_rng.seed == mapSeed,
+          "climate queries and coastal calls preserve both RNG streams");
 }
 
 void generation() {
@@ -423,6 +612,7 @@ void exercise() {
 
 int main() {
     try {
+        climate_queries();
         generation();
         builders();
         exercise();

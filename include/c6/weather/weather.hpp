@@ -275,10 +275,7 @@ public:
     // XP2 declaration 0x2967d70
     // DWARF: ClimateData(FAutoArchive & kParentArchive);
     static void Construct(::c6::FAutoArchive & kParentArchive);
-    // XP2 declaration 0x2968d10
-    GameCore::FixedPoint GetCurrentAverageTemperature() const;
-    // XP2 declaration 0x2969be0
-    bool IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const;
+    bool IsStormRevealed(Id id, Id player) const;
     // XP2 declaration 0x296a5f0
     bool IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x296a8a0
@@ -287,12 +284,6 @@ public:
     bool IsOneOffRevealed(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x2c87e50
     int GetCumulativeDeforestationPoints() const;
-    // XP2 declaration 0x2c87e60
-    GameCore::DeforestationTypes GetDeforestationType() const;
-    // XP2 declaration 0x2c87e70
-    int GetNextIceLossTurns() const;
-    // XP2 declaration 0x2c87e80
-    int GetNextSeaLevelRiseTurns() const;
 };
 
 // Tile predicates and visitors retained by the footprint search.
@@ -344,6 +335,12 @@ struct OuterRing {
 
 namespace c6::climate {
 
+struct OneOffModel {
+    const weather::Manager& values;
+    const weather::OneOff* GetOneOffByID(Int id) const;
+    Int GetOneOffPlots(const weather::OneOff& site, std::vector<Int>& out) const;
+};
+
 struct StormModel {
     const weather::Manager& values;
     // Linux XP2 RVA 0x2974330
@@ -386,24 +383,17 @@ public:
     void Destruct();
     // XP2 declaration 0x2c87c70
     int GetNumStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
-    // XP2 declaration 0x2c87c90
-    int GetNumStorms() const;
+    Int GetNumStorms() const;
     // XP2 declaration 0x2c87ca0
     int GetNumActiveStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
-    // XP2 declaration 0x2c87cb0
-    int GetNumActiveStorms() const;
-    // XP2 declaration 0x2c87cc0
-    GameCore::RandomEventTypes GetActiveStormTypeAtPlot(int iPlotIndex) const;
-    // XP2 declaration 0x2c87cd0
-    GameCore::StormID GetActiveStormIDAtPlot(int iPlotIndex) const;
+    Int GetNumActiveStorms() const;
+    Int GetActiveStormTypeAtPlot(Int plot) const;
+    Int GetActiveStormIDAtPlot(Int plot) const;
     // XP2 declaration 0x2c87cf0
     GameCore::StormID GetNextActiveStorm(const GameCore::StormID kID) const;
-    // XP2 declaration 0x2c87d40
-    bool IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2cb7480
-    const GameCore::Game::Climate::Storm * GetActiveStormByIndex(int iStormIndex) const;
-    // XP2 declaration 0x2cb74e0
-    const GameCore::Game::Climate::Storm * GetStormByIndex(int iStormIndex) const;
+    bool IsStormRevealed(Int id, Int player) const;
+    const weather::Storm* GetActiveStormByIndex(Int index) const;
+    const weather::Storm* GetStormByIndex(Int index) const;
 };
 
 struct DroughtModel {
@@ -440,18 +430,13 @@ public:
     int GetNumDroughts() const;
     // XP2 declaration 0x2c87db0
     int GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
-    // XP2 declaration 0x2c87dc0
-    int GetNumActiveDroughts() const;
+    Int GetNumActiveDroughts() const;
     // XP2 declaration 0x2c87dd0
     unsigned int GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const;
-    // XP2 declaration 0x2cb7490
-    const GameCore::Game::Climate::Drought * GetActiveDroughtByIndex(int iDroughtIndex) const;
-    // XP2 declaration 0x2cb74a0
-    unsigned int GetDroughtPlots(const GameCore::Game::Climate::Drought & kDrought, GameCore::Game::Climate::PlotIndexVector & kPlots) const;
-    // XP2 declaration 0x2cb74b0
-    const GameCore::Game::Climate::Drought * GetActiveDroughtAtPlot(int iPlotIndex) const;
-    // XP2 declaration 0x2cb74c0
-    GameCore::DroughtID GetActiveDroughtIDAtPlot(int iPlotIndex) const;
+    const weather::Drought* GetActiveDroughtByIndex(Int index) const;
+    Int GetDroughtPlots(const weather::Drought& site, std::vector<Int>& out) const;
+    const weather::Drought* GetActiveDroughtAtPlot(Int plot) const;
+    Int GetActiveDroughtIDAtPlot(Int plot) const;
 };
 
 } // namespace c6::climate

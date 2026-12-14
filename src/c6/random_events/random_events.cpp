@@ -130,6 +130,56 @@ HistoricalEvent::HistoricalEvent(const HistoricalEvent&) = default;
 // Linux XP2 RVA 0x2a143a0
 HistoricalEvent::HistoricalEvent(HistoricalEvent&&) noexcept = default;
 
+// Linux XP2 RVA 0x2cb7340
+FixedPointT<8> Manager::GetStormPercentChance() const {
+    return {storms.percent_q8};
+}
+
+// Linux XP2 RVA 0x2cb7360
+FixedPointT<8> Manager::GetDroughtPercentChance() const {
+    return {droughts.percent_q8};
+}
+
+// Linux XP2 RVA 0x2cb7380
+FixedPointT<8> Manager::GetFloodPercentChance() const {
+    return {floods.percent_q8};
+}
+
+// Linux XP2 RVA 0x2cb73a0
+FixedPointT<8> Manager::GetEruptionPercentChance() const {
+    return {eruptions.percent_q8};
+}
+
+// Linux XP2 RVA 0x2cb73c0
+FixedPointT<8> Manager::GetFirePercentChance() const {
+    return {fires.percent_q8};
+}
+
+// Linux XP2 RVA 0x2cb73e0
+FixedPointT<8> Manager::GetStormClimateIncreasedChance() const {
+    return {storms.climate_increase_q8};
+}
+
+// Linux XP2 RVA 0x2cb7400
+FixedPointT<8> Manager::GetDroughtClimateIncreasedChance() const {
+    return {droughts.climate_increase_q8};
+}
+
+// Linux XP2 RVA 0x2cb7420
+FixedPointT<8> Manager::GetFloodClimateIncreasedChance() const {
+    return {floods.climate_increase_q8};
+}
+
+// Linux XP2 RVA 0x2cb7440
+FixedPointT<8> Manager::GetEruptionClimateIncreasedChance() const {
+    return {eruptions.climate_increase_q8};
+}
+
+// Linux XP2 RVA 0x2cb7460
+FixedPointT<8> Manager::GetFireClimateIncreasedChance() const {
+    return {fires.climate_increase_q8};
+}
+
 // Linux XP2 RVA 0x2a11fe0
 float Manager::GetFrequency(Id setting, Id type) const {
     const auto* row = find_event(*this, index(event_index, type));

@@ -8,6 +8,7 @@
 #include <array>
 #include <map>
 
+namespace c6::climate { struct Manager; }
 namespace c6::map_turn { struct FloodSettings; }
 namespace c6::cleanup_orders { struct World; }
 namespace c6::district_placement { struct World; }
@@ -39,6 +40,9 @@ struct ScriptMapBindings {
     c6::unit_lifetime::Manager* units = nullptr;
     std::map<int, c6::unit_upgrade::Manager*> upgrades{};
     std::map<int, c6::Rebase*> rebases{};
+
+    // Shared, read-only snapshot for non-gameplay Lua states.
+    const c6::climate::Manager* cachedClimate = nullptr;
 
     void Bind(lua_State* L);
     static ScriptMapBindings& Get(lua_State* L);

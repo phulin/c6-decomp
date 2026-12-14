@@ -182,6 +182,16 @@ struct Manager {
     void RollAccidentDamage(const DamageRule&, const Map::Plot&, DamageByPlayer&, Random&) const;
     void TriggerNuclearAccident(const PossibleEvent&, HistoricalEvent&, Id turn, Random&);
 
+    FixedPointT<8> GetStormPercentChance() const;
+    FixedPointT<8> GetDroughtPercentChance() const;
+    FixedPointT<8> GetFloodPercentChance() const;
+    FixedPointT<8> GetEruptionPercentChance() const;
+    FixedPointT<8> GetFirePercentChance() const;
+    FixedPointT<8> GetStormClimateIncreasedChance() const;
+    FixedPointT<8> GetDroughtClimateIncreasedChance() const;
+    FixedPointT<8> GetFloodClimateIncreasedChance() const;
+    FixedPointT<8> GetEruptionClimateIncreasedChance() const;
+    FixedPointT<8> GetFireClimateIncreasedChance() const;
     [[nodiscard]] float GetFrequency(Id setting, Id type) const;
     [[nodiscard]] bool IsEventAllowed(const Definition& row) const;
     [[nodiscard]] Id GetScaledWeightForMap(Id weight) const;

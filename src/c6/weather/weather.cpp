@@ -1063,6 +1063,16 @@ void Manager::ContinueEvents(Id turn, Random& gameplay) {
 
 namespace c6::climate {
 
+// Linux XP2 RVA 0x2cb74f0
+const weather::OneOff* OneOffModel::GetOneOffByID(Int id) const {
+    return values.GetOneOffByID(id);
+}
+
+// Linux XP2 RVA 0x2cb7520
+Int OneOffModel::GetOneOffPlots(const weather::OneOff& site, std::vector<Int>& out) const {
+    return values.GetOneOffPlots(site, out);
+}
+
 // Linux XP2 RVA 0x213d1c0
 StormModel Manager::GetStormModel() const {
     if (!weather) throw std::logic_error("storm queries require weather state");
@@ -1570,154 +1580,15 @@ void Manager::Construct(::c6::FAutoArchive & kParentArchive) {
     ::xp2::unimplemented(0x2967d70);
 }
 
-// XP2 pending 0x2968d10
-GameCore::FixedPoint Manager::GetCurrentAverageTemperature() const {
-    /* XP2 assembly
-    0x2968d10: push   r15
-    0x2968d12: push   r14
-    0x2968d14: push   r12
-    0x2968d16: push   rbx
-    0x2968d17: sub    rsp,0x18
-    0x2968d1b: mov    r14,rsi
-    0x2968d1e: mov    r12,rdi
-    0x2968d21: lea    rdi,[rsp+0x8]
-    0x2968d26: movss  xmm0,DWORD PTR [rip+0x5cd25a]        # 2f35f88 <typeinfo name for FAutoVariable<bool, GameCore::Game::Archaeology>+0x118>
-    0x2968d2e: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x2968d33: call   1f880a0 <GameCore::Configuration::Game::GetInstance()@plt>
-    0x2968d38: mov    rdi,rax
-    0x2968d3b: call   1f6f4a0 <GameCore::Configuration::Game::Instance::GetMapConfiguration() const@plt>
-    0x2968d40: mov    rdi,rax
-    0x2968d43: call   1f5b880 <GameCore::Configuration::Map::Instance::GetValues() const@plt>
-    0x2968d48: mov    rbx,rax
-    0x2968d4b: mov    rax,QWORD PTR [rbx]
-    0x2968d4e: mov    rcx,QWORD PTR [rip+0x11b12eb]        # 3b1a040 <GameCore::Configuration::Map::Key_StartingTemperatureAverageValue-0xe9c74>
-    0x2968d55: mov    esi,DWORD PTR [rcx]
-    0x2968d57: mov    rdi,rbx
-    0x2968d5a: call   QWORD PTR [rax+0x60]
-    0x2968d5d: test   rax,rax
-    0x2968d60: je     2968da8
-    0x2968d62: mov    rdi,rax
-    0x2968d65: call   1e66160 <Data::TypedVariant::operator float() const@plt>
-    0x2968d6a: lea    rdi,[rsp+0x8]
-    0x2968d6f: call   1f49130 <FixedPointT<8u>::operator=(float)@plt>
-    0x2968d74: mov    rdi,r14
-    0x2968d77: call   1f044a0 <GameCore::Game::Climate::ClimateData::GetTemperatureChange() const@plt>
-    0x2968d7c: lea    rbx,[rsp+0x10]
-    0x2968d81: mov    rdi,rbx
-    0x2968d84: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x2968d89: lea    rsi,[rsp+0x8]
-    0x2968d8e: mov    rdi,r12
-    0x2968d91: mov    rdx,rbx
-    0x2968d94: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x2968d99: mov    rax,r12
-    0x2968d9c: add    rsp,0x18
-    0x2968da0: pop    rbx
-    0x2968da1: pop    r12
-    0x2968da3: pop    r14
-    0x2968da5: pop    r15
-    0x2968da7: ret
-    0x2968da8: mov    rax,QWORD PTR [rbx]
-    0x2968dab: mov    rcx,QWORD PTR [rip+0x11a1f66]        # 3b0ad18 <GameCore::Configuration::Map::Key_MapTemperatureType-0xf8f98>
-    0x2968db2: mov    esi,DWORD PTR [rcx]
-    0x2968db4: mov    rdi,rbx
-    0x2968db7: call   QWORD PTR [rax+0x60]
-    0x2968dba: test   rax,rax
-    0x2968dbd: je     2968d74
-    0x2968dbf: mov    rdi,rax
-    0x2968dc2: call   1ed79b0 <Data::TypedVariant::operator unsigned int() const@plt>
-    0x2968dc7: mov    ebx,eax
-    0x2968dc9: call   1ea4bc0 <GameCore::Definitions::GetMapTemperatureDefinitions()@plt>
-    0x2968dce: mov    rdi,rax
-    0x2968dd1: mov    esi,ebx
-    0x2968dd3: call   1e3a140 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MapTemperature>::Find(unsigned int) const@plt>
-    0x2968dd8: mov    r15,rax
-    0x2968ddb: test   r15,r15
-    0x2968dde: je     2968d74
-    0x2968de0: lea    rbx,[rsp+0x10]
-    0x2968de5: mov    rdi,rbx
-    0x2968de8: mov    rsi,r15
-    0x2968deb: call   1f8bfc0 <GameCore::Definition::MapTemperature::GetAverageStartingTemperature() const@plt>
-    0x2968df0: mov    rdi,rbx
-    0x2968df3: call   1e84330 <GameCore::Optional<float>::IsValid() const@plt>
-    0x2968df8: test   al,al
-    0x2968dfa: je     2968d74
-    0x2968e00: lea    rbx,[rsp+0x10]
-    0x2968e05: mov    rdi,rbx
-    0x2968e08: mov    rsi,r15
-    0x2968e0b: call   1f8bfc0 <GameCore::Definition::MapTemperature::GetAverageStartingTemperature() const@plt>
-    0x2968e10: mov    rdi,rbx
-    0x2968e13: call   1f1b6c0 <GameCore::Optional<float>::Get()@plt>
-    0x2968e18: movss  xmm0,DWORD PTR [rax]
-    0x2968e1c: jmp    2968d6a
-    */
-    ::xp2::unimplemented(0x2968d10);
-}
-
-// XP2 pending 0x2969be0
-bool Manager::IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2969be0: push   rbp
-    0x2969be1: push   r15
-    0x2969be3: push   r14
-    0x2969be5: push   rbx
-    0x2969be6: sub    rsp,0x28
-    0x2969bea: mov    rbp,rsi
-    0x2969bed: mov    rbx,rdi
-    0x2969bf0: mov    edi,edx
-    0x2969bf2: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2969bf7: mov    r14,rax
-    0x2969bfa: lea    rdi,[rsp+0x8]
-    0x2969bff: call   1f57a50 <eastl::vector<int, eastl::allocator>::vector()@plt>
-    0x2969c04: mov    rdi,rsp
-    0x2969c07: mov    rsi,rbp
-    0x2969c0a: call   1f48000 <GameCore::StormID::StormID(GameCore::StormID const&)@plt>
-    0x2969c0f: mov    rsi,rsp
-    0x2969c12: lea    rdx,[rsp+0x8]
-    0x2969c17: mov    rdi,rbx
-    0x2969c1a: call   1e1ec70 <GameCore::Game::Climate::ClimateData::GetStormPlots(GameCore::StormID, eastl::vector<int, eastl::allocator>&) const@plt>
-    0x2969c1f: lea    rbp,[rsp+0x8]
-    0x2969c24: mov    rdi,rbp
-    0x2969c27: call   1ed2ec0 <eastl::vector<int, eastl::allocator>::begin()@plt>
-    0x2969c2c: mov    rbx,rax
-    0x2969c2f: mov    rdi,rbp
-    0x2969c32: call   1f22de0 <eastl::vector<int, eastl::allocator>::end()@plt>
-    0x2969c37: mov    r15,rax
-    0x2969c3a: cmp    rbx,r15
-    0x2969c3d: je     2969c7a
-    0x2969c3f: add    rbx,0x4
-    0x2969c43: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2969c50: mov    ebp,DWORD PTR [rbx-0x4]
-    0x2969c53: mov    rdi,r14
-    0x2969c56: call   1f22ca0 <GameCore::Player::Instance::GetVisibility() const@plt>
-    0x2969c5b: mov    rdi,rax
-    0x2969c5e: mov    esi,ebp
-    0x2969c60: call   1f29c80 <GameCore::Map::Player::Visibility::Instance::IsRevealed(unsigned int) const@plt>
-    0x2969c65: mov    ebp,eax
-    0x2969c67: cmp    r15,rbx
-    0x2969c6a: sete   al
-    0x2969c6d: or     al,bpl
-    0x2969c70: add    rbx,0x4
-    0x2969c74: test   al,al
-    0x2969c76: je     2969c50
-    0x2969c78: jmp    2969c7c
-    0x2969c7a: xor    ebp,ebp
-    0x2969c7c: lea    rdi,[rsp+0x8]
-    0x2969c81: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2969c86: mov    eax,ebp
-    0x2969c88: add    rsp,0x28
-    0x2969c8c: pop    rbx
-    0x2969c8d: pop    r14
-    0x2969c8f: pop    r15
-    0x2969c91: pop    rbp
-    0x2969c92: ret
-    0x2969c93: jmp    2969c95
-    0x2969c95: mov    rbx,rax
-    0x2969c98: lea    rdi,[rsp+0x8]
-    0x2969c9d: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2969ca2: mov    rdi,rbx
-    0x2969ca5: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2969be0);
+// Linux XP2 RVA 0x2969be0
+bool Manager::IsStormRevealed(Id id, Id player) const {
+    Plots plots;
+    GetStormPlots(id, plots);
+    if (!plots.empty() && !effects.revealed)
+        throw std::logic_error("storm visibility requires a player visibility binding");
+    for (const auto plot : plots)
+        if (effects.revealed(player, plot)) return true;
+    return false;
 }
 
 // XP2 pending 0x296a5f0
@@ -1899,33 +1770,6 @@ int Manager::GetCumulativeDeforestationPoints() const {
     0x2c87e56: ret
     */
     ::xp2::unimplemented(0x2c87e50);
-}
-
-// XP2 pending 0x2c87e60
-GameCore::DeforestationTypes Manager::GetDeforestationType() const {
-    /* XP2 assembly
-    0x2c87e60: mov    eax,DWORD PTR [rdi+0x160]
-    0x2c87e66: ret
-    */
-    ::xp2::unimplemented(0x2c87e60);
-}
-
-// XP2 pending 0x2c87e70
-int Manager::GetNextIceLossTurns() const {
-    /* XP2 assembly
-    0x2c87e70: mov    eax,DWORD PTR [rdi+0x178]
-    0x2c87e76: ret
-    */
-    ::xp2::unimplemented(0x2c87e70);
-}
-
-// XP2 pending 0x2c87e80
-int Manager::GetNextSeaLevelRiseTurns() const {
-    /* XP2 assembly
-    0x2c87e80: mov    eax,DWORD PTR [rdi+0x190]
-    0x2c87e86: ret
-    */
-    ::xp2::unimplemented(0x2c87e80);
 }
 
 } // namespace c6::weather
@@ -2125,14 +1969,9 @@ int DroughtModel::GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCo
     ::xp2::unimplemented(0x2c87db0);
 }
 
-// XP2 pending 0x2c87dc0
-int DroughtModel::GetNumActiveDroughts() const {
-    /* XP2 assembly
-    0x2c87dc0: mov    rax,QWORD PTR [rdi]
-    0x2c87dc3: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87dc7: jmp    1e2e7e0 <GameCore::Game::Climate::ClimateData::GetNumActiveDroughts() const@plt>
-    */
-    ::xp2::unimplemented(0x2c87dc0);
+// Linux XP2 RVA 0x2c87dc0
+Int DroughtModel::GetNumActiveDroughts() const {
+    return values.GetNumActiveDroughts();
 }
 
 // XP2 pending 0x2c87dd0
@@ -2162,49 +2001,24 @@ unsigned int DroughtModel::GetDroughtPlots(const GameCore::DroughtID kID, GameCo
     ::xp2::unimplemented(0x2c87dd0);
 }
 
-// XP2 pending 0x2cb7490
-const GameCore::Game::Climate::Drought * DroughtModel::GetActiveDroughtByIndex(int iDroughtIndex) const {
-    /* XP2 assembly
-    0x2cb7490: mov    rax,QWORD PTR [rdi]
-    0x2cb7493: add    rdi,QWORD PTR [rax-0x18]
-    0x2cb7497: jmp    1ebcea0 <GameCore::Game::Climate::ClimateData::GetActiveDroughtByIndex(int) const@plt>
-    */
-    ::xp2::unimplemented(0x2cb7490);
+// Linux XP2 RVA 0x2cb7490
+const weather::Drought* DroughtModel::GetActiveDroughtByIndex(Int index) const {
+    return values.GetActiveDroughtByIndex(index);
 }
 
-// XP2 pending 0x2cb74a0
-unsigned int DroughtModel::GetDroughtPlots(const GameCore::Game::Climate::Drought & kDrought, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
-    /* XP2 assembly
-    0x2cb74a0: mov    rax,QWORD PTR [rdi]
-    0x2cb74a3: add    rdi,QWORD PTR [rax-0x18]
-    0x2cb74a7: jmp    1f86030 <GameCore::Game::Climate::ClimateData::GetDroughtPlots(GameCore::Game::Climate::Drought const&, eastl::vector<int, eastl::allocator>&) const@plt>
-    */
-    ::xp2::unimplemented(0x2cb74a0);
+// Linux XP2 RVA 0x2cb74a0
+Int DroughtModel::GetDroughtPlots(const weather::Drought& site, std::vector<Int>& out) const {
+    return values.GetDroughtPlots(site, out);
 }
 
-// XP2 pending 0x2cb74b0
-const GameCore::Game::Climate::Drought * DroughtModel::GetActiveDroughtAtPlot(int iPlotIndex) const {
-    /* XP2 assembly
-    0x2cb74b0: mov    rax,QWORD PTR [rdi]
-    0x2cb74b3: add    rdi,QWORD PTR [rax-0x18]
-    0x2cb74b7: jmp    1f00440 <GameCore::Game::Climate::ClimateData::GetActiveDroughtAtPlot(int) const@plt>
-    */
-    ::xp2::unimplemented(0x2cb74b0);
+// Linux XP2 RVA 0x2cb74b0
+const weather::Drought* DroughtModel::GetActiveDroughtAtPlot(Int plot) const {
+    return values.GetActiveDroughtAtPlot(plot);
 }
 
-// XP2 pending 0x2cb74c0
-GameCore::DroughtID DroughtModel::GetActiveDroughtIDAtPlot(int iPlotIndex) const {
-    /* XP2 assembly
-    0x2cb74c0: push   rbx
-    0x2cb74c1: mov    rbx,rdi
-    0x2cb74c4: mov    rax,QWORD PTR [rsi]
-    0x2cb74c7: add    rsi,QWORD PTR [rax-0x18]
-    0x2cb74cb: call   1ef8db0 <GameCore::Game::Climate::ClimateData::GetActiveDroughtIDAtPlot(int) const@plt>
-    0x2cb74d0: mov    rax,rbx
-    0x2cb74d3: pop    rbx
-    0x2cb74d4: ret
-    */
-    ::xp2::unimplemented(0x2cb74c0);
+// Linux XP2 RVA 0x2cb74c0
+Int DroughtModel::GetActiveDroughtIDAtPlot(Int plot) const {
+    return values.GetActiveDroughtIDAtPlot(plot);
 }
 
 } // namespace c6::climate
@@ -2529,14 +2343,9 @@ int StormModel::GetNumStorms(GameCore::RandomEventTypes eEvent, GameCore::Random
     ::xp2::unimplemented(0x2c87c70);
 }
 
-// XP2 pending 0x2c87c90
-int StormModel::GetNumStorms() const {
-    /* XP2 assembly
-    0x2c87c90: mov    rax,QWORD PTR [rdi]
-    0x2c87c93: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87c97: jmp    1f04950 <GameCore::Game::Climate::ClimateData::GetNumStorms() const@plt>
-    */
-    ::xp2::unimplemented(0x2c87c90);
+// Linux XP2 RVA 0x2c87c90
+Int StormModel::GetNumStorms() const {
+    return values.GetNumStorms();
 }
 
 // XP2 pending 0x2c87ca0
@@ -2549,39 +2358,19 @@ int StormModel::GetNumActiveStorms(GameCore::RandomEventTypes eEvent, GameCore::
     ::xp2::unimplemented(0x2c87ca0);
 }
 
-// XP2 pending 0x2c87cb0
-int StormModel::GetNumActiveStorms() const {
-    /* XP2 assembly
-    0x2c87cb0: mov    rax,QWORD PTR [rdi]
-    0x2c87cb3: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87cb7: jmp    1e75ed0 <GameCore::Game::Climate::ClimateData::GetNumActiveStorms() const@plt>
-    */
-    ::xp2::unimplemented(0x2c87cb0);
+// Linux XP2 RVA 0x2c87cb0
+Int StormModel::GetNumActiveStorms() const {
+    return values.GetNumActiveStorms();
 }
 
-// XP2 pending 0x2c87cc0
-GameCore::RandomEventTypes StormModel::GetActiveStormTypeAtPlot(int iPlotIndex) const {
-    /* XP2 assembly
-    0x2c87cc0: mov    rax,QWORD PTR [rdi]
-    0x2c87cc3: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87cc7: jmp    1ee0660 <GameCore::Game::Climate::ClimateData::GetActiveStormTypeAtPlot(int) const@plt>
-    */
-    ::xp2::unimplemented(0x2c87cc0);
+// Linux XP2 RVA 0x2c87cc0
+Int StormModel::GetActiveStormTypeAtPlot(Int plot) const {
+    return values.GetActiveStormTypeAtPlot(plot);
 }
 
-// XP2 pending 0x2c87cd0
-GameCore::StormID StormModel::GetActiveStormIDAtPlot(int iPlotIndex) const {
-    /* XP2 assembly
-    0x2c87cd0: push   rbx
-    0x2c87cd1: mov    rbx,rdi
-    0x2c87cd4: mov    rax,QWORD PTR [rsi]
-    0x2c87cd7: add    rsi,QWORD PTR [rax-0x18]
-    0x2c87cdb: call   1f25640 <GameCore::Game::Climate::ClimateData::GetActiveStormIDAtPlot(int) const@plt>
-    0x2c87ce0: mov    rax,rbx
-    0x2c87ce3: pop    rbx
-    0x2c87ce4: ret
-    */
-    ::xp2::unimplemented(0x2c87cd0);
+// Linux XP2 RVA 0x2c87cd0
+Int StormModel::GetActiveStormIDAtPlot(Int plot) const {
+    return values.GetActiveStormIDAtPlot(plot);
 }
 
 // XP2 pending 0x2c87cf0
@@ -2613,51 +2402,19 @@ GameCore::StormID StormModel::GetNextActiveStorm(const GameCore::StormID kID) co
     ::xp2::unimplemented(0x2c87cf0);
 }
 
-// XP2 pending 0x2c87d40
-bool StormModel::IsStormRevealed(const GameCore::StormID kID, GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2c87d40: push   rbp
-    0x2c87d41: push   r14
-    0x2c87d43: push   rbx
-    0x2c87d44: sub    rsp,0x10
-    0x2c87d48: mov    ebp,edx
-    0x2c87d4a: mov    rbx,rdi
-    0x2c87d4d: mov    rax,QWORD PTR [rbx]
-    0x2c87d50: add    rbx,QWORD PTR [rax-0x18]
-    0x2c87d54: lea    r14,[rsp+0x8]
-    0x2c87d59: mov    rdi,r14
-    0x2c87d5c: call   1f48000 <GameCore::StormID::StormID(GameCore::StormID const&)@plt>
-    0x2c87d61: mov    rdi,rbx
-    0x2c87d64: mov    rsi,r14
-    0x2c87d67: mov    edx,ebp
-    0x2c87d69: call   1f373c0 <GameCore::Game::Climate::ClimateData::IsStormRevealed(GameCore::StormID, GameCore::PlayerTypes) const@plt>
-    0x2c87d6e: add    rsp,0x10
-    0x2c87d72: pop    rbx
-    0x2c87d73: pop    r14
-    0x2c87d75: pop    rbp
-    0x2c87d76: ret
-    */
-    ::xp2::unimplemented(0x2c87d40);
+// Linux XP2 RVA 0x2c87d40
+bool StormModel::IsStormRevealed(Int id, Int player) const {
+    return values.IsStormRevealed(id, player);
 }
 
-// XP2 pending 0x2cb7480
-const GameCore::Game::Climate::Storm * StormModel::GetActiveStormByIndex(int iStormIndex) const {
-    /* XP2 assembly
-    0x2cb7480: mov    rax,QWORD PTR [rdi]
-    0x2cb7483: add    rdi,QWORD PTR [rax-0x18]
-    0x2cb7487: jmp    1fb2590 <GameCore::Game::Climate::ClimateData::GetActiveStormByIndex(int) const@plt>
-    */
-    ::xp2::unimplemented(0x2cb7480);
+// Linux XP2 RVA 0x2cb7480
+const weather::Storm* StormModel::GetActiveStormByIndex(Int index) const {
+    return values.GetActiveStormByIndex(index);
 }
 
-// XP2 pending 0x2cb74e0
-const GameCore::Game::Climate::Storm * StormModel::GetStormByIndex(int iStormIndex) const {
-    /* XP2 assembly
-    0x2cb74e0: mov    rax,QWORD PTR [rdi]
-    0x2cb74e3: add    rdi,QWORD PTR [rax-0x18]
-    0x2cb74e7: jmp    1e1db10 <GameCore::Game::Climate::ClimateData::GetStormByIndex(int) const@plt>
-    */
-    ::xp2::unimplemented(0x2cb74e0);
+// Linux XP2 RVA 0x2cb74e0
+const weather::Storm* StormModel::GetStormByIndex(Int index) const {
+    return values.GetStormByIndex(index);
 }
 
 } // namespace c6::climate

@@ -1,0 +1,103 @@
+rva	implementation	test	status	limits
+0x2968d10	c6::climate::ClimateData::GetCurrentAverageTemperature	tests/c6/lua_script_map.cpp climate_queries	implemented	XP2 0x2f35f88 = 8.5f. Host resolves the optional configuration override and map definition. Convert separately to signed Q8 before wrapping addition at 0x1fceae0.
+0x2969be0	c6::weather::Manager::IsStormRevealed	tests/c6/lua_script_map.cpp climate_queries	implemented	Scans the component ID footprint until the first revealed plot. A nonempty footprint requires host player visibility.
+0x2c87bc0	c6::climate::AtmosphereModel::GetCurrentAverageTemperature	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87c00	c6::climate::AtmosphereModel::GetDeforestationType	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87c10	c6::climate::AtmosphereModel::GetNextIceLossTurns	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87c20	c6::climate::AtmosphereModel::GetNextSeaLevelRiseTurns	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87c30	c6::climate::ResourceModel::GetPlayerResourceConsumption	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87c50	c6::climate::ResourceModel::GetPlayerResourceCO2Footprint	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87c90	c6::climate::StormModel::GetNumStorms	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87cb0	c6::climate::StormModel::GetNumActiveStorms	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87cc0	c6::climate::StormModel::GetActiveStormTypeAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87cd0	c6::climate::StormModel::GetActiveStormIDAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87d40	c6::climate::StormModel::IsStormRevealed	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87dc0	c6::climate::DroughtModel::GetNumActiveDroughts	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87e20	c6::climate::ClimateDataModel::GetClimateChangeFromTemperature	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2c87e60	c6::climate::ClimateData::GetDeforestationType	tests/c6/lua_script_map.cpp climate_queries	implemented	Reads the live signed climate value including the unset sentinel.
+0x2c87e70	c6::climate::ClimateData::GetNextIceLossTurns	tests/c6/lua_script_map.cpp climate_queries	implemented	Reads the live signed climate value including the unset sentinel.
+0x2c87e80	c6::climate::ClimateData::GetNextSeaLevelRiseTurns	tests/c6/lua_script_map.cpp climate_queries	implemented	Reads the live signed climate value including the unset sentinel.
+0x2cb5a70	GameCore::Lua::IGameClimate::lGetClimateChangeLevel	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5aa0	GameCore::Lua::IGameClimate::lGetClimateChangeFromRealism	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5ad0	GameCore::Lua::IGameClimate::lGetClimateChangeFromTemperature	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5b00	GameCore::Lua::IGameClimate::lGetClimateChangeForLastSeaLevelEvent	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5b30	GameCore::Lua::IGameClimate::lGetSeverityForLastSeaLevelEvent	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5b60	GameCore::Lua::IGameClimate::lGetTemperatureChange	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5b90	GameCore::Lua::IGameClimate::lGetCurrentAverageTemperature	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5be0	GameCore::Lua::IGameClimate::lGetTotalCO2Footprint	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5c10	GameCore::Lua::IGameClimate::lGetPlayerCO2Footprint	tests/c6/lua_script_map.cpp climate_queries	implemented	Turn flag is argument three, including for player CO2. Resource number or hash passes through unchanged.
+0x2cb5c70	GameCore::Lua::IGameClimate::lGetCO2FootprintModifier	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5ca0	GameCore::Lua::IGameClimate::lGetDeforestationType	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5cd0	GameCore::Lua::IGameClimate::lGetNextIceLossTurns	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5d00	GameCore::Lua::IGameClimate::lGetNextSeaLevelRiseTurns	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb5d30	GameCore::Lua::IGameClimate::lGetPlayerResourceConsumption	tests/c6/lua_script_map.cpp climate_queries	implemented	Turn flag is argument three, including for player CO2. Resource number or hash passes through unchanged.
+0x2cb5da0	GameCore::Lua::IGameClimate::lGetPlayerRawResourceConsumption	tests/c6/lua_script_map.cpp climate_queries	implemented	Turn flag is argument three, including for player CO2. Resource number or hash passes through unchanged.
+0x2cb5e10	GameCore::Lua::IGameClimate::lGetPlayerResourceCO2Footprint	tests/c6/lua_script_map.cpp climate_queries	implemented	Turn flag is argument three, including for player CO2. Resource number or hash passes through unchanged.
+0x2cb5e80	GameCore::Lua::IGameClimate::lGetStormPercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb5ec0	GameCore::Lua::IGameClimate::lGetDroughtPercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb5f00	GameCore::Lua::IGameClimate::lGetFloodPercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb5f40	GameCore::Lua::IGameClimate::lGetEruptionPercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb5f80	GameCore::Lua::IGameClimate::lGetFirePercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb5fc0	GameCore::Lua::IGameClimate::lGetStormClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb6000	GameCore::Lua::IGameClimate::lGetDroughtClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb6040	GameCore::Lua::IGameClimate::lGetFloodClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb6080	GameCore::Lua::IGameClimate::lGetEruptionClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb60c0	GameCore::Lua::IGameClimate::lGetFireClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Always reads live random events. AsInt shifts signed Q8 before pushing.
+0x2cb6100	GameCore::Lua::IGameClimate::lGetTilesFlooded	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb6130	GameCore::Lua::IGameClimate::lGetTilesSubmerged	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb6160	GameCore::Lua::IGameClimate::lGetNumActiveStorms	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb6190	GameCore::Lua::IGameClimate::lGetActiveStormByIndex	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb61f0	GameCore::Lua::IGameClimate::lGetActiveStormPlotsByIndex	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb62f0	GameCore::Lua::IGameClimate::lGetActiveStormAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Uses scoped plot, index or coordinate arguments with native missing-result behavior.
+0x2cb6360	GameCore::Lua::IGameClimate::lGetActiveStormIDAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Uses scoped plot, index or coordinate arguments with native missing-result behavior.
+0x2cb63e0	GameCore::Lua::IGameClimate::lGetActiveStormTypeAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Uses scoped plot, index or coordinate arguments with native missing-result behavior.
+0x2cb6440	GameCore::Lua::IGameClimate::lGetStormByID	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb64b0	GameCore::Lua::IGameClimate::lGetStormPlotsByID	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb65c0	GameCore::Lua::IGameClimate::lGetNumActiveDroughts	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb65f0	GameCore::Lua::IGameClimate::lGetActiveDroughtByIndex	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb6650	GameCore::Lua::IGameClimate::lGetActiveDroughtPlotsByIndex	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb6770	GameCore::Lua::IGameClimate::lGetActiveDroughtAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Uses scoped plot, index or coordinate arguments with native missing-result behavior.
+0x2cb67e0	GameCore::Lua::IGameClimate::lGetActiveDroughtIDAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Uses scoped plot, index or coordinate arguments with native missing-result behavior.
+0x2cb6860	GameCore::Lua::IGameClimate::lGetActiveDroughtTypeAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Uses scoped plot, index or coordinate arguments with native missing-result behavior.
+0x2cb68c0	GameCore::Lua::IGameClimate::lGetDroughtTurnsAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Uses scoped plot, index or coordinate arguments with native missing-result behavior.
+0x2cb6940	GameCore::Lua::IGameClimate::lGetDroughtByID	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb69b0	GameCore::Lua::IGameClimate::lGetDroughtPlotsByID	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb6ac0	GameCore::Lua::IGameClimate::lIsStormRevealed	tests/c6/lua_script_map.cpp climate_queries	implemented	Historical index selects an endpoint, then visibility uses the active storm at that plot. Missing index or endpoint returns zero results.
+0x2cb6b80	GameCore::Lua::IGameClimate::lGetNumStorms	tests/c6/lua_script_map.cpp climate_queries	implemented	Registered Lua 5.1 query on shared climate data.
+0x2cb6bb0	GameCore::Lua::IGameClimate::lGetLocationsForPossibleTriggerableEvents	tests/c6/lua_script_map.cpp climate_queries	implemented	Live damage manager. Empty results leave the stack unchanged and return one.
+0x2cb6ca0	GameCore::Lua::IGameClimate::lGetOneOffByID	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb6d10	GameCore::Lua::IGameClimate::lGetOneOffPlotsByID	tests/c6/lua_script_map.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
+0x2cb6e20	GameCore::Lua::climate::GetSharedData	tests/c6/lua_script_map.cpp climate_queries	implemented	Live terrain and climate share the same manager. Non-core states borrow a host-supplied snapshot.
+0x2cb6e60	GameCore::Lua::PushStorm	tests/c6/lua_script_map.cpp climate_queries	implemented	Field names and insertion order from XP2 rodata and table writes. Null pushes nothing.
+0x2cb6ff0	GameCore::Lua::PushDrought	tests/c6/lua_script_map.cpp climate_queries	implemented	Field names and insertion order from XP2 rodata and table writes. Null pushes nothing.
+0x2cb7130	GameCore::Lua::PushOneOff	tests/c6/lua_script_map.cpp climate_queries	implemented	Field names and insertion order from XP2 rodata and table writes. Null pushes nothing.
+0x2cb7330	c6::climate::ResourceModel::GetPlayerRawResourceConsumption	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2cb7340	c6::random_events::Manager::GetStormPercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live storms percent_q8 field, preserving all Q8 bits.
+0x2cb7360	c6::random_events::Manager::GetDroughtPercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live droughts percent_q8 field, preserving all Q8 bits.
+0x2cb7380	c6::random_events::Manager::GetFloodPercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live floods percent_q8 field, preserving all Q8 bits.
+0x2cb73a0	c6::random_events::Manager::GetEruptionPercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live eruptions percent_q8 field, preserving all Q8 bits.
+0x2cb73c0	c6::random_events::Manager::GetFirePercentChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live fires percent_q8 field, preserving all Q8 bits.
+0x2cb73e0	c6::random_events::Manager::GetStormClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live storms climate_increase_q8 field, preserving all Q8 bits.
+0x2cb7400	c6::random_events::Manager::GetDroughtClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live droughts climate_increase_q8 field, preserving all Q8 bits.
+0x2cb7420	c6::random_events::Manager::GetFloodClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live floods climate_increase_q8 field, preserving all Q8 bits.
+0x2cb7440	c6::random_events::Manager::GetEruptionClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live eruptions climate_increase_q8 field, preserving all Q8 bits.
+0x2cb7460	c6::random_events::Manager::GetFireClimateIncreasedChance	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies the live fires climate_increase_q8 field, preserving all Q8 bits.
+0x2cb7480	c6::climate::StormModel::GetActiveStormByIndex	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2cb7490	c6::climate::DroughtModel::GetActiveDroughtByIndex	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2cb74a0	c6::climate::DroughtModel::GetDroughtPlots	tests/c6/lua_script_map.cpp climate_queries	implemented	Copies ordered drought tiles via climate data.
+0x2cb74b0	c6::climate::DroughtModel::GetActiveDroughtAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2cb74c0	c6::climate::DroughtModel::GetActiveDroughtIDAtPlot	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2cb74e0	c6::climate::StormModel::GetStormByIndex	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards to the bound climate data without copying the stored state.
+0x2cb74f0	c6::climate::OneOffModel::GetOneOffByID	tests/c6/lua_script_map.cpp climate_queries	implemented	Non-owning view of the same weather history as the storm and drought models.
+0x2cb7520	c6::climate::OneOffModel::GetOneOffPlots	tests/c6/lua_script_map.cpp climate_queries	implemented	Non-owning view of the same weather history as the storm and drought models.
+0x2cce7b0	GameCore::Lua::IMapTerrainManager::lIsFlooded	tests/c6/lua_script_map.cpp climate_queries	implemented	Checks plot argument shape before selecting the live or cached lowland view.
+0x2cce810	GameCore::Lua::IMapTerrainManager::lIsSubmerged	tests/c6/lua_script_map.cpp climate_queries	implemented	Checks plot argument shape before selecting the live or cached lowland view.
+0x2cce870	GameCore::Lua::IMapTerrainManager::lIsProtected	tests/c6/lua_script_map.cpp climate_queries	implemented	Checks plot argument shape before selecting the live or cached lowland view.
+0x2cce8d0	GameCore::Lua::IMapTerrainManager::lGetCoastalLowlandType	tests/c6/lua_script_map.cpp climate_queries	implemented	Checks plot argument shape before selecting the live or cached lowland view.
+0x2cce920	GameCore::Lua::IMapTerrainManager::lFloodCoast	tests/c6/lua_script_map.cpp climate_queries	implemented	Game-core registration only. Forwards to the live terrain manager, returning no Lua results.
+0x2cce960	GameCore::Lua::IMapTerrainManager::lSubmergeCoast	tests/c6/lua_script_map.cpp climate_queries	implemented	Game-core registration only. Forwards to the live terrain manager, returning no Lua results.
+0x2cce9a0	GameCore::Lua::IMapTerrainManager::lClearCoastalFlooding	tests/c6/lua_script_map.cpp climate_queries	implemented	Game-core registration only. Forwards to the live terrain manager, returning no Lua results.
+0x2ccea00	GameCore::Lua::coastal_lowland::GetSharedData	tests/c6/lua_script_map.cpp climate_queries	implemented	Live terrain and climate share the same manager. Non-core states borrow a host-supplied snapshot.
+0x2ccea80	c6::terrain::Manager::ClearCoastalFlooding	tests/c6/lua_script_map.cpp climate_queries	implemented	Forwards the city key to the bound coastal handler.
+0x2ce80e0	GameCore::Lua::Utility::GetCityID	tests/c6/lua_script_map.cpp climate_queries	implemented	Live or cached scoped city, typed component table or exactly two positional numbers. Uses the host component representation and existing cached owner and ID accessors.
+0x2defe80	c6::climate::Manager::ClearCoastalFlooding	tests/c6/lua_script_map.cpp climate_queries	implemented	Lookup in the terrain builder city roster. A missing city forwards null to the existing clearing pass.

@@ -1,15 +1,10 @@
 #include "GameCore/Lua/functions.hpp"
 
-// XP2 test 0x2cb6e20 GetSharedData
-// XP2 test 0x2cb6e60 PushStorm
-// XP2 test 0x2cb6ff0 PushDrought
-// XP2 test 0x2cb7130 PushOneOff
 // XP2 test 0x2cbe6c0 PushEvent
 // XP2 test 0x2cc6970 GetSharedInterface
 // XP2 test 0x2ccb9c0 GetSharedData
 // XP2 test 0x2ccba00 GetCurrentGameTurn
 // XP2 test 0x2ccbd40 PushRiverInfo
-// XP2 test 0x2ccea00 GetSharedData
 // XP2 test 0x2ce0e40 GetOriginAndDestination
 // XP2 test 0x2ce0ec0 PushVector
 // XP2 test 0x2ce7070 Push

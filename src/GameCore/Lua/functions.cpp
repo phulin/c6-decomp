@@ -1,3 +1,5 @@
+#include "GameCore/Scripting/Manager.hpp"
+#include "c6/weather/weather.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "c6/visibility/visibility.hpp"
 #include "GameCore/Lua/functions.hpp"
@@ -27,322 +29,67 @@ bool HasFlag(lua_State* L, int idx, const char* flag) {
     return lua_type(L, -1) != detail::nil;
 }
 
-// XP2 pending 0x2cb6e20
-const GameCore::Game::Climate::ClimateDataModel & climate::GetSharedData(lua_State * L) {
-    /* XP2 assembly
-    0x2cb6e20: push   rbx
-    0x2cb6e21: mov    rbx,rdi
-    0x2cb6e24: call   1f19310 <GameCore::Scripting::Manager::GetInstance()@plt>
-    0x2cb6e29: mov    rdi,rax
-    0x2cb6e2c: mov    rsi,rbx
-    0x2cb6e2f: call   1eef640 <GameCore::Scripting::Manager::IsGameCoreState(lua_State*) const@plt>
-    0x2cb6e34: test   al,al
-    0x2cb6e36: je     2cb6e47
-    0x2cb6e38: call   1f36760 <GameCore::Game::Climate::Manager::Get()@plt>
-    0x2cb6e3d: mov    rdi,rax
-    0x2cb6e40: call   1f977c0 <GameCore::Game::Climate::Manager::GetClimateModel() const@plt>
-    0x2cb6e45: pop    rbx
-    0x2cb6e46: ret
-    0x2cb6e47: call   1f40590 <GameCore::Cache::Game::Climate::Manager::Get()@plt>
-    0x2cb6e4c: mov    rdi,rax
-    0x2cb6e4f: call   1f5f1a0 <GameCore::Cache::Game::Climate::Manager::GetClimateModel() const@plt>
-    0x2cb6e54: pop    rbx
-    0x2cb6e55: ret
-    */
-    xp2::unimplemented(0x2cb6e20);
+static const c6::climate::Manager& sharedClimateManager(lua_State* L) {
+    const bool live = Scripting::Manager::IsGameCoreState(L);
+    auto& host = ScriptMapBindings::Get(L);
+    if (!live) {
+        if (!host.cachedClimate) luaL_error(L, "No climate snapshot bound to this Lua state.");
+        return *host.cachedClimate;
+    }
+    auto* terrain = host.map.world.terrain_manager;
+    if (!terrain) luaL_error(L, "No terrain manager bound to this map.");
+    return terrain->GetCoastalLowlands();
 }
 
-// XP2 pending 0x2cb6e60
-void PushStorm(lua_State * L, const GameCore::Game::Climate::Storm * pkStorm) {
-    /* XP2 assembly
-    0x2cb6e60: push   rbp
-    0x2cb6e61: push   r14
-    0x2cb6e63: push   rbx
-    0x2cb6e64: sub    rsp,0x90
-    0x2cb6e6b: mov    rbx,rsi
-    0x2cb6e6e: mov    rax,rdi
-    0x2cb6e71: test   rbx,rbx
-    0x2cb6e74: je     2cb6f8d
-    0x2cb6e7a: lea    r14,[rsp+0x8]
-    0x2cb6e7f: xor    edx,edx
-    0x2cb6e81: mov    ecx,0x4
-    0x2cb6e86: mov    rdi,r14
-    0x2cb6e89: mov    rsi,rax
-    0x2cb6e8c: call   1e1b2a0 <Lua::Table::Create(lua_State*, unsigned int, unsigned int)@plt>
-    0x2cb6e91: mov    ebp,DWORD PTR [rbx]
-    0x2cb6e93: lea    rdx,[rip+0x2c861d]        # 2f7f4b7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x4f7>
-    0x2cb6e9a: lea    rdi,[rsp+0x78]
-    0x2cb6e9f: mov    rsi,r14
-    0x2cb6ea2: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb6ea7: lea    rdi,[rsp+0x78]
-    0x2cb6eac: mov    esi,ebp
-    0x2cb6eae: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb6eb3: lea    rdi,[rsp+0x78]
-    0x2cb6eb8: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb6ebd: mov    ebp,DWORD PTR [rbx+0x5c]
-    0x2cb6ec0: lea    rdx,[rip+0x2ca72e]        # 2f815f5 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xe35>
-    0x2cb6ec7: lea    rdi,[rsp+0x60]
-    0x2cb6ecc: lea    rsi,[rsp+0x8]
-    0x2cb6ed1: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb6ed6: lea    rdi,[rsp+0x60]
-    0x2cb6edb: mov    esi,ebp
-    0x2cb6edd: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb6ee2: lea    rdi,[rsp+0x60]
-    0x2cb6ee7: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb6eec: mov    ebp,DWORD PTR [rbx+0x4]
-    0x2cb6eef: lea    rdx,[rip+0x283167]        # 2f3a05d <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x47d>
-    0x2cb6ef6: lea    rdi,[rsp+0x48]
-    0x2cb6efb: lea    rsi,[rsp+0x8]
-    0x2cb6f00: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb6f05: lea    rdi,[rsp+0x48]
-    0x2cb6f0a: mov    esi,ebp
-    0x2cb6f0c: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb6f11: lea    rdi,[rsp+0x48]
-    0x2cb6f16: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb6f1b: mov    ebp,DWORD PTR [rbx+0xc]
-    0x2cb6f1e: lea    rdx,[rip+0x2c859c]        # 2f7f4c1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x501>
-    0x2cb6f25: lea    rdi,[rsp+0x30]
-    0x2cb6f2a: lea    rsi,[rsp+0x8]
-    0x2cb6f2f: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb6f34: lea    rdi,[rsp+0x30]
-    0x2cb6f39: mov    esi,ebp
-    0x2cb6f3b: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb6f40: lea    rdi,[rsp+0x30]
-    0x2cb6f45: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb6f4a: mov    ebx,DWORD PTR [rbx+0x10]
-    0x2cb6f4d: lea    rdx,[rip+0x2c857d]        # 2f7f4d1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x511>
-    0x2cb6f54: lea    rdi,[rsp+0x18]
-    0x2cb6f59: lea    rsi,[rsp+0x8]
-    0x2cb6f5e: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb6f63: lea    rdi,[rsp+0x18]
-    0x2cb6f68: mov    esi,ebx
-    0x2cb6f6a: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb6f6f: lea    rdi,[rsp+0x18]
-    0x2cb6f74: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb6f79: lea    rdi,[rsp+0x8]
-    0x2cb6f7e: call   1e6ce00 <Lua::Table::Push() const@plt>
-    0x2cb6f83: lea    rdi,[rsp+0x8]
-    0x2cb6f88: call   1f5d6e0 <Lua::Table::~Table()@plt>
-    0x2cb6f8d: add    rsp,0x90
-    0x2cb6f94: pop    rbx
-    0x2cb6f95: pop    r14
-    0x2cb6f97: pop    rbp
-    0x2cb6f98: ret
-    0x2cb6f99: mov    rbx,rax
-    0x2cb6f9c: lea    rdi,[rsp+0x18]
-    0x2cb6fa1: jmp    2cb6fc9
-    0x2cb6fa3: mov    rbx,rax
-    0x2cb6fa6: lea    rdi,[rsp+0x30]
-    0x2cb6fab: jmp    2cb6fc9
-    0x2cb6fad: mov    rbx,rax
-    0x2cb6fb0: lea    rdi,[rsp+0x48]
-    0x2cb6fb5: jmp    2cb6fc9
-    0x2cb6fb7: mov    rbx,rax
-    0x2cb6fba: lea    rdi,[rsp+0x60]
-    0x2cb6fbf: jmp    2cb6fc9
-    0x2cb6fc1: mov    rbx,rax
-    0x2cb6fc4: lea    rdi,[rsp+0x78]
-    0x2cb6fc9: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb6fce: jmp    2cb6fd3
-    0x2cb6fd0: mov    rbx,rax
-    0x2cb6fd3: lea    rdi,[rsp+0x8]
-    0x2cb6fd8: call   1f5d6e0 <Lua::Table::~Table()@plt>
-    0x2cb6fdd: mov    rdi,rbx
-    0x2cb6fe0: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2cb6e60);
+// Linux XP2 RVA 0x2cb6e20
+const c6::climate::Manager& climate::GetSharedData(lua_State* L) {
+    return sharedClimateManager(L);
 }
 
-// XP2 pending 0x2cb6ff0
-void PushDrought(lua_State * L, const GameCore::Game::Climate::Drought * pkDrought) {
-    /* XP2 assembly
-    0x2cb6ff0: push   rbp
-    0x2cb6ff1: push   r14
-    0x2cb6ff3: push   rbx
-    0x2cb6ff4: sub    rsp,0x70
-    0x2cb6ff8: mov    rbx,rsi
-    0x2cb6ffb: mov    rax,rdi
-    0x2cb6ffe: test   rbx,rbx
-    0x2cb7001: je     2cb70df
-    0x2cb7007: mov    r14,rsp
-    0x2cb700a: xor    edx,edx
-    0x2cb700c: mov    ecx,0x4
-    0x2cb7011: mov    rdi,r14
-    0x2cb7014: mov    rsi,rax
-    0x2cb7017: call   1e1b2a0 <Lua::Table::Create(lua_State*, unsigned int, unsigned int)@plt>
-    0x2cb701c: mov    ebp,DWORD PTR [rbx]
-    0x2cb701e: lea    rdx,[rip+0x2c84bd]        # 2f7f4e2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x522>
-    0x2cb7025: lea    rdi,[rsp+0x58]
-    0x2cb702a: mov    rsi,r14
-    0x2cb702d: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb7032: lea    rdi,[rsp+0x58]
-    0x2cb7037: mov    esi,ebp
-    0x2cb7039: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb703e: lea    rdi,[rsp+0x58]
-    0x2cb7043: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb7048: mov    ebp,DWORD PTR [rbx+0x3c]
-    0x2cb704b: lea    rdx,[rip+0x2ca5a3]        # 2f815f5 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xe35>
-    0x2cb7052: lea    rdi,[rsp+0x40]
-    0x2cb7057: mov    rsi,rsp
-    0x2cb705a: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb705f: lea    rdi,[rsp+0x40]
-    0x2cb7064: mov    esi,ebp
-    0x2cb7066: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb706b: lea    rdi,[rsp+0x40]
-    0x2cb7070: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb7075: mov    ebp,DWORD PTR [rbx+0x4]
-    0x2cb7078: lea    rdx,[rip+0x282fde]        # 2f3a05d <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x47d>
-    0x2cb707f: lea    rdi,[rsp+0x28]
-    0x2cb7084: mov    rsi,rsp
-    0x2cb7087: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb708c: lea    rdi,[rsp+0x28]
-    0x2cb7091: mov    esi,ebp
-    0x2cb7093: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb7098: lea    rdi,[rsp+0x28]
-    0x2cb709d: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb70a2: mov    ebx,DWORD PTR [rbx+0x10]
-    0x2cb70a5: lea    rdx,[rip+0x2c8415]        # 2f7f4c1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x501>
-    0x2cb70ac: lea    rdi,[rsp+0x10]
-    0x2cb70b1: mov    rsi,rsp
-    0x2cb70b4: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb70b9: lea    rdi,[rsp+0x10]
-    0x2cb70be: mov    esi,ebx
-    0x2cb70c0: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb70c5: lea    rdi,[rsp+0x10]
-    0x2cb70ca: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb70cf: mov    rdi,rsp
-    0x2cb70d2: call   1e6ce00 <Lua::Table::Push() const@plt>
-    0x2cb70d7: mov    rdi,rsp
-    0x2cb70da: call   1f5d6e0 <Lua::Table::~Table()@plt>
-    0x2cb70df: add    rsp,0x70
-    0x2cb70e3: pop    rbx
-    0x2cb70e4: pop    r14
-    0x2cb70e6: pop    rbp
-    0x2cb70e7: ret
-    0x2cb70e8: mov    rbx,rax
-    0x2cb70eb: lea    rdi,[rsp+0x10]
-    0x2cb70f0: jmp    2cb710e
-    0x2cb70f2: mov    rbx,rax
-    0x2cb70f5: lea    rdi,[rsp+0x28]
-    0x2cb70fa: jmp    2cb710e
-    0x2cb70fc: mov    rbx,rax
-    0x2cb70ff: lea    rdi,[rsp+0x40]
-    0x2cb7104: jmp    2cb710e
-    0x2cb7106: mov    rbx,rax
-    0x2cb7109: lea    rdi,[rsp+0x58]
-    0x2cb710e: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb7113: jmp    2cb7118
-    0x2cb7115: mov    rbx,rax
-    0x2cb7118: mov    rdi,rsp
-    0x2cb711b: call   1f5d6e0 <Lua::Table::~Table()@plt>
-    0x2cb7120: mov    rdi,rbx
-    0x2cb7123: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2cb6ff0);
+// Linux XP2 RVA 0x2cb6e60
+void PushStorm(lua_State* L, const GameCore::Game::Climate::Storm* site) {
+    if (!site) return;
+    lua_createtable(L, 0, 4);
+    lua_pushinteger(L, site->type);
+    lua_setfield(L, -2, "StormType");
+    lua_pushinteger(L, site->severity);
+    lua_setfield(L, -2, "Severity");
+    lua_pushinteger(L, site->start_turn);
+    lua_setfield(L, -2, "StartTurn");
+    lua_pushinteger(L, site->current_plot);
+    lua_setfield(L, -2, "CurrentLocation");
+    lua_pushinteger(L, site->direction);
+    lua_setfield(L, -2, "CurrentDirection");
 }
 
-// XP2 pending 0x2cb7130
-void PushOneOff(lua_State * L, const GameCore::Game::Climate::OneOff * pkEvent) {
-    /* XP2 assembly
-    0x2cb7130: push   rbp
-    0x2cb7131: push   r14
-    0x2cb7133: push   rbx
-    0x2cb7134: sub    rsp,0x90
-    0x2cb713b: mov    rbx,rsi
-    0x2cb713e: mov    rax,rdi
-    0x2cb7141: test   rbx,rbx
-    0x2cb7144: je     2cb726a
-    0x2cb714a: lea    r14,[rsp+0x8]
-    0x2cb714f: xor    edx,edx
-    0x2cb7151: mov    ecx,0x4
-    0x2cb7156: mov    rdi,r14
-    0x2cb7159: mov    rsi,rax
-    0x2cb715c: call   1e1b2a0 <Lua::Table::Create(lua_State*, unsigned int, unsigned int)@plt>
-    0x2cb7161: mov    ebp,DWORD PTR [rbx]
-    0x2cb7163: lea    rdx,[rip+0x2aa0b4]        # 2f6121e <Serialization::CurrentVersion+0x4e>
-    0x2cb716a: lea    rdi,[rsp+0x78]
-    0x2cb716f: mov    rsi,r14
-    0x2cb7172: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb7177: lea    rdi,[rsp+0x78]
-    0x2cb717c: mov    esi,ebp
-    0x2cb717e: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb7183: lea    rdi,[rsp+0x78]
-    0x2cb7188: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb718d: mov    ebp,DWORD PTR [rbx+0x30]
-    0x2cb7190: lea    rdx,[rip+0x2ca45e]        # 2f815f5 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xe35>
-    0x2cb7197: lea    rdi,[rsp+0x60]
-    0x2cb719c: lea    rsi,[rsp+0x8]
-    0x2cb71a1: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb71a6: lea    rdi,[rsp+0x60]
-    0x2cb71ab: mov    esi,ebp
-    0x2cb71ad: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb71b2: lea    rdi,[rsp+0x60]
-    0x2cb71b7: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb71bc: mov    ebp,DWORD PTR [rbx+0x4]
-    0x2cb71bf: lea    rdx,[rip+0x282e97]        # 2f3a05d <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x47d>
-    0x2cb71c6: lea    rdi,[rsp+0x48]
-    0x2cb71cb: lea    rsi,[rsp+0x8]
-    0x2cb71d0: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb71d5: lea    rdi,[rsp+0x48]
-    0x2cb71da: mov    esi,ebp
-    0x2cb71dc: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb71e1: lea    rdi,[rsp+0x48]
-    0x2cb71e6: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb71eb: mov    ebp,DWORD PTR [rbx+0x8]
-    0x2cb71ee: lea    rdx,[rip+0x2c82f9]        # 2f7f4ee <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x52e>
-    0x2cb71f5: lea    rdi,[rsp+0x30]
-    0x2cb71fa: lea    rsi,[rsp+0x8]
-    0x2cb71ff: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb7204: lea    rdi,[rsp+0x30]
-    0x2cb7209: mov    esi,ebp
-    0x2cb720b: call   1e64c80 <Lua::Table::Field const& Lua::Table::Field::operator=<int>(int)@plt>
-    0x2cb7210: lea    rdi,[rsp+0x30]
-    0x2cb7215: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb721a: add    rbx,0x38
-    0x2cb721e: mov    rdi,rbx
-    0x2cb7221: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2cb7226: mov    rbx,rax
-    0x2cb7229: lea    rdx,[rip+0x2aec7f]        # 2f65eaf <Serialization::CurrentVersion+0x43>
-    0x2cb7230: lea    rdi,[rsp+0x18]
-    0x2cb7235: lea    rsi,[rsp+0x8]
-    0x2cb723a: call   1f395b0 <Lua::Table::Field Lua::Table::operator[]<char const*>(char const*)@plt>
-    0x2cb723f: lea    rdi,[rsp+0x18]
-    0x2cb7244: mov    rsi,rbx
-    0x2cb7247: call   1ee3420 <Lua::Table::Field const& Lua::Table::Field::operator=<char const*>(char const*)@plt>
-    0x2cb724c: lea    rdi,[rsp+0x18]
-    0x2cb7251: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb7256: lea    rdi,[rsp+0x8]
-    0x2cb725b: call   1e6ce00 <Lua::Table::Push() const@plt>
-    0x2cb7260: lea    rdi,[rsp+0x8]
-    0x2cb7265: call   1f5d6e0 <Lua::Table::~Table()@plt>
-    0x2cb726a: add    rsp,0x90
-    0x2cb7271: pop    rbx
-    0x2cb7272: pop    r14
-    0x2cb7274: pop    rbp
-    0x2cb7275: ret
-    0x2cb7276: mov    rbx,rax
-    0x2cb7279: lea    rdi,[rsp+0x18]
-    0x2cb727e: jmp    2cb72a6
-    0x2cb7280: mov    rbx,rax
-    0x2cb7283: lea    rdi,[rsp+0x30]
-    0x2cb7288: jmp    2cb72a6
-    0x2cb728a: mov    rbx,rax
-    0x2cb728d: lea    rdi,[rsp+0x48]
-    0x2cb7292: jmp    2cb72a6
-    0x2cb7294: mov    rbx,rax
-    0x2cb7297: lea    rdi,[rsp+0x60]
-    0x2cb729c: jmp    2cb72a6
-    0x2cb729e: mov    rbx,rax
-    0x2cb72a1: lea    rdi,[rsp+0x78]
-    0x2cb72a6: call   1f751b0 <Lua::Table::Field::~Field()@plt>
-    0x2cb72ab: jmp    2cb72b0
-    0x2cb72ad: mov    rbx,rax
-    0x2cb72b0: lea    rdi,[rsp+0x8]
-    0x2cb72b5: call   1f5d6e0 <Lua::Table::~Table()@plt>
-    0x2cb72ba: mov    rdi,rbx
-    0x2cb72bd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2cb7130);
+// Linux XP2 RVA 0x2cb6ff0
+void PushDrought(lua_State* L, const GameCore::Game::Climate::Drought* site) {
+    if (!site) return;
+    lua_createtable(L, 0, 4);
+    lua_pushinteger(L, site->type);
+    lua_setfield(L, -2, "DroughtType");
+    lua_pushinteger(L, site->severity);
+    lua_setfield(L, -2, "Severity");
+    lua_pushinteger(L, site->start_turn);
+    lua_setfield(L, -2, "StartTurn");
+    lua_pushinteger(L, site->current_plot);
+    lua_setfield(L, -2, "CurrentLocation");
+}
+
+// Linux XP2 RVA 0x2cb7130
+void PushOneOff(lua_State* L, const GameCore::Game::Climate::OneOff* site) {
+    if (!site) return;
+    lua_createtable(L, 0, 4);
+    lua_pushinteger(L, site->type);
+    lua_setfield(L, -2, "Type");
+    lua_pushinteger(L, site->severity);
+    lua_setfield(L, -2, "Severity");
+    lua_pushinteger(L, site->start_turn);
+    lua_setfield(L, -2, "StartTurn");
+    lua_pushinteger(L, site->start_plot);
+    lua_setfield(L, -2, "StartLocation");
+    lua_pushstring(L, site->name.c_str());
+    lua_setfield(L, -2, "Name");
 }
 
 // XP2 pending 0x2cbe6c0
@@ -1019,29 +766,9 @@ int PushRiverInfo(lua_State * L, unsigned int nWantRiver) {
     xp2::unimplemented(0x2ccbd40);
 }
 
-// XP2 pending 0x2ccea00
-const GameCore::Map::Terrain::CoastalLowlandDataModel & coastal_lowland::GetSharedData(lua_State * L) {
-    /* XP2 assembly
-    0x2ccea00: push   rbx
-    0x2ccea01: mov    rbx,rdi
-    0x2ccea04: call   1f19310 <GameCore::Scripting::Manager::GetInstance()@plt>
-    0x2ccea09: mov    rdi,rax
-    0x2ccea0c: mov    rsi,rbx
-    0x2ccea0f: call   1eef640 <GameCore::Scripting::Manager::IsGameCoreState(lua_State*) const@plt>
-    0x2ccea14: test   al,al
-    0x2ccea16: je     2ccea27
-    0x2ccea18: call   1f8bbc0 <GameCore::Map::Terrain::Manager::Get()@plt>
-    0x2ccea1d: mov    rdi,rax
-    0x2ccea20: call   1ec9c80 <GameCore::Map::Terrain::Manager::GetCoastalLowlands() const@plt>
-    0x2ccea25: pop    rbx
-    0x2ccea26: ret
-    0x2ccea27: call   1f458b0 <GameCore::Cache::Map::Terrain::Manager::Get()@plt>
-    0x2ccea2c: mov    rdi,rax
-    0x2ccea2f: call   1f21b60 <GameCore::Cache::Map::Terrain::Manager::GetCoastalLowlands() const@plt>
-    0x2ccea34: pop    rbx
-    0x2ccea35: ret
-    */
-    xp2::unimplemented(0x2ccea00);
+// Linux XP2 RVA 0x2ccea00
+const c6::climate::Manager& coastal_lowland::GetSharedData(lua_State* L) {
+    return sharedClimateManager(L);
 }
 
 // Linux XP2 RVA 0x2cdeee0

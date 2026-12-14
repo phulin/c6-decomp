@@ -209,8 +209,7 @@ struct Manager {
     void DiscoverTerritory(Territory&, Id plot, Hash civilization, Random& gameplay);
 
 public:
-    // XP2 declaration 0x2ccea80
-    void ClearCoastalFlooding(const GameCore::Player::CityID kCityID);
+    void ClearCoastalFlooding(WorkerCityID city);
     // XP2 declaration 0x2deda40
     static const GameCore::Map::Terrain::Manager & Get(const GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2deda60

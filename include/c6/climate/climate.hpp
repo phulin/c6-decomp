@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/components/game_components.hpp"
@@ -157,6 +158,8 @@ struct ClimateData {
     std::vector<weather::OneOff> one_offs;
     std::vector<Int> active_one_offs;
     std::vector<weather::Pending> pending;
+    // Resolved map configuration override and MapTemperature definition value.
+    std::optional<float> starting_temperature_average{}, map_temperature_average{};
 
     void Initialize(weather::Manager*);
     void InitializeLists(weather::Manager*, Int turn);
@@ -170,6 +173,10 @@ struct ClimateData {
     [[nodiscard]] Int GetLastTurnWorstCO2() const;
     [[nodiscard]] Int GetLastTurnAverageCO2() const;
     [[nodiscard]] Int GetTotalCO2Footprint() const;
+    FixedPointT<8> GetCurrentAverageTemperature() const;
+    Int GetDeforestationType() const;
+    Int GetNextIceLossTurns() const;
+    Int GetNextSeaLevelRiseTurns() const;
     [[nodiscard]] float GetTemperatureChange() const;
     [[nodiscard]] Int GetClimateChangeFromTemperature() const;
     [[nodiscard]] Int GetClimateChangeFromRealism() const;
@@ -217,8 +224,7 @@ public:
     static void Construct();
     // XP2 declaration 0x273a880
     void Destruct();
-    // XP2 declaration 0x2c87e20
-    int GetClimateChangeFromTemperature() const;
+    Int GetClimateChangeFromTemperature() const;
 };
 
 struct AtmosphereModel {
@@ -263,18 +269,14 @@ public:
     static void Construct();
     // XP2 declaration 0x2730dd0
     void Destruct();
-    // XP2 declaration 0x2c87bc0
-    GameCore::FixedPoint GetCurrentAverageTemperature() const;
+    FixedPointT<8> GetCurrentAverageTemperature() const;
     // XP2 declaration 0x2c87be0
     int GetTotalForestedTiles() const;
     // XP2 declaration 0x2c87bf0
     int GetCumulativeDeforestationPoints() const;
-    // XP2 declaration 0x2c87c00
-    GameCore::DeforestationTypes GetDeforestationType() const;
-    // XP2 declaration 0x2c87c10
-    int GetNextIceLossTurns() const;
-    // XP2 declaration 0x2c87c20
-    int GetNextSeaLevelRiseTurns() const;
+    Int GetDeforestationType() const;
+    Int GetNextIceLossTurns() const;
+    Int GetNextSeaLevelRiseTurns() const;
 };
 
 struct ResourceModel {
@@ -289,14 +291,11 @@ public:
     static void Construct();
     // XP2 declaration 0x2730dc0
     void Destruct();
-    // XP2 declaration 0x2c87c30
-    int GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const;
-    // XP2 declaration 0x2c87c50
-    int GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const;
+    Int GetPlayerResourceConsumption(Int player, Int resource, bool turn) const;
+    Int GetPlayerResourceCO2Footprint(Int player, Int resource, bool turn) const;
     // XP2 declaration 0x2c87c60
     int GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2cb7330
-    int GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const;
+    Int GetPlayerRawResourceConsumption(Int player, Int resource, bool turn) const;
 };
 
 struct SeaLevelModel {
@@ -408,6 +407,7 @@ struct Manager final : components::Component, ClimateDataHandler, CoastalLowland
     void InitializeLists(Int turn);
     void PostUnserialize(Int turn);
     void ClearFlood(WorkerCityID city, Int plot);
+    void ClearCoastalFlooding(WorkerCityID city);
     void ClearCoastalFlooding(const found_city::Record*);
     void Reset();
     [[nodiscard]] StormModel GetStormModel() const;

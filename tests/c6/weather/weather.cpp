@@ -667,15 +667,10 @@ int main() {
 }
 
 // XP2 test 0x2967d70 ClimateData::ClimateData
-// XP2 test 0x2968d10 ClimateData::GetCurrentAverageTemperature
-// XP2 test 0x2969be0 ClimateData::IsStormRevealed
 // XP2 test 0x296a5f0 ClimateData::IsDroughtRevealed
 // XP2 test 0x296a8a0 ClimateData::IsOneOffRevealed
 // XP2 test 0x296a8f0 ClimateData::IsOneOffRevealed
 // XP2 test 0x2c87e50 ClimateData::GetCumulativeDeforestationPoints
-// XP2 test 0x2c87e60 ClimateData::GetDeforestationType
-// XP2 test 0x2c87e70 ClimateData::GetNextIceLossTurns
-// XP2 test 0x2c87e80 ClimateData::GetNextSeaLevelRiseTurns
 
 // XP2 test 0x2730720 Drought::operator=
 // XP2 test 0x2730790 Drought::operator=
@@ -687,12 +682,7 @@ int main() {
 // XP2 test 0x2c87d80 DroughtModel::GetNumDroughts
 // XP2 test 0x2c87da0 DroughtModel::GetNumDroughts
 // XP2 test 0x2c87db0 DroughtModel::GetNumActiveDroughts
-// XP2 test 0x2c87dc0 DroughtModel::GetNumActiveDroughts
 // XP2 test 0x2c87dd0 DroughtModel::GetDroughtPlots
-// XP2 test 0x2cb7490 DroughtModel::GetActiveDroughtByIndex
-// XP2 test 0x2cb74a0 DroughtModel::GetDroughtPlots
-// XP2 test 0x2cb74b0 DroughtModel::GetActiveDroughtAtPlot
-// XP2 test 0x2cb74c0 DroughtModel::GetActiveDroughtIDAtPlot
 
 // XP2 test 0x2730a40 OneOff::operator=
 // XP2 test 0x2731e90 OneOff::~OneOff
@@ -708,12 +698,5 @@ int main() {
 // XP2 test 0x2730d00 StormModel::StormModel
 // XP2 test 0x2730db0 StormModel::~StormModel
 // XP2 test 0x2c87c70 StormModel::GetNumStorms
-// XP2 test 0x2c87c90 StormModel::GetNumStorms
 // XP2 test 0x2c87ca0 StormModel::GetNumActiveStorms
-// XP2 test 0x2c87cb0 StormModel::GetNumActiveStorms
-// XP2 test 0x2c87cc0 StormModel::GetActiveStormTypeAtPlot
-// XP2 test 0x2c87cd0 StormModel::GetActiveStormIDAtPlot
 // XP2 test 0x2c87cf0 StormModel::GetNextActiveStorm
-// XP2 test 0x2c87d40 StormModel::IsStormRevealed
-// XP2 test 0x2cb7480 StormModel::GetActiveStormByIndex
-// XP2 test 0x2cb74e0 StormModel::GetStormByIndex

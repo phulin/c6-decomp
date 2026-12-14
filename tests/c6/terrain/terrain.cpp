@@ -1445,7 +1445,6 @@ int main() {
 // XP2 test 0x2cce6e0 IgnoreExistingFeature::IgnoreExistingFeature
 // XP2 test 0x2d19bb0 IgnoreExistingFeature::operator bool
 
-// XP2 test 0x2ccea80 Manager::ClearCoastalFlooding
 // XP2 test 0x2deda40 Manager::Get
 // XP2 test 0x2deda60 Manager::Get
 // XP2 test 0x2dedaa0 Manager::Edit

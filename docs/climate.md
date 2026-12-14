@@ -21,6 +21,14 @@ For a new game with [weather](weather.md), construct the event and weather compo
 
 For restored weather histories, bind `climate.weather` and call `InitializeLists(turn)`. This preserves climate snapshots, resource rows and weather records. It clears all four emissions usage counters and rebuilds active IDs and the map's drought projection. The current game turn is supplied by the host. These operations use no gameplay RNG.
 
+## Lua queries
+
+For `GameClimate` and `TerrainManager`, bind the map's terrain manager to the same climate manager as the weather and random event components. Bind the weather visibility callback for storm queries and the damage manager for possible event locations. Non-gameplay states borrow a read-only `ScriptMapBindings::cachedClimate` from the host. XP2 reads chance fields and possible event locations from live random events even in those states. The simulator does not populate a UI cache.
+
+Supply the optional resolved map setting `starting_temperature_average` and the map-temperature definition's `map_temperature_average`. The setting takes precedence over the definition, followed by a default of 8.5 degrees. XP2 converts the baseline and temperature change separately to Q8. The sum wraps in 32 bits. The player CO₂ query and all three resource queries read the turn flag from argument three.
+
+The [LuaJIT checks](../tests/c6/lua_script_map.cpp) use computed inputs and compare live and cached reads, weather table fields, ordered footprints, missing-result counts, event chances, coastal mutations and both RNG seeds and call counts. The [function records](functions/climate_queries.tsv) cover the native accessors and registered callbacks. XP2 DWARF places the six percentage fields at offsets 0xb0 through 0xc4 and the six climate increments at 0xc8 through 0xdc. The one-off field precedes eruptions in each set and has no matching registered chance getter.
+
 ## Turn behavior
 
 The snapshots used by Congress are cumulative player footprints. The worst and average are computed from their signed changes across **living** majors. The worst starts at zero. Divide the signed sum by at least one. The world total for temperature uses **ever-alive** majors and applies the current forest modifier once.

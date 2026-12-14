@@ -3,20 +3,18 @@
 #include "xp2/types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
+namespace c6::climate { struct Manager; }
+
 namespace GameCore::Lua {
 
 int GetFractalFlags(lua_State * L, int idx);
 bool HasFlag(lua_State * L, int idx, const char * flag);
 namespace climate {
-// XP2 declaration 0x2cb6e20
-const GameCore::Game::Climate::ClimateDataModel & GetSharedData(lua_State * L);
+const c6::climate::Manager& GetSharedData(lua_State* L);
 }
-// XP2 declaration 0x2cb6e60
-void PushStorm(lua_State * L, const GameCore::Game::Climate::Storm * pkStorm);
-// XP2 declaration 0x2cb6ff0
-void PushDrought(lua_State * L, const GameCore::Game::Climate::Drought * pkDrought);
-// XP2 declaration 0x2cb7130
-void PushOneOff(lua_State * L, const GameCore::Game::Climate::OneOff * pkEvent);
+void PushStorm(lua_State* L, const GameCore::Game::Climate::Storm* site);
+void PushDrought(lua_State* L, const GameCore::Game::Climate::Drought* site);
+void PushOneOff(lua_State* L, const GameCore::Game::Climate::OneOff* site);
 // XP2 declaration 0x2cbe6c0
 int PushEvent(lua_State * L, GameCore::Game::HistoricalEvent * pkEvent);
 // XP2 declaration 0x2cc6970
@@ -30,8 +28,7 @@ int GetCurrentGameTurn(lua_State * L);
 // XP2 declaration 0x2ccbd40
 int PushRiverInfo(lua_State * L, unsigned int nWantRiver);
 namespace coastal_lowland {
-// XP2 declaration 0x2ccea00
-const GameCore::Map::Terrain::CoastalLowlandDataModel & GetSharedData(lua_State * L);
+const c6::climate::Manager& GetSharedData(lua_State* L);
 }
 const GameCore::Map::Player::Visibility::Instance * GetVisibilityInstance(lua_State* L, GameCore::PlayerTypes ePlayer);
 // XP2 declaration 0x2ce0e40

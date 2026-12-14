@@ -45,8 +45,7 @@ GameCore::District::Instance * GetDistrictInstance(lua_State * L, int iParamInde
 // XP2 declaration 0x2ce7ef0
 GameCore::Player::DistrictID GetDistrictID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 GameCore::City::Instance * GetCityInstance(lua_State * L, int iParamIndex);
-// XP2 declaration 0x2ce80e0
-GameCore::Player::CityID GetCityID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
+GameCore::Player::ComponentID GetCityID(lua_State* L, int first, int trailing, int* next);
 // XP2 declaration 0x2ce8210
 GameCore::Player::Instance * GetPlayerInstance(lua_State * L, int iParamIndex);
 GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex);

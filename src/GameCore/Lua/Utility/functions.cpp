@@ -1,3 +1,7 @@
+#include "GameCore/Lua/ICity.hpp"
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Cache/City/Instance.hpp"
+#include "c6/found_city/found_city.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -667,114 +671,28 @@ GameCore::Player::DistrictID GetDistrictID(lua_State * L, int iParamIndex, int i
     xp2::unimplemented(0x2ce7ef0);
 }
 
-// XP2 pending 0x2ce80e0
-GameCore::Player::CityID GetCityID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
-    /* XP2 assembly
-    0x2ce80e0: push   rbp
-    0x2ce80e1: push   r15
-    0x2ce80e3: push   r14
-    0x2ce80e5: push   r13
-    0x2ce80e7: push   r12
-    0x2ce80e9: push   rbx
-    0x2ce80ea: push   rax
-    0x2ce80eb: mov    r15,r8
-    0x2ce80ee: mov    ebp,ecx
-    0x2ce80f0: mov    ebx,edx
-    0x2ce80f2: mov    r12,rsi
-    0x2ce80f5: mov    r14,rdi
-    0x2ce80f8: xor    edx,edx
-    0x2ce80fa: mov    rdi,r12
-    0x2ce80fd: mov    esi,ebx
-    0x2ce80ff: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce8104: test   rax,rax
-    0x2ce8107: je     2ce8124
-    0x2ce8109: test   r15,r15
-    0x2ce810c: je     2ce8114
-    0x2ce810e: add    ebx,0x1
-    0x2ce8111: mov    DWORD PTR [r15],ebx
-    0x2ce8114: mov    rdi,r14
-    0x2ce8117: mov    rsi,rax
-    0x2ce811a: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x2ce811f: jmp    2ce81f7
-    0x2ce8124: xor    edx,edx
-    0x2ce8126: mov    rdi,r12
-    0x2ce8129: mov    esi,ebx
-    0x2ce812b: call   1e239c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICity, GameCore::Cache::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce8130: test   rax,rax
-    0x2ce8133: je     2ce8150
-    0x2ce8135: test   r15,r15
-    0x2ce8138: je     2ce8140
-    0x2ce813a: add    ebx,0x1
-    0x2ce813d: mov    DWORD PTR [r15],ebx
-    0x2ce8140: mov    rdi,r14
-    0x2ce8143: mov    rsi,rax
-    0x2ce8146: call   1f14b70 <GameCore::Cache::City::Instance::GetComponentID() const@plt>
-    0x2ce814b: jmp    2ce81f7
-    0x2ce8150: mov    r13,rsp
-    0x2ce8153: mov    rdi,r13
-    0x2ce8156: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x2ce815b: mov    rdi,r12
-    0x2ce815e: mov    rsi,r13
-    0x2ce8161: mov    edx,ebx
-    0x2ce8163: call   1e137c0 <Lua::Details::Get(lua_State*, GameCore::Player::ComponentID*, int)@plt>
-    0x2ce8168: test   al,al
-    0x2ce816a: je     2ce81a7
-    0x2ce816c: test   r15,r15
-    0x2ce816f: je     2ce8177
-    0x2ce8171: add    ebx,0x1
-    0x2ce8174: mov    DWORD PTR [r15],ebx
-    0x2ce8177: mov    rdi,rsp
-    0x2ce817a: call   1ec25c0 <GameCore::Player::ComponentID::IsValid() const@plt>
-    0x2ce817f: test   al,al
-    0x2ce8181: je     2ce81ef
-    0x2ce8183: mov    rdi,rsp
-    0x2ce8186: call   1f53740 <GameCore::Player::ComponentID::GetType() const@plt>
-    0x2ce818b: cmp    eax,0x2
-    0x2ce818e: jne    2ce81ef
-    0x2ce8190: mov    rbx,rsp
-    0x2ce8193: mov    rdi,rbx
-    0x2ce8196: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x2ce819b: mov    ebp,eax
-    0x2ce819d: mov    rdi,rbx
-    0x2ce81a0: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x2ce81a5: jmp    2ce81e1
-    0x2ce81a7: mov    rdi,r12
-    0x2ce81aa: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ce81af: mov    ecx,0x1
-    0x2ce81b4: sub    ecx,ebx
-    0x2ce81b6: sub    ecx,ebp
-    0x2ce81b8: add    ecx,eax
-    0x2ce81ba: cmp    ecx,0x2
-    0x2ce81bd: jne    2ce81ef
-    0x2ce81bf: mov    rdi,r12
-    0x2ce81c2: mov    esi,ebx
-    0x2ce81c4: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce81c9: mov    ebp,eax
-    0x2ce81cb: lea    esi,[rbx+0x1]
-    0x2ce81ce: mov    rdi,r12
-    0x2ce81d1: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce81d6: test   r15,r15
-    0x2ce81d9: je     2ce81e1
-    0x2ce81db: add    ebx,0x2
-    0x2ce81de: mov    DWORD PTR [r15],ebx
-    0x2ce81e1: mov    rdi,r14
-    0x2ce81e4: mov    esi,ebp
-    0x2ce81e6: mov    edx,eax
-    0x2ce81e8: call   1e09430 <GameCore::Player::CityID::CityID(GameCore::PlayerTypes, unsigned int)@plt>
-    0x2ce81ed: jmp    2ce81f7
-    0x2ce81ef: mov    rdi,r14
-    0x2ce81f2: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    0x2ce81f7: mov    rax,r14
-    0x2ce81fa: add    rsp,0x8
-    0x2ce81fe: pop    rbx
-    0x2ce81ff: pop    r12
-    0x2ce8201: pop    r13
-    0x2ce8203: pop    r14
-    0x2ce8205: pop    r15
-    0x2ce8207: pop    rbp
-    0x2ce8208: ret
-    */
-    xp2::unimplemented(0x2ce80e0);
+// Linux XP2 RVA 0x2ce80e0
+GameCore::Player::ComponentID GetCityID(lua_State* L, int first, int trailing, int* next) {
+    if (auto* city = ICity::GetInstance(L, first, false)) {
+        if (next) *next = first + 1;
+        return city->GetComponentID();
+    }
+    if (auto* city = Cache::Lua::ICity::GetInstance(L, first, false)) {
+        if (next) *next = first + 1;
+        return {static_cast<std::int16_t>(city->GetOwner()), 2, city->GetID()};
+    }
+    GameCore::Player::ComponentID key{};
+    if (::Lua::Details::Get(L, &key, first)) {
+        if (next) *next = first + 1;
+        if (key.IsValid() && key.GetType() == 2) return key;
+    } else if (lua_gettop(L) + 1 - first - trailing == 2) {
+        const int player = int(lua_tointeger(L, first));
+        const unsigned id = unsigned(lua_tointeger(L, first + 1));
+        if (next) *next = first + 2;
+        key.Set(player, id, 2);
+        return key;
+    }
+    return {};
 }
 
 // XP2 pending 0x2ce8210

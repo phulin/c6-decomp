@@ -281,6 +281,35 @@ Int ClimateData::GetTotalCO2Footprint() const {
     return scale(static_cast<Wide>(static_cast<std::uint64_t>(total) * percent), 100);
 }
 
+// Linux XP2 RVA 0x2968d10
+FixedPointT<8> ClimateData::GetCurrentAverageTemperature() const {
+    const float start = starting_temperature_average.value_or(map_temperature_average.value_or(8.5f));
+    using Q8 = FixedPointT<8>;
+    const auto base = static_cast<Hash>(Q8::FromFloat(start));
+    return {static_cast<Int>(base + static_cast<Hash>(Q8::FromFloat(GetTemperatureChange())))};
+}
+
+// Linux XP2 RVA 0x2c87e60
+Int ClimateData::GetDeforestationType() const {
+    return deforestation_type;
+}
+
+// Linux XP2 RVA 0x2c87e70
+Int ClimateData::GetNextIceLossTurns() const {
+    return next_ice_loss_turns;
+}
+
+// Linux XP2 RVA 0x2c87e80
+Int ClimateData::GetNextSeaLevelRiseTurns() const {
+    return next_sea_level_turns;
+}
+
+// Linux XP2 RVA 0x2defe80
+void Manager::ClearCoastalFlooding(WorkerCityID city) {
+    const auto* record = effects.terrain ? effects.terrain->world.Find(city.owner, city.id) : nullptr;
+    ClearCoastalFlooding(record);
+}
+
 // Linux XP2 RVA 0x2968b90
 float ClimateData::GetTemperatureChange() const {
     if (!co2_per_degree || *co2_per_degree < 1000) return 0;
@@ -949,19 +978,9 @@ void AtmosphereModel::Destruct() {
     ::xp2::unimplemented(0x2730dd0);
 }
 
-// XP2 pending 0x2c87bc0
-GameCore::FixedPoint AtmosphereModel::GetCurrentAverageTemperature() const {
-    /* XP2 assembly
-    0x2c87bc0: push   rbx
-    0x2c87bc1: mov    rbx,rdi
-    0x2c87bc4: mov    rax,QWORD PTR [rsi]
-    0x2c87bc7: add    rsi,QWORD PTR [rax-0x18]
-    0x2c87bcb: call   1e6b6e0 <GameCore::Game::Climate::ClimateData::GetCurrentAverageTemperature() const@plt>
-    0x2c87bd0: mov    rax,rbx
-    0x2c87bd3: pop    rbx
-    0x2c87bd4: ret
-    */
-    ::xp2::unimplemented(0x2c87bc0);
+// Linux XP2 RVA 0x2c87bc0
+FixedPointT<8> AtmosphereModel::GetCurrentAverageTemperature() const {
+    return values.GetCurrentAverageTemperature();
 }
 
 // XP2 pending 0x2c87be0
@@ -984,34 +1003,19 @@ int AtmosphereModel::GetCumulativeDeforestationPoints() const {
     ::xp2::unimplemented(0x2c87bf0);
 }
 
-// XP2 pending 0x2c87c00
-GameCore::DeforestationTypes AtmosphereModel::GetDeforestationType() const {
-    /* XP2 assembly
-    0x2c87c00: mov    rax,QWORD PTR [rdi]
-    0x2c87c03: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87c07: jmp    1f783f0 <GameCore::Game::Climate::ClimateData::GetDeforestationType() const@plt>
-    */
-    ::xp2::unimplemented(0x2c87c00);
+// Linux XP2 RVA 0x2c87c00
+Int AtmosphereModel::GetDeforestationType() const {
+    return values.GetDeforestationType();
 }
 
-// XP2 pending 0x2c87c10
-int AtmosphereModel::GetNextIceLossTurns() const {
-    /* XP2 assembly
-    0x2c87c10: mov    rax,QWORD PTR [rdi]
-    0x2c87c13: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87c17: jmp    1f44760 <GameCore::Game::Climate::ClimateData::GetNextIceLossTurns() const@plt>
-    */
-    ::xp2::unimplemented(0x2c87c10);
+// Linux XP2 RVA 0x2c87c10
+Int AtmosphereModel::GetNextIceLossTurns() const {
+    return values.GetNextIceLossTurns();
 }
 
-// XP2 pending 0x2c87c20
-int AtmosphereModel::GetNextSeaLevelRiseTurns() const {
-    /* XP2 assembly
-    0x2c87c20: mov    rax,QWORD PTR [rdi]
-    0x2c87c23: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87c27: jmp    1ea6880 <GameCore::Game::Climate::ClimateData::GetNextSeaLevelRiseTurns() const@plt>
-    */
-    ::xp2::unimplemented(0x2c87c20);
+// Linux XP2 RVA 0x2c87c20
+Int AtmosphereModel::GetNextSeaLevelRiseTurns() const {
+    return values.GetNextSeaLevelRiseTurns();
 }
 
 } // namespace c6::climate
@@ -1254,14 +1258,9 @@ void ClimateDataModel::Destruct() {
     ::xp2::unimplemented(0x273a880);
 }
 
-// XP2 pending 0x2c87e20
-int ClimateDataModel::GetClimateChangeFromTemperature() const {
-    /* XP2 assembly
-    0x2c87e20: mov    rax,QWORD PTR [rdi]
-    0x2c87e23: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87e27: jmp    1e63ce0 <GameCore::Game::Climate::ClimateData::GetClimateChangeFromTemperature() const@plt>
-    */
-    ::xp2::unimplemented(0x2c87e20);
+// Linux XP2 RVA 0x2c87e20
+Int ClimateDataModel::GetClimateChangeFromTemperature() const {
+    return values.GetClimateChangeFromTemperature();
 }
 
 } // namespace c6::climate
@@ -1550,24 +1549,14 @@ void ResourceModel::Destruct() {
     ::xp2::unimplemented(0x2730dc0);
 }
 
-// XP2 pending 0x2c87c30
-int ResourceModel::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
-    /* XP2 assembly
-    0x2c87c30: mov    rax,QWORD PTR [rdi]
-    0x2c87c33: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87c37: jmp    1e62cc0 <GameCore::Game::Climate::ClimateData::GetPlayerResourceConsumption(GameCore::PlayerTypes, GameCore::ResourceTypes, bool) const@plt>
-    */
-    ::xp2::unimplemented(0x2c87c30);
+// Linux XP2 RVA 0x2c87c30
+Int ResourceModel::GetPlayerResourceConsumption(Int player, Int resource, bool turn) const {
+    return values.GetPlayerResourceConsumption(player, resource, turn);
 }
 
-// XP2 pending 0x2c87c50
-int ResourceModel::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
-    /* XP2 assembly
-    0x2c87c50: mov    rax,QWORD PTR [rdi]
-    0x2c87c53: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87c57: jmp    1f47d90 <GameCore::Game::Climate::ClimateData::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes, GameCore::ResourceTypes, bool) const@plt>
-    */
-    ::xp2::unimplemented(0x2c87c50);
+// Linux XP2 RVA 0x2c87c50
+Int ResourceModel::GetPlayerResourceCO2Footprint(Int player, Int resource, bool turn) const {
+    return values.GetPlayerResourceCO2Footprint(player, resource, turn);
 }
 
 // XP2 pending 0x2c87c60
@@ -1580,14 +1569,9 @@ int ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) con
     ::xp2::unimplemented(0x2c87c60);
 }
 
-// XP2 pending 0x2cb7330
-int ResourceModel::GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
-    /* XP2 assembly
-    0x2cb7330: mov    rax,QWORD PTR [rdi]
-    0x2cb7333: add    rdi,QWORD PTR [rax-0x18]
-    0x2cb7337: jmp    1ec1e00 <GameCore::Game::Climate::ClimateData::GetPlayerRawResourceConsumption(GameCore::PlayerTypes, GameCore::ResourceTypes, bool) const@plt>
-    */
-    ::xp2::unimplemented(0x2cb7330);
+// Linux XP2 RVA 0x2cb7330
+Int ResourceModel::GetPlayerRawResourceConsumption(Int player, Int resource, bool turn) const {
+    return values.GetPlayerRawResourceConsumption(player, resource, turn);
 }
 
 } // namespace c6::climate
