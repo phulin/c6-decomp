@@ -12,7 +12,6 @@ public:
     Variants1();
     // XP2 declaration 0x28034f0
     GameCore::UnitGreatPerson::Reflection::Variants1 & operator=(const GameCore::UnitGreatPerson::Reflection::Variants1 &);
-private:
     GameCore::GreatPersonIndividualTypes m_eIndividual;  // 0x0
     GameCore::GreatPersonClassTypes m_eClass;  // 0x4
     int m_iActionCharges;  // 0x8

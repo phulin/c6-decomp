@@ -2,13 +2,9 @@
 
 namespace GameCore::Cache::Game {
 
-// XP2 pending 0x27226c0
+// Linux XP2 RVA 0x27226c0
 const GameCore::Cache::Map::Instance & Instance::GetMap() const {
-    /* XP2 assembly
-    0x27226c0: mov    rax,QWORD PTR [rdi+0xa8b0]
-    0x27226c7: ret
-    */
-    xp2::unimplemented(0x27226c0);
+    return *m_pkMap;
 }
 
 // XP2 pending 0x27226d0
@@ -20,13 +16,9 @@ const GameCore::Cache::Player::Instance & Instance::GetPlayer(GameCore::PlayerTy
     xp2::unimplemented(0x27226d0);
 }
 
-// XP2 pending 0x27226e0
+// Linux XP2 RVA 0x27226e0
 const GameCore::Cache::Player::Manager & Instance::GetPlayerManager() const {
-    /* XP2 assembly
-    0x27226e0: lea    rax,[rdi+0x38]
-    0x27226e4: ret
-    */
-    xp2::unimplemented(0x27226e0);
+    return m_kPlayerManager;
 }
 
 // XP2 pending 0x2722710
@@ -56,13 +48,9 @@ bool Instance::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
     xp2::unimplemented(0x2722730);
 }
 
-// XP2 pending 0x2722740
+// Linux XP2 RVA 0x2722740
 GameCore::Cache::Map::Instance & Instance::EditMap() {
-    /* XP2 assembly
-    0x2722740: mov    rax,QWORD PTR [rdi+0xa8b0]
-    0x2722747: ret
-    */
-    xp2::unimplemented(0x2722740);
+    return *m_pkMap;
 }
 
 // XP2 pending 0x2722750
@@ -74,85 +62,49 @@ GameCore::Cache::Player::Instance & Instance::EditPlayer(GameCore::PlayerTypes e
     xp2::unimplemented(0x2722750);
 }
 
-// XP2 pending 0x2722780
+// Linux XP2 RVA 0x2722780
 GameCore::Cache::Player::Manager & Instance::EditPlayerManager() {
-    /* XP2 assembly
-    0x2722780: lea    rax,[rdi+0x38]
-    0x2722784: ret
-    */
-    xp2::unimplemented(0x2722780);
+    return m_kPlayerManager;
 }
 
-// XP2 pending 0x27247d0
+// Linux XP2 RVA 0x27247d0
 int Instance::GetCurrentGameTurn() const {
-    /* XP2 assembly
-    0x27247d0: mov    eax,DWORD PTR [rdi+0x34]
-    0x27247d3: ret
-    */
-    xp2::unimplemented(0x27247d0);
+    return m_kValues.m_kVariants.m_iCurrentTurn;
 }
 
-// XP2 pending 0x27292a0
+// Linux XP2 RVA 0x27292a0
 GameCore::Cache::Emergency::Manager & Instance::EditEmergencyManager() {
-    /* XP2 assembly
-    0x27292a0: lea    rax,[rdi+0xaa20]
-    0x27292a7: ret
-    */
-    xp2::unimplemented(0x27292a0);
+    return m_kEmergencyManager;
 }
 
-// XP2 pending 0x2748d30
+// Linux XP2 RVA 0x2748d30
 GameCore::Cache::Game::Economic::Manager & Instance::EditEconomicManager() {
-    /* XP2 assembly
-    0x2748d30: lea    rax,[rdi+0xaad8]
-    0x2748d37: ret
-    */
-    xp2::unimplemented(0x2748d30);
+    return m_kEconomicManager;
 }
 
-// XP2 pending 0x274d820
+// Linux XP2 RVA 0x274d820
 GameCore::Cache::Game::Eras & Instance::EditEras() {
-    /* XP2 assembly
-    0x274d820: lea    rax,[rdi+0x1790]
-    0x274d827: ret
-    */
-    xp2::unimplemented(0x274d820);
+    return m_kEras;
 }
 
-// XP2 pending 0x2753610
+// Linux XP2 RVA 0x2753610
 GameCore::Cache::Game::Fallout::Manager & Instance::EditFalloutManager() {
-    /* XP2 assembly
-    0x2753610: lea    rax,[rdi+0xa980]
-    0x2753617: ret
-    */
-    xp2::unimplemented(0x2753610);
+    return m_kFalloutManager;
 }
 
-// XP2 pending 0x2759580
+// Linux XP2 RVA 0x2759580
 GameCore::Cache::Game::GreatPeople & Instance::EditGreatPeople() {
-    /* XP2 assembly
-    0x2759580: lea    rax,[rdi+0x1708]
-    0x2759587: ret
-    */
-    xp2::unimplemented(0x2759580);
+    return m_kGreatPeople;
 }
 
-// XP2 pending 0x275c820
+// Linux XP2 RVA 0x275c820
 GameCore::Cache::Game::HeroesManager & Instance::EditHeroesManager() {
-    /* XP2 assembly
-    0x275c820: lea    rax,[rdi+0xaa90]
-    0x275c827: ret
-    */
-    xp2::unimplemented(0x275c820);
+    return m_kHeroesManager;
 }
 
-// XP2 pending 0x27600b0
+// Linux XP2 RVA 0x27600b0
 GameCore::Cache::Game::History::Manager & Instance::EditHistoryManager() {
-    /* XP2 assembly
-    0x27600b0: lea    rax,[rdi+0x1770]
-    0x27600b7: ret
-    */
-    xp2::unimplemented(0x27600b0);
+    return m_kHistoryManager;
 }
 
 // XP2 pending 0x2762b40
@@ -457,22 +409,14 @@ Instance::~Instance() {
     xp2::unimplemented(0x2762f30);
 }
 
-// XP2 pending 0x2763090
+// Linux XP2 RVA 0x2763090
 const GameCore::Cache::Context::Instance & Instance::GetParent() const {
-    /* XP2 assembly
-    0x2763090: mov    rax,QWORD PTR [rdi+0x20]
-    0x2763094: ret
-    */
-    xp2::unimplemented(0x2763090);
+    return *m_pkParent;
 }
 
-// XP2 pending 0x27630a0
+// Linux XP2 RVA 0x27630a0
 GameCore::Cache::Context::Instance & Instance::EditParent() {
-    /* XP2 assembly
-    0x27630a0: mov    rax,QWORD PTR [rdi+0x20]
-    0x27630a4: ret
-    */
-    xp2::unimplemented(0x27630a0);
+    return *m_pkParent;
 }
 
 // XP2 pending 0x27630b0
@@ -663,7 +607,7 @@ void Instance::Initialize(const GameCore::Game::Instance * pkGame, bool bInitial
 }
 
 // XP2 pending 0x2763380
-void Instance::Fill(const GameCore::Game::Instance * pkGame, xp2::Type<"GameCore::Game::Reflection::Constants1"> * pkData) {
+void Instance::Fill(const GameCore::Game::Instance * pkGame, GameCore::Game::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x2763380: push   r14
     0x2763382: push   rbx
@@ -687,7 +631,7 @@ void Instance::Fill(const GameCore::Game::Instance * pkGame, xp2::Type<"GameCore
 }
 
 // XP2 pending 0x27633c0
-void Instance::Fill(const GameCore::Game::Instance * pkGame, xp2::Type<"GameCore::Game::Reflection::Variants1"> * pkData, bool bOnlyChanged) {
+void Instance::Fill(const GameCore::Game::Instance * pkGame, GameCore::Game::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x27633c0: push   rbx
     0x27633c1: mov    rbx,rsi
@@ -1307,31 +1251,19 @@ void Instance::CreateComponents() {
     xp2::unimplemented(0x2763b10);
 }
 
-// XP2 pending 0x27657b0
+// Linux XP2 RVA 0x27657b0
 GameCore::Cache::Game::NationalParks & Instance::EditNationalParks() {
-    /* XP2 assembly
-    0x27657b0: lea    rax,[rdi+0xa9d0]
-    0x27657b7: ret
-    */
-    xp2::unimplemented(0x27657b0);
+    return m_kNationalParks;
 }
 
-// XP2 pending 0x27689a0
+// Linux XP2 RVA 0x27689a0
 GameCore::Cache::Game::Religion & Instance::EditReligion() {
-    /* XP2 assembly
-    0x27689a0: lea    rax,[rdi+0x1750]
-    0x27689a7: ret
-    */
-    xp2::unimplemented(0x27689a0);
+    return m_kReligion;
 }
 
-// XP2 pending 0x276b730
+// Linux XP2 RVA 0x276b730
 GameCore::Cache::Game::VictoryManager & Instance::EditVictoryManager() {
-    /* XP2 assembly
-    0x276b730: mov    rax,QWORD PTR [rdi+0xa9f0]
-    0x276b737: ret
-    */
-    xp2::unimplemented(0x276b730);
+    return *m_pkVictoryManager;
 }
 
 // XP2 pending 0x2788830
@@ -1350,31 +1282,19 @@ GameCore::Cache::Game::GameID Instance::GetComponentID() const {
     xp2::unimplemented(0x2788830);
 }
 
-// XP2 pending 0x2788ac0
+// Linux XP2 RVA 0x2788ac0
 const GameCore::Cache::Trade::Manager & Instance::GetTradeManager() const {
-    /* XP2 assembly
-    0x2788ac0: lea    rax,[rdi+0x1700]
-    0x2788ac7: ret
-    */
-    xp2::unimplemented(0x2788ac0);
+    return m_kTradeManager;
 }
 
-// XP2 pending 0x2788d40
+// Linux XP2 RVA 0x2788d40
 const GameCore::Cache::Game::GreatPeople & Instance::GetGreatPeople() const {
-    /* XP2 assembly
-    0x2788d40: lea    rax,[rdi+0x1708]
-    0x2788d47: ret
-    */
-    xp2::unimplemented(0x2788d40);
+    return m_kGreatPeople;
 }
 
-// XP2 pending 0x2788fc0
+// Linux XP2 RVA 0x2788fc0
 const GameCore::Cache::Quests::Manager & Instance::GetQuestsManager() const {
-    /* XP2 assembly
-    0x2788fc0: lea    rax,[rdi+0x1748]
-    0x2788fc7: ret
-    */
-    xp2::unimplemented(0x2788fc0);
+    return m_kQuestsManager;
 }
 
 // XP2 pending 0x2789240
@@ -1386,157 +1306,89 @@ const GameCore::Cache::Game::Gossip::Manager & Instance::GetGossipManager() cons
     xp2::unimplemented(0x2789240);
 }
 
-// XP2 pending 0x27894c0
+// Linux XP2 RVA 0x27894c0
 const GameCore::Cache::Game::Fallout::Manager & Instance::GetFalloutManager() const {
-    /* XP2 assembly
-    0x27894c0: lea    rax,[rdi+0xa980]
-    0x27894c7: ret
-    */
-    xp2::unimplemented(0x27894c0);
+    return m_kFalloutManager;
 }
 
-// XP2 pending 0x2789740
+// Linux XP2 RVA 0x2789740
 const GameCore::Cache::Game::HeroesManager & Instance::GetHeroesManager() const {
-    /* XP2 assembly
-    0x2789740: lea    rax,[rdi+0xaa90]
-    0x2789747: ret
-    */
-    xp2::unimplemented(0x2789740);
+    return m_kHeroesManager;
 }
 
-// XP2 pending 0x27899c0
+// Linux XP2 RVA 0x27899c0
 const GameCore::Cache::Game::Economic::Manager & Instance::GetEconomicManager() const {
-    /* XP2 assembly
-    0x27899c0: lea    rax,[rdi+0xaad8]
-    0x27899c7: ret
-    */
-    xp2::unimplemented(0x27899c0);
+    return m_kEconomicManager;
 }
 
-// XP2 pending 0x2789c40
+// Linux XP2 RVA 0x2789c40
 const GameCore::Cache::Barbarian::Manager & Instance::GetBarbarianManager() const {
-    /* XP2 assembly
-    0x2789c40: lea    rax,[rdi+0xab80]
-    0x2789c47: ret
-    */
-    xp2::unimplemented(0x2789c40);
+    return m_kBarbarianManager;
 }
 
-// XP2 pending 0x2789ec0
+// Linux XP2 RVA 0x2789ec0
 const GameCore::Cache::Game::NationalParks & Instance::GetNationalParks() const {
-    /* XP2 assembly
-    0x2789ec0: lea    rax,[rdi+0xa9d0]
-    0x2789ec7: ret
-    */
-    xp2::unimplemented(0x2789ec0);
+    return m_kNationalParks;
 }
 
-// XP2 pending 0x278a140
+// Linux XP2 RVA 0x278a140
 const GameCore::Cache::Game::Religion & Instance::GetReligion() const {
-    /* XP2 assembly
-    0x278a140: lea    rax,[rdi+0x1750]
-    0x278a147: ret
-    */
-    xp2::unimplemented(0x278a140);
+    return m_kReligion;
 }
 
-// XP2 pending 0x278a3c0
+// Linux XP2 RVA 0x278a3c0
 const GameCore::Cache::Game::DiplomaticRelations & Instance::GetGameDiplomacy() const {
-    /* XP2 assembly
-    0x278a3c0: lea    rax,[rdi+0xa9f8]
-    0x278a3c7: ret
-    */
-    xp2::unimplemented(0x278a3c0);
+    return m_kGameDiplomacy;
 }
 
-// XP2 pending 0x278a5a0
+// Linux XP2 RVA 0x278a5a0
 const GameCore::Cache::Game::VictoryManager & Instance::GetVictoryManager() const {
-    /* XP2 assembly
-    0x278a5a0: mov    rax,QWORD PTR [rdi+0xa9f0]
-    0x278a5a7: ret
-    */
-    xp2::unimplemented(0x278a5a0);
+    return *m_pkVictoryManager;
 }
 
-// XP2 pending 0x278a5b0
+// Linux XP2 RVA 0x278a5b0
 const ::Data::TypedVariantMap & Instance::GetProperties() const {
-    /* XP2 assembly
-    0x278a5b0: lea    rax,[rdi+0xab88]
-    0x278a5b7: ret
-    */
-    xp2::unimplemented(0x278a5b0);
+    return m_kProperties;
 }
 
-// XP2 pending 0x278a930
+// Linux XP2 RVA 0x278a930
 const GameCore::Cache::Game::Techs & Instance::GetTechs() const {
-    /* XP2 assembly
-    0x278a930: lea    rax,[rdi+0xaa50]
-    0x278a937: ret
-    */
-    xp2::unimplemented(0x278a930);
+    return m_kTechs;
 }
 
-// XP2 pending 0x278ab90
+// Linux XP2 RVA 0x278ab90
 const GameCore::Cache::Game::Culture & Instance::GetCulture() const {
-    /* XP2 assembly
-    0x278ab90: lea    rax,[rdi+0xaa70]
-    0x278ab97: ret
-    */
-    xp2::unimplemented(0x278ab90);
+    return m_kCulture;
 }
 
-// XP2 pending 0x278ad20
+// Linux XP2 RVA 0x278ad20
 int Instance::GetMaxGameTurns() const {
-    /* XP2 assembly
-    0x278ad20: mov    eax,DWORD PTR [rdi+0x2c]
-    0x278ad23: ret
-    */
-    xp2::unimplemented(0x278ad20);
+    return m_kValues.m_kConstants.m_iMaxTurns;
 }
 
-// XP2 pending 0x278ad30
+// Linux XP2 RVA 0x278ad30
 int Instance::GetGameEndTurn() const {
-    /* XP2 assembly
-    0x278ad30: mov    eax,DWORD PTR [rdi+0x30]
-    0x278ad33: ret
-    */
-    xp2::unimplemented(0x278ad30);
+    return m_kValues.m_kConstants.m_iGameEndTurn;
 }
 
-// XP2 pending 0x27c5130
+// Linux XP2 RVA 0x27c5130
 GameCore::Cache::ObjectPairing::Manager & Instance::EditObjectPairingManager() {
-    /* XP2 assembly
-    0x27c5130: lea    rax,[rdi+0xa8b8]
-    0x27c5137: ret
-    */
-    xp2::unimplemented(0x27c5130);
+    return m_kObjectPairing;
 }
 
-// XP2 pending 0x280e2e0
+// Linux XP2 RVA 0x280e2e0
 const GameCore::Cache::Emergency::Manager & Instance::GetEmergencyManager() {
-    /* XP2 assembly
-    0x280e2e0: lea    rax,[rdi+0xaa20]
-    0x280e2e7: ret
-    */
-    xp2::unimplemented(0x280e2e0);
+    return m_kEmergencyManager;
 }
 
-// XP2 pending 0x280e560
+// Linux XP2 RVA 0x280e560
 const GameCore::Cache::Game::History::Manager & Instance::GetHistoryManager() const {
-    /* XP2 assembly
-    0x280e560: lea    rax,[rdi+0x1770]
-    0x280e567: ret
-    */
-    xp2::unimplemented(0x280e560);
+    return m_kHistoryManager;
 }
 
-// XP2 pending 0x280e7c0
+// Linux XP2 RVA 0x280e7c0
 const GameCore::Cache::Game::Eras & Instance::GetEras() const {
-    /* XP2 assembly
-    0x280e7c0: lea    rax,[rdi+0x1790]
-    0x280e7c7: ret
-    */
-    xp2::unimplemented(0x280e7c0);
+    return m_kEras;
 }
 
 // XP2 pending 0x2763cf0

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/PlayerTechs/Reflection/Variants1.hpp"
 
 #include <string>
 #include <vector>
@@ -9,17 +10,30 @@ namespace GameCore::Cache::Player {
 
 class Techs {
 public:
-    class Values;
+    class Values {
+    public:
+        // XP2 declaration 0x27ecba0
+        Values();
+        // XP2 declaration 0x27ecca0
+        ~Values();
+        xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abHasTech;  // 0x0
+        xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abTechRevealed;  // 0x18
+        xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abBoostTriggered;  // 0x30
+        xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abCanTriggerBoost;  // 0x48
+        xp2::Type<"GameCore::Cache::Player::Techs::FixedPointArray"> m_axResearchProgress;  // 0x60
+        xp2::Type<"GameCore::Cache::Player::Techs::ResearchQueue"> m_kResearchQueue;  // 0x78
+        xp2::Type<"GameAttribute"> m_ScienceYield;  // 0x90
+        GameCore::PlayerTechs::Reflection::Variants1 m_kVariants;  // 0xf0
+    };
+
     // XP2 declaration 0x27a8b00
     // DWARF: const GameCore::Cache::Player::Techs::ResearchQueue & GetResearchQueue() const;
     const xp2::Type<"GameCore::Cache::Player::Techs::ResearchQueue"> & GetResearchQueue() const;
-    // XP2 declaration 0x27a8b30
     int GetTurnsLeft() const;
     // XP2 declaration 0x27a8b40
     bool HasTech(GameCore::TechTypes eTech) const;
     // XP2 declaration 0x27a8be0
     GameCore::FixedPoint GetScienceYield() const;
-    // XP2 declaration 0x27a8d50
     GameCore::TechTypes GetResearchingTech() const;
     // XP2 declaration 0x27a8e50
     GameCore::FixedPoint GetResearchProgress(GameCore::TechTypes eTech) const;
@@ -41,10 +55,10 @@ public:
     void Uninitialize();
     // XP2 declaration 0x27ec6b0
     // DWARF: static void Check(const GameCore::Player::Techs * pkTechs, const GameCore::Cache::Player::Techs::Values & kValues);
-    static void Check(const GameCore::Player::Techs * pkTechs, const xp2::Type<"GameCore::Cache::Player::Techs::Values"> & kValues);
+    static void Check(const GameCore::Player::Techs * pkTechs, const Values & kValues);
     // XP2 declaration 0x27ec760
     // DWARF: static void Fill(const GameCore::Player::Techs * pkTechs, GameCore::Cache::Player::Techs::Values & kValues, bool bUpdateChildObjects);
-    static void Fill(const GameCore::Player::Techs * pkTechs, xp2::Type<"GameCore::Cache::Player::Techs::Values"> & kValues, bool bUpdateChildObjects);
+    static void Fill(const GameCore::Player::Techs * pkTechs, Values & kValues, bool bUpdateChildObjects);
     // XP2 declaration 0x27ec950
     // DWARF: static void GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, std::__1::vector<int, std::__1::allocator<int> > & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield);
     static void GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, std::vector<int> & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield);
@@ -65,25 +79,9 @@ public:
     bool CanResearch(GameCore::TechTypes eTech) const;
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Techs::Values"> m_kValues;  // 0x8
+    Values m_kValues;  // 0x8
     std::vector<int> m_TurnsLeftForTech;  // 0x100
 };
 
-class Techs::Values {
-public:
-    // XP2 declaration 0x27ecba0
-    Values();
-    // XP2 declaration 0x27ecca0
-    ~Values();
-private:
-    xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abHasTech;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abTechRevealed;  // 0x18
-    xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abBoostTriggered;  // 0x30
-    xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abCanTriggerBoost;  // 0x48
-    xp2::Type<"GameCore::Cache::Player::Techs::FixedPointArray"> m_axResearchProgress;  // 0x60
-    xp2::Type<"GameCore::Cache::Player::Techs::ResearchQueue"> m_kResearchQueue;  // 0x78
-    xp2::Type<"GameAttribute"> m_ScienceYield;  // 0x90
-    xp2::Type<"GameCore::PlayerTechs::Reflection::Variants1"> m_kVariants;  // 0xf0
-};
 
 } // namespace GameCore::Cache::Player

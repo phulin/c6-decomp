@@ -141,13 +141,9 @@ void Archaeology::GetActivationPlots(GameCore::Cache::Unit::PlotList & kPlots, i
     xp2::unimplemented(0x27fccf0);
 }
 
-// XP2 pending 0x27fcd40
+// Linux XP2 RVA 0x27fcd40
 GameCore::Cache::Unit::Instance * Archaeology::GetUnit() const {
-    /* XP2 assembly
-    0x27fcd40: mov    rax,QWORD PTR [rdi]
-    0x27fcd43: ret
-    */
-    xp2::unimplemented(0x27fcd40);
+    return m_pkParent;
 }
 
 // XP2 pending 0x27fcd50

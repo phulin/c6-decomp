@@ -10,7 +10,6 @@ public:
     Variants1();
     // XP2 declaration 0x271d600
     GameCore::CityPower::Reflection::Variants1 & operator=(const GameCore::CityPower::Reflection::Variants1 &);
-private:
     GameCore::FixedPoint m_xFreePower;  // 0x0
     GameCore::FixedPoint m_xTemporaryPower;  // 0x4
     GameCore::FixedPoint m_xRequiredPower;  // 0x8

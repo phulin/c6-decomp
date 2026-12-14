@@ -20,7 +20,6 @@ public:
     static void Check(const GameCore::City::Gold * pkCityGold, const xp2::Type<"GameCore::Cache::City::Gold::Values"> & kValues);
     // XP2 declaration 0x27198c0
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
-    // XP2 declaration 0x27198e0
     GameCore::Cache::City::Instance * GetCity() const;
     // XP2 declaration 0x27198f0
     int GetPurchaseCost(GameCore::YieldTypes ePurchaseYield, unsigned int eItemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;

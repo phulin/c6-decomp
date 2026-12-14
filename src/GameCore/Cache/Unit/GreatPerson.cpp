@@ -111,40 +111,24 @@ void GreatPerson::Update(const GameCore::Cache::UnitGreatPerson::EventStream::En
     xp2::unimplemented(0x28031e0);
 }
 
-// XP2 pending 0x28031f0
+// Linux XP2 RVA 0x28031f0
 GameCore::GreatPersonIndividualTypes GreatPerson::GetIndividual() const {
-    /* XP2 assembly
-    0x28031f0: mov    eax,DWORD PTR [rdi+0x8]
-    0x28031f3: ret
-    */
-    xp2::unimplemented(0x28031f0);
+    return m_Variants.m_eIndividual;
 }
 
-// XP2 pending 0x2803200
+// Linux XP2 RVA 0x2803200
 GameCore::GreatPersonClassTypes GreatPerson::GetClass() const {
-    /* XP2 assembly
-    0x2803200: mov    eax,DWORD PTR [rdi+0xc]
-    0x2803203: ret
-    */
-    xp2::unimplemented(0x2803200);
+    return m_Variants.m_eClass;
 }
 
-// XP2 pending 0x2803210
+// Linux XP2 RVA 0x2803210
 int GreatPerson::GetActionCharges() const {
-    /* XP2 assembly
-    0x2803210: mov    eax,DWORD PTR [rdi+0x10]
-    0x2803213: ret
-    */
-    xp2::unimplemented(0x2803210);
+    return m_Variants.m_iActionCharges;
 }
 
-// XP2 pending 0x2803220
+// Linux XP2 RVA 0x2803220
 bool GreatPerson::HasPassiveEffect() const {
-    /* XP2 assembly
-    0x2803220: mov    al,BYTE PTR [rdi+0x14]
-    0x2803223: ret
-    */
-    xp2::unimplemented(0x2803220);
+    return m_Variants.m_bHasPassiveEffect;
 }
 
 // XP2 pending 0x2803230
@@ -208,13 +192,9 @@ void GreatPerson::GetActivationPlots(GameCore::Cache::Unit::PlotList & kPlots, i
     xp2::unimplemented(0x2803270);
 }
 
-// XP2 pending 0x28032c0
+// Linux XP2 RVA 0x28032c0
 GameCore::Cache::Unit::Instance * GreatPerson::GetUnit() const {
-    /* XP2 assembly
-    0x28032c0: mov    rax,QWORD PTR [rdi]
-    0x28032c3: ret
-    */
-    xp2::unimplemented(0x28032c0);
+    return m_pkParent;
 }
 
 // XP2 pending 0x28032d0

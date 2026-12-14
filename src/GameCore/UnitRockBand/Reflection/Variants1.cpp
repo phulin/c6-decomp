@@ -2,14 +2,8 @@
 
 namespace GameCore::UnitRockBand::Reflection {
 
-// XP2 pending 0x2808180
-Variants1::Variants1() {
-    /* XP2 assembly
-    0x2808180: mov    QWORD PTR [rdi],0x1
-    0x2808187: mov    WORD PTR [rdi+0x8],0x0
-    0x280818d: ret
-    */
-    xp2::unimplemented(0x2808180);
-}
+// Linux XP2 RVA 0x2808180
+Variants1::Variants1()
+    : m_iRockBandLevel(1), m_iAlbumSales(0), m_bMaxLevel(false), m_bMaxPromotions(false) {}
 
 } // namespace GameCore::UnitRockBand::Reflection

@@ -12,13 +12,9 @@ const xp2::Type<"GameCore::Cache::Player::Techs::ResearchQueue"> & Techs::GetRes
     xp2::unimplemented(0x27a8b00);
 }
 
-// XP2 pending 0x27a8b30
+// Linux XP2 RVA 0x27a8b30
 int Techs::GetTurnsLeft() const {
-    /* XP2 assembly
-    0x27a8b30: mov    eax,DWORD PTR [rdi+0xfc]
-    0x27a8b36: ret
-    */
-    xp2::unimplemented(0x27a8b30);
+    return m_kValues.m_kVariants.m_iTurnsLeft;
 }
 
 // XP2 pending 0x27a8b40
@@ -63,13 +59,9 @@ GameCore::FixedPoint Techs::GetScienceYield() const {
     xp2::unimplemented(0x27a8be0);
 }
 
-// XP2 pending 0x27a8d50
+// Linux XP2 RVA 0x27a8d50
 GameCore::TechTypes Techs::GetResearchingTech() const {
-    /* XP2 assembly
-    0x27a8d50: mov    eax,DWORD PTR [rdi+0xf8]
-    0x27a8d56: ret
-    */
-    xp2::unimplemented(0x27a8d50);
+    return m_kValues.m_kVariants.m_eCurrentResearch;
 }
 
 // XP2 pending 0x27a8e50
@@ -279,7 +271,7 @@ void Techs::Uninitialize() {
 }
 
 // XP2 pending 0x27ec6b0
-void Techs::Check(const GameCore::Player::Techs * pkTechs, const xp2::Type<"GameCore::Cache::Player::Techs::Values"> & kValues) {
+void Techs::Check(const GameCore::Player::Techs * pkTechs, const GameCore::Cache::Player::Techs::Values & kValues) {
     /* XP2 assembly
     0x27ec6b0: push   r15
     0x27ec6b2: push   r14
@@ -327,7 +319,7 @@ void Techs::Check(const GameCore::Player::Techs * pkTechs, const xp2::Type<"Game
 }
 
 // XP2 pending 0x27ec760
-void Techs::Fill(const GameCore::Player::Techs * pkTechs, xp2::Type<"GameCore::Cache::Player::Techs::Values"> & kValues, bool bUpdateChildObjects) {
+void Techs::Fill(const GameCore::Player::Techs * pkTechs, GameCore::Cache::Player::Techs::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x27ec760: push   rbp
     0x27ec761: push   r15

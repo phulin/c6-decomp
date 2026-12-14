@@ -3,24 +3,14 @@
 
 namespace GameCore::Cache::Unit {
 
-// XP2 pending 0x2728790
+// Linux XP2 RVA 0x2728790
 bool Instance::IsDelayedDeath() const {
-    /* XP2 assembly
-    0x2728790: mov    al,BYTE PTR [rdi+0x194]
-    0x2728796: and    al,0x4
-    0x2728798: shr    al,0x2
-    0x272879b: ret
-    */
-    xp2::unimplemented(0x2728790);
+    return m_kVariants.m_bDelayedDeath;
 }
 
-// XP2 pending 0x27287a0
+// Linux XP2 RVA 0x27287a0
 GameCore::DomainTypes Instance::GetDomain() const {
-    /* XP2 assembly
-    0x27287a0: mov    eax,DWORD PTR [rdi+0x104]
-    0x27287a6: ret
-    */
-    xp2::unimplemented(0x27287a0);
+    return m_kVariants.m_eDomain;
 }
 
 // XP2 pending 0x2728800
@@ -52,76 +42,44 @@ GameCore::PlotCoord Instance::GetLocation() const {
     xp2::unimplemented(0x278a480);
 }
 
-// XP2 pending 0x278a580
+// Linux XP2 RVA 0x278a580
 unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x278a580: mov    eax,DWORD PTR [rdi+0xd0]
-    0x278a586: ret
-    */
-    xp2::unimplemented(0x278a580);
+    return m_kConstants.m_id;
 }
 
-// XP2 pending 0x278a6a0
+// Linux XP2 RVA 0x278a6a0
 GameCore::PlayerTypes Instance::GetOwner() const {
-    /* XP2 assembly
-    0x278a6a0: mov    eax,DWORD PTR [rdi+0xec]
-    0x278a6a6: ret
-    */
-    xp2::unimplemented(0x278a6a0);
+    return m_kVariants.m_eOwner;
 }
 
-// XP2 pending 0x27ae420
+// Linux XP2 RVA 0x27ae420
 const GameCore::Cache::Unit::Archaeology & Instance::GetArchaeology() const {
-    /* XP2 assembly
-    0x27ae420: mov    rax,rdi
-    0x27ae423: ret
-    */
-    xp2::unimplemented(0x27ae420);
+    return m_kArchaeology;
 }
 
-// XP2 pending 0x27ae6a0
+// Linux XP2 RVA 0x27ae6a0
 const GameCore::Cache::Unit::Experience & Instance::GetExperience() const {
-    /* XP2 assembly
-    0x27ae6a0: lea    rax,[rdi+0x20]
-    0x27ae6a4: ret
-    */
-    xp2::unimplemented(0x27ae6a0);
+    return m_kExperience;
 }
 
-// XP2 pending 0x27ae920
+// Linux XP2 RVA 0x27ae920
 const GameCore::Cache::Unit::Ability & Instance::GetAbility() const {
-    /* XP2 assembly
-    0x27ae920: lea    rax,[rdi+0xb0]
-    0x27ae927: ret
-    */
-    xp2::unimplemented(0x27ae920);
+    return m_kAbility;
 }
 
-// XP2 pending 0x27aeba0
+// Linux XP2 RVA 0x27aeba0
 const GameCore::Cache::Unit::GreatPerson & Instance::GetGreatPerson() const {
-    /* XP2 assembly
-    0x27aeba0: lea    rax,[rdi+0x58]
-    0x27aeba4: ret
-    */
-    xp2::unimplemented(0x27aeba0);
+    return m_kGreatPerson;
 }
 
-// XP2 pending 0x27aee20
+// Linux XP2 RVA 0x27aee20
 const GameCore::Cache::Unit::Trade & Instance::GetTrade() const {
-    /* XP2 assembly
-    0x27aee20: lea    rax,[rdi+0x98]
-    0x27aee27: ret
-    */
-    xp2::unimplemented(0x27aee20);
+    return m_kTrade;
 }
 
-// XP2 pending 0x27aee30
+// Linux XP2 RVA 0x27aee30
 const ::Data::TypedVariantMap & Instance::GetProperties() const {
-    /* XP2 assembly
-    0x27aee30: lea    rax,[rdi+0x198]
-    0x27aee37: ret
-    */
-    xp2::unimplemented(0x27aee30);
+    return m_kProperties;
 }
 
 // XP2 pending 0x27aef90
@@ -142,22 +100,14 @@ int Instance::GetY() const {
     xp2::unimplemented(0x27aefa0);
 }
 
-// XP2 pending 0x27af0a0
+// Linux XP2 RVA 0x27af0a0
 GameCore::UnitTypes Instance::GetUnitType() const {
-    /* XP2 assembly
-    0x27af0a0: mov    eax,DWORD PTR [rdi+0xd4]
-    0x27af0a6: ret
-    */
-    xp2::unimplemented(0x27af0a0);
+    return m_kConstants.m_eTypeIndex;
 }
 
-// XP2 pending 0x27af0c0
+// Linux XP2 RVA 0x27af0c0
 GameCore::PlayerTypes Instance::GetOriginalOwner() const {
-    /* XP2 assembly
-    0x27af0c0: mov    eax,DWORD PTR [rdi+0xd8]
-    0x27af0c6: ret
-    */
-    xp2::unimplemented(0x27af0c0);
+    return m_kConstants.m_eOriginalOwner;
 }
 
 // XP2 pending 0x27af120
@@ -191,172 +141,89 @@ bool Instance::IsDead() const {
     xp2::unimplemented(0x27af130);
 }
 
-// XP2 pending 0x27af160
+// Linux XP2 RVA 0x27af160
 int Instance::GetDamage() const {
-    /* XP2 assembly
-    0x27af160: mov    eax,DWORD PTR [rdi+0x10c]
-    0x27af166: ret
-    */
-    xp2::unimplemented(0x27af160);
+    return m_kVariants.m_iDamage;
 }
 
-// XP2 pending 0x27af170
+// Linux XP2 RVA 0x27af170
 int Instance::GetMaxDamage() const {
-    /* XP2 assembly
-    0x27af170: mov    eax,DWORD PTR [rdi+0x110]
-    0x27af176: ret
-    */
-    xp2::unimplemented(0x27af170);
+    return m_kVariants.m_iMaxDamage;
 }
 
-// XP2 pending 0x27af180
+// Linux XP2 RVA 0x27af180
 bool Instance::IsReadyToAutomate() const {
-    /* XP2 assembly
-    0x27af180: mov    al,BYTE PTR [rdi+0x194]
-    0x27af186: and    al,0x10
-    0x27af188: shr    al,0x4
-    0x27af18b: ret
-    */
-    xp2::unimplemented(0x27af180);
+    return m_kVariants.m_bIsReadyToAutomate;
 }
 
-// XP2 pending 0x27af190
+// Linux XP2 RVA 0x27af190
 bool Instance::IsReadyToSelect() const {
-    /* XP2 assembly
-    0x27af190: mov    al,BYTE PTR [rdi+0x194]
-    0x27af196: and    al,0x20
-    0x27af198: shr    al,0x5
-    0x27af19b: ret
-    */
-    xp2::unimplemented(0x27af190);
+    return m_kVariants.m_bIsReadyToSelect;
 }
 
-// XP2 pending 0x27af1a0
+// Linux XP2 RVA 0x27af1a0
 bool Instance::IsReadyToMove() const {
-    /* XP2 assembly
-    0x27af1a0: mov    al,BYTE PTR [rdi+0x194]
-    0x27af1a6: and    al,0x40
-    0x27af1a8: shr    al,0x6
-    0x27af1ab: ret
-    */
-    xp2::unimplemented(0x27af1a0);
+    return m_kVariants.m_bIsReadyToMove;
 }
 
-// XP2 pending 0x27af1b0
+// Linux XP2 RVA 0x27af1b0
 bool Instance::IsCannotAttack() const {
-    /* XP2 assembly
-    0x27af1b0: movzx  eax,WORD PTR [rdi+0x194]
-    0x27af1b7: and    eax,0x1
-    0x27af1ba: ret
-    */
-    xp2::unimplemented(0x27af1b0);
+    return m_kVariants.m_bCannotAttack;
 }
 
-// XP2 pending 0x27af1c0
+// Linux XP2 RVA 0x27af1c0
 bool Instance::IsEmbarked() const {
-    /* XP2 assembly
-    0x27af1c0: mov    al,BYTE PTR [rdi+0x194]
-    0x27af1c6: and    al,0x2
-    0x27af1c8: shr    al,1
-    0x27af1ca: ret
-    */
-    xp2::unimplemented(0x27af1c0);
+    return m_kVariants.m_bEmbarked;
 }
 
-// XP2 pending 0x27af1d0
+// Linux XP2 RVA 0x27af1d0
 bool Instance::HasPendingOperations() const {
-    /* XP2 assembly
-    0x27af1d0: mov    al,BYTE PTR [rdi+0x194]
-    0x27af1d6: shr    al,0x7
-    0x27af1d9: ret
-    */
-    xp2::unimplemented(0x27af1d0);
+    return m_kVariants.m_bHasPendingOperations;
 }
 
-// XP2 pending 0x27af1e0
+// Linux XP2 RVA 0x27af1e0
 bool Instance::HasMovedIntoZOC() const {
-    /* XP2 assembly
-    0x27af1e0: mov    al,BYTE PTR [rdi+0x195]
-    0x27af1e6: and    al,0x1
-    0x27af1e8: ret
-    */
-    xp2::unimplemented(0x27af1e0);
+    return m_kVariants.m_bHasMovedIntoZOC;
 }
 
-// XP2 pending 0x27af1f0
+// Linux XP2 RVA 0x27af1f0
 bool Instance::HasHiddenVisibility() const {
-    /* XP2 assembly
-    0x27af1f0: mov    al,BYTE PTR [rdi+0x195]
-    0x27af1f6: and    al,0x2
-    0x27af1f8: shr    al,1
-    0x27af1fa: ret
-    */
-    xp2::unimplemented(0x27af1f0);
+    return m_kVariants.m_bHasHiddenVisibility;
 }
 
-// XP2 pending 0x27af200
+// Linux XP2 RVA 0x27af200
 bool Instance::IgnoresZOC() const {
-    /* XP2 assembly
-    0x27af200: mov    al,BYTE PTR [rdi+0x195]
-    0x27af206: and    al,0x4
-    0x27af208: shr    al,0x2
-    0x27af20b: ret
-    */
-    xp2::unimplemented(0x27af200);
+    return m_kVariants.m_bIgnoresZOC;
 }
 
-// XP2 pending 0x27af210
+// Linux XP2 RVA 0x27af210
 int Instance::GetCombat() const {
-    /* XP2 assembly
-    0x27af210: mov    eax,DWORD PTR [rdi+0x114]
-    0x27af216: ret
-    */
-    xp2::unimplemented(0x27af210);
+    return m_kVariants.m_iCombat;
 }
 
-// XP2 pending 0x27af220
+// Linux XP2 RVA 0x27af220
 int Instance::GetRangedCombat() const {
-    /* XP2 assembly
-    0x27af220: mov    eax,DWORD PTR [rdi+0x118]
-    0x27af226: ret
-    */
-    xp2::unimplemented(0x27af220);
+    return m_kVariants.m_iRangedCombat;
 }
 
-// XP2 pending 0x27af230
+// Linux XP2 RVA 0x27af230
 int Instance::GetBombardCombat() const {
-    /* XP2 assembly
-    0x27af230: mov    eax,DWORD PTR [rdi+0x11c]
-    0x27af236: ret
-    */
-    xp2::unimplemented(0x27af230);
+    return m_kVariants.m_iBombardCombat;
 }
 
-// XP2 pending 0x27af240
+// Linux XP2 RVA 0x27af240
 int Instance::GetAntiAirCombat() const {
-    /* XP2 assembly
-    0x27af240: mov    eax,DWORD PTR [rdi+0x120]
-    0x27af246: ret
-    */
-    xp2::unimplemented(0x27af240);
+    return m_kVariants.m_iAntiAirCombat;
 }
 
-// XP2 pending 0x27af250
+// Linux XP2 RVA 0x27af250
 int Instance::GetRange() const {
-    /* XP2 assembly
-    0x27af250: mov    eax,DWORD PTR [rdi+0x124]
-    0x27af256: ret
-    */
-    xp2::unimplemented(0x27af250);
+    return m_kVariants.m_iRange;
 }
 
-// XP2 pending 0x27af260
+// Linux XP2 RVA 0x27af260
 int Instance::GetMaxMoves() const {
-    /* XP2 assembly
-    0x27af260: mov    eax,DWORD PTR [rdi+0x12c]
-    0x27af266: ret
-    */
-    xp2::unimplemented(0x27af260);
+    return m_kVariants.m_iMaxMoves;
 }
 
 // XP2 pending 0x27af2d0
@@ -401,103 +268,59 @@ GameCore::FixedPoint Instance::GetFormationMovesRemaining() const {
     xp2::unimplemented(0x27af310);
 }
 
-// XP2 pending 0x27af330
+// Linux XP2 RVA 0x27af330
 int Instance::GetAttacksRemaining() const {
-    /* XP2 assembly
-    0x27af330: mov    eax,DWORD PTR [rdi+0x140]
-    0x27af336: ret
-    */
-    xp2::unimplemented(0x27af330);
+    return m_kVariants.m_iAttacksRemaining;
 }
 
-// XP2 pending 0x27af340
+// Linux XP2 RVA 0x27af340
 int Instance::GetFormationMaxMoves() const {
-    /* XP2 assembly
-    0x27af340: mov    eax,DWORD PTR [rdi+0x13c]
-    0x27af346: ret
-    */
-    xp2::unimplemented(0x27af340);
+    return m_kVariants.m_iFormationMaxMoves;
 }
 
-// XP2 pending 0x27af350
+// Linux XP2 RVA 0x27af350
 int Instance::GetBuildCharges() const {
-    /* XP2 assembly
-    0x27af350: mov    eax,DWORD PTR [rdi+0x144]
-    0x27af356: ret
-    */
-    xp2::unimplemented(0x27af350);
+    return m_kVariants.m_iBuildCharges;
 }
 
-// XP2 pending 0x27af360
+// Linux XP2 RVA 0x27af360
 int Instance::GetDisasterCharges() const {
-    /* XP2 assembly
-    0x27af360: mov    eax,DWORD PTR [rdi+0x148]
-    0x27af366: ret
-    */
-    xp2::unimplemented(0x27af360);
+    return m_kVariants.m_iDisasterCharges;
 }
 
-// XP2 pending 0x27af370
+// Linux XP2 RVA 0x27af370
 int Instance::GetParkCharges() const {
-    /* XP2 assembly
-    0x27af370: mov    eax,DWORD PTR [rdi+0x14c]
-    0x27af376: ret
-    */
-    xp2::unimplemented(0x27af370);
+    return m_kVariants.m_iParkCharges;
 }
 
-// XP2 pending 0x27af380
+// Linux XP2 RVA 0x27af380
 int Instance::GetSpreadCharges() const {
-    /* XP2 assembly
-    0x27af380: mov    eax,DWORD PTR [rdi+0x154]
-    0x27af386: ret
-    */
-    xp2::unimplemented(0x27af380);
+    return m_kVariants.m_iSpreadCharges;
 }
 
-// XP2 pending 0x27af390
+// Linux XP2 RVA 0x27af390
 int Instance::GetReligiousHealCharges() const {
-    /* XP2 assembly
-    0x27af390: mov    eax,DWORD PTR [rdi+0x158]
-    0x27af396: ret
-    */
-    xp2::unimplemented(0x27af390);
+    return m_kVariants.m_iReligiousHealCharges;
 }
 
-// XP2 pending 0x27af3a0
+// Linux XP2 RVA 0x27af3a0
 int Instance::GetActionCharges() const {
-    /* XP2 assembly
-    0x27af3a0: mov    eax,DWORD PTR [rdi+0x15c]
-    0x27af3a6: ret
-    */
-    xp2::unimplemented(0x27af3a0);
+    return m_kVariants.m_iActionCharges;
 }
 
-// XP2 pending 0x27af3b0
+// Linux XP2 RVA 0x27af3b0
 int Instance::GetReligiousStrength() const {
-    /* XP2 assembly
-    0x27af3b0: mov    eax,DWORD PTR [rdi+0x160]
-    0x27af3b6: ret
-    */
-    xp2::unimplemented(0x27af3b0);
+    return m_kVariants.m_iReligiousStrength;
 }
 
-// XP2 pending 0x27af410
+// Linux XP2 RVA 0x27af410
 GameCore::ReligionTypes Instance::GetReligionType() const {
-    /* XP2 assembly
-    0x27af410: mov    eax,DWORD PTR [rdi+0x164]
-    0x27af416: ret
-    */
-    xp2::unimplemented(0x27af410);
+    return m_kVariants.m_eReligionType;
 }
 
-// XP2 pending 0x27af420
+// Linux XP2 RVA 0x27af420
 int Instance::GetFortifyTurns() const {
-    /* XP2 assembly
-    0x27af420: mov    eax,DWORD PTR [rdi+0x128]
-    0x27af426: ret
-    */
-    xp2::unimplemented(0x27af420);
+    return m_kVariants.m_iFortifyTurns;
 }
 
 // XP2 pending 0x27af4d0
@@ -509,40 +332,24 @@ const char * Instance::GetName() const {
     xp2::unimplemented(0x27af4d0);
 }
 
-// XP2 pending 0x27af530
+// Linux XP2 RVA 0x27af530
 GameCore::MilitaryFormationTypes Instance::GetMilitaryFormation() const {
-    /* XP2 assembly
-    0x27af530: mov    eax,DWORD PTR [rdi+0x100]
-    0x27af536: ret
-    */
-    xp2::unimplemented(0x27af530);
+    return m_kVariants.m_eMilitaryFormation;
 }
 
-// XP2 pending 0x27af5a0
+// Linux XP2 RVA 0x27af5a0
 GameCore::FormationClassTypes Instance::GetFormationClass() const {
-    /* XP2 assembly
-    0x27af5a0: mov    eax,DWORD PTR [rdi+0x108]
-    0x27af5a6: ret
-    */
-    xp2::unimplemented(0x27af5a0);
+    return m_kVariants.m_eFormationClass;
 }
 
-// XP2 pending 0x27af5c0
+// Linux XP2 RVA 0x27af5c0
 int Instance::GetUpgradeCost() const {
-    /* XP2 assembly
-    0x27af5c0: mov    eax,DWORD PTR [rdi+0x16c]
-    0x27af5c6: ret
-    */
-    xp2::unimplemented(0x27af5c0);
+    return m_kVariants.m_iUpgradeCost;
 }
 
-// XP2 pending 0x27af5d0
+// Linux XP2 RVA 0x27af5d0
 int Instance::GetGreatWorkIndex() const {
-    /* XP2 assembly
-    0x27af5d0: mov    eax,DWORD PTR [rdi+0x178]
-    0x27af5d6: ret
-    */
-    xp2::unimplemented(0x27af5d0);
+    return m_kVariants.m_iGreatWorkIndex;
 }
 
 // XP2 pending 0x27af5e0
@@ -554,40 +361,24 @@ unsigned int Instance::GetArchaeologyHomeCity() const {
     xp2::unimplemented(0x27af5e0);
 }
 
-// XP2 pending 0x27af640
+// Linux XP2 RVA 0x27af640
 GameCore::UnitOperationTypes Instance::GetSpyOperation() const {
-    /* XP2 assembly
-    0x27af640: mov    eax,DWORD PTR [rdi+0x180]
-    0x27af646: ret
-    */
-    xp2::unimplemented(0x27af640);
+    return m_kVariants.m_eSpyOperation;
 }
 
-// XP2 pending 0x27af660
+// Linux XP2 RVA 0x27af660
 int Instance::GetSpyOperationEndTurn() const {
-    /* XP2 assembly
-    0x27af660: mov    eax,DWORD PTR [rdi+0x184]
-    0x27af666: ret
-    */
-    xp2::unimplemented(0x27af660);
+    return m_kVariants.m_iSpyOperationEndTurn;
 }
 
-// XP2 pending 0x27af670
+// Linux XP2 RVA 0x27af670
 int Instance::GetAirSlots() const {
-    /* XP2 assembly
-    0x27af670: mov    eax,DWORD PTR [rdi+0x188]
-    0x27af676: ret
-    */
-    xp2::unimplemented(0x27af670);
+    return m_kVariants.m_iAirSlots;
 }
 
-// XP2 pending 0x27af680
+// Linux XP2 RVA 0x27af680
 GameCore::PlayerTypes Instance::GetBarbarianTargetPlayer() const {
-    /* XP2 assembly
-    0x27af680: mov    eax,DWORD PTR [rdi+0x18c]
-    0x27af686: ret
-    */
-    xp2::unimplemented(0x27af680);
+    return m_kVariants.m_eBarbarianTargetPlayer;
 }
 
 // XP2 pending 0x27b3a60
@@ -1345,13 +1136,9 @@ int Instance::GetFormationID() const {
     xp2::unimplemented(0x2805890);
 }
 
-// XP2 pending 0x28058d0
+// Linux XP2 RVA 0x28058d0
 GameCore::HeroClassTypes Instance::GetHeroClassType() const {
-    /* XP2 assembly
-    0x28058d0: mov    eax,DWORD PTR [rdi+0x190]
-    0x28058d6: ret
-    */
-    xp2::unimplemented(0x28058d0);
+    return m_kVariants.m_eHeroClass;
 }
 
 // XP2 pending 0x28058e0
@@ -1543,41 +1330,24 @@ GameCore::Definition::UnitReference Instance::GetDefinition() const {
     xp2::unimplemented(0x2805ab0);
 }
 
-// XP2 pending 0x2814960
+// Linux XP2 RVA 0x2814960
 const GameCore::Cache::Unit::RockBand & Instance::GetRockBand() const {
-    /* XP2 assembly
-    0x2814960: sub    rdi,0xffffffffffffff80
-    0x2814964: mov    rax,rdi
-    0x2814967: ret
-    */
-    xp2::unimplemented(0x2814960);
+    return m_kRockBand;
 }
 
-// XP2 pending 0x2814970
+// Linux XP2 RVA 0x2814970
 GameCore::ResourceTypes Instance::GetUpgradeResource() const {
-    /* XP2 assembly
-    0x2814970: mov    eax,DWORD PTR [rdi+0x174]
-    0x2814976: ret
-    */
-    xp2::unimplemented(0x2814970);
+    return m_kVariants.m_eUpgradeResourceType;
 }
 
-// XP2 pending 0x2814980
+// Linux XP2 RVA 0x2814980
 int Instance::GetUpgradeResourceCost() const {
-    /* XP2 assembly
-    0x2814980: mov    eax,DWORD PTR [rdi+0x170]
-    0x2814986: ret
-    */
-    xp2::unimplemented(0x2814980);
+    return m_kVariants.m_iUpgradeResourceCost;
 }
 
-// XP2 pending 0x2c93d70
+// Linux XP2 RVA 0x2c93d70
 GameCore::UnitTypes Instance::GetType() const {
-    /* XP2 assembly
-    0x2c93d70: mov    eax,DWORD PTR [rdi+0xd4]
-    0x2c93d76: ret
-    */
-    xp2::unimplemented(0x2c93d70);
+    return m_kConstants.m_eTypeIndex;
 }
 
 // XP2 pending 0x2c93d80

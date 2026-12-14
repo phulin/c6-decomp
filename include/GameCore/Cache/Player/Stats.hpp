@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/PlayerStats/Reflection/Variants1.hpp"
 
 #include <string>
 
@@ -22,19 +23,14 @@ public:
     static void Fill(const GameCore::Player::Stats * pkStats, GameCore::PlayerStats::Reflection::Variants1 * pkBuffer);
     // XP2 declaration 0x27ea620
     void Update(const GameCore::Cache::PlayerStats::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x27ea630
     int GetNumTechsResearched() const;
-    // XP2 declaration 0x27ea640
     int GetNumCivicsCompleted() const;
-    // XP2 declaration 0x27ea650
     int GetMilitaryStrength() const;
-    // XP2 declaration 0x27ea660
     int GetMilitaryStrengthWithoutTreasury() const;
     // XP2 declaration 0x27ea670
     bool GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const;
     // XP2 declaration 0x27ea6a0
     int GetNumProjectsAdvanced(GameCore::ProjectTypes eProject) const;
-    // XP2 declaration 0x27ea6d0
     int GetNumCitiesFollowingReligion() const;
     // XP2 declaration 0x27ea6e0
     GameCore::FixedPoint GetTourism() const;
@@ -54,7 +50,7 @@ public:
     GameCore::FixedPoint GetScienceVictoryPointsTotalNeeded() const;
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
-    xp2::Type<"GameCore::PlayerStats::Reflection::Variants1"> m_Variants;  // 0x8
+    GameCore::PlayerStats::Reflection::Variants1 m_Variants;  // 0x8
 };
 
 } // namespace GameCore::Cache::Player

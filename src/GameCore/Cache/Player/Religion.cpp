@@ -276,67 +276,39 @@ GameCore::FixedPoint Religion::GetFaithBalance() const {
     xp2::unimplemented(0x27e5900);
 }
 
-// XP2 pending 0x27e5920
+// Linux XP2 RVA 0x27e5920
 GameCore::ReligionTypes Religion::GetReligionTypeCreated() const {
-    /* XP2 assembly
-    0x27e5920: mov    eax,DWORD PTR [rdi+0x70]
-    0x27e5923: ret
-    */
-    xp2::unimplemented(0x27e5920);
+    return m_Variants.m_eReligion;
 }
 
-// XP2 pending 0x27e5930
+// Linux XP2 RVA 0x27e5930
 GameCore::BeliefTypes Religion::GetPantheon() const {
-    /* XP2 assembly
-    0x27e5930: mov    eax,DWORD PTR [rdi+0x74]
-    0x27e5933: ret
-    */
-    xp2::unimplemented(0x27e5930);
+    return m_Variants.m_ePantheonBelief;
 }
 
-// XP2 pending 0x27e5940
+// Linux XP2 RVA 0x27e5940
 bool Religion::CanCreatePantheon() const {
-    /* XP2 assembly
-    0x27e5940: mov    al,BYTE PTR [rdi+0x90]
-    0x27e5946: ret
-    */
-    xp2::unimplemented(0x27e5940);
+    return m_Variants.m_bCanCreatePantheon;
 }
 
-// XP2 pending 0x27e5950
+// Linux XP2 RVA 0x27e5950
 bool Religion::HasReligiousFoundingUnit() const {
-    /* XP2 assembly
-    0x27e5950: mov    al,BYTE PTR [rdi+0x78]
-    0x27e5953: ret
-    */
-    xp2::unimplemented(0x27e5950);
+    return m_Variants.m_bHasReligiousFoundingUnit;
 }
 
-// XP2 pending 0x27e5960
+// Linux XP2 RVA 0x27e5960
 bool Religion::HasLaunchedInquisition() const {
-    /* XP2 assembly
-    0x27e5960: mov    al,BYTE PTR [rdi+0x79]
-    0x27e5963: ret
-    */
-    xp2::unimplemented(0x27e5960);
+    return m_Variants.m_bHasLaunchedInquisition;
 }
 
-// XP2 pending 0x27e5970
+// Linux XP2 RVA 0x27e5970
 GameCore::ReligionTypes Religion::GetReligionInMajorityOfCities() const {
-    /* XP2 assembly
-    0x27e5970: mov    eax,DWORD PTR [rdi+0x7c]
-    0x27e5973: ret
-    */
-    xp2::unimplemented(0x27e5970);
+    return m_Variants.m_eReligionMajorityOfCities;
 }
 
-// XP2 pending 0x27e5980
+// Linux XP2 RVA 0x27e5980
 int Religion::GetNumBeliefsEarned() const {
-    /* XP2 assembly
-    0x27e5980: mov    eax,DWORD PTR [rdi+0x80]
-    0x27e5986: ret
-    */
-    xp2::unimplemented(0x27e5980);
+    return m_Variants.m_iGetNumBeliefsEarned;
 }
 
 // XP2 pending 0x27e5990

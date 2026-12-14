@@ -18,13 +18,9 @@ GameCore::Player::CityID Instance::GetComponentID() const {
     xp2::unimplemented(0x270bb30);
 }
 
-// XP2 pending 0x270e560
+// Linux XP2 RVA 0x270e560
 GameCore::PlayerTypes Instance::GetOwner() const {
-    /* XP2 assembly
-    0x270e560: mov    eax,DWORD PTR [rdi+0x18]
-    0x270e563: ret
-    */
-    xp2::unimplemented(0x270e560);
+    return m_kValues.m_kVariants.m_eOwner;
 }
 
 // XP2 pending 0x271a440
@@ -265,7 +261,7 @@ void Instance::Initialize(const GameCore::City::Instance * pkCity, bool bInitial
 }
 
 // XP2 pending 0x271a7c0
-void Instance::Fill(const GameCore::City::Instance * pkCity, xp2::Type<"GameCore::Cache::City::Instance::Values"> & kValues) {
+void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::Cache::City::Instance::Values & kValues) {
     /* XP2 assembly
     0x271a7c0: push   r14
     0x271a7c2: push   rbx
@@ -451,7 +447,7 @@ void Instance::Update(const GameCore::City::Instance * pkCity, bool bUpdateChild
 }
 
 // XP2 pending 0x271aa30
-void Instance::Check(const GameCore::City::Instance * pkCity, const xp2::Type<"GameCore::Cache::City::Instance::Values"> & kValues) {
+void Instance::Check(const GameCore::City::Instance * pkCity, const GameCore::Cache::City::Instance::Values & kValues) {
     /* XP2 assembly
     0x271aa30: push   r14
     0x271aa32: push   rbx
@@ -1155,94 +1151,54 @@ GameCore::PlotCoord Instance::GetLocation() const {
     xp2::unimplemented(0x271b340);
 }
 
-// XP2 pending 0x27265b0
+// Linux XP2 RVA 0x27265b0
 GameCore::Cache::City::Districts & Instance::EditDistricts() {
-    /* XP2 assembly
-    0x27265b0: lea    rax,[rdi+0x4b0]
-    0x27265b7: ret
-    */
-    xp2::unimplemented(0x27265b0);
+    return m_kDistricts;
 }
 
-// XP2 pending 0x27526f0
+// Linux XP2 RVA 0x27526f0
 const GameCore::Cache::City::Buildings & Instance::GetBuildings() const {
-    /* XP2 assembly
-    0x27526f0: lea    rax,[rdi+0x98]
-    0x27526f7: ret
-    */
-    xp2::unimplemented(0x27526f0);
+    return m_kBuildings;
 }
 
-// XP2 pending 0x2772170
+// Linux XP2 RVA 0x2772170
 GameCore::Cache::City::Buildings & Instance::EditBuildings() {
-    /* XP2 assembly
-    0x2772170: lea    rax,[rdi+0x98]
-    0x2772177: ret
-    */
-    xp2::unimplemented(0x2772170);
+    return m_kBuildings;
 }
 
-// XP2 pending 0x27723f0
+// Linux XP2 RVA 0x27723f0
 GameCore::Cache::City::BuildQueue & Instance::EditBuildQueue() {
-    /* XP2 assembly
-    0x27723f0: lea    rax,[rdi+0xd8]
-    0x27723f7: ret
-    */
-    xp2::unimplemented(0x27723f0);
+    return m_kBuildQueue;
 }
 
-// XP2 pending 0x2772670
+// Linux XP2 RVA 0x2772670
 GameCore::Cache::City::Citizens & Instance::EditCitizens() {
-    /* XP2 assembly
-    0x2772670: lea    rax,[rdi+0x448]
-    0x2772677: ret
-    */
-    xp2::unimplemented(0x2772670);
+    return m_kCitizens;
 }
 
-// XP2 pending 0x2772b60
+// Linux XP2 RVA 0x2772b60
 GameCore::Cache::City::Gold & Instance::EditGold() {
-    /* XP2 assembly
-    0x2772b60: lea    rax,[rdi+0x5a0]
-    0x2772b67: ret
-    */
-    xp2::unimplemented(0x2772b60);
+    return m_kGold;
 }
 
-// XP2 pending 0x2772de0
+// Linux XP2 RVA 0x2772de0
 GameCore::Cache::City::Growth & Instance::EditGrowth() {
-    /* XP2 assembly
-    0x2772de0: lea    rax,[rdi+0x4d8]
-    0x2772de7: ret
-    */
-    xp2::unimplemented(0x2772de0);
+    return m_kGrowth;
 }
 
-// XP2 pending 0x2773060
+// Linux XP2 RVA 0x2773060
 GameCore::Cache::City::Culture & Instance::EditCulture() {
-    /* XP2 assembly
-    0x2773060: lea    rax,[rdi+0x580]
-    0x2773067: ret
-    */
-    xp2::unimplemented(0x2773060);
+    return m_kCulture;
 }
 
-// XP2 pending 0x27732e0
+// Linux XP2 RVA 0x27732e0
 GameCore::Cache::City::Religion & Instance::EditReligion() {
-    /* XP2 assembly
-    0x27732e0: lea    rax,[rdi+0x5b0]
-    0x27732e7: ret
-    */
-    xp2::unimplemented(0x27732e0);
+    return m_kReligion;
 }
 
-// XP2 pending 0x2773560
+// Linux XP2 RVA 0x2773560
 GameCore::Cache::City::Trade & Instance::EditTrade() {
-    /* XP2 assembly
-    0x2773560: lea    rax,[rdi+0x610]
-    0x2773567: ret
-    */
-    xp2::unimplemented(0x2773560);
+    return m_kTrade;
 }
 
 // XP2 pending 0x27737e0
@@ -1263,13 +1219,9 @@ char * Instance::GetName() const {
     xp2::unimplemented(0x27737f0);
 }
 
-// XP2 pending 0x2773800
+// Linux XP2 RVA 0x2773800
 const ::Data::TypedVariantMap & Instance::GetProperties() const {
-    /* XP2 assembly
-    0x2773800: lea    rax,[rdi+0x910]
-    0x2773807: ret
-    */
-    xp2::unimplemented(0x2773800);
+    return m_kProperties;
 }
 
 // XP2 pending 0x27739c0
@@ -1290,76 +1242,44 @@ int Instance::GetY() const {
     xp2::unimplemented(0x27739d0);
 }
 
-// XP2 pending 0x2773a30
+// Linux XP2 RVA 0x2773a30
 unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x2773a30: mov    eax,DWORD PTR [rdi]
-    0x2773a32: ret
-    */
-    xp2::unimplemented(0x2773a30);
+    return m_kValues.m_kConstants.m_id;
 }
 
-// XP2 pending 0x2773aa0
+// Linux XP2 RVA 0x2773aa0
 GameCore::PlayerTypes Instance::GetOriginalOwner() const {
-    /* XP2 assembly
-    0x2773aa0: mov    eax,DWORD PTR [rdi+0xc]
-    0x2773aa3: ret
-    */
-    xp2::unimplemented(0x2773aa0);
+    return m_kValues.m_kConstants.m_eOriginalOwner;
 }
 
-// XP2 pending 0x2773ab0
+// Linux XP2 RVA 0x2773ab0
 GameCore::PlayerTypes Instance::GetOwnerBeforeOccupation() const {
-    /* XP2 assembly
-    0x2773ab0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2773ab3: ret
-    */
-    xp2::unimplemented(0x2773ab0);
+    return m_kValues.m_kVariants.m_eOwnerBeforeOccupation;
 }
 
-// XP2 pending 0x2773ac0
+// Linux XP2 RVA 0x2773ac0
 int Instance::GetPopulation() const {
-    /* XP2 assembly
-    0x2773ac0: mov    eax,DWORD PTR [rdi+0x20]
-    0x2773ac3: ret
-    */
-    xp2::unimplemented(0x2773ac0);
+    return m_kValues.m_kVariants.m_iPopulation;
 }
 
-// XP2 pending 0x2773b20
+// Linux XP2 RVA 0x2773b20
 bool Instance::IsCapital() const {
-    /* XP2 assembly
-    0x2773b20: mov    al,BYTE PTR [rdi+0x30]
-    0x2773b23: ret
-    */
-    xp2::unimplemented(0x2773b20);
+    return m_kValues.m_kVariants.m_bCapital;
 }
 
-// XP2 pending 0x2773b30
+// Linux XP2 RVA 0x2773b30
 bool Instance::IsOriginalCapital() const {
-    /* XP2 assembly
-    0x2773b30: mov    al,BYTE PTR [rdi+0x10]
-    0x2773b33: ret
-    */
-    xp2::unimplemented(0x2773b30);
+    return m_kValues.m_kConstants.m_bOriginalCapital;
 }
 
-// XP2 pending 0x2773b40
+// Linux XP2 RVA 0x2773b40
 bool Instance::IsOccupied() const {
-    /* XP2 assembly
-    0x2773b40: mov    al,BYTE PTR [rdi+0x33]
-    0x2773b43: ret
-    */
-    xp2::unimplemented(0x2773b40);
+    return m_kValues.m_kVariants.m_bOccupied;
 }
 
-// XP2 pending 0x277ebd0
+// Linux XP2 RVA 0x277ebd0
 const GameCore::Cache::City::Districts & Instance::GetDistricts() const {
-    /* XP2 assembly
-    0x277ebd0: lea    rax,[rdi+0x4b0]
-    0x277ebd7: ret
-    */
-    xp2::unimplemented(0x277ebd0);
+    return m_kDistricts;
 }
 
 // XP2 pending 0x27c9ff0
@@ -1394,85 +1314,49 @@ Instance::~Instance() {
     xp2::unimplemented(0x27c9ff0);
 }
 
-// XP2 pending 0x280ddc0
+// Linux XP2 RVA 0x280ddc0
 GameCore::Cache::City::CulturalIdentity & Instance::EditCulturalIdentity() {
-    /* XP2 assembly
-    0x280ddc0: lea    rax,[rdi+0x6d8]
-    0x280ddc7: ret
-    */
-    xp2::unimplemented(0x280ddc0);
+    return m_kCulturalIdentity;
 }
 
-// XP2 pending 0x280fac0
+// Linux XP2 RVA 0x280fac0
 GameCore::Cache::City::Power & Instance::EditPower() {
-    /* XP2 assembly
-    0x280fac0: lea    rax,[rdi+0x7c0]
-    0x280fac7: ret
-    */
-    xp2::unimplemented(0x280fac0);
+    return m_kPower;
 }
 
-// XP2 pending 0x28178a0
+// Linux XP2 RVA 0x28178a0
 const GameCore::Cache::City::BuildQueue & Instance::GetBuildQueue() const {
-    /* XP2 assembly
-    0x28178a0: lea    rax,[rdi+0xd8]
-    0x28178a7: ret
-    */
-    xp2::unimplemented(0x28178a0);
+    return m_kBuildQueue;
 }
 
-// XP2 pending 0x2c7a4f0
+// Linux XP2 RVA 0x2c7a4f0
 const GameCore::Cache::City::Citizens & Instance::GetCitizens() const {
-    /* XP2 assembly
-    0x2c7a4f0: lea    rax,[rdi+0x448]
-    0x2c7a4f7: ret
-    */
-    xp2::unimplemented(0x2c7a4f0);
+    return m_kCitizens;
 }
 
-// XP2 pending 0x2c7a500
+// Linux XP2 RVA 0x2c7a500
 const GameCore::Cache::City::Growth & Instance::GetGrowth() const {
-    /* XP2 assembly
-    0x2c7a500: lea    rax,[rdi+0x4d8]
-    0x2c7a507: ret
-    */
-    xp2::unimplemented(0x2c7a500);
+    return m_kGrowth;
 }
 
-// XP2 pending 0x2c7a510
+// Linux XP2 RVA 0x2c7a510
 const GameCore::Cache::City::Culture & Instance::GetCulture() const {
-    /* XP2 assembly
-    0x2c7a510: lea    rax,[rdi+0x580]
-    0x2c7a517: ret
-    */
-    xp2::unimplemented(0x2c7a510);
+    return m_kCulture;
 }
 
-// XP2 pending 0x2c7a520
+// Linux XP2 RVA 0x2c7a520
 const GameCore::Cache::City::Gold & Instance::GetGold() const {
-    /* XP2 assembly
-    0x2c7a520: lea    rax,[rdi+0x5a0]
-    0x2c7a527: ret
-    */
-    xp2::unimplemented(0x2c7a520);
+    return m_kGold;
 }
 
-// XP2 pending 0x2c7a530
+// Linux XP2 RVA 0x2c7a530
 const GameCore::Cache::City::Religion & Instance::GetReligion() const {
-    /* XP2 assembly
-    0x2c7a530: lea    rax,[rdi+0x5b0]
-    0x2c7a537: ret
-    */
-    xp2::unimplemented(0x2c7a530);
+    return m_kReligion;
 }
 
-// XP2 pending 0x2c7a540
+// Linux XP2 RVA 0x2c7a540
 const GameCore::Cache::City::Power & Instance::GetPower() {
-    /* XP2 assembly
-    0x2c7a540: lea    rax,[rdi+0x7c0]
-    0x2c7a547: ret
-    */
-    xp2::unimplemented(0x2c7a540);
+    return m_kPower;
 }
 
 // XP2 pending 0x2718010

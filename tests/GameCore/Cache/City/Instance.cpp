@@ -1,7 +1,6 @@
 #include "GameCore/Cache/City/Instance.hpp"
 
 // XP2 test 0x270bb30 Instance::GetComponentID
-// XP2 test 0x270e560 Instance::GetOwner
 // XP2 test 0x271a440 Instance::Instance
 // XP2 test 0x271a5f0 Instance::Initialize
 // XP2 test 0x271a7c0 Instance::Fill
@@ -28,39 +27,11 @@
 // XP2 test 0x271b1b0 Instance::GetLastTransferType
 // XP2 test 0x271b1f0 Instance::GetJustConqueredFrom
 // XP2 test 0x271b340 Instance::GetLocation
-// XP2 test 0x27265b0 Instance::EditDistricts
-// XP2 test 0x27526f0 Instance::GetBuildings
-// XP2 test 0x2772170 Instance::EditBuildings
-// XP2 test 0x27723f0 Instance::EditBuildQueue
-// XP2 test 0x2772670 Instance::EditCitizens
-// XP2 test 0x2772b60 Instance::EditGold
-// XP2 test 0x2772de0 Instance::EditGrowth
-// XP2 test 0x2773060 Instance::EditCulture
-// XP2 test 0x27732e0 Instance::EditReligion
-// XP2 test 0x2773560 Instance::EditTrade
 // XP2 test 0x27737e0 Instance::EditCityAi
 // XP2 test 0x27737f0 Instance::GetName
-// XP2 test 0x2773800 Instance::GetProperties
 // XP2 test 0x27739c0 Instance::GetX
 // XP2 test 0x27739d0 Instance::GetY
-// XP2 test 0x2773a30 Instance::GetID
-// XP2 test 0x2773aa0 Instance::GetOriginalOwner
-// XP2 test 0x2773ab0 Instance::GetOwnerBeforeOccupation
-// XP2 test 0x2773ac0 Instance::GetPopulation
-// XP2 test 0x2773b20 Instance::IsCapital
-// XP2 test 0x2773b30 Instance::IsOriginalCapital
-// XP2 test 0x2773b40 Instance::IsOccupied
-// XP2 test 0x277ebd0 Instance::GetDistricts
 // XP2 test 0x27c9ff0 Instance::~Instance
-// XP2 test 0x280ddc0 Instance::EditCulturalIdentity
-// XP2 test 0x280fac0 Instance::EditPower
-// XP2 test 0x28178a0 Instance::GetBuildQueue
-// XP2 test 0x2c7a4f0 Instance::GetCitizens
-// XP2 test 0x2c7a500 Instance::GetGrowth
-// XP2 test 0x2c7a510 Instance::GetCulture
-// XP2 test 0x2c7a520 Instance::GetGold
-// XP2 test 0x2c7a530 Instance::GetReligion
-// XP2 test 0x2c7a540 Instance::GetPower
 // XP2 test 0x2718010 Values::Values
 // XP2 test 0x2718640 Values::~Values
 // XP2 test 0x271b2a0 Values::operator=

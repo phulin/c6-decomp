@@ -10,5 +10,4 @@
 // XP2 test 0x27fccc0 Archaeology::Fill
 // XP2 test 0x27fcce0 Archaeology::Update
 // XP2 test 0x27fccf0 Archaeology::GetActivationPlots
-// XP2 test 0x27fcd40 Archaeology::GetUnit
 // XP2 test 0x27fcd50 Archaeology::GetAreaHighlightPlots

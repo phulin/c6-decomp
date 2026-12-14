@@ -6,7 +6,6 @@
 // XP2 test 0x27198a0 Gold::Update
 // XP2 test 0x27198b0 Gold::Check
 // XP2 test 0x27198c0 Gold::Update
-// XP2 test 0x27198e0 Gold::GetCity
 // XP2 test 0x27198f0 Gold::GetPurchaseCost
 // XP2 test 0x2719960 Gold::GetPlotPurchaseCost
 // XP2 test 0x27199c0 Gold::CanPlaceUnit

@@ -6,7 +6,6 @@
 // XP2 test 0x270dd20 Buildings::Check
 // XP2 test 0x270dd70 Buildings::Fill
 // XP2 test 0x270de00 Buildings::Update
-// XP2 test 0x270de40 Buildings::GetCity
 // XP2 test 0x270de50 Buildings::HasBuilding
 // XP2 test 0x270de90 Buildings::GetBuildingLocation
 // XP2 test 0x270ded0 Buildings::GetNumBuildingsAtLocation

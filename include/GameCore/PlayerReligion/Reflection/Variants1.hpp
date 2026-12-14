@@ -11,7 +11,6 @@ public:
     Variants1();
     // XP2 declaration 0x27e5aa0
     GameCore::PlayerReligion::Reflection::Variants1 & operator=(const GameCore::PlayerReligion::Reflection::Variants1 &);
-private:
     GameCore::FixedPoint m_xFaithYield;  // 0x0
     GameCore::FixedPoint m_xFaithBalance;  // 0x4
     GameCore::ReligionTypes m_eReligion;  // 0x8

@@ -45,13 +45,9 @@ const xp2::Type<"GameCore::Cache::Player::Units::UnitList"> & Units::GetList() c
     xp2::unimplemented(0x27a9e80);
 }
 
-// XP2 pending 0x27a9f10
+// Linux XP2 RVA 0x27a9f10
 const GameCore::Cache::Player::Instance * Units::GetParent() const {
-    /* XP2 assembly
-    0x27a9f10: mov    rax,QWORD PTR [rdi]
-    0x27a9f13: ret
-    */
-    xp2::unimplemented(0x27a9f10);
+    return m_pkParent;
 }
 
 // XP2 pending 0x27f31e0

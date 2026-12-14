@@ -46,7 +46,7 @@ void BuildQueue::Update(const GameCore::City::BuildQueue * pkCityBuildQueue, boo
 }
 
 // XP2 pending 0x2709730
-void BuildQueue::Check(const GameCore::City::BuildQueue * pkCityBuildQueue, const xp2::Type<"GameCore::Cache::City::BuildQueue::Values"> & kValues) {
+void BuildQueue::Check(const GameCore::City::BuildQueue * pkCityBuildQueue, const GameCore::Cache::City::BuildQueue::Values & kValues) {
     /* XP2 assembly
     0x2709730: push   rbp
     0x2709731: push   r14
@@ -269,7 +269,7 @@ void BuildQueue::Check(const GameCore::City::BuildQueue * pkCityBuildQueue, cons
 }
 
 // XP2 pending 0x2709a90
-void BuildQueue::Fill(const GameCore::City::BuildQueue * pkCityBuildQueue, xp2::Type<"GameCore::Cache::City::BuildQueue::Values"> & kValues) {
+void BuildQueue::Fill(const GameCore::City::BuildQueue * pkCityBuildQueue, GameCore::Cache::City::BuildQueue::Values & kValues) {
     /* XP2 assembly
     0x2709a90: push   rbp
     0x2709a91: push   r15
@@ -546,22 +546,14 @@ unsigned int BuildQueue::GetSize() const {
     xp2::unimplemented(0x2709e30);
 }
 
-// XP2 pending 0x2709e40
+// Linux XP2 RVA 0x2709e40
 GameCore::Cache::City::Instance * BuildQueue::GetCity() const {
-    /* XP2 assembly
-    0x2709e40: mov    rax,QWORD PTR [rdi]
-    0x2709e43: ret
-    */
-    xp2::unimplemented(0x2709e40);
+    return m_pkParent;
 }
 
-// XP2 pending 0x2709e50
+// Linux XP2 RVA 0x2709e50
 int BuildQueue::GetProductionYield() const {
-    /* XP2 assembly
-    0x2709e50: mov    eax,DWORD PTR [rdi+0x8]
-    0x2709e53: ret
-    */
-    xp2::unimplemented(0x2709e50);
+    return m_kValues.m_iProductionYield;
 }
 
 // XP2 pending 0x2709e60
@@ -843,13 +835,9 @@ int BuildQueue::GetProjectCost(GameCore::ProjectTypes eProject) const {
     xp2::unimplemented(0x270a0f0);
 }
 
-// XP2 pending 0x270a110
+// Linux XP2 RVA 0x270a110
 uint32_t BuildQueue::GetPreviousProductionTypeHash() const {
-    /* XP2 assembly
-    0x270a110: mov    eax,DWORD PTR [rdi+0x10]
-    0x270a113: ret
-    */
-    xp2::unimplemented(0x270a110);
+    return m_kValues.m_uiPreviousProductionTypeHash;
 }
 
 // XP2 pending 0x270a120
@@ -1057,13 +1045,9 @@ GameCore::ProjectTypes BuildQueue::GetCurrentProductionProject() const {
     xp2::unimplemented(0x270a2e0);
 }
 
-// XP2 pending 0x270a350
+// Linux XP2 RVA 0x270a350
 uint32_t BuildQueue::GetCurrentProductionTypeModifier() const {
-    /* XP2 assembly
-    0x270a350: mov    eax,DWORD PTR [rdi+0x14]
-    0x270a353: ret
-    */
-    xp2::unimplemented(0x270a350);
+    return m_kValues.m_uiCurrentProductionTypeModifier;
 }
 
 // XP2 pending 0x270a360

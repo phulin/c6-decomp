@@ -8,7 +8,6 @@ class Constants1 {
 public:
     // XP2 declaration 0x2718050
     Constants1();
-private:
     unsigned int m_id;  // 0x0
     GameCore::PlotCoord m_kLocation;  // 0x4
     GameCore::PlayerTypes m_eOriginalOwner;  // 0xc

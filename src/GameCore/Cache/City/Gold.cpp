@@ -55,13 +55,9 @@ void Gold::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) 
     xp2::unimplemented(0x27198c0);
 }
 
-// XP2 pending 0x27198e0
+// Linux XP2 RVA 0x27198e0
 GameCore::Cache::City::Instance * Gold::GetCity() const {
-    /* XP2 assembly
-    0x27198e0: mov    rax,QWORD PTR [rdi]
-    0x27198e3: ret
-    */
-    xp2::unimplemented(0x27198e0);
+    return m_pkParent;
 }
 
 // XP2 pending 0x27198f0

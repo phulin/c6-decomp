@@ -7,13 +7,8 @@
 // XP2 test 0x27ea510 Stats::Uninitialize
 // XP2 test 0x27ea520 Stats::Fill
 // XP2 test 0x27ea620 Stats::Update
-// XP2 test 0x27ea630 Stats::GetNumTechsResearched
-// XP2 test 0x27ea640 Stats::GetNumCivicsCompleted
-// XP2 test 0x27ea650 Stats::GetMilitaryStrength
-// XP2 test 0x27ea660 Stats::GetMilitaryStrengthWithoutTreasury
 // XP2 test 0x27ea670 Stats::GetHasRevivedPlayer
 // XP2 test 0x27ea6a0 Stats::GetNumProjectsAdvanced
-// XP2 test 0x27ea6d0 Stats::GetNumCitiesFollowingReligion
 // XP2 test 0x27ea6e0 Stats::GetTourism
 // XP2 test 0x27ea700 Stats::GetTourismToolTip
 // XP2 test 0x27ea720 Stats::GetNumBuildingsOfType

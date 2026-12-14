@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/PlayerInfluence/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::Player {
 
@@ -20,7 +21,6 @@ public:
     static void Fill(const GameCore::Player::Influence * pkInfluence, GameCore::PlayerInfluence::Reflection::Variants1 * pkBuffer);
     // XP2 declaration 0x27de760
     void Update(const GameCore::Cache::PlayerInfluence::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x27de770
     bool CanGiveInfluence() const;
     // XP2 declaration 0x27de780
     bool CanGiveTokensToPlayer(GameCore::PlayerTypes eToPlayer) const;
@@ -28,11 +28,8 @@ public:
     GameCore::FixedPoint GetPointsEarned() const;
     // XP2 declaration 0x27de7c0
     GameCore::FixedPoint GetPointsPerTurn() const;
-    // XP2 declaration 0x27de7e0
     int GetPointsThreshold() const;
-    // XP2 declaration 0x27de7f0
     int GetTokensPerThreshold() const;
-    // XP2 declaration 0x27de800
     int GetTokensToGive() const;
     // XP2 declaration 0x27de810
     bool CanLevyMilitary(GameCore::PlayerTypes subjectPlayer) const;
@@ -42,23 +39,17 @@ public:
     bool IsGivingTokensConsidered() const;
     // XP2 declaration 0x27de8a0
     void SetGivingTokensConsidered(bool bConsidered);
-    // XP2 declaration 0x27de8d0
     bool CanReceiveInfluence() const;
-    // XP2 declaration 0x27de8e0
     GameCore::PlayerTypes GetSuzerain() const;
-    // XP2 declaration 0x27de8f0
     bool IsSuzerainUniqueBonusDisabled() const;
     // XP2 declaration 0x27de900
     int GetTokensReceived(GameCore::PlayerTypes eFromPlayer) const;
-    // XP2 declaration 0x27de920
     int GetMostTokensReceived() const;
-    // XP2 declaration 0x27de930
     int GetLevyTurnCounter() const;
-    // XP2 declaration 0x27de940
     int GetLevyTurnLimit() const;
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
-    xp2::Type<"GameCore::PlayerInfluence::Reflection::Variants1"> m_Variants;  // 0x8
+    GameCore::PlayerInfluence::Reflection::Variants1 m_Variants;  // 0x8
 };
 
 } // namespace GameCore::Cache::Player

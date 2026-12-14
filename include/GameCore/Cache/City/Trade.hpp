@@ -25,7 +25,6 @@ public:
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     // XP2 declaration 0x2720ec0
     static void Fill(const GameCore::Trade::Route * pkRoute, GameCore::CityTrade::Reflection::CityRouteInfo1 & kValues);
-    // XP2 declaration 0x2720fb0
     GameCore::Cache::City::Instance * GetCity() const;
     // XP2 declaration 0x2720fc0
     bool HasActiveTradingPost(GameCore::PlayerTypes ePlayer) const;

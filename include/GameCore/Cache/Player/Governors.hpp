@@ -8,16 +8,30 @@ namespace GameCore::Cache::Player {
 
 class Governors {
 public:
-    class Values;
-    // XP2 declaration 0x27a48e0
+    class Values {
+    public:
+        // XP2 declaration 0x27d8010
+        Values();
+        // XP2 declaration 0x27d8020
+        ~Values();
+        // XP2 declaration 0x27d8050
+        Governors::Values & operator=(const Governors::Values &);
+        // XP2 declaration 0x27d99a0
+        Values(Governors::Values &&);
+        // XP2 declaration 0x27da230
+        Values(const Governors::Values &);
+        xp2::Type<"GameCore::Cache::Player::Governors::CacheGovernorList"> m_aPlayerGovernors;  // 0x0
+        int m_iGovernorPoints;  // 0x20
+        int m_iGovernorPointsSpent;  // 0x24
+        int m_iBaseTurnsToEstablish;  // 0x28
+        bool m_bCanAppoint;  // 0x2c
+        bool m_bCanPromote;  // 0x2d
+    };
+
     int GetGovernorPoints() const;
-    // XP2 declaration 0x27a4940
     bool CanAppoint() const;
-    // XP2 declaration 0x27a4950
     bool CanPromote() const;
-    // XP2 declaration 0x27a4960
     int GetGovernorPointsSpent() const;
-    // XP2 declaration 0x27a49c0
     const int GetBaseTurnsUntilEstablished() const;
     // XP2 declaration 0x27d7800
     Governors(GameCore::Cache::Player::Instance * pkPlayer);
@@ -31,10 +45,10 @@ public:
     void Uninitialize();
     // XP2 declaration 0x27d7880
     // DWARF: static void Check(const GameCore::Player::Governors * pkGovernors, const GameCore::Cache::Player::Governors::Values & kValues);
-    static void Check(const GameCore::Player::Governors * pkGovernors, const xp2::Type<"GameCore::Cache::Player::Governors::Values"> & kValues);
+    static void Check(const GameCore::Player::Governors * pkGovernors, const Values & kValues);
     // XP2 declaration 0x27d7890
     // DWARF: static void Fill(const GameCore::Player::Governors * pkGovernors, GameCore::Cache::Player::Governors::Values & kValues, bool bUpdateChildObjects);
-    static void Fill(const GameCore::Player::Governors * pkGovernors, xp2::Type<"GameCore::Cache::Player::Governors::Values"> & kValues, bool bUpdateChildObjects);
+    static void Fill(const GameCore::Player::Governors * pkGovernors, Values & kValues, bool bUpdateChildObjects);
     // XP2 declaration 0x27d79b0
     void Update(const GameCore::Cache::PlayerGovernors::EventStream::Entry & kEventData);
     // XP2 declaration 0x27d79c0
@@ -72,28 +86,8 @@ public:
     bool IsAwareOfSecretSociety(GameCore::HashID eSecretSocietyHash) const;
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Governors::Values"> m_kValues;  // 0x8
+    Values m_kValues;  // 0x8
 };
 
-class Governors::Values {
-public:
-    // XP2 declaration 0x27d8010
-    Values();
-    // XP2 declaration 0x27d8020
-    ~Values();
-    // XP2 declaration 0x27d8050
-    Governors::Values & operator=(const Governors::Values &);
-    // XP2 declaration 0x27d99a0
-    Values(Governors::Values &&);
-    // XP2 declaration 0x27da230
-    Values(const Governors::Values &);
-private:
-    xp2::Type<"GameCore::Cache::Player::Governors::CacheGovernorList"> m_aPlayerGovernors;  // 0x0
-    int m_iGovernorPoints;  // 0x20
-    int m_iGovernorPointsSpent;  // 0x24
-    int m_iBaseTurnsToEstablish;  // 0x28
-    bool m_bCanAppoint;  // 0x2c
-    bool m_bCanPromote;  // 0x2d
-};
 
 } // namespace GameCore::Cache::Player

@@ -33,7 +33,7 @@ void Religion::Initialize(const GameCore::City::Religion * pkCityReligion, bool 
 }
 
 // XP2 pending 0x271f690
-void Religion::Fill(const GameCore::City::Religion * pkCityReligion, xp2::Type<"GameCore::Cache::City::Religion::Values"> & kValues) {
+void Religion::Fill(const GameCore::City::Religion * pkCityReligion, GameCore::Cache::City::Religion::Values & kValues) {
     /* XP2 assembly
     0x271f690: push   rbp
     0x271f691: push   r15
@@ -186,7 +186,7 @@ void Religion::Update(const GameCore::City::Religion * pkCityReligion, bool bUpd
 }
 
 // XP2 pending 0x271f890
-void Religion::Check(const GameCore::City::Religion * pkCityReligion, const xp2::Type<"GameCore::Cache::City::Religion::Values"> & kValues) {
+void Religion::Check(const GameCore::City::Religion * pkCityReligion, const GameCore::Cache::City::Religion::Values & kValues) {
     /* XP2 assembly
     0x271f890: push   r14
     0x271f892: push   rbx
@@ -228,31 +228,19 @@ void Religion::Update(const GameCore::Cache::City::EventStream::Entry & kEventDa
     xp2::unimplemented(0x271f8e0);
 }
 
-// XP2 pending 0x271f900
+// Linux XP2 RVA 0x271f900
 GameCore::Cache::City::Instance * Religion::GetCity() const {
-    /* XP2 assembly
-    0x271f900: mov    rax,QWORD PTR [rdi]
-    0x271f903: ret
-    */
-    xp2::unimplemented(0x271f900);
+    return m_pkParent;
 }
 
-// XP2 pending 0x271f910
+// Linux XP2 RVA 0x271f910
 GameCore::ReligionTypes Religion::GetMajorityReligion() const {
-    /* XP2 assembly
-    0x271f910: mov    eax,DWORD PTR [rdi+0x8]
-    0x271f913: ret
-    */
-    xp2::unimplemented(0x271f910);
+    return m_kValues.m_kVariants.m_eMajorityReligion;
 }
 
-// XP2 pending 0x271f920
+// Linux XP2 RVA 0x271f920
 GameCore::BeliefTypes Religion::GetActivePantheon() const {
-    /* XP2 assembly
-    0x271f920: mov    eax,DWORD PTR [rdi+0xc]
-    0x271f923: ret
-    */
-    xp2::unimplemented(0x271f920);
+    return m_kValues.m_kVariants.m_eActivePantheon;
 }
 
 // XP2 pending 0x271f930
@@ -372,22 +360,14 @@ GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(GameCore::Religi
     xp2::unimplemented(0x271f9d0);
 }
 
-// XP2 pending 0x271fa50
+// Linux XP2 RVA 0x271fa50
 GameCore::ReligionTypes Religion::GetNextReligion() const {
-    /* XP2 assembly
-    0x271fa50: mov    eax,DWORD PTR [rdi+0x14]
-    0x271fa53: ret
-    */
-    xp2::unimplemented(0x271fa50);
+    return m_kValues.m_kVariants.m_eNextReligion;
 }
 
-// XP2 pending 0x271fa60
+// Linux XP2 RVA 0x271fa60
 int Religion::GetTurnsToNextReligion() const {
-    /* XP2 assembly
-    0x271fa60: mov    eax,DWORD PTR [rdi+0x18]
-    0x271fa63: ret
-    */
-    xp2::unimplemented(0x271fa60);
+    return m_kValues.m_kVariants.m_iTurnsToNextReligion;
 }
 
 // XP2 pending 0x271fa70

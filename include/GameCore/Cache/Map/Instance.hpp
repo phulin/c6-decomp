@@ -1,6 +1,11 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Map/CityContainer.hpp"
+#include "GameCore/Cache/Map/CityPlots.hpp"
+#include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Cache/Map/UnitContainer.hpp"
+#include "GameCore/Map/Reflection/Counts1.hpp"
 #include "c6/geometry.hpp"
 
 namespace GameCore::Cache::Map {
@@ -11,11 +16,9 @@ public:
     const GameCore::Cache::Map::Plot::Instance * GetPlotByIndex(int iIndex) const;
     // XP2 declaration 0x27226f0
     const GameCore::Cache::Map::Player::Visibility::Instance & GetPlayerVisibility(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2722700
     const GameCore::Cache::Map::Player::Visibility::Manager & GetPlayerVisibility() const;
     // XP2 declaration 0x2722760
     GameCore::Cache::Map::Player::Visibility::Instance & EditPlayerVisibility(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2722770
     GameCore::Cache::Map::Player::Visibility::Manager & EditPlayerVisibility();
     // XP2 declaration 0x2796030
     const GameCore::Cache::Map::Plot::Instance * GetAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const;
@@ -25,7 +28,6 @@ public:
     const GameCore::Cache::Map::Plot::Instance * GetPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) const;
     // XP2 declaration 0x27990d0
     const GameCore::Cache::Map::Plot::Instance * GetAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) const;
-    // XP2 declaration 0x2799360
     const GameCore::Cache::Map::CityPlots & GetCityPlots() const;
     // XP2 declaration 0x27c2ee0
     virtual bool IsKindOf(unsigned int uiType) const;
@@ -122,29 +124,22 @@ public:
     virtual GameCore::Cache::Map::Plot::Instance * EditPlotUnchecked(int iIndex);
     // XP2 declaration 0x27c42b0
     virtual const GameCore::Cache::Map::Plot::Instance * GetPlotUnchecked(int iIndex) const;
-    // XP2 declaration 0x27c42d0
     virtual const GameCore::Cache::Map::UnitContainer & GetUnits() const;
-    // XP2 declaration 0x27c42e0
     virtual GameCore::Cache::Map::UnitContainer & EditUnits();
-    // XP2 declaration 0x27c42f0
     virtual const GameCore::Cache::Map::CityContainer & GetCities() const;
-    // XP2 declaration 0x27c4300
     virtual GameCore::Cache::Map::CityContainer & EditCities();
-    // XP2 declaration 0x27c4310
     virtual int GetLandPlotCount() const;
-    // XP2 declaration 0x27c4320
     virtual int GetOwnedPlotCount() const;
-    // XP2 declaration 0x27c4330
     virtual int GetNaturalWonderCount() const;
 private:
     GameCore::Map::Reflection::Counts1 m_kCounts;  // 0x60
     xp2::Type<"GameCore::Map::Reflection::Resources1"> m_kResources;  // 0x70
-    xp2::Type<"GameCore::Cache::Map::UnitContainer"> m_kUnits;  // 0xb0
-    xp2::Type<"GameCore::Cache::Map::CityContainer"> m_kCities;  // 0x158
+    GameCore::Cache::Map::UnitContainer m_kUnits;  // 0xb0
+    GameCore::Cache::Map::CityContainer m_kCities{this};  // 0x158
     unsigned int m_uiAllocatedGidSize;  // 0x168
     GameCore::Cache::Map::Plot::Instance * m_aPlots;  // 0x170
-    xp2::Type<"GameCore::Cache::Map::Player::Visibility::Manager"> m_kPlayerVisibility;  // 0x178
-    xp2::Type<"GameCore::Cache::Map::CityPlots"> m_kCityPlots;  // 0x1c8
+    GameCore::Cache::Map::Player::Visibility::Manager m_kPlayerVisibility;  // 0x178
+    GameCore::Cache::Map::CityPlots m_kCityPlots{this};  // 0x1c8
 };
 
 } // namespace GameCore::Cache::Map

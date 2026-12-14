@@ -24,7 +24,7 @@ void CulturalIdentity::Initialize(const GameCore::City::CulturalIdentity * pkCul
 }
 
 // XP2 pending 0x27121d0
-void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalIdentity, xp2::Type<"GameCore::Cache::City::CulturalIdentity::Values"> & kValues) {
+void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalIdentity, GameCore::Cache::City::CulturalIdentity::Values & kValues) {
     /* XP2 assembly
     0x27121d0: push   rbp
     0x27121d1: push   r15
@@ -507,7 +507,7 @@ void CulturalIdentity::Update(const GameCore::City::CulturalIdentity * pkCultura
 }
 
 // XP2 pending 0x2712970
-void CulturalIdentity::Check(const GameCore::City::CulturalIdentity * pkCulturalIdentity, const xp2::Type<"GameCore::Cache::City::CulturalIdentity::Values"> & kValues) {
+void CulturalIdentity::Check(const GameCore::City::CulturalIdentity * pkCulturalIdentity, const GameCore::Cache::City::CulturalIdentity::Values & kValues) {
     /* XP2 assembly
     0x2712970: push   r14
     0x2712972: push   rbx
@@ -549,13 +549,9 @@ void CulturalIdentity::Update(const GameCore::Cache::City::EventStream::Entry & 
     xp2::unimplemented(0x27129c0);
 }
 
-// XP2 pending 0x27129e0
+// Linux XP2 RVA 0x27129e0
 GameCore::Cache::City::Instance * CulturalIdentity::GetCity() const {
-    /* XP2 assembly
-    0x27129e0: mov    rax,QWORD PTR [rdi]
-    0x27129e3: ret
-    */
-    xp2::unimplemented(0x27129e0);
+    return m_pkParent;
 }
 
 // XP2 pending 0x27129f0
@@ -823,13 +819,9 @@ CulturalIdentity::~CulturalIdentity() {
     xp2::unimplemented(0x271b240);
 }
 
-// XP2 pending 0x2779510
+// Linux XP2 RVA 0x2779510
 const GameCore::IdentityConversionOutcome CulturalIdentity::GetConversionOutcome() const {
-    /* XP2 assembly
-    0x2779510: mov    eax,DWORD PTR [rdi+0xd8]
-    0x2779516: ret
-    */
-    xp2::unimplemented(0x2779510);
+    return m_kValues.m_eConversionOutcome;
 }
 
 // XP2 pending 0x2779570
@@ -1042,13 +1034,9 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromCityStates() const 
     xp2::unimplemented(0x2779740);
 }
 
-// XP2 pending 0x2779840
+// Linux XP2 RVA 0x2779840
 bool CulturalIdentity::IsAlwaysFullyLoyal() const {
-    /* XP2 assembly
-    0x2779840: mov    al,BYTE PTR [rdi+0xe0]
-    0x2779846: ret
-    */
-    xp2::unimplemented(0x2779840);
+    return m_kValues.m_bAlwaysFullyLoyal;
 }
 
 // XP2 pending 0x2779850
@@ -1093,22 +1081,14 @@ GameCore::FixedPoint CulturalIdentity::GetLoyaltyPerTurn() const {
     xp2::unimplemented(0x2779930);
 }
 
-// XP2 pending 0x27799a0
+// Linux XP2 RVA 0x27799a0
 GameCore::PlayerTypes CulturalIdentity::GetPotentialTransferPlayer() const {
-    /* XP2 assembly
-    0x27799a0: mov    eax,DWORD PTR [rdi+0xd0]
-    0x27799a6: ret
-    */
-    xp2::unimplemented(0x27799a0);
+    return m_kValues.m_ePotentialTransferPlayer;
 }
 
-// XP2 pending 0x2779a60
+// Linux XP2 RVA 0x2779a60
 const int CulturalIdentity::GetTurnsToConversion() const {
-    /* XP2 assembly
-    0x2779a60: mov    eax,DWORD PTR [rdi+0xdc]
-    0x2779a66: ret
-    */
-    xp2::unimplemented(0x2779a60);
+    return m_kValues.m_iTurnsToConversion;
 }
 
 // XP2 pending 0x2779b20

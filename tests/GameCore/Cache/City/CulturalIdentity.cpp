@@ -6,7 +6,6 @@
 // XP2 test 0x2712940 CulturalIdentity::Update
 // XP2 test 0x2712970 CulturalIdentity::Check
 // XP2 test 0x27129c0 CulturalIdentity::Update
-// XP2 test 0x27129e0 CulturalIdentity::GetCity
 // XP2 test 0x27129f0 CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedCities
 // XP2 test 0x2712a00 CulturalIdentity::GetIdentityPerTurnFromNearbyForeignCities
 // XP2 test 0x2712a10 CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGovernors
@@ -18,7 +17,6 @@
 // XP2 test 0x2712c30 CulturalIdentity::GetGreatWorkIdentityPressures
 // XP2 test 0x2712c40 CulturalIdentity::GetPlayerIdentitiesInCity
 // XP2 test 0x271b240 CulturalIdentity::~CulturalIdentity
-// XP2 test 0x2779510 CulturalIdentity::GetConversionOutcome
 // XP2 test 0x2779570 CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio
 // XP2 test 0x2779590 CulturalIdentity::GetIdentityPerTurnFromGovernor
 // XP2 test 0x27795b0 CulturalIdentity::GetIdentityPerTurnFromOwnership
@@ -34,12 +32,9 @@
 // XP2 test 0x2779700 CulturalIdentity::GetIdentityPerTurnFromOwnershipBeforeOccupation
 // XP2 test 0x2779720 CulturalIdentity::GetIdentityPerTurnFromFreeCities
 // XP2 test 0x2779740 CulturalIdentity::GetIdentityPerTurnFromCityStates
-// XP2 test 0x2779840 CulturalIdentity::IsAlwaysFullyLoyal
 // XP2 test 0x2779850 CulturalIdentity::GetMaxLoyalty
 // XP2 test 0x27798f0 CulturalIdentity::GetLoyalty
 // XP2 test 0x2779930 CulturalIdentity::GetLoyaltyPerTurn
-// XP2 test 0x27799a0 CulturalIdentity::GetPotentialTransferPlayer
-// XP2 test 0x2779a60 CulturalIdentity::GetTurnsToConversion
 // XP2 test 0x2779b20 CulturalIdentity::GetLoyaltyLevel
 // XP2 test 0x2712c50 Values::Values
 // XP2 test 0x2712d90 Values::operator=

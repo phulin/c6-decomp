@@ -6,7 +6,42 @@ namespace GameCore::Cache::City {
 
 class BuildQueue {
 public:
-    class Values;
+    class Values {
+    public:
+        // XP2 declaration 0x270b7a0
+        Values();
+        // XP2 declaration 0x270b9a0
+        BuildQueue::Values & operator=(const BuildQueue::Values &);
+        // XP2 declaration 0x270d4e0
+        ~Values();
+        int m_iProductionYield;  // 0x0
+        uint32_t m_uiCurrentProductionTypeHash;  // 0x4
+        uint32_t m_uiPreviousProductionTypeHash;  // 0x8
+        unsigned int m_uiCurrentProductionTypeModifier;  // 0xc
+        GameCore::BuildingTypes m_eCurrentProductionBuilding;  // 0x10
+        GameCore::DistrictTypes m_eCurrentProductionDistrict;  // 0x14
+        GameCore::UnitTypes m_eCurrentProductionUnit;  // 0x18
+        GameCore::ProjectTypes m_eCurrentProductionProject;  // 0x1c
+        int m_iCurrentProductionTurnsLeft;  // 0x20
+        int m_iCurrentProductionPercentComplete;  // 0x24
+        xp2::Type<"GameCore::CityBuildQueue::Reflection::Variants1"> m_kVariants;  // 0x28
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ConstructionLocationArray"> m_aiConstructionLoc;  // 0x30
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionProgressArray"> m_aiUnitProgress;  // 0x48
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionProgressArray"> m_aiBuildingProgress;  // 0x60
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionProgressArray"> m_aiDistrictProgress;  // 0x78
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionProgressArray"> m_aiProjectProgress;  // 0x90
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitCost;  // 0xa8
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitCorpsCost;  // 0xc0
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitArmyCost;  // 0xd8
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitResourceCost;  // 0xf0
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitCorpsResourceCost;  // 0x108
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitArmyResourceCost;  // 0x120
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiBuildingCost;  // 0x138
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiDistrictCost;  // 0x150
+        xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiProjectCost;  // 0x168
+        GameCore::Cache::City::BuildQueueType m_kQueue;  // 0x180
+    };
+
     // XP2 declaration 0x27096e0
     BuildQueue(GameCore::Cache::City::Instance * pkParent);
     // XP2 declaration 0x27096f0
@@ -16,10 +51,10 @@ public:
 protected:
     // XP2 declaration 0x2709730
     // DWARF: static void Check(const GameCore::City::BuildQueue * pkCityBuildQueue, const GameCore::Cache::City::BuildQueue::Values & kValues);
-    static void Check(const GameCore::City::BuildQueue * pkCityBuildQueue, const xp2::Type<"GameCore::Cache::City::BuildQueue::Values"> & kValues);
+    static void Check(const GameCore::City::BuildQueue * pkCityBuildQueue, const Values & kValues);
     // XP2 declaration 0x2709a90
     // DWARF: static void Fill(const GameCore::City::BuildQueue * pkCityBuildQueue, GameCore::Cache::City::BuildQueue::Values & kValues);
-    static void Fill(const GameCore::City::BuildQueue * pkCityBuildQueue, xp2::Type<"GameCore::Cache::City::BuildQueue::Values"> & kValues);
+    static void Fill(const GameCore::City::BuildQueue * pkCityBuildQueue, Values & kValues);
 public:
     // XP2 declaration 0x2709de0
     void Update(const GameCore::Cache::CityBuildQueue::EventStream::Entry & kEntry, bool bUpdateChildObjects);
@@ -27,9 +62,7 @@ public:
     const GameCore::Cache::City::BuildQueueNode * GetAt(unsigned int uiIndex) const;
     // XP2 declaration 0x2709e30
     unsigned int GetSize() const;
-    // XP2 declaration 0x2709e40
     GameCore::Cache::City::Instance * GetCity() const;
-    // XP2 declaration 0x2709e50
     int GetProductionYield() const;
     // XP2 declaration 0x2709e60
     int GetProductionProgress(GameCore::HashID eProductionHash) const;
@@ -59,7 +92,6 @@ public:
     int GetDistrictCost(GameCore::DistrictTypes eDistrict) const;
     // XP2 declaration 0x270a0f0
     int GetProjectCost(GameCore::ProjectTypes eProject) const;
-    // XP2 declaration 0x270a110
     uint32_t GetPreviousProductionTypeHash() const;
     // XP2 declaration 0x270a120
     uint32_t GetCurrentProductionTypeHash() const;
@@ -71,7 +103,6 @@ public:
     GameCore::UnitTypes GetCurrentProductionUnit() const;
     // XP2 declaration 0x270a2e0
     GameCore::ProjectTypes GetCurrentProductionProject() const;
-    // XP2 declaration 0x270a350
     uint32_t GetCurrentProductionTypeModifier() const;
     // XP2 declaration 0x270a360
     // DWARF: bool CanProduce(uint eProductionHash, bool bIsExclusionTest, const GameCore::PlotCoord & kLocation, Data::TypedVariantMap * pkResults) const;
@@ -185,44 +216,8 @@ public:
     ~BuildQueue();
 private:
     GameCore::Cache::City::Instance * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::City::BuildQueue::Values"> m_kValues;  // 0x8
+    Values m_kValues;  // 0x8
 };
 
-class BuildQueue::Values {
-public:
-    // XP2 declaration 0x270b7a0
-    Values();
-    // XP2 declaration 0x270b9a0
-    BuildQueue::Values & operator=(const BuildQueue::Values &);
-    // XP2 declaration 0x270d4e0
-    ~Values();
-private:
-    int m_iProductionYield;  // 0x0
-    uint32_t m_uiCurrentProductionTypeHash;  // 0x4
-    uint32_t m_uiPreviousProductionTypeHash;  // 0x8
-    unsigned int m_uiCurrentProductionTypeModifier;  // 0xc
-    GameCore::BuildingTypes m_eCurrentProductionBuilding;  // 0x10
-    GameCore::DistrictTypes m_eCurrentProductionDistrict;  // 0x14
-    GameCore::UnitTypes m_eCurrentProductionUnit;  // 0x18
-    GameCore::ProjectTypes m_eCurrentProductionProject;  // 0x1c
-    int m_iCurrentProductionTurnsLeft;  // 0x20
-    int m_iCurrentProductionPercentComplete;  // 0x24
-    xp2::Type<"GameCore::CityBuildQueue::Reflection::Variants1"> m_kVariants;  // 0x28
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ConstructionLocationArray"> m_aiConstructionLoc;  // 0x30
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionProgressArray"> m_aiUnitProgress;  // 0x48
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionProgressArray"> m_aiBuildingProgress;  // 0x60
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionProgressArray"> m_aiDistrictProgress;  // 0x78
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionProgressArray"> m_aiProjectProgress;  // 0x90
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitCost;  // 0xa8
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitCorpsCost;  // 0xc0
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitArmyCost;  // 0xd8
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitResourceCost;  // 0xf0
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitCorpsResourceCost;  // 0x108
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiUnitArmyResourceCost;  // 0x120
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiBuildingCost;  // 0x138
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiDistrictCost;  // 0x150
-    xp2::Type<"GameCore::Cache::City::BuildQueue::ProductionCostArray"> m_aiProjectCost;  // 0x168
-    GameCore::Cache::City::BuildQueueType m_kQueue;  // 0x180
-};
 
 } // namespace GameCore::Cache::City

@@ -1,0 +1,252 @@
+rva	implementation	test	status	limits
+0x2709e40	GameCore::Cache::City::BuildQueue::GetCity	tools/cache_accessors.py 0x2709e40	implemented	m_pkParent at XP2 0x0, compiled access check
+0x2709e50	GameCore::Cache::City::BuildQueue::GetProductionYield	tools/cache_accessors.py 0x2709e50	implemented	m_kValues.m_iProductionYield at XP2 0x8, compiled access check
+0x270a110	GameCore::Cache::City::BuildQueue::GetPreviousProductionTypeHash	tools/cache_accessors.py 0x270a110	implemented	m_kValues.m_uiPreviousProductionTypeHash at XP2 0x10, compiled access check
+0x270a350	GameCore::Cache::City::BuildQueue::GetCurrentProductionTypeModifier	tools/cache_accessors.py 0x270a350	implemented	m_kValues.m_uiCurrentProductionTypeModifier at XP2 0x14, compiled access check
+0x270de40	GameCore::Cache::City::Buildings::GetCity	tools/cache_accessors.py 0x270de40	implemented	m_pkParent at XP2 0x0, compiled access check
+0x27129e0	GameCore::Cache::City::CulturalIdentity::GetCity	tools/cache_accessors.py 0x27129e0	implemented	m_pkParent at XP2 0x0, compiled access check
+0x27799a0	GameCore::Cache::City::CulturalIdentity::GetPotentialTransferPlayer	tools/cache_accessors.py 0x27799a0	implemented	m_kValues.m_ePotentialTransferPlayer at XP2 0xd0, compiled access check
+0x2779510	GameCore::Cache::City::CulturalIdentity::GetConversionOutcome	tools/cache_accessors.py 0x2779510	implemented	m_kValues.m_eConversionOutcome at XP2 0xd8, compiled access check
+0x2779a60	GameCore::Cache::City::CulturalIdentity::GetTurnsToConversion	tools/cache_accessors.py 0x2779a60	implemented	m_kValues.m_iTurnsToConversion at XP2 0xdc, compiled access check
+0x2779840	GameCore::Cache::City::CulturalIdentity::IsAlwaysFullyLoyal	tools/cache_accessors.py 0x2779840	implemented	m_kValues.m_bAlwaysFullyLoyal at XP2 0xe0, compiled access check
+0x27154e0	GameCore::Cache::City::Culture::GetCity	GameCore/Cache/accessors.cpp 0x27154e0	implemented	m_pkParent at XP2 0x0, live object and compiled access check
+0x27154f0	GameCore::Cache::City::Culture::GetTurnsUntilExpansion	GameCore/Cache/accessors.cpp 0x27154f0	implemented	m_kValues.m_kVariants.m_iTurnsUntilExpansion at XP2 0x8, live object and compiled access check
+0x2715500	GameCore::Cache::City::Culture::GetNextPlotCultureCost	GameCore/Cache/accessors.cpp 0x2715500	implemented	m_kValues.m_kVariants.m_iNextPlotCultureCost at XP2 0x10, live object and compiled access check
+0x2715510	GameCore::Cache::City::Culture::GetNextPlot	GameCore/Cache/accessors.cpp 0x2715510	implemented	m_kValues.m_kVariants.m_iNextPlotToAcquire at XP2 0xc, live object and compiled access check
+0x2715560	GameCore::Cache::City::Culture::GetTourism	GameCore/Cache/accessors.cpp 0x2715560	implemented	m_kValues.m_kVariants.m_iTourism at XP2 0x1c, live object and compiled access check
+0x2715c60	GameCore::Cache::City::Districts::GetNumZonedDistrictsRequiringPopulation	tools/cache_accessors.py 0x2715c60	implemented	m_kValues.m_kVariants.m_iNumZonedDistrictsRequiringPopulation at XP2 0x20, compiled access check
+0x2715c70	GameCore::Cache::City::Districts::GetNumAllowedDistrictsRequiringPopulation	tools/cache_accessors.py 0x2715c70	implemented	m_kValues.m_kVariants.m_iNumAllowedDistrictsRequiringPopulation at XP2 0x24, compiled access check
+0x27198e0	GameCore::Cache::City::Gold::GetCity	tools/cache_accessors.py 0x27198e0	implemented	m_pkParent at XP2 0x0, compiled access check
+0x2719ef0	GameCore::Cache::City::Growth::GetCity	GameCore/Cache/accessors.cpp 0x2719ef0	implemented	m_pkParent at XP2 0x0, live object and compiled access check
+0x2719f00	GameCore::Cache::City::Growth::GetTurnsUntilGrowth	GameCore/Cache/accessors.cpp 0x2719f00	implemented	m_kValues.m_kVariants.m_iTurnsUntilGrowth at XP2 0x8, live object and compiled access check
+0x2719f10	GameCore::Cache::City::Growth::GetTurnsUntilStarvation	GameCore/Cache/accessors.cpp 0x2719f10	implemented	m_kValues.m_kVariants.m_iTurnsUntilStarvation at XP2 0xc, live object and compiled access check
+0x271a000	GameCore::Cache::City::Growth::GetHousing	GameCore/Cache/accessors.cpp 0x271a000	implemented	m_kValues.m_kVariants.m_iHousing at XP2 0x2c, live object and compiled access check
+0x271a010	GameCore::Cache::City::Growth::GetHousingFromWater	GameCore/Cache/accessors.cpp 0x271a010	implemented	m_kValues.m_kVariants.m_iHousingFromWater at XP2 0x30, live object and compiled access check
+0x271a020	GameCore::Cache::City::Growth::GetHousingFromBuildings	GameCore/Cache/accessors.cpp 0x271a020	implemented	m_kValues.m_kVariants.m_iHousingFromBuildings at XP2 0x34, live object and compiled access check
+0x271a030	GameCore::Cache::City::Growth::GetHousingFromImprovements	GameCore/Cache/accessors.cpp 0x271a030	implemented	m_kValues.m_kVariants.m_iHousingFromImprovements at XP2 0x38, live object and compiled access check
+0x271a040	GameCore::Cache::City::Growth::GetHousingFromDistricts	GameCore/Cache/accessors.cpp 0x271a040	implemented	m_kValues.m_kVariants.m_iHousingFromDistricts at XP2 0x3c, live object and compiled access check
+0x271a050	GameCore::Cache::City::Growth::GetHousingFromCivics	GameCore/Cache/accessors.cpp 0x271a050	implemented	m_kValues.m_kVariants.m_iHousingFromCivics at XP2 0x40, live object and compiled access check
+0x271a060	GameCore::Cache::City::Growth::GetHousingFromGreatPeople	GameCore/Cache/accessors.cpp 0x271a060	implemented	m_kValues.m_kVariants.m_iHousingFromGreatPeople at XP2 0x44, live object and compiled access check
+0x271a070	GameCore::Cache::City::Growth::GetHousingFromStartingEra	GameCore/Cache/accessors.cpp 0x271a070	implemented	m_kValues.m_kVariants.m_iHousingFromStartingEra at XP2 0x48, live object and compiled access check
+0x271a080	GameCore::Cache::City::Growth::GetHousingFromGreatWorks	GameCore/Cache/accessors.cpp 0x271a080	implemented	m_kValues.m_kVariants.m_iHousingFromGreatWorks at XP2 0x4c, live object and compiled access check
+0x271a090	GameCore::Cache::City::Growth::GetAmenitiesNeeded	GameCore/Cache/accessors.cpp 0x271a090	implemented	m_kValues.m_kVariants.m_iAmenitiesNeeded at XP2 0x50, live object and compiled access check
+0x271a0a0	GameCore::Cache::City::Growth::GetAmenities	GameCore/Cache/accessors.cpp 0x271a0a0	implemented	m_kValues.m_kVariants.m_iAmenities at XP2 0x54, live object and compiled access check
+0x271a0b0	GameCore::Cache::City::Growth::GetAmenitiesFromLuxuries	GameCore/Cache/accessors.cpp 0x271a0b0	implemented	m_kValues.m_kVariants.m_iAmenitiesFromLuxuries at XP2 0x58, live object and compiled access check
+0x271a0c0	GameCore::Cache::City::Growth::GetAmenitiesFromEntertainment	GameCore/Cache/accessors.cpp 0x271a0c0	implemented	m_kValues.m_kVariants.m_iAmenitiesFromEntertainment at XP2 0x5c, live object and compiled access check
+0x271a0d0	GameCore::Cache::City::Growth::GetAmenitiesFromCivics	GameCore/Cache/accessors.cpp 0x271a0d0	implemented	m_kValues.m_kVariants.m_iAmenitiesFromCivics at XP2 0x60, live object and compiled access check
+0x271a0e0	GameCore::Cache::City::Growth::GetAmenitiesFromGreatPeople	GameCore/Cache/accessors.cpp 0x271a0e0	implemented	m_kValues.m_kVariants.m_iAmenitiesFromGreatPeople at XP2 0x64, live object and compiled access check
+0x271a0f0	GameCore::Cache::City::Growth::GetAmenitiesFromCityStates	GameCore/Cache/accessors.cpp 0x271a0f0	implemented	m_kValues.m_kVariants.m_iAmenitiesFromCityStates at XP2 0x68, live object and compiled access check
+0x271a100	GameCore::Cache::City::Growth::GetAmenitiesFromReligion	GameCore/Cache/accessors.cpp 0x271a100	implemented	m_kValues.m_kVariants.m_iAmenitiesFromReligion at XP2 0x6c, live object and compiled access check
+0x271a110	GameCore::Cache::City::Growth::GetAmenitiesFromNationalParks	GameCore/Cache/accessors.cpp 0x271a110	implemented	m_kValues.m_kVariants.m_iAmenitiesFromNationalParks at XP2 0x70, live object and compiled access check
+0x271a120	GameCore::Cache::City::Growth::GetAmenitiesFromStartingEra	GameCore/Cache/accessors.cpp 0x271a120	implemented	m_kValues.m_kVariants.m_iAmenitiesFromStartingEra at XP2 0x74, live object and compiled access check
+0x271a130	GameCore::Cache::City::Growth::GetAmenitiesFromImprovements	GameCore/Cache/accessors.cpp 0x271a130	implemented	m_kValues.m_kVariants.m_iAmenitiesFromImprovements at XP2 0x78, live object and compiled access check
+0x271a140	GameCore::Cache::City::Growth::GetAmenitiesLostFromWarWeariness	GameCore/Cache/accessors.cpp 0x271a140	implemented	m_kValues.m_kVariants.m_iAmenitiesLostFromWarWeariness at XP2 0x7c, live object and compiled access check
+0x271a150	GameCore::Cache::City::Growth::GetAmenitiesLostFromBankruptcy	GameCore/Cache/accessors.cpp 0x271a150	implemented	m_kValues.m_kVariants.m_iAmenitiesLostFromBankruptcy at XP2 0x80, live object and compiled access check
+0x271a160	GameCore::Cache::City::Growth::GetAmenitiesFromGovernors	GameCore/Cache/accessors.cpp 0x271a160	implemented	m_kValues.m_kVariants.m_iAmenitiesFromGovernors at XP2 0x84, live object and compiled access check
+0x271a170	GameCore::Cache::City::Growth::GetAmenitiesFromDistricts	GameCore/Cache/accessors.cpp 0x271a170	implemented	m_kValues.m_kVariants.m_iAmenitiesFromDistricts at XP2 0x88, live object and compiled access check
+0x271a180	GameCore::Cache::City::Growth::GetAmenitiesFromNaturalWonders	GameCore/Cache/accessors.cpp 0x271a180	implemented	m_kValues.m_kVariants.m_iAmenitiesFromNaturalWonders at XP2 0x8c, live object and compiled access check
+0x271a190	GameCore::Cache::City::Growth::GetAmenitiesFromTraits	GameCore/Cache/accessors.cpp 0x271a190	implemented	m_kValues.m_kVariants.m_iAmenitiesFromTraits at XP2 0x90, live object and compiled access check
+0x271a1a0	GameCore::Cache::City::Growth::GetHappiness	GameCore/Cache/accessors.cpp 0x271a1a0	implemented	m_kValues.m_kVariants.m_eHappiness at XP2 0x94, live object and compiled access check
+0x271a1f0	GameCore::Cache::City::Growth::GetGrowthThreshold	GameCore/Cache/accessors.cpp 0x271a1f0	implemented	m_kValues.m_kVariants.m_iGrowthThreshold at XP2 0xa0, live object and compiled access check
+0x270e560	GameCore::Cache::City::Instance::GetOwner	tools/cache_accessors.py 0x270e560	implemented	m_kValues.m_kVariants.m_eOwner at XP2 0x18, compiled access check
+0x2773aa0	GameCore::Cache::City::Instance::GetOriginalOwner	tools/cache_accessors.py 0x2773aa0	implemented	m_kValues.m_kConstants.m_eOriginalOwner at XP2 0xc, compiled access check
+0x2773ab0	GameCore::Cache::City::Instance::GetOwnerBeforeOccupation	tools/cache_accessors.py 0x2773ab0	implemented	m_kValues.m_kVariants.m_eOwnerBeforeOccupation at XP2 0x1c, compiled access check
+0x2773a30	GameCore::Cache::City::Instance::GetID	tools/cache_accessors.py 0x2773a30	implemented	m_kValues.m_kConstants.m_id at XP2 0x0, compiled access check
+0x2773b20	GameCore::Cache::City::Instance::IsCapital	tools/cache_accessors.py 0x2773b20	implemented	m_kValues.m_kVariants.m_bCapital at XP2 0x30, compiled access check
+0x2773b30	GameCore::Cache::City::Instance::IsOriginalCapital	tools/cache_accessors.py 0x2773b30	implemented	m_kValues.m_kConstants.m_bOriginalCapital at XP2 0x10, compiled access check
+0x2773b40	GameCore::Cache::City::Instance::IsOccupied	tools/cache_accessors.py 0x2773b40	implemented	m_kValues.m_kVariants.m_bOccupied at XP2 0x33, compiled access check
+0x2773ac0	GameCore::Cache::City::Instance::GetPopulation	tools/cache_accessors.py 0x2773ac0	implemented	m_kValues.m_kVariants.m_iPopulation at XP2 0x20, compiled access check
+0x2772170	GameCore::Cache::City::Instance::EditBuildings	tools/cache_accessors.py 0x2772170	implemented	m_kBuildings at XP2 0x98, compiled access check
+0x27526f0	GameCore::Cache::City::Instance::GetBuildings	tools/cache_accessors.py 0x27526f0	implemented	m_kBuildings at XP2 0x98, compiled access check
+0x27723f0	GameCore::Cache::City::Instance::EditBuildQueue	tools/cache_accessors.py 0x27723f0	implemented	m_kBuildQueue at XP2 0xd8, compiled access check
+0x28178a0	GameCore::Cache::City::Instance::GetBuildQueue	tools/cache_accessors.py 0x28178a0	implemented	m_kBuildQueue at XP2 0xd8, compiled access check
+0x2772670	GameCore::Cache::City::Instance::EditCitizens	tools/cache_accessors.py 0x2772670	implemented	m_kCitizens at XP2 0x448, compiled access check
+0x2c7a4f0	GameCore::Cache::City::Instance::GetCitizens	tools/cache_accessors.py 0x2c7a4f0	implemented	m_kCitizens at XP2 0x448, compiled access check
+0x27265b0	GameCore::Cache::City::Instance::EditDistricts	tools/cache_accessors.py 0x27265b0	implemented	m_kDistricts at XP2 0x4b0, compiled access check
+0x277ebd0	GameCore::Cache::City::Instance::GetDistricts	tools/cache_accessors.py 0x277ebd0	implemented	m_kDistricts at XP2 0x4b0, compiled access check
+0x2772de0	GameCore::Cache::City::Instance::EditGrowth	tools/cache_accessors.py 0x2772de0	implemented	m_kGrowth at XP2 0x4d8, compiled access check
+0x2c7a500	GameCore::Cache::City::Instance::GetGrowth	tools/cache_accessors.py 0x2c7a500	implemented	m_kGrowth at XP2 0x4d8, compiled access check
+0x2773060	GameCore::Cache::City::Instance::EditCulture	tools/cache_accessors.py 0x2773060	implemented	m_kCulture at XP2 0x580, compiled access check
+0x2c7a510	GameCore::Cache::City::Instance::GetCulture	tools/cache_accessors.py 0x2c7a510	implemented	m_kCulture at XP2 0x580, compiled access check
+0x2772b60	GameCore::Cache::City::Instance::EditGold	tools/cache_accessors.py 0x2772b60	implemented	m_kGold at XP2 0x5a0, compiled access check
+0x2c7a520	GameCore::Cache::City::Instance::GetGold	tools/cache_accessors.py 0x2c7a520	implemented	m_kGold at XP2 0x5a0, compiled access check
+0x27732e0	GameCore::Cache::City::Instance::EditReligion	tools/cache_accessors.py 0x27732e0	implemented	m_kReligion at XP2 0x5b0, compiled access check
+0x2c7a530	GameCore::Cache::City::Instance::GetReligion	tools/cache_accessors.py 0x2c7a530	implemented	m_kReligion at XP2 0x5b0, compiled access check
+0x2773560	GameCore::Cache::City::Instance::EditTrade	tools/cache_accessors.py 0x2773560	implemented	m_kTrade at XP2 0x610, compiled access check
+0x280ddc0	GameCore::Cache::City::Instance::EditCulturalIdentity	tools/cache_accessors.py 0x280ddc0	implemented	m_kCulturalIdentity at XP2 0x6d8, compiled access check
+0x280fac0	GameCore::Cache::City::Instance::EditPower	tools/cache_accessors.py 0x280fac0	implemented	m_kPower at XP2 0x7c0, compiled access check
+0x2c7a540	GameCore::Cache::City::Instance::GetPower	tools/cache_accessors.py 0x2c7a540	implemented	m_kPower at XP2 0x7c0, compiled access check
+0x2773800	GameCore::Cache::City::Instance::GetProperties	tools/cache_accessors.py 0x2773800	implemented	m_kProperties at XP2 0x910, compiled access check
+0x277e9d0	GameCore::Cache::City::Power::GetCity	tools/cache_accessors.py 0x277e9d0	implemented	m_pkParent at XP2 0x0, compiled access check
+0x277ed50	GameCore::Cache::City::Power::IsFullyPowered	tools/cache_accessors.py 0x277ed50	implemented	m_kValues.m_kVariants.m_bFullyPowered at XP2 0x14, compiled access check
+0x277e970	GameCore::Cache::City::Power::IsFullyPoweredByActiveProject	tools/cache_accessors.py 0x277e970	implemented	m_kValues.m_kVariants.m_bFullyPoweredByActiveProject at XP2 0x15, compiled access check
+0x271f900	GameCore::Cache::City::Religion::GetCity	tools/cache_accessors.py 0x271f900	implemented	m_pkParent at XP2 0x0, compiled access check
+0x271f910	GameCore::Cache::City::Religion::GetMajorityReligion	tools/cache_accessors.py 0x271f910	implemented	m_kValues.m_kVariants.m_eMajorityReligion at XP2 0x8, compiled access check
+0x271f920	GameCore::Cache::City::Religion::GetActivePantheon	tools/cache_accessors.py 0x271f920	implemented	m_kValues.m_kVariants.m_eActivePantheon at XP2 0xc, compiled access check
+0x271fa50	GameCore::Cache::City::Religion::GetNextReligion	tools/cache_accessors.py 0x271fa50	implemented	m_kValues.m_kVariants.m_eNextReligion at XP2 0x14, compiled access check
+0x271fa60	GameCore::Cache::City::Religion::GetTurnsToNextReligion	tools/cache_accessors.py 0x271fa60	implemented	m_kValues.m_kVariants.m_iTurnsToNextReligion at XP2 0x18, compiled access check
+0x2720fb0	GameCore::Cache::City::Trade::GetCity	tools/cache_accessors.py 0x2720fb0	implemented	m_pkParent at XP2 0x0, compiled access check
+0x274ab80	GameCore::Cache::Game::Eras::GetCurrentEra	tools/cache_accessors.py 0x274ab80	implemented	m_kValues.m_kVariants.m_eCurrentEra at XP2 0x0, compiled access check
+0x274ab90	GameCore::Cache::Game::Eras::GetCurrentEraStartTurn	tools/cache_accessors.py 0x274ab90	implemented	m_kValues.m_kVariants.m_iCurrentEraStartTurn at XP2 0x8, compiled access check
+0x274aba0	GameCore::Cache::Game::Eras::GetCurrentEraMinimumEndTurn	tools/cache_accessors.py 0x274aba0	implemented	m_kValues.m_kVariants.m_iCurrentEraMinimumEndTurn at XP2 0xc, compiled access check
+0x274abb0	GameCore::Cache::Game::Eras::GetCurrentEraMaximumEndTurn	tools/cache_accessors.py 0x274abb0	implemented	m_kValues.m_kVariants.m_iCurrentEraMaximumEndTurn at XP2 0x10, compiled access check
+0x274abc0	GameCore::Cache::Game::Eras::GetCurrentEraNumPlayersMoreAdvanced	tools/cache_accessors.py 0x274abc0	implemented	m_kValues.m_kVariants.m_iCurrentEraNumPlayersMoreAdvanced at XP2 0x14, compiled access check
+0x274abd0	GameCore::Cache::Game::Eras::GetCurrentEraNumPlayersAsOrLessAdvanced	tools/cache_accessors.py 0x274abd0	implemented	m_kValues.m_kVariants.m_iCurrentEraNumPlayersAsOrLessAdvanced at XP2 0x18, compiled access check
+0x274abe0	GameCore::Cache::Game::Eras::GetNextEraCountdown	tools/cache_accessors.py 0x274abe0	implemented	m_kValues.m_kVariants.m_iNextEraCountdown at XP2 0x1c, compiled access check
+0x274bc80	GameCore::Cache::Game::Eras::GetFinalEra	tools/cache_accessors.py 0x274bc80	implemented	m_kValues.m_kVariants.m_eFinalEra at XP2 0x4, compiled access check
+0x2786ab0	GameCore::Cache::Game::Fallout::Manager::GetFalloutDamageOverride	tools/cache_accessors.py 0x2786ab0	implemented	m_kValues.m_damageOverride at XP2 0x28, compiled access check
+0x2763090	GameCore::Cache::Game::Instance::GetParent	tools/cache_accessors.py 0x2763090	implemented	m_pkParent at XP2 0x20, compiled access check
+0x27630a0	GameCore::Cache::Game::Instance::EditParent	tools/cache_accessors.py 0x27630a0	implemented	m_pkParent at XP2 0x20, compiled access check
+0x27247d0	GameCore::Cache::Game::Instance::GetCurrentGameTurn	tools/cache_accessors.py 0x27247d0	implemented	m_kValues.m_kVariants.m_iCurrentTurn at XP2 0x34, compiled access check
+0x278ad20	GameCore::Cache::Game::Instance::GetMaxGameTurns	tools/cache_accessors.py 0x278ad20	implemented	m_kValues.m_kConstants.m_iMaxTurns at XP2 0x2c, compiled access check
+0x278ad30	GameCore::Cache::Game::Instance::GetGameEndTurn	tools/cache_accessors.py 0x278ad30	implemented	m_kValues.m_kConstants.m_iGameEndTurn at XP2 0x30, compiled access check
+0x27226e0	GameCore::Cache::Game::Instance::GetPlayerManager	tools/cache_accessors.py 0x27226e0	implemented	m_kPlayerManager at XP2 0x38, compiled access check
+0x2788ac0	GameCore::Cache::Game::Instance::GetTradeManager	tools/cache_accessors.py 0x2788ac0	implemented	m_kTradeManager at XP2 0x1700, compiled access check
+0x2788d40	GameCore::Cache::Game::Instance::GetGreatPeople	tools/cache_accessors.py 0x2788d40	implemented	m_kGreatPeople at XP2 0x1708, compiled access check
+0x2788fc0	GameCore::Cache::Game::Instance::GetQuestsManager	tools/cache_accessors.py 0x2788fc0	implemented	m_kQuestsManager at XP2 0x1748, compiled access check
+0x278a140	GameCore::Cache::Game::Instance::GetReligion	tools/cache_accessors.py 0x278a140	implemented	m_kReligion at XP2 0x1750, compiled access check
+0x280e560	GameCore::Cache::Game::Instance::GetHistoryManager	tools/cache_accessors.py 0x280e560	implemented	m_kHistoryManager at XP2 0x1770, compiled access check
+0x280e7c0	GameCore::Cache::Game::Instance::GetEras	tools/cache_accessors.py 0x280e7c0	implemented	m_kEras at XP2 0x1790, compiled access check
+0x27226c0	GameCore::Cache::Game::Instance::GetMap	tools/cache_accessors.py 0x27226c0	implemented	m_pkMap at XP2 0xa8b0, compiled access check
+0x27894c0	GameCore::Cache::Game::Instance::GetFalloutManager	tools/cache_accessors.py 0x27894c0	implemented	m_kFalloutManager at XP2 0xa980, compiled access check
+0x2789ec0	GameCore::Cache::Game::Instance::GetNationalParks	tools/cache_accessors.py 0x2789ec0	implemented	m_kNationalParks at XP2 0xa9d0, compiled access check
+0x278a5a0	GameCore::Cache::Game::Instance::GetVictoryManager	tools/cache_accessors.py 0x278a5a0	implemented	m_pkVictoryManager at XP2 0xa9f0, compiled access check
+0x278a3c0	GameCore::Cache::Game::Instance::GetGameDiplomacy	tools/cache_accessors.py 0x278a3c0	implemented	m_kGameDiplomacy at XP2 0xa9f8, compiled access check
+0x280e2e0	GameCore::Cache::Game::Instance::GetEmergencyManager	tools/cache_accessors.py 0x280e2e0	implemented	m_kEmergencyManager at XP2 0xaa20, compiled access check
+0x278a930	GameCore::Cache::Game::Instance::GetTechs	tools/cache_accessors.py 0x278a930	implemented	m_kTechs at XP2 0xaa50, compiled access check
+0x278ab90	GameCore::Cache::Game::Instance::GetCulture	tools/cache_accessors.py 0x278ab90	implemented	m_kCulture at XP2 0xaa70, compiled access check
+0x2789740	GameCore::Cache::Game::Instance::GetHeroesManager	tools/cache_accessors.py 0x2789740	implemented	m_kHeroesManager at XP2 0xaa90, compiled access check
+0x27899c0	GameCore::Cache::Game::Instance::GetEconomicManager	tools/cache_accessors.py 0x27899c0	implemented	m_kEconomicManager at XP2 0xaad8, compiled access check
+0x2789c40	GameCore::Cache::Game::Instance::GetBarbarianManager	tools/cache_accessors.py 0x2789c40	implemented	m_kBarbarianManager at XP2 0xab80, compiled access check
+0x2722780	GameCore::Cache::Game::Instance::EditPlayerManager	tools/cache_accessors.py 0x2722780	implemented	m_kPlayerManager at XP2 0x38, compiled access check
+0x2759580	GameCore::Cache::Game::Instance::EditGreatPeople	tools/cache_accessors.py 0x2759580	implemented	m_kGreatPeople at XP2 0x1708, compiled access check
+0x27689a0	GameCore::Cache::Game::Instance::EditReligion	tools/cache_accessors.py 0x27689a0	implemented	m_kReligion at XP2 0x1750, compiled access check
+0x27600b0	GameCore::Cache::Game::Instance::EditHistoryManager	tools/cache_accessors.py 0x27600b0	implemented	m_kHistoryManager at XP2 0x1770, compiled access check
+0x274d820	GameCore::Cache::Game::Instance::EditEras	tools/cache_accessors.py 0x274d820	implemented	m_kEras at XP2 0x1790, compiled access check
+0x2722740	GameCore::Cache::Game::Instance::EditMap	tools/cache_accessors.py 0x2722740	implemented	m_pkMap at XP2 0xa8b0, compiled access check
+0x27c5130	GameCore::Cache::Game::Instance::EditObjectPairingManager	tools/cache_accessors.py 0x27c5130	implemented	m_kObjectPairing at XP2 0xa8b8, compiled access check
+0x2753610	GameCore::Cache::Game::Instance::EditFalloutManager	tools/cache_accessors.py 0x2753610	implemented	m_kFalloutManager at XP2 0xa980, compiled access check
+0x27657b0	GameCore::Cache::Game::Instance::EditNationalParks	tools/cache_accessors.py 0x27657b0	implemented	m_kNationalParks at XP2 0xa9d0, compiled access check
+0x276b730	GameCore::Cache::Game::Instance::EditVictoryManager	tools/cache_accessors.py 0x276b730	implemented	m_pkVictoryManager at XP2 0xa9f0, compiled access check
+0x27292a0	GameCore::Cache::Game::Instance::EditEmergencyManager	tools/cache_accessors.py 0x27292a0	implemented	m_kEmergencyManager at XP2 0xaa20, compiled access check
+0x275c820	GameCore::Cache::Game::Instance::EditHeroesManager	tools/cache_accessors.py 0x275c820	implemented	m_kHeroesManager at XP2 0xaa90, compiled access check
+0x2748d30	GameCore::Cache::Game::Instance::EditEconomicManager	tools/cache_accessors.py 0x2748d30	implemented	m_kEconomicManager at XP2 0xaad8, compiled access check
+0x278a5b0	GameCore::Cache::Game::Instance::GetProperties	tools/cache_accessors.py 0x278a5b0	implemented	m_kProperties at XP2 0xab88, compiled access check
+0x27c4310	GameCore::Cache::Map::Instance::GetLandPlotCount	tools/cache_accessors.py 0x27c4310	implemented	m_kCounts.m_iLandPlots at XP2 0x60, compiled access check
+0x27c4320	GameCore::Cache::Map::Instance::GetOwnedPlotCount	tools/cache_accessors.py 0x27c4320	implemented	m_kCounts.m_iOwnedPlots at XP2 0x64, compiled access check
+0x27c4330	GameCore::Cache::Map::Instance::GetNaturalWonderCount	tools/cache_accessors.py 0x27c4330	implemented	m_kCounts.m_iNaturalWonderCount at XP2 0x68, compiled access check
+0x27c42d0	GameCore::Cache::Map::Instance::GetUnits	tools/cache_accessors.py 0x27c42d0	implemented	m_kUnits at XP2 0xb0, compiled access check
+0x27c42e0	GameCore::Cache::Map::Instance::EditUnits	tools/cache_accessors.py 0x27c42e0	implemented	m_kUnits at XP2 0xb0, compiled access check
+0x27c42f0	GameCore::Cache::Map::Instance::GetCities	tools/cache_accessors.py 0x27c42f0	implemented	m_kCities at XP2 0x158, compiled access check
+0x27c4300	GameCore::Cache::Map::Instance::EditCities	tools/cache_accessors.py 0x27c4300	implemented	m_kCities at XP2 0x158, compiled access check
+0x2722700	GameCore::Cache::Map::Instance::GetPlayerVisibility	tools/cache_accessors.py 0x2722700	implemented	m_kPlayerVisibility at XP2 0x178, compiled access check
+0x2722770	GameCore::Cache::Map::Instance::EditPlayerVisibility	tools/cache_accessors.py 0x2722770	implemented	m_kPlayerVisibility at XP2 0x178, compiled access check
+0x2799360	GameCore::Cache::Map::Instance::GetCityPlots	tools/cache_accessors.py 0x2799360	implemented	m_kCityPlots at XP2 0x1c8, compiled access check
+0x27a4940	GameCore::Cache::Player::Governors::CanAppoint	tools/cache_accessors.py 0x27a4940	implemented	m_kValues.m_bCanAppoint at XP2 0x34, compiled access check
+0x27a4950	GameCore::Cache::Player::Governors::CanPromote	tools/cache_accessors.py 0x27a4950	implemented	m_kValues.m_bCanPromote at XP2 0x35, compiled access check
+0x27a48e0	GameCore::Cache::Player::Governors::GetGovernorPoints	tools/cache_accessors.py 0x27a48e0	implemented	m_kValues.m_iGovernorPoints at XP2 0x28, compiled access check
+0x27a4960	GameCore::Cache::Player::Governors::GetGovernorPointsSpent	tools/cache_accessors.py 0x27a4960	implemented	m_kValues.m_iGovernorPointsSpent at XP2 0x2c, compiled access check
+0x27a49c0	GameCore::Cache::Player::Governors::GetBaseTurnsUntilEstablished	tools/cache_accessors.py 0x27a49c0	implemented	m_kValues.m_iBaseTurnsToEstablish at XP2 0x30, compiled access check
+0x27de770	GameCore::Cache::Player::Influence::CanGiveInfluence	tools/cache_accessors.py 0x27de770	implemented	m_Variants.m_bCanGiveInfluence at XP2 0x8, compiled access check
+0x27de7e0	GameCore::Cache::Player::Influence::GetPointsThreshold	tools/cache_accessors.py 0x27de7e0	implemented	m_Variants.m_iPointsThreshold at XP2 0x14, compiled access check
+0x27de7f0	GameCore::Cache::Player::Influence::GetTokensPerThreshold	tools/cache_accessors.py 0x27de7f0	implemented	m_Variants.m_iTokensPerThreshold at XP2 0x18, compiled access check
+0x27de800	GameCore::Cache::Player::Influence::GetTokensToGive	tools/cache_accessors.py 0x27de800	implemented	m_Variants.m_iTokensToGive at XP2 0x1c, compiled access check
+0x27de8d0	GameCore::Cache::Player::Influence::CanReceiveInfluence	tools/cache_accessors.py 0x27de8d0	implemented	m_Variants.m_bCanReceiveInfluence at XP2 0x9, compiled access check
+0x27de8e0	GameCore::Cache::Player::Influence::GetSuzerain	tools/cache_accessors.py 0x27de8e0	implemented	m_Variants.m_eSuzerainPlayer at XP2 0x20, compiled access check
+0x27de8f0	GameCore::Cache::Player::Influence::IsSuzerainUniqueBonusDisabled	tools/cache_accessors.py 0x27de8f0	implemented	m_Variants.m_bIsSuzerainUniqueBonusDisabled at XP2 0x24, compiled access check
+0x27de920	GameCore::Cache::Player::Influence::GetMostTokensReceived	tools/cache_accessors.py 0x27de920	implemented	m_Variants.m_iMostTokensReceived at XP2 0x28, compiled access check
+0x27de930	GameCore::Cache::Player::Influence::GetLevyTurnCounter	tools/cache_accessors.py 0x27de930	implemented	m_Variants.m_iLevyTurnCounter at XP2 0x2c, compiled access check
+0x27de940	GameCore::Cache::Player::Influence::GetLevyTurnLimit	tools/cache_accessors.py 0x27de940	implemented	m_Variants.m_iLevyTurnLimit at XP2 0x30, compiled access check
+0x27e5920	GameCore::Cache::Player::Religion::GetReligionTypeCreated	tools/cache_accessors.py 0x27e5920	implemented	m_Variants.m_eReligion at XP2 0x70, compiled access check
+0x27e5930	GameCore::Cache::Player::Religion::GetPantheon	tools/cache_accessors.py 0x27e5930	implemented	m_Variants.m_ePantheonBelief at XP2 0x74, compiled access check
+0x27e5950	GameCore::Cache::Player::Religion::HasReligiousFoundingUnit	tools/cache_accessors.py 0x27e5950	implemented	m_Variants.m_bHasReligiousFoundingUnit at XP2 0x78, compiled access check
+0x27e5980	GameCore::Cache::Player::Religion::GetNumBeliefsEarned	tools/cache_accessors.py 0x27e5980	implemented	m_Variants.m_iGetNumBeliefsEarned at XP2 0x80, compiled access check
+0x27e5940	GameCore::Cache::Player::Religion::CanCreatePantheon	tools/cache_accessors.py 0x27e5940	implemented	m_Variants.m_bCanCreatePantheon at XP2 0x90, compiled access check
+0x27e5960	GameCore::Cache::Player::Religion::HasLaunchedInquisition	tools/cache_accessors.py 0x27e5960	implemented	m_Variants.m_bHasLaunchedInquisition at XP2 0x79, compiled access check
+0x27e5970	GameCore::Cache::Player::Religion::GetReligionInMajorityOfCities	tools/cache_accessors.py 0x27e5970	implemented	m_Variants.m_eReligionMajorityOfCities at XP2 0x7c, compiled access check
+0x27ea630	GameCore::Cache::Player::Stats::GetNumTechsResearched	tools/cache_accessors.py 0x27ea630	implemented	m_Variants.m_iNumTechsResearched at XP2 0x20, compiled access check
+0x27ea640	GameCore::Cache::Player::Stats::GetNumCivicsCompleted	tools/cache_accessors.py 0x27ea640	implemented	m_Variants.m_iNumCivicsCompleted at XP2 0x24, compiled access check
+0x27ea650	GameCore::Cache::Player::Stats::GetMilitaryStrength	tools/cache_accessors.py 0x27ea650	implemented	m_Variants.m_iMilitaryStrength at XP2 0x28, compiled access check
+0x27ea660	GameCore::Cache::Player::Stats::GetMilitaryStrengthWithoutTreasury	tools/cache_accessors.py 0x27ea660	implemented	m_Variants.m_iMilitaryStrengthWithoutTreasury at XP2 0x2c, compiled access check
+0x27ea6d0	GameCore::Cache::Player::Stats::GetNumCitiesFollowingReligion	tools/cache_accessors.py 0x27ea6d0	implemented	m_Variants.m_iNumCitiesFollowingReligion at XP2 0x30, compiled access check
+0x27a8d50	GameCore::Cache::Player::Techs::GetResearchingTech	tools/cache_accessors.py 0x27a8d50	implemented	m_kValues.m_kVariants.m_eCurrentResearch at XP2 0xf8, compiled access check
+0x27a8b30	GameCore::Cache::Player::Techs::GetTurnsLeft	tools/cache_accessors.py 0x27a8b30	implemented	m_kValues.m_kVariants.m_iTurnsLeft at XP2 0xfc, compiled access check
+0x27eef30	GameCore::Cache::Player::Trade::GetNumOutgoingRoutes	tools/cache_accessors.py 0x27eef30	implemented	m_Variants.m_iNumOutgoingRoutes at XP2 0x8, compiled access check
+0x27eef40	GameCore::Cache::Player::Trade::GetOutgoingRouteCapacity	tools/cache_accessors.py 0x27eef40	implemented	m_Variants.m_iOutgoingRouteCapacity at XP2 0xc, compiled access check
+0x27eef50	GameCore::Cache::Player::Trade::CalcFavorPerTurnFromTradePartners	tools/cache_accessors.py 0x27eef50	implemented	m_Variants.m_iFavorPerTurnFromTradingPartners at XP2 0x10, compiled access check
+0x27eef60	GameCore::Cache::Player::Trade::GetLandRangeRefuel	tools/cache_accessors.py 0x27eef60	implemented	m_Variants.m_iLandRangeRefuel at XP2 0x14, compiled access check
+0x27eef70	GameCore::Cache::Player::Trade::GetWaterRangeRefuel	tools/cache_accessors.py 0x27eef70	implemented	m_Variants.m_iWaterRangeRefuel at XP2 0x18, compiled access check
+0x27f0f80	GameCore::Cache::Player::Treasury::GetBuildingMaintenance	tools/cache_accessors.py 0x27f0f80	implemented	m_Variants.m_iBuildingMaintenance at XP2 0xcc, compiled access check
+0x27f0f90	GameCore::Cache::Player::Treasury::GetDistrictMaintenance	tools/cache_accessors.py 0x27f0f90	implemented	m_Variants.m_iDistrictMaintenance at XP2 0xd0, compiled access check
+0x27f0fa0	GameCore::Cache::Player::Treasury::GetUnitMaintenance	tools/cache_accessors.py 0x27f0fa0	implemented	m_Variants.m_iUnitMaintenance at XP2 0xd4, compiled access check
+0x27f0fb0	GameCore::Cache::Player::Treasury::GetMaintDiscountPerUnit	tools/cache_accessors.py 0x27f0fb0	implemented	m_Variants.m_iUnitMaintenanceDiscountPerUnit at XP2 0xd8, compiled access check
+0x27f0fc0	GameCore::Cache::Player::Treasury::GetWMDMaintenance	tools/cache_accessors.py 0x27f0fc0	implemented	m_Variants.m_iWMDMaintenance at XP2 0xdc, compiled access check
+0x27a9f10	GameCore::Cache::Player::Units::GetParent	tools/cache_accessors.py 0x27a9f10	implemented	m_pkParent at XP2 0x0, compiled access check
+0x27fcd40	GameCore::Cache::Unit::Archaeology::GetUnit	tools/cache_accessors.py 0x27fcd40	implemented	m_pkParent at XP2 0x0, compiled access check
+0x28015b0	GameCore::Cache::Unit::Experience::GetExperiencePoints	tools/cache_accessors.py 0x28015b0	implemented	m_kValues.m_kVariants.m_iExperience at XP2 0x20, compiled access check
+0x28015c0	GameCore::Cache::Unit::Experience::GetExperienceForNextLevel	tools/cache_accessors.py 0x28015c0	implemented	m_kValues.m_kVariants.m_iExperienceForNextLevel at XP2 0x24, compiled access check
+0x28015d0	GameCore::Cache::Unit::Experience::GetLevel	tools/cache_accessors.py 0x28015d0	implemented	m_kValues.m_kVariants.m_iLevel at XP2 0x28, compiled access check
+0x2801650	GameCore::Cache::Unit::Experience::GetUnit	tools/cache_accessors.py 0x2801650	implemented	m_pkParent at XP2 0x0, compiled access check
+0x28031f0	GameCore::Cache::Unit::GreatPerson::GetIndividual	tools/cache_accessors.py 0x28031f0	implemented	m_Variants.m_eIndividual at XP2 0x8, compiled access check
+0x2803200	GameCore::Cache::Unit::GreatPerson::GetClass	tools/cache_accessors.py 0x2803200	implemented	m_Variants.m_eClass at XP2 0xc, compiled access check
+0x2803210	GameCore::Cache::Unit::GreatPerson::GetActionCharges	tools/cache_accessors.py 0x2803210	implemented	m_Variants.m_iActionCharges at XP2 0x10, compiled access check
+0x2803220	GameCore::Cache::Unit::GreatPerson::HasPassiveEffect	tools/cache_accessors.py 0x2803220	implemented	m_Variants.m_bHasPassiveEffect at XP2 0x14, compiled access check
+0x28032c0	GameCore::Cache::Unit::GreatPerson::GetUnit	tools/cache_accessors.py 0x28032c0	implemented	m_pkParent at XP2 0x0, compiled access check
+0x27ae420	GameCore::Cache::Unit::Instance::GetArchaeology	tools/cache_accessors.py 0x27ae420	implemented	m_kArchaeology at XP2 0x0, compiled access check
+0x27ae6a0	GameCore::Cache::Unit::Instance::GetExperience	tools/cache_accessors.py 0x27ae6a0	implemented	m_kExperience at XP2 0x20, compiled access check
+0x27aeba0	GameCore::Cache::Unit::Instance::GetGreatPerson	tools/cache_accessors.py 0x27aeba0	implemented	m_kGreatPerson at XP2 0x58, compiled access check
+0x2814960	GameCore::Cache::Unit::Instance::GetRockBand	tools/cache_accessors.py 0x2814960	implemented	m_kRockBand at XP2 0x80, compiled access check
+0x27aee20	GameCore::Cache::Unit::Instance::GetTrade	tools/cache_accessors.py 0x27aee20	implemented	m_kTrade at XP2 0x98, compiled access check
+0x27ae920	GameCore::Cache::Unit::Instance::GetAbility	tools/cache_accessors.py 0x27ae920	implemented	m_kAbility at XP2 0xb0, compiled access check
+0x278a6a0	GameCore::Cache::Unit::Instance::GetOwner	tools/cache_accessors.py 0x278a6a0	implemented	m_kVariants.m_eOwner at XP2 0xec, compiled access check
+0x27af0c0	GameCore::Cache::Unit::Instance::GetOriginalOwner	tools/cache_accessors.py 0x27af0c0	implemented	m_kConstants.m_eOriginalOwner at XP2 0xd8, compiled access check
+0x27af0a0	GameCore::Cache::Unit::Instance::GetUnitType	tools/cache_accessors.py 0x27af0a0	implemented	m_kConstants.m_eTypeIndex at XP2 0xd4, compiled access check
+0x2c93d70	GameCore::Cache::Unit::Instance::GetType	tools/cache_accessors.py 0x2c93d70	implemented	m_kConstants.m_eTypeIndex at XP2 0xd4, compiled access check
+0x278a580	GameCore::Cache::Unit::Instance::GetID	tools/cache_accessors.py 0x278a580	implemented	m_kConstants.m_id at XP2 0xd0, compiled access check
+0x27af530	GameCore::Cache::Unit::Instance::GetMilitaryFormation	tools/cache_accessors.py 0x27af530	implemented	m_kVariants.m_eMilitaryFormation at XP2 0x100, compiled access check
+0x27287a0	GameCore::Cache::Unit::Instance::GetDomain	tools/cache_accessors.py 0x27287a0	implemented	m_kVariants.m_eDomain at XP2 0x104, compiled access check
+0x27af5a0	GameCore::Cache::Unit::Instance::GetFormationClass	tools/cache_accessors.py 0x27af5a0	implemented	m_kVariants.m_eFormationClass at XP2 0x108, compiled access check
+0x2728790	GameCore::Cache::Unit::Instance::IsDelayedDeath	tools/cache_accessors.py 0x2728790	implemented	m_kVariants.m_bDelayedDeath at XP2 0x194 bit 2, compiled access check
+0x27af1b0	GameCore::Cache::Unit::Instance::IsCannotAttack	tools/cache_accessors.py 0x27af1b0	implemented	m_kVariants.m_bCannotAttack at XP2 0x194 bit 0, compiled access check
+0x27af1c0	GameCore::Cache::Unit::Instance::IsEmbarked	tools/cache_accessors.py 0x27af1c0	implemented	m_kVariants.m_bEmbarked at XP2 0x194 bit 1, compiled access check
+0x27af180	GameCore::Cache::Unit::Instance::IsReadyToAutomate	tools/cache_accessors.py 0x27af180	implemented	m_kVariants.m_bIsReadyToAutomate at XP2 0x194 bit 4, compiled access check
+0x27af190	GameCore::Cache::Unit::Instance::IsReadyToSelect	tools/cache_accessors.py 0x27af190	implemented	m_kVariants.m_bIsReadyToSelect at XP2 0x194 bit 5, compiled access check
+0x27af1a0	GameCore::Cache::Unit::Instance::IsReadyToMove	tools/cache_accessors.py 0x27af1a0	implemented	m_kVariants.m_bIsReadyToMove at XP2 0x194 bit 6, compiled access check
+0x27af1e0	GameCore::Cache::Unit::Instance::HasMovedIntoZOC	tools/cache_accessors.py 0x27af1e0	implemented	m_kVariants.m_bHasMovedIntoZOC at XP2 0x195 bit 0, compiled access check
+0x27af1d0	GameCore::Cache::Unit::Instance::HasPendingOperations	tools/cache_accessors.py 0x27af1d0	implemented	m_kVariants.m_bHasPendingOperations at XP2 0x194 bit 7, compiled access check
+0x27af210	GameCore::Cache::Unit::Instance::GetCombat	tools/cache_accessors.py 0x27af210	implemented	m_kVariants.m_iCombat at XP2 0x114, compiled access check
+0x27af220	GameCore::Cache::Unit::Instance::GetRangedCombat	tools/cache_accessors.py 0x27af220	implemented	m_kVariants.m_iRangedCombat at XP2 0x118, compiled access check
+0x27af230	GameCore::Cache::Unit::Instance::GetBombardCombat	tools/cache_accessors.py 0x27af230	implemented	m_kVariants.m_iBombardCombat at XP2 0x11c, compiled access check
+0x27af240	GameCore::Cache::Unit::Instance::GetAntiAirCombat	tools/cache_accessors.py 0x27af240	implemented	m_kVariants.m_iAntiAirCombat at XP2 0x120, compiled access check
+0x27af250	GameCore::Cache::Unit::Instance::GetRange	tools/cache_accessors.py 0x27af250	implemented	m_kVariants.m_iRange at XP2 0x124, compiled access check
+0x27af160	GameCore::Cache::Unit::Instance::GetDamage	tools/cache_accessors.py 0x27af160	implemented	m_kVariants.m_iDamage at XP2 0x10c, compiled access check
+0x27af170	GameCore::Cache::Unit::Instance::GetMaxDamage	tools/cache_accessors.py 0x27af170	implemented	m_kVariants.m_iMaxDamage at XP2 0x110, compiled access check
+0x27af260	GameCore::Cache::Unit::Instance::GetMaxMoves	tools/cache_accessors.py 0x27af260	implemented	m_kVariants.m_iMaxMoves at XP2 0x12c, compiled access check
+0x27af330	GameCore::Cache::Unit::Instance::GetAttacksRemaining	tools/cache_accessors.py 0x27af330	implemented	m_kVariants.m_iAttacksRemaining at XP2 0x140, compiled access check
+0x27af340	GameCore::Cache::Unit::Instance::GetFormationMaxMoves	tools/cache_accessors.py 0x27af340	implemented	m_kVariants.m_iFormationMaxMoves at XP2 0x13c, compiled access check
+0x27af350	GameCore::Cache::Unit::Instance::GetBuildCharges	tools/cache_accessors.py 0x27af350	implemented	m_kVariants.m_iBuildCharges at XP2 0x144, compiled access check
+0x27af360	GameCore::Cache::Unit::Instance::GetDisasterCharges	tools/cache_accessors.py 0x27af360	implemented	m_kVariants.m_iDisasterCharges at XP2 0x148, compiled access check
+0x27af370	GameCore::Cache::Unit::Instance::GetParkCharges	tools/cache_accessors.py 0x27af370	implemented	m_kVariants.m_iParkCharges at XP2 0x14c, compiled access check
+0x27af380	GameCore::Cache::Unit::Instance::GetSpreadCharges	tools/cache_accessors.py 0x27af380	implemented	m_kVariants.m_iSpreadCharges at XP2 0x154, compiled access check
+0x27af3a0	GameCore::Cache::Unit::Instance::GetActionCharges	tools/cache_accessors.py 0x27af3a0	implemented	m_kVariants.m_iActionCharges at XP2 0x15c, compiled access check
+0x27af390	GameCore::Cache::Unit::Instance::GetReligiousHealCharges	tools/cache_accessors.py 0x27af390	implemented	m_kVariants.m_iReligiousHealCharges at XP2 0x158, compiled access check
+0x27af3b0	GameCore::Cache::Unit::Instance::GetReligiousStrength	tools/cache_accessors.py 0x27af3b0	implemented	m_kVariants.m_iReligiousStrength at XP2 0x160, compiled access check
+0x27af410	GameCore::Cache::Unit::Instance::GetReligionType	tools/cache_accessors.py 0x27af410	implemented	m_kVariants.m_eReligionType at XP2 0x164, compiled access check
+0x27af420	GameCore::Cache::Unit::Instance::GetFortifyTurns	tools/cache_accessors.py 0x27af420	implemented	m_kVariants.m_iFortifyTurns at XP2 0x128, compiled access check
+0x27af5c0	GameCore::Cache::Unit::Instance::GetUpgradeCost	tools/cache_accessors.py 0x27af5c0	implemented	m_kVariants.m_iUpgradeCost at XP2 0x16c, compiled access check
+0x2814980	GameCore::Cache::Unit::Instance::GetUpgradeResourceCost	tools/cache_accessors.py 0x2814980	implemented	m_kVariants.m_iUpgradeResourceCost at XP2 0x170, compiled access check
+0x2814970	GameCore::Cache::Unit::Instance::GetUpgradeResource	tools/cache_accessors.py 0x2814970	implemented	m_kVariants.m_eUpgradeResourceType at XP2 0x174, compiled access check
+0x27af5d0	GameCore::Cache::Unit::Instance::GetGreatWorkIndex	tools/cache_accessors.py 0x27af5d0	implemented	m_kVariants.m_iGreatWorkIndex at XP2 0x178, compiled access check
+0x27af640	GameCore::Cache::Unit::Instance::GetSpyOperation	tools/cache_accessors.py 0x27af640	implemented	m_kVariants.m_eSpyOperation at XP2 0x180, compiled access check
+0x27af660	GameCore::Cache::Unit::Instance::GetSpyOperationEndTurn	tools/cache_accessors.py 0x27af660	implemented	m_kVariants.m_iSpyOperationEndTurn at XP2 0x184, compiled access check
+0x27af1f0	GameCore::Cache::Unit::Instance::HasHiddenVisibility	tools/cache_accessors.py 0x27af1f0	implemented	m_kVariants.m_bHasHiddenVisibility at XP2 0x195 bit 1, compiled access check
+0x27af200	GameCore::Cache::Unit::Instance::IgnoresZOC	tools/cache_accessors.py 0x27af200	implemented	m_kVariants.m_bIgnoresZOC at XP2 0x195 bit 2, compiled access check
+0x27af670	GameCore::Cache::Unit::Instance::GetAirSlots	tools/cache_accessors.py 0x27af670	implemented	m_kVariants.m_iAirSlots at XP2 0x188, compiled access check
+0x27af680	GameCore::Cache::Unit::Instance::GetBarbarianTargetPlayer	tools/cache_accessors.py 0x27af680	implemented	m_kVariants.m_eBarbarianTargetPlayer at XP2 0x18c, compiled access check
+0x28058d0	GameCore::Cache::Unit::Instance::GetHeroClassType	tools/cache_accessors.py 0x28058d0	implemented	m_kVariants.m_eHeroClass at XP2 0x190, compiled access check
+0x27aee30	GameCore::Cache::Unit::Instance::GetProperties	tools/cache_accessors.py 0x27aee30	implemented	m_kProperties at XP2 0x198, compiled access check
+0x2807fe0	GameCore::Cache::Unit::RockBand::GetRockBandLevel	GameCore/Cache/accessors.cpp 0x2807fe0	implemented	m_Variants.m_iRockBandLevel at XP2 0x8, live object and compiled access check
+0x2807ff0	GameCore::Cache::Unit::RockBand::GetAlbumSales	GameCore/Cache/accessors.cpp 0x2807ff0	implemented	m_Variants.m_iAlbumSales at XP2 0xc, live object and compiled access check
+0x2808000	GameCore::Cache::Unit::RockBand::IsMaxLevel	GameCore/Cache/accessors.cpp 0x2808000	implemented	m_Variants.m_bMaxLevel at XP2 0x10, live object and compiled access check
+0x2808010	GameCore::Cache::Unit::RockBand::IsMaxPromotions	GameCore/Cache/accessors.cpp 0x2808010	implemented	m_Variants.m_bMaxPromotions at XP2 0x11, live object and compiled access check
+0x2808070	GameCore::Cache::Unit::RockBand::GetUnit	GameCore/Cache/accessors.cpp 0x2808070	implemented	m_pkParent at XP2 0x0, live object and compiled access check

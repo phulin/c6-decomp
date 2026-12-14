@@ -16,7 +16,5 @@
 // XP2 test 0x2715ac0 Districts::GetDistrictAt
 // XP2 test 0x2715b70 Districts::IsPillaged
 // XP2 test 0x2715c10 Districts::IsContaminated
-// XP2 test 0x2715c60 Districts::GetNumZonedDistrictsRequiringPopulation
-// XP2 test 0x2715c70 Districts::GetNumAllowedDistrictsRequiringPopulation
 // XP2 test 0x2715c80 Districts::Check
 // XP2 test 0x277a700 Districts::GetList

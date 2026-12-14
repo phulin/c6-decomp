@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/GameEras/Reflection/Variants1.hpp"
 
 #include <EASTL/vector.h>
 
@@ -8,7 +9,19 @@ namespace GameCore::Cache::Game {
 
 class Eras {
 public:
-    class Values;
+    class Values {
+    public:
+        // XP2 declaration 0x274a1f0
+        bool operator==(const Eras::Values & rhs) const;
+        // XP2 declaration 0x274c210
+        Values();
+        // XP2 declaration 0x274c220
+        ~Values();
+        // XP2 declaration 0x274c230
+        Eras::Values & operator=(const Eras::Values &);
+        GameCore::GameEras::Reflection::Variants1 m_kVariants;  // 0x0
+    };
+
     // XP2 declaration 0x274a200
     Eras();
     // XP2 declaration 0x274a210
@@ -17,29 +30,22 @@ public:
     void Initialize(const GameCore::Game::Eras * pkEras, bool bInitializeChildObjects);
     // XP2 declaration 0x274a230
     // DWARF: static void Fill(const GameCore::Game::Eras * pkEras, GameCore::Cache::Game::Eras::Values & kValues, bool bUpdateChildObjects);
-    static void Fill(const GameCore::Game::Eras * pkEras, xp2::Type<"GameCore::Cache::Game::Eras::Values"> & kValues, bool bUpdateChildObjects);
+    static void Fill(const GameCore::Game::Eras * pkEras, Values & kValues, bool bUpdateChildObjects);
     // XP2 declaration 0x274aad0
     void Uninitialize();
     // XP2 declaration 0x274aae0
     void Update(const GameCore::Game::Eras * pkEras, bool bUpdateChildObjects, bool bSyncCheck);
     // XP2 declaration 0x274ab10
     // DWARF: static void Check(const GameCore::Game::Eras * pkEras, const GameCore::Cache::Game::Eras::Values & kValues);
-    static void Check(const GameCore::Game::Eras * pkEras, const xp2::Type<"GameCore::Cache::Game::Eras::Values"> & kValues);
+    static void Check(const GameCore::Game::Eras * pkEras, const Values & kValues);
     // XP2 declaration 0x274ab70
     void Update(const GameCore::Cache::GameEras::EventStream::Entry & kEventEntry);
-    // XP2 declaration 0x274ab80
     GameCore::EraTypes GetCurrentEra() const;
-    // XP2 declaration 0x274ab90
     int GetCurrentEraStartTurn() const;
-    // XP2 declaration 0x274aba0
     int GetCurrentEraMinimumEndTurn() const;
-    // XP2 declaration 0x274abb0
     int GetCurrentEraMaximumEndTurn() const;
-    // XP2 declaration 0x274abc0
     int GetCurrentEraNumPlayersMoreAdvanced() const;
-    // XP2 declaration 0x274abd0
     int GetCurrentEraNumPlayersAsOrLessAdvanced() const;
-    // XP2 declaration 0x274abe0
     int GetNextEraCountdown() const;
     // XP2 declaration 0x274abf0
     bool HasGoldenAge(GameCore::PlayerTypes ePlayer) const;
@@ -174,24 +180,10 @@ public:
     int GetPlayerPreviousDarkAgeThreshold(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274bc40
     bool IsPlayerAlwaysAllowedCommemorationQuest(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x274bc80
     GameCore::EraTypes GetFinalEra() const;
 private:
-    xp2::Type<"GameCore::Cache::Game::Eras::Values"> m_kValues;  // 0x0
+    Values m_kValues;  // 0x0
 };
 
-class Eras::Values {
-public:
-    // XP2 declaration 0x274a1f0
-    bool operator==(const Eras::Values & rhs) const;
-    // XP2 declaration 0x274c210
-    Values();
-    // XP2 declaration 0x274c220
-    ~Values();
-    // XP2 declaration 0x274c230
-    Eras::Values & operator=(const Eras::Values &);
-private:
-    xp2::Type<"GameCore::GameEras::Reflection::Variants1"> m_kVariants;  // 0x0
-};
 
 } // namespace GameCore::Cache::Game

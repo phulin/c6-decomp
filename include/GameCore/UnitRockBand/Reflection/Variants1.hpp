@@ -6,9 +6,7 @@ namespace GameCore::UnitRockBand::Reflection {
 
 class Variants1 {
 public:
-    // XP2 declaration 0x2808180
     Variants1();
-private:
     int m_iRockBandLevel;  // 0x0
     int m_iAlbumSales;  // 0x4
     bool m_bMaxLevel;  // 0x8

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/PlayerReligion/Reflection/Variants1.hpp"
 
 #include <string>
 
@@ -29,19 +30,12 @@ public:
     std::string GetFaithYieldToolTip() const;
     // XP2 declaration 0x27e5900
     GameCore::FixedPoint GetFaithBalance() const;
-    // XP2 declaration 0x27e5920
     GameCore::ReligionTypes GetReligionTypeCreated() const;
-    // XP2 declaration 0x27e5930
     GameCore::BeliefTypes GetPantheon() const;
-    // XP2 declaration 0x27e5940
     bool CanCreatePantheon() const;
-    // XP2 declaration 0x27e5950
     bool HasReligiousFoundingUnit() const;
-    // XP2 declaration 0x27e5960
     bool HasLaunchedInquisition() const;
-    // XP2 declaration 0x27e5970
     GameCore::ReligionTypes GetReligionInMajorityOfCities() const;
-    // XP2 declaration 0x27e5980
     int GetNumBeliefsEarned() const;
     // XP2 declaration 0x27e5990
     GameCore::Player::CityID GetHolyCityID() const;
@@ -50,7 +44,7 @@ public:
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
     xp2::Type<"GameAttribute"> m_FaithYield;  // 0x8
-    xp2::Type<"GameCore::PlayerReligion::Reflection::Variants1"> m_Variants;  // 0x68
+    GameCore::PlayerReligion::Reflection::Variants1 m_Variants;  // 0x68
 };
 
 } // namespace GameCore::Cache::Player

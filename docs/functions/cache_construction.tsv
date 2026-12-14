@@ -1,0 +1,9 @@
+rva	implementation	test	status	limits
+0x2807f10	GameCore::Cache::Unit::RockBand::RockBand	GameCore/Cache/accessors.cpp 0x2807f10	implemented	parent pointer and reflected defaults
+0x2808180	GameCore::UnitRockBand::Reflection::Variants1::Variants1	GameCore/Cache/accessors.cpp 0x2808180	implemented	level one, zero sales and both flags clear
+0x2719ae0	GameCore::Cache::City::Growth::Growth	GameCore/Cache/accessors.cpp 0x2719ae0	implemented	parent pointer and default Values
+0x2718070	GameCore::Cache::City::Growth::Values::Values	GameCore/Cache/accessors.cpp 0x2718070	implemented	default reflection state
+0x2718080	GameCore::CityGrowth::Reflection::Variants1::Variants1	GameCore/Cache/accessors.cpp 0x2718080	implemented	Q8 fields zeroed, integer fields untouched
+0x27153c0	GameCore::Cache::City::Culture::Culture	GameCore/Cache/accessors.cpp 0x27153c0	implemented	parent pointer and default Values
+0x2715570	GameCore::Cache::City::Culture::Values::Values	GameCore/Cache/accessors.cpp 0x2715570	implemented	default reflection state
+0x27155c0	GameCore::CityCulture::Reflection::Variants1::Variants1	GameCore/Cache/accessors.cpp 0x27155c0	implemented	Q8 fields zeroed, integer fields untouched

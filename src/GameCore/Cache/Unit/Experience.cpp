@@ -83,7 +83,7 @@ void Experience::Update(const GameCore::Unit::Experience * pkUnitExperience, boo
 }
 
 // XP2 pending 0x2801480
-void Experience::Check(const GameCore::Unit::Experience * pkUnitExperience, const xp2::Type<"GameCore::Cache::Unit::Experience::Values"> & kValues) {
+void Experience::Check(const GameCore::Unit::Experience * pkUnitExperience, const GameCore::Cache::Unit::Experience::Values & kValues) {
     /* XP2 assembly
     0x2801480: push   r14
     0x2801482: push   rbx
@@ -111,7 +111,7 @@ void Experience::Check(const GameCore::Unit::Experience * pkUnitExperience, cons
 }
 
 // XP2 pending 0x28014d0
-void Experience::Fill(const GameCore::Unit::Experience * pkUnitExperience, xp2::Type<"GameCore::Cache::Unit::Experience::Values"> & kValues) {
+void Experience::Fill(const GameCore::Unit::Experience * pkUnitExperience, GameCore::Cache::Unit::Experience::Values & kValues) {
     /* XP2 assembly
     0x28014d0: push   r15
     0x28014d2: push   r14
@@ -198,31 +198,19 @@ void Experience::Fill(const GameCore::Unit::Experience * pkUnitExperience, GameC
     xp2::unimplemented(0x28015a0);
 }
 
-// XP2 pending 0x28015b0
+// Linux XP2 RVA 0x28015b0
 int Experience::GetExperiencePoints() const {
-    /* XP2 assembly
-    0x28015b0: mov    eax,DWORD PTR [rdi+0x20]
-    0x28015b3: ret
-    */
-    xp2::unimplemented(0x28015b0);
+    return m_kValues.m_kVariants.m_iExperience;
 }
 
-// XP2 pending 0x28015c0
+// Linux XP2 RVA 0x28015c0
 int Experience::GetExperienceForNextLevel() const {
-    /* XP2 assembly
-    0x28015c0: mov    eax,DWORD PTR [rdi+0x24]
-    0x28015c3: ret
-    */
-    xp2::unimplemented(0x28015c0);
+    return m_kValues.m_kVariants.m_iExperienceForNextLevel;
 }
 
-// XP2 pending 0x28015d0
+// Linux XP2 RVA 0x28015d0
 int Experience::GetLevel() const {
-    /* XP2 assembly
-    0x28015d0: mov    eax,DWORD PTR [rdi+0x28]
-    0x28015d3: ret
-    */
-    xp2::unimplemented(0x28015d0);
+    return m_kValues.m_kVariants.m_iLevel;
 }
 
 // XP2 pending 0x28015e0
@@ -269,13 +257,9 @@ void Experience::GetPromotions(xp2::Type<"GameCore::Cache::Unit::Experience::Pro
     xp2::unimplemented(0x28015e0);
 }
 
-// XP2 pending 0x2801650
+// Linux XP2 RVA 0x2801650
 GameCore::Cache::Unit::Instance * Experience::GetUnit() const {
-    /* XP2 assembly
-    0x2801650: mov    rax,QWORD PTR [rdi]
-    0x2801653: ret
-    */
-    xp2::unimplemented(0x2801650);
+    return m_pkParent;
 }
 
 // XP2 pending 0x2801660

@@ -18,7 +18,6 @@ public:
     ~Variants1();
     // XP2 declaration 0x274cce0
     GameCore::GameEras::Reflection::Variants1 & operator=(const GameCore::GameEras::Reflection::Variants1 &);
-private:
     GameCore::EraTypes m_eCurrentEra;  // 0x0
     GameCore::EraTypes m_eFinalEra;  // 0x4
     int m_iCurrentEraStartTurn;  // 0x8

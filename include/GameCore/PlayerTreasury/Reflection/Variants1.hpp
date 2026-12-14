@@ -10,7 +10,6 @@ public:
     Variants1();
     // XP2 declaration 0x27f10b0
     GameCore::PlayerTreasury::Reflection::Variants1 & operator=(const GameCore::PlayerTreasury::Reflection::Variants1 &);
-private:
     GameCore::FixedPoint m_xGoldBalance;  // 0x0
     int m_iBuildingMaintenance;  // 0x4
     int m_iDistrictMaintenance;  // 0x8

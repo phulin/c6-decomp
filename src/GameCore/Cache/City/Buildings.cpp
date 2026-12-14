@@ -146,13 +146,9 @@ void Buildings::Update(const GameCore::Cache::CityBuildings::EventStream::Entry 
     xp2::unimplemented(0x270de00);
 }
 
-// XP2 pending 0x270de40
+// Linux XP2 RVA 0x270de40
 GameCore::Cache::City::Instance * Buildings::GetCity() const {
-    /* XP2 assembly
-    0x270de40: mov    rax,QWORD PTR [rdi]
-    0x270de43: ret
-    */
-    xp2::unimplemented(0x270de40);
+    return m_pkParent;
 }
 
 // XP2 pending 0x270de50

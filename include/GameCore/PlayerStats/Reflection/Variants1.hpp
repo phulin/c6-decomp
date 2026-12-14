@@ -17,7 +17,6 @@ public:
     Variants1(GameCore::PlayerStats::Reflection::Variants1 &&);
     // XP2 declaration 0x27ebac0
     Variants1(const GameCore::PlayerStats::Reflection::Variants1 &);
-private:
     std::vector<int> m_viNumProjectsAdvanced;  // 0x0
     int m_iNumTechsResearched;  // 0x18
     int m_iNumCivicsCompleted;  // 0x1c

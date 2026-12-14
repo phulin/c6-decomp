@@ -295,13 +295,9 @@ void Trade::Fill(const GameCore::Trade::Route * pkRoute, GameCore::CityTrade::Re
     xp2::unimplemented(0x2720ec0);
 }
 
-// XP2 pending 0x2720fb0
+// Linux XP2 RVA 0x2720fb0
 GameCore::Cache::City::Instance * Trade::GetCity() const {
-    /* XP2 assembly
-    0x2720fb0: mov    rax,QWORD PTR [rdi]
-    0x2720fb3: ret
-    */
-    xp2::unimplemented(0x2720fb0);
+    return m_pkParent;
 }
 
 // XP2 pending 0x2720fc0

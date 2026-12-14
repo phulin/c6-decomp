@@ -58,7 +58,7 @@ void Manager::Uninitialize() {
 }
 
 // XP2 pending 0x2752130
-void Manager::Fill(const GameCore::Game::Fallout::Manager * pkFallout, xp2::Type<"GameCore::Cache::Game::Fallout::Manager::Values"> & kValues) {
+void Manager::Fill(const GameCore::Game::Fallout::Manager * pkFallout, GameCore::Cache::Game::Fallout::Manager::Values & kValues) {
     /* XP2 assembly
     0x2752130: push   rbp
     0x2752131: push   r14
@@ -482,13 +482,9 @@ const GameCore::Cache::Game::Fallout::NuclearReactors * Manager::GetReactorByInd
     xp2::unimplemented(0x2752560);
 }
 
-// XP2 pending 0x2786ab0
+// Linux XP2 RVA 0x2786ab0
 int Manager::GetFalloutDamageOverride() const {
-    /* XP2 assembly
-    0x2786ab0: mov    eax,DWORD PTR [rdi+0x28]
-    0x2786ab3: ret
-    */
-    xp2::unimplemented(0x2786ab0);
+    return m_kValues.m_damageOverride;
 }
 
 // XP2 pending 0x2812660

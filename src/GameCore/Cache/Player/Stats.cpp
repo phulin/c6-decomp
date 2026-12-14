@@ -168,40 +168,24 @@ void Stats::Update(const GameCore::Cache::PlayerStats::EventStream::Entry & kEve
     xp2::unimplemented(0x27ea620);
 }
 
-// XP2 pending 0x27ea630
+// Linux XP2 RVA 0x27ea630
 int Stats::GetNumTechsResearched() const {
-    /* XP2 assembly
-    0x27ea630: mov    eax,DWORD PTR [rdi+0x20]
-    0x27ea633: ret
-    */
-    xp2::unimplemented(0x27ea630);
+    return m_Variants.m_iNumTechsResearched;
 }
 
-// XP2 pending 0x27ea640
+// Linux XP2 RVA 0x27ea640
 int Stats::GetNumCivicsCompleted() const {
-    /* XP2 assembly
-    0x27ea640: mov    eax,DWORD PTR [rdi+0x24]
-    0x27ea643: ret
-    */
-    xp2::unimplemented(0x27ea640);
+    return m_Variants.m_iNumCivicsCompleted;
 }
 
-// XP2 pending 0x27ea650
+// Linux XP2 RVA 0x27ea650
 int Stats::GetMilitaryStrength() const {
-    /* XP2 assembly
-    0x27ea650: mov    eax,DWORD PTR [rdi+0x28]
-    0x27ea653: ret
-    */
-    xp2::unimplemented(0x27ea650);
+    return m_Variants.m_iMilitaryStrength;
 }
 
-// XP2 pending 0x27ea660
+// Linux XP2 RVA 0x27ea660
 int Stats::GetMilitaryStrengthWithoutTreasury() const {
-    /* XP2 assembly
-    0x27ea660: mov    eax,DWORD PTR [rdi+0x2c]
-    0x27ea663: ret
-    */
-    xp2::unimplemented(0x27ea660);
+    return m_Variants.m_iMilitaryStrengthWithoutTreasury;
 }
 
 // XP2 pending 0x27ea670
@@ -255,13 +239,9 @@ int Stats::GetNumProjectsAdvanced(GameCore::ProjectTypes eProject) const {
     xp2::unimplemented(0x27ea6a0);
 }
 
-// XP2 pending 0x27ea6d0
+// Linux XP2 RVA 0x27ea6d0
 int Stats::GetNumCitiesFollowingReligion() const {
-    /* XP2 assembly
-    0x27ea6d0: mov    eax,DWORD PTR [rdi+0x30]
-    0x27ea6d3: ret
-    */
-    xp2::unimplemented(0x27ea6d0);
+    return m_Variants.m_iNumCitiesFollowingReligion;
 }
 
 // XP2 pending 0x27ea6e0

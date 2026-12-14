@@ -2,14 +2,11 @@
 
 // XP2 test 0x271c900 Instance::GetPlotByIndex
 // XP2 test 0x27226f0 Instance::GetPlayerVisibility
-// XP2 test 0x2722700 Instance::GetPlayerVisibility
 // XP2 test 0x2722760 Instance::EditPlayerVisibility
-// XP2 test 0x2722770 Instance::EditPlayerVisibility
 // XP2 test 0x2796030 Instance::GetAdjacentPlot
 // XP2 test 0x2799020 Instance::GetPlotFromDelta
 // XP2 test 0x2799080 Instance::GetPlotFromDeltaWithRangeCheck
 // XP2 test 0x27990d0 Instance::GetAdjacentPlot
-// XP2 test 0x2799360 Instance::GetCityPlots
 // XP2 test 0x27c2ee0 Instance::IsKindOf
 // XP2 test 0x27c2ef0 Instance::IsFinalKindOf
 // XP2 test 0x27c2f00 Instance::Instance
@@ -58,10 +55,3 @@
 // XP2 test 0x27c4240 Instance::GetPlot
 // XP2 test 0x27c4290 Instance::EditPlotUnchecked
 // XP2 test 0x27c42b0 Instance::GetPlotUnchecked
-// XP2 test 0x27c42d0 Instance::GetUnits
-// XP2 test 0x27c42e0 Instance::EditUnits
-// XP2 test 0x27c42f0 Instance::GetCities
-// XP2 test 0x27c4300 Instance::EditCities
-// XP2 test 0x27c4310 Instance::GetLandPlotCount
-// XP2 test 0x27c4320 Instance::GetOwnedPlotCount
-// XP2 test 0x27c4330 Instance::GetNaturalWonderCount

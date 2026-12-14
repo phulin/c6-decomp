@@ -166,13 +166,9 @@ void Influence::Update(const GameCore::Cache::PlayerInfluence::EventStream::Entr
     xp2::unimplemented(0x27de760);
 }
 
-// XP2 pending 0x27de770
+// Linux XP2 RVA 0x27de770
 bool Influence::CanGiveInfluence() const {
-    /* XP2 assembly
-    0x27de770: mov    al,BYTE PTR [rdi+0x8]
-    0x27de773: ret
-    */
-    xp2::unimplemented(0x27de770);
+    return m_Variants.m_bCanGiveInfluence;
 }
 
 // XP2 pending 0x27de780
@@ -217,31 +213,19 @@ GameCore::FixedPoint Influence::GetPointsPerTurn() const {
     xp2::unimplemented(0x27de7c0);
 }
 
-// XP2 pending 0x27de7e0
+// Linux XP2 RVA 0x27de7e0
 int Influence::GetPointsThreshold() const {
-    /* XP2 assembly
-    0x27de7e0: mov    eax,DWORD PTR [rdi+0x14]
-    0x27de7e3: ret
-    */
-    xp2::unimplemented(0x27de7e0);
+    return m_Variants.m_iPointsThreshold;
 }
 
-// XP2 pending 0x27de7f0
+// Linux XP2 RVA 0x27de7f0
 int Influence::GetTokensPerThreshold() const {
-    /* XP2 assembly
-    0x27de7f0: mov    eax,DWORD PTR [rdi+0x18]
-    0x27de7f3: ret
-    */
-    xp2::unimplemented(0x27de7f0);
+    return m_Variants.m_iTokensPerThreshold;
 }
 
-// XP2 pending 0x27de800
+// Linux XP2 RVA 0x27de800
 int Influence::GetTokensToGive() const {
-    /* XP2 assembly
-    0x27de800: mov    eax,DWORD PTR [rdi+0x1c]
-    0x27de803: ret
-    */
-    xp2::unimplemented(0x27de800);
+    return m_Variants.m_iTokensToGive;
 }
 
 // XP2 pending 0x27de810
@@ -318,31 +302,19 @@ void Influence::SetGivingTokensConsidered(bool bConsidered) {
     xp2::unimplemented(0x27de8a0);
 }
 
-// XP2 pending 0x27de8d0
+// Linux XP2 RVA 0x27de8d0
 bool Influence::CanReceiveInfluence() const {
-    /* XP2 assembly
-    0x27de8d0: mov    al,BYTE PTR [rdi+0x9]
-    0x27de8d3: ret
-    */
-    xp2::unimplemented(0x27de8d0);
+    return m_Variants.m_bCanReceiveInfluence;
 }
 
-// XP2 pending 0x27de8e0
+// Linux XP2 RVA 0x27de8e0
 GameCore::PlayerTypes Influence::GetSuzerain() const {
-    /* XP2 assembly
-    0x27de8e0: mov    eax,DWORD PTR [rdi+0x20]
-    0x27de8e3: ret
-    */
-    xp2::unimplemented(0x27de8e0);
+    return m_Variants.m_eSuzerainPlayer;
 }
 
-// XP2 pending 0x27de8f0
+// Linux XP2 RVA 0x27de8f0
 bool Influence::IsSuzerainUniqueBonusDisabled() const {
-    /* XP2 assembly
-    0x27de8f0: mov    al,BYTE PTR [rdi+0x24]
-    0x27de8f3: ret
-    */
-    xp2::unimplemented(0x27de8f0);
+    return m_Variants.m_bIsSuzerainUniqueBonusDisabled;
 }
 
 // XP2 pending 0x27de900
@@ -359,31 +331,19 @@ int Influence::GetTokensReceived(GameCore::PlayerTypes eFromPlayer) const {
     xp2::unimplemented(0x27de900);
 }
 
-// XP2 pending 0x27de920
+// Linux XP2 RVA 0x27de920
 int Influence::GetMostTokensReceived() const {
-    /* XP2 assembly
-    0x27de920: mov    eax,DWORD PTR [rdi+0x28]
-    0x27de923: ret
-    */
-    xp2::unimplemented(0x27de920);
+    return m_Variants.m_iMostTokensReceived;
 }
 
-// XP2 pending 0x27de930
+// Linux XP2 RVA 0x27de930
 int Influence::GetLevyTurnCounter() const {
-    /* XP2 assembly
-    0x27de930: mov    eax,DWORD PTR [rdi+0x2c]
-    0x27de933: ret
-    */
-    xp2::unimplemented(0x27de930);
+    return m_Variants.m_iLevyTurnCounter;
 }
 
-// XP2 pending 0x27de940
+// Linux XP2 RVA 0x27de940
 int Influence::GetLevyTurnLimit() const {
-    /* XP2 assembly
-    0x27de940: mov    eax,DWORD PTR [rdi+0x30]
-    0x27de943: ret
-    */
-    xp2::unimplemented(0x27de940);
+    return m_Variants.m_iLevyTurnLimit;
 }
 
 } // namespace GameCore::Cache::Player

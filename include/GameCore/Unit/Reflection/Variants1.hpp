@@ -16,7 +16,6 @@ public:
     Variants1(const GameCore::Unit::Reflection::Variants1 &);
     // XP2 declaration 0x2805ad0
     GameCore::Unit::Reflection::Variants1 & operator=(const GameCore::Unit::Reflection::Variants1 &);
-private:
     GameCore::PlotCoord m_kLocation;  // 0x0
     GameCore::DirectionTypes m_eFacingDirection;  // 0x8
     GameCore::PlayerTypes m_eOwner;  // 0xc

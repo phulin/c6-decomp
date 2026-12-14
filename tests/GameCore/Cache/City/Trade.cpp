@@ -8,7 +8,6 @@
 // XP2 test 0x2720e10 Trade::Check
 // XP2 test 0x2720e60 Trade::Update
 // XP2 test 0x2720ec0 Trade::Fill
-// XP2 test 0x2720fb0 Trade::GetCity
 // XP2 test 0x2720fc0 Trade::HasActiveTradingPost
 // XP2 test 0x2720fe0 Trade::HasInactiveTradingPost
 // XP2 test 0x2721000 Trade::GetOutgoingRoutes

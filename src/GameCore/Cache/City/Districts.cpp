@@ -45,7 +45,7 @@ void Districts::Initialize(const GameCore::City::Districts * pkCityDistricts, bo
 }
 
 // XP2 pending 0x2715690
-void Districts::Fill(const GameCore::City::Districts * pkCityDistricts, xp2::Type<"GameCore::Cache::City::Districts::Values"> & kValues) {
+void Districts::Fill(const GameCore::City::Districts * pkCityDistricts, GameCore::Cache::City::Districts::Values & kValues) {
     /* XP2 assembly
     0x2715690: push   r14
     0x2715692: push   rbx
@@ -610,26 +610,18 @@ bool Districts::IsContaminated(GameCore::DistrictTypes eDistrictType) const {
     xp2::unimplemented(0x2715c10);
 }
 
-// XP2 pending 0x2715c60
+// Linux XP2 RVA 0x2715c60
 int Districts::GetNumZonedDistrictsRequiringPopulation() const {
-    /* XP2 assembly
-    0x2715c60: mov    eax,DWORD PTR [rdi+0x20]
-    0x2715c63: ret
-    */
-    xp2::unimplemented(0x2715c60);
+    return m_kValues.m_kVariants.m_iNumZonedDistrictsRequiringPopulation;
 }
 
-// XP2 pending 0x2715c70
+// Linux XP2 RVA 0x2715c70
 int Districts::GetNumAllowedDistrictsRequiringPopulation() const {
-    /* XP2 assembly
-    0x2715c70: mov    eax,DWORD PTR [rdi+0x24]
-    0x2715c73: ret
-    */
-    xp2::unimplemented(0x2715c70);
+    return m_kValues.m_kVariants.m_iNumAllowedDistrictsRequiringPopulation;
 }
 
 // XP2 pending 0x2715c80
-void Districts::Check(const GameCore::City::Districts * pkCityDistricts, const xp2::Type<"GameCore::Cache::City::Districts::Values"> & kValues) {
+void Districts::Check(const GameCore::City::Districts * pkCityDistricts, const GameCore::Cache::City::Districts::Values & kValues) {
     /* XP2 assembly
     0x2715c80: push   rax
     0x2715c81: mov    rsi,rsp

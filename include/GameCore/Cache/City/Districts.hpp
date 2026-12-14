@@ -1,11 +1,16 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/CityDistricts/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::City {
 
 class Districts {
 public:
+    struct Values {
+        GameCore::CityDistricts::Reflection::Variants1 m_kVariants;
+    };
+
     // XP2 declaration 0x2715630
     Districts(GameCore::Cache::City::Instance * pkParent);
     // XP2 declaration 0x2715640
@@ -14,7 +19,7 @@ public:
     void Initialize(const GameCore::City::Districts * pkCityDistricts, bool bInitailizeChildObjects);
     // XP2 declaration 0x2715690
     // DWARF: static void Fill(const GameCore::City::Districts * pkCityDistricts, GameCore::Cache::City::Districts::Values & kValues);
-    static void Fill(const GameCore::City::Districts * pkCityDistricts, xp2::Type<"GameCore::Cache::City::Districts::Values"> & kValues);
+    static void Fill(const GameCore::City::Districts * pkCityDistricts, Values & kValues);
     // XP2 declaration 0x27156d0
     void Uninitialize();
     // XP2 declaration 0x27156e0
@@ -39,20 +44,18 @@ public:
     bool IsPillaged(GameCore::DistrictTypes eDistrictType, int iPlotIndex) const;
     // XP2 declaration 0x2715c10
     bool IsContaminated(GameCore::DistrictTypes eDistrictType) const;
-    // XP2 declaration 0x2715c60
     int GetNumZonedDistrictsRequiringPopulation() const;
-    // XP2 declaration 0x2715c70
     int GetNumAllowedDistrictsRequiringPopulation() const;
     // XP2 declaration 0x2715c80
     // DWARF: static void Check(const GameCore::City::Districts * pkCityDistricts, const GameCore::Cache::City::Districts::Values & kValues);
-    static void Check(const GameCore::City::Districts * pkCityDistricts, const xp2::Type<"GameCore::Cache::City::Districts::Values"> & kValues);
+    static void Check(const GameCore::City::Districts * pkCityDistricts, const Values & kValues);
     // XP2 declaration 0x277a700
     // DWARF: const GameCore::Cache::City::Districts::DistrictIDList & GetList() const;
     const xp2::Type<"GameCore::Cache::City::Districts::DistrictIDList"> & GetList() const;
 private:
     GameCore::Cache::City::Instance * m_pkParent;  // 0x0
     xp2::Type<"GameCore::Cache::City::Districts::DistrictIDList"> m_kDistricts;  // 0x8
-    xp2::Type<"GameCore::Cache::City::Districts::Values"> m_kValues;  // 0x20
+    Values m_kValues;  // 0x20
 };
 
 } // namespace GameCore::Cache::City

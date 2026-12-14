@@ -19,7 +19,6 @@ public:
     Variants1(GameCore::PlayerTrade::Reflection::Variants1 &&);
     // XP2 declaration 0x27f0010
     Variants1(const GameCore::PlayerTrade::Reflection::Variants1 &);
-private:
     int m_iNumOutgoingRoutes;  // 0x0
     int m_iOutgoingRouteCapacity;  // 0x4
     int m_iFavorPerTurnFromTradingPartners;  // 0x8

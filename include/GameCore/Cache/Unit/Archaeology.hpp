@@ -27,7 +27,6 @@ public:
     void Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEntry, bool bUpdateChildObjects);
     // XP2 declaration 0x27fccf0
     void GetActivationPlots(GameCore::Cache::Unit::PlotList & kPlots, int range) const;
-    // XP2 declaration 0x27fcd40
     GameCore::Cache::Unit::Instance * GetUnit() const;
     // XP2 declaration 0x27fcd50
     void GetAreaHighlightPlots(GameCore::Cache::Unit::PlotList & kPlots) const;

@@ -2,34 +2,8 @@
 
 namespace GameCore::CityGrowth::Reflection {
 
-// XP2 pending 0x2718080
-Variants1::Variants1() {
-    /* XP2 assembly
-    0x2718080: push   rbx
-    0x2718081: mov    rbx,rdi
-    0x2718084: lea    rdi,[rbx+0x8]
-    0x2718088: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x271808d: lea    rdi,[rbx+0xc]
-    0x2718091: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2718096: lea    rdi,[rbx+0x10]
-    0x271809a: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x271809f: lea    rdi,[rbx+0x14]
-    0x27180a3: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27180a8: lea    rdi,[rbx+0x18]
-    0x27180ac: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27180b1: lea    rdi,[rbx+0x1c]
-    0x27180b5: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27180ba: lea    rdi,[rbx+0x20]
-    0x27180be: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27180c3: lea    rdi,[rbx+0x90]
-    0x27180ca: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27180cf: add    rbx,0x94
-    0x27180d6: mov    rdi,rbx
-    0x27180d9: pop    rbx
-    0x27180da: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    xp2::unimplemented(0x2718080);
-}
+// Linux XP2 RVA 0x2718080
+Variants1::Variants1() = default;
 
 // XP2 pending 0x271a340
 GameCore::CityGrowth::Reflection::Variants1 & Variants1::operator=(const GameCore::CityGrowth::Reflection::Variants1 &) {

@@ -8,13 +8,6 @@
 // XP2 test 0x274aae0 Eras::Update
 // XP2 test 0x274ab10 Eras::Check
 // XP2 test 0x274ab70 Eras::Update
-// XP2 test 0x274ab80 Eras::GetCurrentEra
-// XP2 test 0x274ab90 Eras::GetCurrentEraStartTurn
-// XP2 test 0x274aba0 Eras::GetCurrentEraMinimumEndTurn
-// XP2 test 0x274abb0 Eras::GetCurrentEraMaximumEndTurn
-// XP2 test 0x274abc0 Eras::GetCurrentEraNumPlayersMoreAdvanced
-// XP2 test 0x274abd0 Eras::GetCurrentEraNumPlayersAsOrLessAdvanced
-// XP2 test 0x274abe0 Eras::GetNextEraCountdown
 // XP2 test 0x274abf0 Eras::HasGoldenAge
 // XP2 test 0x274ac30 Eras::HasHeroicGoldenAge
 // XP2 test 0x274ac70 Eras::HasDarkAge
@@ -78,7 +71,6 @@
 // XP2 test 0x274bbc0 Eras::GetPlayerPreviousGoldenAgeThreshold
 // XP2 test 0x274bc00 Eras::GetPlayerPreviousDarkAgeThreshold
 // XP2 test 0x274bc40 Eras::IsPlayerAlwaysAllowedCommemorationQuest
-// XP2 test 0x274bc80 Eras::GetFinalEra
 // XP2 test 0x274a1f0 Values::operator==
 // XP2 test 0x274c210 Values::Values
 // XP2 test 0x274c220 Values::~Values

@@ -43,13 +43,9 @@ const GameCore::Cache::Map::Player::Visibility::Instance & Instance::GetPlayerVi
     xp2::unimplemented(0x27226f0);
 }
 
-// XP2 pending 0x2722700
+// Linux XP2 RVA 0x2722700
 const GameCore::Cache::Map::Player::Visibility::Manager & Instance::GetPlayerVisibility() const {
-    /* XP2 assembly
-    0x2722700: lea    rax,[rdi+0x178]
-    0x2722707: ret
-    */
-    xp2::unimplemented(0x2722700);
+    return m_kPlayerVisibility;
 }
 
 // XP2 pending 0x2722760
@@ -61,13 +57,9 @@ GameCore::Cache::Map::Player::Visibility::Instance & Instance::EditPlayerVisibil
     xp2::unimplemented(0x2722760);
 }
 
-// XP2 pending 0x2722770
+// Linux XP2 RVA 0x2722770
 GameCore::Cache::Map::Player::Visibility::Manager & Instance::EditPlayerVisibility() {
-    /* XP2 assembly
-    0x2722770: lea    rax,[rdi+0x178]
-    0x2722777: ret
-    */
-    xp2::unimplemented(0x2722770);
+    return m_kPlayerVisibility;
 }
 
 // XP2 pending 0x2796030
@@ -148,13 +140,9 @@ const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(int iX, i
     xp2::unimplemented(0x27990d0);
 }
 
-// XP2 pending 0x2799360
+// Linux XP2 RVA 0x2799360
 const GameCore::Cache::Map::CityPlots & Instance::GetCityPlots() const {
-    /* XP2 assembly
-    0x2799360: lea    rax,[rdi+0x1c8]
-    0x2799367: ret
-    */
-    xp2::unimplemented(0x2799360);
+    return m_kCityPlots;
 }
 
 // XP2 pending 0x27c2ee0
@@ -1773,67 +1761,39 @@ const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(int iInd
     xp2::unimplemented(0x27c42b0);
 }
 
-// XP2 pending 0x27c42d0
+// Linux XP2 RVA 0x27c42d0
 const GameCore::Cache::Map::UnitContainer & Instance::GetUnits() const {
-    /* XP2 assembly
-    0x27c42d0: lea    rax,[rdi+0xb0]
-    0x27c42d7: ret
-    */
-    xp2::unimplemented(0x27c42d0);
+    return m_kUnits;
 }
 
-// XP2 pending 0x27c42e0
+// Linux XP2 RVA 0x27c42e0
 GameCore::Cache::Map::UnitContainer & Instance::EditUnits() {
-    /* XP2 assembly
-    0x27c42e0: lea    rax,[rdi+0xb0]
-    0x27c42e7: ret
-    */
-    xp2::unimplemented(0x27c42e0);
+    return m_kUnits;
 }
 
-// XP2 pending 0x27c42f0
+// Linux XP2 RVA 0x27c42f0
 const GameCore::Cache::Map::CityContainer & Instance::GetCities() const {
-    /* XP2 assembly
-    0x27c42f0: lea    rax,[rdi+0x158]
-    0x27c42f7: ret
-    */
-    xp2::unimplemented(0x27c42f0);
+    return m_kCities;
 }
 
-// XP2 pending 0x27c4300
+// Linux XP2 RVA 0x27c4300
 GameCore::Cache::Map::CityContainer & Instance::EditCities() {
-    /* XP2 assembly
-    0x27c4300: lea    rax,[rdi+0x158]
-    0x27c4307: ret
-    */
-    xp2::unimplemented(0x27c4300);
+    return m_kCities;
 }
 
-// XP2 pending 0x27c4310
+// Linux XP2 RVA 0x27c4310
 int Instance::GetLandPlotCount() const {
-    /* XP2 assembly
-    0x27c4310: mov    eax,DWORD PTR [rdi+0x60]
-    0x27c4313: ret
-    */
-    xp2::unimplemented(0x27c4310);
+    return m_kCounts.m_iLandPlots;
 }
 
-// XP2 pending 0x27c4320
+// Linux XP2 RVA 0x27c4320
 int Instance::GetOwnedPlotCount() const {
-    /* XP2 assembly
-    0x27c4320: mov    eax,DWORD PTR [rdi+0x64]
-    0x27c4323: ret
-    */
-    xp2::unimplemented(0x27c4320);
+    return m_kCounts.m_iOwnedPlots;
 }
 
-// XP2 pending 0x27c4330
+// Linux XP2 RVA 0x27c4330
 int Instance::GetNaturalWonderCount() const {
-    /* XP2 assembly
-    0x27c4330: mov    eax,DWORD PTR [rdi+0x68]
-    0x27c4333: ret
-    */
-    xp2::unimplemented(0x27c4330);
+    return m_kCounts.m_iNaturalWonderCount;
 }
 
 } // namespace GameCore::Cache::Map

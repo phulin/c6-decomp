@@ -1,25 +1,24 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
 
 namespace GameCore::CityGrowth::Reflection {
 
 class Variants1 {
 public:
-    // XP2 declaration 0x2718080
     Variants1();
     // XP2 declaration 0x271a340
     GameCore::CityGrowth::Reflection::Variants1 & operator=(const GameCore::CityGrowth::Reflection::Variants1 &);
-private:
     int m_iTurnsUntilGrowth;  // 0x0
     int m_iTurnsUntilStarvation;  // 0x4
-    GameCore::FixedPoint m_xFoodSurplus;  // 0x8
-    GameCore::FixedPoint m_xHousingGrowthModifier;  // 0xc
-    GameCore::FixedPoint m_xHappinessGrowthModifier;  // 0x10
-    GameCore::FixedPoint m_xOtherGrowthModifier;  // 0x14
-    GameCore::FixedPoint m_xOccupationGrowthModifier;  // 0x18
-    GameCore::FixedPoint m_xLoyaltyGrowthModifier;  // 0x1c
-    GameCore::FixedPoint m_xOverallGrowthModifier;  // 0x20
+    c6::FixedPointT<8> m_xFoodSurplus;  // 0x8
+    c6::FixedPointT<8> m_xHousingGrowthModifier;  // 0xc
+    c6::FixedPointT<8> m_xHappinessGrowthModifier;  // 0x10
+    c6::FixedPointT<8> m_xOtherGrowthModifier;  // 0x14
+    c6::FixedPointT<8> m_xOccupationGrowthModifier;  // 0x18
+    c6::FixedPointT<8> m_xLoyaltyGrowthModifier;  // 0x1c
+    c6::FixedPointT<8> m_xOverallGrowthModifier;  // 0x20
     int m_iHousing;  // 0x24
     int m_iHousingFromWater;  // 0x28
     int m_iHousingFromBuildings;  // 0x2c
@@ -47,8 +46,8 @@ private:
     int m_iAmenitiesFromNaturalWonders;  // 0x84
     int m_iAmenitiesFromTraits;  // 0x88
     GameCore::HappinessTypes m_eHappiness;  // 0x8c
-    GameCore::FixedPoint m_xHappinessNonFoodYieldModifier;  // 0x90
-    GameCore::FixedPoint m_xFood;  // 0x94
+    c6::FixedPointT<8> m_xHappinessNonFoodYieldModifier;  // 0x90
+    c6::FixedPointT<8> m_xFood;  // 0x94
     int m_iGrowthThreshold;  // 0x98
 };
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Unit/Reflection/Constants1.hpp"
 #include "Data/typed_variant.hpp"
 
 namespace GameCore::Cache::Unit::EventStream {

@@ -2,15 +2,8 @@
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x27153c0
-Culture::Culture(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x27153c0: mov    QWORD PTR [rdi],rsi
-    0x27153c3: add    rdi,0x8
-    0x27153c7: jmp    1f35380 <GameCore::Cache::City::Culture::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x27153c0);
-}
+// Linux XP2 RVA 0x27153c0
+Culture::Culture(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
 // XP2 pending 0x27153d0
 void Culture::Initialize(const GameCore::City::Culture * pkCityCulture, bool bInitailizeChildObjects) {
@@ -24,7 +17,7 @@ void Culture::Initialize(const GameCore::City::Culture * pkCityCulture, bool bIn
 }
 
 // XP2 pending 0x27153e0
-void Culture::Fill(const GameCore::City::Culture * pkCityCulture, xp2::Type<"GameCore::Cache::City::Culture::Values"> & kValues) {
+void Culture::Fill(const GameCore::City::Culture * pkCityCulture, GameCore::Cache::City::Culture::Values & kValues) {
     /* XP2 assembly
     0x27153e0: push   r15
     0x27153e2: push   r14
@@ -90,7 +83,7 @@ void Culture::Update(const GameCore::City::Culture * pkCityCulture, bool bUpdate
 }
 
 // XP2 pending 0x2715490
-void Culture::Check(const GameCore::City::Culture * pkCityCulture, const xp2::Type<"GameCore::Cache::City::Culture::Values"> & kValues) {
+void Culture::Check(const GameCore::City::Culture * pkCityCulture, const GameCore::Cache::City::Culture::Values & kValues) {
     /* XP2 assembly
     0x2715490: push   r14
     0x2715492: push   rbx
@@ -125,40 +118,24 @@ void Culture::Update(const GameCore::Cache::City::EventStream::Entry & kEventDat
     xp2::unimplemented(0x27154c0);
 }
 
-// XP2 pending 0x27154e0
+// Linux XP2 RVA 0x27154e0
 GameCore::Cache::City::Instance * Culture::GetCity() const {
-    /* XP2 assembly
-    0x27154e0: mov    rax,QWORD PTR [rdi]
-    0x27154e3: ret
-    */
-    xp2::unimplemented(0x27154e0);
+    return m_pkParent;
 }
 
-// XP2 pending 0x27154f0
+// Linux XP2 RVA 0x27154f0
 int Culture::GetTurnsUntilExpansion() const {
-    /* XP2 assembly
-    0x27154f0: mov    eax,DWORD PTR [rdi+0x8]
-    0x27154f3: ret
-    */
-    xp2::unimplemented(0x27154f0);
+    return m_kValues.m_kVariants.m_iTurnsUntilExpansion;
 }
 
-// XP2 pending 0x2715500
+// Linux XP2 RVA 0x2715500
 int Culture::GetNextPlotCultureCost() const {
-    /* XP2 assembly
-    0x2715500: mov    eax,DWORD PTR [rdi+0x10]
-    0x2715503: ret
-    */
-    xp2::unimplemented(0x2715500);
+    return m_kValues.m_kVariants.m_iNextPlotCultureCost;
 }
 
-// XP2 pending 0x2715510
+// Linux XP2 RVA 0x2715510
 int Culture::GetNextPlot() const {
-    /* XP2 assembly
-    0x2715510: mov    eax,DWORD PTR [rdi+0xc]
-    0x2715513: ret
-    */
-    xp2::unimplemented(0x2715510);
+    return m_kValues.m_kVariants.m_iNextPlotToAcquire;
 }
 
 // XP2 pending 0x2715520
@@ -189,22 +166,13 @@ GameCore::FixedPoint Culture::GetCultureYield() const {
     xp2::unimplemented(0x2715540);
 }
 
-// XP2 pending 0x2715560
+// Linux XP2 RVA 0x2715560
 int Culture::GetTourism() const {
-    /* XP2 assembly
-    0x2715560: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2715563: ret
-    */
-    xp2::unimplemented(0x2715560);
+    return m_kValues.m_kVariants.m_iTourism;
 }
 
-// XP2 pending 0x2715570
-Culture::Values::Values() {
-    /* XP2 assembly
-    0x2715570: jmp    1f5d6c0 <GameCore::CityCulture::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x2715570);
-}
+// Linux XP2 RVA 0x2715570
+Culture::Values::Values() = default;
 
 // XP2 pending 0x2715580
 Culture::Values & Culture::Values::operator=(const Culture::Values &) {

@@ -33,7 +33,7 @@ void Power::Initialize(const GameCore::City::Power * pkPower, bool bInitializeCh
 }
 
 // XP2 pending 0x271c9f0
-void Power::Fill(const GameCore::City::Power * pkPower, xp2::Type<"GameCore::Cache::City::Power::Values"> & kValues) {
+void Power::Fill(const GameCore::City::Power * pkPower, GameCore::Cache::City::Power::Values & kValues) {
     /* XP2 assembly
     0x271c9f0: push   rbp
     0x271c9f1: push   r15
@@ -277,7 +277,7 @@ void Power::Update(const GameCore::City::Power * pkPower, bool bUpdateChildObjec
 }
 
 // XP2 pending 0x271cd10
-void Power::Check(const GameCore::City::Power * pkPower, const xp2::Type<"GameCore::Cache::City::Power::Values"> & kValues) {
+void Power::Check(const GameCore::City::Power * pkPower, const GameCore::Cache::City::Power::Values & kValues) {
     /* XP2 assembly
     0x271cd10: push   r14
     0x271cd12: push   rbx
@@ -546,13 +546,9 @@ void Power::Update(const GameCore::Cache::City::EventStream::Entry & kEventData)
     xp2::unimplemented(0x271d0d0);
 }
 
-// XP2 pending 0x277e970
+// Linux XP2 RVA 0x277e970
 bool Power::IsFullyPoweredByActiveProject() const {
-    /* XP2 assembly
-    0x277e970: mov    al,BYTE PTR [rdi+0x15]
-    0x277e973: ret
-    */
-    xp2::unimplemented(0x277e970);
+    return m_kValues.m_kVariants.m_bFullyPoweredByActiveProject;
 }
 
 // XP2 pending 0x277e980
@@ -578,13 +574,9 @@ const xp2::Type<"GameCore::Cache::City::Power::TemporaryPowerSourceList"> & Powe
     xp2::unimplemented(0x277e9a0);
 }
 
-// XP2 pending 0x277e9d0
+// Linux XP2 RVA 0x277e9d0
 GameCore::Cache::City::Instance * Power::GetCity() const {
-    /* XP2 assembly
-    0x277e9d0: mov    rax,QWORD PTR [rdi]
-    0x277e9d3: ret
-    */
-    xp2::unimplemented(0x277e9d0);
+    return m_pkParent;
 }
 
 // XP2 pending 0x277e9f0
@@ -676,13 +668,9 @@ GameCore::FixedPoint Power::GetMissingPower() const {
     xp2::unimplemented(0x277ec90);
 }
 
-// XP2 pending 0x277ed50
+// Linux XP2 RVA 0x277ed50
 bool Power::IsFullyPowered() const {
-    /* XP2 assembly
-    0x277ed50: mov    al,BYTE PTR [rdi+0x14]
-    0x277ed53: ret
-    */
-    xp2::unimplemented(0x277ed50);
+    return m_kValues.m_kVariants.m_bFullyPowered;
 }
 
 // XP2 pending 0x27181f0

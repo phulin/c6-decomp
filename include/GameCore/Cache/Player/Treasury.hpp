@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/PlayerTreasury/Reflection/Variants1.hpp"
 
 #include <string>
 
@@ -34,15 +35,10 @@ public:
     // XP2 declaration 0x27f0f60
     // DWARF: std::__1::string GetTotalMaintenanceToolTip() const;
     std::string GetTotalMaintenanceToolTip() const;
-    // XP2 declaration 0x27f0f80
     int GetBuildingMaintenance() const;
-    // XP2 declaration 0x27f0f90
     int GetDistrictMaintenance() const;
-    // XP2 declaration 0x27f0fa0
     int GetUnitMaintenance() const;
-    // XP2 declaration 0x27f0fb0
     int GetMaintDiscountPerUnit() const;
-    // XP2 declaration 0x27f0fc0
     int GetWMDMaintenance() const;
     // XP2 declaration 0x27f0fd0
     bool CanAfford(unsigned int uiCityID, unsigned int eProductionHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;
@@ -50,7 +46,7 @@ private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
     xp2::Type<"GameAttribute"> m_GoldYield;  // 0x8
     xp2::Type<"GameAttribute"> m_TotalMaintenance;  // 0x68
-    xp2::Type<"GameCore::PlayerTreasury::Reflection::Variants1"> m_Variants;  // 0xc8
+    GameCore::PlayerTreasury::Reflection::Variants1 m_Variants;  // 0xc8
 };
 
 } // namespace GameCore::Cache::Player

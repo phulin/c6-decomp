@@ -153,49 +153,29 @@ void Trade::Update(const GameCore::Cache::PlayerTrade::EventStream::Entry & kEve
     xp2::unimplemented(0x27eef20);
 }
 
-// XP2 pending 0x27eef30
+// Linux XP2 RVA 0x27eef30
 int Trade::GetNumOutgoingRoutes() const {
-    /* XP2 assembly
-    0x27eef30: mov    eax,DWORD PTR [rdi+0x8]
-    0x27eef33: ret
-    */
-    xp2::unimplemented(0x27eef30);
+    return m_Variants.m_iNumOutgoingRoutes;
 }
 
-// XP2 pending 0x27eef40
+// Linux XP2 RVA 0x27eef40
 int Trade::GetOutgoingRouteCapacity() const {
-    /* XP2 assembly
-    0x27eef40: mov    eax,DWORD PTR [rdi+0xc]
-    0x27eef43: ret
-    */
-    xp2::unimplemented(0x27eef40);
+    return m_Variants.m_iOutgoingRouteCapacity;
 }
 
-// XP2 pending 0x27eef50
+// Linux XP2 RVA 0x27eef50
 int Trade::CalcFavorPerTurnFromTradePartners() const {
-    /* XP2 assembly
-    0x27eef50: mov    eax,DWORD PTR [rdi+0x10]
-    0x27eef53: ret
-    */
-    xp2::unimplemented(0x27eef50);
+    return m_Variants.m_iFavorPerTurnFromTradingPartners;
 }
 
-// XP2 pending 0x27eef60
+// Linux XP2 RVA 0x27eef60
 int Trade::GetLandRangeRefuel() const {
-    /* XP2 assembly
-    0x27eef60: mov    eax,DWORD PTR [rdi+0x14]
-    0x27eef63: ret
-    */
-    xp2::unimplemented(0x27eef60);
+    return m_Variants.m_iLandRangeRefuel;
 }
 
-// XP2 pending 0x27eef70
+// Linux XP2 RVA 0x27eef70
 int Trade::GetWaterRangeRefuel() const {
-    /* XP2 assembly
-    0x27eef70: mov    eax,DWORD PTR [rdi+0x18]
-    0x27eef73: ret
-    */
-    xp2::unimplemented(0x27eef70);
+    return m_Variants.m_iWaterRangeRefuel;
 }
 
 // XP2 pending 0x27eef80

@@ -8,8 +8,6 @@
 // XP2 test 0x2709de0 BuildQueue::Update
 // XP2 test 0x2709df0 BuildQueue::GetAt
 // XP2 test 0x2709e30 BuildQueue::GetSize
-// XP2 test 0x2709e40 BuildQueue::GetCity
-// XP2 test 0x2709e50 BuildQueue::GetProductionYield
 // XP2 test 0x2709e60 BuildQueue::GetProductionProgress
 // XP2 test 0x2709f40 BuildQueue::GetUnitProgress
 // XP2 test 0x2709f60 BuildQueue::GetDistrictProgress
@@ -24,13 +22,11 @@
 // XP2 test 0x270a0b0 BuildQueue::GetBuildingCost
 // XP2 test 0x270a0d0 BuildQueue::GetDistrictCost
 // XP2 test 0x270a0f0 BuildQueue::GetProjectCost
-// XP2 test 0x270a110 BuildQueue::GetPreviousProductionTypeHash
 // XP2 test 0x270a120 BuildQueue::GetCurrentProductionTypeHash
 // XP2 test 0x270a190 BuildQueue::GetCurrentProductionBuilding
 // XP2 test 0x270a200 BuildQueue::GetCurrentProductionDistrict
 // XP2 test 0x270a270 BuildQueue::GetCurrentProductionUnit
 // XP2 test 0x270a2e0 BuildQueue::GetCurrentProductionProject
-// XP2 test 0x270a350 BuildQueue::GetCurrentProductionTypeModifier
 // XP2 test 0x270a360 BuildQueue::CanProduce
 // XP2 test 0x270a400 BuildQueue::CanProduce
 // XP2 test 0x270a480 BuildQueue::CanProduce

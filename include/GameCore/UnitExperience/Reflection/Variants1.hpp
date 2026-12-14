@@ -12,7 +12,6 @@ public:
     GameCore::UnitExperience::Reflection::Variants1 & operator=(const GameCore::UnitExperience::Reflection::Variants1 &);
     // XP2 declaration 0x28016d0
     Variants1();
-private:
     int m_iExperience;  // 0x0
     int m_iExperienceForNextLevel;  // 0x4
     int m_iLevel;  // 0x8

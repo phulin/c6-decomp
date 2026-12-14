@@ -344,49 +344,29 @@ std::string Treasury::GetTotalMaintenanceToolTip() const {
     xp2::unimplemented(0x27f0f60);
 }
 
-// XP2 pending 0x27f0f80
+// Linux XP2 RVA 0x27f0f80
 int Treasury::GetBuildingMaintenance() const {
-    /* XP2 assembly
-    0x27f0f80: mov    eax,DWORD PTR [rdi+0xcc]
-    0x27f0f86: ret
-    */
-    xp2::unimplemented(0x27f0f80);
+    return m_Variants.m_iBuildingMaintenance;
 }
 
-// XP2 pending 0x27f0f90
+// Linux XP2 RVA 0x27f0f90
 int Treasury::GetDistrictMaintenance() const {
-    /* XP2 assembly
-    0x27f0f90: mov    eax,DWORD PTR [rdi+0xd0]
-    0x27f0f96: ret
-    */
-    xp2::unimplemented(0x27f0f90);
+    return m_Variants.m_iDistrictMaintenance;
 }
 
-// XP2 pending 0x27f0fa0
+// Linux XP2 RVA 0x27f0fa0
 int Treasury::GetUnitMaintenance() const {
-    /* XP2 assembly
-    0x27f0fa0: mov    eax,DWORD PTR [rdi+0xd4]
-    0x27f0fa6: ret
-    */
-    xp2::unimplemented(0x27f0fa0);
+    return m_Variants.m_iUnitMaintenance;
 }
 
-// XP2 pending 0x27f0fb0
+// Linux XP2 RVA 0x27f0fb0
 int Treasury::GetMaintDiscountPerUnit() const {
-    /* XP2 assembly
-    0x27f0fb0: mov    eax,DWORD PTR [rdi+0xd8]
-    0x27f0fb6: ret
-    */
-    xp2::unimplemented(0x27f0fb0);
+    return m_Variants.m_iUnitMaintenanceDiscountPerUnit;
 }
 
-// XP2 pending 0x27f0fc0
+// Linux XP2 RVA 0x27f0fc0
 int Treasury::GetWMDMaintenance() const {
-    /* XP2 assembly
-    0x27f0fc0: mov    eax,DWORD PTR [rdi+0xdc]
-    0x27f0fc6: ret
-    */
-    xp2::unimplemented(0x27f0fc0);
+    return m_Variants.m_iWMDMaintenance;
 }
 
 // XP2 pending 0x27f0fd0

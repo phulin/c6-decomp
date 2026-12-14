@@ -15,7 +15,6 @@ public:
     Variants1(GameCore::PlayerInfluence::Reflection::Variants1 &&);
     // XP2 declaration 0x27e1590
     Variants1(const GameCore::PlayerInfluence::Reflection::Variants1 &);
-private:
     bool m_bCanGiveInfluence;  // 0x0
     bool m_bCanReceiveInfluence;  // 0x1
     GameCore::FixedPoint m_xPointsEarned;  // 0x4

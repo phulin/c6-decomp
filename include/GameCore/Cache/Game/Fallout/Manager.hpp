@@ -9,7 +9,17 @@ namespace GameCore::Cache::Game::Fallout {
 
 class Manager {
 public:
-    class Values;
+    class Values {
+    public:
+        // XP2 declaration 0x2752590
+        Values();
+        // XP2 declaration 0x27525c0
+        ~Values();
+        eastl::vector<GameCore::Game::Fallout::Instance> m_Plots;  // 0x0
+        int m_damageOverride;  // 0x20
+        GameCore::Cache::Game::Fallout::ReactorList m_aNuclearReactors;  // 0x28
+    };
+
     // XP2 declaration 0x27520d0
     Manager();
     // XP2 declaration 0x27520e0
@@ -22,7 +32,7 @@ public:
     void Uninitialize();
     // XP2 declaration 0x2752130
     // DWARF: static void Fill(const GameCore::Game::Fallout::Manager * pkFallout, GameCore::Cache::Game::Fallout::Manager::Values & kValues);
-    static void Fill(const GameCore::Game::Fallout::Manager * pkFallout, xp2::Type<"GameCore::Cache::Game::Fallout::Manager::Values"> & kValues);
+    static void Fill(const GameCore::Game::Fallout::Manager * pkFallout, Values & kValues);
     // XP2 declaration 0x2752190
     void UpdateFallout(const GameCore::Cache::Game::Fallout::EventStream::FalloutEntry & kEventEntry);
     // XP2 declaration 0x27521e0
@@ -41,25 +51,13 @@ public:
     int GetReactorAccidentThreshold(const GameCore::Cache::City::Instance * pkCity);
     // XP2 declaration 0x2752560
     const GameCore::Cache::Game::Fallout::NuclearReactors * GetReactorByIndex(int iIndex) const;
-    // XP2 declaration 0x2786ab0
     int GetFalloutDamageOverride() const;
     // XP2 declaration 0x2812660
     int GetReactorCount() const;
 private:
     const GameCore::Game::Fallout::Manager * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::Game::Fallout::Manager::Values"> m_kValues;  // 0x8
+    Values m_kValues;  // 0x8
 };
 
-class Manager::Values {
-public:
-    // XP2 declaration 0x2752590
-    Values();
-    // XP2 declaration 0x27525c0
-    ~Values();
-private:
-    eastl::vector<GameCore::Game::Fallout::Instance> m_Plots;  // 0x0
-    int m_damageOverride;  // 0x20
-    GameCore::Cache::Game::Fallout::ReactorList m_aNuclearReactors;  // 0x28
-};
 
 } // namespace GameCore::Cache::Game::Fallout

@@ -15,7 +15,6 @@
 // XP2 test 0x2752330 Manager::GetReactorAge
 // XP2 test 0x27523e0 Manager::GetReactorAccidentThreshold
 // XP2 test 0x2752560 Manager::GetReactorByIndex
-// XP2 test 0x2786ab0 Manager::GetFalloutDamageOverride
 // XP2 test 0x2812660 Manager::GetReactorCount
 // XP2 test 0x2752590 Values::Values
 // XP2 test 0x27525c0 Values::~Values

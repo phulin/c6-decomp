@@ -93,3 +93,26 @@ collection identity and move checks. The other 257 had no public way to
 initialize or observe the private field in isolation at recovery time.
 Their records identify the compiled checks. These checks use offline
 evidence and do not run the original engine.
+
+## Gameplay cache reads
+
+Run `python3 tools/cache_accessors.py` with the same XP2 evidence, configured
+EASTL headers and Clang 18. The [251 accessors](functions/cache_accessors.tsv)
+read cached unit, city, game, map and player state. The checker walks named
+DWARF fields through nested Values and reflection records. It checks a unique
+ELF symbol, linkage and the entire native load, bit extraction or subobject
+address calculation. The C++ test probes check the member pointer type,
+including constness, and compare each compiled method with an independent
+access to the identified field in the local layout. The seven virtual map
+methods are checked at their entry points. Dispatch remains separate.
+
+The [eight constructors](functions/cache_construction.tsv) have separate
+checks for native calls, constructor aliases and compiled stores. The
+`cache_accessors` executable constructs growth, culture and rock band caches
+and exercises 41 reads. City constructors clear Q8 values through the
+default constructor at 0x1fceb60. The tests supply distinct integers before
+reading the remaining fields. These checks use local objects. No native
+game ran. Other cache lifetimes, synchronization and population remain
+pending. Layouts are logical, with unpacked flag fields and existing
+placeholder types outside the verified paths. No binary interchange is
+assumed. Reference getters through stored pointers require live pointees.

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/PlayerTrade/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::Player {
 
@@ -20,21 +21,16 @@ public:
     static void Fill(const GameCore::Player::Trade * pkTrade, GameCore::PlayerTrade::Reflection::Variants1 * pkBuffer);
     // XP2 declaration 0x27eef20
     void Update(const GameCore::Cache::PlayerTrade::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x27eef30
     int GetNumOutgoingRoutes() const;
-    // XP2 declaration 0x27eef40
     int GetOutgoingRouteCapacity() const;
-    // XP2 declaration 0x27eef50
     int CalcFavorPerTurnFromTradePartners() const;
-    // XP2 declaration 0x27eef60
     int GetLandRangeRefuel() const;
-    // XP2 declaration 0x27eef70
     int GetWaterRangeRefuel() const;
     // XP2 declaration 0x27eef80
     GameCore::FixedPoint GetInternationalYieldModifier(GameCore::YieldTypes eYield) const;
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
-    xp2::Type<"GameCore::PlayerTrade::Reflection::Variants1"> m_Variants;  // 0x8
+    GameCore::PlayerTrade::Reflection::Variants1 m_Variants;  // 0x8
 };
 
 } // namespace GameCore::Cache::Player

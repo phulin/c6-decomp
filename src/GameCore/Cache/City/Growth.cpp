@@ -2,15 +2,8 @@
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x2719ae0
-Growth::Growth(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x2719ae0: mov    QWORD PTR [rdi],rsi
-    0x2719ae3: add    rdi,0x8
-    0x2719ae7: jmp    1e99350 <GameCore::Cache::City::Growth::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x2719ae0);
-}
+// Linux XP2 RVA 0x2719ae0
+Growth::Growth(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
 // XP2 pending 0x2719af0
 void Growth::Initialize(const GameCore::City::Growth * pkCityGrowth, bool bInitailizeChildObjects) {
@@ -24,7 +17,7 @@ void Growth::Initialize(const GameCore::City::Growth * pkCityGrowth, bool bInita
 }
 
 // XP2 pending 0x2719b00
-void Growth::Fill(const GameCore::City::Growth * pkCityGrowth, xp2::Type<"GameCore::Cache::City::Growth::Values"> & kValues) {
+void Growth::Fill(const GameCore::City::Growth * pkCityGrowth, GameCore::Cache::City::Growth::Values & kValues) {
     /* XP2 assembly
     0x2719b00: push   rbp
     0x2719b01: push   r15
@@ -290,7 +283,7 @@ void Growth::Update(const GameCore::City::Growth * pkCityGrowth, bool bUpdateChi
 }
 
 // XP2 pending 0x2719ea0
-void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const xp2::Type<"GameCore::Cache::City::Growth::Values"> & kValues) {
+void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::Cache::City::Growth::Values & kValues) {
     /* XP2 assembly
     0x2719ea0: push   r14
     0x2719ea2: push   rbx
@@ -325,31 +318,19 @@ void Growth::Update(const GameCore::Cache::City::EventStream::Entry & kEventData
     xp2::unimplemented(0x2719ed0);
 }
 
-// XP2 pending 0x2719ef0
+// Linux XP2 RVA 0x2719ef0
 GameCore::Cache::City::Instance * Growth::GetCity() const {
-    /* XP2 assembly
-    0x2719ef0: mov    rax,QWORD PTR [rdi]
-    0x2719ef3: ret
-    */
-    xp2::unimplemented(0x2719ef0);
+    return m_pkParent;
 }
 
-// XP2 pending 0x2719f00
+// Linux XP2 RVA 0x2719f00
 int Growth::GetTurnsUntilGrowth() const {
-    /* XP2 assembly
-    0x2719f00: mov    eax,DWORD PTR [rdi+0x8]
-    0x2719f03: ret
-    */
-    xp2::unimplemented(0x2719f00);
+    return m_kValues.m_kVariants.m_iTurnsUntilGrowth;
 }
 
-// XP2 pending 0x2719f10
+// Linux XP2 RVA 0x2719f10
 int Growth::GetTurnsUntilStarvation() const {
-    /* XP2 assembly
-    0x2719f10: mov    eax,DWORD PTR [rdi+0xc]
-    0x2719f13: ret
-    */
-    xp2::unimplemented(0x2719f10);
+    return m_kValues.m_kVariants.m_iTurnsUntilStarvation;
 }
 
 // XP2 pending 0x2719f20
@@ -450,247 +431,139 @@ GameCore::FixedPoint Growth::GetOverallGrowthModifier() const {
     xp2::unimplemented(0x2719fe0);
 }
 
-// XP2 pending 0x271a000
+// Linux XP2 RVA 0x271a000
 int Growth::GetHousing() const {
-    /* XP2 assembly
-    0x271a000: mov    eax,DWORD PTR [rdi+0x2c]
-    0x271a003: ret
-    */
-    xp2::unimplemented(0x271a000);
+    return m_kValues.m_kVariants.m_iHousing;
 }
 
-// XP2 pending 0x271a010
+// Linux XP2 RVA 0x271a010
 int Growth::GetHousingFromWater() const {
-    /* XP2 assembly
-    0x271a010: mov    eax,DWORD PTR [rdi+0x30]
-    0x271a013: ret
-    */
-    xp2::unimplemented(0x271a010);
+    return m_kValues.m_kVariants.m_iHousingFromWater;
 }
 
-// XP2 pending 0x271a020
+// Linux XP2 RVA 0x271a020
 int Growth::GetHousingFromBuildings() const {
-    /* XP2 assembly
-    0x271a020: mov    eax,DWORD PTR [rdi+0x34]
-    0x271a023: ret
-    */
-    xp2::unimplemented(0x271a020);
+    return m_kValues.m_kVariants.m_iHousingFromBuildings;
 }
 
-// XP2 pending 0x271a030
+// Linux XP2 RVA 0x271a030
 int Growth::GetHousingFromImprovements() const {
-    /* XP2 assembly
-    0x271a030: mov    eax,DWORD PTR [rdi+0x38]
-    0x271a033: ret
-    */
-    xp2::unimplemented(0x271a030);
+    return m_kValues.m_kVariants.m_iHousingFromImprovements;
 }
 
-// XP2 pending 0x271a040
+// Linux XP2 RVA 0x271a040
 int Growth::GetHousingFromDistricts() const {
-    /* XP2 assembly
-    0x271a040: mov    eax,DWORD PTR [rdi+0x3c]
-    0x271a043: ret
-    */
-    xp2::unimplemented(0x271a040);
+    return m_kValues.m_kVariants.m_iHousingFromDistricts;
 }
 
-// XP2 pending 0x271a050
+// Linux XP2 RVA 0x271a050
 int Growth::GetHousingFromCivics() const {
-    /* XP2 assembly
-    0x271a050: mov    eax,DWORD PTR [rdi+0x40]
-    0x271a053: ret
-    */
-    xp2::unimplemented(0x271a050);
+    return m_kValues.m_kVariants.m_iHousingFromCivics;
 }
 
-// XP2 pending 0x271a060
+// Linux XP2 RVA 0x271a060
 int Growth::GetHousingFromGreatPeople() const {
-    /* XP2 assembly
-    0x271a060: mov    eax,DWORD PTR [rdi+0x44]
-    0x271a063: ret
-    */
-    xp2::unimplemented(0x271a060);
+    return m_kValues.m_kVariants.m_iHousingFromGreatPeople;
 }
 
-// XP2 pending 0x271a070
+// Linux XP2 RVA 0x271a070
 int Growth::GetHousingFromStartingEra() const {
-    /* XP2 assembly
-    0x271a070: mov    eax,DWORD PTR [rdi+0x48]
-    0x271a073: ret
-    */
-    xp2::unimplemented(0x271a070);
+    return m_kValues.m_kVariants.m_iHousingFromStartingEra;
 }
 
-// XP2 pending 0x271a080
+// Linux XP2 RVA 0x271a080
 int Growth::GetHousingFromGreatWorks() const {
-    /* XP2 assembly
-    0x271a080: mov    eax,DWORD PTR [rdi+0x4c]
-    0x271a083: ret
-    */
-    xp2::unimplemented(0x271a080);
+    return m_kValues.m_kVariants.m_iHousingFromGreatWorks;
 }
 
-// XP2 pending 0x271a090
+// Linux XP2 RVA 0x271a090
 int Growth::GetAmenitiesNeeded() const {
-    /* XP2 assembly
-    0x271a090: mov    eax,DWORD PTR [rdi+0x50]
-    0x271a093: ret
-    */
-    xp2::unimplemented(0x271a090);
+    return m_kValues.m_kVariants.m_iAmenitiesNeeded;
 }
 
-// XP2 pending 0x271a0a0
+// Linux XP2 RVA 0x271a0a0
 int Growth::GetAmenities() const {
-    /* XP2 assembly
-    0x271a0a0: mov    eax,DWORD PTR [rdi+0x54]
-    0x271a0a3: ret
-    */
-    xp2::unimplemented(0x271a0a0);
+    return m_kValues.m_kVariants.m_iAmenities;
 }
 
-// XP2 pending 0x271a0b0
+// Linux XP2 RVA 0x271a0b0
 int Growth::GetAmenitiesFromLuxuries() const {
-    /* XP2 assembly
-    0x271a0b0: mov    eax,DWORD PTR [rdi+0x58]
-    0x271a0b3: ret
-    */
-    xp2::unimplemented(0x271a0b0);
+    return m_kValues.m_kVariants.m_iAmenitiesFromLuxuries;
 }
 
-// XP2 pending 0x271a0c0
+// Linux XP2 RVA 0x271a0c0
 int Growth::GetAmenitiesFromEntertainment() const {
-    /* XP2 assembly
-    0x271a0c0: mov    eax,DWORD PTR [rdi+0x5c]
-    0x271a0c3: ret
-    */
-    xp2::unimplemented(0x271a0c0);
+    return m_kValues.m_kVariants.m_iAmenitiesFromEntertainment;
 }
 
-// XP2 pending 0x271a0d0
+// Linux XP2 RVA 0x271a0d0
 int Growth::GetAmenitiesFromCivics() const {
-    /* XP2 assembly
-    0x271a0d0: mov    eax,DWORD PTR [rdi+0x60]
-    0x271a0d3: ret
-    */
-    xp2::unimplemented(0x271a0d0);
+    return m_kValues.m_kVariants.m_iAmenitiesFromCivics;
 }
 
-// XP2 pending 0x271a0e0
+// Linux XP2 RVA 0x271a0e0
 int Growth::GetAmenitiesFromGreatPeople() const {
-    /* XP2 assembly
-    0x271a0e0: mov    eax,DWORD PTR [rdi+0x64]
-    0x271a0e3: ret
-    */
-    xp2::unimplemented(0x271a0e0);
+    return m_kValues.m_kVariants.m_iAmenitiesFromGreatPeople;
 }
 
-// XP2 pending 0x271a0f0
+// Linux XP2 RVA 0x271a0f0
 int Growth::GetAmenitiesFromCityStates() const {
-    /* XP2 assembly
-    0x271a0f0: mov    eax,DWORD PTR [rdi+0x68]
-    0x271a0f3: ret
-    */
-    xp2::unimplemented(0x271a0f0);
+    return m_kValues.m_kVariants.m_iAmenitiesFromCityStates;
 }
 
-// XP2 pending 0x271a100
+// Linux XP2 RVA 0x271a100
 int Growth::GetAmenitiesFromReligion() const {
-    /* XP2 assembly
-    0x271a100: mov    eax,DWORD PTR [rdi+0x6c]
-    0x271a103: ret
-    */
-    xp2::unimplemented(0x271a100);
+    return m_kValues.m_kVariants.m_iAmenitiesFromReligion;
 }
 
-// XP2 pending 0x271a110
+// Linux XP2 RVA 0x271a110
 int Growth::GetAmenitiesFromNationalParks() const {
-    /* XP2 assembly
-    0x271a110: mov    eax,DWORD PTR [rdi+0x70]
-    0x271a113: ret
-    */
-    xp2::unimplemented(0x271a110);
+    return m_kValues.m_kVariants.m_iAmenitiesFromNationalParks;
 }
 
-// XP2 pending 0x271a120
+// Linux XP2 RVA 0x271a120
 int Growth::GetAmenitiesFromStartingEra() const {
-    /* XP2 assembly
-    0x271a120: mov    eax,DWORD PTR [rdi+0x74]
-    0x271a123: ret
-    */
-    xp2::unimplemented(0x271a120);
+    return m_kValues.m_kVariants.m_iAmenitiesFromStartingEra;
 }
 
-// XP2 pending 0x271a130
+// Linux XP2 RVA 0x271a130
 int Growth::GetAmenitiesFromImprovements() const {
-    /* XP2 assembly
-    0x271a130: mov    eax,DWORD PTR [rdi+0x78]
-    0x271a133: ret
-    */
-    xp2::unimplemented(0x271a130);
+    return m_kValues.m_kVariants.m_iAmenitiesFromImprovements;
 }
 
-// XP2 pending 0x271a140
+// Linux XP2 RVA 0x271a140
 int Growth::GetAmenitiesLostFromWarWeariness() const {
-    /* XP2 assembly
-    0x271a140: mov    eax,DWORD PTR [rdi+0x7c]
-    0x271a143: ret
-    */
-    xp2::unimplemented(0x271a140);
+    return m_kValues.m_kVariants.m_iAmenitiesLostFromWarWeariness;
 }
 
-// XP2 pending 0x271a150
+// Linux XP2 RVA 0x271a150
 int Growth::GetAmenitiesLostFromBankruptcy() const {
-    /* XP2 assembly
-    0x271a150: mov    eax,DWORD PTR [rdi+0x80]
-    0x271a156: ret
-    */
-    xp2::unimplemented(0x271a150);
+    return m_kValues.m_kVariants.m_iAmenitiesLostFromBankruptcy;
 }
 
-// XP2 pending 0x271a160
+// Linux XP2 RVA 0x271a160
 int Growth::GetAmenitiesFromGovernors() const {
-    /* XP2 assembly
-    0x271a160: mov    eax,DWORD PTR [rdi+0x84]
-    0x271a166: ret
-    */
-    xp2::unimplemented(0x271a160);
+    return m_kValues.m_kVariants.m_iAmenitiesFromGovernors;
 }
 
-// XP2 pending 0x271a170
+// Linux XP2 RVA 0x271a170
 int Growth::GetAmenitiesFromDistricts() const {
-    /* XP2 assembly
-    0x271a170: mov    eax,DWORD PTR [rdi+0x88]
-    0x271a176: ret
-    */
-    xp2::unimplemented(0x271a170);
+    return m_kValues.m_kVariants.m_iAmenitiesFromDistricts;
 }
 
-// XP2 pending 0x271a180
+// Linux XP2 RVA 0x271a180
 int Growth::GetAmenitiesFromNaturalWonders() const {
-    /* XP2 assembly
-    0x271a180: mov    eax,DWORD PTR [rdi+0x8c]
-    0x271a186: ret
-    */
-    xp2::unimplemented(0x271a180);
+    return m_kValues.m_kVariants.m_iAmenitiesFromNaturalWonders;
 }
 
-// XP2 pending 0x271a190
+// Linux XP2 RVA 0x271a190
 int Growth::GetAmenitiesFromTraits() const {
-    /* XP2 assembly
-    0x271a190: mov    eax,DWORD PTR [rdi+0x90]
-    0x271a196: ret
-    */
-    xp2::unimplemented(0x271a190);
+    return m_kValues.m_kVariants.m_iAmenitiesFromTraits;
 }
 
-// XP2 pending 0x271a1a0
+// Linux XP2 RVA 0x271a1a0
 GameCore::HappinessTypes Growth::GetHappiness() const {
-    /* XP2 assembly
-    0x271a1a0: mov    eax,DWORD PTR [rdi+0x94]
-    0x271a1a6: ret
-    */
-    xp2::unimplemented(0x271a1a0);
+    return m_kValues.m_kVariants.m_eHappiness;
 }
 
 // XP2 pending 0x271a1b0
@@ -721,22 +594,13 @@ GameCore::FixedPoint Growth::GetFood() const {
     xp2::unimplemented(0x271a1d0);
 }
 
-// XP2 pending 0x271a1f0
+// Linux XP2 RVA 0x271a1f0
 int Growth::GetGrowthThreshold() const {
-    /* XP2 assembly
-    0x271a1f0: mov    eax,DWORD PTR [rdi+0xa0]
-    0x271a1f6: ret
-    */
-    xp2::unimplemented(0x271a1f0);
+    return m_kValues.m_kVariants.m_iGrowthThreshold;
 }
 
-// XP2 pending 0x2718070
-Growth::Values::Values() {
-    /* XP2 assembly
-    0x2718070: jmp    1e57b00 <GameCore::CityGrowth::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x2718070);
-}
+// Linux XP2 RVA 0x2718070
+Growth::Values::Values() = default;
 
 // XP2 pending 0x271a200
 Growth::Values & Growth::Values::operator=(const Growth::Values &) {

@@ -21,7 +21,6 @@ public:
     // XP2 declaration 0x27a9e80
     // DWARF: const GameCore::Cache::Player::Units::UnitList & GetList() const;
     const xp2::Type<"GameCore::Cache::Player::Units::UnitList"> & GetList() const;
-    // XP2 declaration 0x27a9f10
     const GameCore::Cache::Player::Instance * GetParent() const;
     // XP2 declaration 0x27f31e0
     Units(GameCore::Cache::Player::Instance * pkParent);

@@ -6452,7 +6452,7 @@ class Resources1;
 struct CoastalLowLand1 {};
 struct CoastalLowLandProtection1 {};
 struct Constants1 {};
-struct Counts1 {};
+struct Counts1;
 struct RiverFlood1 {};
 }
 
@@ -7368,7 +7368,7 @@ enum class Names : int;
 
 namespace GameCore::Unit::Reflection {
 class Variants1;
-struct Constants1 {};
+struct Constants1;
 }
 
 namespace GameCore::Unit::Sight {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/UnitGreatPerson/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::Unit {
 
@@ -18,13 +19,9 @@ public:
     static void Fill(const GameCore::Unit::GreatPerson * pkUnitGreatPerson, GameCore::UnitGreatPerson::Reflection::Variants1 * pkBuffer);
     // XP2 declaration 0x28031e0
     void Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & kEntry, bool bUpdateChildObjects);
-    // XP2 declaration 0x28031f0
     GameCore::GreatPersonIndividualTypes GetIndividual() const;
-    // XP2 declaration 0x2803200
     GameCore::GreatPersonClassTypes GetClass() const;
-    // XP2 declaration 0x2803210
     int GetActionCharges() const;
-    // XP2 declaration 0x2803220
     bool HasPassiveEffect() const;
     // XP2 declaration 0x2803230
     String::Basic GetPassiveNameText() const;
@@ -32,7 +29,6 @@ public:
     String::Basic GetPassiveEffectText() const;
     // XP2 declaration 0x2803270
     void GetActivationPlots(GameCore::Cache::Unit::PlotList & kPlots, int range) const;
-    // XP2 declaration 0x28032c0
     GameCore::Cache::Unit::Instance * GetUnit() const;
     // XP2 declaration 0x28032d0
     void GetAreaHighlightPlots(GameCore::Cache::Unit::PlotList & kPlots) const;
@@ -44,7 +40,7 @@ public:
     GameCore::Definition::GreatPersonClassReference GetClassDefinition() const;
 private:
     GameCore::Cache::Unit::Instance * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::UnitGreatPerson::Reflection::Variants1"> m_Variants;  // 0x8
+    GameCore::UnitGreatPerson::Reflection::Variants1 m_Variants;  // 0x8
 };
 
 } // namespace GameCore::Cache::Unit

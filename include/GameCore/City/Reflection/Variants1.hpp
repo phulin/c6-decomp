@@ -12,7 +12,6 @@ public:
     ~Variants1();
     // XP2 declaration 0x271b400
     GameCore::City::Reflection::Variants1 & operator=(const GameCore::City::Reflection::Variants1 &);
-private:
     GameCore::PlayerTypes m_eOwner;  // 0x0
     GameCore::PlayerTypes m_eOwnerBeforeOccupation;  // 0x4
     int m_iPopulation;  // 0x8

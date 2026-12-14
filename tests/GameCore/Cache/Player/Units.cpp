@@ -5,7 +5,6 @@
 // XP2 test 0x278b050 Units::Begin
 // XP2 test 0x278b090 Units::End
 // XP2 test 0x27a9e80 Units::GetList
-// XP2 test 0x27a9f10 Units::GetParent
 // XP2 test 0x27f31e0 Units::Units
 // XP2 test 0x27f31f0 Units::~Units
 // XP2 test 0x27f3200 Units::Initialize

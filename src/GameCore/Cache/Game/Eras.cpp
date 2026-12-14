@@ -31,7 +31,7 @@ void Eras::Initialize(const GameCore::Game::Eras * pkEras, bool bInitializeChild
 }
 
 // XP2 pending 0x274a230
-void Eras::Fill(const GameCore::Game::Eras * pkEras, xp2::Type<"GameCore::Cache::Game::Eras::Values"> & kValues, bool bUpdateChildObjects) {
+void Eras::Fill(const GameCore::Game::Eras * pkEras, GameCore::Cache::Game::Eras::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x274a230: push   rbp
     0x274a231: push   r15
@@ -635,7 +635,7 @@ void Eras::Update(const GameCore::Game::Eras * pkEras, bool bUpdateChildObjects,
 }
 
 // XP2 pending 0x274ab10
-void Eras::Check(const GameCore::Game::Eras * pkEras, const xp2::Type<"GameCore::Cache::Game::Eras::Values"> & kValues) {
+void Eras::Check(const GameCore::Game::Eras * pkEras, const GameCore::Cache::Game::Eras::Values & kValues) {
     /* XP2 assembly
     0x274ab10: push   r14
     0x274ab12: push   rbx
@@ -671,67 +671,39 @@ void Eras::Update(const GameCore::Cache::GameEras::EventStream::Entry & kEventEn
     xp2::unimplemented(0x274ab70);
 }
 
-// XP2 pending 0x274ab80
+// Linux XP2 RVA 0x274ab80
 GameCore::EraTypes Eras::GetCurrentEra() const {
-    /* XP2 assembly
-    0x274ab80: mov    eax,DWORD PTR [rdi]
-    0x274ab82: ret
-    */
-    xp2::unimplemented(0x274ab80);
+    return m_kValues.m_kVariants.m_eCurrentEra;
 }
 
-// XP2 pending 0x274ab90
+// Linux XP2 RVA 0x274ab90
 int Eras::GetCurrentEraStartTurn() const {
-    /* XP2 assembly
-    0x274ab90: mov    eax,DWORD PTR [rdi+0x8]
-    0x274ab93: ret
-    */
-    xp2::unimplemented(0x274ab90);
+    return m_kValues.m_kVariants.m_iCurrentEraStartTurn;
 }
 
-// XP2 pending 0x274aba0
+// Linux XP2 RVA 0x274aba0
 int Eras::GetCurrentEraMinimumEndTurn() const {
-    /* XP2 assembly
-    0x274aba0: mov    eax,DWORD PTR [rdi+0xc]
-    0x274aba3: ret
-    */
-    xp2::unimplemented(0x274aba0);
+    return m_kValues.m_kVariants.m_iCurrentEraMinimumEndTurn;
 }
 
-// XP2 pending 0x274abb0
+// Linux XP2 RVA 0x274abb0
 int Eras::GetCurrentEraMaximumEndTurn() const {
-    /* XP2 assembly
-    0x274abb0: mov    eax,DWORD PTR [rdi+0x10]
-    0x274abb3: ret
-    */
-    xp2::unimplemented(0x274abb0);
+    return m_kValues.m_kVariants.m_iCurrentEraMaximumEndTurn;
 }
 
-// XP2 pending 0x274abc0
+// Linux XP2 RVA 0x274abc0
 int Eras::GetCurrentEraNumPlayersMoreAdvanced() const {
-    /* XP2 assembly
-    0x274abc0: mov    eax,DWORD PTR [rdi+0x14]
-    0x274abc3: ret
-    */
-    xp2::unimplemented(0x274abc0);
+    return m_kValues.m_kVariants.m_iCurrentEraNumPlayersMoreAdvanced;
 }
 
-// XP2 pending 0x274abd0
+// Linux XP2 RVA 0x274abd0
 int Eras::GetCurrentEraNumPlayersAsOrLessAdvanced() const {
-    /* XP2 assembly
-    0x274abd0: mov    eax,DWORD PTR [rdi+0x18]
-    0x274abd3: ret
-    */
-    xp2::unimplemented(0x274abd0);
+    return m_kValues.m_kVariants.m_iCurrentEraNumPlayersAsOrLessAdvanced;
 }
 
-// XP2 pending 0x274abe0
+// Linux XP2 RVA 0x274abe0
 int Eras::GetNextEraCountdown() const {
-    /* XP2 assembly
-    0x274abe0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x274abe3: ret
-    */
-    xp2::unimplemented(0x274abe0);
+    return m_kValues.m_kVariants.m_iNextEraCountdown;
 }
 
 // XP2 pending 0x274abf0
@@ -2612,13 +2584,9 @@ bool Eras::IsPlayerAlwaysAllowedCommemorationQuest(GameCore::PlayerTypes ePlayer
     xp2::unimplemented(0x274bc40);
 }
 
-// XP2 pending 0x274bc80
+// Linux XP2 RVA 0x274bc80
 GameCore::EraTypes Eras::GetFinalEra() const {
-    /* XP2 assembly
-    0x274bc80: mov    eax,DWORD PTR [rdi+0x4]
-    0x274bc83: ret
-    */
-    xp2::unimplemented(0x274bc80);
+    return m_kValues.m_kVariants.m_eFinalEra;
 }
 
 // XP2 pending 0x274a1f0

@@ -1,10 +1,5 @@
 #include "GameCore/Cache/Player/Governors.hpp"
 
-// XP2 test 0x27a48e0 Governors::GetGovernorPoints
-// XP2 test 0x27a4940 Governors::CanAppoint
-// XP2 test 0x27a4950 Governors::CanPromote
-// XP2 test 0x27a4960 Governors::GetGovernorPointsSpent
-// XP2 test 0x27a49c0 Governors::GetBaseTurnsUntilEstablished
 // XP2 test 0x27d7800 Governors::Governors
 // XP2 test 0x27d7810 Governors::~Governors
 // XP2 test 0x27d7820 Governors::Initialize

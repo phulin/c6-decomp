@@ -2,20 +2,8 @@
 
 namespace GameCore::CityCulture::Reflection {
 
-// XP2 pending 0x27155c0
-Variants1::Variants1() {
-    /* XP2 assembly
-    0x27155c0: push   rbx
-    0x27155c1: mov    rbx,rdi
-    0x27155c4: lea    rdi,[rbx+0xc]
-    0x27155c8: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27155cd: add    rbx,0x10
-    0x27155d1: mov    rdi,rbx
-    0x27155d4: pop    rbx
-    0x27155d5: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    xp2::unimplemented(0x27155c0);
-}
+// Linux XP2 RVA 0x27155c0
+Variants1::Variants1() = default;
 
 // XP2 pending 0x27155e0
 GameCore::CityCulture::Reflection::Variants1 & Variants1::operator=(const GameCore::CityCulture::Reflection::Variants1 &) {

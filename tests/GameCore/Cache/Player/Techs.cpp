@@ -1,10 +1,8 @@
 #include "GameCore/Cache/Player/Techs.hpp"
 
 // XP2 test 0x27a8b00 Techs::GetResearchQueue
-// XP2 test 0x27a8b30 Techs::GetTurnsLeft
 // XP2 test 0x27a8b40 Techs::HasTech
 // XP2 test 0x27a8be0 Techs::GetScienceYield
-// XP2 test 0x27a8d50 Techs::GetResearchingTech
 // XP2 test 0x27a8e50 Techs::GetResearchProgress
 // XP2 test 0x27a8ea0 Techs::HasBoostBeenTriggered
 // XP2 test 0x27a8ee0 Techs::CanTriggerBoost

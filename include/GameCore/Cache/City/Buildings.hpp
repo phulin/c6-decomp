@@ -25,7 +25,6 @@ protected:
 public:
     // XP2 declaration 0x270de00
     void Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEntry, bool bUpdateChildObjects);
-    // XP2 declaration 0x270de40
     GameCore::Cache::City::Instance * GetCity() const;
     // XP2 declaration 0x270de50
     bool HasBuilding(GameCore::BuildingTypes eBuilding) const;

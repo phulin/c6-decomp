@@ -2,15 +2,9 @@
 
 namespace GameCore::Cache::Unit {
 
-// XP2 pending 0x2807f10
-RockBand::RockBand(GameCore::Cache::Unit::Instance * pkParent) {
-    /* XP2 assembly
-    0x2807f10: mov    QWORD PTR [rdi],rsi
-    0x2807f13: add    rdi,0x8
-    0x2807f17: jmp    1f64c50 <GameCore::UnitRockBand::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x2807f10);
-}
+// Linux XP2 RVA 0x2807f10
+RockBand::RockBand(GameCore::Cache::Unit::Instance * pkParent)
+    : m_pkParent(pkParent) {}
 
 // XP2 pending 0x2807f20
 void RockBand::Initialize(const GameCore::Unit::RockBand * pkUnitRockBand, bool bInitailizeChildObjects) {
@@ -91,40 +85,24 @@ void RockBand::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & 
     xp2::unimplemented(0x2807fc0);
 }
 
-// XP2 pending 0x2807fe0
+// Linux XP2 RVA 0x2807fe0
 int RockBand::GetRockBandLevel() const {
-    /* XP2 assembly
-    0x2807fe0: mov    eax,DWORD PTR [rdi+0x8]
-    0x2807fe3: ret
-    */
-    xp2::unimplemented(0x2807fe0);
+    return m_Variants.m_iRockBandLevel;
 }
 
-// XP2 pending 0x2807ff0
+// Linux XP2 RVA 0x2807ff0
 int RockBand::GetAlbumSales() const {
-    /* XP2 assembly
-    0x2807ff0: mov    eax,DWORD PTR [rdi+0xc]
-    0x2807ff3: ret
-    */
-    xp2::unimplemented(0x2807ff0);
+    return m_Variants.m_iAlbumSales;
 }
 
-// XP2 pending 0x2808000
+// Linux XP2 RVA 0x2808000
 bool RockBand::IsMaxLevel() const {
-    /* XP2 assembly
-    0x2808000: mov    al,BYTE PTR [rdi+0x10]
-    0x2808003: ret
-    */
-    xp2::unimplemented(0x2808000);
+    return m_Variants.m_bMaxLevel;
 }
 
-// XP2 pending 0x2808010
+// Linux XP2 RVA 0x2808010
 bool RockBand::IsMaxPromotions() const {
-    /* XP2 assembly
-    0x2808010: mov    al,BYTE PTR [rdi+0x11]
-    0x2808013: ret
-    */
-    xp2::unimplemented(0x2808010);
+    return m_Variants.m_bMaxPromotions;
 }
 
 // XP2 pending 0x2808020
@@ -160,13 +138,9 @@ void RockBand::GetActivationPlots(GameCore::Cache::Unit::PlotList & kPlots, int 
     xp2::unimplemented(0x2808020);
 }
 
-// XP2 pending 0x2808070
+// Linux XP2 RVA 0x2808070
 GameCore::Cache::Unit::Instance * RockBand::GetUnit() const {
-    /* XP2 assembly
-    0x2808070: mov    rax,QWORD PTR [rdi]
-    0x2808073: ret
-    */
-    xp2::unimplemented(0x2808070);
+    return m_pkParent;
 }
 
 // XP2 pending 0x2808080

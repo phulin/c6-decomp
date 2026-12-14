@@ -2,49 +2,29 @@
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27a48e0
+// Linux XP2 RVA 0x27a48e0
 int Governors::GetGovernorPoints() const {
-    /* XP2 assembly
-    0x27a48e0: mov    eax,DWORD PTR [rdi+0x28]
-    0x27a48e3: ret
-    */
-    xp2::unimplemented(0x27a48e0);
+    return m_kValues.m_iGovernorPoints;
 }
 
-// XP2 pending 0x27a4940
+// Linux XP2 RVA 0x27a4940
 bool Governors::CanAppoint() const {
-    /* XP2 assembly
-    0x27a4940: mov    al,BYTE PTR [rdi+0x34]
-    0x27a4943: ret
-    */
-    xp2::unimplemented(0x27a4940);
+    return m_kValues.m_bCanAppoint;
 }
 
-// XP2 pending 0x27a4950
+// Linux XP2 RVA 0x27a4950
 bool Governors::CanPromote() const {
-    /* XP2 assembly
-    0x27a4950: mov    al,BYTE PTR [rdi+0x35]
-    0x27a4953: ret
-    */
-    xp2::unimplemented(0x27a4950);
+    return m_kValues.m_bCanPromote;
 }
 
-// XP2 pending 0x27a4960
+// Linux XP2 RVA 0x27a4960
 int Governors::GetGovernorPointsSpent() const {
-    /* XP2 assembly
-    0x27a4960: mov    eax,DWORD PTR [rdi+0x2c]
-    0x27a4963: ret
-    */
-    xp2::unimplemented(0x27a4960);
+    return m_kValues.m_iGovernorPointsSpent;
 }
 
-// XP2 pending 0x27a49c0
+// Linux XP2 RVA 0x27a49c0
 const int Governors::GetBaseTurnsUntilEstablished() const {
-    /* XP2 assembly
-    0x27a49c0: mov    eax,DWORD PTR [rdi+0x30]
-    0x27a49c3: ret
-    */
-    xp2::unimplemented(0x27a49c0);
+    return m_kValues.m_iBaseTurnsToEstablish;
 }
 
 // XP2 pending 0x27d7800
@@ -104,7 +84,7 @@ void Governors::Uninitialize() {
 }
 
 // XP2 pending 0x27d7880
-void Governors::Check(const GameCore::Player::Governors * pkGovernors, const xp2::Type<"GameCore::Cache::Player::Governors::Values"> & kValues) {
+void Governors::Check(const GameCore::Player::Governors * pkGovernors, const GameCore::Cache::Player::Governors::Values & kValues) {
     /* XP2 assembly
     0x27d7880: ret
     */
@@ -112,7 +92,7 @@ void Governors::Check(const GameCore::Player::Governors * pkGovernors, const xp2
 }
 
 // XP2 pending 0x27d7890
-void Governors::Fill(const GameCore::Player::Governors * pkGovernors, xp2::Type<"GameCore::Cache::Player::Governors::Values"> & kValues, bool bUpdateChildObjects) {
+void Governors::Fill(const GameCore::Player::Governors * pkGovernors, GameCore::Cache::Player::Governors::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x27d7890: push   r15
     0x27d7892: push   r14
