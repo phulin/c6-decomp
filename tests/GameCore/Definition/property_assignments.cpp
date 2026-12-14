@@ -1,3 +1,4 @@
+#include "Database/sqlite.hpp"
 #include "GameCore/Definition/resolution_effect.hpp"
 #include "GameCore/Definition/Adjacency_YieldChangeFeatureReferencePropertyBuilder.hpp"
 #include "GameCore/Definition/Adjacency_YieldChangeImprovementReferencePropertyBuilder.hpp"
@@ -743,17 +744,9 @@
 #include <string>
 
 extern "C" {
-struct sqlite3;
-struct sqlite3_stmt;
 int sqlite3_open(const char*, sqlite3**);
 int sqlite3_close(sqlite3*);
 int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
-int sqlite3_prepare_v2(sqlite3*, const char*, int, sqlite3_stmt**, const char**);
-int sqlite3_bind_int(sqlite3_stmt*, int, int);
-int sqlite3_step(sqlite3_stmt*);
-int sqlite3_column_int(sqlite3_stmt*, int);
-int sqlite3_finalize(sqlite3_stmt*);
-int sqlite3_reset(sqlite3_stmt*);
 }
 
 namespace {
@@ -807,13 +800,15 @@ void query(const char* sql, bool scalar, std::initializer_list<Link> path) {
         }
         if (right != left) ++key;
     }
-    sqlite3_stmt* stmt{};
-    check(!sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr), sql);
-    check(!sqlite3_bind_int(stmt, 1, 19) && sqlite3_step(stmt) == 101, sql);
-    check(!sqlite3_reset(stmt) && !sqlite3_bind_int(stmt, 1, 17), sql);
-    check(sqlite3_step(stmt) == 100 && sqlite3_column_int(stmt, 0) == -4, sql);
-    if (!scalar) check(sqlite3_step(stmt) == 100 && sqlite3_column_int(stmt, 0) == 30, sql);
-    check(sqlite3_step(stmt) == 101 && !sqlite3_finalize(stmt) && !sqlite3_close(db), sql);
+    Database::SQLiteConnection connection(db);
+    std::unique_ptr<Database::IDatabaseQuery1> stmt(connection.Query(sql, -1));
+    check(stmt && stmt->Bind(1, 19) && !stmt->Step(), sql);
+    check(stmt->Reset() && stmt->Bind(1, 17), sql);
+    check(stmt->Step() && stmt->GetInt(0) == -4, sql);
+    if (!scalar) check(stmt->Step() && stmt->GetInt(0) == 30, sql);
+    check(!stmt->Step(), sql);
+    stmt.reset();
+    check(!sqlite3_close(db), sql);
 }
 
 template<class Row, class Target, class Read>
