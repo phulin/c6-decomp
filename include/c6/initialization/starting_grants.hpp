@@ -105,12 +105,10 @@ struct UnitContainer;
 struct LayeredPlotCoord {
     PlotCoord location;
     Hash layer;
+    // Linux XP2 RVA 0x2807b20
+    LayeredPlotCoord(const LayeredPlotCoord&) = default;
     LayeredPlotCoord(const PlotCoord&, Hash layer);
     [[nodiscard]] Hash GetLayerID() const;
-
-public:
-    // XP2 declaration 0x2807b20
-    static void Construct(const GameCore::LayeredPlotCoord & rhs);
 };
 
 // Read-only view of the unit's three Great Person fields.

@@ -99,9 +99,11 @@ rva	implementation	test	status	limits
 0x2948ce0	c6::skip_turn::MoveExecution::TestMoveTo(coord,flags) const	tests/c6/skip_turn/skip_turn.cpp PreviewRoutes	implemented	No output chain.
 0x2948d20	c6::skip_turn::MoveExecution::GeneratePath	tests/c6/skip_turn/skip_turn.cpp SearchCache, AlternativeRoutes	implemented	Caller owns the search and working chain. Excludes native locking and scratch allocation.
 0x2948e60	c6::skip_turn::MoveExecution::AddPathMetaData	tests/c6/skip_turn/skip_turn.cpp SearchCache	implemented	Owner visibility supplied.
+0x2949050	c6::movement::Movement::ConsumesAllMoves	tests/c6/movement/movement.cpp CheckLayeredControl	implemented	XP2 xor eax,eax and ret. No formation or plot dereferences.
 0x2949060	c6::movement::Placement::IsSlowedByZOC(cache)	tests/c6/movement/movement.cpp CheckSlowingQueries	implemented	Path initialization supplies cached attributes. Live occupancy and unit limit.
 0x2949170	c6::movement::Step::MovementCost	tests/c6/movement/movement.cpp CheckZoneOfControl	implemented	Mutable Values overload with supplied spatial ZOC result.
 0x2949740	c6::movement::Placement::IsSlowedByZOC	tests/c6/movement/movement.cpp CheckSlowingQueries	implemented	Live formation location for layer lookup. Unused native edge source omitted.
+0x2949840	c6::movement::Movement::CostsOnlyOne	tests/c6/movement/movement.cpp CheckLayeredControl	implemented	XP2 xor eax,eax and ret. No formation or plot dereferences.
 0x2949850	c6::movement::Step::ApplyMovementRules	tests/c6/movement/movement.cpp CheckPlotCosts	implemented	Nine stock rules with resolved plot and unit inputs.
 0x2949bf0	c6::movement::TwoLayer::SetScratchPointer1	tests/c6/movement/movement.cpp CheckMovementPool	implemented	-
 0x294a150	c6::skip_turn::MoveExecution::GeneratePathTo	tests/c6/skip_turn/skip_turn.cpp SearchCache	implemented	Uses the bound two-layer finder and formation queries.
@@ -236,7 +238,8 @@ rva	implementation	test	status	limits
 0x2be1250	c6::movement::Placement::AreRivalUnits	tests/c6/movement/movement.cpp CheckStacking	implemented	Supplied religion IDs and strengths.
 0x2be14e0	c6::movement::Placement::HasRivalUnit	tests/c6/movement/movement.cpp CheckVisibility	implemented	Output pointer overload. Requires resolved non-null vector.
 0x2be1780	c6::movement::Placement::HasEnemyUnit	tests/c6/movement/movement.cpp CheckVisibility	implemented	Output pointer overload. Requires resolved non-null vector.
-0x2becf40	c6::movement::Placement::IsInEnemyZOC	tests/c6/movement/movement.cpp CheckUnitControl, CheckSlowingQueries, CheckImprovementControl	implemented	Resolved layered occupancy, health, war, district and visibility inputs. Missing IDs have no owner lookup.
+0x2becf40	c6::movement::Placement::IsInEnemyZOC	tests/c6/movement/movement.cpp CheckUnitControl, CheckSlowingQueries, CheckImprovementControl, CheckLayeredControl	implemented	Plot pointer identity for the final destination. Resolved layered occupancy, health, war, district and visibility inputs. Missing IDs have no owner lookup.
+0x2bed340	c6::movement::Placement::IsInEnemyZOC	tests/c6/movement/movement.cpp CheckLayeredControl	implemented	GetPlot(x,y) canonicalizes the final destination before the plot overload. Layer IDs resolve through the bound occupancy query.
 0x2bed3b0	c6::movement::Step::IsRiverCrossing	tests/c6/movement/movement.cpp CheckRoutesAndRivers	implemented	Caller supplies the directional river query.
 0x2bed460	c6::movement::Step::IsBridgeBetweenPlots	tests/c6/movement/movement.cpp CheckRoutesAndRivers	implemented	Resolved routes and bridge flags.
 0x2bed5a0	c6::movement::Step::ToPlotCity	tests/c6/movement/movement.cpp CheckPlotCosts	implemented	-

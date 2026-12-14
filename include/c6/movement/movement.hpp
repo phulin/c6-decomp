@@ -191,8 +191,6 @@ public:
     void Write(Serialization::OStream & stream);
     // XP2 declaration 0x2becf10
     void Uninitialize();
-    // XP2 declaration 0x2bed340
-    bool IsInEnemyZOC(GameCore::PlayerTypes ePlayer, GameCore::DomainTypes eDomain, GameCore::ReligionTypes eReligion, GameCore::LayeredPlotCoord kLocation, GameCore::PlotCoord kFinalDestinationLocation, bool bWillBeStacked);
     // XP2 declaration 0x2beefe0
     void Destruct();
     // XP2 declaration 0x2bef000
@@ -826,6 +824,10 @@ struct Movement {
     const Map* map = nullptr;
     std::vector<std::unique_ptr<MovementPathFinder>> finders{};
 
+    [[nodiscard]] static bool ConsumesAllMoves(const Formation*, const Map::Plot*, const Map::Plot*,
+        const Map::Plot*);
+    [[nodiscard]] static bool CostsOnlyOne(const Formation*, const Map::Plot*, const Map::Plot*,
+        const Map::Plot*);
     void SetMaxPathFinders(std::uint32_t);
     [[nodiscard]] std::uint32_t GetMaxPathFinders() const;
     void Initialize(const std::function<std::uint32_t(std::uint32_t, std::uint32_t)>& option);
@@ -843,10 +845,6 @@ public:
     static GameCore::Formation::Movement & GetInstance();
     // XP2 declaration 0x2945f30
     void Destruct();
-    // XP2 declaration 0x2949050
-    static bool ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
-    // XP2 declaration 0x2949840
-    static bool CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot);
     // XP2 declaration 0x29498d0
     // DWARF: static void BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, uint uiModifiers);
     static void BreadthFirstSearch(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, unsigned int uiModifiers, ::xp2::Specialization<"GameCore::AI::Planning::Instance">);
@@ -1013,7 +1011,9 @@ struct Placement {
     [[nodiscard]] bool ExertsZOC(const Unit&) const;
     void CheckImprovementZOC(bool& found, std::int32_t player, PlotCoord center, PlotCoord pos) const;
     [[nodiscard]] bool IsInEnemyZOC(std::int32_t player, std::int32_t domain, std::int32_t religion,
-        PlotCoord to, std::int32_t layer_id, std::optional<PlotCoord> exception, bool full) const;
+        initialization::LayeredPlotCoord location, PlotCoord final_destination, bool full) const;
+    [[nodiscard]] bool IsInEnemyZOC(std::int32_t player, std::int32_t domain, std::int32_t religion,
+        initialization::LayeredPlotCoord location, const Map::Plot* final_destination, bool full) const;
     [[nodiscard]] bool IsSlowedByZOC(PlotCoord formation_location, PlotCoord to,
         std::optional<PlotCoord> exception) const;
     [[nodiscard]] bool IsSlowedByZOC(PlotCoord to, std::optional<PlotCoord> exception,

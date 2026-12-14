@@ -59,7 +59,10 @@ void container() {
 void lifecycle() {
     Fixture f;
     map::Instance w(f.map, f.b);
-    auto& b = TerritoryBuilder::Edit(w);
+    f.game.map_instance = &w;
+    auto& b = TerritoryBuilder::Edit(f.game);
+    check(&b == &TerritoryBuilder::Get(f.game) && &b == &TerritoryBuilder::Edit(w),
+          "current map owns the shared builder");
     auto& signal = f.game.GetSignals().map_generation_complete;
     check(&b == &TerritoryBuilder::Get(w) && &b == &TerritoryBuilder::Get(&w) &&
           &b == &TerritoryBuilder::Edit(&w) && &b.EditParent() == &w && &b.GetParent() == &w &&
@@ -317,8 +320,6 @@ int main() {
     water_order();
 }
 
-// XP2 test 0x2d1a280 Builder::Get
-// XP2 test 0x2d1a2e0 Builder::Edit
 // XP2 test 0x2d1a340 Builder::RegisterComponent
 // XP2 test 0x2d1a3b0 Builder::CreateComponent
 // XP2 test 0x2d1a4c0 Builder::~Builder

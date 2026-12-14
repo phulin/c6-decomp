@@ -11,8 +11,10 @@ namespace c6::map {
 struct TerritoryBuilder : movement::PathCallbacks {
     explicit TerritoryBuilder(Instance&);
     ~TerritoryBuilder() override;
+    static const TerritoryBuilder& Get(const initialization::Initializer&);
     static const TerritoryBuilder& Get(const Instance*);
     static const TerritoryBuilder& Get(const Instance&);
+    static TerritoryBuilder& Edit(initialization::Initializer&);
     static TerritoryBuilder& Edit(Instance*);
     static TerritoryBuilder& Edit(Instance&);
     [[nodiscard]] const Instance& GetParent() const;
@@ -43,10 +45,6 @@ struct TerritoryBuilder : movement::PathCallbacks {
     std::function<void()> unsubscribe{};
 
 public:
-    // XP2 declaration 0x2d1a280
-    static const GameCore::Map::Territory::Builder & Get();
-    // XP2 declaration 0x2d1a2e0
-    static GameCore::Map::Territory::Builder & Edit();
     // XP2 declaration 0x2d1a340
     static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
     // XP2 declaration 0x2d1a3b0

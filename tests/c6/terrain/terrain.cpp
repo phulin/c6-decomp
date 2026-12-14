@@ -12,6 +12,7 @@ void manager_access() {
     Fixture f;
     map::Instance world{f.map, f.b};
     f.game.map_instance = &world;
+    check(&Territories::Get(f.game) == &world.EditTerritories(), "current map territory container");
     ResourceClimate resources;
     climate::Manager climate{resources, &f.yields};
     terrain::Manager manager{climate};
@@ -787,6 +788,18 @@ void continents() {
     local.ChangePlotCount(-1);
     local.SetContinentType(-1);
     check(local.GetContinentType() == -1 && local.plots == INT32_MAX, "type change keeps counters");
+    Boundaries kept;
+    kept.west = 13;
+    local.SetBoundaries(kept);
+    for (bool water : {false, true}) {
+        local.SetContinentType(3);
+        local.ChangePlotCount(8);
+        local.ChangeFertility(42);
+        const Id id = water ? INT32_MIN : INT32_MAX;
+        local.Initialize(id, water);
+        check(local.id == id && local.GetContinentType() == -1 && !local.plots &&
+              !local.fertility && local.GetBoundaries() == kept, "initialize preserves boundaries");
+    }
     auto* row = b.AddContinentInUse(7);
     check(row == b.AddContinentInUse(7) && row == b.GetContinentInUse(7) &&
           row->GetBoundaries() == unset, "stable existing continent");
@@ -1452,7 +1465,6 @@ int main() {
 
 // XP2 test 0x2d01810 Instance::Instance
 // XP2 test 0x2d01830 Instance::~Instance
-// XP2 test 0x2d01840 Instance::Initialize
 
 // XP2 test 0x2d45630 FeatureParam::FeatureParam
 // XP2 test 0x2cce670 CheckMultiTiled::operator=
@@ -1469,7 +1481,6 @@ int main() {
 // XP2 test 0x2df3290 Manager::~Manager
 // XP2 test 0x2df3300 Manager::~Manager
 
-// XP2 test 0x2d1e1d0 Container::Get
 // XP2 test 0x2d1e290 Container::RegisterComponent
 // XP2 test 0x2d1e300 Container::CreateComponent
 // XP2 test 0x2d1e3e0 Container::~Container

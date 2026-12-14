@@ -15,11 +15,21 @@ using terrain::Territories;
 using terrain::Territory;
 using terrain::TerrainClass;
 
+// Linux XP2 RVA 0x2d1a280
+const TerritoryBuilder& TerritoryBuilder::Get(const initialization::Initializer& game) {
+    return map::Get(game).territory_builder;
+}
+
 // Linux XP2 RVA 0x2d1a2a0
 const TerritoryBuilder& TerritoryBuilder::Get(const Instance* map) { return map->territory_builder; }
 
 // Linux XP2 RVA 0x2d1a2c0
 const TerritoryBuilder& TerritoryBuilder::Get(const Instance& map) { return map.territory_builder; }
+
+// Linux XP2 RVA 0x2d1a2e0
+TerritoryBuilder& TerritoryBuilder::Edit(initialization::Initializer& game) {
+    return map::EditInstance(game).territory_builder;
+}
 
 // Linux XP2 RVA 0x2d1a300
 TerritoryBuilder& TerritoryBuilder::Edit(Instance* map) { return map->territory_builder; }
@@ -497,36 +507,6 @@ bool OceanSplitter::SubdivideLandmassIntoTerritories(Id id) {
 } // namespace c6::map
 
 namespace c6::map {
-
-// XP2 pending 0x2d1a280
-const GameCore::Map::Territory::Builder & TerritoryBuilder::Get() {
-    /* XP2 assembly
-    0x2d1a280: push   rax
-    0x2d1a281: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x2d1a286: lea    rdi,[rax+0x8]
-    0x2d1a28a: mov    rax,QWORD PTR [rip+0xe04aaf]        # 3b1ed40 <GameCore::Map::Territory::Builder::ms_uiComponentIndex-0xe1854>
-    0x2d1a291: mov    esi,DWORD PTR [rax]
-    0x2d1a293: call   1e438f0 <CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x2d1a298: pop    rcx
-    0x2d1a299: ret
-    */
-    ::xp2::unimplemented(0x2d1a280);
-}
-
-// XP2 pending 0x2d1a2e0
-GameCore::Map::Territory::Builder & TerritoryBuilder::Edit() {
-    /* XP2 assembly
-    0x2d1a2e0: push   rax
-    0x2d1a2e1: call   1faa8a0 <GameCore::Map::EditInstance()@plt>
-    0x2d1a2e6: lea    rdi,[rax+0x8]
-    0x2d1a2ea: mov    rax,QWORD PTR [rip+0xe04a4f]        # 3b1ed40 <GameCore::Map::Territory::Builder::ms_uiComponentIndex-0xe1854>
-    0x2d1a2f1: mov    esi,DWORD PTR [rax]
-    0x2d1a2f3: call   1e5e090 <CoreComponentContainer<GameCore::Map::Component::IInstance>::EditComponentByIndex(unsigned int)@plt>
-    0x2d1a2f8: pop    rcx
-    0x2d1a2f9: ret
-    */
-    ::xp2::unimplemented(0x2d1a2e0);
-}
 
 // XP2 pending 0x2d1a340
 void TerritoryBuilder::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {

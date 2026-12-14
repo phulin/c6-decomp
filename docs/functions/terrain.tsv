@@ -31,6 +31,7 @@ rva	implementation	test	status	limits
 0x2cec700	c6::terrain::Areas::GetCountOfSize	tests/c6/terrain/terrain.cpp stamping	implemented	Supplied area counts.
 0x2cec970	c6::terrain::Areas::GetSizeNthSmallest	tests/c6/terrain/terrain.cpp stamping	implemented	Positive rank. Supplied area counts.
 0x2cecfe0	c6::terrain::Areas::LargerFirst	tests/c6/terrain/terrain.cpp stamping	implemented	-
+0x2d01840	c6::terrain::Continent::Initialize	tests/c6/terrain/terrain.cpp continents	implemented	DWARF offsets 0/4/8/12. Water ignored and boundaries at +16 preserved.
 0x2d01860	c6::terrain::Continent::GetContinentType	tests/c6/terrain/terrain.cpp continents	implemented	-
 0x2d01870	c6::terrain::Continent::SetContinentType	tests/c6/terrain/terrain.cpp continents	implemented	-
 0x2d01880	c6::terrain::Continent::ChangePlotCount	tests/c6/terrain/terrain.cpp continents	implemented	-
@@ -95,6 +96,7 @@ rva	implementation	test	status	limits
 0x2d19880	c6::terrain::Builder::VisitWater	tests/c6/terrain/terrain.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
 0x2d19af0	c6::terrain::ShuffleContinents	tests/c6/terrain/terrain.cpp stamping	implemented	-
 0x2d19ba0	c6::terrain::FeatureCheckOptions::FeatureCheckOptions	tests/c6/terrain/terrain.cpp shapes	implemented	Both flags.
+0x2d1e1d0	c6::terrain::Territories::Get	tests/c6/terrain/terrain.cpp manager_access	implemented	Read the current map component via the explicit game context.
 0x2d1ead0	c6::terrain::Territories::EditAtPlot	tests/c6/terrain/terrain.cpp territories	implemented	Initialized territory ID map.
 0x2d1eb20	c6::terrain::Territories::EditAtPlot	tests/c6/terrain/terrain.cpp territories	implemented	Initialized territory ID map.
 0x2d1eb50	c6::terrain::Territories::SetAtPlot	tests/c6/terrain/terrain.cpp territories	implemented	Initialized territory ID map.

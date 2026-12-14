@@ -11,6 +11,7 @@ rva	implementation	test	status	limits
 0x26aefa0	c6::initialization::StartingGrants::InitUnit(Id, PlotCoord, Hash, Hash)	tests/c6/initialization/starting_grants.cpp test_unit_creation, tests/c6/training.cpp CheckScout	implemented	Initialization parameters reduced to type hash and originating city ID.
 0x26af8c0	c6::initialization::StartingGrants::AreTheSameType	tests/c6/initialization/starting_grants.cpp test_placement	implemented	Stock domain IDs and resolved formation class hashes.
 0x26afa40	c6::initialization::StartingGrants::AreSameFormationClass	tests/c6/initialization/starting_grants.cpp test_placement	implemented	-
+0x2807b20	c6::initialization::LayeredPlotCoord::LayeredPlotCoord	tests/c6/initialization/starting_grants.cpp test_grid_construction	implemented	Copies coordinates and the full unsigned layer ID.
 0x2a4dd00	c6::initialization::UnitContainer::AddLayer	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
 0x2a4e010	c6::initialization::UnitLayer::Get(Hash)	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
 0x2a4e030	c6::initialization::UnitLayer::Get(PlotCoord)	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-

@@ -974,9 +974,28 @@ void Placement::CheckImprovementZOC(bool& found, int32_t player, PlotCoord cente
     found = (pos == center ? control.center : control.adjacent).value_or(0) > 0;
 }
 
+// Linux XP2 RVA 0x2949050
+bool Movement::ConsumesAllMoves(const Formation*, const Map::Plot*, const Map::Plot*, const Map::Plot*) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2949840
+bool Movement::CostsOnlyOne(const Formation*, const Map::Plot*, const Map::Plot*, const Map::Plot*) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2bed340
+bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
+        initialization::LayeredPlotCoord location, PlotCoord final_destination, bool full) const {
+    const auto* dest = map.GetPlot(final_destination.x, final_destination.y);
+    return IsInEnemyZOC(player, domain, religion, location, dest, full);
+}
+
 // Linux XP2 RVA 0x2becf40
-bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion, PlotCoord to,
-        int32_t layer_id, std::optional<PlotCoord> exception, bool full) const {
+bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
+        initialization::LayeredPlotCoord location, const Map::Plot* final_destination, bool full) const {
+    const auto to = location.location;
+    const auto layer_id = int32_t(location.GetLayerID());
     bool found = false;
     map.IterateNeighbors(to.x, to.y, 1, [&](const Map::Plot* tile) {
         CheckImprovementZOC(found, player, to, tile->location);
@@ -990,7 +1009,7 @@ bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion, P
         const auto pos = adjacent->location;
         const auto& tile = plot(pos);
         if (tile.district && tile.district->defensible && IsAtWarWith(player, tile.owner)) {
-            if (!full && exception == pos) return false;
+            if (!full && final_destination == adjacent) return false;
             found = true;
             continue;
         }
@@ -1003,7 +1022,7 @@ bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion, P
             if (layer_id == 3 ? unit->religion == religion : !ExertsZOC(*unit)) continue;
             // For a valid observer the unit visibility gates match the zero-flags plot query.
             if (!IsUnitVisible(player, unit, 0)) continue;
-            if (!full && exception == pos) return false;
+            if (!full && final_destination == adjacent) return false;
             found = true;
         }
     }
@@ -1018,17 +1037,20 @@ bool Placement::IsSlowedByZOC(PlotCoord formation_location, PlotCoord to,
     const auto domain = formation.GetDomain();
     const auto religion = formation.GetReligionType(units);
     const auto current_layer = GetLocationLayer(formation_location);
+    const initialization::LayeredPlotCoord destination{to, uint32_t(current_layer)};
     const auto count = GetFriendlyUnitsOfTypeCount(occupants(to, current_layer), false);
-    return IsInEnemyZOC(owner, domain, religion, to, current_layer, exception, count >= plot_unit_limit);
+    return IsInEnemyZOC(owner, domain, religion, destination,
+                        exception ? map.GetPlot(*exception) : nullptr, count >= plot_unit_limit);
 }
 
 // Linux XP2 RVA 0x2949060
 bool Placement::IsSlowedByZOC(PlotCoord to, std::optional<PlotCoord> exception,
                                const PathSearch& cache) const {
     if (cache.IgnoresZOC()) return false;
+    const initialization::LayeredPlotCoord destination{to, uint32_t(cache.layer)};
     const auto count = GetFriendlyUnitsOfTypeCount(occupants(to, cache.layer), false);
-    return IsInEnemyZOC(cache.GetOwner(), cache.GetDomainType(), cache.GetReligion(), to,
-                        cache.layer, exception, count >= plot_unit_limit);
+    return IsInEnemyZOC(cache.GetOwner(), cache.GetDomainType(), cache.GetReligion(), destination,
+                        exception ? map.GetPlot(*exception) : nullptr, count >= plot_unit_limit);
 }
 
 namespace {
@@ -3053,24 +3075,6 @@ void Movement::Destruct() {
     ::xp2::unimplemented(0x2945f30);
 }
 
-// XP2 pending 0x2949050
-bool Movement::ConsumesAllMoves(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
-    /* XP2 assembly
-    0x2949050: xor    eax,eax
-    0x2949052: ret
-    */
-    ::xp2::unimplemented(0x2949050);
-}
-
-// XP2 pending 0x2949840
-bool Movement::CostsOnlyOne(const GameCore::Formation::Instance * pkFormation, const GameCore::Map::Plot::Instance * pkFromPlot, const GameCore::Map::Plot::Instance * pkToPlot, const GameCore::Map::Plot::Instance * pkFinalDestPlot) {
-    /* XP2 assembly
-    0x2949840: xor    eax,eax
-    0x2949842: ret
-    */
-    ::xp2::unimplemented(0x2949840);
-}
-
 // XP2 pending 0x29498d0
 void Movement::BreadthFirstSearch(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, unsigned int uiModifiers, ::xp2::Specialization<"GameCore::AI::Planning::Instance">) {
     /* XP2 assembly
@@ -3671,52 +3675,6 @@ void Step::Uninitialize() {
     0x2becf32: ret
     */
     ::xp2::unimplemented(0x2becf10);
-}
-
-// XP2 pending 0x2bed340
-bool Step::IsInEnemyZOC(GameCore::PlayerTypes ePlayer, GameCore::DomainTypes eDomain, GameCore::ReligionTypes eReligion, GameCore::LayeredPlotCoord kLocation, GameCore::PlotCoord kFinalDestinationLocation, bool bWillBeStacked) {
-    /* XP2 assembly
-    0x2bed340: push   rbp
-    0x2bed341: push   r15
-    0x2bed343: push   r14
-    0x2bed345: push   r13
-    0x2bed347: push   r12
-    0x2bed349: push   rbx
-    0x2bed34a: sub    rsp,0x18
-    0x2bed34e: mov    rbx,r9
-    0x2bed351: mov    r14,r8
-    0x2bed354: mov    r15d,ecx
-    0x2bed357: mov    r12d,edx
-    0x2bed35a: mov    r13d,esi
-    0x2bed35d: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2bed362: mov    rcx,QWORD PTR [rax]
-    0x2bed365: mov    esi,DWORD PTR [rbx]
-    0x2bed367: mov    edx,DWORD PTR [rbx+0x4]
-    0x2bed36a: mov    rdi,rax
-    0x2bed36d: call   QWORD PTR [rcx+0x68]
-    0x2bed370: mov    rbx,rax
-    0x2bed373: lea    rbp,[rsp+0x8]
-    0x2bed378: mov    rdi,rbp
-    0x2bed37b: mov    rsi,r14
-    0x2bed37e: call   1faf710 <GameCore::LayeredPlotCoord::LayeredPlotCoord(GameCore::LayeredPlotCoord const&)@plt>
-    0x2bed383: movzx  eax,BYTE PTR [rsp+0x50]
-    0x2bed388: mov    DWORD PTR [rsp],eax
-    0x2bed38b: mov    esi,r13d
-    0x2bed38e: mov    edx,r12d
-    0x2bed391: mov    ecx,r15d
-    0x2bed394: mov    r8,rbp
-    0x2bed397: mov    r9,rbx
-    0x2bed39a: call   1ea7490 <GameCore::Rules::Movement::Instance::IsInEnemyZOC(GameCore::PlayerTypes, GameCore::DomainTypes, GameCore::ReligionTypes, GameCore::LayeredPlotCoord, GameCore::Map::Plot::Instance const*, bool)@plt>
-    0x2bed39f: add    rsp,0x18
-    0x2bed3a3: pop    rbx
-    0x2bed3a4: pop    r12
-    0x2bed3a6: pop    r13
-    0x2bed3a8: pop    r14
-    0x2bed3aa: pop    r15
-    0x2bed3ac: pop    rbp
-    0x2bed3ad: ret
-    */
-    ::xp2::unimplemented(0x2bed340);
 }
 
 // XP2 pending 0x2beefe0

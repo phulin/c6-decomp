@@ -1,7 +1,9 @@
 rva	implementation	test	status	limits
 0x2ccef60	c6::terrain::Territories::GetCount	tests/c6/map/territory_builder.cpp container	implemented	-
+0x2d1a280	c6::map::TerritoryBuilder::Get	tests/c6/map/territory_builder.cpp lifecycle	implemented	Current map component via the explicit game context.
 0x2d1a2a0	c6::map::TerritoryBuilder::Get	tests/c6/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
 0x2d1a2c0	c6::map::TerritoryBuilder::Get	tests/c6/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a2e0	c6::map::TerritoryBuilder::Edit	tests/c6/map/territory_builder.cpp lifecycle	implemented	Current map component via the explicit game context.
 0x2d1a300	c6::map::TerritoryBuilder::Edit	tests/c6/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
 0x2d1a320	c6::map::TerritoryBuilder::Edit	tests/c6/map/territory_builder.cpp lifecycle	implemented	Direct map component storage.
 0x2d1a430	c6::map::TerritoryBuilder::TerritoryBuilder	tests/c6/map/territory_builder.cpp lifecycle	implemented	-

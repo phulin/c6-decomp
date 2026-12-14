@@ -1173,6 +1173,11 @@ void test_grid_construction() {
     expect(cells.GetGridSize() == 6 && !cells.GetAllocationCount() && !cells.Get(5) &&
            cells.Add({0, first}, {2, 1}) && cells.Get(5) && !cells.Add({0, first}, 6),
            "new sparse grid owns dimensions and starts with all cells empty");
+    LayeredPlotCoord source{west, 0x80000001u};
+    const LayeredPlotCoord copy{source};
+    source.location = center;
+    source.layer = none;
+    expect(copy.location == west && copy.GetLayerID() == 0x80000001u, "independent layered copy");
     expect(LayeredPlotCoord{center, none}.GetLayerID() == none &&
            LayeredPlotCoord{west, 0x80000001u}.GetLayerID() == 0x80000001u,
            "layer ID preserves all bits");
@@ -1737,7 +1742,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2807b20 LayeredPlotCoord::LayeredPlotCoord
 
 // XP2 test 0x2a4f050 SparseComponentIDGridEntry::SparseComponentIDGridEntry
 

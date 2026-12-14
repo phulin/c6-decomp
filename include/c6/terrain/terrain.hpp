@@ -100,6 +100,7 @@ struct Territories {
     Id next_slot = 0;
 
     explicit Territories(const Map&);
+    static const Territories& Get(const initialization::Initializer&);
     static const Territories& Get(const map::Instance*);
     static const Territories& Get(const map::Instance&);
     static Territories& Edit(map::Instance*);
@@ -130,8 +131,6 @@ struct Territories {
     void SetAtPlot(PlotCoord location, const Territory&);
 
 public:
-    // XP2 declaration 0x2d1e1d0
-    static const GameCore::Map::Territory::Container & Get();
     // XP2 declaration 0x2d1e290
     static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
     // XP2 declaration 0x2d1e300
@@ -305,6 +304,7 @@ struct Continent {
     Id plots = 0;
     Hash fertility = 0;
     Id id = -1;
+    void Initialize(Id id, bool water);
     [[nodiscard]] Id GetContinentType() const;
     void SetContinentType(Id);
     void ChangePlotCount(Id);
@@ -317,8 +317,6 @@ public:
     static void Construct();
     // XP2 declaration 0x2d01830
     void Destruct();
-    // XP2 declaration 0x2d01840
-    void Initialize(int iID, bool bWater);
 };
 
 struct Areas {

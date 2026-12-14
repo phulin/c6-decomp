@@ -345,6 +345,11 @@ void Territory::SetName(const std::string& value) { name = SavedText{value}; }
 // Linux XP2 RVA 0x2d1e380
 Territories::Territories(const Map& grid) : map(grid) {}
 
+// Linux XP2 RVA 0x2d1e1d0
+const Territories& Territories::Get(const initialization::Initializer& game) {
+    return map::Get(game).territories;
+}
+
 // Linux XP2 RVA 0x2d1e1f0
 const Territories& Territories::Get(const map::Instance* parent) { return parent->territories; }
 
@@ -708,6 +713,14 @@ const Plot* Builder::GetInlandCorner(const Plot& p) const {
 
 // Linux XP2 RVA 0x2cec430
 Boundaries::Boundaries() : north(-1), south(-1), east(-1), west(-1) {}
+
+// Linux XP2 RVA 0x2d01840
+void Continent::Initialize(Id value, bool) {
+    id = value;
+    type = -1;
+    plots = 0;
+    fertility = 0;
+}
 
 // Linux XP2 RVA 0x2d01860
 Id Continent::GetContinentType() const { return type; }
@@ -1729,18 +1742,6 @@ void Continent::Destruct() {
     ::xp2::unimplemented(0x2d01830);
 }
 
-// XP2 pending 0x2d01840
-void Continent::Initialize(int iID, bool bWater) {
-    /* XP2 assembly
-    0x2d01840: mov    DWORD PTR [rdi],esi
-    0x2d01842: mov    eax,0xffffffff
-    0x2d01847: mov    QWORD PTR [rdi+0x4],rax
-    0x2d0184b: mov    DWORD PTR [rdi+0xc],0x0
-    0x2d01852: ret
-    */
-    ::xp2::unimplemented(0x2d01840);
-}
-
 } // namespace c6::terrain
 
 namespace c6::terrain {
@@ -2083,21 +2084,6 @@ void Manager::Destruct() {
 } // namespace c6::terrain
 
 namespace c6::terrain {
-
-// XP2 pending 0x2d1e1d0
-const GameCore::Map::Territory::Container & Territories::Get() {
-    /* XP2 assembly
-    0x2d1e1d0: push   rax
-    0x2d1e1d1: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x2d1e1d6: lea    rdi,[rax+0x8]
-    0x2d1e1da: mov    rax,QWORD PTR [rip+0xde7f67]        # 3b06148 <GameCore::Map::Territory::Container::ms_uiComponentIndex-0xfa450>
-    0x2d1e1e1: mov    esi,DWORD PTR [rax]
-    0x2d1e1e3: call   1e438f0 <CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x2d1e1e8: pop    rcx
-    0x2d1e1e9: ret
-    */
-    ::xp2::unimplemented(0x2d1e1d0);
-}
 
 // XP2 pending 0x2d1e290
 void Territories::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {

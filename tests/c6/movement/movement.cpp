@@ -179,10 +179,10 @@ void CheckImprovementControl() {
     Check(!found, "absent center property and pillaged neighbor");
     t.improvement_pillaged = false;
     check();
-    Check(found && r.IsInEnemyZOC(0, 2, -1, center, 0, t.location, false) && b.visits == 0,
+    Check(found && r.IsInEnemyZOC(0, 2, -1, {center, 0}, b.map.GetPlot(t.location), false) && b.visits == 0,
           "adjacent improvement uses improvement owner and overrides destination exception");
     r.improvements[5] = {1, 0};
-    Check(r.IsInEnemyZOC(0, 2, -1, t.location, 3, {}, false) && !b.visits,
+    Check(r.IsInEnemyZOC(0, 2, -1, {t.location, 3}, nullptr, false) && !b.visits,
           "radius one includes center before district and unit queries");
     r.plot = {};
     check();
@@ -196,7 +196,7 @@ void CheckUnitControl() {
     const auto center = b.origin.location;
     const auto exception = b.target.location;
     const auto slowed = [&](bool full = false) {
-        return r.IsInEnemyZOC(0, 2, 8, center, 0, exception, full);
+        return r.IsInEnemyZOC(0, 2, 8, {center, 0}, b.map.GetPlot(exception), full);
     };
     Check(TurnAround(-1) == -1 && TurnAround(6) == -1 && TurnAround(0) == 3 &&
           TurnAround(5) == 2 && TurnAround(4) == 1, "opposite direction with invalid sentinels");
@@ -230,7 +230,7 @@ void CheckUnitControl() {
     r.definitions[0].team_visibility = true;
     Check(!slowed(true), "owner-only controller");
     r.definitions[0].team_visibility = false;
-    Check(slowed(true) && !slowed() && r.IsInEnemyZOC(0, 2, 8, center, 0, {}, false),
+    Check(slowed(true) && !slowed() && r.IsInEnemyZOC(0, 2, 8, {center, 0}, nullptr, false),
           "visible enemy across seam controls unless it is the destination with room to stop");
     b.target.river_crossings = 1 << 4;
     Check(slowed(true), "uses reversed direction on neighboring plot");
@@ -253,6 +253,84 @@ void CheckUnitControl() {
     Check(slowed(), "invisible exception cannot cancel earlier district");
     b.seen = true;
     Check(!slowed(), "later visible excepted unit cancels earlier control");
+}
+
+void CheckLayeredControl() {
+    using namespace c6::initialization;
+    Board b;
+    auto& r = b.rules;
+    const auto center = b.origin.location;
+    const auto west = b.target.location;
+    const auto* dest = b.map.GetPlot(west);
+    Check(!Movement::ConsumesAllMoves(&b.group, b.map.GetPlot(center), dest, dest) &&
+          !Movement::CostsOnlyOne(&b.group, b.map.GetPlot(center), dest, dest) &&
+          !Movement::ConsumesAllMoves(nullptr, nullptr, nullptr, nullptr) &&
+          !Movement::CostsOnlyOne(nullptr, nullptr, nullptr, nullptr), "formation cost overrides");
+
+    UnitContainer grid;
+    grid.Initialize(5, 5);
+    grid.AddUnit({0, 1}, center, 0, b.map);
+    grid.AddUnit({1, 1}, west, 3, b.map);
+    std::map<const Unit*, StartingUnit> records{
+        {&b.actor, StartingUnit{0, 0, 1}}, {&b.other, StartingUnit{1, 0, 1}}};
+    records.at(&b.actor).operations.location = center;
+    auto& controller = records.at(&b.other);
+    controller.operations.location = west;
+    b.other.domain = b.group.domain = 2;
+    b.other.religion = 9;
+    c6::visibility::Instance sight;
+    sight.Initialize(nullptr, 0, 5, 5, true, false);
+    r.visible = [&](auto observer, auto pos) {
+        return observer == sight.GetPlayerID() && sight.IsVisible(pos);
+    };
+    r.location = [&](const Unit& unit) { return records.at(&unit).GetLocation(); };
+    r.dead = [&](const Unit& unit) { return records.at(&unit).health.IsDead(); };
+    r.delayed_death = [&](const Unit& unit) { return records.at(&unit).operations.IsDelayedDeath(); };
+    r.zoc = [&](const Unit& unit) { return records.at(&unit).zoc; };
+    r.unit_layer = [&](auto owner, auto id, auto p) {
+        return grid.GetUnitLayerID({owner, id}, p.x, p.y);
+    };
+    r.occupants = [&](auto pos, int layer) -> Occupants {
+        b.list.clear();
+        for (const auto key : grid.GetUnitsByIndex(pos, grid.GetLayerIDIndex(layer))) {
+            const auto& units = r.players.at(key.owner).player->units;
+            const auto it = units.find(key.id);
+            b.list.push_back(it == units.end() ? nullptr : &it->second);
+        }
+        return b.list;
+    };
+    const LayeredPlotCoord religious{center, 3};
+    const auto none = c6::PlotCoord::Default();
+    Check(!r.IsInEnemyZOC(0, 2, 8, religious, none, false), "unseen religious controller");
+    sight.SetGroupVisibilityCount(c6::visibility::combined, dest->index, 1);
+    Check(grid.GetLayerIDIndex(3) == 1 && r.IsInEnemyZOC(0, 2, 8, religious, none, false) &&
+          !r.IsInEnemyZOC(0, 2, 9, religious, none, false) &&
+          !r.IsInEnemyZOC(0, 2, 8, {center, 1}, none, false), "religion uses ID, not layer index");
+    const c6::PlotCoord wrapped{-1, west.y};
+    Check(!r.IsInEnemyZOC(0, 2, 8, religious, wrapped, false) &&
+          r.IsInEnemyZOC(0, 2, 8, religious, wrapped, true) &&
+          r.IsInEnemyZOC(0, 2, 8, religious, c6::PlotCoord{west.x, -1}, false),
+          "wrapped exception, full stack and off-map destination");
+    const auto detached = *dest;
+    Check(r.IsInEnemyZOC(0, 2, 8, religious, &detached, false), "exception compares plot identity");
+
+    grid.RemoveUnit({1, 1}, west, 3);
+    grid.AddUnit({1, 1}, west, 0, b.map);
+    r.relations.war_types[2] = 0;
+    controller.SetExertsZOC(true);
+    Check(!r.IsInEnemyZOC(0, 2, 8, religious, none, false), "layer change removes control");
+    auto edge = PlainStep();
+    edge.from.location = b.map.GetAdjacentPlot(center, 1)->location;
+    edge.to.location = center;
+    const auto cost = [&] {
+        return edge.MovementCost(r.IsSlowedByZOC(center, center, west));
+    };
+    Check(cost() == 512, "live friendly stack removes the destination exception");
+    r.plot_unit_limit = 2;
+    Check(cost() == 256, "room for a stop restores ordinary cost");
+    r.plot_unit_limit = 1;
+    controller.health.damage = controller.health.max_damage;
+    Check(cost() == 256, "dead controller does not slow movement");
 }
 
 void CheckSlowingQueries() {
@@ -2558,6 +2636,7 @@ int main(int argc, char** argv) {
         CheckFormationControl();
         CheckImprovementControl();
         CheckUnitControl();
+        CheckLayeredControl();
         CheckSlowingQueries();
         CheckPlacementRelations();
         CheckEmbarkGrants();
@@ -2613,8 +2692,6 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x2142ae0 Movement::GetInstance
 // XP2 test 0x2945f30 Movement::~Movement
-// XP2 test 0x2949050 Movement::ConsumesAllMoves
-// XP2 test 0x2949840 Movement::CostsOnlyOne
 // XP2 test 0x29498d0 Movement::BreadthFirstSearch
 // XP2 test 0x2949ce0 Movement::BreadthFirstPlanningPathNodeAdd
 // XP2 test 0x2949f10 Movement::BreadthFirstPlanningChildNodeAdd
@@ -2635,7 +2712,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2beced0 Instance::Read
 // XP2 test 0x2becee0 Instance::Write
 // XP2 test 0x2becf10 Instance::Uninitialize
-// XP2 test 0x2bed340 Instance::IsInEnemyZOC
 // XP2 test 0x2beefe0 Instance::~Instance
 // XP2 test 0x2bef000 Instance::GetID
 

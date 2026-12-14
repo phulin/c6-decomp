@@ -1066,7 +1066,7 @@ void World::Initialize(const std::function<void(Hash)>& register_log) {
 bool World::IsEnemyOrZOC(Id player, PlotCoord location, const movement::Placement& rules) {
     if (rules.GetBestDefender(location, -1, player, nullptr, 1)) return true;
     const auto domain = rules.plot(location).water ? 0 : 2;
-    return rules.IsInEnemyZOC(player, domain, -1, location, 0, {}, false);
+    return rules.IsInEnemyZOC(player, domain, -1, {location, 0}, nullptr, false);
 }
 
 // Linux XP2 RVA 0x28cf430
