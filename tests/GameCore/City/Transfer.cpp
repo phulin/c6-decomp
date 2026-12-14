@@ -6,6 +6,9 @@
 #include "GameCore/Definition/DiplomaticStartState.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/DiplomaticAction_XP1.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/AI/DiplomaticActionEvaluators.hpp"
 #include "GameCore/Definition/DiplomaticStateAction.hpp"
 #include "GameCore/Definition/DiplomaticStateTransition.hpp"
 #include "GameCore/Definition/DiplomaticTrigger.hpp"
@@ -604,6 +607,188 @@ void diplomaticValues() {
     }
     global.Uninitialize();
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
+}
+
+// Projection of gameplay.sqlite in rowid order. DIPLO_STATE_AWARE has no
+// DiplomaticStateActions, but contact still visits every registered evaluator.
+void stockContact() {
+    using GameCore::FixedPoint;
+    using GameCore::PlayerTypes;
+    using GameCore::AI::DiplomaticActions;
+    namespace def = GameCore::Definition;
+    namespace rows = GameCore::Definitions;
+    auto fixture = std::make_unique<Fixture>();
+    auto& f = *fixture;
+    auto* previous = GameCore::Context::Globals::GetContext();
+    Test::DefinitionContext context(f.game);
+    context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    auto& actions = const_cast<def::DiplomaticActionCollection&>(rows::GetDiplomaticActionDefinitions());
+    auto& extensions = const_cast<def::DiplomaticAction_XP1Collection&>(rows::GetDiplomaticAction_XP1Definitions());
+    auto& alliances = const_cast<def::AllianceCollection&>(rows::GetAllianceDefinitions());
+    for (auto* name : {"ALLIANCE_RESEARCH", "ALLIANCE_CULTURAL", "ALLIANCE_ECONOMIC",
+                       "ALLIANCE_MILITARY", "ALLIANCE_RELIGIOUS"}) {
+        auto alliance = std::make_unique<def::Alliance>();
+        alliance->SetAllianceType(name);
+        alliance->SetCollectionIndex(alliances.size());
+        alliances.push_back(std::move(alliance));
+    }
+    struct Action { const char* name; int cost = 0, warmonger = 0, alliance = -1; };
+    constexpr Action stock[] = {
+        {"DIPLOACTION_RESIDENT_EMBASSY", 50},
+        {"DIPLOACTION_DEMAND_TRIBUTE"},
+        {"DIPLOACTION_OPEN_BORDERS"},
+        {"DIPLOACTION_REQUEST_ASSISTANCE"},
+        {"DIPLOACTION_DENOUNCE"},
+        {"DIPLOACTION_MAKE_PEACE"},
+        {"DIPLOACTION_DIPLOMATIC_DELEGATION", 25},
+        {"DIPLOACTION_ALLIANCE"},
+        {"DIPLOACTION_DECLARE_FRIENDSHIP"},
+        {"DIPLOACTION_GRANT_INFLUENCE_TOKEN"},
+        {"DIPLOACTION_GIFT_UNIT"},
+        {"DIPLOACTION_MILITARY_REQUEST"},
+        {"DIPLOACTION_DECLARE_WAR_MINOR_CIV"},
+        {"DIPLOACTION_DECLARE_SURPRISE_WAR", 0, 150},
+        {"DIPLOACTION_DECLARE_FORMAL_WAR", 0, 100},
+        {"DIPLOACTION_JOINT_WAR", 0, 100},
+        {"DIPLOACTION_DECLARE_HOLY_WAR", 0, 50},
+        {"DIPLOACTION_DECLARE_LIBERATION_WAR"},
+        {"DIPLOACTION_DECLARE_RECONQUEST_WAR"},
+        {"DIPLOACTION_DECLARE_PROTECTORATE_WAR"},
+        {"DIPLOACTION_DECLARE_COLONIAL_WAR", 0, 50},
+        {"DIPLOACTION_DECLARE_TERRITORIAL_WAR", 0, 75},
+        {"DIPLOACTION_PROPOSE_TRADE"},
+        {"DIPLOACTION_KEEP_PROMISE_DONT_SPY"},
+        {"DIPLOACTION_KEEP_PROMISE_DONT_CONVERT"},
+        {"DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS"},
+        {"DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR"},
+        {"DIPLOACTION_PROPOSE_PEACE_DEAL"},
+        {"DIPLOACTION_VIEW_TRADE"},
+        {"DIPLOACTION_VIEW_DEMAND_TRIBUTE"},
+        {"DIPLOACTION_USE_NUCLEAR_WEAPON"},
+        {"DIPLOACTION_LIBERATE_CITY"},
+        {"DIPLOACTION_ALLIANCE_RESEARCH", 0, 0, 0},
+        {"DIPLOACTION_ALLIANCE_MILITARY", 0, 0, 3},
+        {"DIPLOACTION_ALLIANCE_ECONOMIC", 0, 0, 2},
+        {"DIPLOACTION_ALLIANCE_CULTURAL", 0, 0, 1},
+        {"DIPLOACTION_ALLIANCE_RELIGIOUS", 0, 0, 4},
+        {"DIPLOACTION_RENEW_ALLIANCE"},
+        {"DIPLOACTION_DECLARE_GOLDEN_AGE_WAR", 0, 25},
+        {"DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION", 0, 50},
+        {"DIPLOACTION_DECLARE_IDEOLOGICAL_WAR", 0, 50},
+        {"DIPLOACTION_THIRD_PARTY_WAR", 0, 100},
+    };
+    for (const auto& row : stock) {
+        auto action = std::make_unique<def::DiplomaticAction>();
+        action->SetCollectionIndex(actions.size());
+        action->SetDiplomaticActionType(row.name);
+        action->SetCost(row.cost);
+        action->SetWarmongerPercent(row.warmonger);
+        if (row.alliance >= 0) {
+            auto ext = std::make_unique<def::DiplomaticAction_XP1>();
+            ext->SetCollectionIndex(extensions.size());
+            ext->SetDiplomaticActionType(row.name);
+            ext->SetAllianceReference(alliances.At(row.alliance));
+            extensions.push_back(std::move(ext));
+            alliances.m_Definitions[row.alliance]->m_ActionCollection.push_back(action.get());
+        }
+        actions.push_back(std::move(action));
+    }
+    auto& levels = const_cast<def::CivilizationLevelCollection&>(rows::GetCivilizationLevelDefinitions());
+    auto& states = const_cast<def::DiplomaticStateCollection&>(rows::GetDiplomaticStateDefinitions());
+    auto minor = std::make_unique<def::CivilizationLevel>();
+    auto major = std::make_unique<def::CivilizationLevel>();
+    minor->m_CivilizationLevelTypeHash = Religion::minor_level;
+    major->m_CivilizationLevelTypeHash = init::major;
+    auto aware = std::make_unique<def::DiplomaticState>();
+    aware->SetStateType("DIPLO_STATE_AWARE");
+    aware->SetCollectionIndex(0);
+    def::DiplomaticStartState start;
+    start.SetOpponentCivLevelReference(major.get());
+    start.SetDiplomaticStateReference(aware.get());
+    minor->m_DiplomaticStartCollection.push_back(&start);
+    levels.push_back(std::move(minor));
+    levels.push_back(std::move(major));
+    states.push_back(std::move(aware));
+
+    GameCore::AI::GlobalAi global;
+    Test::BehaviorTreeGame active(&global);
+    GameCore::Game::DiplomaticRelations relations{3};
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    Diplomacy::WarContext wars{context.deal_context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    std::array<GameCore::Player::Diplomacy, 3> players;
+    f.game.player_lifecycle.diplomacy = &diplomacy;
+    f.game.lists.alive = f.game.lists.ever_alive = {0, 1, 2};
+    f.game.lists.majors = {1, 2};
+    f.game.lists.minors = {0};
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    for (int id : f.game.lists.alive) {
+        auto& player = f.game.players[id];
+        player.game = &f.game;
+        player.id = id;
+        player.ever_alive = true;
+        f.turns.players[id].valid = true;
+        if (id) f.config.slots[id].SetAsHuman();
+        else f.config.slots[id].SetAsAI();
+        players[id].player = id;
+        players[id].m_pPlayer = &player;
+        relations.players[id] = &players[id];
+    }
+    global.Initialize();
+    {
+        auto& owner = f.game.players[0];
+        Roster roster{f.source};
+        owner.InitializeAiSystems();
+        GameCore::Player::Congress congress;
+        GameCore::Player::Stats stats{roster.grants.treasury, congress};
+        roster.grants.statistics = &stats;
+        stats.history.military = 47;
+        auto& ai = owner.GetDiplomaticAI();
+        const auto& handlers = ai.GetDiploActionEvaluators();
+        const auto seed = f.gameplay.GetSeed();
+        const auto draws = f.gameplay.GetCallCount();
+        const auto verify = [&](int id, int strength) {
+            const auto& handler = handlers[id];
+            check(handler.IsInitialized() && handler.GetOpponent() == PlayerTypes{id} &&
+                  std::string_view(ai.GetDiplomaticState(PlayerTypes{id})) == "DIPLO_STATE_AWARE" &&
+                  handler.GetWarCost() == FixedPoint{strength} && handler.GetWarValue() == FixedPoint{-9999} &&
+                  !handler.GetAllianceValue().raw, "contact caches opponent values");
+            const auto& registry = global.GetDiplomaticActionEvaluators();
+            constexpr GameCore::AI::DealDirection direction{0};
+            for (unsigned i = 0; i < actions.size(); ++i) {
+                const auto action = static_cast<DiplomaticActions>(i);
+                if (registry.MustReevaluate(action)) continue;
+                const auto& other = f.game.players[id];
+                check(handler.Cost(action, nullptr, nullptr, direction) == registry.Cost(action, owner, other, &ai) &&
+                      handler.Desirability(action, nullptr, nullptr, direction) ==
+                          registry.Desirability(action, owner, other, &ai), actions.At(i)->GetTypeName());
+            }
+        };
+        check(!handlers.IsReady() && !handlers[1].IsInitialized() && !handlers[2].IsInitialized(),
+              "no contacts before meeting");
+        contacts.Meet(1, 0, nullptr, {});
+        verify(1, 47);
+        check(!handlers.IsReady() && !handlers[2].IsInitialized(), "one contact leaves score recalculation open");
+        stats.history.military = 83;
+        contacts.Meet(0, 2, nullptr, {});
+        verify(2, 83);
+        contacts.Meet(0, 1, nullptr, {});
+        f.game.GetSignals().players_met.Emit(0, 1);
+        check(handlers[1].GetWarCost() == FixedPoint{47} && !handlers.IsReady(),
+              "already active contact ignores repeats and retains earlier strength");
+        owner.GetSignals().turn_activate.Emit(3, true);
+        check(handlers.IsReady() && handlers[1].GetWarCost() == FixedPoint{83} &&
+              handlers[2].GetWarCost() == FixedPoint{83}, "first activation refreshes both and closes the score gate");
+        check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws,
+              "contact evaluation and activation preserve gameplay RNG");
+        roster.grants.statistics = nullptr;
+    }
+    global.Uninitialize();
+    f.game.player_lifecycle.diplomacy = nullptr;
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
 }
 
 void occupation() {
@@ -3238,6 +3423,7 @@ void dark_age() {
 int main() {
     try {
         diplomaticValues();
+        stockContact();
         occupation();
         palace_works();
         transfer_snapshots();
