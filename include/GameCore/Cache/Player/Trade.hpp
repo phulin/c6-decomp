@@ -7,9 +7,7 @@ namespace GameCore::Cache::Player {
 
 class Trade {
 public:
-    // XP2 declaration 0x27eeda0
     Trade(GameCore::Cache::Player::Instance * pkPlayer);
-    // XP2 declaration 0x27eedb0
     ~Trade();
     // XP2 declaration 0x27eedc0
     void Initialize(const GameCore::Player::Trade * pkTrade, bool bInitializeChildObjects);
@@ -19,15 +17,13 @@ public:
     void Uninitialize();
     // XP2 declaration 0x27eee60
     static void Fill(const GameCore::Player::Trade * pkTrade, GameCore::PlayerTrade::Reflection::Variants1 * pkBuffer);
-    // XP2 declaration 0x27eef20
     void Update(const GameCore::Cache::PlayerTrade::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     int GetNumOutgoingRoutes() const;
     int GetOutgoingRouteCapacity() const;
     int CalcFavorPerTurnFromTradePartners() const;
     int GetLandRangeRefuel() const;
     int GetWaterRangeRefuel() const;
-    // XP2 declaration 0x27eef80
-    GameCore::FixedPoint GetInternationalYieldModifier(GameCore::YieldTypes eYield) const;
+    c6::FixedPointT<8> GetInternationalYieldModifier(GameCore::YieldTypes eYield) const;
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
     GameCore::PlayerTrade::Reflection::Variants1 m_Variants;  // 0x8

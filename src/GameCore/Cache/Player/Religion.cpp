@@ -3,56 +3,12 @@
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27e55e0
-Religion::Religion(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27e55e0: push   r15
-    0x27e55e2: push   r14
-    0x27e55e4: push   r12
-    0x27e55e6: push   rbx
-    0x27e55e7: sub    rsp,0x18
-    0x27e55eb: mov    rbx,rdi
-    0x27e55ee: mov    QWORD PTR [rbx],rsi
-    0x27e55f1: lea    r14,[rbx+0x8]
-    0x27e55f5: lea    r15,[rsp+0x10]
-    0x27e55fa: xor    esi,esi
-    0x27e55fc: mov    rdi,r15
-    0x27e55ff: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27e5604: lea    r12,[rsp+0x8]
-    0x27e5609: xor    esi,esi
-    0x27e560b: mov    rdi,r12
-    0x27e560e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27e5613: mov    esi,0x1
-    0x27e5618: mov    rdi,r14
-    0x27e561b: mov    rdx,r15
-    0x27e561e: mov    rcx,r12
-    0x27e5621: call   1fa8c80 <GameAttribute::GameAttribute(bool, FixedPointT<8u>, FixedPointT<8u>)@plt>
-    0x27e5626: add    rbx,0x68
-    0x27e562a: mov    rdi,rbx
-    0x27e562d: call   1e56fb0 <GameCore::PlayerReligion::Reflection::Variants1::Variants1()@plt>
-    0x27e5632: add    rsp,0x18
-    0x27e5636: pop    rbx
-    0x27e5637: pop    r12
-    0x27e5639: pop    r14
-    0x27e563b: pop    r15
-    0x27e563d: ret
-    0x27e563e: mov    rbx,rax
-    0x27e5641: mov    rdi,r14
-    0x27e5644: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27e5649: mov    rdi,rbx
-    0x27e564c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27e55e0);
-}
+// Linux XP2 RVA 0x27e55e0
+Religion::Religion(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer), m_FaithYield(true, {}, {}) {}
 
-// XP2 pending 0x27e5660
-Religion::~Religion() {
-    /* XP2 assembly
-    0x27e5660: add    rdi,0x8
-    0x27e5664: jmp    1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    */
-    xp2::unimplemented(0x27e5660);
-}
+// Linux XP2 RVA 0x27e5660
+Religion::~Religion() = default;
 
 // XP2 pending 0x27e5670
 void Religion::Initialize(const GameCore::Player::Religion * pkReligion, bool bInitailizeChildObjects) {
@@ -234,18 +190,9 @@ void Religion::Update(const GameCore::Cache::PlayerReligion::EventStream::Entry 
     xp2::unimplemented(0x27e5880);
 }
 
-// XP2 pending 0x27e58c0
-GameCore::FixedPoint Religion::GetFaithYield() const {
-    /* XP2 assembly
-    0x27e58c0: push   rbx
-    0x27e58c1: mov    rbx,rdi
-    0x27e58c4: add    rsi,0x8
-    0x27e58c8: call   1f54110 <GameAttribute::Value() const@plt>
-    0x27e58cd: mov    rax,rbx
-    0x27e58d0: pop    rbx
-    0x27e58d1: ret
-    */
-    xp2::unimplemented(0x27e58c0);
+// Linux XP2 RVA 0x27e58c0
+c6::FixedPointT<8> Religion::GetFaithYield() const {
+    return m_FaithYield.Value();
 }
 
 // XP2 pending 0x27e58e0
@@ -262,18 +209,9 @@ std::string Religion::GetFaithYieldToolTip() const {
     xp2::unimplemented(0x27e58e0);
 }
 
-// XP2 pending 0x27e5900
-GameCore::FixedPoint Religion::GetFaithBalance() const {
-    /* XP2 assembly
-    0x27e5900: push   rbx
-    0x27e5901: mov    rbx,rdi
-    0x27e5904: add    rsi,0x6c
-    0x27e5908: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27e590d: mov    rax,rbx
-    0x27e5910: pop    rbx
-    0x27e5911: ret
-    */
-    xp2::unimplemented(0x27e5900);
+// Linux XP2 RVA 0x27e5900
+c6::FixedPointT<8> Religion::GetFaithBalance() const {
+    return m_Variants.m_xFaithBalance;
 }
 
 // Linux XP2 RVA 0x27e5920

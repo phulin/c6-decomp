@@ -1,0 +1,84 @@
+rva	implementation	test	status	limits
+0x27086f0	GameCore::Cache::AI::InfluenceMap::InfluenceMap	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
+0x2708700	GameCore::Cache::AI::InfluenceMap::~InfluenceMap	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
+0x2708820	GameCore::Cache::AI::InfluenceMap::Update	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
+0x2708890	GameCore::Cache::AI::InfluenceMap::Find	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
+0x27dc9d0	GameCore::Cache::Player::Improvements::Improvements	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dc9e0	GameCore::Cache::Player::Improvements::~Improvements	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dca60	GameCore::Cache::Player::Improvements::Update	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dca70	GameCore::Cache::Player::Improvements::GetImprovementPlots	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcac0	GameCore::Cache::Player::Improvements::Values::Values	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcad0	GameCore::Cache::Player::Improvements::Values::~Values	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcae0	GameCore::Cache::Player::Improvements::Values::operator=	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcf40	GameCore::Cache::PlayerImprovements::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcfc0	GameCore::Cache::PlayerImprovements::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dd4d0	GameCore::Cache::PlayerImprovements::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dd4f0	GameCore::Cache::Player::Improvements::Values::Values	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27ddac0	GameCore::Cache::PlayerImprovements::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27ddae0	GameCore::Cache::Player::Improvements::Values::Values	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27de5b0	GameCore::Cache::Player::Influence::Influence	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de5c0	GameCore::Cache::Player::Influence::~Influence	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de760	GameCore::Cache::Player::Influence::Update	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de780	GameCore::Cache::Player::Influence::CanGiveTokensToPlayer	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de7a0	GameCore::Cache::Player::Influence::GetPointsEarned	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de7c0	GameCore::Cache::Player::Influence::GetPointsPerTurn	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de900	GameCore::Cache::Player::Influence::GetTokensReceived	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de950	GameCore::PlayerInfluence::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de970	GameCore::PlayerInfluence::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e09c0	GameCore::Cache::PlayerInfluence::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e0f40	GameCore::Cache::PlayerInfluence::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e0f60	GameCore::PlayerInfluence::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e1570	GameCore::Cache::PlayerInfluence::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e1590	GameCore::PlayerInfluence::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e55e0	GameCore::Cache::Player::Religion::Religion	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city construction. Event copy pending.
+0x27e5660	GameCore::Cache::Player::Religion::~Religion	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city construction. Event copy pending.
+0x27e58c0	GameCore::Cache::Player::Religion::GetFaithYield	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city construction. Event copy pending.
+0x27e5900	GameCore::Cache::Player::Religion::GetFaithBalance	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city construction. Event copy pending.
+0x27e5a80	GameCore::PlayerReligion::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city construction. Event copy pending.
+0x27e7be0	GameCore::Cache::Player::Resources::Resources	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e7bf0	GameCore::Cache::Player::Resources::~Resources	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e7e00	GameCore::Cache::Player::Resources::Update	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e8050	GameCore::Cache::Player::Resources::GetResourceAllocationCities	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e80c0	GameCore::Cache::Player::Resources::GetCityResourceAllocations	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e8280	GameCore::Cache::Player::Resources::Values::Values	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e83c0	GameCore::Cache::Player::Resources::Values::~Values	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e93c0	GameCore::Cache::PlayerResources::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e9d80	GameCore::Cache::PlayerResources::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27ea470	GameCore::Cache::Player::Stats::Stats	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea480	GameCore::Cache::Player::Stats::~Stats	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea620	GameCore::Cache::Player::Stats::Update	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea6a0	GameCore::Cache::Player::Stats::GetNumProjectsAdvanced	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea6e0	GameCore::Cache::Player::Stats::GetTourism	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea810	GameCore::PlayerStats::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea870	GameCore::PlayerStats::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea890	GameCore::PlayerStats::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eae90	GameCore::Cache::PlayerStats::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eaf10	GameCore::Cache::PlayerStats::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eb430	GameCore::Cache::PlayerStats::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eb450	GameCore::PlayerStats::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ebaa0	GameCore::Cache::PlayerStats::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ebac0	GameCore::PlayerStats::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eeda0	GameCore::Cache::Player::Trade::Trade	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eedb0	GameCore::Cache::Player::Trade::~Trade	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eef20	GameCore::Cache::Player::Trade::Update	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eef80	GameCore::Cache::Player::Trade::GetInternationalYieldModifier	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eefd0	GameCore::PlayerTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eefe0	GameCore::PlayerTrade::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eeff0	GameCore::PlayerTrade::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27ef460	GameCore::Cache::PlayerTrade::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27ef4e0	GameCore::Cache::PlayerTrade::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27ef9f0	GameCore::Cache::PlayerTrade::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27efa10	GameCore::PlayerTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27efff0	GameCore::Cache::PlayerTrade::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27f0010	GameCore::PlayerTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27f0b30	GameCore::Cache::Player::Treasury::Treasury	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0bf0	GameCore::Cache::Player::Treasury::~Treasury	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0e80	GameCore::Cache::Player::Treasury::Update	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0ed0	GameCore::Cache::Player::Treasury::GetGoldYield	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0f10	GameCore::Cache::Player::Treasury::GetGoldBalance	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0f30	GameCore::Cache::Player::Treasury::GetTotalMaintenance	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f10a0	GameCore::PlayerTreasury::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f10b0	GameCore::PlayerTreasury::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f2090	GameCore::Cache::PlayerTreasury::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f2ae0	GameCore::Cache::PlayerTreasury::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x2c898f0	GameCore::Cache::AI::InfluenceMap::NumCells	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.

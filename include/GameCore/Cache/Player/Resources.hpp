@@ -3,22 +3,18 @@
 #include "xp2/types.hpp"
 #include "GameCore/Player/CityResource.hpp"
 #include "Types/Vector.hpp"
-#include <vector>
 
 namespace GameCore::Cache::Player {
 
 class Resources {
 public:
-    using CityResourceAllocationArray = Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1, 0>>;
-    using ResourceArray = Types::Vector<int, Types::LinearAlloc::Default<1, 0>>;
+    using CityResourceAllocationArray = ::Types::Vector<GameCore::Player::CityResource, ::Types::LinearAlloc::Default<1, 0>>;
+    using ResourceArray = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
 
     class Values {
     public:
-        // XP2 declaration 0x27e8280
         Values();
-        // XP2 declaration 0x27e83c0
         ~Values();
-    private:
         ResourceArray m_aiResources;  // 0x0
         ResourceArray m_aiExportedResources;  // 0x18
         CityResourceAllocationArray m_aCityResourceAllocation;  // 0x30
@@ -31,9 +27,7 @@ public:
         ResourceArray m_aiResourceStockpileCap;  // 0xd8
     };
 
-    // XP2 declaration 0x27e7be0
     Resources(GameCore::Cache::Player::Instance * pkPlayer);
-    // XP2 declaration 0x27e7bf0
     ~Resources();
     // XP2 declaration 0x27e7c00
     void Initialize(const GameCore::Player::Resources * pkResources, bool bInitailizeChildObjects);
@@ -47,7 +41,6 @@ public:
     // XP2 declaration 0x27e7d20
     // DWARF: static void Fill(const GameCore::Player::Resources * pkResources, GameCore::Cache::Player::Resources::Values & kValues, bool bUpdateChildObjects);
     static void Fill(const GameCore::Player::Resources * pkResources, Values & kValues, bool bUpdateChildObjects);
-    // XP2 declaration 0x27e7e00
     void Update(const GameCore::Cache::PlayerResources::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27e7ec0
     int GetResourceAmount(GameCore::ResourceTypes resource) const;
@@ -71,12 +64,8 @@ public:
     int GetExportedResourceAmount(GameCore::ResourceTypes resource) const;
     // XP2 declaration 0x27e8040
     bool HasExportedResource(GameCore::ResourceTypes resource) const;
-    // XP2 declaration 0x27e8050
-    // DWARF: void GetResourceAllocationCities(GameCore::ResourceTypes resource, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & cityIDs) const;
-    void GetResourceAllocationCities(GameCore::ResourceTypes resource, std::vector<unsigned int> & cityIDs) const;
-    // XP2 declaration 0x27e80c0
-    // DWARF: void GetCityResourceAllocations(uint cityID, Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1, 0> > & resources) const;
-    void GetCityResourceAllocations(unsigned int cityID, std::vector<GameCore::ResourceTypes> & resources) const;
+    void GetResourceAllocationCities(GameCore::ResourceTypes resource, ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& cityIDs) const;
+    void GetCityResourceAllocations(unsigned int cityID, ::Types::Vector<GameCore::ResourceTypes, ::Types::LinearAlloc::Default<1, 0>>& resources) const;
     // XP2 declaration 0x27e8130
     bool IsResourceVisible(GameCore::ResourceTypes resource) const;
     // XP2 declaration 0x27e8160

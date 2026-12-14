@@ -4,6 +4,7 @@
 #include <memory>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 namespace Platform {
 template<unsigned int ePool, unsigned int nTag> struct StaticHeapAllocator;
@@ -74,12 +75,27 @@ protected:
 public:
     Vector() = default;
     Vector(const Vector&) = default;
-    Vector(const Vector&) requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> = delete;
+    Vector(const Vector& other) requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+        push_back(other.m_kBlock.pBlock, other.size());
+    }
+    Vector(Vector&& other) noexcept requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+        // Both cache blocks use the same stateless host allocator.
+        m_kBlock.pBlock = static_cast<T*>(other.m_kBlock.pBlock);
+        other.m_kBlock.pBlock = nullptr;
+        m_kBlock.nElements = std::exchange(other.m_kBlock.nElements, 0);
+        m_nCurrSize = std::exchange(other.m_nCurrSize, 0);
+    }
+    void clear() requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+        if (T* data = m_kBlock.pBlock) std::destroy_n(data, m_nCurrSize);
+        m_nCurrSize = 0;
+    }
+    void push_back(const T& value) requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+        push_back(&value, 1);
+    }
     Vector& operator=(const Vector&) = default;
     Vector& operator=(const Vector& other) requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
         if (this != &other) {
-            if (T* data = m_kBlock.pBlock) std::destroy_n(data, m_nCurrSize);
-            m_nCurrSize = 0;
+            clear();
             push_back(other.m_kBlock.pBlock, other.size());
         }
         return *this;

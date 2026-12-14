@@ -1,25 +1,14 @@
 #include "GameCore/Cache/Player/Stats.hpp"
+#include "GameCore/Cache/PlayerStats/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27ea470
-Stats::Stats(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27ea470: mov    QWORD PTR [rdi],rsi
-    0x27ea473: add    rdi,0x8
-    0x27ea477: jmp    1f41e30 <GameCore::PlayerStats::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x27ea470);
-}
+// Linux XP2 RVA 0x27ea470
+Stats::Stats(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
 
-// XP2 pending 0x27ea480
-Stats::~Stats() {
-    /* XP2 assembly
-    0x27ea480: add    rdi,0x8
-    0x27ea484: jmp    1fab990 <GameCore::PlayerStats::Reflection::Variants1::~Variants1()@plt>
-    */
-    xp2::unimplemented(0x27ea480);
-}
+// Linux XP2 RVA 0x27ea480
+Stats::~Stats() = default;
 
 // XP2 pending 0x27ea490
 void Stats::Initialize(const GameCore::Player::Stats * pkStats, bool bInitializeChildObjects) {
@@ -158,14 +147,9 @@ void Stats::Fill(const GameCore::Player::Stats * pkStats, GameCore::PlayerStats:
     xp2::unimplemented(0x27ea520);
 }
 
-// XP2 pending 0x27ea620
-void Stats::Update(const GameCore::Cache::PlayerStats::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27ea620: add    rsi,0x8
-    0x27ea624: add    rdi,0x8
-    0x27ea628: jmp    1eb0b00 <GameCore::PlayerStats::Reflection::Variants1::operator=(GameCore::PlayerStats::Reflection::Variants1 const&)@plt>
-    */
-    xp2::unimplemented(0x27ea620);
+// Linux XP2 RVA 0x27ea620
+void Stats::Update(const GameCore::Cache::PlayerStats::EventStream::Entry& kEventData, bool) {
+    m_Variants = kEventData.m_kVariants;
 }
 
 // Linux XP2 RVA 0x27ea630
@@ -212,31 +196,11 @@ bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const {
     xp2::unimplemented(0x27ea670);
 }
 
-// XP2 pending 0x27ea6a0
+// Linux XP2 RVA 0x27ea6a0
 int Stats::GetNumProjectsAdvanced(GameCore::ProjectTypes eProject) const {
-    /* XP2 assembly
-    0x27ea6a0: push   rbp
-    0x27ea6a1: push   rbx
-    0x27ea6a2: push   rax
-    0x27ea6a3: mov    ebp,esi
-    0x27ea6a5: mov    rbx,rdi
-    0x27ea6a8: add    rbx,0x8
-    0x27ea6ac: mov    rdi,rbx
-    0x27ea6af: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27ea6b4: mov    ecx,eax
-    0x27ea6b6: xor    eax,eax
-    0x27ea6b8: cmp    ecx,ebp
-    0x27ea6ba: jbe    27ea6c9
-    0x27ea6bc: movsxd rsi,ebp
-    0x27ea6bf: mov    rdi,rbx
-    0x27ea6c2: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27ea6c7: mov    eax,DWORD PTR [rax]
-    0x27ea6c9: add    rsp,0x8
-    0x27ea6cd: pop    rbx
-    0x27ea6ce: pop    rbp
-    0x27ea6cf: ret
-    */
-    xp2::unimplemented(0x27ea6a0);
+    const auto index = static_cast<unsigned int>(eProject);
+    const auto& projects = m_Variants.m_viNumProjectsAdvanced;
+    return index < projects.size() ? projects[index] : 0;
 }
 
 // Linux XP2 RVA 0x27ea6d0
@@ -244,18 +208,9 @@ int Stats::GetNumCitiesFollowingReligion() const {
     return m_Variants.m_iNumCitiesFollowingReligion;
 }
 
-// XP2 pending 0x27ea6e0
-GameCore::FixedPoint Stats::GetTourism() const {
-    /* XP2 assembly
-    0x27ea6e0: push   rbx
-    0x27ea6e1: mov    rbx,rdi
-    0x27ea6e4: add    rsi,0x38
-    0x27ea6e8: call   1f54110 <GameAttribute::Value() const@plt>
-    0x27ea6ed: mov    rax,rbx
-    0x27ea6f0: pop    rbx
-    0x27ea6f1: ret
-    */
-    xp2::unimplemented(0x27ea6e0);
+// Linux XP2 RVA 0x27ea6e0
+c6::FixedPointT<8> Stats::GetTourism() const {
+    return m_Variants.m_xTourism.Value();
 }
 
 // XP2 pending 0x27ea700

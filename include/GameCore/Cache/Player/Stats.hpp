@@ -9,9 +9,7 @@ namespace GameCore::Cache::Player {
 
 class Stats {
 public:
-    // XP2 declaration 0x27ea470
     Stats(GameCore::Cache::Player::Instance * pkPlayer);
-    // XP2 declaration 0x27ea480
     ~Stats();
     // XP2 declaration 0x27ea490
     void Initialize(const GameCore::Player::Stats * pkStats, bool bInitializeChildObjects);
@@ -21,7 +19,6 @@ public:
     void Uninitialize();
     // XP2 declaration 0x27ea520
     static void Fill(const GameCore::Player::Stats * pkStats, GameCore::PlayerStats::Reflection::Variants1 * pkBuffer);
-    // XP2 declaration 0x27ea620
     void Update(const GameCore::Cache::PlayerStats::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     int GetNumTechsResearched() const;
     int GetNumCivicsCompleted() const;
@@ -29,11 +26,9 @@ public:
     int GetMilitaryStrengthWithoutTreasury() const;
     // XP2 declaration 0x27ea670
     bool GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const;
-    // XP2 declaration 0x27ea6a0
     int GetNumProjectsAdvanced(GameCore::ProjectTypes eProject) const;
     int GetNumCitiesFollowingReligion() const;
-    // XP2 declaration 0x27ea6e0
-    GameCore::FixedPoint GetTourism() const;
+    c6::FixedPointT<8> GetTourism() const;
     // XP2 declaration 0x27ea700
     // DWARF: std::__1::string GetTourismToolTip() const;
     std::string GetTourismToolTip() const;

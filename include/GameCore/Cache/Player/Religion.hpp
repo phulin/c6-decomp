@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameAttribute.hpp"
 #include "GameCore/PlayerReligion/Reflection/Variants1.hpp"
 
 #include <string>
@@ -9,9 +10,7 @@ namespace GameCore::Cache::Player {
 
 class Religion {
 public:
-    // XP2 declaration 0x27e55e0
     Religion(GameCore::Cache::Player::Instance * pkPlayer);
-    // XP2 declaration 0x27e5660
     ~Religion();
     // XP2 declaration 0x27e5670
     void Initialize(const GameCore::Player::Religion * pkReligion, bool bInitailizeChildObjects);
@@ -23,13 +22,11 @@ public:
     static void Fill(const GameCore::Player::Religion * pkReligion, GameCore::PlayerReligion::Reflection::Variants1 * pkBuffer);
     // XP2 declaration 0x27e5880
     void Update(const GameCore::Cache::PlayerReligion::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x27e58c0
-    GameCore::FixedPoint GetFaithYield() const;
+    c6::FixedPointT<8> GetFaithYield() const;
     // XP2 declaration 0x27e58e0
     // DWARF: std::__1::string GetFaithYieldToolTip() const;
     std::string GetFaithYieldToolTip() const;
-    // XP2 declaration 0x27e5900
-    GameCore::FixedPoint GetFaithBalance() const;
+    c6::FixedPointT<8> GetFaithBalance() const;
     GameCore::ReligionTypes GetReligionTypeCreated() const;
     GameCore::BeliefTypes GetPantheon() const;
     bool CanCreatePantheon() const;
@@ -43,7 +40,7 @@ public:
     bool CanAfford(unsigned int uiCityID, unsigned int eProductionHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
-    xp2::Type<"GameAttribute"> m_FaithYield;  // 0x8
+    ::GameAttribute m_FaithYield;  // 0x8
     GameCore::PlayerReligion::Reflection::Variants1 m_Variants;  // 0x68
 };
 

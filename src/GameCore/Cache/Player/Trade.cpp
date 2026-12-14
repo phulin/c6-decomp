@@ -1,25 +1,14 @@
 #include "GameCore/Cache/Player/Trade.hpp"
+#include "GameCore/Cache/PlayerTrade/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27eeda0
-Trade::Trade(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27eeda0: mov    QWORD PTR [rdi],rsi
-    0x27eeda3: add    rdi,0x8
-    0x27eeda7: jmp    1f58f70 <GameCore::PlayerTrade::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x27eeda0);
-}
+// Linux XP2 RVA 0x27eeda0
+Trade::Trade(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
 
-// XP2 pending 0x27eedb0
-Trade::~Trade() {
-    /* XP2 assembly
-    0x27eedb0: add    rdi,0x8
-    0x27eedb4: jmp    1f7c8a0 <GameCore::PlayerTrade::Reflection::Variants1::~Variants1()@plt>
-    */
-    xp2::unimplemented(0x27eedb0);
-}
+// Linux XP2 RVA 0x27eedb0
+Trade::~Trade() = default;
 
 // XP2 pending 0x27eedc0
 void Trade::Initialize(const GameCore::Player::Trade * pkTrade, bool bInitializeChildObjects) {
@@ -143,14 +132,9 @@ void Trade::Fill(const GameCore::Player::Trade * pkTrade, GameCore::PlayerTrade:
     xp2::unimplemented(0x27eee60);
 }
 
-// XP2 pending 0x27eef20
-void Trade::Update(const GameCore::Cache::PlayerTrade::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27eef20: add    rsi,0x8
-    0x27eef24: add    rdi,0x8
-    0x27eef28: jmp    1e87720 <GameCore::PlayerTrade::Reflection::Variants1::operator=(GameCore::PlayerTrade::Reflection::Variants1 const&)@plt>
-    */
-    xp2::unimplemented(0x27eef20);
+// Linux XP2 RVA 0x27eef20
+void Trade::Update(const GameCore::Cache::PlayerTrade::EventStream::Entry& kEventData, bool) {
+    m_Variants = kEventData.m_kVariants;
 }
 
 // Linux XP2 RVA 0x27eef30
@@ -178,37 +162,11 @@ int Trade::GetWaterRangeRefuel() const {
     return m_Variants.m_iWaterRangeRefuel;
 }
 
-// XP2 pending 0x27eef80
-GameCore::FixedPoint Trade::GetInternationalYieldModifier(GameCore::YieldTypes eYield) const {
-    /* XP2 assembly
-    0x27eef80: push   rbp
-    0x27eef81: push   r14
-    0x27eef83: push   rbx
-    0x27eef84: mov    ebp,edx
-    0x27eef86: mov    rbx,rsi
-    0x27eef89: mov    r14,rdi
-    0x27eef8c: add    rbx,0x20
-    0x27eef90: mov    rdi,rbx
-    0x27eef93: call   1f9c750 <eastl::vector<FixedPointT<8u>, eastl::allocator>::size() const@plt>
-    0x27eef98: cmp    eax,ebp
-    0x27eef9a: jbe    27eefb3
-    0x27eef9c: mov    rdi,rbx
-    0x27eef9f: mov    esi,ebp
-    0x27eefa1: call   1f2c560 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x27eefa6: mov    rdi,r14
-    0x27eefa9: mov    rsi,rax
-    0x27eefac: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27eefb1: jmp    27eefc0
-    0x27eefb3: mov    esi,0x1
-    0x27eefb8: mov    rdi,r14
-    0x27eefbb: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27eefc0: mov    rax,r14
-    0x27eefc3: pop    rbx
-    0x27eefc4: pop    r14
-    0x27eefc6: pop    rbp
-    0x27eefc7: ret
-    */
-    xp2::unimplemented(0x27eef80);
+// Linux XP2 RVA 0x27eef80
+c6::FixedPointT<8> Trade::GetInternationalYieldModifier(GameCore::YieldTypes eYield) const {
+    const auto index = static_cast<unsigned int>(eYield);
+    const auto& modifiers = m_Variants.m_axInternationalYieldMultipliers;
+    return index < modifiers.size() ? modifiers[index] : c6::FixedPointT<8>{256};
 }
 
 } // namespace GameCore::Cache::Player

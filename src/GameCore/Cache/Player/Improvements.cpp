@@ -1,25 +1,14 @@
 #include "GameCore/Cache/Player/Improvements.hpp"
+#include "GameCore/Cache/PlayerImprovements/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27dc9d0
-Improvements::Improvements(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27dc9d0: mov    QWORD PTR [rdi],rsi
-    0x27dc9d3: add    rdi,0x8
-    0x27dc9d7: jmp    1f78220 <GameCore::Cache::Player::Improvements::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x27dc9d0);
-}
+// Linux XP2 RVA 0x27dc9d0
+Improvements::Improvements(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
 
-// XP2 pending 0x27dc9e0
-Improvements::~Improvements() {
-    /* XP2 assembly
-    0x27dc9e0: add    rdi,0x8
-    0x27dc9e4: jmp    1f33920 <GameCore::Cache::Player::Improvements::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x27dc9e0);
-}
+// Linux XP2 RVA 0x27dc9e0
+Improvements::~Improvements() = default;
 
 // XP2 pending 0x27dc9f0
 void Improvements::Initialize(const GameCore::Player::Improvements * pkPlayerImprovements) {
@@ -76,94 +65,31 @@ void Improvements::Fill(const GameCore::Player::Improvements * pkPlayerImproveme
     xp2::unimplemented(0x27dca20);
 }
 
-// XP2 pending 0x27dca60
-void Improvements::Update(const GameCore::Cache::PlayerImprovements::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x27dca60: add    rsi,0x8
-    0x27dca64: add    rdi,0x8
-    0x27dca68: jmp    1e3d4a0 <GameCore::Cache::Player::Improvements::Values::operator=(GameCore::Cache::Player::Improvements::Values const&)@plt>
-    */
-    xp2::unimplemented(0x27dca60);
+// Linux XP2 RVA 0x27dca60
+void Improvements::Update(const GameCore::Cache::PlayerImprovements::EventStream::Entry& kEventData) {
+    m_kValues = kEventData.m_kValues;
 }
 
-// XP2 pending 0x27dca70
-void Improvements::GetImprovementPlots(Improvements::ImprovementLocationArray & kImprovements) const {
-    /* XP2 assembly
-    0x27dca70: push   r15
-    0x27dca72: push   r14
-    0x27dca74: push   rbx
-    0x27dca75: mov    r14,rsi
-    0x27dca78: mov    r15,rdi
-    0x27dca7b: add    r15,0x8
-    0x27dca7f: mov    rdi,r15
-    0x27dca82: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27dca87: test   eax,eax
-    0x27dca89: je     27dcab9
-    0x27dca8b: xor    ebx,ebx
-    0x27dca8d: nop    DWORD PTR [rax]
-    0x27dca90: mov    rdi,r15
-    0x27dca93: mov    rsi,rbx
-    0x27dca96: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27dca9b: mov    rdi,r14
-    0x27dca9e: mov    rsi,rax
-    0x27dcaa1: call   1e1bfd0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::push_back(int const&)@plt>
-    0x27dcaa6: add    rbx,0x1
-    0x27dcaaa: mov    rdi,r15
-    0x27dcaad: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27dcab2: mov    eax,eax
-    0x27dcab4: cmp    rbx,rax
-    0x27dcab7: jb     27dca90
-    0x27dcab9: pop    rbx
-    0x27dcaba: pop    r14
-    0x27dcabc: pop    r15
-    0x27dcabe: ret
-    */
-    xp2::unimplemented(0x27dca70);
+// Linux XP2 RVA 0x27dca70
+void Improvements::GetImprovementPlots(Improvements::ImprovementLocationArray& kImprovements) const {
+    const auto& plots = m_kValues.m_aiImprovements;
+    for (unsigned int i = 0; i < plots.size(); ++i)
+        kImprovements.push_back(plots[i]);
 }
 
-// XP2 pending 0x27dcac0
-Improvements::Values::Values() {
-    /* XP2 assembly
-    0x27dcac0: jmp    1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x27dcac0);
-}
+// Linux XP2 RVA 0x27dcac0
+Improvements::Values::Values() = default;
 
-// XP2 pending 0x27dcad0
-Improvements::Values::~Values() {
-    /* XP2 assembly
-    0x27dcad0: jmp    1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x27dcad0);
-}
+// Linux XP2 RVA 0x27dcad0
+Improvements::Values::~Values() = default;
 
-// XP2 pending 0x27dcae0
-Improvements::Values & Improvements::Values::operator=(const Improvements::Values &) {
-    /* XP2 assembly
-    0x27dcae0: push   rbx
-    0x27dcae1: mov    rbx,rdi
-    0x27dcae4: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27dcae9: mov    rax,rbx
-    0x27dcaec: pop    rbx
-    0x27dcaed: ret
-    */
-    xp2::unimplemented(0x27dcae0);
-}
+// Linux XP2 RVA 0x27dcae0
+Improvements::Values& Improvements::Values::operator=(const Improvements::Values&) = default;
 
-// XP2 pending 0x27dd4f0
-Improvements::Values::Values(Improvements::Values &&) {
-    /* XP2 assembly
-    0x27dd4f0: jmp    1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    */
-    xp2::unimplemented(0x27dd4f0);
-}
+// Linux XP2 RVA 0x27dd4f0
+Improvements::Values::Values(Improvements::Values&&) = default;
 
-// XP2 pending 0x27ddae0
-Improvements::Values::Values(const Improvements::Values &) {
-    /* XP2 assembly
-    0x27ddae0: jmp    1eaacc0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    */
-    xp2::unimplemented(0x27ddae0);
-}
+// Linux XP2 RVA 0x27ddae0
+Improvements::Values::Values(const Improvements::Values&) = default;
 
 } // namespace GameCore::Cache::Player

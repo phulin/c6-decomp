@@ -1,15 +1,10 @@
 #include "GameCore/Cache/Player/Stats.hpp"
 
-// XP2 test 0x27ea470 Stats::Stats
-// XP2 test 0x27ea480 Stats::~Stats
 // XP2 test 0x27ea490 Stats::Initialize
 // XP2 test 0x27ea4a0 Stats::Update
 // XP2 test 0x27ea510 Stats::Uninitialize
 // XP2 test 0x27ea520 Stats::Fill
-// XP2 test 0x27ea620 Stats::Update
 // XP2 test 0x27ea670 Stats::GetHasRevivedPlayer
-// XP2 test 0x27ea6a0 Stats::GetNumProjectsAdvanced
-// XP2 test 0x27ea6e0 Stats::GetTourism
 // XP2 test 0x27ea700 Stats::GetTourismToolTip
 // XP2 test 0x27ea720 Stats::GetNumBuildingsOfType
 // XP2 test 0x27ea750 Stats::GetDiplomaticVictoryPoints

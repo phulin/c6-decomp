@@ -1,79 +1,14 @@
 #include "GameCore/Cache/Player/Treasury.hpp"
+#include "GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27f0b30
-Treasury::Treasury(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27f0b30: push   r15
-    0x27f0b32: push   r14
-    0x27f0b34: push   r12
-    0x27f0b36: push   rbx
-    0x27f0b37: sub    rsp,0x28
-    0x27f0b3b: mov    rbx,rdi
-    0x27f0b3e: mov    QWORD PTR [rbx],rsi
-    0x27f0b41: lea    r14,[rbx+0x8]
-    0x27f0b45: lea    r15,[rsp+0x20]
-    0x27f0b4a: xor    esi,esi
-    0x27f0b4c: mov    rdi,r15
-    0x27f0b4f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27f0b54: lea    r12,[rsp+0x18]
-    0x27f0b59: xor    esi,esi
-    0x27f0b5b: mov    rdi,r12
-    0x27f0b5e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27f0b63: mov    esi,0x1
-    0x27f0b68: mov    rdi,r14
-    0x27f0b6b: mov    rdx,r15
-    0x27f0b6e: mov    rcx,r12
-    0x27f0b71: call   1fa8c80 <GameAttribute::GameAttribute(bool, FixedPointT<8u>, FixedPointT<8u>)@plt>
-    0x27f0b76: lea    rdi,[rsp+0x10]
-    0x27f0b7b: xor    esi,esi
-    0x27f0b7d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27f0b82: lea    rdi,[rsp+0x8]
-    0x27f0b87: xor    esi,esi
-    0x27f0b89: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27f0b8e: lea    r15,[rbx+0x68]
-    0x27f0b92: lea    rdx,[rsp+0x10]
-    0x27f0b97: lea    rcx,[rsp+0x8]
-    0x27f0b9c: mov    esi,0x1
-    0x27f0ba1: mov    rdi,r15
-    0x27f0ba4: call   1fa8c80 <GameAttribute::GameAttribute(bool, FixedPointT<8u>, FixedPointT<8u>)@plt>
-    0x27f0ba9: add    rbx,0xc8
-    0x27f0bb0: mov    rdi,rbx
-    0x27f0bb3: call   1ed1970 <GameCore::PlayerTreasury::Reflection::Variants1::Variants1()@plt>
-    0x27f0bb8: add    rsp,0x28
-    0x27f0bbc: pop    rbx
-    0x27f0bbd: pop    r12
-    0x27f0bbf: pop    r14
-    0x27f0bc1: pop    r15
-    0x27f0bc3: ret
-    0x27f0bc4: mov    rbx,rax
-    0x27f0bc7: mov    rdi,r15
-    0x27f0bca: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27f0bcf: jmp    27f0bd4
-    0x27f0bd1: mov    rbx,rax
-    0x27f0bd4: mov    rdi,r14
-    0x27f0bd7: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27f0bdc: mov    rdi,rbx
-    0x27f0bdf: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27f0b30);
-}
+// Linux XP2 RVA 0x27f0b30
+Treasury::Treasury(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer), m_GoldYield(true, {}, {}), m_TotalMaintenance(true, {}, {}) {}
 
-// XP2 pending 0x27f0bf0
-Treasury::~Treasury() {
-    /* XP2 assembly
-    0x27f0bf0: push   rbx
-    0x27f0bf1: mov    rbx,rdi
-    0x27f0bf4: lea    rdi,[rbx+0x68]
-    0x27f0bf8: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27f0bfd: add    rbx,0x8
-    0x27f0c01: mov    rdi,rbx
-    0x27f0c04: pop    rbx
-    0x27f0c05: jmp    1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    */
-    xp2::unimplemented(0x27f0bf0);
-}
+// Linux XP2 RVA 0x27f0bf0
+Treasury::~Treasury() = default;
 
 // XP2 pending 0x27f0c10
 void Treasury::Initialize(const GameCore::Player::Treasury * pkTreasury, bool bInitailizeChildObjects) {
@@ -244,44 +179,16 @@ void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::Pla
     xp2::unimplemented(0x27f0e10);
 }
 
-// XP2 pending 0x27f0e80
-void Treasury::Update(const GameCore::Cache::PlayerTreasury::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f0e80: push   r14
-    0x27f0e82: push   rbx
-    0x27f0e83: push   rax
-    0x27f0e84: mov    r14,rsi
-    0x27f0e87: mov    rbx,rdi
-    0x27f0e8a: lea    rsi,[r14+0x4]
-    0x27f0e8e: lea    rdi,[rbx+0xc8]
-    0x27f0e95: call   1eb8f30 <GameCore::PlayerTreasury::Reflection::Variants1::operator=(GameCore::PlayerTreasury::Reflection::Variants1 const&)@plt>
-    0x27f0e9a: lea    rsi,[r14+0x20]
-    0x27f0e9e: lea    rdi,[rbx+0x8]
-    0x27f0ea2: call   1edb2b0 <GameAttribute::operator=(GameAttribute const&)@plt>
-    0x27f0ea7: sub    r14,0xffffffffffffff80
-    0x27f0eab: add    rbx,0x68
-    0x27f0eaf: mov    rdi,rbx
-    0x27f0eb2: mov    rsi,r14
-    0x27f0eb5: add    rsp,0x8
-    0x27f0eb9: pop    rbx
-    0x27f0eba: pop    r14
-    0x27f0ebc: jmp    1edb2b0 <GameAttribute::operator=(GameAttribute const&)@plt>
-    */
-    xp2::unimplemented(0x27f0e80);
+// Linux XP2 RVA 0x27f0e80
+void Treasury::Update(const GameCore::Cache::PlayerTreasury::EventStream::Entry& kEventData, bool) {
+    m_Variants = kEventData.m_kVariants;
+    m_GoldYield = kEventData.m_GoldYield;
+    m_TotalMaintenance = kEventData.m_TotalMaintenance;
 }
 
-// XP2 pending 0x27f0ed0
-GameCore::FixedPoint Treasury::GetGoldYield() const {
-    /* XP2 assembly
-    0x27f0ed0: push   rbx
-    0x27f0ed1: mov    rbx,rdi
-    0x27f0ed4: add    rsi,0x8
-    0x27f0ed8: call   1f54110 <GameAttribute::Value() const@plt>
-    0x27f0edd: mov    rax,rbx
-    0x27f0ee0: pop    rbx
-    0x27f0ee1: ret
-    */
-    xp2::unimplemented(0x27f0ed0);
+// Linux XP2 RVA 0x27f0ed0
+c6::FixedPointT<8> Treasury::GetGoldYield() const {
+    return m_GoldYield.Value();
 }
 
 // XP2 pending 0x27f0ef0
@@ -298,36 +205,14 @@ std::string Treasury::GetGoldYieldToolTip() const {
     xp2::unimplemented(0x27f0ef0);
 }
 
-// XP2 pending 0x27f0f10
-GameCore::FixedPoint Treasury::GetGoldBalance() const {
-    /* XP2 assembly
-    0x27f0f10: push   rbx
-    0x27f0f11: mov    rbx,rdi
-    0x27f0f14: add    rsi,0xc8
-    0x27f0f1b: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27f0f20: mov    rax,rbx
-    0x27f0f23: pop    rbx
-    0x27f0f24: ret
-    */
-    xp2::unimplemented(0x27f0f10);
+// Linux XP2 RVA 0x27f0f10
+c6::FixedPointT<8> Treasury::GetGoldBalance() const {
+    return m_Variants.m_xGoldBalance;
 }
 
-// XP2 pending 0x27f0f30
+// Linux XP2 RVA 0x27f0f30
 int Treasury::GetTotalMaintenance() const {
-    /* XP2 assembly
-    0x27f0f30: push   rbx
-    0x27f0f31: sub    rsp,0x10
-    0x27f0f35: lea    rsi,[rdi+0x68]
-    0x27f0f39: lea    rbx,[rsp+0x8]
-    0x27f0f3e: mov    rdi,rbx
-    0x27f0f41: call   1f54110 <GameAttribute::Value() const@plt>
-    0x27f0f46: mov    rdi,rbx
-    0x27f0f49: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x27f0f4e: add    rsp,0x10
-    0x27f0f52: pop    rbx
-    0x27f0f53: ret
-    */
-    xp2::unimplemented(0x27f0f30);
+    return m_TotalMaintenance.Value().AsInt();
 }
 
 // XP2 pending 0x27f0f60

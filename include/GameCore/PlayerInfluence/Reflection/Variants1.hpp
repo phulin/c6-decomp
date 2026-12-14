@@ -1,24 +1,22 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
 #include <array>
 
 namespace GameCore::PlayerInfluence::Reflection {
 
 class Variants1 {
 public:
-    // XP2 declaration 0x27de950
     Variants1();
-    // XP2 declaration 0x27de970
-    GameCore::PlayerInfluence::Reflection::Variants1 & operator=(const GameCore::PlayerInfluence::Reflection::Variants1 &);
-    // XP2 declaration 0x27e0f60
-    Variants1(GameCore::PlayerInfluence::Reflection::Variants1 &&);
-    // XP2 declaration 0x27e1590
-    Variants1(const GameCore::PlayerInfluence::Reflection::Variants1 &);
+    Variants1& operator=(const Variants1&);
+    Variants1(Variants1&&);
+    Variants1(const Variants1&);
+
     bool m_bCanGiveInfluence;  // 0x0
     bool m_bCanReceiveInfluence;  // 0x1
-    GameCore::FixedPoint m_xPointsEarned;  // 0x4
-    GameCore::FixedPoint m_xPointsPerTurn;  // 0x8
+    c6::FixedPointT<8> m_xPointsEarned;  // 0x4
+    c6::FixedPointT<8> m_xPointsPerTurn;  // 0x8
     int m_iPointsThreshold;  // 0xc
     int m_iTokensPerThreshold;  // 0x10
     int m_iTokensToGive;  // 0x14

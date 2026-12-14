@@ -1,25 +1,14 @@
 #include "GameCore/Cache/Player/Resources.hpp"
+#include "GameCore/Cache/PlayerResources/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27e7be0
-Resources::Resources(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27e7be0: mov    QWORD PTR [rdi],rsi
-    0x27e7be3: add    rdi,0x8
-    0x27e7be7: jmp    1e24a20 <GameCore::Cache::Player::Resources::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x27e7be0);
-}
+// Linux XP2 RVA 0x27e7be0
+Resources::Resources(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
 
-// XP2 pending 0x27e7bf0
-Resources::~Resources() {
-    /* XP2 assembly
-    0x27e7bf0: add    rdi,0x8
-    0x27e7bf4: jmp    1e4bf50 <GameCore::Cache::Player::Resources::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x27e7bf0);
-}
+// Linux XP2 RVA 0x27e7bf0
+Resources::~Resources() = default;
 
 // XP2 pending 0x27e7c00
 void Resources::Initialize(const GameCore::Player::Resources * pkResources, bool bInitailizeChildObjects) {
@@ -181,53 +170,9 @@ void Resources::Fill(const GameCore::Player::Resources * pkResources, Resources:
     xp2::unimplemented(0x27e7d20);
 }
 
-// XP2 pending 0x27e7e00
-void Resources::Update(const GameCore::Cache::PlayerResources::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27e7e00: push   r14
-    0x27e7e02: push   rbx
-    0x27e7e03: push   rax
-    0x27e7e04: mov    r14,rsi
-    0x27e7e07: mov    rbx,rdi
-    0x27e7e0a: lea    rsi,[r14+0x8]
-    0x27e7e0e: lea    rdi,[rbx+0x8]
-    0x27e7e12: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27e7e17: lea    rsi,[r14+0x20]
-    0x27e7e1b: lea    rdi,[rbx+0x20]
-    0x27e7e1f: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27e7e24: lea    rsi,[r14+0x38]
-    0x27e7e28: lea    rdi,[rbx+0x38]
-    0x27e7e2c: call   1f44940 <Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27e7e31: lea    rsi,[r14+0x50]
-    0x27e7e35: lea    rdi,[rbx+0x50]
-    0x27e7e39: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27e7e3e: lea    rsi,[r14+0x68]
-    0x27e7e42: lea    rdi,[rbx+0x68]
-    0x27e7e46: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27e7e4b: mov    rsi,r14
-    0x27e7e4e: sub    rsi,0xffffffffffffff80
-    0x27e7e52: mov    rdi,rbx
-    0x27e7e55: sub    rdi,0xffffffffffffff80
-    0x27e7e59: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27e7e5e: lea    rsi,[r14+0x98]
-    0x27e7e65: lea    rdi,[rbx+0x98]
-    0x27e7e6c: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27e7e71: lea    rsi,[r14+0xb0]
-    0x27e7e78: lea    rdi,[rbx+0xb0]
-    0x27e7e7f: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27e7e84: lea    rsi,[r14+0xc8]
-    0x27e7e8b: lea    rdi,[rbx+0xc8]
-    0x27e7e92: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27e7e97: add    r14,0xe0
-    0x27e7e9e: add    rbx,0xe0
-    0x27e7ea5: mov    rdi,rbx
-    0x27e7ea8: mov    rsi,r14
-    0x27e7eab: add    rsp,0x8
-    0x27e7eaf: pop    rbx
-    0x27e7eb0: pop    r14
-    0x27e7eb2: jmp    1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    */
-    xp2::unimplemented(0x27e7e00);
+// Linux XP2 RVA 0x27e7e00
+void Resources::Update(const GameCore::Cache::PlayerResources::EventStream::Entry& kEventData, bool) {
+    m_kValues = kEventData.m_kValues;
 }
 
 // XP2 pending 0x27e7ec0
@@ -425,88 +370,24 @@ bool Resources::HasExportedResource(GameCore::ResourceTypes resource) const {
     xp2::unimplemented(0x27e8040);
 }
 
-// XP2 pending 0x27e8050
-void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, std::vector<unsigned int> & cityIDs) const {
-    /* XP2 assembly
-    0x27e8050: push   rbp
-    0x27e8051: push   r15
-    0x27e8053: push   r14
-    0x27e8055: push   rbx
-    0x27e8056: push   rax
-    0x27e8057: mov    r14,rdx
-    0x27e805a: mov    r15d,esi
-    0x27e805d: mov    rbp,rdi
-    0x27e8060: mov    rdi,r14
-    0x27e8063: call   1f19490 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e8068: add    rbp,0x38
-    0x27e806c: mov    rdi,rbp
-    0x27e806f: call   1eba5c0 <Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x27e8074: mov    rbx,rax
-    0x27e8077: mov    rdi,rbp
-    0x27e807a: call   1e6d990 <Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x27e807f: mov    rbp,rax
-    0x27e8082: cmp    rbx,rbp
-    0x27e8085: je     27e80aa
-    0x27e8087: nop    WORD PTR [rax+rax*1+0x0]
-    0x27e8090: cmp    DWORD PTR [rbx+0x4],r15d
-    0x27e8094: jne    27e80a1
-    0x27e8096: mov    rdi,r14
-    0x27e8099: mov    rsi,rbx
-    0x27e809c: call   1edbc90 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::push_back(unsigned int const&)@plt>
-    0x27e80a1: add    rbx,0x8
-    0x27e80a5: cmp    rbp,rbx
-    0x27e80a8: jne    27e8090
-    0x27e80aa: add    rsp,0x8
-    0x27e80ae: pop    rbx
-    0x27e80af: pop    r14
-    0x27e80b1: pop    r15
-    0x27e80b3: pop    rbp
-    0x27e80b4: ret
-    */
-    xp2::unimplemented(0x27e8050);
+// Linux XP2 RVA 0x27e8050
+void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& cityIDs) const {
+    cityIDs.clear();
+    const auto& allocations = m_kValues.m_aCityResourceAllocation;
+    for (unsigned int i = 0; i < allocations.size(); ++i) {
+        const auto& allocation = allocations[i];
+        if (allocation.m_eResource == resource) cityIDs.push_back(allocation.m_cityID);
+    }
 }
 
-// XP2 pending 0x27e80c0
-void Resources::GetCityResourceAllocations(unsigned int cityID, std::vector<GameCore::ResourceTypes> & resources) const {
-    /* XP2 assembly
-    0x27e80c0: push   rbp
-    0x27e80c1: push   r15
-    0x27e80c3: push   r14
-    0x27e80c5: push   rbx
-    0x27e80c6: push   rax
-    0x27e80c7: mov    r14,rdx
-    0x27e80ca: mov    r15d,esi
-    0x27e80cd: mov    rbp,rdi
-    0x27e80d0: mov    rdi,r14
-    0x27e80d3: call   1e95510 <Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e80d8: add    rbp,0x38
-    0x27e80dc: mov    rdi,rbp
-    0x27e80df: call   1eba5c0 <Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x27e80e4: mov    rbx,rax
-    0x27e80e7: mov    rdi,rbp
-    0x27e80ea: call   1e6d990 <Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x27e80ef: mov    rbp,rax
-    0x27e80f2: cmp    rbx,rbp
-    0x27e80f5: je     27e811b
-    0x27e80f7: sub    rbp,rbx
-    0x27e80fa: add    rbx,0x4
-    0x27e80fe: xchg   ax,ax
-    0x27e8100: cmp    DWORD PTR [rbx-0x4],r15d
-    0x27e8104: jne    27e8111
-    0x27e8106: mov    rdi,r14
-    0x27e8109: mov    rsi,rbx
-    0x27e810c: call   1e76110 <Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::ResourceTypes const&)@plt>
-    0x27e8111: add    rbx,0x8
-    0x27e8115: add    rbp,0xfffffffffffffff8
-    0x27e8119: jne    27e8100
-    0x27e811b: add    rsp,0x8
-    0x27e811f: pop    rbx
-    0x27e8120: pop    r14
-    0x27e8122: pop    r15
-    0x27e8124: pop    rbp
-    0x27e8125: ret
-    */
-    xp2::unimplemented(0x27e80c0);
+// Linux XP2 RVA 0x27e80c0
+void Resources::GetCityResourceAllocations(unsigned int cityID, ::Types::Vector<GameCore::ResourceTypes, ::Types::LinearAlloc::Default<1, 0>>& resources) const {
+    resources.clear();
+    const auto& allocations = m_kValues.m_aCityResourceAllocation;
+    for (unsigned int i = 0; i < allocations.size(); ++i) {
+        const auto& allocation = allocations[i];
+        if (allocation.m_cityID == cityID) resources.push_back(allocation.m_eResource);
+    }
 }
 
 // XP2 pending 0x27e8130
@@ -642,125 +523,10 @@ void Resources::GetResourcesExtractedByCity(unsigned int cityID, GameCore::Playe
     xp2::unimplemented(0x27e8240);
 }
 
-// XP2 pending 0x27e8280
-Resources::Values::Values() {
-    /* XP2 assembly
-    0x27e8280: push   rbp
-    0x27e8281: push   r15
-    0x27e8283: push   r14
-    0x27e8285: push   r13
-    0x27e8287: push   r12
-    0x27e8289: push   rbx
-    0x27e828a: sub    rsp,0x28
-    0x27e828e: mov    r13,rdi
-    0x27e8291: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e8296: lea    r14,[r13+0x18]
-    0x27e829a: mov    rdi,r14
-    0x27e829d: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e82a2: lea    rbp,[r13+0x30]
-    0x27e82a6: mov    rdi,rbp
-    0x27e82a9: mov    QWORD PTR [rsp+0x20],r14
-    0x27e82ae: call   1f5a030 <Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e82b3: lea    r15,[r13+0x48]
-    0x27e82b7: mov    rdi,r15
-    0x27e82ba: mov    QWORD PTR [rsp+0x18],rbp
-    0x27e82bf: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e82c4: lea    rbx,[r13+0x60]
-    0x27e82c8: mov    rdi,rbx
-    0x27e82cb: mov    QWORD PTR [rsp+0x10],r15
-    0x27e82d0: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e82d5: lea    rbp,[r13+0x78]
-    0x27e82d9: mov    rdi,rbp
-    0x27e82dc: mov    QWORD PTR [rsp+0x8],rbx
-    0x27e82e1: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e82e6: lea    r14,[r13+0x90]
-    0x27e82ed: mov    rdi,r14
-    0x27e82f0: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e82f5: lea    r15,[r13+0xa8]
-    0x27e82fc: mov    rdi,r15
-    0x27e82ff: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e8304: lea    r12,[r13+0xc0]
-    0x27e830b: mov    rdi,r12
-    0x27e830e: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e8313: lea    rdi,[r13+0xd8]
-    0x27e831a: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27e831f: add    rsp,0x28
-    0x27e8323: pop    rbx
-    0x27e8324: pop    r12
-    0x27e8326: pop    r13
-    0x27e8328: pop    r14
-    0x27e832a: pop    r15
-    0x27e832c: pop    rbp
-    0x27e832d: ret
-    0x27e832e: mov    rbx,rax
-    0x27e8331: mov    rdi,r12
-    0x27e8334: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8339: jmp    27e833e
-    0x27e833b: mov    rbx,rax
-    0x27e833e: mov    rdi,r15
-    0x27e8341: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8346: jmp    27e834b
-    0x27e8348: mov    rbx,rax
-    0x27e834b: mov    rdi,r14
-    0x27e834e: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8353: jmp    27e8358
-    0x27e8355: mov    rbx,rax
-    0x27e8358: mov    rdi,rbp
-    0x27e835b: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8360: jmp    27e8365
-    0x27e8362: mov    rbx,rax
-    0x27e8365: mov    rdi,QWORD PTR [rsp+0x8]
-    0x27e836a: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e836f: mov    rdi,QWORD PTR [rsp+0x10]
-    0x27e8374: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8379: mov    rdi,QWORD PTR [rsp+0x18]
-    0x27e837e: call   1e3fec0 <Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8383: mov    rdi,QWORD PTR [rsp+0x20]
-    0x27e8388: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e838d: mov    rdi,r13
-    0x27e8390: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8395: mov    rdi,rbx
-    0x27e8398: call   1f76d40 <_Unwind_Resume@plt>
-    0x27e839d: mov    rbx,rax
-    0x27e83a0: jmp    27e836f
-    0x27e83a2: mov    rbx,rax
-    0x27e83a5: jmp    27e8379
-    0x27e83a7: mov    rbx,rax
-    0x27e83aa: jmp    27e8383
-    0x27e83ac: mov    rbx,rax
-    0x27e83af: jmp    27e838d
-    */
-    xp2::unimplemented(0x27e8280);
-}
+// Linux XP2 RVA 0x27e8280
+Resources::Values::Values() = default;
 
-// XP2 pending 0x27e83c0
-Resources::Values::~Values() {
-    /* XP2 assembly
-    0x27e83c0: push   rbx
-    0x27e83c1: mov    rbx,rdi
-    0x27e83c4: lea    rdi,[rbx+0xd8]
-    0x27e83cb: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e83d0: lea    rdi,[rbx+0xc0]
-    0x27e83d7: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e83dc: lea    rdi,[rbx+0xa8]
-    0x27e83e3: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e83e8: lea    rdi,[rbx+0x90]
-    0x27e83ef: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e83f4: lea    rdi,[rbx+0x78]
-    0x27e83f8: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e83fd: lea    rdi,[rbx+0x60]
-    0x27e8401: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8406: lea    rdi,[rbx+0x48]
-    0x27e840a: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e840f: lea    rdi,[rbx+0x30]
-    0x27e8413: call   1e3fec0 <Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8418: lea    rdi,[rbx+0x18]
-    0x27e841c: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27e8421: mov    rdi,rbx
-    0x27e8424: pop    rbx
-    0x27e8425: jmp    1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x27e83c0);
-}
+// Linux XP2 RVA 0x27e83c0
+Resources::Values::~Values() = default;
 
 } // namespace GameCore::Cache::Player

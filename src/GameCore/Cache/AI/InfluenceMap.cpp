@@ -2,24 +2,12 @@
 
 namespace GameCore::Cache::AI {
 
-// XP2 pending 0x27086f0
-InfluenceMap::InfluenceMap(GameCore::Cache::Player::Instance * pkParent) {
-    /* XP2 assembly
-    0x27086f0: mov    QWORD PTR [rdi],rsi
-    0x27086f3: add    rdi,0x8
-    0x27086f7: jmp    1ed74e0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x27086f0);
-}
+// Linux XP2 RVA 0x27086f0
+InfluenceMap::InfluenceMap(GameCore::Cache::Player::Instance* pkParent)
+    : m_pkParent(pkParent) {}
 
-// XP2 pending 0x2708700
-InfluenceMap::~InfluenceMap() {
-    /* XP2 assembly
-    0x2708700: add    rdi,0x8
-    0x2708704: jmp    1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x2708700);
-}
+// Linux XP2 RVA 0x2708700
+InfluenceMap::~InfluenceMap() = default;
 
 // XP2 pending 0x2708710
 void InfluenceMap::Initialize(const GameCore::AI::InfluenceMap * pkMap) {
@@ -116,13 +104,9 @@ void InfluenceMap::Uninitialize() {
     xp2::unimplemented(0x2708810);
 }
 
-// XP2 pending 0x2708820
-void InfluenceMap::Update(const InfluenceMap::ShortArray & kArray) {
-    /* XP2 assembly
-    0x2708820: add    rdi,0x8
-    0x2708824: jmp    1e699a0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    */
-    xp2::unimplemented(0x2708820);
+// Linux XP2 RVA 0x2708820
+void InfluenceMap::Update(const InfluenceMap::ShortArray& kArray) {
+    m_influence = kArray;
 }
 
 // XP2 pending 0x2708830
@@ -163,31 +147,9 @@ void InfluenceMap::Fill(const GameCore::AI::InfluenceMap * pkInfluenceMap, Influ
     xp2::unimplemented(0x2708830);
 }
 
-// XP2 pending 0x2708890
+// Linux XP2 RVA 0x2708890
 int InfluenceMap::Find(unsigned int index) const {
-    /* XP2 assembly
-    0x2708890: push   rbp
-    0x2708891: push   rbx
-    0x2708892: push   rax
-    0x2708893: mov    ebp,esi
-    0x2708895: mov    rbx,rdi
-    0x2708898: add    rbx,0x8
-    0x270889c: mov    rdi,rbx
-    0x270889f: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27088a4: mov    ecx,eax
-    0x27088a6: mov    eax,0xffffffff
-    0x27088ab: cmp    ecx,ebp
-    0x27088ad: jbe    27088bc
-    0x27088af: mov    esi,ebp
-    0x27088b1: mov    rdi,rbx
-    0x27088b4: call   1f37ef0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27088b9: movsx  eax,WORD PTR [rax]
-    0x27088bc: add    rsp,0x8
-    0x27088c0: pop    rbx
-    0x27088c1: pop    rbp
-    0x27088c2: ret
-    */
-    xp2::unimplemented(0x2708890);
+    return index < m_influence.size() ? m_influence[index] : -1;
 }
 
 // XP2 pending 0x27088d0
@@ -199,13 +161,9 @@ int InfluenceMap::Find(GameCore::PlotCoord plot) const {
     xp2::unimplemented(0x27088d0);
 }
 
-// XP2 pending 0x2c898f0
+// Linux XP2 RVA 0x2c898f0
 unsigned int InfluenceMap::NumCells() const {
-    /* XP2 assembly
-    0x2c898f0: add    rdi,0x8
-    0x2c898f4: jmp    1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    xp2::unimplemented(0x2c898f0);
+    return m_influence.size();
 }
 
 } // namespace GameCore::Cache::AI

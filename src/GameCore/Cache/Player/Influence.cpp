@@ -1,24 +1,14 @@
 #include "GameCore/Cache/Player/Influence.hpp"
+#include "GameCore/Cache/PlayerInfluence/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27de5b0
-Influence::Influence(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27de5b0: mov    QWORD PTR [rdi],rsi
-    0x27de5b3: add    rdi,0x8
-    0x27de5b7: jmp    1f53de0 <GameCore::PlayerInfluence::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x27de5b0);
-}
+// Linux XP2 RVA 0x27de5b0
+Influence::Influence(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
 
-// XP2 pending 0x27de5c0
-Influence::~Influence() {
-    /* XP2 assembly
-    0x27de5c0: ret
-    */
-    xp2::unimplemented(0x27de5c0);
-}
+// Linux XP2 RVA 0x27de5c0
+Influence::~Influence() = default;
 
 // XP2 pending 0x27de5d0
 void Influence::Initialize(const GameCore::Player::Influence * pkInfluence, bool bInitializeChildObjects) {
@@ -156,14 +146,9 @@ void Influence::Fill(const GameCore::Player::Influence * pkInfluence, GameCore::
     xp2::unimplemented(0x27de640);
 }
 
-// XP2 pending 0x27de760
-void Influence::Update(const GameCore::Cache::PlayerInfluence::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27de760: add    rsi,0x4
-    0x27de764: add    rdi,0x8
-    0x27de768: jmp    1f33480 <GameCore::PlayerInfluence::Reflection::Variants1::operator=(GameCore::PlayerInfluence::Reflection::Variants1 const&)@plt>
-    */
-    xp2::unimplemented(0x27de760);
+// Linux XP2 RVA 0x27de760
+void Influence::Update(const GameCore::Cache::PlayerInfluence::EventStream::Entry& kEventData, bool) {
+    m_Variants = kEventData.m_kVariants;
 }
 
 // Linux XP2 RVA 0x27de770
@@ -171,46 +156,19 @@ bool Influence::CanGiveInfluence() const {
     return m_Variants.m_bCanGiveInfluence;
 }
 
-// XP2 pending 0x27de780
+// Linux XP2 RVA 0x27de780
 bool Influence::CanGiveTokensToPlayer(GameCore::PlayerTypes eToPlayer) const {
-    /* XP2 assembly
-    0x27de780: push   rax
-    0x27de781: add    rdi,0x134
-    0x27de788: movsxd rsi,esi
-    0x27de78b: call   1fb47b0 <Types::StaticArray<bool, 64ul>::operator[](unsigned long) const@plt>
-    0x27de790: mov    al,BYTE PTR [rax]
-    0x27de792: pop    rcx
-    0x27de793: ret
-    */
-    xp2::unimplemented(0x27de780);
+    return m_Variants.m_abCanGiveInfluenceToPlayer[static_cast<int>(eToPlayer)];
 }
 
-// XP2 pending 0x27de7a0
-GameCore::FixedPoint Influence::GetPointsEarned() const {
-    /* XP2 assembly
-    0x27de7a0: push   rbx
-    0x27de7a1: mov    rbx,rdi
-    0x27de7a4: add    rsi,0xc
-    0x27de7a8: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27de7ad: mov    rax,rbx
-    0x27de7b0: pop    rbx
-    0x27de7b1: ret
-    */
-    xp2::unimplemented(0x27de7a0);
+// Linux XP2 RVA 0x27de7a0
+c6::FixedPointT<8> Influence::GetPointsEarned() const {
+    return m_Variants.m_xPointsEarned;
 }
 
-// XP2 pending 0x27de7c0
-GameCore::FixedPoint Influence::GetPointsPerTurn() const {
-    /* XP2 assembly
-    0x27de7c0: push   rbx
-    0x27de7c1: mov    rbx,rdi
-    0x27de7c4: add    rsi,0x10
-    0x27de7c8: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27de7cd: mov    rax,rbx
-    0x27de7d0: pop    rbx
-    0x27de7d1: ret
-    */
-    xp2::unimplemented(0x27de7c0);
+// Linux XP2 RVA 0x27de7c0
+c6::FixedPointT<8> Influence::GetPointsPerTurn() const {
+    return m_Variants.m_xPointsPerTurn;
 }
 
 // Linux XP2 RVA 0x27de7e0
@@ -317,18 +275,9 @@ bool Influence::IsSuzerainUniqueBonusDisabled() const {
     return m_Variants.m_bIsSuzerainUniqueBonusDisabled;
 }
 
-// XP2 pending 0x27de900
+// Linux XP2 RVA 0x27de900
 int Influence::GetTokensReceived(GameCore::PlayerTypes eFromPlayer) const {
-    /* XP2 assembly
-    0x27de900: push   rax
-    0x27de901: add    rdi,0x34
-    0x27de905: movsxd rsi,esi
-    0x27de908: call   1fad260 <Types::StaticArray<int, 64ul>::operator[](unsigned long) const@plt>
-    0x27de90d: mov    eax,DWORD PTR [rax]
-    0x27de90f: pop    rcx
-    0x27de910: ret
-    */
-    xp2::unimplemented(0x27de900);
+    return m_Variants.m_aiTokensReceived[static_cast<int>(eFromPlayer)];
 }
 
 // Linux XP2 RVA 0x27de920

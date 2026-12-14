@@ -2,21 +2,8 @@
 
 namespace GameCore::PlayerReligion::Reflection {
 
-// XP2 pending 0x27e5a80
-Variants1::Variants1() {
-    /* XP2 assembly
-    0x27e5a80: push   rbx
-    0x27e5a81: mov    rbx,rdi
-    0x27e5a84: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27e5a89: lea    rdi,[rbx+0x4]
-    0x27e5a8d: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x27e5a92: add    rbx,0x20
-    0x27e5a96: mov    rdi,rbx
-    0x27e5a99: pop    rbx
-    0x27e5a9a: jmp    1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    */
-    xp2::unimplemented(0x27e5a80);
-}
+// Linux XP2 RVA 0x27e5a80
+Variants1::Variants1() = default;
 
 // XP2 pending 0x27e5aa0
 GameCore::PlayerReligion::Reflection::Variants1 & Variants1::operator=(const GameCore::PlayerReligion::Reflection::Variants1 &) {

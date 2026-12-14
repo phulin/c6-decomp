@@ -7,11 +7,9 @@ namespace GameCore::Cache::PlayerResources::EventStream {
 
 class Entry {
 public:
-    // XP2 declaration 0x27e93c0
     Entry();
-    // XP2 declaration 0x27e9d80
     ~Entry();
-private:
+
     GameCore::PlayerTypes m_ePlayer;  // 0x0
     GameCore::Cache::Player::Resources::Values m_kValues;  // 0x8
 };
