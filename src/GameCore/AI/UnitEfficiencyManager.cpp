@@ -1,5 +1,6 @@
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
 
+#include <algorithm>
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -942,7 +943,11 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
     if (units.GetCount() != m_numUnitTypes ||
         Definitions::GetUnitAiInfoDefinitions().GetCount() != aiInfoCount) return;
     const auto stride = UnitAiTypeTracker::GetMemSizeNeeded(aiInfoCount);
-    // Only the role pass is independent of the pending scratch-unit combat work.
+    // The diagonal and pairs involving noncombatants require no scratch combat.
+    const auto noncombatant = [](const Definition::Unit& unit) {
+        return std::max({unit.GetCombat(), unit.GetRangedCombat(), unit.GetBombard()}) == 0 &&
+               unit.GetAntiAirCombat() <= 0;
+    };
     for (const auto& unit : units) {
         if (!unit) continue;
         const auto index = unit->GetCollectionIndex();
@@ -956,24 +961,32 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
             const auto* type = info ? info->GetUnitAiTypeReference() : nullptr;
             if (type) m_aiTypes[index].SetBit(type->GetCollectionIndex());
         }
+        m_efficiencies[index * m_numUnitTypes + index] = 1;
+        const bool first = noncombatant(*unit);
+        for (unsigned other = index + 1; other < m_numUnitTypes; ++other) {
+            const auto* opponent = units.At(other);
+            if (!opponent) continue;
+            const bool second = noncombatant(*opponent);
+            auto& forward = m_efficiencies[index * m_numUnitTypes + other];
+            auto& reverse = m_efficiencies[other * m_numUnitTypes + index];
+            if (first && second) {
+                forward = reverse = 1;
+            } else if (first || second) {
+                forward = first ? 0.01f : 100.0f;
+                reverse = first ? 100.0f : 0.01f;
+            } else {
+                // Invalidate any old entry when a catalog changes in place.
+                forward = reverse = 0;
+            }
+        }
     }
 }
 
-// XP2 pending 0x21bde50
+// Linux XP2 RVA 0x21bde50
 GameCore::FixedPoint UnitEfficiencyManager::GetEfficiency(GameCore::UnitTypes aggressor, GameCore::UnitTypes defender) const {
-    /* XP2 assembly
-    0x21bde50: push   rbx
-    0x21bde51: mov    rbx,rdi
-    0x21bde54: mov    rax,QWORD PTR [rsi+0x30]
-    0x21bde58: imul   edx,DWORD PTR [rsi+0x28]
-    0x21bde5c: add    edx,ecx
-    0x21bde5e: lea    rsi,[rax+rdx*4]
-    0x21bde62: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21bde67: mov    rax,rbx
-    0x21bde6a: pop    rbx
-    0x21bde6b: ret
-    */
-    xp2::unimplemented(0x21bde50);
+    if (!m_efficiencies || unsigned(aggressor) >= m_numUnitTypes || unsigned(defender) >= m_numUnitTypes)
+        return {};
+    return m_efficiencies[unsigned(aggressor) * m_numUnitTypes + unsigned(defender)];
 }
 
 // Linux XP2 RVA 0x21bde70

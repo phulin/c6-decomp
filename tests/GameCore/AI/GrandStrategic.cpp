@@ -12,12 +12,10 @@
 // XP2 test 0x2121260 GrandStrategic::AddPlayerAgenda
 // XP2 test 0x21214c0 GrandStrategic::InitializePostLoad
 // XP2 test 0x2121570 GrandStrategic::Uninitialize
-// XP2 test 0x2121710 GrandStrategic::BeginTurn
 // XP2 test 0x2121790 GrandStrategic::IsPursuingStrategy
 // XP2 test 0x21217a0 GrandStrategic::DoTurnActivate
 // XP2 test 0x2122b50 GrandStrategic::GetBestSettleLocation
 // XP2 test 0x2122c30 GrandStrategic::CommemorateEraChange
-// XP2 test 0x2122f70 GrandStrategic::DoOffTurn
 // XP2 test 0x2123050 GrandStrategic::OnCityConverted
 // XP2 test 0x2123170 GrandStrategic::OnEraChanged
 // XP2 test 0x2123270 GrandStrategic::OnPopulationChanged

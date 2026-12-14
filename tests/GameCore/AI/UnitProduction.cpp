@@ -3,14 +3,9 @@
 // XP2 test 0x20dfff0 UnitProduction::begin
 // XP2 test 0x20e0000 UnitProduction::end
 // XP2 test 0x2134550 UnitProduction::operator=
-// XP2 test 0x21bdf00 UnitProduction::CalculateBestUnits
-// XP2 test 0x21bedf0 UnitProduction::OffenseSort
-// XP2 test 0x21bee70 UnitProduction::Reset
-// XP2 test 0x21bee80 UnitProduction::IsReady
 // XP2 test 0x21bf500 UnitProduction::GetBestUnitWith
 // XP2 test 0x21bf5b0 UnitProduction::GetBestUnitWith
 // XP2 test 0x21bf8c0 UnitProduction::GetUnitEfficiencyAgainstEnemy
-// XP2 test 0x21bfa20 UnitProduction::CalculateBestUnitsInCity
 // XP2 test 0x21bfb80 UnitProduction::GetBestUnitWith
 // XP2 test 0x21c0030 UnitProduction::Init
 // XP2 test 0x21c0120 UnitProduction::DefenseSort

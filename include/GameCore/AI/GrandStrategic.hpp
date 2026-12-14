@@ -91,7 +91,6 @@ public:
     // XP2 declaration 0x2121570
     void Uninitialize();
 private:
-    // XP2 declaration 0x2121710
     bool BeginTurn(GameCore::AI::Control::ControlPriority priority);
 public:
     // XP2 declaration 0x2121790
@@ -103,7 +102,6 @@ public:
 private:
     // XP2 declaration 0x2122c30
     void CommemorateEraChange();
-    // XP2 declaration 0x2122f70
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
     // XP2 declaration 0x2123050
     void OnCityConverted(GameCore::City::Instance * city, GameCore::ReligionTypes from, GameCore::ReligionTypes to);
@@ -118,6 +116,7 @@ public:
     void OnFoundCity(const GameCore::City::Instance * city);
 private:
     friend struct GrandStrategicTest;
+    friend struct CityManager;
     bool AddPrimaryRegion(GameCore::IDType regionId);
 public:
     // XP2 declaration 0x21235f0

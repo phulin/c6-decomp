@@ -215,13 +215,40 @@ void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
     disconnect[2] = Simulation::AICities::subscribe(next, next.finish, [self](Simulation::AICities::Int priority) {
         if (auto m = self.lock()) m->DoTurnDeactivate(priority);
     });
-    disconnect[3] = Simulation::AICities::subscribe(next, next.begin, [self](Simulation::AICities::Int priority) {
+    // The standalone control stores city listeners directly. Resolve the
+    // attached NPC strategy at dispatch because it can bind after this manager.
+    const auto strategy = [](CityManager& manager) -> GrandStrategic* {
+        const auto id = manager.roster.player.owner;
+        auto& world = manager.roster.player.world.cities.grants.game;
+        if (Simulation::AICities::owner(manager).human ||
+            (!world.IsMinor(id) && !world.IsBarbarian(id))) return nullptr;
+        auto& player = world.players.at(id);
+        auto* ai = player.grand_strategic_ai;
+        if (!ai || !player.external_targets || !manager.roster.grants.unit_manager) return nullptr;
+        if (ai->m_pPlayer && ai->m_pPlayer != &player) return nullptr;
+        if (!ai->m_pPlayer) ai->bind(player);
+        return ai;
+    };
+    disconnect[3] = Simulation::AICities::subscribe(next, next.begin, [self, strategy](Simulation::AICities::Int priority) {
         auto m = self.lock();
-        return m && m->StartTurn(priority);
+        if (!m) return false;
+        if (auto* ai = strategy(*m)) ai->BeginTurn(Control::ControlPriority(priority));
+        return m->StartTurn(priority);
     });
-    disconnect[4] = Simulation::AICities::subscribe(next, next.off_turn, [self](Simulation::AICities::CheckTime check) {
+    disconnect[4] = Simulation::AICities::subscribe(next, next.off_turn, [self, strategy](Simulation::AICities::CheckTime check) {
         auto m = self.lock();
-        return m ? m->DoOffTurn(check ? std::move(check) : m->check_time) : Simulation::AICities::Status::idle;
+        using Status = Simulation::AICities::Status;
+        if (!m) return Status::idle;
+        if (!check) check = m->check_time;
+        Status result = Status::idle;
+        if (auto* ai = strategy(*m)) {
+            result = Status(ai->DoOffTurn([&] { return OffTurnProcessingStatus(check()); }));
+            if (result == Status::stop) return result;
+            // An unavailable scratch matchup cannot progress by polling
+            // again in the same synchronous control loop.
+            if (ai->GetUnitProduction().calculationIncomplete()) result = Status::idle;
+        }
+        return std::max(result, m->DoOffTurn(std::move(check)));
     });
     yields_calculated = false;
     init_state = Initialization::initialized;
@@ -597,6 +624,10 @@ void CityBuild::DoTurnActivate(Simulation::AICities::Int at_priority, bool first
         AnalyzeCityPlots();
         CalculateFoodCurve();
         if (city().IsCityState(game)) CalculateDefendersNeeded();
+        const auto& owner = game.players.at(city().GetOwner());
+        if (owner.grand_strategic_ai && !Simulation::AICities::owner(manager).human &&
+            (game.IsMinor(city().GetOwner()) || game.IsBarbarian(city().GetOwner())))
+            owner.GetGrandStrategicAI().GetUnitProduction().CalculateBestUnitsInCity(&city(), m_cityUnitEfficiencies);
         Simulation::AICities::run(Simulation::AICities::Step::best_units, *this);
     }
     if (Simulation::AICities::owner(manager).human) return;
@@ -723,16 +754,17 @@ Simulation::AICities::Int CityBuild::GetBestUnit(Simulation::AICities::Int& valu
 Simulation::AICities::Int CityBuild::GetBestUnitToBuild(Simulation::AICities::Int domain) const {
     const auto& queue = city().queue;
     Simulation::AICities::Int first = -1, everyone = 0, enemies = 0;
-    for (const auto& row : efficiencies) {
-        if (!row.can_build || !queue.CanTrain(row.unit, 0, false)) continue;
-        if (manager.units.at(row.unit).must_purchase) continue;
-        if (domain != -1 && queue.effects.units->definitions[row.unit].domain != domain) continue;
-        if (row.everyone_q8 < everyone || row.enemies_q8 < enemies) break;
+    for (const auto& row : m_cityUnitEfficiencies) {
+        const int type = int(row.UnitType);
+        if (!row.CanBuild || !queue.CanTrain(type, 0, false)) continue;
+        if (manager.units.at(type).must_purchase) continue;
+        if (domain != -1 && queue.effects.units->definitions[type].domain != domain) continue;
+        if (row.EfficiencyAgainstEveryone.raw < everyone || row.EfficiencyAgainstAllEnemies.raw < enemies) break;
         // The weight-one vector always returns element zero. Later rows
         // still run their eligibility checks, even when scores tie.
-        if (first == -1) first = row.unit;
-        everyone = row.everyone_q8;
-        enemies = row.enemies_q8;
+        if (first == -1) first = type;
+        everyone = row.EfficiencyAgainstEveryone.raw;
+        enemies = row.EfficiencyAgainstAllEnemies.raw;
     }
     return first;
 }

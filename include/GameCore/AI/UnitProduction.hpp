@@ -22,15 +22,12 @@ public:
     ~UnitProduction();
     void Initialize(GameCore::Player::Instance * player);
     void Uninitialize();
-    // XP2 declaration 0x21bdf00
     void CalculateBestUnits();
+    bool calculationIncomplete() const { return incomplete; }
 private:
-    // XP2 declaration 0x21bedf0
     static bool OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a, const GameCore::AI::UnitEfficiencyInfo & b);
 public:
-    // XP2 declaration 0x21bee70
     void Reset();
-    // XP2 declaration 0x21bee80
     bool IsReady() const;
     // DWARF: GameCore::UnitTypes GetBestUnitWith(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const;
     GameCore::UnitTypes GetBestUnitWith(std::vector<unsigned int> desiredUnitTagHash, std::vector<unsigned int> forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const;
@@ -44,7 +41,6 @@ public:
     // XP2 declaration 0x21bf8c0
     GameCore::FixedPoint GetUnitEfficiencyAgainstEnemy(GameCore::UnitTypes unit) const;
     GameCore::FixedPoint GetUnitEfficiency(GameCore::UnitTypes unit) const;
-    // XP2 declaration 0x21bfa20
     void CalculateBestUnitsInCity(const GameCore::City::Instance * city, GameCore::AI::EfficiencyInfoList & efficiencies) const;
     // XP2 declaration 0x21bfb80
     GameCore::UnitTypes GetBestUnitWith(GameCore::UnitAITypes unitType1, GameCore::UnitAITypes unitType2) const;
@@ -63,6 +59,7 @@ public:
     std::vector<UnitEfficiencyInfo> m_offenseUnits;  // 0x10
 private:
     bool m_hasTargets;  // 0x28
+    bool incomplete{}; // A required host service or scratch combat result was unavailable.
 };
 
 } // namespace GameCore::AI

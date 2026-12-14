@@ -4,6 +4,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
@@ -49,6 +50,8 @@ namespace GameCore::AI {
 void GrandStrategic::bind(Player::Instance& owner) {
     m_pPlayer = &owner;
     owner.grand_strategic_ai = this;
+    m_unitProduction.Initialize(&owner);
+    m_unitProduction.Reset();
 }
 
 // Linux XP2 RVA 0x1fe2950
@@ -1887,7 +1890,7 @@ void GrandStrategic::Uninitialize() {
     xp2::unimplemented(0x2121570);
 }
 
-// XP2 pending 0x2121710
+// Linux XP2 RVA 0x2121710
 bool GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority priority) {
     /* XP2 assembly
     0x2121710: push   r14
@@ -1924,7 +1927,9 @@ bool GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority priority) 
     0x212178b: pop    r14
     0x212178d: ret
     */
-    xp2::unimplemented(0x2121710);
+    (void)priority;
+    m_unitProduction.Reset();
+    return true;
 }
 
 // XP2 pending 0x2121790
@@ -3404,7 +3409,7 @@ void GrandStrategic::CommemorateEraChange() {
     xp2::unimplemented(0x2122c30);
 }
 
-// XP2 pending 0x2122f70
+// Linux XP2 RVA 0x2122f70
 GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
     /* XP2 assembly
     0x2122f70: push   rbp
@@ -3475,7 +3480,11 @@ GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(GameCore::AI::Sh
     0x212304a: pop    rbp
     0x212304b: jmp    1ec3120 <std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>::operator()() const@plt>
     */
-    xp2::unimplemented(0x2122f70);
+    if (m_unitProduction.IsReady()) return OffTurnProcessingStatus::NOT_PROCESSED;
+    // Victory and settlement jobs are still pending. The unit calculation
+    // reads the player's existing knowledge after the native job barrier.
+    m_unitProduction.CalculateBestUnits();
+    return shouldContinue();
 }
 
 // XP2 pending 0x2123050

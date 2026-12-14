@@ -740,13 +740,9 @@ int GlobalParameters::AI_TURNS_BETWEEN_TRADES() const {
     ::xp2::unimplemented(0x208ebf0);
 }
 
-// XP2 pending 0x20df1a0
+// Linux XP2 RVA 0x20df1a0
 float GlobalParameters::AI_ZONE_OF_CONTROL_DISCOUNT() const {
-    /* XP2 assembly
-    0x20df1a0: movss  xmm0,DWORD PTR [rdi+0x28]
-    0x20df1a5: ret
-    */
-    ::xp2::unimplemented(0x20df1a0);
+    return m_AI_ZONE_OF_CONTROL_DISCOUNT;
 }
 
 // XP2 pending 0x2101ba0

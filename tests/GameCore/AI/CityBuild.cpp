@@ -11,6 +11,7 @@
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Unit/Promotions.hpp"
@@ -782,7 +783,9 @@ void unitValues() {
     struct Restore {
         decltype(GameCore::Context::Globals::ms_pkCurrentContext) context = GameCore::Context::Globals::ms_pkCurrentContext;
         GameCore::Game::Instance* game = GameCore::Context::Globals::GetGame();
+        const GameCore::Game::GlobalParameters* parameters = GameCore::Context::Globals::GetParameters();
         ~Restore() {
+            GameCore::Context::Globals::ms_pkParameters = parameters;
             GameCore::Context::Globals::ms_pkCurrentContext = context;
             GameCore::Context::Globals::ms_pkCurrentGame = game;
         }
@@ -957,6 +960,135 @@ void unitValues() {
     cache.Update(&ai, false);
     check(ai.UnitValue(0) == discounted && scores.size() == 1 && scores[0] == (discounted >> 8) &&
           !f.gameplay.calls, "war with a living major lifts the minor unit cap and restores the recommendation");
+
+    // Switch from the deliberately duplicated lookup rows to the player's
+    // live begin/off-turn callbacks. A stop must precede city analysis.
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    check(parameters.AI_ZONE_OF_CONTROL_DISCOUNT() == 0.1f, "unit production discount parameter");
+    Targets targets;
+    auto& knowledge = targets.EditKnowledgeBase();
+    knowledge.game = &f.game;
+    owner.external_targets = &targets;
+    f.game.turn_state(0).valid = true;
+    global.m_defaultAiDiscount = 0;
+    f.queue.unit_modifiers[0].extra_copies = 0;
+    warrior.SetBaseMoves(2);
+    owner.difficulty = 3;
+    int checks = 0;
+    f.control.check_time = [&] { ++checks; return Status::stop; };
+    f.control.BeginTurn();
+    check(!production.IsReady() && production.GetUnitEfficiency(type).raw == 257,
+          "begin turn invalidates readiness without discarding the old rows");
+    check(f.control.DispatchOffTurn() && checks == 1 && !ai.done_off_turn && production.IsReady(),
+          "bound minor refresh runs before the off-turn stop");
+    const auto& rows = production.m_offenseUnits;
+    check(rows.size() == 1 && rows.front().UnitType == type && rows.front().NumInUse == 6 &&
+          rows.front().MaxDamage == 100 && rows.front().Speed == 2 && rows.front().CanBuild &&
+          rows.front().EfficiencyAgainstPlayer.size() == 64 && rows.front().EfficiencyAgainstPlayer.back().raw == 256 &&
+          rows.front().EfficiencyAgainstAllEnemies.raw == 256 && production.GetUnitEfficiency(type).raw == 256,
+          "no observed combat produces neutral efficiency for every slot");
+    check(f.control.DispatchOffTurn() && checks == 1, "ready strategy skips the continuation poll");
+    evaluator.Execute(0);
+    cache.Update(&ai, false);
+    check(ai.GetBestUnit(best, true, true) == 0 && best == 384 * 19 && scores.size() == 1 &&
+          scores[0] == (best >> 8) && !f.gameplay.calls,
+          "live efficiency reaches the land unit stream, city selection and cache");
+
+    const auto addUnit = [&](const char* name, int strength) -> GameCore::Definition::Unit& {
+        auto& row = append(GetUnitDefinitions());
+        row.SetUnitType(name);
+        row.SetCombat(strength);
+        f.unit_defs[row.GetCollectionIndex()].hash = row.GetUnitTypeHash();
+        return row;
+    };
+    auto& worker = addUnit("UNIT_BUILDER", 0);
+    auto& tie = addUnit("UNIT_TIE", 20);
+    auto& locked = addUnit("UNIT_LOCKED", 40);
+    worker.SetDomain("DOMAIN_SEA");
+    tie.SetBombard(50);
+    f.unit_defs[2].domain = 2;
+    locked.SetIsZoneOfControl(true);
+    f.costs.build_units = {0, 1, 2, 3};
+    f.unit_defs[3].technology = 4;
+    f.costs.entries[2].cost = 90;
+    production.CalculateBestUnits();
+    check(rows.size() == 3 && rows[0].UnitType == type && int(rows[1].UnitType) == 2 &&
+          rows[1].IsRanged && rows[1].MainCombatStrength == 20 && rows[2].IsNaval,
+          "stable strength tie ignores bombard and production cost, locked unit omitted");
+    f.manager.units.resize(4);
+    f.queue.unit_modifiers[2].extra_copies = 1;
+    auto& local = ai.m_cityUnitEfficiencies;
+    production.CalculateBestUnitsInCity(&f.record, local);
+    production.CalculateBestUnitsInCity(nullptr, local);
+    check(local.size() == 3 && int(local[0].UnitType) == 2 && local[0].EfficiencyAgainstEveryone.raw == 512 &&
+          local[0].EfficiencyAgainstAllEnemies.raw == 512 && local[0].RawEfficiency.raw == 256 &&
+          local[0].EfficiencyAgainstPlayer[0].raw == 256 && rows.front().UnitType == type &&
+          rows[1].EfficiencyAgainstEveryone.raw == 256 && ai.GetBestUnitToBuild(-1) == 2,
+          "city copy reorders aggregates for extra copies without modifying global or per-player efficiencies");
+    if (!owner.player_signals) owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+    int requests = 0;
+    auto request = owner.GetSignals().needs_unit_efficiency.Subscribe([&](GameCore::UnitTypes requested) {
+        ++requests;
+        return int(requested) == 3;
+    });
+    def.obsolete_tech = f.unit_defs[2].obsolete_tech = 5;
+    f.training.has_tech = [](int tech) { return tech == 5; };
+    production.CalculateBestUnits();
+    check(requests == 1 && rows.size() == 3 && rows.front().IsObsolete && rows.front().NumInUse == 6 &&
+          !production.IsUnitOfConcern(GameCore::UnitTypes{2}, false) && int(rows.back().UnitType) == 3 &&
+          !rows.back().CanBuild && rows.back().HasZoneOfControl,
+          "only owned obsolete survives and signal includes locked strength without unlocking it");
+    def.obsolete_tech = f.unit_defs[2].obsolete_tech = -1;
+    f.costs.build_units = {0, 1, -1, -1};
+    GameCore::Definition::Trait trait;
+    warrior.SetTraitReference(&trait);
+    global.m_unitEfficiencies.Initialize();
+    const auto& matrix = global.GetUnitEfficiencyManager();
+    const GameCore::UnitTypes builder{1};
+    check(matrix.GetEfficiency(type, builder).raw == 25600 && matrix.GetEfficiency(builder, type).raw == 2 &&
+          matrix.GetEfficiency(type, type).raw == 256, "directional noncombat and diagonal matrix entries");
+    auto& enemy = knowledge.m_playerArmies[1];
+    enemy.Initialize();
+    GameCore::AI::UnitInfo observed;
+    observed.KnownDamage = observed.TurnsSinceObservation = observed.AreaId = observed.RegionId = 0;
+    observed.MilitaryFormation = GameCore::MilitaryFormationTypes{0};
+    for (unsigned id = 1; id <= 3; ++id) {
+        observed.UnitId = id;
+        enemy.m_armySize[0].push_back(observed);
+    }
+    knowledge.m_playerArmies[2].Initialize();
+    knowledge.m_playerArmies[2].m_armySize[2].push_back(observed);
+    production.CalculateBestUnits();
+    check(requests == 1 && rows.size() == 2 && rows[0].RawEfficiency.raw == 320 &&
+          rows[0].EfficiencyAgainstAllEnemies.raw == 320 && rows[0].EfficiencyAgainstPlayer[1].raw == 256 &&
+          !rows[0].EfficiencyAgainstPlayer[2].raw && rows[1].RawEfficiency.raw == 2 &&
+          rows[1].EfficiencyAgainstPlayer[1].raw == 2, "living enemy counts and aggregate-only unique bonus");
+    live.war_types[live.index(0, 1)] = -1;
+    production.CalculateBestUnits();
+    check(rows.size() == 2 && !rows.front().EfficiencyAgainstAllEnemies.raw &&
+          rows.front().EfficiencyAgainstEveryone.raw == 320, "peace retains observations without war weight");
+    f.costs.build_units[2] = 2;
+    production.CalculateBestUnits();
+    check(rows.empty() && !production.IsReady() && production.calculationIncomplete(),
+          "uncomputed scratch combat cannot be replaced with neutral efficiency");
+    f.game.lists.alive = {0};
+    production.CalculateBestUnits();
+    check(production.IsReady() && !production.calculationIncomplete() && rows.size() == 3 &&
+          rows[0].RawEfficiency.raw == 320 && !f.gameplay.calls, "retry after observations leave the alive list");
+    f.turns.players[0].human = true;
+    f.control.BeginTurn();
+    check(production.IsReady(), "human control leaves strategic readiness alone");
+    f.turns.players[0].human = false;
+    f.config.slots[0].level = init::major;
+    f.control.BeginTurn();
+    check(production.IsReady(), "major production remains external");
+    f.config.slots[0].level = Religion::minor_level;
+    f.control.BeginTurn();
+    check(!production.IsReady() && rows.size() == 3, "next NPC turn resets readiness and retains previous rows");
+    warrior.SetTraitReference(nullptr);
+    global.m_unitEfficiencies.Uninitialize();
+    owner.external_targets = nullptr;
 }
 
 void buildingValues() {
@@ -1767,6 +1899,26 @@ void focus() {
     check(!context.IsYieldFavored(0) && reports == 4, "no spare housing");
 }
 
+struct EfficiencyCase {
+    Int unit;
+    bool buildable;
+    Int everyone, enemies;
+};
+
+void setEfficiencies(GameCore::AI::CityBuild& ai, std::initializer_list<EfficiencyCase> cases) {
+    ai.m_cityUnitEfficiencies.clear();
+    for (const auto& entry : cases) {
+        GameCore::AI::UnitEfficiencyInfo row;
+        row.UnitType = GameCore::UnitTypes(entry.unit);
+        row.CanBuild = entry.buildable;
+        row.IsRanged = row.IsNaval = row.HasZoneOfControl = row.CivUnique = row.ExcludeFromEfficiencyCalculation = false;
+        row.MaxDamage = row.Speed = row.Range = row.MainCombatStrength = row.Defense = 0;
+        row.EfficiencyAgainstEveryone.raw = entry.everyone;
+        row.EfficiencyAgainstAllEnemies.raw = entry.enemies;
+        ai.m_cityUnitEfficiencies.push_back(row);
+    }
+}
+
 void scoring() {
     Fixture f;
     auto& a = f.ai();
@@ -1819,11 +1971,11 @@ void scoring() {
         queries.push_back(i);
         return true;
     };
-    a.efficiencies = {{0, false, 0, 0}, {3, true, -1, -1}, {1, true, 4, 6}, {2, true, 5, 6},
-                      {0, true, 4, 6}, {1, true, 8, 8}};
+    setEfficiencies(a, {{0, false, 0, 0}, {3, true, -1, -1}, {1, true, 4, 6}, {2, true, 5, 6},
+                      {0, true, 4, 6}, {1, true, 8, 8}});
     check(a.GetBestUnitToBuild(-1) == 1 && queries == std::vector<Int>{3, 1, 2, 0}, "first qualifier and early stop");
     check(a.GetBestUnitToBuild(1) == 2 && a.GetBestUnitToBuild(9) == -1, "domain filter");
-    a.efficiencies = {{1, true, 0, -1}, {0, true, 1, 1}};
+    setEfficiencies(a, {{1, true, 0, -1}, {0, true, 1, 1}});
     check(a.GetBestUnitToBuild(-1) == -1 && f.gameplay.calls == 0, "negative enemy threshold breaks before selection");
 }
 
@@ -2716,7 +2868,7 @@ void decisions() {
     check(q.Front()->item == project && a.default_value_q8 == 800, "higher project");
     q.Clear();
     f.projects.banned = [](ProductionItem) { return true; };
-    a.efficiencies = {{1, true, 1, 1}};
+    setEfficiencies(a, {{1, true, 1, 1}});
     f.turns.players[0].major = false;
     a.QueueNextBuild();
     check(!q.Front(), "minor receives no fallback");
@@ -2844,7 +2996,7 @@ void purchases() {
           e.savings_q8 == std::vector<Int>{0, 0, 40 * gold}, "threat uses balance equality and savings in order");
     e.balance_q8 = 240 * gold;
     f.purchased.clear();
-    a.efficiencies = {{0, true, 1, 1}, {1, true, 0, 0}};
+    setEfficiencies(a, {{0, true, 1, 1}, {1, true, 0, 0}});
     f.queue.entries.push_back({project});
     f.training.requirements = [&](Int i, Int, bool) { return i || f.purchased.empty(); };
     check(a.DoTurn(1) && f.purchased.empty(), "wrong priority does nothing");

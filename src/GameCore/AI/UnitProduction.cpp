@@ -9,7 +9,17 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include <algorithm>
+#include <array>
 
 namespace GameCore::AI {
 namespace {
@@ -89,7 +99,7 @@ void UnitProduction::Uninitialize() {
     m_player = nullptr;
 }
 
-// XP2 pending 0x21bdf00
+// Linux XP2 RVA 0x21bdf00
 void UnitProduction::CalculateBestUnits() {
     /* XP2 assembly
     0x21bdf00: push   rbp
@@ -1025,85 +1035,207 @@ void UnitProduction::CalculateBestUnits() {
     0x21bedde: mov    rdi,rbx
     0x21bede1: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21bdf00);
+    std::vector<UnitEfficiencyInfo> rows;
+    const auto sea = Utilities::MakeHash("DOMAIN_SEA");
+    m_hasTargets = true;
+    if (!m_player) return;
+
+    const auto unavailable = [&] {
+        m_offenseUnits.clear();
+        incomplete = true;
+    };
+    const auto* units = m_player->GetUnits();
+    const auto* parameters = Context::Globals::GetParameters();
+    if (!units || !units->unit_manager || !m_player->external_targets || !parameters ||
+        !Context::Globals::GetContext() || !Context::Globals::GetDefinitions() ||
+        !GlobalAi::IsInstanced()) return unavailable();
+    const auto& training = units->unit_manager->training;
+    const auto& definitions = Definitions::GetUnitDefinitions();
+    const auto& extras = Definitions::GetUnit_XP2Definitions();
+    const auto& yields = Definitions::GetPseudoYieldDefinitions();
+    const int combat = yields.FindIndex("PSEUDOYIELD_UNIT_COMBAT");
+    const int naval = yields.FindIndex("PSEUDOYIELD_UNIT_NAVAL_COMBAT");
+    const int air = yields.FindIndex("PSEUDOYIELD_UNIT_AIR_COMBAT");
+    if (definitions.GetCount() > training.definitions.size()) return unavailable();
+
+    for (const auto& unit : definitions) {
+        if (!unit) return unavailable();
+        const unsigned index = unit->GetCollectionIndex();
+        if (index >= definitions.GetCount() || definitions.At(index) != unit.get()) return unavailable();
+        const auto& def = training.definitions[index];
+        if (def.hash != unit->GetUnitTypeHash()) return unavailable();
+        const auto type = UnitTypes(index);
+        const auto* extra = extras.Find(index);
+        const bool obsolete = training.IsUnitObsolete(index);
+        const bool unlocked = training.HasPrerequisites(def);
+        if (!training.CanEverTrain(index) || (obsolete && units->GetNumUnitsOfType(index) <= 0)) continue;
+        if (!unlocked && (!m_player->player_signals ||
+            !m_player->GetSignals().needs_unit_efficiency.Dispatch(type))) continue;
+
+        UnitEfficiencyInfo row;
+        row.UnitType = type;
+        row.MaxDamage = parameters->COMBAT_MAX_HIT_POINTS();
+        row.IsObsolete = obsolete;
+        row.IsRanged = unit->GetRangedCombat() > 0 || unit->GetBombard() > 0;
+        row.IsNaval = unit->GetDomainHash() == sea;
+        row.HasZoneOfControl = unit->IsZoneOfControl();
+        row.CivUnique = unit->GetTraitReference() != nullptr;
+        const auto* pseudo = unit->GetPseudoYieldReference();
+        if ((!pseudo && unit->m_PseudoYieldType) || (unit->m_TraitType && !row.CivUnique) ||
+            (!unit->GetStrategicResourceReference() && (unit->m_StrategicResource || def.strategic_resource >= 0)))
+            return unavailable();
+        row.ExcludeFromEfficiencyCalculation = pseudo && int(pseudo->GetCollectionIndex()) != combat;
+        row.CanBuild = training.HasPrerequisites(def);
+        if (const auto* resource = unit->GetStrategicResourceReference(); resource && row.CanBuild) {
+            const auto* stock = m_player->GetResources();
+            if (!stock) return unavailable();
+            row.CanBuild = stock->GetResourceAmount(resource->GetCollectionIndex(),
+                Simulation::ResourceOwnership::Owned, true) > 0;
+        }
+        row.Speed = unit->m_BaseMoves;
+        row.Range = unit->GetRange();
+        row.MainCombatStrength = std::max(unit->GetCombat(), unit->GetRangedCombat());
+        row.Defense = unit->GetCombat();
+        row.EfficiencyAgainstPlayer.assign(64, FixedPoint{});
+        if (extra && extra->GetResourceReference()) {
+            row.MaintenainceResource = ResourceTypes(extra->GetResourceReference()->GetCollectionIndex());
+            row.NumResourceNeeded = extra->GetResourceMaintenanceAmount();
+        }
+        rows.push_back(std::move(row));
+    }
+
+    const auto& matrix = Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager();
+    const auto& targets = m_player->GetTargets();
+    const auto& knowledge = targets.GetKnowledgeBase();
+    const auto& game = m_player->roster->player.world.cities.grants.game;
+    const auto* diplomacy = game.player_lifecycle.diplomacy;
+    const auto* wars = diplomacy ? &diplomacy->contacts.relations : targets.relations;
+    if (wars && (wars->player_count < 0 || wars->player_count > 65 ||
+        wars->war_types.size() < std::size_t(wars->player_count * (wars->player_count - 1) / 2)))
+        return unavailable();
+    std::array<int, 64> counts{}, totals{};
+    int everyone = 0, enemies = 0;
+    const auto add = [](int a, int b) { return int(unsigned(a) + unsigned(b)); };
+    const auto divide = [](FixedPoint a, FixedPoint b) {
+        return FixedPoint::FromRaw(int(std::int64_t(a.raw) * 256 / b.raw));
+    };
+    for (unsigned i = 0; i < definitions.GetCount(); ++i) {
+        const auto& unit = *definitions.At(i);
+        if (!unit.GetCombat() || training.IsUnitObsolete(i)) continue;
+        const auto* pseudo = unit.GetPseudoYieldReference();
+        const int yield = pseudo ? int(pseudo->GetCollectionIndex()) : combat;
+        if (yield != combat && yield != naval && yield != air) continue;
+        int known = 0, hostile = 0;
+        for (int other : game.GetAliveIDs()) {
+            if (unsigned(other) >= counts.size()) return unavailable();
+            if (wars && other != m_player->GetID() &&
+                (other >= wars->player_count || unsigned(m_player->GetID()) >= unsigned(wars->player_count)))
+                return unavailable();
+            const bool atWar = wars && wars->IsAtWar(m_player->GetID(), other);
+            const int count = knowledge.GetNumKnownUnits(PlayerTypes(other), UnitTypes(i));
+            if (count && other != m_player->GetID() && !wars) return unavailable();
+            counts[other] = count;
+            known = add(known, count);
+            if (atWar) hostile = add(hostile, count);
+        }
+        if (known <= 0) continue;
+        for (unsigned p = 0; p < totals.size(); ++p) totals[p] = add(totals[p], counts[p]);
+        everyone = add(everyone, known);
+        enemies = add(enemies, hostile);
+        for (auto& row : rows) {
+            // The observed type is the aggressor. An uncomputed pair cannot
+            // stand in for a combat result or trigger the no-observations path.
+            const auto efficiency = matrix.GetEfficiency(UnitTypes(i), row.UnitType);
+            if (!efficiency.raw) return unavailable();
+            const auto accumulate = [&](FixedPoint& sum, int count) {
+                sum.raw = add(sum.raw, int((std::int64_t(efficiency.raw) * FixedPoint(count).raw) >> 8));
+            };
+            accumulate(row.EfficiencyAgainstEveryone, known);
+            accumulate(row.EfficiencyAgainstAllEnemies, hostile);
+            for (unsigned p = 0; p < counts.size(); ++p)
+                if (counts[p] > 0) accumulate(row.EfficiencyAgainstPlayer[p], counts[p]);
+        }
+    }
+    if (!everyone) {
+        everyone = enemies = 1;
+        totals.fill(1);
+        for (auto& row : rows) {
+            row.EfficiencyAgainstEveryone = row.EfficiencyAgainstAllEnemies = 1;
+            row.EfficiencyAgainstPlayer.assign(64, FixedPoint(1));
+        }
+    }
+    for (auto& row : rows) {
+        // 0x21be81f..0x21be8be computes an adjusted production cost but
+        // never reads that temporary again before overwriting it at 0x21beb8d.
+        const auto& costs = training.player;
+        const int index = int(row.UnitType);
+        if (unsigned(index) >= costs.entries.size()) return unavailable();
+        FixedPoint cost(costs.GetCost(index));
+        const auto multiplier = costs.GetUnitProductionMultiplier(index);
+        const int copies = add(costs.GetExtraUnitCopy(index), 1);
+        const auto rate = FixedPoint::FromRaw(int((std::int64_t(multiplier) * FixedPoint(copies).raw) >> 8));
+        if (!rate.raw) return unavailable();
+        cost = divide(cost, rate);
+        if (!row.HasZoneOfControl)
+            cost.raw = int((std::int64_t(cost.raw) * FixedPoint(1.0f + parameters->AI_ZONE_OF_CONTROL_DISCOUNT()).raw) >> 8);
+
+        auto& all = row.EfficiencyAgainstEveryone;
+        auto& enemy = row.EfficiencyAgainstAllEnemies;
+        if (all.raw > 0) {
+            row.RawEfficiency = all = divide(everyone, all);
+            if (enemies > 0 && enemy.raw > 0) enemy = divide(enemies, enemy);
+            for (unsigned p = 0; p < totals.size(); ++p) {
+                auto& value = row.EfficiencyAgainstPlayer[p];
+                value = divide(totals[p], FixedPoint::FromRaw(std::max(256, value.raw)));
+            }
+        }
+        if (row.CivUnique) {
+            for (auto* value : {&row.RawEfficiency, &all, &enemy})
+                value->raw = int((std::int64_t(value->raw) * FixedPoint(1.25f).raw) >> 8);
+        }
+        const int resource = int(row.MaintenainceResource);
+        if (resource == -1) continue;
+        const auto* stock = m_player->GetResources();
+        if (!stock || !m_player->active_upkeep()->unit_activation) return unavailable();
+        const auto supply = stock->GetResourceAccumulationPerTurn(resource);
+        const auto demand = stock->GetUnitResourceDemandPerTurn(resource, *m_player->active_upkeep()->unit_activation);
+        const int net = int(unsigned(supply) - unsigned(demand));
+        const int need = FixedPoint(row.NumResourceNeeded).raw;
+        if (net < need) {
+            const auto shortage = FixedPoint::FromRaw(int(unsigned(need) - unsigned(net)));
+            if (shortage.raw > 256) {
+                for (auto* value : {&row.RawEfficiency, &all, &enemy}) *value = divide(*value, shortage);
+            }
+        }
+    }
+    for (auto it = units->Begin(); it != units->End(); ++it) {
+        const auto type = UnitTypes(it->second.GetType());
+        const auto found = std::ranges::find(rows, type, &UnitEfficiencyInfo::UnitType);
+        if (found != rows.end()) ++found->NumInUse;
+    }
+    std::stable_sort(rows.begin(), rows.end(), OffenseSort);
+    m_offenseUnits = std::move(rows);
+    incomplete = false;
 }
 
-// XP2 pending 0x21bedf0
+// Linux XP2 RVA 0x21bedf0
 bool UnitProduction::OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a, const GameCore::AI::UnitEfficiencyInfo & b) {
-    /* XP2 assembly
-    0x21bedf0: push   r15
-    0x21bedf2: push   r14
-    0x21bedf4: push   r12
-    0x21bedf6: push   rbx
-    0x21bedf7: push   rax
-    0x21bedf8: mov    r14,rsi
-    0x21bedfb: mov    rbx,rdi
-    0x21bedfe: mov    al,BYTE PTR [rbx+0xe]
-    0x21bee01: cmp    al,BYTE PTR [r14+0xe]
-    0x21bee05: jne    21bee4b
-    0x21bee07: lea    r15,[rbx+0x2c]
-    0x21bee0b: lea    r12,[r14+0x2c]
-    0x21bee0f: mov    rdi,r15
-    0x21bee12: mov    rsi,r12
-    0x21bee15: call   1f2e9f0 <FixedPointT<8u>::operator!=(FixedPointT<8u> const&) const@plt>
-    0x21bee1a: test   al,al
-    0x21bee1c: jne    21bee35
-    0x21bee1e: lea    r15,[rbx+0x30]
-    0x21bee22: lea    r12,[r14+0x30]
-    0x21bee26: mov    rdi,r15
-    0x21bee29: mov    rsi,r12
-    0x21bee2c: call   1f2e9f0 <FixedPointT<8u>::operator!=(FixedPointT<8u> const&) const@plt>
-    0x21bee31: test   al,al
-    0x21bee33: je     21bee52
-    0x21bee35: mov    rdi,r15
-    0x21bee38: mov    rsi,r12
-    0x21bee3b: add    rsp,0x8
-    0x21bee3f: pop    rbx
-    0x21bee40: pop    r12
-    0x21bee42: pop    r14
-    0x21bee44: pop    r15
-    0x21bee46: jmp    1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x21bee4b: test   al,al
-    0x21bee4d: setne  al
-    0x21bee50: jmp    21bee5c
-    0x21bee52: mov    eax,DWORD PTR [rbx+0x18]
-    0x21bee55: cmp    eax,DWORD PTR [r14+0x18]
-    0x21bee59: setg   al
-    0x21bee5c: add    rsp,0x8
-    0x21bee60: pop    rbx
-    0x21bee61: pop    r12
-    0x21bee63: pop    r14
-    0x21bee65: pop    r15
-    0x21bee67: ret
-    */
-    xp2::unimplemented(0x21bedf0);
+    if (a.CanBuild != b.CanBuild) return a.CanBuild;
+    if (a.EfficiencyAgainstAllEnemies != b.EfficiencyAgainstAllEnemies)
+        return a.EfficiencyAgainstAllEnemies.raw > b.EfficiencyAgainstAllEnemies.raw;
+    if (a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone)
+        return a.EfficiencyAgainstEveryone.raw > b.EfficiencyAgainstEveryone.raw;
+    return a.MainCombatStrength > b.MainCombatStrength;
 }
 
-// XP2 pending 0x21bee70
+// Linux XP2 RVA 0x21bee70
 void UnitProduction::Reset() {
-    /* XP2 assembly
-    0x21bee70: mov    BYTE PTR [rdi+0x28],0x0
-    0x21bee74: ret
-    */
-    xp2::unimplemented(0x21bee70);
+    m_hasTargets = false;
 }
 
-// XP2 pending 0x21bee80
+// Linux XP2 RVA 0x21bee80
 bool UnitProduction::IsReady() const {
-    /* XP2 assembly
-    0x21bee80: cmp    BYTE PTR [rdi+0x28],0x0
-    0x21bee84: je     21bee9a
-    0x21bee86: push   rax
-    0x21bee87: add    rdi,0x10
-    0x21bee8b: call   1e341b0 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21bee90: test   eax,eax
-    0x21bee92: setne  al
-    0x21bee95: add    rsp,0x8
-    0x21bee99: ret
-    0x21bee9a: xor    eax,eax
-    0x21bee9c: ret
-    */
-    xp2::unimplemented(0x21bee80);
+    return m_hasTargets && !m_offenseUnits.empty();
 }
 
 // Linux XP2 RVA 0x21beea0
@@ -1806,110 +1938,22 @@ GameCore::FixedPoint UnitProduction::GetUnitEfficiency(GameCore::UnitTypes unit)
     return FixedPoint{0.0f};
 }
 
-// XP2 pending 0x21bfa20
+// Linux XP2 RVA 0x21bfa20
 void UnitProduction::CalculateBestUnitsInCity(const GameCore::City::Instance * city, GameCore::AI::EfficiencyInfoList & efficiencies) const {
-    /* XP2 assembly
-    0x21bfa20: push   r15
-    0x21bfa22: push   r14
-    0x21bfa24: push   r13
-    0x21bfa26: push   r12
-    0x21bfa28: push   rbx
-    0x21bfa29: sub    rsp,0x10
-    0x21bfa2d: mov    r14,rdx
-    0x21bfa30: mov    rbx,rsi
-    0x21bfa33: mov    rax,rdi
-    0x21bfa36: test   rbx,rbx
-    0x21bfa39: je     21bfb53
-    0x21bfa3f: add    rax,0x10
-    0x21bfa43: mov    rdi,r14
-    0x21bfa46: mov    rsi,rax
-    0x21bfa49: call   1e5eef0 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21bfa4e: mov    rdi,rbx
-    0x21bfa51: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x21bfa56: mov    r15,rax
-    0x21bfa59: mov    rdi,r14
-    0x21bfa5c: call   1eefa80 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21bfa61: mov    rbx,rax
-    0x21bfa64: mov    rdi,r14
-    0x21bfa67: call   1eac150 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21bfa6c: mov    r12,rax
-    0x21bfa6f: cmp    rbx,r12
-    0x21bfa72: je     21bfad8
-    0x21bfa74: sub    r12,rbx
-    0x21bfa77: add    rbx,0x30
-    0x21bfa7b: lea    r13,[rsp+0x8]
-    0x21bfa80: mov    esi,DWORD PTR [rbx-0x30]
-    0x21bfa83: cmp    esi,0xffffffff
-    0x21bfa86: je     21bfac8
-    0x21bfa88: mov    rdi,r15
-    0x21bfa8b: call   1fabca0 <GameCore::City::BuildQueue::GetExtraUnitCopy(GameCore::UnitTypes) const@plt>
-    0x21bfa90: lea    esi,[rax+0x1]
-    0x21bfa93: mov    rdi,r13
-    0x21bfa96: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21bfa9b: mov    rdi,rbx
-    0x21bfa9e: mov    rsi,r13
-    0x21bfaa1: call   1f43590 <FixedPointT<8u>::operator*=(FixedPointT<8u> const&)@plt>
-    0x21bfaa6: mov    esi,DWORD PTR [rbx-0x30]
-    0x21bfaa9: mov    rdi,r15
-    0x21bfaac: call   1fabca0 <GameCore::City::BuildQueue::GetExtraUnitCopy(GameCore::UnitTypes) const@plt>
-    0x21bfab1: lea    esi,[rax+0x1]
-    0x21bfab4: mov    rdi,r13
-    0x21bfab7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21bfabc: lea    rdi,[rbx-0x4]
-    0x21bfac0: mov    rsi,r13
-    0x21bfac3: call   1f43590 <FixedPointT<8u>::operator*=(FixedPointT<8u> const&)@plt>
-    0x21bfac8: add    rbx,0x168
-    0x21bfacf: add    r12,0xfffffffffffffe98
-    0x21bfad6: jne    21bfa80
-    0x21bfad8: mov    rdi,r14
-    0x21bfadb: call   1eefa80 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21bfae0: mov    r15,rax
-    0x21bfae3: mov    rdi,r14
-    0x21bfae6: call   1eac150 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21bfaeb: mov    r14,rax
-    0x21bfaee: mov    rax,QWORD PTR [rip+0x195c593]        # 3b1c088 <GameCore::AI::UnitProduction::OffenseSort(GameCore::AI::UnitEfficiencyInfo const&, GameCore::AI::UnitEfficiencyInfo const&)+0x195d298>
-    0x21bfaf5: mov    QWORD PTR [rsp+0x8],rax
-    0x21bfafa: mov    rax,r14
-    0x21bfafd: sub    rax,r15
-    0x21bfb00: mov    rcx,rax
-    0x21bfb03: sar    rcx,0x3
-    0x21bfb07: movabs rbx,0x4fa4fa4fa4fa4fa5
-    0x21bfb11: imul   rbx,rcx
-    0x21bfb15: test   rax,rax
-    0x21bfb18: jle    21bfb2a
-    0x21bfb1a: mov    rdi,rbx
-    0x21bfb1d: call   1efc840 <std::__1::pair<GameCore::AI::UnitEfficiencyInfo*, long> std::__1::get_temporary_buffer<GameCore::AI::UnitEfficiencyInfo>(long)@plt>
-    0x21bfb22: mov    r12,rax
-    0x21bfb25: mov    r9,rdx
-    0x21bfb28: jmp    21bfb30
-    0x21bfb2a: xor    r12d,r12d
-    0x21bfb2d: xor    r9d,r9d
-    0x21bfb30: lea    rdx,[rsp+0x8]
-    0x21bfb35: mov    rdi,r15
-    0x21bfb38: mov    rsi,r14
-    0x21bfb3b: mov    rcx,rbx
-    0x21bfb3e: mov    r8,r12
-    0x21bfb41: call   1efecd0 <void std::__1::__stable_sort<bool (*&)(GameCore::AI::UnitEfficiencyInfo const&, GameCore::AI::UnitEfficiencyInfo const&), GameCore::AI::UnitEfficiencyInfo*>(GameCore::AI::UnitEfficiencyInfo*, GameCore::AI::UnitEfficiencyInfo*, bool (*&)(GameCore::AI::UnitEfficiencyInfo const&, GameCore::AI::UnitEfficiencyInfo const&), std::__1::iterator_traits<GameCore::AI::UnitEfficiencyInfo*>::difference_type, std::__1::iterator_traits<GameCore::AI::UnitEfficiencyInfo*>::value_type*, long)@plt>
-    0x21bfb46: test   r12,r12
-    0x21bfb49: je     21bfb53
-    0x21bfb4b: mov    rdi,r12
-    0x21bfb4e: call   1e79f60 <operator delete(void*)@plt>
-    0x21bfb53: add    rsp,0x10
-    0x21bfb57: pop    rbx
-    0x21bfb58: pop    r12
-    0x21bfb5a: pop    r13
-    0x21bfb5c: pop    r14
-    0x21bfb5e: pop    r15
-    0x21bfb60: ret
-    0x21bfb61: mov    rbx,rax
-    0x21bfb64: test   r12,r12
-    0x21bfb67: je     21bfb71
-    0x21bfb69: mov    rdi,r12
-    0x21bfb6c: call   1e79f60 <operator delete(void*)@plt>
-    0x21bfb71: mov    rdi,rbx
-    0x21bfb74: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21bfa20);
+    if (!city) return;
+    efficiencies.clear();
+    efficiencies.push_back(m_offenseUnits.data(), unsigned(m_offenseUnits.size()));
+    const auto& queue = city->queue;
+    for (auto& row : efficiencies) {
+        if (row.UnitType == UnitTypes{-1}) continue;
+        const auto scale = [&](FixedPoint& value) {
+            const int copies = int(1u + unsigned(queue.GetExtraUnitCopy(int(row.UnitType))));
+            value.raw = int((std::int64_t(value.raw) * FixedPoint(copies).raw) >> 8);
+        };
+        scale(row.EfficiencyAgainstEveryone);
+        scale(row.EfficiencyAgainstAllEnemies);
+    }
+    if (efficiencies.size() > 1) std::stable_sort(efficiencies.begin(), efficiencies.end(), OffenseSort);
 }
 
 // XP2 pending 0x21bfb80

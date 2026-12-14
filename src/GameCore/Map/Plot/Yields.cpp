@@ -5289,6 +5289,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
         (!pseudo && row->m_PseudoYieldType)) return invalid;
 
     const auto& production = player.GetGrandStrategicAI().GetUnitProduction();
+    if (production.calculationIncomplete()) return invalid;
     auto income = production.GetUnitEfficiency(unit);
     if (production.IsObsoleteUnitOfConcern(unit)) income.raw = multiply_q8(income.raw, q8(3));
     if (row->GetCombat() > stats->GetMaxMeleeStrengthTrained()) {

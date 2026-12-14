@@ -20,7 +20,6 @@ public:
 private:
     void CalculateEfficiencies();
 public:
-    // XP2 declaration 0x21bde50
     GameCore::FixedPoint GetEfficiency(GameCore::UnitTypes aggressor, GameCore::UnitTypes defender) const;
     bool HasAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) const;
 private:

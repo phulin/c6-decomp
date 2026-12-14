@@ -486,7 +486,6 @@ int main() {
 // XP2 test 0x208e8e0 GlobalParameters::AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS
 // XP2 test 0x208ea50 GlobalParameters::AI_TURNS_BETWEEN_PEACE_OFFERS
 // XP2 test 0x208ebf0 GlobalParameters::AI_TURNS_BETWEEN_TRADES
-// XP2 test 0x20df1a0 GlobalParameters::AI_ZONE_OF_CONTROL_DISCOUNT
 // XP2 test 0x2101ba0 GlobalParameters::AI_DISCOUNT_RATE
 // XP2 test 0x2127c50 GlobalParameters::AI_ISLAND_COAST_PERCENTAGE
 // XP2 test 0x29b0e20 GlobalParameters::GetFloat

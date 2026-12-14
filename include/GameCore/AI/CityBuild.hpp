@@ -5,6 +5,7 @@
 #include "FAutoVariable.hpp"
 #include "Types/Vector.hpp"
 #include "GameCore/AI/CityPlotEvaluation.hpp"
+#include "GameCore/AI/UnitEfficiencyInfo.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexList.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
@@ -252,12 +253,6 @@ struct Building {
     bool must_purchase = false, purchase_with_faith = false;
 };
 
-struct Efficiency {
-    Int unit;
-    bool can_build;
-    Int everyone_q8, enemies_q8;
-};
-
 struct Reservation {
     Id controller = none;
     Int value_q8 = invalid_value;
@@ -342,7 +337,7 @@ struct CityBuild {
     std::vector<Simulation::AICities::Int> working_yields{}, all_yields{}, cached_units_q8{};
     // The first plot evaluation supplies these arrays. Empty means unavailable.
     std::vector<Simulation::AICities::Int> units_q8{}, buildings_q8{}, projects_q8{};
-    std::vector<Simulation::AICities::Efficiency> efficiencies{};
+    EfficiencyInfoList m_cityUnitEfficiencies; // 0x260
     const Simulation::CityYields* yields = nullptr;
     const Simulation::CityPurchase* purchase = nullptr;
     // Shared with the host's worker input provider. In collection order.

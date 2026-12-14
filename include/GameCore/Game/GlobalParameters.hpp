@@ -1429,7 +1429,6 @@ public:
     int AI_TURNS_BETWEEN_PEACE_OFFERS() const;
     // XP2 declaration 0x208ebf0
     int AI_TURNS_BETWEEN_TRADES() const;
-    // XP2 declaration 0x20df1a0
     float AI_ZONE_OF_CONTROL_DISCOUNT() const;
     // XP2 declaration 0x2101ba0
     float AI_DISCOUNT_RATE() const;
