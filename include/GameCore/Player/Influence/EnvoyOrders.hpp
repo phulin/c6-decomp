@@ -169,7 +169,7 @@ struct EnvoyOrders final : EnvoyEffects {
 
 private:
     [[nodiscard]] Id Tributaries(Id sender) const;
-    [[nodiscard]] std::uint32_t ResourceClassHash(Id resource) const;
+    [[nodiscard]] const GameCore::Definition::Resource& ResourceRow(Id resource) const;
     void CopyLuxuries(Id owner, Id other, bool start);
     [[nodiscard]] bool FollowsConflict(Id owner, Id first, Id second) const;
     void Dispatch(Id recipient, Id sender, Id delta, Id previous, bool levy);

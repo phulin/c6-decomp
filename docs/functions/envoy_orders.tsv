@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
-0x21f17f0	Simulation::Influence::EnvoyOrders::IsResourceLuxury	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources	implemented	Resource definitions and live deals context supplied
-0x21f1880	Simulation::Influence::EnvoyOrders::IsResourceStrategic	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources	implemented	Resource definitions and live deals context supplied
+0x21f17f0	GameCore::Definition::Utility::IsResourceLuxury	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources, tests/GameCore/Formation/Instance.cpp builderResourceGrab	implemented	Native ResourceTypes entry uses the active repository. Class name hash comparison shared with the envoy adapter over the live deals resource row.
+0x21f1880	GameCore::Definition::Utility::IsResourceStrategic	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources, tests/GameCore/Formation/Instance.cpp builderResourceGrab	implemented	Native ResourceTypes entry uses the active repository. Class name hash comparison shared with the envoy adapter over the live deals resource row.
 0x234b220	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
 0x234b2a0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
 0x234b2e0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-

@@ -13,4 +13,3 @@
 // XP2 test 0x21391d0 Homeland::PlotFoundNationalPark
 // XP2 test 0x21394e0 Homeland::PlotWanderMoves
 // XP2 test 0x2139860 Homeland::PlotSupportFormationMoves
-// XP2 test 0x2139dd0 Homeland::PlotBuilderResourceGrab

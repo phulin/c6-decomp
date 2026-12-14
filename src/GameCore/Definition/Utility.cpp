@@ -1,6 +1,8 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
 
 namespace GameCore::Definition {
 using GameCore::Utilities::MakeHash;
@@ -97,6 +99,28 @@ bool Utility::IsResourceBonus(Id resource, const GameCore::AI::ValueManager& def
     static const auto expected = MakeHash("RESOURCECLASS_BONUS");
     return resource != -1 &&
            MakeHash(definitions.resources.at(resource).GetResourceClassType()) == expected;
+}
+
+bool Utility::IsResourceLuxury(const Resource& resource) {
+    static const auto expected = MakeHash("RESOURCECLASS_LUXURY");
+    return MakeHash(resource.GetResourceClassType()) == expected;
+}
+
+// Linux XP2 RVA 0x21f17f0
+bool Utility::IsResourceLuxury(ResourceTypes resource) {
+    return resource != ResourceTypes{-1} &&
+           IsResourceLuxury(*Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource)));
+}
+
+bool Utility::IsResourceStrategic(const Resource& resource) {
+    static const auto expected = MakeHash("RESOURCECLASS_STRATEGIC");
+    return MakeHash(resource.GetResourceClassType()) == expected;
+}
+
+// Linux XP2 RVA 0x21f1880
+bool Utility::IsResourceStrategic(ResourceTypes resource) {
+    return resource != ResourceTypes{-1} &&
+           IsResourceStrategic(*Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource)));
 }
 
 // Linux XP2 RVA 0x21f1910

@@ -73,7 +73,6 @@ private:
     void PlotWanderMoves();
     // XP2 declaration 0x2139860
     void PlotSupportFormationMoves();
-    // XP2 declaration 0x2139dd0
     void PlotBuilderResourceGrab();
     void ExecuteCurrentMoves();
 public:

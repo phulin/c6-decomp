@@ -1,6 +1,7 @@
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameEffects/Collections/Diplomatic.hpp"
@@ -188,21 +189,17 @@ Id EnvoyOrders::GetCopyStrategicsCount(Id owner, Id other) const {
     return slot(other) ? players.at(owner).copy_strategics[other] : 0;
 }
 
-std::uint32_t EnvoyOrders::ResourceClassHash(Id resource) const {
+const GameCore::Definition::Resource& EnvoyOrders::ResourceRow(Id resource) const {
     if (!deals || !deals->definitions) throw std::logic_error("envoy resource copies need definitions");
-    return GameCore::Utilities::MakeHash(deals->definitions->resources.at(resource).class_name.c_str());
+    return deals->definitions->resources.at(resource);
 }
 
-// Linux XP2 RVA 0x21f1880
 bool EnvoyOrders::IsResourceStrategic(Id resource) const {
-    static const auto strategic = GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
-    return resource != none && ResourceClassHash(resource) == strategic;
+    return resource != none && GameCore::Definition::Utility::IsResourceStrategic(ResourceRow(resource));
 }
 
-// Linux XP2 RVA 0x21f17f0
 bool EnvoyOrders::IsResourceLuxury(Id resource) const {
-    static const auto luxury = GameCore::Utilities::MakeHash("RESOURCECLASS_LUXURY");
-    return resource != none && ResourceClassHash(resource) == luxury;
+    return resource != none && GameCore::Definition::Utility::IsResourceLuxury(ResourceRow(resource));
 }
 
 void EnvoyOrders::CopyLuxuries(Id owner, Id other, bool start) {

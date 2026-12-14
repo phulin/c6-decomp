@@ -4,7 +4,10 @@
 
 namespace GameCore::AI { struct ValueManager; }
 
+namespace GameCore { enum class ResourceTypes : int; }
+
 namespace GameCore::Definition {
+struct Resource;
 struct Utility {
     using Id = std::int32_t;
     using Hash = std::uint32_t;
@@ -42,6 +45,11 @@ struct Utility {
 
     static const char* GreatPersonActionAttachmentTargetTypeToName(Id target);
     static bool IsResourceBonus(Id resource, const GameCore::AI::ValueManager& definitions);
+    static bool IsResourceLuxury(ResourceTypes resource);
+    static bool IsResourceStrategic(ResourceTypes resource);
+    // The envoy service borrows its resource rows from the live deals context.
+    static bool IsResourceLuxury(const Resource& resource);
+    static bool IsResourceStrategic(const Resource& resource);
     static bool IsResourceArtifact(Id resource, const GameCore::AI::ValueManager& definitions);
     static bool IsResourceLeyline(Id resource, const GameCore::AI::ValueManager& definitions);
 };

@@ -1950,6 +1950,19 @@ void plunderTraderMoves(sqlite3* db, Fixture& f, Actor& a, PlotCoord destination
     targets.relations = nullptr;
 }
 
+void homelandTables(sqlite3* raw) {
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE Leaders(LeaderType, InheritFrom);
+        CREATE TABLE LeaderTraits(LeaderType, TraitType);
+        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+        CREATE TABLE Difficulties(DifficultyType);
+        CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
+        CREATE TABLE AiFavoredItems(ListType, Item, Favored DEFAULT 1, Value DEFAULT 0, StringVal, TooltipString);
+        CREATE TABLE AllowedMoves(AllowedMoveType, Value, IsHomeland, IsTactical);
+        CREATE TABLE AgendaTraits(AgendaType, TraitType);
+    )", nullptr, nullptr, nullptr), "Homeland query tables");
+}
+
 void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, PlotCoord destination,
                     GameCore::AI::Targets& targets, GameCore::AI::Planning::Instance& planner,
                     GameCore::Rules::Players::Shared::Instance& rules) {
@@ -1976,15 +1989,8 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
     auto& connection = definitions.context.m_pGameplayDatabase;
     connection = std::make_unique<Database::SQLiteConnection>(raw);
+    homelandTables(raw);
     check(!sqlite3_exec(raw, R"(
-        CREATE TABLE Leaders(LeaderType, InheritFrom);
-        CREATE TABLE LeaderTraits(LeaderType, TraitType);
-        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
-        CREATE TABLE Difficulties(DifficultyType);
-        CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
-        CREATE TABLE AiFavoredItems(ListType, Item, Favored DEFAULT 1, Value DEFAULT 0, StringVal, TooltipString);
-        CREATE TABLE AllowedMoves(AllowedMoveType, Value, IsHomeland, IsTactical);
-        CREATE TABLE AgendaTraits(AgendaType, TraitType);
         INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_DEFAULT',NULL), ('LEADER_BARBARIAN',NULL);
         INSERT INTO LeaderTraits VALUES ('LEADER_BARBARIAN','TRAIT_LEADER_BARBARIAN');
         INSERT INTO AiLists VALUES ('Default Barbarian HL','TRAIT_LEADER_BARBARIAN','Homeland',NULL,NULL,NULL);
@@ -4438,6 +4444,215 @@ void merge_army() {
           "threshold reached during XP transfer draws for random promotion choices");
 }
 
+void builderResourceGrab(Test::DefinitionContext& definitions) {
+    namespace AI = GameCore::AI;
+    using GameCore::Context::Globals;
+    using GameCore::Utilities::MakeHash;
+    using namespace GameCore::Definition;
+    using Build = GameCore::Unit::Operations::XP2::BuildImprovement;
+
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "minor Homeland database");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    auto& connection = definitions.context.m_pGameplayDatabase;
+    connection = std::make_unique<Database::SQLiteConnection>(raw);
+    homelandTables(raw);
+    check(!sqlite3_exec(raw, R"(
+        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_DEFAULT',NULL);
+        INSERT INTO LeaderTraits VALUES ('LEADER_MINOR_CIV_DEFAULT','MINOR_CIV_DEFAULT_TRAIT');
+        INSERT INTO AiLists VALUES ('Minor Civ Homeland','MINOR_CIV_DEFAULT_TRAIT','Homeland',NULL,NULL,NULL);
+        INSERT INTO AiFavoredItems(ListType,Item) VALUES
+            ('Minor Civ Homeland','First Turn Settler'), ('Minor Civ Homeland','Move to Safety'),
+            ('Minor Civ Homeland','Promotion'), ('Minor Civ Homeland','Builder Outside Ring'),
+            ('Minor Civ Homeland','End Turn');
+    )", nullptr, nullptr, nullptr), "Minor Civ Homeland in tactics.xml order");
+    auto& leaders = const_cast<LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions());
+    auto leader = std::make_unique<Leader>();
+    leader->SetCollectionIndex(0);
+    leader->SetLeaderType("LEADER_MINOR_CIV_DEFAULT");
+    leaders.push_back(std::move(leader));
+    auto& moves = const_cast<AllowedMoveCollection&>(GameCore::Definitions::GetAllowedMoveDefinitions());
+    const auto add = [&](const char* name, int value, bool tactical = false) {
+        std::unique_ptr<Database::IDatabaseQuery1> insert(connection->Query(
+            "INSERT INTO AllowedMoves VALUES (?,?,1,?)", -1));
+        check(insert && insert->Bind(1, name, false) && insert->Bind(2, value) && insert->Bind(3, int(tactical)),
+              "minor move row");
+        insert->Step();
+        auto move = std::make_unique<AllowedMove>();
+        move->SetCollectionIndex(moves.GetCount());
+        move->SetDatabaseRowId(moves.GetCount() + 1);
+        move->SetAllowedMoveType(name);
+        move->SetValue(value);
+        move->SetIsIsHomeland(true);
+        move->SetIsIsTactical(tactical);
+        moves.push_back(std::move(move));
+    };
+    add("First Turn Settler", 0);
+    add("Move to Safety", 1, true);
+    add("End Turn", 3);
+    add("Promotion", 17, true);
+    add("Builder Outside Ring", 30);
+    auto& resources = const_cast<ResourceCollection&>(GameCore::Definitions::GetResourceDefinitions());
+    Fixture f;
+    f.defs.resources.resize(3);
+    f.viewer.unlocked.resize(3);
+    for (auto category : {"RESOURCECLASS_BONUS", "RESOURCECLASS_STRATEGIC", "RESOURCECLASS_LUXURY"}) {
+        auto row = std::make_unique<Resource>();
+        row->SetCollectionIndex(resources.GetCount());
+        row->SetResourceClassType(category);
+        row->hash = 400 + resources.GetCount();
+        f.defs.resources.at(resources.GetCount()) = *row;
+        resources.push_back(std::move(row));
+    }
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.grants.experience = f.military.experience;
+    f.processor.players[0].valid = true;
+    f.config.slots[0].status = 1;
+    f.config.slots[0].level = Religion::minor_level;
+    f.config.slots[0].leader = leaders.At(0)->GetTypeHash();
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.ever_alive = true;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Control::Manager control;
+    player.ai_control = &control;
+    AI::Targets targets;
+    player.external_targets = &targets;
+    AI::InfluenceMap influence;
+    player.influence_map = &influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+
+    f.grants.types[1].hash = MakeHash("UNIT_BUILDER");
+    auto a = f.add(1);
+    auto& unit = a.unit;
+    unit.ai_type = 1;
+    unit.build_charges = 3;
+    auto& context = f.contexts.at(unit.GetID());
+    context.map = &f.map;
+    context.player_human = context.unit_human = false;
+    context.visible_to_any_human = [](auto) { return false; };
+    GameCore::Pathfinder::ResultNodeArray cache;
+    a.operations.cache = &cache;
+    UnitOperations::Definitions rows{{{ops::skip_hash}, {ops::move_to_hash}, {Build::GetOperationHash()}}};
+    UnitOperations::Registry registry{rows};
+    registry.Initialize();
+    registry.RegisterAvailable({.build = &f.builder});
+    registry.Bind(context);
+
+    GameCore::Game::Instance game;
+    AI::GlobalAi global;
+    game.global_ai = &global;
+    auto* previousGame = std::exchange(Globals::ms_pkCurrentGame, &game);
+    global.Initialize();
+    control.Initialize(&player);
+    control.trackUpgrade(unit);
+    AI::Homeland homeland;
+    check(homeland.Initialize(&player), "minor controller");
+    std::vector<int> order;
+    for (const auto& move : homeland.priorities()) order.push_back(int(move.GetType()));
+    check(order == std::vector<int>{0, 1, 3, 4, 2}, "settler, safety, promotion, builder then skip");
+    const auto run = [&](int wanted, bool busy = true) {
+        a.operations.Clear();
+        unit.operations.timer = busy;
+        roster.manager.SetProcessedTurn(unit.GetID(), false);
+        f.events.clear();
+        check(homeland.DoTurn(AI::Control::ControlPriority{0}) && unit.HasProcessedTurn() &&
+              homeland.remainingUnits().empty() && !f.gameplay.calls, "one completed builder turn without RNG");
+        std::vector<int> inserted;
+        for (const auto& [id, event] : f.events)
+            if (id == unit.GetID() && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
+        check(inserted == std::vector<int>{wanted}, "exactly the selected minor operation");
+    };
+
+    f.city.identity.location = {2, 6};
+    f.yields.cities.front().center = f.map.GetPlotIndex(f.city.GetLocation());
+    f.plot.resource = 0;
+    auto& first = f.other(0);
+    first.owner = 0;
+    first.city_id = 42;
+    first.resource = 1;
+    f.defs.resources[1].tech = 0;
+    f.techs.definitions = {{25}};
+    f.techs.nodes = {{0}};
+    f.viewer.techs = &f.player.techs;
+    f.yields.techs = &f.techs;
+    auto& second = f.other(1);
+    second.owner = 0;
+    second.city_id = 42;
+    second.resource = 2;
+    check(f.yields.GetVisibleResource(0, 1) == -1, "strategic resource hidden");
+    run(1);
+    const auto& queue = unit.operations.queue;
+    check(queue.size() == 1 && queue.front().flags == 8 && queue.front().parameters->target == f.neighbor(0)->location,
+          "unrevealed strategic precedes an equidistant luxury while the bonus underfoot is ignored");
+    first.improvement = 0;
+    run(1);
+    check(queue.size() == 1 && queue.front().parameters->target == f.neighbor(1)->location,
+          "improved plot gives way to luxury");
+    second.owner = 1;
+    run(0);
+    second.owner = 0;
+    second.city_id = 99;
+    run(0);
+    second.city_id = 42;
+    f.city.identity.location = {4, 6};
+    f.plot.owner = -1;
+    run(0); // The inner-ring fallback does not reach the queue.
+    f.city.identity.location = {2, 6};
+    f.plot.owner = 0;
+    unit.build_charges = 0;
+    run(0);
+    unit.build_charges = 3;
+    f.plot.resource = 2;
+    run(0); // No valid improvement on the nearest plot, even though a farther resource exists.
+
+    f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold}};
+    f.defs.improvements = {{MakeHash("IMPROVEMENT_PLANTATION")}};
+    f.builder.definitions.resize(1);
+    auto& plantation = f.builder.definitions.front();
+    plantation.SetImprovementType("IMPROVEMENT_PLANTATION");
+    plantation.resources = {{2}};
+    plantation.units = {{0}};
+    run(2, false);
+    check(f.plot.improvement == -1 && unit.build_charges == 3 && a.operations.unit.CanMove(),
+          "XP2 build handler rejects a mismatched builder without a second skip");
+    plantation.units = {{1}};
+    f.city.city.ChangePopulation(1);
+    f.city.citizens.plots.resize(2);
+    std::array<WorkerPlot, 2> plots{};
+    plots[0].location = f.city.GetLocation();
+    plots[1].location = f.p->location;
+    std::array<WorkerYield, 3> yields{{{0}, {1}, {2}}};
+    f.cities.workers = [&](GameCore::City::Instance& city) {
+        WorkerInputs inputs{city.key, plots, yields};
+        inputs.food_surplus_q8 = [] { return 0; };
+        inputs.yield_rules = &f.yields;
+        return inputs;
+    };
+    run(2, false);
+    check(f.plot.improvement == 0 && unit.build_charges == 2 && !a.operations.unit.CanMove(),
+          "ring four plantation consumes one charge and ends movement");
+
+    homeland.Uninitialize();
+    control.Uninitialize();
+    global.Uninitialize();
+    Globals::ms_pkCurrentGame = previousGame;
+    resources.clear();
+    moves.clear();
+    leaders.clear();
+    connection.release()->Destroy();
+}
+
 }
 
 int main() {
@@ -4468,6 +4683,7 @@ int main() {
     }
     check(!definitions.game.map_instance && GameCore::Context::Globals::GetContext() == &definitions.context,
           "exploration releases the borrowed map without replacing the definitions context");
+    builderResourceGrab(definitions);
     formationNode();
     factories();
     requests();
