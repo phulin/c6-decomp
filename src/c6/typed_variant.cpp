@@ -240,6 +240,31 @@ TypedVariantMap* TypedVariant::AsMap() {
 // Linux XP2 RVA 0x27bde50
 Hash TypedVariantMap::GetType() const { return 2; }
 
+// Civ6 executable 0x39612d0, null key filter and append=false.
+void TypedVariantMap::Copy(const TypedVariantMap& source) {
+    values.clear();
+    for (const auto& [key, value] : source) {
+        auto& copy = values[key];
+        if (value.flags & 0x54000000u) {
+            // Manager-owned payloads are represented by host values.
+            copy = value;
+            if (value.entries) {
+                copy.entries = std::make_shared<TypedVariantMap>();
+                copy.entries->Copy(*value.entries);
+            }
+        } else {
+            copy.type = value.type;
+            if (value.IsArray()) {
+                copy.SetValue(value.GetElementSize(), value.GetElementCount(), value.bytes,
+                              value.bytes.empty() ? 0u : 0x01000000u);
+            } else {
+                copy.bits = value.bits;
+                copy.SetFlags(value.flags & 0x80000000u);
+            }
+        }
+    }
+}
+
 // Linux XP2 RVA 0x27754c0
 Hash TypedVariantMap::GetSize() const { return Hash(values.size()); }
 

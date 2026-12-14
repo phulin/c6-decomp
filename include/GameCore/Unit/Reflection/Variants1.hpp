@@ -1,25 +1,23 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
+#include "c6/geometry.hpp"
+#include <string>
 
 namespace GameCore::Unit::Reflection {
 
+// Linux XP2 RVA 0x27f45f0 (implicit destructor)
+// Linux XP2 RVA 0x27ffdf0 (implicit default constructor)
+// Linux XP2 RVA 0x2800190 (implicit move constructor)
+// Linux XP2 RVA 0x2800890 (implicit copy constructor)
+// Linux XP2 RVA 0x2805ad0 (implicit copy assignment)
 class Variants1 {
 public:
-    // XP2 declaration 0x27f45f0
-    ~Variants1();
-    // XP2 declaration 0x27ffdf0
-    Variants1();
-    // XP2 declaration 0x2800190
-    Variants1(GameCore::Unit::Reflection::Variants1 &&);
-    // XP2 declaration 0x2800890
-    Variants1(const GameCore::Unit::Reflection::Variants1 &);
-    // XP2 declaration 0x2805ad0
-    GameCore::Unit::Reflection::Variants1 & operator=(const GameCore::Unit::Reflection::Variants1 &);
-    GameCore::PlotCoord m_kLocation;  // 0x0
+    c6::PlotCoord m_kLocation = c6::PlotCoord::Default();  // 0x0
     GameCore::DirectionTypes m_eFacingDirection;  // 0x8
     GameCore::PlayerTypes m_eOwner;  // 0xc
-    String::Basic m_szName;  // 0x10
+    std::string m_szName;  // 0x10
     GameCore::UnitAutomateTypes m_eAutomation;  // 0x18
     GameCore::UnitActivityTypes m_eActivity;  // 0x1c
     GameCore::MilitaryFormationTypes m_eMilitaryFormation;  // 0x20
@@ -34,9 +32,9 @@ public:
     int m_iRange;  // 0x44
     int m_iFortifyTurns;  // 0x48
     int m_iMaxMoves;  // 0x4c
-    GameCore::FixedPoint m_xMovesRemaining;  // 0x50
-    GameCore::FixedPoint m_xMovementMovesRemaining;  // 0x54
-    GameCore::FixedPoint m_xFormationMovesRemaining;  // 0x58
+    c6::FixedPointT<8> m_xMovesRemaining;  // 0x50
+    c6::FixedPointT<8> m_xMovementMovesRemaining;  // 0x54
+    c6::FixedPointT<8> m_xFormationMovesRemaining;  // 0x58
     int m_iFormationMaxMoves;  // 0x5c
     int m_iAttacksRemaining;  // 0x60
     int m_iBuildCharges;  // 0x64

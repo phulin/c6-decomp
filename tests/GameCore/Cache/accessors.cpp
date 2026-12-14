@@ -26,6 +26,17 @@
 #include "GameCore/Cache/PlayerWMDs/EventStream/Entry.hpp"
 #include "GameCore/Cache/Unit/RockBand.hpp"
 
+#include "GameCore/Cache/Unit/Instance.hpp"
+#include "GameCore/Cache/Unit/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitAbility/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitArchaeology/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitExperience/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitGreatPerson/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitTrade/EventStream/Entry.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "c6/initialization/starting_grants.hpp"
+
 #include <limits>
 #include <utility>
 #include <stdexcept>
@@ -348,6 +359,188 @@ struct DistrictListCache : Player::Districts {
     using Player::Districts::m_kDistricts;
 };
 
+struct UnitListCache : Player::Units {
+    using Player::Units::Units;
+    using Player::Units::m_kUnits;
+    using Player::Units::Remove;
+};
+
+void unit_cache() {
+    UnitListCache cache(nullptr);
+    auto& list = cache.m_kUnits;
+    Player::Units::UnitIDArray ids;
+    ids.push_back(9);
+    check(!cache.GetFirstReadyUnit() && !cache.GetUnitIDs(ids) && !ids.size(), "empty unit queries");
+
+    constexpr unsigned id = 0x40011;
+    auto* first = list.AddAt(id);
+    auto* next = list.AddAt(5);
+    check(list.Size() == 2 && list.Capacity() == 24 && list.AddAt(17) == first
+          && *cache.begin() == first && cache.Find(0x10011) == first, "unit slots");
+    check(first->GetArchaeology().GetUnit() == first && first->GetExperience().GetUnit() == first
+          && first->GetRockBand().GetUnit() == first && first->GetGreatPerson().GetUnit() == first
+          && !first->GetAbility().GetAbilities().size() && first->GetProperties().empty()
+          && first->GetTrade().GetLastOriginTradeCityComponentID().id == ~0u, "owned unit children");
+
+    Unit::EventStream::Entry event{};
+    event.m_eCommand = Unit::EventStream::Command::CREATE;
+    event.m_kConstants = {id, GameCore::UnitTypes(37), GameCore::PlayerTypes(2)};
+    event.m_uiMapLayer = 4;
+    auto& v = event.m_kVariants;
+    check(v.m_kLocation == c6::PlotCoord::Default() && !v.m_xMovesRemaining.raw, "unit defaults");
+    v.m_eOwner = GameCore::PlayerTypes(7);
+    v.m_eActivity = GameCore::UnitActivityTypes(8);
+    v.m_eAutomation = GameCore::UnitAutomateTypes(-1);
+    v.m_szName = "a long name stored outside the small string";
+    v.m_kLocation = {15, -8};
+    v.m_iDamage = 97;
+    v.m_iMaxDamage = 98;
+    v.m_xMovesRemaining.raw = -257;
+    v.m_xMovementMovesRemaining.raw = 129;
+    v.m_xFormationMovesRemaining.raw = 511;
+    v.m_idArchaeologyHomeCity = 0xf0000001;
+    v.m_bEmbarked = v.m_bHasHiddenVisibility = true;
+    event.m_kProperties[2].Set(-19);
+    event.m_kProperties[4].Set("first property");
+    auto& nested = event.m_kProperties[5];
+    nested.type = 10;
+    nested.flags = 0x04000000u;
+    nested.entries = std::make_shared<::Data::TypedVariantMap>();
+    (*nested.entries)[8].Set(71);
+    auto copy = event;
+    auto moved = std::move(copy);
+    check(moved.m_uiMapLayer == 4 && moved.m_kVariants.m_szName == v.m_szName
+          && moved.m_kProperties.at(2).AsInt() == -19, "unit event copy and move");
+    first->Update(moved, false);
+    (*moved.m_kProperties[5].entries)[8].Set(72);
+    check(first->GetProperties().at(5).entries->at(8).AsInt() == 71, "independent nested properties");
+    moved.m_kProperties.clear();
+    moved.m_kVariants.m_szName.clear();
+    const auto key = first->GetComponentID();
+    check(key.owner == 7 && key.type == 1 && key.id == id && first->GetOriginalOwner() == GameCore::PlayerTypes(2)
+          && first->GetType() == GameCore::UnitTypes(37) && first->GetActivityType() == 8
+          && first->GetLocation() == v.m_kLocation && first->GetX() == 15 && first->GetY() == -8
+          && first->GetName() == v.m_szName && first->GetArchaeologyHomeCity() == 0xf0000001
+          && first->GetMovesRemaining().raw == -257 && first->GetMovementMovesRemaining().raw == 129
+          && first->GetFormationMovesRemaining().raw == 511, "unit event fields");
+    check(!first->IsDead() && !first->IsAutomated() && !first->IsCombat() && first->IsEmbarked()
+          && first->HasHiddenVisibility() && first->GetProperties().at(2).AsInt() == -19
+          && std::string(first->GetProperties().at(4).AsString()) == "first property", "unit event ownership");
+    event.m_kConstants.m_id = 5;
+    v.m_bIsReadyToSelect = true;
+    v.m_eAutomation = GameCore::UnitAutomateTypes(0);
+    v.m_iDamage = 98;
+    v.m_iBombardCombat = 2;
+    next->Update(event, true);
+    check(next->IsDead() && next->IsCombat() && next->IsAutomated() && cache.GetFirstReadyUnit() == next
+          && cache.GetUnitIDs(ids) == 2 && ids[0] == id && ids[1] == 5, "ready unit and full IDs");
+    event.m_kConstants.m_id = id;
+    event.m_kProperties.clear();
+    first->Update(event, true);
+    check(first->GetProperties().empty() && cache.GetFirstReadyUnit() == first, "replace properties and readiness");
+
+    UnitExperience::EventStream::Entry xp{};
+    xp.m_id = 6;
+    cache.Update(xp, true);
+    check(!cache.Find(6) && list.Size() == 2, "child update never creates unit");
+    xp.m_id = id;
+    xp.m_kValues.m_kVariants = {18, 42, 2, "Vétéran"};
+    const bool flags[] = {true, false, true};
+    xp.m_kValues.m_abHasPromotion.push_back(flags, 3);
+    cache.Update(xp, false);
+    xp.m_kValues.m_abHasPromotion.clear();
+    xp.m_kValues.m_kVariants.m_sVeteranName.clear();
+    const auto& experience = first->GetExperience();
+    using Promotion = GameCore::UnitPromotionTypes;
+    Unit::Experience::PromotionTypeArray promotions;
+    promotions.push_back(Promotion(6));
+    experience.GetPromotions(promotions);
+    check(experience.GetExperiencePoints() == 18 && experience.GetExperienceForNextLevel() == 42
+          && experience.GetLevel() == 2 && std::string(experience.GetVeteranName()) == "Vétéran"
+          && !experience.HasPromotion(Promotion(-1)) && !experience.HasPromotion(Promotion(3))
+          && experience.HasPromotion(Promotion(2)) && !experience.HasPromotion(Promotion(1))
+          && promotions.size() == 3 && promotions[0] == Promotion(6) && promotions[1] == Promotion(0)
+          && promotions[2] == Promotion(2), "owned promotion flags and appended promotions");
+
+    UnitGreatPerson::EventStream::Entry person{};
+    person.m_id = id;
+    person.m_kVariants = {GameCore::GreatPersonIndividualTypes(7), GameCore::GreatPersonClassTypes(-1),
+                          9, true, "name", "effect"};
+    cache.Update(person, true);
+    const auto& gp = first->GetGreatPerson();
+    check(!gp.IsGreatPerson(), "missing person class");
+    person.m_kVariants.m_eClass = GameCore::GreatPersonClassTypes(1);
+    cache.Update(person, false);
+    person.m_kVariants.m_sPassiveNameText.clear();
+    check(gp.IsGreatPerson() && gp.GetActionCharges() == 9 && gp.HasPassiveEffect()
+          && gp.GetPassiveNameText() == "name" && gp.GetPassiveEffectText() == "effect", "great person event");
+
+    UnitRockBand::EventStream::Entry band{};
+    band.m_id = id;
+    band.m_kVariants.m_iAlbumSales = 211;
+    cache.Update(band, true);
+    check(first->GetRockBand().GetAlbumSales() == 211, "rock band event");
+
+    c6::initialization::StartingUnit source{2, 7, 15};
+    source.veteran.abilities = {0, 1, -1, 2};
+    Unit::Ability ability(first);
+    ability.Initialize(&source, false);
+    check(ability.GetAbilities().size() == 2 && ability.GetAbilities()[1] == GameCore::UnitAbilityTypes(3),
+          "positive live abilities in index order");
+    UnitAbility::EventStream::Entry abilities{};
+    abilities.m_id = id;
+    Unit::Ability::Fill(&source, &abilities.m_kVariants);
+    cache.Update(abilities, false);
+    source.veteran.abilities.clear();
+    ability.Update(&source, true, true);
+    abilities.m_kVariants.m_aAbilities.clear();
+    check(!ability.GetAbilities().size() && first->GetAbility().GetAbilities().size() == 2
+          && first->GetAbility().GetAbilities()[0] == GameCore::UnitAbilityTypes(1), "ability ownership");
+
+    source.archaeology = {15, 0x80000002u, 4, 19, 12, false, true};
+    Unit::Archaeology archaeology(first);
+    archaeology.Initialize(&source.archaeology, false);
+    check(archaeology.GetArtifactIndex() == 19, "archaeology initialization");
+    source.archaeology.artifact = 23;
+    archaeology.Update(&source.archaeology, false, true);
+    UnitArchaeology::EventStream::Entry dig{};
+    dig.m_id = id;
+    Unit::Archaeology::Fill(nullptr, nullptr);
+    Unit::Archaeology::Fill(&source.archaeology, &dig.m_kVariants);
+    cache.Update(dig, false);
+    const auto& result = first->GetArchaeology();
+    check(archaeology.GetArtifactIndex() == 23 && result.GetHomeCityID() == 0x80000002u
+          && result.GetHomeBuilding() == GameCore::BuildingTypes(4) && result.GetArtifactIndex() == 23
+          && result.GetGreatWorkIndex() == GameCore::GreatWorkListIndex(12)
+          && dig.m_kVariants.m_bCanExtractSeaArtifacts && !dig.m_kVariants.m_bChoosingArtifact, "archaeology fill");
+
+    source.trade.origin = {3, 42};
+    source.trade.destination = {7, 0xf0000003u};
+    Unit::Trade trade(first);
+    trade.Initialize(&source.trade, true);
+    check(trade.GetLastOriginTradeCityComponentID().id == 42, "trade initialization");
+    source.trade.origin.id = 43;
+    trade.Update(&source.trade, false, true);
+    UnitTrade::EventStream::Entry route{};
+    route.m_id = id;
+    Unit::Trade::Fill(&source.trade, &route.m_kVariants);
+    cache.Update(route, true);
+    const auto from = first->GetTrade().GetLastOriginTradeCityComponentID();
+    const auto to = first->GetTrade().GetLastDestinationTradeCityComponentID();
+    check(trade.GetLastOriginTradeCityComponentID().id == 43 && from.owner == 3 && from.id == 43
+          && from.type == 2 && to.owner == 7 && to.id == 0xf0000003u && to.type == 2, "trade city components");
+
+    cache.Remove(id);
+    check(!cache.Find(id) && cache.GetFirstReadyUnit() == next, "remove populated unit");
+    auto* reused = list.AddAt(id);
+    check(reused == first && !reused->GetAbility().GetAbilities().size()
+          && !reused->GetExperience().HasPromotion(Promotion(2))
+          && reused->GetRockBand().GetAlbumSales() == 0, "slot reuse reconstructs children");
+    cache.Uninitialize();
+    check(!cache.GetList().Size() && list.Capacity() == 24 && !cache.Find(id), "clear populated units");
+    list.AddAt(id)->Update(event, false);
+}
+
 void player_lists() {
     Player::Cities cities(nullptr);
     const auto& view = cities;
@@ -550,6 +743,7 @@ int main() {
     wmd_cache();
     great_people_cache();
     player_lists();
+    unit_cache();
     district_cache();
     influence_cache();
     resources_cache();

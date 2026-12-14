@@ -7,7 +7,6 @@ namespace GameCore::Player {
 
 class UnitID : public GameCore::Player::ComponentID {
 public:
-    // XP2 declaration 0x20bcfc0
     UnitID(GameCore::PlayerTypes playerID, unsigned int objectID);
     // XP2 declaration 0x21a3ba0
     GameCore::Player::UnitID & operator=(GameCore::Player::UnitID &&);

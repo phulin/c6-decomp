@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Unit/RockBand.hpp"
+#include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Unit {
 
@@ -73,16 +74,9 @@ void RockBand::Fill(const GameCore::Unit::RockBand * pkUnitRockBand, GameCore::U
     xp2::unimplemented(0x2807f80);
 }
 
-// XP2 pending 0x2807fc0
-void RockBand::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x2807fc0: movzx  eax,WORD PTR [rsi+0x10]
-    0x2807fc4: mov    WORD PTR [rdi+0x10],ax
-    0x2807fc8: mov    rax,QWORD PTR [rsi+0x8]
-    0x2807fcc: mov    QWORD PTR [rdi+0x8],rax
-    0x2807fd0: ret
-    */
-    xp2::unimplemented(0x2807fc0);
+// Linux XP2 RVA 0x2807fc0
+void RockBand::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry& kEntry, bool) {
+    m_Variants = kEntry.m_kVariants;
 }
 
 // Linux XP2 RVA 0x2807fe0

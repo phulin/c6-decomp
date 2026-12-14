@@ -1,19 +1,17 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/UnitGreatPerson/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::UnitGreatPerson::EventStream {
 
+// Linux XP2 RVA 0x2803e60 (implicit default constructor)
+// Linux XP2 RVA 0x2804820 (implicit destructor)
 class Entry {
 public:
-    // XP2 declaration 0x2803e60
-    Entry();
-    // XP2 declaration 0x2804820
-    ~Entry();
-private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
     int m_id;  // 0x4
-    xp2::Type<"GameCore::UnitGreatPerson::Reflection::Variants1"> m_kVariants;  // 0x8
+    GameCore::UnitGreatPerson::Reflection::Variants1 m_kVariants;  // 0x8
 };
 
 } // namespace GameCore::Cache::UnitGreatPerson::EventStream

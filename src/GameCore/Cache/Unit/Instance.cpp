@@ -1,5 +1,6 @@
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Cache/Unit/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Unit {
 
@@ -13,33 +14,14 @@ GameCore::DomainTypes Instance::GetDomain() const {
     return m_kVariants.m_eDomain;
 }
 
-// XP2 pending 0x2728800
+// Linux XP2 RVA 0x2728800
 GameCore::Player::UnitID Instance::GetComponentID() const {
-    /* XP2 assembly
-    0x2728800: push   rbx
-    0x2728801: mov    rbx,rdi
-    0x2728804: mov    edx,DWORD PTR [rsi+0xd0]
-    0x272880a: mov    esi,DWORD PTR [rsi+0xec]
-    0x2728810: call   1fb3c20 <GameCore::Player::UnitID::UnitID(GameCore::PlayerTypes, unsigned int)@plt>
-    0x2728815: mov    rax,rbx
-    0x2728818: pop    rbx
-    0x2728819: ret
-    */
-    xp2::unimplemented(0x2728800);
+    return {m_kVariants.m_eOwner, m_kConstants.m_id};
 }
 
-// XP2 pending 0x278a480
-GameCore::PlotCoord Instance::GetLocation() const {
-    /* XP2 assembly
-    0x278a480: push   rbx
-    0x278a481: mov    rbx,rdi
-    0x278a484: add    rsi,0xe0
-    0x278a48b: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x278a490: mov    rax,rbx
-    0x278a493: pop    rbx
-    0x278a494: ret
-    */
-    xp2::unimplemented(0x278a480);
+// Linux XP2 RVA 0x278a480
+c6::PlotCoord Instance::GetLocation() const {
+    return c6::PlotCoord::Copy(m_kVariants.m_kLocation);
 }
 
 // Linux XP2 RVA 0x278a580
@@ -82,22 +64,14 @@ const ::Data::TypedVariantMap & Instance::GetProperties() const {
     return m_kProperties;
 }
 
-// XP2 pending 0x27aef90
+// Linux XP2 RVA 0x27aef90
 int Instance::GetX() const {
-    /* XP2 assembly
-    0x27aef90: mov    eax,DWORD PTR [rdi+0xe0]
-    0x27aef96: ret
-    */
-    xp2::unimplemented(0x27aef90);
+    return m_kVariants.m_kLocation.x;
 }
 
-// XP2 pending 0x27aefa0
+// Linux XP2 RVA 0x27aefa0
 int Instance::GetY() const {
-    /* XP2 assembly
-    0x27aefa0: mov    eax,DWORD PTR [rdi+0xe4]
-    0x27aefa6: ret
-    */
-    xp2::unimplemented(0x27aefa0);
+    return m_kVariants.m_kLocation.y;
 }
 
 // Linux XP2 RVA 0x27af0a0
@@ -110,35 +84,14 @@ GameCore::PlayerTypes Instance::GetOriginalOwner() const {
     return m_kConstants.m_eOriginalOwner;
 }
 
-// XP2 pending 0x27af120
+// Linux XP2 RVA 0x27af120
 bool Instance::IsAutomated() const {
-    /* XP2 assembly
-    0x27af120: cmp    DWORD PTR [rdi+0xf8],0xffffffff
-    0x27af127: setne  al
-    0x27af12a: ret
-    */
-    xp2::unimplemented(0x27af120);
+    return static_cast<int>(m_kVariants.m_eAutomation) != -1;
 }
 
-// XP2 pending 0x27af130
+// Linux XP2 RVA 0x27af130
 bool Instance::IsDead() const {
-    /* XP2 assembly
-    0x27af130: push   rbp
-    0x27af131: push   rbx
-    0x27af132: push   rax
-    0x27af133: mov    rbx,rdi
-    0x27af136: call   1fb8d10 <GameCore::Cache::Unit::Instance::GetDamage() const@plt>
-    0x27af13b: mov    ebp,eax
-    0x27af13d: mov    rdi,rbx
-    0x27af140: call   1fb8e40 <GameCore::Cache::Unit::Instance::GetMaxDamage() const@plt>
-    0x27af145: cmp    ebp,eax
-    0x27af147: setge  al
-    0x27af14a: add    rsp,0x8
-    0x27af14e: pop    rbx
-    0x27af14f: pop    rbp
-    0x27af150: ret
-    */
-    xp2::unimplemented(0x27af130);
+    return GetDamage() >= GetMaxDamage();
 }
 
 // Linux XP2 RVA 0x27af160
@@ -226,46 +179,19 @@ int Instance::GetMaxMoves() const {
     return m_kVariants.m_iMaxMoves;
 }
 
-// XP2 pending 0x27af2d0
-GameCore::FixedPoint Instance::GetMovesRemaining() const {
-    /* XP2 assembly
-    0x27af2d0: push   rbx
-    0x27af2d1: mov    rbx,rdi
-    0x27af2d4: add    rsi,0x130
-    0x27af2db: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27af2e0: mov    rax,rbx
-    0x27af2e3: pop    rbx
-    0x27af2e4: ret
-    */
-    xp2::unimplemented(0x27af2d0);
+// Linux XP2 RVA 0x27af2d0
+c6::FixedPointT<8> Instance::GetMovesRemaining() const {
+    return m_kVariants.m_xMovesRemaining;
 }
 
-// XP2 pending 0x27af2f0
-GameCore::FixedPoint Instance::GetMovementMovesRemaining() const {
-    /* XP2 assembly
-    0x27af2f0: push   rbx
-    0x27af2f1: mov    rbx,rdi
-    0x27af2f4: add    rsi,0x134
-    0x27af2fb: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27af300: mov    rax,rbx
-    0x27af303: pop    rbx
-    0x27af304: ret
-    */
-    xp2::unimplemented(0x27af2f0);
+// Linux XP2 RVA 0x27af2f0
+c6::FixedPointT<8> Instance::GetMovementMovesRemaining() const {
+    return m_kVariants.m_xMovementMovesRemaining;
 }
 
-// XP2 pending 0x27af310
-GameCore::FixedPoint Instance::GetFormationMovesRemaining() const {
-    /* XP2 assembly
-    0x27af310: push   rbx
-    0x27af311: mov    rbx,rdi
-    0x27af314: add    rsi,0x138
-    0x27af31b: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27af320: mov    rax,rbx
-    0x27af323: pop    rbx
-    0x27af324: ret
-    */
-    xp2::unimplemented(0x27af310);
+// Linux XP2 RVA 0x27af310
+c6::FixedPointT<8> Instance::GetFormationMovesRemaining() const {
+    return m_kVariants.m_xFormationMovesRemaining;
 }
 
 // Linux XP2 RVA 0x27af330
@@ -323,13 +249,9 @@ int Instance::GetFortifyTurns() const {
     return m_kVariants.m_iFortifyTurns;
 }
 
-// XP2 pending 0x27af4d0
+// Linux XP2 RVA 0x27af4d0
 const char * Instance::GetName() const {
-    /* XP2 assembly
-    0x27af4d0: add    rdi,0xf0
-    0x27af4d7: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x27af4d0);
+    return m_kVariants.m_szName.c_str();
 }
 
 // Linux XP2 RVA 0x27af530
@@ -352,13 +274,9 @@ int Instance::GetGreatWorkIndex() const {
     return m_kVariants.m_iGreatWorkIndex;
 }
 
-// XP2 pending 0x27af5e0
+// Linux XP2 RVA 0x27af5e0
 unsigned int Instance::GetArchaeologyHomeCity() const {
-    /* XP2 assembly
-    0x27af5e0: mov    eax,DWORD PTR [rdi+0x17c]
-    0x27af5e6: ret
-    */
-    xp2::unimplemented(0x27af5e0);
+    return m_kVariants.m_idArchaeologyHomeCity;
 }
 
 // Linux XP2 RVA 0x27af640
@@ -381,98 +299,13 @@ GameCore::PlayerTypes Instance::GetBarbarianTargetPlayer() const {
     return m_kVariants.m_eBarbarianTargetPlayer;
 }
 
-// XP2 pending 0x27b3a60
+// Linux XP2 RVA 0x27b3a60
 int Instance::GetActivityType() const {
-    /* XP2 assembly
-    0x27b3a60: mov    eax,DWORD PTR [rdi+0xfc]
-    0x27b3a66: ret
-    */
-    xp2::unimplemented(0x27b3a60);
+    return static_cast<int>(m_kVariants.m_eActivity);
 }
 
-// XP2 pending 0x27f45b0
-Instance::~Instance() {
-    /* XP2 assembly
-    0x27f45b0: push   rbx
-    0x27f45b1: mov    rbx,rdi
-    0x27f45b4: lea    rdi,[rbx+0x198]
-    0x27f45bb: call   1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
-    0x27f45c0: lea    rdi,[rbx+0xe0]
-    0x27f45c7: call   1f9a620 <GameCore::Unit::Reflection::Variants1::~Variants1()@plt>
-    0x27f45cc: lea    rdi,[rbx+0xb0]
-    0x27f45d3: call   1eec420 <GameCore::Cache::Unit::Ability::~Ability()@plt>
-    0x27f45d8: lea    rdi,[rbx+0x58]
-    0x27f45dc: call   1ec1b60 <GameCore::Cache::Unit::GreatPerson::~GreatPerson()@plt>
-    0x27f45e1: add    rbx,0x20
-    0x27f45e5: mov    rdi,rbx
-    0x27f45e8: pop    rbx
-    0x27f45e9: jmp    1e3fc50 <GameCore::Cache::Unit::Experience::~Experience()@plt>
-    */
-    xp2::unimplemented(0x27f45b0);
-}
-
-// XP2 pending 0x2804f10
-Instance::Instance() {
-    /* XP2 assembly
-    0x2804f10: push   r15
-    0x2804f12: push   r14
-    0x2804f14: push   r13
-    0x2804f16: push   r12
-    0x2804f18: push   rbx
-    0x2804f19: mov    rbx,rdi
-    0x2804f1c: mov    rsi,rbx
-    0x2804f1f: call   1f5d7e0 <GameCore::Cache::Unit::Archaeology::Archaeology(GameCore::Cache::Unit::Instance*)@plt>
-    0x2804f24: lea    r14,[rbx+0x20]
-    0x2804f28: mov    rdi,r14
-    0x2804f2b: mov    rsi,rbx
-    0x2804f2e: call   1f4a9a0 <GameCore::Cache::Unit::Experience::Experience(GameCore::Cache::Unit::Instance*)@plt>
-    0x2804f33: lea    r15,[rbx+0x58]
-    0x2804f37: mov    rdi,r15
-    0x2804f3a: mov    rsi,rbx
-    0x2804f3d: call   1e38990 <GameCore::Cache::Unit::GreatPerson::GreatPerson(GameCore::Cache::Unit::Instance*)@plt>
-    0x2804f42: mov    rdi,rbx
-    0x2804f45: sub    rdi,0xffffffffffffff80
-    0x2804f49: mov    rsi,rbx
-    0x2804f4c: call   1f8f580 <GameCore::Cache::Unit::RockBand::RockBand(GameCore::Cache::Unit::Instance*)@plt>
-    0x2804f51: lea    rdi,[rbx+0x98]
-    0x2804f58: mov    rsi,rbx
-    0x2804f5b: call   1e55860 <GameCore::Cache::Unit::Trade::Trade(GameCore::Cache::Unit::Instance*)@plt>
-    0x2804f60: lea    r12,[rbx+0xb0]
-    0x2804f67: mov    rdi,r12
-    0x2804f6a: mov    rsi,rbx
-    0x2804f6d: call   1f02800 <GameCore::Cache::Unit::Ability::Ability(GameCore::Cache::Unit::Instance*)@plt>
-    0x2804f72: lea    r13,[rbx+0xe0]
-    0x2804f79: mov    rdi,r13
-    0x2804f7c: call   1e1ed60 <GameCore::Unit::Reflection::Variants1::Variants1()@plt>
-    0x2804f81: add    rbx,0x198
-    0x2804f88: mov    rdi,rbx
-    0x2804f8b: call   1f9be20 <Data::TypedVariantMap::TypedVariantMap()@plt>
-    0x2804f90: pop    rbx
-    0x2804f91: pop    r12
-    0x2804f93: pop    r13
-    0x2804f95: pop    r14
-    0x2804f97: pop    r15
-    0x2804f99: ret
-    0x2804f9a: mov    rbx,rax
-    0x2804f9d: mov    rdi,r13
-    0x2804fa0: call   1f9a620 <GameCore::Unit::Reflection::Variants1::~Variants1()@plt>
-    0x2804fa5: jmp    2804faa
-    0x2804fa7: mov    rbx,rax
-    0x2804faa: mov    rdi,r12
-    0x2804fad: call   1eec420 <GameCore::Cache::Unit::Ability::~Ability()@plt>
-    0x2804fb2: jmp    2804fbc
-    0x2804fb4: mov    rbx,rax
-    0x2804fb7: jmp    2804fc4
-    0x2804fb9: mov    rbx,rax
-    0x2804fbc: mov    rdi,r15
-    0x2804fbf: call   1ec1b60 <GameCore::Cache::Unit::GreatPerson::~GreatPerson()@plt>
-    0x2804fc4: mov    rdi,r14
-    0x2804fc7: call   1e3fc50 <GameCore::Cache::Unit::Experience::~Experience()@plt>
-    0x2804fcc: mov    rdi,rbx
-    0x2804fcf: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2804f10);
-}
+// Linux XP2 RVA 0x2804f10
+Instance::Instance() = default;
 
 // XP2 pending 0x2804fe0
 void Instance::Initialize(const GameCore::Unit::Instance * pkUnit, bool bInitailizeChildObjects) {
@@ -936,92 +769,41 @@ void Instance::Update(const GameCore::Unit::Instance * pkUnit, bool bUpdateChild
     xp2::unimplemented(0x2805530);
 }
 
-// XP2 pending 0x28056c0
-void Instance::Update(const GameCore::Cache::Unit::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x28056c0: push   r14
-    0x28056c2: push   rbx
-    0x28056c3: push   rax
-    0x28056c4: mov    r14,rsi
-    0x28056c7: mov    rbx,rdi
-    0x28056ca: mov    eax,DWORD PTR [r14+0xc]
-    0x28056ce: mov    DWORD PTR [rbx+0xd8],eax
-    0x28056d4: mov    rax,QWORD PTR [r14+0x4]
-    0x28056d8: mov    QWORD PTR [rbx+0xd0],rax
-    0x28056df: lea    rsi,[r14+0x10]
-    0x28056e3: lea    rdi,[rbx+0xe0]
-    0x28056ea: call   1e4f800 <GameCore::Unit::Reflection::Variants1::operator=(GameCore::Unit::Reflection::Variants1 const&)@plt>
-    0x28056ef: add    rbx,0x198
-    0x28056f6: add    r14,0xc8
-    0x28056fd: xor    edx,edx
-    0x28056ff: xor    ecx,ecx
-    0x2805701: mov    rdi,rbx
-    0x2805704: mov    rsi,r14
-    0x2805707: add    rsp,0x8
-    0x280570b: pop    rbx
-    0x280570c: pop    r14
-    0x280570e: jmp    1e73580 <Data::TypedVariantMap::Copy(Data::TypedVariantMap const&, Types::ArrayMap<unsigned int, bool, 128u, 1u, 0u, Platform::StaticHeapAllocator> const*, bool)@plt>
-    */
-    xp2::unimplemented(0x28056c0);
+// Linux XP2 RVA 0x28056c0
+void Instance::Update(const GameCore::Cache::Unit::EventStream::Entry& kEventData, bool) {
+    m_kConstants = kEventData.m_kConstants;
+    m_kVariants = kEventData.m_kVariants;
+    m_kProperties.Copy(kEventData.m_kProperties);
 }
 
-// XP2 pending 0x2805720
-void Instance::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x2805720: mov    edx,0x1
-    0x2805725: jmp    1ed8440 <GameCore::Cache::Unit::Archaeology::Update(GameCore::Cache::UnitArchaeology::EventStream::Entry const&, bool)@plt>
-    */
-    xp2::unimplemented(0x2805720);
+// Linux XP2 RVA 0x2805720
+void Instance::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry& kEventData, bool) {
+    m_kArchaeology.Update(kEventData, true);
 }
 
-// XP2 pending 0x2805730
-void Instance::Update(const GameCore::Cache::UnitExperience::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x2805730: add    rdi,0x20
-    0x2805734: mov    edx,0x1
-    0x2805739: jmp    1f3d030 <GameCore::Cache::Unit::Experience::Update(GameCore::Cache::UnitExperience::EventStream::Entry const&, bool)@plt>
-    */
-    xp2::unimplemented(0x2805730);
+// Linux XP2 RVA 0x2805730
+void Instance::Update(const GameCore::Cache::UnitExperience::EventStream::Entry& kEventData, bool) {
+    m_kExperience.Update(kEventData, true);
 }
 
-// XP2 pending 0x2805740
-void Instance::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x2805740: add    rdi,0x58
-    0x2805744: mov    edx,0x1
-    0x2805749: jmp    1eb4e90 <GameCore::Cache::Unit::GreatPerson::Update(GameCore::Cache::UnitGreatPerson::EventStream::Entry const&, bool)@plt>
-    */
-    xp2::unimplemented(0x2805740);
+// Linux XP2 RVA 0x2805740
+void Instance::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry& kEventData, bool) {
+    m_kGreatPerson.Update(kEventData, true);
 }
 
-// XP2 pending 0x2805750
-void Instance::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x2805750: sub    rdi,0xffffffffffffff80
-    0x2805754: mov    edx,0x1
-    0x2805759: jmp    1f75e80 <GameCore::Cache::Unit::RockBand::Update(GameCore::Cache::UnitRockBand::EventStream::Entry const&, bool)@plt>
-    */
-    xp2::unimplemented(0x2805750);
+// Linux XP2 RVA 0x2805750
+void Instance::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry& kEventData, bool) {
+    m_kRockBand.Update(kEventData, true);
 }
 
-// XP2 pending 0x2805760
-void Instance::Update(const GameCore::Cache::UnitTrade::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x2805760: add    rdi,0x98
-    0x2805767: mov    edx,0x1
-    0x280576c: jmp    1ec12b0 <GameCore::Cache::Unit::Trade::Update(GameCore::Cache::UnitTrade::EventStream::Entry const&, bool)@plt>
-    */
-    xp2::unimplemented(0x2805760);
+// Linux XP2 RVA 0x2805760
+void Instance::Update(const GameCore::Cache::UnitTrade::EventStream::Entry& kEventData, bool) {
+    m_kTrade.Update(kEventData, true);
 }
 
-// XP2 pending 0x2805780
-void Instance::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x2805780: add    rdi,0xb0
-    0x2805787: mov    edx,0x1
-    0x280578c: jmp    1edfab0 <GameCore::Cache::Unit::Ability::Update(GameCore::Cache::UnitAbility::EventStream::Entry const&, bool)@plt>
-    */
-    xp2::unimplemented(0x2805780);
+// Linux XP2 RVA 0x2805780
+void Instance::Update(const GameCore::Cache::UnitAbility::EventStream::Entry& kEventData, bool) {
+    m_kAbility.Update(kEventData, true);
 }
 
 // XP2 pending 0x28057a0
@@ -1350,20 +1132,9 @@ GameCore::UnitTypes Instance::GetType() const {
     return m_kConstants.m_eTypeIndex;
 }
 
-// XP2 pending 0x2c93d80
+// Linux XP2 RVA 0x2c93d80
 bool Instance::IsCombat() const {
-    /* XP2 assembly
-    0x2c93d80: mov    al,0x1
-    0x2c93d82: cmp    DWORD PTR [rdi+0x114],0x0
-    0x2c93d89: jg     2c93d94
-    0x2c93d8b: cmp    DWORD PTR [rdi+0x118],0x0
-    0x2c93d92: jle    2c93d95
-    0x2c93d94: ret
-    0x2c93d95: cmp    DWORD PTR [rdi+0x11c],0x0
-    0x2c93d9c: setg   al
-    0x2c93d9f: ret
-    */
-    xp2::unimplemented(0x2c93d80);
+    return m_kVariants.m_iCombat > 0 || m_kVariants.m_iRangedCombat > 0 || m_kVariants.m_iBombardCombat > 0;
 }
 
 } // namespace GameCore::Cache::Unit

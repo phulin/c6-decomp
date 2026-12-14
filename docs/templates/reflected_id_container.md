@@ -36,8 +36,31 @@ slots in block order and retains storage, while Destroy releases blocks.
 
 The computed player_lists and district_cache checks in
 [accessors.cpp](../../tests/GameCore/Cache/accessors.cpp) cover sparse district
-slots, insertion order, unlinking, reuse and owned child arrays. City and
-unit checks cover empty lists only. Their instance construction and
+slots, insertion order, unlinking, reuse and owned child arrays. City checks cover empty lists only. City instance construction and
 destruction are still pending. The player district event at 0x27d1560 also
 updates the map, so only the individual district event copy at 0x27282f0
 is covered here. No live game comparison was performed.
+
+## Unit snapshots
+
+The unit_cache check in the same executable exercises occupied blocks,
+recycled IDs, ready-unit selection, replacement of properties and dispatch
+of six child events. XP2 AddAt at 0x27f3b60 constructs a unit in its slot.
+Remove at 0x27f3e80 and Clear at 0x27f3c30 call its destructor. The GNU
+object dump for the host constructor at -O0 matches the XP2 call sequence
+at 0x2804f10, including the four exceptional cleanup calls. The destructor
+at 0x27f45b0 releases the property map, reflection values, ability, great
+person and experience in that order. DWARF identifies 34 artificial special
+members across these caches, their reflection values and event entries.
+C++ generates those members from their owned fields. Host strings and
+typed properties differ in size from the native fields.
+
+The event copy at 0x28056c0 replaces the constants and variants before the
+properties. Its unfiltered Copy call resolves to 0x39612d0 in the Civ6
+executable. The checks use scalar, string and nested host map values.
+Native custom variant managers and allocation failure behavior remain
+unverified. The archaeology, trade and ability fills use existing live
+components. The overall live unit fill at 0x2805100 still needs the
+movement, combat, upgrade and other queries split across simulator
+components. Player list initialization at 0x27f3200 and map changes at
+0x27f3500 remain pending. The computed checks populate slots directly.

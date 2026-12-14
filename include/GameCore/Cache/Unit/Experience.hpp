@@ -6,26 +6,21 @@
 
 namespace GameCore::Cache::Unit {
 
+// Linux XP2 RVA 0x27f4620 (implicit destructor)
 class Experience {
 public:
-    using BoolArray = Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>;
-    using PromotionTypeArray = Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1, 0>>;
+    using BoolArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
+    using PromotionTypeArray = ::Types::Vector<GameCore::UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>>;
 
+    // Linux XP2 RVA 0x27f4660 (implicit destructor)
+    // Linux XP2 RVA 0x2801670 (implicit default constructor)
     class Values {
     public:
-        // XP2 declaration 0x27f4660
-        ~Values();
-        // XP2 declaration 0x2801670
-        Values();
         BoolArray m_abHasPromotion;  // 0x0
         GameCore::UnitExperience::Reflection::Variants1 m_kVariants;  // 0x18
     };
 
-    // XP2 declaration 0x27b09d0
     bool HasPromotion(GameCore::UnitPromotionTypes ePromotion) const;
-    // XP2 declaration 0x27f4620
-    ~Experience();
-    // XP2 declaration 0x2801430
     Experience(GameCore::Cache::Unit::Instance * pkParent);
     // XP2 declaration 0x2801440
     void Initialize(const GameCore::Unit::Experience * pkUnitExperience, bool bInitailizeChildObjects);
@@ -39,7 +34,6 @@ protected:
     // DWARF: static void Fill(const GameCore::Unit::Experience * pkUnitExperience, GameCore::Cache::Unit::Experience::Values & kValues);
     static void Fill(const GameCore::Unit::Experience * pkUnitExperience, Values & kValues);
 public:
-    // XP2 declaration 0x2801520
     void Update(const GameCore::Cache::UnitExperience::EventStream::Entry & kEntry, bool bUpdateChildObjects);
     // XP2 declaration 0x2801550
     static void Fill(const GameCore::Unit::Experience * pkUnitExperience, GameCore::UnitExperience::Reflection::Variants1 * pkBuffer);
@@ -48,13 +42,11 @@ public:
     int GetExperiencePoints() const;
     int GetExperienceForNextLevel() const;
     int GetLevel() const;
-    // XP2 declaration 0x28015e0
     // DWARF: void GetPromotions(GameCore::Cache::Unit::Experience::PromotionTypeArray & kPromotions) const;
     void GetPromotions(PromotionTypeArray & kPromotions) const;
     GameCore::Cache::Unit::Instance * GetUnit() const;
-    // XP2 declaration 0x2801660
     const char * GetVeteranName() const;
-private:
+protected:
     GameCore::Cache::Unit::Instance * m_pkParent;  // 0x0
     Values m_kValues;  // 0x8
 };

@@ -1,23 +1,21 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <string>
 
 namespace GameCore::UnitGreatPerson::Reflection {
 
+// Linux XP2 RVA 0x27f4640 (implicit destructor)
+// Linux XP2 RVA 0x28034b0 (implicit default constructor)
+// Linux XP2 RVA 0x28034f0 (implicit copy assignment)
 class Variants1 {
 public:
-    // XP2 declaration 0x27f4640
-    ~Variants1();
-    // XP2 declaration 0x28034b0
-    Variants1();
-    // XP2 declaration 0x28034f0
-    GameCore::UnitGreatPerson::Reflection::Variants1 & operator=(const GameCore::UnitGreatPerson::Reflection::Variants1 &);
     GameCore::GreatPersonIndividualTypes m_eIndividual;  // 0x0
     GameCore::GreatPersonClassTypes m_eClass;  // 0x4
     int m_iActionCharges;  // 0x8
     bool m_bHasPassiveEffect;  // 0xc
-    String::Basic m_sPassiveNameText;  // 0x10
-    String::Basic m_sPassiveEffectText;  // 0x18
+    std::string m_sPassiveNameText;  // 0x10
+    std::string m_sPassiveEffectText;  // 0x18
 };
 
 } // namespace GameCore::UnitGreatPerson::Reflection

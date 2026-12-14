@@ -1,21 +1,19 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <string>
 
 namespace GameCore::UnitExperience::Reflection {
 
+// Linux XP2 RVA 0x27f4680 (implicit destructor)
+// Linux XP2 RVA 0x28016a0 (implicit copy assignment)
+// Linux XP2 RVA 0x28016d0 (implicit default constructor)
 class Variants1 {
 public:
-    // XP2 declaration 0x27f4680
-    ~Variants1();
-    // XP2 declaration 0x28016a0
-    GameCore::UnitExperience::Reflection::Variants1 & operator=(const GameCore::UnitExperience::Reflection::Variants1 &);
-    // XP2 declaration 0x28016d0
-    Variants1();
     int m_iExperience;  // 0x0
     int m_iExperienceForNextLevel;  // 0x4
     int m_iLevel;  // 0x8
-    GameCore::UnitExperience::Reflection::NameString m_sVeteranName;  // 0x10
+    std::string m_sVeteranName;  // 0x10
 };
 
 } // namespace GameCore::UnitExperience::Reflection

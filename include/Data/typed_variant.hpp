@@ -134,6 +134,8 @@ class TypedVariantMap : public TypedVariantKeyedContainer {
 
 public:
     TypedVariantMap() = default;
+    // Unfiltered replacement used by the XP2 unit event cache.
+    void Copy(const TypedVariantMap& source);
     TypedVariantMap(std::initializer_list<Tree::value_type> entries) : values(entries) {}
     std::uint32_t GetType() const override;
     std::uint32_t GetSize() const override;

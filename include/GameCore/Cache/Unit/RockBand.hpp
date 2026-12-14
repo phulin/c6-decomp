@@ -14,7 +14,6 @@ public:
     void Update(const GameCore::Unit::RockBand * pkUnitRockBand, bool bUpdateChildObjects, bool bSyncCheck);
     // XP2 declaration 0x2807f80
     static void Fill(const GameCore::Unit::RockBand * pkUnitRockBand, GameCore::UnitRockBand::Reflection::Variants1 * pkBuffer);
-    // XP2 declaration 0x2807fc0
     void Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEntry, bool bUpdateChildObjects);
     int GetRockBandLevel() const;
     int GetAlbumSales() const;

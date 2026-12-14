@@ -2,14 +2,9 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x20bcfc0
-UnitID::UnitID(GameCore::PlayerTypes playerID, unsigned int objectID) {
-    /* XP2 assembly
-    0x20bcfc0: mov    ecx,0x1
-    0x20bcfc5: jmp    1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    */
-    xp2::unimplemented(0x20bcfc0);
-}
+// Linux XP2 RVA 0x20bcfc0
+UnitID::UnitID(GameCore::PlayerTypes playerID, unsigned int objectID)
+    : ComponentID{static_cast<std::int16_t>(playerID), 1, objectID} {}
 
 // XP2 pending 0x21a3ba0
 GameCore::Player::UnitID & UnitID::operator=(GameCore::Player::UnitID &&) {

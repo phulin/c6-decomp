@@ -1,5 +1,11 @@
 #include "GameCore/Cache/Player/Units.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
+#include "GameCore/Cache/UnitArchaeology/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitExperience/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitGreatPerson/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitTrade/EventStream/Entry.hpp"
+#include "GameCore/Cache/UnitAbility/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
@@ -424,172 +430,34 @@ void Units::Update(const GameCore::Cache::Unit::EventStream::Entry & kEventEntry
     xp2::unimplemented(0x27f3500);
 }
 
-// XP2 pending 0x27f3740
-void Units::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f3740: push   rbp
-    0x27f3741: push   rbx
-    0x27f3742: push   rax
-    0x27f3743: mov    ebp,edx
-    0x27f3745: mov    rbx,rsi
-    0x27f3748: add    rdi,0x8
-    0x27f374c: mov    esi,DWORD PTR [rbx+0x4]
-    0x27f374f: call   1e9b310 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    0x27f3754: test   rax,rax
-    0x27f3757: je     27f376e
-    0x27f3759: movzx  edx,bpl
-    0x27f375d: mov    rdi,rax
-    0x27f3760: mov    rsi,rbx
-    0x27f3763: add    rsp,0x8
-    0x27f3767: pop    rbx
-    0x27f3768: pop    rbp
-    0x27f3769: jmp    1e5c970 <GameCore::Cache::Unit::Instance::Update(GameCore::Cache::UnitArchaeology::EventStream::Entry const&, bool)@plt>
-    0x27f376e: add    rsp,0x8
-    0x27f3772: pop    rbx
-    0x27f3773: pop    rbp
-    0x27f3774: ret
-    */
-    xp2::unimplemented(0x27f3740);
+// Linux XP2 RVA 0x27f3740
+void Units::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry& kEventEntry, bool bUpdateChildObjects) {
+    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
 }
 
-// XP2 pending 0x27f3780
-void Units::Update(const GameCore::Cache::UnitExperience::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f3780: push   rbp
-    0x27f3781: push   rbx
-    0x27f3782: push   rax
-    0x27f3783: mov    ebp,edx
-    0x27f3785: mov    rbx,rsi
-    0x27f3788: add    rdi,0x8
-    0x27f378c: mov    esi,DWORD PTR [rbx+0x4]
-    0x27f378f: call   1e9b310 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    0x27f3794: test   rax,rax
-    0x27f3797: je     27f37ae
-    0x27f3799: movzx  edx,bpl
-    0x27f379d: mov    rdi,rax
-    0x27f37a0: mov    rsi,rbx
-    0x27f37a3: add    rsp,0x8
-    0x27f37a7: pop    rbx
-    0x27f37a8: pop    rbp
-    0x27f37a9: jmp    1e59780 <GameCore::Cache::Unit::Instance::Update(GameCore::Cache::UnitExperience::EventStream::Entry const&, bool)@plt>
-    0x27f37ae: add    rsp,0x8
-    0x27f37b2: pop    rbx
-    0x27f37b3: pop    rbp
-    0x27f37b4: ret
-    */
-    xp2::unimplemented(0x27f3780);
+// Linux XP2 RVA 0x27f3780
+void Units::Update(const GameCore::Cache::UnitExperience::EventStream::Entry& kEventEntry, bool bUpdateChildObjects) {
+    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
 }
 
-// XP2 pending 0x27f37c0
-void Units::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f37c0: push   rbp
-    0x27f37c1: push   rbx
-    0x27f37c2: push   rax
-    0x27f37c3: mov    ebp,edx
-    0x27f37c5: mov    rbx,rsi
-    0x27f37c8: add    rdi,0x8
-    0x27f37cc: mov    esi,DWORD PTR [rbx+0x4]
-    0x27f37cf: call   1e9b310 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    0x27f37d4: test   rax,rax
-    0x27f37d7: je     27f37ee
-    0x27f37d9: movzx  edx,bpl
-    0x27f37dd: mov    rdi,rax
-    0x27f37e0: mov    rsi,rbx
-    0x27f37e3: add    rsp,0x8
-    0x27f37e7: pop    rbx
-    0x27f37e8: pop    rbp
-    0x27f37e9: jmp    1efdbc0 <GameCore::Cache::Unit::Instance::Update(GameCore::Cache::UnitGreatPerson::EventStream::Entry const&, bool)@plt>
-    0x27f37ee: add    rsp,0x8
-    0x27f37f2: pop    rbx
-    0x27f37f3: pop    rbp
-    0x27f37f4: ret
-    */
-    xp2::unimplemented(0x27f37c0);
+// Linux XP2 RVA 0x27f37c0
+void Units::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry& kEventEntry, bool bUpdateChildObjects) {
+    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
 }
 
-// XP2 pending 0x27f3800
-void Units::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f3800: push   rbp
-    0x27f3801: push   rbx
-    0x27f3802: push   rax
-    0x27f3803: mov    ebp,edx
-    0x27f3805: mov    rbx,rsi
-    0x27f3808: add    rdi,0x8
-    0x27f380c: mov    esi,DWORD PTR [rbx+0x4]
-    0x27f380f: call   1e9b310 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    0x27f3814: test   rax,rax
-    0x27f3817: je     27f382e
-    0x27f3819: movzx  edx,bpl
-    0x27f381d: mov    rdi,rax
-    0x27f3820: mov    rsi,rbx
-    0x27f3823: add    rsp,0x8
-    0x27f3827: pop    rbx
-    0x27f3828: pop    rbp
-    0x27f3829: jmp    1e7ea00 <GameCore::Cache::Unit::Instance::Update(GameCore::Cache::UnitRockBand::EventStream::Entry const&, bool)@plt>
-    0x27f382e: add    rsp,0x8
-    0x27f3832: pop    rbx
-    0x27f3833: pop    rbp
-    0x27f3834: ret
-    */
-    xp2::unimplemented(0x27f3800);
+// Linux XP2 RVA 0x27f3800
+void Units::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry& kEventEntry, bool bUpdateChildObjects) {
+    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
 }
 
-// XP2 pending 0x27f3840
-void Units::Update(const GameCore::Cache::UnitTrade::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f3840: push   rbp
-    0x27f3841: push   rbx
-    0x27f3842: push   rax
-    0x27f3843: mov    ebp,edx
-    0x27f3845: mov    rbx,rsi
-    0x27f3848: add    rdi,0x8
-    0x27f384c: mov    esi,DWORD PTR [rbx+0x4]
-    0x27f384f: call   1e9b310 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    0x27f3854: test   rax,rax
-    0x27f3857: je     27f386e
-    0x27f3859: movzx  edx,bpl
-    0x27f385d: mov    rdi,rax
-    0x27f3860: mov    rsi,rbx
-    0x27f3863: add    rsp,0x8
-    0x27f3867: pop    rbx
-    0x27f3868: pop    rbp
-    0x27f3869: jmp    1f6f640 <GameCore::Cache::Unit::Instance::Update(GameCore::Cache::UnitTrade::EventStream::Entry const&, bool)@plt>
-    0x27f386e: add    rsp,0x8
-    0x27f3872: pop    rbx
-    0x27f3873: pop    rbp
-    0x27f3874: ret
-    */
-    xp2::unimplemented(0x27f3840);
+// Linux XP2 RVA 0x27f3840
+void Units::Update(const GameCore::Cache::UnitTrade::EventStream::Entry& kEventEntry, bool bUpdateChildObjects) {
+    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
 }
 
-// XP2 pending 0x27f3880
-void Units::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f3880: push   rbp
-    0x27f3881: push   rbx
-    0x27f3882: push   rax
-    0x27f3883: mov    ebp,edx
-    0x27f3885: mov    rbx,rsi
-    0x27f3888: add    rdi,0x8
-    0x27f388c: mov    esi,DWORD PTR [rbx+0x4]
-    0x27f388f: call   1e9b310 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    0x27f3894: test   rax,rax
-    0x27f3897: je     27f38ae
-    0x27f3899: movzx  edx,bpl
-    0x27f389d: mov    rdi,rax
-    0x27f38a0: mov    rsi,rbx
-    0x27f38a3: add    rsp,0x8
-    0x27f38a7: pop    rbx
-    0x27f38a8: pop    rbp
-    0x27f38a9: jmp    1e09900 <GameCore::Cache::Unit::Instance::Update(GameCore::Cache::UnitAbility::EventStream::Entry const&, bool)@plt>
-    0x27f38ae: add    rsp,0x8
-    0x27f38b2: pop    rbx
-    0x27f38b3: pop    rbp
-    0x27f38b4: ret
-    */
-    xp2::unimplemented(0x27f3880);
+// Linux XP2 RVA 0x27f3880
+void Units::Update(const GameCore::Cache::UnitAbility::EventStream::Entry& kEventEntry, bool bUpdateChildObjects) {
+    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
 }
 
 // XP2 pending 0x27f38c0
@@ -652,116 +520,21 @@ GameCore::Cache::Unit::Instance* Units::Find(unsigned int id) const {
     return m_kUnits.Find(id);
 }
 
-// XP2 pending 0x27f3970
-unsigned int Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
-    /* XP2 assembly
-    0x27f3970: push   r15
-    0x27f3972: push   r14
-    0x27f3974: push   r12
-    0x27f3976: push   rbx
-    0x27f3977: sub    rsp,0x18
-    0x27f397b: mov    r14,rsi
-    0x27f397e: mov    r15,rdi
-    0x27f3981: mov    rdi,r14
-    0x27f3984: call   1f19490 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27f3989: add    r15,0x8
-    0x27f398d: mov    rdi,r15
-    0x27f3990: call   1ed8f90 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Size() const@plt>
-    0x27f3995: test   eax,eax
-    0x27f3997: je     27f3a13
-    0x27f3999: mov    rdi,r15
-    0x27f399c: call   1f4d130 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Begin() const@plt>
-    0x27f39a1: mov    QWORD PTR [rsp+0x10],rax
-    0x27f39a6: mov    rdi,r15
-    0x27f39a9: call   1ef07e0 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::End() const@plt>
-    0x27f39ae: mov    QWORD PTR [rsp+0x8],rax
-    0x27f39b3: lea    rdi,[rsp+0x10]
-    0x27f39b8: lea    rsi,[rsp+0x8]
-    0x27f39bd: call   1e65140 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator::operator!=(ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x27f39c2: test   al,al
-    0x27f39c4: je     27f3a13
-    0x27f39c6: lea    rbx,[rsp+0x10]
-    0x27f39cb: lea    r12,[rsp+0x8]
-    0x27f39d0: mov    rdi,rbx
-    0x27f39d3: call   1ed6ef0 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator::operator*()@plt>
-    0x27f39d8: mov    rdi,rax
-    0x27f39db: call   1fb8e58 <GameCore::Cache::Unit::Instance::GetID() const@plt>
-    0x27f39e0: mov    DWORD PTR [rsp+0x8],eax
-    0x27f39e4: mov    rdi,r14
-    0x27f39e7: mov    rsi,r12
-    0x27f39ea: call   1e3cad0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::push_back(unsigned int&&)@plt>
-    0x27f39ef: mov    rdi,rbx
-    0x27f39f2: call   1f77590 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x27f39f7: mov    rdi,r15
-    0x27f39fa: call   1ef07e0 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::End() const@plt>
-    0x27f39ff: mov    QWORD PTR [rsp+0x8],rax
-    0x27f3a04: mov    rdi,rbx
-    0x27f3a07: mov    rsi,r12
-    0x27f3a0a: call   1e65140 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator::operator!=(ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x27f3a0f: test   al,al
-    0x27f3a11: jne    27f39d0
-    0x27f3a13: mov    rdi,r14
-    0x27f3a16: call   1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27f3a1b: add    rsp,0x18
-    0x27f3a1f: pop    rbx
-    0x27f3a20: pop    r12
-    0x27f3a22: pop    r14
-    0x27f3a24: pop    r15
-    0x27f3a26: ret
-    */
-    xp2::unimplemented(0x27f3970);
+// Linux XP2 RVA 0x27f3970
+unsigned int Units::GetUnitIDs(Units::UnitIDArray& kIDs) const {
+    kIDs.clear();
+    if (m_kUnits.Size()) {
+        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
+            kIDs.push_back((*it)->GetID());
+    }
+    return kIDs.size();
 }
 
-// XP2 pending 0x27f3a30
+// Linux XP2 RVA 0x27f3a30
 GameCore::Cache::Unit::Instance * Units::GetFirstReadyUnit() const {
-    /* XP2 assembly
-    0x27f3a30: push   r15
-    0x27f3a32: push   r14
-    0x27f3a34: push   rbx
-    0x27f3a35: sub    rsp,0x10
-    0x27f3a39: mov    r14,rdi
-    0x27f3a3c: add    r14,0x8
-    0x27f3a40: mov    rdi,r14
-    0x27f3a43: call   1f4d130 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Begin() const@plt>
-    0x27f3a48: mov    QWORD PTR [rsp+0x8],rax
-    0x27f3a4d: mov    rdi,r14
-    0x27f3a50: call   1ef07e0 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::End() const@plt>
-    0x27f3a55: mov    QWORD PTR [rsp],rax
-    0x27f3a59: lea    rdi,[rsp+0x8]
-    0x27f3a5e: mov    rsi,rsp
-    0x27f3a61: call   1e65140 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator::operator!=(ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x27f3a66: test   al,al
-    0x27f3a68: je     27f3ab7
-    0x27f3a6a: lea    rbx,[rsp+0x8]
-    0x27f3a6f: mov    r15,rsp
-    0x27f3a72: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x27f3a80: mov    rdi,rbx
-    0x27f3a83: call   1ed6ef0 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator::operator*()@plt>
-    0x27f3a88: mov    rdi,rax
-    0x27f3a8b: call   1fb92e8 <GameCore::Cache::Unit::Instance::IsReadyToSelect() const@plt>
-    0x27f3a90: test   al,al
-    0x27f3a92: jne    27f3abb
-    0x27f3a94: mov    rdi,rbx
-    0x27f3a97: call   1f77590 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x27f3a9c: mov    rdi,r14
-    0x27f3a9f: call   1ef07e0 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::End() const@plt>
-    0x27f3aa4: mov    QWORD PTR [rsp],rax
-    0x27f3aa8: mov    rdi,rbx
-    0x27f3aab: mov    rsi,r15
-    0x27f3aae: call   1e65140 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator::operator!=(ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x27f3ab3: test   al,al
-    0x27f3ab5: jne    27f3a80
-    0x27f3ab7: xor    eax,eax
-    0x27f3ab9: jmp    27f3ac5
-    0x27f3abb: lea    rdi,[rsp+0x8]
-    0x27f3ac0: call   1ed6ef0 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::const_iterator::operator*()@plt>
-    0x27f3ac5: add    rsp,0x10
-    0x27f3ac9: pop    rbx
-    0x27f3aca: pop    r14
-    0x27f3acc: pop    r15
-    0x27f3ace: ret
-    */
-    xp2::unimplemented(0x27f3a30);
+    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
+        if ((*it)->IsReadyToSelect()) return const_cast<GameCore::Cache::Unit::Instance*>(*it);
+    return nullptr;
 }
 
 // XP2 pending 0x27f3ad0
@@ -785,13 +558,9 @@ GameCore::Cache::Unit::Instance * Units::GetNextExtractingArchaeologist() const 
     xp2::unimplemented(0x27f3ad0);
 }
 
-// XP2 pending 0x27f3b00
+// Linux XP2 RVA 0x27f3b00
 void Units::Remove(unsigned int uiID) {
-    /* XP2 assembly
-    0x27f3b00: add    rdi,0x8
-    0x27f3b04: jmp    1ef4b30 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Remove(unsigned int)@plt>
-    */
-    xp2::unimplemented(0x27f3b00);
+    m_kUnits.Remove(uiID);
 }
 
 } // namespace GameCore::Cache::Player

@@ -5,13 +5,10 @@
 
 namespace GameCore::Cache::UnitExperience::EventStream {
 
+// Linux XP2 RVA 0x2802050 (implicit default constructor)
+// Linux XP2 RVA 0x2802a10 (implicit destructor)
 class Entry {
 public:
-    // XP2 declaration 0x2802050
-    Entry();
-    // XP2 declaration 0x2802a10
-    ~Entry();
-private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
     unsigned int m_id;  // 0x4
     GameCore::Cache::Unit::Experience::Values m_kValues;  // 0x8

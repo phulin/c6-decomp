@@ -136,7 +136,7 @@ private:
     unsigned int m_uiGridHeight;  // 0xc
     Layer * m_pkPlotVisibilityLayer;  // 0x10
     bool * m_pbRevealed;  // 0x18
-    using LayerArray = Types::Vector<Layer, Types::LinearAlloc::DefaultInline<Layer, 8, 51, 0>>;
+    using LayerArray = ::Types::Vector<Layer, ::Types::LinearAlloc::DefaultInline<Layer, 8, 51, 0>>;
     LayerArray m_aLayers;  // 0x20
 };
 

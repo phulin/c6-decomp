@@ -1,25 +1,11 @@
 #include "GameCore/Cache/Unit/GreatPerson.hpp"
+#include "GameCore/Cache/UnitGreatPerson/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Unit {
 
-// XP2 pending 0x27f4610
-GreatPerson::~GreatPerson() {
-    /* XP2 assembly
-    0x27f4610: add    rdi,0x8
-    0x27f4614: jmp    1f51fb0 <GameCore::UnitGreatPerson::Reflection::Variants1::~Variants1()@plt>
-    */
-    xp2::unimplemented(0x27f4610);
-}
-
-// XP2 pending 0x2803100
-GreatPerson::GreatPerson(GameCore::Cache::Unit::Instance * pkParent) {
-    /* XP2 assembly
-    0x2803100: mov    QWORD PTR [rdi],rsi
-    0x2803103: add    rdi,0x8
-    0x2803107: jmp    1edd150 <GameCore::UnitGreatPerson::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x2803100);
-}
+// Linux XP2 RVA 0x2803100
+GreatPerson::GreatPerson(GameCore::Cache::Unit::Instance* pkParent)
+    : m_pkParent(pkParent) {}
 
 // XP2 pending 0x2803110
 void GreatPerson::Initialize(const GameCore::Unit::GreatPerson * pkUnitGreatPerson, bool bInitailizeChildObjects) {
@@ -101,14 +87,9 @@ void GreatPerson::Fill(const GameCore::Unit::GreatPerson * pkUnitGreatPerson, Ga
     xp2::unimplemented(0x2803180);
 }
 
-// XP2 pending 0x28031e0
-void GreatPerson::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & kEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x28031e0: add    rsi,0x8
-    0x28031e4: add    rdi,0x8
-    0x28031e8: jmp    1f5a110 <GameCore::UnitGreatPerson::Reflection::Variants1::operator=(GameCore::UnitGreatPerson::Reflection::Variants1 const&)@plt>
-    */
-    xp2::unimplemented(0x28031e0);
+// Linux XP2 RVA 0x28031e0
+void GreatPerson::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry& kEntry, bool) {
+    m_Variants = kEntry.m_kVariants;
 }
 
 // Linux XP2 RVA 0x28031f0
@@ -131,32 +112,14 @@ bool GreatPerson::HasPassiveEffect() const {
     return m_Variants.m_bHasPassiveEffect;
 }
 
-// XP2 pending 0x2803230
-String::Basic GreatPerson::GetPassiveNameText() const {
-    /* XP2 assembly
-    0x2803230: push   rbx
-    0x2803231: mov    rbx,rdi
-    0x2803234: add    rsi,0x18
-    0x2803238: call   1f8f2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x280323d: mov    rax,rbx
-    0x2803240: pop    rbx
-    0x2803241: ret
-    */
-    xp2::unimplemented(0x2803230);
+// Linux XP2 RVA 0x2803230
+std::string GreatPerson::GetPassiveNameText() const {
+    return m_Variants.m_sPassiveNameText;
 }
 
-// XP2 pending 0x2803250
-String::Basic GreatPerson::GetPassiveEffectText() const {
-    /* XP2 assembly
-    0x2803250: push   rbx
-    0x2803251: mov    rbx,rdi
-    0x2803254: add    rsi,0x20
-    0x2803258: call   1f8f2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x280325d: mov    rax,rbx
-    0x2803260: pop    rbx
-    0x2803261: ret
-    */
-    xp2::unimplemented(0x2803250);
+// Linux XP2 RVA 0x2803250
+std::string GreatPerson::GetPassiveEffectText() const {
+    return m_Variants.m_sPassiveEffectText;
 }
 
 // XP2 pending 0x2803270
@@ -300,18 +263,9 @@ void GreatPerson::GetAreaHighlightPlots(GameCore::Cache::Unit::PlotList & kPlots
     xp2::unimplemented(0x28032d0);
 }
 
-// XP2 pending 0x2803430
+// Linux XP2 RVA 0x2803430
 bool GreatPerson::IsGreatPerson() const {
-    /* XP2 assembly
-    0x2803430: cmp    DWORD PTR [rdi+0x8],0xffffffff
-    0x2803434: je     280343e
-    0x2803436: cmp    DWORD PTR [rdi+0xc],0xffffffff
-    0x280343a: setne  al
-    0x280343d: ret
-    0x280343e: xor    eax,eax
-    0x2803440: ret
-    */
-    xp2::unimplemented(0x2803430);
+    return static_cast<int>(m_Variants.m_eIndividual) != -1 && static_cast<int>(m_Variants.m_eClass) != -1;
 }
 
 // XP2 pending 0x2803450

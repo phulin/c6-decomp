@@ -3587,11 +3587,7 @@ enum class Type : int;
 namespace GameCore::Cache::UnitArchaeology::EventStream {
 class Manager;
 enum class Type : int;
-struct Entry {
-    PlayerTypes m_ePlayer;
-    unsigned m_id;
-    std::byte m_kVariants[20];  // GameCore::Cache::Unit::Archaeology::Variants
-};
+struct Entry;
 }
 
 namespace GameCore::Cache::UnitExperience::EventStream {

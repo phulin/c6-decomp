@@ -1,30 +1,9 @@
 #include "GameCore/Cache/Unit/Instance.hpp"
 
-// XP2 test 0x2728800 Instance::GetComponentID
-// XP2 test 0x278a480 Instance::GetLocation
-// XP2 test 0x27aef90 Instance::GetX
-// XP2 test 0x27aefa0 Instance::GetY
-// XP2 test 0x27af120 Instance::IsAutomated
-// XP2 test 0x27af130 Instance::IsDead
-// XP2 test 0x27af2d0 Instance::GetMovesRemaining
-// XP2 test 0x27af2f0 Instance::GetMovementMovesRemaining
-// XP2 test 0x27af310 Instance::GetFormationMovesRemaining
-// XP2 test 0x27af4d0 Instance::GetName
-// XP2 test 0x27af5e0 Instance::GetArchaeologyHomeCity
-// XP2 test 0x27b3a60 Instance::GetActivityType
-// XP2 test 0x27f45b0 Instance::~Instance
-// XP2 test 0x2804f10 Instance::Instance
 // XP2 test 0x2804fe0 Instance::Initialize
 // XP2 test 0x28050e0 Instance::Fill
 // XP2 test 0x2805100 Instance::Fill
 // XP2 test 0x2805530 Instance::Update
-// XP2 test 0x28056c0 Instance::Update
-// XP2 test 0x2805720 Instance::Update
-// XP2 test 0x2805730 Instance::Update
-// XP2 test 0x2805740 Instance::Update
-// XP2 test 0x2805750 Instance::Update
-// XP2 test 0x2805760 Instance::Update
-// XP2 test 0x2805780 Instance::Update
 // XP2 test 0x28057a0 Instance::Update
 // XP2 test 0x2805820 Instance::IsHuman
 // XP2 test 0x2805850 Instance::GetFormationUnitCount
@@ -34,4 +13,3 @@
 // XP2 test 0x2805980 Instance::GetBarbarianTribeIndex
 // XP2 test 0x28059d0 Instance::GetAirUnits
 // XP2 test 0x2805ab0 Instance::GetDefinition
-// XP2 test 0x2c93d80 Instance::IsCombat

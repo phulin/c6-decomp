@@ -13,9 +13,9 @@ namespace GameCore::Cache::Player {
 
 class Techs {
 public:
-    using BoolArray = Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>;
-    using FixedPointArray = Types::Vector<c6::FixedPointT<8>, Types::LinearAlloc::Default<1, 0>>;
-    using ResearchQueue = Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1, 0>>;
+    using BoolArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
+    using FixedPointArray = ::Types::Vector<c6::FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
+    using ResearchQueue = ::Types::Vector<GameCore::TechTypes, ::Types::LinearAlloc::Default<1, 0>>;
 
     class Values {
     public:

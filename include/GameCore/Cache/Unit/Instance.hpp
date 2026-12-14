@@ -17,14 +17,13 @@
 
 namespace GameCore::Cache::Unit {
 
+// Linux XP2 RVA 0x27f45b0 (implicit destructor)
 class Instance {
 public:
     bool IsDelayedDeath() const;
     GameCore::DomainTypes GetDomain() const;
-    // XP2 declaration 0x2728800
     GameCore::Player::UnitID GetComponentID() const;
-    // XP2 declaration 0x278a480
-    GameCore::PlotCoord GetLocation() const;
+    c6::PlotCoord GetLocation() const;
     unsigned int GetID() const;
     GameCore::PlayerTypes GetOwner() const;
     const GameCore::Cache::Unit::Archaeology & GetArchaeology() const;
@@ -34,15 +33,11 @@ public:
     const GameCore::Cache::Unit::Trade & GetTrade() const;
     // DWARF: const Data::TypedVariantMap & GetProperties() const;
     const ::Data::TypedVariantMap & GetProperties() const;
-    // XP2 declaration 0x27aef90
     int GetX() const;
-    // XP2 declaration 0x27aefa0
     int GetY() const;
     GameCore::UnitTypes GetUnitType() const;
     GameCore::PlayerTypes GetOriginalOwner() const;
-    // XP2 declaration 0x27af120
     bool IsAutomated() const;
-    // XP2 declaration 0x27af130
     bool IsDead() const;
     int GetDamage() const;
     int GetMaxDamage() const;
@@ -61,12 +56,9 @@ public:
     int GetAntiAirCombat() const;
     int GetRange() const;
     int GetMaxMoves() const;
-    // XP2 declaration 0x27af2d0
-    GameCore::FixedPoint GetMovesRemaining() const;
-    // XP2 declaration 0x27af2f0
-    GameCore::FixedPoint GetMovementMovesRemaining() const;
-    // XP2 declaration 0x27af310
-    GameCore::FixedPoint GetFormationMovesRemaining() const;
+    c6::FixedPointT<8> GetMovesRemaining() const;
+    c6::FixedPointT<8> GetMovementMovesRemaining() const;
+    c6::FixedPointT<8> GetFormationMovesRemaining() const;
     int GetAttacksRemaining() const;
     int GetFormationMaxMoves() const;
     int GetBuildCharges() const;
@@ -78,24 +70,18 @@ public:
     int GetReligiousStrength() const;
     GameCore::ReligionTypes GetReligionType() const;
     int GetFortifyTurns() const;
-    // XP2 declaration 0x27af4d0
     const char * GetName() const;
     GameCore::MilitaryFormationTypes GetMilitaryFormation() const;
     GameCore::FormationClassTypes GetFormationClass() const;
     int GetUpgradeCost() const;
     int GetGreatWorkIndex() const;
-    // XP2 declaration 0x27af5e0
     // DWARF: GameCore::Player::ComponentID::IDType GetArchaeologyHomeCity() const;
     unsigned int GetArchaeologyHomeCity() const;
     GameCore::UnitOperationTypes GetSpyOperation() const;
     int GetSpyOperationEndTurn() const;
     int GetAirSlots() const;
     GameCore::PlayerTypes GetBarbarianTargetPlayer() const;
-    // XP2 declaration 0x27b3a60
     int GetActivityType() const;
-    // XP2 declaration 0x27f45b0
-    ~Instance();
-    // XP2 declaration 0x2804f10
     Instance();
     // XP2 declaration 0x2804fe0
     void Initialize(const GameCore::Unit::Instance * pkUnit, bool bInitailizeChildObjects);
@@ -105,19 +91,12 @@ public:
     static void Fill(const GameCore::Unit::Instance * pkUnit, GameCore::Unit::Reflection::Variants1 * pkData, bool bOnlyChanged);
     // XP2 declaration 0x2805530
     void Update(const GameCore::Unit::Instance * pkUnit, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x28056c0
     void Update(const GameCore::Cache::Unit::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x2805720
     void Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x2805730
     void Update(const GameCore::Cache::UnitExperience::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x2805740
     void Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x2805750
     void Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x2805760
     void Update(const GameCore::Cache::UnitTrade::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x2805780
     void Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x28057a0
     void Update(const GameCore::Cache::Game::EventStream::GamePauseEntry & kEventEntry, bool bUpdateChildObjects);
@@ -145,9 +124,8 @@ public:
     GameCore::ResourceTypes GetUpgradeResource() const;
     int GetUpgradeResourceCost() const;
     GameCore::UnitTypes GetType() const;
-    // XP2 declaration 0x2c93d80
     bool IsCombat() const;
-private:
+protected:
     GameCore::Cache::Unit::Archaeology m_kArchaeology{this};  // 0x0
     GameCore::Cache::Unit::Experience m_kExperience{this};  // 0x20
     GameCore::Cache::Unit::GreatPerson m_kGreatPerson{this};  // 0x58

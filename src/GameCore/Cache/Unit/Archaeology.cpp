@@ -1,111 +1,58 @@
 #include "GameCore/Cache/Unit/Archaeology.hpp"
+#include "GameCore/Cache/UnitArchaeology/EventStream/Entry.hpp"
+#include "c6/player_operations/player_operations.hpp"
 
 namespace GameCore::Cache::Unit {
 
-// XP2 pending 0x27b03a0
+// Linux XP2 RVA 0x27b03a0
 int Archaeology::GetArtifactIndex() const {
-    /* XP2 assembly
-    0x27b03a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x27b03a3: ret
-    */
-    xp2::unimplemented(0x27b03a0);
+    return m_Variants.m_iArtifactIndex;
 }
 
-// XP2 pending 0x27b0400
+// Linux XP2 RVA 0x27b0400
 GameCore::GreatWorkListIndex Archaeology::GetGreatWorkIndex() const {
-    /* XP2 assembly
-    0x27b0400: mov    eax,DWORD PTR [rdi+0x14]
-    0x27b0403: ret
-    */
-    xp2::unimplemented(0x27b0400);
+    return m_Variants.m_iGreatWorkIndex;
 }
 
-// XP2 pending 0x27b0460
-GameCore::IDType Archaeology::GetHomeCityID() const {
-    /* XP2 assembly
-    0x27b0460: mov    eax,DWORD PTR [rdi+0x8]
-    0x27b0463: ret
-    */
-    xp2::unimplemented(0x27b0460);
+// Linux XP2 RVA 0x27b0460
+unsigned int Archaeology::GetHomeCityID() const {
+    return m_Variants.m_kHomeCityID;
 }
 
-// XP2 pending 0x27b04c0
+// Linux XP2 RVA 0x27b04c0
 GameCore::BuildingTypes Archaeology::GetHomeBuilding() const {
-    /* XP2 assembly
-    0x27b04c0: mov    eax,DWORD PTR [rdi+0xc]
-    0x27b04c3: ret
-    */
-    xp2::unimplemented(0x27b04c0);
+    return m_Variants.m_eHomeBuilding;
 }
 
-// XP2 pending 0x27fcc60
-Archaeology::Archaeology(GameCore::Cache::Unit::Instance * pkParent) {
-    /* XP2 assembly
-    0x27fcc60: mov    QWORD PTR [rdi],rsi
-    0x27fcc63: ret
-    */
-    xp2::unimplemented(0x27fcc60);
+// Linux XP2 RVA 0x27fcc60
+Archaeology::Archaeology(GameCore::Cache::Unit::Instance* pkParent)
+    : m_pkParent(pkParent) {}
+
+// Linux XP2 RVA 0x27fcc70
+void Archaeology::Initialize(const GameCore::Unit::Archaeology* pkUnitArchaeology, bool) {
+    Update(pkUnitArchaeology, false, false);
 }
 
-// XP2 pending 0x27fcc70
-void Archaeology::Initialize(const GameCore::Unit::Archaeology * pkUnitArchaeology, bool bInitailizeChildObjects) {
-    /* XP2 assembly
-    0x27fcc70: xor    edx,edx
-    0x27fcc72: xor    ecx,ecx
-    0x27fcc74: jmp    1ebc0b0 <GameCore::Cache::Unit::Archaeology::Update(GameCore::Unit::Archaeology const*, bool, bool)@plt>
-    */
-    xp2::unimplemented(0x27fcc70);
+// Linux XP2 RVA 0x27fcc80
+void Archaeology::Update(const GameCore::Unit::Archaeology* pkUnitArchaeology, bool, bool bSyncCheck) {
+    if (bSyncCheck) {
+        decltype(m_Variants) check;
+        Fill(pkUnitArchaeology, &check);
+    }
+    Fill(pkUnitArchaeology, &m_Variants);
 }
 
-// XP2 pending 0x27fcc80
-void Archaeology::Update(const GameCore::Unit::Archaeology * pkUnitArchaeology, bool bUpdateChildObjects, bool bSyncCheck) {
-    /* XP2 assembly
-    0x27fcc80: push   r14
-    0x27fcc82: push   rbx
-    0x27fcc83: sub    rsp,0x18
-    0x27fcc87: mov    r14,rsi
-    0x27fcc8a: mov    rbx,rdi
-    0x27fcc8d: test   ecx,ecx
-    0x27fcc8f: je     27fcc9c
-    0x27fcc91: mov    rsi,rsp
-    0x27fcc94: mov    rdi,r14
-    0x27fcc97: call   1f23a80 <GameCore::Cache::Unit::Archaeology::Fill(GameCore::Unit::Archaeology const*, GameCore::UnitArchaeology::Reflection::Variants1*)@plt>
-    0x27fcc9c: add    rbx,0x8
-    0x27fcca0: mov    rdi,r14
-    0x27fcca3: mov    rsi,rbx
-    0x27fcca6: call   1f23a80 <GameCore::Cache::Unit::Archaeology::Fill(GameCore::Unit::Archaeology const*, GameCore::UnitArchaeology::Reflection::Variants1*)@plt>
-    0x27fccab: add    rsp,0x18
-    0x27fccaf: pop    rbx
-    0x27fccb0: pop    r14
-    0x27fccb2: ret
-    */
-    xp2::unimplemented(0x27fcc80);
+// Linux XP2 RVA 0x27fccc0
+void Archaeology::Fill(const GameCore::Unit::Archaeology* pkUnitArchaeology, Archaeology::Variants* pkBuffer) {
+    if (!pkBuffer) return;
+    *pkBuffer = {pkUnitArchaeology->home_city, static_cast<GameCore::BuildingTypes>(pkUnitArchaeology->home_building),
+                 pkUnitArchaeology->artifact, static_cast<GameCore::GreatWorkListIndex>(pkUnitArchaeology->work),
+                 pkUnitArchaeology->can_extract_sea, pkUnitArchaeology->choosing};
 }
 
-// XP2 pending 0x27fccc0
-void Archaeology::Fill(const GameCore::Unit::Archaeology * pkUnitArchaeology, Archaeology::Variants * pkBuffer) {
-    /* XP2 assembly
-    0x27fccc0: test   rsi,rsi
-    0x27fccc3: je     27fccd2
-    0x27fccc5: mov    eax,DWORD PTR [rdi+0x18]
-    0x27fccc8: mov    DWORD PTR [rsi+0x10],eax
-    0x27fcccb: movups xmm0,XMMWORD PTR [rdi+0x8]
-    0x27fcccf: movups XMMWORD PTR [rsi],xmm0
-    0x27fccd2: ret
-    */
-    xp2::unimplemented(0x27fccc0);
-}
-
-// XP2 pending 0x27fcce0
-void Archaeology::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27fcce0: mov    eax,DWORD PTR [rsi+0x18]
-    0x27fcce3: mov    DWORD PTR [rdi+0x18],eax
-    0x27fcce6: movups xmm0,XMMWORD PTR [rsi+0x8]
-    0x27fccea: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x27fccee: ret
-    */
-    xp2::unimplemented(0x27fcce0);
+// Linux XP2 RVA 0x27fcce0
+void Archaeology::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry& kEntry, bool) {
+    m_Variants = kEntry.m_kVariants;
 }
 
 // XP2 pending 0x27fccf0

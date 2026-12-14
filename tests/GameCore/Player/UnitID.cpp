@@ -1,6 +1,5 @@
 #include "GameCore/Player/UnitID.hpp"
 
-// XP2 test 0x20bcfc0 UnitID::UnitID
 // XP2 test 0x21a3ba0 UnitID::operator=
 // XP2 test 0x21a7440 UnitID::UnitID
 // XP2 test 0x21a7630 UnitID::UnitID
