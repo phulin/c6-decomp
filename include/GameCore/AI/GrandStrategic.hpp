@@ -70,6 +70,7 @@ private:
 public:
     GrandStrategic();
     void bind(Player::Instance& owner);
+    bool boundTo(const Player::Instance& player) const { return m_pPlayer == &player; }
     VictoryStrategy& victoryStrategy() { return m_victoryManager.m_value; }
     auto& yieldSensitivityBoosts() { return m_yieldSensitivityBoost.m_value.edit(); }
     std::vector<FixedPointT<8>>& pseudoYieldAdjustments() { return m_pseudoYieldAdjustments.edit(); }
@@ -83,7 +84,6 @@ private:
     // XP2 declaration 0x2120ea0
     void InitializeSignals();
 public:
-    // XP2 declaration 0x2121260
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x21214c0
     void InitializePostLoad();

@@ -207,7 +207,6 @@ public:
     std::map<std::uint32_t, Simulation::NpcUnit> upgradeViews{};
     void trackUpgrade(GameCore::Unit::Instance& unit);
     void retireUnit(GameCore::Unit::Instance& unit);
-    // XP2 declaration 0x201f930
     void AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const;
 };
 

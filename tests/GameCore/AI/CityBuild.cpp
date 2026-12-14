@@ -1,4 +1,11 @@
 #include "BehaviorTreeGame.hpp"
+#include "Database/Sqlite.hpp"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/AiBuildSpecialization.hpp"
+#include "GameCore/Definition/CityEvent.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/PlotEvalCondition.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
@@ -131,6 +138,12 @@ constexpr ProductionItem unit{Kind::unit, 0}, building{Kind::building, 0}, proje
 
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
+}
+
+void setCityEvent(GameCore::AI::CityBuild& build, unsigned index, const char* name) {
+    auto& events = build.eventHandles();
+    while (events.size() < 6) events.emplace_back();
+    events[index] = name;
 }
 
 struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter {
@@ -318,7 +331,7 @@ void jobs() {
     check(a.GetCity() == &f.record && readOnly.GetCity() == &f.record &&
           a.GetCityYield(GameCore::YieldTypes{1}).raw == 1280 && a.GetCityBaseYield(GameCore::YieldTypes{1}).raw == 1024 &&
           !a.GetCityBaseYield(GameCore::YieldTypes{-1}).raw && !a.GetCityYield(GameCore::YieldTypes{6}).raw &&
-          a.working_yields.at(1) == 2 && a.all_yields.at(1) == 74 && a.cached_units_q8.at(0) == 777,
+          a.m_yields[0][1] == 2 && a.m_yields[1][1] == 74 && a.cached_units_q8.at(0) == 777,
           "live city rate, zero modifier, radius three, owner plus ID and unit snapshot");
     f.rates.effects[1].extra_per_population_q8 = 1;
     a.CalculateYields();
@@ -1659,7 +1672,7 @@ void buildingValues() {
     evaluator.Execute(0);
     ai.plots.front().buildings_q8[0] = score;
     ai.plots.front().owned = ai.plots.front().can_place_building = true;
-    ai.wonder_event = "wonder";
+    setCityEvent(ai, 4, "wonder");
     preferences[0] = 1;
     ai.CheckForWonder();
     check(evaluator.GetEvaluation().BuildingAdjacencyBonuses[0].GetRaw() == invalid_value &&
@@ -3683,7 +3696,7 @@ void requestPrototype() {
     manager.Initialize(&player);
     bt::BehaviorTree::InitializeUpdateFunctions();
     auto& city = f.ai();
-    city.production_event = "build";
+    setCityEvent(city, 1, "build");
     city.units_q8 = {100, 90, 0, 0, 0};
     city.CheckForUnitOrBuilding();
     auto* tree = manager.FindById(city.trees[1]);
@@ -3778,7 +3791,7 @@ void trees() {
     player.behavior_trees = &manager;
     manager.Initialize(&player);
     f.record.name = "Geneva";
-    a.production_event = "build";
+    setCityEvent(a, 1, "build");
     a.units_q8 = {7, 0, 0, 0, 0};
     a.buildings_q8 = {7, 0, 0};
     f.building_defs[0].technology = 3;
@@ -3827,7 +3840,7 @@ void trees() {
     check(a.GetBestDistrict(where, f.gameplay) == 1 && where == PlotCoord{14, 8} &&
           f.gameplay.calls == 2 && f.gameplay.seed == 3554416254u, "draw 0 retains then draw 1 replaces");
     f.zones[1].technology = 12;
-    a.district_event = "zone";
+    setCityEvent(a, 2, "zone");
     a.CheckForDistrict(f.gameplay);
     a.CheckForDistrict(f.gameplay);
     check(triggers.size() == 1 && triggers.back().item == ProductionItem{Kind::district, 1} &&
@@ -4110,7 +4123,7 @@ void threats() {
     a.UpdateBuildQueueForThreat();
     check(a.working->progress == Progress::cancelled && q.Front(), "war footing cancels but retains queue");
     a.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
-    a.threat_event = "defend";
+    setCityEvent(a, 5, "defend");
     GameCore::Definition::BehaviorTreeCollection rows;
     auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
     row->SetTreeName("defend city");
@@ -4254,7 +4267,7 @@ void sites() {
     auto* second = f.map.GetPlot(11, 8);
     auto* third = f.map.GetPlot(12, 9);
     a.best_improvement = 0;
-    a.improvement_event = "mine";
+    setCityEvent(a, 3, "mine");
     check(a.GetBestImprovementToMake() == 0 && a.GetBestLocationFor(0, 2, false) == second &&
           a.GetBestLocationFor(0, -1, false) == third, "first legal negative and highest unreserved value");
     GameCore::Map::Improvement::Builder rules{f.cities, f.rules};
@@ -4270,7 +4283,7 @@ void sites() {
     a.CheckForImprovement();
     check(triggers.size() == 1 && triggers.back().plot == third && !triggers.back().item &&
           triggers.back().improvement == 0, "improvement trigger");
-    a.wonder_event = "wonder";
+    setCityEvent(a, 4, "wonder");
     f.building_defs[1].rules.wonder = f.building_defs[2].rules.wonder = true;
     GameCore::AI::CityPlanner planner;
     a.m_cityPlanner = &planner;
@@ -4623,6 +4636,149 @@ struct JobLifetimeTest {
 namespace GameCore::AI {
 
 struct StrategicLifetimeTest {
+    static void cityLists() {
+        using namespace Definitions;
+        sqlite3* raw{};
+        check(!sqlite3_open(":memory:", &raw), "open city list database");
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+        check(!sqlite3_exec(raw, R"(
+            CREATE TABLE Leaders(LeaderType, InheritFrom);
+            CREATE TABLE LeaderTraits(LeaderType, TraitType);
+            CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+            CREATE TABLE AgendaTraits(AgendaType, TraitType);
+            CREATE TABLE Difficulties(DifficultyType);
+            CREATE TABLE AllowedMoves(AllowedMoveType);
+            CREATE TABLE CityEvents(EventType);
+            CREATE TABLE Buildings(BuildingType);
+            CREATE TABLE Districts(DistrictType);
+            CREATE TABLE AiBuildSpecializations(SpecializationType);
+            CREATE TABLE PlotEvalConditions(ConditionType);
+            CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
+            CREATE TABLE AiFavoredItems(ListType, Item, Favored BOOLEAN, Value, StringVal, TooltipString);
+            INSERT INTO Leaders VALUES ('MINOR',NULL);
+            INSERT INTO LeaderTraits VALUES ('MINOR','LEADER_TRAIT');
+            INSERT INTO CivilizationTraits VALUES ('CIV','CIV_TRAIT');
+            INSERT INTO AgendaTraits VALUES ('AGENDA','AGENDA_TRAIT');
+            INSERT INTO Difficulties VALUES ('FIRST'),('SECOND');
+            INSERT INTO CityEvents(rowid,EventType) VALUES (17,'FOUND'),(9,'BUILD'),(3,'ZONE');
+            INSERT INTO Buildings VALUES ('WONDER');
+            INSERT INTO Districts VALUES ('CENTER');
+            INSERT INTO AiBuildSpecializations VALUES ('SPECIAL');
+            INSERT INTO PlotEvalConditions VALUES ('Total Yield');
+            INSERT INTO AiLists VALUES
+                ('L','LEADER_TRAIT','CityEvents',NULL,NULL,NULL),
+                ('C','CIV_TRAIT','CityEvents',NULL,NULL,NULL),
+                ('A',NULL,'CityEvents','SECOND','SECOND','AGENDA_TRAIT'),
+                ('W',NULL,'Buildings',NULL,NULL,'AGENDA_TRAIT'),
+                ('D',NULL,'Districts',NULL,NULL,'AGENDA_TRAIT'),
+                ('S',NULL,'AiBuildSpecializations',NULL,NULL,'AGENDA_TRAIT'),
+                ('PL','LEADER_TRAIT','PlotEvaluations',NULL,NULL,NULL),
+                ('PA',NULL,'PlotEvaluations',NULL,NULL,'AGENDA_TRAIT');
+            INSERT INTO AiFavoredItems VALUES
+                ('L','FOUND',1,1,'base',NULL), ('L','BUILD',1,1,'leader',NULL),
+                ('C','BUILD',1,1,'civilization',NULL), ('A','BUILD',0,99,'agenda',NULL),
+                ('W','WONDER',1,-3,NULL,NULL), ('D','CENTER',0,11,NULL,NULL),
+                ('S','SPECIAL',0,13,NULL,NULL), ('PL','Total Yield',1,7,'YIELD_FOOD','tip'),
+                ('PA','Total Yield',0,-3,'YIELD_FOOD',NULL);
+        )", nullptr, nullptr, nullptr), "seed city lists");
+
+        UnitDefinitions defs;
+        defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+        auto& leader = defs.append(GetLeaderDefinitions());
+        leader.SetLeaderType("MINOR");
+        defs.append(GetCivilizationDefinitions()).SetCivilizationType("CIV");
+        defs.append(GetAgendaDefinitions()).SetAgendaType("AGENDA");
+        defs.append(GetBuildingDefinitions()).SetDatabaseRowId(1);
+        const_cast<Definition::District*>(GetDistrictDefinitions().At(0))->SetDatabaseRowId(1);
+        auto special = std::make_unique<Definition::AiBuildSpecialization>();
+        special->SetCollectionIndex(0);
+        special->SetDatabaseRowId(1);
+        const_cast<Definition::AiBuildSpecializationCollection&>(GetAiBuildSpecializationDefinitions()).push_back(
+            std::move(special));
+        auto& condition = defs.append(GetPlotEvalConditionDefinitions());
+        condition.SetDatabaseRowId(1);
+        condition.SetConditionType("Total Yield");
+        for (int id : {17, 9, 3}) {
+            auto event = std::make_unique<Definition::CityEvent>();
+            event->SetDatabaseRowId(id);
+            event->SetCollectionIndex(GetCityEventDefinitions().GetCount());
+            event->SetEventType(id == 17 ? "FOUND" : id == 9 ? "BUILD" : "ZONE");
+            const_cast<Definition::CityEventCollection&>(GetCityEventDefinitions()).push_back(std::move(event));
+        }
+        defs.catalog.global_ai.Initialize();
+        Lists::Handler<FixedPointT<8>> offsets;
+        offsets.Initialize("AiBuildSpecializations", "SpecializationType", "AiBuildSpecializations", FixedPointT<8>{},
+            [] { return 1; }, [](int row) { return row - 1; }, [](auto&) {},
+            [](Database::IDatabaseQuery1* query, FixedPointT<8>& value, bool remove) {
+                check(!remove, "agenda addition mode");
+                value = FixedPointT<8>::FromRaw(value.GetRaw() + query->GetInt(3));
+            }, {});
+        Lists::Handler<FixedPointT<8>>::LIST values;
+        values.push_back(FixedPointT<8>::FromRaw(5));
+        offsets.ExecuteAgendaQuery(values, AgendaTypes{0}, HandicapTypes{0});
+        check(values[0].GetRaw() == 18, "fixed point agenda modifies existing storage");
+        Fixture f;
+        MinorCityCenter center(f);
+        f.turns.players[0].valid = true;
+        auto& player = f.game.players[0];
+        player.game = &f.game;
+        player.roster = &f.roster;
+        player.ever_alive = true;
+        player.difficulty = 0;
+        auto& slot = f.config.slots[0];
+        slot.leader = leader.GetTypeHash();
+        slot.civilization = 0;
+        center.strategy.bind(player);
+        auto& planner = center.strategy.GetCityPlanner();
+        auto& build = f.ai();
+        auto& events = build.eventHandles();
+        check(events.size() == 3 && events[0] == "base" && events[1] == "civilization" && events[2].IsEmpty() &&
+              build.m_yields[0].size() == 3 && build.m_yields[1].size() == 3, "city leader, civilization and defaults");
+        build.AddPlayerAgenda(AgendaTypes{0});
+        check(events[1] == "civilization", "agenda below minimum leaves the list intact");
+        player.difficulty = 1;
+        f.manager.AddPlayerAgenda(AgendaTypes{0});
+        build.AddPlayerAgenda(AgendaTypes{-1});
+        check(events[0] == "base" && events[1] == "agenda", "manager updates live builds and ignores invalid agenda");
+        build.m_yields[1][2] = 7;
+        build.trees[0] = 8;
+        build.Initialize(&f.record, true);
+        check(events[1] == "agenda" && build.m_yields[1][2] == 7 && build.trees[0] == UINT32_MAX,
+              "pre-unserialize resets tree IDs and defers list initialization");
+        build.InitializeLists();
+        player.difficulty = 2;
+        build.AddPlayerAgenda(AgendaTypes{0});
+        check(events[1] == "civilization" && !build.m_yields[1][2], "reinitialize and reject above maximum");
+        check(center.strategy.boundTo(player) && planner.m_wonderPreferences.size() == 1 &&
+              !planner.m_wonderPreferences[0] && planner.m_districtPreferences.size() == 1 &&
+              !planner.m_districtPreferences[0] && planner.m_defaultCitySpecializationOffsets.size() == 1 &&
+              !planner.m_defaultCitySpecializationOffsets[0] && planner.GetSettlePreferences().size() == 1,
+              "planner leader pass sizes and zeros integer lists before agenda updates");
+        planner.AddPlayerAgenda(AgendaTypes{0});
+        center.strategy.AddPlayerAgenda(AgendaTypes{0});
+        check(planner.m_wonderPreferences.size() == 1 && planner.m_wonderPreferences[0] == 2 &&
+              planner.m_districtPreferences.size() == 1 && planner.m_districtPreferences[0] == -2 &&
+              planner.m_defaultCitySpecializationOffsets.size() == 1 && planner.m_defaultCitySpecializationOffsets[0] == 26,
+              "accumulate favored signs and specialization values independently");
+        check(planner.GetSettlePreferences().size() == 1, "one settlement condition");
+        const auto& site = planner.GetSettlePreferences()[0];
+        check(site.Condition == CitySiteConditions{0} && site.ThresholdValue == 7 && site.Value == -6 &&
+              site.YieldValues.at(0) == 1 && site.TooltipString == "tip", "condition subtype and retained tooltip");
+        slot.leader = UINT32_MAX;
+        planner.Initialize(&player);
+        check(!planner.GetSettlePreferences().size() && !planner.m_wonderPreferences[0] &&
+              !planner.m_districtPreferences[0] && planner.m_defaultCitySpecializationOffsets[0] == 26 &&
+              !planner.GetExpansionScore() && !planner.GetTurnsSinceLastCityFounding(), "leaderless reinitialization");
+        player.ever_alive = false;
+        events[1] = "keep";
+        build.m_yields[0][0] = 1;
+        build.InitializeLists();
+        check(events[1] == "keep" && !build.m_yields[0][0], "no personality skips only the event query");
+        f.control.AssignCity(f.record.GetID(), 55);
+        f.control.AssignCity(UINT32_MAX, 4);
+        check(f.record.GetAiController() == 55, "assign city by live owner and complete ID");
+    }
+
     static void run() {
         Simulation::Test::DefinitionContext fixture;
         fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
@@ -4692,6 +4848,7 @@ struct StrategicLifetimeTest {
 } // namespace GameCore::AI
 
 int main() {
+    GameCore::AI::StrategicLifetimeTest::cityLists();
     registration();
     jobs();
     plotEvaluations();
@@ -4733,8 +4890,6 @@ int main() {
 // XP2 test 0x1fd7b60 CityBuild::InitializeArchive
 // XP2 test 0x1fd7ec0 CityBuild::ReconsiderDistrictConstruction
 // XP2 test 0x1fd7f60 CityBuild::ReconsiderWonderConstruction
-// XP2 test 0x1fd80b0 CityBuild::InitializeLists
-// XP2 test 0x1fd81c0 CityBuild::AddPlayerAgenda
 // XP2 test 0x1fd8240 CityBuild::InitializePostLoad
 // XP2 test 0x1fd8a70 CityBuild::YieldAdvantage
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
@@ -4762,7 +4917,6 @@ int main() {
 // XP2 test 0x1fcf5a0 CityManager::Read
 // XP2 test 0x1fcf640 CityManager::CityManager
 // XP2 test 0x1fcf700 CityManager::~CityManager
-// XP2 test 0x1fcfe00 CityManager::AddPlayerAgenda
 // XP2 test 0x1fcfe90 CityManager::Uninitialize
 // XP2 test 0x1fd0030 CityManager::CreateCityBuildAi
 // XP2 test 0x1fd00c0 CityManager::DestroyCityBuildAi

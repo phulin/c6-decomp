@@ -3414,37 +3414,12 @@ void Manager::RecruitUnits(const GameCore::Player::Instance& owner, Simulation::
     if (!available.empty() && evaluator->ChooseUnitsFrom(available)) assign(true);
 }
 
-// XP2 pending 0x201f930
+// Linux XP2 RVA 0x201f930
 void Manager::AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const {
-    /* XP2 assembly
-    0x201f930: push   rbp
-    0x201f931: push   r14
-    0x201f933: push   rbx
-    0x201f934: sub    rsp,0x10
-    0x201f938: mov    r14d,edx
-    0x201f93b: mov    ebp,esi
-    0x201f93d: mov    rdi,QWORD PTR [rdi+0x98]
-    0x201f944: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x201f949: lea    rbx,[rsp+0x8]
-    0x201f94e: mov    ecx,0x2
-    0x201f953: mov    rdi,rbx
-    0x201f956: mov    esi,eax
-    0x201f958: mov    edx,ebp
-    0x201f95a: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x201f95f: mov    rdi,rbx
-    0x201f962: call   1f70cd0 <GameCore::City::CManager::EditCity(GameCore::Player::ComponentID const&)@plt>
-    0x201f967: test   rax,rax
-    0x201f96a: je     201f977
-    0x201f96c: mov    rdi,rax
-    0x201f96f: mov    esi,r14d
-    0x201f972: call   1f67800 <GameCore::City::Instance::SetAiController(unsigned int)@plt>
-    0x201f977: add    rsp,0x10
-    0x201f97b: pop    rbx
-    0x201f97c: pop    r14
-    0x201f97e: pop    rbp
-    0x201f97f: ret
-    */
-    ::xp2::unimplemented(0x201f930);
+    if (auto* cities = owner->EditCities()) {
+        const auto it = cities->cities.find(cityId);
+        if (it != cities->cities.end()) it->second.SetAiController(controlId);
+    }
 }
 
 } // namespace GameCore::AI::Control

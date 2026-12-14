@@ -53,12 +53,17 @@ namespace GameCore::AI {
 void GrandStrategic::bind(Player::Instance& owner) {
     m_pPlayer = &owner;
     owner.grand_strategic_ai = this;
-    GetCityPlanner().m_player = &owner;
     // InitArchive 0x2120c67 seeds one zero per settlement preference before leader lists.
     m_settlementValues.clear();
     if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
         m_settlementValues.resize(Definitions::GetSettlementPreferenceDefinitions().GetCount());
     m_unitProduction.Initialize(&owner);
+    auto* game = Context::Globals::GetGame();
+    if (owner.game && (owner.game->IsMinor(owner.GetID()) || owner.game->IsBarbarian(owner.GetID())) &&
+        game && game->HasGlobalAi() && game->GetGlobalAi().IsInitialized())
+        GetCityPlanner().Initialize(&owner);
+    else
+        GetCityPlanner().m_player = &owner;
     m_unitProduction.Reset();
 }
 
@@ -1613,7 +1618,7 @@ void GrandStrategic::InitializeSignals() {
     xp2::unimplemented(0x2120ea0);
 }
 
-// XP2 pending 0x2121260
+// Linux XP2 RVA 0x2121260
 void GrandStrategic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     /* XP2 assembly
     0x2121260: push   rbp
@@ -1760,7 +1765,8 @@ void GrandStrategic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     0x21214ad: pop    rbp
     0x21214ae: jmp    1e62120 <GameCore::AI::CityPlanner::AddPlayerAgenda(GameCore::AgendaTypes)@plt>
     */
-    xp2::unimplemented(0x2121260);
+    // Earlier strategic list updates and VictoryStrategy are still pending.
+    GetCityPlanner().AddPlayerAgenda(agenda);
 }
 
 // XP2 pending 0x21214c0

@@ -29,12 +29,10 @@ public:
     // XP2 declaration 0x2102bf0
     // XP2 declaration 0x2102da0
     // XP2 declaration 0x2102f50
-    // XP2 declaration 0x2102850
     // XP2 declaration 0x2102170
     // XP2 declaration 0x2102340
     // XP2 declaration 0x21024f0
     // XP2 declaration 0x2101c40
-    // XP2 declaration 0x2101e10
     // XP2 declaration 0x2101fc0
     // XP2 declaration 0x21026a0
     // XP2 declaration 0x2103800
@@ -48,7 +46,7 @@ public:
     void Initialize(const char* itemTable, const char* itemColumn, const char* systemName,
                     const T&& defaultVal, const Repository& repository, LISTFUNC&& list);
 
-    // Linux XP2 RVA 0x20f9450 0x20f9620
+    // Linux XP2 RVA 0x20f8790 0x20f8950 0x20f90a0 0x20f9450 0x20f9620
     template<class Count, class Index, class InitializeList, class ModifyValue>
     void Initialize(const char* itemTable, const char* itemColumn, const char* systemName,
                     const T&& defaultVal, Count&& count, Index&& index, InitializeList&& initializeList,
@@ -72,14 +70,10 @@ public:
         m_agendaQuery.reset();
     }
 
-    // XP2 declaration 0x2127350
     // XP2 declaration 0x1fcc660
-    // XP2 declaration 0x2126830
     // XP2 declaration 0x206ee80
     // XP2 declaration 0x26e5fe0
-    // XP2 declaration 0x1fe4530
     // XP2 declaration 0x203b170
-    // XP2 declaration 0x203b2e0
     void ExecuteAgendaQuery(LIST& list, AgendaTypes agenda, HandicapTypes handicap);
     void ExecuteLeaderQuery(LIST& list, const char* leaderName, CivilizationTypes civ, HandicapTypes handicap);
     // XP2 declaration 0x21dd620

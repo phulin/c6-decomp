@@ -8,7 +8,6 @@
 // XP2 test 0x2120740 GrandStrategic::Initialize
 // XP2 test 0x21208b0 GrandStrategic::InitArchive
 // XP2 test 0x2120ea0 GrandStrategic::InitializeSignals
-// XP2 test 0x2121260 GrandStrategic::AddPlayerAgenda
 // XP2 test 0x21214c0 GrandStrategic::InitializePostLoad
 // XP2 test 0x2121570 GrandStrategic::Uninitialize
 // XP2 test 0x2121790 GrandStrategic::IsPursuingStrategy

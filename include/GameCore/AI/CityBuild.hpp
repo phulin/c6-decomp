@@ -4,6 +4,7 @@
 #include "RecycledIDContainer.hpp"
 #include "FAutoVariable.hpp"
 #include "Types/Vector.hpp"
+#include "String/Basic.hpp"
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 #include "GameCore/AI/UnitEfficiencyInfo.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -256,8 +257,9 @@ struct CityBuild {
     Simulation::AICities::Handle working{};
     GameCore::Message::Handle received_contract;
     std::vector<Simulation::AICities::Id> trees = std::vector<Simulation::AICities::Id>(6, Simulation::AICities::none);
-    std::string production_event{}, district_event{}, threat_event{};
-    std::string improvement_event{}, wonder_event{};
+    using EventList = ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoVariable<EventList, CityBuild> m_eventHandles{};  // 0x400
+    EventList& eventHandles() { return m_eventHandles.m_value; }
     PlotCoord m_bestPlotToClear = PlotCoord::Default();
     PlotCoord m_bestPlotToBuy = PlotCoord::Default();
     Simulation::AICities::Int best_improvement = -1;
@@ -276,7 +278,8 @@ struct CityBuild {
     CityEvaluationJob evaluation{};
     using YieldList = IndexList<FixedPoint, Definition::YieldCollection, &Definitions::GetYieldDefinitions>;
     FAutoVariable<YieldList, CityBuild> m_currentYields{}, m_currentBaseYields{};
-    std::vector<Simulation::AICities::Int> working_yields{}, all_yields{}, cached_units_q8{};
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> m_yields[2];  // 0x668
+    std::vector<Simulation::AICities::Int> cached_units_q8{};
     // The first plot evaluation supplies these arrays. Empty means unavailable.
     std::vector<Simulation::AICities::Int> units_q8{}, buildings_q8{}, projects_q8{};
     EfficiencyInfoList m_cityUnitEfficiencies; // 0x260
@@ -344,9 +347,7 @@ public:
     void ReconsiderDistrictConstruction(GameCore::DistrictTypes district);
     // XP2 declaration 0x1fd7f60
     void ReconsiderWonderConstruction(GameCore::City::Instance * city, GameCore::BuildingTypes building);
-    // XP2 declaration 0x1fd80b0
     void InitializeLists();
-    // XP2 declaration 0x1fd81c0
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x1fd8240
     void InitializePostLoad();
@@ -551,7 +552,6 @@ public:
     static void Construct(GameCore::Player::Instance * pkPlayer);
     // XP2 declaration 0x1fcf700
     void Destruct();
-    // XP2 declaration 0x1fcfe00
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x1fcfe90
     void Uninitialize();

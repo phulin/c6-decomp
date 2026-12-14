@@ -1624,7 +1624,6 @@ int main() try {
 // XP2 test 0x201dc60 Manager::OnUnitCreated
 // XP2 test 0x201dd70 Manager::OnPlayerConnectionChange
 // XP2 test 0x201dde0 Manager::InitializePostLoad
-// XP2 test 0x201f930 Manager::AssignCity
 
 // XP2 test 0x2833270 CampLocation::toString
 // XP2 test 0x28337f0 CampLocation::operator=

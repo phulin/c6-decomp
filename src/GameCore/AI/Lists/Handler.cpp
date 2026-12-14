@@ -1,5 +1,9 @@
 #include "GameCore/AI/Lists/Handler.hpp"
 #include "GameCore/AI/BoostSupport.hpp"
+#include "GameCore/AI/Lists/Functions.hpp"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/AiBuildSpecialization.hpp"
+#include "GameCore/Definition/CityEvent.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "GameCore/AI/TriggeredTreeInfo.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -58,6 +62,32 @@ template void Handler<TriggeredTreeInfo>::ExecuteLeaderQuery(LIST&, const char*,
 template void Handler<String::Basic>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
 template void Handler<bool>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
 template void Handler<int>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x2127350 0x2126830 0x1fe4530 0x203b2e0
+template<class T>
+void Handler<T>::ExecuteAgendaQuery(LIST& list, AgendaTypes agenda, HandicapTypes handicap) {
+    if (agenda == AgendaTypes{-1} || !m_agendaQuery) return;
+    const auto* row = Definitions::GetAgendaDefinitions().At(static_cast<unsigned>(agenda));
+    auto& query = *m_agendaQuery;
+    query.Reset();
+    query.Bind(1, row->GetAgendaType(), false);
+    const int level = static_cast<int>(handicap);
+    while (query.Step()) {
+        // Like the civilization pass, either bound terminates the whole query before Reset.
+        if (query.ColumnType(6) != Database::Null && static_cast<int>(query.GetInt(6) - 1u) > level) return;
+        if (query.ColumnType(7) != Database::Null && query.GetInt(7) <= level) return;
+        if (query.GetInt(0) > 0) {
+            const int index = m_indexFcn(query.GetInt(0));
+            m_modValueFcn(&query, list[index], false);
+        }
+    }
+    query.Reset();
+}
+
+template void Handler<FixedPointT<8>>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+template void Handler<CitySiteEvaluation>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+template void Handler<String::Basic>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+template void Handler<int>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
 
 // XP2 pending 0x2102a20
 template<> template<> void Handler<FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::PseudoYield>>(const char* itemTable, const char* itemColumn, const FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::PseudoYield>& repository, LISTFUNC&& list) {
@@ -654,116 +684,6 @@ template<> template<> void Handler<FixedPointT<8>>::Initialize<Definition::Defin
     xp2::unimplemented(0x2103100);
 }
 
-// XP2 pending 0x2127350
-template<> void Handler<FixedPointT<8>>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
-    /* XP2 assembly
-    0x2127350: push   rbp
-    0x2127351: push   r15
-    0x2127353: push   r14
-    0x2127355: push   r13
-    0x2127357: push   r12
-    0x2127359: push   rbx
-    0x212735a: push   rax
-    0x212735b: mov    r13d,ecx
-    0x212735e: mov    ebp,edx
-    0x2127360: mov    r14,rsi
-    0x2127363: mov    rbx,rdi
-    0x2127366: cmp    ebp,0xffffffff
-    0x2127369: je     21274a6
-    0x212736f: mov    rax,QWORD PTR [rbx+0x10]
-    0x2127373: test   rax,rax
-    0x2127376: je     21274a6
-    0x212737c: call   1ef1980 <GameCore::Definitions::GetAgendaDefinitions()@plt>
-    0x2127381: mov    rdi,rax
-    0x2127384: mov    esi,ebp
-    0x2127386: call   1eeb8a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::At(unsigned int) const@plt>
-    0x212738b: mov    rdi,rax
-    0x212738e: call   1f2f490 <GameCore::Definition::Agenda::GetAgendaType() const@plt>
-    0x2127393: mov    rbp,rax
-    0x2127396: mov    rdi,QWORD PTR [rbx+0x10]
-    0x212739a: mov    rax,QWORD PTR [rdi]
-    0x212739d: call   QWORD PTR [rax+0x38]
-    0x21273a0: mov    rdi,QWORD PTR [rbx+0x10]
-    0x21273a4: mov    rax,QWORD PTR [rdi]
-    0x21273a7: mov    esi,0x1
-    0x21273ac: mov    ecx,0xffffffff
-    0x21273b1: mov    rdx,rbp
-    0x21273b4: call   QWORD PTR [rax+0x90]
-    0x21273ba: mov    rdi,QWORD PTR [rbx+0x10]
-    0x21273be: mov    rax,QWORD PTR [rdi]
-    0x21273c1: call   QWORD PTR [rax+0x20]
-    0x21273c4: mov    rdi,QWORD PTR [rbx+0x10]
-    0x21273c8: test   al,al
-    0x21273ca: je     21274a0
-    0x21273d0: lea    r15,[rbx+0x50]
-    0x21273d4: lea    r12,[rbx+0xe0]
-    0x21273db: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21273e0: mov    rax,QWORD PTR [rdi]
-    0x21273e3: mov    esi,0x6
-    0x21273e8: call   QWORD PTR [rax+0xd0]
-    0x21273ee: cmp    eax,0x5
-    0x21273f1: je     2127411
-    0x21273f3: mov    rdi,QWORD PTR [rbx+0x10]
-    0x21273f7: mov    rax,QWORD PTR [rdi]
-    0x21273fa: mov    esi,0x6
-    0x21273ff: call   QWORD PTR [rax+0xf8]
-    0x2127405: add    eax,0xffffffff
-    0x2127408: cmp    eax,r13d
-    0x212740b: jg     21274a6
-    0x2127411: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2127415: mov    rax,QWORD PTR [rdi]
-    0x2127418: mov    esi,0x7
-    0x212741d: call   QWORD PTR [rax+0xd0]
-    0x2127423: cmp    eax,0x5
-    0x2127426: je     212743f
-    0x2127428: mov    rdi,QWORD PTR [rbx+0x10]
-    0x212742c: mov    rax,QWORD PTR [rdi]
-    0x212742f: mov    esi,0x7
-    0x2127434: call   QWORD PTR [rax+0xf8]
-    0x212743a: cmp    eax,r13d
-    0x212743d: jle    21274a6
-    0x212743f: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2127443: mov    rax,QWORD PTR [rdi]
-    0x2127446: xor    esi,esi
-    0x2127448: call   QWORD PTR [rax+0xf8]
-    0x212744e: test   eax,eax
-    0x2127450: jle    212748a
-    0x2127452: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2127456: mov    rax,QWORD PTR [rdi]
-    0x2127459: xor    esi,esi
-    0x212745b: call   QWORD PTR [rax+0xf8]
-    0x2127461: mov    rdi,r15
-    0x2127464: mov    esi,eax
-    0x2127466: call   1ebfdb0 <std::__1::function<int (int)>::operator()(int) const@plt>
-    0x212746b: mov    rbp,QWORD PTR [rbx+0x10]
-    0x212746f: movsxd rsi,eax
-    0x2127472: mov    rdi,r14
-    0x2127475: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x212747a: xor    ecx,ecx
-    0x212747c: mov    rdi,r12
-    0x212747f: mov    rsi,rbp
-    0x2127482: mov    rdx,rax
-    0x2127485: call   1e65860 <std::__1::function<void (Database::IDatabaseQuery1*, FixedPointT<8u>&, bool)>::operator()(Database::IDatabaseQuery1*, FixedPointT<8u>&, bool) const@plt>
-    0x212748a: mov    rdi,QWORD PTR [rbx+0x10]
-    0x212748e: mov    rax,QWORD PTR [rdi]
-    0x2127491: call   QWORD PTR [rax+0x20]
-    0x2127494: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2127498: test   al,al
-    0x212749a: jne    21273e0
-    0x21274a0: mov    rax,QWORD PTR [rdi]
-    0x21274a3: call   QWORD PTR [rax+0x38]
-    0x21274a6: add    rsp,0x8
-    0x21274aa: pop    rbx
-    0x21274ab: pop    r12
-    0x21274ad: pop    r13
-    0x21274af: pop    r14
-    0x21274b1: pop    r15
-    0x21274b3: pop    rbp
-    0x21274b4: ret
-    */
-    xp2::unimplemented(0x2127350);
-}
-
 // XP2 pending 0x21dd620
 template<> void Handler<FixedPointT<8>>::AddListDirectly(const char * listName, GameCore::Player::Instance & player, GameCore::HandicapTypes handicap, bool removeValue) {
     /* XP2 assembly
@@ -987,116 +907,6 @@ template<> void Handler<GameCore::AI::BoostSupport>::ExecuteAgendaQuery(LIST& li
     0x1fcc7c4: ret
     */
     xp2::unimplemented(0x1fcc660);
-}
-
-// XP2 pending 0x2126830
-template<> void Handler<GameCore::AI::CitySiteEvaluation>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
-    /* XP2 assembly
-    0x2126830: push   rbp
-    0x2126831: push   r15
-    0x2126833: push   r14
-    0x2126835: push   r13
-    0x2126837: push   r12
-    0x2126839: push   rbx
-    0x212683a: push   rax
-    0x212683b: mov    r13d,ecx
-    0x212683e: mov    ebp,edx
-    0x2126840: mov    r14,rsi
-    0x2126843: mov    rbx,rdi
-    0x2126846: cmp    ebp,0xffffffff
-    0x2126849: je     2126986
-    0x212684f: mov    rax,QWORD PTR [rbx+0x10]
-    0x2126853: test   rax,rax
-    0x2126856: je     2126986
-    0x212685c: call   1ef1980 <GameCore::Definitions::GetAgendaDefinitions()@plt>
-    0x2126861: mov    rdi,rax
-    0x2126864: mov    esi,ebp
-    0x2126866: call   1eeb8a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::At(unsigned int) const@plt>
-    0x212686b: mov    rdi,rax
-    0x212686e: call   1f2f490 <GameCore::Definition::Agenda::GetAgendaType() const@plt>
-    0x2126873: mov    rbp,rax
-    0x2126876: mov    rdi,QWORD PTR [rbx+0x10]
-    0x212687a: mov    rax,QWORD PTR [rdi]
-    0x212687d: call   QWORD PTR [rax+0x38]
-    0x2126880: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2126884: mov    rax,QWORD PTR [rdi]
-    0x2126887: mov    esi,0x1
-    0x212688c: mov    ecx,0xffffffff
-    0x2126891: mov    rdx,rbp
-    0x2126894: call   QWORD PTR [rax+0x90]
-    0x212689a: mov    rdi,QWORD PTR [rbx+0x10]
-    0x212689e: mov    rax,QWORD PTR [rdi]
-    0x21268a1: call   QWORD PTR [rax+0x20]
-    0x21268a4: mov    rdi,QWORD PTR [rbx+0x10]
-    0x21268a8: test   al,al
-    0x21268aa: je     2126980
-    0x21268b0: lea    r15,[rbx+0x50]
-    0x21268b4: lea    r12,[rbx+0xe0]
-    0x21268bb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21268c0: mov    rax,QWORD PTR [rdi]
-    0x21268c3: mov    esi,0x6
-    0x21268c8: call   QWORD PTR [rax+0xd0]
-    0x21268ce: cmp    eax,0x5
-    0x21268d1: je     21268f1
-    0x21268d3: mov    rdi,QWORD PTR [rbx+0x10]
-    0x21268d7: mov    rax,QWORD PTR [rdi]
-    0x21268da: mov    esi,0x6
-    0x21268df: call   QWORD PTR [rax+0xf8]
-    0x21268e5: add    eax,0xffffffff
-    0x21268e8: cmp    eax,r13d
-    0x21268eb: jg     2126986
-    0x21268f1: mov    rdi,QWORD PTR [rbx+0x10]
-    0x21268f5: mov    rax,QWORD PTR [rdi]
-    0x21268f8: mov    esi,0x7
-    0x21268fd: call   QWORD PTR [rax+0xd0]
-    0x2126903: cmp    eax,0x5
-    0x2126906: je     212691f
-    0x2126908: mov    rdi,QWORD PTR [rbx+0x10]
-    0x212690c: mov    rax,QWORD PTR [rdi]
-    0x212690f: mov    esi,0x7
-    0x2126914: call   QWORD PTR [rax+0xf8]
-    0x212691a: cmp    eax,r13d
-    0x212691d: jle    2126986
-    0x212691f: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2126923: mov    rax,QWORD PTR [rdi]
-    0x2126926: xor    esi,esi
-    0x2126928: call   QWORD PTR [rax+0xf8]
-    0x212692e: test   eax,eax
-    0x2126930: jle    212696a
-    0x2126932: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2126936: mov    rax,QWORD PTR [rdi]
-    0x2126939: xor    esi,esi
-    0x212693b: call   QWORD PTR [rax+0xf8]
-    0x2126941: mov    rdi,r15
-    0x2126944: mov    esi,eax
-    0x2126946: call   1ebfdb0 <std::__1::function<int (int)>::operator()(int) const@plt>
-    0x212694b: mov    rbp,QWORD PTR [rbx+0x10]
-    0x212694f: movsxd rsi,eax
-    0x2126952: mov    rdi,r14
-    0x2126955: call   1e80a20 <Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x212695a: xor    ecx,ecx
-    0x212695c: mov    rdi,r12
-    0x212695f: mov    rsi,rbp
-    0x2126962: mov    rdx,rax
-    0x2126965: call   1f6a490 <std::__1::function<void (Database::IDatabaseQuery1*, GameCore::AI::CitySiteEvaluation&, bool)>::operator()(Database::IDatabaseQuery1*, GameCore::AI::CitySiteEvaluation&, bool) const@plt>
-    0x212696a: mov    rdi,QWORD PTR [rbx+0x10]
-    0x212696e: mov    rax,QWORD PTR [rdi]
-    0x2126971: call   QWORD PTR [rax+0x20]
-    0x2126974: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2126978: test   al,al
-    0x212697a: jne    21268c0
-    0x2126980: mov    rax,QWORD PTR [rdi]
-    0x2126983: call   QWORD PTR [rax+0x38]
-    0x2126986: add    rsp,0x8
-    0x212698a: pop    rbx
-    0x212698b: pop    r12
-    0x212698d: pop    r13
-    0x212698f: pop    r14
-    0x2126991: pop    r15
-    0x2126993: pop    rbp
-    0x2126994: ret
-    */
-    xp2::unimplemented(0x2126830);
 }
 
 // XP2 pending 0x21dd7b0
@@ -1549,233 +1359,29 @@ template<> void Handler<GameCore::AI::TriggeredTreeInfo>::ExecuteAgendaQuery(LIS
     xp2::unimplemented(0x26e5fe0);
 }
 
-// XP2 pending 0x1fe4530
-template<> void Handler<String::Basic>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
-    /* XP2 assembly
-    0x1fe4530: push   rbp
-    0x1fe4531: push   r15
-    0x1fe4533: push   r14
-    0x1fe4535: push   r13
-    0x1fe4537: push   r12
-    0x1fe4539: push   rbx
-    0x1fe453a: push   rax
-    0x1fe453b: mov    r13d,ecx
-    0x1fe453e: mov    ebp,edx
-    0x1fe4540: mov    r14,rsi
-    0x1fe4543: mov    rbx,rdi
-    0x1fe4546: cmp    ebp,0xffffffff
-    0x1fe4549: je     1fe4686
-    0x1fe454f: mov    rax,QWORD PTR [rbx+0x10]
-    0x1fe4553: test   rax,rax
-    0x1fe4556: je     1fe4686
-    0x1fe455c: call   1ef1980 <GameCore::Definitions::GetAgendaDefinitions()@plt>
-    0x1fe4561: mov    rdi,rax
-    0x1fe4564: mov    esi,ebp
-    0x1fe4566: call   1eeb8a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::At(unsigned int) const@plt>
-    0x1fe456b: mov    rdi,rax
-    0x1fe456e: call   1f2f490 <GameCore::Definition::Agenda::GetAgendaType() const@plt>
-    0x1fe4573: mov    rbp,rax
-    0x1fe4576: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe457a: mov    rax,QWORD PTR [rdi]
-    0x1fe457d: call   QWORD PTR [rax+0x38]
-    0x1fe4580: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe4584: mov    rax,QWORD PTR [rdi]
-    0x1fe4587: mov    esi,0x1
-    0x1fe458c: mov    ecx,0xffffffff
-    0x1fe4591: mov    rdx,rbp
-    0x1fe4594: call   QWORD PTR [rax+0x90]
-    0x1fe459a: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe459e: mov    rax,QWORD PTR [rdi]
-    0x1fe45a1: call   QWORD PTR [rax+0x20]
-    0x1fe45a4: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe45a8: test   al,al
-    0x1fe45aa: je     1fe4680
-    0x1fe45b0: lea    r15,[rbx+0x50]
-    0x1fe45b4: lea    r12,[rbx+0xe0]
-    0x1fe45bb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fe45c0: mov    rax,QWORD PTR [rdi]
-    0x1fe45c3: mov    esi,0x6
-    0x1fe45c8: call   QWORD PTR [rax+0xd0]
-    0x1fe45ce: cmp    eax,0x5
-    0x1fe45d1: je     1fe45f1
-    0x1fe45d3: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe45d7: mov    rax,QWORD PTR [rdi]
-    0x1fe45da: mov    esi,0x6
-    0x1fe45df: call   QWORD PTR [rax+0xf8]
-    0x1fe45e5: add    eax,0xffffffff
-    0x1fe45e8: cmp    eax,r13d
-    0x1fe45eb: jg     1fe4686
-    0x1fe45f1: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe45f5: mov    rax,QWORD PTR [rdi]
-    0x1fe45f8: mov    esi,0x7
-    0x1fe45fd: call   QWORD PTR [rax+0xd0]
-    0x1fe4603: cmp    eax,0x5
-    0x1fe4606: je     1fe461f
-    0x1fe4608: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe460c: mov    rax,QWORD PTR [rdi]
-    0x1fe460f: mov    esi,0x7
-    0x1fe4614: call   QWORD PTR [rax+0xf8]
-    0x1fe461a: cmp    eax,r13d
-    0x1fe461d: jle    1fe4686
-    0x1fe461f: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe4623: mov    rax,QWORD PTR [rdi]
-    0x1fe4626: xor    esi,esi
-    0x1fe4628: call   QWORD PTR [rax+0xf8]
-    0x1fe462e: test   eax,eax
-    0x1fe4630: jle    1fe466a
-    0x1fe4632: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe4636: mov    rax,QWORD PTR [rdi]
-    0x1fe4639: xor    esi,esi
-    0x1fe463b: call   QWORD PTR [rax+0xf8]
-    0x1fe4641: mov    rdi,r15
-    0x1fe4644: mov    esi,eax
-    0x1fe4646: call   1ebfdb0 <std::__1::function<int (int)>::operator()(int) const@plt>
-    0x1fe464b: mov    rbp,QWORD PTR [rbx+0x10]
-    0x1fe464f: movsxd rsi,eax
-    0x1fe4652: mov    rdi,r14
-    0x1fe4655: call   1e09380 <Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x1fe465a: xor    ecx,ecx
-    0x1fe465c: mov    rdi,r12
-    0x1fe465f: mov    rsi,rbp
-    0x1fe4662: mov    rdx,rax
-    0x1fe4665: call   1f54250 <std::__1::function<void (Database::IDatabaseQuery1*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&, bool)>::operator()(Database::IDatabaseQuery1*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&, bool) const@plt>
-    0x1fe466a: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe466e: mov    rax,QWORD PTR [rdi]
-    0x1fe4671: call   QWORD PTR [rax+0x20]
-    0x1fe4674: mov    rdi,QWORD PTR [rbx+0x10]
-    0x1fe4678: test   al,al
-    0x1fe467a: jne    1fe45c0
-    0x1fe4680: mov    rax,QWORD PTR [rdi]
-    0x1fe4683: call   QWORD PTR [rax+0x38]
-    0x1fe4686: add    rsp,0x8
-    0x1fe468a: pop    rbx
-    0x1fe468b: pop    r12
-    0x1fe468d: pop    r13
-    0x1fe468f: pop    r14
-    0x1fe4691: pop    r15
-    0x1fe4693: pop    rbp
-    0x1fe4694: ret
-    */
-    xp2::unimplemented(0x1fe4530);
-}
-
-// XP2 pending 0x2102850
-template<> template<> void Handler<String::Basic>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::CityEvent>>(const char* itemTable, const char* itemColumn, const String::Basic&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::CityEvent>& repository, LISTFUNC&& list) {
-    /* XP2 assembly
-    0x2102850: push   rbp
-    0x2102851: push   r15
-    0x2102853: push   r14
-    0x2102855: push   r13
-    0x2102857: push   r12
-    0x2102859: push   rbx
-    0x210285a: push   rax
-    0x210285b: mov    r14,r9
-    0x210285e: mov    r15,r8
-    0x2102861: mov    r12,rcx
-    0x2102864: mov    rbp,rdx
-    0x2102867: mov    r13,rsi
-    0x210286a: mov    rbx,rdi
-    0x210286d: mov    rdi,rsp
-    0x2102870: mov    rcx,r13
-    0x2102873: call   1f4ead0 <GameCore::AI::Lists::Factory::MakeLeaderQuery(char const*, char const*, char const*)@plt>
-    0x2102878: mov    rax,QWORD PTR [rsp]
-    0x210287c: mov    QWORD PTR [rsp],0x0
-    0x2102884: mov    rdi,QWORD PTR [rbx]
-    0x2102887: mov    QWORD PTR [rbx],rax
-    0x210288a: test   rdi,rdi
-    0x210288d: je     2102894
-    0x210288f: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2102894: mov    rdi,QWORD PTR [rsp]
-    0x2102898: mov    QWORD PTR [rsp],0x0
-    0x21028a0: test   rdi,rdi
-    0x21028a3: je     21028aa
-    0x21028a5: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x21028aa: mov    rdi,rsp
-    0x21028ad: mov    rsi,r13
-    0x21028b0: mov    rdx,rbp
-    0x21028b3: mov    rcx,r13
-    0x21028b6: call   1ed6eb0 <GameCore::AI::Lists::Factory::MakeCivilizationQuery(char const*, char const*, char const*)@plt>
-    0x21028bb: mov    rax,QWORD PTR [rsp]
-    0x21028bf: mov    QWORD PTR [rsp],0x0
-    0x21028c7: mov    rdi,QWORD PTR [rbx+0x8]
-    0x21028cb: mov    QWORD PTR [rbx+0x8],rax
-    0x21028cf: test   rdi,rdi
-    0x21028d2: je     21028d9
-    0x21028d4: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x21028d9: mov    rdi,QWORD PTR [rsp]
-    0x21028dd: mov    QWORD PTR [rsp],0x0
-    0x21028e5: test   rdi,rdi
-    0x21028e8: je     21028ef
-    0x21028ea: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x21028ef: mov    rdi,rsp
-    0x21028f2: mov    rsi,r13
-    0x21028f5: mov    rdx,rbp
-    0x21028f8: mov    rcx,r13
-    0x21028fb: call   1e88ff0 <GameCore::AI::Lists::Factory::MakeAgendaQuery(char const*, char const*, char const*)@plt>
-    0x2102900: mov    rax,QWORD PTR [rsp]
-    0x2102904: mov    QWORD PTR [rsp],0x0
-    0x210290c: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2102910: mov    QWORD PTR [rbx+0x10],rax
-    0x2102914: test   rdi,rdi
-    0x2102917: je     210291e
-    0x2102919: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x210291e: mov    rdi,QWORD PTR [rsp]
-    0x2102922: mov    QWORD PTR [rsp],0x0
-    0x210292a: test   rdi,rdi
-    0x210292d: je     2102934
-    0x210292f: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2102934: mov    rdi,rsp
-    0x2102937: mov    rsi,r13
-    0x210293a: mov    rdx,rbp
-    0x210293d: mov    rcx,r13
-    0x2102940: call   1e9b210 <GameCore::AI::Lists::Factory::MakeListQuery(char const*, char const*, char const*)@plt>
-    0x2102945: mov    rax,QWORD PTR [rsp]
-    0x2102949: mov    QWORD PTR [rsp],0x0
-    0x2102951: mov    rdi,QWORD PTR [rbx+0x18]
-    0x2102955: mov    QWORD PTR [rbx+0x18],rax
-    0x2102959: test   rdi,rdi
-    0x210295c: je     2102963
-    0x210295e: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2102963: mov    rdi,QWORD PTR [rsp]
-    0x2102967: mov    QWORD PTR [rsp],0x0
-    0x210296f: test   rdi,rdi
-    0x2102972: je     2102979
-    0x2102974: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2102979: lea    rdi,[rbx+0x140]
-    0x2102980: mov    rsi,r12
-    0x2102983: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2102988: mov    rdi,rbx
-    0x210298b: sub    rdi,0xffffffffffffff80
-    0x210298f: mov    rsi,rsp
-    0x2102992: call   1fb4400 <std::__1::function<void (Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >&)>& std::__1::function<void (Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >&)>::operator=<GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >&)#1}, void>(GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >&)#1}&&)@plt>
-    0x2102997: lea    rdi,[rbx+0xb0]
-    0x210299e: mov    rsi,rsp
-    0x21029a1: call   1f2ec50 <std::__1::function<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> (Database::IDatabaseQuery1*)>& std::__1::function<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> (Database::IDatabaseQuery1*)>::operator=<GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*)#1}, void>(GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*)#1}&&)@plt>
-    0x21029a6: lea    rdi,[rbx+0xe0]
-    0x21029ad: mov    rsi,rsp
-    0x21029b0: call   1e6a3c0 <std::__1::function<void (Database::IDatabaseQuery1*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&, bool)>& std::__1::function<void (Database::IDatabaseQuery1*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&, bool)>::operator=<GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&, bool)#1}, void>(GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&, bool)#1}&&)@plt>
-    0x21029b5: mov    QWORD PTR [rsp],r15
-    0x21029b9: lea    rdi,[rbx+0x20]
-    0x21029bd: mov    rsi,rsp
-    0x21029c0: call   1f00f50 <std::__1::function<int ()>& std::__1::function<int ()>::operator=<GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda()#1}, void>(GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda()#1}&&)@plt>
-    0x21029c5: mov    QWORD PTR [rsp],r15
-    0x21029c9: lea    rdi,[rbx+0x50]
-    0x21029cd: mov    rsi,rsp
-    0x21029d0: call   1e49260 <std::__1::function<int (int)>& std::__1::function<int (int)>::operator=<GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(int)#1}, void>(GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> >(char const*, char const*, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent> const&, std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(int)#1}&&)@plt>
-    0x21029d5: add    rbx,0x110
-    0x21029dc: mov    rdi,rbx
-    0x21029df: mov    rsi,r14
-    0x21029e2: call   1fa1130 <std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>::operator=(std::__1::function<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)> const&)@plt>
-    0x21029e7: add    rsp,0x8
-    0x21029eb: pop    rbx
-    0x21029ec: pop    r12
-    0x21029ee: pop    r13
-    0x21029f0: pop    r14
-    0x21029f2: pop    r15
-    0x21029f4: pop    rbp
-    0x21029f5: ret
-    */
-    xp2::unimplemented(0x2102850);
+// Linux XP2 RVA 0x2102850
+template<> template<>
+void Handler<String::Basic>::Initialize<Definition::CityEventCollection>(
+    const char* itemTable, const char* itemColumn, const String::Basic&& defaultVal,
+    const Definition::CityEventCollection& repository, LISTFUNC&& list) {
+    m_leaderQuery = Factory::MakeLeaderQuery(itemTable, itemColumn, itemTable);
+    m_civilizationQuery = Factory::MakeCivilizationQuery(itemTable, itemColumn, itemTable);
+    m_agendaQuery = Factory::MakeAgendaQuery(itemTable, itemColumn, itemTable);
+    m_listQuery = Factory::MakeListQuery(itemTable, itemColumn, itemTable);
+    m_defaultValue = defaultVal;
+    // Linux XP2 RVA 0x210d950
+    m_listInitializationFcn = [](LIST&) {};
+    // Linux XP2 RVA 0x210dbf0
+    m_primaryValueFcn = [](Database::IDatabaseQuery1* query) { return GetQueryVal<String::Basic>(query); };
+    // Linux XP2 RVA 0x210de80
+    m_modValueFcn = [](Database::IDatabaseQuery1* query, String::Basic& value, bool) {
+        value = GetQueryVal<String::Basic>(query);
+    };
+    // Linux XP2 RVA 0x210dfc0
+    m_countFcn = [&repository] { return repository.GetCount(); };
+    // Linux XP2 RVA 0x210e0e0
+    m_indexFcn = [&repository](int row) { return repository.AtRow(row)->GetCollectionIndex(); };
+    m_listRetrievalFcn = list;
 }
 
 // XP2 pending 0x203b170
@@ -2357,116 +1963,6 @@ template<> void Handler<bool>::AddListDirectly(const char * listName, GameCore::
     xp2::unimplemented(0x21dd940);
 }
 
-// XP2 pending 0x203b2e0
-template<> void Handler<int>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
-    /* XP2 assembly
-    0x203b2e0: push   rbp
-    0x203b2e1: push   r15
-    0x203b2e3: push   r14
-    0x203b2e5: push   r13
-    0x203b2e7: push   r12
-    0x203b2e9: push   rbx
-    0x203b2ea: push   rax
-    0x203b2eb: mov    r13d,ecx
-    0x203b2ee: mov    ebp,edx
-    0x203b2f0: mov    r14,rsi
-    0x203b2f3: mov    rbx,rdi
-    0x203b2f6: cmp    ebp,0xffffffff
-    0x203b2f9: je     203b436
-    0x203b2ff: mov    rax,QWORD PTR [rbx+0x10]
-    0x203b303: test   rax,rax
-    0x203b306: je     203b436
-    0x203b30c: call   1ef1980 <GameCore::Definitions::GetAgendaDefinitions()@plt>
-    0x203b311: mov    rdi,rax
-    0x203b314: mov    esi,ebp
-    0x203b316: call   1eeb8a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::At(unsigned int) const@plt>
-    0x203b31b: mov    rdi,rax
-    0x203b31e: call   1f2f490 <GameCore::Definition::Agenda::GetAgendaType() const@plt>
-    0x203b323: mov    rbp,rax
-    0x203b326: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b32a: mov    rax,QWORD PTR [rdi]
-    0x203b32d: call   QWORD PTR [rax+0x38]
-    0x203b330: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b334: mov    rax,QWORD PTR [rdi]
-    0x203b337: mov    esi,0x1
-    0x203b33c: mov    ecx,0xffffffff
-    0x203b341: mov    rdx,rbp
-    0x203b344: call   QWORD PTR [rax+0x90]
-    0x203b34a: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b34e: mov    rax,QWORD PTR [rdi]
-    0x203b351: call   QWORD PTR [rax+0x20]
-    0x203b354: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b358: test   al,al
-    0x203b35a: je     203b430
-    0x203b360: lea    r15,[rbx+0x50]
-    0x203b364: lea    r12,[rbx+0xe0]
-    0x203b36b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x203b370: mov    rax,QWORD PTR [rdi]
-    0x203b373: mov    esi,0x6
-    0x203b378: call   QWORD PTR [rax+0xd0]
-    0x203b37e: cmp    eax,0x5
-    0x203b381: je     203b3a1
-    0x203b383: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b387: mov    rax,QWORD PTR [rdi]
-    0x203b38a: mov    esi,0x6
-    0x203b38f: call   QWORD PTR [rax+0xf8]
-    0x203b395: add    eax,0xffffffff
-    0x203b398: cmp    eax,r13d
-    0x203b39b: jg     203b436
-    0x203b3a1: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b3a5: mov    rax,QWORD PTR [rdi]
-    0x203b3a8: mov    esi,0x7
-    0x203b3ad: call   QWORD PTR [rax+0xd0]
-    0x203b3b3: cmp    eax,0x5
-    0x203b3b6: je     203b3cf
-    0x203b3b8: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b3bc: mov    rax,QWORD PTR [rdi]
-    0x203b3bf: mov    esi,0x7
-    0x203b3c4: call   QWORD PTR [rax+0xf8]
-    0x203b3ca: cmp    eax,r13d
-    0x203b3cd: jle    203b436
-    0x203b3cf: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b3d3: mov    rax,QWORD PTR [rdi]
-    0x203b3d6: xor    esi,esi
-    0x203b3d8: call   QWORD PTR [rax+0xf8]
-    0x203b3de: test   eax,eax
-    0x203b3e0: jle    203b41a
-    0x203b3e2: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b3e6: mov    rax,QWORD PTR [rdi]
-    0x203b3e9: xor    esi,esi
-    0x203b3eb: call   QWORD PTR [rax+0xf8]
-    0x203b3f1: mov    rdi,r15
-    0x203b3f4: mov    esi,eax
-    0x203b3f6: call   1ebfdb0 <std::__1::function<int (int)>::operator()(int) const@plt>
-    0x203b3fb: mov    rbp,QWORD PTR [rbx+0x10]
-    0x203b3ff: movsxd rsi,eax
-    0x203b402: mov    rdi,r14
-    0x203b405: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x203b40a: xor    ecx,ecx
-    0x203b40c: mov    rdi,r12
-    0x203b40f: mov    rsi,rbp
-    0x203b412: mov    rdx,rax
-    0x203b415: call   1f02ef0 <std::__1::function<void (Database::IDatabaseQuery1*, int&, bool)>::operator()(Database::IDatabaseQuery1*, int&, bool) const@plt>
-    0x203b41a: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b41e: mov    rax,QWORD PTR [rdi]
-    0x203b421: call   QWORD PTR [rax+0x20]
-    0x203b424: mov    rdi,QWORD PTR [rbx+0x10]
-    0x203b428: test   al,al
-    0x203b42a: jne    203b370
-    0x203b430: mov    rax,QWORD PTR [rdi]
-    0x203b433: call   QWORD PTR [rax+0x38]
-    0x203b436: add    rsp,0x8
-    0x203b43a: pop    rbx
-    0x203b43b: pop    r12
-    0x203b43d: pop    r13
-    0x203b43f: pop    r14
-    0x203b441: pop    r15
-    0x203b443: pop    rbp
-    0x203b444: ret
-    */
-    xp2::unimplemented(0x203b2e0);
-}
-
 // XP2 pending 0x2101c40
 template<> template<> void Handler<int>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::SettlementPreference>>(const char* itemTable, const char* itemColumn, const int&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::SettlementPreference>& repository, LISTFUNC&& list) {
     /* XP2 assembly
@@ -2585,122 +2081,30 @@ template<> template<> void Handler<int>::Initialize<Definition::DefinitionCollec
     xp2::unimplemented(0x2101c40);
 }
 
-// XP2 pending 0x2101e10
-template<> template<> void Handler<int>::Initialize<Definition::DefinitionCollection<Definition::AiBuildSpecialization>>(const char* itemTable, const char* itemColumn, const int&& defaultVal, const Definition::DefinitionCollection<Definition::AiBuildSpecialization>& repository, LISTFUNC&& list) {
-    /* XP2 assembly
-    0x2101e10: push   rbp
-    0x2101e11: push   r15
-    0x2101e13: push   r14
-    0x2101e15: push   r13
-    0x2101e17: push   r12
-    0x2101e19: push   rbx
-    0x2101e1a: push   rax
-    0x2101e1b: mov    r14,r9
-    0x2101e1e: mov    r15,r8
-    0x2101e21: mov    r12,rcx
-    0x2101e24: mov    rbp,rdx
-    0x2101e27: mov    r13,rsi
-    0x2101e2a: mov    rbx,rdi
-    0x2101e2d: mov    rdi,rsp
-    0x2101e30: mov    rcx,r13
-    0x2101e33: call   1f4ead0 <GameCore::AI::Lists::Factory::MakeLeaderQuery(char const*, char const*, char const*)@plt>
-    0x2101e38: mov    rax,QWORD PTR [rsp]
-    0x2101e3c: mov    QWORD PTR [rsp],0x0
-    0x2101e44: mov    rdi,QWORD PTR [rbx]
-    0x2101e47: mov    QWORD PTR [rbx],rax
-    0x2101e4a: test   rdi,rdi
-    0x2101e4d: je     2101e54
-    0x2101e4f: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2101e54: mov    rdi,QWORD PTR [rsp]
-    0x2101e58: mov    QWORD PTR [rsp],0x0
-    0x2101e60: test   rdi,rdi
-    0x2101e63: je     2101e6a
-    0x2101e65: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2101e6a: mov    rdi,rsp
-    0x2101e6d: mov    rsi,r13
-    0x2101e70: mov    rdx,rbp
-    0x2101e73: mov    rcx,r13
-    0x2101e76: call   1ed6eb0 <GameCore::AI::Lists::Factory::MakeCivilizationQuery(char const*, char const*, char const*)@plt>
-    0x2101e7b: mov    rax,QWORD PTR [rsp]
-    0x2101e7f: mov    QWORD PTR [rsp],0x0
-    0x2101e87: mov    rdi,QWORD PTR [rbx+0x8]
-    0x2101e8b: mov    QWORD PTR [rbx+0x8],rax
-    0x2101e8f: test   rdi,rdi
-    0x2101e92: je     2101e99
-    0x2101e94: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2101e99: mov    rdi,QWORD PTR [rsp]
-    0x2101e9d: mov    QWORD PTR [rsp],0x0
-    0x2101ea5: test   rdi,rdi
-    0x2101ea8: je     2101eaf
-    0x2101eaa: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2101eaf: mov    rdi,rsp
-    0x2101eb2: mov    rsi,r13
-    0x2101eb5: mov    rdx,rbp
-    0x2101eb8: mov    rcx,r13
-    0x2101ebb: call   1e88ff0 <GameCore::AI::Lists::Factory::MakeAgendaQuery(char const*, char const*, char const*)@plt>
-    0x2101ec0: mov    rax,QWORD PTR [rsp]
-    0x2101ec4: mov    QWORD PTR [rsp],0x0
-    0x2101ecc: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2101ed0: mov    QWORD PTR [rbx+0x10],rax
-    0x2101ed4: test   rdi,rdi
-    0x2101ed7: je     2101ede
-    0x2101ed9: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2101ede: mov    rdi,QWORD PTR [rsp]
-    0x2101ee2: mov    QWORD PTR [rsp],0x0
-    0x2101eea: test   rdi,rdi
-    0x2101eed: je     2101ef4
-    0x2101eef: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2101ef4: mov    rdi,rsp
-    0x2101ef7: mov    rsi,r13
-    0x2101efa: mov    rdx,rbp
-    0x2101efd: mov    rcx,r13
-    0x2101f00: call   1e9b210 <GameCore::AI::Lists::Factory::MakeListQuery(char const*, char const*, char const*)@plt>
-    0x2101f05: mov    rax,QWORD PTR [rsp]
-    0x2101f09: mov    QWORD PTR [rsp],0x0
-    0x2101f11: mov    rdi,QWORD PTR [rbx+0x18]
-    0x2101f15: mov    QWORD PTR [rbx+0x18],rax
-    0x2101f19: test   rdi,rdi
-    0x2101f1c: je     2101f23
-    0x2101f1e: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2101f23: mov    rdi,QWORD PTR [rsp]
-    0x2101f27: mov    QWORD PTR [rsp],0x0
-    0x2101f2f: test   rdi,rdi
-    0x2101f32: je     2101f39
-    0x2101f34: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2101f39: mov    eax,DWORD PTR [r12]
-    0x2101f3d: mov    DWORD PTR [rbx+0x140],eax
-    0x2101f43: mov    rdi,rbx
-    0x2101f46: sub    rdi,0xffffffffffffff80
-    0x2101f4a: mov    rsi,rsp
-    0x2101f4d: call   1e49f20 <std::__1::function<void (Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&)>& std::__1::function<void (Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&)>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&)#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&)#1}&&)@plt>
-    0x2101f52: lea    rdi,[rbx+0xb0]
-    0x2101f59: mov    rsi,rsp
-    0x2101f5c: call   1e44ce0 <std::__1::function<int (Database::IDatabaseQuery1*)>& std::__1::function<int (Database::IDatabaseQuery1*)>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*)#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*)#1}&&)@plt>
-    0x2101f61: lea    rdi,[rbx+0xe0]
-    0x2101f68: mov    rsi,rsp
-    0x2101f6b: call   1f7beb0 <std::__1::function<void (Database::IDatabaseQuery1*, int&, bool)>& std::__1::function<void (Database::IDatabaseQuery1*, int&, bool)>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*, int&, bool)#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*, int&, bool)#1}&&)@plt>
-    0x2101f70: mov    QWORD PTR [rsp],r15
-    0x2101f74: lea    rdi,[rbx+0x20]
-    0x2101f78: mov    rsi,rsp
-    0x2101f7b: call   1e20230 <std::__1::function<int ()>& std::__1::function<int ()>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda()#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda()#1}&&)@plt>
-    0x2101f80: mov    QWORD PTR [rsp],r15
-    0x2101f84: lea    rdi,[rbx+0x50]
-    0x2101f88: mov    rsi,rsp
-    0x2101f8b: call   1f4d9a0 <std::__1::function<int (int)>& std::__1::function<int (int)>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(int)#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(int)#1}&&)@plt>
-    0x2101f90: add    rbx,0x110
-    0x2101f97: mov    rdi,rbx
-    0x2101f9a: mov    rsi,r14
-    0x2101f9d: call   1f09370 <std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>::operator=(std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)> const&)@plt>
-    0x2101fa2: add    rsp,0x8
-    0x2101fa6: pop    rbx
-    0x2101fa7: pop    r12
-    0x2101fa9: pop    r13
-    0x2101fab: pop    r14
-    0x2101fad: pop    r15
-    0x2101faf: pop    rbp
-    0x2101fb0: ret
-    */
-    xp2::unimplemented(0x2101e10);
+// Linux XP2 RVA 0x2101e10
+template<> template<>
+void Handler<int>::Initialize<Definition::AiBuildSpecializationCollection>(
+    const char* itemTable, const char* itemColumn, const int&& defaultVal,
+    const Definition::AiBuildSpecializationCollection& repository, LISTFUNC&& list) {
+    m_leaderQuery = Factory::MakeLeaderQuery(itemTable, itemColumn, itemTable);
+    m_civilizationQuery = Factory::MakeCivilizationQuery(itemTable, itemColumn, itemTable);
+    m_agendaQuery = Factory::MakeAgendaQuery(itemTable, itemColumn, itemTable);
+    m_listQuery = Factory::MakeListQuery(itemTable, itemColumn, itemTable);
+    m_defaultValue = defaultVal;
+    // Linux XP2 RVA 0x210a8e0
+    m_listInitializationFcn = [](LIST&) {};
+    // Linux XP2 RVA 0x210a9c0
+    m_primaryValueFcn = [](Database::IDatabaseQuery1* query) { return GetQueryVal<int>(query); };
+    // Linux XP2 RVA 0x210aaa0
+    m_modValueFcn = [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+        const unsigned delta = GetQueryVal<int>(query);
+        value = static_cast<int>(value + (remove ? 0u - delta : delta));
+    };
+    // Linux XP2 RVA 0x210abc0
+    m_countFcn = [&repository] { return repository.GetCount(); };
+    // Linux XP2 RVA 0x210ace0
+    m_indexFcn = [&repository](int row) { return repository.AtRow(row)->GetCollectionIndex(); };
+    m_listRetrievalFcn = list;
 }
 
 // XP2 pending 0x2101fc0

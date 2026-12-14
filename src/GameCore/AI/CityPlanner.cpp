@@ -1,6 +1,8 @@
 #include "GameCore/AI/CityPlanner.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Player/Processor.hpp"
 
 namespace GameCore::AI {
 
@@ -26,141 +28,32 @@ CityPlanner::CityEvaluation & CityPlanner::GetSettlePreferences() {
     return m_settlePreferences;
 }
 
-// XP2 pending 0x211ea90
-void CityPlanner::Initialize(GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x211ea90: push   rbp
-    0x211ea91: push   r15
-    0x211ea93: push   r14
-    0x211ea95: push   r13
-    0x211ea97: push   r12
-    0x211ea99: push   rbx
-    0x211ea9a: sub    rsp,0x18
-    0x211ea9e: mov    rbp,rsi
-    0x211eaa1: mov    rbx,rdi
-    0x211eaa4: call   1ee2ec0 <GameCore::AI::CityPlanner::Uninitialize()@plt>
-    0x211eaa9: mov    QWORD PTR [rbx],rbp
-    0x211eaac: mov    DWORD PTR [rbx+0xc],0x0
-    0x211eab3: mov    rdi,rbp
-    0x211eab6: call   1f7cfc0 <GameCore::AI::GlobalAi::HasAiPersonality(GameCore::Player::Instance const*)@plt>
-    0x211eabb: test   al,al
-    0x211eabd: je     211ec53
-    0x211eac3: mov    rdi,rbp
-    0x211eac6: call   1f82820 <GameCore::AI::GlobalAi::GetLeaderType(GameCore::Player::Instance const*)@plt>
-    0x211eacb: mov    ebp,eax
-    0x211eacd: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x211ead2: mov    rdi,rax
-    0x211ead5: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x211eada: mov    rdi,rax
-    0x211eadd: call   1e8b6d0 <GameCore::AI::GlobalAi::GetWondersHandler()@plt>
-    0x211eae2: mov    r12,rax
-    0x211eae5: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x211eaea: mov    rdi,rax
-    0x211eaed: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x211eaf2: mov    rdi,rax
-    0x211eaf5: call   1e3ab60 <GameCore::AI::GlobalAi::GetDistrictsHandler()@plt>
-    0x211eafa: mov    r13,rax
-    0x211eafd: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x211eb02: mov    rdi,rax
-    0x211eb05: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x211eb0a: mov    rdi,rax
-    0x211eb0d: call   1ec6c80 <GameCore::AI::GlobalAi::GetCitySpecializationHandler()@plt>
-    0x211eb12: mov    r14,rax
-    0x211eb15: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x211eb1a: mov    rdi,rax
-    0x211eb1d: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x211eb22: mov    rdi,rax
-    0x211eb25: call   1ebdcd0 <GameCore::AI::GlobalAi::GetCitySiteHandler()@plt>
-    0x211eb2a: cmp    ebp,0xffffffff
-    0x211eb2d: je     211ec06
-    0x211eb33: mov    QWORD PTR [rsp+0x10],rax
-    0x211eb38: call   1f50f90 <GameCore::Definitions::GetLeaderDefinitions()@plt>
-    0x211eb3d: mov    rdi,rax
-    0x211eb40: mov    esi,ebp
-    0x211eb42: call   1f8e8b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::At(unsigned int) const@plt>
-    0x211eb47: mov    rdi,rax
-    0x211eb4a: call   1e61160 <GameCore::Definition::Leader::GetLeaderType() const@plt>
-    0x211eb4f: mov    rbp,r12
-    0x211eb52: mov    r12,rax
-    0x211eb55: mov    QWORD PTR [rsp+0x8],r14
-    0x211eb5a: lea    r14,[rbx+0x28]
-    0x211eb5e: mov    rdi,QWORD PTR [rbx]
-    0x211eb61: call   1f5a0e0 <GameCore::Player::Instance::GetCivilizationType() const@plt>
-    0x211eb66: mov    r15d,eax
-    0x211eb69: mov    rdi,QWORD PTR [rbx]
-    0x211eb6c: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x211eb71: mov    rdi,rbp
-    0x211eb74: mov    rsi,r14
-    0x211eb77: mov    rdx,r12
-    0x211eb7a: mov    ecx,r15d
-    0x211eb7d: mov    r8d,eax
-    0x211eb80: call   1eb4050 <GameCore::AI::Lists::Handler<int>::ExecuteLeaderQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, char const*, GameCore::CivilizationTypes, GameCore::HandicapTypes)@plt>
-    0x211eb85: lea    r14,[rbx+0x40]
-    0x211eb89: mov    rdi,QWORD PTR [rbx]
-    0x211eb8c: call   1f5a0e0 <GameCore::Player::Instance::GetCivilizationType() const@plt>
-    0x211eb91: mov    ebp,eax
-    0x211eb93: mov    rdi,QWORD PTR [rbx]
-    0x211eb96: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x211eb9b: mov    rdi,r13
-    0x211eb9e: mov    rsi,r14
-    0x211eba1: mov    rdx,r12
-    0x211eba4: mov    ecx,ebp
-    0x211eba6: mov    r8d,eax
-    0x211eba9: call   1eb4050 <GameCore::AI::Lists::Handler<int>::ExecuteLeaderQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, char const*, GameCore::CivilizationTypes, GameCore::HandicapTypes)@plt>
-    0x211ebae: lea    r14,[rbx+0x58]
-    0x211ebb2: mov    rdi,QWORD PTR [rbx]
-    0x211ebb5: call   1f5a0e0 <GameCore::Player::Instance::GetCivilizationType() const@plt>
-    0x211ebba: mov    ebp,eax
-    0x211ebbc: mov    rdi,QWORD PTR [rbx]
-    0x211ebbf: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x211ebc4: mov    rdi,QWORD PTR [rsp+0x8]
-    0x211ebc9: mov    rsi,r14
-    0x211ebcc: mov    rdx,r12
-    0x211ebcf: mov    ecx,ebp
-    0x211ebd1: mov    r8d,eax
-    0x211ebd4: call   1eb4050 <GameCore::AI::Lists::Handler<int>::ExecuteLeaderQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, char const*, GameCore::CivilizationTypes, GameCore::HandicapTypes)@plt>
-    0x211ebd9: lea    r14,[rbx+0x10]
-    0x211ebdd: mov    rdi,QWORD PTR [rbx]
-    0x211ebe0: call   1f5a0e0 <GameCore::Player::Instance::GetCivilizationType() const@plt>
-    0x211ebe5: mov    ebp,eax
-    0x211ebe7: mov    rdi,QWORD PTR [rbx]
-    0x211ebea: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x211ebef: mov    rdi,QWORD PTR [rsp+0x10]
-    0x211ebf4: mov    rsi,r14
-    0x211ebf7: mov    rdx,r12
-    0x211ebfa: mov    ecx,ebp
-    0x211ebfc: mov    r8d,eax
-    0x211ebff: call   1edeeb0 <GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::ExecuteLeaderQuery(Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >&, char const*, GameCore::CivilizationTypes, GameCore::HandicapTypes)@plt>
-    0x211ec04: jmp    211ec53
-    0x211ec06: lea    rbp,[rbx+0x28]
-    0x211ec0a: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x211ec0f: mov    rdi,rax
-    0x211ec12: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
-    0x211ec17: mov    DWORD PTR [rsp+0x4],0x0
-    0x211ec1f: lea    rdx,[rsp+0x4]
-    0x211ec24: mov    rdi,rbp
-    0x211ec27: mov    esi,eax
-    0x211ec29: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x211ec2e: lea    rbp,[rbx+0x40]
-    0x211ec32: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x211ec37: mov    rdi,rax
-    0x211ec3a: call   1ec7d80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::GetCount() const@plt>
-    0x211ec3f: mov    DWORD PTR [rsp],0x0
-    0x211ec46: mov    rdx,rsp
-    0x211ec49: mov    rdi,rbp
-    0x211ec4c: mov    esi,eax
-    0x211ec4e: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x211ec53: mov    DWORD PTR [rbx+0x8],0x0
-    0x211ec5a: add    rsp,0x18
-    0x211ec5e: pop    rbx
-    0x211ec5f: pop    r12
-    0x211ec61: pop    r13
-    0x211ec63: pop    r14
-    0x211ec65: pop    r15
-    0x211ec67: pop    rbp
-    0x211ec68: ret
-    */
-    xp2::unimplemented(0x211ea90);
+// Linux XP2 RVA 0x211ea90
+void CityPlanner::Initialize(Player::Instance* player) {
+    Uninitialize();
+    m_player = player;
+    m_turnsSinceCityFounding = 0;
+    if (GlobalAi::HasAiPersonality(player)) {
+        const auto leader = GlobalAi::GetLeaderType(player);
+        if (leader != LeaderTypes{-1}) {
+            const auto* name = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader))->GetLeaderType();
+            auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+            const auto apply = [&](auto& handler, auto& list) {
+                handler.ExecuteLeaderQuery(list, name, CivilizationTypes{player->GetCivilizationType(player->game->config)},
+                                           HandicapTypes{player->difficulty});
+            };
+            apply(ai.GetWondersHandler(), m_wonderPreferences);
+            apply(ai.GetDistrictsHandler(), m_districtPreferences);
+            apply(ai.GetCitySpecializationHandler(), m_defaultCitySpecializationOffsets);
+            apply(ai.GetCitySiteHandler(), m_settlePreferences);
+        } else {
+            m_wonderPreferences.clear();
+            m_wonderPreferences.resize(Definitions::GetBuildingDefinitions().GetCount());
+            m_districtPreferences.clear();
+            m_districtPreferences.resize(Definitions::GetDistrictDefinitions().GetCount());
+        }
+    }
+    m_expansionScore = 0;
 }
 
 // XP2 pending 0x211ecc0
@@ -224,83 +117,16 @@ void CityPlanner::Uninitialize() {
     m_settlePreferences.clear();
 }
 
-// XP2 pending 0x211ef30
-void CityPlanner::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x211ef30: push   rbp
-    0x211ef31: push   r15
-    0x211ef33: push   r14
-    0x211ef35: push   r13
-    0x211ef37: push   r12
-    0x211ef39: push   rbx
-    0x211ef3a: push   rax
-    0x211ef3b: mov    r15d,esi
-    0x211ef3e: mov    rbx,rdi
-    0x211ef41: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x211ef46: mov    rdi,rax
-    0x211ef49: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x211ef4e: mov    rdi,rax
-    0x211ef51: call   1e8b6d0 <GameCore::AI::GlobalAi::GetWondersHandler()@plt>
-    0x211ef56: mov    rbp,rax
-    0x211ef59: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x211ef5e: mov    rdi,rax
-    0x211ef61: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x211ef66: mov    rdi,rax
-    0x211ef69: call   1e3ab60 <GameCore::AI::GlobalAi::GetDistrictsHandler()@plt>
-    0x211ef6e: mov    QWORD PTR [rsp],rax
-    0x211ef72: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x211ef77: mov    rdi,rax
-    0x211ef7a: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x211ef7f: mov    rdi,rax
-    0x211ef82: call   1ec6c80 <GameCore::AI::GlobalAi::GetCitySpecializationHandler()@plt>
-    0x211ef87: mov    r12,rax
-    0x211ef8a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x211ef8f: mov    rdi,rax
-    0x211ef92: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x211ef97: mov    rdi,rax
-    0x211ef9a: call   1ebdcd0 <GameCore::AI::GlobalAi::GetCitySiteHandler()@plt>
-    0x211ef9f: mov    r13,rax
-    0x211efa2: lea    r14,[rbx+0x28]
-    0x211efa6: mov    rdi,QWORD PTR [rbx]
-    0x211efa9: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x211efae: mov    rdi,rbp
-    0x211efb1: mov    rsi,r14
-    0x211efb4: mov    edx,r15d
-    0x211efb7: mov    ecx,eax
-    0x211efb9: call   1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x211efbe: lea    rbp,[rbx+0x40]
-    0x211efc2: mov    rdi,QWORD PTR [rbx]
-    0x211efc5: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x211efca: mov    rdi,QWORD PTR [rsp]
-    0x211efce: mov    rsi,rbp
-    0x211efd1: mov    edx,r15d
-    0x211efd4: mov    ecx,eax
-    0x211efd6: call   1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x211efdb: lea    rbp,[rbx+0x58]
-    0x211efdf: mov    rdi,QWORD PTR [rbx]
-    0x211efe2: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x211efe7: mov    rdi,r12
-    0x211efea: mov    rsi,rbp
-    0x211efed: mov    edx,r15d
-    0x211eff0: mov    ecx,eax
-    0x211eff2: call   1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x211eff7: mov    rdi,QWORD PTR [rbx]
-    0x211effa: lea    rbx,[rbx+0x10]
-    0x211effe: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x211f003: mov    rdi,r13
-    0x211f006: mov    rsi,rbx
-    0x211f009: mov    edx,r15d
-    0x211f00c: mov    ecx,eax
-    0x211f00e: add    rsp,0x8
-    0x211f012: pop    rbx
-    0x211f013: pop    r12
-    0x211f015: pop    r13
-    0x211f017: pop    r14
-    0x211f019: pop    r15
-    0x211f01b: pop    rbp
-    0x211f01c: jmp    1ed85e0 <GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::ExecuteAgendaQuery(Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    */
-    xp2::unimplemented(0x211ef30);
+// Linux XP2 RVA 0x211ef30
+void CityPlanner::AddPlayerAgenda(AgendaTypes agenda) {
+    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+    const auto apply = [&](auto& handler, auto& list) {
+        handler.ExecuteAgendaQuery(list, agenda, HandicapTypes{m_player->difficulty});
+    };
+    apply(ai.GetWondersHandler(), m_wonderPreferences);
+    apply(ai.GetDistrictsHandler(), m_districtPreferences);
+    apply(ai.GetCitySpecializationHandler(), m_defaultCitySpecializationOffsets);
+    apply(ai.GetCitySiteHandler(), m_settlePreferences);
 }
 
 // XP2 pending 0x211f030

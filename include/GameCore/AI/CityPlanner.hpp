@@ -19,19 +19,17 @@ public:
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & EditDistrictPreferences();
     // DWARF: GameCore::AI::CityPlanner::CityEvaluation & GetSettlePreferences();
     CityEvaluation & GetSettlePreferences();
-    // XP2 declaration 0x211ea90
     void Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x211ecc0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // Host supplies the leader query result in building collection order.
+    // Mutable access for standalone scoring fixtures.
     auto& wonderPreferences() { return m_wonderPreferences; }
     bool hasWonderPreference(unsigned type) const { return type < m_wonderPreferences.size(); }
     bool hasDistrictPreference(unsigned type) const { return type < m_districtPreferences.size(); }
     CityPlanner();
     ~CityPlanner();
     void Uninitialize();
-    // XP2 declaration 0x211ef30
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x211f030
     void DoTurnActivate(int turnLimit, int settlementDecrement);

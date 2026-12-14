@@ -15,9 +15,7 @@ namespace Lists { struct HandlerTest; }
 // Linux XP2 RVA 0x2103770
 class CitySiteEvaluation {
 public:
-    // XP2 declaration 0x2112ee0
     GameCore::AI::CitySiteEvaluation & operator=(const GameCore::AI::CitySiteEvaluation &);
-    // XP2 declaration 0x21131d0
     void Initialize(int i);
     // XP2 declaration 0x2129e00
     CitySiteEvaluation(GameCore::AI::CitySiteEvaluation &&);
@@ -32,11 +30,11 @@ public:
             ResetDefinitionValues();
         ResourceClassValues.assign(3, 0);
     }
-    // XP2 declaration 0x2192660
     void AddSubValue(int value, const String::Basic & subType);
 private:
     friend struct GlobalAi;
     friend struct Lists::HandlerTest;
+    friend struct StrategicLifetimeTest;
 
     void ResetDefinitionValues() {
         ResourceValues.assign(Definitions::GetResourceDefinitions().GetCount(), 0);
@@ -44,7 +42,7 @@ private:
         YieldValues.assign(Definitions::GetYieldDefinitions().GetCount(), 0);
     }
 
-    GameCore::AI::CitySiteConditions Condition;  // 0x0
+    GameCore::AI::CitySiteConditions Condition{-1};  // 0x0
     int ThresholdValue;  // 0x4
     int Value;  // 0x8
     std::vector<int> YieldValues;  // 0x10

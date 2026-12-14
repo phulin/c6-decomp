@@ -1,51 +1,18 @@
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x2112ee0
-GameCore::AI::CitySiteEvaluation & CitySiteEvaluation::operator=(const GameCore::AI::CitySiteEvaluation &) {
-    /* XP2 assembly
-    0x2112ee0: push   r14
-    0x2112ee2: push   rbx
-    0x2112ee3: push   rax
-    0x2112ee4: mov    rbx,rsi
-    0x2112ee7: mov    r14,rdi
-    0x2112eea: mov    eax,DWORD PTR [rbx+0x8]
-    0x2112eed: mov    DWORD PTR [r14+0x8],eax
-    0x2112ef1: mov    rax,QWORD PTR [rbx]
-    0x2112ef4: mov    QWORD PTR [r14],rax
-    0x2112ef7: lea    rdi,[r14+0x10]
-    0x2112efb: lea    rsi,[rbx+0x10]
-    0x2112eff: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2112f04: lea    rdi,[r14+0x28]
-    0x2112f08: lea    rsi,[rbx+0x28]
-    0x2112f0c: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2112f11: lea    rdi,[r14+0x40]
-    0x2112f15: lea    rsi,[rbx+0x40]
-    0x2112f19: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2112f1e: lea    rdi,[r14+0x58]
-    0x2112f22: lea    rsi,[rbx+0x58]
-    0x2112f26: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2112f2b: lea    rdi,[r14+0x70]
-    0x2112f2f: add    rbx,0x70
-    0x2112f33: mov    rsi,rbx
-    0x2112f36: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2112f3b: mov    rax,r14
-    0x2112f3e: add    rsp,0x8
-    0x2112f42: pop    rbx
-    0x2112f43: pop    r14
-    0x2112f45: ret
-    */
-    xp2::unimplemented(0x2112ee0);
-}
+// Linux XP2 RVA 0x2112ee0
+CitySiteEvaluation& CitySiteEvaluation::operator=(const CitySiteEvaluation&) = default;
 
-// XP2 pending 0x21131d0
+// Linux XP2 RVA 0x21131d0
 void CitySiteEvaluation::Initialize(int i) {
-    /* XP2 assembly
-    0x21131d0: mov    DWORD PTR [rdi],esi
-    0x21131d2: ret
-    */
-    xp2::unimplemented(0x21131d0);
+    Condition = CitySiteConditions{i};
 }
 
 // XP2 pending 0x2129e00
@@ -172,150 +139,35 @@ AutoVariableString CitySiteEvaluation::toString() const {
     xp2::unimplemented(0x2191fa0);
 }
 
-// XP2 pending 0x2192660
-void CitySiteEvaluation::AddSubValue(int value, const String::Basic & subType) {
-    /* XP2 assembly
-    0x2192660: push   rbp
-    0x2192661: push   r15
-    0x2192663: push   r14
-    0x2192665: push   r13
-    0x2192667: push   r12
-    0x2192669: push   rbx
-    0x219266a: push   rax
-    0x219266b: mov    rbp,rdx
-    0x219266e: mov    r14d,esi
-    0x2192671: mov    r13,rdi
-    0x2192674: mov    eax,DWORD PTR [r13+0x0]
-    0x2192678: mov    rcx,QWORD PTR [rip+0x197ccc1]        # 3b0f340 <GameCore::AI::YIELD_TOTAL-0xf1478>
-    0x219267f: cmp    eax,DWORD PTR [rcx]
-    0x2192681: je     21926d2
-    0x2192683: mov    rcx,QWORD PTR [rip+0x197e39e]        # 3b10a28 <GameCore::AI::YIELD_INNER-0xefd8c>
-    0x219268a: cmp    eax,DWORD PTR [rcx]
-    0x219268c: je     21926d2
-    0x219268e: mov    rcx,QWORD PTR [rip+0x19830b3]        # 3b15748 <GameCore::AI::SPECIFIC_RESOURCE-0xeb07c>
-    0x2192695: cmp    eax,DWORD PTR [rcx]
-    0x2192697: jne    2192721
-    0x219269d: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
-    0x21926a2: mov    rbx,rax
-    0x21926a5: mov    rdi,rbp
-    0x21926a8: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x21926ad: mov    rdi,rax
-    0x21926b0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21926b5: mov    rdi,rbx
-    0x21926b8: mov    esi,eax
-    0x21926ba: call   1f88380 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::Find(unsigned int) const@plt>
-    0x21926bf: test   rax,rax
-    0x21926c2: je     2192712
-    0x21926c4: add    r13,0x28
-    0x21926c8: mov    rdi,rax
-    0x21926cb: call   1f90ed0 <GameCore::Definition::Resource::GetCollectionIndex() const@plt>
-    0x21926d0: jmp    2192705
-    0x21926d2: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x21926d7: mov    rbx,rax
-    0x21926da: mov    rdi,rbp
-    0x21926dd: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x21926e2: mov    rdi,rax
-    0x21926e5: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21926ea: mov    rdi,rbx
-    0x21926ed: mov    esi,eax
-    0x21926ef: call   1ecb780 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::Find(unsigned int) const@plt>
-    0x21926f4: test   rax,rax
-    0x21926f7: je     2192712
-    0x21926f9: add    r13,0x10
-    0x21926fd: mov    rdi,rax
-    0x2192700: call   1f86650 <GameCore::Definition::Yield::GetCollectionIndex() const@plt>
-    0x2192705: mov    esi,eax
-    0x2192707: mov    rdi,r13
-    0x219270a: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x219270f: add    DWORD PTR [rax],r14d
-    0x2192712: add    rsp,0x8
-    0x2192716: pop    rbx
-    0x2192717: pop    r12
-    0x2192719: pop    r13
-    0x219271b: pop    r14
-    0x219271d: pop    r15
-    0x219271f: pop    rbp
-    0x2192720: ret
-    0x2192721: mov    rcx,QWORD PTR [rip+0x198d4e8]        # 3b1fc10 <GameCore::AI::SPECIFIC_FEATURE-0xe0bb8>
-    0x2192728: cmp    eax,DWORD PTR [rcx]
-    0x219272a: jne    21927d0
-    0x2192730: call   1e9cba0 <GameCore::Definitions::GetFeatureDefinitions()@plt>
-    0x2192735: mov    rbx,rax
-    0x2192738: mov    rdi,rbp
-    0x219273b: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2192740: mov    rdi,rax
-    0x2192743: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2192748: mov    rdi,rbx
-    0x219274b: mov    esi,eax
-    0x219274d: call   1e6f930 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::Find(unsigned int) const@plt>
-    0x2192752: mov    r15,rax
-    0x2192755: test   r15,r15
-    0x2192758: je     2192712
-    0x219275a: mov    rdi,r15
-    0x219275d: call   1f6e5e0 <GameCore::Definition::Feature::IsNaturalWonder() const@plt>
-    0x2192762: test   al,al
-    0x2192764: je     219280c
-    0x219276a: call   1e9cba0 <GameCore::Definitions::GetFeatureDefinitions()@plt>
-    0x219276f: mov    rbx,rax
-    0x2192772: mov    rdi,rbx
-    0x2192775: call   1ecbf10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::begin() const@plt>
-    0x219277a: mov    rbp,rax
-    0x219277d: mov    rdi,rbx
-    0x2192780: call   1e48860 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::end() const@plt>
-    0x2192785: mov    r12,rax
-    0x2192788: cmp    rbp,r12
-    0x219278b: je     2192712
-    0x219278d: add    r13,0x40
-    0x2192791: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21927a0: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21927a4: call   1f6e5e0 <GameCore::Definition::Feature::IsNaturalWonder() const@plt>
-    0x21927a9: test   al,al
-    0x21927ab: je     21927c2
-    0x21927ad: mov    rdi,r15
-    0x21927b0: call   1f6d570 <GameCore::Definition::Feature::GetCollectionIndex() const@plt>
-    0x21927b5: mov    esi,eax
-    0x21927b7: mov    rdi,r13
-    0x21927ba: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21927bf: add    DWORD PTR [rax],r14d
-    0x21927c2: add    rbp,0x8
-    0x21927c6: cmp    r12,rbp
-    0x21927c9: jne    21927a0
-    0x21927cb: jmp    2192712
-    0x21927d0: mov    rcx,QWORD PTR [rip+0x1983c11]        # 3b163e8 <GameCore::AI::RESOURCE_CLASS-0xea3e4>
-    0x21927d7: cmp    eax,DWORD PTR [rcx]
-    0x21927d9: jne    2192712
-    0x21927df: mov    rdi,rbp
-    0x21927e2: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x21927e7: mov    rdi,rax
-    0x21927ea: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21927ef: mov    ebp,eax
-    0x21927f1: lea    rdi,[rip+0xc95a05]        # 2e281fd <typeinfo name for GameCore::Message::Slot<GameCore::AI::Governors, bool, GameCore::AI::Control::Handle&>(GameCore::AI::Governors*, bool (GameCore::AI::Governors::*)(GameCore::AI::Control::Handle&))::{lambda(GameCore::AI::Control::Handle&)#1}+0x3bd>
-    0x21927f8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21927fd: cmp    ebp,eax
-    0x21927ff: jne    219281d
-    0x2192801: add    r13,0x58
-    0x2192805: xor    esi,esi
-    0x2192807: jmp    2192707
-    0x219280c: add    r13,0x40
-    0x2192810: mov    rdi,r15
-    0x2192813: call   1f6d570 <GameCore::Definition::Feature::GetCollectionIndex() const@plt>
-    0x2192818: jmp    2192705
-    0x219281d: lea    rdi,[rip+0xc75f84]        # 2e087a8 <typeinfo name for GameCore::AI::StateVector+0x8f8>
-    0x2192824: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2192829: cmp    ebp,eax
-    0x219282b: jne    219283b
-    0x219282d: add    r13,0x58
-    0x2192831: mov    esi,0x1
-    0x2192836: jmp    2192707
-    0x219283b: lea    rdi,[rip+0xc78773]        # 2e0afb5 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x215>
-    0x2192842: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2192847: cmp    ebp,eax
-    0x2192849: jne    2192712
-    0x219284f: add    r13,0x58
-    0x2192853: mov    esi,0x2
-    0x2192858: jmp    2192707
-    */
-    xp2::unimplemented(0x2192660);
+// Linux XP2 RVA 0x2192660
+void CitySiteEvaluation::AddSubValue(int value, const String::Basic& subType) {
+    // Resolve the condition indices from the active repository (0x1fc8bf5 onward).
+    const auto matches = [this](const char* name) {
+        return Condition == Types::GetIndex(static_cast<CitySiteConditions>(Utilities::MakeHash(name)));
+    };
+    const auto add = [value](int& slot) { slot = static_cast<int>(static_cast<unsigned>(slot) + value); };
+    if (matches("Total Yield") || matches("Inner Ring Yield")) {
+        if (const auto* row = Definitions::GetYieldDefinitions().Find(Utilities::MakeHash(subType.c_str())))
+            add(YieldValues.at(row->GetCollectionIndex()));
+    } else if (matches("Specific Resource")) {
+        if (const auto* row = Definitions::GetResourceDefinitions().Find(Utilities::MakeHash(subType.c_str())))
+            add(ResourceValues.at(row->GetCollectionIndex()));
+    } else if (matches("Specific Feature")) {
+        const auto& features = Definitions::GetFeatureDefinitions();
+        const auto* row = features.Find(Utilities::MakeHash(subType.c_str()));
+        if (!row) return;
+        auto& slot = FeatureValues.at(row->GetCollectionIndex());
+        if (row->IsNaturalWonder()) {
+            // 0x21927ad indexes the matched feature again for every natural wonder.
+            for (const auto& feature : features)
+                if (feature->IsNaturalWonder()) add(slot);
+        } else add(slot);
+    } else if (matches("Resource Class")) {
+        const auto hash = Utilities::MakeHash(subType.c_str());
+        if (hash == Utilities::MakeHash("RESOURCECLASS_BONUS")) add(ResourceClassValues[0]);
+        else if (hash == Utilities::MakeHash("RESOURCECLASS_LUXURY")) add(ResourceClassValues[1]);
+        else if (hash == Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) add(ResourceClassValues[2]);
+    }
 }
 
 } // namespace GameCore::AI

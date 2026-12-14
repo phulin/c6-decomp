@@ -1,6 +1,7 @@
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -11,6 +12,7 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
@@ -331,8 +333,10 @@ void CityBuild::CalculateYields() {
     if (!yields) throw std::logic_error("missing city AI yield binding");
     auto& rules = yields->rules;
     const auto count = rules.defs.yields.size();
-    working_yields.assign(count, 0);
-    all_yields.assign(count, 0);
+    for (auto& list : m_yields) {
+        list.clear();
+        list.resize(count);
+    }
     m_currentYields.m_value.edit().resize(count);
     m_currentBaseYields.m_value.edit().resize(count);
     for (Simulation::AICities::Id i = 0; i < count; ++i) {
@@ -348,8 +352,8 @@ void CityBuild::CalculateYields() {
         const bool working = plots.at(plot->index).working == record.key;
         for (Simulation::AICities::Id i = 0; i < count; ++i) {
             auto amount = static_cast<Simulation::AICities::Id>(rules.GetYield(*plot, i, record.key.owner, false));
-            all_yields[i] = static_cast<Simulation::AICities::Int>(all_yields[i] + amount);
-            if (working) working_yields[i] = static_cast<Simulation::AICities::Int>(working_yields[i] + amount);
+            m_yields[1][i] = static_cast<Simulation::AICities::Int>(m_yields[1][i] + amount);
+            if (working) m_yields[0][i] = static_cast<Simulation::AICities::Int>(m_yields[0][i] + amount);
         }
     });
     cached_units_q8 = units_q8;
@@ -569,14 +573,15 @@ void CityBuild::UpdateBuildQueueForThreat() {
 // Linux XP2 RVA 0x1fdb640
 void CityBuild::CheckForThreat() {
     UpdateBuildQueueForThreat();
-    if (!IsUnderThreat() || trees.at(5) != Simulation::AICities::none || threat_event.empty()) return;
+    if (!IsUnderThreat() || trees.at(5) != Simulation::AICities::none ||
+        eventHandles().size() <= 5 || eventHandles()[5].IsEmpty()) return;
     auto& record = city();
     auto& game = manager.roster.player.world.cities.grants.game;
     auto& player = game.players.at(record.GetOwner());
     if (!game.GetConfiguration(record.GetOwner()).IsMinor() || !player.military_ai) return;
     const auto location = record.identity.location;
     auto* operation = player.GetMilitaryAI().StartMilitaryOperation(
-        GameCore::Utilities::MakeHash(threat_event.c_str()), location, true);
+        GameCore::Utilities::MakeHash(eventHandles()[5].c_str()), location, true);
     if (!operation) return;
     operation->SetTargetAndRallyPoints(location, location);
     trees[5] = operation->GetTreeManagerId();
@@ -882,7 +887,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fdbe10
 void CityBuild::CheckForUnitOrBuilding() {
-    if (trees.at(1) != Simulation::AICities::none || production_event.empty()) return;
+    if (trees.at(1) != Simulation::AICities::none || eventHandles().size() <= 1 || eventHandles()[1].IsEmpty()) return;
     auto& game = manager.roster.player.world.cities.grants.game;
     auto& record = city();
     auto& player = game.players.at(record.key.owner);
@@ -906,7 +911,7 @@ void CityBuild::CheckForUnitOrBuilding() {
     trigger.Civic = GameCore::CivicTypes{choice.civic};
     trigger.Technology = GameCore::TechTypes{choice.technology};
     auto& treesManager = player.GetBehaviorTreeManager();
-    if (auto* tree = treesManager.CreateOneUseBehaviorTree(production_event, "City " + record.name)) {
+    if (auto* tree = treesManager.CreateOneUseBehaviorTree(eventHandles()[1].c_str(), "City " + record.name)) {
         tree->AddToAiControl(player, GameCore::AI::Control::ControlPriority{priority});
         trees[1] = tree->GetTreeId();
         tree->AssignTrigger(trigger);
@@ -939,7 +944,7 @@ Simulation::AICities::Int CityBuild::GetBestDistrict(Simulation::PlotCoord& loca
 
 // Linux XP2 RVA 0x1fdc1b0
 void CityBuild::CheckForDistrict(GameCore::Random& gameplay) {
-    if (trees.at(2) != Simulation::AICities::none || district_event.empty()) return;
+    if (trees.at(2) != Simulation::AICities::none || eventHandles().size() <= 2 || eventHandles()[2].IsEmpty()) return;
     Simulation::PlotCoord location = Simulation::Initialization::invalid;
     const Simulation::AICities::Int district = GetBestDistrict(location, gameplay);
     if (district == -1) return;
@@ -948,7 +953,7 @@ void CityBuild::CheckForDistrict(GameCore::Random& gameplay) {
     (void)catalog.player.HaveTechToZone(district, &trigger.technology);
     (void)catalog.player.HaveCivicToZone(district, &trigger.civic);
     trigger.plot = catalog.world.map.GetPlot(location);
-    Simulation::AICities::trigger_tree(*this, district_event, 2, trigger);
+    Simulation::AICities::trigger_tree(*this, eventHandles()[2].c_str(), 2, trigger);
 }
 
 // Linux XP2 RVA 0x1fe4ff0
@@ -1017,19 +1022,19 @@ Simulation::AICities::Int CityBuild::ImprovementValue(Simulation::AICities::Int 
 
 // Linux XP2 RVA 0x1fdc610
 void CityBuild::CheckForImprovement() {
-    if (trees.at(3) != Simulation::AICities::none || improvement_event.empty()) return;
+    if (trees.at(3) != Simulation::AICities::none || eventHandles().size() <= 3 || eventHandles()[3].IsEmpty()) return;
     const auto improvement = GetBestImprovementToMake();
     const auto* site = GetBestLocationFor(improvement, -1, false);
     if (improvement == -1 || !site || ImprovementValue(improvement, site) <= 0) return;
     Simulation::AICities::Trigger trigger{};
     trigger.improvement = improvement;
     trigger.plot = site;
-    Simulation::AICities::trigger_tree(*this, improvement_event, 3, trigger);
+    Simulation::AICities::trigger_tree(*this, eventHandles()[3].c_str(), 3, trigger);
 }
 
 // Linux XP2 RVA 0x1fdcbe0
 void CityBuild::CheckForWonder() {
-    if (trees.at(4) != Simulation::AICities::none || wonder_event.empty()) return;
+    if (trees.at(4) != Simulation::AICities::none || eventHandles().size() <= 4 || eventHandles()[4].IsEmpty()) return;
     Simulation::AICities::Int best = -1, value = 0;
     Simulation::PlotCoord location = Simulation::Initialization::invalid;
     const auto* catalog = city().queue.effects.buildings;
@@ -1077,7 +1082,7 @@ void CityBuild::CheckForWonder() {
     trigger.plot = manager.roster.player.world.cities.grants.game.map->GetPlot(location);
     trigger.wonder_value = value >> 8;
     Simulation::AICities::missing(trigger, *catalog);
-    Simulation::AICities::trigger_tree(*this, wonder_event, 4, trigger);
+    Simulation::AICities::trigger_tree(*this, eventHandles()[4].c_str(), 4, trigger);
 }
 
 // Linux XP2 RVA 0x20a4af0
@@ -3441,8 +3446,12 @@ void CityBuild::Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserial
     BindCity(*pCity);
     setThreatState(Control::ControlPriority{-1}, false);
     m_desiredDefenders.m_value = 0;
-    // The non-load branch continues with InitializeLists in XP2.
-    (void)bIsPreUnserialize;
+    trees.assign(6, Simulation::AICities::none);
+    auto& game = manager.roster.player.world.cities.grants.game;
+    const auto id = city().GetOwner();
+    if (!bIsPreUnserialize && (game.IsMinor(id) || game.IsBarbarian(id)) &&
+        Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+        InitializeLists();
 }
 
 // XP2 pending 0x1fd7b60
@@ -3605,130 +3614,32 @@ void CityBuild::ReconsiderWonderConstruction(GameCore::City::Instance * city, Ga
     ::xp2::unimplemented(0x1fd7f60);
 }
 
-// XP2 pending 0x1fd80b0
+// Linux XP2 RVA 0x1fd80b0
 void CityBuild::InitializeLists() {
-    /* XP2 assembly
-    0x1fd80b0: push   rbp
-    0x1fd80b1: push   r15
-    0x1fd80b3: push   r14
-    0x1fd80b5: push   r13
-    0x1fd80b7: push   r12
-    0x1fd80b9: push   rbx
-    0x1fd80ba: push   rax
-    0x1fd80bb: mov    rbx,rdi
-    0x1fd80be: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x1fd80c3: mov    rbp,rax
-    0x1fd80c6: mov    rdi,QWORD PTR [rbx+0x98]
-    0x1fd80cd: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd80d2: mov    rdi,rbp
-    0x1fd80d5: mov    esi,eax
-    0x1fd80d7: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd80dc: mov    r14,rax
-    0x1fd80df: mov    rdi,r14
-    0x1fd80e2: call   1f7cfc0 <GameCore::AI::GlobalAi::HasAiPersonality(GameCore::Player::Instance const*)@plt>
-    0x1fd80e7: test   al,al
-    0x1fd80e9: je     1fd8160
-    0x1fd80eb: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x1fd80f0: mov    rdi,rax
-    0x1fd80f3: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x1fd80f8: mov    rdi,rax
-    0x1fd80fb: call   1f971d0 <GameCore::AI::GlobalAi::GetCityEventHandler()@plt>
-    0x1fd8100: mov    r15,rax
-    0x1fd8103: mov    rdi,r14
-    0x1fd8106: call   1f82820 <GameCore::AI::GlobalAi::GetLeaderType(GameCore::Player::Instance const*)@plt>
-    0x1fd810b: mov    ebp,eax
-    0x1fd810d: cmp    ebp,0xffffffff
-    0x1fd8110: je     1fd8160
-    0x1fd8112: call   1f50f90 <GameCore::Definitions::GetLeaderDefinitions()@plt>
-    0x1fd8117: mov    rdi,rax
-    0x1fd811a: mov    esi,ebp
-    0x1fd811c: call   1f8e8b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::At(unsigned int) const@plt>
-    0x1fd8121: mov    rdi,rax
-    0x1fd8124: call   1e61160 <GameCore::Definition::Leader::GetLeaderType() const@plt>
-    0x1fd8129: mov    r12,rax
-    0x1fd812c: lea    rdi,[rbx+0x400]
-    0x1fd8133: call   1ed1620 <FAutoVariable<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd8138: mov    r13,rax
-    0x1fd813b: mov    rdi,r14
-    0x1fd813e: call   1f5a0e0 <GameCore::Player::Instance::GetCivilizationType() const@plt>
-    0x1fd8143: mov    ebp,eax
-    0x1fd8145: mov    rdi,r14
-    0x1fd8148: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x1fd814d: mov    rdi,r15
-    0x1fd8150: mov    rsi,r13
-    0x1fd8153: mov    rdx,r12
-    0x1fd8156: mov    ecx,ebp
-    0x1fd8158: mov    r8d,eax
-    0x1fd815b: call   1ec1b80 <GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::ExecuteLeaderQuery(Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >&, char const*, GameCore::CivilizationTypes, GameCore::HandicapTypes)@plt>
-    0x1fd8160: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x1fd8165: mov    rdi,rax
-    0x1fd8168: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
-    0x1fd816d: mov    ebp,eax
-    0x1fd816f: lea    rdi,[rbx+0x668]
-    0x1fd8176: mov    DWORD PTR [rsp+0x4],0x0
-    0x1fd817e: lea    rdx,[rsp+0x4]
-    0x1fd8183: mov    esi,ebp
-    0x1fd8185: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x1fd818a: add    rbx,0x680
-    0x1fd8191: mov    DWORD PTR [rsp],0x0
-    0x1fd8198: mov    rdx,rsp
-    0x1fd819b: mov    rdi,rbx
-    0x1fd819e: mov    esi,ebp
-    0x1fd81a0: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x1fd81a5: add    rsp,0x8
-    0x1fd81a9: pop    rbx
-    0x1fd81aa: pop    r12
-    0x1fd81ac: pop    r13
-    0x1fd81ae: pop    r14
-    0x1fd81b0: pop    r15
-    0x1fd81b2: pop    rbp
-    0x1fd81b3: ret
-    */
-    ::xp2::unimplemented(0x1fd80b0);
+    auto& game = manager.roster.player.world.cities.grants.game;
+    auto& player = game.players.at(city().GetOwner());
+    auto* active = Context::Globals::GetGame();
+    if (player.game && active && active->HasGlobalAi() && GlobalAi::HasAiPersonality(&player)) {
+        auto& handler = active->GetGlobalAi().GetCityEventHandler();
+        const auto leader = GlobalAi::GetLeaderType(&player);
+        if (leader != LeaderTypes{-1}) {
+            const auto* row = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
+            handler.ExecuteLeaderQuery(eventHandles(), row->GetLeaderType(),
+                CivilizationTypes{player.GetCivilizationType(game.config)}, HandicapTypes{player.difficulty});
+        }
+    }
+    const unsigned count = Definitions::GetYieldDefinitions().GetCount();
+    for (auto& list : m_yields) {
+        list.clear();
+        list.resize(count);
+    }
 }
 
-// XP2 pending 0x1fd81c0
-void CityBuild::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x1fd81c0: push   rbp
-    0x1fd81c1: push   r15
-    0x1fd81c3: push   r14
-    0x1fd81c5: push   rbx
-    0x1fd81c6: push   rax
-    0x1fd81c7: mov    r14d,esi
-    0x1fd81ca: mov    rbx,rdi
-    0x1fd81cd: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x1fd81d2: mov    rbp,rax
-    0x1fd81d5: mov    rdi,QWORD PTR [rbx+0x98]
-    0x1fd81dc: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd81e1: mov    rdi,rbp
-    0x1fd81e4: mov    esi,eax
-    0x1fd81e6: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd81eb: mov    r15,rax
-    0x1fd81ee: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x1fd81f3: mov    rdi,rax
-    0x1fd81f6: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x1fd81fb: mov    rdi,rax
-    0x1fd81fe: call   1f971d0 <GameCore::AI::GlobalAi::GetCityEventHandler()@plt>
-    0x1fd8203: mov    rbp,rax
-    0x1fd8206: add    rbx,0x400
-    0x1fd820d: mov    rdi,rbx
-    0x1fd8210: call   1ed1620 <FAutoVariable<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd8215: mov    rbx,rax
-    0x1fd8218: mov    rdi,r15
-    0x1fd821b: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x1fd8220: mov    rdi,rbp
-    0x1fd8223: mov    rsi,rbx
-    0x1fd8226: mov    edx,r14d
-    0x1fd8229: mov    ecx,eax
-    0x1fd822b: add    rsp,0x8
-    0x1fd822f: pop    rbx
-    0x1fd8230: pop    r14
-    0x1fd8232: pop    r15
-    0x1fd8234: pop    rbp
-    0x1fd8235: jmp    1f324b0 <GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::ExecuteAgendaQuery(Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    */
-    ::xp2::unimplemented(0x1fd81c0);
+// Linux XP2 RVA 0x1fd81c0
+void CityBuild::AddPlayerAgenda(AgendaTypes agenda) {
+    auto& player = manager.roster.player.world.cities.grants.game.players.at(city().GetOwner());
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetCityEventHandler();
+    handler.ExecuteAgendaQuery(eventHandles(), agenda, HandicapTypes{player.difficulty});
 }
 
 // XP2 pending 0x1fd8240
@@ -4100,10 +4011,18 @@ void CityBuild::DoFoundCity() {
         throw std::logic_error("NPC city founding requires its live map");
     InitializePlotAnalyzers();
     if (yields) CalculateYields();
-    // YieldAdvantage and the subsequent specialization and job passes remain pending.
+    // YieldAdvantage, specialization and the off-turn job pass remain pending.
     auto& strategy = owner.GetGrandStrategicAI();
     strategy.OnFoundCity(&city());
     strategy.GetUnitProduction().CalculateBestUnitsInCity(&city(), m_cityUnitEfficiencies);
+
+    if (!eventHandles().size() || eventHandles()[0].IsEmpty() || !owner.behavior_trees) return;
+    auto& treesManager = owner.GetBehaviorTreeManager();
+    if (auto* tree = treesManager.CreateBehaviorTree(eventHandles()[0].c_str(), "City " + city().name, nullptr, nullptr)) {
+        tree->AddToAiControl(owner, Control::ControlPriority{2});
+        trees[0] = tree->GetTreeId();
+        owner.GetAiControlManager().AssignCity(city().GetID(), tree->GetControlId());
+    }
 }
 
 // XP2 pending 0x1fd8a70
@@ -7150,49 +7069,9 @@ void CityManager::Destruct() {
     ::xp2::unimplemented(0x1fcf700);
 }
 
-// XP2 pending 0x1fcfe00
-void CityManager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x1fcfe00: push   rbp
-    0x1fcfe01: push   r14
-    0x1fcfe03: push   rbx
-    0x1fcfe04: sub    rsp,0x10
-    0x1fcfe08: mov    ebp,esi
-    0x1fcfe0a: mov    rbx,rdi
-    0x1fcfe0d: add    rbx,0x60
-    0x1fcfe11: mov    rdi,rbx
-    0x1fcfe14: call   1eef680 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::begin()@plt>
-    0x1fcfe19: mov    QWORD PTR [rsp+0x8],rax
-    0x1fcfe1e: mov    rdi,rbx
-    0x1fcfe21: call   1f22940 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::end()@plt>
-    0x1fcfe26: mov    QWORD PTR [rsp],rax
-    0x1fcfe2a: lea    rdi,[rsp+0x8]
-    0x1fcfe2f: mov    rsi,rsp
-    0x1fcfe32: call   1f6d4b0 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::iterator const&)@plt>
-    0x1fcfe37: test   al,al
-    0x1fcfe39: je     1fcfe79
-    0x1fcfe3b: lea    rbx,[rsp+0x8]
-    0x1fcfe40: mov    r14,rsp
-    0x1fcfe43: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fcfe50: mov    rdi,rbx
-    0x1fcfe53: call   1e7a5b0 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::iterator::operator*()@plt>
-    0x1fcfe58: mov    rdi,rax
-    0x1fcfe5b: mov    esi,ebp
-    0x1fcfe5d: call   1e47c00 <GameCore::AI::CityBuild::AddPlayerAgenda(GameCore::AgendaTypes)@plt>
-    0x1fcfe62: mov    rdi,rbx
-    0x1fcfe65: call   1e92ed0 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::iterator::operator++()@plt>
-    0x1fcfe6a: mov    rdi,rbx
-    0x1fcfe6d: mov    rsi,r14
-    0x1fcfe70: call   1f6d4b0 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::iterator const&)@plt>
-    0x1fcfe75: test   al,al
-    0x1fcfe77: jne    1fcfe50
-    0x1fcfe79: add    rsp,0x10
-    0x1fcfe7d: pop    rbx
-    0x1fcfe7e: pop    r14
-    0x1fcfe80: pop    rbp
-    0x1fcfe81: ret
-    */
-    ::xp2::unimplemented(0x1fcfe00);
+// Linux XP2 RVA 0x1fcfe00
+void CityManager::AddPlayerAgenda(AgendaTypes agenda) {
+    for (auto& [id, build] : builds) build.AddPlayerAgenda(agenda);
 }
 
 // XP2 pending 0x1fcfe90

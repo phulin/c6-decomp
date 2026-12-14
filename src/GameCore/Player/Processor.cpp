@@ -3,6 +3,12 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/Lists/Functions.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/AiBuildSpecialization.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/CityEvent.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/PlotEvalCondition.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -5010,6 +5016,58 @@ void GlobalAi::Initialize() {
         m_unitEfficiencies.Initialize();
         m_operationsSupport.Initialize();
         if (Context::Globals::GetGameplayDatabase()) {
+            m_citySpecializationQuery.Initialize("AiBuildSpecializations", "SpecializationType", 0,
+                Definitions::GetAiBuildSpecializationDefinitions(), {});
+            m_cityTriggersQuery.Initialize("CityEvents", "EventType", String::Basic{},
+                Definitions::GetCityEventDefinitions(), {});
+
+            using Preferences = Lists::Handler<int>;
+            auto preferences = [](Preferences& handler, const auto& rows, const char* table, const char* column,
+                                  Preferences::LISTFUNC retrieve) {
+                handler.Initialize(table, column, table, 0,
+                    // Linux XP2 RVA 0x20fd760 0x20fdbf0
+                    [&rows] { return rows.GetCount(); },
+                    // Linux XP2 RVA 0x20fd860 0x20fdcf0
+                    [&rows](int row) { return rows.AtRow(row)->GetCollectionIndex(); },
+                    [](Preferences::LIST&) {},
+                    // Linux XP2 RVA 0x20fd9f0 0x20fde80
+                    [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+                        value = static_cast<int>(static_cast<unsigned>(value) +
+                            (Lists::GetQueryVal<bool>(query) != remove ? 1u : -1u));
+                    }, std::move(retrieve));
+            };
+            preferences(m_favoredWonderQuery, Definitions::GetBuildingDefinitions(), "Buildings", "BuildingType", {});
+            preferences(m_favoredDistrictQuery, Definitions::GetDistrictDefinitions(), "Districts", "DistrictType",
+                // Linux XP2 RVA 0x20fdf60
+                [](Player::Instance& player) -> auto& {
+                    return player.GetGrandStrategicAI().GetCityPlanner().EditDistrictPreferences();
+                });
+
+            const auto& conditions = Definitions::GetPlotEvalConditionDefinitions();
+            m_citySiteQuery.Initialize("PlotEvalConditions", "ConditionType", "PlotEvaluations", CitySiteEvaluation{},
+                // Linux XP2 RVA 0x20ff160
+                [&conditions] { return conditions.GetCount(); },
+                // Linux XP2 RVA 0x20ff260
+                [&conditions](int row) { return conditions.AtRow(row)->GetCollectionIndex(); },
+                // Linux XP2 RVA 0x20ff370
+                [&conditions](CityPlanner::CityEvaluation& list) {
+                    for (unsigned i = 0; i < conditions.GetCount(); ++i) list[i].Initialize(i);
+                },
+                // Linux XP2 RVA 0x20ff480
+                [](Database::IDatabaseQuery1* query, CitySiteEvaluation& site, bool remove) {
+                    const unsigned value = Lists::GetQueryVal<int>(query);
+                    const unsigned delta = remove ? 0u - value : value;
+                    auto& total = Lists::GetQueryVal<bool>(query) ? site.ThresholdValue : site.Value;
+                    total = static_cast<int>(total + delta);
+                    site.AddSubValue(static_cast<int>(delta), Lists::GetQueryVal<String::Basic>(query));
+                    if (!Lists::GetTooltipString(query).IsEmpty())
+                        site.TooltipString = Lists::GetTooltipString(query).c_str();
+                },
+                // Linux XP2 RVA 0x20ff630
+                [](Player::Instance& player) -> auto& {
+                    return player.GetGrandStrategicAI().GetCityPlanner().GetSettlePreferences();
+                });
+
             const auto& moves = Definitions::GetAllowedMoveDefinitions();
             auto initialize = [&](Lists::Handler<int>& handler, const char* system) {
                 handler.Initialize("AllowedMoves", "AllowedMoveType", system, -1,
@@ -5034,6 +5092,11 @@ void GlobalAi::Initialize() {
     } catch (...) {
         m_unitEfficiencies.Uninitialize();
         m_operationsSupport.Uninitialize();
+        m_citySpecializationQuery = {};
+        m_cityTriggersQuery = {};
+        m_favoredWonderQuery = {};
+        m_favoredDistrictQuery = {};
+        m_citySiteQuery = {};
         m_homelandMoveQuery = {};
         m_tacticalMoveQuery = {};
         m_eState = InitializationState::UNINITIALIZED;
