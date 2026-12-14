@@ -1,3 +1,4 @@
+#include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -483,9 +484,12 @@ void CityBuild::UpdateBuildQueueForThreat() {
     bool reconsider = false;
     if (DefensiveBuildsOnly()) {
         if (working) {
-            if (working->request && working->request->kind != Simulation::AICities::Kind::project && replace(*working->request)) {
-                working->CancelContract();
-                reconsider = true;
+            if (const auto* order = dynamic_cast<const Control::UnitRequestContract*>(working.get())) {
+                using enum Simulation::ProductionKind;
+                reconsider = (order->GetUnit() != UnitTypes{-1} && replace({unit, int(order->GetUnit())})) ||
+                    (order->GetBuilding() != BuildingTypes{-1} && replace({building, int(order->GetBuilding())})) ||
+                    (order->GetDistrict() != DistrictTypes{-1} && replace({district, int(order->GetDistrict())}));
+                if (reconsider) working->CancelContract();
             }
         } else if (queue.Front()) {
             reconsider = replace(queue.Front()->item);

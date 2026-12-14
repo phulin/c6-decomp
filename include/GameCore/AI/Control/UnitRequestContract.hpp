@@ -50,11 +50,13 @@ protected:
     // XP2 declaration 0x200c260
     virtual void Write(Serialization::OStream & stream) const;
 private:
-    // One active order, shared with the city threat evaluator.
-    Simulation::PlotCoord m_desiredLocation = Simulation::Initialization::invalid;
-    unsigned m_requiredCity = UINT32_MAX;
-    bool m_keepControl = false;
-    Simulation::Requirements::Unsubscribe m_unitCreatedHandle, m_buildingCreatedHandle, m_districtCreatedHandle;
+    FAutoVariable<UnitTypes, UnitRequestContract> m_desiredUnit;
+    FAutoVariable<BuildingTypes, UnitRequestContract> m_desiredBuilding;
+    FAutoVariable<DistrictTypes, UnitRequestContract> m_desiredDistrict;
+    FAutoVariable<PlotCoord, UnitRequestContract> m_desiredLocation;
+    FAutoVariable<unsigned, UnitRequestContract> m_requiredCity;
+    FAutoVariable<bool, UnitRequestContract> m_keepControl;
+    Message::Handle m_unitCreatedHandle, m_buildingCreatedHandle, m_districtCreatedHandle;
 };
 
 } // namespace GameCore::AI::Control

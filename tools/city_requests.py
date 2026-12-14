@@ -58,6 +58,10 @@ def verify_native(native):
     actual = {r["site"]: r["target"] or r["external"] for r in read_tsv(graph / "direct.tsv")
               if r["site"] in sites}
     require(actual == sites, "XP2 request caller graph")
+    ordered(native.body("0x200a3b0"), "jne 200a4f4", "jne 200a4f4", "je 200a68e", "je 200a68e",
+            "GetID()", "GetLogging()", "0xcbf885ac", "call QWORD PTR [rcx+0x48]", "mov bpl,0x1",
+            "test rax,rax", "je 200a982", "GetOwner()", "::Subscribe(", "::Subscribe(", "::Subscribe(",
+            "mov eax,ebp", "ret")
     ordered(native.body("0x2858a00"), "Manager::CreateUnit", "+0x1458]", "::Dispatch(",
             "+0xc0]", "GetID()", "::Dispatch(", "JustPopFront")
     ordered(native.body("0x2018310"), "RemoveHandle", "call QWORD PTR [rax+0x8]")
@@ -73,7 +77,7 @@ def verify_host(code):
     ordered(code["destroyRequest"], request + "D1Ev")
     for name in (base, request):
         ordered(code[name + "D0Ev"], name + "D1Ev", "jmp _ZdlPv")
-    ordered(code[request + "D1Ev"], "functionIFvvEEclEv", "_Function_baseD2Ev", base + "D2Ev")
+    ordered(code[request + "D1Ev"], *(["Handle11UnsubscribeEv"] * 3), *(["HandleD1Ev"] * 3), base + "D2Ev")
     ordered(code[base + "D1Ev"], "RemoveContract", "AutoArchiveD2Ev")
     ordered(code["_ZN8GameCore2AI7Control6Handle7ReleaseEv"], "RemoveHandle", "QWORD PTR [rax+0x8]")
     ordered(code["_ZN8GameCore2AI14GrandStrategicD1Ev"], *(["vectorIiSaIiEED2Ev"] * 5), "AutoArchiveD2Ev")

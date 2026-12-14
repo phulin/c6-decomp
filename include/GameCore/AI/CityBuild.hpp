@@ -100,7 +100,6 @@ struct Contract {
     std::weak_ptr<Manager> registered_control;
     std::weak_ptr<Simulation::AICities::ContractOwner> ownership;
     std::shared_ptr<Simulation::AICities::ContractOwner> shareOwnership();
-    std::optional<Simulation::ProductionItem> request{};
     void FailContract();
     void CancelContract();
 

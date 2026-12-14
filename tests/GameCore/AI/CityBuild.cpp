@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -2285,6 +2286,10 @@ void buildRequests(bool naval) {
         f.rules.plots[coast].terrain = 0;
         tile.valid_domains = 0;
         f.zoning.districts = {nullptr, &harbor};
+        f.record.districts.Initialize(f.record, f.cities);
+        harbor.id = 0x10007;
+        f.record.districts.ids = {0x10005, harbor.id};
+        f.zone_player.districts.emplace(harbor.id, &harbor);
         f.zones[0].military_domain = "DOMAIN_SEA";
         check(!probe->Validate(city), "dry harbor");
         f.rules.plots[harbor.plot].terrain = 15;
@@ -2296,6 +2301,9 @@ void buildRequests(bool naval) {
         check(!probe->Validate(city), "incomplete harbor");
         state.complete = true;
         check(probe->Validate(city), "completed ocean harbor");
+        f.zone_player.districts.erase(harbor.id);
+        check(!probe->Validate(city), "a stale production pointer cannot supply naval access");
+        f.zone_player.districts.emplace(harbor.id, &harbor);
     }
     city.units_q8 = {10, 2400, 0, 0, 0};
     check(tree.Update(normal) && tree.GetActionState() == BT_RUNNING, "leaf schedules real order");
@@ -2310,6 +2318,21 @@ void buildRequests(bool naval) {
           f.control.FindContract(id) == request && std::as_const(tree).GetContract(id) == request &&
           handle->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 0x42, id}.GetBits(),
           "replacement, signed priority boost, Q8 and shared ID");
+    GameCore::Tag::Repository tags;
+    f.unit_defs[1].hash = type.hash;
+    tags.hash_types = {{type.hash, 0}};
+    tags.tag_names = {"CLASS_RECON"};
+    tags.type_tags = {{0, 0}};
+    f.training.tags = &tags;
+    f.manager.war_footing = true;
+    check(!request->Validate(city), "defense rejects a unit carrying CLASS_RECON");
+    tags.type_tags.clear();
+    f.unit_defs[1].bombard = 1;
+    check(!request->Validate(city), "defense rejects positive bombard");
+    f.unit_defs[1].bombard = 0;
+    check(request->Validate(city), "untagged combat unit can defend");
+    f.manager.war_footing = false;
+    f.training.tags = nullptr;
     f.control.SubmitContract(handle);
     execute();
     tree.Reset(normal, true);
@@ -2356,15 +2379,29 @@ void buildRequests(bool naval) {
     handle.Release();
     check(!f.control.CheckContract(id) && signals.unit_created_in_city.Empty(), "last release disconnects");
     auto raw = factory.CreateContract(control::ContractType{0});
-    auto failed = raw.As<control::UnitRequestContract>()->Initialize(
+    auto* fresh = raw.As<control::UnitRequestContract>();
+    const auto& fields = raw->GetAutoArchive().variables;
+    check(fields.size() == 14 && fields[8].name == "m_desiredUnit" && fields[9].name == "m_desiredBuilding" &&
+          fields[10].name == "m_desiredDistrict" && fields[11].name == "m_desiredLocation" &&
+          fields[12].name == "m_requiredCity" && fields[13].name == "m_keepControl" &&
+          fresh->GetUnit() == GameCore::UnitTypes{-1} && fresh->GetBuilding() == GameCore::BuildingTypes{-1} &&
+          fresh->GetDistrict() == GameCore::DistrictTypes{-1} &&
+          *static_cast<const PlotCoord*>(fields[11].value) == PlotCoord::Default() &&
+          *static_cast<const unsigned*>(fields[12].value) == none && !*static_cast<const bool*>(fields[13].value) &&
+          !fresh->Validate(city), "factory registers six empty request fields in order");
+    auto failed = fresh->Initialize(
         GameCore::UnitTypes{1}, player, tree.GetControlId(), normal, -1, first + 1, false);
     raw.Release();
-    check(!failed->Validate(city) && failed->GetPresentValue().raw == -256, "required city and negative Q8");
+    check(!failed->Validate(city) && failed->GetPresentValue().raw == -256 &&
+          *static_cast<const GameCore::UnitTypes*>(fields[8].value) == GameCore::UnitTypes{1} &&
+          *static_cast<const unsigned*>(fields[12].value) == first + 1, "required city and negative Q8");
     failed->SetTimeLimit(4);
     check(failed->GetTimeLimit() == 4, "time limit");
     f.manager.units[1].must_purchase = true;
     f.training.requirements = [](Int, Int, bool) { return false; };
-    check(!failed->Execute(city) && failed->GetProgress() == Progress::failed, "failed build sets status");
+    check(!failed->Execute(city) && failed->GetProgress() == Progress::failed &&
+          *static_cast<const unsigned*>(fields[12].value) == first + 1 && signals.unit_created_in_city.Empty(),
+          "failed build leaves city binding and subscriptions unchanged");
     tree.ManageContract(failed);
     tree.Uninitialize();
     check(failed->GetProgress() == Progress::cancelled && f.gameplay.calls == 0, "owner cancels without RNG");
@@ -2473,7 +2510,10 @@ void structureRequests(bool district, bool conflict = false) {
     check(tree.Update(normal) && tree.GetActionState() == BT_RUNNING, "structure tree");
     auto request = tree.GetContract(d.UnitContract);
     const ProductionItem item{district ? Kind::district : Kind::building, 1};
-    check(request && request->request == item && request->GetPriority() == 2 &&
+    const auto* order = request.As<control::UnitRequestContract>();
+    check(order && order->GetUnit() == GameCore::UnitTypes{-1} &&
+          int(order->GetDistrict()) == (district ? 1 : -1) && int(order->GetBuilding()) == (district ? -1 : 1) &&
+          request->GetPriority() == 2 &&
           request->GetPresentValue().raw == 2560 && request->GetProgress() == Progress::accepted,
           "structure priority, replacement and present value");
     f.manager.war_footing = true;
@@ -2481,6 +2521,20 @@ void structureRequests(bool district, bool conflict = false) {
     f.zones[1].hit_points = 100;
     f.manager.buildings[1].outer_defense = 2;
     check(request->Validate(city), "defensive structure");
+    city.evaluators.emplace_back();
+    check(!request->Validate(city), "live defense uses the loaded definition");
+    if (district) {
+        auto* row = const_cast<GameCore::Definition::District*>(GameCore::Definitions::GetDistrictDefinitions().At(1));
+        row->SetHitPoints(1);
+    } else {
+        auto* row = const_cast<GameCore::Definition::Building*>(GameCore::Definitions::GetBuildingDefinitions().At(1));
+        row->SetOuterDefenseStrength(1);
+        row->SetIsMustPurchase(true);
+        check(!request->Validate(city), "live purchase-only building cannot be ordered");
+        row->SetIsMustPurchase(false);
+    }
+    check(request->Validate(city), "loaded defensive structure can be ordered");
+    city.evaluators.clear();
     f.manager.war_footing = false;
     if (!district) {
         f.manager.buildings[1].must_purchase = true;
@@ -2491,6 +2545,29 @@ void structureRequests(bool district, bool conflict = false) {
     check(!request->Validate(city), "structure cannot meet deadline");
     request->SetTimeLimit(-1);
     check(request->Update(city) == district && request->TimeEstimate() > 1, "current production check differs");
+    if (!district) {
+        struct DisabledLog final : GameCore::Context::Globals, GameCore::Interfaces::ILoggingManager1 {
+            GameCore::Interfaces::ILoggingManager1* previous = GetLogging();
+            unsigned calls = 0;
+            DisabledLog() { ms_pkLoggingManager = this; }
+            ~DisabledLog() { ms_pkLoggingManager = previous; }
+            void SetLogFileName(unsigned, const wchar_t*, unsigned, const char*) override {}
+            GameCore::Interfaces::ILogFile1* GetLogFile(unsigned id) override {
+                check(id == 0xcbf885ac, "contract log identifier");
+                ++calls;
+                return nullptr;
+            }
+        } logging;
+        auto raw = factory.CreateContract(control::ContractType{0});
+        auto silent = raw.As<control::UnitRequestContract>()->Initialize(
+            GameCore::BuildingTypes{1}, PlotCoord::Default(), player, tree.GetControlId(), normal, 10, none);
+        check(silent->Execute(city) && logging.calls == 1 && queue.Front() && queue.Front()->item == item &&
+              *static_cast<const unsigned*>(silent->GetAutoArchive().variables.at(12).value) == first &&
+              player.GetSignals().building_created_in_city.Empty(), "null log file skips completion subscription");
+        player.GetSignals().building_created_in_city.Emit(1, first);
+        check(silent->GetProgress() == Progress::active, "unsubscribed order remains active");
+        queue.Clear();
+    }
     city.QueueNextBuild();
     check(queue.Front() && queue.Front()->item == item && city.working == request.get() &&
           request->GetProgress() == Progress::active && request->Validate(city) != conflict &&
@@ -3007,8 +3084,12 @@ void threats() {
     q.entries.push_back({project});
     m.war_footing = true;
     a.setThreatState(GameCore::AI::Control::ControlPriority{-1}, false);
-    a.working = contract(8);
-    a.working->request = building;
+    GameCore::AI::Control::Factory requests;
+    auto raw = requests.CreateContract(GameCore::AI::Control::ContractType{0});
+    a.working = raw.As<GameCore::AI::Control::UnitRequestContract>()->Initialize(
+        GameCore::BuildingTypes{building.index}, center, f.game.players[0], none,
+        GameCore::AI::Control::ControlPriority{0}, 0, first);
+    a.working->SetPresentValue(FixedPointT<8>::FromRaw(8));
     a.UpdateBuildQueueForThreat();
     check(a.working->progress == Progress::cancelled && q.Front(), "war footing cancels but retains queue");
     a.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
