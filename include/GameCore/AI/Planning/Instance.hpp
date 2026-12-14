@@ -55,19 +55,18 @@ public:
     const GameCore::AI::Planning::Instance::TargetInformation * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
     const GameCore::Unit::Instance * GetUnit() const;
     size_t size() const;
-    // XP2 declaration 0x21bbda0
     Instance(const GameCore::AI::Planning::Instance &);
     bool GetsCombatInfo() const;
 private:
     GameCore::Unit::Instance * m_unit;  // 0x0
-    int m_turnsToSearch;  // 0x8
-    int m_combatRange;  // 0xc
-    unsigned int m_uiUnitLayerID;  // 0x10
-    GameCore::DomainTypes m_eUnitDomain;  // 0x14
+    int m_turnsToSearch{};  // 0x8
+    int m_combatRange{};  // 0xc
+    unsigned int m_uiUnitLayerID{};  // 0x10
+    GameCore::DomainTypes m_eUnitDomain{};  // 0x14
     GameCore::PlotCoord m_kUnitLocation;  // 0x18
-    GameCore::PlayerTypes m_eUnitOwner;  // 0x20
-    int m_iUnitRange;  // 0x24
-    bool m_bUnitCanAttackAfterMoving;  // 0x28
+    GameCore::PlayerTypes m_eUnitOwner{};  // 0x20
+    int m_iUnitRange{};  // 0x24
+    bool m_bUnitCanAttackAfterMoving{};  // 0x28
     bool m_bUnitIsCombat{};  // 0x29
     bool m_bHasReligiousStrength{};  // 0x2a
     SearchInformation m_availablePlots;  // 0x30

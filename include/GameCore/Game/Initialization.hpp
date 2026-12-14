@@ -650,6 +650,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     Simulation::PlayerUpkeep* upkeep = nullptr;
     std::unique_ptr<GameCore::Player::Signals> player_signals{};
     GameCore::AI::Control::Manager* ai_control = nullptr;
+    GameCore::AI::Planning::Manager* unit_planning = nullptr;
     GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;
     GameCore::AI::InfluenceMap* influence_map = nullptr;
     GameCore::AI::Military* military_ai = nullptr;
@@ -786,7 +787,6 @@ public:
     // XP2 declaration 0x1fe5110
     const GameCore::AI::Diplomatic & GetDiplomaticAI() const;
     const GameCore::AI::Control::Manager & GetAiControlManager() const;
-    // XP2 declaration 0x2020230
     GameCore::AI::Planning::Manager & EditUnitPlanning();
     // XP2 declaration 0x2020280
     GameCore::AI::Diplomatic & GetDiplomaticAI();

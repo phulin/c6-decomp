@@ -840,48 +840,8 @@ const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
 // Linux XP2 RVA 0x21b9d90
 size_t Instance::size() const { return m_availablePlots.size(); }
 
-// XP2 pending 0x21bbda0
-Instance::Instance(const GameCore::AI::Planning::Instance &) {
-    /* XP2 assembly
-    0x21bbda0: push   r15
-    0x21bbda2: push   r14
-    0x21bbda4: push   rbx
-    0x21bbda5: mov    r14,rsi
-    0x21bbda8: mov    rbx,rdi
-    0x21bbdab: mov    rax,QWORD PTR [r14+0x10]
-    0x21bbdaf: mov    QWORD PTR [rbx+0x10],rax
-    0x21bbdb3: movups xmm0,XMMWORD PTR [r14]
-    0x21bbdb7: movups XMMWORD PTR [rbx],xmm0
-    0x21bbdba: lea    rdi,[rbx+0x18]
-    0x21bbdbe: lea    rsi,[r14+0x18]
-    0x21bbdc2: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x21bbdc7: mov    al,BYTE PTR [r14+0x2a]
-    0x21bbdcb: mov    BYTE PTR [rbx+0x2a],al
-    0x21bbdce: movzx  eax,WORD PTR [r14+0x28]
-    0x21bbdd3: mov    WORD PTR [rbx+0x28],ax
-    0x21bbdd7: mov    rax,QWORD PTR [r14+0x20]
-    0x21bbddb: mov    QWORD PTR [rbx+0x20],rax
-    0x21bbddf: lea    r15,[rbx+0x30]
-    0x21bbde3: lea    rsi,[r14+0x30]
-    0x21bbde7: mov    rdi,r15
-    0x21bbdea: call   1f70870 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21bbdef: lea    rdi,[rbx+0x48]
-    0x21bbdf3: lea    rsi,[r14+0x48]
-    0x21bbdf7: call   1f9bc50 <Types::Vector<GameCore::AI::Planning::Instance::TargetInformation, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::AI::Planning::Instance::TargetInformation, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21bbdfc: mov    al,BYTE PTR [r14+0x60]
-    0x21bbe00: mov    BYTE PTR [rbx+0x60],al
-    0x21bbe03: pop    rbx
-    0x21bbe04: pop    r14
-    0x21bbe06: pop    r15
-    0x21bbe08: ret
-    0x21bbe09: mov    rbx,rax
-    0x21bbe0c: mov    rdi,r15
-    0x21bbe0f: call   1fa75f0 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21bbe14: mov    rdi,rbx
-    0x21bbe17: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21bbda0);
-}
+// Linux XP2 RVA 0x21bbda0
+Instance::Instance(const Instance&) = default;
 
 // Linux XP2 RVA 0x294a970
 bool Instance::GetsCombatInfo() const { return true; }

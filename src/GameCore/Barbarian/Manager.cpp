@@ -420,6 +420,8 @@ void Manager::DoTurnDeactivate(bool final) {
     if (final) {
         while (priority >= 0) Simulation::poll_priority(*this);
     }
+    if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals)
+        owner->GetSignals().turn_deactivate.Emit(-1);
     for (auto& notify : finish) notify(-1);
     if (final) Simulation::remove_marked(*this);
     if (!running_as_human && !human && run) run(Step::end_processing);
@@ -455,6 +457,8 @@ void Manager::DoTurnActivate(bool first, GameCore::Random& gameplay) {
                 }
             }, listener);
         }
+        if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals)
+            owner->GetSignals().turn_activate.Emit(priority, first);
     }
     priority = 4;
     step(Step::report);

@@ -3188,13 +3188,9 @@ const GameCore::AI::Control::Manager & Instance::GetAiControlManager() const {
     return *ai_control;
 }
 
-// XP2 pending 0x2020230
-GameCore::AI::Planning::Manager & Instance::EditUnitPlanning() {
-    /* XP2 assembly
-    0x2020230: mov    rax,QWORD PTR [rdi+0x6a8]
-    0x2020237: ret
-    */
-    ::xp2::unimplemented(0x2020230);
+// Linux XP2 RVA 0x2020230
+GameCore::AI::Planning::Manager& Instance::EditUnitPlanning() {
+    return *unit_planning;
 }
 
 // XP2 pending 0x2020280

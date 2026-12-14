@@ -31,6 +31,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Unit/Operations/Movement.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -1560,6 +1561,88 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
     connection.release()->Destroy();
 }
 
+void planningTurns() {
+    namespace AI = GameCore::AI;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.processor.players[0].valid = true;
+    f.config.slots[0].status = 1;
+    f.config.slots[0].level = Initialization::barbarian;
+    f.game.allocation = {0};
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Control::Manager control;
+    control.owner = &player;
+    control.players = f.game.player_view.storage;
+    player.ai_control = &control;
+    AI::Targets targets;
+    player.external_targets = &targets;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    f.game.visibility = &sight;
+    sight.RevealAllPlots(0);
+    GameCore::Formation::Movement pool{{false, true}};
+    pool.Initialize(f.map);
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    auto a = f.add(0), b = f.add(0, 1);
+    using Rules = GameCore::Rules::Players::Shared::Instance;
+    Rules first{f.map, a.operations.formation->formation, f.roster.units, 0, 0};
+    Rules second{f.map, b.operations.formation->formation, f.roster.units, 0, 0};
+    AI::Planning::Manager planning;
+    planning.bindUnit = [&](auto& planner, auto& unit) {
+        auto& rules = &unit == &a.unit ? first : second;
+        rules.players[0].player = &f.roster;
+        rules.players[0].valid = rules.players[0].alive = true;
+        rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+        planner.bindPlacement(unit, f.grants, rules, plots);
+        planner.bindSearch(pool, sight.GetVisibility(0), {1, 2, 1, 2});
+    };
+    check(!planning.IsInitialized() && planning.Initialize(&player) && planning.Initialize(&player) &&
+          &player.EditUnitPlanning() == &planning, "planning initialized once");
+    planning.DoTurnActivate(AI::Control::ControlPriority{4}, true);
+    check(!a.unit.GetAiPlanner() && !b.unit.GetAiPlanner(), "priority four leaves planning idle");
+    planning.DoTurnActivate(AI::Control::ControlPriority{3}, false);
+    auto* left = a.unit.GetAiPlanner();
+    auto* right = b.unit.GetAiPlanner();
+    check(left && right && left != right && left->GetUnit() == &a.unit && right->GetUnit() == &b.unit &&
+          left->size() && right->size() && std::any_of(left->begin(), left->end(),
+              [](const auto& move) { return move.NumTurns == 2; }) && !f.game.game_state_locks,
+          "second activation plans two turns for both formations and releases the lock");
+    AI::Planning::Instance copy(*left);
+    check(left->begin() != copy.begin() && copy.size() == left->size(), "copy owns the reachability cache");
+    a.unit.operations.delayed_death = true;
+    planning.OnWarDeclared();
+    check(!left->size() && right->size() && copy.size(), "war recomputes the live searches in place");
+    a.unit.operations.delayed_death = false;
+    planning.DoTurnDeactivate(AI::Control::ControlPriority{-1});
+    check(!a.unit.GetAiPlanner() && !b.unit.GetAiPlanner(), "deactivation releases both bindings");
+    control.DoTurnActivate(true, f.gameplay);
+    control.DoTurn(true, f.gameplay);
+    check(control.IsDoneTurn() && a.unit.GetAiPlanner() && a.unit.GetAiPlanner()->size(),
+          "completed priorities retain planners through deferred orders");
+    control.DoTurnDeactivate(true);
+    check(!a.unit.GetAiPlanner() && !b.unit.GetAiPlanner(), "final control signal releases planners");
+    control.DoTurnActivate(true, f.gameplay);
+    planning.Uninitialize();
+    check(!planning.IsInitialized() && !player.unit_planning && !b.unit.GetAiPlanner(),
+          "uninitializing inside a turn detaches the planner");
+    planning.Initialize(&player);
+    control.DoTurnActivate(true, f.gameplay);
+    check(a.unit.GetAiPlanner(), "reattach after shutdown");
+    player.Construct(f.game, 0);
+    check(!planning.IsInitialized() && !player.unit_planning, "slot reset disconnects the receiver");
+}
+
 void explorerMoves(Test::DefinitionContext& definitions) {
     namespace AI = GameCore::AI;
     using Explorer = AI::HomelandExplorerTest;
@@ -2603,6 +2686,7 @@ int main() {
     operationProtectUnits(true);
     decodeUnits();
     homelandMoves();
+    planningTurns();
     explorerMoves(definitions);
     check(!definitions.game.map_instance && GameCore::Context::Globals::GetContext() == &definitions.context,
           "exploration releases the borrowed map without replacing the definitions context");

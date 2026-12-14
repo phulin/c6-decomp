@@ -1,5 +1,6 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
@@ -968,6 +969,7 @@ namespace GameCore::Player {
 // allocation. Only those borrowed views survive placement in a fresh slot.
 // Linux XP2 RVA 0x2b2c900
 void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulation::Initialization::Id slot) {
+    if (unit_planning) unit_planning->Uninitialize();
     Instance fresh;
     fresh.roster = roster;
     fresh.districts = districts;
@@ -994,6 +996,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
 // The native modifier reference check only logs diagnostics.
 // Linux XP2 RVA 0x2b2e9f0
 void Instance::Destroy() {
+    if (unit_planning) unit_planning->Uninitialize();
     SetModifierObject(nullptr);
     for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
         if (kind == Simulation::Initialization::Kind::events) {
@@ -1222,7 +1225,8 @@ void Initializer::UninitializePlayerInstance(Id id) {
             player_lifecycle.uninitialize(kind, id);
     };
     if (!player_lifecycle.uninitialize) effects.Run(Step::uninitialize_player, id);
-    // The external strategy provider owns AI state, except this registered component.
+    // Disconnect planning before clearing the unit roster and player signals.
+    if (player.unit_planning) player.EditUnitPlanning().Uninitialize();
     uninitialize(Kind::ai_governors);
     player.encountered_units.clear();
     player.revealed_features.clear();

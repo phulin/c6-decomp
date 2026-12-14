@@ -5,37 +5,29 @@
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
-#include <vector>
+#include <functional>
+#include <memory>
+
+namespace Simulation::Initialization { struct PlayerStorage; }
 
 namespace GameCore::AI::Planning {
 
 class Manager {
-    // XP2 declaration 0x21b7600
     void InitializeSignals();
-    // XP2 declaration 0x21b7720
     void InitArchive();
 public:
-    // XP2 declaration 0x21b8b80
     Manager();
-    // XP2 declaration 0x21b8ce0
     ~Manager();
-    // XP2 declaration 0x21b8d20
     bool Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x21b8d50
     bool IsInitialized() const;
-    // XP2 declaration 0x21b8d60
     void Uninitialize();
 private:
-    // XP2 declaration 0x21b8de0
     void RunPlanningJobs();
     // XP2 declaration 0x21b9040
     void LogPlanningOutput() const;
 public:
-    // XP2 declaration 0x21b9280
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
-    // XP2 declaration 0x21b9400
     void DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority);
-    // XP2 declaration 0x21b94b0
     void OnWarDeclared();
 private:
     static const unsigned int AI_PLANNING_LOG = 1519005902U;
@@ -45,7 +37,12 @@ private:
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Planning::Manager> m_priority;  // 0xa8
     GameCore::Message::Handle m_turnActivatedSignal;  // 0xc0
     GameCore::Message::Handle m_turnDeactivatedSignal;  // 0xd0
-    FAutoVariable<std::vector<GameCore::AI::Planning::Instance>, GameCore::AI::Planning::Manager> m_unitPlanners;  // 0xe0
+    using Planners = ::Types::Vector<Instance, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoVariable<Planners, Manager> m_unitPlanners;  // 0xe0
+    std::weak_ptr<Simulation::Initialization::PlayerStorage> players_;
+public:
+    // The scenario supplies the live formation, map and visibility for each fresh planner.
+    std::function<void(Instance&, Unit::Instance&)> bindUnit;
 };
 
 } // namespace GameCore::AI::Planning
