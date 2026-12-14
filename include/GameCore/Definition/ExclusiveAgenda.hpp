@@ -13,12 +13,9 @@ public:
     void SetAgendaOne(const char * agendaOne);
     // XP2 declaration 0x21f8640
     void SetAgendaTwo(const char * agendaTwo);
-    // XP2 declaration 0x2233400
     ExclusiveAgenda();
     // XP2 declaration 0x2233460
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227bbf0
-    // XP2 declaration 0x227bc20
     virtual ~ExclusiveAgenda();
     // XP2 declaration 0x2292930
     int32_t GetDatabaseRowId() const;

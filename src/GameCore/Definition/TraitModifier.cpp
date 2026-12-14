@@ -41,38 +41,8 @@ void TraitModifier::SetTraitType(const char * traitType) {
     xp2::unimplemented(0x221a3c0);
 }
 
-// XP2 pending 0x2272b40
-TraitModifier::TraitModifier() {
-    /* XP2 assembly
-    0x2272b40: push   r15
-    0x2272b42: push   r14
-    0x2272b44: push   rbx
-    0x2272b45: mov    rbx,rdi
-    0x2272b48: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2272b4d: mov    rax,QWORD PTR [rip+0x18a3e14]        # 3b16968 <vtable for GameCore::Definition::TraitModifier+0xeed00>
-    0x2272b54: add    rax,0x10
-    0x2272b58: mov    QWORD PTR [rbx],rax
-    0x2272b5b: lea    r14,[rbx+0x20]
-    0x2272b5f: mov    rdi,r14
-    0x2272b62: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2272b67: lea    rdi,[rbx+0x28]
-    0x2272b6b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2272b70: pop    rbx
-    0x2272b71: pop    r14
-    0x2272b73: pop    r15
-    0x2272b75: ret
-    0x2272b76: mov    r15,rax
-    0x2272b79: mov    rdi,r14
-    0x2272b7c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2272b81: jmp    2272b86
-    0x2272b83: mov    r15,rax
-    0x2272b86: mov    rdi,rbx
-    0x2272b89: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2272b8e: mov    rdi,r15
-    0x2272b91: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2272b40);
-}
+// Linux XP2 RVA 0x2272b40
+TraitModifier::TraitModifier() = default;
 
 // XP2 pending 0x2272ba0
 void TraitModifier::SetDatabaseRowId(int32_t rowId) {
@@ -83,33 +53,9 @@ void TraitModifier::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x2272ba0);
 }
 
-// XP2 pending 0x2280f70
-// XP2 pending 0x2280fa0
-TraitModifier::~TraitModifier() {
-    /* XP2 assembly
-    0x2280f70: push   rbx
-    0x2280f71: mov    rbx,rdi
-    0x2280f74: mov    rax,QWORD PTR [rip+0x18959ed]        # 3b16968 <vtable for GameCore::Definition::TraitModifier+0xeed00>
-    0x2280f7b: add    rax,0x10
-    0x2280f7f: mov    QWORD PTR [rbx],rax
-    0x2280f82: lea    rdi,[rbx+0x28]
-    0x2280f86: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280f8b: lea    rdi,[rbx+0x20]
-    0x2280f8f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280f94: mov    rdi,rbx
-    0x2280f97: pop    rbx
-    0x2280f98: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280fa0: push   rbx
-    0x2280fa1: mov    rbx,rdi
-    0x2280fa4: call   1f346c0 <GameCore::Definition::TraitModifier::~TraitModifier()@plt>
-    0x2280fa9: mov    rdi,rbx
-    0x2280fac: pop    rbx
-    0x2280fad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2280f70);
-}
+// Linux XP2 RVA 0x2280f70
+// Linux XP2 RVA 0x2280fa0
+TraitModifier::~TraitModifier() = default;
 
 // XP2 pending 0x230d000
 void TraitModifier::SetCollectionIndex(uint32_t index) {

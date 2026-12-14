@@ -13,14 +13,11 @@ public:
     void SetCivilizationType(const char * civilizationType);
     // XP2 declaration 0x2217c40
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x226e510
     StartBiasFeature();
     // XP2 declaration 0x226e570
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x226e580
     void SetTier(int32_t tier);
-    // XP2 declaration 0x2280450
-    // XP2 declaration 0x2280480
     virtual ~StartBiasFeature();
     // XP2 declaration 0x228a220
     int32_t GetDatabaseRowId() const;

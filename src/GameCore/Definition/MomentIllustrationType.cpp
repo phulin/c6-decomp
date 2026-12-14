@@ -29,31 +29,8 @@ void MomentIllustrationType::SetMomentIllustrationType(const char * momentIllust
     xp2::unimplemented(0x2203300);
 }
 
-// XP2 pending 0x223f430
-MomentIllustrationType::MomentIllustrationType() {
-    /* XP2 assembly
-    0x223f430: push   r14
-    0x223f432: push   rbx
-    0x223f433: push   rax
-    0x223f434: mov    rbx,rdi
-    0x223f437: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223f43c: mov    rax,QWORD PTR [rip+0x18cd89d]        # 3b0cce0 <vtable for GameCore::Definition::MomentIllustrationType+0xe6bb8>
-    0x223f443: add    rax,0x10
-    0x223f447: mov    QWORD PTR [rbx],rax
-    0x223f44a: lea    rdi,[rbx+0x20]
-    0x223f44e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223f453: add    rsp,0x8
-    0x223f457: pop    rbx
-    0x223f458: pop    r14
-    0x223f45a: ret
-    0x223f45b: mov    r14,rax
-    0x223f45e: mov    rdi,rbx
-    0x223f461: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223f466: mov    rdi,r14
-    0x223f469: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x223f430);
-}
+// Linux XP2 RVA 0x223f430
+MomentIllustrationType::MomentIllustrationType() = default;
 
 // XP2 pending 0x223f470
 void MomentIllustrationType::SetDatabaseRowId(int32_t rowId) {
@@ -64,31 +41,9 @@ void MomentIllustrationType::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x223f470);
 }
 
-// XP2 pending 0x227e0e0
-// XP2 pending 0x227e110
-MomentIllustrationType::~MomentIllustrationType() {
-    /* XP2 assembly
-    0x227e0e0: push   rbx
-    0x227e0e1: mov    rbx,rdi
-    0x227e0e4: mov    rax,QWORD PTR [rip+0x188ebf5]        # 3b0cce0 <vtable for GameCore::Definition::MomentIllustrationType+0xe6bb8>
-    0x227e0eb: add    rax,0x10
-    0x227e0ef: mov    QWORD PTR [rbx],rax
-    0x227e0f2: lea    rdi,[rbx+0x20]
-    0x227e0f6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e0fb: mov    rdi,rbx
-    0x227e0fe: pop    rbx
-    0x227e0ff: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227e110: push   rbx
-    0x227e111: mov    rbx,rdi
-    0x227e114: call   1ec94c0 <GameCore::Definition::MomentIllustrationType::~MomentIllustrationType()@plt>
-    0x227e119: mov    rdi,rbx
-    0x227e11c: pop    rbx
-    0x227e11d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227e0e0);
-}
+// Linux XP2 RVA 0x227e0e0
+// Linux XP2 RVA 0x227e110
+MomentIllustrationType::~MomentIllustrationType() = default;
 
 // XP2 pending 0x22e77f0
 void MomentIllustrationType::SetCollectionIndex(uint32_t index) {

@@ -9,14 +9,11 @@
 // XP2 test 0x2218d70 StrategyCondition::SetConditionFunction
 // XP2 test 0x2218df0 StrategyCondition::SetStrategyType
 // XP2 test 0x2218e50 StrategyCondition::SetStringValue
-// XP2 test 0x2270490 StrategyCondition::StrategyCondition
 // XP2 test 0x2270510 StrategyCondition::SetDatabaseRowId
 // XP2 test 0x2270520 StrategyCondition::SetIsDisqualifier
 // XP2 test 0x2270530 StrategyCondition::SetIsExclusive
 // XP2 test 0x2270540 StrategyCondition::SetIsForbidden
 // XP2 test 0x2270550 StrategyCondition::SetThresholdValue
-// XP2 test 0x2280900 StrategyCondition::~StrategyCondition
-// XP2 test 0x2280940 StrategyCondition::~StrategyCondition
 // XP2 test 0x2309340 StrategyCondition::SetCollectionIndex
 // XP2 test 0x231e7d0 StrategyCondition::ResolveProperties
 // XP2 test 0x23213d0 StrategyCondition::GetDatabaseRowId

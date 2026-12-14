@@ -59,38 +59,8 @@ void UnitAiInfo::SetUnitType(const char * unitType) {
     xp2::unimplemented(0x221c560);
 }
 
-// XP2 pending 0x2275480
-UnitAiInfo::UnitAiInfo() {
-    /* XP2 assembly
-    0x2275480: push   r15
-    0x2275482: push   r14
-    0x2275484: push   rbx
-    0x2275485: mov    rbx,rdi
-    0x2275488: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x227548d: mov    rax,QWORD PTR [rip+0x18a44b4]        # 3b19948 <vtable for GameCore::Definition::UnitAiInfo+0xf1aa0>
-    0x2275494: add    rax,0x10
-    0x2275498: mov    QWORD PTR [rbx],rax
-    0x227549b: lea    r14,[rbx+0x20]
-    0x227549f: mov    rdi,r14
-    0x22754a2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22754a7: lea    rdi,[rbx+0x28]
-    0x22754ab: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22754b0: pop    rbx
-    0x22754b1: pop    r14
-    0x22754b3: pop    r15
-    0x22754b5: ret
-    0x22754b6: mov    r15,rax
-    0x22754b9: mov    rdi,r14
-    0x22754bc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22754c1: jmp    22754c6
-    0x22754c3: mov    r15,rax
-    0x22754c6: mov    rdi,rbx
-    0x22754c9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22754ce: mov    rdi,r15
-    0x22754d1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2275480);
-}
+// Linux XP2 RVA 0x2275480
+UnitAiInfo::UnitAiInfo() = default;
 
 // XP2 pending 0x22754e0
 void UnitAiInfo::SetDatabaseRowId(int32_t rowId) {
@@ -101,33 +71,9 @@ void UnitAiInfo::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x22754e0);
 }
 
-// XP2 pending 0x2281530
-// XP2 pending 0x2281560
-UnitAiInfo::~UnitAiInfo() {
-    /* XP2 assembly
-    0x2281530: push   rbx
-    0x2281531: mov    rbx,rdi
-    0x2281534: mov    rax,QWORD PTR [rip+0x189840d]        # 3b19948 <vtable for GameCore::Definition::UnitAiInfo+0xf1aa0>
-    0x228153b: add    rax,0x10
-    0x228153f: mov    QWORD PTR [rbx],rax
-    0x2281542: lea    rdi,[rbx+0x28]
-    0x2281546: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228154b: lea    rdi,[rbx+0x20]
-    0x228154f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281554: mov    rdi,rbx
-    0x2281557: pop    rbx
-    0x2281558: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2281560: push   rbx
-    0x2281561: mov    rbx,rdi
-    0x2281564: call   1e87560 <GameCore::Definition::UnitAiInfo::~UnitAiInfo()@plt>
-    0x2281569: mov    rdi,rbx
-    0x228156c: pop    rbx
-    0x228156d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2281530);
-}
+// Linux XP2 RVA 0x2281530
+// Linux XP2 RVA 0x2281560
+UnitAiInfo::~UnitAiInfo() = default;
 
 // XP2 pending 0x2312870
 void UnitAiInfo::SetCollectionIndex(uint32_t index) {

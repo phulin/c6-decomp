@@ -41,38 +41,8 @@ void Month::SetMonthType(const char * monthType) {
     ::xp2::unimplemented(0x2203400);
 }
 
-// XP2 pending 0x223f480
-void Month::Construct() {
-    /* XP2 assembly
-    0x223f480: push   r15
-    0x223f482: push   r14
-    0x223f484: push   rbx
-    0x223f485: mov    rbx,rdi
-    0x223f488: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223f48d: mov    rax,QWORD PTR [rip+0x18da804]        # 3b19c98 <vtable for GameCore::Definition::Month+0xf3b30>
-    0x223f494: add    rax,0x10
-    0x223f498: mov    QWORD PTR [rbx],rax
-    0x223f49b: lea    r14,[rbx+0x20]
-    0x223f49f: mov    rdi,r14
-    0x223f4a2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223f4a7: lea    rdi,[rbx+0x28]
-    0x223f4ab: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223f4b0: pop    rbx
-    0x223f4b1: pop    r14
-    0x223f4b3: pop    r15
-    0x223f4b5: ret
-    0x223f4b6: mov    r15,rax
-    0x223f4b9: mov    rdi,r14
-    0x223f4bc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223f4c1: jmp    223f4c6
-    0x223f4c3: mov    r15,rax
-    0x223f4c6: mov    rdi,rbx
-    0x223f4c9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223f4ce: mov    rdi,r15
-    0x223f4d1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x223f480);
-}
+// Linux XP2 RVA 0x223f480
+Month::Month() = default;
 
 // XP2 pending 0x223f4e0
 void Month::SetDatabaseRowId(int32_t rowId) {
@@ -83,33 +53,9 @@ void Month::SetDatabaseRowId(int32_t rowId) {
     ::xp2::unimplemented(0x223f4e0);
 }
 
-// XP2 pending 0x227e130
-// XP2 pending 0x227e160
-void Month::Destruct() {
-    /* XP2 assembly
-    0x227e130: push   rbx
-    0x227e131: mov    rbx,rdi
-    0x227e134: mov    rax,QWORD PTR [rip+0x189bb5d]        # 3b19c98 <vtable for GameCore::Definition::Month+0xf3b30>
-    0x227e13b: add    rax,0x10
-    0x227e13f: mov    QWORD PTR [rbx],rax
-    0x227e142: lea    rdi,[rbx+0x28]
-    0x227e146: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e14b: lea    rdi,[rbx+0x20]
-    0x227e14f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e154: mov    rdi,rbx
-    0x227e157: pop    rbx
-    0x227e158: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227e160: push   rbx
-    0x227e161: mov    rbx,rdi
-    0x227e164: call   1eb8820 <GameCore::Definition::Month::~Month()@plt>
-    0x227e169: mov    rdi,rbx
-    0x227e16c: pop    rbx
-    0x227e16d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227e130);
-}
+// Linux XP2 RVA 0x227e130
+// Linux XP2 RVA 0x227e160
+Month::~Month() = default;
 
 // XP2 pending 0x22e8020
 void Month::SetCollectionIndex(uint32_t index) {

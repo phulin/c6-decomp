@@ -11,12 +11,9 @@ class Flavor : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x21f9970
     void SetFlavorType(const char * flavorType);
-    // XP2 declaration 0x2235050
     Flavor();
     // XP2 declaration 0x2235090
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227c090
-    // XP2 declaration 0x227c0c0
     virtual ~Flavor();
     // XP2 declaration 0x22cd590
     void SetCollectionIndex(uint32_t index);

@@ -262,64 +262,8 @@ void DiplomaticStateTransition::SetTransitionState(const char * transitionState)
     ::xp2::unimplemented(0x21f38d0);
 }
 
-// XP2 pending 0x222d0d0
-void DiplomaticStateTransition::Construct() {
-    /* XP2 assembly
-    0x222d0d0: push   r15
-    0x222d0d2: push   r14
-    0x222d0d4: push   r13
-    0x222d0d6: push   r12
-    0x222d0d8: push   rbx
-    0x222d0d9: mov    rbx,rdi
-    0x222d0dc: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222d0e1: mov    rax,QWORD PTR [rip+0x18e73c0]        # 3b144a8 <vtable for GameCore::Definition::DiplomaticStateTransition+0xefe40>
-    0x222d0e8: add    rax,0x10
-    0x222d0ec: mov    QWORD PTR [rbx],rax
-    0x222d0ef: lea    rdi,[rbx+0x24]
-    0x222d0f3: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x222d0f8: lea    rdi,[rbx+0x2c]
-    0x222d0fc: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x222d101: lea    rdi,[rbx+0x34]
-    0x222d105: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x222d10a: lea    rdi,[rbx+0x3c]
-    0x222d10e: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x222d113: lea    r14,[rbx+0x48]
-    0x222d117: mov    rdi,r14
-    0x222d11a: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222d11f: lea    r15,[rbx+0x50]
-    0x222d123: mov    rdi,r15
-    0x222d126: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222d12b: lea    r13,[rbx+0x58]
-    0x222d12f: mov    rdi,r13
-    0x222d132: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222d137: lea    rdi,[rbx+0x68]
-    0x222d13b: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222d140: pop    rbx
-    0x222d141: pop    r12
-    0x222d143: pop    r13
-    0x222d145: pop    r14
-    0x222d147: pop    r15
-    0x222d149: ret
-    0x222d14a: mov    r12,rax
-    0x222d14d: mov    rdi,r13
-    0x222d150: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x222d155: jmp    222d15a
-    0x222d157: mov    r12,rax
-    0x222d15a: mov    rdi,r15
-    0x222d15d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222d162: jmp    222d167
-    0x222d164: mov    r12,rax
-    0x222d167: mov    rdi,r14
-    0x222d16a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222d16f: jmp    222d174
-    0x222d171: mov    r12,rax
-    0x222d174: mov    rdi,rbx
-    0x222d177: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x222d17c: mov    rdi,r12
-    0x222d17f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x222d0d0);
-}
+// Linux XP2 RVA 0x222d0d0
+DiplomaticStateTransition::DiplomaticStateTransition() = default;
 
 // XP2 pending 0x222d190
 void DiplomaticStateTransition::SetDatabaseRowId(int32_t rowId) {
@@ -375,37 +319,9 @@ void DiplomaticStateTransition::SetThrottleTurns(int32_t throttleTurns) {
     ::xp2::unimplemented(0x222d1e0);
 }
 
-// XP2 pending 0x227a980
-// XP2 pending 0x227a9c0
-void DiplomaticStateTransition::Destruct() {
-    /* XP2 assembly
-    0x227a980: push   rbx
-    0x227a981: mov    rbx,rdi
-    0x227a984: mov    rax,QWORD PTR [rip+0x1899b1d]        # 3b144a8 <vtable for GameCore::Definition::DiplomaticStateTransition+0xefe40>
-    0x227a98b: add    rax,0x10
-    0x227a98f: mov    QWORD PTR [rbx],rax
-    0x227a992: lea    rdi,[rbx+0x68]
-    0x227a996: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227a99b: lea    rdi,[rbx+0x58]
-    0x227a99f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227a9a4: lea    rdi,[rbx+0x50]
-    0x227a9a8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a9ad: lea    rdi,[rbx+0x48]
-    0x227a9b1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a9b6: mov    rdi,rbx
-    0x227a9b9: pop    rbx
-    0x227a9ba: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227a9c0: push   rbx
-    0x227a9c1: mov    rbx,rdi
-    0x227a9c4: call   1ee6250 <GameCore::Definition::DiplomaticStateTransition::~DiplomaticStateTransition()@plt>
-    0x227a9c9: mov    rdi,rbx
-    0x227a9cc: pop    rbx
-    0x227a9cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227a980);
-}
+// Linux XP2 RVA 0x227a980
+// Linux XP2 RVA 0x227a9c0
+DiplomaticStateTransition::~DiplomaticStateTransition() = default;
 
 // XP2 pending 0x228c630
 int32_t DiplomaticStateTransition::GetDatabaseRowId() const {

@@ -7,7 +7,6 @@ namespace GameCore::Definition {
 
 class Resource_Distribution : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x226c8e0
     Resource_Distribution();
     // XP2 declaration 0x226c900
     void SetDatabaseRowId(int32_t rowId);
@@ -21,7 +20,6 @@ public:
     void SetPlentiful(int32_t plentiful);
     // XP2 declaration 0x226c950
     void SetScarce(int32_t scarce);
-    // XP2 declaration 0x227fe20
     virtual ~Resource_Distribution();
     // XP2 declaration 0x22fe4f0
     void SetCollectionIndex(uint32_t index);

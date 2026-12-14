@@ -189,49 +189,8 @@ void StrategyCondition::SetStringValue(const char * stringValue) {
     xp2::unimplemented(0x2218e50);
 }
 
-// XP2 pending 0x2270490
-StrategyCondition::StrategyCondition() {
-    /* XP2 assembly
-    0x2270490: push   r15
-    0x2270492: push   r14
-    0x2270494: push   r12
-    0x2270496: push   rbx
-    0x2270497: push   rax
-    0x2270498: mov    rbx,rdi
-    0x227049b: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22704a0: mov    rax,QWORD PTR [rip+0x189c8e1]        # 3b0cd88 <vtable for GameCore::Definition::StrategyCondition+0xe5420>
-    0x22704a7: add    rax,0x10
-    0x22704ab: mov    QWORD PTR [rbx],rax
-    0x22704ae: lea    r14,[rbx+0x20]
-    0x22704b2: mov    rdi,r14
-    0x22704b5: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22704ba: lea    r12,[rbx+0x30]
-    0x22704be: mov    rdi,r12
-    0x22704c1: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22704c6: lea    rdi,[rbx+0x40]
-    0x22704ca: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22704cf: add    rsp,0x8
-    0x22704d3: pop    rbx
-    0x22704d4: pop    r12
-    0x22704d6: pop    r14
-    0x22704d8: pop    r15
-    0x22704da: ret
-    0x22704db: mov    r15,rax
-    0x22704de: mov    rdi,r12
-    0x22704e1: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22704e6: jmp    22704eb
-    0x22704e8: mov    r15,rax
-    0x22704eb: mov    rdi,r14
-    0x22704ee: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22704f3: jmp    22704f8
-    0x22704f5: mov    r15,rax
-    0x22704f8: mov    rdi,rbx
-    0x22704fb: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2270500: mov    rdi,r15
-    0x2270503: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2270490);
-}
+// Linux XP2 RVA 0x2270490
+StrategyCondition::StrategyCondition() = default;
 
 // XP2 pending 0x2270510
 void StrategyCondition::SetDatabaseRowId(int32_t rowId) {
@@ -289,35 +248,9 @@ void StrategyCondition::SetThresholdValue(int32_t thresholdValue) {
     xp2::unimplemented(0x2270550);
 }
 
-// XP2 pending 0x2280900
-// XP2 pending 0x2280940
-StrategyCondition::~StrategyCondition() {
-    /* XP2 assembly
-    0x2280900: push   rbx
-    0x2280901: mov    rbx,rdi
-    0x2280904: mov    rax,QWORD PTR [rip+0x188c47d]        # 3b0cd88 <vtable for GameCore::Definition::StrategyCondition+0xe5420>
-    0x228090b: add    rax,0x10
-    0x228090f: mov    QWORD PTR [rbx],rax
-    0x2280912: lea    rdi,[rbx+0x40]
-    0x2280916: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x228091b: lea    rdi,[rbx+0x30]
-    0x228091f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2280924: lea    rdi,[rbx+0x20]
-    0x2280928: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x228092d: mov    rdi,rbx
-    0x2280930: pop    rbx
-    0x2280931: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280940: push   rbx
-    0x2280941: mov    rbx,rdi
-    0x2280944: call   1fb01a0 <GameCore::Definition::StrategyCondition::~StrategyCondition()@plt>
-    0x2280949: mov    rdi,rbx
-    0x228094c: pop    rbx
-    0x228094d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2280900);
-}
+// Linux XP2 RVA 0x2280900
+// Linux XP2 RVA 0x2280940
+StrategyCondition::~StrategyCondition() = default;
 
 // XP2 pending 0x2309340
 void StrategyCondition::SetCollectionIndex(uint32_t index) {

@@ -15,12 +15,9 @@ public:
     void SetListType(const char * listType);
     // XP2 declaration 0x2219080
     void SetStrategyType(const char * strategyType);
-    // XP2 declaration 0x2270660
     Strategy_Priority();
     // XP2 declaration 0x22706c0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2280960
-    // XP2 declaration 0x2280990
     virtual ~Strategy_Priority();
     // XP2 declaration 0x2308d40
     void SetCollectionIndex(uint32_t index);

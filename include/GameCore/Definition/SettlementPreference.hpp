@@ -16,12 +16,9 @@ public:
     int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x2217ac0
     void SetPreferenceType(const char * preferenceType);
-    // XP2 declaration 0x226e4c0
     SettlementPreference();
     // XP2 declaration 0x226e500
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2280400
-    // XP2 declaration 0x2280430
     virtual ~SettlementPreference();
     // XP2 declaration 0x2304ca0
     void SetCollectionIndex(uint32_t index);

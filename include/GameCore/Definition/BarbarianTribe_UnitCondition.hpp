@@ -16,14 +16,11 @@ public:
     void SetTribeType(const char * tribeType);
     // XP2 declaration 0x21ead90
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x2222cf0
     BarbarianTribe_UnitCondition();
     // XP2 declaration 0x2222d70
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x2222d80
     void SetMaxPerTribe(int32_t maxPerTribe);
-    // XP2 declaration 0x2278ad0
-    // XP2 declaration 0x2278b10
     virtual ~BarbarianTribe_UnitCondition();
     // XP2 declaration 0x22ad730
     void SetCollectionIndex(uint32_t index);

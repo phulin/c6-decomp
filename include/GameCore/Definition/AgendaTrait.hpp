@@ -13,12 +13,9 @@ public:
     void SetAgendaType(const char * agendaType);
     // XP2 declaration 0x21e8430
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x2221130
     AgendaTrait();
     // XP2 declaration 0x2221190
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2278340
-    // XP2 declaration 0x2278370
     virtual ~AgendaTrait();
     // XP2 declaration 0x22a8150
     void SetCollectionIndex(uint32_t index);

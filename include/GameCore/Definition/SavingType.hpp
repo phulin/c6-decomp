@@ -15,12 +15,9 @@ public:
     int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x2216ec0
     void SetSavingType(const char * savingType);
-    // XP2 declaration 0x226dbc0
     SavingType();
     // XP2 declaration 0x226dc00
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2280170
-    // XP2 declaration 0x22801a0
     virtual ~SavingType();
     // XP2 declaration 0x23020d0
     void SetCollectionIndex(uint32_t index);

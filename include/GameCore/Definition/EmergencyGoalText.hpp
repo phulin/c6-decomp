@@ -24,12 +24,9 @@ public:
     void SetTargetListGoal(const char * targetListGoal);
     // XP2 declaration 0x21f69c0
     void SetTentativeGoalDescription(const char * tentativeGoalDescription);
-    // XP2 declaration 0x2231b10
     EmergencyGoalText();
     // XP2 declaration 0x2231c10
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227b590
-    // XP2 declaration 0x227b5f0
     virtual ~EmergencyGoalText();
     // XP2 declaration 0x2290150
     int32_t GetDatabaseRowId() const;

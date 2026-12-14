@@ -50,38 +50,8 @@ void BeliefClass::SetName(const char * name) {
     ::xp2::unimplemented(0x21eb1f0);
 }
 
-// XP2 pending 0x22230c0
-void BeliefClass::Construct() {
-    /* XP2 assembly
-    0x22230c0: push   r15
-    0x22230c2: push   r14
-    0x22230c4: push   rbx
-    0x22230c5: mov    rbx,rdi
-    0x22230c8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22230cd: mov    rax,QWORD PTR [rip+0x18f578c]        # 3b18860 <vtable for GameCore::Definition::BeliefClass+0xf4e78>
-    0x22230d4: add    rax,0x10
-    0x22230d8: mov    QWORD PTR [rbx],rax
-    0x22230db: lea    r14,[rbx+0x28]
-    0x22230df: mov    rdi,r14
-    0x22230e2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22230e7: lea    rdi,[rbx+0x30]
-    0x22230eb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22230f0: pop    rbx
-    0x22230f1: pop    r14
-    0x22230f3: pop    r15
-    0x22230f5: ret
-    0x22230f6: mov    r15,rax
-    0x22230f9: mov    rdi,r14
-    0x22230fc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2223101: jmp    2223106
-    0x2223103: mov    r15,rax
-    0x2223106: mov    rdi,rbx
-    0x2223109: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x222310e: mov    rdi,r15
-    0x2223111: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22230c0);
-}
+// Linux XP2 RVA 0x22230c0
+BeliefClass::BeliefClass() = default;
 
 // XP2 pending 0x2223120
 void BeliefClass::SetDatabaseRowId(int32_t rowId) {
@@ -110,33 +80,9 @@ void BeliefClass::SetMaxInReligion(int32_t maxInReligion) {
     ::xp2::unimplemented(0x2223140);
 }
 
-// XP2 pending 0x2278c20
-// XP2 pending 0x2278c50
-void BeliefClass::Destruct() {
-    /* XP2 assembly
-    0x2278c20: push   rbx
-    0x2278c21: mov    rbx,rdi
-    0x2278c24: mov    rax,QWORD PTR [rip+0x189fc35]        # 3b18860 <vtable for GameCore::Definition::BeliefClass+0xf4e78>
-    0x2278c2b: add    rax,0x10
-    0x2278c2f: mov    QWORD PTR [rbx],rax
-    0x2278c32: lea    rdi,[rbx+0x30]
-    0x2278c36: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278c3b: lea    rdi,[rbx+0x28]
-    0x2278c3f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278c44: mov    rdi,rbx
-    0x2278c47: pop    rbx
-    0x2278c48: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278c50: push   rbx
-    0x2278c51: mov    rbx,rdi
-    0x2278c54: call   1f0d890 <GameCore::Definition::BeliefClass::~BeliefClass()@plt>
-    0x2278c59: mov    rdi,rbx
-    0x2278c5c: pop    rbx
-    0x2278c5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2278c20);
-}
+// Linux XP2 RVA 0x2278c20
+// Linux XP2 RVA 0x2278c50
+BeliefClass::~BeliefClass() = default;
 
 // XP2 pending 0x22840f0
 int32_t BeliefClass::GetDatabaseRowId() const {

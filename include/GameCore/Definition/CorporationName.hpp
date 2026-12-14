@@ -13,14 +13,11 @@ public:
     void SetNameType(const char * nameType);
     // XP2 declaration 0x21f1a50
     void SetTextKey(const char * textKey);
-    // XP2 declaration 0x222b4a0
     CorporationName();
     // XP2 declaration 0x222b500
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x222b510
     void SetID(int32_t iD);
-    // XP2 declaration 0x227a420
-    // XP2 declaration 0x227a450
     virtual ~CorporationName();
     // XP2 declaration 0x22bafa0
     void SetCollectionIndex(uint32_t index);

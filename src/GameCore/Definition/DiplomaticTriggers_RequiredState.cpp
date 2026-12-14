@@ -26,38 +26,8 @@ void DiplomaticTriggers_RequiredState::SetTriggerType(const char * triggerType) 
     xp2::unimplemented(0x21f3ed0);
 }
 
-// XP2 pending 0x222da20
-DiplomaticTriggers_RequiredState::DiplomaticTriggers_RequiredState() {
-    /* XP2 assembly
-    0x222da20: push   r15
-    0x222da22: push   r14
-    0x222da24: push   rbx
-    0x222da25: mov    rbx,rdi
-    0x222da28: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222da2d: mov    rax,QWORD PTR [rip+0x18dee84]        # 3b0c8b8 <vtable for GameCore::Definition::DiplomaticTriggers_RequiredState+0xe8190>
-    0x222da34: add    rax,0x10
-    0x222da38: mov    QWORD PTR [rbx],rax
-    0x222da3b: lea    r14,[rbx+0x18]
-    0x222da3f: mov    rdi,r14
-    0x222da42: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222da47: lea    rdi,[rbx+0x20]
-    0x222da4b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222da50: pop    rbx
-    0x222da51: pop    r14
-    0x222da53: pop    r15
-    0x222da55: ret
-    0x222da56: mov    r15,rax
-    0x222da59: mov    rdi,r14
-    0x222da5c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222da61: jmp    222da66
-    0x222da63: mov    r15,rax
-    0x222da66: mov    rdi,rbx
-    0x222da69: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x222da6e: mov    rdi,r15
-    0x222da71: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x222da20);
-}
+// Linux XP2 RVA 0x222da20
+DiplomaticTriggers_RequiredState::DiplomaticTriggers_RequiredState() = default;
 
 // XP2 pending 0x222da80
 void DiplomaticTriggers_RequiredState::SetDatabaseRowId(int32_t rowId) {
@@ -68,33 +38,9 @@ void DiplomaticTriggers_RequiredState::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x222da80);
 }
 
-// XP2 pending 0x227aa90
-// XP2 pending 0x227aac0
-DiplomaticTriggers_RequiredState::~DiplomaticTriggers_RequiredState() {
-    /* XP2 assembly
-    0x227aa90: push   rbx
-    0x227aa91: mov    rbx,rdi
-    0x227aa94: mov    rax,QWORD PTR [rip+0x1891e1d]        # 3b0c8b8 <vtable for GameCore::Definition::DiplomaticTriggers_RequiredState+0xe8190>
-    0x227aa9b: add    rax,0x10
-    0x227aa9f: mov    QWORD PTR [rbx],rax
-    0x227aaa2: lea    rdi,[rbx+0x20]
-    0x227aaa6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227aaab: lea    rdi,[rbx+0x18]
-    0x227aaaf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227aab4: mov    rdi,rbx
-    0x227aab7: pop    rbx
-    0x227aab8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227aac0: push   rbx
-    0x227aac1: mov    rbx,rdi
-    0x227aac4: call   1f0c100 <GameCore::Definition::DiplomaticTriggers_RequiredState::~DiplomaticTriggers_RequiredState()@plt>
-    0x227aac9: mov    rdi,rbx
-    0x227aacc: pop    rbx
-    0x227aacd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227aa90);
-}
+// Linux XP2 RVA 0x227aa90
+// Linux XP2 RVA 0x227aac0
+DiplomaticTriggers_RequiredState::~DiplomaticTriggers_RequiredState() = default;
 
 // XP2 pending 0x228cc10
 int32_t DiplomaticTriggers_RequiredState::GetDatabaseRowId() const {

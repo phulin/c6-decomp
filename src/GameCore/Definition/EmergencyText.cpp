@@ -251,83 +251,8 @@ void EmergencyText::SetType(const char * type) {
     xp2::unimplemented(0x21f77b0);
 }
 
-// XP2 pending 0x2231fb0
-EmergencyText::EmergencyText() {
-    /* XP2 assembly
-    0x2231fb0: push   rbp
-    0x2231fb1: push   r15
-    0x2231fb3: push   r14
-    0x2231fb5: push   r13
-    0x2231fb7: push   r12
-    0x2231fb9: push   rbx
-    0x2231fba: sub    rsp,0x18
-    0x2231fbe: mov    rbx,rdi
-    0x2231fc1: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2231fc6: mov    rax,QWORD PTR [rip+0x18eea53]        # 3b20a20 <vtable for GameCore::Definition::EmergencyText+0xfbe38>
-    0x2231fcd: add    rax,0x10
-    0x2231fd1: mov    QWORD PTR [rbx],rax
-    0x2231fd4: lea    r14,[rbx+0x20]
-    0x2231fd8: mov    rdi,r14
-    0x2231fdb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2231fe0: lea    rbp,[rbx+0x28]
-    0x2231fe4: mov    rdi,rbp
-    0x2231fe7: mov    QWORD PTR [rsp+0x10],r14
-    0x2231fec: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2231ff1: lea    r12,[rbx+0x38]
-    0x2231ff5: mov    rdi,r12
-    0x2231ff8: mov    QWORD PTR [rsp+0x8],rbp
-    0x2231ffd: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2232002: lea    r15,[rbx+0x48]
-    0x2232006: mov    rdi,r15
-    0x2232009: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223200e: lea    r13,[rbx+0x58]
-    0x2232012: mov    rdi,r13
-    0x2232015: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223201a: lea    r14,[rbx+0x68]
-    0x223201e: mov    rdi,r14
-    0x2232021: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2232026: lea    rdi,[rbx+0x78]
-    0x223202a: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223202f: add    rsp,0x18
-    0x2232033: pop    rbx
-    0x2232034: pop    r12
-    0x2232036: pop    r13
-    0x2232038: pop    r14
-    0x223203a: pop    r15
-    0x223203c: pop    rbp
-    0x223203d: ret
-    0x223203e: mov    rbp,rax
-    0x2232041: mov    rdi,r14
-    0x2232044: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2232049: jmp    223204e
-    0x223204b: mov    rbp,rax
-    0x223204e: mov    rdi,r13
-    0x2232051: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2232056: jmp    223205b
-    0x2232058: mov    rbp,rax
-    0x223205b: mov    rdi,r15
-    0x223205e: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2232063: jmp    2232068
-    0x2232065: mov    rbp,rax
-    0x2232068: mov    rdi,r12
-    0x223206b: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2232070: jmp    2232075
-    0x2232072: mov    rbp,rax
-    0x2232075: mov    rdi,QWORD PTR [rsp+0x8]
-    0x223207a: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x223207f: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2232084: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2232089: mov    rdi,rbx
-    0x223208c: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2232091: mov    rdi,rbp
-    0x2232094: call   1f76d40 <_Unwind_Resume@plt>
-    0x2232099: mov    rbp,rax
-    0x223209c: jmp    223207f
-    0x223209e: mov    rbp,rax
-    0x22320a1: jmp    2232089
-    */
-    xp2::unimplemented(0x2231fb0);
-}
+// Linux XP2 RVA 0x2231fb0
+EmergencyText::EmergencyText() = default;
 
 // XP2 pending 0x22320b0
 void EmergencyText::SetDatabaseRowId(int32_t rowId) {
@@ -338,43 +263,9 @@ void EmergencyText::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x22320b0);
 }
 
-// XP2 pending 0x227b6f0
-// XP2 pending 0x227b750
-EmergencyText::~EmergencyText() {
-    /* XP2 assembly
-    0x227b6f0: push   rbx
-    0x227b6f1: mov    rbx,rdi
-    0x227b6f4: mov    rax,QWORD PTR [rip+0x18a5325]        # 3b20a20 <vtable for GameCore::Definition::EmergencyText+0xfbe38>
-    0x227b6fb: add    rax,0x10
-    0x227b6ff: mov    QWORD PTR [rbx],rax
-    0x227b702: lea    rdi,[rbx+0x78]
-    0x227b706: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227b70b: lea    rdi,[rbx+0x68]
-    0x227b70f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227b714: lea    rdi,[rbx+0x58]
-    0x227b718: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227b71d: lea    rdi,[rbx+0x48]
-    0x227b721: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227b726: lea    rdi,[rbx+0x38]
-    0x227b72a: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227b72f: lea    rdi,[rbx+0x28]
-    0x227b733: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227b738: lea    rdi,[rbx+0x20]
-    0x227b73c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227b741: mov    rdi,rbx
-    0x227b744: pop    rbx
-    0x227b745: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227b750: push   rbx
-    0x227b751: mov    rbx,rdi
-    0x227b754: call   1e2e050 <GameCore::Definition::EmergencyText::~EmergencyText()@plt>
-    0x227b759: mov    rdi,rbx
-    0x227b75c: pop    rbx
-    0x227b75d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227b6f0);
-}
+// Linux XP2 RVA 0x227b6f0
+// Linux XP2 RVA 0x227b750
+EmergencyText::~EmergencyText() = default;
 
 // XP2 pending 0x22900c0
 int32_t EmergencyText::GetDatabaseRowId() const {

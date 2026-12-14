@@ -16,12 +16,9 @@ public:
     void SetImprovementType(const char * improvementType);
     // XP2 declaration 0x21fdde0
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x22392d0
     GreatWork_ImprovementType();
     // XP2 declaration 0x2239350
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227cf90
-    // XP2 declaration 0x227cfd0
     virtual ~GreatWork_ImprovementType();
     // XP2 declaration 0x22d9070
     void SetCollectionIndex(uint32_t index);

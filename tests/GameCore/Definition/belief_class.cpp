@@ -3,12 +3,9 @@
 // XP2 test 0x2179680 BeliefClass::GetCollectionIndex
 // XP2 test 0x21eb1b0 BeliefClass::SetBeliefClassType
 // XP2 test 0x21eb1f0 BeliefClass::SetName
-// XP2 test 0x22230c0 BeliefClass::BeliefClass
 // XP2 test 0x2223120 BeliefClass::SetDatabaseRowId
 // XP2 test 0x2223130 BeliefClass::SetAdoptionOrder
 // XP2 test 0x2223140 BeliefClass::SetMaxInReligion
-// XP2 test 0x2278c20 BeliefClass::~BeliefClass
-// XP2 test 0x2278c50 BeliefClass::~BeliefClass
 // XP2 test 0x22840f0 BeliefClass::GetDatabaseRowId
 // XP2 test 0x22af090 BeliefClass::SetCollectionIndex
 // XP2 test 0x22af5c0 BeliefClass::GetTypeHash

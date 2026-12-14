@@ -46,8 +46,7 @@ public:
     void SetOnTransitionAction(const char * onTransitionAction);
     // XP2 declaration 0x21f38d0
     void SetTransitionState(const char * transitionState);
-    // XP2 declaration 0x222d0d0
-    static void Construct();
+    DiplomaticStateTransition();
     // XP2 declaration 0x222d190
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x222d1a0
@@ -64,9 +63,7 @@ public:
     void SetRequireTransitionMin(const ::xp2::Type<"GameCore::Optional<int>"> & requireTransitionMin);
     // XP2 declaration 0x222d1e0
     void SetThrottleTurns(int32_t throttleTurns);
-    // XP2 declaration 0x227a980
-    // XP2 declaration 0x227a9c0
-    void Destruct();
+    virtual ~DiplomaticStateTransition();
     // XP2 declaration 0x228c630
     int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x228ca00

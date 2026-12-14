@@ -13,12 +13,9 @@ public:
     void SetAgendaTag(const char * agendaTag);
     // XP2 declaration 0x2207ed0
     void SetCivicType(const char * civicType);
-    // XP2 declaration 0x22445e0
     RandomAgendaCivicTag();
     // XP2 declaration 0x2244640
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227f170
-    // XP2 declaration 0x227f1a0
     virtual ~RandomAgendaCivicTag();
     // XP2 declaration 0x22f71b0
     void SetCollectionIndex(uint32_t index);

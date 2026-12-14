@@ -36,12 +36,9 @@ public:
     void SetUniquenessTag(const char * uniquenessTag);
     // XP2 declaration 0x21ec2b0
     void SetWinnowFunction(const char * winnowFunction);
-    // XP2 declaration 0x22243d0
     BoostHandler();
     // XP2 declaration 0x22244d0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2278dc0
-    // XP2 declaration 0x2278e20
     virtual ~BoostHandler();
     // XP2 declaration 0x22845a0
     void SetBoostTypeReference(const GameCore::Definition::BoostName * boostTypeReference);

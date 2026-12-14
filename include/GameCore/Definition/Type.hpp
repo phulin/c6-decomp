@@ -13,14 +13,11 @@ public:
     void SetKind(const char * kind);
     // XP2 declaration 0x221ae20
     void SetType(const char * type);
-    // XP2 declaration 0x22732b0
     Type();
     // XP2 declaration 0x2273310
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x2273320
     void SetHash(int32_t hash);
-    // XP2 declaration 0x2281140
-    // XP2 declaration 0x2281170
     virtual ~Type();
     // XP2 declaration 0x230eeb0
     void SetCollectionIndex(uint32_t index);

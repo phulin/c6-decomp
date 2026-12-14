@@ -12,15 +12,12 @@ class MomentDataType : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x2203030
     void SetMomentDataType(const char * momentDataType);
-    // XP2 declaration 0x223f320
     MomentDataType();
     // XP2 declaration 0x223f370
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x223f380
     // DWARF: void SetName(const GameCore::Optional<int> & name);
     void SetName(const xp2::Type<"GameCore::Optional<int>"> & name);
-    // XP2 declaration 0x227e030
-    // XP2 declaration 0x227e060
     virtual ~MomentDataType();
     // XP2 declaration 0x22e6cc0
     void SetCollectionIndex(uint32_t index);

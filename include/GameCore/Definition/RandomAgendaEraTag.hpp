@@ -13,12 +13,9 @@ public:
     void SetAgendaTag(const char * agendaTag);
     // XP2 declaration 0x2207fd0
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x2244650
     RandomAgendaEraTag();
     // XP2 declaration 0x22446b0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227f1c0
-    // XP2 declaration 0x227f1f0
     virtual ~RandomAgendaEraTag();
     // XP2 declaration 0x22f74b0
     void SetCollectionIndex(uint32_t index);

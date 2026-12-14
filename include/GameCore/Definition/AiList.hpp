@@ -26,12 +26,9 @@ public:
     void SetMinDifficulty(const char * minDifficulty);
     // XP2 declaration 0x21e89f0
     void SetSystem(const char * system);
-    // XP2 declaration 0x22214d0
     AiList();
     // XP2 declaration 0x22215a0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2278440
-    // XP2 declaration 0x22784a0
     virtual ~AiList();
     // XP2 declaration 0x2282ee0
     int32_t GetDatabaseRowId() const;

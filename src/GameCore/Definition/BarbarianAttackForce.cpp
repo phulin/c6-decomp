@@ -251,83 +251,8 @@ void BarbarianAttackForce::SetSupportTag(const char * supportTag) {
     xp2::unimplemented(0x21e9630);
 }
 
-// XP2 pending 0x2221bc0
-BarbarianAttackForce::BarbarianAttackForce() {
-    /* XP2 assembly
-    0x2221bc0: push   rbp
-    0x2221bc1: push   r15
-    0x2221bc3: push   r14
-    0x2221bc5: push   r13
-    0x2221bc7: push   r12
-    0x2221bc9: push   rbx
-    0x2221bca: sub    rsp,0x18
-    0x2221bce: mov    rbx,rdi
-    0x2221bd1: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2221bd6: mov    rax,QWORD PTR [rip+0x18eb793]        # 3b0d370 <vtable for GameCore::Definition::BarbarianAttackForce+0xe9c08>
-    0x2221bdd: add    rax,0x10
-    0x2221be1: mov    QWORD PTR [rbx],rax
-    0x2221be4: lea    r14,[rbx+0x30]
-    0x2221be8: mov    rdi,r14
-    0x2221beb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2221bf0: lea    rbp,[rbx+0x38]
-    0x2221bf4: mov    rdi,rbp
-    0x2221bf7: mov    QWORD PTR [rsp+0x10],r14
-    0x2221bfc: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2221c01: lea    r12,[rbx+0x48]
-    0x2221c05: mov    rdi,r12
-    0x2221c08: mov    QWORD PTR [rsp+0x8],rbp
-    0x2221c0d: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2221c12: lea    r15,[rbx+0x58]
-    0x2221c16: mov    rdi,r15
-    0x2221c19: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2221c1e: lea    r13,[rbx+0x68]
-    0x2221c22: mov    rdi,r13
-    0x2221c25: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2221c2a: lea    r14,[rbx+0x78]
-    0x2221c2e: mov    rdi,r14
-    0x2221c31: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2221c36: lea    rdi,[rbx+0x88]
-    0x2221c3d: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2221c42: add    rsp,0x18
-    0x2221c46: pop    rbx
-    0x2221c47: pop    r12
-    0x2221c49: pop    r13
-    0x2221c4b: pop    r14
-    0x2221c4d: pop    r15
-    0x2221c4f: pop    rbp
-    0x2221c50: ret
-    0x2221c51: mov    rbp,rax
-    0x2221c54: mov    rdi,r14
-    0x2221c57: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2221c5c: jmp    2221c61
-    0x2221c5e: mov    rbp,rax
-    0x2221c61: mov    rdi,r13
-    0x2221c64: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2221c69: jmp    2221c6e
-    0x2221c6b: mov    rbp,rax
-    0x2221c6e: mov    rdi,r15
-    0x2221c71: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2221c76: jmp    2221c7b
-    0x2221c78: mov    rbp,rax
-    0x2221c7b: mov    rdi,r12
-    0x2221c7e: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2221c83: jmp    2221c88
-    0x2221c85: mov    rbp,rax
-    0x2221c88: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2221c8d: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2221c92: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2221c97: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2221c9c: mov    rdi,rbx
-    0x2221c9f: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2221ca4: mov    rdi,rbp
-    0x2221ca7: call   1f76d40 <_Unwind_Resume@plt>
-    0x2221cac: mov    rbp,rax
-    0x2221caf: jmp    2221c92
-    0x2221cb1: mov    rbp,rax
-    0x2221cb4: jmp    2221c9c
-    */
-    xp2::unimplemented(0x2221bc0);
-}
+// Linux XP2 RVA 0x2221bc0
+BarbarianAttackForce::BarbarianAttackForce() = default;
 
 // XP2 pending 0x2221cc0
 void BarbarianAttackForce::SetDatabaseRowId(int32_t rowId) {
@@ -395,43 +320,9 @@ void BarbarianAttackForce::SetSpawnRate(int32_t spawnRate) {
     xp2::unimplemented(0x2221d30);
 }
 
-// XP2 pending 0x22786f0
-// XP2 pending 0x2278750
-BarbarianAttackForce::~BarbarianAttackForce() {
-    /* XP2 assembly
-    0x22786f0: push   rbx
-    0x22786f1: mov    rbx,rdi
-    0x22786f4: mov    rax,QWORD PTR [rip+0x1894c75]        # 3b0d370 <vtable for GameCore::Definition::BarbarianAttackForce+0xe9c08>
-    0x22786fb: add    rax,0x10
-    0x22786ff: mov    QWORD PTR [rbx],rax
-    0x2278702: lea    rdi,[rbx+0x88]
-    0x2278709: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227870e: lea    rdi,[rbx+0x78]
-    0x2278712: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278717: lea    rdi,[rbx+0x68]
-    0x227871b: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278720: lea    rdi,[rbx+0x58]
-    0x2278724: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278729: lea    rdi,[rbx+0x48]
-    0x227872d: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278732: lea    rdi,[rbx+0x38]
-    0x2278736: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227873b: lea    rdi,[rbx+0x30]
-    0x227873f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278744: mov    rdi,rbx
-    0x2278747: pop    rbx
-    0x2278748: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278750: push   rbx
-    0x2278751: mov    rbx,rdi
-    0x2278754: call   1e362c0 <GameCore::Definition::BarbarianAttackForce::~BarbarianAttackForce()@plt>
-    0x2278759: mov    rdi,rbx
-    0x227875c: pop    rbx
-    0x227875d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x22786f0);
-}
+// Linux XP2 RVA 0x22786f0
+// Linux XP2 RVA 0x2278750
+BarbarianAttackForce::~BarbarianAttackForce() = default;
 
 // XP2 pending 0x2283310
 int32_t BarbarianAttackForce::GetDatabaseRowId() const {

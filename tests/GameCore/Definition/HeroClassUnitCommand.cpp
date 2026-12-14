@@ -2,11 +2,8 @@
 
 // XP2 test 0x21fee90 HeroClassUnitCommand::SetHeroClassType
 // XP2 test 0x21feed0 HeroClassUnitCommand::SetUnitCommandType
-// XP2 test 0x2239e10 HeroClassUnitCommand::HeroClassUnitCommand
 // XP2 test 0x2239e80 HeroClassUnitCommand::SetDatabaseRowId
 // XP2 test 0x2239e90 HeroClassUnitCommand::SetIsPassive
-// XP2 test 0x227d280 HeroClassUnitCommand::~HeroClassUnitCommand
-// XP2 test 0x227d2b0 HeroClassUnitCommand::~HeroClassUnitCommand
 // XP2 test 0x2296bb0 HeroClassUnitCommand::GetDatabaseRowId
 // XP2 test 0x2296bd0 HeroClassUnitCommand::SetHeroClassReference
 // XP2 test 0x2296c60 HeroClassUnitCommand::SetUnitCommandReference

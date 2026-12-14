@@ -8,10 +8,7 @@
 // XP2 test 0x21e8930 AiList::SetMaxDifficulty
 // XP2 test 0x21e8990 AiList::SetMinDifficulty
 // XP2 test 0x21e89f0 AiList::SetSystem
-// XP2 test 0x22214d0 AiList::AiList
 // XP2 test 0x22215a0 AiList::SetDatabaseRowId
-// XP2 test 0x2278440 AiList::~AiList
-// XP2 test 0x22784a0 AiList::~AiList
 // XP2 test 0x2282ee0 AiList::GetDatabaseRowId
 // XP2 test 0x2282f60 AiList::SetMaxDifficultyReference
 // XP2 test 0x2282f90 AiList::SetMinDifficultyReference

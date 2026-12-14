@@ -41,38 +41,8 @@ void StartBiasTerrain::SetTerrainType(const char * terrainType) {
     xp2::unimplemented(0x2217fc0);
 }
 
-// XP2 pending 0x226eb70
-StartBiasTerrain::StartBiasTerrain() {
-    /* XP2 assembly
-    0x226eb70: push   r15
-    0x226eb72: push   r14
-    0x226eb74: push   rbx
-    0x226eb75: mov    rbx,rdi
-    0x226eb78: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226eb7d: mov    rax,QWORD PTR [rip+0x18ae5bc]        # 3b1d140 <vtable for GameCore::Definition::StartBiasTerrain+0xf5a18>
-    0x226eb84: add    rax,0x10
-    0x226eb88: mov    QWORD PTR [rbx],rax
-    0x226eb8b: lea    r14,[rbx+0x20]
-    0x226eb8f: mov    rdi,r14
-    0x226eb92: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226eb97: lea    rdi,[rbx+0x28]
-    0x226eb9b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226eba0: pop    rbx
-    0x226eba1: pop    r14
-    0x226eba3: pop    r15
-    0x226eba5: ret
-    0x226eba6: mov    r15,rax
-    0x226eba9: mov    rdi,r14
-    0x226ebac: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226ebb1: jmp    226ebb6
-    0x226ebb3: mov    r15,rax
-    0x226ebb6: mov    rdi,rbx
-    0x226ebb9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226ebbe: mov    rdi,r15
-    0x226ebc1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x226eb70);
-}
+// Linux XP2 RVA 0x226eb70
+StartBiasTerrain::StartBiasTerrain() = default;
 
 // XP2 pending 0x226ebd0
 void StartBiasTerrain::SetDatabaseRowId(int32_t rowId) {
@@ -92,33 +62,9 @@ void StartBiasTerrain::SetTier(int32_t tier) {
     xp2::unimplemented(0x226ebe0);
 }
 
-// XP2 pending 0x2280540
-// XP2 pending 0x2280570
-StartBiasTerrain::~StartBiasTerrain() {
-    /* XP2 assembly
-    0x2280540: push   rbx
-    0x2280541: mov    rbx,rdi
-    0x2280544: mov    rax,QWORD PTR [rip+0x189cbf5]        # 3b1d140 <vtable for GameCore::Definition::StartBiasTerrain+0xf5a18>
-    0x228054b: add    rax,0x10
-    0x228054f: mov    QWORD PTR [rbx],rax
-    0x2280552: lea    rdi,[rbx+0x28]
-    0x2280556: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228055b: lea    rdi,[rbx+0x20]
-    0x228055f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280564: mov    rdi,rbx
-    0x2280567: pop    rbx
-    0x2280568: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280570: push   rbx
-    0x2280571: mov    rbx,rdi
-    0x2280574: call   1fafe30 <GameCore::Definition::StartBiasTerrain::~StartBiasTerrain()@plt>
-    0x2280579: mov    rdi,rbx
-    0x228057c: pop    rbx
-    0x228057d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2280540);
-}
+// Linux XP2 RVA 0x2280540
+// Linux XP2 RVA 0x2280570
+StartBiasTerrain::~StartBiasTerrain() = default;
 
 // XP2 pending 0x228aca0
 int32_t StartBiasTerrain::GetDatabaseRowId() const {

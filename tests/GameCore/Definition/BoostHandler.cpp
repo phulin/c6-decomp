@@ -13,10 +13,7 @@
 // XP2 test 0x21ec210 BoostHandler::SetTechBoostType
 // XP2 test 0x21ec230 BoostHandler::SetUniquenessTag
 // XP2 test 0x21ec2b0 BoostHandler::SetWinnowFunction
-// XP2 test 0x22243d0 BoostHandler::BoostHandler
 // XP2 test 0x22244d0 BoostHandler::SetDatabaseRowId
-// XP2 test 0x2278dc0 BoostHandler::~BoostHandler
-// XP2 test 0x2278e20 BoostHandler::~BoostHandler
 // XP2 test 0x22845a0 BoostHandler::SetBoostTypeReference
 // XP2 test 0x22afea0 BoostHandler::SetCollectionIndex
 // XP2 test 0x231af30 BoostHandler::ResolveProperties

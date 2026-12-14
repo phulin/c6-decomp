@@ -13,12 +13,9 @@ public:
     void SetGovernorPromotion(const char * governorPromotion);
     // XP2 declaration 0x21fbf00
     void SetGovernorType(const char * governorType);
-    // XP2 declaration 0x2237360
     GovernorPromotionSet();
     // XP2 declaration 0x22373c0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227ca90
-    // XP2 declaration 0x227cac0
     virtual ~GovernorPromotionSet();
     // XP2 declaration 0x22d71f0
     void SetCollectionIndex(uint32_t index);

@@ -13,12 +13,9 @@ public:
     void SetBuilding(const char * building);
     // XP2 declaration 0x21ed820
     void SetPrereqBuilding(const char * prereqBuilding);
-    // XP2 declaration 0x22269d0
     BuildingPrereq();
     // XP2 declaration 0x2226a30
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2279400
-    // XP2 declaration 0x2279430
     virtual ~BuildingPrereq();
     // XP2 declaration 0x22874a0
     int32_t GetDatabaseRowId() const;

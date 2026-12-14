@@ -29,31 +29,8 @@ void Feature_UnitMovement::SetFeatureType(const char * featureType) {
     xp2::unimplemented(0x21f9570);
 }
 
-// XP2 pending 0x2234dc0
-Feature_UnitMovement::Feature_UnitMovement() {
-    /* XP2 assembly
-    0x2234dc0: push   r14
-    0x2234dc2: push   rbx
-    0x2234dc3: push   rax
-    0x2234dc4: mov    rbx,rdi
-    0x2234dc7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2234dcc: mov    rax,QWORD PTR [rip+0x18e2ca5]        # 3b17a78 <vtable for GameCore::Definition::Feature_UnitMovement+0xf2b50>
-    0x2234dd3: add    rax,0x10
-    0x2234dd7: mov    QWORD PTR [rbx],rax
-    0x2234dda: lea    rdi,[rbx+0x20]
-    0x2234dde: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2234de3: add    rsp,0x8
-    0x2234de7: pop    rbx
-    0x2234de8: pop    r14
-    0x2234dea: ret
-    0x2234deb: mov    r14,rax
-    0x2234dee: mov    rdi,rbx
-    0x2234df1: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2234df6: mov    rdi,r14
-    0x2234df9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2234dc0);
-}
+// Linux XP2 RVA 0x2234dc0
+Feature_UnitMovement::Feature_UnitMovement() = default;
 
 // XP2 pending 0x2234e00
 void Feature_UnitMovement::SetDatabaseRowId(int32_t rowId) {
@@ -89,31 +66,9 @@ void Feature_UnitMovement::SetIsAllowPassthrough(bool allowPassthrough) {
     xp2::unimplemented(0x2234e20);
 }
 
-// XP2 pending 0x227bfa0
-// XP2 pending 0x227bfd0
-Feature_UnitMovement::~Feature_UnitMovement() {
-    /* XP2 assembly
-    0x227bfa0: push   rbx
-    0x227bfa1: mov    rbx,rdi
-    0x227bfa4: mov    rax,QWORD PTR [rip+0x189bacd]        # 3b17a78 <vtable for GameCore::Definition::Feature_UnitMovement+0xf2b50>
-    0x227bfab: add    rax,0x10
-    0x227bfaf: mov    QWORD PTR [rbx],rax
-    0x227bfb2: lea    rdi,[rbx+0x20]
-    0x227bfb6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227bfbb: mov    rdi,rbx
-    0x227bfbe: pop    rbx
-    0x227bfbf: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227bfd0: push   rbx
-    0x227bfd1: mov    rbx,rdi
-    0x227bfd4: call   1e90220 <GameCore::Definition::Feature_UnitMovement::~Feature_UnitMovement()@plt>
-    0x227bfd9: mov    rdi,rbx
-    0x227bfdc: pop    rbx
-    0x227bfdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227bfa0);
-}
+// Linux XP2 RVA 0x227bfa0
+// Linux XP2 RVA 0x227bfd0
+Feature_UnitMovement::~Feature_UnitMovement() = default;
 
 // XP2 pending 0x22932a0
 int32_t Feature_UnitMovement::GetDatabaseRowId() const {

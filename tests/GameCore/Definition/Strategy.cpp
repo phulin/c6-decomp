@@ -11,11 +11,8 @@
 // XP2 test 0x21de2a0 Strategy::GetTypeHash
 // XP2 test 0x2218bc0 Strategy::SetStrategyType
 // XP2 test 0x2218c00 Strategy::SetVictoryType
-// XP2 test 0x226ff60 Strategy::Strategy
 // XP2 test 0x226ffe0 Strategy::SetDatabaseRowId
 // XP2 test 0x226fff0 Strategy::SetNumConditionsNeeded
-// XP2 test 0x2280800 Strategy::~Strategy
-// XP2 test 0x2280850 Strategy::~Strategy
 // XP2 test 0x2308550 Strategy::SetCollectionIndex
 // XP2 test 0x231e710 Strategy::ResolveProperties
 // XP2 test 0x231e740 Strategy::GetTypeName

@@ -140,49 +140,8 @@ void Strategy_YieldPriority::SetYieldType(const char * yieldType) {
     xp2::unimplemented(0x2219220);
 }
 
-// XP2 pending 0x22706d0
-Strategy_YieldPriority::Strategy_YieldPriority() {
-    /* XP2 assembly
-    0x22706d0: push   r15
-    0x22706d2: push   r14
-    0x22706d4: push   r12
-    0x22706d6: push   rbx
-    0x22706d7: push   rax
-    0x22706d8: mov    rbx,rdi
-    0x22706db: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22706e0: mov    rax,QWORD PTR [rip+0x18af121]        # 3b1f808 <vtable for GameCore::Definition::Strategy_YieldPriority+0xf7e20>
-    0x22706e7: add    rax,0x10
-    0x22706eb: mov    QWORD PTR [rbx],rax
-    0x22706ee: lea    r14,[rbx+0x20]
-    0x22706f2: mov    rdi,r14
-    0x22706f5: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22706fa: lea    r12,[rbx+0x30]
-    0x22706fe: mov    rdi,r12
-    0x2270701: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2270706: lea    rdi,[rbx+0x40]
-    0x227070a: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x227070f: add    rsp,0x8
-    0x2270713: pop    rbx
-    0x2270714: pop    r12
-    0x2270716: pop    r14
-    0x2270718: pop    r15
-    0x227071a: ret
-    0x227071b: mov    r15,rax
-    0x227071e: mov    rdi,r12
-    0x2270721: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2270726: jmp    227072b
-    0x2270728: mov    r15,rax
-    0x227072b: mov    rdi,r14
-    0x227072e: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2270733: jmp    2270738
-    0x2270735: mov    r15,rax
-    0x2270738: mov    rdi,rbx
-    0x227073b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2270740: mov    rdi,r15
-    0x2270743: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22706d0);
-}
+// Linux XP2 RVA 0x22706d0
+Strategy_YieldPriority::Strategy_YieldPriority() = default;
 
 // XP2 pending 0x2270750
 void Strategy_YieldPriority::SetDatabaseRowId(int32_t rowId) {
@@ -202,35 +161,9 @@ void Strategy_YieldPriority::SetPercentageDelta(int32_t percentageDelta) {
     xp2::unimplemented(0x2270760);
 }
 
-// XP2 pending 0x22809b0
-// XP2 pending 0x22809f0
-Strategy_YieldPriority::~Strategy_YieldPriority() {
-    /* XP2 assembly
-    0x22809b0: push   rbx
-    0x22809b1: mov    rbx,rdi
-    0x22809b4: mov    rax,QWORD PTR [rip+0x189ee4d]        # 3b1f808 <vtable for GameCore::Definition::Strategy_YieldPriority+0xf7e20>
-    0x22809bb: add    rax,0x10
-    0x22809bf: mov    QWORD PTR [rbx],rax
-    0x22809c2: lea    rdi,[rbx+0x40]
-    0x22809c6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22809cb: lea    rdi,[rbx+0x30]
-    0x22809cf: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22809d4: lea    rdi,[rbx+0x20]
-    0x22809d8: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22809dd: mov    rdi,rbx
-    0x22809e0: pop    rbx
-    0x22809e1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x22809f0: push   rbx
-    0x22809f1: mov    rbx,rdi
-    0x22809f4: call   1e31a80 <GameCore::Definition::Strategy_YieldPriority::~Strategy_YieldPriority()@plt>
-    0x22809f9: mov    rdi,rbx
-    0x22809fc: pop    rbx
-    0x22809fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x22809b0);
-}
+// Linux XP2 RVA 0x22809b0
+// Linux XP2 RVA 0x22809f0
+Strategy_YieldPriority::~Strategy_YieldPriority() = default;
 
 // XP2 pending 0x2309040
 void Strategy_YieldPriority::SetCollectionIndex(uint32_t index) {

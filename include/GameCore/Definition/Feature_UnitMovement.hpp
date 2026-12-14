@@ -11,7 +11,6 @@ class Feature_UnitMovement : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x21f9570
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x2234dc0
     Feature_UnitMovement();
     // XP2 declaration 0x2234e00
     void SetDatabaseRowId(int32_t rowId);
@@ -19,8 +18,6 @@ public:
     void SetIsAllowDestination(bool allowDestination);
     // XP2 declaration 0x2234e20
     void SetIsAllowPassthrough(bool allowPassthrough);
-    // XP2 declaration 0x227bfa0
-    // XP2 declaration 0x227bfd0
     virtual ~Feature_UnitMovement();
     // XP2 declaration 0x22932a0
     int32_t GetDatabaseRowId() const;

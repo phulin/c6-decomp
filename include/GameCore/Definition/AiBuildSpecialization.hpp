@@ -20,7 +20,6 @@ public:
     void SetPrioritizationYield(const char * prioritizationYield);
     // XP2 declaration 0x21e8590
     void SetSpecializationType(const char * specializationType);
-    // XP2 declaration 0x22211a0
     AiBuildSpecialization();
     // XP2 declaration 0x2221220
     void SetDatabaseRowId(int32_t rowId);
@@ -34,8 +33,6 @@ public:
     void SetIsIncludeTradeUnits(bool includeTradeUnits);
     // XP2 declaration 0x2221270
     void SetPriorityOffset(int32_t priorityOffset);
-    // XP2 declaration 0x2278390
-    // XP2 declaration 0x22783d0
     virtual ~AiBuildSpecialization();
     // XP2 declaration 0x2282e70
     void SetPriorityReference(const GameCore::Definition::Yield * priorityReference);

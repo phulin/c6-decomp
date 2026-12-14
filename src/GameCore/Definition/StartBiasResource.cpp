@@ -41,38 +41,8 @@ void StartBiasResource::SetResourceType(const char * resourceType) {
     xp2::unimplemented(0x2217d80);
 }
 
-// XP2 pending 0x226e790
-StartBiasResource::StartBiasResource() {
-    /* XP2 assembly
-    0x226e790: push   r15
-    0x226e792: push   r14
-    0x226e794: push   rbx
-    0x226e795: mov    rbx,rdi
-    0x226e798: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226e79d: mov    rax,QWORD PTR [rip+0x189f28c]        # 3b0da30 <vtable for GameCore::Definition::StartBiasResource+0xe6388>
-    0x226e7a4: add    rax,0x10
-    0x226e7a8: mov    QWORD PTR [rbx],rax
-    0x226e7ab: lea    r14,[rbx+0x20]
-    0x226e7af: mov    rdi,r14
-    0x226e7b2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e7b7: lea    rdi,[rbx+0x28]
-    0x226e7bb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e7c0: pop    rbx
-    0x226e7c1: pop    r14
-    0x226e7c3: pop    r15
-    0x226e7c5: ret
-    0x226e7c6: mov    r15,rax
-    0x226e7c9: mov    rdi,r14
-    0x226e7cc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226e7d1: jmp    226e7d6
-    0x226e7d3: mov    r15,rax
-    0x226e7d6: mov    rdi,rbx
-    0x226e7d9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226e7de: mov    rdi,r15
-    0x226e7e1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x226e790);
-}
+// Linux XP2 RVA 0x226e790
+StartBiasResource::StartBiasResource() = default;
 
 // XP2 pending 0x226e7f0
 void StartBiasResource::SetDatabaseRowId(int32_t rowId) {
@@ -92,33 +62,9 @@ void StartBiasResource::SetTier(int32_t tier) {
     xp2::unimplemented(0x226e800);
 }
 
-// XP2 pending 0x22804a0
-// XP2 pending 0x22804d0
-StartBiasResource::~StartBiasResource() {
-    /* XP2 assembly
-    0x22804a0: push   rbx
-    0x22804a1: mov    rbx,rdi
-    0x22804a4: mov    rax,QWORD PTR [rip+0x188d585]        # 3b0da30 <vtable for GameCore::Definition::StartBiasResource+0xe6388>
-    0x22804ab: add    rax,0x10
-    0x22804af: mov    QWORD PTR [rbx],rax
-    0x22804b2: lea    rdi,[rbx+0x28]
-    0x22804b6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22804bb: lea    rdi,[rbx+0x20]
-    0x22804bf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22804c4: mov    rdi,rbx
-    0x22804c7: pop    rbx
-    0x22804c8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x22804d0: push   rbx
-    0x22804d1: mov    rbx,rdi
-    0x22804d4: call   1e894a0 <GameCore::Definition::StartBiasResource::~StartBiasResource()@plt>
-    0x22804d9: mov    rdi,rbx
-    0x22804dc: pop    rbx
-    0x22804dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x22804a0);
-}
+// Linux XP2 RVA 0x22804a0
+// Linux XP2 RVA 0x22804d0
+StartBiasResource::~StartBiasResource() = default;
 
 // XP2 pending 0x228a5a0
 int32_t StartBiasResource::GetDatabaseRowId() const {

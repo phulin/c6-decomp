@@ -61,31 +61,8 @@ void SettlementPreference::SetPreferenceType(const char * preferenceType) {
     xp2::unimplemented(0x2217ac0);
 }
 
-// XP2 pending 0x226e4c0
-SettlementPreference::SettlementPreference() {
-    /* XP2 assembly
-    0x226e4c0: push   r14
-    0x226e4c2: push   rbx
-    0x226e4c3: push   rax
-    0x226e4c4: mov    rbx,rdi
-    0x226e4c7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226e4cc: mov    rax,QWORD PTR [rip+0x18b087d]        # 3b1ed50 <vtable for GameCore::Definition::SettlementPreference+0xf7728>
-    0x226e4d3: add    rax,0x10
-    0x226e4d7: mov    QWORD PTR [rbx],rax
-    0x226e4da: lea    rdi,[rbx+0x20]
-    0x226e4de: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226e4e3: add    rsp,0x8
-    0x226e4e7: pop    rbx
-    0x226e4e8: pop    r14
-    0x226e4ea: ret
-    0x226e4eb: mov    r14,rax
-    0x226e4ee: mov    rdi,rbx
-    0x226e4f1: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226e4f6: mov    rdi,r14
-    0x226e4f9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x226e4c0);
-}
+// Linux XP2 RVA 0x226e4c0
+SettlementPreference::SettlementPreference() = default;
 
 // XP2 pending 0x226e500
 void SettlementPreference::SetDatabaseRowId(int32_t rowId) {
@@ -96,31 +73,9 @@ void SettlementPreference::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x226e500);
 }
 
-// XP2 pending 0x2280400
-// XP2 pending 0x2280430
-SettlementPreference::~SettlementPreference() {
-    /* XP2 assembly
-    0x2280400: push   rbx
-    0x2280401: mov    rbx,rdi
-    0x2280404: mov    rax,QWORD PTR [rip+0x189e945]        # 3b1ed50 <vtable for GameCore::Definition::SettlementPreference+0xf7728>
-    0x228040b: add    rax,0x10
-    0x228040f: mov    QWORD PTR [rbx],rax
-    0x2280412: lea    rdi,[rbx+0x20]
-    0x2280416: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x228041b: mov    rdi,rbx
-    0x228041e: pop    rbx
-    0x228041f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280430: push   rbx
-    0x2280431: mov    rbx,rdi
-    0x2280434: call   1f34000 <GameCore::Definition::SettlementPreference::~SettlementPreference()@plt>
-    0x2280439: mov    rdi,rbx
-    0x228043c: pop    rbx
-    0x228043d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2280400);
-}
+// Linux XP2 RVA 0x2280400
+// Linux XP2 RVA 0x2280430
+SettlementPreference::~SettlementPreference() = default;
 
 // XP2 pending 0x2304ca0
 void SettlementPreference::SetCollectionIndex(uint32_t index) {

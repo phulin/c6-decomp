@@ -28,7 +28,6 @@ public:
     void SetStrategyType(const char * strategyType);
     // XP2 declaration 0x2218e50
     void SetStringValue(const char * stringValue);
-    // XP2 declaration 0x2270490
     StrategyCondition();
     // XP2 declaration 0x2270510
     void SetDatabaseRowId(int32_t rowId);
@@ -40,8 +39,6 @@ public:
     void SetIsForbidden(bool forbidden);
     // XP2 declaration 0x2270550
     void SetThresholdValue(int32_t thresholdValue);
-    // XP2 declaration 0x2280900
-    // XP2 declaration 0x2280940
     virtual ~StrategyCondition();
     // XP2 declaration 0x2309340
     void SetCollectionIndex(uint32_t index);

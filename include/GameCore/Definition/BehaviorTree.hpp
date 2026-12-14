@@ -12,12 +12,9 @@ class BehaviorTree : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x21eaef0
     void SetTreeName(const char * treeName);
-    // XP2 declaration 0x2222d90
     BehaviorTree();
     // XP2 declaration 0x2222de0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2278b40
-    // XP2 declaration 0x2278b70
     virtual ~BehaviorTree();
     // XP2 declaration 0x2283d30
     int32_t GetDatabaseRowId() const;

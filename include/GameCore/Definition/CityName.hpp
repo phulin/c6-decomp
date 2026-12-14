@@ -18,7 +18,6 @@ public:
     void SetContinentType(const char * continentType);
     // XP2 declaration 0x21eef00
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x2228470
     CityName();
     // XP2 declaration 0x2228510
     void SetDatabaseRowId(int32_t rowId);
@@ -27,8 +26,6 @@ public:
     void SetID(const xp2::Type<"GameCore::Optional<int>"> & iD);
     // XP2 declaration 0x2228530
     void SetSortIndex(int32_t sortIndex);
-    // XP2 declaration 0x2279910
-    // XP2 declaration 0x2279950
     virtual ~CityName();
     // XP2 declaration 0x2289b20
     int32_t GetDatabaseRowId() const;

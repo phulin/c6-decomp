@@ -24,7 +24,6 @@ public:
     void SetSiegeTag(const char * siegeTag);
     // XP2 declaration 0x21e9630
     void SetSupportTag(const char * supportTag);
-    // XP2 declaration 0x2221bc0
     BarbarianAttackForce();
     // XP2 declaration 0x2221cc0
     void SetDatabaseRowId(int32_t rowId);
@@ -40,8 +39,6 @@ public:
     void SetIsRaidingForce(bool raidingForce);
     // XP2 declaration 0x2221d30
     void SetSpawnRate(int32_t spawnRate);
-    // XP2 declaration 0x22786f0
-    // XP2 declaration 0x2278750
     virtual ~BarbarianAttackForce();
     // XP2 declaration 0x2283310
     int32_t GetDatabaseRowId() const;

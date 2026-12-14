@@ -15,12 +15,9 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x221ace0
     void SetTurnTimerType(const char * turnTimerType);
-    // XP2 declaration 0x2273220
     TurnTimer();
     // XP2 declaration 0x22732a0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22810e0
-    // XP2 declaration 0x2281120
     virtual ~TurnTimer();
     // XP2 declaration 0x230e680
     void SetCollectionIndex(uint32_t index);

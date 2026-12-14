@@ -16,12 +16,9 @@ public:
     void SetTargetHeuristic(const char * targetHeuristic);
     // XP2 declaration 0x2217040
     void SetTraitName(const char * traitName);
-    // XP2 declaration 0x226dc10
     ScenarioSpecificCommand();
     // XP2 declaration 0x226dc90
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22801c0
-    // XP2 declaration 0x2280200
     virtual ~ScenarioSpecificCommand();
     // XP2 declaration 0x23028d0
     void SetCollectionIndex(uint32_t index);

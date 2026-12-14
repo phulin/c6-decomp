@@ -24,12 +24,9 @@ public:
     void SetFlavor(const char * flavor);
     // XP2 declaration 0x21f77b0
     void SetType(const char * type);
-    // XP2 declaration 0x2231fb0
     EmergencyText();
     // XP2 declaration 0x22320b0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227b6f0
-    // XP2 declaration 0x227b750
     virtual ~EmergencyText();
     // XP2 declaration 0x22900c0
     int32_t GetDatabaseRowId() const;

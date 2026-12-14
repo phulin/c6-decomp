@@ -41,38 +41,8 @@ void Season::SetSeasonType(const char * seasonType) {
     ::xp2::unimplemented(0x2217650);
 }
 
-// XP2 pending 0x226e1e0
-void Season::Construct() {
-    /* XP2 assembly
-    0x226e1e0: push   r15
-    0x226e1e2: push   r14
-    0x226e1e4: push   rbx
-    0x226e1e5: mov    rbx,rdi
-    0x226e1e8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226e1ed: mov    rax,QWORD PTR [rip+0x1899fac]        # 3b081a0 <vtable for GameCore::Definition::Season+0xe0bf8>
-    0x226e1f4: add    rax,0x10
-    0x226e1f8: mov    QWORD PTR [rbx],rax
-    0x226e1fb: lea    r14,[rbx+0x20]
-    0x226e1ff: mov    rdi,r14
-    0x226e202: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e207: lea    rdi,[rbx+0x28]
-    0x226e20b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e210: pop    rbx
-    0x226e211: pop    r14
-    0x226e213: pop    r15
-    0x226e215: ret
-    0x226e216: mov    r15,rax
-    0x226e219: mov    rdi,r14
-    0x226e21c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226e221: jmp    226e226
-    0x226e223: mov    r15,rax
-    0x226e226: mov    rdi,rbx
-    0x226e229: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226e22e: mov    rdi,r15
-    0x226e231: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x226e1e0);
-}
+// Linux XP2 RVA 0x226e1e0
+Season::Season() = default;
 
 // XP2 pending 0x226e240
 void Season::SetDatabaseRowId(int32_t rowId) {
@@ -83,33 +53,9 @@ void Season::SetDatabaseRowId(int32_t rowId) {
     ::xp2::unimplemented(0x226e240);
 }
 
-// XP2 pending 0x2280320
-// XP2 pending 0x2280350
-void Season::Destruct() {
-    /* XP2 assembly
-    0x2280320: push   rbx
-    0x2280321: mov    rbx,rdi
-    0x2280324: mov    rax,QWORD PTR [rip+0x1887e75]        # 3b081a0 <vtable for GameCore::Definition::Season+0xe0bf8>
-    0x228032b: add    rax,0x10
-    0x228032f: mov    QWORD PTR [rbx],rax
-    0x2280332: lea    rdi,[rbx+0x28]
-    0x2280336: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228033b: lea    rdi,[rbx+0x20]
-    0x228033f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280344: mov    rdi,rbx
-    0x2280347: pop    rbx
-    0x2280348: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280350: push   rbx
-    0x2280351: mov    rbx,rdi
-    0x2280354: call   1f423e0 <GameCore::Definition::Season::~Season()@plt>
-    0x2280359: mov    rdi,rbx
-    0x228035c: pop    rbx
-    0x228035d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2280320);
-}
+// Linux XP2 RVA 0x2280320
+// Linux XP2 RVA 0x2280350
+Season::~Season() = default;
 
 // XP2 pending 0x2303c50
 void Season::SetCollectionIndex(uint32_t index) {

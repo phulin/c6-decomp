@@ -119,56 +119,8 @@ void Gossip::SetMessage(const char * message) {
     xp2::unimplemented(0x21fa7a0);
 }
 
-// XP2 pending 0x2235c10
-Gossip::Gossip() {
-    /* XP2 assembly
-    0x2235c10: push   r15
-    0x2235c12: push   r14
-    0x2235c14: push   r13
-    0x2235c16: push   r12
-    0x2235c18: push   rbx
-    0x2235c19: mov    rbx,rdi
-    0x2235c1c: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2235c21: mov    rax,QWORD PTR [rip+0x18d1670]        # 3b07298 <vtable for GameCore::Definition::Gossip+0xe20b0>
-    0x2235c28: add    rax,0x10
-    0x2235c2c: mov    QWORD PTR [rbx],rax
-    0x2235c2f: lea    r14,[rbx+0x30]
-    0x2235c33: mov    rdi,r14
-    0x2235c36: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2235c3b: lea    r15,[rbx+0x38]
-    0x2235c3f: mov    rdi,r15
-    0x2235c42: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2235c47: lea    r13,[rbx+0x40]
-    0x2235c4b: mov    rdi,r13
-    0x2235c4e: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2235c53: lea    rdi,[rbx+0x50]
-    0x2235c57: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2235c5c: pop    rbx
-    0x2235c5d: pop    r12
-    0x2235c5f: pop    r13
-    0x2235c61: pop    r14
-    0x2235c63: pop    r15
-    0x2235c65: ret
-    0x2235c66: mov    r12,rax
-    0x2235c69: mov    rdi,r13
-    0x2235c6c: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2235c71: jmp    2235c76
-    0x2235c73: mov    r12,rax
-    0x2235c76: mov    rdi,r15
-    0x2235c79: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2235c7e: jmp    2235c83
-    0x2235c80: mov    r12,rax
-    0x2235c83: mov    rdi,r14
-    0x2235c86: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2235c8b: jmp    2235c90
-    0x2235c8d: mov    r12,rax
-    0x2235c90: mov    rdi,rbx
-    0x2235c93: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2235c98: mov    rdi,r12
-    0x2235c9b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2235c10);
-}
+// Linux XP2 RVA 0x2235c10
+Gossip::Gossip() = default;
 
 // XP2 pending 0x2235ca0
 void Gossip::SetDatabaseRowId(int32_t rowId) {
@@ -218,37 +170,9 @@ void Gossip::SetVisibilityLevel(int32_t visibilityLevel) {
     xp2::unimplemented(0x2235ce0);
 }
 
-// XP2 pending 0x227c460
-// XP2 pending 0x227c4a0
-Gossip::~Gossip() {
-    /* XP2 assembly
-    0x227c460: push   rbx
-    0x227c461: mov    rbx,rdi
-    0x227c464: mov    rax,QWORD PTR [rip+0x188ae2d]        # 3b07298 <vtable for GameCore::Definition::Gossip+0xe20b0>
-    0x227c46b: add    rax,0x10
-    0x227c46f: mov    QWORD PTR [rbx],rax
-    0x227c472: lea    rdi,[rbx+0x50]
-    0x227c476: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227c47b: lea    rdi,[rbx+0x40]
-    0x227c47f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227c484: lea    rdi,[rbx+0x38]
-    0x227c488: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c48d: lea    rdi,[rbx+0x30]
-    0x227c491: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c496: mov    rdi,rbx
-    0x227c499: pop    rbx
-    0x227c49a: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227c4a0: push   rbx
-    0x227c4a1: mov    rbx,rdi
-    0x227c4a4: call   1e3ab40 <GameCore::Definition::Gossip::~Gossip()@plt>
-    0x227c4a9: mov    rdi,rbx
-    0x227c4ac: pop    rbx
-    0x227c4ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227c460);
-}
+// Linux XP2 RVA 0x227c460
+// Linux XP2 RVA 0x227c4a0
+Gossip::~Gossip() = default;
 
 // XP2 pending 0x22d0ca0
 void Gossip::SetCollectionIndex(uint32_t index) {

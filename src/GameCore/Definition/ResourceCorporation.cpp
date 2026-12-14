@@ -103,49 +103,8 @@ void ResourceCorporation::SetResourceType(const char * resourceType) {
     xp2::unimplemented(0x2215600);
 }
 
-// XP2 pending 0x226c390
-ResourceCorporation::ResourceCorporation() {
-    /* XP2 assembly
-    0x226c390: push   r15
-    0x226c392: push   r14
-    0x226c394: push   r12
-    0x226c396: push   rbx
-    0x226c397: push   rax
-    0x226c398: mov    rbx,rdi
-    0x226c39b: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226c3a0: mov    rax,QWORD PTR [rip+0x18af099]        # 3b1b440 <vtable for GameCore::Definition::ResourceCorporation+0xf4358>
-    0x226c3a7: add    rax,0x10
-    0x226c3ab: mov    QWORD PTR [rbx],rax
-    0x226c3ae: lea    r14,[rbx+0x20]
-    0x226c3b2: mov    rdi,r14
-    0x226c3b5: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226c3ba: lea    r12,[rbx+0x28]
-    0x226c3be: mov    rdi,r12
-    0x226c3c1: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226c3c6: lea    rdi,[rbx+0x38]
-    0x226c3ca: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226c3cf: add    rsp,0x8
-    0x226c3d3: pop    rbx
-    0x226c3d4: pop    r12
-    0x226c3d6: pop    r14
-    0x226c3d8: pop    r15
-    0x226c3da: ret
-    0x226c3db: mov    r15,rax
-    0x226c3de: mov    rdi,r12
-    0x226c3e1: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x226c3e6: jmp    226c3eb
-    0x226c3e8: mov    r15,rax
-    0x226c3eb: mov    rdi,r14
-    0x226c3ee: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226c3f3: jmp    226c3f8
-    0x226c3f5: mov    r15,rax
-    0x226c3f8: mov    rdi,rbx
-    0x226c3fb: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226c400: mov    rdi,r15
-    0x226c403: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x226c390);
-}
+// Linux XP2 RVA 0x226c390
+ResourceCorporation::ResourceCorporation() = default;
 
 // XP2 pending 0x226c410
 void ResourceCorporation::SetDatabaseRowId(int32_t rowId) {
@@ -156,35 +115,9 @@ void ResourceCorporation::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x226c410);
 }
 
-// XP2 pending 0x227fcc0
-// XP2 pending 0x227fd00
-ResourceCorporation::~ResourceCorporation() {
-    /* XP2 assembly
-    0x227fcc0: push   rbx
-    0x227fcc1: mov    rbx,rdi
-    0x227fcc4: mov    rax,QWORD PTR [rip+0x189b775]        # 3b1b440 <vtable for GameCore::Definition::ResourceCorporation+0xf4358>
-    0x227fccb: add    rax,0x10
-    0x227fccf: mov    QWORD PTR [rbx],rax
-    0x227fcd2: lea    rdi,[rbx+0x38]
-    0x227fcd6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227fcdb: lea    rdi,[rbx+0x28]
-    0x227fcdf: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227fce4: lea    rdi,[rbx+0x20]
-    0x227fce8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227fced: mov    rdi,rbx
-    0x227fcf0: pop    rbx
-    0x227fcf1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227fd00: push   rbx
-    0x227fd01: mov    rbx,rdi
-    0x227fd04: call   1e8ca20 <GameCore::Definition::ResourceCorporation::~ResourceCorporation()@plt>
-    0x227fd09: mov    rdi,rbx
-    0x227fd0c: pop    rbx
-    0x227fd0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227fcc0);
-}
+// Linux XP2 RVA 0x227fcc0
+// Linux XP2 RVA 0x227fd00
+ResourceCorporation::~ResourceCorporation() = default;
 
 // XP2 pending 0x22ffa10
 void ResourceCorporation::SetCollectionIndex(uint32_t index) {

@@ -14,31 +14,8 @@ void Kind::SetKind(const char * kind) {
     xp2::unimplemented(0x2201270);
 }
 
-// XP2 pending 0x223d900
-Kind::Kind() {
-    /* XP2 assembly
-    0x223d900: push   r14
-    0x223d902: push   rbx
-    0x223d903: push   rax
-    0x223d904: mov    rbx,rdi
-    0x223d907: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223d90c: mov    rax,QWORD PTR [rip+0x18dd4bd]        # 3b1add0 <vtable for GameCore::Definition::Kind+0xf5028>
-    0x223d913: add    rax,0x10
-    0x223d917: mov    QWORD PTR [rbx],rax
-    0x223d91a: lea    rdi,[rbx+0x20]
-    0x223d91e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223d923: add    rsp,0x8
-    0x223d927: pop    rbx
-    0x223d928: pop    r14
-    0x223d92a: ret
-    0x223d92b: mov    r14,rax
-    0x223d92e: mov    rdi,rbx
-    0x223d931: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223d936: mov    rdi,r14
-    0x223d939: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x223d900);
-}
+// Linux XP2 RVA 0x223d900
+Kind::Kind() = default;
 
 // XP2 pending 0x223d940
 void Kind::SetDatabaseRowId(int32_t rowId) {
@@ -58,31 +35,9 @@ void Kind::SetHash(int32_t hash) {
     xp2::unimplemented(0x223d950);
 }
 
-// XP2 pending 0x227dac0
-// XP2 pending 0x227daf0
-Kind::~Kind() {
-    /* XP2 assembly
-    0x227dac0: push   rbx
-    0x227dac1: mov    rbx,rdi
-    0x227dac4: mov    rax,QWORD PTR [rip+0x189d305]        # 3b1add0 <vtable for GameCore::Definition::Kind+0xf5028>
-    0x227dacb: add    rax,0x10
-    0x227dacf: mov    QWORD PTR [rbx],rax
-    0x227dad2: lea    rdi,[rbx+0x20]
-    0x227dad6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227dadb: mov    rdi,rbx
-    0x227dade: pop    rbx
-    0x227dadf: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227daf0: push   rbx
-    0x227daf1: mov    rbx,rdi
-    0x227daf4: call   1ec1570 <GameCore::Definition::Kind::~Kind()@plt>
-    0x227daf9: mov    rdi,rbx
-    0x227dafc: pop    rbx
-    0x227dafd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227dac0);
-}
+// Linux XP2 RVA 0x227dac0
+// Linux XP2 RVA 0x227daf0
+Kind::~Kind() = default;
 
 // XP2 pending 0x22e1f50
 void Kind::SetCollectionIndex(uint32_t index) {

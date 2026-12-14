@@ -95,56 +95,8 @@ void DiplomaticTriggeredTransition::SetTriggerType(const char * triggerType) {
     xp2::unimplemented(0x21f3d50);
 }
 
-// XP2 pending 0x222d580
-DiplomaticTriggeredTransition::DiplomaticTriggeredTransition() {
-    /* XP2 assembly
-    0x222d580: push   r15
-    0x222d582: push   r14
-    0x222d584: push   r13
-    0x222d586: push   r12
-    0x222d588: push   rbx
-    0x222d589: mov    rbx,rdi
-    0x222d58c: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222d591: mov    rax,QWORD PTR [rip+0x18e7800]        # 3b14d98 <vtable for GameCore::Definition::DiplomaticTriggeredTransition+0xf06b0>
-    0x222d598: add    rax,0x10
-    0x222d59c: mov    QWORD PTR [rbx],rax
-    0x222d59f: lea    r14,[rbx+0x18]
-    0x222d5a3: mov    rdi,r14
-    0x222d5a6: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222d5ab: lea    r15,[rbx+0x20]
-    0x222d5af: mov    rdi,r15
-    0x222d5b2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222d5b7: lea    r13,[rbx+0x28]
-    0x222d5bb: mov    rdi,r13
-    0x222d5be: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222d5c3: lea    rdi,[rbx+0x30]
-    0x222d5c7: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222d5cc: pop    rbx
-    0x222d5cd: pop    r12
-    0x222d5cf: pop    r13
-    0x222d5d1: pop    r14
-    0x222d5d3: pop    r15
-    0x222d5d5: ret
-    0x222d5d6: mov    r12,rax
-    0x222d5d9: mov    rdi,r13
-    0x222d5dc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222d5e1: jmp    222d5e6
-    0x222d5e3: mov    r12,rax
-    0x222d5e6: mov    rdi,r15
-    0x222d5e9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222d5ee: jmp    222d5f3
-    0x222d5f0: mov    r12,rax
-    0x222d5f3: mov    rdi,r14
-    0x222d5f6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222d5fb: jmp    222d600
-    0x222d5fd: mov    r12,rax
-    0x222d600: mov    rdi,rbx
-    0x222d603: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x222d608: mov    rdi,r12
-    0x222d60b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x222d580);
-}
+// Linux XP2 RVA 0x222d580
+DiplomaticTriggeredTransition::DiplomaticTriggeredTransition() = default;
 
 // XP2 pending 0x222d610
 void DiplomaticTriggeredTransition::SetDatabaseRowId(int32_t rowId) {
@@ -155,37 +107,9 @@ void DiplomaticTriggeredTransition::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x222d610);
 }
 
-// XP2 pending 0x227aa30
-// XP2 pending 0x227aa70
-DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition() {
-    /* XP2 assembly
-    0x227aa30: push   rbx
-    0x227aa31: mov    rbx,rdi
-    0x227aa34: mov    rax,QWORD PTR [rip+0x189a35d]        # 3b14d98 <vtable for GameCore::Definition::DiplomaticTriggeredTransition+0xf06b0>
-    0x227aa3b: add    rax,0x10
-    0x227aa3f: mov    QWORD PTR [rbx],rax
-    0x227aa42: lea    rdi,[rbx+0x30]
-    0x227aa46: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227aa4b: lea    rdi,[rbx+0x28]
-    0x227aa4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227aa54: lea    rdi,[rbx+0x20]
-    0x227aa58: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227aa5d: lea    rdi,[rbx+0x18]
-    0x227aa61: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227aa66: mov    rdi,rbx
-    0x227aa69: pop    rbx
-    0x227aa6a: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227aa70: push   rbx
-    0x227aa71: mov    rbx,rdi
-    0x227aa74: call   1f97170 <GameCore::Definition::DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition()@plt>
-    0x227aa79: mov    rdi,rbx
-    0x227aa7c: pop    rbx
-    0x227aa7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227aa30);
-}
+// Linux XP2 RVA 0x227aa30
+// Linux XP2 RVA 0x227aa70
+DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition() = default;
 
 // XP2 pending 0x228cad0
 int32_t DiplomaticTriggeredTransition::GetDatabaseRowId() const {

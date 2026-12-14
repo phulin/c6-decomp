@@ -2,20 +2,8 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x226c8e0
-Resource_Distribution::Resource_Distribution() {
-    /* XP2 assembly
-    0x226c8e0: push   rbx
-    0x226c8e1: mov    rbx,rdi
-    0x226c8e4: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226c8e9: mov    rax,QWORD PTR [rip+0x18b1118]        # 3b1da08 <vtable for GameCore::Definition::Resource_Distribution+0xf6820>
-    0x226c8f0: add    rax,0x10
-    0x226c8f4: mov    QWORD PTR [rbx],rax
-    0x226c8f7: pop    rbx
-    0x226c8f8: ret
-    */
-    xp2::unimplemented(0x226c8e0);
-}
+// Linux XP2 RVA 0x226c8e0
+Resource_Distribution::Resource_Distribution() = default;
 
 // XP2 pending 0x226c900
 void Resource_Distribution::SetDatabaseRowId(int32_t rowId) {
@@ -71,18 +59,8 @@ void Resource_Distribution::SetScarce(int32_t scarce) {
     xp2::unimplemented(0x226c950);
 }
 
-// XP2 pending 0x227fe20
-Resource_Distribution::~Resource_Distribution() {
-    /* XP2 assembly
-    0x227fe20: push   rbx
-    0x227fe21: mov    rbx,rdi
-    0x227fe24: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x227fe29: mov    rdi,rbx
-    0x227fe2c: pop    rbx
-    0x227fe2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227fe20);
-}
+// Linux XP2 RVA 0x227fe20
+Resource_Distribution::~Resource_Distribution() = default;
 
 // XP2 pending 0x22fe4f0
 void Resource_Distribution::SetCollectionIndex(uint32_t index) {

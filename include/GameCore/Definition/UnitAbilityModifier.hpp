@@ -15,12 +15,9 @@ public:
     void SetModifierId(const char * modifierId);
     // XP2 declaration 0x221c440
     void SetUnitAbilityType(const char * unitAbilityType);
-    // XP2 declaration 0x2275410
     UnitAbilityModifier();
     // XP2 declaration 0x2275470
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22814e0
-    // XP2 declaration 0x2281510
     virtual ~UnitAbilityModifier();
     // XP2 declaration 0x2312570
     void SetCollectionIndex(uint32_t index);

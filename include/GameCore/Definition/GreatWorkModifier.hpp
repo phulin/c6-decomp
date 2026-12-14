@@ -13,12 +13,9 @@ public:
     void SetGreatWorkType(const char * greatWorkType);
     // XP2 declaration 0x21fd980
     void SetModifierID(const char * modifierID);
-    // XP2 declaration 0x2238f20
     GreatWorkModifier();
     // XP2 declaration 0x2238f80
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227ce80
-    // XP2 declaration 0x227ceb0
     virtual ~GreatWorkModifier();
     // XP2 declaration 0x22da6b0
     void SetCollectionIndex(uint32_t index);

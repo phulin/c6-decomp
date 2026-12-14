@@ -71,38 +71,8 @@ void VotingBlocker::SetVotingBlockerType(const char * votingBlockerType) {
     xp2::unimplemented(0x221f230);
 }
 
-// XP2 pending 0x2277840
-VotingBlocker::VotingBlocker() {
-    /* XP2 assembly
-    0x2277840: push   r15
-    0x2277842: push   r14
-    0x2277844: push   rbx
-    0x2277845: mov    rbx,rdi
-    0x2277848: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x227784d: mov    rax,QWORD PTR [rip+0x1896804]        # 3b0e058 <vtable for GameCore::Definition::VotingBlocker+0xe5cb0>
-    0x2277854: add    rax,0x10
-    0x2277858: mov    QWORD PTR [rbx],rax
-    0x227785b: lea    r14,[rbx+0x20]
-    0x227785f: mov    rdi,r14
-    0x2277862: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2277867: lea    rdi,[rbx+0x28]
-    0x227786b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2277870: pop    rbx
-    0x2277871: pop    r14
-    0x2277873: pop    r15
-    0x2277875: ret
-    0x2277876: mov    r15,rax
-    0x2277879: mov    rdi,r14
-    0x227787c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2277881: jmp    2277886
-    0x2277883: mov    r15,rax
-    0x2277886: mov    rdi,rbx
-    0x2277889: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x227788e: mov    rdi,r15
-    0x2277891: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2277840);
-}
+// Linux XP2 RVA 0x2277840
+VotingBlocker::VotingBlocker() = default;
 
 // XP2 pending 0x22778a0
 void VotingBlocker::SetDatabaseRowId(int32_t rowId) {
@@ -138,33 +108,9 @@ void VotingBlocker::SetIsNoUpvote(bool noUpvote) {
     xp2::unimplemented(0x22778c0);
 }
 
-// XP2 pending 0x2281d50
-// XP2 pending 0x2281d80
-VotingBlocker::~VotingBlocker() {
-    /* XP2 assembly
-    0x2281d50: push   rbx
-    0x2281d51: mov    rbx,rdi
-    0x2281d54: mov    rax,QWORD PTR [rip+0x188c2fd]        # 3b0e058 <vtable for GameCore::Definition::VotingBlocker+0xe5cb0>
-    0x2281d5b: add    rax,0x10
-    0x2281d5f: mov    QWORD PTR [rbx],rax
-    0x2281d62: lea    rdi,[rbx+0x28]
-    0x2281d66: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281d6b: lea    rdi,[rbx+0x20]
-    0x2281d6f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281d74: mov    rdi,rbx
-    0x2281d77: pop    rbx
-    0x2281d78: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2281d80: push   rbx
-    0x2281d81: mov    rbx,rdi
-    0x2281d84: call   1ed3c00 <GameCore::Definition::VotingBlocker::~VotingBlocker()@plt>
-    0x2281d89: mov    rdi,rbx
-    0x2281d8c: pop    rbx
-    0x2281d8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2281d50);
-}
+// Linux XP2 RVA 0x2281d50
+// Linux XP2 RVA 0x2281d80
+VotingBlocker::~VotingBlocker() = default;
 
 // XP2 pending 0x2318910
 void VotingBlocker::SetCollectionIndex(uint32_t index) {

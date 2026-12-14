@@ -14,14 +14,11 @@ public:
     void SetAllianceType(const char * allianceType);
     // XP2 declaration 0x21e9010
     void SetModifierID(const char * modifierID);
-    // XP2 declaration 0x2221a30
     AllianceEffect();
     // XP2 declaration 0x2221a90
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x2221aa0
     void SetLevelRequirement(int32_t levelRequirement);
-    // XP2 declaration 0x2278600
-    // XP2 declaration 0x2278630
     virtual ~AllianceEffect();
     // XP2 declaration 0x22aaa90
     void SetCollectionIndex(uint32_t index);

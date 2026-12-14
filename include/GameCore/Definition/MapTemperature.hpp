@@ -16,7 +16,6 @@ public:
     void SetMapTemperatureType(const char * mapTemperatureType);
     // XP2 declaration 0x2202250
     void SetName(const char * name);
-    // XP2 declaration 0x223e8d0
     MapTemperature();
     // XP2 declaration 0x223e960
     void SetDatabaseRowId(int32_t rowId);
@@ -26,8 +25,6 @@ public:
     // XP2 declaration 0x223e980
     // DWARF: void SetScale(const GameCore::Optional<float> & scale);
     void SetScale(const xp2::Type<"GameCore::Optional<float>"> & scale);
-    // XP2 declaration 0x227de30
-    // XP2 declaration 0x227de70
     virtual ~MapTemperature();
     // XP2 declaration 0x22e5450
     void SetCollectionIndex(uint32_t index);

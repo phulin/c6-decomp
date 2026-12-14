@@ -28,7 +28,6 @@ public:
     void SetGoodTooltipString(const char * goodTooltipString);
     // XP2 declaration 0x2205150
     void SetPoorTooltipString(const char * poorTooltipString);
-    // XP2 declaration 0x22415a0
     PlotEvalCondition();
     // XP2 declaration 0x2241620
     void SetDatabaseRowId(int32_t rowId);
@@ -38,8 +37,6 @@ public:
     void SetPoorValue(int32_t poorValue);
     // XP2 declaration 0x2241650
     void SetValue(int32_t value);
-    // XP2 declaration 0x227e820
-    // XP2 declaration 0x227e860
     virtual ~PlotEvalCondition();
     // XP2 declaration 0x22ef000
     void SetCollectionIndex(uint32_t index);

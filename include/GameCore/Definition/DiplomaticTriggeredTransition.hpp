@@ -27,12 +27,9 @@ public:
     void SetTransitionState(const char * transitionState);
     // XP2 declaration 0x21f3d50
     void SetTriggerType(const char * triggerType);
-    // XP2 declaration 0x222d580
     DiplomaticTriggeredTransition();
     // XP2 declaration 0x222d610
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227aa30
-    // XP2 declaration 0x227aa70
     virtual ~DiplomaticTriggeredTransition();
     // XP2 declaration 0x228cad0
     int32_t GetDatabaseRowId() const;

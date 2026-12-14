@@ -15,12 +15,9 @@ public:
     void SetCivilizationType(const char * civilizationType);
     // XP2 declaration 0x21efe10
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x222a4b0
     CivilizationLeader();
     // XP2 declaration 0x222a530
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227a000
-    // XP2 declaration 0x227a040
     virtual ~CivilizationLeader();
     // XP2 declaration 0x22b8000
     void SetCollectionIndex(uint32_t index);

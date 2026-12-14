@@ -67,49 +67,8 @@ void ScenarioSpecificCommand::SetTraitName(const char * traitName) {
     xp2::unimplemented(0x2217040);
 }
 
-// XP2 pending 0x226dc10
-ScenarioSpecificCommand::ScenarioSpecificCommand() {
-    /* XP2 assembly
-    0x226dc10: push   r15
-    0x226dc12: push   r14
-    0x226dc14: push   r12
-    0x226dc16: push   rbx
-    0x226dc17: push   rax
-    0x226dc18: mov    rbx,rdi
-    0x226dc1b: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226dc20: mov    rax,QWORD PTR [rip+0x18addb9]        # 3b1b9e0 <vtable for GameCore::Definition::ScenarioSpecificCommand+0xf44f8>
-    0x226dc27: add    rax,0x10
-    0x226dc2b: mov    QWORD PTR [rbx],rax
-    0x226dc2e: lea    r14,[rbx+0x20]
-    0x226dc32: mov    rdi,r14
-    0x226dc35: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226dc3a: lea    r12,[rbx+0x28]
-    0x226dc3e: mov    rdi,r12
-    0x226dc41: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226dc46: lea    rdi,[rbx+0x30]
-    0x226dc4a: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226dc4f: add    rsp,0x8
-    0x226dc53: pop    rbx
-    0x226dc54: pop    r12
-    0x226dc56: pop    r14
-    0x226dc58: pop    r15
-    0x226dc5a: ret
-    0x226dc5b: mov    r15,rax
-    0x226dc5e: mov    rdi,r12
-    0x226dc61: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226dc66: jmp    226dc6b
-    0x226dc68: mov    r15,rax
-    0x226dc6b: mov    rdi,r14
-    0x226dc6e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226dc73: jmp    226dc78
-    0x226dc75: mov    r15,rax
-    0x226dc78: mov    rdi,rbx
-    0x226dc7b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226dc80: mov    rdi,r15
-    0x226dc83: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x226dc10);
-}
+// Linux XP2 RVA 0x226dc10
+ScenarioSpecificCommand::ScenarioSpecificCommand() = default;
 
 // XP2 pending 0x226dc90
 void ScenarioSpecificCommand::SetDatabaseRowId(int32_t rowId) {
@@ -120,35 +79,9 @@ void ScenarioSpecificCommand::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x226dc90);
 }
 
-// XP2 pending 0x22801c0
-// XP2 pending 0x2280200
-ScenarioSpecificCommand::~ScenarioSpecificCommand() {
-    /* XP2 assembly
-    0x22801c0: push   rbx
-    0x22801c1: mov    rbx,rdi
-    0x22801c4: mov    rax,QWORD PTR [rip+0x189b815]        # 3b1b9e0 <vtable for GameCore::Definition::ScenarioSpecificCommand+0xf44f8>
-    0x22801cb: add    rax,0x10
-    0x22801cf: mov    QWORD PTR [rbx],rax
-    0x22801d2: lea    rdi,[rbx+0x30]
-    0x22801d6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22801db: lea    rdi,[rbx+0x28]
-    0x22801df: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22801e4: lea    rdi,[rbx+0x20]
-    0x22801e8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22801ed: mov    rdi,rbx
-    0x22801f0: pop    rbx
-    0x22801f1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280200: push   rbx
-    0x2280201: mov    rbx,rdi
-    0x2280204: call   1f6d180 <GameCore::Definition::ScenarioSpecificCommand::~ScenarioSpecificCommand()@plt>
-    0x2280209: mov    rdi,rbx
-    0x228020c: pop    rbx
-    0x228020d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x22801c0);
-}
+// Linux XP2 RVA 0x22801c0
+// Linux XP2 RVA 0x2280200
+ScenarioSpecificCommand::~ScenarioSpecificCommand() = default;
 
 // XP2 pending 0x23028d0
 void ScenarioSpecificCommand::SetCollectionIndex(uint32_t index) {

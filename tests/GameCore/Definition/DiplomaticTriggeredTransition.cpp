@@ -9,10 +9,7 @@
 // XP2 test 0x21f3d10 DiplomaticTriggeredTransition::SetOpponentCivilizationLevel
 // XP2 test 0x21f3d30 DiplomaticTriggeredTransition::SetTransitionState
 // XP2 test 0x21f3d50 DiplomaticTriggeredTransition::SetTriggerType
-// XP2 test 0x222d580 DiplomaticTriggeredTransition::DiplomaticTriggeredTransition
 // XP2 test 0x222d610 DiplomaticTriggeredTransition::SetDatabaseRowId
-// XP2 test 0x227aa30 DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition
-// XP2 test 0x227aa70 DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition
 // XP2 test 0x228cad0 DiplomaticTriggeredTransition::GetDatabaseRowId
 // XP2 test 0x228caf0 DiplomaticTriggeredTransition::SetCivLevelReference
 // XP2 test 0x228cb20 DiplomaticTriggeredTransition::SetOpponentCivLevelReference

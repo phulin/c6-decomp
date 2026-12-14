@@ -16,12 +16,9 @@ public:
     void SetSpecificTribeType(const char * specificTribeType);
     // XP2 declaration 0x21e9ff0
     void SetTribeType(const char * tribeType);
-    // XP2 declaration 0x22224e0
     BarbarianTribeForce();
     // XP2 declaration 0x2222560
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22788c0
-    // XP2 declaration 0x2278900
     virtual ~BarbarianTribeForce();
     // XP2 declaration 0x22ada30
     void SetCollectionIndex(uint32_t index);

@@ -97,49 +97,8 @@ void BarbarianTribe_UnitCondition::SetUnitType(const char * unitType) {
     xp2::unimplemented(0x21ead90);
 }
 
-// XP2 pending 0x2222cf0
-BarbarianTribe_UnitCondition::BarbarianTribe_UnitCondition() {
-    /* XP2 assembly
-    0x2222cf0: push   r15
-    0x2222cf2: push   r14
-    0x2222cf4: push   r12
-    0x2222cf6: push   rbx
-    0x2222cf7: push   rax
-    0x2222cf8: mov    rbx,rdi
-    0x2222cfb: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2222d00: mov    rax,QWORD PTR [rip+0x18efe71]        # 3b12b78 <vtable for GameCore::Definition::BarbarianTribe_UnitCondition+0xef250>
-    0x2222d07: add    rax,0x10
-    0x2222d0b: mov    QWORD PTR [rbx],rax
-    0x2222d0e: lea    r14,[rbx+0x28]
-    0x2222d12: mov    rdi,r14
-    0x2222d15: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2222d1a: lea    r12,[rbx+0x30]
-    0x2222d1e: mov    rdi,r12
-    0x2222d21: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2222d26: lea    rdi,[rbx+0x38]
-    0x2222d2a: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2222d2f: add    rsp,0x8
-    0x2222d33: pop    rbx
-    0x2222d34: pop    r12
-    0x2222d36: pop    r14
-    0x2222d38: pop    r15
-    0x2222d3a: ret
-    0x2222d3b: mov    r15,rax
-    0x2222d3e: mov    rdi,r12
-    0x2222d41: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2222d46: jmp    2222d4b
-    0x2222d48: mov    r15,rax
-    0x2222d4b: mov    rdi,r14
-    0x2222d4e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2222d53: jmp    2222d58
-    0x2222d55: mov    r15,rax
-    0x2222d58: mov    rdi,rbx
-    0x2222d5b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2222d60: mov    rdi,r15
-    0x2222d63: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2222cf0);
-}
+// Linux XP2 RVA 0x2222cf0
+BarbarianTribe_UnitCondition::BarbarianTribe_UnitCondition() = default;
 
 // XP2 pending 0x2222d70
 void BarbarianTribe_UnitCondition::SetDatabaseRowId(int32_t rowId) {
@@ -159,35 +118,9 @@ void BarbarianTribe_UnitCondition::SetMaxPerTribe(int32_t maxPerTribe) {
     xp2::unimplemented(0x2222d80);
 }
 
-// XP2 pending 0x2278ad0
-// XP2 pending 0x2278b10
-BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition() {
-    /* XP2 assembly
-    0x2278ad0: push   rbx
-    0x2278ad1: mov    rbx,rdi
-    0x2278ad4: mov    rax,QWORD PTR [rip+0x189a09d]        # 3b12b78 <vtable for GameCore::Definition::BarbarianTribe_UnitCondition+0xef250>
-    0x2278adb: add    rax,0x10
-    0x2278adf: mov    QWORD PTR [rbx],rax
-    0x2278ae2: lea    rdi,[rbx+0x38]
-    0x2278ae6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278aeb: lea    rdi,[rbx+0x30]
-    0x2278aef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278af4: lea    rdi,[rbx+0x28]
-    0x2278af8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278afd: mov    rdi,rbx
-    0x2278b00: pop    rbx
-    0x2278b01: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278b10: push   rbx
-    0x2278b11: mov    rbx,rdi
-    0x2278b14: call   1e00280 <GameCore::Definition::BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition()@plt>
-    0x2278b19: mov    rdi,rbx
-    0x2278b1c: pop    rbx
-    0x2278b1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2278ad0);
-}
+// Linux XP2 RVA 0x2278ad0
+// Linux XP2 RVA 0x2278b10
+BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition() = default;
 
 // XP2 pending 0x22ad730
 void BarbarianTribe_UnitCondition::SetCollectionIndex(uint32_t index) {

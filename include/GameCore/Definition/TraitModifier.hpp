@@ -13,12 +13,9 @@ public:
     void SetModifierId(const char * modifierId);
     // XP2 declaration 0x221a3c0
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x2272b40
     TraitModifier();
     // XP2 declaration 0x2272ba0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2280f70
-    // XP2 declaration 0x2280fa0
     virtual ~TraitModifier();
     // XP2 declaration 0x230d000
     void SetCollectionIndex(uint32_t index);

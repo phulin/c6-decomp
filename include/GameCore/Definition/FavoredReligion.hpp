@@ -16,12 +16,9 @@ public:
     void SetLeaderType(const char * leaderType);
     // XP2 declaration 0x21f8800
     void SetReligionType(const char * religionType);
-    // XP2 declaration 0x2233670
     FavoredReligion();
     // XP2 declaration 0x22336f0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227bc40
-    // XP2 declaration 0x227bc80
     virtual ~FavoredReligion();
     // XP2 declaration 0x22ca8e0
     void SetCollectionIndex(uint32_t index);

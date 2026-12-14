@@ -16,12 +16,9 @@ public:
     const GameCore::Definition::DiplomaticStateReferenceCollection & GetRequiredStateCollection() const;
     // XP2 declaration 0x21f3c00
     void SetTriggerType(const char * triggerType);
-    // XP2 declaration 0x222d3f0
     DiplomaticTrigger();
     // XP2 declaration 0x222d440
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227a9e0
-    // XP2 declaration 0x227aa10
     virtual ~DiplomaticTrigger();
     // XP2 declaration 0x228ca70
     int32_t GetDatabaseRowId() const;

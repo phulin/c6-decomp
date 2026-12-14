@@ -81,49 +81,8 @@ void AiBuildSpecialization::SetSpecializationType(const char * specializationTyp
     xp2::unimplemented(0x21e8590);
 }
 
-// XP2 pending 0x22211a0
-AiBuildSpecialization::AiBuildSpecialization() {
-    /* XP2 assembly
-    0x22211a0: push   r15
-    0x22211a2: push   r14
-    0x22211a4: push   r12
-    0x22211a6: push   rbx
-    0x22211a7: push   rax
-    0x22211a8: mov    rbx,rdi
-    0x22211ab: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22211b0: mov    rax,QWORD PTR [rip+0x18f7651]        # 3b18808 <vtable for GameCore::Definition::AiBuildSpecialization+0xf52e0>
-    0x22211b7: add    rax,0x10
-    0x22211bb: mov    QWORD PTR [rbx],rax
-    0x22211be: lea    r14,[rbx+0x20]
-    0x22211c2: mov    rdi,r14
-    0x22211c5: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22211ca: lea    r12,[rbx+0x28]
-    0x22211ce: mov    rdi,r12
-    0x22211d1: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22211d6: lea    rdi,[rbx+0x30]
-    0x22211da: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22211df: add    rsp,0x8
-    0x22211e3: pop    rbx
-    0x22211e4: pop    r12
-    0x22211e6: pop    r14
-    0x22211e8: pop    r15
-    0x22211ea: ret
-    0x22211eb: mov    r15,rax
-    0x22211ee: mov    rdi,r12
-    0x22211f1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22211f6: jmp    22211fb
-    0x22211f8: mov    r15,rax
-    0x22211fb: mov    rdi,r14
-    0x22211fe: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2221203: jmp    2221208
-    0x2221205: mov    r15,rax
-    0x2221208: mov    rdi,rbx
-    0x222120b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2221210: mov    rdi,r15
-    0x2221213: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22211a0);
-}
+// Linux XP2 RVA 0x22211a0
+AiBuildSpecialization::AiBuildSpecialization() = default;
 
 // XP2 pending 0x2221220
 void AiBuildSpecialization::SetDatabaseRowId(int32_t rowId) {
@@ -194,35 +153,9 @@ void AiBuildSpecialization::SetPriorityOffset(int32_t priorityOffset) {
     xp2::unimplemented(0x2221270);
 }
 
-// XP2 pending 0x2278390
-// XP2 pending 0x22783d0
-AiBuildSpecialization::~AiBuildSpecialization() {
-    /* XP2 assembly
-    0x2278390: push   rbx
-    0x2278391: mov    rbx,rdi
-    0x2278394: mov    rax,QWORD PTR [rip+0x18a046d]        # 3b18808 <vtable for GameCore::Definition::AiBuildSpecialization+0xf52e0>
-    0x227839b: add    rax,0x10
-    0x227839f: mov    QWORD PTR [rbx],rax
-    0x22783a2: lea    rdi,[rbx+0x30]
-    0x22783a6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22783ab: lea    rdi,[rbx+0x28]
-    0x22783af: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22783b4: lea    rdi,[rbx+0x20]
-    0x22783b8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22783bd: mov    rdi,rbx
-    0x22783c0: pop    rbx
-    0x22783c1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x22783d0: push   rbx
-    0x22783d1: mov    rbx,rdi
-    0x22783d4: call   1e9adf0 <GameCore::Definition::AiBuildSpecialization::~AiBuildSpecialization()@plt>
-    0x22783d9: mov    rdi,rbx
-    0x22783dc: pop    rbx
-    0x22783dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2278390);
-}
+// Linux XP2 RVA 0x2278390
+// Linux XP2 RVA 0x22783d0
+AiBuildSpecialization::~AiBuildSpecialization() = default;
 
 // XP2 pending 0x2282e70
 void AiBuildSpecialization::SetPriorityReference(const GameCore::Definition::Yield * priorityReference) {

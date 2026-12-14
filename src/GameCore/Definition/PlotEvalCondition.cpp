@@ -183,49 +183,8 @@ void PlotEvalCondition::SetPoorTooltipString(const char * poorTooltipString) {
     xp2::unimplemented(0x2205150);
 }
 
-// XP2 pending 0x22415a0
-PlotEvalCondition::PlotEvalCondition() {
-    /* XP2 assembly
-    0x22415a0: push   r15
-    0x22415a2: push   r14
-    0x22415a4: push   r12
-    0x22415a6: push   rbx
-    0x22415a7: push   rax
-    0x22415a8: mov    rbx,rdi
-    0x22415ab: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22415b0: mov    rax,QWORD PTR [rip+0x18d0131]        # 3b116e8 <vtable for GameCore::Definition::PlotEvalCondition+0xeb080>
-    0x22415b7: add    rax,0x10
-    0x22415bb: mov    QWORD PTR [rbx],rax
-    0x22415be: lea    r14,[rbx+0x28]
-    0x22415c2: mov    rdi,r14
-    0x22415c5: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22415ca: lea    r12,[rbx+0x30]
-    0x22415ce: mov    rdi,r12
-    0x22415d1: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22415d6: lea    rdi,[rbx+0x40]
-    0x22415da: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22415df: add    rsp,0x8
-    0x22415e3: pop    rbx
-    0x22415e4: pop    r12
-    0x22415e6: pop    r14
-    0x22415e8: pop    r15
-    0x22415ea: ret
-    0x22415eb: mov    r15,rax
-    0x22415ee: mov    rdi,r12
-    0x22415f1: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22415f6: jmp    22415fb
-    0x22415f8: mov    r15,rax
-    0x22415fb: mov    rdi,r14
-    0x22415fe: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2241603: jmp    2241608
-    0x2241605: mov    r15,rax
-    0x2241608: mov    rdi,rbx
-    0x224160b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2241610: mov    rdi,r15
-    0x2241613: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22415a0);
-}
+// Linux XP2 RVA 0x22415a0
+PlotEvalCondition::PlotEvalCondition() = default;
 
 // XP2 pending 0x2241620
 void PlotEvalCondition::SetDatabaseRowId(int32_t rowId) {
@@ -263,35 +222,9 @@ void PlotEvalCondition::SetValue(int32_t value) {
     xp2::unimplemented(0x2241650);
 }
 
-// XP2 pending 0x227e820
-// XP2 pending 0x227e860
-PlotEvalCondition::~PlotEvalCondition() {
-    /* XP2 assembly
-    0x227e820: push   rbx
-    0x227e821: mov    rbx,rdi
-    0x227e824: mov    rax,QWORD PTR [rip+0x1892ebd]        # 3b116e8 <vtable for GameCore::Definition::PlotEvalCondition+0xeb080>
-    0x227e82b: add    rax,0x10
-    0x227e82f: mov    QWORD PTR [rbx],rax
-    0x227e832: lea    rdi,[rbx+0x40]
-    0x227e836: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227e83b: lea    rdi,[rbx+0x30]
-    0x227e83f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227e844: lea    rdi,[rbx+0x28]
-    0x227e848: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e84d: mov    rdi,rbx
-    0x227e850: pop    rbx
-    0x227e851: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227e860: push   rbx
-    0x227e861: mov    rbx,rdi
-    0x227e864: call   1f8bf20 <GameCore::Definition::PlotEvalCondition::~PlotEvalCondition()@plt>
-    0x227e869: mov    rdi,rbx
-    0x227e86c: pop    rbx
-    0x227e86d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227e820);
-}
+// Linux XP2 RVA 0x227e820
+// Linux XP2 RVA 0x227e860
+PlotEvalCondition::~PlotEvalCondition() = default;
 
 // XP2 pending 0x22ef000
 void PlotEvalCondition::SetCollectionIndex(uint32_t index) {

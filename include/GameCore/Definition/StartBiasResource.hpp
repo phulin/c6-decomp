@@ -13,14 +13,11 @@ public:
     void SetCivilizationType(const char * civilizationType);
     // XP2 declaration 0x2217d80
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x226e790
     StartBiasResource();
     // XP2 declaration 0x226e7f0
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x226e800
     void SetTier(int32_t tier);
-    // XP2 declaration 0x22804a0
-    // XP2 declaration 0x22804d0
     virtual ~StartBiasResource();
     // XP2 declaration 0x228a5a0
     int32_t GetDatabaseRowId() const;

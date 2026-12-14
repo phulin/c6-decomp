@@ -14,7 +14,6 @@ public:
     void SetEraType(const char * eraType);
     // XP2 declaration 0x21fec50
     void SetHeroClassType(const char * heroClassType);
-    // XP2 declaration 0x2239c50
     HeroClassProgression();
     // XP2 declaration 0x2239cd0
     void SetDatabaseRowId(int32_t rowId);
@@ -27,8 +26,6 @@ public:
     // XP2 declaration 0x2239d00
     // DWARF: void SetRangedCombatStrength(const GameCore::Optional<int> & rangedCombatStrength);
     void SetRangedCombatStrength(const xp2::Type<"GameCore::Optional<int>"> & rangedCombatStrength);
-    // XP2 declaration 0x227d230
-    // XP2 declaration 0x227d260
     virtual ~HeroClassProgression();
     // XP2 declaration 0x2296b00
     int32_t GetDatabaseRowId() const;

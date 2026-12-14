@@ -22,14 +22,11 @@ public:
     void SetStrategyType(const char * strategyType);
     // XP2 declaration 0x2219220
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x22706d0
     Strategy_YieldPriority();
     // XP2 declaration 0x2270750
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x2270760
     void SetPercentageDelta(int32_t percentageDelta);
-    // XP2 declaration 0x22809b0
-    // XP2 declaration 0x22809f0
     virtual ~Strategy_YieldPriority();
     // XP2 declaration 0x2309040
     void SetCollectionIndex(uint32_t index);

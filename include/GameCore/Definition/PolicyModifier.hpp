@@ -13,12 +13,9 @@ public:
     void SetModifierId(const char * modifierId);
     // XP2 declaration 0x2205750
     void SetPolicyType(const char * policyType);
-    // XP2 declaration 0x2241bb0
     PolicyModifier();
     // XP2 declaration 0x2241c10
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227e940
-    // XP2 declaration 0x227e970
     virtual ~PolicyModifier();
     // XP2 declaration 0x229a7e0
     int32_t GetDatabaseRowId() const;

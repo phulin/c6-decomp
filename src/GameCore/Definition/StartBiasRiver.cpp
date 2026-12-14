@@ -29,31 +29,8 @@ void StartBiasRiver::SetCivilizationType(const char * civilizationType) {
     xp2::unimplemented(0x2217e80);
 }
 
-// XP2 pending 0x226ea10
-StartBiasRiver::StartBiasRiver() {
-    /* XP2 assembly
-    0x226ea10: push   r14
-    0x226ea12: push   rbx
-    0x226ea13: push   rax
-    0x226ea14: mov    rbx,rdi
-    0x226ea17: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226ea1c: mov    rax,QWORD PTR [rip+0x18a3ddd]        # 3b12800 <vtable for GameCore::Definition::StartBiasRiver+0xeb118>
-    0x226ea23: add    rax,0x10
-    0x226ea27: mov    QWORD PTR [rbx],rax
-    0x226ea2a: lea    rdi,[rbx+0x20]
-    0x226ea2e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226ea33: add    rsp,0x8
-    0x226ea37: pop    rbx
-    0x226ea38: pop    r14
-    0x226ea3a: ret
-    0x226ea3b: mov    r14,rax
-    0x226ea3e: mov    rdi,rbx
-    0x226ea41: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226ea46: mov    rdi,r14
-    0x226ea49: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x226ea10);
-}
+// Linux XP2 RVA 0x226ea10
+StartBiasRiver::StartBiasRiver() = default;
 
 // XP2 pending 0x226ea50
 void StartBiasRiver::SetDatabaseRowId(int32_t rowId) {
@@ -73,31 +50,9 @@ void StartBiasRiver::SetTier(int32_t tier) {
     xp2::unimplemented(0x226ea60);
 }
 
-// XP2 pending 0x22804f0
-// XP2 pending 0x2280520
-StartBiasRiver::~StartBiasRiver() {
-    /* XP2 assembly
-    0x22804f0: push   rbx
-    0x22804f1: mov    rbx,rdi
-    0x22804f4: mov    rax,QWORD PTR [rip+0x1892305]        # 3b12800 <vtable for GameCore::Definition::StartBiasRiver+0xeb118>
-    0x22804fb: add    rax,0x10
-    0x22804ff: mov    QWORD PTR [rbx],rax
-    0x2280502: lea    rdi,[rbx+0x20]
-    0x2280506: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228050b: mov    rdi,rbx
-    0x228050e: pop    rbx
-    0x228050f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280520: push   rbx
-    0x2280521: mov    rbx,rdi
-    0x2280524: call   1f9e680 <GameCore::Definition::StartBiasRiver::~StartBiasRiver()@plt>
-    0x2280529: mov    rdi,rbx
-    0x228052c: pop    rbx
-    0x228052d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x22804f0);
-}
+// Linux XP2 RVA 0x22804f0
+// Linux XP2 RVA 0x2280520
+StartBiasRiver::~StartBiasRiver() = default;
 
 // XP2 pending 0x228a920
 int32_t StartBiasRiver::GetDatabaseRowId() const {

@@ -19,7 +19,6 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x221f390
     void SetWeaponType(const char * weaponType);
-    // XP2 declaration 0x22778d0
     WMD();
     // XP2 declaration 0x2277930
     void SetDatabaseRowId(int32_t rowId);
@@ -43,8 +42,6 @@ public:
     void SetICBMStrikeRange(int32_t iCBMStrikeRange);
     // XP2 declaration 0x22779d0
     void SetMaintenance(int32_t maintenance);
-    // XP2 declaration 0x2281da0
-    // XP2 declaration 0x2281dd0
     virtual ~WMD();
     // XP2 declaration 0x2319960
     void SetCollectionIndex(uint32_t index);

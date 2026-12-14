@@ -13,12 +13,9 @@ public:
     void SetRequiredState(const char * requiredState);
     // XP2 declaration 0x21f3ed0
     void SetTriggerType(const char * triggerType);
-    // XP2 declaration 0x222da20
     DiplomaticTriggers_RequiredState();
     // XP2 declaration 0x222da80
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227aa90
-    // XP2 declaration 0x227aac0
     virtual ~DiplomaticTriggers_RequiredState();
     // XP2 declaration 0x228cc10
     int32_t GetDatabaseRowId() const;

@@ -30,12 +30,9 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x21fe9c0
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x2239920
     HeroClass();
     // XP2 declaration 0x2239a40
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227d1a0
-    // XP2 declaration 0x227d210
     virtual ~HeroClass();
     // XP2 declaration 0x2296a70
     int32_t GetDatabaseRowId() const;

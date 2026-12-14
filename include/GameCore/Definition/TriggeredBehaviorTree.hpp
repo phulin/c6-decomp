@@ -28,14 +28,11 @@ public:
     void SetTreeName(const char * treeName);
     // XP2 declaration 0x221a560
     void SetTriggerType(const char * triggerType);
-    // XP2 declaration 0x2272bb0
     TriggeredBehaviorTree();
     // XP2 declaration 0x2272c40
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x2272c50
     void SetPriority(int32_t priority);
-    // XP2 declaration 0x2280fc0
-    // XP2 declaration 0x2281000
     virtual ~TriggeredBehaviorTree();
     // XP2 declaration 0x230d320
     void SetCollectionIndex(uint32_t index);

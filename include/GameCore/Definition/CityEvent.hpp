@@ -15,12 +15,9 @@ public:
     int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x21eed40
     void SetEventType(const char * eventType);
-    // XP2 declaration 0x2228420
     CityEvent();
     // XP2 declaration 0x2228460
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22798c0
-    // XP2 declaration 0x22798f0
     virtual ~CityEvent();
     // XP2 declaration 0x22b53a0
     void SetCollectionIndex(uint32_t index);

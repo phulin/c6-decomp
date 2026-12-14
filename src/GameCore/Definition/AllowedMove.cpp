@@ -56,31 +56,8 @@ void AllowedMove::SetAllowedMoveType(const char * allowedMoveType) {
     xp2::unimplemented(0x21e9190);
 }
 
-// XP2 pending 0x2221ab0
-AllowedMove::AllowedMove() {
-    /* XP2 assembly
-    0x2221ab0: push   r14
-    0x2221ab2: push   rbx
-    0x2221ab3: push   rax
-    0x2221ab4: mov    rbx,rdi
-    0x2221ab7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2221abc: mov    rax,QWORD PTR [rip+0x18f4c05]        # 3b166c8 <vtable for GameCore::Definition::AllowedMove+0xf2fe0>
-    0x2221ac3: add    rax,0x10
-    0x2221ac7: mov    QWORD PTR [rbx],rax
-    0x2221aca: lea    rdi,[rbx+0x20]
-    0x2221ace: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2221ad3: add    rsp,0x8
-    0x2221ad7: pop    rbx
-    0x2221ad8: pop    r14
-    0x2221ada: ret
-    0x2221adb: mov    r14,rax
-    0x2221ade: mov    rdi,rbx
-    0x2221ae1: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2221ae6: mov    rdi,r14
-    0x2221ae9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2221ab0);
-}
+// Linux XP2 RVA 0x2221ab0
+AllowedMove::AllowedMove() = default;
 
 // XP2 pending 0x2221af0
 void AllowedMove::SetDatabaseRowId(int32_t rowId) {
@@ -125,31 +102,9 @@ void AllowedMove::SetValue(int32_t value) {
     xp2::unimplemented(0x2221b20);
 }
 
-// XP2 pending 0x2278650
-// XP2 pending 0x2278680
-AllowedMove::~AllowedMove() {
-    /* XP2 assembly
-    0x2278650: push   rbx
-    0x2278651: mov    rbx,rdi
-    0x2278654: mov    rax,QWORD PTR [rip+0x189e06d]        # 3b166c8 <vtable for GameCore::Definition::AllowedMove+0xf2fe0>
-    0x227865b: add    rax,0x10
-    0x227865f: mov    QWORD PTR [rbx],rax
-    0x2278662: lea    rdi,[rbx+0x20]
-    0x2278666: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227866b: mov    rdi,rbx
-    0x227866e: pop    rbx
-    0x227866f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278680: push   rbx
-    0x2278681: mov    rbx,rdi
-    0x2278684: call   1eff790 <GameCore::Definition::AllowedMove::~AllowedMove()@plt>
-    0x2278689: mov    rdi,rbx
-    0x227868c: pop    rbx
-    0x227868d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2278650);
-}
+// Linux XP2 RVA 0x2278650
+// Linux XP2 RVA 0x2278680
+AllowedMove::~AllowedMove() = default;
 
 // XP2 pending 0x22aadb0
 void AllowedMove::SetCollectionIndex(uint32_t index) {

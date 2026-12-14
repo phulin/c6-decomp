@@ -14,15 +14,12 @@ public:
     void SetHeroClassType(const char * heroClassType);
     // XP2 declaration 0x21feed0
     void SetUnitCommandType(const char * unitCommandType);
-    // XP2 declaration 0x2239e10
     HeroClassUnitCommand();
     // XP2 declaration 0x2239e80
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x2239e90
     // DWARF: void SetIsPassive(const GameCore::Optional<bool> & passive);
     void SetIsPassive(const xp2::Type<"GameCore::Optional<bool>"> & passive);
-    // XP2 declaration 0x227d280
-    // XP2 declaration 0x227d2b0
     virtual ~HeroClassUnitCommand();
     // XP2 declaration 0x2296bb0
     int32_t GetDatabaseRowId() const;

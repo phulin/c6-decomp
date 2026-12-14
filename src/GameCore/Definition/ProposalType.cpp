@@ -67,51 +67,8 @@ void ProposalType::SetProposalType(const char * proposalType) {
     xp2::unimplemented(0x22076a0);
 }
 
-// XP2 pending 0x22440e0
-ProposalType::ProposalType() {
-    /* XP2 assembly
-    0x22440e0: push   r15
-    0x22440e2: push   r14
-    0x22440e4: push   r12
-    0x22440e6: push   rbx
-    0x22440e7: push   rax
-    0x22440e8: mov    rbx,rdi
-    0x22440eb: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22440f0: mov    rax,QWORD PTR [rip+0x18d0889]        # 3b14980 <vtable for GameCore::Definition::ProposalType+0xedf18>
-    0x22440f7: add    rax,0x10
-    0x22440fb: mov    QWORD PTR [rbx],rax
-    0x22440fe: lea    rdi,[rbx+0x20]
-    0x2244102: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x2244107: lea    r14,[rbx+0x28]
-    0x224410b: mov    rdi,r14
-    0x224410e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2244113: lea    r12,[rbx+0x30]
-    0x2244117: mov    rdi,r12
-    0x224411a: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x224411f: lea    rdi,[rbx+0x38]
-    0x2244123: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2244128: add    rsp,0x8
-    0x224412c: pop    rbx
-    0x224412d: pop    r12
-    0x224412f: pop    r14
-    0x2244131: pop    r15
-    0x2244133: ret
-    0x2244134: mov    r15,rax
-    0x2244137: mov    rdi,r12
-    0x224413a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x224413f: jmp    2244144
-    0x2244141: mov    r15,rax
-    0x2244144: mov    rdi,r14
-    0x2244147: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x224414c: jmp    2244151
-    0x224414e: mov    r15,rax
-    0x2244151: mov    rdi,rbx
-    0x2244154: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2244159: mov    rdi,r15
-    0x224415c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22440e0);
-}
+// Linux XP2 RVA 0x22440e0
+ProposalType::ProposalType() = default;
 
 // XP2 pending 0x2244170
 void ProposalType::SetDatabaseRowId(int32_t rowId) {
@@ -152,35 +109,9 @@ void ProposalType::SetSort(int32_t sort) {
     xp2::unimplemented(0x22441a0);
 }
 
-// XP2 pending 0x227efa0
-// XP2 pending 0x227efe0
-ProposalType::~ProposalType() {
-    /* XP2 assembly
-    0x227efa0: push   rbx
-    0x227efa1: mov    rbx,rdi
-    0x227efa4: mov    rax,QWORD PTR [rip+0x18959d5]        # 3b14980 <vtable for GameCore::Definition::ProposalType+0xedf18>
-    0x227efab: add    rax,0x10
-    0x227efaf: mov    QWORD PTR [rbx],rax
-    0x227efb2: lea    rdi,[rbx+0x38]
-    0x227efb6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227efbb: lea    rdi,[rbx+0x30]
-    0x227efbf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227efc4: lea    rdi,[rbx+0x28]
-    0x227efc8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227efcd: mov    rdi,rbx
-    0x227efd0: pop    rbx
-    0x227efd1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227efe0: push   rbx
-    0x227efe1: mov    rbx,rdi
-    0x227efe4: call   1e84250 <GameCore::Definition::ProposalType::~ProposalType()@plt>
-    0x227efe9: mov    rdi,rbx
-    0x227efec: pop    rbx
-    0x227efed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227efa0);
-}
+// Linux XP2 RVA 0x227efa0
+// Linux XP2 RVA 0x227efe0
+ProposalType::~ProposalType() = default;
 
 // XP2 pending 0x22f4900
 void ProposalType::SetCollectionIndex(uint32_t index) {

@@ -4,10 +4,7 @@
 // XP2 test 0x21c0ff0 UnitAiInfo::GetUnitAiTypeReference
 // XP2 test 0x221c520 UnitAiInfo::SetAiType
 // XP2 test 0x221c560 UnitAiInfo::SetUnitType
-// XP2 test 0x2275480 UnitAiInfo::UnitAiInfo
 // XP2 test 0x22754e0 UnitAiInfo::SetDatabaseRowId
-// XP2 test 0x2281530 UnitAiInfo::~UnitAiInfo
-// XP2 test 0x2281560 UnitAiInfo::~UnitAiInfo
 // XP2 test 0x2312870 UnitAiInfo::SetCollectionIndex
 // XP2 test 0x231eef0 UnitAiInfo::ResolveProperties
 // XP2 test 0x2323900 UnitAiInfo::GetDatabaseRowId

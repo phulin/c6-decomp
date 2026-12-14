@@ -11,7 +11,6 @@ class Visibility_XP2 : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x221f0f0
     void SetVisibilityType(const char * visibilityType);
-    // XP2 declaration 0x22777d0
     Visibility_XP2();
     // XP2 declaration 0x2277810
     void SetDatabaseRowId(int32_t rowId);
@@ -19,8 +18,6 @@ public:
     void SetIsEspionageViewAll(bool espionageViewAll);
     // XP2 declaration 0x2277830
     void SetIsEspionageViewCapital(bool espionageViewCapital);
-    // XP2 declaration 0x2281d00
-    // XP2 declaration 0x2281d30
     virtual ~Visibility_XP2();
     // XP2 declaration 0x23180e0
     void SetCollectionIndex(uint32_t index);

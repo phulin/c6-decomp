@@ -111,49 +111,8 @@ void GreatWork_ImprovementType::SetResourceType(const char * resourceType) {
     xp2::unimplemented(0x21fdde0);
 }
 
-// XP2 pending 0x22392d0
-GreatWork_ImprovementType::GreatWork_ImprovementType() {
-    /* XP2 assembly
-    0x22392d0: push   r15
-    0x22392d2: push   r14
-    0x22392d4: push   r12
-    0x22392d6: push   rbx
-    0x22392d7: push   rax
-    0x22392d8: mov    rbx,rdi
-    0x22392db: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22392e0: mov    rax,QWORD PTR [rip+0x18cf899]        # 3b08b80 <vtable for GameCore::Definition::GreatWork_ImprovementType+0xe33d8>
-    0x22392e7: add    rax,0x10
-    0x22392eb: mov    QWORD PTR [rbx],rax
-    0x22392ee: lea    r14,[rbx+0x28]
-    0x22392f2: mov    rdi,r14
-    0x22392f5: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22392fa: lea    r12,[rbx+0x30]
-    0x22392fe: mov    rdi,r12
-    0x2239301: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2239306: lea    rdi,[rbx+0x40]
-    0x223930a: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223930f: add    rsp,0x8
-    0x2239313: pop    rbx
-    0x2239314: pop    r12
-    0x2239316: pop    r14
-    0x2239318: pop    r15
-    0x223931a: ret
-    0x223931b: mov    r15,rax
-    0x223931e: mov    rdi,r12
-    0x2239321: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2239326: jmp    223932b
-    0x2239328: mov    r15,rax
-    0x223932b: mov    rdi,r14
-    0x223932e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2239333: jmp    2239338
-    0x2239335: mov    r15,rax
-    0x2239338: mov    rdi,rbx
-    0x223933b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2239340: mov    rdi,r15
-    0x2239343: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22392d0);
-}
+// Linux XP2 RVA 0x22392d0
+GreatWork_ImprovementType::GreatWork_ImprovementType() = default;
 
 // XP2 pending 0x2239350
 void GreatWork_ImprovementType::SetDatabaseRowId(int32_t rowId) {
@@ -164,35 +123,9 @@ void GreatWork_ImprovementType::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x2239350);
 }
 
-// XP2 pending 0x227cf90
-// XP2 pending 0x227cfd0
-GreatWork_ImprovementType::~GreatWork_ImprovementType() {
-    /* XP2 assembly
-    0x227cf90: push   rbx
-    0x227cf91: mov    rbx,rdi
-    0x227cf94: mov    rax,QWORD PTR [rip+0x188bbe5]        # 3b08b80 <vtable for GameCore::Definition::GreatWork_ImprovementType+0xe33d8>
-    0x227cf9b: add    rax,0x10
-    0x227cf9f: mov    QWORD PTR [rbx],rax
-    0x227cfa2: lea    rdi,[rbx+0x40]
-    0x227cfa6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227cfab: lea    rdi,[rbx+0x30]
-    0x227cfaf: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227cfb4: lea    rdi,[rbx+0x28]
-    0x227cfb8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227cfbd: mov    rdi,rbx
-    0x227cfc0: pop    rbx
-    0x227cfc1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227cfd0: push   rbx
-    0x227cfd1: mov    rbx,rdi
-    0x227cfd4: call   1e7b6c0 <GameCore::Definition::GreatWork_ImprovementType::~GreatWork_ImprovementType()@plt>
-    0x227cfd9: mov    rdi,rbx
-    0x227cfdc: pop    rbx
-    0x227cfdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227cf90);
-}
+// Linux XP2 RVA 0x227cf90
+// Linux XP2 RVA 0x227cfd0
+GreatWork_ImprovementType::~GreatWork_ImprovementType() = default;
 
 // XP2 pending 0x22d9070
 void GreatWork_ImprovementType::SetCollectionIndex(uint32_t index) {

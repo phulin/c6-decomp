@@ -11,14 +11,11 @@ class StartBiasRiver : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x2217e80
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x226ea10
     StartBiasRiver();
     // XP2 declaration 0x226ea50
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x226ea60
     void SetTier(int32_t tier);
-    // XP2 declaration 0x22804f0
-    // XP2 declaration 0x2280520
     virtual ~StartBiasRiver();
     // XP2 declaration 0x228a920
     int32_t GetDatabaseRowId() const;

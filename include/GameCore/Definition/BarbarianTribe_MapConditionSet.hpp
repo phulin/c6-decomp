@@ -15,14 +15,11 @@ public:
     void SetTest(const char * test);
     // XP2 declaration 0x21eab80
     void SetTribeType(const char * tribeType);
-    // XP2 declaration 0x2222b50
     BarbarianTribe_MapConditionSet();
     // XP2 declaration 0x2222bd0
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x2222be0
     void SetPriority(int32_t priority);
-    // XP2 declaration 0x2278a70
-    // XP2 declaration 0x2278ab0
     virtual ~BarbarianTribe_MapConditionSet();
     // XP2 declaration 0x2283c90
     int32_t GetDatabaseRowId() const;

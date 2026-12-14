@@ -56,44 +56,8 @@ void HeroClassProgression::SetHeroClassType(const char * heroClassType) {
     xp2::unimplemented(0x21fec50);
 }
 
-// XP2 pending 0x2239c50
-HeroClassProgression::HeroClassProgression() {
-    /* XP2 assembly
-    0x2239c50: push   r15
-    0x2239c52: push   r14
-    0x2239c54: push   rbx
-    0x2239c55: mov    rbx,rdi
-    0x2239c58: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2239c5d: mov    rax,QWORD PTR [rip+0x18dd5a4]        # 3b17208 <vtable for GameCore::Definition::HeroClassProgression+0xf18a0>
-    0x2239c64: add    rax,0x10
-    0x2239c68: mov    QWORD PTR [rbx],rax
-    0x2239c6b: lea    rdi,[rbx+0x20]
-    0x2239c6f: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x2239c74: lea    rdi,[rbx+0x28]
-    0x2239c78: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x2239c7d: lea    rdi,[rbx+0x30]
-    0x2239c81: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x2239c86: lea    r14,[rbx+0x38]
-    0x2239c8a: mov    rdi,r14
-    0x2239c8d: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2239c92: lea    rdi,[rbx+0x40]
-    0x2239c96: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2239c9b: pop    rbx
-    0x2239c9c: pop    r14
-    0x2239c9e: pop    r15
-    0x2239ca0: ret
-    0x2239ca1: mov    r15,rax
-    0x2239ca4: mov    rdi,r14
-    0x2239ca7: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2239cac: jmp    2239cb1
-    0x2239cae: mov    r15,rax
-    0x2239cb1: mov    rdi,rbx
-    0x2239cb4: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2239cb9: mov    rdi,r15
-    0x2239cbc: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2239c50);
-}
+// Linux XP2 RVA 0x2239c50
+HeroClassProgression::HeroClassProgression() = default;
 
 // XP2 pending 0x2239cd0
 void HeroClassProgression::SetDatabaseRowId(int32_t rowId) {
@@ -131,33 +95,9 @@ void HeroClassProgression::SetRangedCombatStrength(const xp2::Type<"GameCore::Op
     xp2::unimplemented(0x2239d00);
 }
 
-// XP2 pending 0x227d230
-// XP2 pending 0x227d260
-HeroClassProgression::~HeroClassProgression() {
-    /* XP2 assembly
-    0x227d230: push   rbx
-    0x227d231: mov    rbx,rdi
-    0x227d234: mov    rax,QWORD PTR [rip+0x1899fcd]        # 3b17208 <vtable for GameCore::Definition::HeroClassProgression+0xf18a0>
-    0x227d23b: add    rax,0x10
-    0x227d23f: mov    QWORD PTR [rbx],rax
-    0x227d242: lea    rdi,[rbx+0x40]
-    0x227d246: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d24b: lea    rdi,[rbx+0x38]
-    0x227d24f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d254: mov    rdi,rbx
-    0x227d257: pop    rbx
-    0x227d258: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227d260: push   rbx
-    0x227d261: mov    rbx,rdi
-    0x227d264: call   1e30960 <GameCore::Definition::HeroClassProgression::~HeroClassProgression()@plt>
-    0x227d269: mov    rdi,rbx
-    0x227d26c: pop    rbx
-    0x227d26d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227d230);
-}
+// Linux XP2 RVA 0x227d230
+// Linux XP2 RVA 0x227d260
+HeroClassProgression::~HeroClassProgression() = default;
 
 // XP2 pending 0x2296b00
 int32_t HeroClassProgression::GetDatabaseRowId() const {

@@ -29,33 +29,8 @@ void BehaviorTree::SetTreeName(const char * treeName) {
     xp2::unimplemented(0x21eaef0);
 }
 
-// XP2 pending 0x2222d90
-BehaviorTree::BehaviorTree() {
-    /* XP2 assembly
-    0x2222d90: push   r14
-    0x2222d92: push   rbx
-    0x2222d93: push   rax
-    0x2222d94: mov    rbx,rdi
-    0x2222d97: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2222d9c: mov    rax,QWORD PTR [rip+0x18e40d5]        # 3b06e78 <vtable for GameCore::Definition::BehaviorTree+0xe3510>
-    0x2222da3: add    rax,0x10
-    0x2222da7: mov    QWORD PTR [rbx],rax
-    0x2222daa: lea    rdi,[rbx+0x20]
-    0x2222dae: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2222db3: add    rbx,0x28
-    0x2222db7: mov    rdi,rbx
-    0x2222dba: add    rsp,0x8
-    0x2222dbe: pop    rbx
-    0x2222dbf: pop    r14
-    0x2222dc1: jmp    1e3bf30 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TriggeredBehaviorTree>::DefinitionReferenceCollection()@plt>
-    0x2222dc6: mov    r14,rax
-    0x2222dc9: mov    rdi,rbx
-    0x2222dcc: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2222dd1: mov    rdi,r14
-    0x2222dd4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2222d90);
-}
+// Linux XP2 RVA 0x2222d90
+BehaviorTree::BehaviorTree() = default;
 
 // XP2 pending 0x2222de0
 void BehaviorTree::SetDatabaseRowId(int32_t rowId) {
@@ -66,33 +41,9 @@ void BehaviorTree::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x2222de0);
 }
 
-// XP2 pending 0x2278b40
-// XP2 pending 0x2278b70
-BehaviorTree::~BehaviorTree() {
-    /* XP2 assembly
-    0x2278b40: push   rbx
-    0x2278b41: mov    rbx,rdi
-    0x2278b44: mov    rax,QWORD PTR [rip+0x188e32d]        # 3b06e78 <vtable for GameCore::Definition::BehaviorTree+0xe3510>
-    0x2278b4b: add    rax,0x10
-    0x2278b4f: mov    QWORD PTR [rbx],rax
-    0x2278b52: lea    rdi,[rbx+0x28]
-    0x2278b56: call   1e6ad80 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TriggeredBehaviorTree>::~DefinitionReferenceCollection()@plt>
-    0x2278b5b: lea    rdi,[rbx+0x20]
-    0x2278b5f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278b64: mov    rdi,rbx
-    0x2278b67: pop    rbx
-    0x2278b68: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278b70: push   rbx
-    0x2278b71: mov    rbx,rdi
-    0x2278b74: call   1f2f5e0 <GameCore::Definition::BehaviorTree::~BehaviorTree()@plt>
-    0x2278b79: mov    rdi,rbx
-    0x2278b7c: pop    rbx
-    0x2278b7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2278b40);
-}
+// Linux XP2 RVA 0x2278b40
+// Linux XP2 RVA 0x2278b70
+BehaviorTree::~BehaviorTree() = default;
 
 // XP2 pending 0x2283d30
 int32_t BehaviorTree::GetDatabaseRowId() const {

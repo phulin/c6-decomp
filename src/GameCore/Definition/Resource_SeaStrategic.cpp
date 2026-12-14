@@ -2,30 +2,8 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x226ccd0
-Resource_SeaStrategic::Resource_SeaStrategic() {
-    /* XP2 assembly
-    0x226ccd0: push   rbx
-    0x226ccd1: mov    rbx,rdi
-    0x226ccd4: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226ccd9: mov    rax,QWORD PTR [rip+0x18b4970]        # 3b21650 <vtable for GameCore::Definition::Resource_SeaStrategic+0xfa3a8>
-    0x226cce0: add    rax,0x10
-    0x226cce4: mov    QWORD PTR [rbx],rax
-    0x226cce7: lea    rdi,[rbx+0x20]
-    0x226cceb: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x226ccf0: lea    rdi,[rbx+0x28]
-    0x226ccf4: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x226ccf9: lea    rdi,[rbx+0x30]
-    0x226ccfd: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x226cd02: lea    rdi,[rbx+0x38]
-    0x226cd06: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x226cd0b: add    rbx,0x40
-    0x226cd0f: mov    rdi,rbx
-    0x226cd12: pop    rbx
-    0x226cd13: jmp    1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    */
-    xp2::unimplemented(0x226ccd0);
-}
+// Linux XP2 RVA 0x226ccd0
+Resource_SeaStrategic::Resource_SeaStrategic() = default;
 
 // XP2 pending 0x226cd20
 void Resource_SeaStrategic::SetDatabaseRowId(int32_t rowId) {
@@ -99,18 +77,8 @@ void Resource_SeaStrategic::SetTiny(const xp2::Type<"GameCore::Optional<int>"> &
     xp2::unimplemented(0x226cd90);
 }
 
-// XP2 pending 0x227fec0
-Resource_SeaStrategic::~Resource_SeaStrategic() {
-    /* XP2 assembly
-    0x227fec0: push   rbx
-    0x227fec1: mov    rbx,rdi
-    0x227fec4: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x227fec9: mov    rdi,rbx
-    0x227fecc: pop    rbx
-    0x227fecd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227fec0);
-}
+// Linux XP2 RVA 0x227fec0
+Resource_SeaStrategic::~Resource_SeaStrategic() = default;
 
 // XP2 pending 0x22fedf0
 void Resource_SeaStrategic::SetCollectionIndex(uint32_t index) {

@@ -317,84 +317,8 @@ void BoostHandler::SetWinnowFunction(const char * winnowFunction) {
     xp2::unimplemented(0x21ec2b0);
 }
 
-// XP2 pending 0x22243d0
-BoostHandler::BoostHandler() {
-    /* XP2 assembly
-    0x22243d0: push   rbp
-    0x22243d1: push   r15
-    0x22243d3: push   r14
-    0x22243d5: push   r13
-    0x22243d7: push   r12
-    0x22243d9: push   rbx
-    0x22243da: sub    rsp,0x18
-    0x22243de: mov    rbx,rdi
-    0x22243e1: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22243e6: mov    rax,QWORD PTR [rip+0x18fd043]        # 3b21430 <vtable for GameCore::Definition::BoostHandler+0xfd988>
-    0x22243ed: add    rax,0x10
-    0x22243f1: mov    QWORD PTR [rbx],rax
-    0x22243f4: lea    r14,[rbx+0x28]
-    0x22243f8: mov    rdi,r14
-    0x22243fb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2224400: lea    rbp,[rbx+0x30]
-    0x2224404: mov    rdi,rbp
-    0x2224407: mov    QWORD PTR [rsp+0x10],r14
-    0x222440c: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2224411: lea    r12,[rbx+0x40]
-    0x2224415: mov    rdi,r12
-    0x2224418: mov    QWORD PTR [rsp+0x8],rbp
-    0x222441d: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2224422: lea    r15,[rbx+0x50]
-    0x2224426: mov    rdi,r15
-    0x2224429: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222442e: lea    r13,[rbx+0x60]
-    0x2224432: mov    rdi,r13
-    0x2224435: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222443a: lea    r14,[rbx+0x70]
-    0x222443e: mov    rdi,r14
-    0x2224441: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2224446: mov    rdi,rbx
-    0x2224449: sub    rdi,0xffffffffffffff80
-    0x222444d: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2224452: add    rsp,0x18
-    0x2224456: pop    rbx
-    0x2224457: pop    r12
-    0x2224459: pop    r13
-    0x222445b: pop    r14
-    0x222445d: pop    r15
-    0x222445f: pop    rbp
-    0x2224460: ret
-    0x2224461: mov    rbp,rax
-    0x2224464: mov    rdi,r14
-    0x2224467: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x222446c: jmp    2224471
-    0x222446e: mov    rbp,rax
-    0x2224471: mov    rdi,r13
-    0x2224474: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2224479: jmp    222447e
-    0x222447b: mov    rbp,rax
-    0x222447e: mov    rdi,r15
-    0x2224481: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2224486: jmp    222448b
-    0x2224488: mov    rbp,rax
-    0x222448b: mov    rdi,r12
-    0x222448e: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2224493: jmp    2224498
-    0x2224495: mov    rbp,rax
-    0x2224498: mov    rdi,QWORD PTR [rsp+0x8]
-    0x222449d: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22244a2: mov    rdi,QWORD PTR [rsp+0x10]
-    0x22244a7: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22244ac: mov    rdi,rbx
-    0x22244af: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22244b4: mov    rdi,rbp
-    0x22244b7: call   1f76d40 <_Unwind_Resume@plt>
-    0x22244bc: mov    rbp,rax
-    0x22244bf: jmp    22244a2
-    0x22244c1: mov    rbp,rax
-    0x22244c4: jmp    22244ac
-    */
-    xp2::unimplemented(0x22243d0);
-}
+// Linux XP2 RVA 0x22243d0
+BoostHandler::BoostHandler() = default;
 
 // XP2 pending 0x22244d0
 void BoostHandler::SetDatabaseRowId(int32_t rowId) {
@@ -405,43 +329,9 @@ void BoostHandler::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x22244d0);
 }
 
-// XP2 pending 0x2278dc0
-// XP2 pending 0x2278e20
-BoostHandler::~BoostHandler() {
-    /* XP2 assembly
-    0x2278dc0: push   rbx
-    0x2278dc1: mov    rbx,rdi
-    0x2278dc4: mov    rax,QWORD PTR [rip+0x18a8665]        # 3b21430 <vtable for GameCore::Definition::BoostHandler+0xfd988>
-    0x2278dcb: add    rax,0x10
-    0x2278dcf: mov    QWORD PTR [rbx],rax
-    0x2278dd2: sub    rdi,0xffffffffffffff80
-    0x2278dd6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278ddb: lea    rdi,[rbx+0x70]
-    0x2278ddf: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278de4: lea    rdi,[rbx+0x60]
-    0x2278de8: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278ded: lea    rdi,[rbx+0x50]
-    0x2278df1: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278df6: lea    rdi,[rbx+0x40]
-    0x2278dfa: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278dff: lea    rdi,[rbx+0x30]
-    0x2278e03: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278e08: lea    rdi,[rbx+0x28]
-    0x2278e0c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278e11: mov    rdi,rbx
-    0x2278e14: pop    rbx
-    0x2278e15: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278e20: push   rbx
-    0x2278e21: mov    rbx,rdi
-    0x2278e24: call   1e507c0 <GameCore::Definition::BoostHandler::~BoostHandler()@plt>
-    0x2278e29: mov    rdi,rbx
-    0x2278e2c: pop    rbx
-    0x2278e2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2278dc0);
-}
+// Linux XP2 RVA 0x2278dc0
+// Linux XP2 RVA 0x2278e20
+BoostHandler::~BoostHandler() = default;
 
 // XP2 pending 0x22845a0
 void BoostHandler::SetBoostTypeReference(const GameCore::Definition::BoostName * boostTypeReference) {

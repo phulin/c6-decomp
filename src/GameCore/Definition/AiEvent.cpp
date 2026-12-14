@@ -38,31 +38,8 @@ void AiEvent::SetEventType(const char * eventType) {
     xp2::unimplemented(0x21e8770);
 }
 
-// XP2 pending 0x2221480
-AiEvent::AiEvent() {
-    /* XP2 assembly
-    0x2221480: push   r14
-    0x2221482: push   rbx
-    0x2221483: push   rax
-    0x2221484: mov    rbx,rdi
-    0x2221487: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222148c: mov    rax,QWORD PTR [rip+0x18f25bd]        # 3b13a50 <vtable for GameCore::Definition::AiEvent+0xf04e8>
-    0x2221493: add    rax,0x10
-    0x2221497: mov    QWORD PTR [rbx],rax
-    0x222149a: lea    rdi,[rbx+0x20]
-    0x222149e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22214a3: add    rsp,0x8
-    0x22214a7: pop    rbx
-    0x22214a8: pop    r14
-    0x22214aa: ret
-    0x22214ab: mov    r14,rax
-    0x22214ae: mov    rdi,rbx
-    0x22214b1: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22214b6: mov    rdi,r14
-    0x22214b9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2221480);
-}
+// Linux XP2 RVA 0x2221480
+AiEvent::AiEvent() = default;
 
 // XP2 pending 0x22214c0
 void AiEvent::SetDatabaseRowId(int32_t rowId) {
@@ -73,31 +50,9 @@ void AiEvent::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x22214c0);
 }
 
-// XP2 pending 0x22783f0
-// XP2 pending 0x2278420
-AiEvent::~AiEvent() {
-    /* XP2 assembly
-    0x22783f0: push   rbx
-    0x22783f1: mov    rbx,rdi
-    0x22783f4: mov    rax,QWORD PTR [rip+0x189b655]        # 3b13a50 <vtable for GameCore::Definition::AiEvent+0xf04e8>
-    0x22783fb: add    rax,0x10
-    0x22783ff: mov    QWORD PTR [rbx],rax
-    0x2278402: lea    rdi,[rbx+0x20]
-    0x2278406: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227840b: mov    rdi,rbx
-    0x227840e: pop    rbx
-    0x227840f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278420: push   rbx
-    0x2278421: mov    rbx,rdi
-    0x2278424: call   1ea5d30 <GameCore::Definition::AiEvent::~AiEvent()@plt>
-    0x2278429: mov    rdi,rbx
-    0x227842c: pop    rbx
-    0x227842d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x22783f0);
-}
+// Linux XP2 RVA 0x22783f0
+// Linux XP2 RVA 0x2278420
+AiEvent::~AiEvent() = default;
 
 // XP2 pending 0x22a8760
 void AiEvent::SetCollectionIndex(uint32_t index) {

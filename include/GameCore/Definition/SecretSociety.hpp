@@ -28,7 +28,6 @@ public:
     void SetSecretSocietyType(const char * secretSocietyType);
     // XP2 declaration 0x2217890
     void SetSmallIcon(const char * smallIcon);
-    // XP2 declaration 0x226e250
     SecretSociety();
     // XP2 declaration 0x226e370
     void SetDatabaseRowId(int32_t rowId);
@@ -40,8 +39,6 @@ public:
     void SetDiscoverAtGoodyHutBaseChance(int32_t discoverAtGoodyHutBaseChance);
     // XP2 declaration 0x226e3b0
     void SetDiscoverAtNaturalWonderBaseChance(int32_t discoverAtNaturalWonderBaseChance);
-    // XP2 declaration 0x2280370
-    // XP2 declaration 0x22803e0
     virtual ~SecretSociety();
     // XP2 declaration 0x2295350
     int32_t GetDatabaseRowId() const;

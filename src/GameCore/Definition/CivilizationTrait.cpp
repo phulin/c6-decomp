@@ -56,38 +56,8 @@ void CivilizationTrait::SetTraitType(const char * traitType) {
     xp2::unimplemented(0x21f0170);
 }
 
-// XP2 pending 0x222a7f0
-CivilizationTrait::CivilizationTrait() {
-    /* XP2 assembly
-    0x222a7f0: push   r15
-    0x222a7f2: push   r14
-    0x222a7f4: push   rbx
-    0x222a7f5: mov    rbx,rdi
-    0x222a7f8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222a7fd: mov    rax,QWORD PTR [rip+0x18f4554]        # 3b1ed58 <vtable for GameCore::Definition::CivilizationTrait+0xfabb0>
-    0x222a804: add    rax,0x10
-    0x222a808: mov    QWORD PTR [rbx],rax
-    0x222a80b: lea    r14,[rbx+0x20]
-    0x222a80f: mov    rdi,r14
-    0x222a812: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222a817: lea    rdi,[rbx+0x28]
-    0x222a81b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222a820: pop    rbx
-    0x222a821: pop    r14
-    0x222a823: pop    r15
-    0x222a825: ret
-    0x222a826: mov    r15,rax
-    0x222a829: mov    rdi,r14
-    0x222a82c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222a831: jmp    222a836
-    0x222a833: mov    r15,rax
-    0x222a836: mov    rdi,rbx
-    0x222a839: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x222a83e: mov    rdi,r15
-    0x222a841: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x222a7f0);
-}
+// Linux XP2 RVA 0x222a7f0
+CivilizationTrait::CivilizationTrait() = default;
 
 // XP2 pending 0x222a850
 void CivilizationTrait::SetDatabaseRowId(int32_t rowId) {
@@ -98,33 +68,9 @@ void CivilizationTrait::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x222a850);
 }
 
-// XP2 pending 0x227a0f0
-// XP2 pending 0x227a120
-CivilizationTrait::~CivilizationTrait() {
-    /* XP2 assembly
-    0x227a0f0: push   rbx
-    0x227a0f1: mov    rbx,rdi
-    0x227a0f4: mov    rax,QWORD PTR [rip+0x18a4c5d]        # 3b1ed58 <vtable for GameCore::Definition::CivilizationTrait+0xfabb0>
-    0x227a0fb: add    rax,0x10
-    0x227a0ff: mov    QWORD PTR [rbx],rax
-    0x227a102: lea    rdi,[rbx+0x28]
-    0x227a106: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a10b: lea    rdi,[rbx+0x20]
-    0x227a10f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a114: mov    rdi,rbx
-    0x227a117: pop    rbx
-    0x227a118: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227a120: push   rbx
-    0x227a121: mov    rbx,rdi
-    0x227a124: call   1e905b0 <GameCore::Definition::CivilizationTrait::~CivilizationTrait()@plt>
-    0x227a129: mov    rdi,rbx
-    0x227a12c: pop    rbx
-    0x227a12d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227a0f0);
-}
+// Linux XP2 RVA 0x227a0f0
+// Linux XP2 RVA 0x227a120
+CivilizationTrait::~CivilizationTrait() = default;
 
 // XP2 pending 0x22b8b20
 void CivilizationTrait::SetCollectionIndex(uint32_t index) {

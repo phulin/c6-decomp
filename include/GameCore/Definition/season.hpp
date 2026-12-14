@@ -13,13 +13,10 @@ public:
     void SetDescription(const char * description);
     // XP2 declaration 0x2217650
     void SetSeasonType(const char * seasonType);
-    // XP2 declaration 0x226e1e0
-    static void Construct();
+    Season();
     // XP2 declaration 0x226e240
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2280320
-    // XP2 declaration 0x2280350
-    void Destruct();
+    virtual ~Season();
     // XP2 declaration 0x2303c50
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x2304180

@@ -53,49 +53,8 @@ void TurnTimer::SetTurnTimerType(const char * turnTimerType) {
     xp2::unimplemented(0x221ace0);
 }
 
-// XP2 pending 0x2273220
-TurnTimer::TurnTimer() {
-    /* XP2 assembly
-    0x2273220: push   r15
-    0x2273222: push   r14
-    0x2273224: push   r12
-    0x2273226: push   rbx
-    0x2273227: push   rax
-    0x2273228: mov    rbx,rdi
-    0x227322b: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2273230: mov    rax,QWORD PTR [rip+0x18a4701]        # 3b17938 <vtable for GameCore::Definition::TurnTimer+0xefbd0>
-    0x2273237: add    rax,0x10
-    0x227323b: mov    QWORD PTR [rbx],rax
-    0x227323e: lea    r14,[rbx+0x20]
-    0x2273242: mov    rdi,r14
-    0x2273245: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x227324a: lea    r12,[rbx+0x28]
-    0x227324e: mov    rdi,r12
-    0x2273251: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2273256: lea    rdi,[rbx+0x30]
-    0x227325a: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x227325f: add    rsp,0x8
-    0x2273263: pop    rbx
-    0x2273264: pop    r12
-    0x2273266: pop    r14
-    0x2273268: pop    r15
-    0x227326a: ret
-    0x227326b: mov    r15,rax
-    0x227326e: mov    rdi,r12
-    0x2273271: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2273276: jmp    227327b
-    0x2273278: mov    r15,rax
-    0x227327b: mov    rdi,r14
-    0x227327e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2273283: jmp    2273288
-    0x2273285: mov    r15,rax
-    0x2273288: mov    rdi,rbx
-    0x227328b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2273290: mov    rdi,r15
-    0x2273293: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2273220);
-}
+// Linux XP2 RVA 0x2273220
+TurnTimer::TurnTimer() = default;
 
 // XP2 pending 0x22732a0
 void TurnTimer::SetDatabaseRowId(int32_t rowId) {
@@ -106,35 +65,9 @@ void TurnTimer::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x22732a0);
 }
 
-// XP2 pending 0x22810e0
-// XP2 pending 0x2281120
-TurnTimer::~TurnTimer() {
-    /* XP2 assembly
-    0x22810e0: push   rbx
-    0x22810e1: mov    rbx,rdi
-    0x22810e4: mov    rax,QWORD PTR [rip+0x189684d]        # 3b17938 <vtable for GameCore::Definition::TurnTimer+0xefbd0>
-    0x22810eb: add    rax,0x10
-    0x22810ef: mov    QWORD PTR [rbx],rax
-    0x22810f2: lea    rdi,[rbx+0x30]
-    0x22810f6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22810fb: lea    rdi,[rbx+0x28]
-    0x22810ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281104: lea    rdi,[rbx+0x20]
-    0x2281108: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228110d: mov    rdi,rbx
-    0x2281110: pop    rbx
-    0x2281111: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2281120: push   rbx
-    0x2281121: mov    rbx,rdi
-    0x2281124: call   1e1efa0 <GameCore::Definition::TurnTimer::~TurnTimer()@plt>
-    0x2281129: mov    rdi,rbx
-    0x228112c: pop    rbx
-    0x228112d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x22810e0);
-}
+// Linux XP2 RVA 0x22810e0
+// Linux XP2 RVA 0x2281120
+TurnTimer::~TurnTimer() = default;
 
 // XP2 pending 0x230e680
 void TurnTimer::SetCollectionIndex(uint32_t index) {

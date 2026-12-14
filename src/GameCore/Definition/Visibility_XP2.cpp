@@ -29,31 +29,8 @@ void Visibility_XP2::SetVisibilityType(const char * visibilityType) {
     xp2::unimplemented(0x221f0f0);
 }
 
-// XP2 pending 0x22777d0
-Visibility_XP2::Visibility_XP2() {
-    /* XP2 assembly
-    0x22777d0: push   r14
-    0x22777d2: push   rbx
-    0x22777d3: push   rax
-    0x22777d4: mov    rbx,rdi
-    0x22777d7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22777dc: mov    rax,QWORD PTR [rip+0x1896075]        # 3b0d858 <vtable for GameCore::Definition::Visibility_XP2+0xe54f0>
-    0x22777e3: add    rax,0x10
-    0x22777e7: mov    QWORD PTR [rbx],rax
-    0x22777ea: lea    rdi,[rbx+0x20]
-    0x22777ee: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22777f3: add    rsp,0x8
-    0x22777f7: pop    rbx
-    0x22777f8: pop    r14
-    0x22777fa: ret
-    0x22777fb: mov    r14,rax
-    0x22777fe: mov    rdi,rbx
-    0x2277801: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2277806: mov    rdi,r14
-    0x2277809: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22777d0);
-}
+// Linux XP2 RVA 0x22777d0
+Visibility_XP2::Visibility_XP2() = default;
 
 // XP2 pending 0x2277810
 void Visibility_XP2::SetDatabaseRowId(int32_t rowId) {
@@ -89,31 +66,9 @@ void Visibility_XP2::SetIsEspionageViewCapital(bool espionageViewCapital) {
     xp2::unimplemented(0x2277830);
 }
 
-// XP2 pending 0x2281d00
-// XP2 pending 0x2281d30
-Visibility_XP2::~Visibility_XP2() {
-    /* XP2 assembly
-    0x2281d00: push   rbx
-    0x2281d01: mov    rbx,rdi
-    0x2281d04: mov    rax,QWORD PTR [rip+0x188bb4d]        # 3b0d858 <vtable for GameCore::Definition::Visibility_XP2+0xe54f0>
-    0x2281d0b: add    rax,0x10
-    0x2281d0f: mov    QWORD PTR [rbx],rax
-    0x2281d12: lea    rdi,[rbx+0x20]
-    0x2281d16: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281d1b: mov    rdi,rbx
-    0x2281d1e: pop    rbx
-    0x2281d1f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2281d30: push   rbx
-    0x2281d31: mov    rbx,rdi
-    0x2281d34: call   1eb2190 <GameCore::Definition::Visibility_XP2::~Visibility_XP2()@plt>
-    0x2281d39: mov    rdi,rbx
-    0x2281d3c: pop    rbx
-    0x2281d3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2281d00);
-}
+// Linux XP2 RVA 0x2281d00
+// Linux XP2 RVA 0x2281d30
+Visibility_XP2::~Visibility_XP2() = default;
 
 // XP2 pending 0x23180e0
 void Visibility_XP2::SetCollectionIndex(uint32_t index) {

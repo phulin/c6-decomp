@@ -17,12 +17,9 @@ public:
     void SetAiType(const char * aiType);
     // XP2 declaration 0x221c560
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x2275480
     UnitAiInfo();
     // XP2 declaration 0x22754e0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2281530
-    // XP2 declaration 0x2281560
     virtual ~UnitAiInfo();
     // XP2 declaration 0x2312870
     void SetCollectionIndex(uint32_t index);

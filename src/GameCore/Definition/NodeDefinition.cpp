@@ -41,38 +41,8 @@ void NodeDefinition::SetNodeType(const char * nodeType) {
     xp2::unimplemented(0x2204790);
 }
 
-// XP2 pending 0x2240fb0
-NodeDefinition::NodeDefinition() {
-    /* XP2 assembly
-    0x2240fb0: push   r15
-    0x2240fb2: push   r14
-    0x2240fb4: push   rbx
-    0x2240fb5: mov    rbx,rdi
-    0x2240fb8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2240fbd: mov    rax,QWORD PTR [rip+0x18cb984]        # 3b0c948 <vtable for GameCore::Definition::NodeDefinition+0xe63a0>
-    0x2240fc4: add    rax,0x10
-    0x2240fc8: mov    QWORD PTR [rbx],rax
-    0x2240fcb: lea    r14,[rbx+0x28]
-    0x2240fcf: mov    rdi,r14
-    0x2240fd2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2240fd7: lea    rdi,[rbx+0x30]
-    0x2240fdb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2240fe0: pop    rbx
-    0x2240fe1: pop    r14
-    0x2240fe3: pop    r15
-    0x2240fe5: ret
-    0x2240fe6: mov    r15,rax
-    0x2240fe9: mov    rdi,r14
-    0x2240fec: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2240ff1: jmp    2240ff6
-    0x2240ff3: mov    r15,rax
-    0x2240ff6: mov    rdi,rbx
-    0x2240ff9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2240ffe: mov    rdi,r15
-    0x2241001: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2240fb0);
-}
+// Linux XP2 RVA 0x2240fb0
+NodeDefinition::NodeDefinition() = default;
 
 // XP2 pending 0x2241010
 void NodeDefinition::SetDatabaseRowId(int32_t rowId) {
@@ -101,33 +71,9 @@ void NodeDefinition::SetShapeId(int32_t shapeId) {
     xp2::unimplemented(0x2241030);
 }
 
-// XP2 pending 0x227e6f0
-// XP2 pending 0x227e720
-NodeDefinition::~NodeDefinition() {
-    /* XP2 assembly
-    0x227e6f0: push   rbx
-    0x227e6f1: mov    rbx,rdi
-    0x227e6f4: mov    rax,QWORD PTR [rip+0x188e24d]        # 3b0c948 <vtable for GameCore::Definition::NodeDefinition+0xe63a0>
-    0x227e6fb: add    rax,0x10
-    0x227e6ff: mov    QWORD PTR [rbx],rax
-    0x227e702: lea    rdi,[rbx+0x30]
-    0x227e706: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e70b: lea    rdi,[rbx+0x28]
-    0x227e70f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e714: mov    rdi,rbx
-    0x227e717: pop    rbx
-    0x227e718: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227e720: push   rbx
-    0x227e721: mov    rbx,rdi
-    0x227e724: call   1f90eb0 <GameCore::Definition::NodeDefinition::~NodeDefinition()@plt>
-    0x227e729: mov    rdi,rbx
-    0x227e72c: pop    rbx
-    0x227e72d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227e6f0);
-}
+// Linux XP2 RVA 0x227e6f0
+// Linux XP2 RVA 0x227e720
+NodeDefinition::~NodeDefinition() = default;
 
 // XP2 pending 0x22edca0
 void NodeDefinition::SetCollectionIndex(uint32_t index) {

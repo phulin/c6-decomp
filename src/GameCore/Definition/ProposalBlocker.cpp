@@ -41,38 +41,8 @@ void ProposalBlocker::SetProposalBlockerType(const char * proposalBlockerType) {
     xp2::unimplemented(0x2207560);
 }
 
-// XP2 pending 0x2244070
-ProposalBlocker::ProposalBlocker() {
-    /* XP2 assembly
-    0x2244070: push   r15
-    0x2244072: push   r14
-    0x2244074: push   rbx
-    0x2244075: mov    rbx,rdi
-    0x2244078: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x224407d: mov    rax,QWORD PTR [rip+0x18c9414]        # 3b0d498 <vtable for GameCore::Definition::ProposalBlocker+0xe6a70>
-    0x2244084: add    rax,0x10
-    0x2244088: mov    QWORD PTR [rbx],rax
-    0x224408b: lea    r14,[rbx+0x20]
-    0x224408f: mov    rdi,r14
-    0x2244092: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2244097: lea    rdi,[rbx+0x28]
-    0x224409b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22440a0: pop    rbx
-    0x22440a1: pop    r14
-    0x22440a3: pop    r15
-    0x22440a5: ret
-    0x22440a6: mov    r15,rax
-    0x22440a9: mov    rdi,r14
-    0x22440ac: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22440b1: jmp    22440b6
-    0x22440b3: mov    r15,rax
-    0x22440b6: mov    rdi,rbx
-    0x22440b9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22440be: mov    rdi,r15
-    0x22440c1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2244070);
-}
+// Linux XP2 RVA 0x2244070
+ProposalBlocker::ProposalBlocker() = default;
 
 // XP2 pending 0x22440d0
 void ProposalBlocker::SetDatabaseRowId(int32_t rowId) {
@@ -83,33 +53,9 @@ void ProposalBlocker::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x22440d0);
 }
 
-// XP2 pending 0x227ef50
-// XP2 pending 0x227ef80
-ProposalBlocker::~ProposalBlocker() {
-    /* XP2 assembly
-    0x227ef50: push   rbx
-    0x227ef51: mov    rbx,rdi
-    0x227ef54: mov    rax,QWORD PTR [rip+0x188e53d]        # 3b0d498 <vtable for GameCore::Definition::ProposalBlocker+0xe6a70>
-    0x227ef5b: add    rax,0x10
-    0x227ef5f: mov    QWORD PTR [rbx],rax
-    0x227ef62: lea    rdi,[rbx+0x28]
-    0x227ef66: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227ef6b: lea    rdi,[rbx+0x20]
-    0x227ef6f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227ef74: mov    rdi,rbx
-    0x227ef77: pop    rbx
-    0x227ef78: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227ef80: push   rbx
-    0x227ef81: mov    rbx,rdi
-    0x227ef84: call   1e81220 <GameCore::Definition::ProposalBlocker::~ProposalBlocker()@plt>
-    0x227ef89: mov    rdi,rbx
-    0x227ef8c: pop    rbx
-    0x227ef8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227ef50);
-}
+// Linux XP2 RVA 0x227ef50
+// Linux XP2 RVA 0x227ef80
+ProposalBlocker::~ProposalBlocker() = default;
 
 // XP2 pending 0x22f40d0
 void ProposalBlocker::SetCollectionIndex(uint32_t index) {

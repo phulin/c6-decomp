@@ -10,10 +10,7 @@
 // XP2 test 0x21fe960 HeroClass::SetHeroClassType
 // XP2 test 0x21fe9a0 HeroClass::SetName
 // XP2 test 0x21fe9c0 HeroClass::SetUnitType
-// XP2 test 0x2239920 HeroClass::HeroClass
 // XP2 test 0x2239a40 HeroClass::SetDatabaseRowId
-// XP2 test 0x227d1a0 HeroClass::~HeroClass
-// XP2 test 0x227d210 HeroClass::~HeroClass
 // XP2 test 0x2296a70 HeroClass::GetDatabaseRowId
 // XP2 test 0x2296a90 HeroClass::SetDiscoveryMinEraReference
 // XP2 test 0x2296ac0 HeroClass::SetUnitReference

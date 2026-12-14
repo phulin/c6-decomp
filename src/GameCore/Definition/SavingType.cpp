@@ -47,31 +47,8 @@ void SavingType::SetSavingType(const char * savingType) {
     xp2::unimplemented(0x2216ec0);
 }
 
-// XP2 pending 0x226dbc0
-SavingType::SavingType() {
-    /* XP2 assembly
-    0x226dbc0: push   r14
-    0x226dbc2: push   rbx
-    0x226dbc3: push   rax
-    0x226dbc4: mov    rbx,rdi
-    0x226dbc7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226dbcc: mov    rax,QWORD PTR [rip+0x189d9bd]        # 3b0b590 <vtable for GameCore::Definition::SavingType+0xe40e8>
-    0x226dbd3: add    rax,0x10
-    0x226dbd7: mov    QWORD PTR [rbx],rax
-    0x226dbda: lea    rdi,[rbx+0x20]
-    0x226dbde: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226dbe3: add    rsp,0x8
-    0x226dbe7: pop    rbx
-    0x226dbe8: pop    r14
-    0x226dbea: ret
-    0x226dbeb: mov    r14,rax
-    0x226dbee: mov    rdi,rbx
-    0x226dbf1: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226dbf6: mov    rdi,r14
-    0x226dbf9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x226dbc0);
-}
+// Linux XP2 RVA 0x226dbc0
+SavingType::SavingType() = default;
 
 // XP2 pending 0x226dc00
 void SavingType::SetDatabaseRowId(int32_t rowId) {
@@ -82,31 +59,9 @@ void SavingType::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x226dc00);
 }
 
-// XP2 pending 0x2280170
-// XP2 pending 0x22801a0
-SavingType::~SavingType() {
-    /* XP2 assembly
-    0x2280170: push   rbx
-    0x2280171: mov    rbx,rdi
-    0x2280174: mov    rax,QWORD PTR [rip+0x188b415]        # 3b0b590 <vtable for GameCore::Definition::SavingType+0xe40e8>
-    0x228017b: add    rax,0x10
-    0x228017f: mov    QWORD PTR [rbx],rax
-    0x2280182: lea    rdi,[rbx+0x20]
-    0x2280186: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228018b: mov    rdi,rbx
-    0x228018e: pop    rbx
-    0x228018f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x22801a0: push   rbx
-    0x22801a1: mov    rbx,rdi
-    0x22801a4: call   1eb9b60 <GameCore::Definition::SavingType::~SavingType()@plt>
-    0x22801a9: mov    rdi,rbx
-    0x22801ac: pop    rbx
-    0x22801ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2280170);
-}
+// Linux XP2 RVA 0x2280170
+// Linux XP2 RVA 0x22801a0
+SavingType::~SavingType() = default;
 
 // XP2 pending 0x23020d0
 void SavingType::SetCollectionIndex(uint32_t index) {

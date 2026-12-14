@@ -19,12 +19,9 @@ public:
     void SetOpponentCivLevel(const char * opponentCivLevel);
     // XP2 declaration 0x21f32f0
     void SetPlayerCivLevel(const char * playerCivLevel);
-    // XP2 declaration 0x222c650
     DiplomaticStartState();
     // XP2 declaration 0x222c6d0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227a7e0
-    // XP2 declaration 0x227a820
     virtual ~DiplomaticStartState();
     // XP2 declaration 0x228b080
     int32_t GetDatabaseRowId() const;

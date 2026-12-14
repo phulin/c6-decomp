@@ -13,12 +13,9 @@ public:
     void SetDescription(const char * description);
     // XP2 declaration 0x2207560
     void SetProposalBlockerType(const char * proposalBlockerType);
-    // XP2 declaration 0x2244070
     ProposalBlocker();
     // XP2 declaration 0x22440d0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227ef50
-    // XP2 declaration 0x227ef80
     virtual ~ProposalBlocker();
     // XP2 declaration 0x22f40d0
     void SetCollectionIndex(uint32_t index);

@@ -22,14 +22,11 @@ public:
     void SetResolutionType(const char * resolutionType);
     // XP2 declaration 0x21f0cb0
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x222af80
     CongressAiChange();
     // XP2 declaration 0x222b010
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x222b020
     void SetValue(int32_t value);
-    // XP2 declaration 0x227a370
-    // XP2 declaration 0x227a3b0
     virtual ~CongressAiChange();
     // XP2 declaration 0x228bb10
     int32_t GetDatabaseRowId() const;

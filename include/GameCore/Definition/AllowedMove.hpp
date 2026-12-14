@@ -17,7 +17,6 @@ public:
     uint32_t GetTypeHash() const;
     // XP2 declaration 0x21e9190
     void SetAllowedMoveType(const char * allowedMoveType);
-    // XP2 declaration 0x2221ab0
     AllowedMove();
     // XP2 declaration 0x2221af0
     void SetDatabaseRowId(int32_t rowId);
@@ -27,8 +26,6 @@ public:
     void SetIsIsTactical(bool isTactical);
     // XP2 declaration 0x2221b20
     void SetValue(int32_t value);
-    // XP2 declaration 0x2278650
-    // XP2 declaration 0x2278680
     virtual ~AllowedMove();
     // XP2 declaration 0x22aadb0
     void SetCollectionIndex(uint32_t index);

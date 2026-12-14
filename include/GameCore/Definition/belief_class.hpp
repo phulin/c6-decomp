@@ -15,17 +15,14 @@ public:
     void SetBeliefClassType(const char * beliefClassType);
     // XP2 declaration 0x21eb1f0
     void SetName(const char * name);
-    // XP2 declaration 0x22230c0
-    static void Construct();
+    BeliefClass();
     // XP2 declaration 0x2223120
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x2223130
     void SetAdoptionOrder(int32_t adoptionOrder);
     // XP2 declaration 0x2223140
     void SetMaxInReligion(int32_t maxInReligion);
-    // XP2 declaration 0x2278c20
-    // XP2 declaration 0x2278c50
-    void Destruct();
+    virtual ~BeliefClass();
     // XP2 declaration 0x22840f0
     int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x22af090

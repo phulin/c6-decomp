@@ -26,38 +26,8 @@ void BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {
     xp2::unimplemented(0x21ed820);
 }
 
-// XP2 pending 0x22269d0
-BuildingPrereq::BuildingPrereq() {
-    /* XP2 assembly
-    0x22269d0: push   r15
-    0x22269d2: push   r14
-    0x22269d4: push   rbx
-    0x22269d5: mov    rbx,rdi
-    0x22269d8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22269dd: mov    rax,QWORD PTR [rip+0x18ebae4]        # 3b124c8 <vtable for GameCore::Definition::BuildingPrereq+0xee920>
-    0x22269e4: add    rax,0x10
-    0x22269e8: mov    QWORD PTR [rbx],rax
-    0x22269eb: lea    r14,[rbx+0x18]
-    0x22269ef: mov    rdi,r14
-    0x22269f2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22269f7: lea    rdi,[rbx+0x20]
-    0x22269fb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2226a00: pop    rbx
-    0x2226a01: pop    r14
-    0x2226a03: pop    r15
-    0x2226a05: ret
-    0x2226a06: mov    r15,rax
-    0x2226a09: mov    rdi,r14
-    0x2226a0c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2226a11: jmp    2226a16
-    0x2226a13: mov    r15,rax
-    0x2226a16: mov    rdi,rbx
-    0x2226a19: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2226a1e: mov    rdi,r15
-    0x2226a21: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22269d0);
-}
+// Linux XP2 RVA 0x22269d0
+BuildingPrereq::BuildingPrereq() = default;
 
 // XP2 pending 0x2226a30
 void BuildingPrereq::SetDatabaseRowId(int32_t rowId) {
@@ -68,33 +38,9 @@ void BuildingPrereq::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x2226a30);
 }
 
-// XP2 pending 0x2279400
-// XP2 pending 0x2279430
-BuildingPrereq::~BuildingPrereq() {
-    /* XP2 assembly
-    0x2279400: push   rbx
-    0x2279401: mov    rbx,rdi
-    0x2279404: mov    rax,QWORD PTR [rip+0x18990bd]        # 3b124c8 <vtable for GameCore::Definition::BuildingPrereq+0xee920>
-    0x227940b: add    rax,0x10
-    0x227940f: mov    QWORD PTR [rbx],rax
-    0x2279412: lea    rdi,[rbx+0x20]
-    0x2279416: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227941b: lea    rdi,[rbx+0x18]
-    0x227941f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2279424: mov    rdi,rbx
-    0x2279427: pop    rbx
-    0x2279428: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2279430: push   rbx
-    0x2279431: mov    rbx,rdi
-    0x2279434: call   1f73630 <GameCore::Definition::BuildingPrereq::~BuildingPrereq()@plt>
-    0x2279439: mov    rdi,rbx
-    0x227943c: pop    rbx
-    0x227943d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2279400);
-}
+// Linux XP2 RVA 0x2279400
+// Linux XP2 RVA 0x2279430
+BuildingPrereq::~BuildingPrereq() = default;
 
 // XP2 pending 0x22874a0
 int32_t BuildingPrereq::GetDatabaseRowId() const {

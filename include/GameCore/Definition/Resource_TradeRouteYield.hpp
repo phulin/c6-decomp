@@ -13,14 +13,11 @@ public:
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x2216520
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x226cda0
     Resource_TradeRouteYield();
     // XP2 declaration 0x226ce00
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x226ce10
     void SetYieldChange(int32_t yieldChange);
-    // XP2 declaration 0x227fee0
-    // XP2 declaration 0x227ff10
     virtual ~Resource_TradeRouteYield();
     // XP2 declaration 0x22ff0f0
     void SetCollectionIndex(uint32_t index);

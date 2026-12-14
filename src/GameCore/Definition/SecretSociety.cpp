@@ -147,90 +147,8 @@ void SecretSociety::SetSmallIcon(const char * smallIcon) {
     xp2::unimplemented(0x2217890);
 }
 
-// XP2 pending 0x226e250
-SecretSociety::SecretSociety() {
-    /* XP2 assembly
-    0x226e250: push   rbp
-    0x226e251: push   r15
-    0x226e253: push   r14
-    0x226e255: push   r13
-    0x226e257: push   r12
-    0x226e259: push   rbx
-    0x226e25a: sub    rsp,0x18
-    0x226e25e: mov    rbx,rdi
-    0x226e261: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226e266: mov    rax,QWORD PTR [rip+0x18a7623]        # 3b15890 <vtable for GameCore::Definition::SecretSociety+0xee2a8>
-    0x226e26d: add    rax,0x10
-    0x226e271: mov    QWORD PTR [rbx],rax
-    0x226e274: lea    r14,[rbx+0x30]
-    0x226e278: mov    rdi,r14
-    0x226e27b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e280: lea    rbp,[rbx+0x38]
-    0x226e284: mov    rdi,rbp
-    0x226e287: mov    QWORD PTR [rsp+0x10],r14
-    0x226e28c: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e291: lea    r12,[rbx+0x40]
-    0x226e295: mov    rdi,r12
-    0x226e298: mov    QWORD PTR [rsp+0x8],rbp
-    0x226e29d: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e2a2: lea    r13,[rbx+0x48]
-    0x226e2a6: mov    rdi,r13
-    0x226e2a9: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226e2ae: lea    rbp,[rbx+0x58]
-    0x226e2b2: mov    rdi,rbp
-    0x226e2b5: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e2ba: lea    r14,[rbx+0x60]
-    0x226e2be: mov    rdi,r14
-    0x226e2c1: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e2c6: lea    r15,[rbx+0x68]
-    0x226e2ca: mov    rdi,r15
-    0x226e2cd: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e2d2: lea    rdi,[rbx+0x70]
-    0x226e2d6: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226e2db: add    rsp,0x18
-    0x226e2df: pop    rbx
-    0x226e2e0: pop    r12
-    0x226e2e2: pop    r13
-    0x226e2e4: pop    r14
-    0x226e2e6: pop    r15
-    0x226e2e8: pop    rbp
-    0x226e2e9: ret
-    0x226e2ea: mov    QWORD PTR [rsp],rax
-    0x226e2ee: mov    rdi,r15
-    0x226e2f1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226e2f6: jmp    226e2fc
-    0x226e2f8: mov    QWORD PTR [rsp],rax
-    0x226e2fc: mov    rdi,r14
-    0x226e2ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226e304: jmp    226e30a
-    0x226e306: mov    QWORD PTR [rsp],rax
-    0x226e30a: mov    rdi,rbp
-    0x226e30d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226e312: jmp    226e318
-    0x226e314: mov    QWORD PTR [rsp],rax
-    0x226e318: mov    rdi,r13
-    0x226e31b: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x226e320: jmp    226e326
-    0x226e322: mov    QWORD PTR [rsp],rax
-    0x226e326: mov    rdi,r12
-    0x226e329: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226e32e: mov    rdi,QWORD PTR [rsp+0x8]
-    0x226e333: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226e338: mov    rdi,QWORD PTR [rsp+0x10]
-    0x226e33d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226e342: mov    rdi,rbx
-    0x226e345: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226e34a: mov    rdi,QWORD PTR [rsp]
-    0x226e34e: call   1f76d40 <_Unwind_Resume@plt>
-    0x226e353: mov    QWORD PTR [rsp],rax
-    0x226e357: jmp    226e32e
-    0x226e359: mov    QWORD PTR [rsp],rax
-    0x226e35d: jmp    226e338
-    0x226e35f: mov    QWORD PTR [rsp],rax
-    0x226e363: jmp    226e342
-    */
-    xp2::unimplemented(0x226e250);
-}
+// Linux XP2 RVA 0x226e250
+SecretSociety::SecretSociety() = default;
 
 // XP2 pending 0x226e370
 void SecretSociety::SetDatabaseRowId(int32_t rowId) {
@@ -277,45 +195,9 @@ void SecretSociety::SetDiscoverAtNaturalWonderBaseChance(int32_t discoverAtNatur
     xp2::unimplemented(0x226e3b0);
 }
 
-// XP2 pending 0x2280370
-// XP2 pending 0x22803e0
-SecretSociety::~SecretSociety() {
-    /* XP2 assembly
-    0x2280370: push   rbx
-    0x2280371: mov    rbx,rdi
-    0x2280374: mov    rax,QWORD PTR [rip+0x1895515]        # 3b15890 <vtable for GameCore::Definition::SecretSociety+0xee2a8>
-    0x228037b: add    rax,0x10
-    0x228037f: mov    QWORD PTR [rbx],rax
-    0x2280382: lea    rdi,[rbx+0x70]
-    0x2280386: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228038b: lea    rdi,[rbx+0x68]
-    0x228038f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280394: lea    rdi,[rbx+0x60]
-    0x2280398: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228039d: lea    rdi,[rbx+0x58]
-    0x22803a1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22803a6: lea    rdi,[rbx+0x48]
-    0x22803aa: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22803af: lea    rdi,[rbx+0x40]
-    0x22803b3: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22803b8: lea    rdi,[rbx+0x38]
-    0x22803bc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22803c1: lea    rdi,[rbx+0x30]
-    0x22803c5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22803ca: mov    rdi,rbx
-    0x22803cd: pop    rbx
-    0x22803ce: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x22803e0: push   rbx
-    0x22803e1: mov    rbx,rdi
-    0x22803e4: call   1eec4a0 <GameCore::Definition::SecretSociety::~SecretSociety()@plt>
-    0x22803e9: mov    rdi,rbx
-    0x22803ec: pop    rbx
-    0x22803ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2280370);
-}
+// Linux XP2 RVA 0x2280370
+// Linux XP2 RVA 0x22803e0
+SecretSociety::~SecretSociety() = default;
 
 // XP2 pending 0x2295350
 int32_t SecretSociety::GetDatabaseRowId() const {

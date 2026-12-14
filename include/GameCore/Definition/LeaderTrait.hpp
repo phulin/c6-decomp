@@ -13,12 +13,9 @@ public:
     void SetLeaderType(const char * leaderType);
     // XP2 declaration 0x22016d0
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x223e040
     LeaderTrait();
     // XP2 declaration 0x223e0a0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227dc30
-    // XP2 declaration 0x227dc60
     virtual ~LeaderTrait();
     // XP2 declaration 0x22e32a0
     void SetCollectionIndex(uint32_t index);

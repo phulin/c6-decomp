@@ -56,40 +56,8 @@ void HeroClassUnitCommand::SetUnitCommandType(const char * unitCommandType) {
     xp2::unimplemented(0x21feed0);
 }
 
-// XP2 pending 0x2239e10
-HeroClassUnitCommand::HeroClassUnitCommand() {
-    /* XP2 assembly
-    0x2239e10: push   r15
-    0x2239e12: push   r14
-    0x2239e14: push   rbx
-    0x2239e15: mov    rbx,rdi
-    0x2239e18: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2239e1d: mov    rax,QWORD PTR [rip+0x18df104]        # 3b18f28 <vtable for GameCore::Definition::HeroClassUnitCommand+0xf3580>
-    0x2239e24: add    rax,0x10
-    0x2239e28: mov    QWORD PTR [rbx],rax
-    0x2239e2b: lea    r14,[rbx+0x20]
-    0x2239e2f: mov    rdi,r14
-    0x2239e32: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2239e37: lea    rdi,[rbx+0x28]
-    0x2239e3b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2239e40: add    rbx,0x30
-    0x2239e44: mov    rdi,rbx
-    0x2239e47: pop    rbx
-    0x2239e48: pop    r14
-    0x2239e4a: pop    r15
-    0x2239e4c: jmp    1ea2c90 <GameCore::Optional<bool>::Optional()@plt>
-    0x2239e51: mov    r15,rax
-    0x2239e54: mov    rdi,r14
-    0x2239e57: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2239e5c: jmp    2239e61
-    0x2239e5e: mov    r15,rax
-    0x2239e61: mov    rdi,rbx
-    0x2239e64: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2239e69: mov    rdi,r15
-    0x2239e6c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2239e10);
-}
+// Linux XP2 RVA 0x2239e10
+HeroClassUnitCommand::HeroClassUnitCommand() = default;
 
 // XP2 pending 0x2239e80
 void HeroClassUnitCommand::SetDatabaseRowId(int32_t rowId) {
@@ -109,33 +77,9 @@ void HeroClassUnitCommand::SetIsPassive(const xp2::Type<"GameCore::Optional<bool
     xp2::unimplemented(0x2239e90);
 }
 
-// XP2 pending 0x227d280
-// XP2 pending 0x227d2b0
-HeroClassUnitCommand::~HeroClassUnitCommand() {
-    /* XP2 assembly
-    0x227d280: push   rbx
-    0x227d281: mov    rbx,rdi
-    0x227d284: mov    rax,QWORD PTR [rip+0x189bc9d]        # 3b18f28 <vtable for GameCore::Definition::HeroClassUnitCommand+0xf3580>
-    0x227d28b: add    rax,0x10
-    0x227d28f: mov    QWORD PTR [rbx],rax
-    0x227d292: lea    rdi,[rbx+0x28]
-    0x227d296: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d29b: lea    rdi,[rbx+0x20]
-    0x227d29f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d2a4: mov    rdi,rbx
-    0x227d2a7: pop    rbx
-    0x227d2a8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227d2b0: push   rbx
-    0x227d2b1: mov    rbx,rdi
-    0x227d2b4: call   1e5dec0 <GameCore::Definition::HeroClassUnitCommand::~HeroClassUnitCommand()@plt>
-    0x227d2b9: mov    rdi,rbx
-    0x227d2bc: pop    rbx
-    0x227d2bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227d280);
-}
+// Linux XP2 RVA 0x227d280
+// Linux XP2 RVA 0x227d2b0
+HeroClassUnitCommand::~HeroClassUnitCommand() = default;
 
 // XP2 pending 0x2296bb0
 int32_t HeroClassUnitCommand::GetDatabaseRowId() const {

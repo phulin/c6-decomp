@@ -17,12 +17,9 @@ public:
     void SetMomentIllustrationType(const char * momentIllustrationType);
     // XP2 declaration 0x22031e0
     void SetTexture(const char * texture);
-    // XP2 declaration 0x223f390
     MomentIllustration();
     // XP2 declaration 0x223f420
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227e080
-    // XP2 declaration 0x227e0c0
     virtual ~MomentIllustration();
     // XP2 declaration 0x22e74d0
     void SetCollectionIndex(uint32_t index);

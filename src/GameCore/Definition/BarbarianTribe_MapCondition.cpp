@@ -152,56 +152,8 @@ void BarbarianTribe_MapCondition::SetTerrainType(const char * terrainType) {
     xp2::unimplemented(0x21ea8d0);
 }
 
-// XP2 pending 0x2222990
-BarbarianTribe_MapCondition::BarbarianTribe_MapCondition() {
-    /* XP2 assembly
-    0x2222990: push   r15
-    0x2222992: push   r14
-    0x2222994: push   r13
-    0x2222996: push   r12
-    0x2222998: push   rbx
-    0x2222999: mov    rbx,rdi
-    0x222299c: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22229a1: mov    rax,QWORD PTR [rip+0x18e6c28]        # 3b095d0 <vtable for GameCore::Definition::BarbarianTribe_MapCondition+0xe5d28>
-    0x22229a8: add    rax,0x10
-    0x22229ac: mov    QWORD PTR [rbx],rax
-    0x22229af: lea    r14,[rbx+0x30]
-    0x22229b3: mov    rdi,r14
-    0x22229b6: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22229bb: lea    r15,[rbx+0x38]
-    0x22229bf: mov    rdi,r15
-    0x22229c2: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22229c7: lea    r13,[rbx+0x48]
-    0x22229cb: mov    rdi,r13
-    0x22229ce: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22229d3: lea    rdi,[rbx+0x58]
-    0x22229d7: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22229dc: pop    rbx
-    0x22229dd: pop    r12
-    0x22229df: pop    r13
-    0x22229e1: pop    r14
-    0x22229e3: pop    r15
-    0x22229e5: ret
-    0x22229e6: mov    r12,rax
-    0x22229e9: mov    rdi,r13
-    0x22229ec: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22229f1: jmp    22229f6
-    0x22229f3: mov    r12,rax
-    0x22229f6: mov    rdi,r15
-    0x22229f9: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22229fe: jmp    2222a03
-    0x2222a00: mov    r12,rax
-    0x2222a03: mov    rdi,r14
-    0x2222a06: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2222a0b: jmp    2222a10
-    0x2222a0d: mov    r12,rax
-    0x2222a10: mov    rdi,rbx
-    0x2222a13: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2222a18: mov    rdi,r12
-    0x2222a1b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2222990);
-}
+// Linux XP2 RVA 0x2222990
+BarbarianTribe_MapCondition::BarbarianTribe_MapCondition() = default;
 
 // XP2 pending 0x2222a20
 void BarbarianTribe_MapCondition::SetDatabaseRowId(int32_t rowId) {
@@ -233,37 +185,9 @@ void BarbarianTribe_MapCondition::SetRange(int32_t range) {
     xp2::unimplemented(0x2222a40);
 }
 
-// XP2 pending 0x2278a10
-// XP2 pending 0x2278a50
-BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition() {
-    /* XP2 assembly
-    0x2278a10: push   rbx
-    0x2278a11: mov    rbx,rdi
-    0x2278a14: mov    rax,QWORD PTR [rip+0x1890bb5]        # 3b095d0 <vtable for GameCore::Definition::BarbarianTribe_MapCondition+0xe5d28>
-    0x2278a1b: add    rax,0x10
-    0x2278a1f: mov    QWORD PTR [rbx],rax
-    0x2278a22: lea    rdi,[rbx+0x58]
-    0x2278a26: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278a2b: lea    rdi,[rbx+0x48]
-    0x2278a2f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278a34: lea    rdi,[rbx+0x38]
-    0x2278a38: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278a3d: lea    rdi,[rbx+0x30]
-    0x2278a41: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278a46: mov    rdi,rbx
-    0x2278a49: pop    rbx
-    0x2278a4a: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278a50: push   rbx
-    0x2278a51: mov    rbx,rdi
-    0x2278a54: call   1f5f6f0 <GameCore::Definition::BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition()@plt>
-    0x2278a59: mov    rdi,rbx
-    0x2278a5c: pop    rbx
-    0x2278a5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2278a10);
-}
+// Linux XP2 RVA 0x2278a10
+// Linux XP2 RVA 0x2278a50
+BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition() = default;
 
 // XP2 pending 0x2283c20
 int32_t BarbarianTribe_MapCondition::GetDatabaseRowId() const {

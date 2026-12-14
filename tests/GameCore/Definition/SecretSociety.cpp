@@ -9,14 +9,11 @@
 // XP2 test 0x2217830 SecretSociety::SetName
 // XP2 test 0x2217850 SecretSociety::SetSecretSocietyType
 // XP2 test 0x2217890 SecretSociety::SetSmallIcon
-// XP2 test 0x226e250 SecretSociety::SecretSociety
 // XP2 test 0x226e370 SecretSociety::SetDatabaseRowId
 // XP2 test 0x226e380 SecretSociety::SetDiscoverAtBarbarianCampBaseChance
 // XP2 test 0x226e390 SecretSociety::SetDiscoverAtCityStateBaseChance
 // XP2 test 0x226e3a0 SecretSociety::SetDiscoverAtGoodyHutBaseChance
 // XP2 test 0x226e3b0 SecretSociety::SetDiscoverAtNaturalWonderBaseChance
-// XP2 test 0x2280370 SecretSociety::~SecretSociety
-// XP2 test 0x22803e0 SecretSociety::~SecretSociety
 // XP2 test 0x2295350 SecretSociety::GetDatabaseRowId
 // XP2 test 0x2304480 SecretSociety::SetCollectionIndex
 // XP2 test 0x23049a0 SecretSociety::GetTypeHash

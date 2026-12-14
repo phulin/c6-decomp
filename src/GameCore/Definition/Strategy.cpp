@@ -147,44 +147,8 @@ void Strategy::SetVictoryType(const char * victoryType) {
     xp2::unimplemented(0x2218c00);
 }
 
-// XP2 pending 0x226ff60
-Strategy::Strategy() {
-    /* XP2 assembly
-    0x226ff60: push   r15
-    0x226ff62: push   r14
-    0x226ff64: push   rbx
-    0x226ff65: mov    rbx,rdi
-    0x226ff68: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226ff6d: mov    rax,QWORD PTR [rip+0x18a31d4]        # 3b13148 <vtable for GameCore::Definition::Strategy+0xeb820>
-    0x226ff74: add    rax,0x10
-    0x226ff78: mov    QWORD PTR [rbx],rax
-    0x226ff7b: lea    r14,[rbx+0x20]
-    0x226ff7f: mov    rdi,r14
-    0x226ff82: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226ff87: lea    rdi,[rbx+0x28]
-    0x226ff8b: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226ff90: lea    rdi,[rbx+0x38]
-    0x226ff94: call   1f7b280 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StrategyCondition>::DefinitionReferenceCollection()@plt>
-    0x226ff99: lea    rdi,[rbx+0x50]
-    0x226ff9d: call   1f3b530 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Strategy_Priority>::DefinitionReferenceCollection()@plt>
-    0x226ffa2: add    rbx,0x70
-    0x226ffa6: mov    rdi,rbx
-    0x226ffa9: pop    rbx
-    0x226ffaa: pop    r14
-    0x226ffac: pop    r15
-    0x226ffae: jmp    1f43060 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Strategy_YieldPriority>::DefinitionReferenceCollection()@plt>
-    0x226ffb3: mov    r15,rax
-    0x226ffb6: mov    rdi,r14
-    0x226ffb9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226ffbe: jmp    226ffc3
-    0x226ffc0: mov    r15,rax
-    0x226ffc3: mov    rdi,rbx
-    0x226ffc6: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226ffcb: mov    rdi,r15
-    0x226ffce: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x226ff60);
-}
+// Linux XP2 RVA 0x226ff60
+Strategy::Strategy() = default;
 
 // XP2 pending 0x226ffe0
 void Strategy::SetDatabaseRowId(int32_t rowId) {
@@ -204,39 +168,9 @@ void Strategy::SetNumConditionsNeeded(int32_t numConditionsNeeded) {
     xp2::unimplemented(0x226fff0);
 }
 
-// XP2 pending 0x2280800
-// XP2 pending 0x2280850
-Strategy::~Strategy() {
-    /* XP2 assembly
-    0x2280800: push   rbx
-    0x2280801: mov    rbx,rdi
-    0x2280804: mov    rax,QWORD PTR [rip+0x189293d]        # 3b13148 <vtable for GameCore::Definition::Strategy+0xeb820>
-    0x228080b: add    rax,0x10
-    0x228080f: mov    QWORD PTR [rbx],rax
-    0x2280812: lea    rdi,[rbx+0x70]
-    0x2280816: call   1eca0e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Strategy_YieldPriority>::~DefinitionReferenceCollection()@plt>
-    0x228081b: lea    rdi,[rbx+0x50]
-    0x228081f: call   1eb9110 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Strategy_Priority>::~DefinitionReferenceCollection()@plt>
-    0x2280824: lea    rdi,[rbx+0x38]
-    0x2280828: call   1ecd6d0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StrategyCondition>::~DefinitionReferenceCollection()@plt>
-    0x228082d: lea    rdi,[rbx+0x28]
-    0x2280831: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2280836: lea    rdi,[rbx+0x20]
-    0x228083a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228083f: mov    rdi,rbx
-    0x2280842: pop    rbx
-    0x2280843: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280850: push   rbx
-    0x2280851: mov    rbx,rdi
-    0x2280854: call   1f14290 <GameCore::Definition::Strategy::~Strategy()@plt>
-    0x2280859: mov    rdi,rbx
-    0x228085c: pop    rbx
-    0x228085d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2280800);
-}
+// Linux XP2 RVA 0x2280800
+// Linux XP2 RVA 0x2280850
+Strategy::~Strategy() = default;
 
 // XP2 pending 0x2308550
 void Strategy::SetCollectionIndex(uint32_t index) {

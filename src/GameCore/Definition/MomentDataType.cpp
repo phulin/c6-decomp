@@ -29,33 +29,8 @@ void MomentDataType::SetMomentDataType(const char * momentDataType) {
     xp2::unimplemented(0x2203030);
 }
 
-// XP2 pending 0x223f320
-MomentDataType::MomentDataType() {
-    /* XP2 assembly
-    0x223f320: push   r14
-    0x223f322: push   rbx
-    0x223f323: push   rax
-    0x223f324: mov    rbx,rdi
-    0x223f327: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223f32c: mov    rax,QWORD PTR [rip+0x18cb42d]        # 3b0a760 <vtable for GameCore::Definition::MomentDataType+0xe46b8>
-    0x223f333: add    rax,0x10
-    0x223f337: mov    QWORD PTR [rbx],rax
-    0x223f33a: lea    rdi,[rbx+0x1c]
-    0x223f33e: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x223f343: lea    rdi,[rbx+0x28]
-    0x223f347: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223f34c: add    rsp,0x8
-    0x223f350: pop    rbx
-    0x223f351: pop    r14
-    0x223f353: ret
-    0x223f354: mov    r14,rax
-    0x223f357: mov    rdi,rbx
-    0x223f35a: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223f35f: mov    rdi,r14
-    0x223f362: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x223f320);
-}
+// Linux XP2 RVA 0x223f320
+MomentDataType::MomentDataType() = default;
 
 // XP2 pending 0x223f370
 void MomentDataType::SetDatabaseRowId(int32_t rowId) {
@@ -75,31 +50,9 @@ void MomentDataType::SetName(const xp2::Type<"GameCore::Optional<int>"> & name) 
     xp2::unimplemented(0x223f380);
 }
 
-// XP2 pending 0x227e030
-// XP2 pending 0x227e060
-MomentDataType::~MomentDataType() {
-    /* XP2 assembly
-    0x227e030: push   rbx
-    0x227e031: mov    rbx,rdi
-    0x227e034: mov    rax,QWORD PTR [rip+0x188c725]        # 3b0a760 <vtable for GameCore::Definition::MomentDataType+0xe46b8>
-    0x227e03b: add    rax,0x10
-    0x227e03f: mov    QWORD PTR [rbx],rax
-    0x227e042: lea    rdi,[rbx+0x28]
-    0x227e046: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e04b: mov    rdi,rbx
-    0x227e04e: pop    rbx
-    0x227e04f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227e060: push   rbx
-    0x227e061: mov    rbx,rdi
-    0x227e064: call   1f21630 <GameCore::Definition::MomentDataType::~MomentDataType()@plt>
-    0x227e069: mov    rdi,rbx
-    0x227e06c: pop    rbx
-    0x227e06d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227e030);
-}
+// Linux XP2 RVA 0x227e030
+// Linux XP2 RVA 0x227e060
+MomentDataType::~MomentDataType() = default;
 
 // XP2 pending 0x22e6cc0
 void MomentDataType::SetCollectionIndex(uint32_t index) {

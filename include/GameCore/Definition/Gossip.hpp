@@ -18,7 +18,6 @@ public:
     void SetGroupType(const char * groupType);
     // XP2 declaration 0x21fa7a0
     void SetMessage(const char * message);
-    // XP2 declaration 0x2235c10
     Gossip();
     // XP2 declaration 0x2235ca0
     void SetDatabaseRowId(int32_t rowId);
@@ -30,8 +29,6 @@ public:
     void SetLevelRequired(int32_t levelRequired);
     // XP2 declaration 0x2235ce0
     void SetVisibilityLevel(int32_t visibilityLevel);
-    // XP2 declaration 0x227c460
-    // XP2 declaration 0x227c4a0
     virtual ~Gossip();
     // XP2 declaration 0x22d0ca0
     void SetCollectionIndex(uint32_t index);

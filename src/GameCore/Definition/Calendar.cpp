@@ -66,38 +66,8 @@ void Calendar::SetDescription(const char * description) {
     xp2::unimplemented(0x21eec00);
 }
 
-// XP2 pending 0x22283b0
-Calendar::Calendar() {
-    /* XP2 assembly
-    0x22283b0: push   r15
-    0x22283b2: push   r14
-    0x22283b4: push   rbx
-    0x22283b5: mov    rbx,rdi
-    0x22283b8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22283bd: mov    rax,QWORD PTR [rip+0x18eb51c]        # 3b138e0 <vtable for GameCore::Definition::Calendar+0xef9f8>
-    0x22283c4: add    rax,0x10
-    0x22283c8: mov    QWORD PTR [rbx],rax
-    0x22283cb: lea    r14,[rbx+0x20]
-    0x22283cf: mov    rdi,r14
-    0x22283d2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22283d7: lea    rdi,[rbx+0x28]
-    0x22283db: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22283e0: pop    rbx
-    0x22283e1: pop    r14
-    0x22283e3: pop    r15
-    0x22283e5: ret
-    0x22283e6: mov    r15,rax
-    0x22283e9: mov    rdi,r14
-    0x22283ec: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22283f1: jmp    22283f6
-    0x22283f3: mov    r15,rax
-    0x22283f6: mov    rdi,rbx
-    0x22283f9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22283fe: mov    rdi,r15
-    0x2228401: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22283b0);
-}
+// Linux XP2 RVA 0x22283b0
+Calendar::Calendar() = default;
 
 // XP2 pending 0x2228410
 void Calendar::SetDatabaseRowId(int32_t rowId) {
@@ -108,33 +78,9 @@ void Calendar::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x2228410);
 }
 
-// XP2 pending 0x2279870
-// XP2 pending 0x22798a0
-Calendar::~Calendar() {
-    /* XP2 assembly
-    0x2279870: push   rbx
-    0x2279871: mov    rbx,rdi
-    0x2279874: mov    rax,QWORD PTR [rip+0x189a065]        # 3b138e0 <vtable for GameCore::Definition::Calendar+0xef9f8>
-    0x227987b: add    rax,0x10
-    0x227987f: mov    QWORD PTR [rbx],rax
-    0x2279882: lea    rdi,[rbx+0x28]
-    0x2279886: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227988b: lea    rdi,[rbx+0x20]
-    0x227988f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2279894: mov    rdi,rbx
-    0x2279897: pop    rbx
-    0x2279898: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x22798a0: push   rbx
-    0x22798a1: mov    rbx,rdi
-    0x22798a4: call   1ed8b10 <GameCore::Definition::Calendar::~Calendar()@plt>
-    0x22798a9: mov    rdi,rbx
-    0x22798ac: pop    rbx
-    0x22798ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2279870);
-}
+// Linux XP2 RVA 0x2279870
+// Linux XP2 RVA 0x22798a0
+Calendar::~Calendar() = default;
 
 // XP2 pending 0x22b4b70
 void Calendar::SetCollectionIndex(uint32_t index) {

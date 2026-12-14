@@ -88,49 +88,8 @@ void BarbarianTribeForce::SetTribeType(const char * tribeType) {
     xp2::unimplemented(0x21e9ff0);
 }
 
-// XP2 pending 0x22224e0
-BarbarianTribeForce::BarbarianTribeForce() {
-    /* XP2 assembly
-    0x22224e0: push   r15
-    0x22224e2: push   r14
-    0x22224e4: push   r12
-    0x22224e6: push   rbx
-    0x22224e7: push   rax
-    0x22224e8: mov    rbx,rdi
-    0x22224eb: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22224f0: mov    rax,QWORD PTR [rip+0x18f6819]        # 3b18d10 <vtable for GameCore::Definition::BarbarianTribeForce+0xf5528>
-    0x22224f7: add    rax,0x10
-    0x22224fb: mov    QWORD PTR [rbx],rax
-    0x22224fe: lea    r14,[rbx+0x18]
-    0x2222502: mov    rdi,r14
-    0x2222505: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222250a: lea    r12,[rbx+0x20]
-    0x222250e: mov    rdi,r12
-    0x2222511: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2222516: lea    rdi,[rbx+0x30]
-    0x222251a: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222251f: add    rsp,0x8
-    0x2222523: pop    rbx
-    0x2222524: pop    r12
-    0x2222526: pop    r14
-    0x2222528: pop    r15
-    0x222252a: ret
-    0x222252b: mov    r15,rax
-    0x222252e: mov    rdi,r12
-    0x2222531: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2222536: jmp    222253b
-    0x2222538: mov    r15,rax
-    0x222253b: mov    rdi,r14
-    0x222253e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2222543: jmp    2222548
-    0x2222545: mov    r15,rax
-    0x2222548: mov    rdi,rbx
-    0x222254b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2222550: mov    rdi,r15
-    0x2222553: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22224e0);
-}
+// Linux XP2 RVA 0x22224e0
+BarbarianTribeForce::BarbarianTribeForce() = default;
 
 // XP2 pending 0x2222560
 void BarbarianTribeForce::SetDatabaseRowId(int32_t rowId) {
@@ -141,35 +100,9 @@ void BarbarianTribeForce::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x2222560);
 }
 
-// XP2 pending 0x22788c0
-// XP2 pending 0x2278900
-BarbarianTribeForce::~BarbarianTribeForce() {
-    /* XP2 assembly
-    0x22788c0: push   rbx
-    0x22788c1: mov    rbx,rdi
-    0x22788c4: mov    rax,QWORD PTR [rip+0x18a0445]        # 3b18d10 <vtable for GameCore::Definition::BarbarianTribeForce+0xf5528>
-    0x22788cb: add    rax,0x10
-    0x22788cf: mov    QWORD PTR [rbx],rax
-    0x22788d2: lea    rdi,[rbx+0x30]
-    0x22788d6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22788db: lea    rdi,[rbx+0x20]
-    0x22788df: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22788e4: lea    rdi,[rbx+0x18]
-    0x22788e8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22788ed: mov    rdi,rbx
-    0x22788f0: pop    rbx
-    0x22788f1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278900: push   rbx
-    0x2278901: mov    rbx,rdi
-    0x2278904: call   1e739a0 <GameCore::Definition::BarbarianTribeForce::~BarbarianTribeForce()@plt>
-    0x2278909: mov    rdi,rbx
-    0x227890c: pop    rbx
-    0x227890d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x22788c0);
-}
+// Linux XP2 RVA 0x22788c0
+// Linux XP2 RVA 0x2278900
+BarbarianTribeForce::~BarbarianTribeForce() = default;
 
 // XP2 pending 0x22ada30
 void BarbarianTribeForce::SetCollectionIndex(uint32_t index) {

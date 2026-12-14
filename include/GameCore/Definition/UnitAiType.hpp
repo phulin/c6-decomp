@@ -21,7 +21,6 @@ public:
     xp2::Type<"GameCore::Optional<bool>"> IsPriority() const;
     // XP2 declaration 0x221c640
     void SetAiType(const char * aiType);
-    // XP2 declaration 0x22755f0
     UnitAiType();
     // XP2 declaration 0x2275650
     void SetDatabaseRowId(int32_t rowId);
@@ -31,8 +30,6 @@ public:
     // XP2 declaration 0x2275670
     // DWARF: void SetTypeValue(const GameCore::Optional<int> & typeValue);
     void SetTypeValue(const xp2::Type<"GameCore::Optional<int>"> & typeValue);
-    // XP2 declaration 0x2281580
-    // XP2 declaration 0x22815b0
     virtual ~UnitAiType();
     // XP2 declaration 0x2312b80
     void SetCollectionIndex(uint32_t index);

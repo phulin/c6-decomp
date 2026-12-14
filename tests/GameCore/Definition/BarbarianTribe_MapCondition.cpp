@@ -4,12 +4,9 @@
 // XP2 test 0x21ea810 BarbarianTribe_MapCondition::SetMapConditionSetType
 // XP2 test 0x21ea850 BarbarianTribe_MapCondition::SetResourceType
 // XP2 test 0x21ea8d0 BarbarianTribe_MapCondition::SetTerrainType
-// XP2 test 0x2222990 BarbarianTribe_MapCondition::BarbarianTribe_MapCondition
 // XP2 test 0x2222a20 BarbarianTribe_MapCondition::SetDatabaseRowId
 // XP2 test 0x2222a30 BarbarianTribe_MapCondition::SetIsInvert
 // XP2 test 0x2222a40 BarbarianTribe_MapCondition::SetRange
-// XP2 test 0x2278a10 BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition
-// XP2 test 0x2278a50 BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition
 // XP2 test 0x2283c20 BarbarianTribe_MapCondition::GetDatabaseRowId
 // XP2 test 0x2283ca0 BarbarianTribe_MapCondition::SetMapConditionSetTypeReference
 // XP2 test 0x22acc00 BarbarianTribe_MapCondition::SetCollectionIndex

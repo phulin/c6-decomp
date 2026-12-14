@@ -13,13 +13,10 @@ public:
     void SetDescription(const char * description);
     // XP2 declaration 0x2203400
     void SetMonthType(const char * monthType);
-    // XP2 declaration 0x223f480
-    static void Construct();
+    Month();
     // XP2 declaration 0x223f4e0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227e130
-    // XP2 declaration 0x227e160
-    void Destruct();
+    virtual ~Month();
     // XP2 declaration 0x22e8020
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x22e8550

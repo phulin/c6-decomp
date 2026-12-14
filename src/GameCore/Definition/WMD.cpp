@@ -68,38 +68,8 @@ void WMD::SetWeaponType(const char * weaponType) {
     xp2::unimplemented(0x221f390);
 }
 
-// XP2 pending 0x22778d0
-WMD::WMD() {
-    /* XP2 assembly
-    0x22778d0: push   r15
-    0x22778d2: push   r14
-    0x22778d4: push   rbx
-    0x22778d5: mov    rbx,rdi
-    0x22778d8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22778dd: mov    rax,QWORD PTR [rip+0x18a184c]        # 3b19130 <vtable for GameCore::Definition::WMD+0xf0d48>
-    0x22778e4: add    rax,0x10
-    0x22778e8: mov    QWORD PTR [rbx],rax
-    0x22778eb: lea    r14,[rbx+0x30]
-    0x22778ef: mov    rdi,r14
-    0x22778f2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22778f7: lea    rdi,[rbx+0x38]
-    0x22778fb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2277900: pop    rbx
-    0x2277901: pop    r14
-    0x2277903: pop    r15
-    0x2277905: ret
-    0x2277906: mov    r15,rax
-    0x2277909: mov    rdi,r14
-    0x227790c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2277911: jmp    2277916
-    0x2277913: mov    r15,rax
-    0x2277916: mov    rdi,rbx
-    0x2277919: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x227791e: mov    rdi,r15
-    0x2277921: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22778d0);
-}
+// Linux XP2 RVA 0x22778d0
+WMD::WMD() = default;
 
 // XP2 pending 0x2277930
 void WMD::SetDatabaseRowId(int32_t rowId) {
@@ -223,33 +193,9 @@ void WMD::SetMaintenance(int32_t maintenance) {
     xp2::unimplemented(0x22779d0);
 }
 
-// XP2 pending 0x2281da0
-// XP2 pending 0x2281dd0
-WMD::~WMD() {
-    /* XP2 assembly
-    0x2281da0: push   rbx
-    0x2281da1: mov    rbx,rdi
-    0x2281da4: mov    rax,QWORD PTR [rip+0x1897385]        # 3b19130 <vtable for GameCore::Definition::WMD+0xf0d48>
-    0x2281dab: add    rax,0x10
-    0x2281daf: mov    QWORD PTR [rbx],rax
-    0x2281db2: lea    rdi,[rbx+0x38]
-    0x2281db6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281dbb: lea    rdi,[rbx+0x30]
-    0x2281dbf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281dc4: mov    rdi,rbx
-    0x2281dc7: pop    rbx
-    0x2281dc8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2281dd0: push   rbx
-    0x2281dd1: mov    rbx,rdi
-    0x2281dd4: call   1e4d2e0 <GameCore::Definition::WMD::~WMD()@plt>
-    0x2281dd9: mov    rdi,rbx
-    0x2281ddc: pop    rbx
-    0x2281ddd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2281da0);
-}
+// Linux XP2 RVA 0x2281da0
+// Linux XP2 RVA 0x2281dd0
+WMD::~WMD() = default;
 
 // XP2 pending 0x2319960
 void WMD::SetCollectionIndex(uint32_t index) {

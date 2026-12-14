@@ -33,14 +33,11 @@ public:
     void SetStrategyType(const char * strategyType);
     // XP2 declaration 0x2218c00
     void SetVictoryType(const char * victoryType);
-    // XP2 declaration 0x226ff60
     Strategy();
     // XP2 declaration 0x226ffe0
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x226fff0
     void SetNumConditionsNeeded(int32_t numConditionsNeeded);
-    // XP2 declaration 0x2280800
-    // XP2 declaration 0x2280850
     virtual ~Strategy();
     // XP2 declaration 0x2308550
     void SetCollectionIndex(uint32_t index);

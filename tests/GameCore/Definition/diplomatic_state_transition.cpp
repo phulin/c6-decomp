@@ -16,15 +16,12 @@
 // XP2 test 0x21f3830 DiplomaticStateTransition::SetBaseState
 // XP2 test 0x21f3850 DiplomaticStateTransition::SetOnTransitionAction
 // XP2 test 0x21f38d0 DiplomaticStateTransition::SetTransitionState
-// XP2 test 0x222d0d0 DiplomaticStateTransition::DiplomaticStateTransition
 // XP2 test 0x222d190 DiplomaticStateTransition::SetDatabaseRowId
 // XP2 test 0x222d1a0 DiplomaticStateTransition::SetAllowTransitionMax
 // XP2 test 0x222d1b0 DiplomaticStateTransition::SetAllowTransitionMin
 // XP2 test 0x222d1c0 DiplomaticStateTransition::SetRequireTransitionMax
 // XP2 test 0x222d1d0 DiplomaticStateTransition::SetRequireTransitionMin
 // XP2 test 0x222d1e0 DiplomaticStateTransition::SetThrottleTurns
-// XP2 test 0x227a980 DiplomaticStateTransition::~DiplomaticStateTransition
-// XP2 test 0x227a9c0 DiplomaticStateTransition::~DiplomaticStateTransition
 // XP2 test 0x228c630 DiplomaticStateTransition::GetDatabaseRowId
 // XP2 test 0x228ca00 DiplomaticStateTransition::SetBaseStateReference
 // XP2 test 0x228ca30 DiplomaticStateTransition::SetTransitionStateReference

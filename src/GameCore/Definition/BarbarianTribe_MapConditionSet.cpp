@@ -83,49 +83,8 @@ void BarbarianTribe_MapConditionSet::SetTribeType(const char * tribeType) {
     xp2::unimplemented(0x21eab80);
 }
 
-// XP2 pending 0x2222b50
-BarbarianTribe_MapConditionSet::BarbarianTribe_MapConditionSet() {
-    /* XP2 assembly
-    0x2222b50: push   r15
-    0x2222b52: push   r14
-    0x2222b54: push   r12
-    0x2222b56: push   rbx
-    0x2222b57: push   rax
-    0x2222b58: mov    rbx,rdi
-    0x2222b5b: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2222b60: mov    rax,QWORD PTR [rip+0x18e7641]        # 3b0a1a8 <vtable for GameCore::Definition::BarbarianTribe_MapConditionSet+0xe68c0>
-    0x2222b67: add    rax,0x10
-    0x2222b6b: mov    QWORD PTR [rbx],rax
-    0x2222b6e: lea    r14,[rbx+0x28]
-    0x2222b72: mov    rdi,r14
-    0x2222b75: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2222b7a: lea    r12,[rbx+0x30]
-    0x2222b7e: mov    rdi,r12
-    0x2222b81: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2222b86: lea    rdi,[rbx+0x38]
-    0x2222b8a: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2222b8f: add    rsp,0x8
-    0x2222b93: pop    rbx
-    0x2222b94: pop    r12
-    0x2222b96: pop    r14
-    0x2222b98: pop    r15
-    0x2222b9a: ret
-    0x2222b9b: mov    r15,rax
-    0x2222b9e: mov    rdi,r12
-    0x2222ba1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2222ba6: jmp    2222bab
-    0x2222ba8: mov    r15,rax
-    0x2222bab: mov    rdi,r14
-    0x2222bae: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2222bb3: jmp    2222bb8
-    0x2222bb5: mov    r15,rax
-    0x2222bb8: mov    rdi,rbx
-    0x2222bbb: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2222bc0: mov    rdi,r15
-    0x2222bc3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2222b50);
-}
+// Linux XP2 RVA 0x2222b50
+BarbarianTribe_MapConditionSet::BarbarianTribe_MapConditionSet() = default;
 
 // XP2 pending 0x2222bd0
 void BarbarianTribe_MapConditionSet::SetDatabaseRowId(int32_t rowId) {
@@ -145,35 +104,9 @@ void BarbarianTribe_MapConditionSet::SetPriority(int32_t priority) {
     xp2::unimplemented(0x2222be0);
 }
 
-// XP2 pending 0x2278a70
-// XP2 pending 0x2278ab0
-BarbarianTribe_MapConditionSet::~BarbarianTribe_MapConditionSet() {
-    /* XP2 assembly
-    0x2278a70: push   rbx
-    0x2278a71: mov    rbx,rdi
-    0x2278a74: mov    rax,QWORD PTR [rip+0x189172d]        # 3b0a1a8 <vtable for GameCore::Definition::BarbarianTribe_MapConditionSet+0xe68c0>
-    0x2278a7b: add    rax,0x10
-    0x2278a7f: mov    QWORD PTR [rbx],rax
-    0x2278a82: lea    rdi,[rbx+0x38]
-    0x2278a86: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278a8b: lea    rdi,[rbx+0x30]
-    0x2278a8f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278a94: lea    rdi,[rbx+0x28]
-    0x2278a98: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278a9d: mov    rdi,rbx
-    0x2278aa0: pop    rbx
-    0x2278aa1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278ab0: push   rbx
-    0x2278ab1: mov    rbx,rdi
-    0x2278ab4: call   1efc130 <GameCore::Definition::BarbarianTribe_MapConditionSet::~BarbarianTribe_MapConditionSet()@plt>
-    0x2278ab9: mov    rdi,rbx
-    0x2278abc: pop    rbx
-    0x2278abd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2278a70);
-}
+// Linux XP2 RVA 0x2278a70
+// Linux XP2 RVA 0x2278ab0
+BarbarianTribe_MapConditionSet::~BarbarianTribe_MapConditionSet() = default;
 
 // XP2 pending 0x2283c90
 int32_t BarbarianTribe_MapConditionSet::GetDatabaseRowId() const {

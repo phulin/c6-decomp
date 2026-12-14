@@ -14,12 +14,9 @@ public:
     void SetCalendarType(const char * calendarType);
     // XP2 declaration 0x21eec00
     void SetDescription(const char * description);
-    // XP2 declaration 0x22283b0
     Calendar();
     // XP2 declaration 0x2228410
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2279870
-    // XP2 declaration 0x22798a0
     virtual ~Calendar();
     // XP2 declaration 0x22b4b70
     void SetCollectionIndex(uint32_t index);

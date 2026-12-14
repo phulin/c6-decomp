@@ -9,7 +9,6 @@ namespace GameCore::Definition {
 
 class Resource_SeaStrategic : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x226ccd0
     Resource_SeaStrategic();
     // XP2 declaration 0x226cd20
     void SetDatabaseRowId(int32_t rowId);
@@ -32,7 +31,6 @@ public:
     // XP2 declaration 0x226cd90
     // DWARF: void SetTiny(const GameCore::Optional<int> & tiny);
     void SetTiny(const xp2::Type<"GameCore::Optional<int>"> & tiny);
-    // XP2 declaration 0x227fec0
     virtual ~Resource_SeaStrategic();
     // XP2 declaration 0x22fedf0
     void SetCollectionIndex(uint32_t index);

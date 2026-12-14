@@ -29,31 +29,8 @@ void Flavor::SetFlavorType(const char * flavorType) {
     xp2::unimplemented(0x21f9970);
 }
 
-// XP2 pending 0x2235050
-Flavor::Flavor() {
-    /* XP2 assembly
-    0x2235050: push   r14
-    0x2235052: push   rbx
-    0x2235053: push   rax
-    0x2235054: mov    rbx,rdi
-    0x2235057: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223505c: mov    rax,QWORD PTR [rip+0x18e66fd]        # 3b1b760 <vtable for GameCore::Definition::Flavor+0xf6778>
-    0x2235063: add    rax,0x10
-    0x2235067: mov    QWORD PTR [rbx],rax
-    0x223506a: lea    rdi,[rbx+0x20]
-    0x223506e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2235073: add    rsp,0x8
-    0x2235077: pop    rbx
-    0x2235078: pop    r14
-    0x223507a: ret
-    0x223507b: mov    r14,rax
-    0x223507e: mov    rdi,rbx
-    0x2235081: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2235086: mov    rdi,r14
-    0x2235089: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2235050);
-}
+// Linux XP2 RVA 0x2235050
+Flavor::Flavor() = default;
 
 // XP2 pending 0x2235090
 void Flavor::SetDatabaseRowId(int32_t rowId) {
@@ -64,31 +41,9 @@ void Flavor::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x2235090);
 }
 
-// XP2 pending 0x227c090
-// XP2 pending 0x227c0c0
-Flavor::~Flavor() {
-    /* XP2 assembly
-    0x227c090: push   rbx
-    0x227c091: mov    rbx,rdi
-    0x227c094: mov    rax,QWORD PTR [rip+0x189f6c5]        # 3b1b760 <vtable for GameCore::Definition::Flavor+0xf6778>
-    0x227c09b: add    rax,0x10
-    0x227c09f: mov    QWORD PTR [rbx],rax
-    0x227c0a2: lea    rdi,[rbx+0x20]
-    0x227c0a6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c0ab: mov    rdi,rbx
-    0x227c0ae: pop    rbx
-    0x227c0af: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227c0c0: push   rbx
-    0x227c0c1: mov    rbx,rdi
-    0x227c0c4: call   1e123b0 <GameCore::Definition::Flavor::~Flavor()@plt>
-    0x227c0c9: mov    rdi,rbx
-    0x227c0cc: pop    rbx
-    0x227c0cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227c090);
-}
+// Linux XP2 RVA 0x227c090
+// Linux XP2 RVA 0x227c0c0
+Flavor::~Flavor() = default;
 
 // XP2 pending 0x22cd590
 void Flavor::SetCollectionIndex(uint32_t index) {

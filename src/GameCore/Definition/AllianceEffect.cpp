@@ -76,38 +76,8 @@ void AllianceEffect::SetModifierID(const char * modifierID) {
     xp2::unimplemented(0x21e9010);
 }
 
-// XP2 pending 0x2221a30
-AllianceEffect::AllianceEffect() {
-    /* XP2 assembly
-    0x2221a30: push   r15
-    0x2221a32: push   r14
-    0x2221a34: push   rbx
-    0x2221a35: mov    rbx,rdi
-    0x2221a38: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2221a3d: mov    rax,QWORD PTR [rip+0x18f63d4]        # 3b17e18 <vtable for GameCore::Definition::AllianceEffect+0xf4770>
-    0x2221a44: add    rax,0x10
-    0x2221a48: mov    QWORD PTR [rbx],rax
-    0x2221a4b: lea    r14,[rbx+0x20]
-    0x2221a4f: mov    rdi,r14
-    0x2221a52: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2221a57: lea    rdi,[rbx+0x30]
-    0x2221a5b: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2221a60: pop    rbx
-    0x2221a61: pop    r14
-    0x2221a63: pop    r15
-    0x2221a65: ret
-    0x2221a66: mov    r15,rax
-    0x2221a69: mov    rdi,r14
-    0x2221a6c: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2221a71: jmp    2221a76
-    0x2221a73: mov    r15,rax
-    0x2221a76: mov    rdi,rbx
-    0x2221a79: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2221a7e: mov    rdi,r15
-    0x2221a81: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2221a30);
-}
+// Linux XP2 RVA 0x2221a30
+AllianceEffect::AllianceEffect() = default;
 
 // XP2 pending 0x2221a90
 void AllianceEffect::SetDatabaseRowId(int32_t rowId) {
@@ -127,33 +97,9 @@ void AllianceEffect::SetLevelRequirement(int32_t levelRequirement) {
     xp2::unimplemented(0x2221aa0);
 }
 
-// XP2 pending 0x2278600
-// XP2 pending 0x2278630
-AllianceEffect::~AllianceEffect() {
-    /* XP2 assembly
-    0x2278600: push   rbx
-    0x2278601: mov    rbx,rdi
-    0x2278604: mov    rax,QWORD PTR [rip+0x189f80d]        # 3b17e18 <vtable for GameCore::Definition::AllianceEffect+0xf4770>
-    0x227860b: add    rax,0x10
-    0x227860f: mov    QWORD PTR [rbx],rax
-    0x2278612: lea    rdi,[rbx+0x30]
-    0x2278616: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227861b: lea    rdi,[rbx+0x20]
-    0x227861f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278624: mov    rdi,rbx
-    0x2278627: pop    rbx
-    0x2278628: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278630: push   rbx
-    0x2278631: mov    rbx,rdi
-    0x2278634: call   1e1a4e0 <GameCore::Definition::AllianceEffect::~AllianceEffect()@plt>
-    0x2278639: mov    rdi,rbx
-    0x227863c: pop    rbx
-    0x227863d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2278600);
-}
+// Linux XP2 RVA 0x2278600
+// Linux XP2 RVA 0x2278630
+AllianceEffect::~AllianceEffect() = default;
 
 // XP2 pending 0x22aaa90
 void AllianceEffect::SetCollectionIndex(uint32_t index) {

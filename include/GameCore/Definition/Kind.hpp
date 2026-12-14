@@ -11,14 +11,11 @@ class Kind : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x2201270
     void SetKind(const char * kind);
-    // XP2 declaration 0x223d900
     Kind();
     // XP2 declaration 0x223d940
     void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x223d950
     void SetHash(int32_t hash);
-    // XP2 declaration 0x227dac0
-    // XP2 declaration 0x227daf0
     virtual ~Kind();
     // XP2 declaration 0x22e1f50
     void SetCollectionIndex(uint32_t index);

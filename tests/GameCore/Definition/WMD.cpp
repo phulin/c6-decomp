@@ -5,7 +5,6 @@
 // XP2 test 0x20e3280 WMD::GetCollectionIndex
 // XP2 test 0x221f370 WMD::SetName
 // XP2 test 0x221f390 WMD::SetWeaponType
-// XP2 test 0x22778d0 WMD::WMD
 // XP2 test 0x2277930 WMD::SetDatabaseRowId
 // XP2 test 0x2277940 WMD::SetIsAffectBuildings
 // XP2 test 0x2277950 WMD::SetIsAffectImprovements
@@ -17,8 +16,6 @@
 // XP2 test 0x22779b0 WMD::SetFalloutDuration
 // XP2 test 0x22779c0 WMD::SetICBMStrikeRange
 // XP2 test 0x22779d0 WMD::SetMaintenance
-// XP2 test 0x2281da0 WMD::~WMD
-// XP2 test 0x2281dd0 WMD::~WMD
 // XP2 test 0x2319960 WMD::SetCollectionIndex
 // XP2 test 0x2319e90 WMD::GetTypeHash
 // XP2 test 0x231f440 WMD::ResolveProperties

@@ -19,7 +19,6 @@ public:
     void SetDescription(const char * description);
     // XP2 declaration 0x221f230
     void SetVotingBlockerType(const char * votingBlockerType);
-    // XP2 declaration 0x2277840
     VotingBlocker();
     // XP2 declaration 0x22778a0
     void SetDatabaseRowId(int32_t rowId);
@@ -27,8 +26,6 @@ public:
     void SetIsNoDownvote(bool noDownvote);
     // XP2 declaration 0x22778c0
     void SetIsNoUpvote(bool noUpvote);
-    // XP2 declaration 0x2281d50
-    // XP2 declaration 0x2281d80
     virtual ~VotingBlocker();
     // XP2 declaration 0x2318910
     void SetCollectionIndex(uint32_t index);

@@ -168,56 +168,8 @@ void CongressAiChange::SetYieldType(const char * yieldType) {
     xp2::unimplemented(0x21f0cb0);
 }
 
-// XP2 pending 0x222af80
-CongressAiChange::CongressAiChange() {
-    /* XP2 assembly
-    0x222af80: push   r15
-    0x222af82: push   r14
-    0x222af84: push   r13
-    0x222af86: push   r12
-    0x222af88: push   rbx
-    0x222af89: mov    rbx,rdi
-    0x222af8c: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222af91: mov    rax,QWORD PTR [rip+0x18e7000]        # 3b11f98 <vtable for GameCore::Definition::CongressAiChange+0xedcb0>
-    0x222af98: add    rax,0x10
-    0x222af9c: mov    QWORD PTR [rbx],rax
-    0x222af9f: lea    r14,[rbx+0x20]
-    0x222afa3: mov    rdi,r14
-    0x222afa6: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222afab: lea    r15,[rbx+0x30]
-    0x222afaf: mov    rdi,r15
-    0x222afb2: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222afb7: lea    r13,[rbx+0x40]
-    0x222afbb: mov    rdi,r13
-    0x222afbe: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222afc3: lea    rdi,[rbx+0x50]
-    0x222afc7: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222afcc: pop    rbx
-    0x222afcd: pop    r12
-    0x222afcf: pop    r13
-    0x222afd1: pop    r14
-    0x222afd3: pop    r15
-    0x222afd5: ret
-    0x222afd6: mov    r12,rax
-    0x222afd9: mov    rdi,r13
-    0x222afdc: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x222afe1: jmp    222afe6
-    0x222afe3: mov    r12,rax
-    0x222afe6: mov    rdi,r15
-    0x222afe9: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x222afee: jmp    222aff3
-    0x222aff0: mov    r12,rax
-    0x222aff3: mov    rdi,r14
-    0x222aff6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x222affb: jmp    222b000
-    0x222affd: mov    r12,rax
-    0x222b000: mov    rdi,rbx
-    0x222b003: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x222b008: mov    rdi,r12
-    0x222b00b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x222af80);
-}
+// Linux XP2 RVA 0x222af80
+CongressAiChange::CongressAiChange() = default;
 
 // XP2 pending 0x222b010
 void CongressAiChange::SetDatabaseRowId(int32_t rowId) {
@@ -237,37 +189,9 @@ void CongressAiChange::SetValue(int32_t value) {
     xp2::unimplemented(0x222b020);
 }
 
-// XP2 pending 0x227a370
-// XP2 pending 0x227a3b0
-CongressAiChange::~CongressAiChange() {
-    /* XP2 assembly
-    0x227a370: push   rbx
-    0x227a371: mov    rbx,rdi
-    0x227a374: mov    rax,QWORD PTR [rip+0x1897c1d]        # 3b11f98 <vtable for GameCore::Definition::CongressAiChange+0xedcb0>
-    0x227a37b: add    rax,0x10
-    0x227a37f: mov    QWORD PTR [rbx],rax
-    0x227a382: lea    rdi,[rbx+0x50]
-    0x227a386: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227a38b: lea    rdi,[rbx+0x40]
-    0x227a38f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227a394: lea    rdi,[rbx+0x30]
-    0x227a398: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227a39d: lea    rdi,[rbx+0x20]
-    0x227a3a1: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227a3a6: mov    rdi,rbx
-    0x227a3a9: pop    rbx
-    0x227a3aa: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227a3b0: push   rbx
-    0x227a3b1: mov    rbx,rdi
-    0x227a3b4: call   1e7a7d0 <GameCore::Definition::CongressAiChange::~CongressAiChange()@plt>
-    0x227a3b9: mov    rdi,rbx
-    0x227a3bc: pop    rbx
-    0x227a3bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227a370);
-}
+// Linux XP2 RVA 0x227a370
+// Linux XP2 RVA 0x227a3b0
+CongressAiChange::~CongressAiChange() = default;
 
 // XP2 pending 0x228bb10
 int32_t CongressAiChange::GetDatabaseRowId() const {

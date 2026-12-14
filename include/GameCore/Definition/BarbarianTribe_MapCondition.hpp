@@ -18,7 +18,6 @@ public:
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x21ea8d0
     void SetTerrainType(const char * terrainType);
-    // XP2 declaration 0x2222990
     BarbarianTribe_MapCondition();
     // XP2 declaration 0x2222a20
     void SetDatabaseRowId(int32_t rowId);
@@ -26,8 +25,6 @@ public:
     void SetIsInvert(bool invert);
     // XP2 declaration 0x2222a40
     void SetRange(int32_t range);
-    // XP2 declaration 0x2278a10
-    // XP2 declaration 0x2278a50
     virtual ~BarbarianTribe_MapCondition();
     // XP2 declaration 0x2283c20
     int32_t GetDatabaseRowId() const;

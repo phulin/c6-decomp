@@ -125,58 +125,8 @@ void CityName::SetLeaderType(const char * leaderType) {
     xp2::unimplemented(0x21eef00);
 }
 
-// XP2 pending 0x2228470
-CityName::CityName() {
-    /* XP2 assembly
-    0x2228470: push   r15
-    0x2228472: push   r14
-    0x2228474: push   r13
-    0x2228476: push   r12
-    0x2228478: push   rbx
-    0x2228479: mov    rbx,rdi
-    0x222847c: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2228481: mov    rax,QWORD PTR [rip+0x18e25d8]        # 3b0aa60 <vtable for GameCore::Definition::CityName+0xe6af8>
-    0x2228488: add    rax,0x10
-    0x222848c: mov    QWORD PTR [rbx],rax
-    0x222848f: lea    rdi,[rbx+0x1c]
-    0x2228493: call   1f3cd60 <GameCore::Optional<int>::Optional()@plt>
-    0x2228498: lea    r14,[rbx+0x28]
-    0x222849c: mov    rdi,r14
-    0x222849f: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22284a4: lea    r15,[rbx+0x30]
-    0x22284a8: mov    rdi,r15
-    0x22284ab: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22284b0: lea    r13,[rbx+0x40]
-    0x22284b4: mov    rdi,r13
-    0x22284b7: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22284bc: lea    rdi,[rbx+0x50]
-    0x22284c0: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22284c5: pop    rbx
-    0x22284c6: pop    r12
-    0x22284c8: pop    r13
-    0x22284ca: pop    r14
-    0x22284cc: pop    r15
-    0x22284ce: ret
-    0x22284cf: mov    r12,rax
-    0x22284d2: mov    rdi,r13
-    0x22284d5: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22284da: jmp    22284df
-    0x22284dc: mov    r12,rax
-    0x22284df: mov    rdi,r15
-    0x22284e2: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22284e7: jmp    22284ec
-    0x22284e9: mov    r12,rax
-    0x22284ec: mov    rdi,r14
-    0x22284ef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22284f4: jmp    22284f9
-    0x22284f6: mov    r12,rax
-    0x22284f9: mov    rdi,rbx
-    0x22284fc: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2228501: mov    rdi,r12
-    0x2228504: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2228470);
-}
+// Linux XP2 RVA 0x2228470
+CityName::CityName() = default;
 
 // XP2 pending 0x2228510
 void CityName::SetDatabaseRowId(int32_t rowId) {
@@ -205,37 +155,9 @@ void CityName::SetSortIndex(int32_t sortIndex) {
     xp2::unimplemented(0x2228530);
 }
 
-// XP2 pending 0x2279910
-// XP2 pending 0x2279950
-CityName::~CityName() {
-    /* XP2 assembly
-    0x2279910: push   rbx
-    0x2279911: mov    rbx,rdi
-    0x2279914: mov    rax,QWORD PTR [rip+0x1891145]        # 3b0aa60 <vtable for GameCore::Definition::CityName+0xe6af8>
-    0x227991b: add    rax,0x10
-    0x227991f: mov    QWORD PTR [rbx],rax
-    0x2279922: lea    rdi,[rbx+0x50]
-    0x2279926: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227992b: lea    rdi,[rbx+0x40]
-    0x227992f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2279934: lea    rdi,[rbx+0x30]
-    0x2279938: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227993d: lea    rdi,[rbx+0x28]
-    0x2279941: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2279946: mov    rdi,rbx
-    0x2279949: pop    rbx
-    0x227994a: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2279950: push   rbx
-    0x2279951: mov    rbx,rdi
-    0x2279954: call   1e59ca0 <GameCore::Definition::CityName::~CityName()@plt>
-    0x2279959: mov    rdi,rbx
-    0x227995c: pop    rbx
-    0x227995d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2279910);
-}
+// Linux XP2 RVA 0x2279910
+// Linux XP2 RVA 0x2279950
+CityName::~CityName() = default;
 
 // XP2 pending 0x2289b20
 int32_t CityName::GetDatabaseRowId() const {

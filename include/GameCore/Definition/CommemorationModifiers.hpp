@@ -13,12 +13,9 @@ public:
     void SetCommemorationType(const char * commemorationType);
     // XP2 declaration 0x21f04b0
     void SetModifierId(const char * modifierId);
-    // XP2 declaration 0x222a920
     CommemorationModifiers();
     // XP2 declaration 0x222a980
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227a1b0
-    // XP2 declaration 0x227a1e0
     virtual ~CommemorationModifiers();
     // XP2 declaration 0x228b420
     int32_t GetDatabaseRowId() const;

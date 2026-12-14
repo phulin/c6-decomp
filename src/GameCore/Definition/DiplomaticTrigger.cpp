@@ -47,33 +47,8 @@ void DiplomaticTrigger::SetTriggerType(const char * triggerType) {
     xp2::unimplemented(0x21f3c00);
 }
 
-// XP2 pending 0x222d3f0
-DiplomaticTrigger::DiplomaticTrigger() {
-    /* XP2 assembly
-    0x222d3f0: push   r14
-    0x222d3f2: push   rbx
-    0x222d3f3: push   rax
-    0x222d3f4: mov    rbx,rdi
-    0x222d3f7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222d3fc: mov    rax,QWORD PTR [rip+0x18e7ded]        # 3b151f0 <vtable for GameCore::Definition::DiplomaticTrigger+0xf0b48>
-    0x222d403: add    rax,0x10
-    0x222d407: mov    QWORD PTR [rbx],rax
-    0x222d40a: lea    rdi,[rbx+0x20]
-    0x222d40e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222d413: add    rbx,0x28
-    0x222d417: mov    rdi,rbx
-    0x222d41a: add    rsp,0x8
-    0x222d41e: pop    rbx
-    0x222d41f: pop    r14
-    0x222d421: jmp    1e2ce10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticState>::DefinitionReferenceCollection()@plt>
-    0x222d426: mov    r14,rax
-    0x222d429: mov    rdi,rbx
-    0x222d42c: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x222d431: mov    rdi,r14
-    0x222d434: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x222d3f0);
-}
+// Linux XP2 RVA 0x222d3f0
+DiplomaticTrigger::DiplomaticTrigger() = default;
 
 // XP2 pending 0x222d440
 void DiplomaticTrigger::SetDatabaseRowId(int32_t rowId) {
@@ -84,33 +59,9 @@ void DiplomaticTrigger::SetDatabaseRowId(int32_t rowId) {
     xp2::unimplemented(0x222d440);
 }
 
-// XP2 pending 0x227a9e0
-// XP2 pending 0x227aa10
-DiplomaticTrigger::~DiplomaticTrigger() {
-    /* XP2 assembly
-    0x227a9e0: push   rbx
-    0x227a9e1: mov    rbx,rdi
-    0x227a9e4: mov    rax,QWORD PTR [rip+0x189a805]        # 3b151f0 <vtable for GameCore::Definition::DiplomaticTrigger+0xf0b48>
-    0x227a9eb: add    rax,0x10
-    0x227a9ef: mov    QWORD PTR [rbx],rax
-    0x227a9f2: lea    rdi,[rbx+0x28]
-    0x227a9f6: call   1f192e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticState>::~DefinitionReferenceCollection()@plt>
-    0x227a9fb: lea    rdi,[rbx+0x20]
-    0x227a9ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227aa04: mov    rdi,rbx
-    0x227aa07: pop    rbx
-    0x227aa08: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227aa10: push   rbx
-    0x227aa11: mov    rbx,rdi
-    0x227aa14: call   1f44660 <GameCore::Definition::DiplomaticTrigger::~DiplomaticTrigger()@plt>
-    0x227aa19: mov    rdi,rbx
-    0x227aa1c: pop    rbx
-    0x227aa1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x227a9e0);
-}
+// Linux XP2 RVA 0x227a9e0
+// Linux XP2 RVA 0x227aa10
+DiplomaticTrigger::~DiplomaticTrigger() = default;
 
 // XP2 pending 0x228ca70
 int32_t DiplomaticTrigger::GetDatabaseRowId() const {

@@ -16,12 +16,9 @@ public:
     void SetResourceEffectTExt(const char * resourceEffectTExt);
     // XP2 declaration 0x2215600
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x226c390
     ResourceCorporation();
     // XP2 declaration 0x226c410
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227fcc0
-    // XP2 declaration 0x227fd00
     virtual ~ResourceCorporation();
     // XP2 declaration 0x22ffa10
     void SetCollectionIndex(uint32_t index);

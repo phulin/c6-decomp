@@ -13,12 +13,9 @@ public:
     uint32_t GetCollectionIndex() const;
     // XP2 declaration 0x21e8770
     void SetEventType(const char * eventType);
-    // XP2 declaration 0x2221480
     AiEvent();
     // XP2 declaration 0x22214c0
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22783f0
-    // XP2 declaration 0x2278420
     virtual ~AiEvent();
     // XP2 declaration 0x22a8760
     void SetCollectionIndex(uint32_t index);

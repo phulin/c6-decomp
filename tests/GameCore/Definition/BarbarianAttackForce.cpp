@@ -7,7 +7,6 @@
 // XP2 test 0x21e9570 BarbarianAttackForce::SetRangeTag
 // XP2 test 0x21e95d0 BarbarianAttackForce::SetSiegeTag
 // XP2 test 0x21e9630 BarbarianAttackForce::SetSupportTag
-// XP2 test 0x2221bc0 BarbarianAttackForce::BarbarianAttackForce
 // XP2 test 0x2221cc0 BarbarianAttackForce::SetDatabaseRowId
 // XP2 test 0x2221cd0 BarbarianAttackForce::SetNumMeleeUnits
 // XP2 test 0x2221ce0 BarbarianAttackForce::SetNumRangeUnits
@@ -15,8 +14,6 @@
 // XP2 test 0x2221d00 BarbarianAttackForce::SetNumSupportUnits
 // XP2 test 0x2221d10 BarbarianAttackForce::SetIsRaidingForce
 // XP2 test 0x2221d30 BarbarianAttackForce::SetSpawnRate
-// XP2 test 0x22786f0 BarbarianAttackForce::~BarbarianAttackForce
-// XP2 test 0x2278750 BarbarianAttackForce::~BarbarianAttackForce
 // XP2 test 0x2283310 BarbarianAttackForce::GetDatabaseRowId
 // XP2 test 0x2283330 BarbarianAttackForce::SetMaxDifficultyReference
 // XP2 test 0x2283360 BarbarianAttackForce::SetMinDifficultyReference

@@ -16,7 +16,6 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x22076a0
     void SetProposalType(const char * proposalType);
-    // XP2 declaration 0x22440e0
     ProposalType();
     // XP2 declaration 0x2244170
     void SetDatabaseRowId(int32_t rowId);
@@ -27,8 +26,6 @@ public:
     void SetIcon(const xp2::Type<"GameCore::Optional<int>"> & icon);
     // XP2 declaration 0x22441a0
     void SetSort(int32_t sort);
-    // XP2 declaration 0x227efa0
-    // XP2 declaration 0x227efe0
     virtual ~ProposalType();
     // XP2 declaration 0x22f4900
     void SetCollectionIndex(uint32_t index);

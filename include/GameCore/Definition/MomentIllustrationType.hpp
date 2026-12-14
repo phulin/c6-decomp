@@ -11,12 +11,9 @@ class MomentIllustrationType : public GameCore::Definition::IProperties {
 public:
     // XP2 declaration 0x2203300
     void SetMomentIllustrationType(const char * momentIllustrationType);
-    // XP2 declaration 0x223f430
     MomentIllustrationType();
     // XP2 declaration 0x223f470
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227e0e0
-    // XP2 declaration 0x227e110
     virtual ~MomentIllustrationType();
     // XP2 declaration 0x22e77f0
     void SetCollectionIndex(uint32_t index);

@@ -13,7 +13,6 @@ public:
     void SetDescription(const char * description);
     // XP2 declaration 0x2204790
     void SetNodeType(const char * nodeType);
-    // XP2 declaration 0x2240fb0
     NodeDefinition();
     // XP2 declaration 0x2241010
     void SetDatabaseRowId(int32_t rowId);
@@ -21,8 +20,6 @@ public:
     void SetNodeId(int32_t nodeId);
     // XP2 declaration 0x2241030
     void SetShapeId(int32_t shapeId);
-    // XP2 declaration 0x227e6f0
-    // XP2 declaration 0x227e720
     virtual ~NodeDefinition();
     // XP2 declaration 0x22edca0
     void SetCollectionIndex(uint32_t index);
