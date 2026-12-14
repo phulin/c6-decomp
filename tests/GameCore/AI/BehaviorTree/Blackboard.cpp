@@ -1,5 +1,6 @@
 #include "GameCore/AI/BehaviorTree/SharedData.hpp"
 
+#include <cstddef>
 #include <sstream>
 #include <stdexcept>
 #include <utility>
@@ -193,12 +194,15 @@ void boardState() {
     check(!job.Jobs);
     Blackboard board;
     check(board.toString().empty() && board.toString().capacity() >= 64);
-    Platform::Job a, b;
-    check(board.AddJobs(&a, 2) == 1 && board.AddJobs(&a, 2) == 2 && board.AddJobs(&b, 3) == 3);
+    // The board only borrows job identities and never dereferences them.
+    std::max_align_t tokens[2]{};
+    auto* a = reinterpret_cast<Platform::Job*>(&tokens[0]);
+    auto* b = reinterpret_cast<Platform::Job*>(&tokens[1]);
+    check(board.AddJobs(a, 2) == 1 && board.AddJobs(a, 2) == 2 && board.AddJobs(b, 3) == 3);
     board.CleanJobs(3);
-    check(!board.GetJobs(1) && !board.GetJobs(2) && board.GetJobs(3) == &b);
+    check(!board.GetJobs(1) && !board.GetJobs(2) && board.GetJobs(3) == b);
     board.Clear();
-    check(!board.GetJobs(3) && board.AddJobs(&a, 4) == 4);
+    check(!board.GetJobs(3) && board.AddJobs(a, 4) == 4);
 
     int value = -5;
     board.Get<int, INT_DATA>(123, &value);
@@ -233,11 +237,11 @@ void boardState() {
     bytes.seekg(0);
     Blackboard loaded;
     loaded.Read(bytes, {});
-    check(loaded.AddJobs(&b, 5) == 5 && !loaded.GetJobs(4));
+    check(loaded.AddJobs(b, 5) == 5 && !loaded.GetJobs(4));
     check(loaded.Get<int, INT_DATA>(123) == 0 && loaded.GetList<int>(INT_DATA)->at(0) == -5);
     Blackboard assigned;
     assigned = board;
-    check(assigned.GetList<int>(INT_DATA) == ints && assigned.GetJobs(4) == &a);
+    check(assigned.GetList<int>(INT_DATA) == ints && assigned.GetJobs(4) == a);
     assigned.Clear();
     check(ints->size() == 1);
 }

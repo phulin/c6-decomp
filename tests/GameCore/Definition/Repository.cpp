@@ -5,6 +5,7 @@
 #include "GameCore/Interfaces/functions.hpp"
 #include "GameCore/Definitions/functions.hpp"
 
+#include <cstddef>
 #include <stdexcept>
 #include <string_view>
 
@@ -91,7 +92,9 @@ struct RepositoryTest {
     };
 
     struct Logging : Interfaces::ILoggingManager1, Context::Globals {
-        Interfaces::ILogFile1 file;
+        // GetLogFile only forwards this opaque identity.
+        std::max_align_t token{};
+        Interfaces::ILogFile1* file() { return reinterpret_cast<Interfaces::ILogFile1*>(&token); }
         unsigned int calls = 0;
         Logging() { ms_pkLoggingManager = this; }
         ~Logging() { ms_pkLoggingManager = nullptr; }
@@ -102,7 +105,7 @@ struct RepositoryTest {
         }
         Interfaces::ILogFile1* GetLogFile(unsigned int id) override {
             check(id == 0x2a318542, "game log identifier");
-            return &file;
+            return file();
         }
     };
 
@@ -145,7 +148,7 @@ struct RepositoryTest {
                   !context.GetGameplayDatabase() && !context.GetCapabilities() && !context.GetTags(), "empty owner");
             check(context.Initialize(std::move(config), std::move(gameplay)) && context.IsInitialized() &&
                   context.Initialize({}, {}) && Globals::GetContext() == &context, "idempotent initialization");
-            check(Globals::GetLogging() == &logging && Globals::GetLogFile() == &logging.file && logging.calls == 1,
+            check(Globals::GetLogging() == &logging && Globals::GetLogFile() == logging.file() && logging.calls == 1,
                   "configure the game log once");
             check(&context.GetConfiguration() == &fixture.config && &context.EditConfiguration() == &fixture.config &&
                   Globals::GetConfiguration() == &fixture.config && Globals::EditConfiguration() == &fixture.config,

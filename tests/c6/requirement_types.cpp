@@ -90,7 +90,7 @@ int main() {
           "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS");
     check(LeafProbe<PlayerHasCompStompVictory>(), PlayerHasCompStompVictory::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_COMP_STOMP_VICTORY");
-    check(LeafProbe<PlayerHasFeature>(), PlayerHasFeature::GetTypeName(),
+    check(PlayerHasFeature(), PlayerHasFeature::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_FEATURE");
     check(LeafProbe<PlayerHasGoldenHordeVictory>(), PlayerHasGoldenHordeVictory::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_GOLDEN_HORDE_VICTORY");

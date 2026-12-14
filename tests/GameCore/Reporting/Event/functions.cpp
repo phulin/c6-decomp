@@ -8,6 +8,11 @@
 #include <cstring>
 #include <stdexcept>
 
+// Test-only payload for exercising the borrowed event reference.
+struct GameCore::Events::CacheEventData {
+    int increment;
+};
+
 namespace {
 using GameCore::Cache::Dispatcher;
 using GameCore::Cache::Entry;
@@ -120,13 +125,13 @@ void decoding() {
 void listeners() {
     int seen = 0;
     Entry original([&](unsigned, const EventData1*, const Data::TypedVariantMap*) { ++seen; },
-                   [&](const GameCore::Events::CacheEventData&) { seen += 10; });
+                   [&](const GameCore::Events::CacheEventData& event) { seen += event.increment; });
     Entry copy(original), moved(std::move(copy));
     Entry assigned({}, {});
     assigned = std::move(moved);
     for (Entry* e : {&original, &copy, &moved, &assigned}) {
         e->m_kSendHandler(1, nullptr, nullptr);
-        e->m_kCacheHandler({});
+        e->m_kCacheHandler({10});
     }
     check(seen == 44, "both move operations retain the source delegates");
     Dispatcher::Register(8, [&](unsigned event, const EventData1* data, const Data::TypedVariantMap* map) {
