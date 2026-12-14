@@ -23,6 +23,15 @@ void definition_values() {
         definition.IsTriggered() || !definition.IsReverse() || definition.GetImpact() != -42 ||
         definition.GetLikeliness() != 35 || definition.GetArguments() != args ||
         id != definition.GetId() || args.size() != 1) throw std::runtime_error("requirement fields");
+    auto peer = definition;
+    peer.id = "OTHER";
+    if (definition.Matches(nullptr) || !definition.Matches(&peer))
+        throw std::runtime_error("matching ignores requirement id");
+    peer.arguments[0].second_extra.clear();
+    if (definition.Matches(&peer)) throw std::runtime_error("match compares all argument fields");
+    peer = definition;
+    peer.reverse = false;
+    if (definition.Matches(&peer)) throw std::runtime_error("match compares reverse flag");
     definition.EditArguments().front().name = "changed";
     if (definition.GetArguments().front().name != "changed" || args.front().name != "key")
         throw std::runtime_error("independent argument storage");
@@ -470,7 +479,6 @@ int main() {
 // XP2 test 0x233ae30 SimpleRequirement::ToString
 // XP2 test 0x233b050 SimpleRequirement::PushTextArguments
 
-// XP2 test 0x233b720 SimpleRequirementDefinition::Matches
 // XP2 test 0x2430c80 SimpleRequirementDefinition::~SimpleRequirementDefinition
 // XP2 test 0x2430cb0 SimpleRequirementDefinition::~SimpleRequirementDefinition
 

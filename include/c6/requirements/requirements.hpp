@@ -92,10 +92,9 @@ struct Definition {
     [[nodiscard]] bool IsInverse() const;
     [[nodiscard]] bool IsPersistent() const;
     [[nodiscard]] bool IsTriggered() const;
+    [[nodiscard]] bool Matches(const Definition* other) const;
 
 public:
-    // XP2 declaration 0x233b720
-    bool Matches(GameEffects::IRequirementDefinition * other) const;
     // XP2 declaration 0x2430c80
     // XP2 declaration 0x2430cb0
     void Destruct();

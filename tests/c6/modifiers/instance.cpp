@@ -1,16 +1,168 @@
 #include "c6/modifiers/instance.hpp"
 #include "c6/initialization/starting_grants.hpp"
 
+#include "Database/sqlite.hpp"
+#include "definition_context.hpp"
+
 #include <stdexcept>
+#include <string_view>
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+int sqlite3_close(sqlite3*);
+}
 
 namespace {
 using namespace c6::modifiers;
 void check(bool value, const char* name) {
     if (!value) throw std::runtime_error(name);
 }
+
+void catalog() {
+    sqlite3* raw = nullptr;
+    check(!sqlite3_open(":memory:", &raw), "open catalog");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    c6::test::DefinitionContext fixture;
+    fixture.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    auto execute = [&](const char* sql) {
+        check(!sqlite3_exec(raw, sql, nullptr, nullptr, nullptr), sql);
+    };
+    execute(R"(
+        CREATE TABLE Types(Type, Hash);
+        INSERT INTO Types VALUES ('M', -2), ('C', 32), ('E', 55), ('R', 17), ('S', 60);
+        CREATE TABLE DynamicModifiers(ModifierType, CollectionType, EffectType);
+        INSERT INTO DynamicModifiers VALUES ('M','C','E'), ('M','C','missing'), ('M','C','R');
+        CREATE TABLE Modifiers(ModifierId, ModifierType, RunOnce, Permanent, NewOnly, Repeatable,
+                               OwnerRequirementSetId, SubjectRequirementSetId, OwnerStackLimit, SubjectStackLimit);
+        INSERT INTO Modifiers VALUES ('Z','M',1,0,1,0,NULL,'set',-4,65538), ('A','M',0,1,0,1,'own',NULL,7,NULL),
+                                     ('','M',0,0,0,0,NULL,NULL,0,0), ('unknown','?',0,0,0,0,NULL,NULL,0,0);
+        CREATE TABLE Requirements(RequirementId, RequirementType, Inverse, Persistent, Reverse, Triggered,
+                                  Impact, Likeliness, ProgressWeight);
+        INSERT INTO Requirements VALUES ('r1','R',1,0,1,0,-11,55,3), ('r2','R',0,1,0,1,4,0,2),
+                                        ('r3','R',1,0,1,0,-11,55,3), (NULL,'R',0,1,0,1,4,0,2);
+        CREATE TABLE RequirementSets(RequirementSetId, RequirementSetType);
+        INSERT INTO RequirementSets VALUES ('set','S'), ('own','S'), ('','S');
+    )");
+    ObjectPool pool;
+    Instance incomplete(pool);
+    check(!incomplete.GetModifierSystem().GetModifierDefinition("Z") &&
+          !incomplete.GetRequirementSystem().GetRequirementDefinition("r1") &&
+          !incomplete.GetRequirementSystem().GetRequirementSetDefinition("set"), "missing companion queries");
+    execute(R"(
+        CREATE TABLE ModifierArguments(ModifierId, Name, Value, Type, Extra, SecondExtra);
+        INSERT INTO ModifierArguments VALUES ('Z','Amount','-7','kind','one','two'), ('Z',NULL,'v',NULL,NULL,NULL);
+        CREATE TABLE RequirementArguments(RequirementId, Name, Value, Type, Extra, SecondExtra);
+        INSERT INTO RequirementArguments VALUES ('r1','a','b','c','d','e'), ('r3','a','b','c','d','e');
+        CREATE TABLE RequirementSetRequirements(RequirementSetId, RequirementId);
+        INSERT INTO RequirementSetRequirements VALUES ('set','r2'), ('set',NULL), ('set','r2'),
+                                                        ('set',''), ('set','missing'), ('set','r1');
+        CREATE TABLE GameModifiers(ModifierId);
+        INSERT INTO GameModifiers VALUES ('Z'), ('A'), ('A'), ('unknown'), (NULL), ('');
+        CREATE TABLE BuildingModifiers(BuildingType, ModifierId);
+        INSERT INTO BuildingModifiers VALUES ('B','Z'), ('B2','A');
+        CREATE TABLE AllianceEffects(AllianceType, LevelRequirement INTEGER, ModifierId);
+        INSERT INTO AllianceEffects VALUES ('X',2,'Z'), ('X',1,'A'), ('Y',2,'A');
+    )");
+    EffectBindings bindings;
+    auto collection = std::make_shared<CollectionFactory>();
+    collection->type = 32;
+    auto effect = std::make_shared<EffectFactory>();
+    effect->type = 55;
+    bindings.modifiers.collections.push_back(collection);
+    bindings.modifiers.effects.push_back(effect);
+    Instance game(pool, std::move(bindings));
+    auto& utility = game.GetDatabaseUtility();
+    auto& system = game.GetModifierSystem();
+    auto& requirements = game.GetRequirementSystem();
+    const auto dynamic = utility.GetDynamicModifiers();
+    check(dynamic.size() == 2 && dynamic[0].ModifierTypeId == 0xfffffffeu && dynamic[0].CollectionTypeId == 32 &&
+          dynamic[0].EffectTypeId == 55 && dynamic[1].EffectTypeId == 17, "inner joins and dynamic row order");
+    auto factory = system.GetLibrary().GetModifierFactoryByType(0xfffffffeu);
+    check(factory && factory->collection == collection && factory->effect == effect, "dynamic factory binding");
+    auto z = system.GetModifierDefinition("Z"), a = system.GetModifierDefinition("A");
+    check(z && a && !system.GetModifierDefinition("") && !system.GetModifierDefinition("unknown") &&
+          z->type == 0xfffffffeu && z->run_once && !z->permanent && z->new_only && !z->repeatable &&
+          a->permanent && a->repeatable && !a->run_once && !a->new_only && a->owner_set == "own" &&
+          z->owner_set.empty() && z->subject_set == "set" && z->owner_limit == 0 && z->subject_limit == 2 &&
+          a->owner_limit == 7 && a->subject_limit == 0, "modifier fields");
+    check(z->arguments == ModifierArguments{{"Amount","-7","kind","one","two"},{"","v"}} &&
+          a->arguments.empty(), "ordered arguments and null fields");
+    auto leaf = requirements.GetRequirementDefinition("r1");
+    auto peer = requirements.GetRequirementDefinition("r3");
+    check(leaf && peer && leaf != peer && leaf->Matches(peer.get()) && leaf->type == 17 &&
+          leaf->inverse && !leaf->persistent && leaf->reverse && !leaf->triggered && leaf->impact == -11 &&
+          leaf->likeliness == 55 && leaf->progress_weight == 3 &&
+          leaf->arguments == ModifierArguments{{"a","b","c","d","e"}}, "requirement metadata and distinct IDs");
+    auto set = requirements.GetRequirementSetDefinition("set");
+    auto own = requirements.GetRequirementSetDefinition("own");
+    check(set && own && set->type == 60 && set->members == std::vector<std::string>{"r2","r2","missing","r1"} &&
+          own->members.empty(), "set members and reset");
+    std::vector<std::string> registrations;
+    requirements.ClearAllRequirementDefinitions();
+    requirements.leaf_types[17].registered = [&](const auto& d) { registrations.push_back(d->GetId()); };
+    utility.Initialize();
+    check(registrations == std::vector<std::string>{"r1","r3","r2"} && z == system.GetModifierDefinition("Z"),
+          "equivalent definitions register together, existing modifiers retained");
+
+    using List = DatabaseUtility::DefinitionList;
+    check(utility.GetModifierDefinitions(utility.GetGameModifiersSql()) == List{a,a,z} &&
+          utility.GetModifierDefinitions(utility.GetBuildingModifiersSql(), "B") == List{z} &&
+          utility.GetModifierDefinitions(utility.GetAllianceModifiersSql(), "X", "2") == List{a,z} &&
+          utility.GetModifierDefinitions(utility.GetAllianceModifiersSingleLevelSql(), "X", "2") == List{z},
+          "bound query ordering, filter, duplicates and shared definition identity");
+    auto query = utility.CreateModifierQuery("SELECT ? UNION ALL SELECT 'A'");
+    check(query && query->Bind(1, "Z", false) && utility.GetModifierDefinitions(query.get()) == List{z,a} &&
+          utility.GetModifierDefinitions(query.get()) == List{a}, "value query resets bindings");
+    check(query->Bind(1, "A", false), "bind for append");
+    List appended{z};
+    check(!utility.GetModifierDefinitions(query.get(), appended) && appended == List{z,a,a} &&
+          !query->Bind(1, "Z", false) && !utility.GetModifierDefinitions(nullptr, appended) && appended == List{z,a,a}, "append returns false");
+    check(utility.GetModifierDefinitions("bad SQL").empty() && utility.GetModifierDefinitions("bad", "x").empty() &&
+          utility.GetModifierDefinitions("bad", "x", "y").empty(), "prepare failures");
+
+    struct QueryCheck { std::string_view sql, clause; };
+    const QueryCheck queries[] = {
+        {DatabaseUtility::GetAllianceModifiersSingleLevelSql(), "LevelRequirement = ?"},
+        {DatabaseUtility::GetAllianceModifiersSql(), "LevelRequirement <= ?"},
+        {DatabaseUtility::GetBuildingModifiersSql(), "BuildingModifiers where BuildingType = ?"},
+        {DatabaseUtility::GetCivicModifiersSql(), "CivicModifiers where CivicType = ?"},
+        {DatabaseUtility::GetDistrictModifiersSql(), "DistrictModifiers where DistrictType = ?"},
+        {DatabaseUtility::GetGameModifiersSql(), "GameModifiers ORDER BY ModifierId"},
+        {DatabaseUtility::GetImprovementModifiersSql(), "ImprovementModifiers where ImprovementType = ?"},
+        {DatabaseUtility::GetPlayerTraitModifiersSql(),
+         "LeaderTraits.LeaderType IN Leader_Tree OR CivilizationTraits.CivilizationType = ?"},
+        {DatabaseUtility::GetProjectModifiersSql(), "ProjectCompletionModifiers where ProjectType = ?"},
+        {DatabaseUtility::GetAgendaTraitModifiersSql(), "AgendaTraits.AgendaType = ?"},
+        {DatabaseUtility::GetPolicyModifiersSql(), "PolicyModifiers where PolicyType = ?"},
+        {DatabaseUtility::GetGovernmentModifiersSql(), "GovernmentModifiers where GovernmentType = ?"},
+        {DatabaseUtility::GetBeliefModifiersSql(), "BeliefModifiers where BeliefType = ?"},
+        {DatabaseUtility::GetTechModifiersSql(), "TechnologyModifiers where TechnologyType = ?"},
+        {DatabaseUtility::GetUnitAbilityModifiersSql(), "UnitAbilityModifiers where UnitAbilityType = ?"},
+        {DatabaseUtility::GetUnitAbilityModifiersForUnitSql(), "Abilities.Inactive = 0 AND AbilityTags.Tag IN"},
+        {DatabaseUtility::GetUnitPromotionModifiersSql(), "UnitPromotionModifiers where UnitPromotionType = ?"},
+        {DatabaseUtility::GetGoodyHutSql(), "GoodyHutSubTypes where SubTypeGoodyHut = ?"},
+        {DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(),
+         "GreatPersonIndividualBirthModifiers where GreatPersonIndividualType = ?"},
+        {DatabaseUtility::GetGreatPersonIndividualActionModifiersSql(),
+         "GreatPersonIndividualActionModifiers where GreatPersonIndividualType = ?"},
+        {DatabaseUtility::GetGreatPersonIndividualActionModifiersWithTargetSql(), "AND AttachmentTargetType = ?"},
+        {DatabaseUtility::GetProjectCompletionModifiersSql(), "ProjectCompletionModifiers where ProjectType = ?"},
+        {DatabaseUtility::GetGovernorModifiersSql(), "gps.GovernorType = ? and gp.BaseAbility = 1"},
+        {DatabaseUtility::GetGovernorPromotionsModifiersSql(),
+         "GovernorPromotionModifiers where GovernorPromotionType = ?"},
+        {DatabaseUtility::GetCommemorationModifiersSql(), "CommemorationModifiers where CommemorationType = ?"},
+        {DatabaseUtility::GetComplimentModifiersSql(), "ComplimentModifiers where CommemorationType = ?"},
+        {DatabaseUtility::GetCongressResolutionModifiersSql(), "ResolutionType = ? AND WhichEffect = ?"},
+        {DatabaseUtility::GetGreatWorkModifiersSql(), "GreatWorkModifiers where GreatWorkType = ?"},
+    };
+    for (const auto& [sql, clause] : queries)
+        check(sql.find(clause) != std::string_view::npos, "modifier query filter");
+}
 }
 
 int main() {
+    catalog();
     using c6::initialization::MakeHash;
     ObjectPool pool;
     auto object = std::make_shared<ModifierObject>(1);
@@ -29,15 +181,9 @@ int main() {
               "clear before validation");
         trace.push_back(6);
     };
-    bindings.loaders.modifiers = [&](ModifierSystem& system) {
-        check(system.GetLibrary().owner_type == MakeHash("COLLECTION_OWNER"), "library initialized");
-        trace.push_back(7);
-    };
-    bindings.loaders.requirements = [&](auto&) { trace.push_back(8); };
-    bindings.loaders.sets = [&](auto&) { trace.push_back(9); };
     bindings.after_load = [&](auto&) { trace.push_back(10); };
     Instance game(pool, std::move(bindings));
-    check(trace == std::vector<int>{4, 5, 6, 7, 8, 9, 10}, "initialization order");
+    check(trace == std::vector<int>{4, 5, 6, 10}, "initialization order");
     const auto& view = game;
     check(&game.GetModifierSystem() == &view.GetModifierSystem(), "ModifierSystem identity");
     check(&game.GetRequirementSystem() == &view.GetRequirementSystem(), "RequirementSystem identity");
@@ -69,50 +215,12 @@ int main() {
     trace.clear();
     pool.Append(object);
     game.Initialize();
-    check(trace == std::vector<int>{5, 6, 7, 8, 9, 10}, "reinitialize with active registry");
-    trace.clear();
-    game.GetDatabaseUtility().Initialize({{}, [&](auto&) { trace.push_back(8); }, {}});
-    check(trace == std::vector<int>{8}, "optional catalog hooks");
+    check(trace == std::vector<int>{5, 6, 10}, "reinitialize with active registry");
+    check(!game.GetDatabaseUtility().CreateModifierQuery("SELECT 1") &&
+          game.GetDatabaseUtility().GetDynamicModifiers().empty() &&
+          game.GetModifierSystem().GetLibrary().owner_type == MakeHash("COLLECTION_OWNER"),
+          "no active gameplay database");
 }
-
-// XP2 test 0x232eed0 DatabaseUtility::GetDynamicModifiers
-// XP2 test 0x23cab90 DatabaseUtility::PopulateModifierDefinitions
-// XP2 test 0x23cb230 DatabaseUtility::PopulateRequirementDefinitions
-// XP2 test 0x23cba70 DatabaseUtility::PopulateRequirementSetDefinitions
-// XP2 test 0x23cbdc0 DatabaseUtility::CreateModifierQuery
-// XP2 test 0x23cbe00 DatabaseUtility::GetModifierDefinitions
-// XP2 test 0x23cbfd0 DatabaseUtility::GetModifierDefinitions
-// XP2 test 0x23cc1c0 DatabaseUtility::GetModifierDefinitions
-// XP2 test 0x23cc2a0 DatabaseUtility::GetModifierDefinitions
-// XP2 test 0x23cc3a0 DatabaseUtility::GetModifierDefinitions
-// XP2 test 0x23cc4c0 DatabaseUtility::GetAllianceModifiersSingleLevelSql
-// XP2 test 0x23cc4d0 DatabaseUtility::GetAllianceModifiersSql
-// XP2 test 0x23cc4e0 DatabaseUtility::GetBuildingModifiersSql
-// XP2 test 0x23cc4f0 DatabaseUtility::GetCivicModifiersSql
-// XP2 test 0x23cc500 DatabaseUtility::GetDistrictModifiersSql
-// XP2 test 0x23cc510 DatabaseUtility::GetGameModifiersSql
-// XP2 test 0x23cc520 DatabaseUtility::GetImprovementModifiersSql
-// XP2 test 0x23cc530 DatabaseUtility::GetPlayerTraitModifiersSql
-// XP2 test 0x23cc540 DatabaseUtility::GetProjectModifiersSql
-// XP2 test 0x23cc550 DatabaseUtility::GetAgendaTraitModifiersSql
-// XP2 test 0x23cc560 DatabaseUtility::GetPolicyModifiersSql
-// XP2 test 0x23cc570 DatabaseUtility::GetGovernmentModifiersSql
-// XP2 test 0x23cc580 DatabaseUtility::GetBeliefModifiersSql
-// XP2 test 0x23cc590 DatabaseUtility::GetTechModifiersSql
-// XP2 test 0x23cc5a0 DatabaseUtility::GetUnitAbilityModifiersSql
-// XP2 test 0x23cc5b0 DatabaseUtility::GetUnitAbilityModifiersForUnitSql
-// XP2 test 0x23cc5c0 DatabaseUtility::GetUnitPromotionModifiersSql
-// XP2 test 0x23cc5d0 DatabaseUtility::GetGoodyHutSql
-// XP2 test 0x23cc5e0 DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql
-// XP2 test 0x23cc5f0 DatabaseUtility::GetGreatPersonIndividualActionModifiersSql
-// XP2 test 0x23cc600 DatabaseUtility::GetGreatPersonIndividualActionModifiersWithTargetSql
-// XP2 test 0x23cc610 DatabaseUtility::GetProjectCompletionModifiersSql
-// XP2 test 0x23cc620 DatabaseUtility::GetGovernorModifiersSql
-// XP2 test 0x23cc630 DatabaseUtility::GetGovernorPromotionsModifiersSql
-// XP2 test 0x23cc640 DatabaseUtility::GetCommemorationModifiersSql
-// XP2 test 0x23cc650 DatabaseUtility::GetComplimentModifiersSql
-// XP2 test 0x23cc660 DatabaseUtility::GetCongressResolutionModifiersSql
-// XP2 test 0x23cc670 DatabaseUtility::GetGreatWorkModifiersSql
 
 // XP2 test 0x23284e0 Instance::~Instance
 // XP2 test 0x2329200 Instance::GetSignals
