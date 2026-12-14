@@ -942,6 +942,11 @@ void unitValues() {
     check(value(20) == 2185, "a fifth unit leaves room to train");
     units.units.try_emplace(6, 0, 0, 6u);
     GameCore::Game::DiplomaticRelations live{2};
+    GameCore::Player::Diplomacy participants[2];
+    for (int id : {0, 1}) {
+        participants[id].player = id;
+        live.players[id] = &participants[id];
+    }
     GameCore::Diplomacy::Manager sessions;
     Contact::Manager contacts{f.game, live, sessions, 0};
     Deals::Context context;
