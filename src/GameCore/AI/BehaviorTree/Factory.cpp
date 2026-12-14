@@ -716,6 +716,16 @@ void visitHandles(NodeData& node, F visit) {
         if constexpr (std::is_same_v<T, ConcurrentNodeData>) {
             visit(d.MaxFailures);
             visit(d.ExitOnSuccess);
+        } else if constexpr (std::is_same_v<T, DecodeTriggerData>) {
+            visit(d.OutputUnits);
+            visit(d.OutputBuildings);
+            visit(d.OutputImprovements);
+            visit(d.OutputDistricts);
+            visit(d.OutputCity);
+            visit(d.OutputLocation);
+            visit(d.OutputTech);
+            visit(d.OutputCivic);
+            visit(d.OutputPresentValue);
         } else if constexpr (std::is_same_v<T, SequenceNodeData>) {
             visit(d.Looping);
         } else if constexpr (std::is_same_v<T, InDifficultyData>) {

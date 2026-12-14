@@ -17,11 +17,23 @@ enum class NODE_TYPE : int {
     NT_INVALID_NODE = -1, NT_CONCURRENT, NT_PRIORITY, NT_SEQUENCE, NT_DIFFICULTY_DECORATOR,
     NT_NOT, NT_INTERVAL_DECORATOR, NT_TURNLIMIT_DECORATOR, NT_UPGRADE_UNITS, NT_NOTIFY_OWNER, NT_BARBARIAN_RAID,
     NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, NT_BUILD_FROM_CITY, NT_FINDUNIT,
-    NT_OPERATION_IS_READY, NT_OPERATION_CHANGE_TARGET, NT_FIND_TARGETS, NT_MAKE_FORMATION, NT_MOVEUNIT, Count
+    NT_OPERATION_IS_READY, NT_OPERATION_CHANGE_TARGET, NT_FIND_TARGETS, NT_MAKE_FORMATION, NT_MOVEUNIT,
+    NT_DECODE_TRIGGER, Count
 };
 
 struct DecisionState {
     unsigned Parent{}, Jump{}, FirstChild{}, LastChild{}, StartAt{};
+};
+struct DecodeTriggerData {
+    SharedData<PriorityList<UnitTypes>> OutputUnits;
+    SharedData<PriorityList<BuildingTypes>> OutputBuildings;
+    SharedData<PriorityList<ImprovementTypes>> OutputImprovements;
+    SharedData<PriorityList<DistrictTypes>> OutputDistricts;
+    SharedData<unsigned> OutputCity;
+    SharedData<GameCore::PlotCoord> OutputLocation;
+    SharedData<PriorityList<TechTypes>> OutputTech;
+    SharedData<PriorityList<CivicTypes>> OutputCivic;
+    SharedData<int> OutputPresentValue;
 };
 struct ConcurrentNodeData {
     SharedData<int> MaxFailures;
@@ -126,7 +138,8 @@ public:
     std::variant<std::monostate, ConcurrentNodeData, SequenceNodeData, InDifficultyData,
                  TurnLimitData, IntervalData, UpgradeUnitsData, NotifyOwnerData, BarbarianRaidingScoreData,
                  BarbarianRecruitData, BarbarianSpawnRateData, BuildFromCityData,
-                 FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData> value;
+                 FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData,
+                 DecodeTriggerData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

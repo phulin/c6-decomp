@@ -3765,6 +3765,19 @@ void NodeData::UninitializeData(NODE_TYPE node) {
     */
     using enum NODE_TYPE;
     switch (node) {
+    case NT_DECODE_TRIGGER: {
+        auto& data = get<DecodeTriggerData>();
+        data.OutputUnits.Release();
+        data.OutputBuildings.Release();
+        data.OutputImprovements.Release();
+        data.OutputDistricts.Release();
+        data.OutputCity.Release();
+        data.OutputLocation.Release();
+        data.OutputTech.Release();
+        data.OutputCivic.Release();
+        data.OutputPresentValue.Release();
+        break;
+    }
     case NT_CONCURRENT:
         get<ConcurrentNodeData>().MaxFailures.Release();
         get<ConcurrentNodeData>().ExitOnSuccess.Release();

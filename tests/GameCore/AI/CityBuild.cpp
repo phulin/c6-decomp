@@ -1,3 +1,4 @@
+#include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -379,6 +380,7 @@ void plotEvaluations() {
     ai.evaluation.plots = nullptr;
     ai.InitializePlotAnalyzers();
     check(ai.evaluators.empty(), "unknown civilization level skips plot initialization");
+    check(ai.BestExpectedYieldFor(GameCore::BuildingTypes{1}).raw == invalid_value, "no building evaluator");
     append(GetCivilizationLevelDefinitions(), [](auto& row) {
         row.m_CivilizationLevelTypeHash = Religion::minor_level;
         row.SetIsCanBuildWonders(false);
@@ -423,6 +425,9 @@ void plotEvaluations() {
     auto& evaluator = ai.evaluators.at(1);
     const auto& info = evaluator.GetEvaluation();
     const auto& origin = ai.evaluators.front().GetEvaluation();
+    origin.BuildingAdjacencyBonuses[1].raw = 903;
+    check(ai.BestExpectedYieldFor(GameCore::BuildingTypes{1}).raw == 903, "first evaluator building bonus");
+    origin.BuildingAdjacencyBonuses[1].raw = invalid_value;
     check(origin.Owned && origin.HasDistrict && !origin.CanBuildImprovement && !origin.CanBuildDistrict &&
           std::ranges::all_of(origin.Neighbors, [](short i) { return i > 0 && i <= 6; }) &&
           std::ranges::find(ai.evaluators.back().GetEvaluation().Neighbors, -1) !=
@@ -690,6 +695,140 @@ void contracts() {
     a.contracts.push_back(rejected);
     a.QueueNextBuild();
     check(!a.working && q.Front()->item == building, "failed contract execution resumes default selection");
+}
+
+void decodeTrigger() {
+    namespace bt = GameCore::AI::BehaviorTree;
+    using enum bt::ACTION_STATE;
+    using enum bt::DataTypes;
+    static_assert(sizeof(bt::DecodeTriggerData) == 0x90);
+    Fixture f;
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    bt::Blackboard board;
+    bt::BehaviorTree tree;
+    tree.m_actionStates = {BT_READY};
+    tree.m_decisionStates.resize(1);
+    tree.m_definitions.resize(1);
+    auto& node = tree.m_definitions.front();
+    node = {bt::NODE_SHAPE::NS_DECISION, bt::NODE_TYPE::NT_DECODE_TRIGGER, {bt::DecodeTriggerData{}}};
+    auto& data = node.Data.get<bt::DecodeTriggerData>();
+    auto bind = [&]<class T>(bt::SharedData<T>& slot, bt::DataTypes type, bt::StoredValue<T> initial = {}) {
+        auto* list = board.GetList<T>(type);
+        slot.Initialize(list, int(type), list->emplace(initial));
+    };
+    GameCore::AI::GameModifierAnalysis trigger;
+    auto update = [&] {
+        tree.AssignTrigger(trigger);
+        return bt::DecodeTriggerNode::Update(node.Data, BT_RUNNING, true, player, tree);
+    };
+    trigger.ExpectedBonusValue = 9;
+    check(update() == BT_SUCCESS && tree.GetPresentValue().raw == 9 * 256, "unbound positive bonus");
+    bind(data.OutputPresentValue, INT_DATA, 33);
+    bind(data.OutputUnits, UNIT_LIST, {{GameCore::UnitTypes{4}, 1, {}}});
+    bind(data.OutputCity, INT_DATA, 46);
+    bind(data.OutputLocation, MAP_POINT_DATA, center);
+    bind(data.OutputImprovements, IMPROVEMENT_LIST);
+    trigger.ExpectedBonusValue = -3;
+    check(update() == BT_FAILURE && *data.OutputPresentValue.Get() == -3 &&
+          tree.GetPresentValue().raw == 9 * 256 && data.OutputUnits.Get()->empty() &&
+          *data.OutputCity.Get() == UINT32_MAX && *data.OutputLocation.Get() == PlotCoord::Default(),
+          "empty trigger clears outputs before rejecting and retains tree value");
+    trigger.Count = -2;
+    check(update() == BT_SUCCESS && tree.GetPresentValue().raw == -5 * 256, "negative count forces success");
+
+    auto& ai = f.ai();
+    ai.units_q8 = {511, -1};
+    trigger = {};
+    trigger.City = &f.record;
+    trigger.Unit1 = GameCore::UnitTypes{0};
+    trigger.Unit2 = GameCore::UnitTypes{1};
+    trigger.ExpectedBonusValue = 8;
+    tree.AssignTrigger(trigger);
+    check(tree.UpdateNode(0, player, node, tree.m_decisionStates[0]) == BT_SUCCESS &&
+          *data.OutputPresentValue.Get() == 8 && *data.OutputCity.Get() == first &&
+          data.OutputUnits.Get()->size() == 2 && data.OutputUnits.Get()->at(0).Item == trigger.Unit1 &&
+          data.OutputUnits.Get()->at(1).Item == trigger.Unit2 && data.OutputUnits.Get()->front().NumTurns == -1 &&
+          data.OutputUnits.Get()->front().Priority == bt::BEHAVIOR_TREE_PRIORITY::BTP_HIGH_PRIORITY,
+          "decision dispatch uses both signed city bids with separate Q8 conversion");
+    f.add(first + 1, {18, 8});
+    auto& other = f.manager.state(first + 1);
+    other.units_q8 = {768, 255};
+    trigger.City = nullptr;
+    check(update() == BT_SUCCESS && *data.OutputPresentValue.Get() == 11, "best city per unit");
+
+    trigger = {};
+    ai.plots = {{{13, 8}, true, true, false, {1024}}};
+    other.plots = {{{19, 8}, true, true, false, {256}}};
+    for (auto* build : {&ai, &other}) {
+        build->best_improvement = 0;
+        build->plots[0].can_improve = true;
+        build->plots[0].improvements_q8 = {543};
+    }
+    trigger.Improvement = GameCore::ImprovementTypes{0};
+    check(update() == BT_SUCCESS && *data.OutputCity.Get() == first + 1 &&
+          *data.OutputLocation.Get() == PlotCoord{19, 8} && *data.OutputPresentValue.Get() == 2 &&
+          data.OutputImprovements.Get()->front().Item == trigger.Improvement, "last city wins an explicit tie");
+    trigger.Improvement = GameCore::ImprovementTypes{-1};
+    trigger.BestImprovement = true;
+    check(update() == BT_SUCCESS && *data.OutputCity.Get() == UINT32_MAX &&
+          *data.OutputLocation.Get() == PlotCoord{13, 8}, "automatic improvement keeps the first strictly better site");
+
+    struct RestoreContext {
+        decltype(GameCore::Context::Globals::ms_pkCurrentContext) saved = GameCore::Context::Globals::ms_pkCurrentContext;
+        ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = saved; }
+    } restore;
+    auto catalog = std::make_unique<Test::DefinitionContext>();
+    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Definition::Technology technology{};
+    GameCore::Definition::Civic civic{};
+    technology.SetCollectionIndex(4);
+    civic.SetCollectionIndex(7);
+    auto district = std::make_unique<GameCore::Definition::District>();
+    district->SetPrereqTechReference(&technology);
+    district->SetPrereqCivicReference(&civic);
+    const_cast<GameCore::Definition::DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions())
+        .push_back(std::move(district));
+    bind(data.OutputDistricts, DISTRICT_LIST);
+    bind(data.OutputTech, TECH_LIST);
+    bind(data.OutputCivic, CIVICS_LIST);
+    trigger = {};
+    trigger.District = GameCore::DistrictTypes{0};
+    trigger.Technology = GameCore::TechTypes{4};
+    trigger.Civic = GameCore::CivicTypes{3};
+    check(update() == BT_SUCCESS && *data.OutputPresentValue.Get() == 4 &&
+          data.OutputDistricts.Get()->size() == 1 && data.OutputTech.Get()->size() == 2 &&
+          data.OutputTech.Get()->front().Item == trigger.Technology && data.OutputTech.Get()->back().Item == trigger.Technology &&
+          data.OutputCivic.Get()->size() == 2 && data.OutputCivic.Get()->front().Item == trigger.Civic &&
+          int(data.OutputCivic.Get()->back().Item) == 7, "direct research precedes district prerequisites without deduplication");
+
+    bind(data.OutputBuildings, BUILDING_LIST);
+    trigger = {};
+    trigger.Building = GameCore::BuildingTypes{0};
+    trigger.Count = 5;
+    check(update() == BT_SUCCESS && *data.OutputPresentValue.Get() == 5 &&
+          data.OutputBuildings.Get()->front().Item == trigger.Building && data.OutputTech.Get()->size() == 1,
+          "building binding retains previous district prerequisites and count suppresses yield");
+    auto row = std::make_unique<GameCore::Definition::Building>();
+    GameCore::Definition::Building prerequisite;
+    prerequisite.SetCollectionIndex(2);
+    row->m_PrereqBuildingCollection.push_back(nullptr);
+    row->m_PrereqBuildingCollection.push_back(&prerequisite);
+    const_cast<GameCore::Definition::BuildingCollection&>(GameCore::Definitions::GetBuildingDefinitions())
+        .push_back(std::move(row));
+    *data.OutputLocation.Get() = center;
+    trigger.City = &f.record;
+    trigger.Count = 0;
+    check(update() == BT_SUCCESS && data.OutputBuildings.Get()->size() == 1 &&
+          int(data.OutputBuildings.Get()->front().Item) == 2 && *data.OutputLocation.Get() == center &&
+          *data.OutputPresentValue.Get() == 0 && !f.gameplay.calls, "building prerequisites preserve point and skip null rows");
+    tree.Uninitialize();
+    check(board.GetList<int>(INT_DATA)->emplace(0) == 0 &&
+          board.GetList<bt::PriorityList<GameCore::UnitTypes>>(UNIT_LIST)->emplace({}) == 0,
+          "decode handles released in native order");
 }
 
 void buildRequests(bool naval) {
@@ -1840,6 +1979,7 @@ int main() {
     registration();
     jobs();
     plotEvaluations();
+    decodeTrigger();
     focus();
     scoring();
     orders();
@@ -1901,7 +2041,6 @@ int main() {
 // XP2 test 0x1fdfed0 CityBuild::GetBestQueueItems
 // XP2 test 0x1fe0830 CityBuild::DesiresGarrison
 // XP2 test 0x1fe08f0 CityBuild::AssignDefender
-// XP2 test 0x1fe0940 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe09a0 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe0a80 CityBuild::Init
 // XP2 test 0x1fe23b0 CityBuild::GetCityPlanner

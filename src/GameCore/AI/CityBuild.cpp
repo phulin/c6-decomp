@@ -8105,39 +8105,10 @@ void CityBuild::AssignDefender(GameCore::Unit::Instance * defender) {
     ::xp2::unimplemented(0x1fe08f0);
 }
 
-// XP2 pending 0x1fe0940
-GameCore::FixedPoint CityBuild::BestExpectedYieldFor(GameCore::BuildingTypes building) const {
-    /* XP2 assembly
-    0x1fe0940: push   rbp
-    0x1fe0941: push   r14
-    0x1fe0943: push   rbx
-    0x1fe0944: mov    r14d,edx
-    0x1fe0947: mov    rbp,rsi
-    0x1fe094a: mov    rbx,rdi
-    0x1fe094d: add    rbp,0x4d0
-    0x1fe0954: mov    rdi,rbp
-    0x1fe0957: call   1e23c20 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fe095c: test   eax,eax
-    0x1fe095e: je     1fe097f
-    0x1fe0960: xor    esi,esi
-    0x1fe0962: mov    rdi,rbp
-    0x1fe0965: call   1f03370 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fe096a: mov    rdi,rax
-    0x1fe096d: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fe0972: movsxd rsi,r14d
-    0x1fe0975: shl    rsi,0x2
-    0x1fe0979: add    rsi,QWORD PTR [rax+0x28]
-    0x1fe097d: jmp    1fe0986
-    0x1fe097f: mov    rsi,QWORD PTR [rip+0x1b2ba02]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x1fe0986: mov    rdi,rbx
-    0x1fe0989: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x1fe098e: mov    rax,rbx
-    0x1fe0991: pop    rbx
-    0x1fe0992: pop    r14
-    0x1fe0994: pop    rbp
-    0x1fe0995: ret
-    */
-    ::xp2::unimplemented(0x1fe0940);
+// Linux XP2 RVA 0x1fe0940
+FixedPointT<8> CityBuild::BestExpectedYieldFor(GameCore::BuildingTypes building) const {
+    if (evaluators.empty()) return {Simulation::AICities::invalid_value};
+    return evaluators.front().GetEvaluation().BuildingAdjacencyBonuses[static_cast<int>(building)];
 }
 
 // XP2 pending 0x1fe09a0

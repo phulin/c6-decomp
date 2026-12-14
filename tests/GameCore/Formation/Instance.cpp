@@ -1,3 +1,4 @@
+#include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -293,6 +294,58 @@ void moveUnitNode() {
     data.Location = location;
     influence.Uninitialize();
     check(cells.empty() && !influence.GetInfluence(target), "uninitialize clears influence");
+}
+
+void decodeUnits() {
+    namespace bt = GameCore::AI::BehaviorTree;
+    using enum bt::ACTION_STATE;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    GameCore::AI::Control::Manager control;
+    player.ai_control = &control;
+    auto a = f.add(0), b = f.add(1);
+    GameCore::Unit::Commands::Request join;
+    GameCore::Unit::Commands::EnterFormation::MakeRequests(f.commands, 0, b.unit.id, join);
+    f.commands.Start(a, join);
+    auto joined = [&] { return a.operations.unit.formation == b.operations.unit.formation; };
+    check(joined(), "setup paired actors");
+    Simulation::NpcUnit view{42};
+    view.record = &a.unit;
+    control.units.push_back(&view);
+    bt::BehaviorTree tree;
+    tree.m_controlId = 18;
+    bt::NodeData node{bt::DecodeTriggerData{}};
+    auto update = [&] { return bt::DecodeTriggerNode::Update(node, BT_READY, false, player, tree); };
+    tree.m_trigger.UnitList = {UINT32_MAX, a.unit.id};
+    a.unit.SetAiController(42);
+    a.unit.operations.delayed_death = true;
+    check(update() == BT_FAILURE && joined() && a.unit.GetAiController() == 42, "missing and dying units ignored");
+    a.unit.operations.delayed_death = false;
+    f.processor.players[0].active = false;
+    check(update() == BT_SUCCESS && joined() && a.unit.GetAiController() == 18 && view.controller == 18,
+          "rejected exit still claims live unit");
+    f.processor.players[0].active = true;
+    tree.m_controlId = 19;
+    bt::Blackboard board;
+    auto* list = board.GetList<bt::PriorityList<GameCore::UnitTypes>>(bt::DataTypes::UNIT_LIST);
+    auto& units = node.get<bt::DecodeTriggerData>().OutputUnits;
+    units.Initialize(list, int(bt::DataTypes::UNIT_LIST), list->emplace({}));
+    tree.m_trigger.Unit1 = GameCore::UnitTypes{0};
+    check(update() == BT_SUCCESS && !joined() && a.unit.GetAiController() == 19 &&
+          view.controller == 19 && !f.gameplay.calls, "successful exit updates roster and controller");
+    check(units.Get()->size() == 1 && units.Get()->front().Priority == bt::BEHAVIOR_TREE_PRIORITY::BTP_LOW_PRIORITY,
+          "owned unit type receives low priority");
+    tree.m_trigger.UnitList = {b.unit.id};
+    check(update() == BT_SUCCESS && b.unit.GetAiController() == 19 && control.findUnit(b.unit.id) &&
+          control.findUnit(b.unit.id)->controller == 19,
+          "newly controlled singleton visible to subsequent decisions");
 }
 
 void formationNode() {
@@ -720,6 +773,7 @@ void merge_army() {
 
 int main() {
     moveUnitNode();
+    decodeUnits();
     formationNode();
     factories();
     requests();

@@ -434,8 +434,7 @@ public:
     bool DesiresGarrison(const GameCore::Unit::Instance * unit) const;
     // XP2 declaration 0x1fe08f0
     void AssignDefender(GameCore::Unit::Instance * defender);
-    // XP2 declaration 0x1fe0940
-    GameCore::FixedPoint BestExpectedYieldFor(GameCore::BuildingTypes building) const;
+    FixedPointT<8> BestExpectedYieldFor(GameCore::BuildingTypes building) const;
     // XP2 declaration 0x1fe09a0
     GameCore::FixedPoint BestExpectedYieldFor(GameCore::DistrictTypes district, GameCore::PlotCoord & location) const;
     // XP2 declaration 0x1fe0a80

@@ -12,6 +12,7 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/BehaviorTree/ConcurrentNode.hpp"
+#include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/AI/BehaviorTree/SequenceNode.hpp"
 #include "GameCore/AI/BehaviorTree/PriorityNode.hpp"
 #include "GameCore/AI/BehaviorTree/DifficultyDecorator.hpp"
@@ -2085,6 +2086,7 @@ void BehaviorTree::InitializeUpdateFunctions() {
     functions.fill({});
     for (auto& entry : functions) entry.next = DefaultNextIndexFunction;
     const auto slot = [](NODE_TYPE type) -> Functions& { return functions[static_cast<unsigned>(type)]; };
+    slot(NT_DECODE_TRIGGER).decision = DecodeTriggerNode::Update;
     slot(NT_CONCURRENT).selector = ConcurrentNode::Update;
     slot(NT_PRIORITY).selector = PriorityNode::Update;
     slot(NT_SEQUENCE).selector = SequenceNode::Update;
