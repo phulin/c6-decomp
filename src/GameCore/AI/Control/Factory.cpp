@@ -1,3 +1,7 @@
+#include "GameCore/AI/Control/TechResearchContract.hpp"
+#include "GameCore/AI/Control/CivicResearchContract.hpp"
+#include "GameCore/AI/Control/PurchasePlotContract.hpp"
+#include "GameCore/AI/Control/DiplomaticActionContract.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -54,135 +58,15 @@ GameCore::AI::Control::Handle Factory::CreateContract(GameCore::AI::Control::Con
 
 // Linux XP2 RVA 0x201ca10
 GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Control::ContractType contractType) {
-    /* XP2 assembly
-    0x201ca10: push   rbp
-    0x201ca11: push   r15
-    0x201ca13: push   r14
-    0x201ca15: push   rbx
-    0x201ca16: push   rax
-    0x201ca17: mov    ebp,esi
-    0x201ca19: mov    r14,rdi
-    0x201ca1c: cmp    ebp,0x4
-    0x201ca1f: ja     201cb7c
-    0x201ca25: mov    eax,ebp
-    0x201ca27: lea    rcx,[rip+0xde2546]        # 2dfef74 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x44>
-    0x201ca2e: movsxd rax,DWORD PTR [rcx+rax*4]
-    0x201ca32: add    rax,rcx
-    0x201ca35: jmp    rax
-    0x201ca37: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x201ca3c: mov    r15d,eax
-    0x201ca3f: lea    rdx,[rip+0xde2542]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201ca46: mov    edi,0x230
-    0x201ca4b: mov    ecx,0x69
-    0x201ca50: mov    r8d,0x33
-    0x201ca56: xor    r9d,r9d
-    0x201ca59: mov    esi,r15d
-    0x201ca5c: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x201ca61: mov    rbx,rax
-    0x201ca64: mov    rdi,rbx
-    0x201ca67: call   1f736c0 <GameCore::AI::Control::UnitRequestContract::UnitRequestContract()@plt>
-    0x201ca6c: jmp    201cb4e
-    0x201ca71: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x201ca76: mov    r15d,eax
-    0x201ca79: lea    rdx,[rip+0xde2508]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201ca80: mov    edi,0x1a0
-    0x201ca85: mov    ecx,0x6f
-    0x201ca8a: mov    r8d,0x33
-    0x201ca90: xor    r9d,r9d
-    0x201ca93: mov    esi,r15d
-    0x201ca96: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x201ca9b: mov    rbx,rax
-    0x201ca9e: mov    rdi,rbx
-    0x201caa1: call   1e466a0 <GameCore::AI::Control::CivicResearchContract::CivicResearchContract()@plt>
-    0x201caa6: jmp    201cb4e
-    0x201caab: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x201cab0: mov    r15d,eax
-    0x201cab3: lea    rdx,[rip+0xde24ce]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201caba: mov    edi,0x188
-    0x201cabf: mov    ecx,0x72
-    0x201cac4: mov    r8d,0x33
-    0x201caca: xor    r9d,r9d
-    0x201cacd: mov    esi,r15d
-    0x201cad0: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x201cad5: mov    rbx,rax
-    0x201cad8: mov    rdi,rbx
-    0x201cadb: call   1f53370 <GameCore::AI::Control::PurchasePlotContract::PurchasePlotContract()@plt>
-    0x201cae0: jmp    201cb4e
-    0x201cae2: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x201cae7: mov    r15d,eax
-    0x201caea: lea    rdx,[rip+0xde2497]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201caf1: mov    edi,0x1a0
-    0x201caf6: mov    ecx,0x75
-    0x201cafb: mov    r8d,0x33
-    0x201cb01: xor    r9d,r9d
-    0x201cb04: mov    esi,r15d
-    0x201cb07: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x201cb0c: mov    rbx,rax
-    0x201cb0f: mov    rdi,rbx
-    0x201cb12: call   1f7b690 <GameCore::AI::Control::DiplomaticActionContract::DiplomaticActionContract()@plt>
-    0x201cb17: jmp    201cb4e
-    0x201cb19: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x201cb1e: mov    r15d,eax
-    0x201cb21: lea    rdx,[rip+0xde2460]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201cb28: mov    edi,0x1b8
-    0x201cb2d: mov    ecx,0x6c
-    0x201cb32: mov    r8d,0x33
-    0x201cb38: xor    r9d,r9d
-    0x201cb3b: mov    esi,r15d
-    0x201cb3e: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x201cb43: mov    rbx,rax
-    0x201cb46: mov    rdi,rbx
-    0x201cb49: call   1fb5740 <GameCore::AI::Control::TechResearchContract::TechResearchContract()@plt>
-    0x201cb4e: test   rbx,rbx
-    0x201cb51: je     201cb7c
-    0x201cb53: mov    DWORD PTR [rbx+0xa0],ebp
-    0x201cb59: mov    eax,DWORD PTR [r14]
-    0x201cb5c: lea    ecx,[rax+0x1]
-    0x201cb5f: mov    DWORD PTR [r14],ecx
-    0x201cb62: mov    DWORD PTR [rsp+0x4],eax
-    0x201cb66: mov    rdi,rbx
-    0x201cb69: add    rdi,0x108
-    0x201cb70: lea    rsi,[rsp+0x4]
-    0x201cb75: call   1ee6b00 <FAutoVariable<unsigned int, GameCore::AI::Control::Contract>::operator=(unsigned int&&)@plt>
-    0x201cb7a: jmp    201cb7e
-    0x201cb7c: xor    ebx,ebx
-    0x201cb7e: mov    rax,rbx
-    0x201cb81: add    rsp,0x8
-    0x201cb85: pop    rbx
-    0x201cb86: pop    r14
-    0x201cb88: pop    r15
-    0x201cb8a: pop    rbp
-    0x201cb8b: ret
-    0x201cb8c: mov    rbp,rax
-    0x201cb8f: lea    rdx,[rip+0xde23f2]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201cb96: mov    ecx,0x6c
-    0x201cb9b: jmp    201cbdf
-    0x201cb9d: mov    rbp,rax
-    0x201cba0: lea    rdx,[rip+0xde23e1]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201cba7: mov    ecx,0x75
-    0x201cbac: jmp    201cbdf
-    0x201cbae: mov    rbp,rax
-    0x201cbb1: lea    rdx,[rip+0xde23d0]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201cbb8: mov    ecx,0x72
-    0x201cbbd: jmp    201cbdf
-    0x201cbbf: mov    rbp,rax
-    0x201cbc2: lea    rdx,[rip+0xde23bf]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201cbc9: mov    ecx,0x6f
-    0x201cbce: jmp    201cbdf
-    0x201cbd0: mov    rbp,rax
-    0x201cbd3: lea    rdx,[rip+0xde23ae]        # 2dfef88 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x58>
-    0x201cbda: mov    ecx,0x69
-    0x201cbdf: mov    r8d,0x33
-    0x201cbe5: xor    r9d,r9d
-    0x201cbe8: mov    rdi,rbx
-    0x201cbeb: mov    esi,r15d
-    0x201cbee: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x201cbf3: mov    rdi,rbp
-    0x201cbf6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    if (static_cast<unsigned>(contractType) > 4) return nullptr;
-    if (contractType != ContractType{0}) xp2::unimplemented(0x201ca10);
-    auto* contract = new UnitRequestContract;
+    Contract* contract;
+    switch (contractType) {
+    case ContractType::CreateUnit: contract = new UnitRequestContract; break;
+    case ContractType::ResearchTech: contract = new TechResearchContract; break;
+    case ContractType::ResearchCivic: contract = new CivicResearchContract; break;
+    case ContractType::PurchasePlot: contract = new PurchasePlotContract; break;
+    case ContractType::DiplomaticAction: contract = new DiplomaticActionContract; break;
+    default: return nullptr;
+    }
     contract->type = contractType;
     contract->id = m_currentContractId++;
     return contract;

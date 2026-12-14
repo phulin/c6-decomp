@@ -111,8 +111,7 @@ public:
     FixedPointT<8> GetPresentValue() const;
     int GetPriority() const;
     GameCore::PlayerTypes GetPlayer() const;
-    // XP2 declaration 0x200dbd0
-    void InitializePostLoad();
+    virtual void InitializePostLoad();
 
     void SetPresentValue(FixedPointT<8> value);
     // DWARF: void SetStatus(GameCore::AI::Control::Contract::ContractProgress status);
@@ -123,51 +122,39 @@ public:
     void SetEstimate(int estimate);
     int GetTimeLimit() const;
     void CompleteContract();
-    // XP2 declaration 0x200e5c0
-    bool Execute(GameCore::AI::CultureAi & controller);
-    // XP2 declaration 0x200e5d0
-    bool Execute(GameCore::AI::Diplomatic & controller);
-    // XP2 declaration 0x200e5e0
-    bool Execute(GameCore::AI::Research & controller);
-    // XP2 declaration 0x200e5f0
-    bool Update(const GameCore::AI::CultureAi & controller);
-    // XP2 declaration 0x200e600
-    bool Update(const GameCore::AI::Diplomatic & controller);
-    // XP2 declaration 0x200e610
-    bool Update(const GameCore::AI::Research & controller);
-    // XP2 declaration 0x200e620
-    bool Validate(const GameCore::AI::CultureAi & controller) const;
-    // XP2 declaration 0x200e630
-    bool Validate(const GameCore::AI::Diplomatic & controller) const;
-    // XP2 declaration 0x200e640
-    bool Validate(const GameCore::AI::Research & controller) const;
-    // XP2 declaration 0x200e650
-    void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const;
-    // XP2 declaration 0x200e6c0
-    virtual bool Execute(GameCore::AI::CityBuild & controller);
-    // XP2 declaration 0x200e6d0
-    bool Execute(GameCore::AI::Economic & controller);
-    // XP2 declaration 0x200e6e0
-    bool Execute(GameCore::AI::Religious & controller);
-    // XP2 declaration 0x200e6f0
-    virtual bool Update(const GameCore::AI::CityBuild & controller);
-    // XP2 declaration 0x200e700
-    bool Update(const GameCore::AI::Economic & controller);
-    // XP2 declaration 0x200e710
-    bool Update(const GameCore::AI::Religious & controller);
-    // XP2 declaration 0x200e720
-    virtual bool Validate(const GameCore::AI::CityBuild & controller) const;
-    // XP2 declaration 0x200e730
-    bool Validate(const GameCore::AI::Economic & controller) const;
-    // XP2 declaration 0x200e740
-    bool Validate(const GameCore::AI::Religious & controller) const;
-    // XP2 declaration 0x200e750
-    void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const;
 
-    template<class Controller> bool Execute(Controller& controller);
-    template<class Controller> bool Update(const Controller& controller);
-    template<class Controller> bool Validate(const Controller& controller) const;
-    template<class Controller> void LogContract(GameCore::Interfaces::ILogFile1* log, const Controller& controller) const;
+    virtual bool Execute(CityBuild& controller);
+    virtual bool Execute(CultureAi& controller);
+    virtual bool Execute(Diplomatic& controller);
+    virtual bool Execute(Economic& controller);
+    virtual bool Execute(Religious& controller);
+    virtual bool Execute(Research& controller);
+
+    virtual bool Update(const CityBuild& controller);
+    virtual bool Update(const CultureAi& controller);
+    virtual bool Update(const Diplomatic& controller);
+    virtual bool Update(const Economic& controller);
+    virtual bool Update(const Religious& controller);
+    virtual bool Update(const Research& controller);
+
+    virtual bool Validate(const CityBuild& controller) const;
+    virtual bool Validate(const CultureAi& controller) const;
+    virtual bool Validate(const Diplomatic& controller) const;
+    virtual bool Validate(const Economic& controller) const;
+    virtual bool Validate(const Religious& controller) const;
+    virtual bool Validate(const Research& controller) const;
+
+    virtual void LogContract(Interfaces::ILogFile1* log, const CityBuild& controller) const;
+    virtual void LogContract(Interfaces::ILogFile1* log, const Research& controller) const;
+
+    // Linux XP2 RVA 0x200f460 0x200e970 0x200e980 0x200f470 0x200f480 0x200e990
+    template<class Controller> bool Execute(Controller&) { return false; }
+    // Linux XP2 RVA 0x200f490 0x200e9a0 0x200e9b0 0x200f4a0 0x200f4b0 0x200e9c0
+    template<class Controller> bool Update(const Controller&) { return false; }
+    // Linux XP2 RVA 0x200f4c0 0x200e9d0 0x200e9e0 0x200f4d0 0x200f4e0 0x200e9f0
+    template<class Controller> bool Validate(const Controller&) const { return false; }
+    // Linux XP2 RVA 0x200f4f0 0x200ea00 0x20a8da0 0x217a5c0
+    template<class Controller> void LogContract(Interfaces::ILogFile1*, const Controller&) const {}
 
     GameCore::AI::Control::Handle InitializeBase(GameCore::PlayerTypes player, Simulation::AICities::Id systemOwner, int priority);
     void InitArchive();
@@ -175,9 +162,9 @@ public:
     // DWARF: const char * GetStatusString(GameCore::AI::Control::Contract::ContractProgress progress) const;
     const char * GetStatusString(ContractProgress progress) const;
     // XP2 declaration 0x2018be0
-    void Read(Serialization::IStream & stream);
+    virtual void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2018cc0
-    void Write(Serialization::OStream & stream) const;
+    virtual void Write(Serialization::OStream & stream) const;
     void AddHandle();
     bool RemoveHandle();
 
@@ -189,51 +176,6 @@ public:
     int TimeEstimate() const;
     void SetTimeLimit(int limit);
 };
-
-// XP2 declaration 0x200e970
-template<> bool Contract::Execute<CultureAi>(CultureAi& controller);
-// XP2 declaration 0x200e980
-template<> bool Contract::Execute<Diplomatic>(Diplomatic& controller);
-// XP2 declaration 0x200e990
-template<> bool Contract::Execute<Research>(Research& controller);
-// XP2 declaration 0x200e9a0
-template<> bool Contract::Update<CultureAi>(const CultureAi& controller);
-// XP2 declaration 0x200e9b0
-template<> bool Contract::Update<Diplomatic>(const Diplomatic& controller);
-// XP2 declaration 0x200e9c0
-template<> bool Contract::Update<Research>(const Research& controller);
-// XP2 declaration 0x200e9d0
-template<> bool Contract::Validate<CultureAi>(const CultureAi& controller) const;
-// XP2 declaration 0x200e9e0
-template<> bool Contract::Validate<Diplomatic>(const Diplomatic& controller) const;
-// XP2 declaration 0x200e9f0
-template<> bool Contract::Validate<Research>(const Research& controller) const;
-// XP2 declaration 0x200ea00
-template<> void Contract::LogContract<Research>(GameCore::Interfaces::ILogFile1* log, const Research& controller) const;
-// XP2 declaration 0x200f460
-template<> bool Contract::Execute<CityBuild>(CityBuild& controller);
-// XP2 declaration 0x200f470
-template<> bool Contract::Execute<Economic>(Economic& controller);
-// XP2 declaration 0x200f480
-template<> bool Contract::Execute<Religious>(Religious& controller);
-// XP2 declaration 0x200f490
-template<> bool Contract::Update<CityBuild>(const CityBuild& controller);
-// XP2 declaration 0x200f4a0
-template<> bool Contract::Update<Economic>(const Economic& controller);
-// XP2 declaration 0x200f4b0
-template<> bool Contract::Update<Religious>(const Religious& controller);
-// XP2 declaration 0x200f4c0
-template<> bool Contract::Validate<CityBuild>(const CityBuild& controller) const;
-// XP2 declaration 0x200f4d0
-template<> bool Contract::Validate<Economic>(const Economic& controller) const;
-// XP2 declaration 0x200f4e0
-template<> bool Contract::Validate<Religious>(const Religious& controller) const;
-// XP2 declaration 0x200f4f0
-template<> void Contract::LogContract<CityBuild>(GameCore::Interfaces::ILogFile1* log, const CityBuild& controller) const;
-// XP2 declaration 0x20a8da0
-template<> void Contract::LogContract<Economic>(GameCore::Interfaces::ILogFile1* log, const Economic& controller) const;
-// XP2 declaration 0x217a5c0
-template<> void Contract::LogContract<Religious>(GameCore::Interfaces::ILogFile1* log, const Religious& controller) const;
 
 } // namespace GameCore::AI::Control
 

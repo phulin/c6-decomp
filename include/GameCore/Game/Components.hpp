@@ -553,6 +553,7 @@ struct Game : GameComponents {
     Hash emergency_index = UINT32_MAX, emergency_hash = 0;
     Hash congress_index = UINT32_MAX, congress_hash = 0;
     Hash heroes_index = UINT32_MAX, heroes_hash = 0;
+    Hash behavior_tree_factory_index = UINT32_MAX;
     Hash economic_index = UINT32_MAX, economic_hash = 0;
     std::unique_ptr<GameCore::Rules::Manager> rules = std::make_unique<GameCore::Rules::Manager>();
     PlayerSlot players;

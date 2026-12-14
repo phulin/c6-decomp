@@ -1,117 +1,41 @@
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include <stdexcept>
+#include <utility>
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26e0220
-const GameCore::AI::BehaviorTree::Factory & Factory::Get() {
-    /* XP2 assembly
-    0x26e0220: push   rax
-    0x26e0221: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x26e0226: lea    rdi,[rax+0x8]
-    0x26e022a: mov    rax,QWORD PTR [rip+0x1441cd7]        # 3b21f08 <GameCore::AI::BehaviorTree::Factory::ms_uiComponentIndex-0xdddb8>
-    0x26e0231: mov    esi,DWORD PTR [rax]
-    0x26e0233: call   1f74b70 <CoreComponentContainer<GameCore::Game::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x26e0238: pop    rcx
-    0x26e0239: ret
-    */
-    xp2::unimplemented(0x26e0220);
+// Linux XP2 RVA 0x26e0220
+const Factory& Factory::Get() {
+    const auto* game = Game::GetInstance().components;
+    auto* factory = game ? dynamic_cast<const Factory*>(game->GetComponentByIndex(game->behavior_tree_factory_index)) : nullptr;
+    if (!factory) throw std::logic_error("missing behavior tree factory");
+    return *factory;
 }
 
-// XP2 pending 0x26e0240
-GameCore::AI::BehaviorTree::Factory & Factory::Edit() {
-    /* XP2 assembly
-    0x26e0240: push   rax
-    0x26e0241: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x26e0246: lea    rdi,[rax+0x8]
-    0x26e024a: mov    rax,QWORD PTR [rip+0x1441cb7]        # 3b21f08 <GameCore::AI::BehaviorTree::Factory::ms_uiComponentIndex-0xdddb8>
-    0x26e0251: mov    esi,DWORD PTR [rax]
-    0x26e0253: call   1e0d9b0 <CoreComponentContainer<GameCore::Game::Component::IInstance>::EditComponentByIndex(unsigned int)@plt>
-    0x26e0258: pop    rcx
-    0x26e0259: ret
-    */
-    xp2::unimplemented(0x26e0240);
+// Linux XP2 RVA 0x26e0240
+Factory& Factory::Edit() {
+    auto* game = Game::GetInstance().components;
+    auto* factory = game ? dynamic_cast<Factory*>(game->EditComponentByIndex(game->behavior_tree_factory_index)) : nullptr;
+    if (!factory) throw std::logic_error("missing behavior tree factory");
+    return *factory;
 }
 
-// XP2 pending 0x26e0260
-void Factory::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    /* XP2 assembly
-    0x26e0260: push   r15
-    0x26e0262: push   r14
-    0x26e0264: push   r12
-    0x26e0266: push   rbx
-    0x26e0267: sub    rsp,0x38
-    0x26e026b: mov    rbx,rsi
-    0x26e026e: mov    r14,rdi
-    0x26e0271: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x26e0276: mov    r15,rax
-    0x26e0279: mov    r12,rsp
-    0x26e027c: mov    rdi,r12
-    0x26e027f: mov    rsi,rbx
-    0x26e0282: call   1efb520 <std::__1::function<GameCore::Game::Component::IInstance* ()>::function(std::__1::function<GameCore::Game::Component::IInstance* ()> const&)@plt>
-    0x26e0287: mov    rdi,r15
-    0x26e028a: mov    rsi,r14
-    0x26e028d: mov    rdx,r12
-    0x26e0290: call   1eac6d0 <GameCore::Game::Instance::RegisterComponent(char const*, std::__1::function<GameCore::Game::Component::IInstance* ()>)@plt>
-    0x26e0295: mov    rcx,QWORD PTR [rip+0x1441c6c]        # 3b21f08 <GameCore::AI::BehaviorTree::Factory::ms_uiComponentIndex-0xdddb8>
-    0x26e029c: mov    DWORD PTR [rcx],eax
-    0x26e029e: mov    rdi,rsp
-    0x26e02a1: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
-    0x26e02a6: mov    rdi,r14
-    0x26e02a9: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x26e02ae: mov    rcx,QWORD PTR [rip+0x143cceb]        # 3b1cfa0 <GameCore::AI::BehaviorTree::Factory::ms_uiComponentID-0xe4a30>
-    0x26e02b5: mov    DWORD PTR [rcx],eax
-    0x26e02b7: add    rsp,0x38
-    0x26e02bb: pop    rbx
-    0x26e02bc: pop    r12
-    0x26e02be: pop    r14
-    0x26e02c0: pop    r15
-    0x26e02c2: ret
-    0x26e02c3: mov    rbx,rax
-    0x26e02c6: mov    rdi,rsp
-    0x26e02c9: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
-    0x26e02ce: mov    rdi,rbx
-    0x26e02d1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26e0260);
+// Linux XP2 RVA 0x26e0260
+void Factory::RegisterComponent(const char* pszComponentID, Game::CreateComponentFunc kFunc) {
+    auto* game = Game::GetInstance().components;
+    if (!game) throw std::logic_error("missing game component registry");
+    game->behavior_tree_factory_index = game->RegisterComponent(pszComponentID, [create = std::move(kFunc)] {
+        return std::unique_ptr<Game::Component::IInstance>(create());
+    });
 }
 
-// XP2 pending 0x26e02e0
-GameCore::AI::BehaviorTree::Factory * Factory::CreateComponent() {
-    /* XP2 assembly
-    0x26e02e0: push   rbp
-    0x26e02e1: push   r14
-    0x26e02e3: push   rbx
-    0x26e02e4: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x26e02e9: mov    ebp,eax
-    0x26e02eb: lea    rdx,[rip+0x825103]        # 2f053f5 <typeinfo name for GameCore::AI::BehaviorTree::Factory+0x25>
-    0x26e02f2: mov    edi,0x3d8
-    0x26e02f7: mov    ecx,0x1b
-    0x26e02fc: mov    r8d,0x33
-    0x26e0302: xor    r9d,r9d
-    0x26e0305: mov    esi,ebp
-    0x26e0307: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x26e030c: mov    rbx,rax
-    0x26e030f: mov    rdi,rbx
-    0x26e0312: call   1f46050 <GameCore::AI::BehaviorTree::Factory::Factory()@plt>
-    0x26e0317: mov    rax,rbx
-    0x26e031a: pop    rbx
-    0x26e031b: pop    r14
-    0x26e031d: pop    rbp
-    0x26e031e: ret
-    0x26e031f: mov    r14,rax
-    0x26e0322: lea    rdx,[rip+0x8250cc]        # 2f053f5 <typeinfo name for GameCore::AI::BehaviorTree::Factory+0x25>
-    0x26e0329: mov    ecx,0x1b
-    0x26e032e: mov    r8d,0x33
-    0x26e0334: xor    r9d,r9d
-    0x26e0337: mov    rdi,rbx
-    0x26e033a: mov    esi,ebp
-    0x26e033c: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x26e0341: mov    rdi,r14
-    0x26e0344: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26e02e0);
+// Linux XP2 RVA 0x26e02e0
+Factory* Factory::CreateComponent() {
+    return new Factory;
 }
 
 // Linux XP2 RVA 0x26e0350

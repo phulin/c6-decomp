@@ -7371,13 +7371,8 @@ GameCore::PlayerTypes Contract::GetPlayer() const {
     return player;
 }
 
-// XP2 pending 0x200dbd0
-void Contract::InitializePostLoad() {
-    /* XP2 assembly
-    0x200dbd0: ret
-    */
-    ::xp2::unimplemented(0x200dbd0);
-}
+// Linux XP2 RVA 0x200dbd0
+void Contract::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x200dc00
 void Contract::SetPresentValue(FixedPointT<8> value) {
@@ -7414,342 +7409,104 @@ void Contract::CompleteContract() {
     progress = Simulation::AICities::Progress::completed;
 }
 
-// XP2 pending 0x200e5c0
-bool Contract::Execute(GameCore::AI::CultureAi & controller) {
-    /* XP2 assembly
-    0x200e5c0: jmp    1e244f0 <bool GameCore::AI::Control::Contract::Execute<GameCore::AI::CultureAi>(GameCore::AI::CultureAi&)@plt>
-    */
-    ::xp2::unimplemented(0x200e5c0);
+// Linux XP2 RVA 0x200e6c0
+bool Contract::Execute(CityBuild& controller) {
+    return Execute<CityBuild>(controller);
 }
 
-// XP2 pending 0x200e5d0
-bool Contract::Execute(GameCore::AI::Diplomatic & controller) {
-    /* XP2 assembly
-    0x200e5d0: jmp    1f6b050 <bool GameCore::AI::Control::Contract::Execute<GameCore::AI::Diplomatic>(GameCore::AI::Diplomatic&)@plt>
-    */
-    ::xp2::unimplemented(0x200e5d0);
+// Linux XP2 RVA 0x200e5c0
+bool Contract::Execute(CultureAi& controller) {
+    return Execute<CultureAi>(controller);
 }
 
-// XP2 pending 0x200e5e0
-bool Contract::Execute(GameCore::AI::Research & controller) {
-    /* XP2 assembly
-    0x200e5e0: jmp    1fb71c0 <bool GameCore::AI::Control::Contract::Execute<GameCore::AI::Research>(GameCore::AI::Research&)@plt>
-    */
-    ::xp2::unimplemented(0x200e5e0);
+// Linux XP2 RVA 0x200e5d0
+bool Contract::Execute(Diplomatic& controller) {
+    return Execute<Diplomatic>(controller);
 }
 
-// XP2 pending 0x200e5f0
-bool Contract::Update(const GameCore::AI::CultureAi & controller) {
-    /* XP2 assembly
-    0x200e5f0: jmp    1f4b660 <bool GameCore::AI::Control::Contract::Update<GameCore::AI::CultureAi>(GameCore::AI::CultureAi const&)@plt>
-    */
-    ::xp2::unimplemented(0x200e5f0);
+// Linux XP2 RVA 0x200e6d0
+bool Contract::Execute(Economic& controller) {
+    return Execute<Economic>(controller);
 }
 
-// XP2 pending 0x200e600
-bool Contract::Update(const GameCore::AI::Diplomatic & controller) {
-    /* XP2 assembly
-    0x200e600: jmp    1f68140 <bool GameCore::AI::Control::Contract::Update<GameCore::AI::Diplomatic>(GameCore::AI::Diplomatic const&)@plt>
-    */
-    ::xp2::unimplemented(0x200e600);
+// Linux XP2 RVA 0x200e6e0
+bool Contract::Execute(Religious& controller) {
+    return Execute<Religious>(controller);
 }
 
-// XP2 pending 0x200e610
-bool Contract::Update(const GameCore::AI::Research & controller) {
-    /* XP2 assembly
-    0x200e610: jmp    1f38850 <bool GameCore::AI::Control::Contract::Update<GameCore::AI::Research>(GameCore::AI::Research const&)@plt>
-    */
-    ::xp2::unimplemented(0x200e610);
+// Linux XP2 RVA 0x200e5e0
+bool Contract::Execute(Research& controller) {
+    return Execute<Research>(controller);
 }
 
-// XP2 pending 0x200e620
-bool Contract::Validate(const GameCore::AI::CultureAi & controller) const {
-    /* XP2 assembly
-    0x200e620: jmp    1f11490 <bool GameCore::AI::Control::Contract::Validate<GameCore::AI::CultureAi>(GameCore::AI::CultureAi const&) const@plt>
-    */
-    ::xp2::unimplemented(0x200e620);
+// Linux XP2 RVA 0x200e6f0
+bool Contract::Update(const CityBuild& controller) {
+    return Update<CityBuild>(controller);
 }
 
-// XP2 pending 0x200e630
-bool Contract::Validate(const GameCore::AI::Diplomatic & controller) const {
-    /* XP2 assembly
-    0x200e630: jmp    1e2f1a0 <bool GameCore::AI::Control::Contract::Validate<GameCore::AI::Diplomatic>(GameCore::AI::Diplomatic const&) const@plt>
-    */
-    ::xp2::unimplemented(0x200e630);
+// Linux XP2 RVA 0x200e5f0
+bool Contract::Update(const CultureAi& controller) {
+    return Update<CultureAi>(controller);
 }
 
-// XP2 pending 0x200e640
-bool Contract::Validate(const GameCore::AI::Research & controller) const {
-    /* XP2 assembly
-    0x200e640: jmp    1ea87f0 <bool GameCore::AI::Control::Contract::Validate<GameCore::AI::Research>(GameCore::AI::Research const&) const@plt>
-    */
-    ::xp2::unimplemented(0x200e640);
+// Linux XP2 RVA 0x200e600
+bool Contract::Update(const Diplomatic& controller) {
+    return Update<Diplomatic>(controller);
 }
 
-// XP2 pending 0x200e650
-void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const {
-    /* XP2 assembly
-    0x200e650: jmp    1e69da0 <void GameCore::AI::Control::Contract::LogContract<GameCore::AI::Research>(GameCore::Interfaces::ILogFile1*, GameCore::AI::Research const&) const@plt>
-    */
-    ::xp2::unimplemented(0x200e650);
+// Linux XP2 RVA 0x200e700
+bool Contract::Update(const Economic& controller) {
+    return Update<Economic>(controller);
 }
 
-// XP2 pending 0x200e6c0
-bool Contract::Execute(GameCore::AI::CityBuild & controller) {
-    /* XP2 assembly
-    0x200e6c0: jmp    1f9ec50 <bool GameCore::AI::Control::Contract::Execute<GameCore::AI::CityBuild>(GameCore::AI::CityBuild&)@plt>
-    */
-    ::xp2::unimplemented(0x200e6c0);
+// Linux XP2 RVA 0x200e710
+bool Contract::Update(const Religious& controller) {
+    return Update<Religious>(controller);
 }
 
-// XP2 pending 0x200e6d0
-bool Contract::Execute(GameCore::AI::Economic & controller) {
-    /* XP2 assembly
-    0x200e6d0: jmp    1ee7300 <bool GameCore::AI::Control::Contract::Execute<GameCore::AI::Economic>(GameCore::AI::Economic&)@plt>
-    */
-    ::xp2::unimplemented(0x200e6d0);
+// Linux XP2 RVA 0x200e610
+bool Contract::Update(const Research& controller) {
+    return Update<Research>(controller);
 }
 
-// XP2 pending 0x200e6e0
-bool Contract::Execute(GameCore::AI::Religious & controller) {
-    /* XP2 assembly
-    0x200e6e0: jmp    1f90480 <bool GameCore::AI::Control::Contract::Execute<GameCore::AI::Religious>(GameCore::AI::Religious&)@plt>
-    */
-    ::xp2::unimplemented(0x200e6e0);
+// Linux XP2 RVA 0x200e720
+bool Contract::Validate(const CityBuild& controller) const {
+    return Validate<CityBuild>(controller);
 }
 
-// XP2 pending 0x200e6f0
-bool Contract::Update(const GameCore::AI::CityBuild & controller) {
-    /* XP2 assembly
-    0x200e6f0: jmp    1e5bd10 <bool GameCore::AI::Control::Contract::Update<GameCore::AI::CityBuild>(GameCore::AI::CityBuild const&)@plt>
-    */
-    ::xp2::unimplemented(0x200e6f0);
+// Linux XP2 RVA 0x200e620
+bool Contract::Validate(const CultureAi& controller) const {
+    return Validate<CultureAi>(controller);
 }
 
-// XP2 pending 0x200e700
-bool Contract::Update(const GameCore::AI::Economic & controller) {
-    /* XP2 assembly
-    0x200e700: jmp    1f79960 <bool GameCore::AI::Control::Contract::Update<GameCore::AI::Economic>(GameCore::AI::Economic const&)@plt>
-    */
-    ::xp2::unimplemented(0x200e700);
+// Linux XP2 RVA 0x200e630
+bool Contract::Validate(const Diplomatic& controller) const {
+    return Validate<Diplomatic>(controller);
 }
 
-// XP2 pending 0x200e710
-bool Contract::Update(const GameCore::AI::Religious & controller) {
-    /* XP2 assembly
-    0x200e710: jmp    1dfef60 <bool GameCore::AI::Control::Contract::Update<GameCore::AI::Religious>(GameCore::AI::Religious const&)@plt>
-    */
-    ::xp2::unimplemented(0x200e710);
+// Linux XP2 RVA 0x200e730
+bool Contract::Validate(const Economic& controller) const {
+    return Validate<Economic>(controller);
 }
 
-// XP2 pending 0x200e720
-bool Contract::Validate(const GameCore::AI::CityBuild & controller) const {
-    /* XP2 assembly
-    0x200e720: jmp    1f89b00 <bool GameCore::AI::Control::Contract::Validate<GameCore::AI::CityBuild>(GameCore::AI::CityBuild const&) const@plt>
-    */
-    ::xp2::unimplemented(0x200e720);
+// Linux XP2 RVA 0x200e740
+bool Contract::Validate(const Religious& controller) const {
+    return Validate<Religious>(controller);
 }
 
-// XP2 pending 0x200e730
-bool Contract::Validate(const GameCore::AI::Economic & controller) const {
-    /* XP2 assembly
-    0x200e730: jmp    1f428c0 <bool GameCore::AI::Control::Contract::Validate<GameCore::AI::Economic>(GameCore::AI::Economic const&) const@plt>
-    */
-    ::xp2::unimplemented(0x200e730);
+// Linux XP2 RVA 0x200e640
+bool Contract::Validate(const Research& controller) const {
+    return Validate<Research>(controller);
 }
 
-// XP2 pending 0x200e740
-bool Contract::Validate(const GameCore::AI::Religious & controller) const {
-    /* XP2 assembly
-    0x200e740: jmp    1e2d570 <bool GameCore::AI::Control::Contract::Validate<GameCore::AI::Religious>(GameCore::AI::Religious const&) const@plt>
-    */
-    ::xp2::unimplemented(0x200e740);
+// Linux XP2 RVA 0x200e750
+void Contract::LogContract(Interfaces::ILogFile1* log, const CityBuild& controller) const {
+    LogContract<CityBuild>(log, controller);
 }
 
-// XP2 pending 0x200e750
-void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const {
-    /* XP2 assembly
-    0x200e750: jmp    1e4a740 <void GameCore::AI::Control::Contract::LogContract<GameCore::AI::CityBuild>(GameCore::Interfaces::ILogFile1*, GameCore::AI::CityBuild const&) const@plt>
-    */
-    ::xp2::unimplemented(0x200e750);
-}
-
-// XP2 pending 0x200e970
-template<> bool Contract::Execute<CultureAi>(CultureAi& controller) {
-    /* XP2 assembly
-    0x200e970: xor    eax,eax
-    0x200e972: ret
-    */
-    ::xp2::unimplemented(0x200e970);
-}
-
-// XP2 pending 0x200e980
-template<> bool Contract::Execute<Diplomatic>(Diplomatic& controller) {
-    /* XP2 assembly
-    0x200e980: xor    eax,eax
-    0x200e982: ret
-    */
-    ::xp2::unimplemented(0x200e980);
-}
-
-// XP2 pending 0x200e990
-template<> bool Contract::Execute<Research>(Research& controller) {
-    /* XP2 assembly
-    0x200e990: xor    eax,eax
-    0x200e992: ret
-    */
-    ::xp2::unimplemented(0x200e990);
-}
-
-// XP2 pending 0x200e9a0
-template<> bool Contract::Update<CultureAi>(const CultureAi& controller) {
-    /* XP2 assembly
-    0x200e9a0: xor    eax,eax
-    0x200e9a2: ret
-    */
-    ::xp2::unimplemented(0x200e9a0);
-}
-
-// XP2 pending 0x200e9b0
-template<> bool Contract::Update<Diplomatic>(const Diplomatic& controller) {
-    /* XP2 assembly
-    0x200e9b0: xor    eax,eax
-    0x200e9b2: ret
-    */
-    ::xp2::unimplemented(0x200e9b0);
-}
-
-// XP2 pending 0x200e9c0
-template<> bool Contract::Update<Research>(const Research& controller) {
-    /* XP2 assembly
-    0x200e9c0: xor    eax,eax
-    0x200e9c2: ret
-    */
-    ::xp2::unimplemented(0x200e9c0);
-}
-
-// XP2 pending 0x200e9d0
-template<> bool Contract::Validate<CultureAi>(const CultureAi& controller) const {
-    /* XP2 assembly
-    0x200e9d0: xor    eax,eax
-    0x200e9d2: ret
-    */
-    ::xp2::unimplemented(0x200e9d0);
-}
-
-// XP2 pending 0x200e9e0
-template<> bool Contract::Validate<Diplomatic>(const Diplomatic& controller) const {
-    /* XP2 assembly
-    0x200e9e0: xor    eax,eax
-    0x200e9e2: ret
-    */
-    ::xp2::unimplemented(0x200e9e0);
-}
-
-// XP2 pending 0x200e9f0
-template<> bool Contract::Validate<Research>(const Research& controller) const {
-    /* XP2 assembly
-    0x200e9f0: xor    eax,eax
-    0x200e9f2: ret
-    */
-    ::xp2::unimplemented(0x200e9f0);
-}
-
-// XP2 pending 0x200ea00
-template<> void Contract::LogContract<Research>(GameCore::Interfaces::ILogFile1* log, const Research& controller) const {
-    /* XP2 assembly
-    0x200ea00: ret
-    */
-    ::xp2::unimplemented(0x200ea00);
-}
-
-// XP2 pending 0x200f460
-template<> bool Contract::Execute<CityBuild>(CityBuild& controller) {
-    /* XP2 assembly
-    0x200f460: xor    eax,eax
-    0x200f462: ret
-    */
-    ::xp2::unimplemented(0x200f460);
-}
-
-// XP2 pending 0x200f470
-template<> bool Contract::Execute<Economic>(Economic& controller) {
-    /* XP2 assembly
-    0x200f470: xor    eax,eax
-    0x200f472: ret
-    */
-    ::xp2::unimplemented(0x200f470);
-}
-
-// XP2 pending 0x200f480
-template<> bool Contract::Execute<Religious>(Religious& controller) {
-    /* XP2 assembly
-    0x200f480: xor    eax,eax
-    0x200f482: ret
-    */
-    ::xp2::unimplemented(0x200f480);
-}
-
-// XP2 pending 0x200f490
-template<> bool Contract::Update<CityBuild>(const CityBuild& controller) {
-    /* XP2 assembly
-    0x200f490: xor    eax,eax
-    0x200f492: ret
-    */
-    ::xp2::unimplemented(0x200f490);
-}
-
-// XP2 pending 0x200f4a0
-template<> bool Contract::Update<Economic>(const Economic& controller) {
-    /* XP2 assembly
-    0x200f4a0: xor    eax,eax
-    0x200f4a2: ret
-    */
-    ::xp2::unimplemented(0x200f4a0);
-}
-
-// XP2 pending 0x200f4b0
-template<> bool Contract::Update<Religious>(const Religious& controller) {
-    /* XP2 assembly
-    0x200f4b0: xor    eax,eax
-    0x200f4b2: ret
-    */
-    ::xp2::unimplemented(0x200f4b0);
-}
-
-// XP2 pending 0x200f4c0
-template<> bool Contract::Validate<CityBuild>(const CityBuild& controller) const {
-    /* XP2 assembly
-    0x200f4c0: xor    eax,eax
-    0x200f4c2: ret
-    */
-    ::xp2::unimplemented(0x200f4c0);
-}
-
-// XP2 pending 0x200f4d0
-template<> bool Contract::Validate<Economic>(const Economic& controller) const {
-    /* XP2 assembly
-    0x200f4d0: xor    eax,eax
-    0x200f4d2: ret
-    */
-    ::xp2::unimplemented(0x200f4d0);
-}
-
-// XP2 pending 0x200f4e0
-template<> bool Contract::Validate<Religious>(const Religious& controller) const {
-    /* XP2 assembly
-    0x200f4e0: xor    eax,eax
-    0x200f4e2: ret
-    */
-    ::xp2::unimplemented(0x200f4e0);
-}
-
-// XP2 pending 0x200f4f0
-template<> void Contract::LogContract<CityBuild>(GameCore::Interfaces::ILogFile1* log, const CityBuild& controller) const {
-    /* XP2 assembly
-    0x200f4f0: ret
-    */
-    ::xp2::unimplemented(0x200f4f0);
+// Linux XP2 RVA 0x200e650
+void Contract::LogContract(Interfaces::ILogFile1* log, const Research& controller) const {
+    LogContract<Research>(log, controller);
 }
 
 // Linux XP2 RVA 0x20185c0
@@ -8215,22 +7972,6 @@ void Contract::SubmitContract() {
 // Linux XP2 RVA 0x2021310
 void Contract::MarkContractAccepted() {
     progress = Simulation::AICities::Progress::accepted;
-}
-
-// XP2 pending 0x20a8da0
-template<> void Contract::LogContract<Economic>(GameCore::Interfaces::ILogFile1* log, const Economic& controller) const {
-    /* XP2 assembly
-    0x20a8da0: ret
-    */
-    ::xp2::unimplemented(0x20a8da0);
-}
-
-// XP2 pending 0x217a5c0
-template<> void Contract::LogContract<Religious>(GameCore::Interfaces::ILogFile1* log, const Religious& controller) const {
-    /* XP2 assembly
-    0x217a5c0: ret
-    */
-    ::xp2::unimplemented(0x217a5c0);
 }
 
 // Linux XP2 RVA 0x26db260

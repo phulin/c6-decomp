@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 struct FAutoArchiveHeader {
@@ -111,6 +112,24 @@ inline void FAutoArchive::Register(std::string_view key, const void* field) {
         variables.pop_back();
         throw;
     }
+}
+
+template<class T, class Owner>
+FAutoVariable<T, Owner>::FAutoVariable(const char* name, FAutoArchive& archive, T initial)
+    : m_owner(&archive), m_value(std::move(initial)) {
+    archive.Register(name, &m_value);
+}
+
+template<class T, class Owner>
+T& FAutoVariable<T, Owner>::edit() {
+    if (m_owner) {
+        for (auto& field : m_owner->variables)
+            if (field.value == &m_value) {
+                field.dirty = true;
+                break;
+            }
+    }
+    return m_value;
 }
 
 inline void FAutoArchive::SetID(std::uint64_t value) {

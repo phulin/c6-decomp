@@ -3,69 +3,10 @@
 
 namespace GameCore::AI::Control {
 
-// XP2 pending 0x200c9d0
-CivicResearchContract::CivicResearchContract() {
-    /* XP2 assembly
-    0x200c9d0: push   r15
-    0x200c9d2: push   r14
-    0x200c9d4: push   rbx
-    0x200c9d5: sub    rsp,0x30
-    0x200c9d9: mov    rbx,rdi
-    0x200c9dc: call   1eb1490 <GameCore::AI::Control::Contract::Contract()@plt>
-    0x200c9e1: mov    rax,QWORD PTR [rip+0x1afad50]        # 3b07738 <vtable for GameCore::AI::Control::CivicResearchContract+0x102748>
-    0x200c9e8: add    rax,0x10
-    0x200c9ec: mov    QWORD PTR [rbx],rax
-    0x200c9ef: lea    rsi,[rip+0xdf1683]        # 2dfe079 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x549>
-    0x200c9f6: lea    rdi,[rsp+0x10]
-    0x200c9fb: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x200ca00: lea    r14,[rbx+0x170]
-    0x200ca07: lea    r15,[rbx+0x8]
-    0x200ca0b: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x200ca13: lea    rsi,[rsp+0x10]
-    0x200ca18: lea    rcx,[rsp+0xc]
-    0x200ca1d: xor    r8d,r8d
-    0x200ca20: mov    rdi,r14
-    0x200ca23: mov    rdx,r15
-    0x200ca26: call   1f3d590 <FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::CivicTypes&&, bool)@plt>
-    0x200ca2b: lea    rdi,[rsp+0x10]
-    0x200ca30: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200ca35: lea    rsi,[rip+0xdf1649]        # 2dfe085 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x555>
-    0x200ca3c: lea    rdi,[rsp+0x10]
-    0x200ca41: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x200ca46: lea    rdi,[rbx+0x188]
-    0x200ca4d: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x200ca55: lea    rsi,[rsp+0x10]
-    0x200ca5a: lea    rcx,[rsp+0xc]
-    0x200ca5f: xor    r8d,r8d
-    0x200ca62: mov    rdx,r15
-    0x200ca65: call   1f3d590 <FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::CivicTypes&&, bool)@plt>
-    0x200ca6a: lea    rdi,[rsp+0x10]
-    0x200ca6f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200ca74: add    rsp,0x30
-    0x200ca78: pop    rbx
-    0x200ca79: pop    r14
-    0x200ca7b: pop    r15
-    0x200ca7d: ret
-    0x200ca7e: mov    r15,rax
-    0x200ca81: lea    rdi,[rsp+0x10]
-    0x200ca86: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200ca8b: jmp    200ca90
-    0x200ca8d: mov    r15,rax
-    0x200ca90: mov    rdi,r14
-    0x200ca93: call   1f656e0 <FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>::~FAutoVariable()@plt>
-    0x200ca98: jmp    200caac
-    0x200ca9a: mov    r15,rax
-    0x200ca9d: lea    rdi,[rsp+0x10]
-    0x200caa2: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200caa7: jmp    200caac
-    0x200caa9: mov    r15,rax
-    0x200caac: mov    rdi,rbx
-    0x200caaf: call   1ec4f10 <GameCore::AI::Control::Contract::~Contract()@plt>
-    0x200cab4: mov    rdi,r15
-    0x200cab7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x200c9d0);
-}
+// Linux XP2 RVA 0x200c9d0
+CivicResearchContract::CivicResearchContract()
+    : m_goalCivic("m_goalCivic", archive, CivicTypes{-1}),
+      m_nextCivic("m_nextCivic", archive, CivicTypes{-1}) {}
 
 // XP2 pending 0x200cac0
 GameCore::AI::Control::Handle CivicResearchContract::Initialize(GameCore::CivicTypes goalCivic, int priority, int presentValue, GameCore::PlayerTypes owner) {
@@ -304,41 +245,15 @@ void CivicResearchContract::Write(Serialization::OStream & stream) const {
     xp2::unimplemented(0x200cd10);
 }
 
-// XP2 pending 0x200e760
-// XP2 pending 0x200e7a0
+// Linux XP2 RVA 0x200e760
+// Linux XP2 RVA 0x200e7a0
 CivicResearchContract::~CivicResearchContract() {
-    /* XP2 assembly
-    0x200e760: push   rbx
-    0x200e761: mov    rbx,rdi
-    0x200e764: mov    rax,QWORD PTR [rip+0x1af8fcd]        # 3b07738 <vtable for GameCore::AI::Control::CivicResearchContract+0x102748>
-    0x200e76b: add    rax,0x10
-    0x200e76f: mov    QWORD PTR [rbx],rax
-    0x200e772: lea    rdi,[rbx+0x188]
-    0x200e779: call   1f656e0 <FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>::~FAutoVariable()@plt>
-    0x200e77e: lea    rdi,[rbx+0x170]
-    0x200e785: call   1f656e0 <FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>::~FAutoVariable()@plt>
-    0x200e78a: mov    rdi,rbx
-    0x200e78d: pop    rbx
-    0x200e78e: jmp    1ec4f10 <GameCore::AI::Control::Contract::~Contract()@plt>
-    */
-    /* XP2 assembly
-    0x200e7a0: push   rbx
-    0x200e7a1: mov    rbx,rdi
-    0x200e7a4: call   1eb3460 <GameCore::AI::Control::CivicResearchContract::~CivicResearchContract()@plt>
-    0x200e7a9: mov    rdi,rbx
-    0x200e7ac: pop    rbx
-    0x200e7ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x200e760);
+    for (int i = 0; i < 2; ++i) archive.ReleaseLast();
 }
 
-// XP2 pending 0x26d16a0
-GameCore::CivicTypes CivicResearchContract::GetCivic() const {
-    /* XP2 assembly
-    0x26d16a0: mov    eax,DWORD PTR [rdi+0x180]
-    0x26d16a6: ret
-    */
-    xp2::unimplemented(0x26d16a0);
+// Linux XP2 RVA 0x26d16a0
+CivicTypes CivicResearchContract::GetCivic() const {
+    return m_goalCivic.m_value;
 }
 
 } // namespace GameCore::AI::Control

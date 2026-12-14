@@ -1,3 +1,4 @@
+#include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 
 // XP2 test 0x214ee60 Operation::SetIsEmergency
@@ -1132,13 +1133,13 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     row->SetCollectionIndex(0);
     rows.push_back(std::move(row));
     using namespace GameCore::AI::BehaviorTree;
-    Factory factory;
+    Simulation::Test::BehaviorTreeGame treeGame;
+    auto& factory = Factory::Edit();
     auto& prototype = factory.configure(rows)[0];
     prototype.Initialize(1, factory.prototypeManager(), true);
     prototype.m_definitions[0] = {NODE_SHAPE::NS_LEAF, NODE_TYPE::NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
     prototype.m_decisionStates[0].Jump = 1;
     auto& trees = player.GetBehaviorTreeManager();
-    trees.factory = &factory;
     OperationDef def;
     def.NameHash = int(GameCore::Utilities::MakeHash("Order"));
     def.BehaviorTreeName = "Assault";
@@ -1189,7 +1190,6 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     check(!op->IsActive() && !military.HasActiveOperationAgainst(Enemy{1}, false, Coord::Default(), 5));
     military.Uninitialize();
     check(!world.gameplay.GetCallCount());
-    trees.factory = nullptr;
     player.military_ai = nullptr;
 }
 } // namespace

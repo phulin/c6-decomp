@@ -15,13 +15,9 @@ public:
     std::span<BehaviorTree> configure(const Definition::BehaviorTreeCollection& rows);
     class FactoryNodeData;
     class FactoryNodeDefinition;
-    // XP2 declaration 0x26e0220
     static const GameCore::AI::BehaviorTree::Factory & Get();
-    // XP2 declaration 0x26e0240
     static GameCore::AI::BehaviorTree::Factory & Edit();
-    // XP2 declaration 0x26e0260
     static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x26e02e0
     static GameCore::AI::BehaviorTree::Factory * CreateComponent();
     Factory();
     ~Factory() override;

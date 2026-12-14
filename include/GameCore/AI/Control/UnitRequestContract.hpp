@@ -16,9 +16,9 @@ private:
     friend class Factory;
     UnitRequestContract();
 public:
-    virtual ~UnitRequestContract();
+    ~UnitRequestContract() override;
     // XP2 declaration 0x2009d10
-    virtual void InitializePostLoad();
+    void InitializePostLoad() override;
 private:
     void BuildingCreated(GameCore::BuildingTypes building, unsigned cityId);
 
@@ -29,26 +29,26 @@ public:
     GameCore::AI::Control::Handle Initialize(GameCore::UnitTypes unit, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity, bool keepControl);
     GameCore::AI::Control::Handle Initialize(GameCore::BuildingTypes building, Simulation::PlotCoord location, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity);
     GameCore::AI::Control::Handle Initialize(GameCore::DistrictTypes district, Simulation::PlotCoord location, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity);
-    virtual bool Execute(GameCore::AI::CityBuild & controller);
-    virtual bool Update(const GameCore::AI::CityBuild & controller);
-    virtual bool Validate(const GameCore::AI::CityBuild & controller) const;
+    bool Execute(GameCore::AI::CityBuild & controller) override;
+    bool Update(const GameCore::AI::CityBuild & controller) override;
+    bool Validate(const GameCore::AI::CityBuild & controller) const override;
     // XP2 declaration 0x200b480
-    virtual bool Execute(GameCore::AI::Economic & controller);
-    virtual bool Update(const GameCore::AI::Economic & controller);
+    bool Execute(GameCore::AI::Economic & controller) override;
+    bool Update(const GameCore::AI::Economic & controller) override;
     // XP2 declaration 0x200b800
-    virtual bool Validate(const GameCore::AI::Economic & controller) const;
+    bool Validate(const GameCore::AI::Economic & controller) const override;
     // XP2 declaration 0x200b8d0
-    virtual bool Execute(GameCore::AI::Religious & controller);
-    virtual bool Update(const GameCore::AI::Religious & controller);
+    bool Execute(GameCore::AI::Religious & controller) override;
+    bool Update(const GameCore::AI::Religious & controller) override;
     // XP2 declaration 0x200bd50
-    virtual bool Validate(const GameCore::AI::Religious & controller) const;
+    bool Validate(const GameCore::AI::Religious & controller) const override;
     // XP2 declaration 0x200bf70
-    virtual void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const;
+    void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const override;
 protected:
     // XP2 declaration 0x200c1a0
-    virtual void Read(Serialization::IStream & stream);
+    void Read(Serialization::IStream & stream) override;
     // XP2 declaration 0x200c260
-    virtual void Write(Serialization::OStream & stream) const;
+    void Write(Serialization::OStream & stream) const override;
 private:
     FAutoVariable<UnitTypes, UnitRequestContract> m_desiredUnit;
     FAutoVariable<BuildingTypes, UnitRequestContract> m_desiredBuilding;

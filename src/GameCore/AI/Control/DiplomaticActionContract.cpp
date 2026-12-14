@@ -3,69 +3,10 @@
 
 namespace GameCore::AI::Control {
 
-// XP2 pending 0x200cf40
-DiplomaticActionContract::DiplomaticActionContract() {
-    /* XP2 assembly
-    0x200cf40: push   r15
-    0x200cf42: push   r14
-    0x200cf44: push   rbx
-    0x200cf45: sub    rsp,0x30
-    0x200cf49: mov    rbx,rdi
-    0x200cf4c: call   1eb1490 <GameCore::AI::Control::Contract::Contract()@plt>
-    0x200cf51: mov    rax,QWORD PTR [rip+0x1b0ef70]        # 3b1bec8 <vtable for GameCore::AI::Control::DiplomaticActionContract+0x116d28>
-    0x200cf58: add    rax,0x10
-    0x200cf5c: mov    QWORD PTR [rbx],rax
-    0x200cf5f: lea    rsi,[rip+0xdf113a]        # 2dfe0a0 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x570>
-    0x200cf66: lea    rdi,[rsp+0x10]
-    0x200cf6b: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x200cf70: lea    r14,[rbx+0x170]
-    0x200cf77: lea    r15,[rbx+0x8]
-    0x200cf7b: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x200cf83: lea    rsi,[rsp+0x10]
-    0x200cf88: lea    rcx,[rsp+0xc]
-    0x200cf8d: xor    r8d,r8d
-    0x200cf90: mov    rdi,r14
-    0x200cf93: mov    rdx,r15
-    0x200cf96: call   1e396b0 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::PlayerTypes&&, bool)@plt>
-    0x200cf9b: lea    rdi,[rsp+0x10]
-    0x200cfa0: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200cfa5: lea    rsi,[rip+0xdf10fc]        # 2dfe0a8 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x578>
-    0x200cfac: lea    rdi,[rsp+0x10]
-    0x200cfb1: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x200cfb6: lea    rdi,[rbx+0x188]
-    0x200cfbd: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x200cfc5: lea    rsi,[rsp+0x10]
-    0x200cfca: lea    rcx,[rsp+0xc]
-    0x200cfcf: xor    r8d,r8d
-    0x200cfd2: mov    rdx,r15
-    0x200cfd5: call   1f400c0 <FAutoVariable<GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::AI::DiplomaticActions&&, bool)@plt>
-    0x200cfda: lea    rdi,[rsp+0x10]
-    0x200cfdf: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200cfe4: add    rsp,0x30
-    0x200cfe8: pop    rbx
-    0x200cfe9: pop    r14
-    0x200cfeb: pop    r15
-    0x200cfed: ret
-    0x200cfee: mov    r15,rax
-    0x200cff1: lea    rdi,[rsp+0x10]
-    0x200cff6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200cffb: jmp    200d000
-    0x200cffd: mov    r15,rax
-    0x200d000: mov    rdi,r14
-    0x200d003: call   1fb80d0 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>::~FAutoVariable()@plt>
-    0x200d008: jmp    200d01c
-    0x200d00a: mov    r15,rax
-    0x200d00d: lea    rdi,[rsp+0x10]
-    0x200d012: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200d017: jmp    200d01c
-    0x200d019: mov    r15,rax
-    0x200d01c: mov    rdi,rbx
-    0x200d01f: call   1ec4f10 <GameCore::AI::Control::Contract::~Contract()@plt>
-    0x200d024: mov    rdi,r15
-    0x200d027: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x200cf40);
-}
+// Linux XP2 RVA 0x200cf40
+DiplomaticActionContract::DiplomaticActionContract()
+    : m_enemy("m_enemy", archive, PlayerTypes{-1}),
+      m_action("m_action", archive, DiplomaticActions{-1}) {}
 
 // XP2 pending 0x200d030
 GameCore::AI::Control::Handle DiplomaticActionContract::Initialize(GameCore::PlayerTypes player, GameCore::PlayerTypes enemy, GameCore::AI::DiplomaticActions action, GameCore::IDType owner, int priority) {
@@ -344,32 +285,10 @@ void DiplomaticActionContract::Write(Serialization::OStream & stream) const {
     xp2::unimplemented(0x200d330);
 }
 
-// XP2 pending 0x200e810
-// XP2 pending 0x200e850
+// Linux XP2 RVA 0x200e810
+// Linux XP2 RVA 0x200e850
 DiplomaticActionContract::~DiplomaticActionContract() {
-    /* XP2 assembly
-    0x200e810: push   rbx
-    0x200e811: mov    rbx,rdi
-    0x200e814: mov    rax,QWORD PTR [rip+0x1b0d6ad]        # 3b1bec8 <vtable for GameCore::AI::Control::DiplomaticActionContract+0x116d28>
-    0x200e81b: add    rax,0x10
-    0x200e81f: mov    QWORD PTR [rbx],rax
-    0x200e822: lea    rdi,[rbx+0x188]
-    0x200e829: call   1e41310 <FAutoVariable<GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract>::~FAutoVariable()@plt>
-    0x200e82e: lea    rdi,[rbx+0x170]
-    0x200e835: call   1fb80d0 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>::~FAutoVariable()@plt>
-    0x200e83a: mov    rdi,rbx
-    0x200e83d: pop    rbx
-    0x200e83e: jmp    1ec4f10 <GameCore::AI::Control::Contract::~Contract()@plt>
-    */
-    /* XP2 assembly
-    0x200e850: push   rbx
-    0x200e851: mov    rbx,rdi
-    0x200e854: call   1fb3100 <GameCore::AI::Control::DiplomaticActionContract::~DiplomaticActionContract()@plt>
-    0x200e859: mov    rdi,rbx
-    0x200e85c: pop    rbx
-    0x200e85d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x200e810);
+    for (int i = 0; i < 2; ++i) archive.ReleaseLast();
 }
 
 } // namespace GameCore::AI::Control

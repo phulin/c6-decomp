@@ -1,16 +1,14 @@
 #include "GameCore/Game/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include <stdexcept>
 
 namespace GameCore::Game {
 
-// XP2 pending 0x2660650
-GameCore::Game::Instance & GetInstance() {
-    /* XP2 assembly
-    0x2660650: push   rax
-    0x2660651: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2660656: pop    rcx
-    0x2660657: ret
-    */
-    xp2::unimplemented(0x2660650);
+// Linux XP2 RVA 0x2660650
+Instance& GetInstance() {
+    auto* game = Context::Globals::GetGame();
+    if (!game) throw std::logic_error("no active game");
+    return *game;
 }
 
 // XP2 pending 0x29f8e50

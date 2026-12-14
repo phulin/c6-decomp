@@ -5,6 +5,7 @@
 #include "Types/Vector.hpp"
 #include "Platform/JobSet.hpp"
 #include "GameCore/AI/BoostSupport.hpp"
+#include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "GameCore/AI/Lists/Handler.hpp"
 #include "GameCore/AI/TriggeredTreeInfo.hpp"
@@ -605,6 +606,10 @@ enum class ValueHorizon : int { SHORT, STANDARD, LONG, UNITS, NUM_HORIZONS };
 enum class InitializationState : int { UNINITIALIZED, INITIALIZING, INITIALIZED, UNINITIALIZING };
 
 struct GlobalAi {
+    FAutoArchiveClassContainer<GlobalAi> m_syncArchive{*this, "GlobalAI"};
+private:
+    FAutoVariable<Control::Factory, GlobalAi> m_controlFactory{"m_controlFactory", m_syncArchive};
+public:
     UnitEfficiencyManager m_unitEfficiencies;
     Operation::OperationConditionFunctions m_operationsSupport;
     GameEffectAnalyzer m_effectAnalyzer;
@@ -679,7 +684,6 @@ public:
     Lists::Handler<String::Basic>& GetCityEventHandler();
     // XP2 declaration 0x1fe5720
     unsigned int GetNumStartingCities() const;
-    // XP2 declaration 0x201cd20
     GameCore::AI::Control::Factory & GetControlFactory();
     void ProcessAi();
     void EndAiProcessing();

@@ -1,3 +1,4 @@
+#include "BehaviorTreeGame.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
@@ -41,6 +42,11 @@
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
+#include "GameCore/AI/Control/CivicResearchContract.hpp"
+#include "GameCore/AI/Control/DiplomaticActionContract.hpp"
+#include "GameCore/AI/Control/PurchasePlotContract.hpp"
+#include "GameCore/AI/Control/TechResearchContract.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
@@ -2952,6 +2958,122 @@ void decodeTrigger() {
           "decode handles released in native order");
 }
 
+void contractDispatch() {
+    using namespace GameCore::AI;
+    using namespace GameCore::AI::Control;
+    using enum ContractType;
+    Fixture f;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
+    f.turns.players[0].major = false;
+    auto& city = f.ai();
+    CultureAi culture;
+    Diplomatic diplomacy;
+    GameCore::AI::Research research;
+    GameCore::AI::Economic economy;
+    Religious religion;
+    auto reject = [](Contract& request, auto& controller) {
+        const auto progress = request.GetProgress();
+        const auto estimate = request.TimeEstimate();
+        const auto handles = request.handles;
+        check(!std::as_const(request).Validate(controller) && !request.Update(controller) &&
+              !request.Execute(controller), "unhandled controller rejects each operation");
+        check(request.GetProgress() == progress && request.TimeEstimate() == estimate &&
+              request.handles == handles, "rejection leaves request state and subscriptions intact");
+    };
+    Contract base;
+    base.SetEstimate(12);
+    base.SetStatus(Progress::accepted);
+    base.InitializePostLoad();
+    base.LogContract(nullptr, city);
+    base.LogContract(nullptr, research);
+    base.LogContract(nullptr, economy);
+    base.LogContract(nullptr, religion);
+    check(base.TimeEstimate() == 12 && base.GetProgress() == Progress::accepted, "empty base hooks preserve state");
+    reject(base, city);
+    reject(base, culture);
+    reject(base, diplomacy);
+    reject(base, economy);
+    reject(base, religion);
+    reject(base, research);
+
+    GlobalAi global;
+    Test::BehaviorTreeGame active(&global);
+    auto& prototypes = BehaviorTree::Factory::Edit();
+    check(active.components.behavior_tree_factory_index == 1 &&
+          &GameCore::Game::GetInstance() == &active.game && &BehaviorTree::Factory::Get() == &prototypes,
+          "tree factory belongs to the active component registry");
+    auto& field = global.m_syncArchive.variables.back();
+    check(field.name == "m_controlFactory" && !field.dirty, "factory initially clean");
+    auto& factory = active.game.GetGlobalAi().GetControlFactory();
+    check(field.value == &factory && field.dirty, "editing control marks its own archive field");
+    check(!factory.CreateContract(ContractType{-1}) && !factory.CreateContract(ContractType{5}),
+          "invalid types are rejected before allocating an ID");
+    auto unitRequest = factory.CreateContract(CreateUnit);
+    check(unitRequest && unitRequest->GetId() == 1 && unitRequest->Update(economy) && unitRequest->Update(religion),
+          "unit request overrides both purchase updates through a base handle");
+    reject(*unitRequest.get(), culture);
+    reject(*unitRequest.get(), research);
+    reject(*unitRequest.get(), diplomacy);
+    {
+        GlobalAi other;
+        Test::BehaviorTreeGame nested(&other);
+        auto request = GameCore::Game::GetInstance().GetGlobalAi().GetControlFactory().CreateContract(CreateUnit);
+        check(request->GetId() == 1 && &BehaviorTree::Factory::Get() != &prototypes, "game-local IDs and prototypes");
+        nested.game.components = nullptr;
+        bool rejected = false;
+        try { (void)BehaviorTree::Factory::Get(); }
+        catch (const std::logic_error&) { rejected = true; }
+        check(rejected, "a detached game cannot borrow another game's prototypes");
+    }
+    check(&BehaviorTree::Factory::Get() == &prototypes, "enclosing registry restored");
+
+    struct Releases final : ArchiveSync {
+        std::array<std::string_view, 12> fields{};
+        unsigned count{};
+        void Release(FAutoArchive&, const FAutoArchive::Variable& variable) noexcept override {
+            if (count < fields.size()) fields[count] = variable.name;
+            ++count;
+        }
+    };
+    auto verify = [&]<class T>(ContractType kind, std::initializer_list<std::string_view> expected) {
+        Releases released;
+        auto handle = GameCore::Game::GetInstance().GetGlobalAi().GetControlFactory().CreateContract(kind);
+        check(handle && handle->GetId() == static_cast<unsigned>(kind) + 1 && handle->type == kind &&
+              dynamic_cast<T*>(handle.get()), "factory uses XP2 tag and advances the shared ID");
+        auto* request = handle.As<T>();
+        check(request == handle.get(), "mutable typed view shares the allocation");
+        if constexpr (!std::is_same_v<T, DiplomaticActionContract>)
+            check(std::as_const(handle).As<T>() == request, "const view shares the allocation");
+        if constexpr (std::is_same_v<T, TechResearchContract>)
+            check(request->GetTech() == GameCore::TechTypes{-1}, "empty tech goal");
+        if constexpr (std::is_same_v<T, CivicResearchContract>)
+            check(request->GetCivic() == GameCore::CivicTypes{-1}, "empty civic goal");
+        auto& archive = handle->GetAutoArchive();
+        const auto common = base.GetAutoArchive().variables.size();
+        check(archive.variables.size() == common + expected.size(), "derived archive extends common fields");
+        unsigned i = 0;
+        for (auto name : expected) {
+            const auto& entry = archive.variables[common + i++];
+            check(entry.name == name && !entry.dirty && entry.value, "derived fields registered in native order");
+        }
+        reject(*handle.get(), city);
+        check(!city.ReceiveContract(handle) && city.contracts.empty(), "city ignores requests for other controllers");
+        archive.sync = &released;
+        auto alias = handle;
+        handle.Release();
+        check(!handle.As<T>() && alias && !released.count, "one live alias retains all fields");
+        alias.Release();
+        check(released.count == common + expected.size() && released.fields[expected.size()] == "m_extraPresentValue" &&
+              std::equal(expected.begin(), expected.end(), std::make_reverse_iterator(released.fields.begin() + expected.size())),
+              "last handle releases derived fields in reverse order before base fields");
+    };
+    verify.operator()<TechResearchContract>(ResearchTech, {"m_goalTech", "m_nextTech", "m_bestController"});
+    verify.operator()<CivicResearchContract>(ResearchCivic, {"m_goalCivic", "m_nextCivic"});
+    verify.operator()<PurchasePlotContract>(PurchasePlot, {"m_purchasePlot"});
+    verify.operator()<DiplomaticActionContract>(DiplomaticAction, {"m_enemy", "m_action"});
+    check(!f.gameplay.calls && !f.map_random.calls, "no RNG during controller rejection or destruction");
+}
+
 void contractLifetime() {
     namespace control = GameCore::AI::Control;
     constexpr GameCore::PlayerTypes playerId{0};
@@ -3112,11 +3234,12 @@ void buildRequests(bool naval) {
     f.roster.grants.build_units = {1, 1};
     f.techs.unit_techs.resize(1);
     f.culture.unit_civics.resize(1);
-    control::Factory factory;
+    GameCore::AI::GlobalAi global;
+    Simulation::Test::BehaviorTreeGame treeGame(&global);
+    auto& factory = global.GetControlFactory();
     bt::Manager manager;
     player.behavior_trees = &manager;
     manager.grants = &f.grants;
-    manager.controlFactory = &factory;
     manager.Initialize(&player);
     bt::BehaviorTree::InitializeUpdateFunctions();
     auto& tree = manager.install(65538, "City request", 1, normal);
@@ -3146,6 +3269,10 @@ void buildRequests(bool naval) {
     execute();
     check(!d.UnitContract && f.control.contracts.empty(), "human and unarmed nodes skip creation");
     f.control.human = false;
+    treeGame.game.global_ai = nullptr;
+    execute();
+    check(!d.UnitContract && f.control.contracts.empty(), "no control factory without an active AI");
+    treeGame.game.global_ai = &global;
     f.roster.grants.build_units[0] = -1;
     execute();
     check(!d.UnitContract && f.control.contracts.empty(), "unavailable replacement consumes only factory ID");
@@ -3358,11 +3485,12 @@ void structureRequests(bool district, bool conflict = false) {
     f.buildings.game = &f.cities;
     f.buildings.player = &replacements;
     f.building_defs[1].rules = {40, 0x1234};
-    control::Factory factory;
+    GameCore::AI::GlobalAi global;
+    Simulation::Test::BehaviorTreeGame treeGame(&global);
+    auto& factory = global.GetControlFactory();
     bt::Manager manager;
     player.behavior_trees = &manager;
     manager.grants = &f.grants;
-    manager.controlFactory = &factory;
     manager.Initialize(&player);
     bt::BehaviorTree::InitializeUpdateFunctions();
     auto& tree = manager.install(65538, "Construction", 1, normal);
@@ -3531,13 +3659,15 @@ void requestPrototype() {
     f.roster.grants.build_units = {1};
     f.techs.unit_techs.resize(1);
     f.culture.unit_civics.resize(1);
-    control::Factory factory;
+    GameCore::AI::GlobalAi global;
+    Simulation::Test::BehaviorTreeGame treeGame(&global);
+    auto& factory = global.GetControlFactory();
     GameCore::Definition::BehaviorTreeCollection rows;
     auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
     row->SetTreeName("build");
     row->SetCollectionIndex(0);
     rows.push_back(std::move(row));
-    bt::Factory definitions;
+    auto& definitions = bt::Factory::Edit();
     auto& source = definitions.configure(rows)[0];
     source.Initialize(1, definitions.prototypeManager(), true);
     auto& def = source.m_definitions[0];
@@ -3548,10 +3678,8 @@ void requestPrototype() {
     bt::PriorityList<GameCore::UnitTypes> list{{GameCore::UnitTypes{0}, 1, {}}};
     d.DesiredUnits.Initialize(units, static_cast<int>(UNIT_LIST), units->emplace(list));
     bt::Manager manager;
-    manager.factory = &definitions;
     player.behavior_trees = &manager;
     manager.grants = &f.grants;
-    manager.controlFactory = &factory;
     manager.Initialize(&player);
     bt::BehaviorTree::InitializeUpdateFunctions();
     auto& city = f.ai();
@@ -3637,7 +3765,8 @@ void trees() {
     row->SetTreeName("build");
     row->SetCollectionIndex(0);
     rows.push_back(std::move(row));
-    GameCore::AI::BehaviorTree::Factory factory;
+    Simulation::Test::BehaviorTreeGame treeGame;
+    auto& factory = GameCore::AI::BehaviorTree::Factory::Edit();
     factory.configure(rows)[0].Initialize(1, factory.prototypeManager(), true);
     GameCore::AI::BehaviorTree::Manager manager;
     auto& player = f.game.players[0];
@@ -3647,7 +3776,6 @@ void trees() {
     player.ai_control = &f.control;
     f.control.initialized = true;
     player.behavior_trees = &manager;
-    manager.factory = &factory;
     manager.Initialize(&player);
     f.record.name = "Geneva";
     a.production_event = "build";
@@ -3988,7 +4116,8 @@ void threats() {
     row->SetTreeName("defend city");
     row->SetCollectionIndex(0);
     rows.push_back(std::move(row));
-    GameCore::AI::BehaviorTree::Factory factory;
+    Simulation::Test::BehaviorTreeGame treeGame;
+    auto& factory = GameCore::AI::BehaviorTree::Factory::Edit();
     factory.configure(rows)[0].Initialize(1, factory.prototypeManager(), true);
     GameCore::AI::BehaviorTree::Manager trees;
     Simulation::Test::DefinitionContext definitions;
@@ -4009,7 +4138,6 @@ void threats() {
     player.behavior_trees = &trees;
     player.military_ai = &military;
     player.external_targets = &targets;
-    trees.factory = &factory;
     trees.Initialize(&player);
     military.bind(player);
     military.addEvaluator(def);
@@ -4577,6 +4705,7 @@ int main() {
     scoring();
     orders();
     contracts();
+    contractDispatch();
     contractLifetime();
     structureRequests(false);
     structureRequests(true, true);
@@ -4637,52 +4766,9 @@ int main() {
 // XP2 test 0x1fcfe90 CityManager::Uninitialize
 // XP2 test 0x1fd0030 CityManager::CreateCityBuildAi
 // XP2 test 0x1fd00c0 CityManager::DestroyCityBuildAi
-// XP2 test 0x200dbd0 Contract::InitializePostLoad
-// XP2 test 0x200e5c0 Contract::Execute
-// XP2 test 0x200e5d0 Contract::Execute
-// XP2 test 0x200e5e0 Contract::Execute
-// XP2 test 0x200e5f0 Contract::Update
-// XP2 test 0x200e600 Contract::Update
-// XP2 test 0x200e610 Contract::Update
-// XP2 test 0x200e620 Contract::Validate
-// XP2 test 0x200e630 Contract::Validate
-// XP2 test 0x200e640 Contract::Validate
-// XP2 test 0x200e650 Contract::LogContract
-// XP2 test 0x200e6c0 Contract::Execute
-// XP2 test 0x200e6d0 Contract::Execute
-// XP2 test 0x200e6e0 Contract::Execute
-// XP2 test 0x200e6f0 Contract::Update
-// XP2 test 0x200e700 Contract::Update
-// XP2 test 0x200e710 Contract::Update
-// XP2 test 0x200e720 Contract::Validate
-// XP2 test 0x200e730 Contract::Validate
-// XP2 test 0x200e740 Contract::Validate
-// XP2 test 0x200e750 Contract::LogContract
-// XP2 test 0x200e970 Contract::Execute
-// XP2 test 0x200e980 Contract::Execute
-// XP2 test 0x200e990 Contract::Execute
-// XP2 test 0x200e9a0 Contract::Update
-// XP2 test 0x200e9b0 Contract::Update
-// XP2 test 0x200e9c0 Contract::Update
-// XP2 test 0x200e9d0 Contract::Validate
-// XP2 test 0x200e9e0 Contract::Validate
-// XP2 test 0x200e9f0 Contract::Validate
-// XP2 test 0x200ea00 Contract::LogContract
-// XP2 test 0x200f460 Contract::Execute
-// XP2 test 0x200f470 Contract::Execute
-// XP2 test 0x200f480 Contract::Execute
-// XP2 test 0x200f490 Contract::Update
-// XP2 test 0x200f4a0 Contract::Update
-// XP2 test 0x200f4b0 Contract::Update
-// XP2 test 0x200f4c0 Contract::Validate
-// XP2 test 0x200f4d0 Contract::Validate
-// XP2 test 0x200f4e0 Contract::Validate
-// XP2 test 0x200f4f0 Contract::LogContract
 // XP2 test 0x2018bd0 Contract::GetStatusString
 // XP2 test 0x2018be0 Contract::Read
 // XP2 test 0x2018cc0 Contract::Write
-// XP2 test 0x20a8da0 Contract::LogContract
-// XP2 test 0x217a5c0 Contract::LogContract
 
 // XP2 test 0x20a3110 Economic::Write
 // XP2 test 0x20a3260 Economic::Read

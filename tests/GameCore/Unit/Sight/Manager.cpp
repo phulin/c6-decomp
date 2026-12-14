@@ -1,3 +1,4 @@
+#include "BehaviorTreeGame.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Player/Discovery.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -338,7 +339,8 @@ void scout_discovery() {
     row->SetTreeName("scout");
     row->SetCollectionIndex(0);
     rows.push_back(std::move(row));
-    GameCore::AI::BehaviorTree::Factory factory;
+    Simulation::Test::BehaviorTreeGame treeGame;
+    auto& factory = GameCore::AI::BehaviorTree::Factory::Edit();
     auto& prototype = factory.configure(rows)[0];
     prototype.Initialize(1, factory.prototypeManager(), true);
     using namespace GameCore::AI::BehaviorTree;
@@ -355,7 +357,6 @@ void scout_discovery() {
     player.player_signals = std::make_unique<GameCore::Player::Signals>();
     player.ai_control = &control;
     player.behavior_trees = &trees;
-    trees.factory = &factory;
     trees.Initialize(&player);
     m.types[0].scouting_request = "missing";
     m.names[0].scouting_request = "scout";

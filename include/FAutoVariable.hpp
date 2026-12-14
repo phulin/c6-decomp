@@ -13,6 +13,11 @@ class FAutoVariable : public FAutoVariableBase {
     friend Owner;
     FAutoArchive* m_owner = nullptr;
     T m_value{};
+
+    FAutoVariable(const char* name, FAutoArchive& archive, T initial = {});
+    T& edit();
+public:
+    FAutoVariable() = default;
 };
 
 // Existing simulator views keep the value on the component itself.

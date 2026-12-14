@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
@@ -190,12 +192,14 @@ const char * BuildFromCityNode::Log(const GameCore::AI::BehaviorTree::NodeData &
 }
 
 // Linux XP2 RVA 0x26dd2c0
-void BuildFromCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
+void BuildFromCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager &, GameCore::Player::Instance & player) {
     if (player.GetAiControlManager().human) return;
     auto& d = data.get<BuildFromCityData>();
     if (!d.MakeContract) return;
     if (currentTree.GetContract(d.UnitContract).As<Control::UnitRequestContract>()) return;
-    auto handle = manager.controlFactory->CreateContract(Control::ContractType{0});
+    auto* game = Context::Globals::GetGame();
+    if (!game || !game->HasGlobalAi()) return;
+    auto handle = game->GetGlobalAi().GetControlFactory().CreateContract(Control::ContractType::CreateUnit);
     auto* request = handle.As<Control::UnitRequestContract>();
     if (!request) return;
     const int value = d.PresentValue.Get() ? *d.PresentValue.Get() : 0;

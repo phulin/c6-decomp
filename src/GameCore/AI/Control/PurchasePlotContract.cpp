@@ -3,42 +3,9 @@
 
 namespace GameCore::AI::Control {
 
-// XP2 pending 0x200cd80
-PurchasePlotContract::PurchasePlotContract() {
-    /* XP2 assembly
-    0x200cd80: push   r14
-    0x200cd82: push   rbx
-    0x200cd83: sub    rsp,0x28
-    0x200cd87: mov    rbx,rdi
-    0x200cd8a: call   1eb1490 <GameCore::AI::Control::Contract::Contract()@plt>
-    0x200cd8f: mov    rax,QWORD PTR [rip+0x1b05c8a]        # 3b12a20 <vtable for GameCore::AI::Control::PurchasePlotContract+0x10d958>
-    0x200cd96: add    rax,0x10
-    0x200cd9a: mov    QWORD PTR [rbx],rax
-    0x200cd9d: lea    rsi,[rip+0xdf12ed]        # 2dfe091 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x561>
-    0x200cda4: lea    rdi,[rsp+0x8]
-    0x200cda9: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x200cdae: lea    rdi,[rbx+0x170]
-    0x200cdb5: lea    rdx,[rbx+0x8]
-    0x200cdb9: lea    rsi,[rsp+0x8]
-    0x200cdbe: call   1f51480 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::PurchasePlotContract>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x200cdc3: lea    rdi,[rsp+0x8]
-    0x200cdc8: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200cdcd: add    rsp,0x28
-    0x200cdd1: pop    rbx
-    0x200cdd2: pop    r14
-    0x200cdd4: ret
-    0x200cdd5: mov    r14,rax
-    0x200cdd8: lea    rdi,[rsp+0x8]
-    0x200cddd: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200cde2: jmp    200cde7
-    0x200cde4: mov    r14,rax
-    0x200cde7: mov    rdi,rbx
-    0x200cdea: call   1ec4f10 <GameCore::AI::Control::Contract::~Contract()@plt>
-    0x200cdef: mov    rdi,r14
-    0x200cdf2: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x200cd80);
-}
+// Linux XP2 RVA 0x200cd80
+PurchasePlotContract::PurchasePlotContract()
+    : m_purchasePlot("m_purchasePlot", archive, PlotCoord::Default()) {}
 
 // XP2 pending 0x200ce00
 GameCore::AI::Control::Handle PurchasePlotContract::Initialize(const GameCore::PlotCoord & location, GameCore::PlayerTypes player, GameCore::IDType owner, int priority) {
@@ -162,30 +129,10 @@ void PurchasePlotContract::Write(Serialization::OStream & stream) const {
     xp2::unimplemented(0x200cf00);
 }
 
-// XP2 pending 0x200e7c0
-// XP2 pending 0x200e7f0
+// Linux XP2 RVA 0x200e7c0
+// Linux XP2 RVA 0x200e7f0
 PurchasePlotContract::~PurchasePlotContract() {
-    /* XP2 assembly
-    0x200e7c0: push   rbx
-    0x200e7c1: mov    rbx,rdi
-    0x200e7c4: mov    rax,QWORD PTR [rip+0x1b04255]        # 3b12a20 <vtable for GameCore::AI::Control::PurchasePlotContract+0x10d958>
-    0x200e7cb: add    rax,0x10
-    0x200e7cf: mov    QWORD PTR [rbx],rax
-    0x200e7d2: lea    rdi,[rbx+0x170]
-    0x200e7d9: call   1e08cf0 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::PurchasePlotContract>::~FAutoVariable()@plt>
-    0x200e7de: mov    rdi,rbx
-    0x200e7e1: pop    rbx
-    0x200e7e2: jmp    1ec4f10 <GameCore::AI::Control::Contract::~Contract()@plt>
-    */
-    /* XP2 assembly
-    0x200e7f0: push   rbx
-    0x200e7f1: mov    rbx,rdi
-    0x200e7f4: call   1f0c2b0 <GameCore::AI::Control::PurchasePlotContract::~PurchasePlotContract()@plt>
-    0x200e7f9: mov    rdi,rbx
-    0x200e7fc: pop    rbx
-    0x200e7fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x200e7c0);
+    archive.ReleaseLast();
 }
 
 } // namespace GameCore::AI::Control

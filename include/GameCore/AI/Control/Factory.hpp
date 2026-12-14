@@ -5,6 +5,10 @@
 
 namespace GameCore::AI::Control {
 
+enum class ContractType : int {
+    CreateUnit = 0, ResearchTech = 1, ResearchCivic = 2, PurchasePlot = 3, DiplomaticAction = 4
+};
+
 class Factory {
 public:
     // XP2 declaration 0x201c950

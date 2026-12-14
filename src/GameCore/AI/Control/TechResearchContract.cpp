@@ -3,91 +3,11 @@
 
 namespace GameCore::AI::Control {
 
-// XP2 pending 0x200c310
-TechResearchContract::TechResearchContract() {
-    /* XP2 assembly
-    0x200c310: push   r15
-    0x200c312: push   r14
-    0x200c314: push   r12
-    0x200c316: push   rbx
-    0x200c317: sub    rsp,0x28
-    0x200c31b: mov    r15,rdi
-    0x200c31e: call   1eb1490 <GameCore::AI::Control::Contract::Contract()@plt>
-    0x200c323: mov    rax,QWORD PTR [rip+0x1b1593e]        # 3b21c68 <vtable for GameCore::AI::Control::TechResearchContract+0x11cd50>
-    0x200c32a: add    rax,0x10
-    0x200c32e: mov    QWORD PTR [r15],rax
-    0x200c331: lea    rsi,[rip+0xdf1cf6]        # 2dfe02e <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x4fe>
-    0x200c338: lea    rdi,[rsp+0x8]
-    0x200c33d: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x200c342: lea    r14,[r15+0x170]
-    0x200c349: lea    rbx,[r15+0x8]
-    0x200c34d: mov    DWORD PTR [rsp+0x4],0xffffffff
-    0x200c355: lea    rsi,[rsp+0x8]
-    0x200c35a: lea    rcx,[rsp+0x4]
-    0x200c35f: xor    r8d,r8d
-    0x200c362: mov    rdi,r14
-    0x200c365: mov    rdx,rbx
-    0x200c368: call   1f5cd00 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::TechTypes&&, bool)@plt>
-    0x200c36d: lea    rdi,[rsp+0x8]
-    0x200c372: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200c377: lea    rsi,[rip+0xdf1cbb]        # 2dfe039 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x509>
-    0x200c37e: lea    rdi,[rsp+0x8]
-    0x200c383: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x200c388: lea    r12,[r15+0x188]
-    0x200c38f: mov    DWORD PTR [rsp+0x4],0xffffffff
-    0x200c397: lea    rsi,[rsp+0x8]
-    0x200c39c: lea    rcx,[rsp+0x4]
-    0x200c3a1: xor    r8d,r8d
-    0x200c3a4: mov    rdi,r12
-    0x200c3a7: mov    rdx,rbx
-    0x200c3aa: call   1f5cd00 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::TechTypes&&, bool)@plt>
-    0x200c3af: lea    rdi,[rsp+0x8]
-    0x200c3b4: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200c3b9: lea    rsi,[rip+0xdf1c84]        # 2dfe044 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x514>
-    0x200c3c0: lea    rdi,[rsp+0x8]
-    0x200c3c5: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x200c3ca: lea    rdi,[r15+0x1a0]
-    0x200c3d1: lea    rcx,[rip+0xdf1ce8]        # 2dfe0c0 <GameCore::INVALID_ID>
-    0x200c3d8: lea    rsi,[rsp+0x8]
-    0x200c3dd: xor    r8d,r8d
-    0x200c3e0: mov    rdx,rbx
-    0x200c3e3: call   1f4bf50 <FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, unsigned int const&, bool)@plt>
-    0x200c3e8: lea    rdi,[rsp+0x8]
-    0x200c3ed: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200c3f2: add    rsp,0x28
-    0x200c3f6: pop    rbx
-    0x200c3f7: pop    r12
-    0x200c3f9: pop    r14
-    0x200c3fb: pop    r15
-    0x200c3fd: ret
-    0x200c3fe: mov    rbx,rax
-    0x200c401: lea    rdi,[rsp+0x8]
-    0x200c406: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200c40b: jmp    200c410
-    0x200c40d: mov    rbx,rax
-    0x200c410: mov    rdi,r12
-    0x200c413: call   1ea0e40 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>::~FAutoVariable()@plt>
-    0x200c418: jmp    200c42c
-    0x200c41a: mov    rbx,rax
-    0x200c41d: lea    rdi,[rsp+0x8]
-    0x200c422: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200c427: jmp    200c42c
-    0x200c429: mov    rbx,rax
-    0x200c42c: mov    rdi,r14
-    0x200c42f: call   1ea0e40 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>::~FAutoVariable()@plt>
-    0x200c434: jmp    200c448
-    0x200c436: mov    rbx,rax
-    0x200c439: lea    rdi,[rsp+0x8]
-    0x200c43e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x200c443: jmp    200c448
-    0x200c445: mov    rbx,rax
-    0x200c448: mov    rdi,r15
-    0x200c44b: call   1ec4f10 <GameCore::AI::Control::Contract::~Contract()@plt>
-    0x200c450: mov    rdi,rbx
-    0x200c453: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x200c310);
-}
+// Linux XP2 RVA 0x200c310
+TechResearchContract::TechResearchContract()
+    : m_goalTech("m_goalTech", archive, TechTypes{-1}),
+      m_nextTech("m_nextTech", archive, TechTypes{-1}),
+      m_bestController("m_bestController", archive, UINT32_MAX) {}
 
 // XP2 pending 0x200c460
 GameCore::AI::Control::Handle TechResearchContract::Initialize(GameCore::TechTypes goalTech, int priority, int presentValue, GameCore::PlayerTypes owner) {
@@ -518,43 +438,15 @@ void TechResearchContract::Write(Serialization::OStream & stream) const {
     xp2::unimplemented(0x200c950);
 }
 
-// XP2 pending 0x200e660
-// XP2 pending 0x200e6a0
+// Linux XP2 RVA 0x200e660
+// Linux XP2 RVA 0x200e6a0
 TechResearchContract::~TechResearchContract() {
-    /* XP2 assembly
-    0x200e660: push   rbx
-    0x200e661: mov    rbx,rdi
-    0x200e664: mov    rax,QWORD PTR [rip+0x1b135fd]        # 3b21c68 <vtable for GameCore::AI::Control::TechResearchContract+0x11cd50>
-    0x200e66b: add    rax,0x10
-    0x200e66f: mov    QWORD PTR [rbx],rax
-    0x200e672: lea    rdi,[rbx+0x1a0]
-    0x200e679: call   1e99f10 <FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract>::~FAutoVariable()@plt>
-    0x200e67e: lea    rdi,[rbx+0x188]
-    0x200e685: call   1ea0e40 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>::~FAutoVariable()@plt>
-    0x200e68a: lea    rdi,[rbx+0x170]
-    0x200e691: call   1ea0e40 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>::~FAutoVariable()@plt>
-    0x200e696: mov    rdi,rbx
-    0x200e699: pop    rbx
-    0x200e69a: jmp    1ec4f10 <GameCore::AI::Control::Contract::~Contract()@plt>
-    */
-    /* XP2 assembly
-    0x200e6a0: push   rbx
-    0x200e6a1: mov    rbx,rdi
-    0x200e6a4: call   1ee9f40 <GameCore::AI::Control::TechResearchContract::~TechResearchContract()@plt>
-    0x200e6a9: mov    rdi,rbx
-    0x200e6ac: pop    rbx
-    0x200e6ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x200e660);
+    for (int i = 0; i < 3; ++i) archive.ReleaseLast();
 }
 
-// XP2 pending 0x26d1680
-GameCore::TechTypes TechResearchContract::GetTech() const {
-    /* XP2 assembly
-    0x26d1680: mov    eax,DWORD PTR [rdi+0x180]
-    0x26d1686: ret
-    */
-    xp2::unimplemented(0x26d1680);
+// Linux XP2 RVA 0x26d1680
+TechTypes TechResearchContract::GetTech() const {
+    return m_goalTech.m_value;
 }
 
 } // namespace GameCore::AI::Control

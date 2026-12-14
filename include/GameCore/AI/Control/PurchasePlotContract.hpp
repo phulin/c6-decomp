@@ -8,25 +8,22 @@ namespace GameCore::AI::Control {
 
 class PurchasePlotContract : public GameCore::AI::Control::Contract {
 public:
-    // XP2 declaration 0x200cd80
     PurchasePlotContract();
     // XP2 declaration 0x200ce00
     GameCore::AI::Control::Handle Initialize(const GameCore::PlotCoord & location, GameCore::PlayerTypes player, GameCore::IDType owner, int priority);
     // XP2 declaration 0x200ce50
-    virtual bool Execute(GameCore::AI::Economic & controller);
+    bool Execute(GameCore::AI::Economic & controller) override;
     // XP2 declaration 0x200ce70
-    virtual bool Update(const GameCore::AI::Economic & controller);
+    bool Update(const GameCore::AI::Economic & controller) override;
     // XP2 declaration 0x200cea0
-    virtual bool Validate(const GameCore::AI::Economic & controller) const;
+    bool Validate(const GameCore::AI::Economic & controller) const override;
 protected:
     // XP2 declaration 0x200cec0
-    virtual void Read(Serialization::IStream & stream);
+    void Read(Serialization::IStream & stream) override;
     // XP2 declaration 0x200cf00
-    virtual void Write(Serialization::OStream & stream) const;
+    void Write(Serialization::OStream & stream) const override;
 public:
-    // XP2 declaration 0x200e7c0
-    // XP2 declaration 0x200e7f0
-    virtual ~PurchasePlotContract();
+    ~PurchasePlotContract() override;
 private:
     FAutoVariable<GameCore::PlotCoord, PurchasePlotContract> m_purchasePlot;  // 0x170
 };

@@ -2790,13 +2790,9 @@ unsigned int GlobalAi::GetNumStartingCities() const {
     ::xp2::unimplemented(0x1fe5720);
 }
 
-// XP2 pending 0x201cd20
-GameCore::AI::Control::Factory & GlobalAi::GetControlFactory() {
-    /* XP2 assembly
-    0x201cd20: add    rdi,0x170
-    0x201cd27: jmp    1e8a5c0 <FAutoVariable<GameCore::AI::Control::Factory, GameCore::AI::GlobalAi>::edit()@plt>
-    */
-    ::xp2::unimplemented(0x201cd20);
+// Linux XP2 RVA 0x201cd20
+Control::Factory& GlobalAi::GetControlFactory() {
+    return m_controlFactory.edit();
 }
 
 // Linux XP2 RVA 0x2020cb0
@@ -5010,6 +5006,7 @@ void GlobalAi::Initialize() {
     try {
         // TurnEffects may predate the active game and its definition repository.
         m_citySiteQuery.m_defaultValue.ResetDefinitionValues();
+        m_controlFactory.edit().Initialize();
         m_unitEfficiencies.Initialize();
         m_operationsSupport.Initialize();
         if (Context::Globals::GetGameplayDatabase()) {

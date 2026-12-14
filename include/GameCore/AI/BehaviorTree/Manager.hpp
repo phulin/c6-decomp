@@ -88,11 +88,9 @@ private:
     void sweep(Control::ControlPriority);
 public:
     // Borrowed game data for the configured paths. Owners outlive this manager.
-    const Factory* factory{};
     GameCore::Game::Instance* game{};
     Simulation::Initialization::StartingGrants* grants{};
     GameCore::Barbarian::Manager* barbarians{};
-    Control::Factory* controlFactory{};
     std::span<const Definition::Difficulty> difficulties;
     int currentTurn() const;
     int adjustTurns(int turns) const;

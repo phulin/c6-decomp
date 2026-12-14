@@ -51,19 +51,12 @@ private:
 extern template const UnitRequestContract* Handle::As<UnitRequestContract>() const;
 extern template UnitRequestContract* Handle::As<UnitRequestContract>();
 
-// XP2 declaration 0x26d1670
-template<> const TechResearchContract* Handle::As<TechResearchContract>() const;
-// XP2 declaration 0x26d1690
-template<> const CivicResearchContract* Handle::As<CivicResearchContract>() const;
-// XP2 declaration 0x26d16b0
-template<> TechResearchContract* Handle::As<TechResearchContract>();
-// XP2 declaration 0x26d1760
-template<> CivicResearchContract* Handle::As<CivicResearchContract>();
-// XP2 declaration 0x26e0200
-template<> const PurchasePlotContract* Handle::As<PurchasePlotContract>() const;
-// XP2 declaration 0x26e0210
-template<> PurchasePlotContract* Handle::As<PurchasePlotContract>();
-// XP2 declaration 0x2702ed0
-template<> DiplomaticActionContract* Handle::As<DiplomaticActionContract>();
+extern template const TechResearchContract* Handle::As<TechResearchContract>() const;
+extern template const CivicResearchContract* Handle::As<CivicResearchContract>() const;
+extern template TechResearchContract* Handle::As<TechResearchContract>();
+extern template CivicResearchContract* Handle::As<CivicResearchContract>();
+extern template const PurchasePlotContract* Handle::As<PurchasePlotContract>() const;
+extern template PurchasePlotContract* Handle::As<PurchasePlotContract>();
+extern template DiplomaticActionContract* Handle::As<DiplomaticActionContract>();
 
 } // namespace GameCore::AI::Control

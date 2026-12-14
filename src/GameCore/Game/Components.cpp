@@ -654,6 +654,8 @@ void Instance::RegisterComponents() {
             GameCore::Game::History::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "SecretSocietyManager")
             GameCore::Game::SecretSocietyManager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "BehaviorTreeFactory")
+            behavior_tree_factory_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameEconomic")
             GameCore::Game::Economic::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "TradeManager")

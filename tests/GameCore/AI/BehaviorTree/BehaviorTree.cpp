@@ -1,3 +1,4 @@
+#include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
@@ -131,10 +132,10 @@ void Creation(World& w) {
         row->SetCollectionIndex(index);
         rows.push_back(std::move(row));
     }
-    auto factory = std::make_unique<Factory>();
+    Simulation::Test::BehaviorTreeGame treeGame;
+    auto* factory = &Factory::Edit();
     check(factory->active && !factory->parent);
     auto& manager = w.trees;
-    manager.factory = factory.get();
     auto& slot = w.config.slots[0];
     slot.level = Simulation::Initialization::barbarian;
     auto prototypes = factory->configure(rows);

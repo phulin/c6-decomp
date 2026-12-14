@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -613,7 +615,9 @@ BehaviorTree* Manager::CreateBehaviorTree(const std::string& treeName, const std
     auto& tree = m_behaviorTrees.try_emplace(slot).first->second;
     generation += TreeSlots::limit;
     const unsigned id = generation | slot;
-    if (factory) factory->CopyBehaviorTree(tree, treeName, ownerName, *this);
+    auto* active = Context::Globals::GetGame();
+    if (active && active->components && active->components->behavior_tree_factory_index < active->components->GetComponentCount())
+        Factory::Get().CopyBehaviorTree(tree, treeName, ownerName, *this);
     if (!tree.IsInitialized()) {
         recycle(slot);
         return nullptr;

@@ -1,3 +1,7 @@
+#include "GameCore/AI/Control/TechResearchContract.hpp"
+#include "GameCore/AI/Control/CivicResearchContract.hpp"
+#include "GameCore/AI/Control/PurchasePlotContract.hpp"
+#include "GameCore/AI/Control/DiplomaticActionContract.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -25,18 +29,25 @@ const GameCore::AI::Control::Contract * Handle::operator->() const {
     return get();
 }
 
-// Linux XP2 RVA 0x1fe4c00
+// Linux XP2 RVA 0x1fe4c00 0x26d1670 0x26d1690 0x26e0200
 template<class T> const T* Handle::As() const {
     return static_cast<const T*>(get());
 }
 
-// Linux XP2 RVA 0x1fe5960
+// Linux XP2 RVA 0x1fe5960 0x26d16b0 0x26d1760 0x26e0210 0x2702ed0
 template<class T> T* Handle::As() {
     return static_cast<T*>(get());
 }
 
 template const UnitRequestContract* Handle::As<UnitRequestContract>() const;
 template UnitRequestContract* Handle::As<UnitRequestContract>();
+template const TechResearchContract* Handle::As<TechResearchContract>() const;
+template const CivicResearchContract* Handle::As<CivicResearchContract>() const;
+template TechResearchContract* Handle::As<TechResearchContract>();
+template CivicResearchContract* Handle::As<CivicResearchContract>();
+template const PurchasePlotContract* Handle::As<PurchasePlotContract>() const;
+template PurchasePlotContract* Handle::As<PurchasePlotContract>();
+template DiplomaticActionContract* Handle::As<DiplomaticActionContract>();
 
 std::shared_ptr<Simulation::AICities::ContractOwner> Contract::shareOwnership() {
     if (auto existing = ownership.lock()) return existing;
@@ -202,62 +213,6 @@ AutoVariableString Handle::toString() const {
     0x20185ae: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2018560);
-}
-
-// XP2 pending 0x26d1670
-template<> const TechResearchContract* Handle::As<TechResearchContract>() const {
-    /* XP2 assembly
-    0x26d1670: jmp    1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
-    */
-    xp2::unimplemented(0x26d1670);
-}
-
-// XP2 pending 0x26d1690
-template<> const CivicResearchContract* Handle::As<CivicResearchContract>() const {
-    /* XP2 assembly
-    0x26d1690: jmp    1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
-    */
-    xp2::unimplemented(0x26d1690);
-}
-
-// XP2 pending 0x26d16b0
-template<> TechResearchContract* Handle::As<TechResearchContract>() {
-    /* XP2 assembly
-    0x26d16b0: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    */
-    xp2::unimplemented(0x26d16b0);
-}
-
-// XP2 pending 0x26d1760
-template<> CivicResearchContract* Handle::As<CivicResearchContract>() {
-    /* XP2 assembly
-    0x26d1760: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    */
-    xp2::unimplemented(0x26d1760);
-}
-
-// XP2 pending 0x26e0200
-template<> const PurchasePlotContract* Handle::As<PurchasePlotContract>() const {
-    /* XP2 assembly
-    0x26e0200: jmp    1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
-    */
-    xp2::unimplemented(0x26e0200);
-}
-
-// XP2 pending 0x26e0210
-template<> PurchasePlotContract* Handle::As<PurchasePlotContract>() {
-    /* XP2 assembly
-    0x26e0210: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    */
-    xp2::unimplemented(0x26e0210);
-}
-
-// XP2 pending 0x2702ed0
-template<> DiplomaticActionContract* Handle::As<DiplomaticActionContract>() {
-    /* XP2 assembly
-    0x2702ed0: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    */
-    xp2::unimplemented(0x2702ed0);
 }
 
 } // namespace GameCore::AI::Control

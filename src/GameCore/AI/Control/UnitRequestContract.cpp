@@ -31,19 +31,13 @@ GameCore::DistrictTypes UnitRequestContract::GetDistrict() const {
 }
 
 // Linux XP2 RVA 0x2009890
-UnitRequestContract::UnitRequestContract() {
-    auto bind = [this](auto& field, const char* name, auto initial) {
-        field.m_owner = &archive;
-        field.m_value = initial;
-        archive.Register(name, &field.m_value);
-    };
-    bind(m_desiredUnit, "m_desiredUnit", UnitTypes{-1});
-    bind(m_desiredBuilding, "m_desiredBuilding", BuildingTypes{-1});
-    bind(m_desiredDistrict, "m_desiredDistrict", DistrictTypes{-1});
-    bind(m_desiredLocation, "m_desiredLocation", PlotCoord::Default());
-    bind(m_requiredCity, "m_requiredCity", UINT32_MAX);
-    bind(m_keepControl, "m_keepControl", false);
-}
+UnitRequestContract::UnitRequestContract()
+    : m_desiredUnit("m_desiredUnit", archive, UnitTypes{-1}),
+      m_desiredBuilding("m_desiredBuilding", archive, BuildingTypes{-1}),
+      m_desiredDistrict("m_desiredDistrict", archive, DistrictTypes{-1}),
+      m_desiredLocation("m_desiredLocation", archive, PlotCoord::Default()),
+      m_requiredCity("m_requiredCity", archive, UINT32_MAX),
+      m_keepControl("m_keepControl", archive, false) {}
 
 // Linux XP2 RVA 0x2009cf0
 // Linux XP2 RVA 0x2009b70

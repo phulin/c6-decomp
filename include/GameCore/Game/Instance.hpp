@@ -13,6 +13,8 @@
 namespace GameEffects { class Instance; }
 namespace GameCore::Phase { class Processor; }
 
+namespace Simulation::Components { struct Game; }
+
 namespace Simulation {
 
 // One tracked variable. A null membership flag represents an unattached variable.
@@ -30,6 +32,7 @@ struct Instance {
     GameCore::Game::GlobalParameters parameters;
     [[nodiscard]] const GameCore::Game::GlobalParameters& GetParameters();
 
+    Simulation::Components::Game* components{}; // Registry owned by the active game.
     GameCore::AI::GlobalAi* global_ai{}; // Borrowed from the active turn context.
     GameEffects::Instance* effects{}; // Borrowed from the active gameplay catalog.
     GameCore::Random gameplay;

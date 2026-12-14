@@ -8,28 +8,24 @@ namespace GameCore::AI::Control {
 
 class TechResearchContract : public GameCore::AI::Control::Contract {
 public:
-    // XP2 declaration 0x200c310
     TechResearchContract();
     // XP2 declaration 0x200c460
     GameCore::AI::Control::Handle Initialize(GameCore::TechTypes goalTech, int priority, int presentValue, GameCore::PlayerTypes owner);
     // XP2 declaration 0x200c4e0
-    virtual bool Execute(GameCore::AI::Research & controller);
+    bool Execute(GameCore::AI::Research & controller) override;
     // XP2 declaration 0x200c520
-    virtual bool Update(const GameCore::AI::Research & controller);
+    bool Update(const GameCore::AI::Research & controller) override;
     // XP2 declaration 0x200c740
-    virtual bool Validate(const GameCore::AI::Research & controller) const;
+    bool Validate(const GameCore::AI::Research & controller) const override;
     // XP2 declaration 0x200c7a0
-    virtual void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const;
+    void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const override;
 protected:
     // XP2 declaration 0x200c860
-    virtual void Read(Serialization::IStream & stream);
+    void Read(Serialization::IStream & stream) override;
     // XP2 declaration 0x200c950
-    virtual void Write(Serialization::OStream & stream) const;
+    void Write(Serialization::OStream & stream) const override;
 public:
-    // XP2 declaration 0x200e660
-    // XP2 declaration 0x200e6a0
-    virtual ~TechResearchContract();
-    // XP2 declaration 0x26d1680
+    ~TechResearchContract() override;
     GameCore::TechTypes GetTech() const;
 private:
     ::FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract> m_goalTech;  // 0x170
