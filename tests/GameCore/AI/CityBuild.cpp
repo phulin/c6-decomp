@@ -1744,6 +1744,7 @@ void unitValues() {
     f.control.BeginTurn();
     check(!production.IsReady() && production.GetUnitEfficiency(type).raw == 257,
           "begin turn invalidates readiness without discarding the old rows");
+    owner.game = &f.game;
     military.bind(owner);
     check(!city.strategy.IsDoneOffTurn() &&
           MilitaryOffTurnTest::Run(military, {}) == OffTurnProcessingStatus::NOT_PROCESSED,
