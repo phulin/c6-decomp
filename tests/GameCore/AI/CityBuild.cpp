@@ -75,6 +75,7 @@
 #include "GameCore/AI/OwnerAnalyzer.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/CityHasPopulationRequirement.hpp"
+#include "GameCore/Utilities/Estimates.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -4936,6 +4937,64 @@ void requestPrototype(bool shutdown) {
           "archive removal follows native low-slot lookup even for a previous generation");
 }
 
+// stock-city-state-opening-inputs.QaFTXk/events.jsonl, see docs/npc.md.
+// Only these five owners have planner_delay_call records for all four bids.
+void archivedOpeningProduction() {
+    using GameCore::AI::ValueManager;
+    using GameCore::FixedPoint;
+    struct Opening {
+        const char* city;
+        int turn, production, slingerIncome, monumentModifier;
+        // Observed value_start.delay and value_end.score_q8 in stock order.
+        int delays[4], values[4];
+        int bestUnit, bestScore;
+        ProductionItem order;
+        int orderScore;
+    };
+    // Compact slots 0..2 represent stock units 20..22. Building 0 is Monument.
+    constexpr ProductionItem slinger{Kind::unit, 2};
+    constexpr Opening openings[] = {
+        {"Preslav", 1, 231, 256, 1536, {34, 45, 39, 67}, {0, 2945, 3974, 3109}, 22, 3974, slinger, 3974},
+        {"Geneva", 1, 692, 256, 5632, {12, 15, 13, 23}, {0, 7293, 7762, 11383}, 22, 7762, building, 11383},
+        {"Brussels", 1, 922, 256, 7168, {9, 12, 10, 17}, {0, 8018, 8488, 14528}, 22, 8488, building, 14528},
+        {"Nazca", 1, 461, 256, 4096, {17, 23, 20, 34}, {0, 5751, 6409, 8445}, 22, 6409, building, 8445},
+        {"Kumasi", 2, 461, 199, 4096, {17, 23, 20, 34}, {0, 5751, 4977, 8445}, 21, 5751, building, 8445},
+    };
+    for (const auto& row : openings) {
+        Fixture f;
+        f.config.slots[0].level = Religion::minor_level;
+        f.turns.players[0].major = false;
+        f.record.founded = f.turns.turn = row.turn;
+        f.manager.units.resize(3);
+        auto& city = f.ai();
+        const auto expect = [&](bool matches, const char* stage) {
+            if (!matches) throw std::runtime_error(std::string(row.city) + " XP2 opening " + stage);
+        };
+        // The trace supplies normalized incomes and the separate modifier
+        // subtotal. Compute the two discount streams before comparing bids.
+        constexpr int costs[] = {30, 40, 35, 60};
+        const int incomes[] = {0, 256, row.slingerIncome, 256};
+        int bids[4];
+        for (int i = 0; i < 4; ++i) {
+            const int delay = GameCore::Utilities::ComputeTurnsLeft(costs[i], 0, row.production);
+            expect(delay == row.delays[i], "completion estimate");
+            const auto stream = ValueManager::DiscountTimedIncomeStream(
+                FixedPoint::FromRaw(incomes[i]), FixedPoint::FromRaw(512), delay, 100);
+            bids[i] = stream.raw + (i == 3 ? row.monumentModifier : 0);
+            expect(bids[i] == row.values[i], "discounted bid");
+        }
+        scores(city.unitValues(), {bids[0], bids[1], bids[2]});
+        scores(city.buildingValues(), {bids[3]});
+        scores(city.projectValues(), {0});
+        int score = 0;
+        expect(city.GetBestUnit(score, true, false) == row.bestUnit - 20 && score == row.bestScore,
+               "best ordinary unit");
+        expect(city.DoTurn(2) && f.queue.GetSize() == 1 && f.queue.Front()->item == row.order &&
+               city.defaultBuildValue().raw == row.orderScore, "queue order and score");
+        expect(!f.gameplay.calls, "unexpected gameplay draw");
+    }
+}
+
 void decisions() {
     Fixture f;
     auto& a = f.ai();
@@ -6573,6 +6632,7 @@ int main() {
     buildRequests(true);
     requestPrototype(false);
     requestPrototype(true);
+    archivedOpeningProduction();
     decisions();
     trees();
     purchases();

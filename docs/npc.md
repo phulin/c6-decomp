@@ -340,3 +340,47 @@ every dismissal. [Computed checks](../tests/GameCore/Unit/Upgrade/Manager.cpp)
 use a synthetic city-state and exercise recruitment, replacement, treasury,
 budget, rejection, deletion and gameplay RNG.
 No live or archived comparison was made for this decision.
+
+### Archived city-state opening production
+
+Run `target/cpp/check_ai_cities` after building the Release target
+`check_ai_cities`. The [archivedOpeningProduction check](../tests/GameCore/AI/CityBuild.cpp)
+includes a numeric projection of the five cities with complete planner inputs.
+It requires no external capture or rule files at run time.
+
+The source is `c6-re/artifacts/stock-city-state-opening-inputs.QaFTXk/events.jsonl`
+(SHA-256 `6501deb9c25ae6a53cdd10966226eacbf7438e64e79aac3cf18b405debed16c9`).
+The pinned Linux XP2 run used Standard Continents, Standard speed, Ancient start,
+Prince, map seed 917431 and game seed 591941 with barbarians disabled.
+Its stock `rules/gameplay.sqlite` has SHA-256
+`c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e`,
+also used by `c6-arena/runs/native-npc-full-game-10/native/rules`.
+
+| Owner | City | Turn | Event lines | Best ordinary unit | Queue order | Order score Q8 |
+|---|---|---:|---:|---|---|---:|
+| 8 | Preslav | 1 | 21–210 | Slinger | Slinger | 3974 |
+| 9 | Geneva | 1 | 237–402 | Slinger | Monument | 11383 |
+| 10 | Brussels | 1 | 429–614 | Slinger | Monument | 14528 |
+| 13 | Nazca | 1 | 671–836 | Slinger | Monument | 8445 |
+| 17 | Kumasi | 2 | 1096–1261 | Warrior | Monument | 8445 |
+
+For each `planner_delay_call` use the following `planner_delay_input` cost,
+zero progress and projected Production. The four items are Scout, Warrior,
+Slinger and Monument. The fixture supplies normalized income from
+`stage_start`, the rate and horizon from `value_start`, and the independent
+`stage_end` modifiers subtotal. It computes all 20 delays and bids with
+`ComputeTurnsLeft` and `DiscountTimedIncomeStream` plus that subtotal.
+The comparison uses `value_start.delay` and `value_end.score_q8`.
+It passes the computed bids and the observed zero project score into the
+priority-two city turn with an empty queue. The checks compare `best_unit`,
+the order and score from `build_unit` or `build_building`, and one `queue_add`.
+DWARF locates `CityBuild::QueueNextBuild` at `0x1fd9590`. The GNU listing
+shows the corresponding return sites at `0x1fd98ff`, `0x1fd9b24` and `0x1fd9a52`.
+
+The fixture represents one minor at a time with compact legal candidate slots.
+It omits founding, eligibility discovery, yield normalization, modifier
+analysis, contract generation and later progress. The separate matched
+`stock-city-state-opening-production.qldSl5` witness reports no gameplay
+draws between AI founding and insertion. The check asserts zero simulated
+draws in the narrower decision path. It does not compare RNG state or
+execute the original engine.
