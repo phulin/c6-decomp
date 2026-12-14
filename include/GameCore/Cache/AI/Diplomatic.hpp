@@ -4,11 +4,16 @@
 #include "c6/fixed_point.hpp"
 
 #include "xp2/types.hpp"
+#include "GameCore/AiDiplomatic/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::AI {
 
 class Diplomatic {
 public:
+    struct Values {
+        GameCore::AiDiplomatic::Reflection::Variants1 m_kVariants;
+    };
+
     // XP2 declaration 0x2706050
     Diplomatic(GameCore::Cache::Player::Instance * pkParent);
     // XP2 declaration 0x2706060
@@ -19,7 +24,7 @@ public:
     void Uninitialize();
     // XP2 declaration 0x27060c0
     // DWARF: static void Fill(const GameCore::AI::Diplomatic * pkDiplomaticAI, GameCore::Cache::AI::Diplomatic::Values & kValues);
-    static void Fill(const GameCore::AI::Diplomatic * pkDiplomaticAI, xp2::Type<"GameCore::Cache::AI::Diplomatic::Values"> & kValues);
+    static void Fill(const GameCore::AI::Diplomatic * pkDiplomaticAI, Values & kValues);
     // XP2 declaration 0x27061b0
     void Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27061d0
@@ -41,7 +46,7 @@ public:
     GameCore::AI::TradeItemDesirability GetDealItemDesirability(const GameCore::Diplomacy::Deal::Item::Instance & dealItem) const;
 private:
     GameCore::Cache::Player::Instance * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::AI::Diplomatic::Values"> m_kValues;  // 0x8
+    Values m_kValues;  // 0x8
 };
 
 } // namespace GameCore::Cache::AI

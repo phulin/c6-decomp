@@ -31,7 +31,7 @@ void Religion::Initialize(const GameCore::Game::Religion * pkGameReligion, bool 
 }
 
 // XP2 pending 0x2766d10
-void Religion::Fill(const GameCore::Game::Religion * pkGameReligion, xp2::Type<"GameCore::Cache::Game::Religion::Values"> & kValues, bool bUpdateChildObjects) {
+void Religion::Fill(const GameCore::Game::Religion * pkGameReligion, Religion::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x2766d10: push   rbp
     0x2766d11: push   r15
@@ -135,7 +135,7 @@ void Religion::Update(const GameCore::Game::Religion * pkGameReligion, bool bUpd
 }
 
 // XP2 pending 0x2766e30
-void Religion::Check(const GameCore::Game::Religion * pkGameReligion, const xp2::Type<"GameCore::Cache::Game::Religion::Values"> & kValues) {
+void Religion::Check(const GameCore::Game::Religion * pkGameReligion, const Religion::Values & kValues) {
     /* XP2 assembly
     0x2766e30: push   r14
     0x2766e32: push   rbx
@@ -164,7 +164,7 @@ void Religion::Check(const GameCore::Game::Religion * pkGameReligion, const xp2:
 }
 
 // XP2 pending 0x2766e80
-void Religion::Update(const xp2::Type<"GameCore::Cache::Game::Religion::ReligionList"> & kReligions) {
+void Religion::Update(const Religion::ReligionList & kReligions) {
     /* XP2 assembly
     0x2766e80: jmp    1fad9d0 <eastl::vector<GameCore::GameReligion::Reflection::ReligionEntry1, eastl::allocator>::operator=(eastl::vector<GameCore::GameReligion::Reflection::ReligionEntry1, eastl::allocator> const&)@plt>
     */
@@ -172,7 +172,7 @@ void Religion::Update(const xp2::Type<"GameCore::Cache::Game::Religion::Religion
 }
 
 // XP2 pending 0x2766e90
-void Religion::GetReligions(xp2::Type<"GameCore::Cache::Game::Religion::ReligionList"> & kReligions) const {
+void Religion::GetReligions(Religion::ReligionList & kReligions) const {
     /* XP2 assembly
     0x2766e90: mov    rax,rdi
     0x2766e93: mov    rdi,rsi

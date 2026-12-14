@@ -521,7 +521,7 @@ void Cache::Uninitialize() {
 }
 
 // XP2 pending 0x27ca150
-void Cache::Check(const GameCore::Player::Culture * pkCulture, const ::xp2::Type<"GameCore::Cache::Player::Culture::Values"> & kValues) {
+void Cache::Check(const GameCore::Player::Culture * pkCulture, const Cache::Values & kValues) {
     /* XP2 assembly
     0x27ca150: push   r15
     0x27ca152: push   r14
@@ -568,7 +568,7 @@ void Cache::Check(const GameCore::Player::Culture * pkCulture, const ::xp2::Type
 }
 
 // XP2 pending 0x27ca1f0
-void Cache::Fill(const GameCore::Player::Culture * pkCulture, ::xp2::Type<"GameCore::Cache::Player::Culture::Values"> & kValues) {
+void Cache::Fill(const GameCore::Player::Culture * pkCulture, Cache::Values & kValues) {
     /* XP2 assembly
     0x27ca1f0: push   rbp
     0x27ca1f1: push   r15

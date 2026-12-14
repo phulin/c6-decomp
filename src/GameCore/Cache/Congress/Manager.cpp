@@ -198,7 +198,7 @@ void Manager::InitializeCache(bool bInitailizeChildObjects) {
 }
 
 // XP2 pending 0x280b850
-void Manager::Fill(xp2::Type<"GameCore::Cache::Congress::Manager::Values"> & kValues, bool bUpdateChildObjects) {
+void Manager::Fill(Manager::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x280b850: ret
     */
@@ -217,7 +217,7 @@ void Manager::UpdateCache(bool bUpdateChildObjects, bool bSyncCheck) {
 }
 
 // XP2 pending 0x280b870
-void Manager::Check(const xp2::Type<"GameCore::Cache::Congress::Manager::Values"> & kValues) {
+void Manager::Check(const Manager::Values & kValues) {
     /* XP2 assembly
     0x280b870: push   rbx
     0x280b871: sub    rsp,0x20
@@ -234,7 +234,7 @@ void Manager::Check(const xp2::Type<"GameCore::Cache::Congress::Manager::Values"
 }
 
 // XP2 pending 0x280b890
-const xp2::Type<"GameCore::Cache::Congress::Manager::Values"> & Manager::GetCacheValues() const {
+const Manager::Values & Manager::GetCacheValues() const {
     /* XP2 assembly
     0x280b890: lea    rax,[rdi+0x18]
     0x280b894: ret
@@ -1345,7 +1345,7 @@ void Manager::GetReviewItems(std::vector<GameCore::DiscussionTypes> & vOutputDis
 }
 
 // XP2 pending 0x280c800
-xp2::Type<"GameCore::Cache::Congress::Manager::ReviewItemReturn"> Manager::GetSingleReviewItem(GameCore::ResolutionTypes eRes) const {
+Manager::ReviewItemReturn Manager::GetSingleReviewItem(GameCore::ResolutionTypes eRes) const {
     /* XP2 assembly
     0x280c800: push   rbp
     0x280c801: push   r15

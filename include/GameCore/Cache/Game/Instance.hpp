@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Game/Gossip/Manager.hpp"
+#include <vector>
 #include "GameCore/Cache/Barbarian/Manager.hpp"
 #include "GameCore/Cache/Emergency/Manager.hpp"
 #include "GameCore/Cache/Game/Culture.hpp"
@@ -132,6 +134,7 @@ public:
     const GameCore::Cache::Game::History::Manager & GetHistoryManager() const;
     const GameCore::Cache::Game::Eras & GetEras() const;
 private:
+    friend class EventStream::GameEntry;
     struct Values {
         GameCore::Game::Reflection::Constants1 m_kConstants;
         GameCore::Game::Reflection::Variants1 m_kVariants;
@@ -148,7 +151,7 @@ private:
     GameCore::Cache::Game::Eras m_kEras;  // 0x1790
     GameCore::Cache::Map::Instance * m_pkMap;  // 0xa8b0
     GameCore::Cache::ObjectPairing::Manager m_kObjectPairing;  // 0xa8b8
-    xp2::Type<"GameCore::Cache::Game::Gossip::Manager"> m_kGossipManager;  // 0xa918
+    GameCore::Cache::Game::Gossip::Manager m_kGossipManager;  // 0xa918
     GameCore::Cache::Game::Fallout::Manager m_kFalloutManager;  // 0xa980
     GameCore::Cache::Game::NationalParks m_kNationalParks;  // 0xa9d0
     GameCore::Cache::Game::VictoryManager * m_pkVictoryManager;  // 0xa9f0
@@ -160,7 +163,8 @@ private:
     GameCore::Cache::Game::Economic::Manager m_kEconomicManager;  // 0xaad8
     GameCore::Cache::Barbarian::Manager m_kBarbarianManager;  // 0xab80
     ::Data::TypedVariantMap m_kProperties;  // 0xab88
-    xp2::Type<"GameCore::Cache::Game::Instance::ComponentRegistry"> m_kComponentRegistry;  // 0xabe0
+    using ComponentRegistry = std::vector<ComponentEntry>;
+    ComponentRegistry m_kComponentRegistry;  // 0xabe0
 };
 
 class Instance::ComponentEntry {

@@ -1,12 +1,15 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Types/Vector.hpp"
 #include "GameCore/CityDistricts/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::City {
 
 class Districts {
 public:
+    using DistrictIDList = Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>>;
+
     struct Values {
         GameCore::CityDistricts::Reflection::Variants1 m_kVariants;
     };
@@ -51,10 +54,10 @@ public:
     static void Check(const GameCore::City::Districts * pkCityDistricts, const Values & kValues);
     // XP2 declaration 0x277a700
     // DWARF: const GameCore::Cache::City::Districts::DistrictIDList & GetList() const;
-    const xp2::Type<"GameCore::Cache::City::Districts::DistrictIDList"> & GetList() const;
+    const DistrictIDList & GetList() const;
 private:
     GameCore::Cache::City::Instance * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::City::Districts::DistrictIDList"> m_kDistricts;  // 0x8
+    DistrictIDList m_kDistricts;  // 0x8
     Values m_kValues;  // 0x20
 };
 

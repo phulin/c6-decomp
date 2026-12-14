@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Game/HeroesManager.hpp"
 
 namespace GameCore::Cache::GameHeroesManager::EventStream {
 
@@ -11,7 +12,7 @@ public:
     // XP2 declaration 0x275d660
     ~Entry();
 private:
-    xp2::Type<"GameCore::Cache::Game::HeroesManager::Values"> m_kValues;  // 0x0
+    GameCore::Cache::Game::HeroesManager::Values m_kValues;  // 0x0
 };
 
 } // namespace GameCore::Cache::GameHeroesManager::EventStream

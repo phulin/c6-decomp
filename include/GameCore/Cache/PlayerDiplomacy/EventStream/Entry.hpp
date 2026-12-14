@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/AI/Diplomatic.hpp"
+#include "GameCore/Cache/Player/Diplomacy.hpp"
 
 namespace GameCore::Cache::PlayerDiplomacy::EventStream {
 
@@ -16,8 +18,8 @@ public:
     Entry(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry &);
 private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Diplomacy::Values"> m_kValues;  // 0x8
-    xp2::Type<"GameCore::Cache::AI::Diplomatic::Values"> m_kAIValues;  // 0xd50
+    GameCore::Cache::Player::Diplomacy::Values m_kValues;  // 0x8
+    GameCore::Cache::AI::Diplomatic::Values m_kAIValues;  // 0xd50
 };
 
 } // namespace GameCore::Cache::PlayerDiplomacy::EventStream

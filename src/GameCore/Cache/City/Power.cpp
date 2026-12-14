@@ -360,7 +360,7 @@ GameCore::FixedPoint Power::CountFreePowerBySource(GameCore::FreePowerSourceType
 }
 
 // XP2 pending 0x271ce00
-unsigned int Power::CountFreePowerByPlots(xp2::Type<"GameCore::Cache::City::Power::FreePowerSourceFixedList"> & vFreePowerPlots) const {
+unsigned int Power::CountFreePowerByPlots(Power::FreePowerSourceFixedList & vFreePowerPlots) const {
     /* XP2 assembly
     0x271ce00: push   rbp
     0x271ce01: push   r15
@@ -445,7 +445,7 @@ unsigned int Power::CountFreePowerByPlots(xp2::Type<"GameCore::Cache::City::Powe
 }
 
 // XP2 pending 0x271cf60
-unsigned int Power::CountGeneratedPowerByPlots(xp2::Type<"GameCore::Cache::City::Power::GeneratedPowerSourceFixedList"> & vGeneratedPowerPlots) const {
+unsigned int Power::CountGeneratedPowerByPlots(Power::GeneratedPowerSourceFixedList & vGeneratedPowerPlots) const {
     /* XP2 assembly
     0x271cf60: push   rbp
     0x271cf61: push   r15
@@ -566,7 +566,7 @@ GameCore::FixedPoint Power::GetRequiredPower() const {
 }
 
 // XP2 pending 0x277e9a0
-const xp2::Type<"GameCore::Cache::City::Power::TemporaryPowerSourceList"> & Power::GetTemporaryPowerSources() const {
+const Power::TemporaryPowerSourceList & Power::GetTemporaryPowerSources() const {
     /* XP2 assembly
     0x277e9a0: lea    rax,[rdi+0x38]
     0x277e9a4: ret
@@ -580,7 +580,7 @@ GameCore::Cache::City::Instance * Power::GetCity() const {
 }
 
 // XP2 pending 0x277e9f0
-const xp2::Type<"GameCore::Cache::City::Power::RequiredPowerSourceList"> & Power::GetRequiredPowerSources() const {
+const Power::RequiredPowerSourceList & Power::GetRequiredPowerSources() const {
     /* XP2 assembly
     0x277e9f0: lea    rax,[rdi+0x58]
     0x277e9f4: ret
@@ -589,7 +589,7 @@ const xp2::Type<"GameCore::Cache::City::Power::RequiredPowerSourceList"> & Power
 }
 
 // XP2 pending 0x277ea30
-const xp2::Type<"GameCore::Cache::City::Power::GeneratedPowerSourceList"> & Power::GetGeneratedPowerSources() const {
+const Power::GeneratedPowerSourceList & Power::GetGeneratedPowerSources() const {
     /* XP2 assembly
     0x277ea30: lea    rax,[rdi+0x78]
     0x277ea34: ret

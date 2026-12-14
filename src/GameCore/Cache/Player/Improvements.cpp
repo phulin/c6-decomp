@@ -51,7 +51,7 @@ void Improvements::Uninitialize() {
 }
 
 // XP2 pending 0x27dca20
-void Improvements::Fill(const GameCore::Player::Improvements * pkPlayerImprovements, xp2::Type<"GameCore::Cache::Player::Improvements::Values"> & kValues) {
+void Improvements::Fill(const GameCore::Player::Improvements * pkPlayerImprovements, Improvements::Values & kValues) {
     /* XP2 assembly
     0x27dca20: push   rbp
     0x27dca21: push   r14
@@ -87,7 +87,7 @@ void Improvements::Update(const GameCore::Cache::PlayerImprovements::EventStream
 }
 
 // XP2 pending 0x27dca70
-void Improvements::GetImprovementPlots(xp2::Type<"GameCore::Cache::Player::Improvements::ImprovementLocationArray"> & kImprovements) const {
+void Improvements::GetImprovementPlots(Improvements::ImprovementLocationArray & kImprovements) const {
     /* XP2 assembly
     0x27dca70: push   r15
     0x27dca72: push   r14

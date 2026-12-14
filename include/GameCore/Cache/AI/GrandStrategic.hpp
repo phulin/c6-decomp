@@ -7,7 +7,22 @@ namespace GameCore::Cache::AI {
 
 class GrandStrategic {
 public:
-    class Values;
+    class Values {
+    public:
+        // XP2 declaration 0x2706610
+        Values();
+        // XP2 declaration 0x2706620
+        ~Values();
+        // XP2 declaration 0x2706630
+        GrandStrategic::Values & operator=(const GrandStrategic::Values &);
+        // XP2 declaration 0x27c7720
+        Values(GrandStrategic::Values &&);
+        // XP2 declaration 0x27c81d0
+        Values(const GrandStrategic::Values &);
+    private:
+        xp2::Type<"GameCore::AiGrandStrategic::Reflection::Variants1"> m_kVariants;  // 0x0
+    };
+
     // XP2 declaration 0x2706410
     GrandStrategic(GameCore::Cache::Player::Instance * pkParent);
     // XP2 declaration 0x2706420
@@ -28,13 +43,13 @@ public:
     void Uninitialize();
     // XP2 declaration 0x2706530
     // DWARF: static void Fill(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, GameCore::Cache::AI::GrandStrategic::Values & kValues);
-    static void Fill(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, xp2::Type<"GameCore::Cache::AI::GrandStrategic::Values"> & kValues);
+    static void Fill(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, Values & kValues);
     // XP2 declaration 0x2706570
     // DWARF: static void Fill(const GameCore::AI::CultureAi * pkCultureAI, GameCore::Cache::AI::GrandStrategic::Values & kValues);
-    static void Fill(const GameCore::AI::CultureAi * pkCultureAI, xp2::Type<"GameCore::Cache::AI::GrandStrategic::Values"> & kValues);
+    static void Fill(const GameCore::AI::CultureAi * pkCultureAI, Values & kValues);
     // XP2 declaration 0x27065b0
     // DWARF: static void Fill(const GameCore::AI::Research * pkResearchAI, GameCore::Cache::AI::GrandStrategic::Values & kValues);
-    static void Fill(const GameCore::AI::Research * pkResearchAI, xp2::Type<"GameCore::Cache::AI::GrandStrategic::Values"> & kValues);
+    static void Fill(const GameCore::AI::Research * pkResearchAI, Values & kValues);
     // XP2 declaration 0x27065f0
     void Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x2706600
@@ -59,23 +74,7 @@ public:
     const std::vector<unsigned int> & GetRecommendedTechs() const;
 private:
     GameCore::Cache::Player::Instance * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::AI::GrandStrategic::Values"> m_kValues;  // 0x8
-};
-
-class GrandStrategic::Values {
-public:
-    // XP2 declaration 0x2706610
-    Values();
-    // XP2 declaration 0x2706620
-    ~Values();
-    // XP2 declaration 0x2706630
-    GrandStrategic::Values & operator=(const GrandStrategic::Values &);
-    // XP2 declaration 0x27c7720
-    Values(GrandStrategic::Values &&);
-    // XP2 declaration 0x27c81d0
-    Values(const GrandStrategic::Values &);
-private:
-    xp2::Type<"GameCore::AiGrandStrategic::Reflection::Variants1"> m_kVariants;  // 0x0
+    Values m_kValues;  // 0x8
 };
 
 } // namespace GameCore::Cache::AI

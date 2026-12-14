@@ -775,7 +775,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGreatWor
 }
 
 // XP2 pending 0x2712c10
-const xp2::Type<"GameCore::Cache::City::CulturalIdentity::CityIdentityPressureList"> & CulturalIdentity::GetCityIdentityPressures() const {
+const CulturalIdentity::CityIdentityPressureList & CulturalIdentity::GetCityIdentityPressures() const {
     /* XP2 assembly
     0x2712c10: lea    rax,[rdi+0x38]
     0x2712c14: ret
@@ -784,7 +784,7 @@ const xp2::Type<"GameCore::Cache::City::CulturalIdentity::CityIdentityPressureLi
 }
 
 // XP2 pending 0x2712c20
-const xp2::Type<"GameCore::Cache::City::CulturalIdentity::GovernorIdentityPressureList"> & CulturalIdentity::GetGovernorIdentityPressures() const {
+const CulturalIdentity::GovernorIdentityPressureList & CulturalIdentity::GetGovernorIdentityPressures() const {
     /* XP2 assembly
     0x2712c20: lea    rax,[rdi+0x58]
     0x2712c24: ret
@@ -793,7 +793,7 @@ const xp2::Type<"GameCore::Cache::City::CulturalIdentity::GovernorIdentityPressu
 }
 
 // XP2 pending 0x2712c30
-const xp2::Type<"GameCore::Cache::City::CulturalIdentity::GreatWorkIdentityPressureList"> & CulturalIdentity::GetGreatWorkIdentityPressures() const {
+const CulturalIdentity::GreatWorkIdentityPressureList & CulturalIdentity::GetGreatWorkIdentityPressures() const {
     /* XP2 assembly
     0x2712c30: lea    rax,[rdi+0x78]
     0x2712c34: ret
@@ -802,7 +802,7 @@ const xp2::Type<"GameCore::Cache::City::CulturalIdentity::GreatWorkIdentityPress
 }
 
 // XP2 pending 0x2712c40
-const xp2::Type<"GameCore::Cache::City::CulturalIdentity::PlayerIdentityPresenceList"> & CulturalIdentity::GetPlayerIdentitiesInCity() const {
+const CulturalIdentity::PlayerIdentityPresenceList & CulturalIdentity::GetPlayerIdentitiesInCity() const {
     /* XP2 assembly
     0x2712c40: lea    rax,[rdi+0x18]
     0x2712c44: ret

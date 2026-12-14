@@ -31,7 +31,7 @@ void DiplomaticRelations::Initialize(const GameCore::Game::DiplomaticRelations *
 }
 
 // XP2 pending 0x27471a0
-void DiplomaticRelations::Fill(const GameCore::Game::DiplomaticRelations * pkGameDiplomacy, xp2::Type<"GameCore::Cache::Game::DiplomaticRelations::Values"> & kValues, bool bUpdateChildObjects) {
+void DiplomaticRelations::Fill(const GameCore::Game::DiplomaticRelations * pkGameDiplomacy, DiplomaticRelations::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x27471a0: push   rbp
     0x27471a1: push   r15
@@ -150,7 +150,7 @@ void DiplomaticRelations::Update(const GameCore::Game::DiplomaticRelations * pkG
 }
 
 // XP2 pending 0x27472f0
-void DiplomaticRelations::Check(const GameCore::Game::DiplomaticRelations * pkGameDiplomacy, const xp2::Type<"GameCore::Cache::Game::DiplomaticRelations::Values"> & kValues) {
+void DiplomaticRelations::Check(const GameCore::Game::DiplomaticRelations * pkGameDiplomacy, const DiplomaticRelations::Values & kValues) {
     /* XP2 assembly
     0x27472f0: push   r14
     0x27472f2: push   rbx

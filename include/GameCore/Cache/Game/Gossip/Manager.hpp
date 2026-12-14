@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Game/Gossip/OccurrenceStringList.hpp"
 
 namespace GameCore::Cache::Game::Gossip {
 
@@ -28,7 +29,7 @@ private:
     GameCore::Cache::Game::Gossip::TurnVisibilityRef m_pkEmptyVisibility;  // 0x0
     GameCore::Cache::Game::Gossip::OccurrenceList m_gossipItems;  // 0x10
     GameCore::Cache::Game::Gossip::TurnVisibilityList m_turnVisibilities;  // 0x28
-    xp2::Type<"GameCore::Cache::Game::Gossip::OccurrenceStringList"> m_kCachedStrings;  // 0x40
+    GameCore::Cache::Game::Gossip::OccurrenceStringList m_kCachedStrings;  // 0x40
     const GameCore::Game::Gossip::Manager * m_pkParent;  // 0x60
 };
 

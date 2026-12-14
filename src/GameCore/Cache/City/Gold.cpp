@@ -20,7 +20,7 @@ void Gold::Initialize(const GameCore::City::Gold * pkCityGold, bool bInitailizeC
 }
 
 // XP2 pending 0x2719890
-void Gold::Fill(const GameCore::City::Gold * pkCityGold, xp2::Type<"GameCore::Cache::City::Gold::Values"> & kValues) {
+void Gold::Fill(const GameCore::City::Gold * pkCityGold, Gold::Values & kValues) {
     /* XP2 assembly
     0x2719890: ret
     */
@@ -36,7 +36,7 @@ void Gold::Update(const GameCore::City::Gold * pkCityGold, bool bUpdateChildObje
 }
 
 // XP2 pending 0x27198b0
-void Gold::Check(const GameCore::City::Gold * pkCityGold, const xp2::Type<"GameCore::Cache::City::Gold::Values"> & kValues) {
+void Gold::Check(const GameCore::City::Gold * pkCityGold, const Gold::Values & kValues) {
     /* XP2 assembly
     0x27198b0: ret
     */

@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Map::Terrain {
 
 // XP2 pending 0x2817210
-CoastalLowlandDataHandler::CoastalLowlandDataHandler(xp2::Type<"GameCore::Cache::Map::Terrain::CoastalLowlandDataHandler::ParentType"> * pkParent) {
+CoastalLowlandDataHandler::CoastalLowlandDataHandler(CoastalLowlandDataHandler::ParentType * pkParent) {
     /* XP2 assembly
     0x2817210: jmp    1f73520 <GameCore::Map::Terrain::CoastalLowlandDataModel::CoastalLowlandDataModel(GameCore::Map::IInstance*)@plt>
     */

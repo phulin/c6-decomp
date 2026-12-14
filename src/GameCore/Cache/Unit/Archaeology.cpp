@@ -83,7 +83,7 @@ void Archaeology::Update(const GameCore::Unit::Archaeology * pkUnitArchaeology, 
 }
 
 // XP2 pending 0x27fccc0
-void Archaeology::Fill(const GameCore::Unit::Archaeology * pkUnitArchaeology, xp2::Type<"GameCore::Cache::Unit::Archaeology::Variants"> * pkBuffer) {
+void Archaeology::Fill(const GameCore::Unit::Archaeology * pkUnitArchaeology, Archaeology::Variants * pkBuffer) {
     /* XP2 assembly
     0x27fccc0: test   rsi,rsi
     0x27fccc3: je     27fccd2

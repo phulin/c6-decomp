@@ -1,11 +1,14 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/PlayerDiplomacy/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::Player {
 
 class Diplomacy {
 public:
+    using Values = GameCore::PlayerDiplomacy::Reflection::Variants1;
+
     // XP2 declaration 0x27cde40
     Diplomacy(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27cde50
@@ -22,7 +25,7 @@ public:
     void Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27ce630
     // DWARF: static void Fill(const GameCore::Player::Diplomacy * pkDiplomacy, GameCore::Cache::Player::Diplomacy::Values & kValues);
-    static void Fill(const GameCore::Player::Diplomacy * pkDiplomacy, xp2::Type<"GameCore::Cache::Player::Diplomacy::Values"> & kValues);
+    static void Fill(const GameCore::Player::Diplomacy * pkDiplomacy, Values & kValues);
     // XP2 declaration 0x27ce640
     bool IsAtWarWithHumans() const;
     // XP2 declaration 0x27ce6e0
@@ -116,7 +119,7 @@ public:
     bool IsPromiseMade(GameCore::PlayerTypes eOtherPlayer, GameCore::PromiseTypes ePromiseType);
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Diplomacy::Values"> m_kValues;  // 0x8
+    Values m_kValues;  // 0x8
     int m_iSpyMissionIndex;  // 0xd50
 };
 

@@ -51,7 +51,7 @@ void Manager::Uninitialize() {
 }
 
 // XP2 pending 0x2747e80
-void Manager::Fill(const GameCore::Game::Economic::Manager * pkEconomicManager, xp2::Type<"GameCore::Cache::Game::Economic::Manager::Values"> & kValues) {
+void Manager::Fill(const GameCore::Game::Economic::Manager * pkEconomicManager, Manager::Values & kValues) {
     /* XP2 assembly
     0x2747e80: push   r15
     0x2747e82: push   r14
@@ -116,7 +116,7 @@ void Manager::Update(const GameCore::Cache::Game::Economic::EventStream::Entry &
 }
 
 // XP2 pending 0x2747f30
-bool Manager::GetMapResourceList(xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceArray"> & pResourceList) const {
+bool Manager::GetMapResourceList(Manager::ResourceArray & pResourceList) const {
     /* XP2 assembly
     0x2747f30: push   rbp
     0x2747f31: push   r14
@@ -154,7 +154,7 @@ bool Manager::GetMapResourceList(xp2::Type<"GameCore::Cache::Game::Economic::Man
 }
 
 // XP2 pending 0x2747f90
-bool Manager::GetResourceMonopolyList(xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceMonopolyArray"> & pMonopolyList) const {
+bool Manager::GetResourceMonopolyList(Manager::ResourceMonopolyArray & pMonopolyList) const {
     /* XP2 assembly
     0x2747f90: push   rbp
     0x2747f91: push   r14
@@ -209,7 +209,7 @@ int Manager::GetNumControlledResources(GameCore::PlayerTypes ePlayer, GameCore::
 }
 
 // XP2 pending 0x2748010
-void Manager::GetPlayerIndustries(GameCore::PlayerTypes ePlayer, xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceArray"> & pResourceList) const {
+void Manager::GetPlayerIndustries(GameCore::PlayerTypes ePlayer, Manager::ResourceArray & pResourceList) const {
     /* XP2 assembly
     0x2748010: push   rbp
     0x2748011: push   r15
@@ -257,7 +257,7 @@ void Manager::GetPlayerIndustries(GameCore::PlayerTypes ePlayer, xp2::Type<"Game
 }
 
 // XP2 pending 0x2748090
-void Manager::GetPlayerCorporations(GameCore::PlayerTypes ePlayer, xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceArray"> & pResourceList) const {
+void Manager::GetPlayerCorporations(GameCore::PlayerTypes ePlayer, Manager::ResourceArray & pResourceList) const {
     /* XP2 assembly
     0x2748090: push   rbp
     0x2748091: push   r15

@@ -1,11 +1,14 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Types/Vector.hpp"
 
 namespace GameCore::Cache::District {
 
 class Instance {
 public:
+    using ComponentIDArray = Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1, 0>>;
+
     // XP2 declaration 0x2715cc0
     GameCore::DistrictTypes GetType() const;
     // XP2 declaration 0x2715cd0
@@ -56,7 +59,7 @@ public:
     int GetAirUnitCount() const;
     // XP2 declaration 0x2728620
     // DWARF: bool GetAirUnits(GameCore::Cache::District::Instance::ComponentIDArray & kUnitList);
-    bool GetAirUnits(xp2::Type<"GameCore::Cache::District::Instance::ComponentIDArray"> & kUnitList);
+    bool GetAirUnits(ComponentIDArray & kUnitList);
     // XP2 declaration 0x2728710
     int GetAirSlots() const;
     // XP2 declaration 0x2728750

@@ -1,11 +1,21 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/CityCulturalIdentity/Reflection/CityIdentityPressure.hpp"
+#include "GameCore/CityCulturalIdentity/Reflection/GovernorIdentityPressure.hpp"
+#include "GameCore/CityCulturalIdentity/Reflection/GreatWorkIdentityPressure.hpp"
+#include "GameCore/CityCulturalIdentity/Reflection/PlayerIdentityPresence.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Cache::City {
 
 class CulturalIdentity {
 public:
+    using CityIdentityPressureList = eastl::vector<GameCore::CityCulturalIdentity::Reflection::CityIdentityPressure>;
+    using GovernorIdentityPressureList = eastl::vector<GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure>;
+    using GreatWorkIdentityPressureList = eastl::vector<GameCore::CityCulturalIdentity::Reflection::GreatWorkIdentityPressure>;
+    using PlayerIdentityPresenceList = eastl::vector<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence>;
+
     class Values {
     public:
         // XP2 declaration 0x2712c50
@@ -18,10 +28,10 @@ public:
         GameCore::FixedPoint m_xMaxLoyalty;  // 0x4
         GameCore::FixedPoint m_xLoyaltyPerTurn;  // 0x8
         GameCore::FixedPoint m_xLoyaltyPerTurnFromIdentityPressureRatio;  // 0xc
-        xp2::Type<"GameCore::Cache::City::CulturalIdentity::PlayerIdentityPresenceList"> m_aPlayerIdentitiesPresent;  // 0x10
-        xp2::Type<"GameCore::Cache::City::CulturalIdentity::CityIdentityPressureList"> m_aCityIdentityPressures;  // 0x30
-        xp2::Type<"GameCore::Cache::City::CulturalIdentity::GovernorIdentityPressureList"> m_aGovernorIdentityPressures;  // 0x50
-        xp2::Type<"GameCore::Cache::City::CulturalIdentity::GreatWorkIdentityPressureList"> m_aGreatWorkIdentityPressures;  // 0x70
+        PlayerIdentityPresenceList m_aPlayerIdentitiesPresent;  // 0x10
+        CityIdentityPressureList m_aCityIdentityPressures;  // 0x30
+        GovernorIdentityPressureList m_aGovernorIdentityPressures;  // 0x50
+        GreatWorkIdentityPressureList m_aGreatWorkIdentityPressures;  // 0x70
         GameCore::FixedPoint m_xIdentityPerTurnFromOwnership;  // 0x90
         GameCore::FixedPoint m_xIdentityPerTurnFromMartialLaw;  // 0x94
         GameCore::FixedPoint m_xIdentityPerTurnFromOccupation;  // 0x98
@@ -73,16 +83,16 @@ public:
     GameCore::FixedPoint GetIdentityPerTurnFromNearbyOwnedGreatWorks() const;
     // XP2 declaration 0x2712c10
     // DWARF: const GameCore::Cache::City::CulturalIdentity::CityIdentityPressureList & GetCityIdentityPressures() const;
-    const xp2::Type<"GameCore::Cache::City::CulturalIdentity::CityIdentityPressureList"> & GetCityIdentityPressures() const;
+    const CityIdentityPressureList & GetCityIdentityPressures() const;
     // XP2 declaration 0x2712c20
     // DWARF: const GameCore::Cache::City::CulturalIdentity::GovernorIdentityPressureList & GetGovernorIdentityPressures() const;
-    const xp2::Type<"GameCore::Cache::City::CulturalIdentity::GovernorIdentityPressureList"> & GetGovernorIdentityPressures() const;
+    const GovernorIdentityPressureList & GetGovernorIdentityPressures() const;
     // XP2 declaration 0x2712c30
     // DWARF: const GameCore::Cache::City::CulturalIdentity::GreatWorkIdentityPressureList & GetGreatWorkIdentityPressures() const;
-    const xp2::Type<"GameCore::Cache::City::CulturalIdentity::GreatWorkIdentityPressureList"> & GetGreatWorkIdentityPressures() const;
+    const GreatWorkIdentityPressureList & GetGreatWorkIdentityPressures() const;
     // XP2 declaration 0x2712c40
     // DWARF: const GameCore::Cache::City::CulturalIdentity::PlayerIdentityPresenceList & GetPlayerIdentitiesInCity() const;
-    const xp2::Type<"GameCore::Cache::City::CulturalIdentity::PlayerIdentityPresenceList"> & GetPlayerIdentitiesInCity() const;
+    const PlayerIdentityPresenceList & GetPlayerIdentitiesInCity() const;
     // XP2 declaration 0x271b240
     ~CulturalIdentity();
     const GameCore::IdentityConversionOutcome GetConversionOutcome() const;

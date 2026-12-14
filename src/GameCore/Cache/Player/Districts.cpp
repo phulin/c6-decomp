@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Player {
 
 // XP2 pending 0x27a38a0
-const xp2::Type<"GameCore::Cache::Player::Districts::DistrictList"> & Districts::GetList() const {
+const Districts::DistrictList & Districts::GetList() const {
     /* XP2 assembly
     0x27a38a0: lea    rax,[rdi+0x8]
     0x27a38a4: ret
@@ -226,7 +226,7 @@ GameCore::Cache::District::Instance * Districts::Find(GameCore::IDType id) const
 }
 
 // XP2 pending 0x2c8f5b0
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator"> Districts::Begin() const {
+ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator Districts::Begin() const {
     /* XP2 assembly
     0x2c8f5b0: add    rdi,0x8
     0x2c8f5b4: jmp    1f45af0 <ReflectedIDContainer<GameCore::Cache::District::Instance, 8u, 16u>::Begin() const@plt>
@@ -235,7 +235,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::con
 }
 
 // XP2 pending 0x2c8f5e0
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator"> Districts::End() const {
+ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator Districts::End() const {
     /* XP2 assembly
     0x2c8f5e0: add    rdi,0x8
     0x2c8f5e4: jmp    1e43f10 <ReflectedIDContainer<GameCore::Cache::District::Instance, 8u, 16u>::End() const@plt>

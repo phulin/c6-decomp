@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Player/Improvements.hpp"
 
 namespace GameCore::Cache::PlayerImprovements::EventStream {
 
@@ -16,7 +17,7 @@ public:
     Entry(const GameCore::Cache::PlayerImprovements::EventStream::Entry &);
 private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Improvements::Values"> m_kValues;  // 0x8
+    GameCore::Cache::Player::Improvements::Values m_kValues;  // 0x8
 };
 
 } // namespace GameCore::Cache::PlayerImprovements::EventStream

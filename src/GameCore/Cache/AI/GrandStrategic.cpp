@@ -138,7 +138,7 @@ void GrandStrategic::Uninitialize() {
 }
 
 // XP2 pending 0x2706530
-void GrandStrategic::Fill(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, xp2::Type<"GameCore::Cache::AI::GrandStrategic::Values"> & kValues) {
+void GrandStrategic::Fill(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, GrandStrategic::Values & kValues) {
     /* XP2 assembly
     0x2706530: push   r15
     0x2706532: push   r14
@@ -166,7 +166,7 @@ void GrandStrategic::Fill(const GameCore::AI::GrandStrategic * pkGrandStrategicA
 }
 
 // XP2 pending 0x2706570
-void GrandStrategic::Fill(const GameCore::AI::CultureAi * pkCultureAI, xp2::Type<"GameCore::Cache::AI::GrandStrategic::Values"> & kValues) {
+void GrandStrategic::Fill(const GameCore::AI::CultureAi * pkCultureAI, GrandStrategic::Values & kValues) {
     /* XP2 assembly
     0x2706570: push   r15
     0x2706572: push   r14
@@ -194,7 +194,7 @@ void GrandStrategic::Fill(const GameCore::AI::CultureAi * pkCultureAI, xp2::Type
 }
 
 // XP2 pending 0x27065b0
-void GrandStrategic::Fill(const GameCore::AI::Research * pkResearchAI, xp2::Type<"GameCore::Cache::AI::GrandStrategic::Values"> & kValues) {
+void GrandStrategic::Fill(const GameCore::AI::Research * pkResearchAI, GrandStrategic::Values & kValues) {
     /* XP2 assembly
     0x27065b0: push   r15
     0x27065b2: push   r14

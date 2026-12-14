@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/GameHistoryManager/Reflection/Moment1.hpp"
 
 #include <EASTL/utility.h>
 #include <EASTL/vector.h>
@@ -9,7 +10,23 @@ namespace GameCore::Cache::Game::History {
 
 class Manager {
 public:
-    class Values;
+    using Moment = GameCore::GameHistoryManager::Reflection::Moment1;
+    using MomentVector = eastl::vector<GameCore::GameHistoryManager::Reflection::Moment1>;
+
+    class Values {
+    public:
+        // XP2 declaration 0x275e010
+        bool operator==(const Manager::Values & rhs) const;
+        // XP2 declaration 0x275e1c0
+        Values();
+        // XP2 declaration 0x275e1d0
+        ~Values();
+        // XP2 declaration 0x275e1e0
+        Manager::Values & operator=(const Manager::Values &);
+    private:
+        MomentVector m_vkMoments;  // 0x0
+    };
+
     // XP2 declaration 0x275dd50
     Manager();
     // XP2 declaration 0x275dd60
@@ -18,25 +35,25 @@ public:
     void Initialize(const GameCore::Game::History::Manager * pkGameHistoryManager, bool bInitailizeChildObjects);
     // XP2 declaration 0x275dd80
     // DWARF: static void Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, GameCore::Cache::Game::History::Manager::Values & kValues, bool bUpdateChildObjects);
-    static void Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, xp2::Type<"GameCore::Cache::Game::History::Manager::Values"> & kValues, bool bUpdateChildObjects);
+    static void Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, Values & kValues, bool bUpdateChildObjects);
     // XP2 declaration 0x275de00
     void Uninitialize();
     // XP2 declaration 0x275de10
     void Update(const GameCore::Game::History::Manager * pkGameHistoryManager, bool bUpdateChildObjects, bool bSyncCheck);
     // XP2 declaration 0x275de40
     // DWARF: static void Check(const GameCore::Game::History::Manager * pkGameHistoryManager, const GameCore::Cache::Game::History::Manager::Values & kValues);
-    static void Check(const GameCore::Game::History::Manager * pkGameHistoryManager, const xp2::Type<"GameCore::Cache::Game::History::Manager::Values"> & kValues);
+    static void Check(const GameCore::Game::History::Manager * pkGameHistoryManager, const Values & kValues);
     // XP2 declaration 0x275de90
     // DWARF: void Update(const GameCore::Cache::Game::History::Manager::Values & kValues);
-    void Update(const xp2::Type<"GameCore::Cache::Game::History::Manager::Values"> & kValues);
+    void Update(const Values & kValues);
     // XP2 declaration 0x275dea0
     // DWARF: void Update(const GameCore::Cache::Game::History::Manager::Moment & kValues);
-    void Update(const xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> & kValues);
+    void Update(const Moment & kValues);
     // XP2 declaration 0x275deb0
     GameCore::MomentTypes GetMomentType(int iID) const;
     // XP2 declaration 0x275ded0
     // DWARF: const GameCore::Cache::Game::History::Manager::Moment * GetMoment(int iID) const;
-    const xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> * GetMoment(int iID) const;
+    const Moment * GetMoment(int iID) const;
     // XP2 declaration 0x275df60
     int GetMomentTurn(int iID) const;
     // XP2 declaration 0x275df80
@@ -51,30 +68,16 @@ public:
 protected:
     // XP2 declaration 0x275e0a0
     // DWARF: static void CopyMoment(GameCore::Cache::Game::History::Manager::Moment & kDest, const GameCore::Game::History::Moment & kSrc);
-    static void CopyMoment(xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> & kDest, const GameCore::Game::History::Moment & kSrc);
+    static void CopyMoment(Moment & kDest, const GameCore::Game::History::Moment & kSrc);
 public:
     // XP2 declaration 0x275e150
     // DWARF: static void Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, GameCore::Cache::Game::History::Manager::Moment & kValues, bool bUpdateChildObjects);
-    static void Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> & kValues, bool bUpdateChildObjects);
+    static void Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, Moment & kValues, bool bUpdateChildObjects);
     // XP2 declaration 0x275e1b0
     // DWARF: const GameCore::Cache::Game::History::Manager::MomentVector * GetAllMoments() const;
-    const xp2::Type<"GameCore::Cache::Game::History::Manager::MomentVector"> * GetAllMoments() const;
+    const MomentVector * GetAllMoments() const;
 private:
-    xp2::Type<"GameCore::Cache::Game::History::Manager::Values"> m_kValues;  // 0x0
-};
-
-class Manager::Values {
-public:
-    // XP2 declaration 0x275e010
-    bool operator==(const Manager::Values & rhs) const;
-    // XP2 declaration 0x275e1c0
-    Values();
-    // XP2 declaration 0x275e1d0
-    ~Values();
-    // XP2 declaration 0x275e1e0
-    Manager::Values & operator=(const Manager::Values &);
-private:
-    xp2::Type<"GameCore::Cache::Game::History::Manager::MomentVector"> m_vkMoments;  // 0x0
+    Values m_kValues;  // 0x0
 };
 
 } // namespace GameCore::Cache::Game::History

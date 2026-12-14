@@ -1,11 +1,14 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/UnitArchaeology/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::Unit {
 
 class Archaeology {
 public:
+    using Variants = GameCore::UnitArchaeology::Reflection::Variants1;
+
     // XP2 declaration 0x27b03a0
     int GetArtifactIndex() const;
     // XP2 declaration 0x27b0400
@@ -22,7 +25,7 @@ public:
     void Update(const GameCore::Unit::Archaeology * pkUnitArchaeology, bool bUpdateChildObjects, bool bSyncCheck);
     // XP2 declaration 0x27fccc0
     // DWARF: static void Fill(const GameCore::Unit::Archaeology * pkUnitArchaeology, GameCore::Cache::Unit::Archaeology::Variants * pkBuffer);
-    static void Fill(const GameCore::Unit::Archaeology * pkUnitArchaeology, xp2::Type<"GameCore::Cache::Unit::Archaeology::Variants"> * pkBuffer);
+    static void Fill(const GameCore::Unit::Archaeology * pkUnitArchaeology, Variants * pkBuffer);
     // XP2 declaration 0x27fcce0
     void Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEntry, bool bUpdateChildObjects);
     // XP2 declaration 0x27fccf0
@@ -32,7 +35,7 @@ public:
     void GetAreaHighlightPlots(GameCore::Cache::Unit::PlotList & kPlots) const;
 private:
     GameCore::Cache::Unit::Instance * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::Unit::Archaeology::Variants"> m_Variants;  // 0x8
+    Variants m_Variants;  // 0x8
 };
 
 } // namespace GameCore::Cache::Unit

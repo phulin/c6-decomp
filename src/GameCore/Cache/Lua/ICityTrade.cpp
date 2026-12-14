@@ -189,7 +189,7 @@ int32_t ICityTrade::lHasTradeRouteFrom(lua_State * L) {
 }
 
 // XP2 pending 0x277fbc0
-int32_t ICityTrade::lRoutesHelper(lua_State * L, const xp2::Type<"GameCore::Cache::City::Trade::RoutesVector"> & routes) {
+int32_t ICityTrade::lRoutesHelper(lua_State * L, const GameCore::Cache::City::Trade::RoutesVector & routes) {
     /* XP2 assembly
     0x277fbc0: push   rbp
     0x277fbc1: push   r15

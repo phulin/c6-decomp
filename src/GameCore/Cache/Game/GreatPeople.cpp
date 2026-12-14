@@ -31,7 +31,7 @@ void GreatPeople::Initialize(const GameCore::Game::GreatPeople * pkGameGreatPeop
 }
 
 // XP2 pending 0x2757be0
-void GreatPeople::Fill(const GameCore::Game::GreatPeople * pkGameGreatPeople, xp2::Type<"GameCore::Cache::Game::GreatPeople::Values"> & kValues, bool bUpdateChildObjects) {
+void GreatPeople::Fill(const GameCore::Game::GreatPeople * pkGameGreatPeople, GreatPeople::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x2757be0: push   rbp
     0x2757be1: push   r15
@@ -218,7 +218,7 @@ void GreatPeople::Update(const GameCore::Game::GreatPeople * pkGameGreatPeople, 
 }
 
 // XP2 pending 0x2757e40
-void GreatPeople::Check(const GameCore::Game::GreatPeople * pkGameGreatPeople, const xp2::Type<"GameCore::Cache::Game::GreatPeople::Values"> & kValues) {
+void GreatPeople::Check(const GameCore::Game::GreatPeople * pkGameGreatPeople, const GreatPeople::Values & kValues) {
     /* XP2 assembly
     0x2757e40: push   r14
     0x2757e42: push   rbx
@@ -247,7 +247,7 @@ void GreatPeople::Check(const GameCore::Game::GreatPeople * pkGameGreatPeople, c
 }
 
 // XP2 pending 0x2757f90
-void GreatPeople::Update(const xp2::Type<"GameCore::Cache::Game::GreatPeople::TimelineVector"> & vkPresentTimeline, const xp2::Type<"GameCore::Cache::Game::GreatPeople::TimelineVector"> & vkPastTimeline) {
+void GreatPeople::Update(const GreatPeople::TimelineVector & vkPresentTimeline, const GreatPeople::TimelineVector & vkPastTimeline) {
     /* XP2 assembly
     0x2757f90: push   r14
     0x2757f92: push   rbx
@@ -441,7 +441,7 @@ int GreatPeople::CountPeopleReceivedByPlayer(GameCore::GreatPersonClassTypes eCl
 }
 
 // XP2 pending 0x2758110
-void GreatPeople::GetTimeline(xp2::Type<"GameCore::Cache::Game::GreatPeople::TimelineVector"> & kTimeline) const {
+void GreatPeople::GetTimeline(GreatPeople::TimelineVector & kTimeline) const {
     /* XP2 assembly
     0x2758110: mov    rax,rdi
     0x2758113: mov    rdi,rsi
@@ -452,7 +452,7 @@ void GreatPeople::GetTimeline(xp2::Type<"GameCore::Cache::Game::GreatPeople::Tim
 }
 
 // XP2 pending 0x2758120
-void GreatPeople::GetPastTimeline(xp2::Type<"GameCore::Cache::Game::GreatPeople::TimelineVector"> & kTimeline) const {
+void GreatPeople::GetPastTimeline(GreatPeople::TimelineVector & kTimeline) const {
     /* XP2 assembly
     0x2758120: lea    rax,[rdi+0x20]
     0x2758124: mov    rdi,rsi

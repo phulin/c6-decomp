@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Player {
 
 // XP2 pending 0x279f270
-const xp2::Type<"GameCore::Cache::Player::Cities::CityList"> & Cities::GetList() const {
+const Cities::CityList & Cities::GetList() const {
     /* XP2 assembly
     0x279f270: lea    rax,[rdi+0x8]
     0x279f274: ret
@@ -12,7 +12,7 @@ const xp2::Type<"GameCore::Cache::Player::Cities::CityList"> & Cities::GetList()
 }
 
 // XP2 pending 0x27c6dc0
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator"> Cities::begin() {
+ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator Cities::begin() {
     /* XP2 assembly
     0x27c6dc0: add    rdi,0x8
     0x27c6dc4: jmp    1ea46b0 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::Begin()@plt>
@@ -21,7 +21,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterato
 }
 
 // XP2 pending 0x27c6dd0
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator"> Cities::end() {
+ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator Cities::end() {
     /* XP2 assembly
     0x27c6dd0: add    rdi,0x8
     0x27c6dd4: jmp    1e00590 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::End()@plt>
@@ -645,7 +645,7 @@ bool Cities::IsCityWithinRange(const GameCore::PlotCoord kFromLocation, int iRan
 }
 
 // XP2 pending 0x27c9980
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator"> Cities::End() const {
+ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::End() const {
     /* XP2 assembly
     0x27c9980: add    rdi,0x8
     0x27c9984: jmp    1e0da50 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::End() const@plt>
@@ -654,7 +654,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_i
 }
 
 // XP2 pending 0x27c9990
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator"> Cities::Begin() const {
+ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::Begin() const {
     /* XP2 assembly
     0x27c9990: add    rdi,0x8
     0x27c9994: jmp    1e893b0 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::Begin() const@plt>
@@ -663,7 +663,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_i
 }
 
 // XP2 pending 0x2c8d780
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator"> Cities::begin() const {
+ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::begin() const {
     /* XP2 assembly
     0x2c8d780: jmp    1f67750 <GameCore::Cache::Player::Cities::cbegin() const@plt>
     */
@@ -671,7 +671,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_i
 }
 
 // XP2 pending 0x2c8d790
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator"> Cities::end() const {
+ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::end() const {
     /* XP2 assembly
     0x2c8d790: jmp    1e44460 <GameCore::Cache::Player::Cities::cend() const@plt>
     */
@@ -679,7 +679,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_i
 }
 
 // XP2 pending 0x2c8d7c0
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator"> Cities::cbegin() const {
+ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::cbegin() const {
     /* XP2 assembly
     0x2c8d7c0: jmp    1e71040 <GameCore::Cache::Player::Cities::Begin() const@plt>
     */
@@ -687,7 +687,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_i
 }
 
 // XP2 pending 0x2c8d7d0
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator"> Cities::cend() const {
+ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::cend() const {
     /* XP2 assembly
     0x2c8d7d0: jmp    1e5f300 <GameCore::Cache::Player::Cities::End() const@plt>
     */

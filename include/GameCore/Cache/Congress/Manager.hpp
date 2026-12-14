@@ -10,8 +10,26 @@ namespace GameCore::Cache::Congress {
 class Manager : public GameCore::Cache::Game::Component::IInstance {
 public:
     class ReviewItemReturn;
-    class Values;
-    class WorldCongressInfoCache;
+    class WorldCongressInfoCache {
+    public:
+        // XP2 declaration 0x280d0d0
+        WorldCongressInfoCache();
+        // XP2 declaration 0x280d0f0
+        ~WorldCongressInfoCache();
+    private:
+        xp2::Type<"GameCore::Congress::Reflection::Constants1"> constantCache;  // 0x0
+    };
+
+    class Values {
+    public:
+        // XP2 declaration 0x280cca0
+        Values();
+        // XP2 declaration 0x280ccb0
+        ~Values();
+    private:
+        WorldCongressInfoCache m_vkCurrentCache;  // 0x0
+    };
+
     // XP2 declaration 0x280b650
     static const GameCore::Cache::Congress::Manager & Get();
     // XP2 declaration 0x280b670
@@ -35,15 +53,15 @@ public:
     virtual void InitializeCache(bool bInitailizeChildObjects);
     // XP2 declaration 0x280b850
     // DWARF: static void Fill(GameCore::Cache::Congress::Manager::Values & kValues, bool bUpdateChildObjects);
-    static void Fill(xp2::Type<"GameCore::Cache::Congress::Manager::Values"> & kValues, bool bUpdateChildObjects);
+    static void Fill(Values & kValues, bool bUpdateChildObjects);
     // XP2 declaration 0x280b860
     virtual void UpdateCache(bool bUpdateChildObjects, bool bSyncCheck);
     // XP2 declaration 0x280b870
     // DWARF: static void Check(const GameCore::Cache::Congress::Manager::Values & kValues);
-    static void Check(const xp2::Type<"GameCore::Cache::Congress::Manager::Values"> & kValues);
+    static void Check(const Values & kValues);
     // XP2 declaration 0x280b890
     // DWARF: const GameCore::Cache::Congress::Manager::Values & GetCacheValues() const;
-    const xp2::Type<"GameCore::Cache::Congress::Manager::Values"> & GetCacheValues() const;
+    const Values & GetCacheValues() const;
     // XP2 declaration 0x280b8a0
     // DWARF: GameCore::TurnSegmentTypes GetResolutions(Types::Vector<GameCore::ResolutionTypes, Types::LinearAlloc::Default<1, 0> > & outputGuys, GameCore::PlayerTypes whichPlayer) const;
     GameCore::TurnSegmentTypes GetResolutions(std::vector<GameCore::ResolutionTypes> & outputGuys, GameCore::PlayerTypes whichPlayer) const;
@@ -79,7 +97,7 @@ public:
     void GetReviewItems(std::vector<GameCore::DiscussionTypes> & vOutputDiscussions, std::vector<GameCore::Cache::Congress::Manager::ReviewItemReturn> & vDiscussionData, std::vector<GameCore::ResolutionTypes> & vOutputResolutions, std::vector<GameCore::Cache::Congress::Manager::ReviewItemReturn> & vResolutionsData) const;
     // XP2 declaration 0x280c800
     // DWARF: GameCore::Cache::Congress::Manager::ReviewItemReturn GetSingleReviewItem(GameCore::ResolutionTypes eRes) const;
-    xp2::Type<"GameCore::Cache::Congress::Manager::ReviewItemReturn"> GetSingleReviewItem(GameCore::ResolutionTypes eRes) const;
+    ReviewItemReturn GetSingleReviewItem(GameCore::ResolutionTypes eRes) const;
     // XP2 declaration 0x280cb60
     int GetTurnsUntilSpecialMeeting() const;
     // XP2 declaration 0x280cba0
@@ -88,7 +106,7 @@ public:
 private:
     unsigned int ms_uiComponentIndex;
     unsigned int ms_uiComponentID;
-    xp2::Type<"GameCore::Cache::Congress::Manager::Values"> m_kValues;  // 0x18
+    Values m_kValues;  // 0x18
 };
 
 class Manager::ReviewItemReturn {
@@ -109,26 +127,6 @@ private:
     std::vector<std::string> OptionRejectedDescription;  // 0x60
     std::vector<int> OptionChosen;  // 0x78
     std::vector<int> NumVotes;  // 0x90
-};
-
-class Manager::Values {
-public:
-    // XP2 declaration 0x280cca0
-    Values();
-    // XP2 declaration 0x280ccb0
-    ~Values();
-private:
-    xp2::Type<"GameCore::Cache::Congress::Manager::WorldCongressInfoCache"> m_vkCurrentCache;  // 0x0
-};
-
-class Manager::WorldCongressInfoCache {
-public:
-    // XP2 declaration 0x280d0d0
-    WorldCongressInfoCache();
-    // XP2 declaration 0x280d0f0
-    ~WorldCongressInfoCache();
-private:
-    xp2::Type<"GameCore::Congress::Reflection::Constants1"> constantCache;  // 0x0
 };
 
 } // namespace GameCore::Cache::Congress

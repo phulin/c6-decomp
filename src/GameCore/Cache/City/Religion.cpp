@@ -244,7 +244,7 @@ GameCore::BeliefTypes Religion::GetActivePantheon() const {
 }
 
 // XP2 pending 0x271f930
-void Religion::GetReligionsInCity(xp2::Type<"GameCore::Cache::City::Religion::ReligionInCityVector"> & kReligionsInCity) const {
+void Religion::GetReligionsInCity(Religion::ReligionInCityVector & kReligionsInCity) const {
     /* XP2 assembly
     0x271f930: lea    rax,[rdi+0x20]
     0x271f934: mov    rdi,rsi
@@ -371,7 +371,7 @@ int Religion::GetTurnsToNextReligion() const {
 }
 
 // XP2 pending 0x271fa70
-const xp2::Type<"GameCore::Cache::City::Religion::CityReligiousPressureVector"> & Religion::GetReligiousPressureSources() const {
+const Religion::CityReligiousPressureVector & Religion::GetReligiousPressureSources() const {
     /* XP2 assembly
     0x271fa70: lea    rax,[rdi+0x40]
     0x271fa74: ret

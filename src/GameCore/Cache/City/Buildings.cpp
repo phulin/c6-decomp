@@ -46,7 +46,7 @@ void Buildings::Update(const GameCore::City::Buildings * pkCityBuildings, bool b
 }
 
 // XP2 pending 0x270dd20
-void Buildings::Check(const GameCore::City::Buildings * pkCityBuildings, const xp2::Type<"GameCore::Cache::City::Buildings::Values"> & kValues) {
+void Buildings::Check(const GameCore::City::Buildings * pkCityBuildings, const Buildings::Values & kValues) {
     /* XP2 assembly
     0x270dd20: push   r14
     0x270dd22: push   rbx
@@ -74,7 +74,7 @@ void Buildings::Check(const GameCore::City::Buildings * pkCityBuildings, const x
 }
 
 // XP2 pending 0x270dd70
-void Buildings::Fill(const GameCore::City::Buildings * pkCityBuildings, xp2::Type<"GameCore::Cache::City::Buildings::Values"> & kValues) {
+void Buildings::Fill(const GameCore::City::Buildings * pkCityBuildings, Buildings::Values & kValues) {
     /* XP2 assembly
     0x270dd70: push   r15
     0x270dd72: push   r14
@@ -246,7 +246,7 @@ int Buildings::GetNumBuildingsAtLocation(int iPlotIndex) const {
 }
 
 // XP2 pending 0x270df20
-void Buildings::GetBuildingsAtLocation(int iPlotIndex, xp2::Type<"GameCore::Cache::City::Buildings::BuildingTypeArray"> & kBuildings) const {
+void Buildings::GetBuildingsAtLocation(int iPlotIndex, Buildings::BuildingTypeArray & kBuildings) const {
     /* XP2 assembly
     0x270df20: push   rbp
     0x270df21: push   r15

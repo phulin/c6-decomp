@@ -633,7 +633,7 @@ void Districts::Check(const GameCore::City::Districts * pkCityDistricts, const G
 }
 
 // XP2 pending 0x277a700
-const xp2::Type<"GameCore::Cache::City::Districts::DistrictIDList"> & Districts::GetList() const {
+const Districts::DistrictIDList & Districts::GetList() const {
     /* XP2 assembly
     0x277a700: lea    rax,[rdi+0x8]
     0x277a704: ret

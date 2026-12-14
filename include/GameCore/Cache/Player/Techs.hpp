@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Types/Vector.hpp"
+#include "c6/fixed_point.hpp"
 #include "GameCore/PlayerTechs/Reflection/Variants1.hpp"
 
 #include <string>
@@ -10,25 +12,29 @@ namespace GameCore::Cache::Player {
 
 class Techs {
 public:
+    using BoolArray = Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>;
+    using FixedPointArray = Types::Vector<c6::FixedPointT<8>, Types::LinearAlloc::Default<1, 0>>;
+    using ResearchQueue = Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1, 0>>;
+
     class Values {
     public:
         // XP2 declaration 0x27ecba0
         Values();
         // XP2 declaration 0x27ecca0
         ~Values();
-        xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abHasTech;  // 0x0
-        xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abTechRevealed;  // 0x18
-        xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abBoostTriggered;  // 0x30
-        xp2::Type<"GameCore::Cache::Player::Techs::BoolArray"> m_abCanTriggerBoost;  // 0x48
-        xp2::Type<"GameCore::Cache::Player::Techs::FixedPointArray"> m_axResearchProgress;  // 0x60
-        xp2::Type<"GameCore::Cache::Player::Techs::ResearchQueue"> m_kResearchQueue;  // 0x78
+        BoolArray m_abHasTech;  // 0x0
+        BoolArray m_abTechRevealed;  // 0x18
+        BoolArray m_abBoostTriggered;  // 0x30
+        BoolArray m_abCanTriggerBoost;  // 0x48
+        FixedPointArray m_axResearchProgress;  // 0x60
+        ResearchQueue m_kResearchQueue;  // 0x78
         xp2::Type<"GameAttribute"> m_ScienceYield;  // 0x90
         GameCore::PlayerTechs::Reflection::Variants1 m_kVariants;  // 0xf0
     };
 
     // XP2 declaration 0x27a8b00
     // DWARF: const GameCore::Cache::Player::Techs::ResearchQueue & GetResearchQueue() const;
-    const xp2::Type<"GameCore::Cache::Player::Techs::ResearchQueue"> & GetResearchQueue() const;
+    const ResearchQueue & GetResearchQueue() const;
     int GetTurnsLeft() const;
     // XP2 declaration 0x27a8b40
     bool HasTech(GameCore::TechTypes eTech) const;

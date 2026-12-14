@@ -1,12 +1,33 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/monopolies/monopolies.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Cache::Game::Economic {
 
 class Manager {
 public:
-    class Values;
+    using PlayerCorporations = eastl::vector<GameCore::Game::Economic::PlayerCorporation>;
+    using PlayerIndustries = eastl::vector<GameCore::Game::Economic::PlayerIndustry>;
+    using ResourceArray = eastl::vector<int>;
+    using ResourceMonopolyArray = eastl::vector<GameCore::Game::Economic::ResourceMonopolySummary>;
+    using PlayerResourceArray = eastl::vector<ResourceArray>;
+
+    class Values {
+    public:
+        // XP2 declaration 0x27484b0
+        Values();
+        // XP2 declaration 0x2748540
+        ~Values();
+    private:
+        ResourceArray m_aMapResources;  // 0x0
+        PlayerResourceArray m_aPlayerControlledResources;  // 0x20
+        ResourceMonopolyArray m_aResourceMonopolies;  // 0x40
+        PlayerIndustries m_aPlayerIndustries;  // 0x60
+        PlayerCorporations m_aPlayerCorporations;  // 0x80
+    };
+
     // XP2 declaration 0x2747e30
     Manager();
     // XP2 declaration 0x2747e40
@@ -19,23 +40,23 @@ public:
     void Uninitialize();
     // XP2 declaration 0x2747e80
     // DWARF: static void Fill(const GameCore::Game::Economic::Manager * pkEconomicManager, GameCore::Cache::Game::Economic::Manager::Values & kValues);
-    static void Fill(const GameCore::Game::Economic::Manager * pkEconomicManager, xp2::Type<"GameCore::Cache::Game::Economic::Manager::Values"> & kValues);
+    static void Fill(const GameCore::Game::Economic::Manager * pkEconomicManager, Values & kValues);
     // XP2 declaration 0x2747f20
     void Update(const GameCore::Cache::Game::Economic::EventStream::Entry & kEventEntry);
     // XP2 declaration 0x2747f30
     // DWARF: bool GetMapResourceList(GameCore::Cache::Game::Economic::Manager::ResourceArray & pResourceList) const;
-    bool GetMapResourceList(xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceArray"> & pResourceList) const;
+    bool GetMapResourceList(ResourceArray & pResourceList) const;
     // XP2 declaration 0x2747f90
     // DWARF: bool GetResourceMonopolyList(GameCore::Cache::Game::Economic::Manager::ResourceMonopolyArray & pMonopolyList) const;
-    bool GetResourceMonopolyList(xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceMonopolyArray"> & pMonopolyList) const;
+    bool GetResourceMonopolyList(ResourceMonopolyArray & pMonopolyList) const;
     // XP2 declaration 0x2747ff0
     int GetNumControlledResources(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
     // XP2 declaration 0x2748010
     // DWARF: void GetPlayerIndustries(GameCore::PlayerTypes ePlayer, GameCore::Cache::Game::Economic::Manager::ResourceArray & pResourceList) const;
-    void GetPlayerIndustries(GameCore::PlayerTypes ePlayer, xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceArray"> & pResourceList) const;
+    void GetPlayerIndustries(GameCore::PlayerTypes ePlayer, ResourceArray & pResourceList) const;
     // XP2 declaration 0x2748090
     // DWARF: void GetPlayerCorporations(GameCore::PlayerTypes ePlayer, GameCore::Cache::Game::Economic::Manager::ResourceArray & pResourceList) const;
-    void GetPlayerCorporations(GameCore::PlayerTypes ePlayer, xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceArray"> & pResourceList) const;
+    void GetPlayerCorporations(GameCore::PlayerTypes ePlayer, ResourceArray & pResourceList) const;
     // XP2 declaration 0x2748150
     GameCore::PlayerTypes GetResourceMonopolyPlayer(GameCore::ResourceTypes eResource) const;
     // XP2 declaration 0x2748160
@@ -56,21 +77,7 @@ public:
     String::BasicU8 GetCorporationName(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
 private:
     const GameCore::Game::Economic::Manager * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::Game::Economic::Manager::Values"> m_kValues;  // 0x8
-};
-
-class Manager::Values {
-public:
-    // XP2 declaration 0x27484b0
-    Values();
-    // XP2 declaration 0x2748540
-    ~Values();
-private:
-    xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceArray"> m_aMapResources;  // 0x0
-    xp2::Type<"GameCore::Cache::Game::Economic::Manager::PlayerResourceArray"> m_aPlayerControlledResources;  // 0x20
-    xp2::Type<"GameCore::Cache::Game::Economic::Manager::ResourceMonopolyArray"> m_aResourceMonopolies;  // 0x40
-    xp2::Type<"GameCore::Cache::Game::Economic::Manager::PlayerIndustries"> m_aPlayerIndustries;  // 0x60
-    xp2::Type<"GameCore::Cache::Game::Economic::Manager::PlayerCorporations"> m_aPlayerCorporations;  // 0x80
+    Values m_kValues;  // 0x8
 };
 
 } // namespace GameCore::Cache::Game::Economic

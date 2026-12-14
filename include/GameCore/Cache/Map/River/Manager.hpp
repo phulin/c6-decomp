@@ -1,12 +1,15 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Map/River/RiverDataModel.hpp"
 #include "GameCore/Cache/Map/Component/IInstance.hpp"
 
 namespace GameCore::Cache::Map::River {
 
 class Manager : public GameCore::Cache::Map::Component::IInstance {
 public:
+    using ParentType = GameCore::Map::IInstance;
+
     // XP2 declaration 0x28150f0
     static const GameCore::Cache::Map::River::Manager & Get();
     // XP2 declaration 0x2815110
@@ -25,7 +28,7 @@ public:
     static GameCore::Cache::Map::River::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x28152a0
     // DWARF: Manager(GameCore::Cache::Map::River::Manager::ParentType * pkParent);
-    Manager(xp2::Type<"GameCore::Cache::Map::River::Manager::ParentType"> * pkParent);
+    Manager(ParentType * pkParent);
     // XP2 declaration 0x28152d0
     virtual void Initialize(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x28152f0
@@ -43,7 +46,7 @@ public:
     const GameCore::Cache::Map::River::RiverDataModel & GetRiverModel() const;
 private:
     unsigned int ms_uiComponentIndex;
-    xp2::Type<"GameCore::Cache::Map::River::RiverDataModel"> m_kValues;  // 0x18
+    GameCore::Cache::Map::River::RiverDataModel m_kValues;  // 0x18
 };
 
 } // namespace GameCore::Cache::Map::River

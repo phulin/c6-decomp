@@ -31,7 +31,7 @@ void Manager::Initialize(const GameCore::Game::History::Manager * pkGameHistoryM
 }
 
 // XP2 pending 0x275dd80
-void Manager::Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, xp2::Type<"GameCore::Cache::Game::History::Manager::Values"> & kValues, bool bUpdateChildObjects) {
+void Manager::Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, Manager::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x275dd80: push   rbp
     0x275dd81: push   r15
@@ -108,7 +108,7 @@ void Manager::Update(const GameCore::Game::History::Manager * pkGameHistoryManag
 }
 
 // XP2 pending 0x275de40
-void Manager::Check(const GameCore::Game::History::Manager * pkGameHistoryManager, const xp2::Type<"GameCore::Cache::Game::History::Manager::Values"> & kValues) {
+void Manager::Check(const GameCore::Game::History::Manager * pkGameHistoryManager, const Manager::Values & kValues) {
     /* XP2 assembly
     0x275de40: push   r14
     0x275de42: push   rbx
@@ -137,7 +137,7 @@ void Manager::Check(const GameCore::Game::History::Manager * pkGameHistoryManage
 }
 
 // XP2 pending 0x275de90
-void Manager::Update(const xp2::Type<"GameCore::Cache::Game::History::Manager::Values"> & kValues) {
+void Manager::Update(const Manager::Values & kValues) {
     /* XP2 assembly
     0x275de90: jmp    1fa8630 <GameCore::Cache::Game::History::Manager::Values::operator=(GameCore::Cache::Game::History::Manager::Values const&)@plt>
     */
@@ -145,7 +145,7 @@ void Manager::Update(const xp2::Type<"GameCore::Cache::Game::History::Manager::V
 }
 
 // XP2 pending 0x275dea0
-void Manager::Update(const xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> & kValues) {
+void Manager::Update(const Manager::Moment & kValues) {
     /* XP2 assembly
     0x275dea0: cmp    DWORD PTR [rsi+0x18],0xffffffff
     0x275dea4: je     275deab
@@ -173,7 +173,7 @@ GameCore::MomentTypes Manager::GetMomentType(int iID) const {
 }
 
 // XP2 pending 0x275ded0
-const xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> * Manager::GetMoment(int iID) const {
+const Manager::Moment * Manager::GetMoment(int iID) const {
     /* XP2 assembly
     0x275ded0: push   rbp
     0x275ded1: push   r14
@@ -311,7 +311,7 @@ int Manager::GetMomentCount() const {
 }
 
 // XP2 pending 0x275e0a0
-void Manager::CopyMoment(xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> & kDest, const GameCore::Game::History::Moment & kSrc) {
+void Manager::CopyMoment(Manager::Moment & kDest, const GameCore::Game::History::Moment & kSrc) {
     /* XP2 assembly
     0x275e0a0: push   r15
     0x275e0a2: push   r14
@@ -367,7 +367,7 @@ void Manager::CopyMoment(xp2::Type<"GameCore::Cache::Game::History::Manager::Mom
 }
 
 // XP2 pending 0x275e150
-void Manager::Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> & kValues, bool bUpdateChildObjects) {
+void Manager::Fill(const GameCore::Game::History::Manager * pkGameHistoryManager, Manager::Moment & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x275e150: push   r14
     0x275e152: push   rbx
@@ -401,7 +401,7 @@ void Manager::Fill(const GameCore::Game::History::Manager * pkGameHistoryManager
 }
 
 // XP2 pending 0x275e1b0
-const xp2::Type<"GameCore::Cache::Game::History::Manager::MomentVector"> * Manager::GetAllMoments() const {
+const Manager::MomentVector * Manager::GetAllMoments() const {
     /* XP2 assembly
     0x275e1b0: mov    rax,rdi
     0x275e1b3: ret

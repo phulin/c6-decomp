@@ -32,7 +32,7 @@ void NationalParks::Initialize(const GameCore::Game::NationalParks * pkGameNatio
 }
 
 // XP2 pending 0x2764220
-void NationalParks::Fill(const GameCore::Game::NationalParks * pkGameNationalParks, xp2::Type<"GameCore::Cache::Game::NationalParks::Values"> & kValues, bool bUpdateChildObjects) {
+void NationalParks::Fill(const GameCore::Game::NationalParks * pkGameNationalParks, NationalParks::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x2764220: push   rbp
     0x2764221: push   r15
@@ -108,7 +108,7 @@ void NationalParks::Update(const GameCore::Game::NationalParks * pkGameNationalP
 }
 
 // XP2 pending 0x27642d0
-void NationalParks::Check(const GameCore::Game::NationalParks * pkGameNationalParks, const xp2::Type<"GameCore::Cache::Game::NationalParks::Values"> & kValues) {
+void NationalParks::Check(const GameCore::Game::NationalParks * pkGameNationalParks, const NationalParks::Values & kValues) {
     /* XP2 assembly
     0x27642d0: push   r14
     0x27642d2: push   rbx
@@ -137,7 +137,7 @@ void NationalParks::Check(const GameCore::Game::NationalParks * pkGameNationalPa
 }
 
 // XP2 pending 0x2764320
-void NationalParks::Update(const xp2::Type<"GameCore::Cache::Game::NationalParks::ParkList"> & vParkList) {
+void NationalParks::Update(const NationalParks::ParkList & vParkList) {
     /* XP2 assembly
     0x2764320: jmp    1f282d0 <eastl::vector<GameCore::GameNationalParks::Reflection::ParkData1, eastl::allocator>::operator=(eastl::vector<GameCore::GameNationalParks::Reflection::ParkData1, eastl::allocator> const&)@plt>
     */
@@ -145,7 +145,7 @@ void NationalParks::Update(const xp2::Type<"GameCore::Cache::Game::NationalParks
 }
 
 // XP2 pending 0x2764330
-void NationalParks::Fill(const GameCore::Game::ParkData * pkPark, xp2::Type<"GameCore::Cache::Game::NationalParks::ParkData"> & kValues, bool bUpdateChildObjects) {
+void NationalParks::Fill(const GameCore::Game::ParkData * pkPark, NationalParks::ParkData & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x2764330: push   r15
     0x2764332: push   r14
@@ -180,7 +180,7 @@ void NationalParks::Fill(const GameCore::Game::ParkData * pkPark, xp2::Type<"Gam
 }
 
 // XP2 pending 0x2764390
-const xp2::Type<"GameCore::Cache::Game::NationalParks::ParkData"> * NationalParks::FindPark(GameCore::PlotCoord kLocation) const {
+const NationalParks::ParkData * NationalParks::FindPark(GameCore::PlotCoord kLocation) const {
     /* XP2 assembly
     0x2764390: push   r15
     0x2764392: push   r14
@@ -311,7 +311,7 @@ unsigned int NationalParks::GetCount() const {
 }
 
 // XP2 pending 0x27644f0
-const xp2::Type<"GameCore::Cache::Game::NationalParks::ParkData"> * NationalParks::GetAtIndex(unsigned int uiIndex) const {
+const NationalParks::ParkData * NationalParks::GetAtIndex(unsigned int uiIndex) const {
     /* XP2 assembly
     0x27644f0: push   rbp
     0x27644f1: push   rbx
@@ -335,7 +335,7 @@ const xp2::Type<"GameCore::Cache::Game::NationalParks::ParkData"> * NationalPark
 }
 
 // XP2 pending 0x2764520
-const xp2::Type<"GameCore::Cache::Game::NationalParks::ParkData"> * NationalParks::GetAtLocation(GameCore::PlotCoord kLocation) const {
+const NationalParks::ParkData * NationalParks::GetAtLocation(GameCore::PlotCoord kLocation) const {
     /* XP2 assembly
     0x2764520: push   r14
     0x2764522: push   rbx
@@ -356,7 +356,7 @@ const xp2::Type<"GameCore::Cache::Game::NationalParks::ParkData"> * NationalPark
 }
 
 // XP2 pending 0x2764550
-const xp2::Type<"GameCore::Cache::Game::NationalParks::ParkData"> * NationalParks::FindParkID(GameCore::NationalParkID kID) const {
+const NationalParks::ParkData * NationalParks::FindParkID(GameCore::NationalParkID kID) const {
     /* XP2 assembly
     0x2764550: push   r15
     0x2764552: push   r14

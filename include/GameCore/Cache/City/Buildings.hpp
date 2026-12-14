@@ -3,12 +3,28 @@
 #include "Localization/String.hpp"
 
 #include "xp2/types.hpp"
+#include "Types/Vector.hpp"
 
 namespace GameCore::Cache::City {
 
 class Buildings {
 public:
-    class Values;
+    using BoolArray = Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>;
+    using BuildingLocationArray = Types::Vector<short, Types::LinearAlloc::Default<1, 0>>;
+    using BuildingTypeArray = Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0>>;
+
+    class Values {
+    public:
+        // XP2 declaration 0x270e490
+        Values();
+        // XP2 declaration 0x270e540
+        ~Values();
+    private:
+        xp2::Type<"GameCore::CityBuildings::Reflection::Variants1"> m_kVariants;  // 0x0
+        BuildingLocationArray m_aiBuildingLoc;  // 0x8
+        BoolArray m_abPillaged;  // 0x20
+    };
+
     // XP2 declaration 0x270dcd0
     Buildings(GameCore::Cache::City::Instance * pkParent);
     // XP2 declaration 0x270dce0
@@ -18,10 +34,10 @@ public:
 protected:
     // XP2 declaration 0x270dd20
     // DWARF: static void Check(const GameCore::City::Buildings * pkCityBuildings, const GameCore::Cache::City::Buildings::Values & kValues);
-    static void Check(const GameCore::City::Buildings * pkCityBuildings, const xp2::Type<"GameCore::Cache::City::Buildings::Values"> & kValues);
+    static void Check(const GameCore::City::Buildings * pkCityBuildings, const Values & kValues);
     // XP2 declaration 0x270dd70
     // DWARF: static void Fill(const GameCore::City::Buildings * pkCityBuildings, GameCore::Cache::City::Buildings::Values & kValues);
-    static void Fill(const GameCore::City::Buildings * pkCityBuildings, xp2::Type<"GameCore::Cache::City::Buildings::Values"> & kValues);
+    static void Fill(const GameCore::City::Buildings * pkCityBuildings, Values & kValues);
 public:
     // XP2 declaration 0x270de00
     void Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEntry, bool bUpdateChildObjects);
@@ -34,7 +50,7 @@ public:
     int GetNumBuildingsAtLocation(int iPlotIndex) const;
     // XP2 declaration 0x270df20
     // DWARF: void GetBuildingsAtLocation(int iPlotIndex, GameCore::Cache::City::Buildings::BuildingTypeArray & kBuildings) const;
-    void GetBuildingsAtLocation(int iPlotIndex, xp2::Type<"GameCore::Cache::City::Buildings::BuildingTypeArray"> & kBuildings) const;
+    void GetBuildingsAtLocation(int iPlotIndex, BuildingTypeArray & kBuildings) const;
     // XP2 declaration 0x270dfa0
     bool IsPillaged(GameCore::BuildingTypes eBuilding) const;
     // XP2 declaration 0x270dfe0
@@ -66,19 +82,7 @@ public:
     ~Buildings();
 private:
     GameCore::Cache::City::Instance * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::City::Buildings::Values"> m_kValues;  // 0x8
-};
-
-class Buildings::Values {
-public:
-    // XP2 declaration 0x270e490
-    Values();
-    // XP2 declaration 0x270e540
-    ~Values();
-private:
-    xp2::Type<"GameCore::CityBuildings::Reflection::Variants1"> m_kVariants;  // 0x0
-    xp2::Type<"GameCore::Cache::City::Buildings::BuildingLocationArray"> m_aiBuildingLoc;  // 0x8
-    xp2::Type<"GameCore::Cache::City::Buildings::BoolArray"> m_abPillaged;  // 0x20
+    Values m_kValues;  // 0x8
 };
 
 } // namespace GameCore::Cache::City

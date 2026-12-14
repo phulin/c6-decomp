@@ -214,7 +214,7 @@ int Experience::GetLevel() const {
 }
 
 // XP2 pending 0x28015e0
-void Experience::GetPromotions(xp2::Type<"GameCore::Cache::Unit::Experience::PromotionTypeArray"> & kPromotions) const {
+void Experience::GetPromotions(Experience::PromotionTypeArray & kPromotions) const {
     /* XP2 assembly
     0x28015e0: push   r15
     0x28015e2: push   r14

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Governor/Instance.hpp"
 
 #include <EASTL/vector.h>
 
@@ -8,6 +9,8 @@ namespace GameCore::Cache::Player {
 
 class Governors {
 public:
+    using CacheGovernorList = eastl::vector<GameCore::Cache::Governor::Instance>;
+
     class Values {
     public:
         // XP2 declaration 0x27d8010
@@ -20,7 +23,7 @@ public:
         Values(Governors::Values &&);
         // XP2 declaration 0x27da230
         Values(const Governors::Values &);
-        xp2::Type<"GameCore::Cache::Player::Governors::CacheGovernorList"> m_aPlayerGovernors;  // 0x0
+        CacheGovernorList m_aPlayerGovernors;  // 0x0
         int m_iGovernorPoints;  // 0x20
         int m_iGovernorPointsSpent;  // 0x24
         int m_iBaseTurnsToEstablish;  // 0x28

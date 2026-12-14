@@ -1,11 +1,14 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Types/Vector.hpp"
 
 namespace GameCore::Cache::AI {
 
 class InfluenceMap {
 public:
+    using ShortArray = Types::Vector<short, Types::LinearAlloc::Default<1, 0>>;
+
     // XP2 declaration 0x27086f0
     InfluenceMap(GameCore::Cache::Player::Instance * pkParent);
     // XP2 declaration 0x2708700
@@ -18,10 +21,10 @@ public:
     void Uninitialize();
     // XP2 declaration 0x2708820
     // DWARF: void Update(const GameCore::Cache::AI::InfluenceMap::ShortArray & kArray);
-    void Update(const xp2::Type<"GameCore::Cache::AI::InfluenceMap::ShortArray"> & kArray);
+    void Update(const ShortArray & kArray);
     // XP2 declaration 0x2708830
     // DWARF: static void Fill(const GameCore::AI::InfluenceMap * pkInfluenceMap, GameCore::Cache::AI::InfluenceMap::ShortArray * pkBuffer);
-    static void Fill(const GameCore::AI::InfluenceMap * pkInfluenceMap, xp2::Type<"GameCore::Cache::AI::InfluenceMap::ShortArray"> * pkBuffer);
+    static void Fill(const GameCore::AI::InfluenceMap * pkInfluenceMap, ShortArray * pkBuffer);
     // XP2 declaration 0x2708890
     int Find(unsigned int index) const;
     // XP2 declaration 0x27088d0
@@ -30,7 +33,9 @@ public:
     unsigned int NumCells() const;
 private:
     GameCore::Cache::Player::Instance * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::AI::InfluenceMap::ShortArray"> m_influence;  // 0x8
+    ShortArray m_influence;  // 0x8
 };
+
+static_assert(sizeof(InfluenceMap) == 32);
 
 } // namespace GameCore::Cache::AI

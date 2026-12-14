@@ -167,7 +167,7 @@ GameCore::Cache::Map::River::Manager * Manager::CreateComponent(GameCore::Map::I
 }
 
 // XP2 pending 0x28152a0
-Manager::Manager(xp2::Type<"GameCore::Cache::Map::River::Manager::ParentType"> * pkParent) {
+Manager::Manager(Manager::ParentType * pkParent) {
     /* XP2 assembly
     0x28152a0: push   rbx
     0x28152a1: mov    rbx,rdi

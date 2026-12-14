@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Player {
 
 // XP2 pending 0x278a440
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator"> Units::begin() const {
+ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::begin() const {
     /* XP2 assembly
     0x278a440: jmp    1f4f1d0 <GameCore::Cache::Player::Units::Begin() const@plt>
     */
@@ -11,7 +11,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_i
 }
 
 // XP2 pending 0x278a450
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator"> Units::end() const {
+ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::end() const {
     /* XP2 assembly
     0x278a450: jmp    1e1d150 <GameCore::Cache::Player::Units::End() const@plt>
     */
@@ -19,7 +19,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_i
 }
 
 // XP2 pending 0x278b050
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator"> Units::Begin() const {
+ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::Begin() const {
     /* XP2 assembly
     0x278b050: add    rdi,0x8
     0x278b054: jmp    1f4d130 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Begin() const@plt>
@@ -28,7 +28,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_i
 }
 
 // XP2 pending 0x278b090
-xp2::Type<"ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator"> Units::End() const {
+ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::End() const {
     /* XP2 assembly
     0x278b090: add    rdi,0x8
     0x278b094: jmp    1ef07e0 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::End() const@plt>
@@ -37,7 +37,7 @@ xp2::Type<"ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_i
 }
 
 // XP2 pending 0x27a9e80
-const xp2::Type<"GameCore::Cache::Player::Units::UnitList"> & Units::GetList() const {
+const Units::UnitList & Units::GetList() const {
     /* XP2 assembly
     0x27a9e80: lea    rax,[rdi+0x8]
     0x27a9e84: ret
@@ -690,7 +690,7 @@ GameCore::Cache::Unit::Instance * Units::Find(GameCore::IDType id) const {
 }
 
 // XP2 pending 0x27f3970
-unsigned int Units::GetUnitIDs(xp2::Type<"GameCore::Cache::Player::Units::UnitIDArray"> & kIDs) const {
+unsigned int Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
     /* XP2 assembly
     0x27f3970: push   r15
     0x27f3972: push   r14

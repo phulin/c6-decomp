@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Game/GreatPeople.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.hpp"
 
 namespace GameCore::Cache::Lua {
@@ -24,7 +25,7 @@ protected:
     static int32_t lGetPastTimeline(lua_State * L);
     // XP2 declaration 0x278f3f0
     // DWARF: static int32 lTimelineHelper(lua_State * L, const GameCore::Cache::Game::GreatPeople::TimelineVector & timeline);
-    static int32_t lTimelineHelper(lua_State * L, const xp2::Type<"GameCore::Cache::Game::GreatPeople::TimelineVector"> & timeline);
+    static int32_t lTimelineHelper(lua_State * L, const GameCore::Cache::Game::GreatPeople::TimelineVector & timeline);
 public:
     IGameGreatPeople();
 protected:

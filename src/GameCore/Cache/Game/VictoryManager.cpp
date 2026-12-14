@@ -31,7 +31,7 @@ void VictoryManager::Initialize(const GameCore::Game::VictoryManager * pkGameVic
 }
 
 // XP2 pending 0x276acb0
-void VictoryManager::Fill(const GameCore::Game::VictoryManager * pkGameVictoryManager, xp2::Type<"GameCore::Cache::Game::VictoryManager::Values"> & kValues, bool bUpdateChildObjects) {
+void VictoryManager::Fill(const GameCore::Game::VictoryManager * pkGameVictoryManager, VictoryManager::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x276acb0: jmp    1e62fd0 <GameCore::Game::VictoryManager::Fill(std::__1::vector<std::__1::tuple<GameCore::TeamTypes, GameCore::VictoryTypes, int, int>, std::__1::allocator<std::__1::tuple<GameCore::TeamTypes, GameCore::VictoryTypes, int, int> > >&) const@plt>
     */
@@ -70,7 +70,7 @@ void VictoryManager::Update(const GameCore::Game::VictoryManager * pkGameVictory
 }
 
 // XP2 pending 0x276ad00
-void VictoryManager::Check(const GameCore::Game::VictoryManager * pkGameVictoryManager, const xp2::Type<"GameCore::Cache::Game::VictoryManager::Values"> & kValues) {
+void VictoryManager::Check(const GameCore::Game::VictoryManager * pkGameVictoryManager, const VictoryManager::Values & kValues) {
     /* XP2 assembly
     0x276ad00: push   r14
     0x276ad02: push   rbx
@@ -99,7 +99,7 @@ void VictoryManager::Check(const GameCore::Game::VictoryManager * pkGameVictoryM
 }
 
 // XP2 pending 0x276ad50
-void VictoryManager::Update(const xp2::Type<"GameCore::Cache::Game::VictoryManager::Values"> & kValues) {
+void VictoryManager::Update(const VictoryManager::Values & kValues) {
     /* XP2 assembly
     0x276ad50: jmp    1f41850 <GameCore::Cache::Game::VictoryManager::Values::operator=(GameCore::Cache::Game::VictoryManager::Values const&)@plt>
     */

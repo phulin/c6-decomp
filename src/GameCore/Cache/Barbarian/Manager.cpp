@@ -27,7 +27,7 @@ void Manager::Initialize(const GameCore::Barbarian::Manager * pkBarbarianManager
 }
 
 // XP2 pending 0x27089b0
-void Manager::Fill(const GameCore::Barbarian::Manager * pkBarbarianManager, xp2::Type<"GameCore::Cache::Barbarian::Manager::Values"> & kValues, bool bUpdateChildObjects) {
+void Manager::Fill(const GameCore::Barbarian::Manager * pkBarbarianManager, Manager::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x27089b0: ret
     */
@@ -51,7 +51,7 @@ void Manager::Update(const GameCore::Barbarian::Manager * pkBarbarianManager, bo
 }
 
 // XP2 pending 0x27089e0
-void Manager::Check(const GameCore::Barbarian::Manager * pkBarbarianManager, const xp2::Type<"GameCore::Cache::Barbarian::Manager::Values"> & kValues) {
+void Manager::Check(const GameCore::Barbarian::Manager * pkBarbarianManager, const Manager::Values & kValues) {
     /* XP2 assembly
     0x27089e0: ret
     */
@@ -59,7 +59,7 @@ void Manager::Check(const GameCore::Barbarian::Manager * pkBarbarianManager, con
 }
 
 // XP2 pending 0x27089f0
-void Manager::Update(const xp2::Type<"GameCore::Cache::Barbarian::Manager::Values"> & kValues) {
+void Manager::Update(const Manager::Values & kValues) {
     /* XP2 assembly
     0x27089f0: ret
     */

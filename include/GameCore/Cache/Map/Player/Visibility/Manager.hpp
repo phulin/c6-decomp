@@ -1,11 +1,17 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
+#include <memory>
+#include <vector>
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
 class Manager {
 public:
+    using PlayerVisibilityPtr = std::unique_ptr<Instance>;
+    using PlayerVisibilityInstanceVector = std::vector<PlayerVisibilityPtr>;
+
     // XP2 declaration 0x2722790
     bool IsValid(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x27227d0
@@ -67,9 +73,9 @@ public:
 private:
     bool m_bIsInitialized;  // 0x0
     unsigned int m_uiPlayerCount;  // 0x4
-    xp2::Type<"GameCore::Cache::Map::Player::Visibility::Manager::PlayerVisibilityInstanceVector"> m_aAllocatedPlayerVisibility;  // 0x8
-    xp2::Type<"GameCore::Cache::Map::Player::Visibility::Manager::PlayerVisibilityPtr"> m_pkNoVisibility;  // 0x20
-    xp2::Type<"GameCore::Cache::Map::Player::Visibility::Manager::PlayerVisibilityPtr"> m_pkAllVisibility;  // 0x28
+    PlayerVisibilityInstanceVector m_aAllocatedPlayerVisibility;  // 0x8
+    PlayerVisibilityPtr m_pkNoVisibility;  // 0x20
+    PlayerVisibilityPtr m_pkAllVisibility;  // 0x28
     unsigned int m_uiGridWidth;  // 0x30
     unsigned int m_uiGridHeight;  // 0x34
     unsigned int m_uiPlotCount;  // 0x38
@@ -79,5 +85,7 @@ private:
     unsigned int m_aHiddenTypeToLayerIndex[1];  // 0x48
     unsigned int m_aHiddenTypeToLayerID[1];  // 0x4c
 };
+
+static_assert(sizeof(Manager) == 80);
 
 } // namespace GameCore::Cache::Map::Player::Visibility

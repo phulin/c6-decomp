@@ -33,7 +33,7 @@ void HeroesManager::Initialize(const GameCore::Game::HeroesManager * pkGameHeroe
 }
 
 // XP2 pending 0x275aae0
-void HeroesManager::Fill(const GameCore::Game::HeroesManager * pkGameHeroesManager, xp2::Type<"GameCore::Cache::Game::HeroesManager::Values"> & kValues) {
+void HeroesManager::Fill(const GameCore::Game::HeroesManager * pkGameHeroesManager, HeroesManager::Values & kValues) {
     /* XP2 assembly
     0x275aae0: push   rbp
     0x275aae1: push   r15
@@ -220,7 +220,7 @@ void HeroesManager::Update(const GameCore::Game::HeroesManager * pkGameHeroesMan
 }
 
 // XP2 pending 0x275ad60
-void HeroesManager::Check(const GameCore::Game::HeroesManager * pkGameHeroesManager, const xp2::Type<"GameCore::Cache::Game::HeroesManager::Values"> & kValues) {
+void HeroesManager::Check(const GameCore::Game::HeroesManager * pkGameHeroesManager, const HeroesManager::Values & kValues) {
     /* XP2 assembly
     0x275ad60: push   r14
     0x275ad62: push   rbx
@@ -248,7 +248,7 @@ void HeroesManager::Check(const GameCore::Game::HeroesManager * pkGameHeroesMana
 }
 
 // XP2 pending 0x275adb0
-void HeroesManager::Update(const xp2::Type<"GameCore::Cache::Game::HeroesManager::Values"> & kValues) {
+void HeroesManager::Update(const HeroesManager::Values & kValues) {
     /* XP2 assembly
     0x275adb0: add    rdi,0x8
     0x275adb4: jmp    1ec91c0 <GameCore::Cache::Game::HeroesManager::Values::operator=(GameCore::Cache::Game::HeroesManager::Values const&)@plt>

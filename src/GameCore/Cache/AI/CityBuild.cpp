@@ -50,7 +50,7 @@ void CityBuild::Uninitialize() {
 }
 
 // XP2 pending 0x2705dc0
-void CityBuild::Fill(const GameCore::AI::CityBuild * pkCityAi, xp2::Type<"GameCore::Cache::AI::CityBuild::Values"> & kValues) {
+void CityBuild::Fill(const GameCore::AI::CityBuild * pkCityAi, CityBuild::Values & kValues) {
     /* XP2 assembly
     0x2705dc0: push   r15
     0x2705dc2: push   r14

@@ -168,7 +168,7 @@ GameCore::Cache::Map::Feature::Manager * Manager::CreateComponent(GameCore::Map:
 }
 
 // XP2 pending 0x2814b40
-Manager::Manager(xp2::Type<"GameCore::Cache::Map::Feature::Manager::ParentType"> * pkParent) {
+Manager::Manager(Manager::ParentType * pkParent) {
     /* XP2 assembly
     0x2814b40: push   rbx
     0x2814b41: mov    rbx,rdi

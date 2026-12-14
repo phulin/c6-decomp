@@ -2122,7 +2122,7 @@ int BuildQueue::GetNumConstructionsAtLocation(int iPlotIndex) const {
 }
 
 // XP2 pending 0x270aef0
-void BuildQueue::GetConstructionsAtLocation(int iPlotIndex, xp2::Type<"GameCore::Cache::City::BuildQueue::BuildingTypeArray"> & kBuildings) const {
+void BuildQueue::GetConstructionsAtLocation(int iPlotIndex, BuildQueue::BuildingTypeArray & kBuildings) const {
     /* XP2 assembly
     0x270aef0: push   rbp
     0x270aef1: push   r15

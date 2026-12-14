@@ -1,13 +1,31 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Types/Vector.hpp"
 #include <vector>
 
 namespace GameCore::Cache::Player {
 
 class Improvements {
 public:
-    class Values;
+    using ImprovementLocationArray = Types::Vector<int, Types::LinearAlloc::Default<1, 0>>;
+
+    class Values {
+    public:
+        // XP2 declaration 0x27dcac0
+        Values();
+        // XP2 declaration 0x27dcad0
+        ~Values();
+        // XP2 declaration 0x27dcae0
+        Improvements::Values & operator=(const Improvements::Values &);
+        // XP2 declaration 0x27dd4f0
+        Values(Improvements::Values &&);
+        // XP2 declaration 0x27ddae0
+        Values(const Improvements::Values &);
+    private:
+        std::vector<int> m_aiImprovements;  // 0x0
+    };
+
     // XP2 declaration 0x27dc9d0
     Improvements(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27dc9e0
@@ -20,31 +38,15 @@ public:
     void Uninitialize();
     // XP2 declaration 0x27dca20
     // DWARF: static void Fill(const GameCore::Player::Improvements * pkPlayerImprovements, GameCore::Cache::Player::Improvements::Values & kValues);
-    static void Fill(const GameCore::Player::Improvements * pkPlayerImprovements, xp2::Type<"GameCore::Cache::Player::Improvements::Values"> & kValues);
+    static void Fill(const GameCore::Player::Improvements * pkPlayerImprovements, Values & kValues);
     // XP2 declaration 0x27dca60
     void Update(const GameCore::Cache::PlayerImprovements::EventStream::Entry & kEventData);
     // XP2 declaration 0x27dca70
     // DWARF: void GetImprovementPlots(GameCore::Cache::Player::Improvements::ImprovementLocationArray & kImprovements) const;
-    void GetImprovementPlots(xp2::Type<"GameCore::Cache::Player::Improvements::ImprovementLocationArray"> & kImprovements) const;
+    void GetImprovementPlots(ImprovementLocationArray & kImprovements) const;
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Improvements::Values"> m_kValues;  // 0x8
-};
-
-class Improvements::Values {
-public:
-    // XP2 declaration 0x27dcac0
-    Values();
-    // XP2 declaration 0x27dcad0
-    ~Values();
-    // XP2 declaration 0x27dcae0
-    Improvements::Values & operator=(const Improvements::Values &);
-    // XP2 declaration 0x27dd4f0
-    Values(Improvements::Values &&);
-    // XP2 declaration 0x27ddae0
-    Values(const Improvements::Values &);
-private:
-    std::vector<int> m_aiImprovements;  // 0x0
+    Values m_kValues;  // 0x8
 };
 
 } // namespace GameCore::Cache::Player

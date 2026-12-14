@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Game/Techs.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
 namespace GameCore::Cache::Lua {
@@ -19,7 +20,7 @@ public:
 private:
     // XP2 declaration 0x2796b00
     // DWARF: static Lua::Table ExposeTechNode(lua_State * L, const GameCore::Cache::Game::Techs::TechNode & kTechNode);
-    static xp2::Type<"Lua::Table"> ExposeTechNode(lua_State * L, const xp2::Type<"GameCore::Cache::Game::Techs::TechNode"> & kTechNode);
+    static xp2::Type<"Lua::Table"> ExposeTechNode(lua_State * L, const GameCore::Cache::Game::Techs::TechNode & kTechNode);
 };
 
 } // namespace GameCore::Cache::Lua

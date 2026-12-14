@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/Cache/City/BuildQueue.hpp"
 #include "GameCore/Cache/City/Buildings.hpp"
 #include "GameCore/Cache/City/Citizens.hpp"
@@ -154,7 +155,7 @@ private:
     GameCore::Cache::City::Trade m_kTrade{this};  // 0x610
     GameCore::Cache::City::CulturalIdentity m_kCulturalIdentity{this};  // 0x6d8
     GameCore::Cache::City::Power m_kPower{this};  // 0x7c0
-    xp2::Type<"GameCore::Cache::AI::CityBuild"> m_kCityAi;  // 0x858
+    GameCore::Cache::AI::CityBuild m_kCityAi{this};  // 0x858
     ::Data::TypedVariantMap m_kProperties;  // 0x910
 };
 

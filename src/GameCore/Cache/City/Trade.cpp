@@ -46,7 +46,7 @@ void Trade::Initialize(const GameCore::City::Trade * pkCityTrade, bool bInitaili
 }
 
 // XP2 pending 0x2720c80
-void Trade::Fill(const GameCore::City::Trade * pkCityTrade, xp2::Type<"GameCore::Cache::City::Trade::Values"> & kValues) {
+void Trade::Fill(const GameCore::City::Trade * pkCityTrade, Trade::Values & kValues) {
     /* XP2 assembly
     0x2720c80: push   rbp
     0x2720c81: push   r15
@@ -172,7 +172,7 @@ void Trade::Update(const GameCore::City::Trade * pkCityTrade, bool bUpdateChildO
 }
 
 // XP2 pending 0x2720e10
-void Trade::Check(const GameCore::City::Trade * pkCityTrade, const xp2::Type<"GameCore::Cache::City::Trade::Values"> & kValues) {
+void Trade::Check(const GameCore::City::Trade * pkCityTrade, const Trade::Values & kValues) {
     /* XP2 assembly
     0x2720e10: push   r14
     0x2720e12: push   rbx
@@ -329,7 +329,7 @@ bool Trade::HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x2721000
-void Trade::GetOutgoingRoutes(xp2::Type<"GameCore::Cache::City::Trade::RoutesVector"> & kRoutes) const {
+void Trade::GetOutgoingRoutes(Trade::RoutesVector & kRoutes) const {
     /* XP2 assembly
     0x2721000: lea    rax,[rdi+0x88]
     0x2721007: mov    rdi,rsi
@@ -340,7 +340,7 @@ void Trade::GetOutgoingRoutes(xp2::Type<"GameCore::Cache::City::Trade::RoutesVec
 }
 
 // XP2 pending 0x2721020
-void Trade::GetIncomingRoutes(xp2::Type<"GameCore::Cache::City::Trade::RoutesVector"> & kRoutes) const {
+void Trade::GetIncomingRoutes(Trade::RoutesVector & kRoutes) const {
     /* XP2 assembly
     0x2721020: lea    rax,[rdi+0xa8]
     0x2721027: mov    rdi,rsi

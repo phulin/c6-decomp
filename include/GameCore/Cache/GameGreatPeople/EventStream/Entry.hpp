@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Game/GreatPeople.hpp"
 
 namespace GameCore::Cache::GameGreatPeople::EventStream {
 
@@ -11,7 +12,7 @@ public:
     // XP2 declaration 0x275a3c0
     ~Entry();
 private:
-    xp2::Type<"GameCore::Cache::Game::GreatPeople::Values"> m_kValues;  // 0x0
+    GameCore::Cache::Game::GreatPeople::Values m_kValues;  // 0x0
 };
 
 } // namespace GameCore::Cache::GameGreatPeople::EventStream

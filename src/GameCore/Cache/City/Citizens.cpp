@@ -46,7 +46,7 @@ void Citizens::Update(const GameCore::City::Citizens * pkCityCitizens, bool bUpd
 }
 
 // XP2 pending 0x27103d0
-void Citizens::Check(const GameCore::City::Citizens * pkCityCitizens, const xp2::Type<"GameCore::Cache::City::Citizens::Values"> & kValues) {
+void Citizens::Check(const GameCore::City::Citizens * pkCityCitizens, const Citizens::Values & kValues) {
     /* XP2 assembly
     0x27103d0: push   r14
     0x27103d2: push   rbx
@@ -74,7 +74,7 @@ void Citizens::Check(const GameCore::City::Citizens * pkCityCitizens, const xp2:
 }
 
 // XP2 pending 0x2710420
-void Citizens::Fill(const GameCore::City::Citizens * pkCityCitizens, xp2::Type<"GameCore::Cache::City::Citizens::Values"> & kValues) {
+void Citizens::Fill(const GameCore::City::Citizens * pkCityCitizens, Citizens::Values & kValues) {
     /* XP2 assembly
     0x2710420: push   rbp
     0x2710421: push   r15

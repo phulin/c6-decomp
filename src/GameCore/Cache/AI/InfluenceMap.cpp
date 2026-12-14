@@ -117,7 +117,7 @@ void InfluenceMap::Uninitialize() {
 }
 
 // XP2 pending 0x2708820
-void InfluenceMap::Update(const xp2::Type<"GameCore::Cache::AI::InfluenceMap::ShortArray"> & kArray) {
+void InfluenceMap::Update(const InfluenceMap::ShortArray & kArray) {
     /* XP2 assembly
     0x2708820: add    rdi,0x8
     0x2708824: jmp    1e699a0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
@@ -126,7 +126,7 @@ void InfluenceMap::Update(const xp2::Type<"GameCore::Cache::AI::InfluenceMap::Sh
 }
 
 // XP2 pending 0x2708830
-void InfluenceMap::Fill(const GameCore::AI::InfluenceMap * pkInfluenceMap, xp2::Type<"GameCore::Cache::AI::InfluenceMap::ShortArray"> * pkBuffer) {
+void InfluenceMap::Fill(const GameCore::AI::InfluenceMap * pkInfluenceMap, InfluenceMap::ShortArray * pkBuffer) {
     /* XP2 assembly
     0x2708830: push   r15
     0x2708832: push   r14

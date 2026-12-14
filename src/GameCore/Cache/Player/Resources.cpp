@@ -87,7 +87,7 @@ void Resources::Uninitialize() {
 }
 
 // XP2 pending 0x27e7cc0
-void Resources::Check(const GameCore::Player::Resources * pkResources, const xp2::Type<"GameCore::Cache::Player::Resources::Values"> & kValues) {
+void Resources::Check(const GameCore::Player::Resources * pkResources, const Resources::Values & kValues) {
     /* XP2 assembly
     0x27e7cc0: push   r14
     0x27e7cc2: push   rbx
@@ -116,7 +116,7 @@ void Resources::Check(const GameCore::Player::Resources * pkResources, const xp2
 }
 
 // XP2 pending 0x27e7d20
-void Resources::Fill(const GameCore::Player::Resources * pkResources, xp2::Type<"GameCore::Cache::Player::Resources::Values"> & kValues, bool bUpdateChildObjects) {
+void Resources::Fill(const GameCore::Player::Resources * pkResources, Resources::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x27e7d20: push   r15
     0x27e7d22: push   r14

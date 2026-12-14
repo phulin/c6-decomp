@@ -1,11 +1,14 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Types/Vector.hpp"
 
 namespace GameCore::Cache::Governor {
 
 class Instance {
 public:
+    using GovernorPromotionTypeArray = Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>;
+
     // XP2 declaration 0x276cc60
     Instance();
     // XP2 declaration 0x276cca0
@@ -61,7 +64,7 @@ public:
 private:
     GameCore::Governor::Reflection::Constants1 m_kConstants;  // 0x0
     xp2::Type<"GameCore::Governor::Reflection::Variants1"> m_kVariants;  // 0x10
-    xp2::Type<"GameCore::Cache::Governor::Instance::GovernorPromotionTypeArray"> m_abHasPromotion;  // 0x40
+    GovernorPromotionTypeArray m_abHasPromotion;  // 0x40
 };
 
 } // namespace GameCore::Cache::Governor

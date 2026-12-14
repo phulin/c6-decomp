@@ -1,12 +1,15 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Map/Terrain/CoastalLowlandDataHandler.hpp"
 #include "GameCore/Cache/Map/Component/IInstance.hpp"
 
 namespace GameCore::Cache::Map::Terrain {
 
 class Manager : public GameCore::Cache::Map::Component::IInstance {
 public:
+    using ParentType = GameCore::Map::IInstance;
+
     // XP2 declaration 0x2815d50
     GameCore::Cache::Map::Terrain::CoastalLowlandDataHandler & EditCoastalLowlands();
     // XP2 declaration 0x2817300
@@ -27,7 +30,7 @@ public:
     static GameCore::Cache::Map::Terrain::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x28174b0
     // DWARF: Manager(GameCore::Cache::Map::Terrain::Manager::ParentType * pkParent);
-    Manager(xp2::Type<"GameCore::Cache::Map::Terrain::Manager::ParentType"> * pkParent);
+    Manager(ParentType * pkParent);
     // XP2 declaration 0x2817500
     virtual void Initialize(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2817520
@@ -57,7 +60,7 @@ public:
     bool IsSubmerged(int iPlotIndex) const;
 private:
     unsigned int ms_uiComponentIndex;
-    xp2::Type<"GameCore::Cache::Map::Terrain::CoastalLowlandDataHandler"> m_kCoastalLowlandData;  // 0x18
+    GameCore::Cache::Map::Terrain::CoastalLowlandDataHandler m_kCoastalLowlandData;  // 0x18
 };
 
 } // namespace GameCore::Cache::Map::Terrain

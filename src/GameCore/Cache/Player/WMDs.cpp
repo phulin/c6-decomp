@@ -51,7 +51,7 @@ void WMDs::Uninitialize() {
 }
 
 // XP2 pending 0x27f62b0
-void WMDs::Fill(const GameCore::Player::WMDs * pkPlayerWMDs, xp2::Type<"GameCore::Cache::Player::WMDs::Values"> & kValues) {
+void WMDs::Fill(const GameCore::Player::WMDs * pkPlayerWMDs, WMDs::Values & kValues) {
     /* XP2 assembly
     0x27f62b0: push   rbp
     0x27f62b1: push   r14

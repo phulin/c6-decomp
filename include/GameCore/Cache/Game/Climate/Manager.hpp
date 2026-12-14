@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Game/Climate/ClimateDataHandler.hpp"
 #include "GameCore/Cache/Game/Component/IInstance.hpp"
 
 namespace GameCore::Cache::Game::Climate {
@@ -49,7 +50,7 @@ public:
 private:
     unsigned int ms_uiComponentIndex;
     unsigned int ms_uiComponentID;
-    xp2::Type<"GameCore::Cache::Game::Climate::ClimateDataHandler"> m_kValues;  // 0x18
+    GameCore::Cache::Game::Climate::ClimateDataHandler m_kValues;  // 0x18
 };
 
 } // namespace GameCore::Cache::Game::Climate

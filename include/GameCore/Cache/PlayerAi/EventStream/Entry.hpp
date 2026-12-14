@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/AI/GrandStrategic.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include <vector>
 
@@ -18,7 +19,7 @@ public:
     Entry(const GameCore::Cache::PlayerAi::EventStream::Entry &);
 private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::AI::GrandStrategic::Values"> m_kStrategicValues;  // 0x8
+    GameCore::Cache::AI::GrandStrategic::Values m_kStrategicValues;  // 0x8
     std::vector<unsigned int> m_kCityIds;  // 0x98
     std::vector<GameCore::Cache::AI::CityBuild::Values> m_kCityValues;  // 0xb0
 };

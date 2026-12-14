@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Game/Climate/DroughtUpdateData.hpp"
 
 namespace GameCore::Cache::Game::Climate::EventStream {
 
@@ -16,7 +17,7 @@ public:
     DroughtEntry(const GameCore::Cache::Game::Climate::EventStream::DroughtEntry &);
 private:
     GameCore::Cache::Game::Climate::EventStream::Command m_eCommand;  // 0x0
-    xp2::Type<"GameCore::Cache::Game::Climate::DroughtUpdateData"> m_kValues;  // 0x8
+    GameCore::Cache::Game::Climate::DroughtUpdateData m_kValues;  // 0x8
 };
 
 } // namespace GameCore::Cache::Game::Climate::EventStream

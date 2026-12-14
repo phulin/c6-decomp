@@ -359,7 +359,7 @@ void Diplomacy::Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entr
 }
 
 // XP2 pending 0x27ce630
-void Diplomacy::Fill(const GameCore::Player::Diplomacy * pkDiplomacy, xp2::Type<"GameCore::Cache::Player::Diplomacy::Values"> & kValues) {
+void Diplomacy::Fill(const GameCore::Player::Diplomacy * pkDiplomacy, Diplomacy::Values & kValues) {
     /* XP2 assembly
     0x27ce630: jmp    1ecb010 <GameCore::Cache::Player::Diplomacy::Fill(GameCore::Player::Diplomacy const*, GameCore::PlayerDiplomacy::Reflection::Variants1*)@plt>
     */

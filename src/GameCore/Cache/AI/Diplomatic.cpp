@@ -56,7 +56,7 @@ void Diplomatic::Uninitialize() {
 }
 
 // XP2 pending 0x27060c0
-void Diplomatic::Fill(const GameCore::AI::Diplomatic * pkDiplomaticAI, xp2::Type<"GameCore::Cache::AI::Diplomatic::Values"> & kValues) {
+void Diplomatic::Fill(const GameCore::AI::Diplomatic * pkDiplomaticAI, Diplomatic::Values & kValues) {
     /* XP2 assembly
     0x27060c0: push   rbp
     0x27060c1: push   r15

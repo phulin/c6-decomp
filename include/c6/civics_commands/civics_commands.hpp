@@ -3,6 +3,9 @@
 #include "Localization/String.hpp"
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "Types/Vector.hpp"
+#include "c6/fixed_point.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/messages/messages.hpp"
 #include "c6/policies/policies.hpp"
@@ -101,7 +104,30 @@ struct Cache {
     void SetGovernmentChangeConsidered(bool);
 
 public:
-    class Values;
+    class Values {
+    public:
+        using GovernmentSlots = Types::Vector<GameCore::Player::GovernmentSlot, Types::LinearAlloc::Default<1, 0>>;
+        using FixedPointArray = Types::Vector<c6::FixedPointT<8>, Types::LinearAlloc::Default<1, 0>>;
+        using BoolArray = Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>;
+
+        // XP2 declaration 0x27cb1c0
+        Values();
+        // XP2 declaration 0x27cb300
+        ~Values();
+        // XP2 declaration 0x27cb360
+        Cache::Values & Assign(const Cache::Values &);
+    private:
+        BoolArray m_abHasCivic;  // 0x0
+        BoolArray m_abCivicRevealed;  // 0x18
+        BoolArray m_abBoostTriggered;  // 0x30
+        BoolArray m_abCanTriggerBoost;  // 0x48
+        FixedPointArray m_axCulturalProgress;  // 0x60
+        xp2::Type<"GameAttribute"> m_CultureYield;  // 0x78
+        xp2::Type<"GameCore::Analysis::Civic::CivicPath"> m_kCivicsQueue;  // 0xd8
+        GovernmentSlots m_aActivePolicies;  // 0xf8
+        xp2::Type<"GameCore::PlayerCulture::Reflection::Variants1"> m_Variants;  // 0x110
+    };
+
     // XP2 declaration 0x27a1050
     int GetTurnsLeft() const;
     // XP2 declaration 0x27a1070
@@ -131,10 +157,10 @@ public:
     void Uninitialize();
     // XP2 declaration 0x27ca150
     // DWARF: static void Check(const GameCore::Player::Culture * pkCulture, const GameCore::Cache::Player::Culture::Values & kValues);
-    static void Check(const GameCore::Player::Culture * pkCulture, const ::xp2::Type<"GameCore::Cache::Player::Culture::Values"> & kValues);
+    static void Check(const GameCore::Player::Culture * pkCulture, const Values & kValues);
     // XP2 declaration 0x27ca1f0
     // DWARF: static void Fill(const GameCore::Player::Culture * pkCulture, GameCore::Cache::Player::Culture::Values & kValues);
-    static void Fill(const GameCore::Player::Culture * pkCulture, ::xp2::Type<"GameCore::Cache::Player::Culture::Values"> & kValues);
+    static void Fill(const GameCore::Player::Culture * pkCulture, Values & kValues);
     // XP2 declaration 0x27ca3f0
     // DWARF: static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::__1::vector<int, std::__1::allocator<int> > & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
     static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
@@ -229,29 +255,5 @@ public:
 };
 
 void Bind(messages::Manager&, const World&);
-
-} // namespace c6::civics_commands
-
-namespace c6::civics_commands {
-
-class Cache::Values {
-public:
-    // XP2 declaration 0x27cb1c0
-    Values();
-    // XP2 declaration 0x27cb300
-    ~Values();
-    // XP2 declaration 0x27cb360
-    Cache::Values & Assign(const Cache::Values &);
-private:
-    xp2::Type<"GameCore::Cache::Player::Culture::Values::BoolArray"> m_abHasCivic;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Culture::Values::BoolArray"> m_abCivicRevealed;  // 0x18
-    xp2::Type<"GameCore::Cache::Player::Culture::Values::BoolArray"> m_abBoostTriggered;  // 0x30
-    xp2::Type<"GameCore::Cache::Player::Culture::Values::BoolArray"> m_abCanTriggerBoost;  // 0x48
-    xp2::Type<"GameCore::Cache::Player::Culture::Values::FixedPointArray"> m_axCulturalProgress;  // 0x60
-    xp2::Type<"GameAttribute"> m_CultureYield;  // 0x78
-    xp2::Type<"GameCore::Analysis::Civic::CivicPath"> m_kCivicsQueue;  // 0xd8
-    xp2::Type<"GameCore::Cache::Player::Culture::Values::GovernmentSlots"> m_aActivePolicies;  // 0xf8
-    xp2::Type<"GameCore::PlayerCulture::Reflection::Variants1"> m_Variants;  // 0x110
-};
 
 } // namespace c6::civics_commands

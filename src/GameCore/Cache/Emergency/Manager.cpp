@@ -31,7 +31,7 @@ void Manager::Initialize(const GameCore::Emergency::Manager * pkEmergencyManager
 }
 
 // XP2 pending 0x272cce0
-void Manager::Fill(const GameCore::Emergency::Manager * pkEmergencyManager, xp2::Type<"GameCore::Cache::Emergency::Manager::Values"> & kValues, bool bUpdateChildObjects) {
+void Manager::Fill(const GameCore::Emergency::Manager * pkEmergencyManager, Manager::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x272cce0: push   rbp
     0x272cce1: push   r15
@@ -1649,7 +1649,7 @@ void Manager::Update(const GameCore::Emergency::Manager * pkEmergencyManager, bo
 }
 
 // XP2 pending 0x272e770
-void Manager::Check(const GameCore::Emergency::Manager * pkEmergencyManager, const xp2::Type<"GameCore::Cache::Emergency::Manager::Values"> & kValues) {
+void Manager::Check(const GameCore::Emergency::Manager * pkEmergencyManager, const Manager::Values & kValues) {
     /* XP2 assembly
     0x272e770: push   r14
     0x272e772: push   rbx
@@ -1686,7 +1686,7 @@ void Manager::Update(const GameCore::Cache::Emergency::EventStream::ManagerEntry
 }
 
 // XP2 pending 0x272e7d0
-const xp2::Type<"GameCore::Cache::Emergency::Manager::Values"> & Manager::GetCacheValues() const {
+const Manager::Values & Manager::GetCacheValues() const {
     /* XP2 assembly
     0x272e7d0: mov    rax,rdi
     0x272e7d3: ret

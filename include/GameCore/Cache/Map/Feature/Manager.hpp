@@ -10,6 +10,8 @@ namespace GameCore::Cache::Map::Feature {
 
 class Manager : public GameCore::Cache::Map::Component::IInstance, public GameCore::Map::Feature::IManager {
 public:
+    using ParentType = GameCore::Map::IInstance;
+
     // XP2 declaration 0x2814990
     static const GameCore::Cache::Map::Feature::Manager & Get();
     // XP2 declaration 0x28149b0
@@ -28,7 +30,7 @@ public:
     static GameCore::Cache::Map::Feature::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2814b40
     // DWARF: Manager(GameCore::Cache::Map::Feature::Manager::ParentType * pkParent);
-    Manager(xp2::Type<"GameCore::Cache::Map::Feature::Manager::ParentType"> * pkParent);
+    Manager(ParentType * pkParent);
     // XP2 declaration 0x2814b70
     virtual void Initialize(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2814b90

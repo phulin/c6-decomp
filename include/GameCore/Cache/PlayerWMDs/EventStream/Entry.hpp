@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Player/WMDs.hpp"
 
 namespace GameCore::Cache::PlayerWMDs::EventStream {
 
@@ -16,7 +17,7 @@ public:
     Entry(const GameCore::Cache::PlayerWMDs::EventStream::Entry &);
 private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::WMDs::Values"> m_kValues;  // 0x8
+    GameCore::Cache::Player::WMDs::Values m_kValues;  // 0x8
 };
 
 } // namespace GameCore::Cache::PlayerWMDs::EventStream

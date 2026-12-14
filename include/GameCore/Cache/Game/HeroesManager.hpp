@@ -11,7 +11,21 @@ class HeroesManager {
 public:
     class HeroCacheData;
     class PlayerHeroesCacheData;
-    class Values;
+    class Values {
+    public:
+        // XP2 declaration 0x275ade0
+        bool operator==(const HeroesManager::Values & rhs) const;
+        // XP2 declaration 0x275af60
+        Values();
+        // XP2 declaration 0x275af90
+        ~Values();
+        // XP2 declaration 0x275afb0
+        HeroesManager::Values & operator=(const HeroesManager::Values &);
+    private:
+        eastl::vector<GameCore::Cache::Game::HeroesManager::PlayerHeroesCacheData> m_aPlayerHeroesCache;  // 0x0
+        eastl::vector<GameCore::Cache::Game::HeroesManager::HeroCacheData> m_aHeroCache;  // 0x20
+    };
+
     // XP2 declaration 0x275aab0
     HeroesManager();
     // XP2 declaration 0x275aac0
@@ -20,17 +34,17 @@ public:
     void Initialize(const GameCore::Game::HeroesManager * pkGameHeroesManager);
     // XP2 declaration 0x275aae0
     // DWARF: static void Fill(const GameCore::Game::HeroesManager * pkGameHeroesManager, GameCore::Cache::Game::HeroesManager::Values & kValues);
-    static void Fill(const GameCore::Game::HeroesManager * pkGameHeroesManager, xp2::Type<"GameCore::Cache::Game::HeroesManager::Values"> & kValues);
+    static void Fill(const GameCore::Game::HeroesManager * pkGameHeroesManager, Values & kValues);
     // XP2 declaration 0x275ad20
     void Uninitialize();
     // XP2 declaration 0x275ad30
     void Update(const GameCore::Game::HeroesManager * pkGameHeroesManager, bool bUpdateChildObjects, bool bSyncCheck);
     // XP2 declaration 0x275ad60
     // DWARF: static void Check(const GameCore::Game::HeroesManager * pkGameHeroesManager, const GameCore::Cache::Game::HeroesManager::Values & kValues);
-    static void Check(const GameCore::Game::HeroesManager * pkGameHeroesManager, const xp2::Type<"GameCore::Cache::Game::HeroesManager::Values"> & kValues);
+    static void Check(const GameCore::Game::HeroesManager * pkGameHeroesManager, const Values & kValues);
     // XP2 declaration 0x275adb0
     // DWARF: void Update(const GameCore::Cache::Game::HeroesManager::Values & kValues);
-    void Update(const xp2::Type<"GameCore::Cache::Game::HeroesManager::Values"> & kValues);
+    void Update(const Values & kValues);
     // XP2 declaration 0x275adc0
     GameCore::HeroClassTypes GetUnitHeroClass(GameCore::UnitTypes eUnitType) const;
     // XP2 declaration 0x275ae30
@@ -43,7 +57,7 @@ public:
     GameCore::BuildingTypes GetPlayerHeroOriginBuildingType(GameCore::PlayerTypes ePlayer) const;
 private:
     const GameCore::Game::HeroesManager * m_pkParent;  // 0x0
-    xp2::Type<"GameCore::Cache::Game::HeroesManager::Values"> m_kValues;  // 0x8
+    Values m_kValues;  // 0x8
 };
 
 class HeroesManager::HeroCacheData {
@@ -77,21 +91,6 @@ private:
     GameCore::PlayerTypes ePlayer;  // 0x0
     eastl::vector<bool> abHeroesDiscovered;  // 0x8
     GameCore::BuildingTypes eOriginBuildingType;  // 0x28
-};
-
-class HeroesManager::Values {
-public:
-    // XP2 declaration 0x275ade0
-    bool operator==(const HeroesManager::Values & rhs) const;
-    // XP2 declaration 0x275af60
-    Values();
-    // XP2 declaration 0x275af90
-    ~Values();
-    // XP2 declaration 0x275afb0
-    HeroesManager::Values & operator=(const HeroesManager::Values &);
-private:
-    eastl::vector<GameCore::Cache::Game::HeroesManager::PlayerHeroesCacheData> m_aPlayerHeroesCache;  // 0x0
-    eastl::vector<GameCore::Cache::Game::HeroesManager::HeroCacheData> m_aHeroCache;  // 0x20
 };
 
 } // namespace GameCore::Cache::Game

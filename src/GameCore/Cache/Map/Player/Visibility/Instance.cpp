@@ -101,7 +101,7 @@ GameCore::RevealedState Instance::GetRevealedState(const GameCore::PlotCoord & k
 }
 
 // XP2 pending 0x27aa890
-const xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType"> * Instance::GetLayerEntry(unsigned int uiPlotIndex, unsigned int uiLayerID) const {
+const Instance::Layer::EntryType * Instance::GetLayerEntry(unsigned int uiPlotIndex, unsigned int uiLayerID) const {
     /* XP2 assembly
     0x27aa890: push   rbx
     0x27aa891: mov    ebx,esi
@@ -230,7 +230,7 @@ void Instance::FillRevealedCache(const GameCore::Map::Player::Visibility::Instan
 }
 
 // XP2 pending 0x27f4ae0
-void Instance::FillLayerCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, unsigned int uiLayerIndex, xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType"> * pkBuffer, unsigned int uiBufferSize) {
+void Instance::FillLayerCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, unsigned int uiLayerIndex, Instance::Layer::EntryType * pkBuffer, unsigned int uiBufferSize) {
     /* XP2 assembly
     0x27f4ae0: push   rbp
     0x27f4ae1: push   r15
@@ -457,7 +457,7 @@ void Instance::Initialize(unsigned int uiPlotCount, unsigned int uiGridWidth) {
 }
 
 // XP2 pending 0x27f4dd0
-xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer"> & Instance::GetLayer(unsigned int uiLayerID) {
+Instance::Layer & Instance::GetLayer(unsigned int uiLayerID) {
     /* XP2 assembly
     0x27f4dd0: push   rbp
     0x27f4dd1: push   r15
@@ -521,7 +521,7 @@ xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer"> & Instanc
 }
 
 // XP2 pending 0x27f4e90
-xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer"> & Instance::AddLayer(unsigned int uiLayerID) {
+Instance::Layer & Instance::AddLayer(unsigned int uiLayerID) {
     /* XP2 assembly
     0x27f4e90: push   rax
     0x27f4e91: call   1e51760 <GameCore::Cache::Map::Player::Visibility::Instance::GetLayer(unsigned int)@plt>
@@ -554,7 +554,7 @@ bool Instance::IsLayerVisible(unsigned int uiPlotIndex, unsigned int uiLayerID) 
 }
 
 // XP2 pending 0x27f4ed0
-const xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer"> * Instance::FindLayer(unsigned int uiLayerID) const {
+const Instance::Layer * Instance::FindLayer(unsigned int uiLayerID) const {
     /* XP2 assembly
     0x27f4ed0: push   rbp
     0x27f4ed1: push   r14
@@ -693,7 +693,7 @@ bool Instance::IsVisible(const GameCore::Cache::Unit::Instance * pkUnit) const {
 }
 
 // XP2 pending 0x27f5030
-xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer"> * Instance::FindLayer(unsigned int uiLayerID) {
+Instance::Layer * Instance::FindLayer(unsigned int uiLayerID) {
     /* XP2 assembly
     0x27f5030: push   rbp
     0x27f5031: push   r14
@@ -737,7 +737,7 @@ bool Instance::IsLayerIndexVisible(const GameCore::PlotCoord & kCoord, unsigned 
 }
 
 // XP2 pending 0x27f5f10
-const xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer"> * Instance::GetLayerIndex(unsigned int uiLayerIndex) const {
+const Instance::Layer * Instance::GetLayerIndex(unsigned int uiLayerIndex) const {
     /* XP2 assembly
     0x27f5f10: push   rbp
     0x27f5f11: push   rbx
@@ -763,7 +763,7 @@ const xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer"> * I
 }
 
 // XP2 pending 0x27f5f40
-xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType"> Instance::GetVisibilityCount(unsigned int uiPlotIndex) const {
+Instance::Layer::EntryType Instance::GetVisibilityCount(unsigned int uiPlotIndex) const {
     /* XP2 assembly
     0x27f5f40: mov    rdi,QWORD PTR [rdi+0x10]
     0x27f5f44: jmp    1ec0500 <GameCore::Cache::Map::Player::Visibility::Instance::Layer::GetCount(unsigned int) const@plt>
@@ -861,7 +861,7 @@ bool Instance::IsLayerVisible(int iX, int iY, unsigned int uiLayerID) const {
 }
 
 // XP2 pending 0x2c91930
-xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType"> Instance::GetVisibilityCount(unsigned int uiPlotIndex, unsigned int uiLayerID) const {
+Instance::Layer::EntryType Instance::GetVisibilityCount(unsigned int uiPlotIndex, unsigned int uiLayerID) const {
     /* XP2 assembly
     0x2c91930: push   rbx
     0x2c91931: mov    ebx,esi
@@ -881,7 +881,7 @@ xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType"
 }
 
 // XP2 pending 0x2799700
-xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType"> Instance::Layer::GetCount(unsigned int uiPlotIndex) const {
+Instance::Layer::EntryType Instance::Layer::GetCount(unsigned int uiPlotIndex) const {
     /* XP2 assembly
     0x2799700: mov    rax,QWORD PTR [rdi+0x10]
     0x2799704: mov    ecx,esi
@@ -892,7 +892,7 @@ xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType"
 }
 
 // XP2 pending 0x27aa900
-const xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType"> * Instance::Layer::GetEntry(unsigned int uiPlotIndex) const {
+const Instance::Layer::EntryType * Instance::Layer::GetEntry(unsigned int uiPlotIndex) const {
     /* XP2 assembly
     0x27aa900: mov    eax,esi
     0x27aa902: add    rax,rax
@@ -903,7 +903,7 @@ const xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::Entr
 }
 
 // XP2 pending 0x27bdad0
-void Instance::Layer::SetCount(unsigned int uiPlotIndex, xp2::Type<"GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType"> eValue) {
+void Instance::Layer::SetCount(unsigned int uiPlotIndex, Instance::Layer::EntryType eValue) {
     /* XP2 assembly
     0x27bdad0: mov    rax,QWORD PTR [rdi+0x10]
     0x27bdad4: mov    ecx,esi

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Game/History/Manager.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.hpp"
 
 namespace GameCore::Cache::Lua {
@@ -23,7 +24,7 @@ protected:
 private:
     // XP2 declaration 0x27919e0
     // DWARF: static Lua::Table ExposeMomentData(lua_State * L, const GameCore::Cache::Game::History::Manager::Moment * pkMoment);
-    static xp2::Type<"Lua::Table"> ExposeMomentData(lua_State * L, const xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> * pkMoment);
+    static xp2::Type<"Lua::Table"> ExposeMomentData(lua_State * L, const GameCore::Cache::Game::History::Manager::Moment * pkMoment);
 public:
     IGameHistoryManager();
 protected:

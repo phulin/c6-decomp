@@ -1,13 +1,36 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityResource.hpp"
+#include "Types/Vector.hpp"
 #include <vector>
 
 namespace GameCore::Cache::Player {
 
 class Resources {
 public:
-    class Values;
+    using CityResourceAllocationArray = Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1, 0>>;
+    using ResourceArray = Types::Vector<int, Types::LinearAlloc::Default<1, 0>>;
+
+    class Values {
+    public:
+        // XP2 declaration 0x27e8280
+        Values();
+        // XP2 declaration 0x27e83c0
+        ~Values();
+    private:
+        ResourceArray m_aiResources;  // 0x0
+        ResourceArray m_aiExportedResources;  // 0x18
+        CityResourceAllocationArray m_aCityResourceAllocation;  // 0x30
+        ResourceArray m_aiReservedResources;  // 0x48
+        ResourceArray m_aAccumulatedResourcePerTurn;  // 0x60
+        ResourceArray m_aImportedResourcePerTurn;  // 0x78
+        ResourceArray m_aBonusResourcePerTurn;  // 0x90
+        ResourceArray m_aUnitResourceDemandPerTurn;  // 0xa8
+        ResourceArray m_aPowerResourceDemandPerTurn;  // 0xc0
+        ResourceArray m_aiResourceStockpileCap;  // 0xd8
+    };
+
     // XP2 declaration 0x27e7be0
     Resources(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27e7bf0
@@ -20,10 +43,10 @@ public:
     void Uninitialize();
     // XP2 declaration 0x27e7cc0
     // DWARF: static void Check(const GameCore::Player::Resources * pkResources, const GameCore::Cache::Player::Resources::Values & kValues);
-    static void Check(const GameCore::Player::Resources * pkResources, const xp2::Type<"GameCore::Cache::Player::Resources::Values"> & kValues);
+    static void Check(const GameCore::Player::Resources * pkResources, const Values & kValues);
     // XP2 declaration 0x27e7d20
     // DWARF: static void Fill(const GameCore::Player::Resources * pkResources, GameCore::Cache::Player::Resources::Values & kValues, bool bUpdateChildObjects);
-    static void Fill(const GameCore::Player::Resources * pkResources, xp2::Type<"GameCore::Cache::Player::Resources::Values"> & kValues, bool bUpdateChildObjects);
+    static void Fill(const GameCore::Player::Resources * pkResources, Values & kValues, bool bUpdateChildObjects);
     // XP2 declaration 0x27e7e00
     void Update(const GameCore::Cache::PlayerResources::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27e7ec0
@@ -66,26 +89,9 @@ public:
     void GetResourcesExtractedByCity(unsigned int cityID, GameCore::Player::ResourceSourceSummaryArray & kList);
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Resources::Values"> m_kValues;  // 0x8
+    Values m_kValues;  // 0x8
 };
 
-class Resources::Values {
-public:
-    // XP2 declaration 0x27e8280
-    Values();
-    // XP2 declaration 0x27e83c0
-    ~Values();
-private:
-    xp2::Type<"GameCore::Cache::Player::Resources::ResourceArray"> m_aiResources;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Resources::ResourceArray"> m_aiExportedResources;  // 0x18
-    xp2::Type<"GameCore::Cache::Player::Resources::CityResourceAllocationArray"> m_aCityResourceAllocation;  // 0x30
-    xp2::Type<"GameCore::Cache::Player::Resources::ResourceArray"> m_aiReservedResources;  // 0x48
-    xp2::Type<"GameCore::Cache::Player::Resources::ResourceArray"> m_aAccumulatedResourcePerTurn;  // 0x60
-    xp2::Type<"GameCore::Cache::Player::Resources::ResourceArray"> m_aImportedResourcePerTurn;  // 0x78
-    xp2::Type<"GameCore::Cache::Player::Resources::ResourceArray"> m_aBonusResourcePerTurn;  // 0x90
-    xp2::Type<"GameCore::Cache::Player::Resources::ResourceArray"> m_aUnitResourceDemandPerTurn;  // 0xa8
-    xp2::Type<"GameCore::Cache::Player::Resources::ResourceArray"> m_aPowerResourceDemandPerTurn;  // 0xc0
-    xp2::Type<"GameCore::Cache::Player::Resources::ResourceArray"> m_aiResourceStockpileCap;  // 0xd8
-};
+static_assert(sizeof(Resources::Values) == 240);
 
 } // namespace GameCore::Cache::Player

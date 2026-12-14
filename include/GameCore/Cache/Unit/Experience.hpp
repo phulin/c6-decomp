@@ -1,19 +1,23 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Types/Vector.hpp"
 #include "GameCore/UnitExperience/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::Unit {
 
 class Experience {
 public:
+    using BoolArray = Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>;
+    using PromotionTypeArray = Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1, 0>>;
+
     class Values {
     public:
         // XP2 declaration 0x27f4660
         ~Values();
         // XP2 declaration 0x2801670
         Values();
-        xp2::Type<"GameCore::Cache::Unit::Experience::BoolArray"> m_abHasPromotion;  // 0x0
+        BoolArray m_abHasPromotion;  // 0x0
         GameCore::UnitExperience::Reflection::Variants1 m_kVariants;  // 0x18
     };
 
@@ -46,7 +50,7 @@ public:
     int GetLevel() const;
     // XP2 declaration 0x28015e0
     // DWARF: void GetPromotions(GameCore::Cache::Unit::Experience::PromotionTypeArray & kPromotions) const;
-    void GetPromotions(xp2::Type<"GameCore::Cache::Unit::Experience::PromotionTypeArray"> & kPromotions) const;
+    void GetPromotions(PromotionTypeArray & kPromotions) const;
     GameCore::Cache::Unit::Instance * GetUnit() const;
     // XP2 declaration 0x2801660
     const char * GetVeteranName() const;
@@ -55,5 +59,7 @@ private:
     Values m_kValues;  // 0x8
 };
 
+
+static_assert(offsetof(Experience::Values, m_kVariants) == 0x18);
 
 } // namespace GameCore::Cache::Unit

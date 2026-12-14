@@ -176,7 +176,7 @@ GameCore::Cache::Map::Terrain::Manager * Manager::CreateComponent(GameCore::Map:
 }
 
 // XP2 pending 0x28174b0
-Manager::Manager(xp2::Type<"GameCore::Cache::Map::Terrain::Manager::ParentType"> * pkParent) {
+Manager::Manager(Manager::ParentType * pkParent) : GameCore::Cache::Map::Component::IInstance(pkParent), m_kCoastalLowlandData(pkParent) {
     /* XP2 assembly
     0x28174b0: push   r14
     0x28174b2: push   rbx

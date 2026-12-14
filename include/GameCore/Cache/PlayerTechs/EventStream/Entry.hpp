@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/Player/Techs.hpp"
 
 #include <vector>
 
@@ -14,7 +15,7 @@ public:
     ~Entry();
 private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::Player::Techs::Values"> m_kValues;  // 0x8
+    GameCore::Cache::Player::Techs::Values m_kValues;  // 0x8
     std::vector<int> m_TurnsLeftForTech;  // 0x100
 };
 

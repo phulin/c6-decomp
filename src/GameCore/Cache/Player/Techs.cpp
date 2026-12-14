@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Player {
 
 // XP2 pending 0x27a8b00
-const xp2::Type<"GameCore::Cache::Player::Techs::ResearchQueue"> & Techs::GetResearchQueue() const {
+const Techs::ResearchQueue & Techs::GetResearchQueue() const {
     /* XP2 assembly
     0x27a8b00: sub    rdi,0xffffffffffffff80
     0x27a8b04: mov    rax,rdi

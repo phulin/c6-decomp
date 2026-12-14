@@ -31,7 +31,7 @@ void Techs::Initialize(const GameCore::Game::Techs * pkGameTechs, bool bInitaili
 }
 
 // XP2 pending 0x2769f10
-void Techs::Fill(const GameCore::Game::Techs * pkGameTechs, xp2::Type<"GameCore::Cache::Game::Techs::Values"> & kValues, bool bUpdateChildObjects) {
+void Techs::Fill(const GameCore::Game::Techs * pkGameTechs, Techs::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x2769f10: push   rbp
     0x2769f11: push   r15
@@ -130,7 +130,7 @@ void Techs::Update(const GameCore::Game::Techs * pkGameTechs, bool bUpdateChildO
 }
 
 // XP2 pending 0x276a020
-void Techs::Check(const GameCore::Game::Techs * pkGameTechs, const xp2::Type<"GameCore::Cache::Game::Techs::Values"> & kValues) {
+void Techs::Check(const GameCore::Game::Techs * pkGameTechs, const Techs::Values & kValues) {
     /* XP2 assembly
     0x276a020: push   r14
     0x276a022: push   rbx
@@ -172,7 +172,7 @@ bool Techs::HasTech(GameCore::TechTypes eTech) const {
 }
 
 // XP2 pending 0x276a080
-const xp2::Type<"GameCore::Cache::Game::Techs::TechNode"> * Techs::GetTechNode(GameCore::TechTypes eTech) const {
+const Techs::TechNode * Techs::GetTechNode(GameCore::TechTypes eTech) const {
     /* XP2 assembly
     0x276a080: push   rbp
     0x276a081: push   r14
@@ -205,7 +205,7 @@ const xp2::Type<"GameCore::Cache::Game::Techs::TechNode"> * Techs::GetTechNode(G
 }
 
 // XP2 pending 0x276a0c0
-const xp2::Type<"GameCore::Cache::Game::Techs::TechNodeList"> & Techs::GetActiveTechNodes() const {
+const Techs::TechNodeList & Techs::GetActiveTechNodes() const {
     /* XP2 assembly
     0x276a0c0: mov    rax,rdi
     0x276a0c3: ret

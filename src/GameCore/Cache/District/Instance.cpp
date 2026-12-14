@@ -551,7 +551,7 @@ int Instance::GetAirUnitCount() const {
 }
 
 // XP2 pending 0x2728620
-bool Instance::GetAirUnits(xp2::Type<"GameCore::Cache::District::Instance::ComponentIDArray"> & kUnitList) {
+bool Instance::GetAirUnits(Instance::ComponentIDArray & kUnitList) {
     /* XP2 assembly
     0x2728620: push   rbp
     0x2728621: push   r15

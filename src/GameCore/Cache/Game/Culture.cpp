@@ -31,7 +31,7 @@ void Culture::Initialize(const GameCore::Game::Culture * pkGameCulture, bool bIn
 }
 
 // XP2 pending 0x2746440
-void Culture::Fill(const GameCore::Game::Culture * pkGameCulture, xp2::Type<"GameCore::Cache::Game::Culture::Values"> & kValues, bool bUpdateChildObjects) {
+void Culture::Fill(const GameCore::Game::Culture * pkGameCulture, Culture::Values & kValues, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x2746440: push   rbp
     0x2746441: push   r15
@@ -130,7 +130,7 @@ void Culture::Update(const GameCore::Game::Culture * pkGameCulture, bool bUpdate
 }
 
 // XP2 pending 0x2746550
-void Culture::Check(const GameCore::Game::Culture * pkGameCulture, const xp2::Type<"GameCore::Cache::Game::Culture::Values"> & kValues) {
+void Culture::Check(const GameCore::Game::Culture * pkGameCulture, const Culture::Values & kValues) {
     /* XP2 assembly
     0x2746550: push   r14
     0x2746552: push   rbx
@@ -159,7 +159,7 @@ void Culture::Check(const GameCore::Game::Culture * pkGameCulture, const xp2::Ty
 }
 
 // XP2 pending 0x27465a0
-const xp2::Type<"GameCore::Cache::Game::Culture::CivicNodeList"> & Culture::GetActiveCivicNodes() const {
+const Culture::CivicNodeList & Culture::GetActiveCivicNodes() const {
     /* XP2 assembly
     0x27465a0: mov    rax,rdi
     0x27465a3: ret

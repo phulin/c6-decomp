@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Cache/AI/InfluenceMap.hpp"
 
 namespace GameCore::Cache::PlayerInfluenceMap::EventStream {
 
@@ -12,7 +13,7 @@ public:
     ~Entry();
 private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
-    xp2::Type<"GameCore::Cache::AI::InfluenceMap::ShortArray"> m_kInfluenceMap;  // 0x8
+    GameCore::Cache::AI::InfluenceMap::ShortArray m_kInfluenceMap;  // 0x8
 };
 
 } // namespace GameCore::Cache::PlayerInfluenceMap::EventStream

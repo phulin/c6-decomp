@@ -181,7 +181,7 @@ int32_t IGameGreatPeople::lGetPastTimeline(lua_State * L) {
 }
 
 // XP2 pending 0x278f3f0
-int32_t IGameGreatPeople::lTimelineHelper(lua_State * L, const xp2::Type<"GameCore::Cache::Game::GreatPeople::TimelineVector"> & timeline) {
+int32_t IGameGreatPeople::lTimelineHelper(lua_State * L, const GameCore::Cache::Game::GreatPeople::TimelineVector & timeline) {
     /* XP2 assembly
     0x278f3f0: push   rbp
     0x278f3f1: push   r15

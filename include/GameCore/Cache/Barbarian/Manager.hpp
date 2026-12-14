@@ -10,7 +10,12 @@ namespace GameCore::Cache::Barbarian {
 
 class Manager {
 public:
-    class Values;
+    class Values {
+    public:
+        // XP2 declaration 0x2708a00
+        bool operator==(const Manager::Values & rhs) const;
+    };
+
     // XP2 declaration 0x2708980
     Manager();
     // XP2 declaration 0x2708990
@@ -19,17 +24,17 @@ public:
     void Initialize(const GameCore::Barbarian::Manager * pkBarbarianManager, bool bInitailizeChildObjects);
     // XP2 declaration 0x27089b0
     // DWARF: static void Fill(const GameCore::Barbarian::Manager * pkBarbarianManager, GameCore::Cache::Barbarian::Manager::Values & kValues, bool bUpdateChildObjects);
-    static void Fill(const GameCore::Barbarian::Manager * pkBarbarianManager, xp2::Type<"GameCore::Cache::Barbarian::Manager::Values"> & kValues, bool bUpdateChildObjects);
+    static void Fill(const GameCore::Barbarian::Manager * pkBarbarianManager, Values & kValues, bool bUpdateChildObjects);
     // XP2 declaration 0x27089c0
     void Uninitialize();
     // XP2 declaration 0x27089d0
     void Update(const GameCore::Barbarian::Manager * pkBarbarianManager, bool bUpdateChildObjects, bool bSyncCheck);
     // XP2 declaration 0x27089e0
     // DWARF: static void Check(const GameCore::Barbarian::Manager * pkBarbarianManager, const GameCore::Cache::Barbarian::Manager::Values & kValues);
-    static void Check(const GameCore::Barbarian::Manager * pkBarbarianManager, const xp2::Type<"GameCore::Cache::Barbarian::Manager::Values"> & kValues);
+    static void Check(const GameCore::Barbarian::Manager * pkBarbarianManager, const Values & kValues);
     // XP2 declaration 0x27089f0
     // DWARF: void Update(const GameCore::Cache::Barbarian::Manager::Values & kValues);
-    void Update(const xp2::Type<"GameCore::Cache::Barbarian::Manager::Values"> & kValues);
+    void Update(const Values & kValues);
     // XP2 declaration 0x2708a10
     int GetTribeIndexAtLocation(int iX, int iY) const;
     // XP2 declaration 0x2708a60
@@ -63,13 +68,7 @@ public:
     // XP2 declaration 0x2708f10
     bool IsClanExcludeUnitType(GameCore::UnitTypes eUnitType) const;
 private:
-    xp2::Type<"GameCore::Cache::Barbarian::Manager::Values"> m_kValues;  // 0x0
-};
-
-class Manager::Values {
-public:
-    // XP2 declaration 0x2708a00
-    bool operator==(const Manager::Values & rhs) const;
+    Values m_kValues;  // 0x0
 };
 
 } // namespace GameCore::Cache::Barbarian
