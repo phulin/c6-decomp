@@ -1,6 +1,8 @@
 #include "Database/Sqlite.hpp"
 #include "DefinitionContext.hpp"
 #include "ConstructionFixture.hpp"
+#include "AssaultRules.hpp"
+#include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -36,6 +38,8 @@ int sqlite3_close(sqlite3*);
 
 namespace GameCore::AI {
 struct MilitaryTest {
+    static void Update(Military& military) { military.UpdateOps(); }
+    static int Current(const Military& military, unsigned type) { return military.m_currentOperationTypes[type]; }
     static const auto& Evaluate(Military& military) {
         military.EvaluateNewOps();
         return military.m_opEvaluators;
@@ -1544,14 +1548,108 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     missing.Initialize(strict, PlayerTypes{0});
     missing.Execute(0);
     check(!missing.IsValid() && !missing.GetOdds(), "at-peace enemy fails the war guard");
+    namespace bt = GameCore::AI::BehaviorTree;
+    using GameCore::AI::MilitaryTest;
+    const auto seed = world.gameplay.GetSeed();
+    world.cities.BindPlotYields(world.yields);
+    Test::AssaultRules rules;
+    Test::BehaviorTreeGame activeGame(&ai);
+    bt::Factory::Edit().Initialize();
+    bt::BehaviorTree::InitializeUpdateFunctions();
+    std::array<GameCore::AI::Control::Manager, 3> controls;
+    std::array<bt::Manager, 3> trees;
+    for (int id : game.lists.alive) {
+        auto& player = game.players[id];
+        controls[id].player = id;
+        controls[id].initialized = true;
+        player.ai_control = &controls[id];
+        player.player_signals = std::make_unique<GameCore::Player::Signals>();
+        player.behavior_trees = &trees[id];
+        trees[id].grants = &world.grants;
+        trees[id].Initialize(&player);
+    }
+    MilitaryTest::Update(controllers[0]);
+    MilitaryTest::Update(controllers[1]);
+    check(!controllers[0].GetAllOperations().size() && !controllers[1].GetAllOperations().size() &&
+          controls[0].controllers.empty() && controls[1].controllers.empty(),
+          "valid explicit barbarian job and invalid Free Cities jobs do not self-start");
+
+    auto& defense = controllers[2];
+    MilitaryTest::Update(defense);
+    auto* selected = defense.EditOperation(0x10000);
+    check(selected && defense.GetAllOperations().size() == 1 && selected->GetOpDef().OpName == "Attack Barb Camp" &&
+          selected->GetTargetPoint() == middle && selected->m_rallyPoint == home &&
+          selected->GetEnemyPlayer() == PlayerTypes{-1} && MilitaryTest::Current(defense, 0) == 1,
+          "camp priority beats higher naval odds and starts one operation");
+    check(selected->m_teams.size() == 1 && selected->m_teams[0].m_teamDef == &selected->GetOpDef().Teams[0] &&
+          selected->m_teams[0].m_perRequirement.size() == 7 && !selected->MeetsMinimumRequirements() &&
+          selected->m_teams[0].m_opPositions[1] == middle && !selected->IsActive() && controls[2].controllers.empty(),
+          "SQL camp team initialized even when the tree prototype is unavailable");
+    check(!defense.StartMilitaryOperation(*guarded.GetOp(), PlayerTypes{-1}, near, home) &&
+          defense.GetAllOperations().size() == 1, "current type count blocks duplicate explicit start");
+
     OperationEvaluator backup(&game.players[2]);
-    auto& active = controllers[2].install(0x10000, game.players[2]);
     backup.Initialize(*guarded.GetOp(), PlayerTypes{-1});
-    backup.SetBackupTargetSearch(middle, 20, &active);
+    backup.SetBackupTargetSearch(middle, 20, selected);
     backup.Execute(0);
     check(backup.IsValid() && backup.GetTarget() == last && backup.GetRally() == middle &&
           backup.GetOdds() == 0.9f, "backup strength and search location override the ordinary origin");
+    training.sea_domain_valid = false;
+    check(evaluate(2)[4].IsValid(), "camp remains available on the next evaluation");
+    MilitaryTest::Update(defense);
+    check(!defense.GetAllOperations().size() && !MilitaryTest::Current(defense, 0),
+          "prior quota blocks immediate replacement before inactive cleanup");
+
+    auto& raidsAI = controllers[1];
+    const auto& raid = raidsAI.allowedOperations()[0];
+    GameCore::AI::GrandStrategic freeStrategy;
+    game.players[1].grand_strategic_ai = &freeStrategy;
+    auto& status = world.config.slots[1].status;
+    const auto previous = std::exchange(status, 3);
+    check(!raidsAI.StartMilitaryOperation(raid, PlayerTypes{2}, home, middle) &&
+          !raidsAI.GetAllOperations().size(), "human rejection precedes allocation");
+    status = previous;
+    auto* started = raidsAI.StartMilitaryOperation(raid, PlayerTypes{2}, home, middle);
+    check(started && started->GetControlId() == 0x10000 && started->IsActive() &&
+          started->GetEnemyPlayer() == PlayerTypes{2} && started->GetTargetPoint() == home &&
+          started->m_rallyPoint == middle && started->m_teams.size() == 1 &&
+          started->m_teams[0].m_teamDef == &started->GetOpDef().Teams[0] &&
+          !started->MeetsMinimumRequirements(), "explicit Free Cities raid retains enemy and stock team");
+    auto* tree = trees[1].FindById(started->GetTreeManagerId());
+    check(tree && tree->GetOperation() == started && tree->m_numNodes == 16 && tree->m_isTemporary &&
+          tree->GetControlId() == started->GetTreeControlId() && controls[1].controllers.size() == 1 &&
+          int(controls[1].controllers.front().run_priority) == 3 && tree->m_ownerName == "Operation",
+          "SQL assault tree controls the raid at definition priority");
+    auto& intel = targets[1].EditKnowledgeBase();
+    intel.m_playerArmies[2].m_armySize.resize(1);
+    auto observe = [&](PlotCoord location) {
+        intel.UpdateUnit(PlayerTypes{2}, GameCore::UnitTypes{0}, location, 0, GameCore::MilitaryFormationTypes{0}, 41);
+    };
+    observe(near);
+    raidsAI.WarUpdateOps();
+    check(started->GetTargetStrength() == 20 && MilitaryTest::Current(raidsAI, 1) == 1,
+          "war refresh observes a new defender without recounting operations");
+    observe(last);
+    evaluate(1);
+    MilitaryTest::Update(raidsAI);
+    check(!started->GetTargetStrength() && MilitaryTest::Current(raidsAI, 1) == 1 &&
+          raidsAI.GetAllOperations().size() == 1, "surviving raid refreshes and counts once");
+    controls[1].DestroyController(tree->GetControlId());
+    observe(near);
+    raidsAI.WarUpdateOps();
+    check(!started->GetTargetStrength() && !started->IsActive(), "war refresh skips inactive controllers");
+    evaluate(1);
+    MilitaryTest::Update(raidsAI);
+    check(!raidsAI.GetAllOperations().size() && !MilitaryTest::Current(raidsAI, 1) &&
+          tree->m_markForDestroy && !world.gameplay.GetCallCount() && world.gameplay.GetSeed() == seed,
+          "regular refresh removes inactive raid and retires its tree without gameplay RNG");
+    for (int id : game.lists.alive) {
+        trees[id].Uninitialize();
+        game.players[id].behavior_trees = nullptr;
+        game.players[id].ai_control = nullptr;
+    }
     city.queue.effects.units = nullptr;
+    game.players[1].grand_strategic_ai = nullptr;
     game.players[2].grand_strategic_ai = nullptr;
     for (int id : game.lists.alive) {
         game.players[id].external_targets = nullptr;
@@ -1649,9 +1747,19 @@ void military_lists() {
              0,0,0,0,-1,'CITY_ASSAULT',1,NULL,NULL);
         CREATE TABLE AiOperationTeams(OperationName, TeamName, MinUnits, MaxUnits, InitialStrengthAdvantage,
             OngoingStrengthAdvantage, SafeRallyPoint, Condition);
-        INSERT INTO AiOperationTeams VALUES ('Free Cities Raid','Free Cities Assault Force',1,-1,-40,0,0,NULL);
+        INSERT INTO AiOperationTeams VALUES ('Free Cities Raid','Free Cities Assault Force',1,-1,-40,0,0,NULL),
+            ('Attack Barb Camp','Simple Early Attack Force',1,-1,0,0.5,0,NULL);
         CREATE TABLE OpTeamRequirements(TeamName, AiType, MinNumber, MaxNumber, MinPercentage, MaxPercentage,
             ReconsiderWhilePreparing, AiTypeDependence);
+        INSERT INTO OpTeamRequirements VALUES
+            ('Free Cities Assault Force','UNITAI_COMBAT',2,6,0,1,0,NULL),
+            ('Simple Early Attack Force','UNITAI_COMBAT',1,10,0,1,0,NULL),
+            ('Simple Early Attack Force','UNITTYPE_MELEE',1,NULL,0,1,0,NULL),
+            ('Simple Early Attack Force','UNITTYPE_RANGED',0,3,0,1,0,NULL),
+            ('Simple Early Attack Force','UNITTYPE_CIVILIAN_LEADER',NULL,1,0,1,0,NULL),
+            ('Simple Early Attack Force','UNITTYPE_CIVILIAN',NULL,0,0,1,0,NULL),
+            ('Simple Early Attack Force','UNITTYPE_NAVAL',NULL,0,0,1,0,NULL),
+            ('Simple Early Attack Force','UNITTYPE_AIR',NULL,0,0,1,0,NULL);
     )", nullptr, nullptr, nullptr), "seed military catalog");
 
     auto* priorContext = Globals::ms_pkCurrentContext;

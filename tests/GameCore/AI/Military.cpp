@@ -3,15 +3,12 @@
 // XP2 test 0x1fe4a80 Military::IsOnWarFooting
 // XP2 test 0x206df40 Military::GetRegionalStrengthOf
 // XP2 test 0x208e930 Military::IsPreparingForWarWith
-// XP2 test 0x2147d40 Military::StartMilitaryOperation
 // XP2 test 0x2147e70 Military::StartEmergencyOperation
 // XP2 test 0x2148540 Military::EndOperationsAgainst
 // XP2 test 0x2148600 Military::EndNonwarOperations
 // XP2 test 0x2148990 Military::NeedsMoreMilitary
 // XP2 test 0x2148ff0 Military::OnPlayerConnectionChanged
 // XP2 test 0x21490a0 Military::OnCityConquered
-// XP2 test 0x21490f0 Military::WarUpdateOps
-// XP2 test 0x2149190 Military::UpdateOps
 // XP2 test 0x2149ac0 Military::UpgradeUnits
 // XP2 test 0x2149d00 Military::DoTurnActivate
 // XP2 test 0x214a100 Military::UpdateOffTurn

@@ -80,7 +80,6 @@ public:
     void Initialize(GameCore::Player::Instance * player);
     void Uninitialize();
     GameCore::AI::Operation::Operation * StartMilitaryOperation(unsigned int opHash, Simulation::PlotCoord target, bool allowInvalidStart);
-    // XP2 declaration 0x2147d40
     GameCore::AI::Operation::Operation * StartMilitaryOperation(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy, const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally);
     // XP2 declaration 0x2147e70
     GameCore::AI::Operation::Operation * StartEmergencyOperation(unsigned int operationTypeHash, const String::Basic & targetType, GameCore::PlayerTypes enemy, const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally);
@@ -104,10 +103,9 @@ private:
     // XP2 declaration 0x21490a0
     void OnCityConquered(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance * city);
 public:
-    // XP2 declaration 0x21490f0
     void WarUpdateOps();
 private:
-    // XP2 declaration 0x2149190
+    bool belowOperationLimit(int type, int majorWars);
     void UpdateOps();
     // XP2 declaration 0x2149ac0
     void UpgradeUnits();
