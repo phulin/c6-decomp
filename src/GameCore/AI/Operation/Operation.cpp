@@ -1,4 +1,7 @@
 #include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Operation/OperationsListReader.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Serialization/GameStream.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -355,308 +358,62 @@ AutoVariableString Operation::toString() const {
     xp2::unimplemented(0x215c970);
 }
 
-// XP2 pending 0x215d1a0
-int Operation::InitializeDefinitionList(const char * listName, GameCore::AI::Operation::OperationDefList & list) {
-    /* XP2 assembly
-    0x215d1a0: push   rbp
-    0x215d1a1: push   r14
-    0x215d1a3: push   rbx
-    0x215d1a4: mov    rbx,rsi
-    0x215d1a7: mov    r14,rdi
-    0x215d1aa: mov    rdi,rbx
-    0x215d1ad: call   1e6f400 <Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x215d1b2: mov    rdi,rbx
-    0x215d1b5: mov    rsi,r14
-    0x215d1b8: call   1e06ee0 <int GameCore::Utilities::LoadSortedList<Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Operation::OperationsListReader>(Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >&, char const*)@plt>
-    0x215d1bd: mov    ebp,eax
-    0x215d1bf: mov    rdi,rbx
-    0x215d1c2: call   1f85510 <GameCore::AI::Operation::Operation::FillInList(Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x215d1c7: mov    eax,ebp
-    0x215d1c9: pop    rbx
-    0x215d1ca: pop    r14
-    0x215d1cc: pop    rbp
-    0x215d1cd: ret
-    */
-    xp2::unimplemented(0x215d1a0);
+// Linux XP2 RVA 0x215d1a0
+int Operation::InitializeDefinitionList(const char* listName, OperationDefList& list) {
+    list.clear();
+    const int count = Utilities::LoadSortedList<OperationDefList, OperationsListReader>(list, listName);
+    FillInList(list);
+    return count;
 }
 
-// XP2 pending 0x215d1d0
-void Operation::FillInList(GameCore::AI::Operation::OperationDefList & list) {
-    /* XP2 assembly
-    0x215d1d0: push   rbp
-    0x215d1d1: push   r15
-    0x215d1d3: push   r14
-    0x215d1d5: push   r13
-    0x215d1d7: push   r12
-    0x215d1d9: push   rbx
-    0x215d1da: sub    rsp,0x18
-    0x215d1de: mov    rbp,rdi
-    0x215d1e1: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x215d1e6: mov    rdi,rax
-    0x215d1e9: call   1ef19a0 <GameCore::Context::Instance::GetGameplayDatabase()@plt>
-    0x215d1ee: mov    rbx,rax
-    0x215d1f1: mov    rax,QWORD PTR [rbx]
-    0x215d1f4: lea    rsi,[rip+0xccf2ad]        # 2e2c4a8 <typeinfo name for GameCore::AI::Operation::OperationTeam::UpdateMovePoints()::$_14+0x48>
-    0x215d1fb: mov    edx,0xffffffff
-    0x215d200: mov    rdi,rbx
-    0x215d203: call   QWORD PTR [rax+0x18]
-    0x215d206: mov    r14,rax
-    0x215d209: mov    rax,QWORD PTR [rbx]
-    0x215d20c: lea    rsi,[rip+0xccf363]        # 2e2c576 <typeinfo name for GameCore::AI::Operation::OperationTeam::UpdateMovePoints()::$_14+0x116>
-    0x215d213: mov    edx,0xffffffff
-    0x215d218: mov    rdi,rbx
-    0x215d21b: call   QWORD PTR [rax+0x18]
-    0x215d21e: mov    r13,rax
-    0x215d221: test   r14,r14
-    0x215d224: je     215d4fe
-    0x215d22a: test   r13,r13
-    0x215d22d: je     215d510
-    0x215d233: mov    rdi,rbp
-    0x215d236: call   1f23ad0 <Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x215d23b: mov    rbx,rax
-    0x215d23e: mov    rdi,rbp
-    0x215d241: call   1ee66f0 <Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x215d246: cmp    rbx,rax
-    0x215d249: je     215d503
-    0x215d24f: mov    QWORD PTR [rsp+0x8],rax
-    0x215d254: lea    rdi,[rbx+0x48]
-    0x215d258: mov    r15,rdi
-    0x215d25b: call   1ed77d0 <Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x215d260: mov    rax,QWORD PTR [r14]
-    0x215d263: mov    rbp,QWORD PTR [rax+0x90]
-    0x215d26a: mov    QWORD PTR [rsp+0x10],rbx
-    0x215d26f: mov    rdi,rbx
-    0x215d272: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x215d277: mov    esi,0x1
-    0x215d27c: mov    ecx,0xffffffff
-    0x215d281: mov    rdi,r14
-    0x215d284: mov    rdx,rax
-    0x215d287: call   rbp
-    0x215d289: mov    rbx,r15
-    0x215d28c: mov    rax,QWORD PTR [r14]
-    0x215d28f: mov    rdi,r14
-    0x215d292: call   QWORD PTR [rax+0x20]
-    0x215d295: test   al,al
-    0x215d297: je     215d4de
-    0x215d29d: mov    rdi,rbx
-    0x215d2a0: call   1ee40a0 <Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >::push_back()@plt>
-    0x215d2a5: mov    rdi,rbx
-    0x215d2a8: call   1ed4ab0 <Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >::back()@plt>
-    0x215d2ad: mov    r15,rax
-    0x215d2b0: mov    rax,QWORD PTR [r14]
-    0x215d2b3: mov    esi,0x1
-    0x215d2b8: mov    rdi,r14
-    0x215d2bb: call   QWORD PTR [rax+0xf8]
-    0x215d2c1: mov    DWORD PTR [r15],eax
-    0x215d2c4: mov    rax,QWORD PTR [r14]
-    0x215d2c7: mov    esi,0x2
-    0x215d2cc: mov    rdi,r14
-    0x215d2cf: call   QWORD PTR [rax+0xf8]
-    0x215d2d5: mov    DWORD PTR [r15+0x4],eax
-    0x215d2d9: mov    rax,QWORD PTR [r14]
-    0x215d2dc: mov    esi,0x3
-    0x215d2e1: mov    rdi,r14
-    0x215d2e4: call   QWORD PTR [rax+0x108]
-    0x215d2ea: cvtsd2ss xmm0,xmm0
-    0x215d2ee: movss  DWORD PTR [r15+0x8],xmm0
-    0x215d2f4: mov    rax,QWORD PTR [r14]
-    0x215d2f7: mov    esi,0x4
-    0x215d2fc: mov    rdi,r14
-    0x215d2ff: call   QWORD PTR [rax+0x108]
-    0x215d305: cvtsd2ss xmm0,xmm0
-    0x215d309: movss  DWORD PTR [r15+0xc],xmm0
-    0x215d30f: mov    rax,QWORD PTR [r14]
-    0x215d312: mov    esi,0x5
-    0x215d317: mov    rdi,r14
-    0x215d31a: call   QWORD PTR [rax+0xf0]
-    0x215d320: mov    BYTE PTR [r15+0x10],al
-    0x215d324: mov    rax,QWORD PTR [r14]
-    0x215d327: mov    esi,0x6
-    0x215d32c: mov    rdi,r14
-    0x215d32f: call   QWORD PTR [rax+0xe8]
-    0x215d335: test   rax,rax
-    0x215d338: je     215d355
-    0x215d33a: mov    rax,QWORD PTR [r14]
-    0x215d33d: mov    esi,0x6
-    0x215d342: mov    rdi,r14
-    0x215d345: call   QWORD PTR [rax+0xe8]
-    0x215d34b: mov    rdi,rax
-    0x215d34e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x215d353: jmp    215d35a
-    0x215d355: mov    eax,0xffffffff
-    0x215d35a: mov    DWORD PTR [r15+0x14],eax
-    0x215d35e: add    r15,0x18
-    0x215d362: mov    rdi,r15
-    0x215d365: call   1f5e9e0 <Types::Vector<GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x215d36a: mov    rax,QWORD PTR [r13+0x0]
-    0x215d36e: mov    rbp,QWORD PTR [rax+0x90]
-    0x215d375: mov    rax,QWORD PTR [r14]
-    0x215d378: xor    esi,esi
-    0x215d37a: mov    rdi,r14
-    0x215d37d: call   QWORD PTR [rax+0xe8]
-    0x215d383: mov    esi,0x1
-    0x215d388: mov    ecx,0xffffffff
-    0x215d38d: mov    rdi,r13
-    0x215d390: mov    rdx,rax
-    0x215d393: call   rbp
-    0x215d395: jmp    215d3a5
-    0x215d397: nop    WORD PTR [rax+rax*1+0x0]
-    0x215d3a0: mov    BYTE PTR [r12+0x18],al
-    0x215d3a5: mov    rax,QWORD PTR [r13+0x0]
-    0x215d3a9: mov    rdi,r13
-    0x215d3ac: call   QWORD PTR [rax+0x20]
-    0x215d3af: test   al,al
-    0x215d3b1: je     215d4cf
-    0x215d3b7: mov    rdi,r15
-    0x215d3ba: call   1edc680 <Types::Vector<GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1u, 0u> >::push_back()@plt>
-    0x215d3bf: mov    rdi,r15
-    0x215d3c2: call   1e3bb40 <Types::Vector<GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1u, 0u> >::back()@plt>
-    0x215d3c7: mov    r12,rax
-    0x215d3ca: mov    rax,QWORD PTR [r13+0x0]
-    0x215d3ce: xor    esi,esi
-    0x215d3d0: mov    rdi,r13
-    0x215d3d3: call   QWORD PTR [rax+0xe8]
-    0x215d3d9: mov    rdi,rax
-    0x215d3dc: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x215d3e1: mov    DWORD PTR [r12],eax
-    0x215d3e5: mov    rax,QWORD PTR [r13+0x0]
-    0x215d3e9: mov    esi,0x6
-    0x215d3ee: mov    rdi,r13
-    0x215d3f1: call   QWORD PTR [rax+0xe8]
-    0x215d3f7: test   rax,rax
-    0x215d3fa: je     215d418
-    0x215d3fc: mov    rax,QWORD PTR [r13+0x0]
-    0x215d400: mov    esi,0x6
-    0x215d405: mov    rdi,r13
-    0x215d408: call   QWORD PTR [rax+0xe8]
-    0x215d40e: mov    rdi,rax
-    0x215d411: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x215d416: jmp    215d41d
-    0x215d418: mov    eax,0xffffffff
-    0x215d41d: mov    DWORD PTR [r12+0x4],eax
-    0x215d422: mov    rax,QWORD PTR [r13+0x0]
-    0x215d426: mov    esi,0x1
-    0x215d42b: mov    rdi,r13
-    0x215d42e: call   QWORD PTR [rax+0xd0]
-    0x215d434: cmp    eax,0x5
-    0x215d437: je     215d450
-    0x215d439: mov    rax,QWORD PTR [r13+0x0]
-    0x215d43d: mov    esi,0x1
-    0x215d442: mov    rdi,r13
-    0x215d445: call   QWORD PTR [rax+0xf8]
-    0x215d44b: mov    DWORD PTR [r12+0x8],eax
-    0x215d450: mov    rax,QWORD PTR [r13+0x0]
-    0x215d454: mov    esi,0x2
-    0x215d459: mov    rdi,r13
-    0x215d45c: call   QWORD PTR [rax+0xd0]
-    0x215d462: cmp    eax,0x5
-    0x215d465: je     215d47e
-    0x215d467: mov    rax,QWORD PTR [r13+0x0]
-    0x215d46b: mov    esi,0x2
-    0x215d470: mov    rdi,r13
-    0x215d473: call   QWORD PTR [rax+0xf8]
-    0x215d479: mov    DWORD PTR [r12+0xc],eax
-    0x215d47e: mov    rax,QWORD PTR [r13+0x0]
-    0x215d482: mov    esi,0x3
-    0x215d487: mov    rdi,r13
-    0x215d48a: call   QWORD PTR [rax+0x108]
-    0x215d490: cvtsd2ss xmm0,xmm0
-    0x215d494: movss  DWORD PTR [r12+0x10],xmm0
-    0x215d49b: mov    rax,QWORD PTR [r13+0x0]
-    0x215d49f: mov    esi,0x4
-    0x215d4a4: mov    rdi,r13
-    0x215d4a7: call   QWORD PTR [rax+0x108]
-    0x215d4ad: cvtsd2ss xmm0,xmm0
-    0x215d4b1: movss  DWORD PTR [r12+0x14],xmm0
-    0x215d4b8: mov    rax,QWORD PTR [r13+0x0]
-    0x215d4bc: mov    esi,0x5
-    0x215d4c1: mov    rdi,r13
-    0x215d4c4: call   QWORD PTR [rax+0xf0]
-    0x215d4ca: jmp    215d3a0
-    0x215d4cf: mov    rax,QWORD PTR [r13+0x0]
-    0x215d4d3: mov    rdi,r13
-    0x215d4d6: call   QWORD PTR [rax+0x38]
-    0x215d4d9: jmp    215d28c
-    0x215d4de: mov    rax,QWORD PTR [r14]
-    0x215d4e1: mov    rdi,r14
-    0x215d4e4: call   QWORD PTR [rax+0x38]
-    0x215d4e7: mov    rbx,QWORD PTR [rsp+0x10]
-    0x215d4ec: sub    rbx,0xffffffffffffff80
-    0x215d4f0: mov    rax,QWORD PTR [rsp+0x8]
-    0x215d4f5: cmp    rbx,rax
-    0x215d4f8: jne    215d254
-    0x215d4fe: test   r13,r13
-    0x215d501: je     215d50b
-    0x215d503: mov    rdi,r13
-    0x215d506: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x215d50b: test   r14,r14
-    0x215d50e: je     215d526
-    0x215d510: mov    rdi,r14
-    0x215d513: add    rsp,0x18
-    0x215d517: pop    rbx
-    0x215d518: pop    r12
-    0x215d51a: pop    r13
-    0x215d51c: pop    r14
-    0x215d51e: pop    r15
-    0x215d520: pop    rbp
-    0x215d521: jmp    1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x215d526: add    rsp,0x18
-    0x215d52a: pop    rbx
-    0x215d52b: pop    r12
-    0x215d52d: pop    r13
-    0x215d52f: pop    r14
-    0x215d531: pop    r15
-    0x215d533: pop    rbp
-    0x215d534: ret
-    0x215d535: jmp    215d55c
-    0x215d537: mov    rbp,rax
-    0x215d53a: test   r14,r14
-    0x215d53d: je     215d554
-    0x215d53f: jmp    215d56c
-    0x215d541: jmp    215d547
-    0x215d543: jmp    215d547
-    0x215d545: jmp    215d547
-    0x215d547: mov    rbp,rax
-    0x215d54a: test   r13,r13
-    0x215d54d: jne    215d55f
-    0x215d54f: test   r14,r14
-    0x215d552: jne    215d56c
-    0x215d554: mov    rdi,rbp
-    0x215d557: call   1f76d40 <_Unwind_Resume@plt>
-    0x215d55c: mov    rbp,rax
-    0x215d55f: mov    rdi,r13
-    0x215d562: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x215d567: test   r14,r14
-    0x215d56a: je     215d554
-    0x215d56c: mov    rdi,r14
-    0x215d56f: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x215d574: mov    rdi,rbp
-    0x215d577: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x215d1d0);
+// Linux XP2 RVA 0x215d1d0
+void Operation::FillInList(OperationDefList& list) {
+    auto* db = Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> teams(db->Query(
+        "SELECT TEAM.TeamName, TEAM.MinUnits, TEAM.MaxUnits, TEAM.InitialStrengthAdvantage, "
+        "TEAM.OngoingStrengthAdvantage, Team.SafeRallyPoint, TEAM.Condition "
+        "FROM AiOperationTeams TEAM WHERE TEAM.OperationName = ?", -1));
+    std::unique_ptr<Database::IDatabaseQuery1> requirements(db->Query(
+        "SELECT REQ.AiType, REQ.MinNumber, REQ.MaxNumber, REQ.MinPercentage, REQ.MaxPercentage, "
+        "REQ.ReconsiderWhilePreparing, REQ.AiTypeDependence FROM OpTeamRequirements REQ WHERE REQ.TeamName = ?", -1));
+    if (!teams || !requirements) return;
+
+    for (auto& def : list) {
+        def.Teams.clear();
+        teams->Bind(1, def.OpName.c_str(), false);
+        while (teams->Step()) {
+            auto& team = def.Teams.emplace_back();
+            team.MinUnits = teams->GetInt(1);
+            team.MaxUnits = teams->GetInt(2);
+            team.StrengthAdvantage = teams->GetFloat(3);
+            team.OngoingStrengthAdvantage = teams->GetFloat(4);
+            team.SafeRallyPoint = teams->GetBool(5);
+            const char* condition = teams->GetText(6);
+            team.ConditionHash = condition ? Utilities::MakeHash(condition) : UINT32_MAX;
+
+            requirements->Bind(1, teams->GetText(0), false);
+            while (requirements->Step()) {
+                auto& req = team.Requirements.emplace_back();
+                req.UnitTagHash = static_cast<int>(Utilities::MakeHash(requirements->GetText(0)));
+                const char* dependence = requirements->GetText(6);
+                req.UnitRequirementHash = dependence ? static_cast<int>(Utilities::MakeHash(dependence)) : -1;
+                if (requirements->ColumnType(1) != Database::Null) req.MinUnits = requirements->GetInt(1);
+                if (requirements->ColumnType(2) != Database::Null) req.MaxUnits = requirements->GetInt(2);
+                req.MinPercentage = requirements->GetFloat(3);
+                req.MaxPercentage = requirements->GetFloat(4);
+                req.ReconsiderUntilReady = requirements->GetBool(5);
+            }
+            requirements->Reset();
+        }
+        teams->Reset();
+    }
 }
 
-// XP2 pending 0x215d580
-int Operation::ModifyDefinitionList(const char * listName, GameCore::AI::Operation::OperationDefList & list) {
-    /* XP2 assembly
-    0x215d580: push   rbp
-    0x215d581: push   rbx
-    0x215d582: push   rax
-    0x215d583: mov    rbx,rsi
-    0x215d586: mov    rax,rdi
-    0x215d589: mov    rdi,rbx
-    0x215d58c: mov    rsi,rax
-    0x215d58f: call   1f7c210 <int GameCore::Utilities::ModifySortedList<Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Operation::OperationsListReader>(Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >&, char const*)@plt>
-    0x215d594: mov    ebp,eax
-    0x215d596: mov    rdi,rbx
-    0x215d599: call   1f85510 <GameCore::AI::Operation::Operation::FillInList(Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x215d59e: mov    eax,ebp
-    0x215d5a0: add    rsp,0x8
-    0x215d5a4: pop    rbx
-    0x215d5a5: pop    rbp
-    0x215d5a6: ret
-    */
-    xp2::unimplemented(0x215d580);
+// Linux XP2 RVA 0x215d580
+int Operation::ModifyDefinitionList(const char* listName, OperationDefList& list) {
+    const int count = Utilities::ModifySortedList<OperationDefList, OperationsListReader>(list, listName);
+    FillInList(list);
+    return count;
 }
 
 // Linux XP2 RVA 0x215d5b0

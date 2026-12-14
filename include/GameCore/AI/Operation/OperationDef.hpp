@@ -16,9 +16,7 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     OperationDef();
-    // XP2 declaration 0x215cf90
     OperationDef(const char * opName, int nameHash, GameCore::AI::AiTargetType targetType, const char * treeName);
-    // XP2 declaration 0x215d080
     OperationDef(const GameCore::AI::Operation::OperationDef & rhs);
     GameCore::AI::Operation::OperationDef & operator=(const GameCore::AI::Operation::OperationDef &);
     std::string OpName;  // 0x0

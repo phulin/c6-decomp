@@ -14,10 +14,8 @@ int ModifySortedList(List& list, const char* listName);
 
 using OperationList = ::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0>>;
 
-// XP2 declaration 0x2165f30
 template<> int LoadSortedList<OperationList, GameCore::AI::Operation::OperationsListReader>(OperationList& list, const char* listName);
 
-// XP2 declaration 0x2166120
 template<> int ModifySortedList<OperationList, GameCore::AI::Operation::OperationsListReader>(OperationList& list, const char* listName);
 
 // XP2 declaration 0x2d577e0

@@ -5,9 +5,6 @@
 // XP2 test 0x214f330 Operation::IsWarReady
 // XP2 test 0x214f3c0 Operation::ForceReadiness
 // XP2 test 0x215c970 Operation::toString
-// XP2 test 0x215d1a0 Operation::InitializeDefinitionList
-// XP2 test 0x215d1d0 Operation::FillInList
-// XP2 test 0x215d580 Operation::ModifyDefinitionList
 // XP2 test 0x2163c80 Operation::ClearBackupTarget
 // XP2 test 0x2163cf0 Operation::LogStatus
 // XP2 test 0x26e6170 Operation::ForceTargetSwitch

@@ -1,4 +1,7 @@
+#include "Database/Sqlite.hpp"
 #include "DefinitionContext.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -9,6 +12,12 @@
 #include <deque>
 #include <iostream>
 #include <stdexcept>
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+int sqlite3_close(sqlite3*);
+}
 
 namespace {
 using namespace Simulation;
@@ -1373,6 +1382,110 @@ void clans() {
           f.rng.calls == 2 && f.rng.seed == 2524885223u, "duplicate theft still rolls cooldown jitter");
 }
 
+void operation_definitions() {
+    using namespace GameCore::AI::Operation;
+    using GameCore::Utilities::MakeHash;
+    sqlite3* raw = nullptr;
+    check(!sqlite3_open(":memory:", &raw), "open operation catalog");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    auto execute = [&](const char* sql) {
+        check(!sqlite3_exec(raw, sql, nullptr, nullptr, nullptr), sql);
+    };
+    // Synthetic base and agenda lists exercise the XP2 joins and row order.
+    execute(R"(
+        CREATE TABLE TargetTypes(TargetType);
+        INSERT INTO TargetTypes VALUES ('TARGET_BARBARIAN_CAMP'), ('TARGET_ENEMY_COMBAT_DISTRICT');
+        CREATE TABLE AiOperationLists(ListType, BaseList);
+        CREATE TABLE AllowedOperations(ListType, OperationDef, RemoveRef);
+        CREATE TABLE AiOperationTypes(OperationType, Value);
+        CREATE TABLE AiOperationDefs(OperationName, TargetType, BehaviorTree, Priority, MaxTargetDistInRegion,
+            MaxTargetDistInArea, MaxTargetDistInWorld, MaxTargetStrength, MaxTargetDefense, MinOddsOfSuccess,
+            SelfStart, OperationType, TargetParameter, AllowTargetUpdate, MustBeAtWar, MustHaveNukes,
+            MustHaveUnits, EnemyType, TargetLuaScript, ActiveEmergency);
+        CREATE TABLE AiOperationTeams(OperationName, TeamName, MinUnits, MaxUnits, InitialStrengthAdvantage,
+            OngoingStrengthAdvantage, SafeRallyPoint, Condition);
+        CREATE TABLE OpTeamRequirements(TeamName, AiType, MinNumber, MaxNumber, MinPercentage, MaxPercentage,
+            ReconsiderWhilePreparing, AiTypeDependence);
+        INSERT INTO AiOperationTypes VALUES ('ASSAULT', 7);
+        INSERT INTO AiOperationDefs VALUES
+            ('Barbarian Attack','TARGET_ENEMY_COMBAT_DISTRICT','Raid City',3,-1,8,11,30,40,0.35,
+             1,'ASSAULT',-4,0,1,1,6,'enemy','script','emergency'),
+            ('Barbarian Builder Capture','TARGET_BARBARIAN_CAMP','Escort Worker To Camp',4,-1,-1,0,0,0,0,
+             0,NULL,0,1,0,0,0,NULL,NULL,NULL),
+            ('Late','TARGET_LATE','Late Tree',1,0,0,0,0,0,0,0,'UNKNOWN',0,1,0,0,0,NULL,NULL,NULL);
+        INSERT INTO AiOperationLists VALUES ('Barbarian Ops','Base'), ('Agenda','Remove');
+        INSERT INTO AllowedOperations VALUES
+            ('Base','Barbarian Builder Capture',0), ('Base','Barbarian Attack',0),
+            ('Barbarian Ops','Barbarian Builder Capture',0), ('Barbarian Ops','Barbarian Builder Capture',1),
+            ('Barbarian Ops','Late',0), ('Barbarian Ops','Missing',0),
+            ('Remove','Barbarian Builder Capture',1), ('Agenda','Barbarian Builder Capture',1),
+            ('Agenda','Late',0);
+        INSERT INTO AiOperationTeams VALUES
+            ('Barbarian Attack','Barbarian Raid',1,4,-1,0.625,1,'READY'),
+            ('Barbarian Attack','Support',0,2,1,1,0,NULL),
+            ('Barbarian Builder Capture','Escort',1,1,0,0.5,0,NULL);
+        INSERT INTO OpTeamRequirements VALUES
+            ('Barbarian Raid','UNITAI_COMBAT',1,NULL,0.1,1,1,'UNITTYPE_NAVAL'),
+            ('Barbarian Raid','UNITTYPE_NAVAL',NULL,0,0,0.4,0,NULL),
+            ('Escort','UNITTYPE_CIVILIAN',1,1,0,1,0,NULL);
+    )");
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    auto fixture = std::make_unique<Test::DefinitionContext>();
+    auto& context = fixture->context;
+    context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    context.m_pkDefinitions->Initialize(context.GetGameplayDatabase());
+
+    OperationDefList list;
+    check(!Operation::InitializeDefinitionList("Empty", list) && !list.capacity(), "empty operation list");
+    check(Operation::InitializeDefinitionList("Barbarian Ops", list) == 2 && list.capacity() == 6,
+          "reserve all references, load base first, skip missing joins and remove first duplicate");
+    const auto& raid = list[0];
+    check(raid.OpName == "Barbarian Attack" && raid.NameHash == int(MakeHash("Barbarian Attack")) &&
+          int(raid.TargetType) == 1 && raid.BehaviorTreeName == "Raid City" && int(raid.Priority) == 3 &&
+          raid.MaxDistInRegion == -1 && raid.MaxDistInArea == 8 && raid.MaxDistInWorld == 11 &&
+          raid.MaxTargetStrength == 30 && raid.MaxTargetDefense == 40 && raid.MinOddsOfSuccess == 0.35f &&
+          raid.SelfStart && raid.OpType == 7 && raid.TargetParameter == -4 && !raid.UpdateTeamPoints &&
+          raid.MustBeAtWar && raid.MustHaveNukes && raid.MustHaveMinUnits == 6 && raid.EnemyType == "enemy" &&
+          raid.TargetLuaScript == "script" && raid.ActiveEmergency == "emergency", "all raid fields after erase");
+    check(list[1].OpType == -1 && list[1].EnemyType.empty() && list[1].UpdateTeamPoints &&
+          list[1].Teams.size() == 1 && list[1].Teams[0].Requirements.size() == 1 &&
+          list[1].Teams[0].Requirements[0].UnitTagHash == int(MakeHash("UNITTYPE_CIVILIAN")),
+          "nullable operation type and repeated team query");
+    check(raid.Teams.size() == 2 && raid.Teams[1].ConditionHash == UINT32_MAX &&
+          raid.Teams[1].Requirements.empty(), "empty support team");
+    const auto& team = raid.Teams[0];
+    check(team.MinUnits == 1 && team.MaxUnits == 4 && team.StrengthAdvantage == -1 &&
+          team.OngoingStrengthAdvantage == 0.625f && team.SafeRallyPoint && team.ConditionHash == MakeHash("READY") &&
+          team.Requirements.size() == 2, "team fields");
+    const auto& combat = team.Requirements[0];
+    const auto& naval = team.Requirements[1];
+    check(combat.UnitTagHash == int(MakeHash("UNITAI_COMBAT")) && combat.UnitRequirementHash == naval.UnitTagHash &&
+          combat.MinUnits == 1 && combat.MaxUnits == -1 && combat.MinPercentage == 0.1f &&
+          combat.MaxPercentage == 1 && combat.ReconsiderUntilReady && naval.UnitRequirementHash == -1 &&
+          naval.MinUnits == -1 && naval.MaxUnits == 0 && naval.MaxPercentage == 0.4f && !naval.ReconsiderUntilReady,
+          "nullable limits, dependencies and percentages");
+
+    OperationDef copy(raid);
+    check(copy.EnemyType.empty() && copy.TargetLuaScript.empty() && copy.ActiveEmergency.empty() &&
+          copy.SelfStart && copy.Teams[0].Requirements.data() != team.Requirements.data(), "XP2 copy constructor");
+    OperationDef fresh("new", 42, GameCore::AI::AiTargetType{9}, "tree");
+    check(fresh.OpName == "new" && fresh.NameHash == 42 && fresh.BehaviorTreeName == "tree" &&
+          int(fresh.TargetType) == 9 && fresh.OpType == -1 && fresh.UpdateTeamPoints && int(fresh.Priority) == 3 &&
+          fresh.Teams.empty() && !fresh.SelfStart && !fresh.MinOddsOfSuccess, "named operation defaults");
+
+    execute("INSERT INTO TargetTypes VALUES ('TARGET_LATE'); DELETE FROM AiOperationTeams WHERE TeamName='Support';");
+    check(Operation::ModifyDefinitionList("Agenda", list) == 2 && list.capacity() == 9 &&
+          list[0].OpName == "Barbarian Attack" && list[0].EnemyType.empty() && list[0].Teams.size() == 1 &&
+          list[1].OpName == "Late" && int(list[1].TargetType) == -1 && list[1].OpType == -1 && list[1].Teams.empty(),
+          "recursive modification relocates definitions, refreshes teams and handles unindexed target");
+    execute("DROP TABLE OpTeamRequirements; DELETE FROM AiOperationTeams;");
+    check(Operation::ModifyDefinitionList("Empty", list) == 2 && list[0].Teams.size() == 1,
+          "failed requirement query preserves teams");
+    check(!Operation::InitializeDefinitionList("Empty", list) && !list.size(), "reinitialize clears definitions");
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
+}
+
 void operations() {
     Fixture f;
     auto& t = f.tribe();
@@ -1600,6 +1713,7 @@ int main() try {
     tribe_turn();
     clan_technology();
     clans();
+    operation_definitions();
     operations();
     evaluation();
     names();

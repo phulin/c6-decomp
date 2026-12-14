@@ -1,7 +1,5 @@
 #include "GameCore/Utilities/Functions.hpp"
 
-// XP2 test 0x2165f30 LoadSortedList
-// XP2 test 0x2166120 ModifySortedList
 // XP2 test 0x2d577e0 MakeHash
 // XP2 test 0x2d57800 MakeHash
 // XP2 test 0x2d57860 MakeChecksum

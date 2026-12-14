@@ -166,7 +166,7 @@ private:
     GameCore::Message::Handle m_connectionSignal;  // 0x108
     GameCore::Message::Handle m_disconnectionSignal;  // 0x118
     bool m_doneOffTurn{};  // 0x128
-    std::vector<Operation::OperationDef> m_allowedOperations;  // 0x130
+    Operation::OperationDefList m_allowedOperations;  // 0x130
     std::vector<int> m_allowedOperationTypes{};  // 0x148
     std::vector<int> m_perWarOperationTypes{};  // 0x170
     std::vector<int> m_currentOperationTypes{};  // 0x198

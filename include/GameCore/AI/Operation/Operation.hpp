@@ -45,13 +45,10 @@ public:
     // XP2 declaration 0x215c970
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x215d1a0
     static int InitializeDefinitionList(const char * listName, GameCore::AI::Operation::OperationDefList & list);
 private:
-    // XP2 declaration 0x215d1d0
     static void FillInList(GameCore::AI::Operation::OperationDefList & list);
 public:
-    // XP2 declaration 0x215d580
     static int ModifyDefinitionList(const char * listName, GameCore::AI::Operation::OperationDefList & list);
     GameCore::UnitTypes GetNeededUnit() const;
     bool MatchUnitsForFormation(int teamIndex, unsigned int combatTag, unsigned int civilianTag, unsigned int supportTag, unsigned int navalTag);
