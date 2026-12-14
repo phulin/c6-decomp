@@ -66,7 +66,6 @@ private:
     void PlotCampDefenseMoves();
     // XP2 declaration 0x21977f0
     void PlotGoodyHutMoves();
-    // XP2 declaration 0x2197a00
     void PlotHealMoves();
     // XP2 declaration 0x2197c00
     void PlotMakeFormationMoves();
@@ -122,7 +121,6 @@ private:
     void ExecuteCivilianAttack(const GameCore::AI::AiTarget & target);
     // XP2 declaration 0x219f5d0
     void ExecuteCoastalRaids();
-    // XP2 declaration 0x219f750
     void ExecuteHealMoves();
     // XP2 declaration 0x219fa50
     void ExecuteLeaderFormationMoves();

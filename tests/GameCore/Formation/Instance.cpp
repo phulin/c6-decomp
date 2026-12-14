@@ -2389,7 +2389,6 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     check(xp.HasPromotion(0) && !xp.HasPromotion(1) && unit.health.damage == 10 && unit.HasProcessedTurn() &&
           !a.operations.unit.CanMove() && tactical.remainingUnits().empty() && unit.GetAiController() == UINT32_MAX &&
           !f.gameplay.calls, "deactivation drains pending tactical priorities and promotes the first tied unit");
-    tactical.Uninitialize();
 
     auto& influence = player.GetInfluenceMap();
     auto& cells = player.influence_map->bindMap(f.map);
@@ -2401,6 +2400,66 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
     rules.visible = [](auto, auto) { return true; };
     MovementOrders orders{f, a, rules, influence};
+    auto& moving = a.operations.unit;
+    auto& danger = cells.at(f.map.GetPlotIndex(origin));
+    const auto healTurn = [&](int damage, int influenceValue) {
+        player.roster->manager.SetProcessedTurn(id, false);
+        moving.activity = ops::awake;
+        moving.remaining_q8 = 512;
+        unit.operations.timer = 1;
+        unit.health.damage = damage;
+        danger = influenceValue;
+        control.DoTurnActivate(true, f.gameplay);
+        control.DoTurn(true, f.gameplay);
+        check(unit.GetAiController() == UINT32_MAX && !f.gameplay.calls &&
+              unit.health.damage == damage && moving.remaining_q8 == 512 && unit.GetLocation() == origin,
+              "busy city-state healing queues orders without changing health, position, movement or RNG");
+    };
+    const auto available = [&] {
+        return !unit.HasProcessedTurn() && tactical.remainingUnits() == GameCore::IdList{id} &&
+               unit.operations.queue.empty();
+    };
+    healTurn(0, 0);
+    check(available(), "undamaged units remain available");
+    moving.embarked = true;
+    healTurn(1, 0);
+    check(available(), "embarked units cannot heal");
+    moving.embarked = false;
+    healTurn(1, 1);
+    check(available(), "any positive influence blocks healing even below the retreat threshold");
+    healTurn(1, -1);
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().runtime_id == orders.registry.GetHandlerIDFromHash(Fortify::fortify_hash),
+          "one damage at negative influence schedules fortification");
+    a.operations.Clear();
+    moving.domain = 0;
+    healTurn(20, 0);
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().runtime_id == orders.registry.GetHandlerIDFromHash(ops::skip_hash),
+          "ships on owned plots skip the turn");
+    f.plot.owner = -1;
+    f.grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{.water = true}; };
+    healTurn(20, 0);
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.empty(),
+          "successful naval placement submits a default request, clearing the previous order");
+    auto& cities = f.cities.players.at(0).cities;
+    auto& tied = cities.try_emplace(43, WorkerCityID{0, 43}, f.player.religion).first->second;
+    tied.identity.location = destination;
+    f.grants.plot = [](const auto&, const auto&) {
+        return Initialization::PlacementPlot{.impassable = true, .water = true};
+    };
+    healTurn(20, 0);
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().runtime_id == orders.registry.GetHandlerIDFromHash(ops::move_to_hash) &&
+          !unit.operations.queue.front().flags && unit.operations.queue.front().parameters->target == f.city.GetLocation(),
+          "failed naval placement issues an unflagged move to the first of two tied cities");
+    a.operations.Clear();
+    cities.erase(43);
+    f.grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
+    f.plot.owner = 0;
+    moving.domain = 2;
+    tactical.Uninitialize();
+
     GameCore::Map::Player::Visibility::Manager sight{f.game};
     Harvest::World harvest{f.builder, sight};
     GameCore::Map::Terrain::Builder terrain{harvest, f.world};

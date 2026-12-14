@@ -10,7 +10,6 @@
 // XP2 test 0x2197290 Tactical::PlotCoastalRaids
 // XP2 test 0x21975e0 Tactical::PlotCampDefenseMoves
 // XP2 test 0x21977f0 Tactical::PlotGoodyHutMoves
-// XP2 test 0x2197a00 Tactical::PlotHealMoves
 // XP2 test 0x2197c00 Tactical::PlotMakeFormationMoves
 // XP2 test 0x2197f40 Tactical::PlotPillageMoves
 // XP2 test 0x2198100 Tactical::PlotPlunderTrader
@@ -34,7 +33,6 @@
 // XP2 test 0x219f0f0 Tactical::ExecuteChaseTargetMoves
 // XP2 test 0x219f320 Tactical::ExecuteCivilianAttack
 // XP2 test 0x219f5d0 Tactical::ExecuteCoastalRaids
-// XP2 test 0x219f750 Tactical::ExecuteHealMoves
 // XP2 test 0x219fa50 Tactical::ExecuteLeaderFormationMoves
 // XP2 test 0x219fcb0 Tactical::ExecuteMakeFormationMoves
 // XP2 test 0x219fff0 Tactical::ExecutePillage
