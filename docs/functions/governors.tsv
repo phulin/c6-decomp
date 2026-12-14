@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x20e9880	Simulation::Governors::Rules::FindGovernor	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	Linear hash lookup assumes unique definition hashes
-0x211e090	GameCore::Player::Governors::begin	tests/GameCore/Player/Governors.cpp TestManager	implemented	Active slot map iterator
-0x211e0a0	GameCore::Player::Governors::end	tests/GameCore/Player/Governors.cpp TestManager	implemented	Active slot map sentinel
+0x211e090	GameCore::Player::Governors::begin	tests/GameCore/Player/Governors.cpp TestManager	implemented	Live slot list iterator
+0x211e0a0	GameCore::Player::Governors::end	tests/GameCore/Player/Governors.cpp TestManager	implemented	Live slot list sentinel
 0x21d5c80	GameCore::Definition::Governor::GetGovernorTypeHash	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x21d5c90	GameCore::Definition::GovernorCannotAssign::IsCannotAssign	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x21d71f0	GameCore::Governor::Instance::GetAssignedCityID	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
@@ -47,7 +47,7 @@ rva	implementation	test	status	limits
 0x23e5ae0	GameCore::Player::Governors::OnGovernorEstablished	tests/GameEffects/Objects/Governor.cpp selection, attachment, tests/GameCore/Player/Governors.cpp TestModifiers	implemented	Resolve held promotion definitions before activation. Per-player modifier service or supplied unconditional rows.
 0x23e5ee0	GameCore::Player::Governors::OnGovernorRemovedFromCity	tests/GameEffects/Objects/Governor.cpp selection, attachment, tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Destroy the governor owner in the per-player modifier service or reverse direct effects.
 0x23e60e0	GameCore::Player::Governors::OnGovernorPromoted	tests/GameEffects/Objects/Governor.cpp selection, attachment, tests/GameCore/Player/Governors.cpp TestModifiers	implemented	Established or matching GovernorCannotAssign row. Resolved promotion references.
-0x2428070	GameCore::Player::Governors::GetGovernors	tests/GameCore/Player/Governors.cpp TestManager	implemented	Borrowed active slot map
+0x2428070	GameCore::Player::Governors::GetGovernors	tests/GameCore/Player/Governors.cpp TestManager	implemented	Borrowed GovernorList with live entries in slot order.
 0x24294d0	GameCore::Governor::Instance::GetOwner	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x242bbe0	GameCore::Governor::Instance::ChangeAlliancePoints	tests/GameCore/Player/Governors.cpp TestAlliance	implemented	-
 0x242bf00	GameCore::Governor::Instance::ChangeIgnoreIdentityPressure	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
@@ -103,7 +103,11 @@ rva	implementation	test	status	limits
 0x2b094b0	GameCore::Player::Governors::Edit(manager, pointer)	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
 0x2b094d0	GameCore::Player::Governors::Edit(manager, reference)	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
 0x2b094f0	GameCore::Player::Governors::Register	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
-0x2b09920	GameCore::Player::Governors::Initialize	tests/GameCore/Player/Governors.cpp TestManager	implemented	Player bound at construction. Calls Reset. Logging omitted
+0x2b09560	GameCore::Player::Governors::Create	tests/GameCore/Player/Governors.cpp TestGovernorLifetime	implemented	Gameplay factory registered at 0x2d76c27. Host new replaces platform memory diagnostics.
+0x2b095d0	GameCore::Player::Governors::Governors	tests/GameCore/Player/Governors.cpp TestGovernorLifetime	implemented	Empty recycled list and null parent. Register five fields with favored governor -1. Reset waits for Initialize. Standalone simulation bindings are separate.
+0x2b09880	GameCore::Player::Governors::~Governors	tests/GameCore/Player/Governors.cpp TestGovernorLifetime	implemented	Reverse field release, archive, parent, governor list and component base. DWARF and GNU objdump checked by tools/player_component_lifetimes.py.
+0x2b09900	GameCore::Player::Governors::~Governors	tests/GameCore/Player/Governors.cpp TestGovernorLifetime	implemented	Deleting entry delegates to complete teardown then operator delete.
+0x2b09920	GameCore::Player::Governors::Initialize	tests/GameCore/Player/Governors.cpp TestGovernorLifetime	implemented	Bind the supplied player before Reset. Synthetic callers can supply a cultural identity and rules directly. Logging omitted.
 0x2b099e0	GameCore::Player::Governors::Uninitialize	tests/GameCore/Player/Governors.cpp TestManager	implemented	Empty body
 0x2b099f0	GameCore::Player::Governors::Reset	tests/GameCore/Player/Governors.cpp TestSlots	implemented	Manager reset during initialization. City and modifier systems reset separately
 0x2b09aa0	GameCore::Player::Governors::DoTurn	tests/GameCore/Player/Governors.cpp TestCapture	implemented	Slot order, site time, countdown and reports. External observers
@@ -141,6 +145,8 @@ rva	implementation	test	status	limits
 0x2b0c920	GameCore::Player::Governors::HaveIdleGovernors	tests/GameCore/Player/Governors.cpp TestCapture	implemented	All owned and eligible minor cities must be supplied
 0x2b0cbd0	GameCore::Player::Governors::GetBaseTurnsUntilEstablished	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x2b0cbe0	GameCore::Player::Governors::ChangeNeutralizedIndefinitely	tests/GameCore/Player/Governors.cpp TestTurns	implemented	-
+0x2b0d180	RecycledIDContainer<GameCore::Governor::Instance, 8, 16>::RecycledIDContainer	tests/GameCore/Player/Governors.cpp TestGovernorLifetime	implemented	Empty EASTL block array with zero count and generation, invalid free indices and null live endpoints.
+0x2b0d380	RecycledIDContainer<GameCore::Governor::Instance, 8, 16>::~RecycledIDContainer	tests/GameCore/Player/Governors.cpp TestGovernorLifetime	implemented	Destroy live governors in slot order and free blocks before the vector destructor.
 0x2b0d610	GameCore::Player::Governors::Add	tests/GameCore/Player/Governors.cpp TestSlots	implemented	Ordered slots, ID generation and initialized promotion flags. Host allocation assumed successful
 0x2b0d770	GameCore::Governor::Instance::SetID	tests/GameCore/Player/Governors.cpp TestInstance	implemented	Unsigned storage retains all 32 bits
 0x2b0d780	GameCore::Governor::Instance::SetOwner	tests/GameCore/Player/Governors.cpp TestInstance	implemented	-
@@ -154,5 +160,5 @@ rva	implementation	test	status	limits
 0x2b0da10	GameCore::Governor::Instance::SetAssignedCityID	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x2b0da20	GameCore::Governor::Instance::ClearAssignedCityID	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x2b0da30	GameCore::Governor::Instance::Instance(const Instance&)	tests/GameCore/Player/Governors.cpp TestInstance	implemented	Memberwise copy with standard containers
-0x2b0e190	GameCore::Player::Governors::AddBlock	tests/GameCore/Player/Governors.cpp TestSlots	implemented	Eight-slot blocks. Host allocation assumed successful
+0x2b0e190	RecycledIDContainer<GameCore::Governor::Instance, 8, 16>::AddBlock	tests/GameCore/Player/Governors.cpp TestSlots	implemented	Eight-slot blocks. Host allocation assumed successful
 0x2d2cee0	GameCore::Player::Governors::AppointmentExpired	tests/GameCore/Player/Governors.cpp TestTitles	implemented	Live appointment state, routed through the notification manager.

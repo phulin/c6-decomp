@@ -7351,29 +7351,29 @@ rva	operation	archetype
 0x2ae3db0		RecycledIDContainer.Add
 0x2b0d610		RecycledIDContainer.Add
 0x2baa4f0		RecycledIDContainer.Add
-0x2a5c950		RecycledIDContainer.AddAt
-0x2ae3f60		RecycledIDContainer.AddAt
-0x2b05500		RecycledIDContainer.AddAt
+0x2a5c950	-	RecycledIDContainer.AddAt
+0x2ae3f60	-	RecycledIDContainer.AddAt
+0x2b05500	-	RecycledIDContainer.AddAt
 0x2b0dee0		RecycledIDContainer.AddAt
-0x2baa6b0		RecycledIDContainer.AddAt
-0x2a5d560		RecycledIDContainer.AddBlock
-0x2ae4cb0		RecycledIDContainer.AddBlock
+0x2baa6b0	-	RecycledIDContainer.AddAt
+0x2a5d560	-	RecycledIDContainer.AddBlock
+0x2ae4cb0	-	RecycledIDContainer.AddBlock
 0x2b0e190		RecycledIDContainer.AddBlock
 0x2a5d3e0		RecycledIDContainer.BeginFreeEntryIndex
 0x2a5d350		RecycledIDContainer.BeginIndex
 0x2a5d340		RecycledIDContainer.Capacity
 0x2b05890		RecycledIDContainer.Capacity
 0x2bab610		RecycledIDContainer.Capacity
-0x2a5c400		RecycledIDContainer.Clear
-0x2ae3b30		RecycledIDContainer.Clear
-0x2b05290		RecycledIDContainer.Clear
+0x2a5c400	-	RecycledIDContainer.Clear
+0x2ae3b30	-	RecycledIDContainer.Clear
+0x2b05290	-	RecycledIDContainer.Clear
 0x2b0d3b0		RecycledIDContainer.Clear
-0x2baa170		RecycledIDContainer.Clear
-0x2a5d420		RecycledIDContainer.Destroy
-0x2ae4b70		RecycledIDContainer.Destroy
-0x2b059f0		RecycledIDContainer.Destroy
+0x2baa170	-	RecycledIDContainer.Clear
+0x2a5d420	-	RecycledIDContainer.Destroy
+0x2ae4b70	-	RecycledIDContainer.Destroy
+0x2b059f0	-	RecycledIDContainer.Destroy
 0x2b0de20		RecycledIDContainer.Destroy
-0x2babd80		RecycledIDContainer.Destroy
+0x2babd80	-	RecycledIDContainer.Destroy
 0x2a5cc90		RecycledIDContainer.Find
 0x2ae4290		RecycledIDContainer.Find
 0x2baa650		RecycledIDContainer.Find
@@ -7383,18 +7383,20 @@ rva	operation	archetype
 0x20bcfd0		RecycledIDContainer.GetLastIndex
 0x2a5d3f0		RecycledIDContainer.NextFreeEntryIndex
 0x2a5d360		RecycledIDContainer.NextIndex
-0x2ba9800		RecycledIDContainer.RecycledIDContainer
+0x2b0d180		RecycledIDContainer.RecycledIDContainer
+0x2ba9800	-	RecycledIDContainer.RecycledIDContainer
 0x2a5cb90		RecycledIDContainer.Remove
 0x2ae4190		RecycledIDContainer.Remove
 0x2baa8e0		RecycledIDContainer.Remove
 0x2ba9780		RecycledIDContainer.RemoveIterator
-0x2a5d480		RecycledIDContainer.Reserve
-0x2ae4bd0		RecycledIDContainer.Reserve
-0x2b05a50		RecycledIDContainer.Reserve
+0x2a5d480	-	RecycledIDContainer.Reserve
+0x2ae4bd0	-	RecycledIDContainer.Reserve
+0x2b05a50	-	RecycledIDContainer.Reserve
 0x2b0de80		RecycledIDContainer.Reserve
-0x2babde0		RecycledIDContainer.Reserve
+0x2babde0	-	RecycledIDContainer.Reserve
 0x1fcda40		RecycledIDContainer.Size
-0x2baa140		RecycledIDContainer.~RecycledIDContainer
+0x2b0d380		RecycledIDContainer.~RecycledIDContainer
+0x2baa140	-	RecycledIDContainer.~RecycledIDContainer
 0x212cc50		RegionEvaluator.Execute
 0x283c780	-	RegionEvaluator.Execute
 0x2127ce0		RegionEvaluator.GetRegion

@@ -374,8 +374,69 @@ void test_player() {
     p.ChangeResolutionEffectRefundPercent(6, 2, -10);
     check(p.refunds.size() == 2 && p.GetResolutionEffectRefundPercent(6, 1) == 90 &&
           p.GetResolutionEffectRefundPercent(6, 2) == 0, "effect refund keys and lower bound");
-    p.refunds.push_back({6,1,30});
+    p.refunds.push_back({GameCore::ResolutionTypes{6}, 1, 30});
     check(p.GetResolutionEffectRefundPercent(6, 1) == 100, "sum before cap");
+}
+
+void test_player_archive() {
+    using Player = GameCore::Player::Congress;
+    struct Trace final : Simulation::ArchiveSync {
+        std::array<std::string_view, 18> names{};
+        unsigned count = 0, released = 0, fail_at = UINT32_MAX;
+        bool ordered = true, detached = false;
+        void Register(FAutoArchive&, const FAutoArchive::Variable& field) override {
+            if (count == fail_at) throw std::runtime_error("registration failed");
+            names.at(count++) = field.name;
+        }
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            ordered &= released < count && field.name == names[count - 1 - released];
+            ++released;
+        }
+        void Detach(FAutoArchive& archive) noexcept override { detached = archive.variables.empty(); }
+    } trace;
+    GameCore::Player::Instance owner;
+    owner.id = 12;
+    owner.ever_alive = true;
+    {
+        Player p(&trace);
+        auto& archive = p.m_syncArchive;
+        const std::array<const void*, 18> addresses{
+            &p.favor, &p.favor_earned, &p.entering_favor, &p.extra_favor, &p.suzerain_multiplier,
+            &p.alliance_multiplier, &p.bonus_percent, &p.influence_favor, &p.route_favor, &p.slot_favor,
+            &p.trade_route_modifier, &p.emergency_target, &p.emergency_member, &p.great_person_favor,
+            &p.bid_cost_modifier, &p.refunds, &p.wants_meeting, &p.reported_points};
+        check(archive.owner == &p && &archive.m_classInstance == &p && p.m_pPlayer.IsNULL() &&
+              archive.header.m_typeName == "Player::Congress" && archive.variables.size() == addresses.size() &&
+              trace.count == addresses.size() && trace.names[16] == "m_bWantsCongresstoMeet",
+              "Congress owns all 18 registrations");
+        for (unsigned i = 0; i < addresses.size(); ++i)
+            check(archive.variables[i].value == addresses[i] &&
+                  archive.variables[i].dirty == ((i >= 6 && i <= 10) || i == 15),
+                  "constructor resets just the tables and refunds");
+        p.ChangeDiplomaticFavor(7, -1);
+        p.ChangeResolutionEffectRefundPercent(2, 1, 25);
+        p.Initialize(owner);
+        check(p.m_pPlayer.get() == &owner && archive.GetID() == 0x54000c && p.favor == 7 &&
+              archive.variables[0].dirty && p.refunds.empty(), "parent, participant ID and selective reset");
+        p.Uninitialize();
+        check(archive.GetID() == UINT32_MAX && p.m_pPlayer.get() == &owner, "only sync ID is invalidated");
+    }
+    check(trace.ordered && trace.released == 18 && trace.detached, "reverse release before detach");
+    Trace failed;
+    failed.fail_at = 16;
+    try {
+        Player partial(&failed);
+    } catch (const std::runtime_error&) {
+        check(failed.ordered && failed.released == 16 && failed.detached, "release completed fields on unwind");
+    }
+    check(failed.count == 16 && failed.detached, "registration failure stops construction");
+    Simulation::Components::PlayerManager roster;
+    Player::Register(roster, "Congress", [] { return std::unique_ptr<Player>(Player::Create()); });
+    auto& slot = roster.roster[0];
+    slot.AddComponent(roster.entries.at(0).create());
+    auto* player = Player::Edit(roster, slot);
+    check(player && Player::Get(roster, 0) == player && !player->favor, "factory supplies the owned player component");
+    slot.Clear();
 }
 
 void test_lifecycle() {
@@ -425,7 +486,7 @@ void test_lifecycle() {
     p.Reset({envoys, routes, 2, 1});
     check(p.refunds.empty() && p.bonus_percent.size() == 2 && !p.GetSuzerainFavorByBonusType(0) &&
           p.slot_favor.size() == 1 && !p.GetFavorFromGovernmentSlots(0) &&
-          p.trade_route_modifier == std::vector<Int>(2) && envoys.favor_by_bonus == std::vector<Int>(2) &&
+          std::ranges::equal(p.trade_route_modifier, std::vector<Int>(2)) && envoys.favor_by_bonus == std::vector<Int>(2) &&
           routes.by_bonus.size() == 2 && !routes.GetSendTradeRouteFavorByBonusType(1), "reset indexed tables");
     check(p.favor == 9 && p.favor_earned == 14 && p.GetDiplomaticFavorEnteringCongress() == 14 &&
           p.GetExtraFavorPerTurn() == 6 && p.GetLastTurnConsideredCongress() == 19 &&
@@ -568,7 +629,7 @@ void test_rates() {
     p.extra_favor = 1;
     m.rules.suzerain = 3;
     p.suzerain_multiplier = 25;
-    p.bonus_percent = {{2, 25}, {-1, 100}};
+    p.ChangeSuzerainFavorByBonusType(2, 25);
     m.alive_influence = {{0,2}, {0,-1}, {2,2}};
     check(m.CalculateSuzerainFavor(0) == 7, "truncate each minor separately");
 
@@ -596,7 +657,8 @@ void test_rates() {
     p.government = 1;
     p.government_favor = 2;
     p.slot_counts = {{1, 4}, {2, 2}};
-    p.slot_favor = {{1, -1}, {2, 3}};
+    p.ChangeFavorFromGovernmentSlots(-1, 1);
+    p.ChangeFavorFromGovernmentSlots(3, 2);
     p.trade = 1;
     p.alliances = 4;
     p.delegation = 5;
@@ -1411,6 +1473,7 @@ int main() {
         test_activation();
         test_emergency_gold();
         test_player();
+        test_player_archive();
         test_lifecycle();
         test_favor_effects();
         test_culture_effects();
@@ -1470,8 +1533,4 @@ int main() {
 // XP2 test 0x2938ee0 Instance::~Instance
 // XP2 test 0x2939c50 Instance::operator=
 
-// XP2 test 0x2a65ae0 Congress::Create
-// XP2 test 0x2a65b50 Congress::Congress
-// XP2 test 0x2a66320 Congress::~Congress
-// XP2 test 0x2a66430 Congress::~Congress
 // XP2 test 0x2a66f70 Congress::toString

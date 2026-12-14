@@ -1,6 +1,7 @@
 #include "GameCore/Player/Governors.hpp"
 
 #include "GameCore/City/Yields.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -224,11 +225,54 @@ void TestGovernorComponent() {
     check(!GameCore::Player::Governors::Get(manager, &owner) && !GameCore::Player::Governors::Edit(manager, owner), "slot released");
 }
 
+void TestGovernorLifetime() {
+    using Governors = GameCore::Player::Governors;
+    struct Trace final : Simulation::ArchiveSync {
+        std::array<std::string_view, 5> fields{};
+        unsigned count = 0;
+        bool detached = false;
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            if (count < fields.size()) fields[count] = field.name;
+            ++count;
+        }
+        void Detach(FAutoArchive& archive) noexcept override { detached = archive.variables.empty(); }
+    } trace;
+    GameCore::Player::Instance player;
+    player.id = 3;
+    Simulation::Components::PlayerManager roster;
+    Governors::Register(roster, "Governors", [] { return std::unique_ptr<Governors>(Governors::Create()); });
+    auto& slot = roster.roster[3];
+    slot.AddComponent(roster.entries.at(0).create());
+    auto* g = Governors::Edit(roster, slot);
+    check(g && Governors::Get(roster, 3) == g && !g->iStartingGovernorCount && !g->GetNumGovernors() &&
+          g->m_pPlayer.IsNULL() && g->GetTargetGovernor() == -1 && !g->instances.Capacity(), "unbound factory state");
+    auto& archive = g->m_syncArchive;
+    check(archive.owner == g && &archive.m_classInstance == g && archive.header.m_typeName == "Player::Governors" &&
+          archive.variables.size() == 5 && archive.variables[0].value == &g->points &&
+          archive.variables[1].value == &g->indefinite && archive.variables[2].value == &g->considered &&
+          archive.variables[4].value == &g->favor &&
+          std::ranges::none_of(archive.variables, &FAutoArchive::Variable::dirty), "fresh governor archive");
+    g->SetTargetGovernor(4);
+    check(*static_cast<const GameCore::GovernorTypes*>(archive.variables[3].value) == GameCore::GovernorTypes{4},
+          "typed governor registration tracks edits");
+    g->Add();
+    g->Initialize(player);
+    check(g->m_pPlayer.get() == &player && g->GetTargetGovernor() == -1 && !g->GetNumGovernors() &&
+          g->instances.Capacity() == 8 && std::ranges::all_of(archive.variables, &FAutoArchive::Variable::dirty),
+          "initialize binds before reset and keeps reusable slots");
+    g->Add();
+    archive.sync = &trace;
+    slot.Clear();
+    check(trace.detached && trace.count == 5 && trace.fields == std::array<std::string_view, 5>{
+          "m_iDiplomaticFavor", "m_eFavoredGovernor", "m_bTitleConsidered", "m_iNeutralizedIndefinitely",
+          "m_iGovernorPoints"}, "deleting component releases registrations before detach");
+}
+
 void TestManager() {
     Fixture f;
     auto& m = f.m;
     m.points = 3;
-    m.target = 4;
+    m.SetTargetGovernor(4);
     m.favor = -8;
     m.considered = true;
     m.aware = {2};
@@ -238,8 +282,8 @@ void TestManager() {
     g.pressure = 5;
     m.sync();
     m.Uninitialize();
-    check(&m.GetGovernors() == &m.instances && m.GetNumGovernors() == 1 &&
-          m.begin() != m.end() && &m.begin()->second == &g && m.GetGovernorPoints() == 3 &&
+    check(&m.GetGovernors() == &m.m_aPlayerGovernors && m.GetNumGovernors() == 1 &&
+          m.begin() != m.end() && &*m.begin() == &g && m.GetGovernorPoints() == 3 &&
           m.GetTargetGovernor() == 4 && m.GetDiplomaticFavor() == -8 && m.HasTitleBeenConsidered(),
           "uninitialize preserves manager, roster and title flags");
     check(m.EditAssignedGovernor(f.sites[0]) == &g && !m.EditAssignedGovernor(f.sites[2]) &&
@@ -467,12 +511,14 @@ void TestPrevention() {
 void TestSlots() {
     Fixture f;
     auto& m = f.m;
-    m.AddBlock();
-    check(m.capacity == 8 && m.free_slots.size() == 8, "native block width");
-    std::swap(m.free_slots[0], m.free_slots[1]);
+    m.instances.AddBlock();
+    check(m.instances.Capacity() == 8 && m.instances.FreeIndices().size() == 8, "native block width");
+    auto free = m.instances.FreeIndices();
+    std::swap(free[0], free[1]);
+    m.instances.RestoreFreeIndices(free);
     auto* first = m.Add();
     auto* next = m.Add();
-    check(first->id == 65537 && next->id == 131072 && &m.instances.begin()->second == next,
+    check(first->id == 65537 && next->id == 131072 && &*m.instances.begin() == next,
         "slot order independent of generation");
     first->type = 1;
     next->type = 2;
@@ -481,15 +527,17 @@ void TestSlots() {
         "promotion vector belongs to instance");
     m.DoTurn();
     check(f.payload == std::vector<Int>{2, 1}, "activation in slot order");
-    m.indefinite = m.points = m.favor = m.target = 5;
+    m.indefinite = m.points = m.favor = 5;
+    m.SetTargetGovernor(5);
     m.considered = true;
     m.Reset();
-    check(m.capacity == 8 && !m.generation && m.free_slots.front() == 0 && m.free_slots.back() == 7 &&
+    check(m.instances.Capacity() == 8 && !m.generation && m.instances.FreeIndices().front() == 0 && m.instances.FreeIndices().back() == 7 &&
         m.instances.empty() && m.points == 0 && m.maximum == 48 && !m.considered &&
-        m.target == -1 && !m.indefinite && !m.favor, "reset retains available blocks");
-    m.capacity = 65536;
-    m.free_slots.clear();
-    check(!m.Add(), "16-bit slot exhaustion");
+        m.GetTargetGovernor() == -1 && !m.indefinite && !m.favor, "reset retains available blocks");
+    RecycledIDContainer<int, 8, 3> small;
+    for (unsigned i = 0; i < 8; ++i) small.AddAt(i);
+    small.AddBlock();
+    check(small.FirstFree() == UINT32_MAX && small.Capacity() == 8, "slot exhaustion");
 }
 
 void TestSites() {
@@ -904,6 +952,7 @@ int main() {
         TestCapture();
         TestGovernorDefinitions();
         TestGovernorComponent();
+        TestGovernorLifetime();
         TestManager();
         TestTitles();
         TestInstance();
@@ -935,10 +984,6 @@ int main() {
 
 // XP2 test 0x2a37710 Instance::toString
 
-// XP2 test 0x2b09560 Governors::Create
-// XP2 test 0x2b095d0 Governors::Governors
-// XP2 test 0x2b09880 Governors::~Governors
-// XP2 test 0x2b09900 Governors::~Governors
 // XP2 test 0x2b0ae20 Governors::HandleLogging
 // XP2 test 0x2b0ccb0 Governors::toString
 

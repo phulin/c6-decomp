@@ -17,6 +17,8 @@
 #include <unordered_map>
 #include <vector>
 
+template<class T, unsigned BlockSize, unsigned SlotBits> struct RecycledIDContainer;
+
 namespace eastl {
 class allocator;
 template<class, class> class vector;
@@ -4817,7 +4819,7 @@ enum class TechBoostNotificationTypes : int;
 using CreateAIComponentFunc = std::function<GameCore::AI::PlayerComponent*()>;
 using CreateComponentFunc = std::function<Component::IInstance*()>;
 class EventManager;
-struct GovernorList;
+using GovernorList = RecycledIDContainer<GameCore::Governor::Instance, 8, 16>;
 using HeroDiscoveryWeightArray = eastl::vector<HeroDiscoveryWeightData, eastl::allocator>;
 using IDList = eastl::fixed_vector<GameCore::PlayerTypes, 65, true, eastl::allocator>;
 using IndexList = eastl::fixed_vector<int, 65, true, eastl::allocator>;

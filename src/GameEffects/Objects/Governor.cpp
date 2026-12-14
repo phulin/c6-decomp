@@ -21,13 +21,13 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b09f70
 const GameCore::Governor::Instance* Governors::GetGovernorByID(Simulation::Governors::Hash id) const {
-    for (const auto& [_, g] : instances) if (g.GetID() == id) return &g;
+    for (const auto& g : instances) if (g.GetID() == id) return &g;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2b0a0d0
 GameCore::Governor::Instance* Governors::EditGovernorByID(Simulation::Governors::Hash id) {
-    for (auto& [_, g] : instances) if (g.GetID() == id) return &g;
+    for (auto& g : instances) if (g.GetID() == id) return &g;
     return nullptr;
 }
 

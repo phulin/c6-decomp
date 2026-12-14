@@ -19,9 +19,9 @@ rva	implementation	test	status	limits
 0x2b0cd30	Simulation::Initialization::PlayerGovernorStream::WriteContainer	tests/Serialization/PlayerGovernorStream.cpp slots	implemented	Ascending active slots and ordered free chain. Valid 16-bit slots required.
 0x2b0cef0	Simulation::Initialization::PlayerGovernorStream::SkipTypes	tests/Serialization/PlayerGovernorStream.cpp definitions	implemented	Version 1 governor arrays.
 0x2b0cf40	Simulation::Initialization::PlayerGovernorStream::ReadContainer	tests/Serialization/PlayerGovernorStream.cpp slots, archived	implemented	Reuses occupied governor slots, restores allocation order and refreshes borrowed identity views. Rejects malformed links, mismatched slots and unsafe live/free overlap.
-0x2b0d3b0	GameCore::Player::Governors::ClearInstances	tests/Serialization/PlayerGovernorStream.cpp slots	implemented	Repopulate free slots in index order while retaining capacity.
-0x2b0de20	GameCore::Player::Governors::DestroyInstances	tests/Serialization/PlayerGovernorStream.cpp slots	implemented	Release logical capacity after clearing.
-0x2b0de80	GameCore::Player::Governors::Reserve	tests/Serialization/PlayerGovernorStream.cpp slots	implemented	Eight-slot blocks. Reject capacity above the 16-bit limit.
-0x2b0dee0	GameCore::Player::Governors::AddAt	tests/Serialization/PlayerGovernorStream.cpp slots	implemented	Reuses an existing slot or unlinks a free slot in order. Leaves generation unchanged.
+0x2b0d3b0	RecycledIDContainer<GameCore::Governor::Instance, 8, 16>::Clear	tests/Serialization/PlayerGovernorStream.cpp slots	implemented	Repopulate free slots in index order while retaining capacity.
+0x2b0de20	RecycledIDContainer<GameCore::Governor::Instance, 8, 16>::Destroy	tests/Serialization/PlayerGovernorStream.cpp slots	implemented	Destroy occupied objects, release blocks, and invalidate both free endpoints.
+0x2b0de80	RecycledIDContainer<GameCore::Governor::Instance, 8, 16>::Reserve	tests/Serialization/PlayerGovernorStream.cpp slots	implemented	Eight-slot blocks. Reject capacity above the 16-bit limit.
+0x2b0dee0	RecycledIDContainer<GameCore::Governor::Instance, 8, 16>::AddAt	tests/Serialization/PlayerGovernorStream.cpp slots	implemented	Reuses an existing slot or unlinks a free slot in order. Leaves generation unchanged.
 0x2bf6cb0	Simulation::Initialization::PlayerGovernorStream::WriteType	tests/Serialization/PlayerGovernorStream.cpp definitions	implemented	Uses the manager's governor definitions.
 0x2bf6ce0	Simulation::Initialization::PlayerGovernorStream::ReadType	tests/Serialization/PlayerGovernorStream.cpp definitions	implemented	Unknown governor maps to -1.

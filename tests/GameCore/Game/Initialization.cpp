@@ -4,6 +4,8 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "Serialization/PlayerStream.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -1013,11 +1015,21 @@ void test_bonus_components() {
     });
     auto& manager = components.CreatePlayerManager();
     B::Register(manager, "Bonuses", [&] { return B::Create(f.game, keys); });
+    using Governors = GameCore::Player::Governors;
+    using Congress = GameCore::Player::Congress;
+    Governors::Register(manager, "Governors", [] { return std::unique_ptr<Governors>(Governors::Create()); });
+    Congress::Register(manager, "Congress", [] { return std::unique_ptr<Congress>(Congress::Create()); });
     f.game.components = &components;
     f.game.InitializePlayerManager();
     expect(!B::Get(manager, 3) && manager.entries.size() == 3, "empty bonus slot and factory replacement");
     auto* player = f.game.ManagerInitializePlayer(3, 1);
     auto& row = manager.roster[3];
+    auto* governors = Governors::Edit(manager, 3);
+    auto* congress = Congress::Edit(manager, 3);
+    expect(governors && governors->m_pPlayer.get() == player && congress && congress->m_pPlayer.get() == player &&
+           congress->m_syncArchive.GetID() == 0x540003, "player initialization binds both registered owners");
+    governors->SetTargetGovernor(4);
+    congress->ChangeDiplomaticFavor(7, -1);
     auto* component = B::Edit(manager, 3);
     expect(component && component == B::Get(manager, 3) && component == B::Get(manager, &row) &&
            component == B::Get(manager, row) && component == B::Edit(manager, row) &&
@@ -1030,6 +1042,7 @@ void test_bonus_components() {
     expect(component->state->GetFlatBonus(keys[0]) == 9 && player->Reset() &&
            !player->modifiers.tiles && !component->state->GetFlatBonus(keys[0]) &&
            component->state->archive_id == 0x130003, "bound bonus reset retains its archive");
+    expect(governors->GetTargetGovernor() == -1 && congress->favor == 7, "reset skips Congress");
     f.game.UninitializePlayerInstance(3);
     expect(component->state->archive_id == UINT32_MAX, "component teardown");
 }

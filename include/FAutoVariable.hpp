@@ -6,6 +6,8 @@ struct FAutoArchive;
 // still external. Pending owners have no binding until archive initialization.
 struct FAutoVariableBase {
     virtual ~FAutoVariableBase() = default;
+protected:
+    static void Release(FAutoArchive&, const void*) noexcept;
 };
 
 template<class T, class Owner = void>
@@ -19,6 +21,9 @@ class FAutoVariable : public FAutoVariableBase {
     T& edit();
 public:
     FAutoVariable() = default;
+    ~FAutoVariable() override {
+        if (m_owner) Release(*m_owner, &m_value);
+    }
 };
 
 // Existing simulator views keep the value on the component itself.

@@ -78,7 +78,7 @@ void notify(const RelationEffects& e, Id type, Int a, Int b) {
 template<class Apply>
 void established(const RelationSources& src, Int foreign_capital, Apply apply) {
     if (!src.governors) return;
-    for (const auto& [slot, g] : src.governors->instances) {
+    for (const auto& g : src.governors->instances) {
         const auto* site = g.GetAssignedCity(*src.governors);
         if (!site || (foreign_capital != -1 &&
             (site->identity.owner != foreign_capital || !site->identity.capital))) continue;

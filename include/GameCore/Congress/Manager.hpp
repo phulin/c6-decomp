@@ -2,6 +2,10 @@
 
 #include "GameCore/Definition/References.hpp"
 #include "AutoVariableString.hpp"
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include <EASTL/vector.h>
+
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
 
@@ -70,7 +74,7 @@ struct Favor {
     std::vector<std::pair<Source, Int>> steps_q8;
 };
 
-struct Refund { Int resolution, option, percent; };
+using Refund = GameCore::Player::ResolutionEffectRefund;
 struct City { bool original_capital; Int original_owner; bool original_major; };
 struct Minor { Int suzerain, bonus; };
 
@@ -85,13 +89,64 @@ struct BonusTables {
 
 namespace GameCore::Player {
 
-struct Congress {
-    Simulation::Congress::Int id = -1;
-    Simulation::Congress::Int favor = 0, favor_earned = 0, entering_favor = 0;
-    Simulation::Congress::Int victory_points_q8 = 0, reported_points = 0;
-    Simulation::Congress::Int extra_favor = 0, suzerain_multiplier = 0;
-    std::map<Simulation::Congress::Int, Simulation::Congress::Int> bonus_percent, slot_favor;
-    std::vector<Simulation::Congress::Refund> refunds;
+struct ResolutionEffectRefund {
+    ResolutionTypes eResolution;
+    int iWhichEffect;
+    int iRefundPercent;
+};
+
+struct Congress : Component::IInstance {
+    static Congress* Create();
+    Congress();
+    explicit Congress(Simulation::ArchiveSync*);
+    ~Congress() override;
+
+    using FavorTable = Types::Vector<int, Types::LinearAlloc::Default<1, 0>>;
+    ParentPtr<Instance> m_pPlayer;
+    FAutoArchiveClassContainer<Congress> m_syncArchive;
+    FAutoVariable<int, Congress> m_iPlayerFavor{"m_iPlayerFavor", m_syncArchive, 0};
+    FAutoVariable<int, Congress> m_iLifetimeFavor{"m_iLifetimeFavor", m_syncArchive, 0};
+    FAutoVariable<int, Congress> m_iPlayerFavorEnteringCongress{"m_iPlayerFavorEnteringCongress", m_syncArchive, 0};
+    FAutoVariable<int, Congress> m_iExtraFavorPerTurn{"m_iExtraFavorPerTurn", m_syncArchive, 0};
+    FAutoVariable<int, Congress> m_iSuzerainFavorMultiplier{"m_iSuzerainFavorMultiplier", m_syncArchive, 0};
+    FAutoVariable<int, Congress> m_iAllianceFavorMultiplier{"m_iAllianceFavorMultiplier", m_syncArchive, 0};
+    FAutoVariable<FavorTable, Congress> m_aiSuzerainFavorByType{"m_aiSuzerainFavorByType", m_syncArchive};
+    FAutoVariable<FavorTable, Congress> m_aiInfluenceTokenFavorByType{"m_aiInfluenceTokenFavorByType", m_syncArchive};
+    FAutoVariable<FavorTable, Congress> m_aiTradeRouteFavorByType{"m_aiTradeRouteFavorByType", m_syncArchive};
+    FAutoVariable<FavorTable, Congress> m_iFavorFromGovernmentSlots{"m_iFavorFromGovernmentSlots", m_syncArchive};
+    FAutoVariable<FavorTable, Congress> m_aiTradeRouteByTypeModifier{"m_aiTradeRouteByTypeModifier", m_syncArchive};
+    FAutoVariable<int, Congress> m_iEmergencyTargetFavorModifier{"m_iEmergencyTargetFavorModifier", m_syncArchive, 0};
+    FAutoVariable<int, Congress> m_iEmergencyMemberFavorModifier{"m_iEmergencyMemberFavorModifier", m_syncArchive, 0};
+    FAutoVariable<int, Congress> m_iGreatPersonFavorModifier{"m_iGreatPersonFavorModifier", m_syncArchive, 0};
+    FAutoVariable<int, Congress> m_iBidCostModifier{"m_iBidCostModifier", m_syncArchive, 0};
+    FAutoVariable<eastl::vector<ResolutionEffectRefund>, Congress> m_vResolutionEffectRefunds{"m_vResolutionEffectRefunds", m_syncArchive};
+    FAutoVariable<bool, Congress> m_bWantsCongresstoMeet{"m_bWantsCongresstoMeet", m_syncArchive};
+    FAutoVariable<int, Congress> m_iDiploVPLastTurn{"m_iDiploVPLastTurn", m_syncArchive};
+    int m_iLastTurnConsideredCongress = -1;
+    int m_iCongressStageCompleted = -1;
+
+    // Existing simulation and stream views borrow the registered values.
+    int& favor = m_iPlayerFavor.m_value;
+    int& favor_earned = m_iLifetimeFavor.m_value;
+    int& entering_favor = m_iPlayerFavorEnteringCongress.m_value;
+    int& extra_favor = m_iExtraFavorPerTurn.m_value;
+    int& suzerain_multiplier = m_iSuzerainFavorMultiplier.m_value;
+    int& alliance_multiplier = m_iAllianceFavorMultiplier.m_value;
+    FavorTable& bonus_percent = m_aiSuzerainFavorByType.m_value;
+    FavorTable& influence_favor = m_aiInfluenceTokenFavorByType.m_value;
+    FavorTable& route_favor = m_aiTradeRouteFavorByType.m_value;
+    FavorTable& slot_favor = m_iFavorFromGovernmentSlots.m_value;
+    FavorTable& trade_route_modifier = m_aiTradeRouteByTypeModifier.m_value;
+    int& emergency_target = m_iEmergencyTargetFavorModifier.m_value;
+    int& emergency_member = m_iEmergencyMemberFavorModifier.m_value;
+    int& great_person_favor = m_iGreatPersonFavorModifier.m_value;
+    int& bid_cost_modifier = m_iBidCostModifier.m_value;
+    eastl::vector<ResolutionEffectRefund>& refunds = m_vResolutionEffectRefunds.m_value;
+    bool& wants_meeting = m_bWantsCongresstoMeet.m_value;
+    int& reported_points = m_iDiploVPLastTurn.m_value;
+    int& last_considered = m_iLastTurnConsideredCongress;
+    int& completed_turn = m_iCongressStageCompleted;
+    Simulation::Congress::Int id = -1, victory_points_q8 = 0;
 
     // Outputs of other player components, in whole units.
     Simulation::Congress::Int tourism = 0, policies = 0, buildings = 0;
@@ -111,25 +166,25 @@ struct Congress {
     const Simulation::Policies::PlayerPolicies* current_policies = nullptr;
     Simulation::Congress::Int building_count = 0;
 
-    Simulation::Congress::Hash archive_id = UINT32_MAX;
-    Simulation::Congress::Int alliance_multiplier = 0, emergency_member = 0, emergency_target = 0, bid_cost_modifier = 0;
-    std::vector<Simulation::Congress::Int> trade_route_modifier{};
-    bool wants_meeting = false;
-    Simulation::Congress::Int last_considered = -1, completed_turn = -1;
+    const std::uint64_t& archive_id = m_syncArchive.header.m_id;
     std::function<void(Simulation::Congress::Hash)> report{};
 
     Stats* statistics = nullptr; // Borrowed, backed by this player.
 
     static void Register(Simulation::Components::PlayerManager&, const char*, Simulation::Components::Factory);
-    static const Congress* Get(const Simulation::Components::PlayerManager&, const IInstance&);
-    static Congress* Edit(Simulation::Components::PlayerManager&, IInstance&);
+    static const Congress* Get(const Simulation::Components::PlayerManager&, const Player::IInstance&);
+    static Congress* Edit(Simulation::Components::PlayerManager&, Player::IInstance&);
     static const Congress* Get(const Simulation::Components::PlayerManager&, Simulation::Congress::Int);
-    static const Congress* Get(const Simulation::Components::PlayerManager&, const IInstance*);
+    static const Congress* Get(const Simulation::Components::PlayerManager&, const Player::IInstance*);
     static Congress* Edit(Simulation::Components::PlayerManager&, Simulation::Congress::Int);
-    static Congress* Edit(Simulation::Components::PlayerManager&, IInstance*);
+    static Congress* Edit(Simulation::Components::PlayerManager&, Player::IInstance*);
     void Initialize(Simulation::Congress::Int owner, bool participant, Simulation::Congress::BonusTables);
-    void Uninitialize();
+    void Initialize(Instance&);
+    void Uninitialize() override;
+    void Reset();
+    void ResetPlayer() override { Reset(); }
     void Reset(Simulation::Congress::BonusTables);
+    void ResetTables(unsigned bonuses, unsigned slots);
     void ChangeWantsCongressToMeet(bool value);
     void SetLastTurnConsideredCongress(Simulation::Congress::Int turn);
     [[nodiscard]] Simulation::Congress::Int GetLastTurnConsideredCongress() const;
@@ -153,7 +208,7 @@ struct Congress {
     [[nodiscard]] Simulation::Congress::Int GetEmergencyMemberFavorModifier() const;
     void ChangeEmergencyTargetFavorModifier(Simulation::Congress::Int amount);
     [[nodiscard]] Simulation::Congress::Int GetEmergencyTargetFavorModifier() const;
-    void DoTurn();
+    void DoTurn() override;
     [[nodiscard]] Simulation::Congress::Favor GetDiplomaticFavorPerTurn(const GameCore::Congress::Manager&, bool detailed) const;
     void ChangeDiplomaticFavor(Simulation::Congress::Int amount, Simulation::Congress::Int reason);
     void StoreDiplomaticFavorEnteringCongress();
@@ -161,13 +216,6 @@ struct Congress {
     void ChangeResolutionEffectRefundPercent(Simulation::Congress::Int resolution, Simulation::Congress::Int option, Simulation::Congress::Int amount);
 
 public:
-    // XP2 declaration 0x2a65ae0
-    static GameCore::Player::Congress * Create();
-    // XP2 declaration 0x2a65b50
-    static void Construct();
-    // XP2 declaration 0x2a66320
-    // XP2 declaration 0x2a66430
-    void Destruct();
     // XP2 declaration 0x2a66f70
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

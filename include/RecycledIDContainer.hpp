@@ -1,8 +1,12 @@
 #pragma once
 
 #include <EASTL/vector.h>
+#include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
 // Slot lookup deliberately ignores the generation. The full-width invalid ID is distinct.
 template<class T, unsigned BlockSize = 8, unsigned SlotBits = 16>
@@ -20,16 +24,27 @@ private:
         };
     };
     struct BlockHeader {
-        BlockEntry m_aEntries[BlockSize];
+        BlockEntry m_aEntries[BlockSize]{};
+        alignas(T) std::byte storage[BlockSize][sizeof(T)];
     };
 
 public:
     class iterator {
+    public:
+        explicit iterator(BlockEntry* entry) : m_pkBlock(entry) {}
+        bool operator==(const iterator&) const = default;
+        T& operator*() const { return *m_pkBlock->m_pObject; }
+        iterator& operator++() { m_pkBlock = m_pkBlock->m_kLink.m_pNext; return *this; }
     protected:
         BlockEntry* m_pkBlock;
     };
 
     class const_iterator {
+    public:
+        explicit const_iterator(const BlockEntry* entry) : m_pkBlock(entry) {}
+        bool operator==(const const_iterator&) const = default;
+        const T& operator*() const { return *m_pkBlock->m_pObject; }
+        const_iterator& operator++() { m_pkBlock = m_pkBlock->m_kLink.m_pNext; return *this; }
     protected:
         const BlockEntry* m_pkBlock;
     };
@@ -61,6 +76,145 @@ public:
     static void ClearFreeSlots(auto& free_slots, std::uint32_t capacity) {
         free_slots.clear();
         for (std::uint32_t i = 0; i < capacity; ++i) free_slots.push_back(i);
+    }
+
+    // Linux XP2 template RecycledIDContainer.RecycledIDContainer
+    RecycledIDContainer() = default;
+    RecycledIDContainer(const RecycledIDContainer&) = delete;
+    RecycledIDContainer& operator=(const RecycledIDContainer&) = delete;
+    // Linux XP2 template RecycledIDContainer.~RecycledIDContainer
+    ~RecycledIDContainer() { Destroy(); }
+
+    iterator begin() { return iterator(m_pHeadAllocatedEntry); }
+    iterator end() { return iterator(nullptr); }
+    const_iterator begin() const { return const_iterator(m_pHeadAllocatedEntry); }
+    const_iterator end() const { return const_iterator(nullptr); }
+    unsigned size() const { return m_uiCount; }
+    bool empty() const { return !m_uiCount; }
+    unsigned Capacity() const { return m_kBlocks.size() * BlockSize; }
+    unsigned& Generation() { return m_uiCurrentIDBits; }
+    unsigned FirstFree() const { return m_uiHeadFreeEntry; }
+
+    T* Find(unsigned id) const {
+        return id != UINT32_MAX && Slot(id) < Capacity() ? entry(Slot(id)).m_pObject : nullptr;
+    }
+
+    T& at(unsigned index) {
+        if (auto* object = Find(index)) return *object;
+        throw std::out_of_range("vacant recycled ID");
+    }
+
+    T& operator[](unsigned index) { return *AddAt(index); }
+
+    // Linux XP2 template RecycledIDContainer.AddBlock
+    void AddBlock() {
+        const unsigned first = Capacity();
+        if (first >= limit) return;
+        auto block = std::make_unique_for_overwrite<BlockHeader>();
+        m_kBlocks.push_back(block.get());
+        block.release();
+        if (m_uiTailFreeEntry != UINT32_MAX) entry(m_uiTailFreeEntry).m_uiPrev = first;
+        else m_uiHeadFreeEntry = first;
+        m_uiTailFreeEntry = first + BlockSize - 1;
+        for (unsigned i = first; i < m_uiTailFreeEntry; ++i) entry(i).m_uiPrev = i + 1;
+        entry(m_uiTailFreeEntry).m_uiPrev = UINT32_MAX;
+    }
+
+    // Linux XP2 template RecycledIDContainer.Reserve
+    void Reserve(unsigned count) {
+        if (count > limit) throw std::length_error("recycled ID capacity");
+        while (Capacity() < count) AddBlock();
+    }
+
+    // Linux XP2 template RecycledIDContainer.AddAt
+    template<class... Args>
+    T* AddAt(unsigned id, Args&&... args) {
+        const unsigned index = Slot(id);
+        Reserve(index + 1);
+        auto& slot = entry(index);
+        if (slot.m_pObject) return slot.m_pObject;
+
+        unsigned previous = UINT32_MAX;
+        auto* link = &m_uiHeadFreeEntry;
+        while (*link != index) {
+            if (*link == UINT32_MAX) throw std::logic_error("missing free recycled ID");
+            previous = *link;
+            link = &entry(previous).m_uiPrev;
+        }
+        auto* storage = m_kBlocks[index / BlockSize]->storage[index % BlockSize];
+        auto* object = ::new (storage) T(std::forward<Args>(args)...);
+        *link = slot.m_uiPrev;
+        if (m_uiTailFreeEntry == index) m_uiTailFreeEntry = previous;
+
+        // The live list is ordered by slot index even when a stream supplied
+        // a different order for the free list.
+        BlockEntry* next = nullptr;
+        for (unsigned i = index + 1; i <= m_uiLastIndex; ++i)
+            if (entry(i).m_pObject) { next = &entry(i); break; }
+        auto* prev = next ? next->m_kLink.m_pPrev : m_pTailAllocatedEntry;
+        slot.m_pObject = object;
+        slot.m_kLink = {prev, next};
+        if (prev) prev->m_kLink.m_pNext = &slot;
+        else m_pHeadAllocatedEntry = &slot;
+        if (next) next->m_kLink.m_pPrev = &slot;
+        else m_pTailAllocatedEntry = &slot;
+        ++m_uiCount;
+        if (index > m_uiLastIndex) m_uiLastIndex = index;
+        return object;
+    }
+
+    // Linux XP2 template RecycledIDContainer.Clear
+    void Clear() {
+        unsigned index = 0;
+        for (auto* block : m_kBlocks) {
+            for (auto& slot : block->m_aEntries) {
+                if (slot.m_pObject) std::destroy_at(slot.m_pObject);
+                slot.m_pObject = nullptr;
+                slot.m_uiPrev = ++index;
+            }
+        }
+        m_uiHeadFreeEntry = index ? 0 : UINT32_MAX;
+        m_uiTailFreeEntry = index - 1;
+        if (index) entry(index - 1).m_uiPrev = UINT32_MAX;
+        m_uiCount = m_uiLastIndex = m_uiCurrentIDBits = 0;
+        m_pHeadAllocatedEntry = m_pTailAllocatedEntry = nullptr;
+    }
+
+    // Linux XP2 template RecycledIDContainer.Destroy
+    void Destroy() {
+        Clear();
+        for (auto* block : m_kBlocks) delete block;
+        m_kBlocks.clear();
+        m_uiHeadFreeEntry = m_uiTailFreeEntry = UINT32_MAX;
+    }
+
+    std::vector<unsigned> FreeIndices() const {
+        std::vector<unsigned> indices;
+        for (auto i = FirstFree(); i != UINT32_MAX; i = entry(i).m_uiPrev)
+            indices.push_back(i);
+        return indices;
+    }
+
+    template<class Index>
+    void RestoreFreeIndices(const std::vector<Index>& indices) {
+        if (indices.size() != Capacity() - size()) throw std::invalid_argument("free ID count");
+        std::vector<bool> seen(Capacity());
+        for (auto i : indices) {
+            if (i >= Capacity() || seen[i] || entry(i).m_pObject) throw std::invalid_argument("invalid free ID");
+            seen[i] = true;
+        }
+        auto* link = &m_uiHeadFreeEntry;
+        for (auto i : indices) {
+            *link = i;
+            link = &entry(i).m_uiPrev;
+        }
+        *link = UINT32_MAX;
+        m_uiTailFreeEntry = indices.empty() ? UINT32_MAX : indices.back();
+    }
+
+private:
+    BlockEntry& entry(unsigned i) const {
+        return m_kBlocks[i / BlockSize]->m_aEntries[i % BlockSize];
     }
 
 protected:

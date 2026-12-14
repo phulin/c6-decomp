@@ -96,7 +96,7 @@ void identity() {
           obj.GetCity() == &f.site && obj.EditCity() == &f.site && obj.GetCityComponentId() == f.site.key() &&
           obj.GetPlot() == f.map.GetPlot(4,5) && obj.GetPlotIndex() == f.map.GetPlotIndex(4,5),
           "resolve at read time");
-    m.instances.clear();
+    m.instances.Clear();
     check(!obj.GetGovernor() && !obj.EditGovernor() && obj.GetGovernorType() == -1 && !obj.GetCity(),
           "expired component");
 }

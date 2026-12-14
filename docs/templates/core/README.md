@@ -14,7 +14,8 @@ bringing the total to 7,535 across 19 families. Optional, ParentPtr, StaticRegis
 AutoRegister add 197 addresses, for 7,732 across 23 families. Q8 raw field access and integer
 assignment bring the total to 7,735. The 246 indexed definition comparators bring it to 7,981.
 The three Q8 constructors bring the total to 7,984. Signed comparison, compound
-addition and compound multiplication bring it to 7,987.
+addition and compound multiplication bring it to 7,987. The governor list
+constructor and destructor bring the total to 7,989.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -85,7 +86,7 @@ in the variant index. No class needed an explicit specialization in this set.
 | CoreComponentContainer | 10 | 7 | Count, index lookup and editing differ by owner type. Registration and name lookup use the existing component adapters. |
 | FAutoVariable | 14 | 8 | Reset and discard temporaries call type-specific construction and destruction. Stream operators differ by argument type. Delta forwarding stays with each existing owner. |
 | FixedPointT | 13 | 10 | Zero initialization, integer and float construction and assignment, raw access, signed comparison, wrapping sums, widened Q8 products, signed shifts, rounding and sticky overflow. |
-| RecycledIDContainer | 48 | 20 | Shared slot masking, capacity and free-slot order. Existing owner adapters retain object allocation, destruction, generation and iterator behavior. |
+| RecycledIDContainer | 50 | 20 | Governor blocks own eight in-place objects each. Active links follow slot order and the free chain can be restored from a stream. Other owners retain their allocation adapters. |
 | SparseAttributeTable | 21 | 18 | Existing typed table keeps index and coordinate overloads distinct. Const and mutable views share the same range. |
 | Vector | 2 | 1 | Existing erase adapters return the successor. |
 

@@ -83,15 +83,14 @@ struct FAutoArchive {
     void ReleaseLast() noexcept;
 };
 
-// FAutoArchiveClassContainer.h:35, 90, 131. Pending owners bind their
-// instance and type name locally, without the native sync manager or
-// per-class variable name table. The owner constructors remain pending.
+// FAutoArchiveClassContainer.h:35, 90, 131. The host can supply a sync
+// observer when constructing the owner.
 template<class Owner>
 struct FAutoArchiveClassContainerBase : FAutoArchive {
     Owner& m_classInstance;
 
-    FAutoArchiveClassContainerBase(Owner& instance, const char* name)
-        : FAutoArchive(&instance, name), m_classInstance(instance) {}
+    FAutoArchiveClassContainerBase(Owner& instance, const char* name, Simulation::ArchiveSync* sync = nullptr)
+        : FAutoArchive(&instance, name, sync), m_classInstance(instance) {}
 };
 
 template<class Owner>

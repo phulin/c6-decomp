@@ -960,7 +960,7 @@ Components::Component* attached_component(Components::Game* game, Id id, Kind ki
     switch (kind) {
     case Kind::bonuses: return player.EditComponentByIndex(manager->bonuses_index);
     case Kind::governors: return player.EditComponentByIndex(manager->governors_index);
-    case Kind::congress: return player.EditComponentByIndex(2);
+    case Kind::congress: return player.EditComponentByIndex(manager->congress_index);
     case Kind::ai_governors: return player.EditAIComponentByIndex(0);
     default: return nullptr;
     }
@@ -1140,9 +1140,14 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             break;
         default: break;
         }
-        if (auto* component = attached_component(components, id, kind))
-            component->InitializePlayer(id);
-        else if (player_lifecycle.initialize)
+        if (auto* component = attached_component(components, id, kind)) {
+            if (auto* governors = dynamic_cast<GameCore::Player::Governors*>(component))
+                governors->Initialize(player);
+            else if (auto* congress = dynamic_cast<GameCore::Player::Congress*>(component))
+                congress->Initialize(player);
+            else
+                component->InitializePlayer(id);
+        } else if (player_lifecycle.initialize)
             player_lifecycle.initialize(kind, params);
     };
     if (!player_lifecycle.initialize) effects.Run(Step::player_instance_managers, id);

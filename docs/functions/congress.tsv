@@ -251,9 +251,13 @@ rva	implementation	test	status	limits
 0x2a65a00	GameCore::Player::Congress::Edit	tests/GameCore/Congress/Manager.cpp test_registered_congress	implemented	Per-game player registry, borrowed Congress state. Unbound slots return null.
 0x2a65a30	GameCore::Player::Congress::Edit	tests/GameCore/Congress/Manager.cpp test_registered_congress	implemented	Per-game player registry, borrowed Congress state. Unbound slots return null.
 0x2a65a70	GameCore::Player::Congress::Register	tests/GameCore/Congress/Manager.cpp test_registered_congress	implemented	Per-game player registry and supplied component factory.
-0x2a66450	GameCore::Player::Congress::Initialize	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Supplied owner, participant flag and table bindings. Archive ID only.
+0x2a65ae0	GameCore::Player::Congress::Create	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Gameplay factory registered at 0x2d76c54. Host new replaces platform memory diagnostics.
+0x2a65b50	GameCore::Player::Congress::Congress	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Parent starts null. Register 18 fields then reset refunds and five definition-sized tables. Missing standalone context supplies zero counts.
+0x2a66320	GameCore::Player::Congress::~Congress	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Reverse field release, archive, parent and component base. DWARF and GNU objdump checked by tools/player_component_lifetimes.py.
+0x2a66430	GameCore::Player::Congress::~Congress	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Deleting entry delegates to complete teardown then operator delete.
+0x2a66450	GameCore::Player::Congress::Initialize	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Bind parent, set participant ComponentID or invalid ID, then reset. Synthetic callers also supply counts and envoy and route bindings.
 0x2a664f0	GameCore::Player::Congress::Uninitialize	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x2a66500	GameCore::Player::Congress::Reset	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Definition counts and shared envoy and route tables supplied.
+0x2a66500	GameCore::Player::Congress::Reset	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Clear refunds and zero all five registered tables. Supplied envoy and route adapters retain separate simulation tables.
 0x2a66690	GameCore::Player::Congress::DoTurn	tests/GameCore/Congress/Manager.cpp test_player	implemented	Supplied tracked point value and notification hook
 0x2a667f0	GameCore::Player::Congress::ChangeDiplomaticFavor	tests/GameCore/Congress/Manager.cpp test_player	implemented	Reporting via callback
 0x2a668c0	GameCore::Player::Congress::GetDiplomaticFavorPerTurn	tests/GameCore/Congress/Manager.cpp test_rates, test_culture_effects and tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Live diplomacy, policies, tourism, buildings, trade and climate when bound. Government, influence and city state supplied.

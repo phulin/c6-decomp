@@ -264,32 +264,34 @@ void slots() {
     Fixture f;
     auto& s = f.state;
     auto& c = f.codec;
-    s.ClearInstances();
-    check(!s.capacity && s.free_slots.empty(), "clear empty");
-    s.Reserve(9);
-    s.Reserve(1);
-    check(s.capacity == 16 && s.free_slots.size() == 16, "reserve rounds up without shrinking");
-    reject<std::length_error>([&] { s.Reserve(65537); });
+    s.instances.Clear();
+    check(!s.instances.Capacity() && s.instances.FreeIndices().empty(), "clear empty");
+    s.instances.Reserve(9);
+    s.instances.Reserve(1);
+    check(s.instances.Capacity() == 16 && s.instances.FreeIndices().size() == 16, "reserve rounds up without shrinking");
+    reject<std::length_error>([&] { s.instances.Reserve(65537); });
     auto* g = s.AddAt(0x20003);
     g->pressure = 42;
     check(s.AddAt(3) == g && g->pressure == 42 && g->promotion_count == 2 && s.generation == 0,
           "existing slot and generation");
     s.AddAt(15);
     s.AddAt(0);
-    check(s.free_slots.front() == 1 && s.free_slots.back() == 14 && s.free_slots[2] == 4 &&
-          s.instances.begin()->first == 0 && s.instances.rbegin()->first == 15, "unlink head, tail and middle");
+    const auto unlinked = s.instances.FreeIndices();
+    check(unlinked.front() == 1 && unlinked.back() == 14 && unlinked[2] == 4 &&
+          &*s.instances.begin() == s.instances.Find(0) && s.instances.Find(15), "unlink head, tail and middle");
     s.generation = 0x70000;
-    s.ClearInstances();
-    check(s.instances.empty() && !s.generation && s.capacity == 16 && s.free_slots.back() == 15,
+    s.instances.Clear();
+    check(s.instances.empty() && !s.generation && s.instances.Capacity() == 16 && s.instances.FreeIndices().back() == 15,
           "clear restores ascending free chain");
     for (Hash i = 0; i < 8; ++i) s.AddAt(i);
-    s.DestroyInstances();
-    check(!s.capacity && s.free_slots.empty() && s.instances.empty(), "destroy releases blocks");
+    s.instances.Destroy();
+    check(!s.instances.Capacity() && s.instances.FreeIndices().empty() && s.instances.empty(), "destroy releases blocks");
     s.AddAt(9);
     std::stringstream in(container_bytes() + "!");
     c.ReadContainer(in);
-    check(in.get() == '!' && s.capacity == 8 && s.instances.size() == 1 && s.GetGovernorByID(0x30003) &&
-          s.free_slots.size() == 7 && s.free_slots[0] == 6 && s.free_slots.back() == 0, "replace capacity");
+    const auto restored = s.instances.FreeIndices();
+    check(in.get() == '!' && s.instances.Capacity() == 8 && s.instances.size() == 1 && s.GetGovernorByID(0x30003) &&
+          restored.size() == 7 && restored[0] == 6 && restored.back() == 0, "replace capacity");
     std::ostringstream out;
     c.WriteContainer(out);
     check(out.str() == container_bytes(), "reproduce slot chain");
@@ -311,7 +313,7 @@ void slots() {
     reject<std::invalid_argument>([&] { c.ReadContainer(overlap); });
     std::istringstream empty(fields(65537, 16, 0, 0, 0x80000, 0, -1, -1) + "!");
     c.ReadContainer(empty);
-    check(empty.get() == '!' && !s.capacity && s.instances.empty() && s.player.governors.empty() &&
+    check(empty.get() == '!' && !s.instances.Capacity() && s.instances.empty() && s.player.governors.empty() &&
           s.generation == 0x80000, "empty container clears borrowed governor views");
     for (auto offset : {24ul, changed.size() - 44, changed.size() - 36, changed.size() - 32}) {
         auto bytes = changed;
@@ -319,10 +321,10 @@ void slots() {
         std::istringstream bad(bytes);
         reject<std::invalid_argument>([&] { c.ReadContainer(bad); });
     }
-    s.DestroyInstances();
+    s.instances.Destroy();
     std::istringstream old(fields(1, 3) + instance_bytes(1) + "!");
     c.ReadContainer(old);
-    check(old.get() == '!' && !s.generation && s.capacity == 8 && s.free_slots.size() == 7,
+    check(old.get() == '!' && !s.generation && s.instances.Capacity() == 8 && s.instances.FreeIndices().size() == 7,
           "count-only legacy container");
     std::istringstream versioned(fields(65536, 16, 0, 0x90000) + "!");
     c.ReadContainer(versioned);
@@ -335,12 +337,13 @@ void slots() {
         std::istringstream bad(bytes);
         reject<std::invalid_argument>([&] { c.ReadContainer(bad); });
     }
-    s.free_slots.back() = s.free_slots.front();
-    reject<std::invalid_argument>([&] { c.WriteContainer(out); });
-    s.DestroyInstances();
+    auto invalid = s.instances.FreeIndices();
+    invalid.back() = invalid.front();
+    reject<std::invalid_argument>([&] { s.instances.RestoreFreeIndices(invalid); });
+    s.instances.Destroy();
     s.AddAt(0);
-    s.free_slots.clear();
-    reject<std::logic_error>([&] { s.AddAt(2); });
+    invalid.clear();
+    reject<std::invalid_argument>([&] { s.instances.RestoreFreeIndices(invalid); });
     f.unchanged();
 }
 
@@ -360,7 +363,7 @@ void manager_versions() {
         std::istringstream in(data + "!");
         c.ReadGovernors(in);
         check(in.get() == '!' && s.points == 22 && s.maximum == 88 && s.indefinite == (v >= 6 ? -3 : 0) &&
-              s.considered == (v >= 4) && s.target == (v >= 5 ? 1 : -1) && s.favor == (v >= 5 ? -41 : 0) &&
+              s.considered == (v >= 4) && s.GetTargetGovernor() == (v >= 5 ? 1 : -1) && s.favor == (v >= 5 ? -41 : 0) &&
               s.player.governors.size() == 1 && s.player.governors[0].domestic == -2,
               "governor version gates or v1 discarded value");
         if (v == 6) {
@@ -373,18 +376,17 @@ void manager_versions() {
     reject([&] { c.ReadGovernors(broken); });
     check(s.points == 99 && s.instances.size() == 1, "partial read order");
     std::istringstream short_target(fields(6, 77) + container_bytes() + fields(4, true));
-    s.target = 1;
+    s.SetTargetGovernor(1);
     reject([&] { c.ReadGovernors(short_target); });
-    check(s.indefinite == 4 && s.considered && s.target == 1, "retain unread target");
+    check(s.indefinite == 4 && s.considered && s.GetTargetGovernor() == 1, "retain unread target");
     const auto current = fields(6, 77) + container_bytes() + fields(4, true, governor, 2);
     for (std::size_t i = 0; i < current.size(); ++i) {
         std::istringstream cut(current.substr(0, i));
         reject([&] { c.ReadGovernors(cut); });
     }
-    s.capacity = 7;
-    std::ostringstream bad;
-    reject<std::invalid_argument>([&] { c.WriteGovernors(bad); });
-    check(bad.str() == fields(6, 77), "manager write before invalid container");
+    std::istringstream bad(fields(6, 77, 65537, 16, 7));
+    reject<std::invalid_argument>([&] { c.ReadGovernors(bad); });
+    check(s.points == 77, "manager reads points before invalid capacity");
     f.unchanged();
 }
 

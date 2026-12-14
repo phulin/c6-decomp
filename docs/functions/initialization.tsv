@@ -58,7 +58,7 @@ rva	implementation	test	status	limits
 0x2aee770	Simulation::Initialization::Initializer::SetEra	tests/GameCore/Game/Initialization.cpp test_players	implemented	Signals and reports supplied, city order provided.
 0x2aee920	Simulation::Initialization::Initializer::SetStartingEra	tests/GameCore/Game/Initialization.cpp test_players	implemented	-
 0x2b2c810	Simulation::Initialization::Initializer::SetLocation	tests/GameCore/Game/Initialization.cpp test_positioner, test_scratch_position	implemented	-
-0x2b2f4c0	Simulation::Initialization::Initializer::InitializePlayerInstance	tests/GameCore/Game/Initialization.cpp test_player_lifecycle, test_player_parameters, test_scratch_player	implemented	Definition counts, signal service and unregistered manager bodies supplied. Player archive keyed by component ID.
+0x2b2f4c0	Simulation::Initialization::Initializer::InitializePlayerInstance	tests/GameCore/Game/Initialization.cpp test_player_lifecycle, test_player_parameters, test_scratch_player, test_bonus_components	implemented	Definition counts, signal service and unregistered manager bodies supplied. Player archive keyed by component ID. Owned Congress and Governors components receive the live player before reset.
 0x2b30080	Simulation::Initialization::Initializer::InitializeAliveState	tests/GameCore/Game/Initialization.cpp test_slots	implemented	Configuration event supplied.
 0x2b51180	Simulation::Initialization::Initializer::ManagerInitializePlayer	tests/GameCore/Game/Initialization.cpp test_slots, test_visibility_setup	implemented	Optional visibility manager and supplied reporting.
 0x2b51570	Simulation::Initialization::Initializer::ClearLists	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.

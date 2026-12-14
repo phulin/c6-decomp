@@ -254,19 +254,22 @@ std::istream& PlayerGovernorStream::ReadInstance(std::istream& in, Instance& g) 
 
 // Linux XP2 RVA 0x2b0cd30
 std::ostream& PlayerGovernorStream::WriteContainer(std::ostream& out) const {
-    const auto& free = state.free_slots;
-    if (state.capacity > max_slots || state.capacity % 8 ||
-        state.capacity != state.instances.size() + free.size())
+    const auto capacity = state.instances.Capacity();
+    const auto free = state.instances.FreeIndices();
+    if (capacity > max_slots || capacity % 8 ||
+        capacity != state.instances.size() + free.size())
         throw std::invalid_argument("invalid governor capacity");
     Write(out, container_version);
     Write(out, Hash{16});
-    Write(out, state.capacity);
+    Write(out, capacity);
     count(out, state.instances.size());
-    std::vector<bool> used(state.capacity);
-    for (const auto& [slot, g] : state.instances) {
+    std::vector<bool> used(capacity);
+    for (Hash slot = 0; slot < capacity; ++slot) {
+        const auto* g = state.instances.Find(slot);
+        if (!g) continue;
         visit_slot(used, slot);
         Write(out, Id(slot));
-        WriteInstance(out, g);
+        WriteInstance(out, *g);
     }
     Write(out, state.generation);
     count(out, free.size());
@@ -286,9 +289,9 @@ std::istream& PlayerGovernorStream::ReadContainer(std::istream& in) const {
         throw std::invalid_argument("unsupported governor container header");
     const Hash capacity = tag == container_version ? take<Hash>(in) : max_slots;
     if (capacity > max_slots || capacity % 8) throw std::invalid_argument("invalid governor capacity");
-    if (tag == container_version && capacity != state.capacity) {
-        state.DestroyInstances();
-        state.Reserve(capacity);
+    if (tag == container_version && capacity != state.instances.Capacity()) {
+        state.instances.Destroy();
+        state.instances.Reserve(capacity);
     }
     const Hash active = tag < max_slots ? tag : take<Hash>(in);
     if (active > capacity) throw std::invalid_argument("invalid governor count");
@@ -304,7 +307,7 @@ std::istream& PlayerGovernorStream::ReadContainer(std::istream& in) const {
     if (tag >= max_slots) state.generation = RecycledStream::generation(in);
     if (tag == container_version) {
         const auto links = RecycledStream::links(in, used, active, state.instances.size());
-        state.free_slots.assign(links.begin(), links.end());
+        state.instances.RestoreFreeIndices(links);
     }
     state.sync();
     return in;
@@ -317,7 +320,7 @@ std::ostream& PlayerGovernorStream::WriteGovernors(std::ostream& out) const {
     WriteContainer(out);
     Write(out, state.indefinite);
     Write(out, state.considered);
-    WriteType(out, state.target);
+    WriteType(out, state.GetTargetGovernor());
     return Write(out, state.favor);
 }
 
@@ -335,8 +338,9 @@ std::istream& PlayerGovernorStream::ReadGovernors(std::istream& in) const {
     }
     state.indefinite = version >= 6 ? take<Id>(in) : 0;
     state.considered = version >= 4 && take<bool>(in);
-    if (version >= 5) ReadType(in, state.target);
-    else state.target = -1;
+    Id target = -1;
+    if (version >= 5) ReadType(in, target);
+    state.SetTargetGovernor(target);
     state.favor = version >= 5 ? take<Id>(in) : 0;
     return in;
 }

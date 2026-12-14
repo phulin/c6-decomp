@@ -1,6 +1,10 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "RecycledIDContainer.hpp"
+
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityYields.hpp"
 
@@ -583,20 +587,46 @@ struct Events {
 
 namespace GameCore::Player {
 
-struct Governors {
+struct Governors : Component::IInstance {
+    static Governors* Create();
+    Governors();
+    Governors(CulturalIdentity&, const Simulation::Identity::Context&, const Simulation::Governors::Rules&,
+              std::span<Simulation::Governors::Site> = {}, Simulation::ArchiveSync* = nullptr);
+    ~Governors() override;
+
+    int iStartingGovernorCount = 0;
+    GovernorList m_aPlayerGovernors;
+    int m_iMaxGovernorTitles = 0;
+    ParentPtr<Instance> m_pPlayer;
+    FAutoArchiveClassContainer<Governors> m_syncArchive;
+    FAutoVariable<int, Governors> m_iGovernorPoints{"m_iGovernorPoints", m_syncArchive, 0};
+    FAutoVariable<int, Governors> m_iNeutralizedIndefinitely{"m_iNeutralizedIndefinitely", m_syncArchive, 0};
+    FAutoVariable<bool, Governors> m_bTitleConsidered{"m_bTitleConsidered", m_syncArchive, false};
+    FAutoVariable<GovernorTypes, Governors> m_eFavoredGovernor{"m_eFavoredGovernor", m_syncArchive, GovernorTypes{-1}};
+    FAutoVariable<int, Governors> m_iDiplomaticFavor{"m_iDiplomaticFavor", m_syncArchive, 0};
+
+    // Existing simulation and stream views borrow the registered values.
+    int& points = m_iGovernorPoints.m_value;
+    int& indefinite = m_iNeutralizedIndefinitely.m_value;
+    bool& considered = m_bTitleConsidered.m_value;
+    int& favor = m_iDiplomaticFavor.m_value;
+    int& maximum = m_iMaxGovernorTitles;
+    GovernorList& instances = m_aPlayerGovernors;
+    unsigned& generation = m_aPlayerGovernors.Generation();
+
+    // Standalone factories have no simulation bindings until initialization.
+    struct Bindings {
+        CulturalIdentity player;
+        Simulation::Identity::Context world;
+        Simulation::Governors::Rules rules;
+    };
+    std::unique_ptr<Bindings> standalone;
     CulturalIdentity& player;
     const Simulation::Identity::Context& world;
     const Simulation::Governors::Rules& rules;
     std::span<Simulation::Governors::Site> cities{};
     Simulation::Governors::Events events{};
 
-    // Active slot order is independent of the generation bits in the ID.
-    std::map<Simulation::Governors::Hash, GameCore::Governor::Instance> instances{};
-    std::deque<Simulation::Governors::Hash> free_slots{};
-    Simulation::Governors::Hash capacity = 0, generation = 0;
-    Simulation::Governors::Int points = 0, maximum = static_cast<Simulation::Governors::Int>(rules.promotions.size());
-    Simulation::Governors::Int indefinite = 0, target = -1, favor = 0;
-    bool considered = false;
     std::vector<Simulation::Governors::Hash> traits{}; // Combined civilization and leader traits.
     std::vector<Simulation::Governors::Int> aware{};
     Simulation::Governors::Int society = -1, era = 0;
@@ -609,11 +639,11 @@ struct Governors {
     const GameCore::Game::Eras* game_eras = nullptr;
     static void Register(Simulation::Components::PlayerManager&, const char*, Simulation::Components::Factory);
     static const Governors* Get(const Simulation::Components::PlayerManager&, Simulation::Governors::Int);
-    static const Governors* Get(const Simulation::Components::PlayerManager&, const IInstance*);
-    static const Governors* Get(const Simulation::Components::PlayerManager&, const IInstance&);
+    static const Governors* Get(const Simulation::Components::PlayerManager&, const Player::IInstance*);
+    static const Governors* Get(const Simulation::Components::PlayerManager&, const Player::IInstance&);
     static Governors* Edit(Simulation::Components::PlayerManager&, Simulation::Governors::Int);
-    static Governors* Edit(Simulation::Components::PlayerManager&, IInstance*);
-    static Governors* Edit(Simulation::Components::PlayerManager&, IInstance&);
+    static Governors* Edit(Simulation::Components::PlayerManager&, Player::IInstance*);
+    static Governors* Edit(Simulation::Components::PlayerManager&, Player::IInstance&);
     Simulation::Initialization::Initializer* game() const;
     const GameCore::Governor::Instance* GetGovernorByID(Simulation::Governors::Hash id) const;
     GameCore::Governor::Instance* EditGovernorByID(Simulation::Governors::Hash id);
@@ -621,12 +651,14 @@ struct Governors {
     Simulation::Governors::Site* EditAssignedCity(GameCore::Governor::Instance*);
     Simulation::Governors::Site* find(Simulation::Governors::CityID) const;
     void sync();
-    void Initialize();
-    void Uninitialize();
+    void Initialize() override;
+    void Initialize(Instance&);
+    void Uninitialize() override;
     void Reset();
-    [[nodiscard]] const std::map<Simulation::Governors::Hash, GameCore::Governor::Instance>& GetGovernors() const;
-    [[nodiscard]] std::map<Simulation::Governors::Hash, GameCore::Governor::Instance>::const_iterator begin() const;
-    [[nodiscard]] std::map<Simulation::Governors::Hash, GameCore::Governor::Instance>::const_iterator end() const;
+    void ResetPlayer() override { Reset(); }
+    [[nodiscard]] const GovernorList& GetGovernors() const;
+    [[nodiscard]] GovernorList::const_iterator begin() const;
+    [[nodiscard]] GovernorList::const_iterator end() const;
     [[nodiscard]] Simulation::Governors::Int GetNumGovernors() const;
     [[nodiscard]] Simulation::Governors::Int GetGovernorPoints() const;
     [[nodiscard]] bool HasTitleBeenConsidered() const;
@@ -635,11 +667,7 @@ struct Governors {
     [[nodiscard]] bool IsAwareOfSecretSociety(Simulation::Governors::Int type) const;
     [[nodiscard]] Simulation::Governors::Int GetSecretSociety() const;
     GameCore::Governor::Instance* EditAssignedGovernor(const Simulation::Governors::Site&);
-    void ClearInstances();
-    void DestroyInstances();
-    void Reserve(Simulation::Governors::Hash);
     GameCore::Governor::Instance* AddAt(Simulation::Governors::Hash);
-    void AddBlock();
     GameCore::Governor::Instance* Add();
     [[nodiscard]] bool HasGovernor(Simulation::Governors::Int type) const;
     [[nodiscard]] const GameCore::Governor::Instance* GetGovernor(Simulation::Governors::Int type) const;
@@ -676,7 +704,7 @@ struct Governors {
     [[nodiscard]] bool GetNeutralizedIndefinitely() const;
     void ChangeNeutralizedIndefinitely(Simulation::Governors::Int delta);
     void NeutralizeGovernor(GameCore::Governor::Instance*, Simulation::Governors::Int);
-    void DoTurn();
+    void DoTurn() override;
 
     void OnGovernorEstablished(GameCore::Governor::Instance*, Simulation::Governors::Site*);
     void OnGovernorPromoted(GameCore::Governor::Instance*, Simulation::Governors::Int promotion);
@@ -693,13 +721,6 @@ struct Governors {
 public:
     void SetTargetGovernor(Simulation::Governors::Int type);
     void ChangeDiplomaticFavor(Simulation::Governors::Int delta);
-    // XP2 declaration 0x2b09560
-    static GameCore::Player::Governors * Create();
-    // XP2 declaration 0x2b095d0
-    static void Construct();
-    // XP2 declaration 0x2b09880
-    // XP2 declaration 0x2b09900
-    void Destruct();
     // XP2 declaration 0x2b0ae20
     void HandleLogging(String::Basic sEventType, GameCore::Governor::Instance * pkGovernor, GameCore::City::Instance * pkCity);
     // XP2 declaration 0x2b0ccb0

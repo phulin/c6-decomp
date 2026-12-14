@@ -56,11 +56,8 @@ void expel_governors(GameCore::Player::Governors* manager, Int owner, Int target
     if (!manager) return;
     for (const auto& site : manager->cities) {
         if (site.identity.owner != target) continue;
-        auto it = std::ranges::find_if(manager->instances, [&](const auto& entry) {
-            return entry.second.assigned == site.key();
-        });
-        if (it != manager->instances.end() && it->second.owner == owner)
-            manager->UnassignGovernor(it->second, false, true);
+        if (auto* governor = manager->EditAssignedGovernor(site); governor && governor->owner == owner)
+            manager->UnassignGovernor(*governor, false, true);
     }
 }
 

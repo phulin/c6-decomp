@@ -1,4 +1,8 @@
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/SecretSociety.hpp"
@@ -30,6 +34,25 @@ Simulation::Initialization::Initializer* Governors::game() const {
     return player.parent ? player.parent->game : nullptr;
 }
 
+// Linux XP2 RVA 0x2b09560
+Governors* Governors::Create() { return new Governors; }
+
+// Linux XP2 RVA 0x2b095d0
+Governors::Governors()
+    : m_syncArchive(*this, "Player::Governors"), standalone(std::make_unique<Bindings>()),
+      player(standalone->player), world(standalone->world), rules(standalone->rules) {}
+
+Governors::Governors(CulturalIdentity& identity, const Simulation::Identity::Context& context,
+                     const Simulation::Governors::Rules& definitions,
+                     std::span<Simulation::Governors::Site> sites, Simulation::ArchiveSync* sync)
+    : m_iMaxGovernorTitles(static_cast<int>(definitions.promotions.size())),
+      m_syncArchive(*this, "Player::Governors", sync), player(identity), world(context),
+      rules(definitions), cities(sites) {}
+
+// Linux XP2 RVA 0x2b09880
+// Linux XP2 RVA 0x2b09900
+Governors::~Governors() = default;
+
 // Linux XP2 RVA 0x2b094f0
 void Governors::Register(Simulation::Components::PlayerManager& manager, const char* name, Simulation::Components::Factory create) {
     manager.governors_index = manager.RegisterComponent(name, std::move(create));
@@ -41,14 +64,15 @@ const Governors* Governors::Get(const Simulation::Components::PlayerManager& man
 }
 
 // Linux XP2 RVA 0x2b09440
-const Governors* Governors::Get(const Simulation::Components::PlayerManager& manager, const IInstance* owner) {
+const Governors* Governors::Get(const Simulation::Components::PlayerManager& manager, const Player::IInstance* owner) {
     return Get(manager, *owner);
 }
 
 // Linux XP2 RVA 0x2b09460
-const Governors* Governors::Get(const Simulation::Components::PlayerManager& manager, const IInstance& owner) {
-    const auto* slot = dynamic_cast<const Simulation::Governors::GovernorComponent*>(owner.GetComponentByIndex(manager.governors_index));
-    return slot ? &slot->state : nullptr;
+const Governors* Governors::Get(const Simulation::Components::PlayerManager& manager, const Player::IInstance& owner) {
+    const auto* slot = owner.GetComponentByIndex(manager.governors_index);
+    if (auto* binding = dynamic_cast<const Simulation::Governors::GovernorComponent*>(slot)) return &binding->state;
+    return dynamic_cast<const Governors*>(slot);
 }
 
 // Linux XP2 RVA 0x2b09480
@@ -57,14 +81,15 @@ Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, Simul
 }
 
 // Linux XP2 RVA 0x2b094b0
-Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, IInstance* owner) {
+Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, Player::IInstance* owner) {
     return Edit(manager, *owner);
 }
 
 // Linux XP2 RVA 0x2b094d0
-Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, IInstance& owner) {
-    auto* slot = dynamic_cast<Simulation::Governors::GovernorComponent*>(owner.EditComponentByIndex(manager.governors_index));
-    return slot ? &slot->state : nullptr;
+Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, Player::IInstance& owner) {
+    auto* slot = owner.EditComponentByIndex(manager.governors_index);
+    if (auto* binding = dynamic_cast<Simulation::Governors::GovernorComponent*>(slot)) return &binding->state;
+    return dynamic_cast<Governors*>(slot);
 }
 
 } // namespace GameCore::Player
@@ -136,7 +161,7 @@ Simulation::Governors::Site* Governors::find(Simulation::Governors::CityID key) 
 // Only the city's own manager supplies its direct pressure and title count.
 void Governors::sync() {
     player.governors.clear();
-    for (const auto& [slot, g] : instances) {
+    for (const auto& g : instances) {
         const Simulation::Governors::Site* s = g.GetAssignedCity(*this);
         player.governors.push_back({s ? &s->identity : nullptr, g.GetIgnoreIdentityPressure(),
             g.GetIdentityPressureDomestic(), g.GetIdentityPressureForeign(),
@@ -153,8 +178,13 @@ void Governors::sync() {
 }
 
 // Linux XP2 RVA 0x2b09920
+void Governors::Initialize(Instance& owner) {
+    m_pPlayer = &owner;
+    if (standalone) player.Initialize(owner);
+    Reset();
+}
+
 void Governors::Initialize() {
-    // The player is bound by reference when the manager is constructed.
     Reset();
 }
 
@@ -162,13 +192,13 @@ void Governors::Initialize() {
 void Governors::Uninitialize() {}
 
 // Linux XP2 RVA 0x2428070
-const std::map<Simulation::Governors::Hash, GameCore::Governor::Instance>& Governors::GetGovernors() const { return instances; }
+const GovernorList& Governors::GetGovernors() const { return m_aPlayerGovernors; }
 
 // Linux XP2 RVA 0x211e090
-std::map<Simulation::Governors::Hash, GameCore::Governor::Instance>::const_iterator Governors::begin() const { return instances.begin(); }
+GovernorList::const_iterator Governors::begin() const { return m_aPlayerGovernors.begin(); }
 
 // Linux XP2 RVA 0x211e0a0
-std::map<Simulation::Governors::Hash, GameCore::Governor::Instance>::const_iterator Governors::end() const { return instances.end(); }
+GovernorList::const_iterator Governors::end() const { return m_aPlayerGovernors.end(); }
 
 // Linux XP2 RVA 0x29077a0
 Simulation::Governors::Int Governors::GetNumGovernors() const { return static_cast<Simulation::Governors::Int>(instances.size()); }
@@ -180,7 +210,7 @@ Simulation::Governors::Int Governors::GetGovernorPoints() const { return points;
 bool Governors::HasTitleBeenConsidered() const { return considered; }
 
 // Linux XP2 RVA 0x2b0d860
-Simulation::Governors::Int Governors::GetTargetGovernor() const { return target; }
+Simulation::Governors::Int Governors::GetTargetGovernor() const { return static_cast<int>(m_eFavoredGovernor.m_value); }
 
 // Linux XP2 RVA 0x2b0d870
 Simulation::Governors::Int Governors::GetDiplomaticFavor() const { return favor; }
@@ -198,50 +228,20 @@ Simulation::Governors::Int Governors::GetSecretSociety() const {
 // Linux XP2 RVA 0x2b099f0
 void Governors::Reset() {
     if (game_effects) game_effects->Clear();
-    points = 0;
-    ClearInstances();
-    indefinite = 0;
-    considered = false;
-    target = -1;
-    favor = 0;
-    maximum = static_cast<Simulation::Governors::Int>(rules.promotions.size());
+    m_iGovernorPoints.edit() = 0;
+    m_aPlayerGovernors.Clear();
+    m_iNeutralizedIndefinitely.edit() = 0;
+    m_bTitleConsidered.edit() = false;
+    m_eFavoredGovernor.edit() = GovernorTypes{-1};
+    m_iDiplomaticFavor.edit() = 0;
+    maximum = standalone && Context::Globals::GetContext() && Context::Globals::GetDefinitions()
+        ? static_cast<int>(Definitions::GetGovernorPromotionDefinitions().size())
+        : static_cast<int>(rules.promotions.size());
     sync();
 }
 
-// Linux XP2 RVA 0x2b0d3b0
-void Governors::ClearInstances() {
-    instances.clear();
-    RecycledIDContainer<GameCore::Governor::Instance>::ClearFreeSlots(free_slots, capacity);
-    generation = 0;
-}
-
-// Linux XP2 RVA 0x2b0de20
-void Governors::DestroyInstances() {
-    ClearInstances();
-    free_slots.clear();
-    capacity = 0;
-}
-
-// Linux XP2 RVA 0x2b0de80
-void Governors::Reserve(Simulation::Governors::Hash count) {
-    if (count > 0x10000u) throw std::length_error("governor capacity exceeds 16 bits");
-    while (capacity < count) AddBlock();
-}
-
-// Linux XP2 RVA 0x2b0dee0
 GameCore::Governor::Instance* Governors::AddAt(Simulation::Governors::Hash id) {
-    const Simulation::Governors::Hash slot = id & 0xffffu;
-    Reserve(slot + 1);
-    if (auto it = instances.find(slot); it != instances.end()) return &it->second;
-    const auto vacant = std::ranges::find(free_slots, slot);
-    if (vacant == free_slots.end()) throw std::logic_error("missing free governor slot");
-    free_slots.erase(vacant);
-    return &instances.try_emplace(slot, rules).first->second;
-}
-
-// Linux XP2 RVA 0x2b0e190
-void Governors::AddBlock() {
-    RecycledIDContainer<GameCore::Governor::Instance>::AddBlock(capacity, free_slots);
+    return m_aPlayerGovernors.AddAt(id, rules);
 }
 
 } // namespace GameCore::Player
@@ -273,11 +273,10 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b0d610
 GameCore::Governor::Instance* Governors::Add() {
-    if (free_slots.empty()) AddBlock();
-    if (free_slots.empty()) return nullptr;
-    const Simulation::Governors::Hash slot = free_slots.front();
-    free_slots.pop_front();
-    auto& g = instances.try_emplace(slot, rules).first->second;
+    if (instances.FirstFree() == UINT32_MAX) instances.AddBlock();
+    const auto slot = instances.FirstFree();
+    if (slot == UINT32_MAX) return nullptr;
+    auto& g = *AddAt(slot);
     generation += 0x10000;
     // Fold the caller's SetID into the pointer-returning allocation helper.
     g.SetID(generation | slot);
@@ -291,21 +290,21 @@ bool Governors::HasGovernor(Simulation::Governors::Int type) const {
 
 // Linux XP2 RVA 0x2b09ec0
 const GameCore::Governor::Instance* Governors::GetGovernor(Simulation::Governors::Int type) const {
-    for (const auto& [slot, g] : instances)
+    for (const auto& g : instances)
         if (g.type == type) return &g;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2b0a020
 GameCore::Governor::Instance* Governors::EditGovernor(Simulation::Governors::Int type) {
-    for (auto& [slot, g] : instances)
+    for (auto& g : instances)
         if (g.type == type) return &g;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2b0c360
 const GameCore::Governor::Instance* Governors::GetAssignedGovernor(Simulation::Governors::CityID city) const {
-    for (const auto& [slot, g] : instances)
+    for (const auto& g : instances)
         if (g.assigned == city) return &g;
     return nullptr;
 }
@@ -317,7 +316,7 @@ const GameCore::Governor::Instance* Governors::GetAssignedGovernor(const Simulat
 
 // Linux XP2 RVA 0x2b0c430
 GameCore::Governor::Instance* Governors::EditAssignedGovernor(const Simulation::Governors::Site& site) {
-    for (auto& [slot, g] : instances)
+    for (auto& g : instances)
         if (g.GetAssignedCityID() == site.key()) return &g;
     return nullptr;
 }
@@ -581,7 +580,7 @@ bool Governors::AppointmentExpired(bool human) const {
 // Linux XP2 RVA 0x2b0a240
 Simulation::Governors::Int Governors::GetGovernorPointsSpent() const {
     Simulation::Governors::Int spent = 0;
-    for (const auto& [slot, g] : GetGovernors()) spent = Simulation::Governors::add(spent, g.GetNumTitles());
+    for (const auto& g : GetGovernors()) spent = Simulation::Governors::add(spent, g.GetNumTitles());
     return spent;
 }
 
@@ -589,7 +588,7 @@ Simulation::Governors::Int Governors::GetGovernorPointsSpent() const {
 void Governors::ChangeGovernorPoints(Simulation::Governors::Int delta) {
     if (!player.major) return;
     if (delta > 0) {
-        points = std::min(maximum, Simulation::Governors::add(points, delta));
+        m_iGovernorPoints.edit() = std::min(maximum, Simulation::Governors::add(points, delta));
         HandleGovernorTitleMessaging();
     }
     Simulation::Governors::report(*this, 0xda3ef23d, delta);
@@ -597,7 +596,7 @@ void Governors::ChangeGovernorPoints(Simulation::Governors::Int delta) {
 
 // Linux XP2 RVA 0x2b0af40
 void Governors::SetTitleConsidered(bool value) {
-    considered = value;
+    m_bTitleConsidered.edit() = value;
     if (events.update_blocking) events.update_blocking();
 }
 
@@ -627,7 +626,7 @@ bool Governors::CanAppoint() const {
 // Linux XP2 RVA 0x2b0a300
 bool Governors::CanPromote() const {
     if (GetGovernorPointsSpent() >= GetGovernorPoints() || GetGovernorPointsSpent() >= maximum) return false;
-    for (const auto& [slot, g] : instances)
+    for (const auto& g : instances)
         for (Simulation::Governors::Int promotion : rules.governors.at(g.type).GetPromotionCollection())
             if (!g.HasPromotion(promotion)) return true;
     return false;
@@ -725,7 +724,7 @@ bool Governors::CanEarnPromotion(const GameCore::Governor::Instance* g, Simulati
 bool Governors::PromoteGovernor(Simulation::Governors::Int type, Simulation::Governors::Int promotion) {
     // The caller checks CanEarnPromotion for elective titles. Base abilities bypass it.
     if (type == -1 || promotion == -1) return false;
-    for (auto& [slot, g] : instances) {
+    for (auto& g : instances) {
         if (g.type != type || g.HasPromotion(promotion)) continue;
         g.SetPromotion(promotion);
         sync();
@@ -819,7 +818,7 @@ void Governors::AssignGovernor(Simulation::Governors::Int type, Simulation::Gove
 // Linux XP2 RVA 0x2b0b900
 void Governors::AssignGovernor(GameCore::Governor::Instance* g, Simulation::Governors::Site* city) {
     if (!g || !city || !CanAssignGovernor(g, city)) return;
-    for (auto& [slot, other] : instances)
+    for (auto& other : instances)
         if (other.assigned == city->key()) UnassignGovernor(other, true, false);
     if (Simulation::Governors::valid(g->assigned) && g->assigned != city->key()) {
         if (g->GetAssignedCity(*this)) Simulation::Governors::notify(*this, 0xa29292b2, city->key());
@@ -858,7 +857,7 @@ void Governors::UnassignGovernor(GameCore::Governor::Instance& g, bool silent, b
 
 // Linux XP2 RVA 0x2b0c510
 void Governors::RemoveGovernorFromCity(const Simulation::Governors::Site& site) {
-    for (auto& [slot, g] : instances)
+    for (auto& g : instances)
         if (g.assigned == site.key()) UnassignGovernor(g, false, true);
 }
 
@@ -872,7 +871,7 @@ bool Governors::HaveIdleGovernors() const {
     Simulation::Governors::Int assigned_here = 0;
     Simulation::Governors::Int envoy = -1;
     bool idle = false;
-    for (const auto& [slot, g] : instances) {
+    for (const auto& g : instances) {
         if (const auto* site = g.GetAssignedCity(*this)) {
             if (site->identity.owner == player.id) ++assigned_here;
         } else if (g.GetNeutralizedTurns(*this) <= 0) {
@@ -977,8 +976,8 @@ bool Governors::GetNeutralizedIndefinitely() const {
 
 // Linux XP2 RVA 0x2b0cbe0
 void Governors::ChangeNeutralizedIndefinitely(Simulation::Governors::Int delta) {
-    indefinite = Simulation::Governors::add(indefinite, delta);
-    for (const auto& [slot, g] : instances) Simulation::Governors::report(*this, 0xcb6c9e05, g.type);
+    m_iNeutralizedIndefinitely.edit() = Simulation::Governors::add(indefinite, delta);
+    for (const auto& g : instances) Simulation::Governors::report(*this, 0xcb6c9e05, g.type);
 }
 
 } // namespace GameCore::Player
@@ -1008,13 +1007,13 @@ void Governors::NeutralizeGovernor(GameCore::Governor::Instance* g, Simulation::
         if (g->GetAssignedCity(*this)) UnassignGovernor(*g, false, true);
         g->ChangeNeutralizedTurns(*this, delta);
     } else if (delta < 0) {
-        for (auto& [slot, other] : instances) UnassignGovernor(other, false, true);
+        for (auto& other : instances) UnassignGovernor(other, false, true);
     }
 }
 
 // Linux XP2 RVA 0x2b09aa0
 void Governors::DoTurn() {
-    for (auto& [slot, g] : instances) {
+    for (auto& g : instances) {
         g.EditTurnsOnSite(*this, g.assigned, 1);
         if (g.GetNeutralizedTurns(*this) > 0) {
             g.ChangeNeutralizedTurns(*this, -1);
@@ -1849,254 +1848,10 @@ AutoVariableString Instance::toString() const {
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x242bd00
-void Governors::SetTargetGovernor(Simulation::Governors::Int type) { target = type; }
+void Governors::SetTargetGovernor(Simulation::Governors::Int type) { m_eFavoredGovernor.edit() = GovernorTypes{type}; }
 
 // Linux XP2 RVA 0x242bd30
-void Governors::ChangeDiplomaticFavor(Simulation::Governors::Int delta) { favor = Simulation::Governors::add(favor, delta); }
-
-// XP2 pending 0x2b09560
-GameCore::Player::Governors * Governors::Create() {
-    /* XP2 assembly
-    0x2b09560: push   rbp
-    0x2b09561: push   r14
-    0x2b09563: push   rbx
-    0x2b09564: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2b09569: mov    ebp,eax
-    0x2b0956b: lea    rdx,[rip+0x457df2]        # 2f61364 <RecycledIDContainerVersion_Current+0x4>
-    0x2b09572: mov    edi,0x180
-    0x2b09577: mov    ecx,0x7f
-    0x2b0957c: mov    r8d,0x33
-    0x2b09582: xor    r9d,r9d
-    0x2b09585: mov    esi,ebp
-    0x2b09587: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2b0958c: mov    rbx,rax
-    0x2b0958f: mov    rdi,rbx
-    0x2b09592: call   1f26040 <GameCore::Player::Governors::Governors()@plt>
-    0x2b09597: mov    rax,rbx
-    0x2b0959a: pop    rbx
-    0x2b0959b: pop    r14
-    0x2b0959d: pop    rbp
-    0x2b0959e: ret
-    0x2b0959f: mov    r14,rax
-    0x2b095a2: lea    rdx,[rip+0x457dbb]        # 2f61364 <RecycledIDContainerVersion_Current+0x4>
-    0x2b095a9: mov    ecx,0x7f
-    0x2b095ae: mov    r8d,0x33
-    0x2b095b4: xor    r9d,r9d
-    0x2b095b7: mov    rdi,rbx
-    0x2b095ba: mov    esi,ebp
-    0x2b095bc: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2b095c1: mov    rdi,r14
-    0x2b095c4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2b09560);
-}
-
-// XP2 pending 0x2b095d0
-void Governors::Construct() {
-    /* XP2 assembly
-    0x2b095d0: push   rbp
-    0x2b095d1: push   r15
-    0x2b095d3: push   r14
-    0x2b095d5: push   r13
-    0x2b095d7: push   r12
-    0x2b095d9: push   rbx
-    0x2b095da: sub    rsp,0x48
-    0x2b095de: mov    rbx,rdi
-    0x2b095e1: call   1ea9d10 <GameCore::Player::Component::IInstance::IInstance()@plt>
-    0x2b095e6: mov    rax,QWORD PTR [rip+0xffe193]        # 3b07780 <vtable for GameCore::Player::Governors+0x2c0d0>
-    0x2b095ed: add    rax,0x10
-    0x2b095f1: mov    QWORD PTR [rbx],rax
-    0x2b095f4: mov    DWORD PTR [rbx+0x14],0x0
-    0x2b095fb: lea    r14,[rbx+0x18]
-    0x2b095ff: mov    rdi,r14
-    0x2b09602: call   1e51fc0 <RecycledIDContainer<GameCore::Governor::Instance, 8u, 16u>::RecycledIDContainer()@plt>
-    0x2b09607: lea    rdi,[rbx+0x68]
-    0x2b0960b: mov    QWORD PTR [rsp+0x38],rdi
-    0x2b09610: call   1efd710 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr()@plt>
-    0x2b09615: lea    rsi,[rip+0x457d94]        # 2f613b0 <RecycledIDContainerVersion_Current+0x50>
-    0x2b0961c: lea    rdi,[rsp+0x10]
-    0x2b09621: mov    QWORD PTR [rsp+0x40],r14
-    0x2b09626: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2b0962b: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x2b09630: lea    r12,[rbx+0x70]
-    0x2b09634: lea    rdx,[rsp+0x10]
-    0x2b09639: mov    rdi,r12
-    0x2b0963c: mov    rsi,rbx
-    0x2b0963f: mov    rcx,rax
-    0x2b09642: call   1e6d2f0 <FAutoArchiveClassContainer<GameCore::Player::Governors>::FAutoArchiveClassContainer(GameCore::Player::Governors&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x2b09647: lea    rdi,[rsp+0x10]
-    0x2b0964c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b09651: lea    rsi,[rip+0x457d6a]        # 2f613c2 <RecycledIDContainerVersion_Current+0x62>
-    0x2b09658: lea    rdi,[rsp+0x10]
-    0x2b0965d: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2b09662: lea    rbp,[rbx+0x108]
-    0x2b09669: mov    DWORD PTR [rsp+0xc],0x0
-    0x2b09671: lea    rsi,[rsp+0x10]
-    0x2b09676: lea    rcx,[rsp+0xc]
-    0x2b0967b: xor    r8d,r8d
-    0x2b0967e: mov    rdi,rbp
-    0x2b09681: mov    rdx,r12
-    0x2b09684: call   1f4f370 <FAutoVariable<int, GameCore::Player::Governors>::FAutoVariable(AutoVariableString const&, FAutoArchive&, int&&, bool)@plt>
-    0x2b09689: lea    rdi,[rsp+0x10]
-    0x2b0968e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b09693: lea    rsi,[rip+0x457d3a]        # 2f613d4 <RecycledIDContainerVersion_Current+0x74>
-    0x2b0969a: lea    rdi,[rsp+0x10]
-    0x2b0969f: mov    QWORD PTR [rsp+0x30],rbp
-    0x2b096a4: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2b096a9: lea    r13,[rbx+0x120]
-    0x2b096b0: mov    DWORD PTR [rsp+0xc],0x0
-    0x2b096b8: lea    rsi,[rsp+0x10]
-    0x2b096bd: lea    rcx,[rsp+0xc]
-    0x2b096c2: xor    r8d,r8d
-    0x2b096c5: mov    rdi,r13
-    0x2b096c8: mov    rdx,r12
-    0x2b096cb: call   1f4f370 <FAutoVariable<int, GameCore::Player::Governors>::FAutoVariable(AutoVariableString const&, FAutoArchive&, int&&, bool)@plt>
-    0x2b096d0: lea    rdi,[rsp+0x10]
-    0x2b096d5: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b096da: lea    rsi,[rip+0x457d0e]        # 2f613ef <RecycledIDContainerVersion_Current+0x8f>
-    0x2b096e1: lea    rdi,[rsp+0x10]
-    0x2b096e6: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2b096eb: lea    r14,[rbx+0x138]
-    0x2b096f2: mov    BYTE PTR [rsp+0xc],0x0
-    0x2b096f7: lea    rsi,[rsp+0x10]
-    0x2b096fc: lea    rcx,[rsp+0xc]
-    0x2b09701: xor    r8d,r8d
-    0x2b09704: mov    rdi,r14
-    0x2b09707: mov    rdx,r12
-    0x2b0970a: call   1f07670 <FAutoVariable<bool, GameCore::Player::Governors>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x2b0970f: lea    rdi,[rsp+0x10]
-    0x2b09714: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b09719: lea    rsi,[rip+0x457ce2]        # 2f61402 <RecycledIDContainerVersion_Current+0xa2>
-    0x2b09720: lea    rdi,[rsp+0x10]
-    0x2b09725: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2b0972a: lea    r15,[rbx+0x150]
-    0x2b09731: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x2b09739: lea    rsi,[rsp+0x10]
-    0x2b0973e: lea    rcx,[rsp+0xc]
-    0x2b09743: xor    r8d,r8d
-    0x2b09746: mov    rdi,r15
-    0x2b09749: mov    rdx,r12
-    0x2b0974c: call   1e0c380 <FAutoVariable<GameCore::GovernorTypes, GameCore::Player::Governors>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::GovernorTypes&&, bool)@plt>
-    0x2b09751: lea    rdi,[rsp+0x10]
-    0x2b09756: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b0975b: lea    rsi,[rip+0x457cb3]        # 2f61415 <RecycledIDContainerVersion_Current+0xb5>
-    0x2b09762: lea    rdi,[rsp+0x10]
-    0x2b09767: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2b0976c: lea    rdi,[rbx+0x168]
-    0x2b09773: mov    DWORD PTR [rsp+0xc],0x0
-    0x2b0977b: lea    rsi,[rsp+0x10]
-    0x2b09780: lea    rcx,[rsp+0xc]
-    0x2b09785: xor    r8d,r8d
-    0x2b09788: mov    rdx,r12
-    0x2b0978b: call   1f4f370 <FAutoVariable<int, GameCore::Player::Governors>::FAutoVariable(AutoVariableString const&, FAutoArchive&, int&&, bool)@plt>
-    0x2b09790: lea    rdi,[rsp+0x10]
-    0x2b09795: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b0979a: add    rsp,0x48
-    0x2b0979e: pop    rbx
-    0x2b0979f: pop    r12
-    0x2b097a1: pop    r13
-    0x2b097a3: pop    r14
-    0x2b097a5: pop    r15
-    0x2b097a7: pop    rbp
-    0x2b097a8: ret
-    0x2b097a9: mov    rbp,rax
-    0x2b097ac: lea    rdi,[rsp+0x10]
-    0x2b097b1: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b097b6: jmp    2b097bb
-    0x2b097b8: mov    rbp,rax
-    0x2b097bb: mov    rdi,r15
-    0x2b097be: call   1e5cae0 <FAutoVariable<GameCore::GovernorTypes, GameCore::Player::Governors>::~FAutoVariable()@plt>
-    0x2b097c3: jmp    2b097d7
-    0x2b097c5: mov    rbp,rax
-    0x2b097c8: lea    rdi,[rsp+0x10]
-    0x2b097cd: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b097d2: jmp    2b097d7
-    0x2b097d4: mov    rbp,rax
-    0x2b097d7: mov    rdi,r14
-    0x2b097da: call   1ecf2a0 <FAutoVariable<bool, GameCore::Player::Governors>::~FAutoVariable()@plt>
-    0x2b097df: jmp    2b097f3
-    0x2b097e1: mov    rbp,rax
-    0x2b097e4: lea    rdi,[rsp+0x10]
-    0x2b097e9: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b097ee: jmp    2b097f3
-    0x2b097f0: mov    rbp,rax
-    0x2b097f3: mov    rdi,r13
-    0x2b097f6: call   1e714e0 <FAutoVariable<int, GameCore::Player::Governors>::~FAutoVariable()@plt>
-    0x2b097fb: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2b09800: call   1e714e0 <FAutoVariable<int, GameCore::Player::Governors>::~FAutoVariable()@plt>
-    0x2b09805: mov    rdi,r12
-    0x2b09808: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2b0980d: mov    rdi,QWORD PTR [rsp+0x38]
-    0x2b09812: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b09817: mov    rdi,QWORD PTR [rsp+0x40]
-    0x2b0981c: call   1e84ac0 <RecycledIDContainer<GameCore::Governor::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x2b09821: mov    rdi,rbx
-    0x2b09824: call   1e51380 <GameCore::Player::Component::IInstance::~IInstance()@plt>
-    0x2b09829: mov    rdi,rbp
-    0x2b0982c: call   1f76d40 <_Unwind_Resume@plt>
-    0x2b09831: mov    rbp,rax
-    0x2b09834: lea    rdi,[rsp+0x10]
-    0x2b09839: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b0983e: jmp    2b097fb
-    0x2b09840: mov    rbp,rax
-    0x2b09843: jmp    2b097fb
-    0x2b09845: mov    rbp,rax
-    0x2b09848: lea    rdi,[rsp+0x10]
-    0x2b0984d: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b09852: jmp    2b09805
-    0x2b09854: mov    rbp,rax
-    0x2b09857: jmp    2b09805
-    0x2b09859: mov    rbp,rax
-    0x2b0985c: jmp    2b0980d
-    0x2b0985e: mov    rbp,rax
-    0x2b09861: jmp    2b09821
-    0x2b09863: mov    rbp,rax
-    0x2b09866: lea    rdi,[rsp+0x10]
-    0x2b0986b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b09870: jmp    2b0980d
-    */
-    ::xp2::unimplemented(0x2b095d0);
-}
-
-// XP2 pending 0x2b09880
-// XP2 pending 0x2b09900
-void Governors::Destruct() {
-    /* XP2 assembly
-    0x2b09880: push   rbx
-    0x2b09881: mov    rbx,rdi
-    0x2b09884: mov    rax,QWORD PTR [rip+0xffdef5]        # 3b07780 <vtable for GameCore::Player::Governors+0x2c0d0>
-    0x2b0988b: add    rax,0x10
-    0x2b0988f: mov    QWORD PTR [rbx],rax
-    0x2b09892: lea    rdi,[rbx+0x168]
-    0x2b09899: call   1e714e0 <FAutoVariable<int, GameCore::Player::Governors>::~FAutoVariable()@plt>
-    0x2b0989e: lea    rdi,[rbx+0x150]
-    0x2b098a5: call   1e5cae0 <FAutoVariable<GameCore::GovernorTypes, GameCore::Player::Governors>::~FAutoVariable()@plt>
-    0x2b098aa: lea    rdi,[rbx+0x138]
-    0x2b098b1: call   1ecf2a0 <FAutoVariable<bool, GameCore::Player::Governors>::~FAutoVariable()@plt>
-    0x2b098b6: lea    rdi,[rbx+0x120]
-    0x2b098bd: call   1e714e0 <FAutoVariable<int, GameCore::Player::Governors>::~FAutoVariable()@plt>
-    0x2b098c2: lea    rdi,[rbx+0x108]
-    0x2b098c9: call   1e714e0 <FAutoVariable<int, GameCore::Player::Governors>::~FAutoVariable()@plt>
-    0x2b098ce: lea    rdi,[rbx+0x70]
-    0x2b098d2: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2b098d7: lea    rdi,[rbx+0x68]
-    0x2b098db: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b098e0: lea    rdi,[rbx+0x18]
-    0x2b098e4: call   1e84ac0 <RecycledIDContainer<GameCore::Governor::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x2b098e9: mov    rdi,rbx
-    0x2b098ec: pop    rbx
-    0x2b098ed: jmp    1e51380 <GameCore::Player::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2b09900: push   rbx
-    0x2b09901: mov    rbx,rdi
-    0x2b09904: call   1efcbe0 <GameCore::Player::Governors::~Governors()@plt>
-    0x2b09909: mov    rdi,rbx
-    0x2b0990c: pop    rbx
-    0x2b0990d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2b09880);
-}
+void Governors::ChangeDiplomaticFavor(Simulation::Governors::Int delta) { m_iDiplomaticFavor.edit() = Simulation::Governors::add(favor, delta); }
 
 // XP2 pending 0x2b0ae20
 void Governors::HandleLogging(String::Basic sEventType, GameCore::Governor::Instance * pkGovernor, GameCore::City::Instance * pkCity) {

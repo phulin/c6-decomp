@@ -72,24 +72,24 @@ void refunds() {
     }
     reject([&] { c.ReadResolution(wire, resolution); });
     std::stringstream row;
-    c.WriteRefund(row, {1, INT32_MIN, 150});
+    c.WriteRefund(row, {GameCore::ResolutionTypes{1}, INT32_MIN, 150});
     std::stringstream manual;
     put(manual, 12, resolutions[1], INT32_MIN, 150);
     check(row.str() == manual.str(), "refund is versioned separately");
     put(manual, -5, 999u, 13, -30);
     Congress::Refund refund;
     c.ReadRefund(manual, refund);
-    check(refund.resolution == 1 && refund.option == INT32_MIN && refund.percent == 150, "refund fields");
+    check(static_cast<int>(refund.eResolution) == 1 && refund.iWhichEffect == INT32_MIN && refund.iRefundPercent == 150, "refund fields");
     c.ReadRefund(manual, refund);
-    check(refund.resolution == -1 && refund.option == 13 && refund.percent == -30, "unknown refund type");
+    check(static_cast<int>(refund.eResolution) == -1 && refund.iWhichEffect == 13 && refund.iRefundPercent == -30, "unknown refund type");
     reject([&] { c.ReadRefund(manual, refund); });
-    f.council.refunds = {{1, 2, -5}, {0, 1, 75}};
+    f.council.refunds = {{GameCore::ResolutionTypes{1}, 2, -5}, {GameCore::ResolutionTypes{0}, 1, 75}};
     std::stringstream list;
     c.WriteRefunds(list);
     check(list.str().size() == 36 && list.str().front() == 2, "counted refund records");
     f.council.refunds.push_back(refund);
     c.ReadRefunds(list);
-    check(f.council.refunds.size() == 2 && f.council.refunds[0].percent == -5 &&
+    check(f.council.refunds.size() == 2 && f.council.refunds[0].iRefundPercent == -5 &&
           f.council.GetResolutionEffectRefundPercent(1, 2) == 0 &&
           f.council.GetResolutionEffectRefundPercent(0, 1) == 75, "refund sequence replaces old state");
     std::istringstream zero(std::string(4, '\0'));
@@ -166,8 +166,8 @@ void congress_versions() {
     c.victory_points_q8 = 777;
     c.report = [](Hash) { throw std::runtime_error("unexpected signal"); };
     for (Id v = 12; v >= 1; --v) {
-        c.slot_favor = {{0, -99}};
-        c.refunds = {{1, 22, -8}};
+        c.slot_favor.assign(1, -99);
+        c.refunds = {{GameCore::ResolutionTypes{1}, 22, -8}};
         const auto wire = congress_wire(v);
         std::istringstream in(wire + "!");
         f.congress.ReadCongress(in, f.effects);
@@ -181,7 +181,7 @@ void congress_versions() {
               c.GetSendTradeRouteByBonusTypeModifier(0) == (v >= 10 ? 13 : 0), "bound bonus tables");
         check(c.emergency_target == 14 && c.emergency_member == 15 &&
               f.effects.GetGreatPersonFavorModifier() == (v >= 8 ? 16 : 0) && c.bid_cost_modifier == 17 &&
-              c.refunds.size() == 1 && c.refunds[0].percent == (v >= 2 ? 19 : -8) &&
+              c.refunds.size() == 1 && c.refunds[0].iRefundPercent == (v >= 2 ? 19 : -8) &&
               c.wants_meeting == (v >= 6) && c.reported_points == (v >= 11 ? 20 : 0), "Congress tail");
         check(c.last_considered == 33 && c.completed_turn == 41 && c.victory_points_q8 == 777,
               "unsaved Congress fields");
@@ -449,12 +449,12 @@ void archived(const std::filesystem::path& root) {
     Fixture legacy;
     legacy.congress.minor_bonuses = minor_rows;
     legacy.influence.yields = yield_rows;
-    legacy.council.slot_favor.emplace(0, -70);
+    legacy.council.slot_favor.assign(1, -70);
     old.seekg(4670580);
     legacy.congress.ReadCongress(old, legacy.effects);
     check(old.tellg() == 4670773 && legacy.council.favor == 104 && legacy.council.favor_earned == 3881 &&
           legacy.council.wants_meeting && !legacy.council.entering_favor &&
-          legacy.council.slot_favor.at(0) == -70 && legacy.council.trade_route_modifier == Ids(6, 0),
+          legacy.council.slot_favor.at(0) == -70 && std::ranges::equal(legacy.council.trade_route_modifier, Ids(6, 0)),
           "Congress v6 to Cities boundary");
     old.seekg(5122290);
     legacy.influence.ReadInfluence(old, 0);

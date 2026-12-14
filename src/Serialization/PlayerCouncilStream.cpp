@@ -92,17 +92,19 @@ std::istream& CongressStream::ReadResolution(std::istream& in, Id& resolution) c
 // Linux XP2 RVA 0x2a653e0
 std::ostream& CongressStream::WriteRefund(std::ostream& out, const Congress::Refund& refund) const {
     Write(out, Id{12});
-    WriteResolution(out, refund.resolution);
-    Write(out, refund.option);
-    return Write(out, refund.percent);
+    WriteResolution(out, static_cast<Id>(refund.eResolution));
+    Write(out, refund.iWhichEffect);
+    return Write(out, refund.iRefundPercent);
 }
 
 // Linux XP2 RVA 0x2a65430
 std::istream& CongressStream::ReadRefund(std::istream& in, Congress::Refund& refund) const {
     read<Id>(in); // Independent version word, no gates.
-    ReadResolution(in, refund.resolution);
-    Read(in, refund.option);
-    return Read(in, refund.percent);
+    Id index;
+    ReadResolution(in, index);
+    refund.eResolution = GameCore::ResolutionTypes{index};
+    Read(in, refund.iWhichEffect);
+    return Read(in, refund.iRefundPercent);
 }
 
 // Linux XP2 RVA 0x2a69a30
@@ -175,10 +177,10 @@ std::ostream& CongressStream::WriteCongress(std::ostream& out, const PlayerEffec
     Write(out, council.extra_favor);
     Write(out, council.suzerain_multiplier);
     Write(out, council.alliance_multiplier);
-    WriteMinorBonuses(out, dense(council.bonus_percent));
+    WriteMinorBonuses(out, council.bonus_percent);
     WriteMinorBonuses(out, envoys.favor_by_bonus);
     WriteMinorBonuses(out, dense(routes.by_bonus));
-    write_values(out, dense(council.slot_favor));
+    write_values(out, council.slot_favor);
     WriteMinorBonuses(out, council.trade_route_modifier);
     Write(out, council.emergency_target);
     Write(out, council.emergency_member);
@@ -198,23 +200,30 @@ std::istream& CongressStream::ReadCongress(std::istream& in, PlayerEffects::Bonu
     Read(in, council.extra_favor);
     Read(in, council.suzerain_multiplier);
     council.alliance_multiplier = since(in, version, 12);
-    auto overlay = [&](auto& table, Id first) {
-        auto values = dense(table);
+    auto overlay = [&](GameCore::Player::Congress::FavorTable& table, Id first) {
+        std::vector<Id> values(table.begin(), table.end());
         ReadVersionedBonuses(in, values, version, first, 0);
-        assign(table, values);
+        table.clear();
+        table.push_back(values.data(), values.size());
     };
     overlay(council.bonus_percent, 4);
     ReadVersionedBonuses(in, envoys.favor_by_bonus, version, 5, 0);
-    overlay(routes.by_bonus, 5);
+    council.influence_favor.clear();
+    council.influence_favor.push_back(envoys.favor_by_bonus.data(), envoys.favor_by_bonus.size());
+    auto route_values = dense(routes.by_bonus);
+    ReadVersionedBonuses(in, route_values, version, 5, 0);
+    assign(routes.by_bonus, route_values);
+    council.route_favor.clear();
+    council.route_favor.push_back(route_values.data(), route_values.size());
     if (version >= 9) {
         const auto count = read<Hash>(in);
         council.slot_favor.clear();
-        for (Hash i = 0; i < count; ++i) council.slot_favor.emplace(Id(i), read<Id>(in));
+        for (Hash i = 0; i < count; ++i) council.slot_favor.emplace_back(read<Id>(in));
     }
-    ReadVersionedBonuses(in, council.trade_route_modifier, version, 10, 0);
+    overlay(council.trade_route_modifier, 10);
     Read(in, council.emergency_target);
     Read(in, council.emergency_member);
-    bonuses.great_person_favor = since(in, version, 8);
+    council.great_person_favor = bonuses.great_person_favor = since(in, version, 8);
     Read(in, council.bid_cost_modifier);
     if (version >= 2) ReadRefunds(in);
     council.wants_meeting = version >= 6 && read<bool>(in);
