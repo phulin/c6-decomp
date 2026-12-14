@@ -17,6 +17,7 @@
 #include "c6/civics/civics.hpp"
 #include "c6/score/score.hpp"
 #include "c6/initialization/player_events.hpp"
+#include "../initialization/research_costs.hpp"
 #include "c6/research/research_init.hpp"
 #include "c6/resource_reveal/resource_reveal.hpp"
 #include "c6/city_yield.hpp"
@@ -823,7 +824,7 @@ Int PlayerCulture::GetNumCivicsCompleted(const GameCulture& game, bool repeats) 
 
 // Linux XP2 RVA 0x2a77500
 Int PlayerCulture::GetPercentCompleteAllCivics(const GameCulture& game) const {
-    const auto n = static_cast<Int>(game.definitions.size());
+    const auto n = game.GetNumCivics();
     const auto owned = std::ranges::count_if(game.iteration,
         [&](CivicId id) { return HasCivic(game, id); });
     return n == 0 || owned > n ? 100 : Wrap(owned * 100) / n;
@@ -971,20 +972,24 @@ void PlayerCulture::SetCivic(const GameCulture& game, CivicId id, bool value) {
     if (owned && game.definitions[id].present && game.definitions[id].IsRepeatable()) {
         repeated = Wrap(Wide{repeated} + 1);
     }
+    using enum CivicStep;
+    const auto emit = [&](CivicStep step) {
+        if (effects && effects->dispatch) effects->dispatch(step, id);
+    };
+    emit(player_acquired);
+    emit(ai_gain_civic);
+    if (parent) RecomputeUnitCosts(EditPlayer());
+    emit(unit_costs);
+    if (parent) RecomputeDistrictCosts(EditPlayer());
+    emit(district_costs);
     if (effects) {
-        using enum CivicStep;
-        if (effects->dispatch) {
-            for (const auto step : {player_acquired, ai_gain_civic, unit_costs, district_costs}) {
-                effects->dispatch(step, id);
-            }
-        }
         for (const auto& major : effects->alive_majors) {
             if (major.id != owner && major.team == effects->team
                 && !major.culture.HasBoostBeenTriggered(game, id)) {
                 major.culture.TriggerBoost(game, id, 6);
             }
         }
-        if (effects->dispatch) effects->dispatch(game_acquired, id);
+        emit(game_acquired);
     }
     if (boost_manager) boost_manager->CivicAcquired(owner, id);
     if (game_signals) game_signals->civic_culturevated.Emit(owner, id);

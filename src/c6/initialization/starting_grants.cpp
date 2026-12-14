@@ -11,6 +11,7 @@
 #include "c6/culture_operations/culture_operations.hpp"
 #include "c6/heroes.hpp"
 #include "c6/initialization/player_events.hpp"
+#include "research_costs.hpp"
 #include "c6/teleport_operations/teleport_operations.hpp"
 #include "c6/player_operations/roster_lifetime.hpp"
 #include "c6/initialization/unit_placement.hpp"
@@ -307,9 +308,12 @@ void StartingGrants::SetAllTechsByPreviousEra(Id owner, Id era) {
         if (tech < 0 || static_cast<std::size_t>(tech) >= techs.definitions.size() ||
             !earlier(game.config, chronology, techs.definitions[tech].era)) continue;
         state.techs.acquired.at(tech) = true;
-        if (const auto& emit = state.research_effects.dispatch) {
-            using enum research::ResearchStep;
-            emit(unit_costs, tech);
+        using enum research::ResearchStep;
+        const auto& emit = state.research_effects.dispatch;
+        if (state.unit_manager) state.unit_manager->RecomputeAllCosts();
+        if (emit) emit(unit_costs, tech);
+        if (static_cast<Hash>(owner) < game.players.size()) RecomputeDistrictCosts(game.players[owner]);
+        if (emit) {
             emit(district_costs, tech);
             emit(game_acquired, tech);
         }

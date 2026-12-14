@@ -558,8 +558,17 @@ std::int32_t PlayerDistrictProduction::RecomputeCost(std::int32_t index) {
     auto cost = def.cost;
     const score::Player stats{.zoning = this};
     if (def.model >= 0 && def.model <= 5) {
+        auto inputs = scaling;
+        if (owner && def.model >= 1 && def.model <= 4) {
+            const auto* techs = owner->GetTechs();
+            const auto* culture = owner->GetCulture();
+            if (const auto* rules = DistrictTechRules(*owner); techs && rules)
+                inputs.tech_percent = techs->GetPercentCompleteAllTechs(*rules);
+            if (const auto* rules = DistrictCivicRules(*owner); culture && rules)
+                inputs.civic_percent = culture->GetPercentCompleteAllCivics(*rules);
+        }
         std::int32_t count;
-        if (def.model == 1) count = std::max(scaling.tech_percent, scaling.civic_percent);
+        if (def.model == 1) count = std::max(inputs.tech_percent, inputs.civic_percent);
         else if (def.model == 3) count = city_count;
         else count = district_count ? district_count(index) : stats.GetNumDistrictsOfType(index, true, true, true);
         if (def.model == 4 || def.model == 5) {
@@ -573,7 +582,7 @@ std::int32_t PlayerDistrictProduction::RecomputeCost(std::int32_t index) {
                 count = (average >> 8) > 0 && value >= n ? Truncate(value * 100.0f - n * 100.0f) : 0;
             }
         }
-        cost = scaling.ComputeCostEscalation(def.model, cost, def.parameter, count);
+        cost = inputs.ComputeCostEscalation(def.model, cost, def.parameter, count);
     }
     auto rate = era_rate;
     if (!rate && owner && owner->game && owner->GetEra() != -1)

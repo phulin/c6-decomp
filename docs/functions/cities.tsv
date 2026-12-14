@@ -319,7 +319,7 @@ rva	implementation	test	status	limits
 0x2a5a7e0	c6::PlayerBuildingProduction::IsDistrictBuildingBanned	tests/c6/production.cpp CheckPlayerBuildings	implemented	Checks the original prerequisite district.
 0x2a5b4b0	c6::PlayerBuildingProduction::GetNumBuildings	tests/c6/production.cpp CheckPlayerBuildings	implemented	Bound city building records, including pillaged buildings.
 0x2ae12f0	c6::PlayerDistrictProduction::GetCost	tests/c6/production.cpp CheckProductionCosts	implemented	Player cache indexed by definition.
-0x2ae1310	c6::PlayerDistrictProduction::RecomputeCost	tests/c6/production.cpp CheckProductionCosts, tests/c6/district_instance.cpp district_costs	implemented	Live district counts, Q8 average and configured rate unless supplied. City count and scaling inputs supplied.
+0x2ae1310	c6::PlayerDistrictProduction::RecomputeCost	tests/c6/production.cpp CheckProductionCosts, tests/c6/district_instance.cpp district_costs, tests/c6/training.cpp CheckAcquisitionCosts	implemented	Live player research and civic percentages when bound, otherwise supplied scaling. District counts, Q8 average and configured rate unless supplied. City count and game escalation supplied.
 0x2ae1e10	c6::PlayerDistrictProduction::GetDistrictCreationUnit	tests/c6/production.cpp CheckProductionCosts	implemented	Live owner resolves unit hashes. Unbound fixtures supply indices.
 0x2ae2620	c6::PlayerDistrictProduction::CanEverZone	tests/c6/production.cpp CheckZoningAdmission	implemented	Resolved definition indices and player replacements.
 0x2ae2660	c6::PlayerDistrictProduction::GetBuildDistrict	tests/c6/production.cpp CheckBuildingDistricts	implemented	Uses district type resolution and initialized player replacements.

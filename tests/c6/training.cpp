@@ -618,6 +618,72 @@ void CheckFormationAndCost() {
           "unused progression only scales for speed");
 }
 
+void CheckAcquisitionCosts() {
+    Fixture f;
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.game = &f.game;
+    f.config.eras = {{1, 0}, {2, 2}};
+    f.techs.definitions = {{20, 0}, {25}, {30}};
+    f.techs.nodes = {{0}, {1}, {2, false}};
+    f.techs.iteration = {1, 0};
+    f.culture.definitions = {{15}, {20}};
+    f.culture.nodes = {{0}, {1}};
+    f.culture.iteration = {0, 1};
+    auto& state = f.player;
+    state.techs.Reset(f.techs);
+    state.culture = civics::PlayerCulture{f.culture, &owner};
+    std::array<PromotionUnitType, count> types{};
+    PlayerPromotions promotions{f.gameplay, 5, types, {}};
+    UnitManager units{state, f.training, promotions};
+    state.unit_manager = &units;
+    owner.districts = &f.district_costs;
+    f.district_costs.owner = &owner;
+    f.defs[scout].model = 1;
+    f.defs[scout].parameter = 300;
+    f.zones[0].model = 1;
+    f.zones[0].parameter = 200;
+    f.zones[0].cost = 100;
+    constexpr Hash key = 0x10000;
+    state.units.emplace(key, StartingUnit{0, 0, key});
+    auto& unit = state.movement.units[key];
+    unit.can_embark = true;
+    unit.formation = key;
+    auto& formation = state.movement.formations[key];
+    formation.members = {key};
+    const auto costs = [&](Id unit_cost, Id district_cost) {
+        return f.costs.GetCost(scout) == unit_cost && f.district_costs.GetCost(0) == district_cost;
+    };
+    constexpr plot_yield::YieldTypes yields{0, 1, 2, 3, 4, 5};
+    state.techs.queue = {0};
+    state.culture.queue = {1};
+    f.grants.GrantYield(0, yields.science, 20 * 256 - 1, yields);
+    state.techs.SetTech(f.techs, 2, true);
+    Check(costs(30, 10) && !formation.can_embark, "partial research and inactive node leave costs alone");
+    using enum research::ResearchStep;
+    state.research_effects.dispatch = [&](research::ResearchStep step, Id) {
+        if (step == unit_costs) Check(costs(49, 10) && !formation.can_embark, "unit costs first");
+        if (step == unit_tech_updates) Check(costs(49, 10) && formation.can_embark, "formation before districts");
+        if (step == district_costs) Check(costs(49, 133), "district cost before global signal");
+    };
+    f.grants.GrantYield(0, yields.science, 1, yields);
+    state.research_effects.dispatch = {};
+    Check(costs(49, 133) && formation.can_embark && state.techs.queue.empty(),
+          "one of three technology definitions contributes 33 percent");
+    formation.can_embark = false;
+    f.grants.GrantYield(0, yields.culture, 15 * 256, yields);
+    Check(costs(49, 133), "incomplete civic leaves prices alone");
+    f.grants.GrantYield(0, yields.culture, 5 * 256, yields);
+    Check(costs(60, 150) && !formation.can_embark && state.culture.queue.empty(),
+          "civic completion raises costs without technology updates or a dispatch binding");
+    state.culture.SetCivic(f.culture, 1, false);
+    state.techs.SetTech(f.techs, 0, false);
+    Check(costs(60, 150), "clearing ownership bypasses acquisition costs");
+    f.grants.SetAllTechsByPreviousEra(0, 1);
+    Check(costs(49, 133) && !formation.can_embark && f.gameplay.calls == 601,
+          "earlier era refreshes both costs without movement updates or gameplay draws");
+}
+
 void CheckLiveEligibility() {
     Fixture f;
     f.techs.definitions = {{20}, {25}};
@@ -912,6 +978,7 @@ int main() {
         CheckReligion();
         CheckUnitManager();
         CheckFormationAndCost();
+        CheckAcquisitionCosts();
         CheckLiveEligibility();
         CheckTrainingSites();
         CheckTrainingRestrictions();

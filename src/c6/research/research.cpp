@@ -16,6 +16,7 @@
 #include "GameCore/Utilities/queue.hpp"
 #include "c6/research/research.hpp"
 #include "c6/initialization/player_events.hpp"
+#include "../initialization/research_costs.hpp"
 #include "c6/research/research_init.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/resource_reveal/resource_reveal.hpp"
@@ -500,7 +501,7 @@ Int PlayerTechs::GetNumTechsResearched(bool include_repeats) const {
 
 // Linux XP2 RVA 0x2b8d8e0
 Int PlayerTechs::GetPercentCompleteAllTechs(const GameTechs& game) const {
-    const auto total = static_cast<Int>(game.definitions.size());
+    const auto total = game.GetNumTechs();
     if (total == 0) {
         return 100;
     }
@@ -654,19 +655,25 @@ void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value,
         repeated = Wrap(Wide{repeated} + 1);
     }
     using enum ResearchStep;
-    if (effects.dispatch) {
-        for (auto step : {player_acquired, ai_gain_tech, unit_costs, unit_tech_updates,
-                          district_costs, early_research_agreement}) {
-            effects.dispatch(step, id);
-        }
-    }
+    const auto emit = [&](ResearchStep step) {
+        if (effects.dispatch) effects.dispatch(step, id);
+    };
+    emit(player_acquired);
+    emit(ai_gain_tech);
+    if (parent_) RecomputeUnitCosts(EditPlayer());
+    emit(unit_costs);
+    if (parent_) UpdateUnitTechs(EditPlayer());
+    emit(unit_tech_updates);
+    if (parent_) RecomputeDistrictCosts(EditPlayer());
+    emit(district_costs);
+    emit(early_research_agreement);
     for (const auto& major : effects.alive_majors) {
         if (major.effects.player != effects.player && major.effects.team == effects.team &&
             !major.techs.HasBoostBeenTriggered(game, id)) {
             major.techs.TriggerBoost(game, id, 6, major.effects);
         }
     }
-    if (effects.dispatch) effects.dispatch(game_acquired, id);
+    emit(game_acquired);
     if (effects.boost_manager) effects.boost_manager->TechAcquired(effects.player, id);
     if (effects.game_signals) effects.game_signals->tech_researched.Emit(effects.player, id);
     else if (effects.resources) effects.resources->OnPlayerTechResearched(effects.player, id);

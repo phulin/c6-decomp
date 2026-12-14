@@ -5,6 +5,7 @@
 #include "c6/improvement_entry.hpp"
 #include "c6/diplomacy/state.hpp"
 #include "c6/initialization/player_events.hpp"
+#include "../initialization/research_costs.hpp"
 #include "c6/components/game_components.hpp"
 #include "c6/initialization/discovery.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
@@ -191,6 +192,18 @@ village::GoodyHut* village_for(const Player& player) {
     return static_cast<Hash>(owner) < villages.size() ? villages[owner] : nullptr;
 }
 } // namespace
+
+void RecomputeUnitCosts(Player& player) {
+    if (auto* units = units_for(player)) units->RecomputeAllCosts();
+}
+
+void UpdateUnitTechs(Player& player) {
+    if (auto* units = units_for(player)) units->DoTechUpdates(grants_for(player)->reports);
+}
+
+void RecomputeDistrictCosts(Player& player) {
+    if (auto* districts = player.EditDistricts()) found_city::World::RecomputeAllCosts(*districts);
+}
 
 // Linux XP2 RVA 0x2020310
 GameCore::AI::Targets* Player::EditTargets() { return external_targets; }

@@ -141,7 +141,7 @@ rva	implementation	test	status	limits
 0x2a76230	c6::policies::PlayerPolicies::ClearPolicySlot	tests/c6/policies/policies.cpp Assignments, tests/c6/civics_commands/civics_commands.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects negative slots safely.
 0x2a76320	c6::policies::PlayerPolicies::HasPolicyBeenEnacted	tests/c6/policies/policies.cpp ArchivedChoices, Assignments	implemented	-
 0x2a76360	c6::policies::PlayerPolicies::SetPolicyBanned	tests/c6/policies/policies.cpp Assignments	implemented	-
-0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/c6/civics/civics.cpp CheckOwnership, CheckTeamCulture	implemented	Ordered alive majors and signal and cost handlers supplied.
+0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/c6/civics/civics.cpp CheckOwnership, CheckTeamCulture, tests/c6/training.cpp CheckAcquisitionCosts	implemented	Live unit then district costs before teammate boosts. Signals and ordered alive majors supplied. No unit tech updates.
 0x2a76710	c6::civics::PlayerCulture::HasBoostBeenTriggered	tests/c6/civics/civics.cpp CheckBoosts	implemented	-
 0x2a76770	c6::civics::PlayerCulture::TriggerBoost	tests/c6/civics/civics.cpp CheckBoosts, CheckTeamCulture, CheckCapturedCases	implemented	Positive cost. Signal and report handlers supplied. Localized text omitted.
 0x2a76d90	c6::civics::PlayerCulture::SetCulturalProgress	tests/c6/civics/civics.cpp CheckTouristFlows, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	TourismWorld resolves outgoing tourists, otherwise supplied count. Notification recipients external.
@@ -149,7 +149,7 @@ rva	implementation	test	status	limits
 0x2a77300	c6::civics::PlayerCulture::CanProgress	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
 0x2a773d0	c6::civics::PlayerCulture::IsCivicRevealed	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
 0x2a774c0	c6::civics::PlayerCulture::ChangeCurrentCulturalProgress	tests/c6/civics/civics.cpp CheckProgress	implemented	-
-0x2a77500	c6::civics::PlayerCulture::GetPercentCompleteAllCivics	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
+0x2a77500	c6::civics::PlayerCulture::GetPercentCompleteAllCivics	tests/c6/civics/civics.cpp CheckOwnership, tests/c6/training.cpp CheckAcquisitionCosts	implemented	Count acquired entries over GetNumCivics. No TreeManagement depth lookup.
 0x2a77590	c6::civics::PlayerCulture::GetNumCivicsCompleted	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
 0x2a77600	c6::civics::PlayerCulture::CanTriggerBoost	tests/c6/civics/civics.cpp CheckBoosts	implemented	Uses resolved requirements and supplied unique district count.
 0x2a776e0	c6::civics::PlayerCulture::ReverseBoost	tests/c6/civics/civics.cpp CheckBoosts	implemented	Requires a valid index.
@@ -268,7 +268,7 @@ rva	implementation	test	status	limits
 0x2b8acd0	c6::research::PlayerTechs::SetResearchProgress	tests/c6/research/research.cpp CheckReports	implemented	Localized text omitted. Synchronous event recipients external.
 0x2b8b010	c6::research::PlayerTechs::MoreToResearch	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
 0x2b8b080	c6::research::PlayerTechs::GetResearchProgress	tests/c6/research/research.cpp CheckProgress	implemented	-
-0x2b8b0f0	c6::research::PlayerTechs::SetTech	tests/c6/research/research.cpp CheckTeamResearch, CheckEligibilityAndCounts	implemented	Alive majors in manager order. Signal, cost and diplomacy handlers supplied.
+0x2b8b0f0	c6::research::PlayerTechs::SetTech	tests/c6/research/research.cpp CheckTeamResearch, CheckEligibilityAndCounts, tests/c6/training.cpp CheckAcquisitionCosts	implemented	Live unit costs, formation tech updates and district costs at 0x2b8b24a, 0x2b8b262 and 0x2b8b27a. Signals, diplomacy and alive majors supplied.
 0x2b8b390	c6::research::PlayerTechs::CalculateScienceYield	tests/c6/research/research.cpp CheckScienceYield	implemented	Resolved city, belief, influence, diplomacy and great person yields. Localized breakdown omitted.
 0x2b8b830	c6::research::PlayerTechs::SetScienceRateChange	tests/c6/research/research.cpp CheckScienceYield	implemented	Player-bound observer.
 0x2b8b890	c6::research::PlayerTechs::IsResearchingTech	tests/c6/research/research.cpp CheckQueue	implemented	-
@@ -285,7 +285,7 @@ rva	implementation	test	status	limits
 0x2b8d010	c6::research::PlayerTechs::GrantAllBoostsByEra	tests/c6/research/research.cpp CheckEraGrants, CheckGrantEffects	implemented	Requires ordered era references.
 0x2b8d220	c6::research::PlayerTechs::GrantRandomBoostGoodyHut	tests/c6/research/research.cpp CheckEraGrants, CheckCapturedBoosts, CheckGrantEffects	implemented	Supplied source and ordered references. Archived order and isolated draw position assumed.
 0x2b8d680	c6::research::PlayerTechs::SetNumFreeTechBoostOnNewEra	tests/c6/research/research.cpp CheckGrantEffects	implemented	Resolved player era and gameplay RNG.
-0x2b8d8e0	c6::research::PlayerTechs::GetPercentCompleteAllTechs	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8d8e0	c6::research::PlayerTechs::GetPercentCompleteAllTechs	tests/c6/research/research.cpp CheckEligibilityAndCounts, tests/c6/training.cpp CheckAcquisitionCosts	implemented	Count acquired entries over GetNumTechs. No TreeManagement depth lookup.
 0x2b8d970	c6::research::PlayerTechs::GetNumTechsResearched	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
 0x2b8da30	c6::research::PlayerTechs::OnPlayerTechResearched	tests/c6/research/research.cpp CheckCatchUp, CheckCapturedPottery	implemented	Source and recipient categories and alive majors supplied.
 0x2b8dc20	c6::research::PlayerTechs::IsRemainingTech	tests/c6/research/research.cpp CheckEligibilityAndCounts	implemented	-
