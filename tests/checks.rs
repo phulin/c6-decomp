@@ -35,6 +35,7 @@ cpp_checks!(definition_property_builders);
 cpp_checks!(rules_catalog, rule_services);
 cpp_checks!(utilities_weighted_vector);
 cpp_checks!(templates);
+cpp_checks!(type_lookups);
 
 #[test]
 #[ignore = "Requires a Lua 5.1 or LuaJIT runtime at CMake configuration time"]
