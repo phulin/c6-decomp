@@ -1,4 +1,5 @@
 #include "c6/history/history.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 #include "c6/components/archaeology.hpp"
 #include "c6/builder/builder_operations.hpp"
@@ -19,6 +20,7 @@
 #include "construction_fixture.hpp"
 
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 
 namespace {
@@ -83,6 +85,124 @@ struct Fixture : test::ConstructionFixture {
         return point;
     }
 };
+
+namespace listener_signatures {
+using namespace GameCore;
+
+template<class Signature, class Slot = Signature>
+void function_slot(c6::history::Manager& manager) {
+    Message::Signal<Signature> signal;
+    Dispatcher dispatcher{manager};
+    std::function<Slot> slot = [](const auto&...) {};
+    dispatcher.Listen(signal, slot);
+    check(signal.GetSubscriptionCount() == 1, "function subscription");
+    dispatcher.Shutdown();
+    check(signal.GetSubscriptionCount() == 0, "function shutdown");
+}
+
+template<class Signature>
+void closure(c6::history::Manager& manager) {
+    Message::Signal<Signature> signal;
+    std::weak_ptr<int> captured;
+    {
+        Dispatcher dispatcher{manager};
+        auto state = std::make_shared<int>(0);
+        captured = state;
+        dispatcher.Listen(signal, [state = std::move(state)](const auto&...) { ++*state; });
+        check(signal.GetSubscriptionCount() == 1 && !captured.expired(), "closure subscription");
+    }
+    check(signal.GetSubscriptionCount() == 0 && captured.expired(), "closure destruction");
+}
+
+void all(c6::history::Manager& manager) {
+    function_slot<void(GameCore::Unit::Instance*, HeroClassTypes)>(manager);
+    function_slot<void(PlayerTypes, ResourceTypes)>(manager);
+    function_slot<void(PlayerTypes, ReligionTypes, BeliefTypes)>(manager);
+    function_slot<void(const GameCore::City::Instance*, int)>(manager);
+    function_slot<void(const GameCore::City::Instance*, ResourceTypes)>(manager);
+    function_slot<void(const GameCore::City::Instance*, PlayerTypes, CityTransferTypes)>(manager);
+    function_slot<void(GameCore::Player::Instance*, CivicTypes)>(manager);
+    function_slot<void(GameCore::Player::CityID, CoastalLowlandTypes)>(manager);
+    function_slot<void(PlayerTypes, int, bool)>(manager);
+    function_slot<void(PlayerTypes, const GameCore::City::Instance*)>(manager);
+    function_slot<void(PlayerTypes, EmergencyTypes, int)>(manager);
+    function_slot<void(EraTypes, EraTypes)>(manager);
+    function_slot<void(const GameCore::Governor::Instance*, GovernorPromotionTypes)>(manager);
+    function_slot<void(const GameCore::Governor::Instance*)>(manager);
+    function_slot<void(PlayerTypes, ReligionTypes)>(manager);
+    function_slot<void(PlayerTypes, GameCore::PlotCoord)>(manager);
+    function_slot<void(RandomEventTypes)>(manager);
+    function_slot<void(PlayerTypes, NamedRiverTypes, RandomEventTypes)>(manager);
+    function_slot<void(GameCore::Player::Instance*, TechTypes)>(manager);
+    function_slot<void(const GameCore::City::Instance&, PlayerTypes, bool)>(manager);
+    function_slot<void(const GameCore::Unit::Instance*)>(manager);
+    function_slot<void(GameCore::Congress::Manager&, const GameCore::Congress::Resolution&, PlayerTypes)>(manager);
+    function_slot<void(GameCore::Congress::Manager&, const GameCore::Congress::Resolution&)>(manager);
+    function_slot<void(GameCore::Unit::Instance*, GameCore::Map::Plot::Instance*, GreatWorkTypes),
+                  void(const GameCore::Unit::Instance*, const GameCore::Map::Plot::Instance*, GreatWorkTypes)>(manager);
+    function_slot<void(GameCore::City::Instance*, bool),
+                  void(const GameCore::City::Instance*, bool)>(manager);
+    function_slot<void(GameCore::City::Instance*, ReligionTypes, ReligionTypes),
+                  void(const GameCore::City::Instance*, ReligionTypes, ReligionTypes)>(manager);
+    function_slot<void(GameCore::Unit::Instance*, const GameCore::City::Instance*),
+                  void(const GameCore::Unit::Instance*, const GameCore::City::Instance*)>(manager);
+    function_slot<void(GameCore::Unit::Instance*, const GameCore::PlotCoord&, int, RockBandResultTypes),
+                  void(const GameCore::Unit::Instance*, const GameCore::PlotCoord&, int, RockBandResultTypes)>(manager);
+    closure<void(GameCore::City::Instance*, BuildingTypes, int, bool)>(manager);
+    closure<void(const GameCore::Combat::Results&)>(manager);
+    closure<void(GameCore::District::Instance*, bool)>(manager);
+    closure<void(GameCore::Player::Instance*, GovernmentTypes)>(manager);
+    closure<void(GameCore::Map::Plot::Instance*, const ImprovementInitializationParameters&)>(manager);
+    closure<void(GameCore::City::Instance*, ProjectTypes)>(manager);
+    closure<void(const GameCore::PlotCoord&, RouteTypes, PlayerTypes)>(manager);
+    closure<void(const GameCore::Unit::Instance*, int)>(manager);
+}
+} // namespace listener_signatures
+
+void dispatcher_listeners() {
+    Fixture f;
+    listener_signatures::all(f.history);
+    using GameCore::Message::Signal;
+    using GameCore::City::Instance;
+    Signal<void(Instance*, bool)> built;
+    Signal<void(GameCore::RandomEventTypes)> event;
+    std::vector<int> calls;
+    auto unrelated = built.Subscribe([&](Instance*, bool) { calls.push_back(-1); });
+    {
+        Dispatcher dispatcher{f.history};
+        std::function<void(const Instance*, bool)> slot = [&](const Instance* city, bool transfer) {
+            check(city == &f.city && transfer, "const adaptation preserves arguments");
+            calls.push_back(1);
+        };
+        dispatcher.Listen(built, slot);
+        slot = {};
+        dispatcher.Listen(event, [&](GameCore::RandomEventTypes) { calls.push_back(2); });
+        dispatcher.Listen(built, [&](Instance*, bool) { calls.push_back(3); });
+        Dispatcher snapshot = dispatcher;
+        snapshot.Shutdown();
+        built.Dispatch(&f.city, true);
+        event.Dispatch(GameCore::RandomEventTypes{});
+        check(calls == std::vector<int>{-1, 1, 3, 2}, "independent slots survive capture and vector growth");
+        dispatcher.Shutdown();
+        dispatcher.Shutdown();
+        check(built.GetSubscriptionCount() == 1 && !event.GetSubscriptionCount(),
+              "repeated shutdown leaves unrelated listeners intact");
+        dispatcher.Listen(built, [&](Instance*, bool) { calls.push_back(4); });
+        built.Dispatch(&f.city, true);
+    }
+    built.Dispatch(&f.city, true);
+    check(calls == std::vector<int>{-1, 1, 3, 2, -1, 4, -1}, "dispatcher destruction after reuse");
+    std::vector<int> released;
+    Dispatcher ordered{f.history};
+    for (int i = 0; i < 5; ++i) {
+        auto release = std::shared_ptr<void>(nullptr, [&, i](void*) { released.push_back(i); });
+        ordered.Listen(event, [release](GameCore::RandomEventTypes) {});
+    }
+    check(released.empty(), "subscriptions retained across vector growth");
+    ordered.Shutdown();
+    check(released == std::vector<int>{0, 1, 2, 3, 4}, "shutdown releases callbacks in registration order");
+    f.verify_rng();
+}
 
 void moments() {
     Fixture f;
@@ -905,6 +1025,7 @@ void buildings() {
 
 int main() {
     try {
+        dispatcher_listeners();
         moments();
         recording();
         rejection();
@@ -936,38 +1057,7 @@ int main() {
 // XP2 test 0x29ed770 GovernmentEnactedMomentDispatcher::~GovernmentEnactedMomentDispatcher
 // XP2 test 0x29f1db0 GovernmentEnactedMomentDispatcher::GovernmentEnactedMomentDispatcher
 
-// XP2 test 0x29eb750 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29eb890 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29eb980 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ebac0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ebbe0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ebd00 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ebe40 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ebf30 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec020 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec110 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec200 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec300 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec3f0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec4f0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec5e0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec6e0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec7d0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec8f0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ec9e0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ecb00 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ecc50 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ecd50 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ece40 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ecf40 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ed080 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ed1c0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ed300 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ed3f0 IHistoricMomentDispatcher::Listen
-// XP2 test 0x29ed4f0 IHistoricMomentDispatcher::Shutdown
-// XP2 test 0x29ed790 IHistoricMomentDispatcher::~IHistoricMomentDispatcher
 // XP2 test 0x29eda10 IHistoricMomentDispatcher::~IHistoricMomentDispatcher
-// XP2 test 0x29ee6a0 IHistoricMomentDispatcher::IHistoricMomentDispatcher
 
 // XP2 test 0x29dbb70 Manager::~Manager
 
