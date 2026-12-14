@@ -4566,8 +4566,12 @@ void builderResourceGrab(Test::DefinitionContext& definitions) {
         unit.operations.timer = busy;
         roster.manager.SetProcessedTurn(unit.GetID(), false);
         f.events.clear();
-        check(homeland.DoTurn(AI::Control::ControlPriority{0}) && unit.HasProcessedTurn() &&
-              homeland.remainingUnits().empty() && !f.gameplay.calls, "one completed builder turn without RNG");
+        control.DoTurnActivate(true, f.gameplay);
+        check(!unit.HasProcessedTurn() && unit.operations.queue.empty(), "activation only prepares the move list");
+        control.DoTurn(true, f.gameplay);
+        check(control.IsDoneTurn() && unit.HasProcessedTurn() && homeland.remainingUnits().empty() &&
+              unit.GetAiController() == UINT32_MAX && control.findUnit(unit.GetID())->controller == UINT32_MAX &&
+              !f.gameplay.calls, "one completed builder turn releases both controller views without RNG");
         std::vector<int> inserted;
         for (const auto& [id, event] : f.events)
             if (id == unit.GetID() && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
