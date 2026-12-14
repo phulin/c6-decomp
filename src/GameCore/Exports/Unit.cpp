@@ -626,7 +626,7 @@ void Unit::FillCache(GameCore::Unit::Reflection::Variants1 * pkData, bool bOnlyC
 }
 
 // XP2 pending 0x2c93cb0
-void Unit::Push(xp2::Type<"lua_State"> * L) const {
+void Unit::Push(lua_State * L) const {
     /* XP2 assembly
     0x2c93cb0: mov    rax,QWORD PTR [rdi+0x18]
     0x2c93cb4: mov    rdi,rsi

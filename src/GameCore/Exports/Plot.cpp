@@ -994,7 +994,7 @@ void Plot::FillCache(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, 
 }
 
 // XP2 pending 0x2c928c0
-void Plot::Push(xp2::Type<"lua_State"> * L) const {
+void Plot::Push(lua_State * L) const {
     /* XP2 assembly
     0x2c928c0: mov    rax,QWORD PTR [rdi+0x10]
     0x2c928c4: mov    rdi,rsi

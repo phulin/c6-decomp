@@ -141,9 +141,9 @@ public:
     // XP2 declaration 0x2c9ff00
     void AllowUnitConstruction(bool allow);
 private:
-    xp2::Type<"const int"> AI_MILITARY;
-    xp2::Type<"const int"> AI_OPERATION_EVAL;
-    xp2::Type<"const int"> OBSOLETE_ALLOWED_NUM_OPERATIONS;
+    static const int AI_MILITARY = -1383754548;
+    static const int AI_OPERATION_EVAL = 1424274763;
+    static const int OBSOLETE_ALLOWED_NUM_OPERATIONS = 5;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::Military> m_syncArchive{*this, "AI::Military"};  // 0x0
     GameCore::Player::Instance * m_player;  // 0x98
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Military> m_priority;  // 0xa0

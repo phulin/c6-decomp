@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::Governor::Reflection {
 
@@ -22,7 +23,7 @@ private:
     int m_iGovernorID;  // 0x0
     GameCore::GovernorTypes m_eGovernorType;  // 0x4
     String::Basic m_sGovernorName;  // 0x8
-    xp2::Type<"GameCore::Player::CityID"> m_AssignedCityID;  // 0x10
+    GameCore::Player::CityID m_AssignedCityID;  // 0x10
     GameCore::PlayerTypes m_eOwningPlayer;  // 0x18
     int m_iTurnsOnSite;  // 0x1c
     int m_iCulturalPressure;  // 0x20

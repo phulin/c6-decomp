@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::AI::Trade {
 
@@ -17,7 +18,7 @@ public:
     // XP2 declaration 0x21b7230
     GameCore::AI::Trade::CityTradeConnection & operator=(GameCore::AI::Trade::CityTradeConnection &&);
 private:
-    xp2::Type<"GameCore::Player::CityID"> TradeCity;  // 0x0
+    GameCore::Player::CityID TradeCity;  // 0x0
     bool RailConnection;  // 0x8
     GameCore::FixedPoint RailValue;  // 0xc
 };

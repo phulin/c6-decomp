@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Lua/api.hpp"
 #include "GameCore/Interfaces/IPlot1.hpp"
 
 namespace GameCore::Exports {
@@ -122,7 +123,7 @@ public:
     virtual void FillCache(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) const;
     // XP2 declaration 0x2c928c0
     // DWARF: virtual void Push(lua_State * L) const;
-    virtual void Push(xp2::Type<"lua_State"> * L) const;
+    virtual void Push(lua_State * L) const;
     // XP2 declaration 0x2c928d0
     // DWARF: virtual const GameCore::Interfaces::IPlot1::PropertyMap & GetDynamicProperties() const;
     virtual const ::Data::TypedVariantKeyedContainer & GetDynamicProperties() const;

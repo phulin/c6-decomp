@@ -120,7 +120,7 @@ public:
     // XP2 declaration 0x21d65a0
     bool HasNaturalist() const;
 private:
-    xp2::Type<"const int"> AI_GOVERNMENT_POLICIES;
+    static const int AI_GOVERNMENT_POLICIES = -1141586331;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::CultureAi> m_syncArchive{*this, "AI::CultureAi"};  // 0x0
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x98
     GameCore::Message::Handle m_turnActivatedSignal;  // 0xa0

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/WorldBuilder/Command/Instance.hpp"
 
 namespace GameCore::WorldBuilder::Unit {
@@ -24,7 +25,7 @@ public:
     // XP2 declaration 0x2d74420
     virtual ~BaseCommand();
 private:
-    xp2::Type<"GameCore::Player::UnitID"> m_eID;  // 0x8
+    GameCore::Player::UnitID m_eID;  // 0x8
     GameCore::UnitTypes m_eUnitType;  // 0x10
 };
 

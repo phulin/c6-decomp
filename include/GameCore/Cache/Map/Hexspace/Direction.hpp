@@ -11,8 +11,8 @@ public:
     // XP2 declaration 0x278b0f0
     static const int Y(GameCore::DirectionTypes eDirection);
 private:
-    xp2::Type<"int[6]"> ms_iHexDirectionX;
-    xp2::Type<"int[6]"> ms_iHexDirectionY;
+    static int ms_iHexDirectionX[6];
+    static int ms_iHexDirectionY[6];
     xp2::Type<"GameCore::DirectionTypes[6]"> ms_eTurnRightDirection;
     xp2::Type<"GameCore::DirectionTypes[6]"> ms_eTurnLeftDirection;
 };

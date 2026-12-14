@@ -160,7 +160,7 @@ private:
     GameCore::IdList m_usedUnits;  // 0x180
     std::vector<GameCore::AI::TacticalUnit> m_UnitsForMove;  // 0x198
     GameCore::UnitAITypes m_zombieType;  // 0x1b0
-    xp2::Type<"const uint"> AI_TACTICAL_LOGGING;
+    static const unsigned int AI_TACTICAL_LOGGING = 2776734332U;
 };
 
 } // namespace GameCore::AI

@@ -108,7 +108,7 @@ public:
     // XP2 declaration 0x21d6870
     const GameCore::AI::TradeKnowledge & GetTradeKnowledge() const;
 private:
-    xp2::Type<"const uint"> AI_CIV_KNOWLEDGE;
+    static const unsigned int AI_CIV_KNOWLEDGE = 387014210U;
     xp2::Type<"GameCore::AI::CivKnowledge::CityKnowledgeList"> m_knownCities;  // 0x0
     xp2::Type<"GameCore::AI::ArmyKnowledge[64]"> m_playerArmies;  // 0x18
     xp2::Type<"GameCore::UnitIndexList<int>"> m_totalHostileArmiesOfType;  // 0x618

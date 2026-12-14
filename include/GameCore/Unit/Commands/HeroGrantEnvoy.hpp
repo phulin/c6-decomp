@@ -28,7 +28,7 @@ public:
     // XP2 declaration 0x2d86cc0
     virtual ~HeroGrantEnvoy();
 private:
-    xp2::Type<"const int"> UNITCOMMAND_USED_FLAG_HERO_GRANT_ENVOY;
+    static const int UNITCOMMAND_USED_FLAG_HERO_GRANT_ENVOY = 1661555064;
     int m_iSuzerainFaith;  // 0x24
 };
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/blocking.hpp"
 
 namespace GameCore::AI {
 
@@ -13,7 +14,7 @@ public:
     // XP2 declaration 0x216fb20
     DistrictDefenses(const GameCore::AI::DistrictDefenses &);
 private:
-    xp2::Type<"GameCore::Player::ComponentID"> DistrictId;  // 0x0
+    GameCore::Player::ComponentID DistrictId;  // 0x0
     GameCore::DistrictTypes District;  // 0x8
     GameCore::PlotCoord Location;  // 0xc
     GameCore::FixedPoint GarrisonDefense;  // 0x14

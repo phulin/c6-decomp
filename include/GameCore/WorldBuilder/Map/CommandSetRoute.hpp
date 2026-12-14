@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x2d62270
     virtual unsigned int GetType() const;
 private:
-    xp2::Type<"const uint"> COMMAND_TYPE;
+    static const unsigned int COMMAND_TYPE = 1116121799U;
     GameCore::RouteTypes m_eRouteType;  // 0x10
     bool m_bPillaged;  // 0x14
 };

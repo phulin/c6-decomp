@@ -54,7 +54,7 @@ private:
     int m_iUpgradeResourceCost;  // 0x90
     GameCore::ResourceTypes m_eUpgradeResourceType;  // 0x94
     int m_iGreatWorkIndex;  // 0x98
-    xp2::Type<"GameCore::Player::ComponentID::IDType"> m_idArchaeologyHomeCity;  // 0x9c
+    unsigned int m_idArchaeologyHomeCity;  // 0x9c
     GameCore::UnitOperationTypes m_eSpyOperation;  // 0xa0
     int m_iSpyOperationEndTurn;  // 0xa4
     int m_iAirSlots;  // 0xa8

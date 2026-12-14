@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Lua/api.hpp"
 
 namespace GameCore::Tuner {
 
@@ -22,7 +23,7 @@ public:
     // XP2 declaration 0x2d56850
     void UnloadState(const ::Types::IOPath * pszPath);
 private:
-    xp2::Type<"lua_State"> * m_pkPrimaryLuaState;  // 0x0
+    lua_State * m_pkPrimaryLuaState;  // 0x0
     xp2::Type<"GameCore::Tuner::Manager::StatesList"> m_aLuaStates;  // 0x8
 };
 
@@ -38,7 +39,7 @@ public:
     StateEntry(const Manager::StateEntry &);
 private:
     xp2::Type<"Path::FixedBuffer"> m_szPath;  // 0x0
-    xp2::Type<"lua_State"> * m_pkState;  // 0x420
+    lua_State * m_pkState;  // 0x420
 };
 
 } // namespace GameCore::Tuner

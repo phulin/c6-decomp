@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::City {
 
@@ -19,7 +20,7 @@ public:
     // XP2 declaration 0x28c5df0
     GameCore::City::CityReligiousPressure & operator=(GameCore::City::CityReligiousPressure &&);
 private:
-    xp2::Type<"GameCore::Player::CityID"> kCityID;  // 0x0
+    GameCore::Player::CityID kCityID;  // 0x0
     GameCore::ReligionTypes eReligionType;  // 0x8
     GameCore::FixedPoint xReligiousPressureFromCity;  // 0xc
     GameCore::FixedPoint xReligiousPressureFromTrade;  // 0x10

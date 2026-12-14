@@ -121,7 +121,7 @@ void Manager::ShutdownGame() {
 }
 
 // XP2 pending 0x2d4d1a0
-bool Manager::IsGameCoreState(xp2::Type<"lua_State"> * L) const {
+bool Manager::IsGameCoreState(lua_State * L) const {
     /* XP2 assembly
     0x2d4d1a0: push   rbp
     0x2d4d1a1: push   rbx

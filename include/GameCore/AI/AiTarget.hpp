@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/blocking.hpp"
 
 namespace GameCore::AI {
 
@@ -15,7 +16,7 @@ public:
 private:
     GameCore::AI::AiTargetType TargetType;  // 0x0
     GameCore::PlotCoord Location;  // 0x4
-    xp2::Type<"GameCore::Player::ComponentID"> TargetId;  // 0x10
+    GameCore::Player::ComponentID TargetId;  // 0x10
     int TargetRange;  // 0x18
     int TargetPriority;  // 0x1c
     bool RefreshLocation;  // 0x20

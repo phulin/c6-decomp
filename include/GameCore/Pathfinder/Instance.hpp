@@ -44,7 +44,7 @@ private:
     Platform::CriticalSection m_kLock;  // 0x180
     void * m_pScratchPtr1;  // 0x1c0
     void * m_pScratchPtr2;  // 0x1c8
-    xp2::Type<"char[512]"> m_ScratchBuffer;  // 0x1d0
+    char m_ScratchBuffer[512];  // 0x1d0
 };
 
 } // namespace GameCore::Pathfinder

@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include <vector>
 
 namespace GameCore::AI {
@@ -20,7 +21,7 @@ public:
     // XP2 declaration 0x217af50
     CityReligionAnalysis(GameCore::AI::CityReligionAnalysis &&);
 private:
-    xp2::Type<"GameCore::Player::CityID"> CityId;  // 0x0
+    GameCore::Player::CityID CityId;  // 0x0
     GameCore::PlotCoord Location;  // 0x8
     GameCore::PlotCoord ReachableLocation;  // 0x10
     GameCore::FixedPoint ConversionScore;  // 0x18

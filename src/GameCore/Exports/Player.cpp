@@ -1361,7 +1361,7 @@ void Player::FillCache(GameCore::Player::Reflection::Variants1 * pkData, bool bO
 }
 
 // XP2 pending 0x2c8d130
-void Player::Push(xp2::Type<"lua_State"> * L) const {
+void Player::Push(lua_State * L) const {
     /* XP2 assembly
     0x2c8d130: push   rbx
     0x2c8d131: mov    rbx,rsi

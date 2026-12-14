@@ -55,7 +55,7 @@ private:
     // XP2 declaration 0x2118170
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
     unsigned int ms_uiComponentIndex;
-    xp2::Type<"const uint"> AI_GOVERNOR_LOGGING;
+    static const unsigned int AI_GOVERNOR_LOGGING = 3225979038U;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::Governors> m_syncArchive{*this, "AI::Governors"};  // 0x8
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0xa0
     GameCore::Message::Handle m_offTurnSignal;  // 0xa8

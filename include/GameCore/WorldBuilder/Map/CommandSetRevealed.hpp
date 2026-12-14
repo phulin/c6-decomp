@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x2d62300
     virtual unsigned int GetType() const;
 private:
-    xp2::Type<"const uint"> COMMAND_TYPE;
+    static const unsigned int COMMAND_TYPE = 879429372U;
     GameCore::PlayerTypes m_ePlayer;  // 0x10
     bool m_bRevealed;  // 0x14
 };

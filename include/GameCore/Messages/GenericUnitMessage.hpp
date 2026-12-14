@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/blocking.hpp"
 #include "c6/messages/messages.hpp"
 
 namespace GameCore::Messages {
@@ -25,7 +26,7 @@ public:
     // XP2 declaration 0x2dcb3a0
     static void Construct(unsigned int msgHash, const char * msgName);
 private:
-    xp2::Type<"GameCore::Player::ComponentID"> m_kUnit;  // 0x18
+    GameCore::Player::ComponentID m_kUnit;  // 0x18
     int m_iX;  // 0x20
     int m_iY;  // 0x24
 };

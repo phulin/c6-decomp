@@ -174,7 +174,7 @@ public:
     static void Construct();
     // XP2 declaration 0x1fe4710
     // DWARF: ComponentID(GameCore::PlayerTypes playerID, uint objectID, GameCore::Player::ComponentID::Type eType);
-    static void Construct(GameCore::PlayerTypes playerID, unsigned int objectID, ::xp2::Type<"GameCore::Player::ComponentID::Type"> eType);
+    static void Construct(GameCore::PlayerTypes playerID, unsigned int objectID, int eType);
     // XP2 declaration 0x1ff8e80
     static void Construct(const GameCore::Player::ComponentID & rhs);
     // XP2 declaration 0x2697520

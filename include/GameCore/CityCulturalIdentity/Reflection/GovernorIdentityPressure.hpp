@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::CityCulturalIdentity::Reflection {
 
@@ -17,7 +18,7 @@ public:
     // XP2 declaration 0x2714f60
     GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure & operator=(GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure &&);
 private:
-    xp2::Type<"GameCore::Player::CityID"> kCityID;  // 0x0
+    GameCore::Player::CityID kCityID;  // 0x0
     GameCore::PlayerTypes eGovernorOwner;  // 0x8
     GameCore::FixedPoint xIdentityPressureFromGovernor;  // 0xc
 };

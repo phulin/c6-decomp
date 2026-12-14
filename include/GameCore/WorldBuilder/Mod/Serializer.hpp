@@ -16,7 +16,7 @@ public:
     // XP2 declaration 0x2d69a40
     static bool Read(GameCore::WorldBuilder::IDatabasePtr pkDatabase);
 private:
-    xp2::Type<"const uint"> DBVersion;
+    static const unsigned int DBVersion = 3U;
 };
 
 } // namespace GameCore::WorldBuilder::Mod

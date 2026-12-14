@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x2d6e8e0
     virtual unsigned int GetType() const;
 private:
-    xp2::Type<"const uint"> COMMAND_TYPE;
+    static const unsigned int COMMAND_TYPE = 407464319U;
     GameCore::LeaderTypes m_eLeader;  // 0xc
     GameCore::CivilizationTypes m_eCiv;  // 0x10
     GameCore::CivilizationLevelTypes m_eCivLevel;  // 0x14

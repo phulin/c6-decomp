@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/blocking.hpp"
 
 namespace GameCore::Cache::ObjectPairing::EventStream {
 
@@ -14,8 +15,8 @@ public:
     Entry(const GameCore::Cache::ObjectPairing::EventStream::Entry &);
 private:
     unsigned int eType;  // 0x0
-    xp2::Type<"GameCore::Player::ComponentID"> m_kParent;  // 0x8
-    xp2::Type<"GameCore::Player::ComponentID"> m_kChild;  // 0x10
+    GameCore::Player::ComponentID m_kParent;  // 0x8
+    GameCore::Player::ComponentID m_kChild;  // 0x10
 };
 
 } // namespace GameCore::Cache::ObjectPairing::EventStream

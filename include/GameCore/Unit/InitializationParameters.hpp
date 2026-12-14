@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::Unit {
 
@@ -13,7 +14,7 @@ private:
     unsigned int m_eUnitTypeHash;  // 0x4
     GameCore::IDType m_uiID;  // 0x8
     unsigned int m_uiFormationID;  // 0xc
-    xp2::Type<"GameCore::Player::CityID"> m_CityID;  // 0x10
+    GameCore::Player::CityID m_CityID;  // 0x10
     bool m_bDoNotName;  // 0x18
     bool m_StartsLevied;  // 0x19
 };

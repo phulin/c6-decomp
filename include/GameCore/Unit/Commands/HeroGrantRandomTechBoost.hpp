@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x2d87400
     virtual ~HeroGrantRandomTechBoost();
 private:
-    xp2::Type<"const int"> UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH;
+    static const int UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH = 1976160056;
 };
 
 } // namespace GameCore::Unit::Commands

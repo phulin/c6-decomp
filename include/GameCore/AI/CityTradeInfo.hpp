@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::AI {
 
@@ -17,8 +18,8 @@ public:
     // XP2 declaration 0x21b1330
     GameCore::AI::CityTradeInfo & operator=(const GameCore::AI::CityTradeInfo &);
 private:
-    xp2::Type<"GameCore::Player::CityID"> m_kFromCity;  // 0x0
-    xp2::Type<"GameCore::Player::CityID"> m_kToCity;  // 0x8
+    GameCore::Player::CityID m_kFromCity;  // 0x0
+    GameCore::Player::CityID m_kToCity;  // 0x8
     xp2::Type<"GameCore::AI::CityTradeInfo::YieldTradeValueList"> m_kTradeYieldValuesForOriginCity;  // 0x10
     xp2::Type<"GameCore::AI::CityTradeInfo::YieldTradeValueList"> m_kTradeYieldValuesForDestinationCity;  // 0x30
     GameCore::YieldTypes m_eBestYieldForOriginCity;  // 0x50

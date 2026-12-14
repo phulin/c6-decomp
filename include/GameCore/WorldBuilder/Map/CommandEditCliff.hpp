@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x2d622d0
     virtual unsigned int GetType() const;
 private:
-    xp2::Type<"const uint"> COMMAND_TYPE;
+    static const unsigned int COMMAND_TYPE = 949842354U;
     GameCore::DirectionTypes m_eSide;  // 0x10
     bool m_bAdd;  // 0x14
 };

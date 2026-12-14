@@ -27,7 +27,7 @@ public:
     // XP2 declaration 0x21bde70
     bool HasAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) const;
 private:
-    xp2::Type<"const int"> AI_UNIT_EFFICIENCIES;
+    static const int AI_UNIT_EFFICIENCIES = 2110226293;
     unsigned int m_numUnitTypes;  // 0x28
     GameCore::FixedPoint * m_efficiencies;  // 0x30
     xp2::Type<"GameCore::AI::UnitEfficiencyManager::UnitAiTypeTracker"> * m_aiTypes;  // 0x38

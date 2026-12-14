@@ -26,7 +26,7 @@ public:
     // XP2 declaration 0x2d6ea00
     virtual unsigned int GetType() const;
 private:
-    xp2::Type<"const uint"> COMMAND_TYPE;
+    static const unsigned int COMMAND_TYPE = 601006326U;
     int m_iPlot;  // 0x8
     int m_iPrevStartPos;  // 0xc
     xp2::Type<"GameCore::Map::StartPosInfo"> m_StartPosInfo;  // 0x10

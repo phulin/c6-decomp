@@ -133,7 +133,7 @@ public:
     // XP2 declaration 0x2702eb0
     void SetWarReady(bool ready);
 private:
-    xp2::Type<"const int"> AI_OPERATION_LOGGING;
+    static const int AI_OPERATION_LOGGING = 1377008191;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::Operation::Operation> m_syncArchive{*this, "AI::Operation"};  // 0x0
     GameCore::Player::Instance * m_player;  // 0x98
     xp2::Type<"FAutoVariable<GameCore::AI::Operation::OperationDef, GameCore::AI::Operation::Operation>"> m_opDefinition;  // 0xa0

@@ -16,7 +16,7 @@ private:
     GameCore::ResourceTypes Resource;  // 0x0
     GameCore::FeatureTypes Feature;  // 0x4
     GameCore::PlotCoord Location;  // 0x8
-    xp2::Type<"short[6]"> Neighbors;  // 0x10
+    short Neighbors[6];  // 0x10
     GameCore::FixedPoint * DistrictPresentValue;  // 0x20
     GameCore::FixedPoint * BuildingAdjacencyBonuses;  // 0x28
     GameCore::FixedPoint * ImprovementPresentValue;  // 0x30

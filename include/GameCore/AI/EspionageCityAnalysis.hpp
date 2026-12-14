@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::AI {
 
@@ -27,7 +28,7 @@ public:
     // XP2 declaration 0x20b6680
     EspionageCityAnalysis(GameCore::AI::EspionageCityAnalysis &&);
 private:
-    xp2::Type<"GameCore::Player::CityID"> m_cityId;  // 0x0
+    GameCore::Player::CityID m_cityId;  // 0x0
     xp2::Type<"GameCore::AI::EspionageActionList<GameCore::FixedPoint>"> m_actionValues;  // 0x8
     int m_numCaptures;  // 0x34
 };

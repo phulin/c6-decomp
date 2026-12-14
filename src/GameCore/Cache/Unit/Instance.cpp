@@ -546,7 +546,7 @@ int Instance::GetGreatWorkIndex() const {
 }
 
 // XP2 pending 0x27af5e0
-xp2::Type<"GameCore::Player::ComponentID::IDType"> Instance::GetArchaeologyHomeCity() const {
+unsigned int Instance::GetArchaeologyHomeCity() const {
     /* XP2 assembly
     0x27af5e0: mov    eax,DWORD PTR [rdi+0x17c]
     0x27af5e6: ret

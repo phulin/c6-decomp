@@ -85,7 +85,7 @@ void ScriptSystemUtility::Destroy() {
 }
 
 // XP2 pending 0x2c92c10
-void ScriptSystemUtility::RegisterScriptLibraries(xp2::Type<"lua_State"> * L) {
+void ScriptSystemUtility::RegisterScriptLibraries(lua_State * L) {
     /* XP2 assembly
     0x2c92c10: mov    rdi,rsi
     0x2c92c13: jmp    1e963e0 <GameCore::Lua::Utility::RegisterScriptData(lua_State*)@plt>
@@ -94,7 +94,7 @@ void ScriptSystemUtility::RegisterScriptLibraries(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c92c20
-void ScriptSystemUtility::RegisterScriptLibrariesForUI(xp2::Type<"lua_State"> * pkMainState, xp2::Type<"lua_State"> * pkThreadState) {
+void ScriptSystemUtility::RegisterScriptLibrariesForUI(lua_State * pkMainState, lua_State * pkThreadState) {
     /* XP2 assembly
     0x2c92c20: mov    rdi,rsi
     0x2c92c23: mov    rsi,rdx
@@ -104,7 +104,7 @@ void ScriptSystemUtility::RegisterScriptLibrariesForUI(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2c92c30
-const GameCore::Interfaces::IPlayer1 * ScriptSystemUtility::GetPlayer(xp2::Type<"lua_State"> * L, int idx) {
+const GameCore::Interfaces::IPlayer1 * ScriptSystemUtility::GetPlayer(lua_State * L, int idx) {
     /* XP2 assembly
     0x2c92c30: push   r14
     0x2c92c32: push   rbx
@@ -138,7 +138,7 @@ const GameCore::Interfaces::IPlayer1 * ScriptSystemUtility::GetPlayer(xp2::Type<
 }
 
 // XP2 pending 0x2c92c90
-const GameCore::Interfaces::IPlot1 * ScriptSystemUtility::GetPlot(xp2::Type<"lua_State"> * L, int idx) {
+const GameCore::Interfaces::IPlot1 * ScriptSystemUtility::GetPlot(lua_State * L, int idx) {
     /* XP2 assembly
     0x2c92c90: push   r14
     0x2c92c92: push   rbx
@@ -173,7 +173,7 @@ const GameCore::Interfaces::IPlot1 * ScriptSystemUtility::GetPlot(xp2::Type<"lua
 }
 
 // XP2 pending 0x2c92cf0
-const GameCore::Interfaces::IUnit1 * ScriptSystemUtility::GetUnit(xp2::Type<"lua_State"> * L, int idx) {
+const GameCore::Interfaces::IUnit1 * ScriptSystemUtility::GetUnit(lua_State * L, int idx) {
     /* XP2 assembly
     0x2c92cf0: push   r14
     0x2c92cf2: push   rbx
@@ -208,7 +208,7 @@ const GameCore::Interfaces::IUnit1 * ScriptSystemUtility::GetUnit(xp2::Type<"lua
 }
 
 // XP2 pending 0x2c92d50
-const GameCore::Interfaces::ICity1 * ScriptSystemUtility::GetCity(xp2::Type<"lua_State"> * L, int idx) {
+const GameCore::Interfaces::ICity1 * ScriptSystemUtility::GetCity(lua_State * L, int idx) {
     /* XP2 assembly
     0x2c92d50: push   r14
     0x2c92d52: push   rbx
@@ -243,7 +243,7 @@ const GameCore::Interfaces::ICity1 * ScriptSystemUtility::GetCity(xp2::Type<"lua
 }
 
 // XP2 pending 0x2c92db0
-const GameCore::Interfaces::IDistrict1 * ScriptSystemUtility::GetDistrict(xp2::Type<"lua_State"> * L, int idx) {
+const GameCore::Interfaces::IDistrict1 * ScriptSystemUtility::GetDistrict(lua_State * L, int idx) {
     /* XP2 assembly
     0x2c92db0: push   r14
     0x2c92db2: push   rbx

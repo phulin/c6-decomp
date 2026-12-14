@@ -12,7 +12,7 @@ int ModifySortedList(std::vector<GameCore::AI::Operation::OperationDef> & list, 
 // XP2 declaration 0x2d577e0
 unsigned int MakeHash(const xp2::Type<"char16"> * pszString);
 // XP2 declaration 0x2d57800
-unsigned int MakeHash(const xp2::Type<"wchar_t"> * pszString);
+unsigned int MakeHash(const wchar_t * pszString);
 // XP2 declaration 0x2d57860
 unsigned int MakeChecksum(const void * pvData, unsigned int uiSize);
 // XP2 declaration 0x2d578d0

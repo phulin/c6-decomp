@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include <vector>
 
 namespace GameCore::AI {
@@ -20,13 +21,13 @@ public:
     // XP2 declaration 0x203d3f0
     GreatWorkCollectionAnalysis(GameCore::AI::GreatWorkCollectionAnalysis &&);
 private:
-    xp2::Type<"GameCore::Player::CityID"> m_homeCity;  // 0x0
+    GameCore::Player::CityID m_homeCity;  // 0x0
     GameCore::BuildingTypes m_building;  // 0x8
     GameCore::GreatWorkObjectTypes m_collectionType;  // 0xc
     bool m_collectionComplete;  // 0x10
-    xp2::Type<"GameCore::Player::CityID"> m_moveToCity;  // 0x18
+    GameCore::Player::CityID m_moveToCity;  // 0x18
     GameCore::BuildingTypes m_moveToBuilding;  // 0x20
-    xp2::Type<"GameCore::Player::CityID"> m_moveFromCity;  // 0x28
+    GameCore::Player::CityID m_moveFromCity;  // 0x28
     GameCore::GreatWorkListIndex m_neededGreatWork;  // 0x30
     int m_destinationSlot;  // 0x34
     std::vector<unsigned int> m_ownedGreatWorks;  // 0x38

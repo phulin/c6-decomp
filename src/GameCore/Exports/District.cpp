@@ -362,7 +362,7 @@ void District::FillCache(GameCore::District::Reflection::Variants1 * pkData, boo
 }
 
 // XP2 pending 0x2c85a90
-void District::Push(xp2::Type<"lua_State"> * L) const {
+void District::Push(lua_State * L) const {
     /* XP2 assembly
     0x2c85a90: mov    rax,QWORD PTR [rdi+0x10]
     0x2c85a94: mov    rdi,rsi

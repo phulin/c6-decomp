@@ -120,7 +120,7 @@ public:
     int GetGreatWorkIndex() const;
     // XP2 declaration 0x27af5e0
     // DWARF: GameCore::Player::ComponentID::IDType GetArchaeologyHomeCity() const;
-    xp2::Type<"GameCore::Player::ComponentID::IDType"> GetArchaeologyHomeCity() const;
+    unsigned int GetArchaeologyHomeCity() const;
     // XP2 declaration 0x27af640
     GameCore::UnitOperationTypes GetSpyOperation() const;
     // XP2 declaration 0x27af660

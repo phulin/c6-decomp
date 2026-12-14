@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Lua/api.hpp"
 
 namespace GameCore::Scripting {
 
@@ -21,7 +22,7 @@ public:
     void ShutdownGame();
     // XP2 declaration 0x2d4d1a0
     // DWARF: bool IsGameCoreState(lua_State * L) const;
-    bool IsGameCoreState(xp2::Type<"lua_State"> * L) const;
+    bool IsGameCoreState(lua_State * L) const;
     // XP2 declaration 0x2d4d1e0
     bool LoadGameplayScripts();
     // XP2 declaration 0x2d4d260
@@ -46,7 +47,7 @@ public:
     StateEntry(const Manager::StateEntry &);
 private:
     xp2::Type<"Path::FixedBuffer"> m_szPath;  // 0x0
-    xp2::Type<"lua_State"> * m_pkState;  // 0x420
+    lua_State * m_pkState;  // 0x420
 };
 
 } // namespace GameCore::Scripting

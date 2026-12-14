@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/WorldBuilder/Command/Instance.hpp"
 
 namespace GameCore::WorldBuilder::City {
@@ -26,7 +27,7 @@ public:
     // XP2 declaration 0x2d5a970
     virtual ~BaseCommand();
 private:
-    xp2::Type<"GameCore::Player::CityID"> m_eID;  // 0x8
+    GameCore::Player::CityID m_eID;  // 0x8
 };
 
 } // namespace GameCore::WorldBuilder::City

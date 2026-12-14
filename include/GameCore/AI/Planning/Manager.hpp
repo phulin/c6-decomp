@@ -38,7 +38,7 @@ public:
     // XP2 declaration 0x21b94b0
     void OnWarDeclared();
 private:
-    xp2::Type<"const uint"> AI_PLANNING_LOG;
+    static const unsigned int AI_PLANNING_LOG = 1519005902U;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::Planning::Manager> m_syncArchive{*this, "AI::Planning::Manager"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_player;  // 0xa0

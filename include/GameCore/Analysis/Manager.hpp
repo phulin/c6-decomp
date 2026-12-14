@@ -52,7 +52,7 @@ public:
     // XP2 declaration 0x26622c0
     ~Manager();
 private:
-    xp2::Type<"const int"> ANALYSIS_MANAGER_LOGGING;
+    static const int ANALYSIS_MANAGER_LOGGING = -104062858;
     xp2::Type<"GameCore::Analysis::Technology"> m_Technology;  // 0x0
     xp2::Type<"GameCore::Analysis::Civic"> m_Civic;  // 0x20
     xp2::Type<"GameCore::Analysis::Economy"> m_Economy;  // 0x40

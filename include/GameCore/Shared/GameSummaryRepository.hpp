@@ -81,10 +81,10 @@ public:
     // DWARF: bool SetPlotState(uint turn, uint plotIndex, GameCore::Shared::GameSummaryRepository::PlotState state);
     bool SetPlotState(unsigned int turn, unsigned int plotIndex, xp2::Type<"GameCore::Shared::GameSummaryRepository::PlotState"> state);
 private:
-    xp2::Type<"const unsigned int"> InvalidDataSet;
-    xp2::Type<"const unsigned short"> NoPlayer;
-    xp2::Type<"const unsigned int"> NoPlot;
-    xp2::Type<"const uint"> NoType;
+    static const unsigned int InvalidDataSet = 4294967295U;
+    static const unsigned short NoPlayer = 65535;
+    static const unsigned int NoPlot = 4294967295U;
+    static const unsigned int NoType = 0U;
     xp2::Type<"std::__1::vector<std::__1::tuple<std::__1::basic_string<char>, std::__1::tuple<std::__1::basic_string<char>, std::__1::basic_string<char>, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8> > > > >, std::__1::allocator<std::__1::tuple<std::__1::basic_string<char>, std::__1::tuple<std::__1::basic_string<char>, std::__1::basic_string<char>, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8> > > > > > >"> m_DataSets;  // 0x8
     std::vector<GameCore::Shared::GameSummaryRepository::Moment> m_Moments;  // 0x20
     std::vector<std::tuple<unsigned int, unsigned int, GameCore::Shared::GameSummaryRepository::PlotState>> m_PlotStates;  // 0x38

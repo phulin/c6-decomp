@@ -37,7 +37,7 @@ public:
     // XP2 declaration 0x21b5060
     void EndTradeRouteFrom(const GameCore::Player::Instance * fromPlyr, const GameCore::Player::Instance * toPlyr, GameCore::Player::CityID cityID);
 private:
-    xp2::Type<"const int"> PATH_CHECKS_PER_TURN;
+    static const int PATH_CHECKS_PER_TURN = 2;
     GameCore::City::Instance * m_city;  // 0x0
     int m_curTradeRoutes;  // 0x8
     int m_curTradeUnits;  // 0xc

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/WorldBuilder/City/BaseCommand.hpp"
 
 namespace GameCore::WorldBuilder::City {
@@ -26,7 +27,7 @@ public:
     // XP2 declaration 0x2d5a8a0
     virtual unsigned int GetType() const;
 private:
-    xp2::Type<"GameCore::Player::CityID"> m_ePrevOwner;  // 0x10
+    GameCore::Player::CityID m_ePrevOwner;  // 0x10
     GameCore::PlotCoord m_kLocation;  // 0x18
 };
 

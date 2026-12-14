@@ -56,8 +56,8 @@ public:
     // XP2 declaration 0x21d9ea0
     bool IsPursuingStrategy(int iStrategyIndex) const;
 private:
-    xp2::Type<"const int"> AI_VICTORY_STRATEGIES;
-    xp2::Type<"const int"> MIN_TIME_IN_STRATEGY;
+    static const int AI_VICTORY_STRATEGIES = 499488128;
+    static const int MIN_TIME_IN_STRATEGY = 20;
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x28
     eastl::vector<bool> m_pursuingStrategies;  // 0x30
     eastl::vector<bool> m_forbiddenStrategies;  // 0x48

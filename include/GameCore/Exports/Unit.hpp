@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Lua/api.hpp"
 #include "GameCore/Interfaces/IUnit1.hpp"
 #include "GameCore/Interfaces/IUnit2.hpp"
 #include <vector>
@@ -79,7 +80,7 @@ public:
     virtual void FillCache(GameCore::Unit::Reflection::Variants1 * pkData, bool bOnlyChanged) const;
     // XP2 declaration 0x2c93cb0
     // DWARF: virtual void Push(lua_State * L) const;
-    virtual void Push(xp2::Type<"lua_State"> * L) const;
+    virtual void Push(lua_State * L) const;
 protected:
     // XP2 declaration 0x2c93d20
     unsigned int IncrementReference();

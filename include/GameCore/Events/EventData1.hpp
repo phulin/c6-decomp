@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Events/EventData.hpp"
 
 namespace GameCore::Events {
@@ -11,14 +13,14 @@ public:
     EventData1();
 private:
     unsigned int hSubType;  // 0x4
-    xp2::Type<"GameCore::Player::UnitID"> kUnit1;  // 0x8
-    xp2::Type<"GameCore::Player::UnitID"> kUnit2;  // 0x10
-    xp2::Type<"GameCore::Player::CityID"> kCity1;  // 0x18
-    xp2::Type<"GameCore::Player::CityID"> kCity2;  // 0x20
+    GameCore::Player::UnitID kUnit1;  // 0x8
+    GameCore::Player::UnitID kUnit2;  // 0x10
+    GameCore::Player::CityID kCity1;  // 0x18
+    GameCore::Player::CityID kCity2;  // 0x20
     xp2::Type<"GameCore::Player::DistrictID"> kDistrict1;  // 0x28
     xp2::Type<"GameCore::Player::DistrictID"> kDistrict2;  // 0x30
-    xp2::Type<"GameCore::Player::ComponentID"> kComponentID1;  // 0x38
-    xp2::Type<"GameCore::Player::ComponentID"> kComponentID2;  // 0x40
+    GameCore::Player::ComponentID kComponentID1;  // 0x38
+    GameCore::Player::ComponentID kComponentID2;  // 0x40
     GameCore::PlotCoord kLocation;  // 0x48
     int iData1;  // 0x50
     int iData2;  // 0x54

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::PlayerReligion::Reflection {
 
@@ -19,7 +20,7 @@ private:
     bool m_bHasLaunchedInquisition;  // 0x11
     GameCore::ReligionTypes m_eReligionMajorityOfCities;  // 0x14
     int m_iGetNumBeliefsEarned;  // 0x18
-    xp2::Type<"GameCore::Player::CityID"> m_iHolyCityID;  // 0x20
+    GameCore::Player::CityID m_iHolyCityID;  // 0x20
     bool m_bCanCreatePantheon;  // 0x28
 };
 

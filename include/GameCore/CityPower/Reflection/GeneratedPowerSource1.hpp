@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::CityPower::Reflection {
 
@@ -20,7 +21,7 @@ private:
     GameCore::FixedPoint m_xAmount;  // 0x0
     GameCore::ResourceTypes m_eSource;  // 0x4
     GameCore::FixedPoint m_xSourceConsumed;  // 0x8
-    xp2::Type<"GameCore::Player::CityID"> m_kToCity;  // 0x10
+    GameCore::Player::CityID m_kToCity;  // 0x10
     GameCore::PlotCoord m_kLocation;  // 0x18
 };
 

@@ -27,7 +27,7 @@ public:
     // XP2 declaration 0x2d72600
     GameCore::DirectionTypes GetEdge() const;
 private:
-    xp2::Type<"const int"> INVALID;
+    static const int INVALID = -1;
     int m_iIndex;  // 0x0
 };
 

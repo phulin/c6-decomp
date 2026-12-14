@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/UnitID.hpp"
 
 namespace GameCore::AI {
 
@@ -15,7 +16,7 @@ public:
     // XP2 declaration 0x21a7640
     GameCore::AI::CombatOrders & operator=(const GameCore::AI::CombatOrders &);
 private:
-    xp2::Type<"GameCore::Player::UnitID"> SourceUnit;  // 0x0
+    GameCore::Player::UnitID SourceUnit;  // 0x0
     GameCore::PlotCoord CurrentPosition;  // 0x8
     GameCore::PlotCoord MovePosition;  // 0x10
     GameCore::PlotCoord AttackPosition;  // 0x18

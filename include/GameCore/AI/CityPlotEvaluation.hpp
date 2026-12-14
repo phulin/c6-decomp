@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/blocking.hpp"
 #include <vector>
 
 namespace GameCore::AI {
@@ -31,7 +32,7 @@ private:
     int m_index;  // 0x60
     GameCore::PlotCoord m_plot;  // 0x64
     bool m_evaluateWonders;  // 0x6c
-    xp2::Type<"GameCore::Player::ComponentID"> m_cityId;  // 0x70
+    GameCore::Player::ComponentID m_cityId;  // 0x70
 };
 
 } // namespace GameCore::AI

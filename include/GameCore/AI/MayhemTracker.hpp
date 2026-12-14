@@ -47,7 +47,7 @@ public:
     // XP2 declaration 0x2988a20
     float GetMayhem() const;
 private:
-    xp2::Type<"const uint"> AI_MAYHEM_TRACKER;
+    static const unsigned int AI_MAYHEM_TRACKER = 1273490136U;
     float m_currentMayhem;  // 0x0
 };
 

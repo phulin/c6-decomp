@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Lua/api.hpp"
 #include "GameCore/Interfaces/IPlayer1.hpp"
 
 namespace GameCore::Exports {
@@ -115,7 +116,7 @@ public:
     virtual void FillCache(GameCore::Player::Reflection::Variants1 * pkData, bool bOnlyChanged) const;
     // XP2 declaration 0x2c8d130
     // DWARF: virtual void Push(lua_State * L) const;
-    virtual void Push(xp2::Type<"lua_State"> * L) const;
+    virtual void Push(lua_State * L) const;
 protected:
     // XP2 declaration 0x2c8d190
     unsigned int IncrementReference();

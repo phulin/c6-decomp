@@ -238,9 +238,9 @@ private:
     bool m_bCometStrike;  // 0x162
     int m_iPlayerCitiesLostInDarkAge;  // 0x164
     int m_iPlayerTechBoostsPastCurrentEra;  // 0x168
-    xp2::Type<"const int"> NOBELBITS_LITERATURE;
-    xp2::Type<"const int"> NOBELBITS_PEACE;
-    xp2::Type<"const int"> NOBELBITS_PHYSICS;
+    static const int NOBELBITS_LITERATURE = 1;
+    static const int NOBELBITS_PEACE = 2;
+    static const int NOBELBITS_PHYSICS = 4;
     std::vector<unsigned int> m_DidoMoveContinents;  // 0x170
     xp2::Type<"std::MSVC2012::unordered_set<int, std::MSVC2012::hash<int>, std::__1::equal_to<int>, std::__1::allocator<int> >"> m_CitiesWithFullHealthPerTurn;  // 0x188
     std::map<GameCore::Player::ComponentID, unsigned int> m_DistrictsPillagedByRandomEvents;  // 0x1d0

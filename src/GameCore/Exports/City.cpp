@@ -1020,7 +1020,7 @@ void City::FillCache(GameCore::City::Reflection::Variants1 * pkData, bool bOnlyC
 }
 
 // XP2 pending 0x2c7a470
-void City::Push(xp2::Type<"lua_State"> * L) const {
+void City::Push(lua_State * L) const {
     /* XP2 assembly
     0x2c7a470: mov    rax,QWORD PTR [rdi+0x10]
     0x2c7a474: mov    rdi,rsi

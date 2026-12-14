@@ -19,7 +19,7 @@ private:
     void ClearValueHandlers();
     // XP2 declaration 0x2d597f0
     // DWARF: void RegisterValueHandler(GameCore::Player::ComponentID::Type eComponentType, uint uiType, GameCore::WorldBuilder::ValueChangeHandler * pkHandler);
-    void RegisterValueHandler(xp2::Type<"GameCore::Player::ComponentID::Type"> eComponentType, unsigned int uiType, GameCore::WorldBuilder::ValueChangeHandler * pkHandler);
+    void RegisterValueHandler(int eComponentType, unsigned int uiType, GameCore::WorldBuilder::ValueChangeHandler * pkHandler);
 public:
     // XP2 declaration 0x2d59870
     GameCore::Player::CityID Create(GameCore::PlayerTypes eOwner, const GameCore::PlotCoord & kLocation);
@@ -35,7 +35,7 @@ public:
 private:
     // XP2 declaration 0x2d59c80
     // DWARF: GameCore::WorldBuilder::ValueChangeHandler * FindValueHandler(GameCore::Player::ComponentID::Type eComponentType, uint uiType);
-    GameCore::WorldBuilder::ValueChangeHandler * FindValueHandler(xp2::Type<"GameCore::Player::ComponentID::Type"> eComponentType, unsigned int uiType);
+    GameCore::WorldBuilder::ValueChangeHandler * FindValueHandler(int eComponentType, unsigned int uiType);
 public:
     // XP2 declaration 0x2d59cd0
     const GameCore::WorldBuilder::ValueEntry & GetCityValue(const GameCore::Player::CityID & kCity, unsigned int uiType);
@@ -69,7 +69,7 @@ public:
 private:
     // XP2 declaration 0x2d5a450
     // DWARF: GameCore::WorldBuilder::City::Manager::ValueHandlerMap * GetValueHandlerMap(GameCore::Player::ComponentID::Type eComponentType);
-    xp2::Type<"GameCore::WorldBuilder::City::Manager::ValueHandlerMap"> * GetValueHandlerMap(xp2::Type<"GameCore::Player::ComponentID::Type"> eComponentType);
+    xp2::Type<"GameCore::WorldBuilder::City::Manager::ValueHandlerMap"> * GetValueHandlerMap(int eComponentType);
 public:
     // XP2 declaration 0x2d5a470
     static GameCore::WorldBuilder::City::Manager & GetInstance();

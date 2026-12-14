@@ -51,12 +51,12 @@ public:
     // XP2 declaration 0x2190b20
     GameCore::AI::TechTreeAnalysis & operator=(const GameCore::AI::TechTreeAnalysis &);
 private:
-    xp2::Type<"const int"> MAX_UNITS_PER_TECH;
-    xp2::Type<"const int"> MAX_BUILDINGS_PER_TECH;
+    static const int MAX_UNITS_PER_TECH = 3;
+    static const int MAX_BUILDINGS_PER_TECH = 5;
     GameCore::TechTypes m_tech;  // 0x0
     GameCore::TechTypes m_nextTech;  // 0x4
     const GameCore::Player::Instance * m_player;  // 0x8
-    xp2::Type<"const int"> ALLOWED_DEPTH;
+    static const int ALLOWED_DEPTH = 3;
     GameCore::FixedPoint m_value;  // 0x10
     GameCore::FixedPoint m_fullValue;  // 0x14
     bool m_hasTech;  // 0x18

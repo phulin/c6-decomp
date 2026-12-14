@@ -1336,7 +1336,7 @@ void NotificationTarget::Construct() {
 }
 
 // XP2 pending 0x1fe4710
-void NotificationTarget::Construct(GameCore::PlayerTypes playerID, unsigned int objectID, ::xp2::Type<"GameCore::Player::ComponentID::Type"> eType) {
+void NotificationTarget::Construct(GameCore::PlayerTypes playerID, unsigned int objectID, int eType) {
     /* XP2 assembly
     0x1fe4710: mov    WORD PTR [rdi],si
     0x1fe4713: mov    WORD PTR [rdi+0x2],cx

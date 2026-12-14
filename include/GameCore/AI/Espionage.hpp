@@ -48,7 +48,7 @@ public:
     // DWARF: FAutoArchive & GetAutoArchive();
     ::c6::FAutoArchive & GetAutoArchive();
 private:
-    xp2::Type<"const uint"> AI_ESPIONAGE_LOGGING;
+    static const unsigned int AI_ESPIONAGE_LOGGING = 537919888U;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::Espionage> m_syncArchive{*this, "AI::Espionage"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_player;  // 0xa0

@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "c6/blocking.hpp"
 
 namespace GameCore::AI::Operation {
 
@@ -21,7 +22,7 @@ private:
     GameCore::AI::AiTargetType TargetType;  // 0x4
     GameCore::PlotCoord Location;  // 0x8
     GameCore::PlotCoord Rally;  // 0x10
-    xp2::Type<"GameCore::Player::ComponentID"> TargetId;  // 0x18
+    GameCore::Player::ComponentID TargetId;  // 0x18
 };
 
 } // namespace GameCore::AI::Operation

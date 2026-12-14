@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::Cache::Map {
 
@@ -34,7 +35,7 @@ public:
     static void DeallocateAttributes(unsigned int uiIndex);
 private:
     bool m_Initialized;  // 0x0
-    xp2::Type<"GameCore::Player::CityID"> m_kEmpty;  // 0x8
+    GameCore::Player::CityID m_kEmpty;  // 0x8
     GameCore::Cache::Map::Instance * m_pkParent;  // 0x10
 };
 

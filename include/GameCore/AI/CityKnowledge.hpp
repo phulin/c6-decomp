@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/AI/DistrictDefenses.hpp"
 #include <EASTL/vector.h>
 #include <vector>
@@ -86,7 +87,7 @@ public:
     // DWARF: const GameCore::AI::CityKnowledge::ResourceIndexList<int> & GetOwnedResources() const;
     const xp2::Type<"GameCore::AI::CityKnowledge::ResourceIndexList<int>"> & GetOwnedResources() const;
 private:
-    xp2::Type<"GameCore::Player::CityID"> m_id;  // 0x0
+    GameCore::Player::CityID m_id;  // 0x0
     GameCore::PlotCoord m_location;  // 0x8
     GameCore::IDType m_region;  // 0x10
     bool m_isOriginalCapital;  // 0x14

@@ -50,7 +50,7 @@ public:
     // XP2 declaration 0x2708950
     const short * front() const;
 private:
-    xp2::Type<"const int"> CITY_INFLUENCE_VALUE;
+    static const int CITY_INFLUENCE_VALUE = 5;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::InfluenceMap> m_syncArchive{*this, "AI::InfluenceMap"};  // 0x0
     GameCore::Player::Instance * m_player;  // 0x98
     GameCore::Message::Handle m_unitDiedHandle;  // 0xa0

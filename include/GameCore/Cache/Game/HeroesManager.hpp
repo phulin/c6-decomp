@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 #include <EASTL/vector.h>
 
@@ -59,7 +60,7 @@ public:
     HeroesManager::HeroCacheData & operator=(HeroesManager::HeroCacheData &&);
 private:
     GameCore::PlayerTypes eClaimingPlayer;  // 0x0
-    xp2::Type<"GameCore::Player::CityID"> kOriginCityID;  // 0x8
+    GameCore::Player::CityID kOriginCityID;  // 0x8
 };
 
 class HeroesManager::PlayerHeroesCacheData {

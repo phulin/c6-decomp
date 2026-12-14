@@ -193,7 +193,7 @@ void Manager::ClearValueHandlers() {
 }
 
 // XP2 pending 0x2d597f0
-void Manager::RegisterValueHandler(xp2::Type<"GameCore::Player::ComponentID::Type"> eComponentType, unsigned int uiType, GameCore::WorldBuilder::ValueChangeHandler * pkHandler) {
+void Manager::RegisterValueHandler(int eComponentType, unsigned int uiType, GameCore::WorldBuilder::ValueChangeHandler * pkHandler) {
     /* XP2 assembly
     0x2d597f0: push   r15
     0x2d597f2: push   r14
@@ -577,7 +577,7 @@ void Manager::SetCityValue(const GameCore::Player::CityID & kCity, unsigned int 
 }
 
 // XP2 pending 0x2d59c80
-GameCore::WorldBuilder::ValueChangeHandler * Manager::FindValueHandler(xp2::Type<"GameCore::Player::ComponentID::Type"> eComponentType, unsigned int uiType) {
+GameCore::WorldBuilder::ValueChangeHandler * Manager::FindValueHandler(int eComponentType, unsigned int uiType) {
     /* XP2 assembly
     0x2d59c80: push   r14
     0x2d59c82: push   rbx
@@ -1263,7 +1263,7 @@ bool Manager::RemoveAllDistricts(const GameCore::Player::CityID & kOwningCity) {
 }
 
 // XP2 pending 0x2d5a450
-xp2::Type<"GameCore::WorldBuilder::City::Manager::ValueHandlerMap"> * Manager::GetValueHandlerMap(xp2::Type<"GameCore::Player::ComponentID::Type"> eComponentType) {
+xp2::Type<"GameCore::WorldBuilder::City::Manager::ValueHandlerMap"> * Manager::GetValueHandlerMap(int eComponentType) {
     /* XP2 assembly
     0x2d5a450: cmp    esi,0x3
     0x2d5a453: je     2d5a45e

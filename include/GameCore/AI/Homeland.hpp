@@ -111,7 +111,7 @@ private:
     GameCore::IdList m_CurrentTurnUnits;  // 0x130
     xp2::Type<"GameCore::AI::Homeland::OrderList"> m_currentMoves;  // 0x148
     xp2::Type<"FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Homeland>"> m_prioritizedMoves;  // 0x160
-    xp2::Type<"const uint"> AI_TACTICAL_LOGGING;
+    static const unsigned int AI_TACTICAL_LOGGING = 2776734332U;
 };
 
 } // namespace GameCore::AI

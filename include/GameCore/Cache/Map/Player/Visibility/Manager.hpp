@@ -76,8 +76,8 @@ private:
     unsigned int m_iRevealedImprovementTypeLayerIndex;  // 0x3c
     unsigned int m_iRevealedResourceTypeLayerIndex;  // 0x40
     unsigned int m_iRevealedRouteTypeLayerIndex;  // 0x44
-    xp2::Type<"uint[1]"> m_aHiddenTypeToLayerIndex;  // 0x48
-    xp2::Type<"uint[1]"> m_aHiddenTypeToLayerID;  // 0x4c
+    unsigned int m_aHiddenTypeToLayerIndex[1];  // 0x48
+    unsigned int m_aHiddenTypeToLayerID[1];  // 0x4c
 };
 
 } // namespace GameCore::Cache::Map::Player::Visibility

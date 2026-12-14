@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/blocking.hpp"
 
 namespace GameCore::WorldBuilder {
 
@@ -29,7 +30,7 @@ public:
     // XP2 declaration 0x2d754e0
     GameCore::WorldBuilder::ValueChangedEntry * Add(unsigned int uiType);
 private:
-    xp2::Type<"GameCore::Player::ComponentID"> m_kID;  // 0x0
+    GameCore::Player::ComponentID m_kID;  // 0x0
     GameCore::WorldBuilder::ValueChangedList m_kValueEdits;  // 0x8
 };
 

@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "c6/blocking.hpp"
 
 namespace GameCore::AI::Planning {
 
@@ -102,18 +103,18 @@ public:
     // XP2 declaration 0x21bc050
     TargetInformation(const Instance::TargetInformation &);
 private:
-    xp2::Type<"const int"> MAX_NUMBER_ATTACK_POSITIONS;
+    static const int MAX_NUMBER_ATTACK_POSITIONS = 6;
     GameCore::AI::AiTargetType TargetType;  // 0x0
-    xp2::Type<"GameCore::Player::ComponentID"> TargetId;  // 0x8
+    GameCore::Player::ComponentID TargetId;  // 0x8
     GameCore::PlotCoord TargetLocation;  // 0x10
     int NumAttackPositions;  // 0x18
     xp2::Type<"GameCore::PlotCoord[6]"> AttackPositions;  // 0x1c
-    xp2::Type<"int[6]"> AttackTurn;  // 0x4c
-    xp2::Type<"int[6]"> ExpectedDamage;  // 0x64
-    xp2::Type<"int[6]"> ExpectedSelfDamage;  // 0x7c
-    xp2::Type<"int[6]"> ExpectedReturnDamage;  // 0x94
-    xp2::Type<"int[6]"> ExpectedTargetReturnDamage;  // 0xac
-    xp2::Type<"bool[6]"> IsKillAttack;  // 0xc4
+    int AttackTurn[6];  // 0x4c
+    int ExpectedDamage[6];  // 0x64
+    int ExpectedSelfDamage[6];  // 0x7c
+    int ExpectedReturnDamage[6];  // 0x94
+    int ExpectedTargetReturnDamage[6];  // 0xac
+    bool IsKillAttack[6];  // 0xc4
 };
 
 } // namespace GameCore::AI::Planning

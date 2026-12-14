@@ -43,7 +43,7 @@ public:
     // XP2 declaration 0x2053150
     GameCore::FixedPoint SoloValue() const;
 private:
-    xp2::Type<"const int"> ALLOWED_DEPTH;
+    static const int ALLOWED_DEPTH = 3;
     const GameCore::Player::Instance * m_player;  // 0x0
     GameCore::CivicTypes m_civic;  // 0x8
     bool m_isOwned;  // 0xc

@@ -9,9 +9,9 @@ public:
     // XP2 declaration 0x27f8c50
     bool IsValid() const;
 private:
-    xp2::Type<"GameCore::Player::ComponentID::IDType"> m_idWorkingCity;  // 0x0
-    xp2::Type<"GameCore::Player::ComponentID::IDType"> m_idOwningCity;  // 0x4
-    xp2::Type<"GameCore::Player::ComponentID::IDType"> m_idDistrict;  // 0x8
+    unsigned int m_idWorkingCity;  // 0x0
+    unsigned int m_idOwningCity;  // 0x4
+    unsigned int m_idDistrict;  // 0x8
     GameCore::Map::Plot::ValidDomainsType m_validDomains;  // 0xc
     uint32_t m_uiPlotYieldEffect;  // 0x10
     GameCore::Map::Plot::PackedPlayerType m_ePlayer;  // 0x14
