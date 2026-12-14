@@ -7,6 +7,9 @@ selects this collection through `RequirementArguments.CollectionType`.
 Looking up collection types only through `DynamicModifiers` skipped this
 path. Seven argument rows name four collections, including three new ones.
 
+The [ranked callback worklist](runtime_worklist.md) expands these findings into
+individual functions with implementation and test locations.
+
 ## Eight pending stock methods
 
 The Information Era run reached all three initializers and all three

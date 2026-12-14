@@ -92,9 +92,26 @@ def rank_scenarios(rows):
             yield kind, name, len(extra), len(covered), ",".join(sorted(extra))
 
 
-def dlc_links(inferred, scope):
-    # Keep XML provenance. A definition and use can belong to incompatible
-    # configurations. Do not merge these rows into the live SQLite catalog.
+def rule_names(scope, owners):
+    """Decode the pinned image's PC-relative GetTypeName getters."""
+    getters = {r["symbol"].removesuffix("::GetTypeName()"): int(a, 16)
+               for a, r in scope.items() if r["symbol"].endswith("::GetTypeName()")}
+    with IMAGE.open("rb") as f:
+        for owner in sorted(owners):
+            if owner not in getters:
+                continue
+            a = getters[owner]
+            f.seek(a)
+            code = f.read(8)
+            if code[:3] != b"\x48\x8d\x05" or code[-1] != 0xc3:
+                continue
+            f.seek(a + 7 + int.from_bytes(code[3:7], "little", signed=True))
+            token = f.read(256).split(b"\0")[0].decode("ascii")
+            yield owner, token
+
+
+def xml_rules():
+    """Yield token, identifier, modifier type, usage path and definition path."""
     definitions = defaultdict(set)
     uses = set()
     root = IMAGE.parent / "DLC"
@@ -104,39 +121,37 @@ def dlc_links(inferred, scope):
         except ET.ParseError:
             print("skipped XML", path.name)
             continue
-        for section in ("DynamicModifiers", "Modifiers"):
+        source = str(path.relative_to(root))
+        for section in ("DynamicModifiers", "Modifiers", "Requirements", "RequirementArguments"):
             for row in xml.iterfind(f"./{section}/Row"):
                 fields = dict(row.attrib)
                 fields.update({v.tag: (v.text or "").strip() for v in row})
+                if section == "Requirements" and fields.get("RequirementType") and fields.get("RequirementId"):
+                    yield fields["RequirementType"], fields["RequirementId"], "", source, source
+                if section == "RequirementArguments" and fields.get("Name") == "CollectionType" and fields.get("Value"):
+                    yield fields["Value"], fields["RequirementId"], "", source, source
                 mod = fields.get("ModifierType")
                 if not mod:
                     continue
-                source = str(path.relative_to(root))
                 if section == "Modifiers" and fields.get("ModifierId"):
                     uses.add((mod, fields["ModifierId"], source))
                 elif section == "DynamicModifiers":
                     for col in ("EffectType", "CollectionType"):
                         if fields.get(col):
                             definitions[mod].add((fields[col], source))
-    # Same signed PC-relative GetTypeName getter as prior_re.effects, but
-    # here the unconfigured classes are precisely the ones of interest.
-    getters = {r["symbol"].removesuffix("::GetTypeName()"): int(a, 16)
-               for a, r in scope.items() if r["symbol"].endswith("::GetTypeName()")}
-    pending = defaultdict(set)
-    with IMAGE.open("rb") as f:
-        for _, _, owner, target, _, status, _ in inferred:
-            if status != "absent" or owner not in getters:
-                continue
-            a = getters[owner]
-            f.seek(a)
-            code = f.read(8)
-            if code[:3] != b"\x48\x8d\x05" or code[-1] != 0xc3:
-                continue
-            f.seek(a + 7 + int.from_bytes(code[3:7], "little", signed=True))
-            token = f.read(256).split(b"\0")[0].decode("ascii")
-            pending[token].add((owner, target))
     for mod, key, source in sorted(uses):
         for token, definition in sorted(definitions[mod]):
+            yield token, key, mod, source, definition
+
+
+def dlc_links(inferred, scope):
+    names = dict(rule_names(scope, {r[2] for r in inferred if r[5] == "absent"}))
+    pending = defaultdict(set)
+    for _, _, owner, target, _, status, _ in inferred:
+        if status == "absent" and owner in names:
+            pending[names[owner]].add((owner, target))
+    for token, key, mod, source, definition in xml_rules():
+        if mod:
             for owner, target in sorted(pending[token]):
                 yield target, owner, token, key, mod, source, definition
 
