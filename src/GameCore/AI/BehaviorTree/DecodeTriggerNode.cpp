@@ -37,17 +37,14 @@ ACTION_STATE DecodeTriggerNode::Update(NodeData& data, ACTION_STATE, bool,
     add(trigger.ExpectedBonusValue);
     bool decoded = false, cityChosen = false, locationChosen = false;
     const auto* plot = trigger.Plot ? &trigger.Plot->plot : nullptr;
-    auto build = [&](const City::Instance& city) -> const CityBuild& {
-        const auto& player = owner.game->players.at(city.GetOwner());
-        return player.roster->city_manager->builds.at(city.GetID());
-    };
     // A specified city contributes its signed bid. Searches start at zero and
     // compare Q8 values before converting each item separately to an integer.
     auto addBid = [&](auto bid) {
         int best = 0;
-        if (trigger.City) best = bid(build(*trigger.City));
+        if (trigger.City) best = bid(trigger.City->GetCityBuildAI());
         else for (const auto& [id, city] : owner.GetCities()->GetList()) {
-            if (best <= bid(build(city))) best = bid(build(city));
+            if (best <= bid(city.GetCityBuildAI()))
+                best = bid(city.GetCityBuildAI());
         }
         add(FixedPointT<8>::AsInt(best));
     };
@@ -71,7 +68,7 @@ ACTION_STATE DecodeTriggerNode::Update(NodeData& data, ACTION_STATE, bool,
                     const auto type = DistrictTypes(adjacent->GetCollectionIndex());
                     if (trigger.City->GetDistricts().production->GetNumDistrictsOfType(int(type), false, true)) {
                         districts->emplace_back(type, -1, BTP_NO_PRIORITY);
-                        const auto& ai = build(*trigger.City);
+                        const auto& ai = trigger.City->GetCityBuildAI();
                         if (location && ai.GetBestLocationFor(type, false)) {
                             *location = ai.GetBestLocationFor(type, false)->GetLocation();
                             locationChosen = true;
@@ -100,9 +97,9 @@ ACTION_STATE DecodeTriggerNode::Update(NodeData& data, ACTION_STATE, bool,
         if (int(trigger.Improvement) != -1) {
             const auto type = int(trigger.Improvement);
             int best = 0;
-            if (trigger.City) best = build(*trigger.City).ImprovementValue(type, plot);
+            if (trigger.City) best = trigger.City->GetCityBuildAI().ImprovementValue(type, plot);
             else for (const auto& [id, city] : owner.GetCities()->GetList()) {
-                const auto& ai = build(city);
+                const auto& ai = city.GetCityBuildAI();
                 const int bid = ai.ImprovementValue(type, plot);
                 const auto* site = ai.GetBestLocationFor(type, -1, false);
                 if (!site) continue;
@@ -136,8 +133,8 @@ ACTION_STATE DecodeTriggerNode::Update(NodeData& data, ACTION_STATE, bool,
                     locationChosen = true;
                 }
             };
-            if (trigger.City) consider(build(*trigger.City));
-            else for (const auto& [id, city] : owner.GetCities()->GetList()) consider(build(city));
+            if (trigger.City) consider(trigger.City->GetCityBuildAI());
+            else for (const auto& [id, city] : owner.GetCities()->GetList()) consider(city.GetCityBuildAI());
             if (type != -1) {
                 improvements->emplace_back(ImprovementTypes(type), -1, BTP_NO_PRIORITY);
                 add(FixedPointT<8>::AsInt(best));

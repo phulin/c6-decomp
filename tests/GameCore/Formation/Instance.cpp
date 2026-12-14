@@ -3,6 +3,7 @@
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
@@ -21,6 +22,7 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
 
 #include <array>
 #include <stdexcept>
@@ -504,6 +506,9 @@ void decodeUnits() {
     player.game = &f.game;
     GameCore::AI::Control::Manager control;
     player.ai_control = &control;
+    // Decoding a unit type also queries every owned city's production bid.
+    GameCore::AI::CityManager citiesAI{roster};
+    citiesAI.state(f.city.GetID()).units_q8 = {3 * 256};
     auto a = f.add(0), b = f.add(1);
     GameCore::Unit::Commands::Request join;
     GameCore::Unit::Commands::EnterFormation::MakeRequests(f.commands, 0, b.unit.id, join);
@@ -536,6 +541,8 @@ void decodeUnits() {
           view.controller == 19 && !f.gameplay.calls, "successful exit updates roster and controller");
     check(units.Get()->size() == 1 && units.Get()->front().Priority == bt::BEHAVIOR_TREE_PRIORITY::BTP_LOW_PRIORITY,
           "owned unit type receives low priority");
+    check(!roster.city_manager && tree.GetPresentValue().raw == 3 * 256,
+          "unit bid comes from the live city before the roster binds its AI manager");
     tree.m_trigger.UnitList = {b.unit.id};
     check(update() == BT_SUCCESS && b.unit.GetAiController() == 19 && control.findUnit(b.unit.id) &&
           control.findUnit(b.unit.id)->controller == 19,
@@ -787,6 +794,9 @@ void formationNode() {
     UnitOperations::Definitions rows{{}};
     UnitOperations::Registry registry{rows};
     auto c = f.add(1, 0);
+    GameCore::Pathfinder::ResultNodeArray approachCache, swapCache;
+    a.operations.cache = &approachCache;
+    c.operations.cache = &swapCache;
     registry.Bind(f.contexts.at(a.unit.id));
     registry.Bind(f.contexts.at(c.unit.id));
     flags->at(node.Data.get<BT::MakeFormationData>().DestroyFormation.Index()) = false;
@@ -1149,6 +1159,12 @@ void merge_army() {
 }
 
 int main() {
+    // Targets constructs CityTradeInfo, which reads both yield counts even for movement-only tests.
+    Simulation::Test::DefinitionContext definitions;
+    definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    check(GameCore::Context::Globals::GetContext() == &definitions.context &&
+          GameCore::Context::Globals::GetDefinitions() != nullptr,
+          "formation AI uses the active definition repository");
     moveUnitNode();
     protectUnitNode();
     decodeUnits();

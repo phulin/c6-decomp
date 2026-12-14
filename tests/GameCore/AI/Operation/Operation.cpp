@@ -497,6 +497,10 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     static_assert(sizeof(GameCore::AI::WarKnowledge) == 16 && sizeof(GameCore::AI::PlayerKnowledge) == 8);
     check(knowledge.m_playerKnowledge.size() == 64 && knowledge.m_warKnowledge.size() == 64 &&
           army.size() == 2 && !knowledge.m_playerArmies[0].size());
+    // Both opponents contributed to UpdateEnemyInfo. Make peace with player 2
+    // before testing score decay. The packed pairs are (0,2), (1,2), (0,1).
+    relations.war_types[0] = -1;
+    check(relations.IsAtWar(0, 1) && !relations.IsAtWar(0, 2));
     knowledge.relations = &relations;
     game.lists.majors = {0, 1};
     knowledge.StartWar(Enemy{1}, {}, {17});
