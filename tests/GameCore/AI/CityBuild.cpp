@@ -1077,6 +1077,46 @@ void unitValues() {
     production.CalculateBestUnits();
     check(rows.empty() && !production.IsReady() && production.calculationIncomplete(),
           "uncomputed scratch combat cannot be replaced with neutral efficiency");
+    const GameCore::UnitTypes archer{2}, swordsman{3};
+    warrior.SetDomain("DOMAIN_LAND");
+    tie.SetUnitType("UNIT_ARCHER");
+    f.unit_defs[2].hash = tie.GetUnitTypeHash();
+    tie.SetDomain("DOMAIN_LAND");
+    tie.SetCombat(15);
+    tie.SetRangedCombat(25);
+    tie.SetBombard(0);
+    tie.SetRange(2);
+    tie.SetBaseMoves(2);
+    locked.SetUnitType("UNIT_SWORDSMAN");
+    f.unit_defs[3].hash = locked.GetUnitTypeHash();
+    locked.SetDomain("DOMAIN_LAND");
+    locked.SetBaseMoves(2);
+    active.gameplay.seed = 0x8af91342;
+    active.gameplay.calls = 71;
+    global.m_unitEfficiencies.Execute(0);
+    // Warrior vs archer deals 36 and takes 25 + 36. The archer's
+    // extra turn makes the respective Q8 durations 711 + 256 and 419.
+    check(matrix.GetEfficiency(type, archer).raw == 110 && matrix.GetEfficiency(archer, type).raw == 590 &&
+          matrix.GetEfficiency(type, swordsman).raw == 54 && matrix.GetEfficiency(swordsman, type).raw == 1212 &&
+          matrix.GetEfficiency(archer, swordsman).raw == 161 && matrix.GetEfficiency(swordsman, archer).raw == 406,
+          "ranged and melee scratch previews divide independently in each direction");
+    live.war_types[live.index(0, 1)] = 0;
+    production.CalculateBestUnits();
+    check(production.IsReady() && rows.size() == 3 && rows.front().UnitType == archer &&
+          rows.front().RawEfficiency.raw == 595 && rows.front().EfficiencyAgainstAllEnemies.raw == 595 &&
+          rows.front().EfficiencyAgainstPlayer[1].raw == 595 && rows[1].NumInUse == 6,
+          "three observed warriors favor the archer over a unique warrior");
+    tie.SetRange(1);
+    global.m_unitEfficiencies.Execute(0);
+    check(matrix.GetEfficiency(type, archer).raw == 150 && matrix.GetEfficiency(archer, type).raw == 434 &&
+          active.gameplay.seed == 0x8af91342 && active.gameplay.calls == 71 && !f.gameplay.calls &&
+          units.units.size() == 6 && !f.grants.players.contains(init::Initializer::scratch_id),
+          "rebuild drops the range advantage without gameplay rolls or live scratch units");
+    tie.SetDomain("DOMAIN_AIR");
+    global.m_unitEfficiencies.Execute(0);
+    production.CalculateBestUnits();
+    check(!matrix.GetEfficiency(type, archer).raw && !matrix.GetEfficiency(archer, type).raw &&
+          rows.empty() && production.calculationIncomplete(), "unsupported air clears both directions on refresh");
     f.game.lists.alive = {0};
     production.CalculateBestUnits();
     check(production.IsReady() && !production.calculationIncomplete() && rows.size() == 3 &&

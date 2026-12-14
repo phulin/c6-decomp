@@ -1,12 +1,231 @@
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <map>
+#include <stdexcept>
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Training.hpp"
+#include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+namespace Simulation {
+namespace {
+namespace init = Initialization;
+using init::Hash;
+using init::Id;
+using RangedOperations::Actor;
+using RangedOperations::Slot;
+
+// Unplaced previews have no subscribers, purchases, operations or damage
+// resolution. Keep their reports local, even when the host has a live game.
+struct ScratchEffects final : init::Effects, Movement::Reporter, Religion::Effects,
+                              Religion::FaithEffects, SkipTurn::Effects, Combat::HealthEffects {
+    void Run(init::Step, Id, Id) override {}
+    bool AIActive() const override { return false; }
+    Hash ComponentCount() const override { return 0; }
+    Id EngineLocalPlayer() const override { return -1; }
+    Id HistoricalAgenda(Id) const override { return -1; }
+    void SelectRandomAgendas(const init::RandomAgenda&, Id) override {}
+    init::Script ResolveScriptPath() override { return init::Script::missing; }
+    bool GenerateRandomMap() override { return false; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(init::Error, Hash) override { throw std::logic_error("scratch player initialization"); }
+    void Send(Movement::Event) override {}
+    bool CanTrain(Hash, Id) override { return false; }
+    bool CanConstruct(Hash, Id) override { return false; }
+    Id PurchaseCost(Hash, Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Religion::FaithItem, Id) override {}
+    void Notify(Id, Religion::FaithNotice) override {}
+    void PurchaseSignal(Id, Id, Id) override {}
+    void BalanceSignal(Id, Id) override {}
+    void Report(Id, Religion::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Id, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
+    void PlayerSignal(Id, Id, Id) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
+    bool ReligiousAlliance(Id, Id) const override { return false; }
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
+        return 0;
+    }
+    std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
+    void Send(Id, Hash, SkipTurn::Event) override {}
+    void ProcessPending() override {}
+    void UpdateEndTurnBlockingState(Id) override {}
+    void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::logic_error("scratch combat resolved"); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override { throw std::logic_error("scratch combat applied"); }
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
+};
+
+// Actor views borrow the actual unit, mover and formation until Destroy.
+struct ScratchActor {
+    SkipTurn::Context context{};
+    GameCore::Unit::Operations::Manager orders;
+    TurnUnit turn;
+    UnitMaintenance maintenance;
+    bool promote{}, notify{};
+    GameCore::Unit::Experience experience;
+    Actor actor;
+    GameCore::Rules::Players::Shared::Instance placement;
+
+    ScratchActor(GameCore::Unit::Instance& unit, Movement::Player& owner,
+                 PlayerPromotions& promotions, ScratchEffects& effects, const GameCore::Map::IInstance& map)
+        : orders{owner.units.at(unit.id), unit.operations, nullptr, context, effects},
+          turn{orders.unit, unit.health, unit.operations}, maintenance{turn},
+          experience{unit, unit.health, promotions, promote, notify}, actor{orders, maintenance, {experience}},
+          placement{map, owner.formations.at(*orders.unit.formation), owner.units, unit.owner, orders.unit.layer} {
+        context.owner = unit.owner;
+        context.unit_id = unit.id;
+        context.map = &map;
+    }
+};
+
+struct ScratchCombat {
+    ScratchEffects effects;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor turns;
+    // Geometry is required by the combat manager. Both units stay at the
+    // invalid location assigned by InitializeInstance throughout the preview.
+    GameCore::Map::IInstance map{1, 1, false, false};
+    init::Initializer game;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
+    init::StartingGrants grants{game, techs, culture, policies, faith, effects, effects};
+    GameCore::Game::Religion religions{map, effects};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager definitions{};
+    GameCore::Map::Improvement::Yields tiles{map, definitions};
+    GameCore::Map::Player::Visibility::Manager vision{game};
+    GameCore::Unit::Sight::Manager sight{grants, tiles, vision};
+    PlayerPromotions promotions{game.gameplay, 0, {}, {}};
+    std::map<Id, ScratchActor> actors;
+    GameCore::Combat::Manager combat{sight, game.gameplay, effects, effects, {},
+        [this](const Actor& actor) -> const auto& { return actors.at(actor.orders.unit.type).placement; }, {}};
+    init::GrantPlayer* roster{};
+
+    explicit ScratchCombat(GameCore::Game::Instance& active)
+        : game{config, turns, active.gameplay, active.map, effects, &map} {}
+
+    bool acquire(const GameCore::Definition::UnitCollection& units) {
+        game.grants = &grants;
+        game.InitializePlayerManager();
+        auto* player = game.GetScratchPlayer(true);
+        if (!player) return false;
+        grants.types.resize(units.GetCount());
+        for (unsigned i = 0; i < units.GetCount(); ++i) {
+            const auto* row = units.At(i);
+            if (!row) continue;
+            auto& type = grants.types[i];
+            type.hash = row->GetUnitTypeHash();
+            type.formation_class = row->GetFormationClassHash();
+            type.domain = NameToDomainType(row->GetDomainHash());
+            type.base_moves = row->m_BaseMoves;
+            type.combat = row->GetCombat();
+            type.ranged = row->GetRangedCombat();
+            type.bombard = row->GetBombard();
+            type.range = row->GetRange();
+            type.sight = row->GetBaseSightRange();
+            type.initial_level = row->m_InitialLevel;
+            type.zoc = row->IsZoneOfControl();
+            type.religious_strength = row->GetReligiousStrength();
+        }
+        roster = &grants.State(player->GetID());
+        return true;
+    }
+
+    void create(const GameCore::Definition::Unit& row) {
+        auto* unit = grants.Create(init::Initializer::scratch_id, GameCore::Utilities::MakeHash(row.GetUnitType()));
+        if (unit && roster->movement.units.at(unit->id).formation)
+            actors.try_emplace(unit->GetType(), *unit, roster->movement, promotions, effects, map);
+    }
+
+    Actor* find(Id type) {
+        const auto* unit = roster->Find(type);
+        auto it = actors.find(type);
+        return unit && it != actors.end() && &it->second.experience.unit == unit ? &it->second.actor : nullptr;
+    }
+
+    ~ScratchCombat() {
+        actors.clear();
+        if (roster) {
+            for (auto it = roster->Begin(); it != roster->End();) {
+                auto& unit = (it++)->second;
+                cities.Destroy(&unit);
+            }
+        }
+        game.ReleaseScratchPlayer();
+    }
+};
+
+void matchup(ScratchCombat& scratch, GameCore::Combat::Results& attack, GameCore::Combat::Results& counter,
+             unsigned other, GameCore::FixedPoint& forward, GameCore::FixedPoint& reverse) {
+    // Do not retain a previous result if a replacement row is unsupported.
+    forward = reverse = 0;
+    auto* first = attack.GetUnit(Slot::attacker);
+    auto* second = scratch.find(other);
+    if (!first || !second) return;
+    const auto eligible = [](const Actor& actor) {
+        const auto& unit = actor.orders.unit;
+        return (unit.domain == 0 || unit.domain == 2) && unit.base_moves > 0 && unit.combat > 0 &&
+               unit.religious_strength == 0;
+    };
+    if (!eligible(*first) || !eligible(*second)) return;
+    attack.SetUnit(Slot::defender, second);
+    counter.SetUnit(Slot::attacker, second);
+    GameCore::Combat::Manager::SetCombatTypeFromMembers(&attack);
+    const bool generated = scratch.combat.GenerateCombatResults(attack, nullptr, true);
+    GameCore::Combat::Manager::SetCombatTypeFromMembers(&counter);
+    if (!scratch.combat.GenerateCombatResults(counter, nullptr, true) || !generated) return;
+
+    const int takenOnDefense = counter.GetDamageTo(Slot::defender);
+    const int takenOnAttack = attack.GetDamageTo(Slot::attacker);
+    const int dealtOnAttack = attack.GetDamageTo(Slot::defender);
+    const int dealtOnDefense = counter.GetDamageTo(Slot::attacker);
+    const int firstRange = first->xp.state.unit.range, secondRange = second->xp.state.unit.range;
+    const int firstMoves = *first->orders.unit.base_moves, secondMoves = *second->orders.unit.base_moves;
+    // 0x21bd6c7..0x21bd746 tests strict range superiority only in the first
+    // direction. Equal ranges can therefore give the second unit a head start.
+    int lead = 0, lag = 0;
+    if (firstRange >= secondMoves && firstRange > secondRange)
+        lead = int(std::ceil((float(firstRange) - 1.0f) / float(secondMoves)));
+    if (secondRange >= firstMoves && !lead)
+        lag = int(std::ceil((float(secondRange) - 1.0f) / float(firstMoves)));
+
+    using GameCore::FixedPoint;
+    const auto divide = [](FixedPoint a, FixedPoint b) {
+        return FixedPoint::FromRaw(int(std::int64_t(a.raw) * 256 / b.raw));
+    };
+    const auto turns = [&](int delay, int damage) {
+        const auto duration = divide(100, std::max(1, damage));
+        const int raw = int(unsigned(FixedPoint(delay).raw) + unsigned(duration.raw));
+        return FixedPoint::FromRaw(std::max(1, raw));
+    };
+    const auto toDefeatSecond = turns(lag, dealtOnAttack + dealtOnDefense);
+    const auto toDefeatFirst = turns(lead, takenOnDefense + takenOnAttack);
+    const auto inverse = divide(toDefeatSecond, toDefeatFirst);
+    forward = divide(toDefeatFirst, toDefeatSecond);
+    reverse = inverse;
+}
+
+} // namespace
+} // namespace Simulation
 
 namespace GameCore::AI {
 
@@ -943,7 +1162,10 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
     if (units.GetCount() != m_numUnitTypes ||
         Definitions::GetUnitAiInfoDefinitions().GetCount() != aiInfoCount) return;
     const auto stride = UnitAiTypeTracker::GetMemSizeNeeded(aiInfoCount);
-    // The diagonal and pairs involving noncombatants require no scratch combat.
+    auto* game = Context::Globals::GetGame();
+    if (!game) return;
+    auto scratch = std::make_unique<Simulation::ScratchCombat>(*game);
+    if (!scratch->acquire(units)) return;
     const auto noncombatant = [](const Definition::Unit& unit) {
         return std::max({unit.GetCombat(), unit.GetRangedCombat(), unit.GetBombard()}) == 0 &&
                unit.GetAntiAirCombat() <= 0;
@@ -953,6 +1175,7 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
         const auto index = unit->GetCollectionIndex();
         if (index < m_numUnitTypes)
             m_aiTypes[index].Init(m_aiTypesMem.get() + std::size_t(index) * stride, aiInfoCount);
+        scratch->create(*unit);
     }
     for (unsigned index = 0; index < m_numUnitTypes; ++index) {
         const auto* unit = units.At(index);
@@ -963,6 +1186,11 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
         }
         m_efficiencies[index * m_numUnitTypes + index] = 1;
         const bool first = noncombatant(*unit);
+        using Simulation::RangedOperations::Slot;
+        Combat::Results attack;
+        attack.SetUnit(Slot::attacker, scratch->find(index));
+        Combat::Results counter;
+        counter.SetUnit(Slot::defender, scratch->find(index));
         for (unsigned other = index + 1; other < m_numUnitTypes; ++other) {
             const auto* opponent = units.At(other);
             if (!opponent) continue;
@@ -975,8 +1203,7 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
                 forward = first ? 0.01f : 100.0f;
                 reverse = first ? 100.0f : 0.01f;
             } else {
-                // Invalidate any old entry when a catalog changes in place.
-                forward = reverse = 0;
+                Simulation::matchup(*scratch, attack, counter, other, forward, reverse);
             }
         }
     }
