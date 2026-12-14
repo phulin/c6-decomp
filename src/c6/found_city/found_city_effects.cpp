@@ -1,4 +1,5 @@
 #include "c6/found_city/found_city_effects.hpp"
+#include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/type_info.hpp"
 
 namespace c6::found_city {

@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Map/Feature/Manager.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Cache::Map::Feature {
 

@@ -1,4 +1,5 @@
 #include "c6/modifiers/instance.hpp"
+#include "GameEffects/Memory/Allocator.hpp"
 
 namespace c6::modifiers {
 

@@ -4,9 +4,19 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <vector>
+
+namespace eastl {
+class allocator;
+template<class, class> class vector;
+}
+
+namespace Types { struct guid_t; }
+namespace Localization { class String; }
 
 namespace Data {
 using VariantKey = std::uint32_t;
@@ -1989,11 +1999,14 @@ namespace c6::yield_monitor {
 struct Instance;
 }
 
+// Native records used only through pointers or references stay incomplete.
+// Empty stand-ins remain where a field or pending definition needs a complete
+// type and the native representation has not been implemented.
 namespace Database {
 class IDatabaseConnection1;
-struct IDatabaseFunctionContext1 {};
+class IDatabaseFunctionContext1;
 class IDatabaseQuery1;
-struct LogTypes {};
+enum LogTypes : int;
 struct QueryCache {};
 struct XMLSerializer {};
 }
@@ -2161,13 +2174,13 @@ enum class WMDStatus : int;
 enum class WMDTypes : int;
 enum class WarTypes : int;
 enum class YieldTypes : int;
-struct ContinentStartInfoList {};
+struct ContinentStartInfoList;
 struct FixedPoint {};
-struct FixedPointBufferVector {};
+struct FixedPointBufferVector;
 struct HashID;
 struct IDType {};
 using IdList = std::vector<unsigned int>;
-struct IntRange {};
+using IntRange = unsigned short;
 struct LocalizationString {};
 struct PlotCoord {};
 template<class, class> class AutoRegister;
@@ -2639,17 +2652,17 @@ enum class OffTurnProcessingStatus : int;
 enum class TradeItemDesirability : int;
 enum class ValueHorizon : int;
 struct ActionList {};
-struct AiMapChanges {};
+struct AiMapChanges;
 struct AiTargetList {};
-struct AvailableUnitsVector {};
-struct BoostFunction {};
-struct CombatOrderVector {};
+struct AvailableUnitsVector;
+struct BoostFunction;
+struct CombatOrderVector;
 struct EfficiencyInfoList {};
-struct GameCollectionAnalysis {};
-struct InfluenceVector {};
-struct ShouldContinueFunction {};
+class GameCollectionAnalysis;
+struct InfluenceVector;
+using ShouldContinueFunction = std::function<OffTurnProcessingStatus()>;
 struct TriggeredTreeVector {};
-struct UnitVector {};
+struct UnitVector;
 }
 
 namespace GameCore::AI::BehaviorTree {
@@ -2747,70 +2760,70 @@ enum class BEHAVIOR_TREE_PRIORITY : int;
 enum class DataTypes : int;
 enum class NODE_SHAPE : int;
 enum class NODE_TYPE : int;
-struct AddGoalTechData {};
-struct ArcheologistDigData {};
-struct ArcheologistDonateData {};
+struct AddGoalTechData;
+struct ArcheologistDigData;
+struct ArcheologistDonateData;
 struct BarbarianRaidingScoreData;
-struct BarbarianRecruitData {};
-struct BarbarianSpawnRateData {};
-struct BuildFromCityData {};
-struct BuildImprovementData {};
-struct BuildMilitaryImprovementData {};
-struct BuildProductionData {};
-struct CancelContractData {};
-struct CheckPlotData {};
-struct ChooseCityData {};
-struct ChooseImprovementData {};
-struct CityAttackUnitsData {};
-struct CityBuildRailroadData {};
-struct ClearPlotData {};
+struct BarbarianRecruitData;
+struct BarbarianSpawnRateData;
+struct BuildFromCityData;
+struct BuildImprovementData;
+struct BuildMilitaryImprovementData;
+struct BuildProductionData;
+struct CancelContractData;
+struct CheckPlotData;
+struct ChooseCityData;
+struct ChooseImprovementData;
+struct CityAttackUnitsData;
+struct CityBuildRailroadData;
+struct ClearPlotData;
 struct ConcurrentNodeData;
-struct ContractData {};
+struct ContractData;
 struct DecisionState;
-struct DecodeTriggerData {};
-struct DiplomacyData {};
-struct FindTargetsData {};
-struct FindUnitsData {};
-struct GarrisonCityData {};
-struct GetterData {};
-struct HasGreatPersonData {};
-struct HasInquisitionData {};
-struct HasPlayerAbilityData {};
+struct DecodeTriggerData;
+struct DiplomacyData;
+struct FindTargetsData;
+struct FindUnitsData;
+struct GarrisonCityData;
+struct GetterData;
+struct HasGreatPersonData;
+struct HasInquisitionData;
+struct HasPlayerAbilityData;
 struct InDifficultyData;
 struct IntervalData;
-struct IsAtWarData {};
-struct IsCityThreatenedData {};
-struct IsNearFalloutData {};
-struct LaunchInquisitionData {};
-struct LaunchNukesData {};
-struct LockUnitsData {};
-struct LuaScriptData {};
-struct MakeFormationData {};
-struct MoveUnitData {};
-struct NavalChooseTargetData {};
+struct IsAtWarData;
+struct IsCityThreatenedData;
+struct IsNearFalloutData;
+struct LaunchInquisitionData;
+struct LaunchNukesData;
+struct LockUnitsData;
+struct LuaScriptData;
+struct MakeFormationData;
+struct MoveUnitData;
+struct NavalChooseTargetData;
 struct NotifyOwnerData;
-struct OperationAirAssaultData {};
-struct OperationAttackUnitsData {};
-struct OperationChangeTargetData {};
-struct OperationIsReadyData {};
-struct OperationMoveData {};
-struct OperationNavalEscortData {};
-struct OperationPillageData {};
-struct OperationProtectUnitsData {};
-struct ProtectUnitData {};
-struct PurchasePlotData {};
-struct RecruitUnitsData {};
-struct ReservePlotData {};
-struct RunBehaviorTreeData {};
+struct OperationAirAssaultData;
+struct OperationAttackUnitsData;
+struct OperationChangeTargetData;
+struct OperationIsReadyData;
+struct OperationMoveData;
+struct OperationNavalEscortData;
+struct OperationPillageData;
+struct OperationProtectUnitsData;
+struct ProtectUnitData;
+struct PurchasePlotData;
+struct RecruitUnitsData;
+struct ReservePlotData;
+struct RunBehaviorTreeData;
 struct SequenceNodeData;
-struct SettleActionData {};
-struct SpyChooseMissionData {};
-struct SpyDoOperationData {};
-struct SpyMoveToCityData {};
+struct SettleActionData;
+struct SpyChooseMissionData;
+struct SpyDoOperationData;
+struct SpyMoveToCityData;
 struct TurnLimitData;
-struct UnitPriorityList {};
-struct UpgradeUnitsData {};
-struct UseGreatPersonData {};
+struct UnitPriorityList;
+struct UpgradeUnitsData;
+struct UseGreatPersonData;
 template<class> class BehaviorTreePriority;
 template<class> class BlackboardData;
 template<class> class BlackboardVector;
@@ -2862,8 +2875,8 @@ class Instance;
 class Manager;
 using PlotsOnly = c6::movement::PlotsOnly;
 class UnitPlanningJob;
-struct InstanceArray {};
-struct PlannerInUseVector {};
+struct InstanceArray;
+struct PlannerInUseVector;
 }
 
 namespace GameCore::AI::Trade {
@@ -2895,7 +2908,7 @@ using ClansManager = c6::Clans;
 using Instance = c6::BarbarianTribe;
 using Manager = c6::BarbarianManager;
 class UniqueUnitClaimData;
-struct UniqueUnitClaimList {};
+struct UniqueUnitClaimList;
 }
 
 namespace GameCore::Barbarian::Properties {
@@ -2905,6 +2918,10 @@ enum class Names : int;
 namespace GameCore::Boost {
 using Manager = c6::research::BoostManager;
 enum class TriggerType : int;
+}
+
+namespace GameCore::Player {
+using ComponentID = c6::NotificationTarget;
 }
 
 namespace GameCore::Cache {
@@ -2946,7 +2963,7 @@ class Manager;
 class Power;
 class Religion;
 class Trade;
-struct BuildQueueNode {};
+using BuildQueueNode = c6::BuildQueueNode;
 struct BuildQueueType {};
 }
 
@@ -2985,15 +3002,23 @@ class Instance;
 
 namespace GameCore::Cache::Diplomacy {
 class Manager;
-struct ParameterMap {};
+using ParameterMap = ::Data::TypedVariantVectorMap;
+}
+
+namespace GameCore::Diplomacy::Deal {
+class Instance;
+using DealArray = eastl::vector<Instance*, eastl::allocator>;
+using DealRef = std::unique_ptr<Instance>;
+using ItemRef = std::unique_ptr<c6::deals::Item>;
+using ItemArray = eastl::vector<ItemRef, eastl::allocator>;
 }
 
 namespace GameCore::Cache::Diplomacy::Deal {
 using Manager = c6::deal_messages::Cache;
-struct DealArray {};
-struct DealRef {};
-struct ItemArray {};
-struct ItemRef {};
+using DealArray = GameCore::Diplomacy::Deal::DealArray;
+using DealRef = GameCore::Diplomacy::Deal::DealRef;
+using ItemArray = GameCore::Diplomacy::Deal::ItemArray;
+using ItemRef = GameCore::Diplomacy::Deal::ItemRef;
 }
 
 namespace GameCore::Cache::District {
@@ -3015,7 +3040,7 @@ namespace GameCore::Cache::Emergency::EventStream {
 class Manager;
 class ManagerEntry;
 enum class Type : int;
-struct InstanceEntry {};
+class InstanceEntry;
 }
 
 namespace GameCore::Cache::Game {
@@ -3029,11 +3054,11 @@ class NationalParks;
 class Religion;
 class Techs;
 class VictoryManager;
-struct CivicList {};
-struct GameID {};
-struct GrievanceLogItem {};
+using CivicList = eastl::vector<GameCore::CivicTypes, eastl::allocator>;
+using GameID = GameCore::Player::ComponentID;
+using GrievanceLogItem = c6::diplomacy::GrievanceLogItem;
 struct TeamVictoryProgress {};
-struct TechList {};
+using TechList = eastl::vector<GameCore::TechTypes, eastl::allocator>;
 }
 
 namespace GameCore::Cache::Game::Climate {
@@ -3041,16 +3066,16 @@ class ClimateDataHandler;
 class DroughtUpdateData;
 class Manager;
 class StormUpdateData;
-struct AtmosphereModel {};
-struct CarbonSequesteredUpdateData {};
-struct ClimateDataModel {};
-struct ClimateEventUpdateData {};
-struct DroughtModel {};
+using AtmosphereModel = c6::climate::AtmosphereModel;
+struct CarbonSequesteredUpdateData;
+using ClimateDataModel = c6::climate::ClimateDataModel;
+struct ClimateEventUpdateData;
+using DroughtModel = c6::climate::DroughtModel;
 struct OneOffUpdateData {};
 struct ResourceConsumedUpdateData {};
-struct ResourceModel {};
-struct SeaLevelModel {};
-struct StormModel {};
+using ResourceModel = c6::climate::ResourceModel;
+using SeaLevelModel = c6::climate::SeaLevelModel;
+using StormModel = c6::climate::StormModel;
 }
 
 namespace GameCore::Cache::Game::Climate::EventStream {
@@ -3099,7 +3124,7 @@ struct GamePauseEntry {
 
 namespace GameCore::Cache::Game::Fallout {
 class Manager;
-struct NuclearReactors {};
+struct NuclearReactors;
 struct ReactorList {};
 }
 
@@ -3125,7 +3150,7 @@ struct OccurrenceList {};
 struct OccurrenceRef {};
 struct TurnVisibilityList {};
 struct TurnVisibilityRef {};
-struct VisibleOccurrencList {};
+struct VisibleOccurrencList;
 }
 
 namespace GameCore::Cache::Game::History {
@@ -3293,7 +3318,7 @@ class CityPlots;
 class Instance;
 class UnitContainer;
 enum class UnitLayers : int;
-struct CityPlotArray {};
+using CityPlotArray = eastl::vector<int, eastl::allocator>;
 }
 
 namespace GameCore::Cache::Map::Component {
@@ -3326,8 +3351,8 @@ struct VisibilityEntry {
 
 namespace GameCore::Cache::Map::Feature {
 class Manager;
-struct IVolcano {};
-struct NamedVolcanoTypesVector {};
+struct IVolcano;
+using NamedVolcanoTypesVector = eastl::vector<GameCore::NamedVolcanoTypes, eastl::allocator>;
 }
 
 namespace GameCore::Cache::Map::Hexspace {
@@ -3341,25 +3366,25 @@ class Manager;
 
 namespace GameCore::Cache::Map::Plot {
 using Instance = c6::plot_yield::CachedPlot;
-struct CityAttributes {};
+using CityAttributes = c6::found_city::Plot;
 }
 
 namespace GameCore::Cache::Map::River {
 class Manager;
 class RiverDataModel;
-struct FloodInfo {};
-struct NamedRiverTypesVector {};
-struct PlotIndexPairVectorPtr {};
-struct PlotIndexVectorPtr {};
-struct RiverID {};
-struct RiverIDVector {};
+struct FloodInfo;
+using NamedRiverTypesVector = eastl::vector<GameCore::NamedRiverTypes, eastl::allocator>;
+using PlotIndexPairVectorPtr = const eastl::vector<GameCore::PlotCoord, eastl::allocator>*;
+using PlotIndexVectorPtr = const eastl::vector<int, eastl::allocator>*;
+using RiverID = int;
+struct RiverIDVector;
 }
 
 namespace GameCore::Cache::Map::Terrain {
 class CoastalLowlandDataHandler;
 class Manager;
-struct CoastalLowland {};
-struct CoastalLowlandDataModel {};
+struct CoastalLowland;
+struct CoastalLowlandDataModel;
 }
 
 namespace GameCore::Cache::Map::Terrain::EventStream {
@@ -3375,7 +3400,7 @@ struct CoastalLowLandEntry {
 namespace GameCore::Cache::ObjectPairing {
 class Manager;
 struct ChildVectorMap {};
-struct IDArray {};
+using IDArray = eastl::vector<GameCore::Player::ComponentID, eastl::allocator>;
 struct ParentMap {};
 }
 
@@ -3405,10 +3430,10 @@ class Trade;
 class Treasury;
 class Units;
 class WMDs;
-struct IDList {};
-struct IndexList {};
-struct List {};
-struct PlayerID {};
+struct IDList;
+struct IndexList;
+struct List;
+using PlayerID = GameCore::Player::ComponentID;
 }
 
 namespace GameCore::Cache::Player::EventStream {
@@ -3522,12 +3547,12 @@ class Manager;
 namespace GameCore::Cache::System::EventStream {
 class EntryStatus;
 class IComponentManager;
-struct EntryStatusList {};
+struct EntryStatusList;
 }
 
 namespace GameCore::Cache::Trade {
 class Manager;
-struct MovementNodeArray {};
+struct MovementNodeArray;
 }
 
 namespace GameCore::Cache::Unit {
@@ -3542,9 +3567,9 @@ class MovementNodeArray;
 class MovementObstacles;
 class RockBand;
 class Trade;
-struct CombatTypesArray {};
+struct CombatTypesArray;
 struct PlotList {};
-struct PlotListWithTurns {};
+struct PlotListWithTurns;
 }
 
 namespace GameCore::Cache::Unit::EventStream {
@@ -3649,24 +3674,24 @@ class YieldChangeFromFeatures;
 class YieldPerTerrainType;
 enum class ReligiousFollowerChangeReason : int;
 enum class TemplateType : int;
-struct BuildingNameArray {};
-struct BuildingYieldModifierArray {};
-struct CityReligiousPressureList {};
-struct DistrictBuildingProductionModifierList {};
-struct ExtraGreatWorkSlotsArray {};
-struct FeatureAppealModifierArray {};
-struct FeatureOverrideList {};
-struct FreePowerSourceList {};
-struct GeneratedPowerSourceList {};
-struct GreatWorkBuildingArray {};
-struct GreatWorkSlotArray {};
-struct GreatWorkYieldModifierList {};
-struct ReligionInCityList {};
-struct RequiredPowerSourceList {};
-struct TemporaryPowerSourceList {};
-struct TourismModifierList {};
-struct WonderYieldModifierArray {};
-struct YieldChangeFromFeaturesArray {};
+struct BuildingNameArray;
+struct BuildingYieldModifierArray;
+struct CityReligiousPressureList;
+struct DistrictBuildingProductionModifierList;
+struct ExtraGreatWorkSlotsArray;
+struct FeatureAppealModifierArray;
+struct FeatureOverrideList;
+struct FreePowerSourceList;
+struct GeneratedPowerSourceList;
+struct GreatWorkBuildingArray;
+struct GreatWorkSlotArray;
+struct GreatWorkYieldModifierList;
+struct ReligionInCityList;
+struct RequiredPowerSourceList;
+struct TemporaryPowerSourceList;
+struct TourismModifierList;
+struct WonderYieldModifierArray;
+struct YieldChangeFromFeaturesArray;
 }
 
 namespace GameCore::City::Commands {
@@ -3681,8 +3706,8 @@ using RangeAttack = c6::RangeAttack;
 using SetFocus = c6::SetFocus;
 using SwapTileOwner = c6::SwapTileOwner;
 class WMDStrike;
-struct Request {};
-struct ResultsType {};
+struct Request;
+using ResultsType = ::Data::TypedVariantMap;
 }
 
 namespace GameCore::City::Commands::Parameters {
@@ -3712,8 +3737,8 @@ using BaseHandler = c6::CityOperationHandler;
 using Build = c6::CityBuildOperation;
 using Manager = c6::CityOperationManager;
 using Operation = c6::BuildOperation;
-struct Request {};
-struct ResultsType {};
+struct Request;
+using ResultsType = ::Data::TypedVariantMap;
 }
 
 namespace GameCore::City::Operations::Parameters {
@@ -3747,12 +3772,12 @@ class PlayerIdentityPresence;
 
 namespace GameCore::CityCulture::Reflection {
 class Variants1;
-struct Constants1 {};
+struct Constants1;
 }
 
 namespace GameCore::CityGrowth::Reflection {
 class Variants1;
-struct Constants1 {};
+struct Constants1;
 }
 
 namespace GameCore::CityPower::Reflection {
@@ -3792,9 +3817,9 @@ enum class MapSourceTypes : int;
 
 namespace GameCore::Configuration::Game {
 using Instance = c6::initialization::Configuration;
-struct PlayerIDList {};
-struct PlayerInstanceList {};
-struct PlayerList {};
+struct PlayerIDList;
+struct PlayerInstanceList;
+struct PlayerList;
 }
 
 namespace GameCore::Configuration::Map {
@@ -5072,7 +5097,7 @@ using BonusMinorStartingUnitReferenceCollection = DefinitionReferenceCollection<
 using BoostCollection = DefinitionCollection<Boost>;
 using BoostHandlerCollection = DefinitionCollection<BoostHandler>;
 using BoostNameCollection = DefinitionCollectionWithTypeIndex<BoostName>;
-struct BoostReference {};
+using BoostReference = const Boost*;
 using BoostReferenceCollection = DefinitionReferenceCollection<Boost>;
 using BuildingCollection = DefinitionCollectionWithTypeIndex<Building>;
 using BuildingConditionCollection = DefinitionCollectionWithTypeIndex<BuildingCondition>;
@@ -5165,7 +5190,7 @@ using District_TradeRouteYieldCollection = DefinitionCollection<District_TradeRo
 using District_TradeRouteYieldReferenceCollection = DefinitionReferenceCollection<District_TradeRouteYield>;
 using District_XP2Collection = DefinitionCollectionWithTypeIndex<District_XP2>;
 using EmergencyAllianceCollection = DefinitionCollectionWithTypeIndex<EmergencyAlliance>;
-struct EmergencyAllianceReference {};
+using EmergencyAllianceReference = const EmergencyAlliance*;
 using EmergencyAlliance_XP2Collection = DefinitionCollectionWithTypeIndex<EmergencyAlliance_XP2>;
 using EmergencyBuffCollection = DefinitionCollection<EmergencyBuff>;
 using EmergencyBuffReferenceCollection = DefinitionReferenceCollection<EmergencyBuff>;
@@ -5230,9 +5255,9 @@ using GovernorReferenceCollection = DefinitionReferenceCollection<Governor>;
 using GovernorReplaceCollection = DefinitionCollection<GovernorReplace>;
 using Governor_XP2Collection = DefinitionCollectionWithTypeIndex<Governor_XP2>;
 using GreatPersonClassCollection = DefinitionCollectionWithTypeIndex<GreatPersonClass>;
-struct GreatPersonClassReference {};
+using GreatPersonClassReference = const GreatPersonClass*;
 using GreatPersonIndividualCollection = DefinitionCollectionWithTypeIndex<GreatPersonIndividual>;
-struct GreatPersonIndividualReference {};
+using GreatPersonIndividualReference = const GreatPersonIndividual*;
 using GreatWorkCollection = DefinitionCollectionWithTypeIndex<GreatWork>;
 using GreatWorkModifierCollection = DefinitionCollection<GreatWorkModifier>;
 using GreatWorkObjectTypeCollection = DefinitionCollectionWithTypeIndex<GreatWorkObjectType>;
@@ -5508,11 +5533,11 @@ enum class KindTypes : int;
 namespace GameCore::Diplomacy {
 using Manager = c6::diplomacy::Manager;
 enum class DiplomacyDirection : int;
-struct SessionID {};
+using SessionID = std::uint32_t;
 }
 
 namespace GameCore::Diplomacy::AI {
-struct AiStateInformation {};
+struct AiStateInformation;
 }
 
 namespace GameCore::Diplomacy::AI::AiReasonTypes {
@@ -5558,8 +5583,6 @@ using Manager = c6::deals::Manager;
 enum class Direction : int;
 enum class ProposalAction : int;
 enum class ValidationResult : int;
-struct Instance {};
-struct ItemArray {};
 }
 
 namespace GameCore::Diplomacy::Deal::Item {
@@ -5630,8 +5653,8 @@ using ProposeAction = c6::diplomacy::ProposeAction;
 class RenewAlliance;
 using Response = c6::diplomacy::GenericResponse;
 using Warning = c6::diplomacy::Warning;
-struct List {};
-struct ParameterMap {};
+struct List;
+using ParameterMap = ::Data::TypedVariantVectorMap;
 }
 
 namespace GameCore::Diplomacy::Statement::Groups {
@@ -5703,7 +5726,7 @@ class CacheEventStreamID;
 class EventData1;
 class EventData;
 enum class EventTypes : int;
-struct CacheEventData {};
+struct CacheEventData;
 }
 
 namespace GameCore::Events::BuildingEffectEvent {
@@ -5840,7 +5863,7 @@ using MovementPathFinder = c6::movement::MovementPathFinder;
 
 namespace GameCore::Fractal {
 enum class FracVals : int;
-struct Instance {};
+class Instance;
 }
 
 namespace GameCore::FreeCities {
@@ -5882,17 +5905,17 @@ class TempArchaeologicalRecord;
 using VictoryManager = c6::victory::VictoryManager;
 enum class ArtifactType : int;
 enum class RelicCreatedtNotificationTypes : int;
-struct BeliefList {};
-struct CivicList {};
+using BeliefList = eastl::vector<GameCore::BeliefTypes, eastl::allocator>;
+using CivicList = eastl::vector<GameCore::CivicTypes, eastl::allocator>;
 struct CreateComponentFunc {};
-struct GameID {};
-struct HistoricalEventList {};
-struct PossibleEventList {};
-struct ReligiousBuildingList {};
-struct ReligiousUnitList {};
-struct TechList {};
-struct TempArchaeologicalMap {};
-struct VictoryProgressVector {};
+using GameID = GameCore::Player::ComponentID;
+struct HistoricalEventList;
+struct PossibleEventList;
+using ReligiousBuildingList = eastl::vector<GameCore::BuildingTypes, eastl::allocator>;
+using ReligiousUnitList = eastl::vector<GameCore::UnitTypes, eastl::allocator>;
+using TechList = eastl::vector<GameCore::TechTypes, eastl::allocator>;
+struct TempArchaeologicalMap;
+struct VictoryProgressVector;
 }
 
 namespace GameCore::Game::Autoplay {
@@ -5925,10 +5948,10 @@ using ResourceModel = c6::climate::ResourceModel;
 using SeaLevelModel = c6::climate::SeaLevelModel;
 using Storm = c6::weather::Storm;
 using StormModel = c6::climate::StormModel;
-struct DroughtIDList {};
-struct OneOffIDList {};
-struct PlotIndexVector {};
-struct StormIDList {};
+struct DroughtIDList;
+struct OneOffIDList;
+using PlotIndexVector = eastl::vector<int, eastl::allocator>;
+struct StormIDList;
 }
 
 namespace GameCore::Game::Component {
@@ -5947,7 +5970,7 @@ using ResourceMonopolySummary = c6::monopolies::ResourceMonopolySummary;
 namespace GameCore::Game::Fallout {
 using Instance = c6::world::FalloutPlot;
 using Manager = c6::world::Fallout;
-struct ReactorList {};
+struct ReactorList;
 }
 
 namespace GameCore::Game::Gossip {
@@ -5957,12 +5980,12 @@ class PlotData;
 class RegistrationEntry;
 class RockConcertData;
 using TurnVisibility = c6::gossip::TurnVisibility;
-struct CreateFunc {};
-struct OccurrenceList {};
-struct OccurrenceRef {};
-struct RegistrationMap {};
-struct SubscribeToSignalsFunc {};
-struct UnsubscribeFromSignalsFunc {};
+using CreateFunc = Occurrence*();
+struct OccurrenceList;
+using OccurrenceRef = std::shared_ptr<Occurrence>;
+struct RegistrationMap;
+using SubscribeToSignalsFunc = void();
+using UnsubscribeFromSignalsFunc = void();
 template<class T, GossipTypes idTypeT> class OccurrenceInstance;
 }
 
@@ -6010,7 +6033,7 @@ class UnitTourismBombMomentDispatcher;
 class WorldCongressResolutionBidSuccessful;
 using WorldCongressResolutionVoteSuccessful = c6::history::CongressDispatchers;
 enum class MomentNotificationTypes : int;
-struct MomentList {};
+struct MomentList;
 }
 
 namespace GameCore::GameCulture::Reflection {
@@ -6069,8 +6092,8 @@ class TechNode1;
 
 namespace GameCore::Governor {
 using Instance = c6::governors::Instance;
-struct EstablishedCityMap {};
-struct GrievenceScoreModifierList {};
+struct EstablishedCityMap;
+struct GrievenceScoreModifierList;
 }
 
 namespace GameCore::Governor::Reflection {
@@ -6164,23 +6187,23 @@ class IWorldBuilder1;
 class IYieldManager1;
 enum class ContextUpdateResult : int;
 enum class LoggingType : int;
-struct CivicList {};
+using CivicList = eastl::vector<GameCore::CivicTypes, eastl::allocator>;
 class IEngineUtility1;
-struct IErrorResults1 {};
-struct IFeatureDefinition1 {};
-struct ILogFile1 {};
+class IErrorResults1;
+class IFeatureDefinition1;
+class ILogFile1;
 struct ILoggingManager1;
 struct IScriptSystem1;
 struct IScriptSystemArgs1;
-struct NamedRiverTypesVector {};
-struct StormData1 {};
-struct TechList {};
-struct VariantParameters {};
+using NamedRiverTypesVector = eastl::vector<GameCore::NamedRiverTypes, eastl::allocator>;
+struct StormData1;
+using TechList = eastl::vector<GameCore::TechTypes, eastl::allocator>;
+using VariantParameters = ::Data::TypedVariantVectorMap;
 }
 
 namespace GameCore::Interfaces::YieldContributions {
 enum class Keys : int;
-struct Container {};
+using Container = ::Data::TypedVariantMap;
 }
 
 namespace GameCore::LocalOptions {
@@ -6350,14 +6373,14 @@ using UnitContainer = c6::initialization::UnitContainer;
 enum class EdgeNeighborDir : int;
 enum class StartPosType : int;
 enum class UnitLayers : int;
-struct CityPlotArray {};
-struct ComponentIDFixedVectorAllocator {};
+using CityPlotArray = eastl::vector<int, eastl::allocator>;
+struct ComponentIDFixedVectorAllocator;
 struct CreateComponentFunc {};
-struct FeaturePlotArray {};
-struct FloatCoord {};
-struct PlotList {};
-struct RegionGraph {};
-struct SparseComponentIDGridVector {};
+using FeaturePlotArray = eastl::vector<unsigned short, eastl::allocator>;
+struct FloatCoord;
+using PlotList = eastl::vector<GameCore::PlotCoord, eastl::allocator>;
+struct RegionGraph;
+struct SparseComponentIDGridVector;
 template<class> class SparsePlotData;
 }
 
@@ -6365,8 +6388,8 @@ namespace GameCore::Map::Area {
 using Builder = c6::map::AreaBuilder;
 using Container = c6::map::Areas;
 using Instance = c6::map::Area;
-struct AreaArray {};
-struct Boundaries {};
+struct AreaArray;
+struct Boundaries;
 }
 
 namespace GameCore::Map::Component {
@@ -6376,7 +6399,7 @@ enum class VisualStateSequence : int;
 
 namespace GameCore::Map::Continent {
 using Instance = c6::terrain::Continent;
-struct ContVector {};
+struct ContVector;
 }
 
 namespace GameCore::Map::Feature {
@@ -6388,10 +6411,10 @@ class Ice;
 using Manager = c6::map_turn::FeatureManager;
 using NaturalWonderVolcano = c6::world::NaturalWonderVolcano;
 using Volcano = c6::world::Volcano;
-struct EruptionList {};
+struct EruptionList;
 struct ExtraYieldList {};
 struct Instance {};
-struct PlotIndexVector {};
+using PlotIndexVector = eastl::vector<int, eastl::allocator>;
 }
 
 namespace GameCore::Map::Feature::Properties {
@@ -6403,7 +6426,7 @@ using Builder = c6::builder::World;
 using Instance = c6::plot_yield::ImprovementInstance;
 class Manager;
 using Yields = c6::plot_yield::Rules;
-struct IDType {};
+using IDType = GameCore::Player::ComponentID;
 }
 
 namespace GameCore::Map::Improvement::Properties {
@@ -6413,8 +6436,8 @@ enum class Types : int;
 namespace GameCore::Map::Landmass {
 using Container = c6::map::Landmasses;
 using Instance = c6::map::Landmass;
-struct Builder {};
-struct LandmassArray {};
+class Builder;
+struct LandmassArray;
 }
 
 namespace GameCore::Map::Player::Visibility {
@@ -6431,17 +6454,17 @@ class ICityAttributes;
 class IInstance;
 using Instance = c6::plot_views::Instance;
 struct PackedBuildingType {};
-struct PackedPlayerType {};
-struct PlotID {};
+using PackedPlayerType = char;
+using PlotID = GameCore::Player::ComponentID;
 struct ValidDomainsType {};
 }
 
 namespace GameCore::Map::Plot::Reflection {
 class CityAttributes1;
-struct CacheVariants1 {};
-struct Constants1 {};
-struct TerrainVis1 {};
-struct Variants1 {};
+struct CacheVariants1;
+struct Constants1;
+struct TerrainVis1;
+struct Variants1;
 }
 
 namespace GameCore::Map::Properties {
@@ -6450,11 +6473,11 @@ enum class Types : int;
 
 namespace GameCore::Map::Reflection {
 class Resources1;
-struct CoastalLowLand1 {};
-struct CoastalLowLandProtection1 {};
-struct Constants1 {};
+struct CoastalLowLand1;
+struct CoastalLowLandProtection1;
+struct Constants1;
 struct Counts1;
-struct RiverFlood1 {};
+struct RiverFlood1;
 }
 
 namespace GameCore::Map::Region {
@@ -6465,8 +6488,8 @@ using Container = c6::regions::Container;
 class ContinentMarking;
 using Instance = c6::regions::Instance;
 using RegionSplitter = c6::regions::RegionSplitter;
-struct ChokepointArray {};
-struct RegionArray {};
+struct ChokepointArray;
+struct RegionArray;
 }
 
 namespace GameCore::Map::Resource {
@@ -6479,19 +6502,19 @@ class IRiverDataModel;
 using Instance = c6::plot_yield::River;
 using Manager = c6::map_turn::RiverManager;
 using RiverDataModel = c6::map_turn::RiverDataModel;
-struct FloodChanceVector {};
-struct FloodList {};
-struct FloodPeriodVector {};
-struct PlotIndexPairVector {};
-struct PlotIndexVector {};
-struct RiverList {};
+struct FloodChanceVector;
+struct FloodList;
+struct FloodPeriodVector;
+using PlotIndexPairVector = eastl::vector<GameCore::PlotCoord, eastl::allocator>;
+using PlotIndexVector = eastl::vector<int, eastl::allocator>;
+struct RiverList;
 }
 
 namespace GameCore::Map::Route {
 using Builder = c6::builder::Routes;
 class Instance;
 struct Connections {};
-struct Manager {};
+class Manager;
 }
 
 namespace GameCore::Map::Route::Properties {
@@ -6500,7 +6523,7 @@ enum class Types : int;
 
 namespace GameCore::Map::StartRegion {
 using Instance = c6::initialization::StartRegion;
-struct StartRegionVector {};
+struct StartRegionVector;
 }
 
 namespace GameCore::Map::Team {
@@ -6523,9 +6546,9 @@ struct TerrainTypesArray {};
 namespace GameCore::Map::Territory {
 using Builder = c6::map::TerritoryBuilder;
 using Container = c6::terrain::Territories;
-struct Instance {};
-struct TerritoryArray {};
-struct TerritoryPlotArray {};
+class Instance;
+struct TerritoryArray;
+using TerritoryPlotArray = eastl::vector<unsigned int, eastl::allocator>;
 }
 
 namespace GameCore::MemoryTags {
@@ -6618,7 +6641,7 @@ struct ANumExtraChildrenDelegate {};
 struct APointDelegate {};
 struct AValidDelegate {};
 using PackedCoord = c6::movement::PackedCoord;
-struct WorkingNodeCacheData {};
+struct WorkingNodeCacheData;
 template<class, unsigned, class> class NodeVector;
 }
 
@@ -6641,7 +6664,6 @@ class CityID;
 class CityResource;
 class CityWarWeariness;
 class CityWithSources;
-using ComponentID = c6::NotificationTarget;
 using Congress = c6::congress::Player;
 class CounterSpyYieldAward;
 using CulturalIdentity = c6::identity::Player;
@@ -6722,18 +6744,18 @@ enum class CivicBoostNotificationTypes : int;
 enum class TechBoostNotificationTypes : int;
 struct CreateAIComponentFunc {};
 struct CreateComponentFunc {};
-struct EventManager {};
-struct GovernorList {};
-struct HeroDiscoveryWeightArray {};
+class EventManager;
+struct GovernorList;
+using HeroDiscoveryWeightArray = eastl::vector<HeroDiscoveryWeightData, eastl::allocator>;
 struct IDList {};
 struct IndexList {};
 struct List {};
-struct PlayerID {};
+using PlayerID = GameCore::Player::ComponentID;
 using PropertyKey = ::Data::VariantKey;
 using PropertyValue = ::Data::TypedVariant;
-struct ResourceSourceArray {};
-struct ResourceSourceSummaryArray {};
-struct StartingValues {};
+struct ResourceSourceArray;
+struct ResourceSourceSummaryArray;
+class StartingValues;
 struct TeamMap {};
 }
 
@@ -6754,8 +6776,8 @@ using Request = c6::player_operations::Request;
 using StartObserverMode = c6::player_operations::StartObserverMode;
 enum class InciteClanDirectives : int;
 struct CreateHandlerFunc {};
-struct ParameterMap {};
-struct ResultsType {};
+using ParameterMap = ::Data::TypedVariantVectorMap;
+using ResultsType = ::Data::TypedVariantMap;
 }
 
 namespace GameCore::Player::Operations::Parameters {
@@ -6852,8 +6874,8 @@ class ReflectionGroup;
 class ReflectionWriterManager;
 enum class GroupTypes : int;
 struct ReflectionEntryList {};
-struct ReflectionGroupList {};
-struct ReflectionWriterType {};
+struct ReflectionGroupList;
+class ReflectionWriterType;
 }
 
 namespace GameCore::Reporting {
@@ -6867,7 +6889,7 @@ class Type;
 namespace GameCore::Reporting::Event {
 class Type;
 using UnitMoved = c6::reporting::UnitMoved;
-struct ParameterMap {};
+using ParameterMap = ::Data::TypedVariantMap;
 }
 
 namespace GameCore::Reporting::Notification {
@@ -6914,7 +6936,7 @@ using PromoteUnit = c6::PromoteUnit;
 class ReciprocalPlayer;
 class TechDiscovered;
 class Type;
-struct ParameterMap {};
+using ParameterMap = ::Data::TypedVariantVectorMap;
 }
 
 namespace GameCore::Reporting::Parameters {
@@ -7159,9 +7181,9 @@ using SightModifiers = c6::unit_sight::SightModifiers;
 using Trade = c6::trade::Unit;
 enum class DynamicParameters : int;
 enum class TemplateType : int;
-struct EspionageBonusList {};
-struct EspionageTimeReductionList {};
-struct InitiationYieldPopulationList {};
+struct EspionageBonusList;
+struct EspionageTimeReductionList;
+struct InitiationYieldPopulationList;
 }
 
 namespace GameCore::Unit::Commands {
@@ -7210,7 +7232,7 @@ using Unlevy = c6::dismissal_commands::Unlevy;
 using Upgrade = c6::unit_commands::Upgrade;
 using Wake = c6::unit_commands::Wake;
 using WonderProduction = c6::production_commands::WonderProduction;
-struct ResultsType {};
+using ResultsType = ::Data::TypedVariantMap;
 }
 
 namespace GameCore::Unit::Commands::Parameters {
@@ -7307,9 +7329,9 @@ using Upgrade = c6::unit_upgrade::Operation;
 class WMDStrike;
 using WaitFor = c6::movement_operations::WaitFor;
 enum class InsertMode : int;
-struct ProcessingData {};
-struct ResultsType {};
-struct StartData {};
+struct ProcessingData;
+using ResultsType = ::Data::TypedVariantMap;
+struct StartData;
 }
 
 namespace GameCore::Unit::Operations::Parameters {
@@ -7387,7 +7409,7 @@ class Variants1;
 
 namespace GameCore::UnitExperience::Reflection {
 class Variants1;
-struct Constants1 {};
+struct Constants1;
 struct NameString {};
 }
 
@@ -7422,7 +7444,7 @@ class ValueChangeHandler;
 class ValueChangedEntry;
 class ValueEntry;
 struct ChangedObjectMap {};
-struct IDatabasePtr {};
+using IDatabasePtr = Database::IDatabaseConnection1*;
 struct ValueChangedList {};
 }
 
@@ -7451,14 +7473,14 @@ class Manager;
 enum class ApplyTypes : int;
 enum class IResultCode : int;
 struct InstanceList {};
-struct InstancePtr {};
+using InstancePtr = std::shared_ptr<Instance>;
 }
 
 namespace GameCore::WorldBuilder::Configuration {
 class Manager;
 class MapScriptHandler;
 class RulesetHandler;
-struct ConfigurationValueHandler {};
+using ConfigurationValueHandler = GameCore::WorldBuilder::ValueChangeHandler;
 }
 
 namespace GameCore::WorldBuilder::Configuration::ConfigurationValueTypes {
@@ -7486,9 +7508,9 @@ class CommandSetTerrain;
 class Manager;
 class PlotFeatureHandler;
 class Serializer;
-struct EdgeIndices {};
-struct PlotIndicies {};
-struct PlotValueHandler {};
+struct EdgeIndices;
+using PlotIndicies = std::vector<int>;
+using PlotValueHandler = GameCore::WorldBuilder::ValueChangeHandler;
 }
 
 namespace GameCore::WorldBuilder::Map::PlotValueTypes {
@@ -7671,46 +7693,46 @@ enum class ValidateDefinitionResult : int {
     UnknownError = 4,
     MissingDefinition = 5,
 };
-struct AllianceReference {};
+using AllianceReference = std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes>;
 using ArgumentList = std::vector<ArgumentDefinition, Memory::Allocator<ArgumentDefinition>>;
 struct ArgumentNumeric {};
-struct ArgumentString {};
-struct Arguments {};
-struct BeliefReference {};
-struct CityReference {};
+using ArgumentString = std::string;
+struct Arguments;
+using BeliefReference = std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>>;
+using CityReference = GameCore::City::Instance*;
 using CollectionTypeId = std::uint32_t;
-struct DistrictReference {};
+using DistrictReference = GameCore::District::Instance*;
 using EffectTypeId = std::uint32_t;
-struct EmergencyReference {};
-struct GameEventHandler {};
-struct GameReference {};
-struct LocalizedString {};
+using EmergencyReference = std::tuple<GameCore::PlayerTypes, GameCore::EmergencyTypes, int>;
+class GameEventHandler;
+using GameReference = GameCore::Game::Instance*;
+using LocalizedString = Localization::String;
 using ModifierCollectionReference = std::shared_ptr<IModifierCollection>;
 using ModifierDefinitionReference = std::shared_ptr<IModifierDefinition>;
-struct ModifierDefinitionReferenceList {};
+using ModifierDefinitionReferenceList = std::vector<ModifierDefinitionReference, Memory::Allocator<ModifierDefinitionReference>>;
 using ModifierEffectReference = std::shared_ptr<IModifierEffect>;
-struct ModifierFlags {};
+struct ModifierFlags;
 using ModifierId = std::string;
 using ModifierObjectReference = std::shared_ptr<IModifierObject>;
-struct ModifierObjectReferenceList {};
-struct ModifierObjectTypeId {};
-struct ModifierReference {};
-struct ModifierReferenceList {};
+using ModifierObjectReferenceList = std::vector<ModifierObjectReference, Memory::Allocator<ModifierObjectReference>>;
+using ModifierObjectTypeId = Types::guid_t;
+using ModifierReference = std::shared_ptr<IModifier>;
+using ModifierReferenceList = std::vector<ModifierReference, Memory::Allocator<ModifierReference>>;
 using ModifierTypeId = std::uint32_t;
 struct PlayerReference {};
-struct PlotIndex {};
+using PlotIndex = int;
 struct PlotReference {};
 using RequirementDefinitionReference = std::shared_ptr<IRequirementDefinition>;
-struct RequirementId {};
+using RequirementId = std::string;
 using RequirementReference = std::shared_ptr<IRequirement>;
-struct RequirementReferenceList {};
+using RequirementReferenceList = std::vector<RequirementReference, Memory::Allocator<RequirementReference>>;
 using RequirementSetDefinitionReference = std::shared_ptr<IRequirementSetDefinition>;
-struct RequirementSetId {};
+using RequirementSetId = std::string;
 using RequirementSetReference = std::shared_ptr<IRequirementSet>;
 using RequirementSetTypeId = std::uint32_t;
 using RequirementTypeId = std::uint32_t;
-struct Signal {};
-struct SignalWithObject {};
+struct Signal;
+struct SignalWithObject;
 struct TypeInfo;
 struct TypeInfoArgument;
 struct UnitReference {};
@@ -8589,7 +8611,7 @@ namespace GameEffects::Modifiers {
 using DynamicModifier = c6::modifiers::DynamicModifier;
 using DynamicModifierComparator = c6::modifiers::DynamicModifierComparator;
 struct DynamicModifierDummy_t {};
-struct TrackedSubject {};
+class TrackedSubject;
 }
 
 namespace GameEffects::Objects {
@@ -8955,9 +8977,9 @@ using UnitTypeMatches = c6::requirements::UnitTypeMatches;
 enum class EraAgeTypes : int;
 struct GetCompStompScoreFunction {};
 struct GetHordeScoreFunction {};
-struct PlayerInstancePtrVec {};
-struct PlayerScoreVec {};
-struct TeamListPtrVec {};
+using PlayerInstancePtrVec = eastl::vector<const GameCore::Player::Instance*, eastl::allocator>;
+using PlayerScoreVec = std::vector<std::tuple<GameCore::Player::Instance*, int>>;
+struct TeamListPtrVec;
 }
 
 namespace Hex {
@@ -8970,15 +8992,15 @@ template<class, class> class HexGridData;
 namespace Platform {
 class Allocator;
 struct CriticalSection {};
-struct Job {};
-struct JobListHandle {};
-struct JobSet {};
+class Job;
+using JobListHandle = std::uintptr_t;
+class JobSet;
 struct MemoryBuffer {};
 }
 
 namespace Serialization {
-struct IStream {};
-struct OStream {};
+class IStream;
+class OStream;
 }
 
 namespace String {
@@ -8996,20 +9018,20 @@ struct guid_t {
 };
 using GUID = guid_t;
 static_assert(sizeof(GUID) == 16 && offsetof(GUID, data4) == 8);
-struct IOPath {};
+struct IOPath;
 }
 
 namespace GameCore::Definition {
-struct CivilizationReference {};
-struct ImprovementReference {};
+using CivilizationReference = const Civilization*;
+using ImprovementReference = const Improvement*;
 }
 
 namespace GameCore::LocalOptions {
-struct MapType {};
+using MapType = ::Data::TypedVariantKeyedContainer;
 }
 
 namespace GameCore::Lua {
-struct TempUnitArray {};
+struct TempUnitArray;
 }
 
 namespace GameCore::Lua::Utility {
@@ -9018,25 +9040,25 @@ using PropertyMap = ::Data::TypedVariantKeyedContainer;
 }
 
 namespace GameCore::Rules::Cities {
-struct Instance {};
+class Instance;
 }
 
 namespace GameCore::Rules::Civics {
-struct Instance {};
+class Instance;
 }
 
 namespace GameCore::Rules::Civilizations {
-struct Instance {};
+class Instance;
 }
 
 namespace GameCore::Rules::Governments {
-struct Instance {};
+class Instance;
 }
 
 namespace GameCore::Rules::Religions {
-struct Instance {};
+class Instance;
 }
 
 namespace GameCore::Rules::Techs {
-struct Instance {};
+class Instance;
 }

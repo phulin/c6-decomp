@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Map/River/RiverDataModel.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Cache::Map::River {
 

@@ -10,6 +10,7 @@
 #include "c6/ranged_operations/ranged_operations.hpp"
 #include "c6/turn.hpp"
 
+#include <EASTL/vector.h>
 #include <algorithm>
 #include <stdexcept>
 
