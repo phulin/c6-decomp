@@ -464,6 +464,22 @@ void Manager::DoTurnActivate(bool first, GameCore::Random& gameplay) {
     }
     has_out_of_turn_processing = false;
     step(Step::unlock);
+    // 0x201e9ba walks EditUnits after the off-turn wait. Starting grants can
+    // precede Control initialization, so acquire any missing views here.
+    if (auto storage = players.lock(); storage && storage->view && owner && initialized && !human &&
+        (owner->game->IsMinor(player) || owner->game->IsBarbarian(player))) {
+        if (auto* roster = owner->EditUnits()) {
+            std::size_t index = 0;
+            for (auto it = roster->Begin(); it != roster->End(); ++it, ++index) {
+                auto& record = it->second;
+                if (record.GetAiController() != Simulation::none && !Find(record.GetAiController()))
+                    record.SetAiController(Simulation::none);
+                auto& view = index < units.size() && units[index]->record == &record
+                    ? *units[index] : trackUpgrade(record);
+                view.controller = record.GetAiController();
+            }
+        }
+    }
     for (auto* unit : units) {
         if (unit->controller != Simulation::none && !Find(unit->controller)) unit->controller = Simulation::none;
     }
@@ -3383,8 +3399,8 @@ Simulation::NpcUnit* Manager::findUnit(Simulation::UInt id) const {
 
 // GetMyUnits and RecruitUnits traverse the native player's recycled slots.
 // Keep the delayed source in place until its slot is actually removed.
-void Manager::trackUpgrade(GameCore::Unit::Instance& unit) {
-    if (findUnit(unit.GetID())) return;
+Simulation::NpcUnit& Manager::trackUpgrade(GameCore::Unit::Instance& unit) {
+    if (auto* existing = findUnit(unit.GetID())) return *existing;
     auto& view = upgradeViews[unit.GetID()];
     view = {unit.controller, unit.GetBarbarianTribeIndex(), unit.build_charges, unit.ai_type,
             unit.GetLocation(), &unit};
@@ -3392,6 +3408,7 @@ void Manager::trackUpgrade(GameCore::Unit::Instance& unit) {
         return other->record && Simulation::Initialization::SlotOrder{}(unit.GetID(), other->record->GetID());
     });
     units.insert(position, &view);
+    return view;
 }
 
 void Manager::retireUnit(GameCore::Unit::Instance& unit) {

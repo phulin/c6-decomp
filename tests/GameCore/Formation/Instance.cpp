@@ -35,6 +35,8 @@
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
+#include "GameCore/Definition/PlotEvalCondition.hpp"
+#include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
@@ -270,41 +272,54 @@ struct MovementOrders {
     }
 };
 
+struct Opening : Fixture {
+    bool AIActive() const override { return true; }
+    std::vector<WorkerPlot> workers;
+    std::array<WorkerYield, 1> focus{{{0}}};
+    std::vector<int> orderPriorities;
+
+    using Fixture::Send;
+    void Send(Int owner, Hash id, ops::Event event) override {
+        if (event.type == ops::EventType::inserted)
+            orderPriorities.push_back(game.players.at(owner).GetAiControlManager().priority);
+        Fixture::Send(owner, id, event);
+    }
+
+    Opening() {
+        game.allocation = {0};
+        game.grants = &grants;
+        game.commands = &commands;
+        processor.players[0].valid = true;
+        config.slots[0].status = 1;
+        config.slots[0].level = Religion::minor_level;
+        yields.cities.clear();
+        plot.owner = plot.city_id = -1;
+        cities.center_district = 0;
+        cities.founders.insert(0);
+        cities.starting_tiles[Religion::minor_level] = 6;
+        defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
+                       {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
+        for (auto& plot : yields.plots) plot.terrain = 0;
+        cities.workers = [this](GameCore::City::Instance& city) {
+            workers.clear();
+            const auto at = city.GetLocation();
+            map.IterateNeighbors(at.x, at.y, 1, [&](const auto* plot) {
+                workers.push_back(WorkerPlot{plot->location});
+                workers.back().working_city_matches = cities.plots.at(plot->index).working == city.key;
+            });
+            WorkerInputs inputs{city.key, workers, focus};
+            inputs.yield_rules = &yields;
+            inputs.food_surplus_q8 = [] { return 0; };
+            return inputs;
+        };
+    }
+};
+
 void firstTurnSettler(Test::DefinitionContext& definitions) {
     namespace AI = GameCore::AI;
     using Priority = AI::Control::ControlPriority;
-    struct Opening : Fixture {
-        bool AIActive() const override { return true; }
-    } f;
-    f.game.allocation = {0};
-    f.game.grants = &f.grants;
-    f.game.commands = &f.commands;
-    f.processor.players[0].valid = true;
-    f.config.slots[0].status = 1;
-    f.config.slots[0].level = Religion::minor_level;
+    Opening f;
     auto& cities = f.cities.players.at(0).cities;
-    f.yields.cities.clear();
-    f.plot.owner = f.plot.city_id = -1;
-    f.cities.center_district = 0;
-    f.cities.founders.insert(0);
-    f.cities.starting_tiles[Religion::minor_level] = 6;
-    f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
-                     {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
-    for (auto& plot : f.yields.plots) plot.terrain = 0;
-    std::vector<WorkerPlot> workers;
-    std::array<WorkerYield, 1> yields{{{0}}};
-    f.cities.workers = [&](GameCore::City::Instance& city) {
-        workers.clear();
-        const auto at = city.GetLocation();
-        f.map.IterateNeighbors(at.x, at.y, 1, [&](const auto* plot) {
-            workers.push_back(WorkerPlot{plot->location});
-            workers.back().working_city_matches = f.cities.plots.at(plot->index).working == city.key;
-        });
-        WorkerInputs inputs{city.key, workers, yields};
-        inputs.yield_rules = &f.yields;
-        inputs.food_surplus_q8 = [] { return 0; };
-        return inputs;
-    };
     CityTransfer::World transfers{f.cities};
     CityTransfer::Player owner{transfers, 0};
     CityTransfer::Roster roster{owner};
@@ -4541,21 +4556,15 @@ void merge_army() {
           "threshold reached during XP transfer draws for random promotion choices");
 }
 
-void builderResourceGrab(Test::DefinitionContext& definitions) {
-    namespace AI = GameCore::AI;
-    using GameCore::Context::Globals;
-    using GameCore::Utilities::MakeHash;
+void minorHomeland(Test::DefinitionContext& definitions, sqlite3* raw) {
     using namespace GameCore::Definition;
-    using Build = GameCore::Unit::Operations::XP2::BuildImprovement;
-
-    sqlite3* raw{};
-    check(!sqlite3_open(":memory:", &raw), "minor Homeland database");
-    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
     auto& connection = definitions.context.m_pGameplayDatabase;
-    connection = std::make_unique<Database::SQLiteConnection>(raw);
     homelandTables(raw);
     check(!sqlite3_exec(raw, R"(
-        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_DEFAULT',NULL);
+        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_GENEVA','LEADER_MINOR_CIV_SCIENTIFIC'),
+            ('LEADER_MINOR_CIV_SCIENTIFIC','LEADER_MINOR_CIV_DEFAULT'),('LEADER_MINOR_CIV_DEFAULT',NULL);
+        INSERT INTO LeaderTraits VALUES ('LEADER_MINOR_CIV_GENEVA','MINOR_CIV_GENEVA_TRAIT'),
+            ('LEADER_MINOR_CIV_SCIENTIFIC','MINOR_CIV_SCIENTIFIC_TRAIT');
         INSERT INTO LeaderTraits VALUES ('LEADER_MINOR_CIV_DEFAULT','MINOR_CIV_DEFAULT_TRAIT');
         INSERT INTO AiLists VALUES ('Minor Civ Homeland','MINOR_CIV_DEFAULT_TRAIT','Homeland',NULL,NULL,NULL);
         INSERT INTO AiFavoredItems(ListType,Item) VALUES
@@ -4566,7 +4575,7 @@ void builderResourceGrab(Test::DefinitionContext& definitions) {
     auto& leaders = const_cast<LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions());
     auto leader = std::make_unique<Leader>();
     leader->SetCollectionIndex(0);
-    leader->SetLeaderType("LEADER_MINOR_CIV_DEFAULT");
+    leader->SetLeaderType("LEADER_MINOR_CIV_GENEVA");
     leaders.push_back(std::move(leader));
     auto& moves = const_cast<AllowedMoveCollection&>(GameCore::Definitions::GetAllowedMoveDefinitions());
     const auto add = [&](const char* name, int value, bool tactical = false) {
@@ -4589,6 +4598,228 @@ void builderResourceGrab(Test::DefinitionContext& definitions) {
     add("End Turn", 3);
     add("Promotion", 17, true);
     add("Builder Outside Ring", 30);
+}
+
+void cityStateOpening() {
+    namespace AI = GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Context::Globals;
+
+    Opening f;
+    auto& cities = f.cities.players.at(0).cities;
+    auto previousCity = cities.extract(42);
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.ever_alive = true;
+    player.location = f.p->location;
+    player.difficulty = 0;
+    f.processor.players[0].alive = true;
+    f.game.lists.alive = {0};
+    f.cities.BindPlotYields(f.yields);
+
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "open city-state rules");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    auto* previousContext = Globals::GetContext();
+    Test::DefinitionContext definitions{f.game};
+    definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    definitions.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    GameCore::Game::GlobalParameters parameters;
+    auto* previousParameters = std::exchange(Globals::ms_pkParameters, &parameters);
+    GameCore::Game::Instance active;
+    active.global_ai = &definitions.global_ai;
+    auto* previousGame = std::exchange(Globals::ms_pkCurrentGame, &active);
+    minorHomeland(definitions, raw);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE Buildings(BuildingType);
+        CREATE TABLE Districts(DistrictType);
+        CREATE TABLE AiBuildSpecializations(SpecializationType);
+        CREATE TABLE CityEvents(EventType);
+        CREATE TABLE UnitPromotionClasses(PromotionClassType);
+        CREATE TABLE SettlementPreferences(PreferenceType);
+        CREATE TABLE PlotEvalConditions(ConditionType);
+        INSERT INTO PlotEvalConditions VALUES ('Nearest Enemy City'),('Nearest Friendly City'),('New Resources'),
+            ('Inner Ring Yield'),('Total Yield'),('Coastal'),('Fresh Water'),('Specific Resource'),
+            ('Specific Feature'),('Resource Class'),('Foreign Continent'),('Cultural Pressure');
+        INSERT INTO AiLists VALUES ('StandardSettlePlot','TRAIT_LEADER_MAJOR_CIV','PlotEvaluations',NULL,NULL,NULL);
+        INSERT INTO AiFavoredItems(ListType,Item,Favored,Value) VALUES ('StandardSettlePlot','Fresh Water',0,20);
+    )", nullptr, nullptr, nullptr), "the default minor trait inherits no major settlement weights");
+    const auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) -> T& {
+        auto row = std::make_unique<T>();
+        auto& ref = *row;
+        row->SetCollectionIndex(rows.GetCount());
+        const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
+        return ref;
+    };
+    auto& slot = f.config.slots[0];
+    slot.SetAsAI();
+    slot.leader = GetLeaderDefinitions().At(0)->GetTypeHash();
+    slot.civilization = 0;
+    append(GetCivilizationDefinitions()).SetCivilizationType("CIVILIZATION_GENEVA");
+    auto& grass = append(GetTerrainDefinitions());
+    grass.SetTerrainType("TERRAIN_GRASS");
+    f.defs.terrains[0] = grass;
+    for (auto name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"})
+        append(GetYieldDefinitions()).SetYieldType(name);
+    for (auto name : {"SETTLEMENT_MIN_VALUE_NEEDED", "SETTLEMENT_ADDITIONAL_VALUE_PER_CITY", "SETTLEMENT_DECAY_TURNS",
+                      "SETTLEMENT_DECAY_AMOUNT", "SETTLEMENT_CITY_MINIMUM_VALUE", "SETTLEMENT_CITY_VALUE_MULTIPLIER"})
+        append(GetSettlementPreferenceDefinitions()).SetPreferenceType(name);
+    for (auto name : {"Nearest Enemy City", "Nearest Friendly City", "New Resources", "Inner Ring Yield",
+                      "Total Yield", "Coastal", "Fresh Water", "Specific Resource", "Specific Feature",
+                      "Resource Class", "Foreign Continent", "Cultural Pressure"}) {
+        auto& condition = append(GetPlotEvalConditionDefinitions());
+        condition.SetDatabaseRowId(condition.GetCollectionIndex() + 1);
+        condition.SetConditionType(name);
+    }
+    auto& settler = append(GetUnitDefinitions());
+    settler.SetUnitType("UNIT_SETTLER");
+    settler.SetIsFoundCity(true);
+    settler.SetBaseMoves(2);
+    settler.SetFormationClass("FORMATION_CLASS_CIVILIAN");
+    settler.SetDomain("DOMAIN_LAND");
+    f.grants.types[0].hash = f.training_types[0].hash = settler.GetUnitTypeHash();
+    f.grants.types[0].combat = settler.GetCombat();
+    f.grants.types[0].formation_class = settler.GetFormationClassHash();
+    f.training_types[0].found_city = true;
+    f.training.major = false;
+    f.costs.entries.resize(1);
+    f.costs.entries[0].cost = 80;
+    f.costs.build_units = {0};
+    Initialization::UnitManager units{f.player, f.training, f.pool};
+    f.player.unit_manager = &units;
+
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    f.game.visibility = &sight;
+    sight.RevealAllPlots(0);
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    auto* region = map.EditRegions().Add();
+    region->SetArea(map.areas.Add()->GetID());
+    for (auto& plot : map.regions.owners) {
+        plot = region;
+        region->ChangePlotCount(1);
+    }
+    map.View(f.neighbor(0)->index).ChangeRiverCrossingCount(1);
+    definitions.global_ai.Initialize();
+    definitions.global_ai.InitializeFromStartPositions();
+
+    AI::Targets targets;
+    player.external_targets = &targets;
+    targets.EditKnowledgeBase().Initialize(&player);
+    AI::InfluenceMap influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    player.influence_map = &influence;
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    const auto id = unit.GetID();
+    const auto start = unit.GetLocation();
+    GameCore::Rules::Players::Shared::Instance rules{f.map, a.operations.formation->formation, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    MovementOrders orders{f, a, rules, influence};
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    GameCore::Formation::Movement pool{{false, true}};
+    pool.Initialize(f.map);
+    AI::Planning::Manager planning;
+    planning.bindUnit = [&](auto& planner, auto& record) {
+        planner.bindPlacement(record, f.grants, rules, plots);
+        planner.bindSearch(pool, sight.GetVisibility(0), {1, 2, 1, 2});
+    };
+    AI::Control::Manager control;
+    AI::CityManager cityManager{roster};
+    AI::GrandStrategic strategy;
+    AI::Homeland homeland;
+    player.ai_control = &control;
+    player.unit_planning = &planning;
+    player.m_pkHomelandAI = &homeland;
+    player.grand_strategic_ai = &strategy;
+    cityManager.Initialize(control);
+    player.InitializeAiSystems();
+    std::vector<int> moves;
+    for (const auto& move : homeland.priorities()) moves.push_back(int(move.GetType()));
+    check(control.IsInitialized() && planning.IsInitialized() && control.controllers.size() == 1 &&
+          moves == std::vector<int>{0, 1, 3, 4, 2} && control.units.empty() &&
+          !unit.GetAiPlanner() && f.grants.occupants.GetUnitCount(start, 0) == 1,
+          "Geneva inherits all five minor Homeland moves before activation");
+
+    // A prior generation of the Homeland controller slot cannot retain the settler.
+    unit.SetAiController(control.controllers.front().GetID() ^ 0x10000u);
+    control.BeginTurn();
+    control.DoTurnActivate(true, f.gameplay);
+    const auto* planner = unit.GetAiPlanner();
+    check(sight.GetVisibility(0).IsRevealed(start) && f.cities.IsValidFoundLocation(0, start) &&
+          map.View(f.neighbor(0)->index).IsFreshWater() && strategy.boundTo(player) &&
+          strategy.IsDoneOffTurn() && !definitions.global_ai.AreJobsRunning() &&
+          strategy.GetCityPlanner().GetSettlePreferences().size() == 12 &&
+          strategy.GetSettleScoreFor(start) == Q8{0} && strategy.GetSettleScoreFor(f.neighbor(0)->location) == Q8{0} &&
+          planner && planner->CanReach(f.neighbor(0)->location, 1, true, 0, nullptr) &&
+          control.units.size() == 1 && control.units[0]->record == &unit &&
+          unit.GetAiController() == UINT32_MAX && control.findUnit(id)->controller == UINT32_MAX &&
+          cities.empty() && f.events.empty(), "joined region scores and live reachability precede orders");
+    control.DoTurn(true, f.gameplay);
+    std::vector<int> inserted;
+    for (const auto& [key, event] : f.events)
+        if (key == id && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
+    check(control.IsDoneTurn() && f.orderPriorities == std::vector<int>{3} &&
+          inserted == std::vector<int>{7} && cities.size() == 1 &&
+          unit.HasProcessedTurn() && unit.operations.IsDelayedDeath() && !unit.GetLocation().IsValid() &&
+          unit.operations.queue.empty() && !f.grants.occupants.GetUnitCount(start, 0) && homeland.remainingUnits().empty(),
+          "zero scores leave the legal founder in place for one Found City operation");
+    const auto& city = cities.begin()->second;
+    check(city.GetLocation() == start && city.IsCapital() && city.center_complete && city.city.population == 1 &&
+          player.capital == start && city.turn.culture.plots_acquired == 6 && city.HasCityBuildAI() &&
+          cityManager.Find(city.city_build_ai_id) == &city.GetCityBuildAI() && city.GetCityBuildAI().priority() == 2 &&
+          strategy.GetPrimaryRegions() == GameCore::IdList{region->GetID()},
+          "the city manager owns the founded capital and the strategy promotes its region");
+    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) {
+        const bool owned = f.map.GetPlotDistance(start, f.map.GetPlotXY(i)) <= 1;
+        const auto& tile = f.cities.plots.at(i);
+        check(tile.owner == (owned ? 0 : -1) && map.View(i).tile().GetOwner() == tile.owner &&
+              (tile.purchased == city.key) == owned && (tile.working == city.key) == owned,
+              "center and six neighbors agree across placement, plot yields and working city");
+    }
+    control.DoTurnDeactivate(true);
+    check(!unit.GetAiPlanner() && !f.gameplay.calls && f.gameplay.seed == 123 && !f.map_rng.calls && !f.map_rng.seed,
+          "deactivation releases the planner without a gameplay or map draw");
+    homeland.Uninitialize();
+    planning.Uninitialize();
+    cityManager.Uninitialize();
+    control.Uninitialize();
+    definitions.global_ai.Uninitialize();
+    definitions.context.m_pGameplayDatabase.release()->Destroy();
+    Globals::ms_pkCurrentGame = previousGame;
+    Globals::ms_pkParameters = previousParameters;
+    Globals::ms_pkCurrentContext = previousContext;
+}
+
+void builderResourceGrab(Test::DefinitionContext& definitions) {
+    namespace AI = GameCore::AI;
+    using GameCore::Context::Globals;
+    using GameCore::Utilities::MakeHash;
+    using namespace GameCore::Definition;
+    using Build = GameCore::Unit::Operations::XP2::BuildImprovement;
+
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "minor Homeland database");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    auto& connection = definitions.context.m_pGameplayDatabase;
+    connection = std::make_unique<Database::SQLiteConnection>(raw);
+    minorHomeland(definitions, raw);
+    auto& leaders = const_cast<LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions());
+    auto& moves = const_cast<AllowedMoveCollection&>(GameCore::Definitions::GetAllowedMoveDefinitions());
     auto& resources = const_cast<ResourceCollection&>(GameCore::Definitions::GetResourceDefinitions());
     Fixture f;
     f.defs.resources.resize(3);
@@ -4652,7 +4883,6 @@ void builderResourceGrab(Test::DefinitionContext& definitions) {
     auto* previousGame = std::exchange(Globals::ms_pkCurrentGame, &game);
     global.Initialize();
     control.Initialize(&player);
-    control.trackUpgrade(unit);
     AI::Homeland homeland;
     check(homeland.Initialize(&player), "minor controller");
     std::vector<int> order;
@@ -4784,6 +5014,7 @@ int main() {
     }
     check(!definitions.game.map_instance && GameCore::Context::Globals::GetContext() == &definitions.context,
           "exploration releases the borrowed map without replacing the definitions context");
+    cityStateOpening();
     builderResourceGrab(definitions);
     formationNode();
     factories();

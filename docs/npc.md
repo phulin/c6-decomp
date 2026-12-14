@@ -8,7 +8,7 @@ The Linux XP2 before-inputs in `c6-re/artifacts/linux-campus-turn/natural-1/turn
 
 The pinned Linux module in [HANDOFF](../HANDOFF.md) supplies control flow. The constructor stores at `0x282df8f` and `0x294def8` agree with the saved priorities. Symbol names, debug types, direct calls and PLT relocations identify the fields and callee boundaries. The priority loop at `0x201ea6d` passes the same first-activation flag to all listeners in registration order. It visits strategic, high, medium, low and default priorities (4 through 0), restores 4 and reports event `0xa235ddf7`. The earlier off-turn loop waits once, then signals and waits up to 26 times. A false signal result still incurs the wait. After unlocking, unit controllers whose full IDs no longer resolve are cleared.
 
-Bind an `GameCore::AI::Control::Manager` per player with that player's `units`, live controller IDs and ordered `listeners`. Pass the gameplay `Random` and first-activation bit to `DoTurnActivate`. Configure only the NPC manager registered for that owner. Bound player signals follow host listeners. The control waits on the live global AI job queue. Game locks, timing and reporting use host hooks. Empty observer functions have no subscribers. Keep arrays stable during traversals. Supply ordinary definitions in collection order, valid indexes and a live `GameCore::Map::Improvement::Yields` map. Bind the live unit services below or supply callbacks that update the same roster and map. The host also binds promotion, AI and city operation effects outside this component.
+Bind a `GameCore::AI::Control::Manager` per player with ordered `listeners`. Initialized minor and barbarian controls pick up missing unit views from the live roster after the off-turn wait. Detached controls require supplied `units` and controller IDs. Pass the gameplay `Random` and first-activation bit to `DoTurnActivate`. Configure only the NPC manager registered for that owner. Bound player signals follow host listeners. The control waits on the live global AI job queue. Game locks, timing and reporting use host hooks. Empty observer functions have no subscribers. Keep arrays stable during traversals. Supply ordinary definitions in collection order, valid indexes and a live `GameCore::Map::Improvement::Yields` map. Bind the live unit services below or supply callbacks that update the same roster and map. The host also binds promotion, AI and city operation effects outside this component.
 
 Both managers return on repeat activation, priority mismatch or absent player. City loyalty and pressure already run through [cultural identity](identity.md), including `0x2875eb0`. Neither NPC activation calls that calculation again. The Free Cities threat test uses AI unit targets.
 
@@ -353,17 +353,23 @@ Control waits for the jobs before Homeland runs. The
 [settlementRegions check](../tests/GameCore/AI/CityBuild.cpp) uses Geneva's
 leader inheritance to select First Turn Settler. It checks zero site
 values with stock minor preferences and uses explicit test weights to
-exercise positive scores. The registered priority loop has no live units
-in this check. The archived opening records omit regional site scores.
+exercise positive scores. Archived opening records omit regional site scores.
 
-With First Turn Settler enabled, a cityless minor receives an extra Homeland
-pass at priority three. [The computed check](../tests/GameCore/Formation/Instance.cpp)
-calls Homeland with synthetic movement and cached settlement inputs.
-The live move and founding orders place the capital, attach a city AI and
-promote the destination region through `CityBuild::DoFoundCity`. The
-founder enters delayed death. The check then passes control to priority
-two with no production candidates and verifies the queue stays empty.
-It separately exercises the seven-site fallback draw with bound 350.
+The [cityStateOpening check](../tests/GameCore/Formation/Instance.cpp)
+starts with one live settler on synthetic terrain. Player startup registers
+Planning and Homeland. Geneva inherits all five minor moves, with First Turn
+Settler first. Control clears a stale controller ID on the starting unit.
+The priority-four regional evaluation gives zero to both the starting tile
+and a reachable fresh-water neighbor. The priority-three planning search
+supplies actual movement options. Homeland submits Found City in place
+during its extra priority-three pass. The check covers the capital and its
+six adjacent plots, promotion of its region, the priority-two city AI,
+delayed death, planner cleanup and unchanged gameplay and map RNG.
+The fixture has no ordinary production candidates.
+
+The separate `firstTurnSettler` check supplies movement and cache records
+to isolate a positive fractional Q8 score, deferred movement and the
+seven-site fallback draw with bound 350.
 See the [settlement records](functions/settler.tsv) for coverage and limits.
 
 ### Archived city-state opening production

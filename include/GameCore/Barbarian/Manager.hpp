@@ -205,9 +205,9 @@ public:
                       GameCore::AI::Control::UnitEvaluator* evaluator, int value, bool overrideLocks) const;
     Simulation::NpcUnit* findUnit(std::uint32_t id) const;
 
-    // Stable storage for replacements created outside the NPC spawn adapter.
+    // Stable storage for starting units and replacements outside the NPC spawn adapter.
     std::map<std::uint32_t, Simulation::NpcUnit> upgradeViews{};
-    void trackUpgrade(GameCore::Unit::Instance& unit);
+    Simulation::NpcUnit& trackUpgrade(GameCore::Unit::Instance& unit);
     void retireUnit(GameCore::Unit::Instance& unit);
     void AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const;
 };
