@@ -3,7 +3,10 @@
 
 #include <cstdint>
 
+void check_reflection_allocators();
+
 int main() {
+    check_reflection_allocators();
     if (!eastl::GetDefaultAllocator())
         return 1;
 

@@ -29,34 +29,26 @@ public:
     void LocalFree(void* data) { Free(data); }
 };
 
-template<int, int> class HeapAllocator;
-
-template<>
-class HeapAllocator<0, 0> : public Allocator {
+template<int Pool, int Tag>
+class HeapAllocator : public Allocator {
 public:
     // Linux XP2 RVA 0x2d07280
+    // Linux XP2 RVA 0x2d32830
     HeapAllocator() = default;
     // Linux XP2 RVA 0x2d07580
     HeapAllocator(const HeapAllocator&) = default;
 
     // XP2 delegates to external Platform::MallocAligned and FreeAligned.
     // Linux XP2 RVA 0x2d07510
+    // Linux XP2 RVA 0x2d32850
     void* Allocate(std::size_t bytes, std::size_t alignment) override {
         return MallocAligned(bytes, alignment,
-            "../../../CivTech/Libs/Platform/Common/Platform_Allocators.h", 67, 0, 0);
+            "../../../CivTech/Libs/Platform/Common/Platform_Allocators.h", 67, Pool, Tag);
     }
 
     // Linux XP2 RVA 0x2d07530
+    // Linux XP2 RVA 0x2d32880
     void Free(void* data) override { FreeAligned(data); }
-};
-
-// XP2 DWARF 0x0b3490d5. The text reader owns this allocator by value.
-template<>
-class HeapAllocator<19, 0> : public Allocator {
-public:
-    HeapAllocator();
-    void* Allocate(std::size_t bytes, std::size_t alignment) override;
-    void Free(void* data) override;
 };
 
 } // namespace Platform

@@ -14,8 +14,13 @@ struct StaticHeapAllocator<5, 0> {
             "../../../CivTech/Libs/Platform/Common/Platform_Allocators.h", 159, 5, 0);
     }
     static void StaticFree(void* data) { FreeAligned(data); }
-    void* LocalAlloc(std::size_t bytes, std::size_t alignment);
-    void LocalFree(void* data);
+    // Linux XP2 RVA 0x2724d60
+    void* LocalAlloc(std::size_t bytes, std::size_t alignment) {
+        return MallocAligned(bytes, alignment,
+            "../../../CivTech/Libs/Platform/Common/Platform_Allocators.h", 171, 5, 0);
+    }
+    // Linux XP2 RVA 0x2724ca0
+    void LocalFree(void* data) { FreeAligned(data); }
 };
 
 } // namespace Platform
