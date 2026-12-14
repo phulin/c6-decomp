@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include <cstdint>
@@ -32,7 +33,7 @@ public:
     GameCore::Game::Climate::ResourceConsumed & Assign(GameCore::Game::Climate::ResourceConsumed &&);
     // XP2 declaration 0x2974fe0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 } // namespace c6

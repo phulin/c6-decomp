@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/geometry.hpp"
@@ -180,7 +181,7 @@ public:
     static void Construct(const GameCore::Player::ComponentID * prhs);
     // XP2 declaration 0x2d56260
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct Notification;

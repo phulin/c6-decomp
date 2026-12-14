@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x288a120
-xp2::Type<"AutoVariableString"> FeatureAppealModifier::toString() const {
+AutoVariableString FeatureAppealModifier::toString() const {
     /* XP2 assembly
     0x288a120: push   r14
     0x288a122: push   rbx

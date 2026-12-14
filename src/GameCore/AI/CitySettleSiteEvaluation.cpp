@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x211edb0
-xp2::Type<"AutoVariableString"> CitySettleSiteEvaluation::toString() const {
+AutoVariableString CitySettleSiteEvaluation::toString() const {
     /* XP2 assembly
     0x211edb0: push   rbp
     0x211edb1: push   r15

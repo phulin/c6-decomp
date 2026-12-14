@@ -25,7 +25,7 @@ OperationDef::~OperationDef() {
 }
 
 // XP2 pending 0x215cbc0
-xp2::Type<"AutoVariableString"> OperationDef::toString() const {
+AutoVariableString OperationDef::toString() const {
     /* XP2 assembly
     0x215cbc0: push   r14
     0x215cbc2: push   rbx

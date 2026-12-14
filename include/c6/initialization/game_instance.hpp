@@ -59,7 +59,7 @@ struct GameState {
     messages::PauseState pause;
     Initializer game;
     AutoArchive archive;
-    std::uint64_t& archive_id = archive.id;
+    std::uint64_t& archive_id = archive.getHeader().m_id;
     bool& gameplay_changed;
     std::unique_ptr<modifiers::ModifierSystem> effects;
     MessageHandle map_initialized;

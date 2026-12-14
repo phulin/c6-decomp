@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Map::Feature {
@@ -10,7 +11,7 @@ public:
     Ice();
     // XP2 declaration 0x2dd98e0
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 private:
     int m_iPlotIndex;  // 0x0
     GameCore::RandomEventTypes m_eIceLossEvent;  // 0x4

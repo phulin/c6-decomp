@@ -4,7 +4,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x1ffde30
-xp2::Type<"AutoVariableString"> WarKnowledge::toString() const {
+AutoVariableString WarKnowledge::toString() const {
     /* XP2 assembly
     0x1ffde30: push   rbp
     0x1ffde31: push   r14

@@ -3,7 +3,7 @@
 namespace GameCore::Operations {
 
 // XP2 pending 0x2a500c0
-xp2::Type<"AutoVariableString"> Operation::toString() const {
+AutoVariableString Operation::toString() const {
     /* XP2 assembly
     0x2a500c0: push   r14
     0x2a500c2: push   rbx

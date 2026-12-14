@@ -3,7 +3,7 @@
 namespace GameCore::AI::Operation {
 
 // XP2 pending 0x215cc70
-xp2::Type<"AutoVariableString"> OperationTarget::toString() const {
+AutoVariableString OperationTarget::toString() const {
     /* XP2 assembly
     0x215cc70: push   rbp
     0x215cc71: push   r15

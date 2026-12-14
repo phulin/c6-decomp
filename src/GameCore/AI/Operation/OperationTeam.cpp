@@ -42,7 +42,7 @@ void OperationTeam::Initialize(GameCore::Player::Instance * player, const GameCo
 }
 
 // XP2 pending 0x215cd50
-xp2::Type<"AutoVariableString"> OperationTeam::toString() const {
+AutoVariableString OperationTeam::toString() const {
     /* XP2 assembly
     0x215cd50: push   r15
     0x215cd52: push   r14

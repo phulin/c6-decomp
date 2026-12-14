@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Unit/Operations/Operation.hpp"
 
@@ -21,7 +22,7 @@ public:
     GameCore::Unit::Operations::Request & operator=(GameCore::Unit::Operations::Request &&);
     // XP2 declaration 0x2d28d10
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 private:
     bool bAppend;  // 0x1c
     bool bFromUser;  // 0x1d

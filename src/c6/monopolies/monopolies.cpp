@@ -955,7 +955,7 @@ void PlayerCorporation::Destruct() {
 }
 
 // XP2 pending 0x264d140
-::xp2::Type<"AutoVariableString"> PlayerCorporation::toString() const {
+AutoVariableString PlayerCorporation::toString() const {
     /* XP2 assembly
     0x264d140: push   r14
     0x264d142: push   rbx
@@ -1082,7 +1082,7 @@ GameCore::Game::Economic::PlayerCorporation & PlayerCorporation::Assign(const Ga
 namespace c6::monopolies {
 
 // XP2 pending 0x264d0c0
-::xp2::Type<"AutoVariableString"> Business::toString() const {
+AutoVariableString Business::toString() const {
     /* XP2 assembly
     0x264d0c0: push   r14
     0x264d0c2: push   rbx
@@ -1128,7 +1128,7 @@ namespace c6::monopolies {
 namespace c6::monopolies {
 
 // XP2 pending 0x264d060
-::xp2::Type<"AutoVariableString"> ResourceMonopolySummary::toString() const {
+AutoVariableString ResourceMonopolySummary::toString() const {
     /* XP2 assembly
     0x264d060: push   r14
     0x264d062: push   rbx

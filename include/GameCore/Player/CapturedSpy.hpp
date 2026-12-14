@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Player {
@@ -12,7 +13,7 @@ public:
     ~CapturedSpy();
     // XP2 declaration 0x2af5290
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2af72e0
     CapturedSpy(GameCore::Player::CapturedSpy &&);
     // XP2 declaration 0x2af7490

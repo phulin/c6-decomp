@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/research/research.hpp"
@@ -159,7 +160,7 @@ public:
     static void Construct(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost);
     // XP2 declaration 0x2977500
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x297ae50
     void Destruct();
     // XP2 declaration 0x297b730
@@ -456,7 +457,7 @@ struct GreatWorkObjectTourismModifier {
 public:
     // XP2 declaration 0x2a81ca0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct PlayerCulture {

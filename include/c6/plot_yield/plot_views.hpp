@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/plot_views/river_info.hpp"
@@ -139,7 +140,7 @@ public:
     GameCore::Map::Plot::Instance & Assign(const GameCore::Map::Plot::Instance &);
     // XP2 declaration 0x2bc84a0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2bc8d20
     // XP2 declaration 0x2bc8d50
     void Destruct();

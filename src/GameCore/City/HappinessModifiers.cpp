@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x289cdc0
-xp2::Type<"AutoVariableString"> HappinessModifiers::toString() const {
+AutoVariableString HappinessModifiers::toString() const {
     /* XP2 assembly
     0x289cdc0: push   r14
     0x289cdc2: push   rbx

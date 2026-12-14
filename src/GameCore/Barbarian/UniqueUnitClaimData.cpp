@@ -3,7 +3,7 @@
 namespace GameCore::Barbarian {
 
 // XP2 pending 0x263c800
-xp2::Type<"AutoVariableString"> UniqueUnitClaimData::toString() const {
+AutoVariableString UniqueUnitClaimData::toString() const {
     /* XP2 assembly
     0x263c800: push   r14
     0x263c802: push   rbx

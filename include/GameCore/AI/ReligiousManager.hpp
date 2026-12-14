@@ -9,7 +9,7 @@ class ReligiousManager {
 public:
     // XP2 declaration 0x2182a20
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2182a40
     ReligiousManager();
     // XP2 declaration 0x2182a50
@@ -36,10 +36,10 @@ private:
 public:
     // XP2 declaration 0x2183190
     // DWARF: static FAutoArchive * CreateMajorCivReligious(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateMajorCivReligious(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateMajorCivReligious(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x2183220
     // DWARF: static bool DestroyMajorCivReligious(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyMajorCivReligious(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    static bool DestroyMajorCivReligious(::c6::FAutoArchiveHeader & destroyArchive);
 private:
     xp2::Type<"GameCore::AI::ReligiousManager::ReligiousArray"> m_aPlayerReligious;  // 0x0
 };

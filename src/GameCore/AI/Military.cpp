@@ -7360,7 +7360,7 @@ void Military::ScriptForceUpdateTargets() {
 }
 
 // XP2 pending 0x214d170
-::c6::FAutoArchive * Military::CreateOperation(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Military::CreateOperation(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x214d170: push   r15
     0x214d172: push   r14
@@ -7408,7 +7408,7 @@ void Military::ScriptForceUpdateTargets() {
 }
 
 // XP2 pending 0x214d200
-bool Military::DestroyOperation(xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool Military::DestroyOperation(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x214d200: push   r14
     0x214d202: push   rbx

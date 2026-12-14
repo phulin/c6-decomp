@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2b35a90
-xp2::Type<"AutoVariableString"> ChopFeatureBehavior::toString() const {
+AutoVariableString ChopFeatureBehavior::toString() const {
     /* XP2 assembly
     0x2b35a90: push   r14
     0x2b35a92: push   rbx

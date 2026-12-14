@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2a67840
-xp2::Type<"AutoVariableString"> ResolutionEffectRefund::toString() const {
+AutoVariableString ResolutionEffectRefund::toString() const {
     /* XP2 assembly
     0x2a67840: push   r14
     0x2a67842: push   rbx

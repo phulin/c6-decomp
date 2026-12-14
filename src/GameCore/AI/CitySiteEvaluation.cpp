@@ -202,7 +202,7 @@ CitySiteEvaluation::CitySiteEvaluation(const GameCore::AI::CitySiteEvaluation &)
 }
 
 // XP2 pending 0x2191fa0
-xp2::Type<"AutoVariableString"> CitySiteEvaluation::toString() const {
+AutoVariableString CitySiteEvaluation::toString() const {
     /* XP2 assembly
     0x2191fa0: push   r14
     0x2191fa2: push   rbx

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/blocking.hpp"
@@ -66,7 +67,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2af5340
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2af8990
     GameCore::Player::OffMapSpy & Assign(GameCore::Player::OffMapSpy &&);
     // XP2 declaration 0x2afe670
@@ -205,7 +206,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2c18dd0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2c3b410
     GameCore::Unit::Experience & Assign(const GameCore::Unit::Experience &);
 };
@@ -232,7 +233,7 @@ struct MissionHistoryRecord {
 public:
     // XP2 declaration 0x2af5460
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct PlayerEspionage {

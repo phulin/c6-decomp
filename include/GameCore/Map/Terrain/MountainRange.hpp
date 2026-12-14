@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Map::Terrain {
@@ -12,7 +13,7 @@ public:
     ~MountainRange();
     // XP2 declaration 0x2df3190
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2df5e60
     MountainRange(GameCore::Map::Terrain::MountainRange &&);
     // XP2 declaration 0x2df5fc0

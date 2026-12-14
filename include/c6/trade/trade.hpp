@@ -65,7 +65,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2c11a50
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2c11b40
     String::Basic toLogString() const;
 };
@@ -118,7 +118,7 @@ public:
     void Read(Serialization::IStream & loadFrom);
     // XP2 declaration 0x2bf8580
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 // Reverse directions have separate edges and separate cached paths.
@@ -230,10 +230,10 @@ public:
     void Destruct();
     // XP2 declaration 0x2bfbc80
     // DWARF: FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    ::c6::FAutoArchive * CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    ::c6::FAutoArchive * CreateEdge(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x2bfbdc0
     // DWARF: bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
-    bool DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    bool DestroyEdge(::c6::FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x2bfbec0
     // DWARF: void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
     void EdgeVertexesChanged(::c6::FAutoVariableBase * desyncedVariableBase);
@@ -352,7 +352,7 @@ public:
     void Destruct();
     // XP2 declaration 0x28c8850
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct DefinitionCounts {
@@ -719,10 +719,10 @@ public:
     void LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const;
     // XP2 declaration 0x2c0bf20
     // DWARF: static FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateEdge(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x2c0bf50
     // DWARF: static bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    static bool DestroyEdge(::c6::FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x2c0bf70
     // DWARF: static void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
     static void EdgeVertexesChanged(::c6::FAutoVariableBase * desyncedVariableBase);

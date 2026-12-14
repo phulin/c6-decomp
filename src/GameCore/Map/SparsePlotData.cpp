@@ -236,7 +236,7 @@ void SparsePlotData<xp2::Type<"GameCore::IndexList<int, GameCore::Definition::De
 }
 
 // XP2 pending 0x2ddbca0
-xp2::Type<"AutoVariableString"> SparsePlotData<xp2::Type<"GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>">>::toString() const {
+AutoVariableString SparsePlotData<xp2::Type<"GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>">>::toString() const {
     /* XP2 assembly
     0x2ddbca0: push   rbx
     0x2ddbca1: mov    rbx,rdi
@@ -425,7 +425,7 @@ void SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Serializ
 }
 
 // XP2 pending 0x2ddfde0
-xp2::Type<"AutoVariableString"> SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::toString() const {
+AutoVariableString SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::toString() const {
     /* XP2 assembly
     0x2ddfde0: push   rbx
     0x2ddfde1: mov    rbx,rdi

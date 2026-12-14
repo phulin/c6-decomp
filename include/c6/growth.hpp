@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "GameCore/Definition/references.hpp"
@@ -670,7 +671,7 @@ struct CityCitizens {
 public:
     // XP2 declaration 0x286fd20
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 // No borrowed state is retained by City. The caller binds its citizen component
@@ -811,7 +812,7 @@ public:
     void RestoreVisualState();
     // XP2 declaration 0x288c230
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct City {

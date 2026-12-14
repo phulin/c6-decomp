@@ -420,10 +420,10 @@ public:
     void Destruct();
     // XP2 declaration 0x232ffd0
     // DWARF: static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateDynamicModifier(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x23306a0
     // DWARF: static bool DestroyDynamicModifier(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    static bool DestroyDynamicModifier(::c6::FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x23307d0
     // DWARF: static void DynamicModifierDesynced(FAutoVariableBase * desyncedVariable);
     static void DynamicModifierDesynced(::c6::FAutoVariableBase * desyncedVariable);

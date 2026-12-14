@@ -4,7 +4,7 @@
 namespace GameCore::AI::Control {
 
 // XP2 pending 0x201c950
-xp2::Type<"AutoVariableString"> Factory::toString() const {
+AutoVariableString Factory::toString() const {
     /* XP2 assembly
     0x201c950: push   r14
     0x201c952: push   rbx
@@ -213,7 +213,7 @@ GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Contr
 }
 
 // XP2 pending 0x201cc00
-::c6::FAutoArchive * Factory::CreateContract(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Factory::CreateContract(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x201cc00: push   r15
     0x201cc02: push   r14
@@ -269,7 +269,7 @@ GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Contr
 }
 
 // XP2 pending 0x201ccb0
-bool Factory::DestroyContract(xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool Factory::DestroyContract(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x201ccb0: push   rbp
     0x201ccb1: push   r14

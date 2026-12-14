@@ -120,10 +120,10 @@ public:
     void ScriptForceUpdateTargets();
     // XP2 declaration 0x214d170
     // DWARF: static FAutoArchive * CreateOperation(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateOperation(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateOperation(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x214d200
     // DWARF: static bool DestroyOperation(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyOperation(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    static bool DestroyOperation(::c6::FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x214d2b0
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x21d6320

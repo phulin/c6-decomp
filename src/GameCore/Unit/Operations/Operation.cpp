@@ -144,7 +144,7 @@ GameCore::Unit::Operations::Operation & Operation::operator=(GameCore::Unit::Ope
 }
 
 // XP2 pending 0x2da6890
-xp2::Type<"AutoVariableString"> Operation::toString() const {
+AutoVariableString Operation::toString() const {
     /* XP2 assembly
     0x2da6890: push   r15
     0x2da6892: push   r14

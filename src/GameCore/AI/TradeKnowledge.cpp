@@ -458,7 +458,7 @@ void TradeKnowledge::Reset() {
 }
 
 // XP2 pending 0x2000360
-xp2::Type<"AutoVariableString"> TradeKnowledge::toString() const {
+AutoVariableString TradeKnowledge::toString() const {
     /* XP2 assembly
     0x2000360: push   rbx
     0x2000361: mov    rbx,rdi

@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2ab8c60
-xp2::Type<"AutoVariableString"> DiploVisibilityAddition::toString() const {
+AutoVariableString DiploVisibilityAddition::toString() const {
     /* XP2 assembly
     0x2ab8c60: push   r14
     0x2ab8c62: push   rbx

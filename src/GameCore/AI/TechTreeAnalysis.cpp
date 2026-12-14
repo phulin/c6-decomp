@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x2184070
-xp2::Type<"AutoVariableString"> TechTreeAnalysis::toString() const {
+AutoVariableString TechTreeAnalysis::toString() const {
     /* XP2 assembly
     0x2184070: push   rbp
     0x2184071: push   r15

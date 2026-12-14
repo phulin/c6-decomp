@@ -392,7 +392,7 @@ void Manager::OnDiplomaticVisibilityChanged(const initialization::Player* viewer
 namespace c6::secret_societies {
 
 // XP2 pending 0x2dcbf10
-::xp2::Type<"AutoVariableString"> SecretSociety::toString() const {
+AutoVariableString SecretSociety::toString() const {
     /* XP2 assembly
     0x2dcbf10: push   r14
     0x2dcbf12: push   rbx

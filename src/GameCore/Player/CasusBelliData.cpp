@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2ab8d10
-xp2::Type<"AutoVariableString"> CasusBelliData::toString() const {
+AutoVariableString CasusBelliData::toString() const {
     /* XP2 assembly
     0x2ab8d10: push   r15
     0x2ab8d12: push   r14

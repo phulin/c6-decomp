@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Player {
@@ -10,7 +11,7 @@ public:
     CultureBombTrigger();
     // XP2 declaration 0x2a81b80
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 private:
     GameCore::BuildingTypes m_eBuilding;  // 0x0
     GameCore::DistrictTypes m_eDistrict;  // 0x4

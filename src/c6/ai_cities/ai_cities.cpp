@@ -9048,7 +9048,7 @@ void CityManager::Destroy(GameCore::AI::CityBuild * ai) {
 }
 
 // XP2 pending 0x1fd0030
-::c6::FAutoArchive * CityManager::CreateCityBuildAi(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * CityManager::CreateCityBuildAi(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x1fd0030: push   r15
     0x1fd0032: push   r14
@@ -9096,7 +9096,7 @@ void CityManager::Destroy(GameCore::AI::CityBuild * ai) {
 }
 
 // XP2 pending 0x1fd00c0
-bool CityManager::DestroyCityBuildAi(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool CityManager::DestroyCityBuildAi(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x1fd00c0: push   r14
     0x1fd00c2: push   rbx

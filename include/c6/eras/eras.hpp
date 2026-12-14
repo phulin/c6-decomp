@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/civics/civics.hpp"
@@ -67,7 +68,7 @@ struct PlayerThresholds {
     public:
         // XP2 declaration 0x2994840
         // DWARF: AutoVariableString toString() const;
-        xp2::Type<"AutoVariableString"> toString() const;
+        AutoVariableString toString() const;
         // XP2 declaration 0x299e250
         void Destruct();
         // XP2 declaration 0x29a0430
@@ -95,7 +96,7 @@ struct PlayerChoices {
     public:
         // XP2 declaration 0x29945c0
         // DWARF: AutoVariableString toString() const;
-        xp2::Type<"AutoVariableString"> toString() const;
+        AutoVariableString toString() const;
         // XP2 declaration 0x299def0
         PlayerChoices & Assign(const PlayerChoices &);
         // XP2 declaration 0x299df30
@@ -727,7 +728,7 @@ public:
     String::Basic GetLogString() const;
     // XP2 declaration 0x29943c0
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x299e170
     ~PlayerScores();
 private:

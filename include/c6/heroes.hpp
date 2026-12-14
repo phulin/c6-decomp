@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/identity/identity.hpp"
@@ -59,7 +60,7 @@ struct Claim {
 public:
     // XP2 declaration 0x269df60
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct Source {
@@ -296,7 +297,7 @@ public:
     static void Construct();
     // XP2 declaration 0x2c1bd40
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2c2d5d0
     GameCore::Unit::Hero & Assign(const GameCore::Unit::Hero &);
     // XP2 declaration 0x2c40820

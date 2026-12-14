@@ -110,7 +110,7 @@ struct Player : PlayerCulturalIdentity {
 public:
     // XP2 declaration 0x2a6c060
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2b341e0
     void Destruct();
 };
@@ -314,7 +314,7 @@ public:
     String::Basic GetLogIdentity(unsigned int iIndex);
     // XP2 declaration 0x2877f70
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 }  // namespace c6::identity

@@ -107,7 +107,7 @@ GameCore::Unit::Operations::Request & Request::operator=(GameCore::Unit::Operati
 }
 
 // XP2 pending 0x2d28d10
-xp2::Type<"AutoVariableString"> Request::toString() const {
+AutoVariableString Request::toString() const {
     /* XP2 assembly
     0x2d28d10: push   r14
     0x2d28d12: push   rbx

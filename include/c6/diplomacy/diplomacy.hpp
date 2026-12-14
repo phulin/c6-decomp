@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/blocking.hpp"
@@ -423,7 +424,7 @@ struct PromiseData {
 public:
     // XP2 declaration 0x2ab8b40
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct IncursionData {
@@ -433,7 +434,7 @@ struct IncursionData {
 public:
     // XP2 declaration 0x2ab8ba0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct DiploActionPrereqOverride {

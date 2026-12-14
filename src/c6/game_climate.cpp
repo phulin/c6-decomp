@@ -86,7 +86,7 @@ GameCore::Game::Climate::ResourceConsumed & ResourceConsumed::Assign(GameCore::G
 }
 
 // XP2 pending 0x2974fe0
-::xp2::Type<"AutoVariableString"> ResourceConsumed::toString() const {
+AutoVariableString ResourceConsumed::toString() const {
     /* XP2 assembly
     0x2974fe0: push   rbp
     0x2974fe1: push   r15

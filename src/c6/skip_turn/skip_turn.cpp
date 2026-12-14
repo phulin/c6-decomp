@@ -1876,7 +1876,7 @@ void Node::Construct(const GameCore::Unit::Operations::Node &) {
 }
 
 // XP2 pending 0x2da6a40
-::xp2::Type<"AutoVariableString"> Node::toString() const {
+AutoVariableString Node::toString() const {
     /* XP2 assembly
     0x2da6a40: push   r14
     0x2da6a42: push   rbx

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "c6/initialization/make_hash.hpp"
 
 #include "xp2/types.hpp"
@@ -491,7 +492,7 @@ public:
     GameCore::Map::UnitContainer & Assign(const GameCore::Map::UnitContainer & rhs);
     // XP2 declaration 0x2a4ebe0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 using LocationFilter = std::function<bool(const Map::Plot*, const StartingUnit*, const UnitType*)>;

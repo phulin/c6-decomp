@@ -1037,7 +1037,7 @@ bool AdjustUnitCombatStrength::Remove(ranged_operations::Actor& actor) const {
 namespace c6::combat {
 
 // XP2 pending 0x2c2c780
-::xp2::Type<"AutoVariableString"> CombatModifiers::toString() const {
+AutoVariableString CombatModifiers::toString() const {
     /* XP2 assembly
     0x2c2c780: push   rbp
     0x2c2c781: push   r15

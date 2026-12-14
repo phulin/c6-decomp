@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/builder/builder.hpp"
@@ -45,7 +46,7 @@ public:
     static void Construct(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTile);
     // XP2 declaration 0x2a04ae0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2a091d0
     void Destruct();
     // XP2 declaration 0x2a0a5e0
@@ -228,7 +229,7 @@ public:
     GameCore::Unit::RockBand & Assign(GameCore::Unit::RockBand &&);
     // XP2 declaration 0x2c454e0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct UnitDefinition {

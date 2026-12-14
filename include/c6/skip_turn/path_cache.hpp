@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/geometry.hpp"
@@ -32,7 +33,7 @@ public:
     static void Construct(GameCore::Pathfinder::ResultNode &&);
     // XP2 declaration 0x2a539b0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2c05060
     static void Construct(const GameCore::Pathfinder::ResultNode &);
 };
@@ -57,7 +58,7 @@ public:
     GameCore::Pathfinder::ResultNodeArray & Assign(GameCore::Pathfinder::ResultNodeArray &&);
     // XP2 declaration 0x2a53a30
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2c04f80
     static void Construct(const GameCore::Pathfinder::ResultNodeArray &);
 };

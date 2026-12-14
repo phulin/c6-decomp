@@ -700,7 +700,7 @@ void ExtractArtifact::Start(ops::Manager& manager, const ops::Node&, ops::StartD
 namespace c6::archaeology {
 
 // XP2 pending 0x295ec30
-::xp2::Type<"AutoVariableString"> Record::toString() const {
+AutoVariableString Record::toString() const {
     /* XP2 assembly
     0x295ec30: push   r14
     0x295ec32: push   rbx

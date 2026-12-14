@@ -1655,7 +1655,7 @@ void NaturalWonderVolcano::Destruct() {
 }
 
 // XP2 pending 0x2dd99d0
-::xp2::Type<"AutoVariableString"> NaturalWonderVolcano::toString() const {
+AutoVariableString NaturalWonderVolcano::toString() const {
     /* XP2 assembly
     0x2dd99d0: push   r14
     0x2dd99d2: push   rbx
@@ -1778,7 +1778,7 @@ void Volcano::Destruct() {
 }
 
 // XP2 pending 0x2dd9940
-::xp2::Type<"AutoVariableString"> Volcano::toString() const {
+AutoVariableString Volcano::toString() const {
     /* XP2 assembly
     0x2dd9940: push   rbp
     0x2dd9941: push   r15

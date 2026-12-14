@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2a819a0
-xp2::Type<"AutoVariableString"> GovernmentSlot::toString() const {
+AutoVariableString GovernmentSlot::toString() const {
     /* XP2 assembly
     0x2a819a0: push   r14
     0x2a819a2: push   rbx

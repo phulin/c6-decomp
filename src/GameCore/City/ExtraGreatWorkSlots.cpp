@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x28633e0
-xp2::Type<"AutoVariableString"> ExtraGreatWorkSlots::toString() const {
+AutoVariableString ExtraGreatWorkSlots::toString() const {
     /* XP2 assembly
     0x28633e0: push   r14
     0x28633e2: push   rbx

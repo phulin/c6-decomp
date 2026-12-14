@@ -1050,7 +1050,7 @@ bool CityGold::CanPlaceUnitByHash(GameCore::HashID hID) const {
 }
 
 // XP2 pending 0x28890c0
-::xp2::Type<"AutoVariableString"> CityGold::toString() const {
+AutoVariableString CityGold::toString() const {
     /* XP2 assembly
     0x28890c0: push   r14
     0x28890c2: push   rbx

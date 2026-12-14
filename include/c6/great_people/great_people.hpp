@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "GameCore/Definition/collections.hpp"
@@ -202,7 +203,7 @@ struct Rejection {
     public:
         // XP2 declaration 0x29ce450
         // DWARF: AutoVariableString toString() const;
-        xp2::Type<"AutoVariableString"> toString() const;
+        AutoVariableString toString() const;
     };
 
 struct NewPersonInitializationParameters {
@@ -220,7 +221,7 @@ struct GuaranteeEntry {
     public:
         // XP2 declaration 0x29ce4d0
         // DWARF: AutoVariableString toString() const;
-        xp2::Type<"AutoVariableString"> toString() const;
+        AutoVariableString toString() const;
     };
 
 struct Listeners {
@@ -380,7 +381,7 @@ class GreatPeople::TimelineEntry {
 public:
     // XP2 declaration 0x29ce2d0
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x29ce340
     String::Basic toLogString() const;
 private:

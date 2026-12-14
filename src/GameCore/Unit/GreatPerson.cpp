@@ -253,7 +253,7 @@ void GreatPerson::GetActivationPlots(GameCore::Unit::Movement::PlotList & plotLi
 }
 
 // XP2 pending 0x2c1b150
-xp2::Type<"AutoVariableString"> GreatPerson::toString() const {
+AutoVariableString GreatPerson::toString() const {
     /* XP2 assembly
     0x2c1b150: push   r14
     0x2c1b152: push   rbx

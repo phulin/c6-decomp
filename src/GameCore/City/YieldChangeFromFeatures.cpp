@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x2863440
-xp2::Type<"AutoVariableString"> YieldChangeFromFeatures::toString() const {
+AutoVariableString YieldChangeFromFeatures::toString() const {
     /* XP2 assembly
     0x2863440: push   r14
     0x2863442: push   rbx

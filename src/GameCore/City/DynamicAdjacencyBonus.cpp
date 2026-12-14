@@ -21,7 +21,7 @@ DynamicAdjacencyBonus::~DynamicAdjacencyBonus() {
 }
 
 // XP2 pending 0x289ccd0
-xp2::Type<"AutoVariableString"> DynamicAdjacencyBonus::toString() const {
+AutoVariableString DynamicAdjacencyBonus::toString() const {
     /* XP2 assembly
     0x289ccd0: push   r14
     0x289ccd2: push   rbx

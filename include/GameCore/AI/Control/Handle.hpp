@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::Control {
@@ -46,7 +47,7 @@ public:
     const GameCore::AI::Control::Contract * get() const;
     // XP2 declaration 0x2018560
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x26d1670
     // DWARF: const GameCore::AI::Control::TechResearchContract * As<GameCore::AI::Control::TechResearchContract>() const;
     const GameCore::AI::Control::TechResearchContract * As(xp2::Specialization<"GameCore::AI::Control::TechResearchContract">) const;

@@ -9,7 +9,7 @@ class EspionageManager {
 public:
     // XP2 declaration 0x20b9420
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x20b9440
     EspionageManager();
     // XP2 declaration 0x20b9450
@@ -36,10 +36,10 @@ public:
     void OnPlayerIntroduced(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x20b9be0
     // DWARF: static FAutoArchive * CreateMajorCivEspionage(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateMajorCivEspionage(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateMajorCivEspionage(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x20b9c70
     // DWARF: static bool DestroyMajorCivEspionage(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyMajorCivEspionage(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    static bool DestroyMajorCivEspionage(::c6::FAutoArchiveHeader & destroyArchive);
 private:
     xp2::Type<"GameCore::AI::EspionageManager::EspionageArray"> m_aPlayerEspionage;  // 0x0
 };

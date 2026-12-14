@@ -11,7 +11,7 @@ void Unit::Destruct() {
 }
 
 // XP2 pending 0x2c48860
-::xp2::Type<"AutoVariableString"> Unit::toString() const {
+AutoVariableString Unit::toString() const {
     /* XP2 assembly
     0x2c48860: push   rbp
     0x2c48861: push   r15

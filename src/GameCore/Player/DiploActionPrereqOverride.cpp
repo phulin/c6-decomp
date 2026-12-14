@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2ab8ec0
-xp2::Type<"AutoVariableString"> DiploActionPrereqOverride::toString() const {
+AutoVariableString DiploActionPrereqOverride::toString() const {
     /* XP2 assembly
     0x2ab8ec0: push   r14
     0x2ab8ec2: push   rbx

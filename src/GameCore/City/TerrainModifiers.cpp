@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x289ce20
-xp2::Type<"AutoVariableString"> TerrainModifiers::toString() const {
+AutoVariableString TerrainModifiers::toString() const {
     /* XP2 assembly
     0x289ce20: push   r14
     0x289ce22: push   rbx

@@ -1379,7 +1379,7 @@ void NotificationTarget::Construct(const GameCore::Player::ComponentID * prhs) {
 }
 
 // XP2 pending 0x2d56260
-::xp2::Type<"AutoVariableString"> NotificationTarget::toString() const {
+AutoVariableString NotificationTarget::toString() const {
     /* XP2 assembly
     0x2d56260: push   r14
     0x2d56262: push   rbx

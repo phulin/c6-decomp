@@ -105,7 +105,7 @@ void CivicAnalysis::Initialize(GameCore::CivicTypes civic, const GameCore::Playe
 }
 
 // XP2 pending 0x202a400
-xp2::Type<"AutoVariableString"> CivicAnalysis::toString() const {
+AutoVariableString CivicAnalysis::toString() const {
     /* XP2 assembly
     0x202a400: push   rbp
     0x202a401: push   r15

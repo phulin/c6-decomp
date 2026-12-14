@@ -21,7 +21,7 @@ Desert::~Desert() {
 }
 
 // XP2 pending 0x2df3110
-xp2::Type<"AutoVariableString"> Desert::toString() const {
+AutoVariableString Desert::toString() const {
     /* XP2 assembly
     0x2df3110: push   rbp
     0x2df3111: push   r15

@@ -46,7 +46,7 @@ void PathNode::Construct(GameCore::Pathfinder::ResultNode &&) {
 }
 
 // XP2 pending 0x2a539b0
-::xp2::Type<"AutoVariableString"> PathNode::toString() const {
+AutoVariableString PathNode::toString() const {
     /* XP2 assembly
     0x2a539b0: push   rbp
     0x2a539b1: push   r15
@@ -136,7 +136,7 @@ GameCore::Pathfinder::ResultNodeArray & PathCache::Assign(GameCore::Pathfinder::
 }
 
 // XP2 pending 0x2a53a30
-::xp2::Type<"AutoVariableString"> PathCache::toString() const {
+AutoVariableString PathCache::toString() const {
     /* XP2 assembly
     0x2a53a30: push   r14
     0x2a53a32: push   rbx

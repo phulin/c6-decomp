@@ -122,7 +122,7 @@ void ActionEvalVector::ResetTurn() {
 }
 
 // XP2 pending 0x2084460
-xp2::Type<"AutoVariableString"> ActionEvalVector::toString() const {
+AutoVariableString ActionEvalVector::toString() const {
     /* XP2 assembly
     0x2084460: push   r14
     0x2084462: push   rbx

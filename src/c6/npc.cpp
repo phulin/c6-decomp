@@ -3728,7 +3728,7 @@ void AIControl::AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) 
 namespace c6 {
 
 // XP2 pending 0x2833270
-::xp2::Type<"AutoVariableString"> CampLocation::toString() const {
+AutoVariableString CampLocation::toString() const {
     /* XP2 assembly
     0x2833270: push   r14
     0x2833272: push   rbx
@@ -3785,7 +3785,7 @@ GameCore::Barbarian::CampLocation & CampLocation::Assign(GameCore::Barbarian::Ca
 namespace c6 {
 
 // XP2 pending 0x2831f50
-::xp2::Type<"AutoVariableString"> CampSite::toString() const {
+AutoVariableString CampSite::toString() const {
     /* XP2 assembly
     0x2831f50: push   rbx
     0x2831f51: mov    rbx,rdi
@@ -5329,7 +5329,7 @@ void Clans::LogEvent(int iTribeIndex, String::Basic sEvent) {
 }
 
 // XP2 pending 0x263c7a0
-::xp2::Type<"AutoVariableString"> Clans::toString() const {
+AutoVariableString Clans::toString() const {
     /* XP2 assembly
     0x263c7a0: push   r14
     0x263c7a2: push   rbx
@@ -5472,7 +5472,7 @@ GameCore::Barbarian::ClansManager & Clans::Assign(GameCore::Barbarian::ClansMana
 namespace c6 {
 
 // XP2 pending 0x2825470
-::xp2::Type<"AutoVariableString"> BarbarianTribe::toString() const {
+AutoVariableString BarbarianTribe::toString() const {
     /* XP2 assembly
     0x2825470: push   rbp
     0x2825471: push   r15
@@ -5962,7 +5962,7 @@ void BarbarianTribe::Destruct() {
 }
 
 // XP2 pending 0x2829cf0
-::xp2::Type<"AutoVariableString"> ClanPlayerStats::toString() const {
+AutoVariableString ClanPlayerStats::toString() const {
     /* XP2 assembly
     0x2829cf0: push   rbp
     0x2829cf1: push   r15
@@ -6285,7 +6285,7 @@ void FreeCity::InitializeSignals() {
 }
 
 // XP2 pending 0x294bc20
-::xp2::Type<"AutoVariableString"> FreeCity::toString() const {
+AutoVariableString FreeCity::toString() const {
     /* XP2 assembly
     0x294bc20: push   r14
     0x294bc22: push   rbx

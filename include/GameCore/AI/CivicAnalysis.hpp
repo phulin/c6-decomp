@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -10,7 +11,7 @@ public:
     void Initialize(GameCore::CivicTypes civic, const GameCore::Player::Instance * player);
     // XP2 declaration 0x202a400
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x202a7e0
     CivicAnalysis();
     // XP2 declaration 0x202a850

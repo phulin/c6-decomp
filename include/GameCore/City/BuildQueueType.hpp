@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Utilities/queue.hpp"
 #include "c6/production.hpp"
@@ -16,7 +17,7 @@ public:
     GameCore::City::BuildQueueType & operator=(GameCore::City::BuildQueueType &&);
     // XP2 declaration 0x28607e0
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 } // namespace GameCore::City

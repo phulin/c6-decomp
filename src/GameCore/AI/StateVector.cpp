@@ -113,7 +113,7 @@ void StateVector::ResetTurn() {
 }
 
 // XP2 pending 0x20953b0
-xp2::Type<"AutoVariableString"> StateVector::toString() const {
+AutoVariableString StateVector::toString() const {
     /* XP2 assembly
     0x20953b0: push   r14
     0x20953b2: push   rbx

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::City {
@@ -10,7 +11,7 @@ public:
     YieldPerTerrainType();
     // XP2 declaration 0x289cd50
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x289e660
     GameCore::City::YieldPerTerrainType & operator=(const GameCore::City::YieldPerTerrainType &);
     // XP2 declaration 0x289e770

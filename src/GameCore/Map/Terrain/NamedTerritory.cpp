@@ -21,7 +21,7 @@ NamedTerritory::~NamedTerritory() {
 }
 
 // XP2 pending 0x2df3210
-xp2::Type<"AutoVariableString"> NamedTerritory::toString() const {
+AutoVariableString NamedTerritory::toString() const {
     /* XP2 assembly
     0x2df3210: push   rbp
     0x2df3211: push   r15

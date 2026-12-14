@@ -138,7 +138,7 @@ void DiplomaticActionHandler::Initialize(GameCore::PlayerTypes owner, GameCore::
 }
 
 // XP2 pending 0x2084330
-xp2::Type<"AutoVariableString"> DiplomaticActionHandler::toString() const {
+AutoVariableString DiplomaticActionHandler::toString() const {
     /* XP2 assembly
     0x2084330: push   rbp
     0x2084331: push   r15

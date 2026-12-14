@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include <array>
@@ -42,7 +43,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2adae60
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct DiplomacyBlackboard {
@@ -110,7 +111,7 @@ public:
     GameCore::Player::DiplomacyBlackboard & Assign(GameCore::Player::DiplomacyBlackboard &&);
     // XP2 declaration 0x2ada980
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2adb910
     void LogModifierActivation(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name, GameCore::FixedPoint value, GameCore::FixedPoint max, GameCore::FixedPoint accumulateAmount, int accumulateTurns, int cooldownTurns, GameCore::FixedPoint reduction);
     // XP2 declaration 0x2adbb90

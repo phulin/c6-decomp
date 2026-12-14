@@ -66,7 +66,7 @@ void TestIdentityArchive() {
         std::vector<std::string_view> registered, released;
         int attachments = 0, detachments = 0;
         void Attach(c6::AutoArchive& a) override {
-            check(a.name == "City::CulturalIdentity" && a.owner && a.variables.empty(), "identity attachment");
+            check(a.getHeader().m_typeName == "City::CulturalIdentity" && a.owner && a.variables.empty(), "identity attachment");
             ++attachments;
         }
         void Register(c6::AutoArchive&, const c6::AutoArchive::Variable& v) override {

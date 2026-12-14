@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x289ce80
-xp2::Type<"AutoVariableString"> ImprovementValidTerrain::toString() const {
+AutoVariableString ImprovementValidTerrain::toString() const {
     /* XP2 assembly
     0x289ce80: push   r14
     0x289ce82: push   rbx

@@ -3,7 +3,7 @@
 namespace GameCore::Map::Terrain {
 
 // XP2 pending 0x2df30a0
-xp2::Type<"AutoVariableString"> CoastalLowland::toString() const {
+AutoVariableString CoastalLowland::toString() const {
     /* XP2 assembly
     0x2df30a0: push   r14
     0x2df30a2: push   rbx

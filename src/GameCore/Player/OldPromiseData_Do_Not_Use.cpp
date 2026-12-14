@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2ab8af0
-xp2::Type<"AutoVariableString"> OldPromiseData_Do_Not_Use::toString() const {
+AutoVariableString OldPromiseData_Do_Not_Use::toString() const {
     /* XP2 assembly
     0x2ab8af0: push   r14
     0x2ab8af2: push   rbx

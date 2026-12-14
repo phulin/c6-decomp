@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2b14a90
-xp2::Type<"AutoVariableString"> GreatPersonEarnedBoost::toString() const {
+AutoVariableString GreatPersonEarnedBoost::toString() const {
     /* XP2 assembly
     0x2b14a90: push   r14
     0x2b14a92: push   rbx

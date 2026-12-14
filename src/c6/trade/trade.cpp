@@ -2946,7 +2946,7 @@ void CityTrade::Destruct() {
 }
 
 // XP2 pending 0x28c8850
-::xp2::Type<"AutoVariableString"> CityTrade::toString() const {
+AutoVariableString CityTrade::toString() const {
     /* XP2 assembly
     0x28c8850: push   r14
     0x28c8852: push   rbx
@@ -3298,7 +3298,7 @@ void Graph::Destruct() {
 }
 
 // XP2 pending 0x2bfbc80
-::c6::FAutoArchive * Graph::CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Graph::CreateEdge(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x2bfbc80: push   r15
     0x2bfbc82: push   r14
@@ -3383,7 +3383,7 @@ void Graph::Destruct() {
 }
 
 // XP2 pending 0x2bfbdc0
-bool Graph::DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool Graph::DestroyEdge(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x2bfbdc0: push   r14
     0x2bfbdc2: push   rbx
@@ -3745,7 +3745,7 @@ void Manager::LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Pla
 }
 
 // XP2 pending 0x2c0bf20
-::c6::FAutoArchive * Manager::CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Manager::CreateEdge(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x2c0bf20: push   r14
     0x2c0bf22: push   rbx
@@ -3766,7 +3766,7 @@ void Manager::LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Pla
 }
 
 // XP2 pending 0x2c0bf50
-bool Manager::DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool Manager::DestroyEdge(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x2c0bf50: push   rbx
     0x2c0bf51: mov    rbx,rdi
@@ -4049,7 +4049,7 @@ void Route::Destruct() {
 }
 
 // XP2 pending 0x2c11a50
-::xp2::Type<"AutoVariableString"> Route::toString() const {
+AutoVariableString Route::toString() const {
     /* XP2 assembly
     0x2c11a50: push   rbp
     0x2c11a51: push   r15
@@ -4301,7 +4301,7 @@ void Vertex::Read(Serialization::IStream & loadFrom) {
 }
 
 // XP2 pending 0x2bf8580
-::xp2::Type<"AutoVariableString"> Vertex::toString() const {
+AutoVariableString Vertex::toString() const {
     /* XP2 assembly
     0x2bf8580: push   r14
     0x2bf8582: push   rbx

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include <array>
@@ -44,7 +45,7 @@ public:
 public:
     // XP2 declaration 0x2d48bb0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2d48cb0
     // XP2 declaration 0x2d48cd0
     void Destruct();

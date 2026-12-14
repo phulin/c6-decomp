@@ -4,7 +4,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20afff0
-xp2::Type<"AutoVariableString"> EspionageCityAnalysis::toString() const {
+AutoVariableString EspionageCityAnalysis::toString() const {
     /* XP2 assembly
     0x20afff0: push   rbp
     0x20afff1: push   r15

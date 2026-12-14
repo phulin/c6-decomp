@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "GameCore/Definition/collections.hpp"
@@ -65,7 +66,7 @@ struct Record {
 public:
     // XP2 declaration 0x295ec30
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 [[nodiscard]] Id ChooseAtRandom(std::span<const Id> candidates, Random& gameplay);

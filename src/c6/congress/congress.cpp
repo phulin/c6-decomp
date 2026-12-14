@@ -4368,7 +4368,7 @@ void Player::Destruct() {
 }
 
 // XP2 pending 0x2a66f70
-::xp2::Type<"AutoVariableString"> Player::toString() const {
+AutoVariableString Player::toString() const {
     /* XP2 assembly
     0x2a66f70: push   rbp
     0x2a66f71: push   r15

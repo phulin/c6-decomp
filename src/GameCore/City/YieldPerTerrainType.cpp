@@ -12,7 +12,7 @@ YieldPerTerrainType::YieldPerTerrainType() {
 }
 
 // XP2 pending 0x289cd50
-xp2::Type<"AutoVariableString"> YieldPerTerrainType::toString() const {
+AutoVariableString YieldPerTerrainType::toString() const {
     /* XP2 assembly
     0x289cd50: push   rbp
     0x289cd51: push   r15

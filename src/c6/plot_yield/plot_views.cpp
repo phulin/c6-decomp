@@ -737,7 +737,7 @@ GameCore::Map::Plot::Instance & Instance::Assign(const GameCore::Map::Plot::Inst
 }
 
 // XP2 pending 0x2bc84a0
-::xp2::Type<"AutoVariableString"> Instance::toString() const {
+AutoVariableString Instance::toString() const {
     /* XP2 assembly
     0x2bc84a0: push   rbx
     0x2bc84a1: mov    rbx,rdi

@@ -72,7 +72,7 @@ void PolicyAnalysis::Initialize(GameCore::PolicyTypes policy, const GameCore::Pl
 }
 
 // XP2 pending 0x202a5f0
-xp2::Type<"AutoVariableString"> PolicyAnalysis::toString() const {
+AutoVariableString PolicyAnalysis::toString() const {
     /* XP2 assembly
     0x202a5f0: push   rbp
     0x202a5f1: push   r14

@@ -1851,7 +1851,7 @@ const char * GovernorCannotAssign::GetTypeName() const {
 namespace c6::governors {
 
 // XP2 pending 0x2a37710
-::xp2::Type<"AutoVariableString"> Instance::toString() const {
+AutoVariableString Instance::toString() const {
     /* XP2 assembly
     0x2a37710: push   rbp
     0x2a37711: push   r15
@@ -2381,7 +2381,7 @@ bool Governors::IsGovernorEstablished(GameCore::Governor::Instance * pkGovernor)
 }
 
 // XP2 pending 0x2b0ccb0
-::xp2::Type<"AutoVariableString"> Governors::toString() const {
+AutoVariableString Governors::toString() const {
     /* XP2 assembly
     0x2b0ccb0: push   rbx
     0x2b0ccb1: mov    rbx,rdi

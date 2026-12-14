@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/components/game_components.hpp"
@@ -122,7 +123,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2dd9940
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2ddd1c0
     GameCore::Map::Feature::Volcano & Assign(GameCore::Map::Feature::Volcano &&);
     // XP2 declaration 0x2de2e00
@@ -160,7 +161,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2dd99d0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2dde7a0
     GameCore::Map::Feature::NaturalWonderVolcano & Assign(GameCore::Map::Feature::NaturalWonderVolcano &&);
     // XP2 declaration 0x2de22d0

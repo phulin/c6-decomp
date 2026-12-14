@@ -9,7 +9,7 @@ class Factory {
 public:
     // XP2 declaration 0x201c950
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x201c9a0
     Factory();
     // XP2 declaration 0x201c9b0
@@ -22,10 +22,10 @@ private:
 public:
     // XP2 declaration 0x201cc00
     // DWARF: static FAutoArchive * CreateContract(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateContract(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateContract(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x201ccb0
     // DWARF: static bool DestroyContract(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyContract(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    static bool DestroyContract(::c6::FAutoArchiveHeader & destroyArchive);
 private:
     GameCore::IDType m_currentContractId;  // 0x0
 };

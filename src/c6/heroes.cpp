@@ -3614,7 +3614,7 @@ Manager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() {
 namespace c6::heroes {
 
 // XP2 pending 0x269df60
-::xp2::Type<"AutoVariableString"> Claim::toString() const {
+AutoVariableString Claim::toString() const {
     /* XP2 assembly
     0x269df60: push   r14
     0x269df62: push   rbx
@@ -5179,7 +5179,7 @@ void RosterHero::Construct() {
 }
 
 // XP2 pending 0x2c1bd40
-::xp2::Type<"AutoVariableString"> RosterHero::toString() const {
+AutoVariableString RosterHero::toString() const {
     /* XP2 assembly
     0x2c1bd40: push   r14
     0x2c1bd42: push   rbx

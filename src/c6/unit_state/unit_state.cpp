@@ -237,7 +237,7 @@ void RebaseMember::ChangeAirSlotModifier(std::int32_t delta) {
 namespace c6::unit_state {
 
 // XP2 pending 0x2c2cbc0
-::xp2::Type<"AutoVariableString"> AttackRangeModifiers::toString() const {
+AutoVariableString AttackRangeModifiers::toString() const {
     /* XP2 assembly
     0x2c2cbc0: push   r14
     0x2c2cbc2: push   rbx

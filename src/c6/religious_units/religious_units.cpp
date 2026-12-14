@@ -494,7 +494,7 @@ void UnitReligion::Destruct() {
 }
 
 // XP2 pending 0x2c43fb0
-::xp2::Type<"AutoVariableString"> UnitReligion::toString() const {
+AutoVariableString UnitReligion::toString() const {
     /* XP2 assembly
     0x2c43fb0: push   rbp
     0x2c43fb1: push   r15

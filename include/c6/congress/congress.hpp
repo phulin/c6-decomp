@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/components/game_components.hpp"
@@ -159,7 +160,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2a66f70
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 // The roster slot borrows the state used for ballots and favor accounting.

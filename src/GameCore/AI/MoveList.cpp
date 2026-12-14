@@ -43,7 +43,7 @@ GameCore::AI::MoveList & MoveList::operator=(const GameCore::AI::MoveList &) {
 }
 
 // XP2 pending 0x215a530
-xp2::Type<"AutoVariableString"> MoveList::toString() const {
+AutoVariableString MoveList::toString() const {
     /* XP2 assembly
     0x215a530: push   r15
     0x215a532: push   r14

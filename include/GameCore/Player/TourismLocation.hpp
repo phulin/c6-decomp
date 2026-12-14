@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Player {
@@ -12,7 +13,7 @@ public:
     ~TourismLocation();
     // XP2 declaration 0x2a81b20
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2a8edc0
     TourismLocation(GameCore::Player::TourismLocation &&);
     // XP2 declaration 0x2a8f140

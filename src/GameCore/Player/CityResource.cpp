@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2b6bd00
-xp2::Type<"AutoVariableString"> CityResource::toString() const {
+AutoVariableString CityResource::toString() const {
     /* XP2 assembly
     0x2b6bd00: push   r14
     0x2b6bd02: push   rbx

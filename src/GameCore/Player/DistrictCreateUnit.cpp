@@ -18,7 +18,7 @@ DistrictCreateUnit::DistrictCreateUnit() {
 }
 
 // XP2 pending 0x2ae48b0
-xp2::Type<"AutoVariableString"> DistrictCreateUnit::toString() const {
+AutoVariableString DistrictCreateUnit::toString() const {
     /* XP2 assembly
     0x2ae48b0: push   r14
     0x2ae48b2: push   rbx

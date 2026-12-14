@@ -1666,7 +1666,7 @@ unsigned int UnitOperations::DecrementReference() {
 namespace c6::unit_operations {
 
 // XP2 pending 0x2d51df0
-::xp2::Type<"AutoVariableString"> SingleLocation::toString() const {
+AutoVariableString SingleLocation::toString() const {
     /* XP2 assembly
     0x2d51df0: push   r14
     0x2d51df2: push   rbx

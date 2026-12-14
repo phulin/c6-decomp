@@ -483,7 +483,7 @@ void GreatWork::Destruct() {
 }
 
 // XP2 pending 0x2977600
-::xp2::Type<"AutoVariableString"> GreatWork::toString() const {
+AutoVariableString GreatWork::toString() const {
     /* XP2 assembly
     0x2977600: push   rbp
     0x2977601: push   r15

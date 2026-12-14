@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/plot_yield/plot_yield.hpp"
@@ -255,7 +256,7 @@ private:
 public:
     // XP2 declaration 0x2833270
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x28337f0
     GameCore::Barbarian::CampLocation & Assign(const GameCore::Barbarian::CampLocation & rhs);
     // XP2 declaration 0x2839610
@@ -272,7 +273,7 @@ struct CampSite {
 public:
     // XP2 declaration 0x2831f50
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x283cc80
     static void Construct(GameCore::Barbarian::CampLocationEvaluation &&);
     // XP2 declaration 0x283ce40
@@ -338,7 +339,7 @@ struct ClanPlayerStats {
     public:
         // XP2 declaration 0x2829cf0
         // DWARF: AutoVariableString toString() const;
-        xp2::Type<"AutoVariableString"> toString() const;
+        AutoVariableString toString() const;
         // XP2 declaration 0x282a970
         void Destruct();
         // XP2 declaration 0x282a9f0
@@ -452,7 +453,7 @@ struct BarbarianTribe : ClanProperties {
 public:
     // XP2 declaration 0x2825470
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2827590
     void AdjustForceNeeded(unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
     // XP2 declaration 0x28276a0
@@ -523,7 +524,7 @@ public:
     void LogEvent(int iTribeIndex, String::Basic sEvent);
     // XP2 declaration 0x263c7a0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x283b040
     void Destruct();
     // XP2 declaration 0x283b160
@@ -712,7 +713,7 @@ public:
     void InitializeSignals();
     // XP2 declaration 0x294bc20
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x294cbd0
     bool StartRetaliationBehaviorTree(GameCore::PlayerTypes target);
     // XP2 declaration 0x29507b0

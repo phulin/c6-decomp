@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2af54f0
-xp2::Type<"AutoVariableString"> CounterSpyYieldAward::toString() const {
+AutoVariableString CounterSpyYieldAward::toString() const {
     /* XP2 assembly
     0x2af54f0: push   r14
     0x2af54f2: push   rbx

@@ -3,7 +3,7 @@
 namespace GameCore::Map::Feature {
 
 // XP2 pending 0x2dd9890
-xp2::Type<"AutoVariableString"> FeatureYields::toString() const {
+AutoVariableString FeatureYields::toString() const {
     /* XP2 assembly
     0x2dd9890: push   r14
     0x2dd9892: push   rbx

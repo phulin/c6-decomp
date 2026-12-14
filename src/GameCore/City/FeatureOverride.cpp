@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x2860840
-xp2::Type<"AutoVariableString"> FeatureOverride::toString() const {
+AutoVariableString FeatureOverride::toString() const {
     /* XP2 assembly
     0x2860840: push   r14
     0x2860842: push   rbx

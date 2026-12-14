@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/geometry.hpp"
@@ -99,7 +100,7 @@ struct HealingModifiers {
 public:
     // XP2 declaration 0x2c2ca00
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct HealthReligionModifiers {
@@ -118,7 +119,7 @@ struct HealthReligionModifiers {
 public:
     // XP2 declaration 0x2c2ca60
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 // Supply the converted dynamic property if present.

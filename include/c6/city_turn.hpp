@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/geometry.hpp"
@@ -134,7 +135,7 @@ struct CityCulture {
 public:
     // XP2 declaration 0x2882430
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct DistrictCombat;
@@ -189,7 +190,7 @@ struct CityCombat {
 public:
     // XP2 declaration 0x2872030
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x28adcb0
     static void Construct();
     // XP2 declaration 0x28ae750
@@ -267,7 +268,7 @@ public:
     static void Construct(const GameCore::City::FreePowerSource &);
     // XP2 declaration 0x28c0500
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x28c0bd0
     static void Construct(GameCore::City::FreePowerSource &&);
     // XP2 declaration 0x28c0c20
@@ -290,7 +291,7 @@ public:
     static void Construct(const GameCore::City::TemporaryPowerSource &);
     // XP2 declaration 0x28c0570
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x28c10a0
     static void Construct(GameCore::City::TemporaryPowerSource &&);
     // XP2 declaration 0x28c1240
@@ -320,7 +321,7 @@ struct GeneratedPowerSource {
 public:
     // XP2 declaration 0x28c0660
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct RequiredPowerSource {
@@ -339,7 +340,7 @@ public:
     static void Construct(const GameCore::City::RequiredPowerSource &);
     // XP2 declaration 0x28c0600
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x28c15d0
     static void Construct(GameCore::City::RequiredPowerSource &&);
     // XP2 declaration 0x28c15f0
@@ -407,7 +408,7 @@ public:
     GameCore::FixedPoint GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const;
     // XP2 declaration 0x28bf750
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct CityYields;

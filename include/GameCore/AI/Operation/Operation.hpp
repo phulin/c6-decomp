@@ -47,7 +47,7 @@ private:
 public:
     // XP2 declaration 0x215c970
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x215d1a0
     static int InitializeDefinitionList(const char * listName, GameCore::AI::Operation::OperationDefList & list);
 private:

@@ -48,7 +48,7 @@ xp2::Type<"GameCore::AI::Trade::City::const_iterator"> City::end() const {
 }
 
 // XP2 pending 0x21b48e0
-xp2::Type<"AutoVariableString"> City::toString() const {
+AutoVariableString City::toString() const {
     /* XP2 assembly
     0x21b48e0: push   r15
     0x21b48e2: push   r14

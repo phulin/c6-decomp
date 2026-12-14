@@ -2145,7 +2145,7 @@ void Technology::SetUnitCollection(GameCore::Definition::UnitReferenceCollection
 namespace c6::research {
 
 // XP2 pending 0x2a2c630
-::xp2::Type<"AutoVariableString"> TechNode::toString() const {
+AutoVariableString TechNode::toString() const {
     /* XP2 assembly
     0x2a2c630: push   rbp
     0x2a2c631: push   r15

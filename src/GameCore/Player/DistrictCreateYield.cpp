@@ -15,7 +15,7 @@ DistrictCreateYield::DistrictCreateYield() {
 }
 
 // XP2 pending 0x2ae4850
-xp2::Type<"AutoVariableString"> DistrictCreateYield::toString() const {
+AutoVariableString DistrictCreateYield::toString() const {
     /* XP2 assembly
     0x2ae4850: push   r14
     0x2ae4852: push   rbx

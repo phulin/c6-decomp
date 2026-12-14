@@ -1185,7 +1185,7 @@ void combat_command(std::istream& input, std::ostream& output)
 namespace c6::combat {
 
 // XP2 pending 0x2c2ca00
-::xp2::Type<"AutoVariableString"> HealingModifiers::toString() const {
+AutoVariableString HealingModifiers::toString() const {
     /* XP2 assembly
     0x2c2ca00: push   r14
     0x2c2ca02: push   rbx
@@ -1223,7 +1223,7 @@ namespace c6::combat {
 namespace c6::combat {
 
 // XP2 pending 0x2c2ca60
-::xp2::Type<"AutoVariableString"> HealthReligionModifiers::toString() const {
+AutoVariableString HealthReligionModifiers::toString() const {
     /* XP2 assembly
     0x2c2ca60: push   r14
     0x2c2ca62: push   rbx

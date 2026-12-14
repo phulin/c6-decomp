@@ -338,7 +338,7 @@ void DiplomaticState::ChangeState(int stateIndex, bool fromLoad) {
 }
 
 // XP2 pending 0x2095280
-xp2::Type<"AutoVariableString"> DiplomaticState::toString() const {
+AutoVariableString DiplomaticState::toString() const {
     /* XP2 assembly
     0x2095280: push   rbp
     0x2095281: push   r15

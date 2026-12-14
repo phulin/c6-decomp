@@ -24,7 +24,7 @@ CapturedSpy::~CapturedSpy() {
 }
 
 // XP2 pending 0x2af5290
-xp2::Type<"AutoVariableString"> CapturedSpy::toString() const {
+AutoVariableString CapturedSpy::toString() const {
     /* XP2 assembly
     0x2af5290: push   r15
     0x2af5292: push   r14

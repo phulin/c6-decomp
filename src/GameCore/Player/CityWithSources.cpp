@@ -14,7 +14,7 @@ CityWithSources::CityWithSources() {
 }
 
 // XP2 pending 0x2af5400
-xp2::Type<"AutoVariableString"> CityWithSources::toString() const {
+AutoVariableString CityWithSources::toString() const {
     /* XP2 assembly
     0x2af5400: push   r14
     0x2af5402: push   rbx

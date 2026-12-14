@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x28634a0
-xp2::Type<"AutoVariableString"> BuildingName::toString() const {
+AutoVariableString BuildingName::toString() const {
     /* XP2 assembly
     0x28634a0: push   r14
     0x28634a2: push   rbx

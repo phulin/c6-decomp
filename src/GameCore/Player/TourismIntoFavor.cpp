@@ -12,7 +12,7 @@ TourismIntoFavor::TourismIntoFavor() {
 }
 
 // XP2 pending 0x2a81c40
-xp2::Type<"AutoVariableString"> TourismIntoFavor::toString() const {
+AutoVariableString TourismIntoFavor::toString() const {
     /* XP2 assembly
     0x2a81c40: push   r14
     0x2a81c42: push   rbx

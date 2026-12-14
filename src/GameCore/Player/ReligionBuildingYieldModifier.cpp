@@ -14,7 +14,7 @@ ReligionBuildingYieldModifier::ReligionBuildingYieldModifier() {
 }
 
 // XP2 pending 0x2b62850
-xp2::Type<"AutoVariableString"> ReligionBuildingYieldModifier::toString() const {
+AutoVariableString ReligionBuildingYieldModifier::toString() const {
     /* XP2 assembly
     0x2b62850: push   r14
     0x2b62852: push   rbx

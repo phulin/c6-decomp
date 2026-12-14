@@ -40,7 +40,7 @@ const xp2::Type<"GameCore::AI::Planning::Instance::TargetPlanning"> & Instance::
 }
 
 // XP2 pending 0x21b7820
-xp2::Type<"AutoVariableString"> Instance::toString() const {
+AutoVariableString Instance::toString() const {
     /* XP2 assembly
     0x21b7820: push   rbp
     0x21b7821: push   r15

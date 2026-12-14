@@ -14,7 +14,7 @@ CultureBombTrigger::CultureBombTrigger() {
 }
 
 // XP2 pending 0x2a81b80
-xp2::Type<"AutoVariableString"> CultureBombTrigger::toString() const {
+AutoVariableString CultureBombTrigger::toString() const {
     /* XP2 assembly
     0x2a81b80: push   r14
     0x2a81b82: push   rbx

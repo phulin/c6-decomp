@@ -2556,7 +2556,7 @@ void Manager::Destruct() {
 namespace c6::history {
 
 // XP2 pending 0x29dfba0
-::xp2::Type<"AutoVariableString"> Moment::toString() const {
+AutoVariableString Moment::toString() const {
     /* XP2 assembly
     0x29dfba0: push   rbp
     0x29dfba1: push   r15

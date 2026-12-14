@@ -30,7 +30,7 @@ xp2::Type<"GameCore::AI::TargetList::const_iterator"> TargetList::end() const {
 }
 
 // XP2 pending 0x21a8680
-xp2::Type<"AutoVariableString"> TargetList::toString() const {
+AutoVariableString TargetList::toString() const {
     /* XP2 assembly
     0x21a8680: push   r14
     0x21a8682: push   rbx

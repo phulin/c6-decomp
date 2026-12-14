@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -16,7 +17,7 @@ public:
     xp2::Type<"GameCore::AI::TargetList::const_iterator"> end() const;
     // XP2 declaration 0x21a8680
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x21a8c80
     TargetList();
     // XP2 declaration 0x21a8ca0

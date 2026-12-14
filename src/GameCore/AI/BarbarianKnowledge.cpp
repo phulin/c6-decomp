@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x1ffd930
-xp2::Type<"AutoVariableString"> BarbarianKnowledge::toString() const {
+AutoVariableString BarbarianKnowledge::toString() const {
     /* XP2 assembly
     0x1ffd930: push   r14
     0x1ffd932: push   rbx

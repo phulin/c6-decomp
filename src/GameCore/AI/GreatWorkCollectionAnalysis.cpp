@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x202a540
-xp2::Type<"AutoVariableString"> GreatWorkCollectionAnalysis::toString() const {
+AutoVariableString GreatWorkCollectionAnalysis::toString() const {
     /* XP2 assembly
     0x202a540: push   r14
     0x202a542: push   rbx

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 #include "c6/components/game_components.hpp"
 #include "c6/production.hpp"
@@ -74,7 +75,7 @@ struct Moment {
 public:
     // XP2 declaration 0x29dfba0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x29dfe70
     // DWARF: Localization::String GenerateInstanceDescription() const;
     ::xp2::Type<"Localization::String"> GenerateInstanceDescription() const;

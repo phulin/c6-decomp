@@ -255,7 +255,7 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
     EditCulturalIdentity().Initialize(context.loyalty);
     EditPower().Initialize(*this);
     SubscribeToSignals(signals);
-    archive.priority = 2;
+    archive.getHeader().SetPriority(2);
     archive.debug_full_payload_delta_union = true;
 }
 
@@ -2746,7 +2746,7 @@ void CityResources::GetLocalResourceTypes(::xp2::Type<"Types::Vector<int, Types:
 }
 
 // XP2 pending 0x28c6d10
-::xp2::Type<"AutoVariableString"> CityResources::toString() const {
+AutoVariableString CityResources::toString() const {
     /* XP2 assembly
     0x28c6d10: push   r14
     0x28c6d12: push   rbx

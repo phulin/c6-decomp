@@ -12,7 +12,7 @@ FeatureUnlock::FeatureUnlock() {
 }
 
 // XP2 pending 0x2a81be0
-xp2::Type<"AutoVariableString"> FeatureUnlock::toString() const {
+AutoVariableString FeatureUnlock::toString() const {
     /* XP2 assembly
     0x2a81be0: push   r14
     0x2a81be2: push   rbx

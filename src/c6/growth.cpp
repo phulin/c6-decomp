@@ -1758,7 +1758,7 @@ void growth_command(std::istream& input, std::ostream& output) {
 namespace c6 {
 
 // XP2 pending 0x286fd20
-::xp2::Type<"AutoVariableString"> CityCitizens::toString() const {
+AutoVariableString CityCitizens::toString() const {
     /* XP2 assembly
     0x286fd20: push   r14
     0x286fd22: push   rbx
@@ -1815,7 +1815,7 @@ void CityGrowth::RestoreVisualState() {
 }
 
 // XP2 pending 0x288c230
-::xp2::Type<"AutoVariableString"> CityGrowth::toString() const {
+AutoVariableString CityGrowth::toString() const {
     /* XP2 assembly
     0x288c230: push   rbp
     0x288c231: push   r14

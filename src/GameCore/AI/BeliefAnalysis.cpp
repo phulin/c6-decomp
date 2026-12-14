@@ -92,7 +92,7 @@ void BeliefAnalysis::Initialize(GameCore::BeliefTypes belief, const GameCore::Pl
 }
 
 // XP2 pending 0x2171f70
-xp2::Type<"AutoVariableString"> BeliefAnalysis::toString() const {
+AutoVariableString BeliefAnalysis::toString() const {
     /* XP2 assembly
     0x2171f70: push   rbp
     0x2171f71: push   r15

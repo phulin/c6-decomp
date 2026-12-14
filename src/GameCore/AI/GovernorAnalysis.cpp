@@ -4,7 +4,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x2116130
-xp2::Type<"AutoVariableString"> GovernorAnalysis::toString() const {
+AutoVariableString GovernorAnalysis::toString() const {
     /* XP2 assembly
     0x2116130: push   r14
     0x2116132: push   rbx

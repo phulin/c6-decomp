@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 #include "c6/attribute.hpp"
 #include "c6/requirements/requirement_results.hpp"
@@ -179,7 +180,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2824260
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct BuildRequest : BuildOperation {
@@ -422,7 +423,7 @@ public:
     bool CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const;
     // XP2 declaration 0x28682c0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x28683a0
     bool HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const;
 };
@@ -1066,7 +1067,7 @@ public:
     int GetDistrictCreationYield(GameCore::YieldTypes & eYield, GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * pkPlot) const;
     // XP2 declaration 0x2ae21f0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2ae22b0
     GameCore::CivicTypes FindDistrictUnlockModifiedCivic(GameCore::DistrictTypes eDistrict) const;
     // XP2 declaration 0x2ae23c0
@@ -1235,7 +1236,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2885490
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x28864a0
     // DWARF: const GameCore::District::Instance * GetNext(GameCore::City::Districts::MatchNextFunction kFunc, uint uiWantIndex) const;
     const GameCore::District::Instance * GetNext(::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> kFunc, unsigned int uiWantIndex) const;
@@ -1618,7 +1619,7 @@ public:
     void RestoreVisibility();
     // XP2 declaration 0x285ce30
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x285d290
     unsigned int GetConstructionLocationListSize() const;
     // XP2 declaration 0x285d2a0

@@ -308,17 +308,17 @@ void test_city_archive() {
         std::string_view reject;
         void Attach(AutoArchive& a) override {
             check(a.owner && a.variables.empty() &&
-                  (a.name == "City" || (a.name == "City::CulturalIdentity" && registered.size() == 72)),
+                  (a.getHeader().m_typeName == "City" || (a.getHeader().m_typeName == "City::CulturalIdentity" && registered.size() == 72)),
                   "attach each archive before its fields, with identity immediately before power");
             ++attached;
         }
         void Register(AutoArchive& a, const AutoArchive::Variable& v) override {
-            check(!a.priority && !a.debug_full_payload_delta_union && !v.dirty && v.value,
+            check(!a.getHeader().m_priority && !a.debug_full_payload_delta_union && !v.dirty && v.value,
                   "registration precedes component edits and archive configuration");
             if (v.name == reject) throw std::runtime_error("registration rejected");
             registered.push_back(v.name);
         }
-        void SetID(AutoArchive& a) override { id = a.id; }
+        void SetID(AutoArchive& a) override { id = a.GetID(); }
         void Release(AutoArchive&, const AutoArchive::Variable& v) noexcept override {
             released.push_back(v.name);
         }
@@ -338,7 +338,7 @@ void test_city_archive() {
               fields.front().name == "m_id" && fields[6].name == "m_bDelayedDeath" &&
               fields[7].name == "m_eOwnerBeforeOccupation" && fields[48].value == &city.gold &&
               fields[58].value == &city.queue && fields.back().value == &city.turn.power &&
-              city.archive.priority == 2 && city.archive.debug_full_payload_delta_union,
+              city.archive.getHeader().m_priority == 2 && city.archive.debug_full_payload_delta_union,
               "ordered base and concrete fields, header priority and debug delta union");
         for (std::size_t i = 0; i < fields.size(); ++i)
             check(fields[i].dirty == ((i >= 48 && i <= 58) || i == 72), "only the twelve edited components are dirty");

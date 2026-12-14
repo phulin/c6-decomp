@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/religion/religion.hpp"
@@ -94,7 +95,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2c43fb0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 // A city report uses the city component ID. Preserve the localization

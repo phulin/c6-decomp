@@ -75,7 +75,7 @@ void BoostManager::Initialize(GameCore::Player::Instance * player, unsigned int 
 }
 
 // XP2 pending 0x1fc9820
-xp2::Type<"AutoVariableString"> BoostManager::toString() const {
+AutoVariableString BoostManager::toString() const {
     /* XP2 assembly
     0x1fc9820: push   r14
     0x1fc9822: push   rbx

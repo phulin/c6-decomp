@@ -108,7 +108,7 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
 }
 
 // XP2 pending 0x28bc470
-::c6::FAutoArchive * Manager::CreateCity(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Manager::CreateCity(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x28bc470: push   r15
     0x28bc472: push   r14
@@ -158,7 +158,7 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
 }
 
 // XP2 pending 0x28bc500
-bool Manager::DestroyCity(xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool Manager::DestroyCity(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x28bc500: push   rbx
     0x28bc501: sub    rsp,0x10
@@ -185,7 +185,7 @@ bool Manager::DestroyCity(xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
 }
 
 // XP2 pending 0x28bc600
-::c6::FAutoArchive * Manager::CreateDistrict(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Manager::CreateDistrict(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x28bc600: push   r15
     0x28bc602: push   r14
@@ -233,7 +233,7 @@ bool Manager::DestroyCity(xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
 }
 
 // XP2 pending 0x28bc690
-bool Manager::DestroyDistrict(xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool Manager::DestroyDistrict(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x28bc690: push   r14
     0x28bc692: push   rbx

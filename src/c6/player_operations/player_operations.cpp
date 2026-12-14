@@ -689,7 +689,7 @@ void BaseHandler::Start(::xp2::Specialization<"native">) {
 namespace c6::player_operations {
 
 // XP2 pending 0x2b562f0
-::xp2::Type<"AutoVariableString"> Registry::toString(const GameCore::Player::Operations::Request & kRequest) {
+AutoVariableString Registry::toString(const GameCore::Player::Operations::Request & kRequest) {
     /* XP2 assembly
     0x2b562f0: push   rbp
     0x2b562f1: push   r15
@@ -1188,7 +1188,7 @@ void StartObserverMode::Destruct() {
 namespace c6::player_operations {
 
 // XP2 pending 0x2c12520
-::xp2::Type<"AutoVariableString"> Archaeology::toString() const {
+AutoVariableString Archaeology::toString() const {
     /* XP2 assembly
     0x2c12520: push   r14
     0x2c12522: push   rbx

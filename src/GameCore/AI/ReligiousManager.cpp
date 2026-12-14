@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x2182a20
-xp2::Type<"AutoVariableString"> ReligiousManager::toString() const {
+AutoVariableString ReligiousManager::toString() const {
     /* XP2 assembly
     0x2182a20: push   rbx
     0x2182a21: mov    rbx,rdi
@@ -598,7 +598,7 @@ void ReligiousManager::RemoveReligiousAi(GameCore::PlayerTypes player) {
 }
 
 // XP2 pending 0x2183190
-::c6::FAutoArchive * ReligiousManager::CreateMajorCivReligious(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * ReligiousManager::CreateMajorCivReligious(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x2183190: push   r15
     0x2183192: push   r14
@@ -647,7 +647,7 @@ void ReligiousManager::RemoveReligiousAi(GameCore::PlayerTypes player) {
 }
 
 // XP2 pending 0x2183220
-bool ReligiousManager::DestroyMajorCivReligious(xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool ReligiousManager::DestroyMajorCivReligious(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x2183220: push   r14
     0x2183222: push   rbx

@@ -709,7 +709,7 @@ void PlotEntry::Construct() {
 }
 
 // XP2 pending 0x2c45990
-::xp2::Type<"AutoVariableString"> PlotEntry::toString() const {
+AutoVariableString PlotEntry::toString() const {
     /* XP2 assembly
     0x2c45990: push   r14
     0x2c45992: push   rbx
@@ -745,7 +745,7 @@ void PlotEntry::Construct() {
 namespace c6::unit_sight {
 
 // XP2 pending 0x2c2cb60
-::xp2::Type<"AutoVariableString"> SightModifiers::toString() const {
+AutoVariableString SightModifiers::toString() const {
     /* XP2 assembly
     0x2c2cb60: push   r14
     0x2c2cb62: push   rbx

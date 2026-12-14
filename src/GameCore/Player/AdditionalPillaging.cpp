@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2b35af0
-xp2::Type<"AutoVariableString"> AdditionalPillaging::toString() const {
+AutoVariableString AdditionalPillaging::toString() const {
     /* XP2 assembly
     0x2b35af0: push   r14
     0x2b35af2: push   rbx

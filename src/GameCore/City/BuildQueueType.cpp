@@ -37,7 +37,7 @@ GameCore::City::BuildQueueType & BuildQueueType::operator=(GameCore::City::Build
 }
 
 // XP2 pending 0x28607e0
-xp2::Type<"AutoVariableString"> BuildQueueType::toString() const {
+AutoVariableString BuildQueueType::toString() const {
     /* XP2 assembly
     0x28607e0: push   r14
     0x28607e2: push   rbx

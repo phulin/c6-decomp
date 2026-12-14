@@ -13,7 +13,7 @@ DistrictAndBuildingsCreateUnitWithAbilityByClass::DistrictAndBuildingsCreateUnit
 }
 
 // XP2 pending 0x2ae4910
-xp2::Type<"AutoVariableString"> DistrictAndBuildingsCreateUnitWithAbilityByClass::toString() const {
+AutoVariableString DistrictAndBuildingsCreateUnitWithAbilityByClass::toString() const {
     /* XP2 assembly
     0x2ae4910: push   r14
     0x2ae4912: push   rbx

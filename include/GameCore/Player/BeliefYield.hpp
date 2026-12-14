@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Player {
@@ -10,7 +11,7 @@ public:
     BeliefYield();
     // XP2 declaration 0x2b627f0
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 private:
     GameCore::BeliefYieldTypes m_eBeliefYield;  // 0x0
     GameCore::YieldTypes m_eYield;  // 0x4

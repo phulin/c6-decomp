@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/geometry.hpp"
@@ -176,7 +177,7 @@ struct Registry {
 public:
     // XP2 declaration 0x2b562f0
     // DWARF: static AutoVariableString toString(const GameCore::Player::Operations::Request & kRequest);
-    static ::xp2::Type<"AutoVariableString"> toString(const GameCore::Player::Operations::Request & kRequest);
+    static AutoVariableString toString(const GameCore::Player::Operations::Request & kRequest);
     // XP2 declaration 0x2b567e0
     static const char * GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, unsigned int uiBufferSize);
     // XP2 declaration 0x2b56970
@@ -272,7 +273,7 @@ struct Archaeology {
 public:
     // XP2 declaration 0x2c12520
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct Artifacts {

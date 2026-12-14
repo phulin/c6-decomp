@@ -196,7 +196,7 @@ public:
     void GetLocalResourceTypes(::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & resourceCounts, bool improved) const;
     // XP2 declaration 0x28c6d10
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct BuildingYieldRow {
@@ -288,7 +288,7 @@ struct Record : CInstance {
     // Close the archive before its borrowed values leave scope, including on
     // failed construction. The transfer manager owns the three transfer fields.
     CityArchive archive;
-    std::uint64_t& archive_id = archive.id;
+    std::uint64_t& archive_id = archive.getHeader().m_id;
     void MarkEdited(const void* field);
     bool ResetArchiveVariable(std::string_view name, GoldResetScalars = {});
 

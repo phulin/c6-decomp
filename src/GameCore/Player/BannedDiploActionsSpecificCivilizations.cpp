@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2ab8f20
-xp2::Type<"AutoVariableString"> BannedDiploActionsSpecificCivilizations::toString() const {
+AutoVariableString BannedDiploActionsSpecificCivilizations::toString() const {
     /* XP2 assembly
     0x2ab8f20: push   r14
     0x2ab8f22: push   rbx

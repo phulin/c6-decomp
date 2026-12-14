@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x269df00
-xp2::Type<"AutoVariableString"> HeroDiscoveryWeightData::toString() const {
+AutoVariableString HeroDiscoveryWeightData::toString() const {
     /* XP2 assembly
     0x269df00: push   r14
     0x269df02: push   rbx

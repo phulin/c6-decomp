@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/components/game_components.hpp"
@@ -33,7 +34,7 @@ struct SecretSociety {
 public:
     // XP2 declaration 0x2dcbf10
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2dce850
     void Destruct();
     // XP2 declaration 0x2dcf2c0

@@ -228,7 +228,7 @@ struct SyncTrace : c6::ArchiveSync {
 
     void Attach(c6::AutoArchive& archive) override {
         check(archive.owner && archive.variables.empty(), "empty game archive at registration");
-        trace.emplace_back(archive.name);
+        trace.emplace_back(archive.getHeader().m_typeName.c_str());
     }
     void Register(c6::AutoArchive& archive, const c6::AutoArchive::Variable& field) override {
         if (archive.variables.size() == reject) throw Rejected{};
@@ -236,7 +236,7 @@ struct SyncTrace : c6::ArchiveSync {
         trace.emplace_back(field.name);
     }
     void SetID(c6::AutoArchive& archive) override {
-        check(archive.id == 0x4ffff && archive.variables.size() == 6 &&
+        check(archive.GetID() == 0x4ffff && archive.variables.size() == 6 &&
               archive.variables[2].dirty, "archive identity follows RNG edit");
         trace.emplace_back("ID");
         if (reject == 7) throw Rejected{};
@@ -261,7 +261,7 @@ void archive_lifetime() {
         Game owner(parent, {}, host.config, host.map_rng, host);
         auto& state = *owner.state;
         const auto& fields = state.archive.variables;
-        check(state.archive.owner == &owner && state.archive.name == "Game::Instance" &&
+        check(state.archive.owner == &owner && state.archive.header.m_typeName == "Game::Instance" &&
               fields[0].value == &state.processor.turn && fields[1].value == &state.game.max_turns &&
               fields[2].value == &state.gameplay && fields[3].value == &state.keyed_parameters &&
               fields[4].value == &state.game.properties && fields[5].value == &state.pause.paused &&

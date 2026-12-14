@@ -2285,7 +2285,7 @@ GameCore::AI::DiplomaticStates PlayerDiplomacy::GetDiplomaticState(GameCore::Pla
 namespace c6::diplomacy {
 
 // XP2 pending 0x2ab8ba0
-::xp2::Type<"AutoVariableString"> IncursionData::toString() const {
+AutoVariableString IncursionData::toString() const {
     /* XP2 assembly
     0x2ab8ba0: push   r14
     0x2ab8ba2: push   rbx
@@ -2317,7 +2317,7 @@ namespace c6::diplomacy {
 namespace c6::diplomacy {
 
 // XP2 pending 0x2ab8b40
-::xp2::Type<"AutoVariableString"> PromiseData::toString() const {
+AutoVariableString PromiseData::toString() const {
     /* XP2 assembly
     0x2ab8b40: push   r14
     0x2ab8b42: push   rbx

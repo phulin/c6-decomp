@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -26,7 +27,7 @@ public:
     void Reset();
     // XP2 declaration 0x2000360
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2004750
     const GameCore::AI::CityTradeInfo & GetBestTradeCity() const;
     // XP2 declaration 0x21b1070

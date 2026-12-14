@@ -2353,7 +2353,7 @@ void NodeData::ReadNodeData(Serialization::IStream & stream, GameCore::AI::Behav
 }
 
 // XP2 pending 0x26ec780
-xp2::Type<"AutoVariableString"> NodeData::ToStringNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node) const {
+AutoVariableString NodeData::ToStringNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node) const {
     /* XP2 assembly
     0x26ec780: push   rbp
     0x26ec781: push   r15

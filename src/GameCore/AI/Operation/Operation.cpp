@@ -185,7 +185,7 @@ void Operation::InitArchive() {
 }
 
 // XP2 pending 0x215c970
-xp2::Type<"AutoVariableString"> Operation::toString() const {
+AutoVariableString Operation::toString() const {
     /* XP2 assembly
     0x215c970: push   rbp
     0x215c971: push   r15

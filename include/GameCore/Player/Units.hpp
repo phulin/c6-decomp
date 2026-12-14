@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "c6/auto_variable.hpp"
 #include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
@@ -39,7 +40,7 @@ public:
     void SetBannedProductionYield(GameCore::YieldTypes eNewYield);
     // XP2 declaration 0x2ba84f0
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 private:
     xp2::Type<"FAutoArchiveClassContainer<GameCore::Player::Units>"> m_syncArchive;  // 0x0
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_pkParent;  // 0x98

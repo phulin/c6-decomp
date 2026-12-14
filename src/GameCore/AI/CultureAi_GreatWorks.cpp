@@ -111,7 +111,7 @@ void CultureAi_GreatWorks::ResetTurn() {
 }
 
 // XP2 pending 0x2053f40
-xp2::Type<"AutoVariableString"> CultureAi_GreatWorks::toString() const {
+AutoVariableString CultureAi_GreatWorks::toString() const {
     /* XP2 assembly
     0x2053f40: push   r14
     0x2053f42: push   rbx

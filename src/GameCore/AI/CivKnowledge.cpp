@@ -325,7 +325,7 @@ void CivKnowledge::Read(Serialization::IStream & stream) {
 }
 
 // XP2 pending 0x1ffdbe0
-xp2::Type<"AutoVariableString"> CivKnowledge::toString() const {
+AutoVariableString CivKnowledge::toString() const {
     /* XP2 assembly
     0x1ffdbe0: push   rbp
     0x1ffdbe1: push   r15

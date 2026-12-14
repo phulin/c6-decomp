@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/growth.hpp"
@@ -57,7 +58,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2c48860
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 } // namespace c6::trade

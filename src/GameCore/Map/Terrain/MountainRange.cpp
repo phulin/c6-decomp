@@ -21,7 +21,7 @@ MountainRange::~MountainRange() {
 }
 
 // XP2 pending 0x2df3190
-xp2::Type<"AutoVariableString"> MountainRange::toString() const {
+AutoVariableString MountainRange::toString() const {
     /* XP2 assembly
     0x2df3190: push   rbp
     0x2df3191: push   r15

@@ -13,7 +13,7 @@ YieldChangePerEarnedGreatPersonClassOnResourceType::YieldChangePerEarnedGreatPer
 }
 
 // XP2 pending 0x2b14a30
-xp2::Type<"AutoVariableString"> YieldChangePerEarnedGreatPersonClassOnResourceType::toString() const {
+AutoVariableString YieldChangePerEarnedGreatPersonClassOnResourceType::toString() const {
     /* XP2 assembly
     0x2b14a30: push   r14
     0x2b14a32: push   rbx

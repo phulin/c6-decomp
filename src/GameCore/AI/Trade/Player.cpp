@@ -12,7 +12,7 @@ bool Player::InitializeSignals() {
 }
 
 // XP2 pending 0x21b49b0
-xp2::Type<"AutoVariableString"> Player::toString() const {
+AutoVariableString Player::toString() const {
     /* XP2 assembly
     0x21b49b0: push   rbx
     0x21b49b1: mov    rbx,rdi

@@ -13,7 +13,7 @@ BuildingFavor::BuildingFavor() {
 }
 
 // XP2 pending 0x2a81d60
-xp2::Type<"AutoVariableString"> BuildingFavor::toString() const {
+AutoVariableString BuildingFavor::toString() const {
     /* XP2 assembly
     0x2a81d60: push   r14
     0x2a81d62: push   rbx

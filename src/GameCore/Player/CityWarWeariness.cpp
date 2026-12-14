@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2ab8cc0
-xp2::Type<"AutoVariableString"> CityWarWeariness::toString() const {
+AutoVariableString CityWarWeariness::toString() const {
     /* XP2 assembly
     0x2ab8cc0: push   r14
     0x2ab8cc2: push   rbx

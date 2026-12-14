@@ -3,7 +3,7 @@
 namespace GameCore::District {
 
 // XP2 pending 0x291d3f0
-xp2::Type<"AutoVariableString"> AdjacencyBonusMirror::toString() const {
+AutoVariableString AdjacencyBonusMirror::toString() const {
     /* XP2 assembly
     0x291d3f0: push   r14
     0x291d3f2: push   rbx

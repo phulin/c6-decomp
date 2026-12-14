@@ -383,7 +383,7 @@ void Units::SetBannedProductionYield(GameCore::YieldTypes eNewYield) {
 }
 
 // XP2 pending 0x2ba84f0
-xp2::Type<"AutoVariableString"> Units::toString() const {
+AutoVariableString Units::toString() const {
     /* XP2 assembly
     0x2ba84f0: push   r14
     0x2ba84f2: push   rbx

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::Operation {
@@ -8,7 +9,7 @@ class OperationTarget {
 public:
     // XP2 declaration 0x215cc70
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x215e040
     OperationTarget();
     // XP2 declaration 0x216d740

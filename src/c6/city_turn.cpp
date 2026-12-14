@@ -783,7 +783,7 @@ void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
 namespace c6 {
 
 // XP2 pending 0x2872030
-::xp2::Type<"AutoVariableString"> CityCombat::toString() const {
+AutoVariableString CityCombat::toString() const {
     /* XP2 assembly
     0x2872030: push   r14
     0x2872032: push   rbx
@@ -861,7 +861,7 @@ GameCore::City::Combat & CityCombat::Assign(GameCore::City::Combat &&) {
 namespace c6 {
 
 // XP2 pending 0x2882430
-::xp2::Type<"AutoVariableString"> CityCulture::toString() const {
+AutoVariableString CityCulture::toString() const {
     /* XP2 assembly
     0x2882430: push   r14
     0x2882432: push   rbx
@@ -946,7 +946,7 @@ void FreePowerSource::Construct(const GameCore::City::FreePowerSource &) {
 }
 
 // XP2 pending 0x28c0500
-::xp2::Type<"AutoVariableString"> FreePowerSource::toString() const {
+AutoVariableString FreePowerSource::toString() const {
     /* XP2 assembly
     0x28c0500: push   r14
     0x28c0502: push   rbx
@@ -1032,7 +1032,7 @@ GameCore::City::FreePowerSource & FreePowerSource::Assign(GameCore::City::FreePo
 namespace c6 {
 
 // XP2 pending 0x28c0660
-::xp2::Type<"AutoVariableString"> GeneratedPowerSource::toString() const {
+AutoVariableString GeneratedPowerSource::toString() const {
     /* XP2 assembly
     0x28c0660: push   rbp
     0x28c0661: push   r15
@@ -1280,7 +1280,7 @@ GameCore::FixedPoint CityPower::GetFreePowerAtPlot(GameCore::PlotCoord kLocation
 }
 
 // XP2 pending 0x28bf750
-::xp2::Type<"AutoVariableString"> CityPower::toString() const {
+AutoVariableString CityPower::toString() const {
     /* XP2 assembly
     0x28bf750: push   r14
     0x28bf752: push   rbx
@@ -1398,7 +1398,7 @@ void RequiredPowerSource::Construct(const GameCore::City::RequiredPowerSource &)
 }
 
 // XP2 pending 0x28c0600
-::xp2::Type<"AutoVariableString"> RequiredPowerSource::toString() const {
+AutoVariableString RequiredPowerSource::toString() const {
     /* XP2 assembly
     0x28c0600: push   r14
     0x28c0602: push   rbx
@@ -1547,7 +1547,7 @@ void TemporaryPowerSource::Construct(const GameCore::City::TemporaryPowerSource 
 }
 
 // XP2 pending 0x28c0570
-::xp2::Type<"AutoVariableString"> TemporaryPowerSource::toString() const {
+AutoVariableString TemporaryPowerSource::toString() const {
     /* XP2 assembly
     0x28c0570: push   rbp
     0x28c0571: push   r15

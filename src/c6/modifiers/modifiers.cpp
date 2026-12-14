@@ -834,7 +834,7 @@ void ModifierSystem::Destruct() {
 }
 
 // XP2 pending 0x232ffd0
-::c6::FAutoArchive * ModifierSystem::CreateDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * ModifierSystem::CreateDynamicModifier(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x232ffd0: push   rbp
     0x232ffd1: push   r15
@@ -1094,7 +1094,7 @@ void ModifierSystem::Destruct() {
 }
 
 // XP2 pending 0x23306a0
-bool ModifierSystem::DestroyDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool ModifierSystem::DestroyDynamicModifier(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x23306a0: push   r14
     0x23306a2: push   rbx

@@ -2060,7 +2060,7 @@ GameCore::Map::UnitContainer & UnitContainer::Assign(const GameCore::Map::UnitCo
 }
 
 // XP2 pending 0x2a4ebe0
-::xp2::Type<"AutoVariableString"> UnitContainer::toString() const {
+AutoVariableString UnitContainer::toString() const {
     /* XP2 assembly
     0x2a4ebe0: push   rbx
     0x2a4ebe1: mov    rbx,rdi

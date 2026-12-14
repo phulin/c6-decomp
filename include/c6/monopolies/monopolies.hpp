@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/modifiers/attachment_effects.hpp"
@@ -39,7 +40,7 @@ struct ResourceMonopolySummary {
 public:
     // XP2 declaration 0x264d060
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct Business {
@@ -52,7 +53,7 @@ struct Business {
 public:
     // XP2 declaration 0x264d0c0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct PlayerCorporation : Business {
@@ -68,7 +69,7 @@ public:
     void Destruct();
     // XP2 declaration 0x264d140
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2651ea0
     static void Construct(GameCore::Game::Economic::PlayerCorporation &&);
     // XP2 declaration 0x2652010

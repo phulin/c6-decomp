@@ -3110,7 +3110,7 @@ void DiplomaticRelations::GetAllianceTypeLevelEffectText(String::Basic & sText, 
 namespace c6::diplomacy {
 
 // XP2 pending 0x2988a30
-::xp2::Type<"AutoVariableString"> GrievanceLogItem::toString() const {
+AutoVariableString GrievanceLogItem::toString() const {
     /* XP2 assembly
     0x2988a30: push   rbp
     0x2988a31: push   r15

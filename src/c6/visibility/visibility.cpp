@@ -873,7 +873,7 @@ GameCore::Map::Player::Visibility::Manager & Instance::GetParent() const {
 }
 
 // XP2 pending 0x2bba740
-::xp2::Type<"AutoVariableString"> Instance::toString() const {
+AutoVariableString Instance::toString() const {
     /* XP2 assembly
     0x2bba740: push   r14
     0x2bba742: push   rbx
@@ -1073,7 +1073,7 @@ bool Instance::Layer::ReadCountData(Serialization::IStream & loadFrom) {
 }
 
 // XP2 pending 0x2bba830
-::xp2::Type<"AutoVariableString"> Instance::Layer::toString() const {
+AutoVariableString Instance::Layer::toString() const {
     /* XP2 assembly
     0x2bba830: push   rbp
     0x2bba831: push   r15
@@ -1271,7 +1271,7 @@ void Manager::Validate() {
 }
 
 // XP2 pending 0x2bc1430
-::xp2::Type<"AutoVariableString"> Manager::toString() const {
+AutoVariableString Manager::toString() const {
     /* XP2 assembly
     0x2bc1430: push   r15
     0x2bc1432: push   r14

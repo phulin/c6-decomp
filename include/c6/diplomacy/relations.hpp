@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/diplomacy/diplomacy.hpp"
@@ -550,7 +551,7 @@ struct GrievanceLogItem {
 public:
     // XP2 declaration 0x2988a30
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x298a660
     void Destruct();
 };

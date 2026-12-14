@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/attribute.hpp"
@@ -107,7 +108,7 @@ public:
     bool CanPlaceUnitByHash(GameCore::HashID hID) const;
     // XP2 declaration 0x28890c0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct UnitUpkeep {

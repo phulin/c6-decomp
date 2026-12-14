@@ -389,7 +389,7 @@ GameCore::ObjectPairing::Manager & ObjectPairing::GetInstance() {
 }
 
 // XP2 pending 0x2696df0
-::xp2::Type<"AutoVariableString"> ObjectPairing::toString() const {
+AutoVariableString ObjectPairing::toString() const {
     /* XP2 assembly
     0x2696df0: push   rbx
     0x2696df1: mov    rbx,rdi

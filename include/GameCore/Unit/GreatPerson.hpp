@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Unit {
@@ -23,7 +24,7 @@ public:
     void GetActivationPlots(GameCore::Unit::Movement::PlotList & plotList, int range) const;
     // XP2 declaration 0x2c1b150
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2c3bf40
     GameCore::Unit::GreatPerson & operator=(GameCore::Unit::GreatPerson &&);
 private:

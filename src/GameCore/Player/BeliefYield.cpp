@@ -14,7 +14,7 @@ BeliefYield::BeliefYield() {
 }
 
 // XP2 pending 0x2b627f0
-xp2::Type<"AutoVariableString"> BeliefYield::toString() const {
+AutoVariableString BeliefYield::toString() const {
     /* XP2 assembly
     0x2b627f0: push   r14
     0x2b627f2: push   rbx

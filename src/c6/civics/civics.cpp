@@ -1942,7 +1942,7 @@ void CivicNode::Construct(GameCore::CivicTypes eType, bool bActive, GameCore::Fi
 }
 
 // XP2 pending 0x2977500
-::xp2::Type<"AutoVariableString"> CivicNode::toString() const {
+AutoVariableString CivicNode::toString() const {
     /* XP2 assembly
     0x2977500: push   rbp
     0x2977501: push   r15
@@ -4847,7 +4847,7 @@ bool PlayerCulture::HasGreatWork(GameCore::GreatWorkListIndex iIndex, GameCore::
 namespace c6::civics {
 
 // XP2 pending 0x2a81ca0
-::xp2::Type<"AutoVariableString"> GreatWorkObjectTourismModifier::toString() const {
+AutoVariableString GreatWorkObjectTourismModifier::toString() const {
     /* XP2 assembly
     0x2a81ca0: push   r14
     0x2a81ca2: push   rbx

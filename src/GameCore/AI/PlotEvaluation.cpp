@@ -262,7 +262,7 @@ PlotEvaluation::PlotEvaluation(const GameCore::AI::PlotEvaluation &) {
 }
 
 // XP2 pending 0x21920b0
-xp2::Type<"AutoVariableString"> PlotEvaluation::toString() const {
+AutoVariableString PlotEvaluation::toString() const {
     /* XP2 assembly
     0x21920b0: push   rbp
     0x21920b1: push   r15

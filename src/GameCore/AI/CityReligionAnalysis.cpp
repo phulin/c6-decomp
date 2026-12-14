@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x2172040
-xp2::Type<"AutoVariableString"> CityReligionAnalysis::toString() const {
+AutoVariableString CityReligionAnalysis::toString() const {
     /* XP2 assembly
     0x2172040: push   rbp
     0x2172041: push   r15

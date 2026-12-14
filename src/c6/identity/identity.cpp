@@ -1449,7 +1449,7 @@ String::Basic CulturalIdentity::GetLogIdentity(unsigned int iIndex) {
 }
 
 // XP2 pending 0x2877f70
-::xp2::Type<"AutoVariableString"> CulturalIdentity::toString() const {
+AutoVariableString CulturalIdentity::toString() const {
     /* XP2 assembly
     0x2877f70: push   rbx
     0x2877f71: mov    rbx,rdi
@@ -1466,7 +1466,7 @@ String::Basic CulturalIdentity::GetLogIdentity(unsigned int iIndex) {
 namespace c6::identity {
 
 // XP2 pending 0x2a6c060
-::xp2::Type<"AutoVariableString"> Player::toString() const {
+AutoVariableString Player::toString() const {
     /* XP2 assembly
     0x2a6c060: push   rbp
     0x2a6c061: push   r15

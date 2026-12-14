@@ -775,7 +775,7 @@ void PlayerEspionage::Destruct() {
 namespace c6 {
 
 // XP2 pending 0x2af5460
-::xp2::Type<"AutoVariableString"> MissionHistoryRecord::toString() const {
+AutoVariableString MissionHistoryRecord::toString() const {
     /* XP2 assembly
     0x2af5460: push   r15
     0x2af5462: push   r14
@@ -839,7 +839,7 @@ void OffMapSpy::Destruct() {
 }
 
 // XP2 pending 0x2af5340
-::xp2::Type<"AutoVariableString"> OffMapSpy::toString() const {
+AutoVariableString OffMapSpy::toString() const {
     /* XP2 assembly
     0x2af5340: push   r15
     0x2af5342: push   r14
@@ -981,7 +981,7 @@ void UnitExperience::Destruct() {
 }
 
 // XP2 pending 0x2c18dd0
-::xp2::Type<"AutoVariableString"> UnitExperience::toString() const {
+AutoVariableString UnitExperience::toString() const {
     /* XP2 assembly
     0x2c18dd0: push   rbp
     0x2c18dd1: push   r15

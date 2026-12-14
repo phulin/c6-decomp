@@ -1549,7 +1549,7 @@ GameCore::Game::Gossip::Occurrence * Manager::CreateOccurrence(GameCore::GossipT
 namespace c6::gossip {
 
 // XP2 pending 0x29b38b0
-::xp2::Type<"AutoVariableString"> TurnVisibility::toString() const {
+AutoVariableString TurnVisibility::toString() const {
     /* XP2 assembly
     0x29b38b0: push   rbp
     0x29b38b1: push   r15

@@ -12,7 +12,7 @@ Ice::Ice() {
 }
 
 // XP2 pending 0x2dd98e0
-xp2::Type<"AutoVariableString"> Ice::toString() const {
+AutoVariableString Ice::toString() const {
     /* XP2 assembly
     0x2dd98e0: push   r14
     0x2dd98e2: push   rbx

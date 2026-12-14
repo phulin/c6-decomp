@@ -252,7 +252,7 @@ void VictoryStrategy::InitializeLists(const GameCore::Player::Instance * player)
 }
 
 // XP2 pending 0x21d8620
-xp2::Type<"AutoVariableString"> VictoryStrategy::toString() const {
+AutoVariableString VictoryStrategy::toString() const {
     /* XP2 assembly
     0x21d8620: push   r15
     0x21d8622: push   r14

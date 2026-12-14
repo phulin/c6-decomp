@@ -3826,7 +3826,7 @@ void UnitEspionage::Destruct() {
 }
 
 // XP2 pending 0x2c16680
-::xp2::Type<"AutoVariableString"> UnitEspionage::toString() const {
+AutoVariableString UnitEspionage::toString() const {
     /* XP2 assembly
     0x2c16680: push   rbp
     0x2c16681: push   r15

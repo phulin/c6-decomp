@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20b9420
-xp2::Type<"AutoVariableString"> EspionageManager::toString() const {
+AutoVariableString EspionageManager::toString() const {
     /* XP2 assembly
     0x20b9420: push   rbx
     0x20b9421: mov    rbx,rdi
@@ -612,7 +612,7 @@ void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
 }
 
 // XP2 pending 0x20b9be0
-::c6::FAutoArchive * EspionageManager::CreateMajorCivEspionage(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * EspionageManager::CreateMajorCivEspionage(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x20b9be0: push   r15
     0x20b9be2: push   r14
@@ -658,7 +658,7 @@ void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
 }
 
 // XP2 pending 0x20b9c70
-bool EspionageManager::DestroyMajorCivEspionage(xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool EspionageManager::DestroyMajorCivEspionage(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x20b9c70: push   r14
     0x20b9c72: push   rbx

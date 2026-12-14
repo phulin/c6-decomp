@@ -3,7 +3,7 @@
 namespace GameCore::Quests {
 
 // XP2 pending 0x2c9aa80
-xp2::Type<"AutoVariableString"> QuestData::toString() const {
+AutoVariableString QuestData::toString() const {
     /* XP2 assembly
     0x2c9aa80: push   r15
     0x2c9aa82: push   r14

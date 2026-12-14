@@ -281,7 +281,7 @@ void random_command(std::istream& input, std::ostream& output, std::array<Random
 namespace c6 {
 
 // XP2 pending 0x2d48bb0
-::xp2::Type<"AutoVariableString"> Random::toString() const {
+AutoVariableString Random::toString() const {
     /* XP2 assembly
     0x2d48bb0: push   r14
     0x2d48bb2: push   rbx

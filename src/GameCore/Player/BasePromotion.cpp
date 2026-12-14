@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2ba8790
-xp2::Type<"AutoVariableString"> BasePromotion::toString() const {
+AutoVariableString BasePromotion::toString() const {
     /* XP2 assembly
     0x2ba8790: push   r14
     0x2ba8792: push   rbx

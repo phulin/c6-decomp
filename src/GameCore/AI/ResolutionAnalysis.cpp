@@ -38,7 +38,7 @@ void ResolutionAnalysis::Initialize(GameCore::ResolutionTypes resolution, const 
 }
 
 // XP2 pending 0x202a6a0
-xp2::Type<"AutoVariableString"> ResolutionAnalysis::toString() const {
+AutoVariableString ResolutionAnalysis::toString() const {
     /* XP2 assembly
     0x202a6a0: push   rbp
     0x202a6a1: push   r14

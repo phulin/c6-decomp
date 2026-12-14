@@ -2283,7 +2283,7 @@ void GameEras::Destruct() {
 }
 
 // XP2 pending 0x29945c0
-::xp2::Type<"AutoVariableString"> PlayerChoices::toString() const {
+AutoVariableString PlayerChoices::toString() const {
     /* XP2 assembly
     0x29945c0: push   r14
     0x29945c2: push   rbx
@@ -2500,7 +2500,7 @@ String::Basic GameEras::PlayerScores::GetLogString() const {
 }
 
 // XP2 pending 0x29943c0
-::xp2::Type<"AutoVariableString"> GameEras::PlayerScores::toString() const {
+AutoVariableString GameEras::PlayerScores::toString() const {
     /* XP2 assembly
     0x29943c0: push   rbp
     0x29943c1: push   r15
@@ -2615,7 +2615,7 @@ GameEras::PlayerScores::~PlayerScores() {
 }
 
 // XP2 pending 0x2994840
-::xp2::Type<"AutoVariableString"> PlayerThresholds::toString() const {
+AutoVariableString PlayerThresholds::toString() const {
     /* XP2 assembly
     0x2994840: push   r14
     0x2994842: push   rbx

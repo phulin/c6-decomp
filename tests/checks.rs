@@ -26,6 +26,7 @@ macro_rules! cpp_checks {
     };
 }
 
+cpp_checks!(auto_archive);
 cpp_checks!(cache_containers);
 cpp_checks!(eastl);
 cpp_checks!(core_auto_register, core_optional, core_parent_ptr, core_static_registry);

@@ -5383,7 +5383,7 @@ void CityBuildQueue::RestoreVisibility() {
 }
 
 // XP2 pending 0x285ce30
-::xp2::Type<"AutoVariableString"> CityBuildQueue::toString() const {
+AutoVariableString CityBuildQueue::toString() const {
     /* XP2 assembly
     0x285ce30: push   rbp
     0x285ce31: push   r15
@@ -6850,7 +6850,7 @@ bool CityBuildings::CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWor
 }
 
 // XP2 pending 0x28682c0
-::xp2::Type<"AutoVariableString"> CityBuildings::toString() const {
+AutoVariableString CityBuildings::toString() const {
     /* XP2 assembly
     0x28682c0: push   r14
     0x28682c2: push   rbx
@@ -7077,7 +7077,7 @@ void DistrictProduction::Destruct() {
 }
 
 // XP2 pending 0x2885490
-::xp2::Type<"AutoVariableString"> DistrictProduction::toString() const {
+AutoVariableString DistrictProduction::toString() const {
     /* XP2 assembly
     0x2885490: push   r14
     0x2885492: push   rbx
@@ -7689,7 +7689,7 @@ void BuildOperation::Destruct() {
 }
 
 // XP2 pending 0x2824260
-::xp2::Type<"AutoVariableString"> BuildOperation::toString() const {
+AutoVariableString BuildOperation::toString() const {
     /* XP2 assembly
     0x2824260: push   r14
     0x2824262: push   rbx
@@ -7908,7 +7908,7 @@ int PlayerDistrictProduction::GetDistrictCreationYield(GameCore::YieldTypes & eY
 }
 
 // XP2 pending 0x2ae21f0
-::xp2::Type<"AutoVariableString"> PlayerDistrictProduction::toString() const {
+AutoVariableString PlayerDistrictProduction::toString() const {
     /* XP2 assembly
     0x2ae21f0: push   r14
     0x2ae21f2: push   rbx

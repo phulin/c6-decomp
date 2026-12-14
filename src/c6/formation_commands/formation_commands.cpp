@@ -700,7 +700,7 @@ formation_commands::SingleUnit* formation_commands::EnterFormation::EditParamete
 namespace c6::formation_commands {
 
 // XP2 pending 0x2d51f40
-::xp2::Type<"AutoVariableString"> SingleUnit::toString() const {
+AutoVariableString SingleUnit::toString() const {
     /* XP2 assembly
     0x2d51f40: push   rbp
     0x2d51f41: push   r15

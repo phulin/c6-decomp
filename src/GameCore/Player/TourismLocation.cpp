@@ -21,7 +21,7 @@ TourismLocation::~TourismLocation() {
 }
 
 // XP2 pending 0x2a81b20
-xp2::Type<"AutoVariableString"> TourismLocation::toString() const {
+AutoVariableString TourismLocation::toString() const {
     /* XP2 assembly
     0x2a81b20: push   r14
     0x2a81b22: push   rbx

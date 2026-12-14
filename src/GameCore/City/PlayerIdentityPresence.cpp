@@ -12,7 +12,7 @@ PlayerIdentityPresence::PlayerIdentityPresence() {
 }
 
 // XP2 pending 0x28793f0
-xp2::Type<"AutoVariableString"> PlayerIdentityPresence::toString() const {
+AutoVariableString PlayerIdentityPresence::toString() const {
     /* XP2 assembly
     0x28793f0: push   rbp
     0x28793f1: push   r14

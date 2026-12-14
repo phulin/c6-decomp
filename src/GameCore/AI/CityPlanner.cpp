@@ -216,7 +216,7 @@ void CityPlanner::Initialize(GameCore::Player::Instance * player) {
 }
 
 // XP2 pending 0x211ecc0
-xp2::Type<"AutoVariableString"> CityPlanner::toString() const {
+AutoVariableString CityPlanner::toString() const {
     /* XP2 assembly
     0x211ecc0: push   r14
     0x211ecc2: push   rbx

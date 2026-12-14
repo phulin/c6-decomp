@@ -5595,7 +5595,7 @@ void CityReligion::GetReligiousPressureBreakdown(GameCore::City::CityReligiousPr
 }
 
 // XP2 pending 0x28c4dc0
-::xp2::Type<"AutoVariableString"> CityReligion::toString() const {
+AutoVariableString CityReligion::toString() const {
     /* XP2 assembly
     0x28c4dc0: push   r14
     0x28c4dc2: push   rbx
@@ -5937,7 +5937,7 @@ String::Basic ReligionData::GetName() const {
 }
 
 // XP2 pending 0x2a15b00
-::xp2::Type<"AutoVariableString"> ReligionData::toString() const {
+AutoVariableString ReligionData::toString() const {
     /* XP2 assembly
     0x2a15b00: push   rbp
     0x2a15b01: push   r15

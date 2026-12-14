@@ -89,7 +89,7 @@ public:
     String::Basic GetName() const;
     // XP2 declaration 0x2a15b00
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2a19de0
     GameCore::Game::ReligionData & Assign(GameCore::Game::ReligionData &&);
     // XP2 declaration 0x2a1b070
@@ -644,7 +644,7 @@ public:
     void GetReligiousPressureBreakdown(GameCore::City::CityReligiousPressureList & vBreakdown) const;
     // XP2 declaration 0x28c4dc0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 } // namespace c6::religion

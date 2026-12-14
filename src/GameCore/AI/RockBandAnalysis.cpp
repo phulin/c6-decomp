@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x202a750
-xp2::Type<"AutoVariableString"> RockBandAnalysis::toString() const {
+AutoVariableString RockBandAnalysis::toString() const {
     /* XP2 assembly
     0x202a750: push   rbp
     0x202a751: push   r15

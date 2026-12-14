@@ -291,7 +291,7 @@ void Fallout::GetReactorData(std::vector<Reactor>& data) const {
 namespace c6::world {
 
 // XP2 pending 0x29aacc0
-::xp2::Type<"AutoVariableString"> FalloutPlot::toString() const {
+AutoVariableString FalloutPlot::toString() const {
     /* XP2 assembly
     0x29aacc0: push   r14
     0x29aacc2: push   rbx
@@ -802,7 +802,7 @@ bool Fallout::InitializeVisualState(GameCore::Game::Component::VisualStateSequen
 }
 
 // XP2 pending 0x29aa510
-::xp2::Type<"AutoVariableString"> Fallout::toString() const {
+AutoVariableString Fallout::toString() const {
     /* XP2 assembly
     0x29aa510: push   rbx
     0x29aa511: mov    rbx,rdi

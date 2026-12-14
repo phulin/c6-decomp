@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/identity/identity.hpp"
@@ -70,7 +71,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2977600
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x297e890
     static void Construct(GameCore::Game::GreatWork &&);
     // XP2 declaration 0x297e9f0

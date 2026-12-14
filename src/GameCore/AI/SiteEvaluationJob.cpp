@@ -40,7 +40,7 @@ SiteEvaluationJob::SiteEvaluationJob(const GameCore::AI::SiteEvaluationJob &) {
 }
 
 // XP2 pending 0x21922f0
-xp2::Type<"AutoVariableString"> SiteEvaluationJob::toString() const {
+AutoVariableString SiteEvaluationJob::toString() const {
     /* XP2 assembly
     0x21922f0: push   r14
     0x21922f2: push   rbx

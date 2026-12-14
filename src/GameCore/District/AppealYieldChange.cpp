@@ -3,7 +3,7 @@
 namespace GameCore::District {
 
 // XP2 pending 0x291d450
-xp2::Type<"AutoVariableString"> AppealYieldChange::toString() const {
+AutoVariableString AppealYieldChange::toString() const {
     /* XP2 assembly
     0x291d450: push   r14
     0x291d452: push   rbx

@@ -2772,7 +2772,7 @@ void GreatPeople::LogEvent(const char * sEvent, const ::xp2::Type<"GameCore::Gam
 }
 
 // XP2 pending 0x29ce4d0
-::xp2::Type<"AutoVariableString"> GuaranteeEntry::toString() const {
+AutoVariableString GuaranteeEntry::toString() const {
     /* XP2 assembly
     0x29ce4d0: push   r14
     0x29ce4d2: push   rbx
@@ -2805,7 +2805,7 @@ void GreatPeople::LogEvent(const char * sEvent, const ::xp2::Type<"GameCore::Gam
 }
 
 // XP2 pending 0x29ce450
-::xp2::Type<"AutoVariableString"> Rejection::toString() const {
+AutoVariableString Rejection::toString() const {
     /* XP2 assembly
     0x29ce450: push   r14
     0x29ce452: push   rbx
@@ -2837,7 +2837,7 @@ void GreatPeople::LogEvent(const char * sEvent, const ::xp2::Type<"GameCore::Gam
 }
 
 // XP2 pending 0x29ce2d0
-::xp2::Type<"AutoVariableString"> GreatPeople::TimelineEntry::toString() const {
+AutoVariableString GreatPeople::TimelineEntry::toString() const {
     /* XP2 assembly
     0x29ce2d0: push   r14
     0x29ce2d2: push   rbx

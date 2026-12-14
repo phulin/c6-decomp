@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Player {
@@ -8,7 +9,7 @@ class OldPromiseData_Do_Not_Use {
 public:
     // XP2 declaration 0x2ab8af0
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2abf040
     OldPromiseData_Do_Not_Use();
 private:

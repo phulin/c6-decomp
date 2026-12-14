@@ -279,7 +279,7 @@ void CityKnowledge::Read(Serialization::IStream & stream) {
 }
 
 // XP2 pending 0x1ffd9d0
-xp2::Type<"AutoVariableString"> CityKnowledge::toString() const {
+AutoVariableString CityKnowledge::toString() const {
     /* XP2 assembly
     0x1ffd9d0: push   rbp
     0x1ffd9d1: push   r15

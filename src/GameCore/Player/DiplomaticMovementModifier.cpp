@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2ab8e00
-xp2::Type<"AutoVariableString"> DiplomaticMovementModifier::toString() const {
+AutoVariableString DiplomaticMovementModifier::toString() const {
     /* XP2 assembly
     0x2ab8e00: push   r14
     0x2ab8e02: push   rbx

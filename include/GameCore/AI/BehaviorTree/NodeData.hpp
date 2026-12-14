@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::BehaviorTree {
@@ -12,7 +13,7 @@ public:
     void ReadNodeData(Serialization::IStream & stream, GameCore::AI::BehaviorTree::NODE_TYPE node);
     // XP2 declaration 0x26ec780
     // DWARF: AutoVariableString ToStringNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node) const;
-    xp2::Type<"AutoVariableString"> ToStringNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node) const;
+    AutoVariableString ToStringNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node) const;
     // XP2 declaration 0x26ec930
     void SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore::AI::BehaviorTree::Blackboard & blackboard);
     // XP2 declaration 0x26ed440

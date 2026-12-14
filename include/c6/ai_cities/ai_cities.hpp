@@ -590,10 +590,10 @@ public:
     void Destroy(GameCore::AI::CityBuild * ai);
     // XP2 declaration 0x1fd0030
     // DWARF: static FAutoArchive * CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateCityBuildAi(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateCityBuildAi(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x1fd00c0
     // DWARF: static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyCityBuildAi(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    static bool DestroyCityBuildAi(::c6::FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x1fd0700
     bool IsInitialized() const;
 };

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Map {
@@ -27,7 +28,7 @@ public:
     static void Serialize(Serialization::OStream & kSaveTo, const SparsePlotData<xp2::Type<"GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>">> & kReadFrom);
     // XP2 declaration 0x2ddbca0
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2ddbcb0
     // DWARF: GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> > & operator=(GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> > &&);
     SparsePlotData<xp2::Type<"GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>">> & operator=(SparsePlotData<xp2::Type<"GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>">> &&);
@@ -57,7 +58,7 @@ public:
     static void Serialize(Serialization::OStream & kSaveTo, const SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> & kReadFrom);
     // XP2 declaration 0x2ddfde0
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2ddfdf0
     // DWARF: GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> > & operator=(GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> > &&);
     SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> & operator=(SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> &&);

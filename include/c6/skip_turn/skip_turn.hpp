@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/movement/movement.hpp"
@@ -93,7 +94,7 @@ public:
     static void Construct(const GameCore::Unit::Operations::Node &);
     // XP2 declaration 0x2da6a40
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2dba540
     GameCore::Unit::Operations::Node & Assign(const GameCore::Unit::Operations::Node &);
 };

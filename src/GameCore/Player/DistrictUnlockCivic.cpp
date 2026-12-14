@@ -12,7 +12,7 @@ DistrictUnlockCivic::DistrictUnlockCivic() {
 }
 
 // XP2 pending 0x2ae49d0
-xp2::Type<"AutoVariableString"> DistrictUnlockCivic::toString() const {
+AutoVariableString DistrictUnlockCivic::toString() const {
     /* XP2 assembly
     0x2ae49d0: push   r14
     0x2ae49d2: push   rbx

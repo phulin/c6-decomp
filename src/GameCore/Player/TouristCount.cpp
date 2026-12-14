@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x2a81ac0
-xp2::Type<"AutoVariableString"> TouristCount::toString() const {
+AutoVariableString TouristCount::toString() const {
     /* XP2 assembly
     0x2a81ac0: push   r14
     0x2a81ac2: push   rbx

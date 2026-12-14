@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
@@ -66,7 +67,7 @@ struct Instance {
         bool ReadCountData(Serialization::IStream & loadFrom);
         // XP2 declaration 0x2bba830
         // DWARF: AutoVariableString toString() const;
-        xp2::Type<"AutoVariableString"> toString() const;
+        AutoVariableString toString() const;
         // XP2 declaration 0x2bba970
         bool Write(Serialization::OStream & writeTo) const;
         // XP2 declaration 0x2bba9e0
@@ -158,7 +159,7 @@ public:
     GameCore::Map::Player::Visibility::Manager & GetParent() const;
     // XP2 declaration 0x2bba740
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2bbb120
     // DWARF: void OnLayerDesync(FAutoVariableBase * desyncedVariableBase);
     void OnLayerDesync(::c6::FAutoVariableBase * desyncedVariableBase);
@@ -274,7 +275,7 @@ public:
     void Validate();
     // XP2 declaration 0x2bc1430
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2bc14d0
     static void Construct();
     // XP2 declaration 0x2bc1510

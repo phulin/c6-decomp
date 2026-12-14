@@ -323,7 +323,7 @@ const GameCore::AI::Control::Contract * Handle::get() const {
 }
 
 // XP2 pending 0x2018560
-xp2::Type<"AutoVariableString"> Handle::toString() const {
+AutoVariableString Handle::toString() const {
     /* XP2 assembly
     0x2018560: push   r14
     0x2018562: push   rbx

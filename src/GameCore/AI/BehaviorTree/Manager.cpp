@@ -915,7 +915,7 @@ const GameCore::AI::BehaviorTree::BehaviorTree * Manager::FindById(GameCore::IDT
 }
 
 // XP2 pending 0x26e4cf0
-::c6::FAutoArchive * Manager::CreateBehaviorTree(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Manager::CreateBehaviorTree(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x26e4cf0: push   r15
     0x26e4cf2: push   r14
@@ -967,7 +967,7 @@ const GameCore::AI::BehaviorTree::BehaviorTree * Manager::FindById(GameCore::IDT
 }
 
 // XP2 pending 0x26e4d90
-bool Manager::DestroyBehaviorTree(xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
+bool Manager::DestroyBehaviorTree(::c6::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x26e4d90: push   r14
     0x26e4d92: push   rbx

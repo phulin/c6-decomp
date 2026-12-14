@@ -912,7 +912,7 @@ void River::Destruct() {
 }
 
 // XP2 pending 0x2dea3e0
-::xp2::Type<"AutoVariableString"> River::toString() const {
+AutoVariableString River::toString() const {
     /* XP2 assembly
     0x2dea3e0: push   rbp
     0x2dea3e1: push   r15

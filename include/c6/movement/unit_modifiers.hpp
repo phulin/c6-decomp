@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include <cstdint>
@@ -27,7 +28,7 @@ struct CombatModifiers {
 public:
     // XP2 declaration 0x2c2c780
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 void SetAdvancedPillaging(unit_pillage::Modifiers&, bool);

@@ -1602,7 +1602,7 @@ void Park::Construct(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTi
 }
 
 // XP2 pending 0x2a04ae0
-::xp2::Type<"AutoVariableString"> Park::toString() const {
+AutoVariableString Park::toString() const {
     /* XP2 assembly
     0x2a04ae0: push   rbp
     0x2a04ae1: push   r15
@@ -1859,7 +1859,7 @@ GameCore::Unit::RockBand & RockBand::Assign(GameCore::Unit::RockBand &&) {
 }
 
 // XP2 pending 0x2c454e0
-::xp2::Type<"AutoVariableString"> RockBand::toString() const {
+AutoVariableString RockBand::toString() const {
     /* XP2 assembly
     0x2c454e0: push   rbp
     0x2c454e1: push   r15

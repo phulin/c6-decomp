@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/unit_commands/unit_commands.hpp"
@@ -45,7 +46,7 @@ struct SingleUnit final : Parameters, Unit0 {
 public:
     // XP2 declaration 0x2d51f40
     // DWARF: virtual AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2d52040
     void Destruct();
 };

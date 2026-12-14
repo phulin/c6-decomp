@@ -1,17 +1,31 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
+
 #include <cstdint>
 #include <string_view>
 #include <vector>
 
 namespace c6 {
 
+struct FAutoArchiveHeader {
+    std::uint64_t m_id = 0;
+    AutoVariableString m_typeName;
+    std::uint8_t m_priority = 0;
+
+    // Linux XP2 RVA 0x1fd0e10
+    std::uint64_t GetID() const { return m_id; }
+
+    // Linux XP2 RVA 0x1fe5c50
+    void SetPriority(std::uint8_t priority) { m_priority = priority; }
+};
+
 struct ArchiveSync;
 struct AutoArchive;
 using FAutoArchive = AutoArchive;
 
 // Logical archive binding. The host can track registrations without owning the
-// simulation fields. Names are literals and the bound fields must outlive release.
+// simulation fields. Bound fields must outlive release.
 struct AutoArchive {
     struct Variable {
         std::string_view name;
@@ -20,17 +34,21 @@ struct AutoArchive {
     };
 
     void* owner;
-    std::string_view name;
     ArchiveSync* sync;
-    std::uint64_t id = 0;
-    std::uint8_t priority = 0;
+    FAutoArchiveHeader header;
     bool debug_full_payload_delta_union = false;
     std::vector<Variable> variables;
 
-    AutoArchive(void* owner, std::string_view name, ArchiveSync* sync = nullptr);
+    AutoArchive(void* owner, const char* name, ArchiveSync* sync = nullptr);
     AutoArchive(const AutoArchive&) = delete;
     AutoArchive& operator=(const AutoArchive&) = delete;
     ~AutoArchive();
+    // Linux XP2 RVA 0x1fe5c40
+    FAutoArchiveHeader& getHeader() { return header; }
+
+    // Linux XP2 RVA 0x1fe9980
+    std::uint64_t GetID() const { return header.GetID(); }
+
     void Close() noexcept;
     void Register(std::string_view, const void*);
     void SetID(std::uint64_t);
@@ -46,8 +64,8 @@ struct ArchiveSync {
     virtual void Detach(AutoArchive&) noexcept {}
 };
 
-inline AutoArchive::AutoArchive(void* owner, std::string_view name, ArchiveSync* sync)
-    : owner(owner), name(name), sync(sync) {
+inline AutoArchive::AutoArchive(void* owner, const char* name, ArchiveSync* sync)
+    : owner(owner), sync(sync), header{0, name} {
     if (sync) sync->Attach(*this);
 }
 
@@ -62,7 +80,7 @@ inline void AutoArchive::Register(std::string_view key, const void* field) {
 }
 
 inline void AutoArchive::SetID(std::uint64_t value) {
-    id = value;
+    header.m_id = value;
     if (sync) sync->SetID(*this);
 }
 

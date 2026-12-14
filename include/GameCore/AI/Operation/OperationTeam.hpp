@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::Operation {
@@ -19,7 +20,7 @@ public:
     void Initialize(GameCore::Player::Instance * player, const GameCore::AI::Operation::TeamDefinition & def);
     // XP2 declaration 0x215cd50
     // DWARF: AutoVariableString toString() const;
-    xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x215d610
     GameCore::UnitTypes GetNeededUnit() const;
     // XP2 declaration 0x215d910

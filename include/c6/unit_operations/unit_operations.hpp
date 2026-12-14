@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/components/game_components.hpp"
@@ -174,7 +175,7 @@ struct SingleLocation final : ops::Parameters {
 public:
     // XP2 declaration 0x2d51df0
     // DWARF: virtual AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
     // XP2 declaration 0x2d52030
     void Destruct();
     // XP2 declaration 0x2d7e580

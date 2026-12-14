@@ -374,7 +374,7 @@ GameCore::Player::DiplomacyBlackboard & DiplomacyBlackboard::Assign(GameCore::Pl
 }
 
 // XP2 pending 0x2ada980
-::xp2::Type<"AutoVariableString"> DiplomacyBlackboard::toString() const {
+AutoVariableString DiplomacyBlackboard::toString() const {
     /* XP2 assembly
     0x2ada980: push   rbp
     0x2ada981: push   r15
@@ -973,7 +973,7 @@ void DiplomaticModifierTracker::Destruct() {
 }
 
 // XP2 pending 0x2adae60
-::xp2::Type<"AutoVariableString"> DiplomaticModifierTracker::toString() const {
+AutoVariableString DiplomaticModifierTracker::toString() const {
     /* XP2 assembly
     0x2adae60: push   r15
     0x2adae62: push   r14

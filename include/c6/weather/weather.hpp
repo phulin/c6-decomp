@@ -53,7 +53,7 @@ public:
     void Destruct();
     // XP2 declaration 0x29750b0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct Drought {
@@ -95,7 +95,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2975140
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct OneOff {
@@ -130,7 +130,7 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x29751d0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct Wind {

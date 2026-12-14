@@ -3826,7 +3826,7 @@ const char * Placement::GetAgendaName(const char * szAgendaModifierID) {
 namespace c6::movement {
 
 // XP2 pending 0x2c2cac0
-::xp2::Type<"AutoVariableString"> MovementModifiers::toString() const {
+AutoVariableString MovementModifiers::toString() const {
     /* XP2 assembly
     0x2c2cac0: push   rbp
     0x2c2cac1: push   r15

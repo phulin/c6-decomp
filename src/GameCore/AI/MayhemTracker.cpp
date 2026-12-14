@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20f4660
-xp2::Type<"AutoVariableString"> MayhemTracker::toString() const {
+AutoVariableString MayhemTracker::toString() const {
     /* XP2 assembly
     0x20f4660: push   r14
     0x20f4662: push   rbx

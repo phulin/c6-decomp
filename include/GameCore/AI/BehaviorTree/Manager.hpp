@@ -56,10 +56,10 @@ public:
     const GameCore::AI::BehaviorTree::BehaviorTree * FindById(GameCore::IDType id) const;
     // XP2 declaration 0x26e4cf0
     // DWARF: static FAutoArchive * CreateBehaviorTree(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateBehaviorTree(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateBehaviorTree(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x26e4d90
     // DWARF: static bool DestroyBehaviorTree(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyBehaviorTree(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
+    static bool DestroyBehaviorTree(::c6::FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x26e4e00
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     // XP2 declaration 0x26e4ea0

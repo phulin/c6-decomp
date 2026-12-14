@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/components/game_components.hpp"
@@ -29,7 +30,7 @@ struct FalloutPlot {
 public:
     // XP2 declaration 0x29aacc0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 struct Reactor {
@@ -115,7 +116,7 @@ public:
     bool InitializeVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
     // XP2 declaration 0x29aa510
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 } // namespace c6::world

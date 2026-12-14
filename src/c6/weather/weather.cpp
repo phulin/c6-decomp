@@ -2024,7 +2024,7 @@ void Drought::Destruct() {
 }
 
 // XP2 pending 0x2975140
-::xp2::Type<"AutoVariableString"> Drought::toString() const {
+AutoVariableString Drought::toString() const {
     /* XP2 assembly
     0x2975140: push   rbp
     0x2975141: push   r15
@@ -2300,7 +2300,7 @@ const char * OneOff::GetName() const {
 }
 
 // XP2 pending 0x29751d0
-::xp2::Type<"AutoVariableString"> OneOff::toString() const {
+AutoVariableString OneOff::toString() const {
     /* XP2 assembly
     0x29751d0: push   rbp
     0x29751d1: push   r15
@@ -2448,7 +2448,7 @@ void Storm::Destruct() {
 }
 
 // XP2 pending 0x29750b0
-::xp2::Type<"AutoVariableString"> Storm::toString() const {
+AutoVariableString Storm::toString() const {
     /* XP2 assembly
     0x29750b0: push   rbp
     0x29750b1: push   r15

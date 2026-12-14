@@ -13,7 +13,7 @@ PolicyFavor::PolicyFavor() {
 }
 
 // XP2 pending 0x2a81d00
-xp2::Type<"AutoVariableString"> PolicyFavor::toString() const {
+AutoVariableString PolicyFavor::toString() const {
     /* XP2 assembly
     0x2a81d00: push   r14
     0x2a81d02: push   rbx

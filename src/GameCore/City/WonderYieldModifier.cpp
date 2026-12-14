@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x2863380
-xp2::Type<"AutoVariableString"> WonderYieldModifier::toString() const {
+AutoVariableString WonderYieldModifier::toString() const {
     /* XP2 assembly
     0x2863380: push   r14
     0x2863382: push   rbx

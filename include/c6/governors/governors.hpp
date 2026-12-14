@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/identity/identity.hpp"
@@ -610,7 +611,7 @@ struct Instance {
 public:
     // XP2 declaration 0x2a37710
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 enum class Signal { established, assigned, removed, promoted, appointed };
@@ -749,7 +750,7 @@ public:
     bool IsGovernorEstablished(GameCore::Governor::Instance * pkGovernor);
     // XP2 declaration 0x2b0ccb0
     // DWARF: AutoVariableString toString() const;
-    ::xp2::Type<"AutoVariableString"> toString() const;
+    AutoVariableString toString() const;
 };
 
 // The component slot borrows the manager shared by upkeep and governor effects.

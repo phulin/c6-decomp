@@ -3,7 +3,7 @@
 namespace GameCore::Game::Climate {
 
 // XP2 pending 0x2975050
-xp2::Type<"AutoVariableString"> CarbonSequestered::toString() const {
+AutoVariableString CarbonSequestered::toString() const {
     /* XP2 assembly
     0x2975050: push   r14
     0x2975052: push   rbx
