@@ -1,4 +1,5 @@
 #include "GameCore/Unit/GreatPerson/Activation.hpp"
+#include "GameCore/Unit/GreatPerson.hpp"
 
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -27,7 +28,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay, map_random;
-    GameCore::Map::IInstance map{12, 10, true, false};
+    GameCore::Map::IInstance map;
     init::Initializer setup{config, processor, gameplay, map_random, *this, &map};
     GameCore::Game::Techs techs;
     GameCore::Game::Culture civics;
@@ -54,7 +55,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
     std::string trace;
     std::vector<ops::Event> events;
 
-    Fixture() {
+    explicit Fixture(int height = 10) : map(12, height, true, false) {
         gameplay.Initialize(123);
         config.slots[0].level = init::major;
         setup.players[0].location = here;
@@ -88,6 +89,9 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
         state.founding = &prophet;
         state.holy_site = 3;
         state.at_war = [](Int a, Int b) { return a == 0 && b == 2; };
+        const auto missing = GameCore::Unit::Commands::ActivateGreatPerson::MakeRequest(registry);
+        check(missing.runtime_id == -1 && !missing.parameters && !missing.flags && !missing.from_user,
+              "unregistered activation preserves default request");
         registry.worlds.great_people = &state;
         registry.Initialize();
         check(dynamic_cast<GameCore::Unit::Commands::ActivateGreatPerson*>(registry.GetHandlerFromHash(activate_great_person)),
@@ -96,6 +100,9 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
         GameCore::Unit::Commands::ActivateGreatPerson::Register(registry, state);
         check(original >= 0 && registry.MakeRequest(activate_great_person, {}, request) &&
               request.runtime_id == original && !request.parameters, "in-place command registration");
+        request = GameCore::Unit::Commands::ActivateGreatPerson::MakeRequest(registry);
+        check(request.runtime_id == original && !request.parameters && !request.flags && !request.from_user,
+              "activation resolves the current handler ID without a payload");
         trace.clear();
     }
     init::GrantPlayer& player() { return units.players.at(0); }
@@ -411,9 +418,76 @@ void plots() {
     f.city().buildings.SetBuildingLocation(0, f.center);
     game.GetActivationPlots(0, 0, out);
     check(out == std::vector<Hash>{Hash(f.center)} && game.CanActivate(*f.unit, here, r), "holy city");
+    GameCore::Unit::Movement::PlotList targets;
+    GameCore::Unit::GreatPerson(*f.unit).GetActivationPlots(game, targets);
+    check(targets.size() == 1 && targets[0].index == f.center, "zero-charge founder targets the holy city");
     auto op = f.manager();
     cmd::Actor actor{op, *f.unit};
     check(!f.registry.CanStart(actor, f.request, true), "founding has its own operation");
+}
+
+void unit_plots() {
+    Fixture f(24);
+    f.setup.allocation = f.setup.lists.ever_alive = {0, 1};
+    GameCore::Map::Player::Visibility::Manager sight(f.setup);
+    sight.Initialize(12, 24, true, false);
+    f.setup.visibility = &sight;
+    f.processor.local_player = 1;
+    auto& view = sight.EditVisibility(0);
+    for (int i : {0, 27, 38, 39, 40, 52}) view.SetGroupRevealed(Visibility::combined, i, true);
+    sight.EditVisibility(1).SetGroupRevealed(Visibility::combined, 28, true);
+    f.world.plots[27].impassable = true;
+    const auto calls = f.gameplay.calls;
+    const GameCore::Unit::GreatPerson bound(*f.unit);
+    GameCore::Unit::GreatPerson person;
+    person = GameCore::Unit::GreatPerson(bound);
+    GameCore::Unit::Movement::PlotList entries;
+    entries.emplace_back(-1);
+    person.GetActivationPlots(f.state, entries, 0);
+    check(entries.size() == 1 && entries[0].index == 39, "range zero clears and tests the center");
+    person.GetActivationPlots(f.state, entries, 1);
+    check(entries.size() == 4 && entries[0].index == 39 && entries[1].index == 52 &&
+          entries[2].index == 38 && entries[3].index == 40,
+          "center then native ring order, skipping impassable and other-player revelations");
+    Types::Vector<unsigned, Types::LinearAlloc::Default<1, 0>> indices;
+    indices.emplace_back(999);
+    person.GetActivationPlots(f.state, indices);
+    check(indices.size() == 5 && indices[0] == 0 && indices[1] == 38 && indices[2] == 39 &&
+          indices[3] == 40 && indices[4] == 52, "full-map indices replace the output in ascending order");
+    f.world.plots[27].impassable = false;
+    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) view.SetGroupRevealed(Visibility::combined, i, true);
+    person.GetActivationPlots(f.state, entries);
+    person.GetActivationPlots(f.state, indices);
+    check(entries.size() == 288 && indices.size() == 288, "map search grows beyond inline storage");
+    for (unsigned i = 0; i < indices.size(); ++i)
+        check(entries[i].index == int(i) && indices[i] == i, "entry order survives spill and conversion");
+
+    f.unit->great_person_charges = 0;
+    person.GetActivationPlots(f.state, indices, 1);
+    check(indices.empty(), "unit with neither charges nor works loses all targets");
+    f.unit->great_person_charges = 2;
+    f.rule().owned = true;
+    f.rule().gold = 1;
+    f.player().treasury.SetGoldBalance(255);
+    person.GetActivationPlots(f.state, entries);
+    check(entries.empty() && f.events.empty() && f.gameplay.calls == calls, "shortfall rejects without effects");
+    auto op = f.manager();
+    cmd::Actor actor{op, *f.unit};
+    f.registry.Execute(actor, f.request);
+    check(f.events.empty() && f.unit->GetGreatPersonActionCharges() == 2, "same shortfall blocks dispatch");
+    f.player().treasury.SetGoldBalance(512);
+    person.GetActivationPlots(f.state, indices, 1);
+    check(indices.size() == 1 && indices[0] == 39, "live ownership and treasury select only the center");
+    f.registry.Execute(actor, f.request);
+    person.GetActivationPlots(f.state, entries, 0);
+    check(entries.size() == 1 && entries[0].index == 39 && f.unit->GetGreatPersonActionCharges() == 1 &&
+          !f.registry.CanStart(actor, f.request, false), "target remains eligible when movement blocks dispatch");
+    f.player().movement.RestoreUnitMovement(f.unit->id, f);
+    f.registry.Execute(actor, f.request);
+    f.player().treasury.SetGoldBalance(512);
+    person.GetActivationPlots(f.state, indices);
+    check(indices.empty() && f.unit->operations.IsDelayedDeath() && f.gameplay.calls == calls,
+          "expenditure removes live targets without a gameplay draw");
 }
 
 void tiles() {
@@ -544,6 +618,7 @@ int main() {
         sites();
         nearby();
         plots();
+        unit_plots();
         tiles();
         works();
     } catch (const std::exception& e) {
@@ -551,7 +626,5 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2d7d070 ActivateGreatPerson::MakeRequest
 
 // XP2 test 0x2469ab0 AddExpendedGreatPersonTiles::AddExpendedGreatPersonTiles

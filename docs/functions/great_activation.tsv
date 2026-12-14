@@ -4,7 +4,9 @@ rva	implementation	test	status	limits
 0x2343e30	GameEffects::Effects::AddExpendedGreatPersonTiles::Remove	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	-
 0x241f8c0	Simulation::GreatPeople::ActivationCity::ChangeExpendedGreatPersonTiles	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	-
 0x2429d50	Simulation::GreatPeople::GreatActivation::GetClass	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
+0x242a2c0	GameCore::Unit::GreatPerson::GreatPerson (copy)	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots	implemented	ParentPtr and three scalar fields copied
 0x242a2f0	Simulation::GreatPeople::GreatActivation::GetIndividual	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
+0x242a300	GameCore::Unit::GreatPerson::~GreatPerson	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots	implemented	Non-owning ParentPtr
 0x2865fe0	Simulation::GreatPeople::GreatActivation::CanAddGreatWorkToBuilding	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	-
 0x28660c0	Simulation::GreatPeople::GreatActivation::AddGreatWorkToBuilding	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	Slot assignment precedes global append
 0x28823a0	Simulation::GreatPeople::ActivationCity::OnGreatPersonExpended	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	Live purchased plots, supplied border and worker queries
@@ -14,10 +16,14 @@ rva	implementation	test	status	limits
 0x29786b0	Simulation::GreatPeople::GreatActivation::CanAddGreatWorkToTile	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	Matching live city and Great Work views
 0x2978860	Simulation::GreatPeople::GreatActivation::AddGreatWorkToTile	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	Supplied unit name, current turn and report subscriber
 0x29793c0	Simulation::GreatPeople::GreatActivation::GetFreeGreatWorkForSlot	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	Resolved definition order, type hashes and object indices
+0x2c19550	GameCore::Unit::GreatPerson::GreatPerson (default)	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots	implemented	Null parent and reset values. Simulator binds existing roster units separately without resetting the grant.
 0x2c19650	Simulation::GreatPeople::GreatActivation::GetIndividualDefinition	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
 0x2c19680	Simulation::GreatPeople::GreatActivation::GetClassDefinition	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
 0x2c19960	Simulation::GreatPeople::GreatActivation::CanActivate (unit)	tests/GameCore/Unit/GreatPerson/Activation.cpp command, plots	implemented	Unit definition and culture bindings
 0x2c19aa0	Simulation::GreatPeople::GreatActivation::CanActivate (definition)	tests/GameCore/Unit/GreatPerson/Activation.cpp sites, nearby, plots, works	implemented	Resolved rule columns, map attributes, diplomacy, resource visibility and experience eligibility
+0x2c1abf0	GameCore::Unit::GreatPerson::GetActivationPlots (indices)	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots	implemented	Temporary native PlotList followed by unsigned projection. Host allocator for dynamic storage.
+0x2c1acb0	GameCore::Unit::GreatPerson::GetActivationPlots (entries)	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots, plots	implemented	Explicit GreatActivation context and bound roster parent. Range -1 scans all indices, other ranges require a placed unit.
+0x2c1adb0	GameCore::Unit::GreatPerson::VisitActivationPlot	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots, plots	implemented	GetActivationPlots visitor. Owner revelation then fresh unit eligibility, independent of command movement checks.
 0x2c1ae90	Simulation::GreatPeople::GreatActivation::GetActivationPlots	tests/GameCore/Unit/GreatPerson/Activation.cpp plots	implemented	Initialized map, definitions and player visibility
 0x2c1afb0	Simulation::GreatPeople::GreatActivation::InspectActivationPlot	tests/GameCore/Unit/GreatPerson/Activation.cpp plots	implemented	-
 0x2c1b3a0	Simulation::GreatPeople::GreatActivation::InspectOwner	tests/GameCore/Unit/GreatPerson/Activation.cpp sites	implemented	-
@@ -25,8 +31,10 @@ rva	implementation	test	status	limits
 0x2c1b670	Simulation::GreatPeople::GreatActivation::InspectTagB	tests/GameCore/Unit/GreatPerson/Activation.cpp nearby	implemented	Resolved unit tags
 0x2c1b850	Simulation::GreatPeople::GreatActivation::InspectLandUnit	tests/GameCore/Unit/GreatPerson/Activation.cpp nearby	implemented	-
 0x2c1ba00	Simulation::GreatPeople::GreatActivation::InspectEnemy	tests/GameCore/Unit/GreatPerson/Activation.cpp nearby	implemented	Supplied diplomacy
+0x2c3bf40	GameCore::Unit::GreatPerson::operator= (move)	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots	implemented	ParentPtr assignment and three scalar fields
 0x2d7c160	GameCore::Unit::Commands::ActivateGreatPerson::Register	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	Shared registry after initialization
 0x2d7c1e0	GameCore::Unit::Commands::ActivateGreatPerson::Create	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
 0x2d7c220	GameCore::Unit::Commands::ActivateGreatPerson::ActivateGreatPerson	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
 0x2d7c240	GameCore::Unit::Commands::ActivateGreatPerson::CanStart	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	Resolved stacking query, localized text excluded
 0x2d7cce0	GameCore::Unit::Commands::ActivateGreatPerson::Start	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	City acquisition connected, remaining signal subscribers and visibility queries supplied, excludes logs
+0x2d7d070	GameCore::Unit::Commands::ActivateGreatPerson::MakeRequest	tests/GameCore/Unit/GreatPerson/Activation.cpp command, unit_plots, tiles, works	implemented	Explicit shared command manager replaces singleton lookup. Handler registration required before dispatch.

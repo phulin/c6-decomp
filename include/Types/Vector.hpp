@@ -94,6 +94,14 @@ public:
     using const_iterator = const T*;
 
     Vector() = default;
+    // Movement lists can exceed the inline block on a full map.
+    static constexpr bool growing_inline = requires(LINEAR_ALLOCATOR& a) { a.initial_data(); };
+    Vector() requires growing_inline {
+        m_kBlock.pBlock = this->initial_data();
+        m_kBlock.nElements = LINEAR_ALLOCATOR::inline_capacity;
+    }
+    Vector(const Vector&) requires growing_inline = delete;
+    Vector& operator=(const Vector&) requires growing_inline = delete;
     // Player-indexed inline storage never grows beyond the configured slot count.
     static constexpr bool fixed_inline = requires(LINEAR_ALLOCATOR& a) { a.inline_data(); };
     Vector() requires fixed_inline {
@@ -182,16 +190,16 @@ public:
     // Visibility layers keep their cell buffers when the host array grows.
     template<class... Args>
     T& emplace_back(Args&&... args)
-        requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::DefaultInline<T, 8, 51, 0>> {
+        requires (growing_inline || std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::DefaultInline<T, 8, 51, 0>>) {
         if (m_nCurrSize == m_kBlock.nElements) {
-            if (m_nCurrSize > UINT32_MAX / 2) throw std::length_error("visibility layer overflow");
+            if (m_nCurrSize > UINT32_MAX / 2) throw std::length_error("inline vector overflow");
             const unsigned capacity = m_nCurrSize ? m_nCurrSize * 2 : 8;
             auto* next = std::allocator<T>{}.allocate(capacity);
             if (T* previous = data()) {
                 static_assert(std::is_nothrow_move_constructible_v<T>);
                 std::uninitialized_move_n(previous, m_nCurrSize, next);
                 std::destroy_n(previous, m_nCurrSize);
-                std::allocator<T>{}.deallocate(previous, m_kBlock.nElements);
+                release_block(previous);
             }
             m_kBlock.pBlock = next;
             m_kBlock.nElements = capacity;
@@ -200,12 +208,20 @@ public:
         ++m_nCurrSize;
         return *value;
     }
+private:
+    void release_block(T* block) {
+        if constexpr (growing_inline) {
+            if (block == this->initial_data()) return;
+        }
+        std::allocator<T>{}.deallocate(block, m_kBlock.nElements);
+    }
+public:
     ~Vector() = default;
-    ~Vector() requires (std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> ||
+    ~Vector() requires (growing_inline || std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> ||
                         std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::DefaultInline<T, 8, 51, 0>>) {
         if (T* data = m_kBlock.pBlock) {
             std::destroy_n(data, m_nCurrSize);
-            std::allocator<T>{}.deallocate(data, m_kBlock.nElements);
+            release_block(data);
         }
     }
     T* data() { return m_kBlock.pBlock; }

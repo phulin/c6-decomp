@@ -150,9 +150,8 @@ struct ActivateGreatPerson final : BaseHandler {
                   Simulation::UnitCommands::Values*) override;
     void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
-public:
-    // XP2 declaration 0x2d7d070
-    static GameCore::Unit::Commands::Request MakeRequest();
+    using BaseHandler::MakeRequest;
+    static Request MakeRequest(const GameCore::XP2::Unit::Commands::Manager&);
     ~ActivateGreatPerson() override;
 };
 
