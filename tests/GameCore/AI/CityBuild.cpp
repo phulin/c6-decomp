@@ -5644,7 +5644,9 @@ void captureValues() {
     };
     auto& cities = knowledge.m_knownCities;
     cities.emplace_back(CityID{PlayerTypes{0}, first}, f.defs, 3);
-    check(!score(), "same city number under another owner is not a match");
+    const auto war = [&] { return ValueManager::WarValue(strategy.GetPlayerDiscount(), 0, owner, opponentId); };
+    check(!score() && war() == GameCore::FixedPoint{-9999},
+          "war score alone cannot substitute for a matching target");
     cities.clear();
     GameCore::AI::CityKnowledge target{key, f.defs, 3};
     target.m_location = destination;
@@ -5662,6 +5664,15 @@ void captureValues() {
     constexpr int normal = (104 - 6 - 6) * 256 + 384;
     check(score() == normal && ValueManager::CityCaptureValue(key, 99, owner, false, true).raw == normal,
           "garrison and district attack are separate, discount unused, fractional war score last");
+    check(war().raw == normal / 2, "one known city contributes half its discounted capture value");
+    ours.history.observations.known_wmd[1] = 1;
+    check(war().raw == normal / 2 - 10000 * 256, "observed opposing stockpile penalizes an unarmed player");
+    ours.history.observations.known_wmd[1] = 0;
+    ours.history.military = 20;
+    theirs.history.military = 30;
+    check(ValueManager::WarCost(0, 0, owner, opponentId) == GameCore::FixedPoint{-20},
+          "zero regional exposure keeps the doubled strength deficit");
+    ours.history.military = theirs.history.military = 0;
     auto& blocking = cities.emplace_back(CityID{opponentId, first + 1}, f.defs, 3);
     blocking.m_location = {14, 8};
     blocking.m_cityDefenses.emplace_back().GarrisonDefense = 30;

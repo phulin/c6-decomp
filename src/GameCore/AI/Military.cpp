@@ -111,6 +111,7 @@ bool Military::HasAnalyzedForces() const { return m_doneOffTurn; }
 
 // Linux XP2 RVA 0x206df40
 int Military::GetRegionalStrengthOf(GameCore::PlayerTypes player) const {
+    if (m_regionalMilitaryStrength.empty()) return 0; // Host may bind an owner before Military::Initialize.
     return m_regionalMilitaryStrength[static_cast<unsigned>(player)];
 }
 

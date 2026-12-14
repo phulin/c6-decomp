@@ -5,7 +5,7 @@ rva	implementation	test	status	limits	assembly
 0x202b580	GameCore::AI::PolicyAnalyzer::Initialize	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	Borrows the policy analysis list.	-
 0x202b590	GameCore::AI::PolicyAnalyzer::Execute	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	Forwards thread ID to each virtual analysis before publishing readiness. Empty and unbound batches checked. See cultureTurns for populated definition order and a joined job before priority dispatch.	-
 0x2036280	GameCore::AI::PolicyAnalyzer::ResetTurn	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	Clears only the updated flag.	-
-0x206df40	GameCore::AI::Military::GetRegionalStrengthOf	tests/GameCore/Barbarian/Manager.cpp evaluate_operations	implemented	Valid player index into the 64 initialized slots. Excludes queued production.	-
+0x206df40	GameCore::AI::Military::GetRegionalStrengthOf	tests/GameCore/Barbarian/Manager.cpp evaluate_operations	implemented	Valid player index into the 64 initialized slots. Excludes queued production. A host with only an owner binding has no regional totals yet and reads zero.	-
 0x208e930	GameCore::AI::Military::IsPreparingForWarWith	tests/GameCore/Barbarian/Manager.cpp evaluate_operations	implemented	Reads the preparation vector at +0x590 for a valid player.	-
 0x20dfff0	GameCore::AI::UnitProduction::begin	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	Borrowed offense rows.	-
 0x20e0000	GameCore::AI::UnitProduction::end	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	One past the last offense row.	-

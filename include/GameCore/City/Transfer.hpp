@@ -160,6 +160,7 @@ private:
     FAutoVariable<int, Diplomatic> m_numMajorsMet; // 0x6068
     FAutoVariable<::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerThreats; // 0x6080
     FAutoVariable<::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerMajorThreats; // 0x60a8
+    FAutoVariable<::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerTrusts; // 0x60d0
     FAutoVariable<PlayerTypes, Diplomatic> m_bestPotentialFriend = [] {
         FAutoVariable<PlayerTypes, Diplomatic> value;
         value.m_value = PlayerTypes{-1};
@@ -267,7 +268,6 @@ public:
     void ChangePartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, bool close);
     // XP2 declaration 0x2063350
     GameCore::PlayerTypes GetGreatestThreat() const;
-    // XP2 declaration 0x20633f0
     int GetThreatRanking(GameCore::PlayerTypes opponent) const;
     // XP2 declaration 0x20634c0
     GameCore::FixedPoint GetTradeDiscountValue(GameCore::PlayerTypes opponent) const;
@@ -318,11 +318,8 @@ public:
     void ProcessActionResult(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Deal::ProposalAction eResult);
     // XP2 declaration 0x206d9b0
     GameCore::AI::DiplomaticPreference GetActionDesirability(GameCore::AI::DiplomaticActions action) const;
-    // XP2 declaration 0x206dcd0
     void AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value);
-    // XP2 declaration 0x206de90
     const GameCore::AI::ActionEvalVector & GetDiploActionEvaluators() const;
-    // XP2 declaration 0x206e1c0
     GameCore::FixedPoint GetTrustValue(GameCore::PlayerTypes opponent) const;
     // XP2 declaration 0x206e300
     const GameCore::Player::Instance * GetPlayer() const;

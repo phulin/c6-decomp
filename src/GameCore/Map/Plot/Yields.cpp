@@ -78,7 +78,8 @@
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
-
+#include "GameCore/Definition/UnitCapture.hpp"
+#include "Serialization/GameStream.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -15241,163 +15242,34 @@ GameCore::FixedPoint ValueManager::TradeRouteValue(const GameCore::Player::Insta
     return FixedPoint::FromRaw(multiply_q8(add(value.raw, bonus.raw), q8(4)));
 }
 
-// XP2 pending 0x21d2640
+// Linux XP2 RVA 0x21d2640
 GameCore::FixedPoint ValueManager::AllianceValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
-    /* XP2 assembly
-    0x21d2640: push   rbp
-    0x21d2641: push   r15
-    0x21d2643: push   r14
-    0x21d2645: push   r13
-    0x21d2647: push   r12
-    0x21d2649: push   rbx
-    0x21d264a: sub    rsp,0x48
-    0x21d264e: mov    ebx,r8d
-    0x21d2651: mov    rbp,rcx
-    0x21d2654: mov    r12,rdi
-    0x21d2657: xor    esi,esi
-    0x21d2659: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d265e: mov    QWORD PTR [rsp+0x18],rbp
-    0x21d2663: mov    rdi,rbp
-    0x21d2666: call   1e486c0 <GameCore::Player::Instance::GetDiplomaticAI() const@plt>
-    0x21d266b: lea    rbp,[rsp+0x40]
-    0x21d2670: mov    rdi,rbp
-    0x21d2673: mov    QWORD PTR [rsp+0x20],rax
-    0x21d2678: mov    rsi,rax
-    0x21d267b: mov    DWORD PTR [rsp+0x14],ebx
-    0x21d267f: mov    edx,ebx
-    0x21d2681: call   1f2ab10 <GameCore::AI::Diplomatic::GetTrustValue(GameCore::PlayerTypes) const@plt>
-    0x21d2686: lea    rbx,[rsp+0x38]
-    0x21d268b: mov    esi,0x14
-    0x21d2690: mov    rdi,rbx
-    0x21d2693: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d2698: lea    r14,[rsp+0x8]
-    0x21d269d: movss  xmm0,DWORD PTR [rip+0xc2b4d3]        # 2dfdb78 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x48>
-    0x21d26a5: mov    rdi,r14
-    0x21d26a8: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21d26ad: lea    r15,[rsp+0x28]
-    0x21d26b2: mov    rdi,r15
-    0x21d26b5: mov    rsi,rbp
-    0x21d26b8: mov    rdx,r14
-    0x21d26bb: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21d26c0: lea    r13,[rsp+0x30]
-    0x21d26c5: mov    rdi,r13
-    0x21d26c8: mov    rsi,r15
-    0x21d26cb: mov    rdx,rbx
-    0x21d26ce: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21d26d3: mov    rdi,r14
-    0x21d26d6: mov    rsi,rbx
-    0x21d26d9: call   1e27920 <FixedPointT<8u>::operator-() const@plt>
-    0x21d26de: mov    rdi,r13
-    0x21d26e1: mov    rsi,r14
-    0x21d26e4: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21d26e9: test   al,al
-    0x21d26eb: cmove  r14,r13
-    0x21d26ef: mov    rdi,r13
-    0x21d26f2: mov    rsi,r14
-    0x21d26f5: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21d26fa: mov    rdi,rbx
-    0x21d26fd: mov    rsi,r13
-    0x21d2700: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21d2705: test   al,al
-    0x21d2707: cmove  rbx,r13
-    0x21d270b: mov    rdi,r13
-    0x21d270e: mov    rsi,rbx
-    0x21d2711: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21d2716: mov    rdi,r12
-    0x21d2719: mov    rsi,r13
-    0x21d271c: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21d2721: lea    rbx,[rsp+0x8]
-    0x21d2726: xor    esi,esi
-    0x21d2728: mov    rdi,rbx
-    0x21d272b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d2730: mov    rdi,r12
-    0x21d2733: mov    rsi,rbx
-    0x21d2736: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x21d273b: test   al,al
-    0x21d273d: je     21d2848
-    0x21d2743: mov    r14,r12
-    0x21d2746: mov    rbp,QWORD PTR [rsp+0x18]
-    0x21d274b: mov    rdi,rbp
-    0x21d274e: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x21d2753: mov    rdi,rax
-    0x21d2756: call   1e02810 <GameCore::Player::Diplomacy::GetNumAlliances() const@plt>
-    0x21d275b: mov    DWORD PTR [rsp+0x10],eax
-    0x21d275f: mov    rdi,rbp
-    0x21d2762: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x21d2767: mov    rdi,rax
-    0x21d276a: mov    ebx,DWORD PTR [rsp+0x14]
-    0x21d276e: mov    esi,ebx
-    0x21d2770: call   1e1cb80 <GameCore::Player::Diplomacy::GetAllianceLevelWithPlayer(GameCore::PlayerTypes) const@plt>
-    0x21d2775: mov    r12d,eax
-    0x21d2778: mov    rdi,rbp
-    0x21d277b: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21d2780: mov    r15,QWORD PTR [rsp+0x20]
-    0x21d2785: mov    rdi,r15
-    0x21d2788: mov    esi,eax
-    0x21d278a: call   1f1b670 <GameCore::AI::Diplomatic::GetThreatRanking(GameCore::PlayerTypes) const@plt>
-    0x21d278f: mov    r13d,eax
-    0x21d2792: mov    rdi,r15
-    0x21d2795: mov    esi,ebx
-    0x21d2797: call   1f1b670 <GameCore::AI::Diplomatic::GetThreatRanking(GameCore::PlayerTypes) const@plt>
-    0x21d279c: mov    ebx,eax
-    0x21d279e: cmp    r13d,0x2
-    0x21d27a2: jl     21d27eb
-    0x21d27a4: mov    rdi,r15
-    0x21d27a7: call   1f11850 <GameCore::AI::Diplomatic::GetNumMajorsMet() const@plt>
-    0x21d27ac: cdqe
-    0x21d27ae: imul   rax,rax,0x55555556
-    0x21d27b5: mov    rcx,rax
-    0x21d27b8: shr    rcx,0x3f
-    0x21d27bc: shr    rax,0x20
-    0x21d27c0: add    eax,ecx
-    0x21d27c2: cmp    DWORD PTR [rsp+0x10],eax
-    0x21d27c6: jge    21d27eb
-    0x21d27c8: mov    ebp,r12d
-    0x21d27cb: lea    r12,[rsp+0x8]
-    0x21d27d0: mov    esi,0x2
-    0x21d27d5: mov    rdi,r12
-    0x21d27d8: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d27dd: mov    rdi,r14
-    0x21d27e0: mov    rsi,r12
-    0x21d27e3: mov    r12d,ebp
-    0x21d27e6: call   1f43590 <FixedPointT<8u>::operator*=(FixedPointT<8u> const&)@plt>
-    0x21d27eb: cmp    r12d,0x2
-    0x21d27ef: jl     21d280a
-    0x21d27f1: cmp    r13d,ebx
-    0x21d27f4: jle    21d280a
-    0x21d27f6: lea    rbx,[rsp+0x8]
-    0x21d27fb: mov    esi,0x2
-    0x21d2800: mov    rdi,rbx
-    0x21d2803: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d2808: jmp    21d283a
-    0x21d280a: mov    rdi,r15
-    0x21d280d: call   1f11850 <GameCore::AI::Diplomatic::GetNumMajorsMet() const@plt>
-    0x21d2812: cvtsi2ss xmm0,eax
-    0x21d2816: sub    r13d,ebx
-    0x21d2819: mov    eax,r13d
-    0x21d281c: neg    eax
-    0x21d281e: cmovl  eax,r13d
-    0x21d2822: add    eax,0x3
-    0x21d2825: cvtsi2ss xmm1,eax
-    0x21d2829: divss  xmm0,xmm1
-    0x21d282d: lea    rbx,[rsp+0x8]
-    0x21d2832: mov    rdi,rbx
-    0x21d2835: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21d283a: mov    r12,r14
-    0x21d283d: mov    rdi,r12
-    0x21d2840: mov    rsi,rbx
-    0x21d2843: call   1f43590 <FixedPointT<8u>::operator*=(FixedPointT<8u> const&)@plt>
-    0x21d2848: mov    rax,r12
-    0x21d284b: add    rsp,0x48
-    0x21d284f: pop    rbx
-    0x21d2850: pop    r12
-    0x21d2852: pop    r13
-    0x21d2854: pop    r14
-    0x21d2856: pop    r15
-    0x21d2858: pop    rbp
-    0x21d2859: ret
-    */
-    ::xp2::unimplemented(0x21d2640);
+    const auto& ai = player.GetDiplomaticAI();
+    auto value = ai.GetTrustValue(opponent);
+    value *= FixedPoint{0.02f};
+    value *= FixedPoint{20};
+    value = std::clamp(value, FixedPoint{-20}, FixedPoint{20});
+    if (value.raw <= 0) return value;
+
+    const auto& game = required(player.game);
+    const auto* state = game.player_lifecycle.diplomacy;
+    const auto* world = state ? &state->contacts.relations :
+        game.components ? Game::DiplomaticRelations::Get(*game.components) : nullptr;
+    int alliances = 0, level = 0;
+    if (world) {
+        const int turn = game.GetCurrentGameTurn();
+        const Simulation::Requirements::RelationQueries relations{*world, turn, game.GetAliveMajorIDs(),
+            [&](int other) { return std::ranges::find(game.GetAliveIDs(), other) != game.GetAliveIDs().end(); }};
+        alliances = relations.GetNumAlliances(player.GetID());
+        if (const auto* diplomacy = player.GetDiplomacy())
+            level = diplomacy->GetAllianceLevelWithPlayer(int(opponent), *world);
+    }
+    const int ownRank = ai.GetThreatRanking(PlayerTypes{player.GetID()});
+    const int theirRank = ai.GetThreatRanking(opponent);
+    if (ownRank >= 2 && alliances < ai.GetNumMajorsMet() / 3) value *= FixedPoint{2};
+    if (level >= 2 && ownRank > theirRank) value *= FixedPoint{2};
+    else value *= FixedPoint{float(ai.GetNumMajorsMet()) / float(std::abs(ownRank - theirRank) + 3)};
+    return value;
 }
 
 // XP2 pending 0x21d2860
@@ -15465,7 +15337,7 @@ GameCore::FixedPoint ValueManager::AllianceBenefits(GameCore::AllianceTypes alli
     ::xp2::unimplemented(0x21d2860);
 }
 
-// XP2 pending 0x21d2950
+// Linux XP2 RVA 0x21d2950
 GameCore::FixedPoint ValueManager::WarValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
     /* XP2 assembly
     0x21d2950: push   rbp
@@ -16055,156 +15927,124 @@ GameCore::FixedPoint ValueManager::WarValue(GameCore::FixedPoint discountRate, i
     0x21d320d: mov    rdi,rbx
     0x21d3210: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21d2950);
+    const auto& game = required(player.game);
+    const auto& other = game.players.at(int(opponent));
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    if (!player.external_targets) return invalid;
+
+    const auto& targets = player.GetTargets();
+    const auto& indices = GlobalAi::Get().indices;
+    bool found = false;
+    FixedPoint value{};
+    for (const auto& target : targets) {
+        if (target.TargetId.GetOwner() != int(opponent) ||
+            (target.TargetType != indices.TARGET_CIVILIAN && target.TargetType != indices.TARGET_NEUTRAL_CIVILIAN))
+            continue;
+        if (!game.grants) continue;
+        const auto owner = game.grants->players.find(int(opponent));
+        if (owner == game.grants->players.end()) continue;
+        const auto* unit = owner->second.FindByID(target.TargetId.id);
+        if (!unit || unit->operations.IsDelayedDeath()) continue;
+        found = true;
+        const auto* row = Definitions::GetUnitDefinitions().At(unit->GetType());
+        if (!row || !row->GetCaptureCollection().GetCount()) continue;
+        const auto* capture = *row->GetCaptureCollection().begin();
+        const auto* captured = capture ? capture->GetBecomeUnitReference() : nullptr;
+        const auto* units = player.GetUnits();
+        if (!captured || !units || !units->unit_manager) continue;
+        const auto& production = units->unit_manager->training.player;
+        const auto type = captured->GetCollectionIndex();
+        if (type < production.entries.size())
+            value = std::max(value, FixedPoint{production.GetCost(int(type))});
+    }
+
+    const auto& knowledge = targets.GetKnowledgeBase();
+    const int turns = player.grand_strategic_ai
+        ? player.GetGrandStrategicAI().GetCityPlanner().GetTurnsSinceLastCityFounding() : 0;
+    ::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>> cities;
+    for (const auto& city : knowledge.GetKnownCities()) {
+        if (city.GetOwner() != opponent) continue;
+        auto capture = CityCaptureValue(city.GetId(), discountRate, player, false, true);
+        capture *= FixedPoint{float(turns) * 0.02f + 1.0f};
+        cities.push_back(capture);
+        found = true;
+    }
+    if (cities.size() > 1) std::sort(cities.begin(), cities.end());
+    int divisor = int(cities.size()) + 1;
+    for (const auto capture : cities) {
+        if (capture.raw >= 0) value += FixedPoint::FromRaw(capture.raw / divisor);
+        --divisor;
+    }
+
+    const auto* diplomacy = player.GetDiplomacy();
+    const auto* state = game.player_lifecycle.diplomacy;
+    const auto* world = state ? &state->contacts.relations :
+        game.components ? Game::DiplomaticRelations::Get(*game.components) : nullptr;
+    const auto atWar = [world](const Player::Instance& actor, int id) {
+        if (world) return world->valid(id) && world->IsAtWar(actor.GetID(), id);
+        const auto* relations = actor.GetDiplomacy();
+        return relations && relations->at_war.at(id);
+    };
+    const auto level = game.config.GetPlayerConfiguration(int(opponent)).level;
+    const bool major = level == Simulation::Initialization::major;
+    if (level != Simulation::Initialization::barbarian) {
+        for (int id : game.GetAliveMajorIDs())
+            if (id != int(opponent) && atWar(player, id)) value *= FixedPoint{major ? 0.5f : 0.75f};
+        for (int id : game.GetAliveMinorIDs())
+            if (id != int(opponent) && atWar(player, id)) value *= FixedPoint{major ? 0.8f : 0.9f};
+    }
+    for (int id : game.GetAliveIDs()) {
+        if (id == player.GetID() || !atWar(other, id)) continue;
+        const auto& slot = game.config.GetPlayerConfiguration(id);
+        if (slot.IsMajor()) value *= FixedPoint{1.25f};
+        else if (slot.IsMinor()) value *= FixedPoint{1.1f};
+    }
+    if (unsigned(opponent) < knowledge.m_warKnowledge.size()) {
+        const auto score = knowledge.GetWarKnowledge(opponent).CurrentWarScore();
+        if (score.raw > 0 && value < score) value = score;
+        else if (score.raw < 0 && -int64_t(score.raw) > value.raw) value = std::min(value, FixedPoint{});
+    }
+    const auto* stats = player.GetStats();
+    const int known = stats ? stats->GetOtherPlayerKnownWMDCount(int(opponent)) : 0;
+    int own = 0;
+    if (const auto* upkeep = player.active_upkeep())
+        for (const auto& entry : upkeep->gold.wmds) own = add(own, entry.count);
+    if (known > 0 || (diplomacy && diplomacy->NukesUsedAgainstMe(int(opponent)) > 0)) {
+        if (!own) value += FixedPoint{-10000};
+        value = std::min(value, FixedPoint{});
+    } else if (own > 0 && !known) {
+        value = std::max(value, FixedPoint{});
+    }
+    return found ? value : invalid;
 }
 
-// XP2 pending 0x21d3220
+// Linux XP2 RVA 0x21d3220
 GameCore::FixedPoint ValueManager::WarCost(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
-    /* XP2 assembly
-    0x21d3220: push   rbp
-    0x21d3221: push   r15
-    0x21d3223: push   r14
-    0x21d3225: push   r13
-    0x21d3227: push   r12
-    0x21d3229: push   rbx
-    0x21d322a: sub    rsp,0x28
-    0x21d322e: mov    ebx,r8d
-    0x21d3231: mov    rbp,rcx
-    0x21d3234: mov    r12,rdi
-    0x21d3237: xor    esi,esi
-    0x21d3239: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d323e: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21d3243: mov    rdi,rax
-    0x21d3246: mov    esi,ebx
-    0x21d3248: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x21d324d: mov    r14,rax
-    0x21d3250: mov    rdi,rbp
-    0x21d3253: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21d3258: mov    esi,0xffffffff
-    0x21d325d: mov    edx,0x1
-    0x21d3262: mov    rdi,rax
-    0x21d3265: call   1ee8610 <GameCore::Player::Stats::GetMilitaryStrength(GameCore::DomainTypes, bool) const@plt>
-    0x21d326a: mov    r15d,eax
-    0x21d326d: mov    rdi,r14
-    0x21d3270: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21d3275: mov    esi,0xffffffff
-    0x21d327a: mov    edx,0x1
-    0x21d327f: mov    rdi,rax
-    0x21d3282: call   1ee8610 <GameCore::Player::Stats::GetMilitaryStrength(GameCore::DomainTypes, bool) const@plt>
-    0x21d3287: mov    r13d,eax
-    0x21d328a: mov    QWORD PTR [rsp+0x10],rbp
-    0x21d328f: mov    rdi,rbp
-    0x21d3292: call   1e9f9c0 <GameCore::Player::Instance::GetMilitaryAI() const@plt>
-    0x21d3297: mov    rdi,rax
-    0x21d329a: mov    DWORD PTR [rsp+0x1c],ebx
-    0x21d329e: mov    esi,ebx
-    0x21d32a0: call   1ea71a0 <GameCore::AI::Military::GetRegionalStrengthOf(GameCore::PlayerTypes) const@plt>
-    0x21d32a5: cvtsi2ss xmm0,eax
-    0x21d32a9: cvtsi2ss xmm1,r13d
-    0x21d32ae: mulss  xmm1,DWORD PTR [rip+0xc279ae]        # 2dfac64 <_fini+0xc90>
-    0x21d32b6: ucomiss xmm1,xmm0
-    0x21d32b9: jbe    21d32c7
-    0x21d32bb: lea    r14,[rsp+0x8]
-    0x21d32c0: mov    rdi,r14
-    0x21d32c3: mov    esi,eax
-    0x21d32c5: jmp    21d32e2
-    0x21d32c7: lea    eax,[r13+0x1e]
-    0x21d32cb: cmp    eax,r15d
-    0x21d32ce: jle    21d32f2
-    0x21d32d0: cmp    r15d,r13d
-    0x21d32d3: mov    esi,r13d
-    0x21d32d6: cmovle esi,r15d
-    0x21d32da: lea    r14,[rsp+0x8]
-    0x21d32df: mov    rdi,r14
-    0x21d32e2: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d32e7: mov    rdi,r12
-    0x21d32ea: mov    rsi,r14
-    0x21d32ed: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x21d32f2: xor    eax,eax
-    0x21d32f4: sub    r15d,r13d
-    0x21d32f7: setg   al
-    0x21d32fa: mov    esi,0x2
-    0x21d32ff: sub    esi,eax
-    0x21d3301: imul   esi,r15d
-    0x21d3305: lea    rbx,[rsp+0x8]
-    0x21d330a: mov    rdi,rbx
-    0x21d330d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d3312: mov    r13,r12
-    0x21d3315: mov    rdi,r12
-    0x21d3318: mov    rsi,rbx
-    0x21d331b: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21d3320: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21d3325: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21d332a: mov    edi,eax
-    0x21d332c: call   1f62d20 <GameCore::Diplomacy::Deal::Manager::GetPlayerDeals(GameCore::PlayerTypes)@plt>
-    0x21d3331: mov    rbp,rax
-    0x21d3334: mov    rdi,rbp
-    0x21d3337: call   1e584a0 <eastl::vector<GameCore::Diplomacy::Deal::Instance*, eastl::allocator>::begin() const@plt>
-    0x21d333c: mov    rbx,rax
-    0x21d333f: mov    rdi,rbp
-    0x21d3342: call   1e39ad0 <eastl::vector<GameCore::Diplomacy::Deal::Instance*, eastl::allocator>::end() const@plt>
-    0x21d3347: mov    QWORD PTR [rsp+0x20],rax
-    0x21d334c: cmp    rbx,rax
-    0x21d334f: je     21d340f
-    0x21d3355: lea    r12,[rsp+0x8]
-    0x21d335a: nop    WORD PTR [rax+rax*1+0x0]
-    0x21d3360: mov    rbp,QWORD PTR [rbx]
-    0x21d3363: test   rbp,rbp
-    0x21d3366: je     21d3400
-    0x21d336c: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21d3371: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21d3376: mov    rdi,rbp
-    0x21d3379: mov    esi,eax
-    0x21d337b: call   1f25f40 <GameCore::Diplomacy::Deal::Instance::GetOtherPlayer(GameCore::PlayerTypes) const@plt>
-    0x21d3380: cmp    eax,DWORD PTR [rsp+0x1c]
-    0x21d3384: jne    21d3400
-    0x21d3386: mov    rdi,QWORD PTR [rbx]
-    0x21d3389: call   1f27850 <GameCore::Diplomacy::Deal::Instance::GetItems() const@plt>
-    0x21d338e: mov    rbp,rax
-    0x21d3391: mov    rdi,rbp
-    0x21d3394: call   1ea5750 <eastl::vector<std::__1::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance, std::__1::default_delete<GameCore::Diplomacy::Deal::Item::Instance> >, eastl::allocator>::begin() const@plt>
-    0x21d3399: mov    r14,rax
-    0x21d339c: mov    rdi,rbp
-    0x21d339f: call   1eabcd0 <eastl::vector<std::__1::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance, std::__1::default_delete<GameCore::Diplomacy::Deal::Item::Instance> >, eastl::allocator>::end() const@plt>
-    0x21d33a4: mov    r15,rax
-    0x21d33a7: cmp    r14,r15
-    0x21d33aa: je     21d3400
-    0x21d33ac: nop    DWORD PTR [rax+0x0]
-    0x21d33b0: mov    rdi,QWORD PTR [r14]
-    0x21d33b3: test   rdi,rdi
-    0x21d33b6: je     21d33ea
-    0x21d33b8: mov    rax,QWORD PTR [rdi]
-    0x21d33bb: call   QWORD PTR [rax+0x88]
-    0x21d33c1: test   al,al
-    0x21d33c3: jne    21d33ea
-    0x21d33c5: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21d33ca: call   1e486c0 <GameCore::Player::Instance::GetDiplomaticAI() const@plt>
-    0x21d33cf: mov    rdx,QWORD PTR [r14]
-    0x21d33d2: xor    ecx,ecx
-    0x21d33d4: mov    rdi,r12
-    0x21d33d7: mov    rsi,rax
-    0x21d33da: call   1e63c00 <GameCore::AI::Diplomatic::EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance&, bool) const@plt>
-    0x21d33df: mov    rdi,r13
-    0x21d33e2: mov    rsi,r12
-    0x21d33e5: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x21d33ea: add    r14,0x8
-    0x21d33ee: cmp    r15,r14
-    0x21d33f1: jne    21d33b0
-    0x21d33f3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21d3400: add    rbx,0x8
-    0x21d3404: cmp    rbx,QWORD PTR [rsp+0x20]
-    0x21d3409: jne    21d3360
-    0x21d340f: mov    rax,r13
-    0x21d3412: add    rsp,0x28
-    0x21d3416: pop    rbx
-    0x21d3417: pop    r12
-    0x21d3419: pop    r13
-    0x21d341b: pop    r14
-    0x21d341d: pop    r15
-    0x21d341f: pop    rbp
-    0x21d3420: ret
-    */
-    ::xp2::unimplemented(0x21d3220);
+    const auto& other = required(player.game).players.at(int(opponent));
+    const auto* ours = player.GetStats();
+    const auto* theirs = other.GetStats();
+    const int strength = ours ? ours->GetMilitaryStrength(-1, true) : 0;
+    const int enemy = theirs ? theirs->GetMilitaryStrength(-1, true) : 0;
+    const int regional = player.military_ai && player.GetMilitaryAI().boundTo(player)
+        ? player.GetMilitaryAI().GetRegionalStrengthOf(opponent) : 0;
+    FixedPoint cost{};
+    if (float(regional) < float(enemy) * 0.25f) cost = int(0u - unsigned(regional));
+    else if (strength < add(enemy, 30)) cost = int(0u - unsigned(std::min(strength, enemy)));
+    const int difference = int(unsigned(strength) - unsigned(enemy));
+    cost += FixedPoint{multiply(difference, strength > enemy ? 1 : 2)};
+
+    const auto* context = Context::Globals::GetContext();
+    if (context && &context->stream.game == player.game) {
+        for (const auto* deal : context->stream.deals.GetPlayerDeals(player.GetID())) {
+            if (!deal || deal->GetOtherPlayer(player.GetID()) != int(opponent)) continue;
+            for (const auto& item : deal->GetItems()) {
+                if (!item || item->IsExpired()) continue;
+                const auto price = player.GetDiplomaticAI().EvaluateDealItem(*item, false);
+                cost.raw = int(unsigned(cost.raw) - unsigned(price.raw));
+            }
+        }
+    }
+    return cost;
 }
 
 // XP2 pending 0x21d3430

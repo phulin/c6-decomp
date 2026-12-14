@@ -1772,6 +1772,16 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         cityDiplomacy.CalculateThreatAndTrust();
         check(cityDiplomacy.GetThreatValue(PlayerTypes{1}) == GameCore::FixedPoint{101 * 0.05f} &&
               !cityDiplomacy.IsMajorThreat(PlayerTypes{1}), "full strength lead weighted beyond threshold");
+        check(cityDiplomacy.GetThreatRanking(PlayerTypes{2}) == 2 &&
+              cityDiplomacy.GetThreatRanking(PlayerTypes{1}) == 1,
+              "rank one counts only strictly larger threats");
+        const auto levelTwo = std::exchange(relations.level_two, 10);
+        const auto levelThree = std::exchange(relations.level_three, 20);
+        cityDiplomacy.AdjustTrustValue(PlayerTypes{1}, GameCore::FixedPoint{10});
+        check(GameCore::AI::ValueManager::AllianceValue(0, 0, game.players[2], PlayerTypes{1}).raw == 250,
+              "one met major and one rank difference scale positive trust by a quarter");
+        relations.level_two = levelTwo;
+        relations.level_three = levelThree;
         game.lists.majors.clear();
         game.player_to_index[1] = 1;
         world.config.slots[1].level = oldLevel;

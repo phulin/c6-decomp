@@ -210,7 +210,12 @@ void diplomaticValues() {
     levels.push_back(std::move(minor));
     GameCore::AI::GlobalAi global;
     Test::BehaviorTreeGame active(&global);
-    global.m_diplomaticSupport.Initialize();
+    auto denounce = std::make_unique<def::DiplomaticAction>();
+    denounce->SetCollectionIndex(0);
+    denounce->SetDiplomaticActionType("DIPLOACTION_DENOUNCE");
+    const_cast<def::DiplomaticActionCollection&>(rows::GetDiplomaticActionDefinitions()).push_back(std::move(denounce));
+    f.game.players[1].game = &f.game;
+    f.game.players[6].id = 6;
     const auto seed = f.gameplay.GetSeed();
     const auto calls = f.gameplay.GetCallCount();
     using GameCore::AI::DiplomaticActions;
@@ -340,7 +345,8 @@ void diplomaticValues() {
         Roster roster{f.source};
         owner.InitializeAiSystems();
         check(f.game.GetSignals().players_met.Empty(), "inactive global AI has no diplomacy listener");
-        global.m_eState = GameCore::AI::InitializationState::INITIALIZED;
+        global.Initialize();
+        check(global.IsInitialized(), "initialize action registry before contact");
         owner.InitializeAiSystems();
         check(&owner.GetDiplomaticAI() == &ai && &std::as_const(owner).GetDiplomaticAI() == &ai &&
               ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(free) == 1 &&
@@ -348,8 +354,58 @@ void diplomaticValues() {
               "roster shares game diplomatic states, initially inactive");
         ai.OnHasMet(&f.game.players[1], &f.game.players[5]);
         check(!ai.PseudoYieldBonus(yield, major).raw, "unrelated contact ignored");
+        const auto& handlers = ai.GetDiploActionEvaluators();
+        const auto& handler = handlers[1];
+        constexpr DiplomaticActions action{0};
+        constexpr GameCore::AI::DealDirection direction{0};
+        const auto cost = [&](const auto& slot) { return slot.Cost(action, nullptr, nullptr, direction); };
+        const auto worth = [&](const auto& slot) { return slot.Desirability(action, nullptr, nullptr, direction); };
+        check(!handler.IsInitialized() && !cost(handler).raw && !worth(handler).raw &&
+              ai.GetThreatRanking(major) == 1 && !ai.GetTrustValue(major).raw,
+              "inactive contact has no action values and tied threats rank first");
+        actionJob->Initialize(64);
+        auto& separate = (*actionJob)[1];
+        separate.Execute(0);
+        separate.Initialize(PlayerTypes{0}, major);
+        check(cost(separate) == FixedPoint{1000} && !worth(separate).raw, "initial action cache defaults");
+        separate.ChangeCost(action, FixedPoint::FromRaw(-1));
+        separate.ChangeDesirability(action, FixedPoint::FromRaw(17));
+        separate.ChangeCost(DiplomaticActions{-1}, FixedPoint{7});
+        separate.ChangeDesirability(DiplomaticActions{1}, FixedPoint{7});
+        separate.Initialize(PlayerTypes{0}, major);
+        check(cost(separate).raw == 255999 && worth(separate).raw == 17,
+              "initializing a live handler preserves Q8 cache entries");
+        separate.ClearAction(action);
+        check(!cost(separate).raw && !worth(separate).raw, "clear resets both cached values");
+        separate.Uninitialize();
+        separate.Initialize(PlayerTypes{0}, major);
+        check(cost(separate) == FixedPoint{1000}, "initializing after teardown restores defaults");
+        GameCore::Player::Congress congress;
+        GameCore::Player::Stats stats{roster.grants.treasury, congress};
+        roster.grants.statistics = &stats;
+        stats.history.military = 47;
+        ai.AdjustTrustValue(major, FixedPoint{-10});
         f.game.GetSignals().players_met.Emit(1, 0);
+        check(handler.IsInitialized() && handler.GetOpponent() == major && !handlers.IsReady() &&
+              cost(handler) == FixedPoint{10} && !worth(handler).raw && handler.GetAllianceValue().raw == -1000 &&
+              handler.GetWarValue() == FixedPoint{-9999} && handler.GetWarCost() == FixedPoint{47},
+              "major-initiated contact computes the minor's values and denouncement cache before the turn job");
+        stats.history.military = 83;
+        ai.AdjustTrustValue(major, FixedPoint{-100});
+        f.game.GetSignals().players_met.Emit(0, 1);
+        f.game.GetSignals().players_met.Emit(1, 0);
+        check(handler.GetWarCost() == FixedPoint{47} && handler.GetAllianceValue().raw == -1000,
+              "repeat meetings in either order preserve the first pass");
+        actionJob->Execute(3);
+        check(actionJob->IsReady() && separate.GetAllianceValue() == FixedPoint{-20} && separate.GetWarCost() == FixedPoint{83} &&
+              cost(separate) == FixedPoint{10}, "explicit pass recomputes values and clamps trust");
+        actionJob->Uninitialize();
+        roster.grants.statistics = nullptr;
         f.game.GetSignals().players_met.Emit(0, 5);
+        f.game.GetSignals().players_met.Emit(6, 0);
+        check(!handlers[5].IsInitialized() && !handlers[6].IsInitialized() && !handlers[2].IsInitialized() &&
+              f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
+              "barbarian, Free Cities and unrelated contacts leave action slots and RNG untouched");
         check(ai.PseudoYieldBonus(yield, major).raw == 84 && normalized(major) == 340 &&
               !ai.PseudoYieldBonus(yield, none).raw && !ai.PseudoYieldBonus(yield, PlayerTypes{64}).raw &&
               !ai.PseudoYieldBonus(PseudoYieldTypes{1}, major).raw && normalized(none) == 256,
@@ -460,7 +516,9 @@ void diplomaticValues() {
         owner.InitializeAiSystems();
         check(normalized(major) == 255, "fresh roster starts inactive");
         f.game.GetSignals().players_met.Emit(0, 1);
-        check(normalized(major) == 383, "new state reads the current definitions");
+        check(normalized(major) == 383 && ai.GetDiploActionEvaluators()[1].IsInitialized() &&
+              !ai.GetDiploActionEvaluators()[1].GetAllianceValue().raw,
+              "minor-initiated meeting uses fresh definitions and trust");
     }
     {
         f.config.slots[0].level = init::barbarian;
@@ -483,6 +541,10 @@ void diplomaticValues() {
               owner.GetSignals().start_new_turn.GetSubscriptionCount() == 1 &&
               owner.GetSignals().start_new_turn.Dispatch(GameCore::AI::Control::ControlPriority{-1}) &&
               !ai.HasAnalyzedDiplomaticRelations(), "Free Cities subscribe once and request work on reset");
+
+        f.game.GetSignals().players_met.Emit(1, 0);
+        check(ai.GetDiploActionEvaluators()[1].IsInitialized(),
+              "Free Cities as owner still evaluates the ordinary opponent");
 
         GameCore::Game::DiplomaticRelations world{3};
         GameCore::Diplomacy::Manager sessions;
@@ -540,7 +602,7 @@ void diplomaticValues() {
         check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
               "diplomatic jobs and preference analysis consume no gameplay RNG");
     }
-    global.m_diplomaticSupport.Uninitialize();
+    global.Uninitialize();
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
 
@@ -3262,7 +3324,6 @@ int main() {
 // XP2 test 0x20632e0 Diplomatic::GetPartnerActionClosed
 // XP2 test 0x2063310 Diplomatic::ChangePartnerActionClosed
 // XP2 test 0x2063350 Diplomatic::GetGreatestThreat
-// XP2 test 0x20633f0 Diplomatic::GetThreatRanking
 // XP2 test 0x20634c0 Diplomatic::GetTradeDiscountValue
 // XP2 test 0x20635a0 Diplomatic::GetOpponentThreatRatingOfMe
 // XP2 test 0x2063660 Diplomatic::GetOpponentTrustRatingOfMe
@@ -3285,9 +3346,6 @@ int main() {
 // XP2 test 0x20692e0 Diplomatic::ProcessAction
 // XP2 test 0x2069740 Diplomatic::ProcessActionResult
 // XP2 test 0x206d9b0 Diplomatic::GetActionDesirability
-// XP2 test 0x206dcd0 Diplomatic::AdjustTrustValue
-// XP2 test 0x206de90 Diplomatic::GetDiploActionEvaluators
-// XP2 test 0x206e1c0 Diplomatic::GetTrustValue
 // XP2 test 0x206e300 Diplomatic::GetPlayer
 // XP2 test 0x206f310 Diplomatic::GetFavorTradedThisTurn
 // XP2 test 0x206f9e0 Diplomatic::GetMinimalForceStrengthToWatch

@@ -13,9 +13,7 @@ public:
     class DesirabilityEvaluator;
     bool IsInitialized() const;
     GameCore::PlayerTypes GetOpponent() const;
-    // XP2 declaration 0x206f960
     void ClearAction(GameCore::AI::DiplomaticActions action);
-    // XP2 declaration 0x20840e0
     void Initialize(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent);
     // XP2 declaration 0x2084330
     // DWARF: AutoVariableString toString() const;
@@ -27,15 +25,10 @@ public:
     // XP2 declaration 0x2085990
     GameCore::AI::DiplomaticActionHandler & operator=(GameCore::AI::DiplomaticActionHandler && rhs);
     void Uninitialize();
-    // XP2 declaration 0x2085ad0
     void Execute(const uint32_t nThreadID);
-    // XP2 declaration 0x2085cc0
     void ChangeDesirability(GameCore::AI::DiplomaticActions action, GameCore::FixedPoint value);
-    // XP2 declaration 0x2085ec0
     void ChangeCost(GameCore::AI::DiplomaticActions action, GameCore::FixedPoint value);
-    // XP2 declaration 0x20860c0
     GameCore::FixedPoint Desirability(GameCore::AI::DiplomaticActions action, int * dealInfo, unsigned int * secondParam, GameCore::AI::DealDirection direction) const;
-    // XP2 declaration 0x20861a0
     GameCore::FixedPoint Cost(GameCore::AI::DiplomaticActions action, int * dealInfo, unsigned int * secondParam, GameCore::AI::DealDirection direction) const;
     // XP2 declaration 0x2086280
     bool IsReady(GameCore::AI::DiplomaticActions action, bool isPrepped) const;
@@ -43,11 +36,8 @@ public:
     void PrepareForAction(GameCore::AI::DiplomaticActions action);
     // XP2 declaration 0x2086330
     void TakeAction(GameCore::AI::DiplomaticActions action);
-    // XP2 declaration 0x208e8f0
     GameCore::FixedPoint GetWarValue() const;
-    // XP2 declaration 0x208e910
     GameCore::FixedPoint GetWarCost() const;
-    // XP2 declaration 0x208eb90
     GameCore::FixedPoint GetAllianceValue() const;
 private:
     bool m_isInitialized;  // 0x0
@@ -64,11 +54,8 @@ private:
 
 class DiplomaticActionHandler::DesirabilityEvaluator {
 public:
-    // XP2 declaration 0x2085aa0
     void Initialize(GameCore::AI::DiplomaticActionHandler * parent, GameCore::AI::DiplomaticActions action);
-    // XP2 declaration 0x2085c00
     void Evaluate();
-    // XP2 declaration 0x2086370
     DesirabilityEvaluator();
 private:
     GameCore::AI::DiplomaticActionHandler * m_parent;  // 0x0
