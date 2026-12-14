@@ -596,7 +596,6 @@ public:
     static GameCore::FixedPoint Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts);
     FixedPointT<8> CityValue(const GameCore::AI::CityKnowledge& city, const GameCore::Player::Instance* player,
         std::span<const Simulation::BuildingDefinition> buildings, const Simulation::Identity::Context& identities) const;
-    // XP2 declaration 0x21cf6a0
     static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21cfab0
     static GameCore::FixedPoint Value(GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance * city, const ModList * mods);
@@ -604,7 +603,6 @@ public:
     static GameCore::FixedPoint Value(GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     static FixedPointT<8> NetValue(GameCore::ImprovementTypes improvement, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
     static GameCore::UnitTypes GetCheapestBuilderForImprovement(GameCore::ImprovementTypes improvement, const GameCore::Player::Instance & player);
-    // XP2 declaration 0x21d0b10
     static GameCore::FixedPoint Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21d0d00
     static GameCore::FixedPoint Value(GameCore::ResolutionTypes resolution, int option, GameCore::FixedPoint discount, int startTurn, int endTurn, const GameCore::Player::Instance & player);

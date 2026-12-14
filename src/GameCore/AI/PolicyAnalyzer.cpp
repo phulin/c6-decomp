@@ -9,7 +9,7 @@ bool PolicyAnalyzer::IsUpdated() const { return m_isUpdated; }
 PolicyAnalyzer::PolicyAnalyzer() : m_analyzers(nullptr), m_isUpdated(false) {}
 
 // Linux XP2 RVA 0x202b580
-void PolicyAnalyzer::Initialize(std::vector<GameCore::AI::PolicyAnalysis> & analyzers) {
+void PolicyAnalyzer::Initialize(PolicyAnalysis::Rows & analyzers) {
     m_analyzers = &analyzers;
 }
 

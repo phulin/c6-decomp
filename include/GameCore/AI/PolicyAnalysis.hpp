@@ -2,32 +2,27 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
+#include "Platform/Job.hpp"
 
 namespace GameCore::AI {
 
-// Native base: public Platform::Job
-class PolicyAnalysis {
+class PolicyAnalysis : public Platform::Job {
 public:
-    // XP2 declaration 0x2028880
+    using Rows = ::Types::Vector<PolicyAnalysis, ::Types::LinearAlloc::Default<1, 0>>;
+
     void Initialize(GameCore::PolicyTypes policy, const GameCore::Player::Instance * player);
     // XP2 declaration 0x202a5f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x202afb0
     PolicyAnalysis();
-    // XP2 declaration 0x202b010
-    virtual void Execute(const uint32_t threadId);
-    // XP2 declaration 0x20379e0
+    void Execute(const uint32_t threadId) override;
     GameCore::FixedPoint Value() const;
     GameCore::PolicyTypes Policy() const;
-    // XP2 declaration 0x203bc00
-    virtual ~PolicyAnalysis();
+    ~PolicyAnalysis() override;
     GameCore::GovernmentSlotTypes SlotType() const;
-    // XP2 declaration 0x203cf00
     GameCore::AI::PolicyAnalysis & operator=(const GameCore::AI::PolicyAnalysis &);
-    // XP2 declaration 0x2048f00
     PolicyAnalysis(GameCore::AI::PolicyAnalysis &&);
-    // XP2 declaration 0x20525b0
     PolicyAnalysis(const GameCore::AI::PolicyAnalysis &);
 private:
     GameCore::PolicyTypes m_policy;  // 0x28

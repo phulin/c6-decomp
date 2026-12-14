@@ -13,6 +13,8 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -27,7 +29,6 @@ const Game::Culture& CultureAi::civicRules() const {
 }
 
 void CultureAi::SubmitPolicyAnalysis(GlobalAi& ai) {
-    m_threadedPolicyAnalyzer.Initialize(m_policyAnalyzers.m_value);
     // CultureAi::DoOffTurn, policy stage at 0x2030d21.
     m_doneOffTurn.m_value = true;
     ai.SubmitJob(m_threadedPolicyAnalyzer, "Policy Tree Analysis");
@@ -1122,19 +1123,25 @@ void CultureAi::InitializeLists() {
                 CivilizationTypes{player->GetCivilizationType(player->game->config)}, HandicapTypes{player->difficulty});
         }
     }
+    m_bestSlotPolicyValues.m_value.assign(Definitions::GetGovernmentSlotDefinitions().GetCount(), FixedPoint{0});
     auto& rows = m_civicAnalyzers.m_value;
     rows.assign(civics.GetCount(), CivicAnalysis{});
+    const auto& policies = Definitions::GetPolicyDefinitions();
+    auto& policyRows = m_policyAnalyzers.m_value;
+    policyRows.assign(policies.GetCount(), PolicyAnalysis{});
     const auto& governments = Definitions::GetGovernmentDefinitions();
     m_govtValues.m_value.assign(governments.GetCount(), FixedPoint{0});
     for (unsigned i = 0; i < civics.GetCount(); ++i)
         rows[i].Initialize(CivicTypes{static_cast<int>(i)}, m_player.get());
+
+    for (unsigned i = 0; i < policies.GetCount(); ++i)
+        policyRows[i].Initialize(PolicyTypes{static_cast<int>(i)}, player);
 
     using GameEffects::DatabaseUtility;
     m_governmentModifiers.reserve(governments.GetCount());
     const auto* govtQuery = DatabaseUtility::GetGovernmentModifiersSql();
     for (const auto& govt : governments)
         Simulation::AICities::AppendTreeModifiers(m_governmentModifiers, govtQuery, govt->GetGovernmentType());
-    const auto& policies = Definitions::GetPolicyDefinitions();
     m_policyModifiers.reserve(policies.GetCount());
     const auto* policyQuery = DatabaseUtility::GetPolicyModifiersSql();
     for (const auto& policy : policies)
@@ -2101,30 +2108,10 @@ void CultureAi::IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoin
     if (row.Value().raw >= 0) row.Increase(amount);
 }
 
-// XP2 pending 0x202d110
+// Linux XP2 RVA 0x202d110
 GameCore::FixedPoint CultureAi::GetValueOfPolicy(GameCore::PolicyTypes policy) const {
-    /* XP2 assembly
-    0x202d110: push   rbx
-    0x202d111: mov    rbx,rdi
-    0x202d114: cmp    edx,0xffffffff
-    0x202d117: je     202d13b
-    0x202d119: add    rsi,0x520
-    0x202d120: movsxd rax,edx
-    0x202d123: mov    rdi,rsi
-    0x202d126: mov    rsi,rax
-    0x202d129: call   1e2fc60 <Types::Vector<GameCore::AI::PolicyAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x202d12e: mov    rdi,rbx
-    0x202d131: mov    rsi,rax
-    0x202d134: call   1e9fe30 <GameCore::AI::PolicyAnalysis::Value() const@plt>
-    0x202d139: jmp    202d145
-    0x202d13b: xor    esi,esi
-    0x202d13d: mov    rdi,rbx
-    0x202d140: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202d145: mov    rax,rbx
-    0x202d148: pop    rbx
-    0x202d149: ret
-    */
-    xp2::unimplemented(0x202d110);
+    if (policy == PolicyTypes{-1}) return {};
+    return m_policyAnalyzers.m_value[static_cast<unsigned>(policy)].Value();
 }
 
 // Linux XP2 RVA 0x202d150
@@ -5098,8 +5085,28 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
         const unsigned index = static_cast<unsigned>(row.GoalCivic());
         row.CalculateFullValue(rows, index < m_favoredCivics.m_value.size() && m_favoredCivics.m_value[index]);
     }
-    // Government and policy slot valuation remain pending. The stock NPC
-    // path has no policy purchase (0x2030107) or queued Great Work orders.
+    // Government values use the previous activation's slot maxima.
+    for (const auto& government : Definitions::GetGovernmentDefinitions()) {
+        const auto index = government->GetCollectionIndex();
+        const auto discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+        const auto horizon = Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::STANDARD);
+        m_govtValues.m_value[index] = ValueManager::Value(GovernmentTypes{static_cast<int>(index)},
+            discount, 0, horizon, *m_player, &GetGovernmentAnalyzers()[index]);
+    }
+    const auto& slots = Definitions::GetGovernmentSlotDefinitions();
+    const auto& policies = m_policyAnalyzers.m_value;
+    for (unsigned i = 0; i < slots.GetCount(); ++i) {
+        const auto type = GovernmentSlotTypes{static_cast<int>(i)};
+        const bool wildcard = slots.At(i)->IsAllowsAnyPolicy();
+        // Linux XP2 RVA 0x20317d0
+        const auto less = [type, wildcard](const PolicyAnalysis& a, const PolicyAnalysis& b) {
+            if (!wildcard && (a.SlotType() == type) != (b.SlotType() == type))
+                return b.SlotType() == type;
+            return a.Value() < b.Value();
+        };
+        const auto best = std::max_element(policies.begin(), policies.end(), less);
+        m_bestSlotPolicyValues.m_value[i] = best == policies.end() ? FixedPoint{} : best->Value();
+    }
     m_greatWorkManager.m_value.DoTurnActivate();
     using Simulation::AICities::Progress;
     auto& contracts = m_managedContracts.m_value;
@@ -6630,22 +6637,11 @@ GameCore::FixedPoint CultureAi::GetValueOfGovt(GameCore::GovernmentTypes govt) c
     return m_govtValues.m_value[static_cast<int>(govt)];
 }
 
-// XP2 pending 0x21d5bc0
+// Linux XP2 RVA 0x21d5bc0
 GameCore::FixedPoint CultureAi::BestPolicyValue(GameCore::GovernmentSlotTypes slotType) const {
-    /* XP2 assembly
-    0x21d5bc0: push   rbx
-    0x21d5bc1: mov    rbx,rdi
-    0x21d5bc4: lea    rdi,[rsi+0x2f8]
-    0x21d5bcb: movsxd rsi,edx
-    0x21d5bce: call   1f8eb80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x21d5bd3: mov    rdi,rbx
-    0x21d5bd6: mov    rsi,rax
-    0x21d5bd9: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d5bde: mov    rax,rbx
-    0x21d5be1: pop    rbx
-    0x21d5be2: ret
-    */
-    xp2::unimplemented(0x21d5bc0);
+    const auto index = static_cast<unsigned>(slotType);
+    if (index >= m_bestSlotPolicyValues.m_value.size()) throw std::out_of_range("government slot index");
+    return m_bestSlotPolicyValues.m_value[index];
 }
 
 // XP2 pending 0x21d65a0

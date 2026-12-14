@@ -7,6 +7,9 @@
 #include "Database/Sqlite.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Definition/Policy_XP1.hpp"
+#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/Definition/Government_SlotCount.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
 #include "GameCore/Definition/CityEvent.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -1377,6 +1380,10 @@ void cultureTurns() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
     using GameCore::CivicTypes;
+    using GameCore::GovernmentSlotTypes;
+    using GameCore::GovernmentTypes;
+    using GameCore::PolicyTypes;
+    using GameCore::FixedPoint;
     UnitDefinitions definitions;
     auto& global = definitions.catalog.global_ai;
     global.m_defaultAiDiscount = 0;
@@ -1408,6 +1415,35 @@ void cultureTurns() {
         f.culture.nodes.push_back({int(row.GetCollectionIndex())});
     }
     f.culture.nodes[3].prerequisites = {1};
+    definitions.append(GetGovernmentSlotDefinitions());
+    auto& wildcard = definitions.append(GetGovernmentSlotDefinitions());
+    wildcard.SetIsAllowsAnyPolicy(true);
+    definitions.append(GetGovernmentSlotDefinitions()); // No matching card.
+    GameCore::Definition::Government_SlotCount wildSlots;
+    wildSlots.SetNumSlots(3);
+    wildSlots.SetSlotReference(&wildcard);
+    auto& government = definitions.append(GetGovernmentDefinitions());
+    government.slots.push_back(&wildSlots);
+    f.policies.governments.resize(1);
+    f.policies.allows_any = {false, true, false};
+    for (int chronology : {0, 3, 5, 7}) definitions.append(GetEraDefinitions()).SetChronologyIndex(chronology);
+    auto addCard = [&](const char* name, int slot, int civic) {
+        auto& card = definitions.append(GetPolicyDefinitions());
+        card.SetPolicyType(name);
+        card.SetSlotReference(GetGovernmentSlotDefinitions().At(slot));
+        if (civic >= 0) card.SetPrereqCivicReference(GetCivicDefinitions().At(civic));
+        f.policies.policies.push_back({slot, civic});
+    };
+    addCard("POLICY_URBAN_PLANNING", 0, 2);
+    addCard("POLICY_LEGACY", 1, -1);
+    addCard("POLICY_MONASTICISM", 1, -1);
+    addCard("POLICY_GOD_KING", 0, 1);
+    f.policies.obsolete.push_back({3, 0});
+    auto& dark = definitions.append(GetPolicy_XP1Definitions());
+    dark.SetPolicyType("POLICY_MONASTICISM");
+    dark.SetIsRequiresDarkAge(true);
+    dark.SetMinimumGameEraReference(GetEraDefinitions().At(1));
+    dark.SetMaximumGameEraReference(GetEraDefinitions().At(2));
     auto& player = f.game.players[0];
     player.game = &f.game;
     player.game_era = 2;
@@ -1422,6 +1458,9 @@ void cultureTurns() {
     GameCore::Player::Influence influence;
     GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, techs, units.treasury, f.culture, civics, influence, stock};
+    Policies::Context context{f.policies, f.culture, civics, f.techs, techs};
+    upkeep.culture_turn.context = &context;
+    upkeep.culture_turn.policies = &units.policies;
     upkeep.gold.beliefs_q8 = 7 * 256;
     upkeep.science.beliefs_q8 = 256;
     f.roster.manager.upkeep = &upkeep;
@@ -1447,6 +1486,12 @@ void cultureTurns() {
     GameCore::AI::Research science;
     player.research_ai = &science;
     GameCore::Game::GreatPeople people;
+    Score::Eras eraScores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, eraScores};
+    GameCore::Player::Eras personal{eras, 0};
+    f.roster.manager.player_eras = &personal;
+    // Exercise the shared expansion branch with an age transition.
+    eras.dark = {true};
     auto& budget = player.GetEconomicAI();
     budget.bindSavings({0, 1, 0, 0}, GameCore::YieldTypes{2}, people);
     player.InitializeAiSystems();
@@ -1466,11 +1511,43 @@ void cultureTurns() {
           budget.incomeBreakdown()[1] == 7 && !science.HasAnalyzedTechTree() &&
           !culture.HasAnalyzedPolicyTree() && !global.AreJobsRunning(),
           "ready culture submits and joins before the economic and research listeners");
+    check(culture.GetValueOfPolicy(PolicyTypes{0}) == FixedPoint{-1} &&
+          culture.GetValueOfPolicy(PolicyTypes{2}) == FixedPoint{-1} &&
+          culture.GetValueOfPolicy(PolicyTypes{-1}) == FixedPoint{}, "civics alone do not execute policy rows");
     scheduler.DoTurnActivate(false, f.gameplay);
     check(science.HasAnalyzedTechTree() && culture.HasAnalyzedPolicyTree() &&
           budget.incomeBreakdown()[1] == 9 && !global.AreJobsRunning() && !budget.balance().raw &&
           techs.queue.empty() && civics.queue.empty() && !f.gameplay.calls,
           "active retries join technology before the policy stage without issuing orders");
+    check(culture.GetValueOfPolicy(PolicyTypes{0}) == FixedPoint{} &&
+          culture.GetValueOfPolicy(PolicyTypes{1}) == FixedPoint{-1} &&
+          culture.GetValueOfPolicy(PolicyTypes{2}) == FixedPoint{250} &&
+          culture.GetValueOfPolicy(PolicyTypes{3}) == FixedPoint{} &&
+          culture.BestPolicyValue(GovernmentSlotTypes{1}) == FixedPoint{},
+          "positive civic, missing prerequisite and dark age at inclusive upper bound precede slot scoring");
+    {
+        PolicyAnalysis card;
+        card.Initialize(PolicyTypes{2}, &player);
+        card.Execute(7);
+        PolicyAnalysis copy(card), moved(std::move(copy)), assigned;
+        assigned = moved;
+        check(assigned.Policy() == PolicyTypes{2} && moved.SlotType() == GovernmentSlotTypes{1} &&
+              assigned.Value() == FixedPoint{250} && copy.Value() == assigned.Value(), "job copies retain cached state");
+        assigned.Initialize(PolicyTypes{-1}, &player);
+        assigned.Execute(8);
+        moved.Initialize(PolicyTypes{0}, nullptr);
+        moved.Execute(9);
+        check(assigned.SlotType() == GovernmentSlotTypes{-1} && assigned.Value() == FixedPoint{250} &&
+              moved.Value() == FixedPoint{250}, "unbound execution leaves the prior value untouched");
+        for (int id : {0, 3, 1}) {
+            player.game_era = id;
+            card.Execute(10);
+            check(card.Value() == FixedPoint{id == 1 ? 250 : -1}, "era bounds compare chronology on every run");
+        }
+        player.game_era = 2;
+        check(ValueManager::Value(PolicyTypes{2}, 0, 5, 5, player, nullptr) == FixedPoint{-9999},
+              "empty policy horizon is invalid even with an age bonus");
+    }
     culture.DoTurnActivate(Control::ControlPriority{3}, true);
     check(civics.queue.empty() && &culture.GetCulture() == &civics && !f.gameplay.calls,
           "priority three cannot issue a civic order");
@@ -1497,6 +1574,12 @@ void cultureTurns() {
     });
     scheduler.DoTurnActivate(true, f.gameplay);
     observer.Unsubscribe();
+    check(culture.GetValueOfGovt(GovernmentTypes{0}) == FixedPoint{} &&
+          culture.BestPolicyValue(GovernmentSlotTypes{0}) == FixedPoint{} &&
+          culture.BestPolicyValue(GovernmentSlotTypes{1}) == FixedPoint{250} &&
+          culture.BestPolicyValue(GovernmentSlotTypes{2}) == FixedPoint{250} &&
+          units.policies.current == -1 && units.policies.slots.empty(),
+          "first government pass reads zero cache, typed slots prefer matching cards and unmatched slots compare all");
     check(order == std::vector<int>{-1, -1, 2, 2, 2} && civics.queue == std::vector<int>{2} &&
           request->Update(culture) && handle->GetProgress() == Progress::active && !f.gameplay.calls,
           "priority two queues the accepted goal without a fallback draw");
@@ -1504,6 +1587,27 @@ void cultureTurns() {
           science.TechValue(GameCore::TechTypes{1}) == FixedPointT<8>{76} && scheduler.controllers.empty() &&
           !f.map_random.calls, "both boost passes restore row order and leave the minor without boost controllers");
     units.unit_manager = nullptr;
+    {
+        ::Types::Vector<PolicyTypes, ::Types::LinearAlloc::Default<1, 0>> unlocked;
+        unlocked.push_back(PolicyTypes{0});
+        unlocked.push_back(PolicyTypes{2});
+        const auto civicBid = [&] {
+            return ValueManager::Value(CivicTypes{2}, 0, 2, 21, player, unlocked, {},
+                culture.GetPolicyAnalyzers(), culture.GetGovernmentAnalyzers(), nullptr);
+        };
+        check(civicBid() == FixedPoint{307}, "cached policy gain replaces the civic floor");
+        units.policies.current = 0;
+        units.policies.slots = {{1, -1}, {1, 2}};
+        check(civicBid() == FixedPoint{77}, "empty slots are ignored when comparing occupied card values");
+        units.policies.slots.push_back({0, 0});
+        check(civicBid() == FixedPoint{307}, "the weakest occupied card determines the replacement gain");
+        units.policies.slots.clear();
+        units.policies.current = -1;
+        units.policies.usage[0] = 1;
+        check(ValueManager::Value(GovernmentTypes{0}, 0, 0, 21, player, nullptr) == FixedPoint{-9999},
+              "a previously used inactive government is excluded");
+        units.policies.usage[0] = 0;
+    }
     std::vector<int> beforePop;
     auto completion = signals.civic_completed.SubscribeHandle([&](int id) {
         check(id == 2 && civics.HasCivic(f.culture, id), "acquisition visible before queue cleanup");
@@ -1516,6 +1620,9 @@ void cultureTurns() {
     scheduler.DoTurnActivate(true, f.gameplay);
     check(handle->GetProgress() == Progress::completed && civics.queue == std::vector<int>{1} &&
           !f.gameplay.calls, "invalidated contract updates before release and the active civic stays queued");
+    check(culture.GetValueOfGovt(GovernmentTypes{0}) == FixedPoint{62.5f},
+          "three wildcard slots divide the prior best tenth by one, one and two");
+    eras.dark[0] = false;
     scheduler.DoTurnDeactivate(true);
     scheduler.BeginTurn();
     check(!culture.HasAnalyzedCivicTree() && !culture.HasAnalyzedPolicyTree() && !science.HasAnalyzedTechTree(),
@@ -1524,6 +1631,13 @@ void cultureTurns() {
     check(culture.HasAnalyzedCivicTree() && culture.HasAnalyzedPolicyTree() && science.HasAnalyzedTechTree() &&
           !global.AreJobsRunning() && techs.queue == std::vector<int>{1} && civics.queue == std::vector<int>{1} &&
           !f.gameplay.calls, "activation alone joins both trees and policy analysis before keeping both queues");
+    check(culture.GetValueOfPolicy(PolicyTypes{0}) == FixedPoint{} &&
+          culture.GetValueOfPolicy(PolicyTypes{2}) == FixedPoint{-1} &&
+          culture.GetValueOfPolicy(PolicyTypes{3}) == FixedPoint{-9999} &&
+          culture.GetValueOfGovt(GovernmentTypes{0}) == FixedPoint{62.5f} &&
+          culture.BestPolicyValue(GovernmentSlotTypes{1}) == FixedPoint{} &&
+          units.policies.slots.empty() && f.gameplay.seed == 0 && !f.map_random.calls,
+          "owned civic unlocks replacement, expired age resets score and government sees the old slot cache");
     scheduler.DoTurnDeactivate(true);
     culture.Uninitialize();
     science.Uninitialize();
@@ -1544,7 +1658,9 @@ void cultureTurns() {
     check(!scheduler.HasOutOfTurnProcessing(), "barbarian second poll is idle");
     scheduler.DoTurnActivate(true, f.gameplay);
     civics.SetCivic(f.culture, 0, true);
-    check(civics.queue.empty() && !f.gameplay.calls, "barbarian activation and free grant skip civic orders");
+    check(civics.queue.empty() && !f.gameplay.calls && !culture.HasAnalyzedPolicyTree() &&
+          culture.BestPolicyValue(GovernmentSlotTypes{1}) == FixedPoint{-1},
+          "barbarian activation compares fresh unexecuted rows and skips civic orders");
     culture.Uninitialize();
 
     slot.level = init::free_cities;
@@ -1601,6 +1717,7 @@ void treeJobs() {
     auto& building = definitions.append(GetBuildingDefinitions());
     auto& govt = definitions.append(GetGovernmentDefinitions());
     auto& policy = definitions.append(GetPolicyDefinitions());
+    policy.SetSlotReference(&definitions.append(GetGovernmentSlotDefinitions()));
     for (int i = 0; i < 6; ++i) {
         auto& tech = definitions.append(GetTechnologyDefinitions());
         auto& civic = definitions.append(GetCivicDefinitions());

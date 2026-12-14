@@ -48,6 +48,11 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/Definition/Government_SlotCount.hpp"
+#include "GameCore/Definition/Government_XP2.hpp"
+#include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Definition/Policy_XP1.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/District_Adjacency.hpp"
@@ -7395,6 +7400,13 @@ bool addTreeUnlocks(FixedPoint& value, Goal goal, const Player::Instance& player
     return true;
 }
 
+const Simulation::Policies::PlayerPolicies* treePolicies(const Player::Instance& player) {
+    const auto* upkeep = player.active_upkeep();
+    if (upkeep && upkeep->culture_turn.policies) return upkeep->culture_turn.policies;
+    const auto* units = player.GetUnits();
+    return units && player.GetCulture() == &units->culture ? &units->policies : nullptr;
+}
+
 FixedPoint treeModifiers(const Player::Instance& player, FixedPoint discount, int start, int end,
                          const ValueManager::ModList* mods) {
     GameModifierAnalysis analysis;
@@ -8123,10 +8135,7 @@ FixedPoint ValueManager::Value(CivicTypes civic, FixedPoint discountRate, int st
     if (startTurn >= endTurn) return invalid;
     const auto income = NormalizePseudoYields(1, PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_CIVIC")}, &player, PlayerTypes{-1});
     auto value = DiscountTimedIncomeStream(income, discountRate, startTurn, endTurn);
-    const auto* upkeep = player.active_upkeep();
-    const auto* state = upkeep ? upkeep->culture_turn.policies : nullptr;
-    if (!state && player.GetUnits() && player.GetCulture() == &player.GetUnits()->culture)
-        state = &player.GetUnits()->policies;
+    const auto* state = treePolicies(player);
     if (!govts.empty()) {
         const auto& ai = player.GetCultureAI();
         const auto current = state && state->current != -1
@@ -8150,10 +8159,21 @@ FixedPoint ValueManager::Value(CivicTypes civic, FixedPoint discountRate, int st
         value += NormalizePseudoYields(points, PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT")}, &player, PlayerTypes{-1});
     } else return invalid;
     if (!addTreeUnlocks(value, civic, player, *row, discountRate, startTurn, endTurn)) return invalid;
-    // Without any newly unlocked cards the improvement over the weakest
-    // nonnegative slotted card cannot exceed the native floor.
-    if (!policies.empty()) return invalid;
-    value += FixedPoint{20};
+    FixedPoint weakest, best;
+    bool occupied = false;
+    if (state) {
+        for (int i = 0; i < state->GetNumPolicySlots(); ++i) {
+            const auto id = state->GetSlotPolicy(i);
+            if (id == -1) continue;
+            const auto score = player.GetCultureAI().GetValueOfPolicy(PolicyTypes{id});
+            if (!occupied || score < weakest) weakest = score;
+            occupied = true;
+        }
+    }
+    weakest = std::max(weakest, FixedPoint{});
+    for (const auto policy : policies)
+        best = std::max(best, player.GetCultureAI().GetValueOfPolicy(policy));
+    value += std::max(FixedPoint{20}, FixedPoint::FromRaw(best.raw - weakest.raw));
     value += treeModifiers(player, discountRate, startTurn, endTurn, mods);
     return value;
 }
@@ -12613,253 +12633,34 @@ FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge& city, 
     return FixedPointT<8>::FromRaw(total);
 }
 
-// XP2 pending 0x21cf6a0
+// Linux XP2 RVA 0x21cf6a0
 GameCore::FixedPoint ValueManager::Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods) {
-    /* XP2 assembly
-    0x21cf6a0: push   rbp
-    0x21cf6a1: push   r15
-    0x21cf6a3: push   r14
-    0x21cf6a5: push   r13
-    0x21cf6a7: push   r12
-    0x21cf6a9: push   rbx
-    0x21cf6aa: sub    rsp,0x188
-    0x21cf6b1: mov    r12,r9
-    0x21cf6b4: mov    ebp,r8d
-    0x21cf6b7: mov    ebx,ecx
-    0x21cf6b9: mov    r14,rdx
-    0x21cf6bc: mov    r13d,esi
-    0x21cf6bf: mov    r15,rdi
-    0x21cf6c2: cmp    ebx,ebp
-    0x21cf6c4: jge    21cfa53
-    0x21cf6ca: mov    rdi,r12
-    0x21cf6cd: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x21cf6d2: mov    rdi,rax
-    0x21cf6d5: mov    esi,r13d
-    0x21cf6d8: call   1ec4610 <GameCore::Player::Culture::GetGovernmentUsageCount(GameCore::GovernmentTypes) const@plt>
-    0x21cf6dd: test   al,al
-    0x21cf6df: je     21cf6fa
-    0x21cf6e1: mov    rdi,r12
-    0x21cf6e4: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x21cf6e9: mov    rdi,rax
-    0x21cf6ec: call   1eac820 <GameCore::Player::Culture::GetCurrentGovernment() const@plt>
-    0x21cf6f1: cmp    eax,r13d
-    0x21cf6f4: jne    21cfa53
-    0x21cf6fa: mov    QWORD PTR [rsp+0x20],r12
-    0x21cf6ff: mov    DWORD PTR [rsp+0x1c],ebx
-    0x21cf703: mov    DWORD PTR [rsp+0x14],ebp
-    0x21cf707: mov    QWORD PTR [rsp+0x30],r14
-    0x21cf70c: mov    QWORD PTR [rsp+0x38],r15
-    0x21cf711: call   1e3eb40 <GameCore::Definitions::GetGovernmentDefinitions()@plt>
-    0x21cf716: mov    rdi,rax
-    0x21cf719: mov    esi,r13d
-    0x21cf71c: call   1f527e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government>::At(unsigned int) const@plt>
-    0x21cf721: mov    rbx,rax
-    0x21cf724: call   1ea54e0 <GameCore::Definitions::GetGovernment_XP2Definitions()@plt>
-    0x21cf729: mov    rdi,rax
-    0x21cf72c: mov    DWORD PTR [rsp+0x18],r13d
-    0x21cf731: mov    esi,r13d
-    0x21cf734: call   1fa0260 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government_XP2>::Find(unsigned int) const@plt>
-    0x21cf739: mov    QWORD PTR [rsp+0x28],rax
-    0x21cf73e: lea    rdi,[rsp+0x8]
-    0x21cf743: xor    esi,esi
-    0x21cf745: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cf74a: lea    rdi,[rsp+0x88]
-    0x21cf752: xor    esi,esi
-    0x21cf754: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cf759: mov    rdi,rbx
-    0x21cf75c: call   1eeaa10 <GameCore::Definition::Government::GetGovernmentSlotsReference() const@plt>
-    0x21cf761: mov    rbp,rax
-    0x21cf764: mov    rdi,rbp
-    0x21cf767: call   1fa6d60 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government_SlotCount>::begin() const@plt>
-    0x21cf76c: mov    rbx,rax
-    0x21cf76f: mov    rdi,rbp
-    0x21cf772: call   1f36e10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government_SlotCount>::end() const@plt>
-    0x21cf777: mov    QWORD PTR [rsp+0x40],rax
-    0x21cf77c: cmp    rbx,rax
-    0x21cf77f: je     21cf895
-    0x21cf785: lea    r13,[rsp+0x90]
-    0x21cf78d: lea    rbp,[rsp+0x10]
-    0x21cf792: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21cf7a0: mov    rdi,QWORD PTR [rbx]
-    0x21cf7a3: call   1e973e0 <GameCore::Definition::Government_SlotCount::GetNumSlots() const@plt>
-    0x21cf7a8: mov    r15d,eax
-    0x21cf7ab: mov    rdi,QWORD PTR [rbx]
-    0x21cf7ae: call   1f98590 <GameCore::Definition::Government_SlotCount::GetSlotReference() const@plt>
-    0x21cf7b3: mov    rdi,rax
-    0x21cf7b6: call   1e059e0 <GameCore::Definition::GovernmentSlot::IsAllowsAnyPolicy() const@plt>
-    0x21cf7bb: mov    r14d,eax
-    0x21cf7be: mov    QWORD PTR [rsp+0x48],rbx
-    0x21cf7c3: mov    rdi,QWORD PTR [rbx]
-    0x21cf7c6: call   1f98590 <GameCore::Definition::Government_SlotCount::GetSlotReference() const@plt>
-    0x21cf7cb: mov    rdi,rax
-    0x21cf7ce: call   1e31510 <GameCore::Definition::GovernmentSlot::GetCollectionIndex() const@plt>
-    0x21cf7d3: mov    r12d,eax
-    0x21cf7d6: mov    rdi,QWORD PTR [rsp+0x20]
-    0x21cf7db: call   1f6e770 <GameCore::Player::Instance::GetCultureAI() const@plt>
-    0x21cf7e0: lea    rbx,[rsp+0x80]
-    0x21cf7e8: mov    rdi,rbx
-    0x21cf7eb: mov    rsi,rax
-    0x21cf7ee: mov    edx,r12d
-    0x21cf7f1: call   1f96430 <GameCore::AI::CultureAi::BestPolicyValue(GameCore::GovernmentSlotTypes) const@plt>
-    0x21cf7f6: mov    esi,0xa
-    0x21cf7fb: mov    rdi,r13
-    0x21cf7fe: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cf803: lea    rdi,[rsp+0xa8]
-    0x21cf80b: mov    rsi,rbx
-    0x21cf80e: mov    rbx,rdi
-    0x21cf811: mov    rdx,r13
-    0x21cf814: call   1dff260 <FixedPointT<8u>::operator/(FixedPointT<8u> const&) const@plt>
-    0x21cf819: test   r15d,r15d
-    0x21cf81c: jle    21cf881
-    0x21cf81e: xor    r12d,r12d
-    0x21cf821: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21cf830: test   r14b,r14b
-    0x21cf833: je     21cf850
-    0x21cf835: test   r12d,r12d
-    0x21cf838: mov    esi,r12d
-    0x21cf83b: mov    eax,0x1
-    0x21cf840: cmove  esi,eax
-    0x21cf843: cmp    esi,0x3
-    0x21cf846: mov    eax,0x3
-    0x21cf84b: cmovae esi,eax
-    0x21cf84e: jmp    21cf855
-    0x21cf850: lea    esi,[r12+0x1]
-    0x21cf855: mov    rdi,rbp
-    0x21cf858: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cf85d: mov    rdi,r13
-    0x21cf860: mov    rsi,rbx
-    0x21cf863: mov    rdx,rbp
-    0x21cf866: call   1dff260 <FixedPointT<8u>::operator/(FixedPointT<8u> const&) const@plt>
-    0x21cf86b: lea    rdi,[rsp+0x8]
-    0x21cf870: mov    rsi,r13
-    0x21cf873: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21cf878: add    r12d,0x1
-    0x21cf87c: cmp    r15d,r12d
-    0x21cf87f: jne    21cf830
-    0x21cf881: mov    rbx,QWORD PTR [rsp+0x48]
-    0x21cf886: add    rbx,0x8
-    0x21cf88a: cmp    rbx,QWORD PTR [rsp+0x40]
-    0x21cf88f: jne    21cf7a0
-    0x21cf895: mov    rdi,QWORD PTR [rsp+0x28]
-    0x21cf89a: test   rdi,rdi
-    0x21cf89d: mov    r15,QWORD PTR [rsp+0x30]
-    0x21cf8a2: mov    r13d,DWORD PTR [rsp+0x1c]
-    0x21cf8a7: mov    r12,QWORD PTR [rsp+0x20]
-    0x21cf8ac: je     21cf91f
-    0x21cf8ae: call   1e2e740 <GameCore::Definition::Government_XP2::GetFavor() const@plt>
-    0x21cf8b3: lea    rbx,[rsp+0x70]
-    0x21cf8b8: mov    rdi,rbx
-    0x21cf8bb: mov    esi,eax
-    0x21cf8bd: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cf8c2: mov    rax,QWORD PTR [rip+0x1943867]        # 3b13130 <GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR-0xed590>
-    0x21cf8c9: mov    edx,DWORD PTR [rax]
-    0x21cf8cb: lea    r14,[rsp+0x78]
-    0x21cf8d0: mov    r8d,0xffffffff
-    0x21cf8d6: mov    rdi,r14
-    0x21cf8d9: mov    rsi,rbx
-    0x21cf8dc: mov    rcx,r12
-    0x21cf8df: call   1edd2c0 <GameCore::AI::ValueManager::NormalizePseudoYields(FixedPointT<8u>, GameCore::PseudoYieldTypes, GameCore::Player::Instance const*, GameCore::PlayerTypes)@plt>
-    0x21cf8e4: lea    rbx,[rsp+0x68]
-    0x21cf8e9: mov    rdi,rbx
-    0x21cf8ec: mov    rsi,r15
-    0x21cf8ef: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21cf8f4: lea    rbp,[rsp+0xa8]
-    0x21cf8fc: mov    rdi,rbp
-    0x21cf8ff: mov    rsi,r14
-    0x21cf902: mov    rdx,rbx
-    0x21cf905: mov    ecx,r13d
-    0x21cf908: mov    r8d,DWORD PTR [rsp+0x14]
-    0x21cf90d: call   1ea41f0 <GameCore::AI::ValueManager::DiscountTimedIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int, int)@plt>
-    0x21cf912: lea    rdi,[rsp+0x8]
-    0x21cf917: mov    rsi,rbp
-    0x21cf91a: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21cf91f: mov    edi,DWORD PTR [rsp+0x18]
-    0x21cf923: call   1f74580 <GameCore::Game::Eras::GetThresholdShiftFromGovernment(GameCore::GovernmentTypes)@plt>
-    0x21cf928: lea    rbx,[rsp+0x58]
-    0x21cf92d: mov    rdi,rbx
-    0x21cf930: mov    esi,eax
-    0x21cf932: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cf937: mov    rax,QWORD PTR [rip+0x1950d7a]        # 3b206b8 <GameCore::PSEUDOYIELD_GOLDENAGE_POINT-0xe0014>
-    0x21cf93e: mov    edx,DWORD PTR [rax]
-    0x21cf940: lea    r14,[rsp+0x60]
-    0x21cf945: mov    r8d,0xffffffff
-    0x21cf94b: mov    rdi,r14
-    0x21cf94e: mov    rsi,rbx
-    0x21cf951: mov    rcx,r12
-    0x21cf954: call   1edd2c0 <GameCore::AI::ValueManager::NormalizePseudoYields(FixedPointT<8u>, GameCore::PseudoYieldTypes, GameCore::Player::Instance const*, GameCore::PlayerTypes)@plt>
-    0x21cf959: lea    rbx,[rsp+0x50]
-    0x21cf95e: mov    rdi,rbx
-    0x21cf961: mov    rsi,r15
-    0x21cf964: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21cf969: lea    rbp,[rsp+0xa8]
-    0x21cf971: mov    rdi,rbp
-    0x21cf974: mov    rsi,r14
-    0x21cf977: mov    rdx,rbx
-    0x21cf97a: mov    ecx,r13d
-    0x21cf97d: mov    ebx,DWORD PTR [rsp+0x14]
-    0x21cf981: mov    r8d,ebx
-    0x21cf984: call   1ea41f0 <GameCore::AI::ValueManager::DiscountTimedIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int, int)@plt>
-    0x21cf989: lea    rdi,[rsp+0x8]
-    0x21cf98e: mov    rsi,rbp
-    0x21cf991: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21cf996: lea    rdi,[rsp+0xa8]
-    0x21cf99e: call   1eb9b30 <GameCore::AI::GameModifierAnalysis::GameModifierAnalysis()@plt>
-    0x21cf9a3: mov    QWORD PTR [rsp+0x128],r12
-    0x21cf9ab: mov    rdi,r15
-    0x21cf9ae: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x21cf9b3: movss  DWORD PTR [rsp+0x164],xmm0
-    0x21cf9bc: mov    DWORD PTR [rsp+0x15c],r13d
-    0x21cf9c4: mov    DWORD PTR [rsp+0x160],ebx
-    0x21cf9cb: mov    rdi,r15
-    0x21cf9ce: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x21cf9d3: movss  DWORD PTR [rsp+0x164],xmm0
-    0x21cf9dc: mov    rbp,QWORD PTR [rsp+0x1c0]
-    0x21cf9e4: test   rbp,rbp
-    0x21cf9e7: mov    rbx,QWORD PTR [rsp+0x38]
-    0x21cf9ec: je     21cfa34
-    0x21cf9ee: lea    rdi,[rsp+0x90]
-    0x21cf9f6: call   1e2b250 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21cf9fb: lea    rdi,[rsp+0x10]
-    0x21cfa00: lea    rsi,[rsp+0xa8]
-    0x21cfa08: lea    rcx,[rsp+0x90]
-    0x21cfa10: mov    rdx,rbp
-    0x21cfa13: call   1f800a0 <GameCore::AI::ValueManager::ModifierValue(GameCore::AI::GameModifierAnalysis&, Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> > const&, Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x21cfa18: lea    rdi,[rsp+0x8]
-    0x21cfa1d: lea    rsi,[rsp+0x10]
-    0x21cfa22: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21cfa27: lea    rdi,[rsp+0x90]
-    0x21cfa2f: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21cfa34: lea    rsi,[rsp+0x8]
-    0x21cfa39: mov    rdi,rbx
-    0x21cfa3c: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21cfa41: lea    rdi,[rsp+0xa8]
-    0x21cfa49: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21cfa4e: mov    rax,rbx
-    0x21cfa51: jmp    21cfa65
-    0x21cfa53: mov    rsi,QWORD PTR [rip+0x193c92e]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x21cfa5a: mov    rdi,r15
-    0x21cfa5d: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21cfa62: mov    rax,r15
-    0x21cfa65: add    rsp,0x188
-    0x21cfa6c: pop    rbx
-    0x21cfa6d: pop    r12
-    0x21cfa6f: pop    r13
-    0x21cfa71: pop    r14
-    0x21cfa73: pop    r15
-    0x21cfa75: pop    rbp
-    0x21cfa76: ret
-    0x21cfa77: mov    rbx,rax
-    0x21cfa7a: lea    rdi,[rsp+0x90]
-    0x21cfa82: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21cfa87: jmp    21cfa8e
-    0x21cfa89: jmp    21cfa8b
-    0x21cfa8b: mov    rbx,rax
-    0x21cfa8e: lea    rdi,[rsp+0xa8]
-    0x21cfa96: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21cfa9b: mov    rdi,rbx
-    0x21cfa9e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21cf6a0);
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    if (startTurn >= endTurn) return invalid;
+    const auto id = static_cast<int>(government);
+    const auto* state = treePolicies(player);
+    if (state && state->GetGovernmentUsageCount(id) && state->current != id) return invalid;
+    const auto* row = Definitions::GetGovernmentDefinitions().At(id);
+    const auto* extension = Definitions::GetGovernment_XP2Definitions().Find(static_cast<unsigned>(id));
+    FixedPoint value;
+    for (const auto* entry : row->GetGovernmentSlotsReference()) {
+        const int count = entry->GetNumSlots();
+        const auto* slot = entry->GetSlotReference();
+        const auto type = GovernmentSlotTypes{static_cast<int>(slot->GetCollectionIndex())};
+        const auto tenth = player.GetCultureAI().BestPolicyValue(type).raw / 10;
+        for (int i = 0; i < count; ++i) {
+            const int divisor = slot->IsAllowsAnyPolicy() ? std::clamp(i, 1, 3) : i + 1;
+            value += FixedPoint::FromRaw(tenth / divisor);
+        }
+    }
+    const auto income = [&](int amount, const char* name) {
+        const auto yield = NormalizePseudoYields(amount, PseudoYieldTypes{PseudoYieldIndex(name)}, &player, PlayerTypes{-1});
+        return DiscountTimedIncomeStream(yield, discountRate, startTurn, endTurn);
+    };
+    if (extension) value += income(extension->GetFavor(), "PSEUDOYIELD_DIPLOMATIC_FAVOR");
+    value += income(Game::Eras::GetThresholdShiftFromGovernment(id), "PSEUDOYIELD_GOLDENAGE_POINT");
+    value += treeModifiers(player, discountRate, startTurn, endTurn, mods);
+    return value;
 }
 
 // XP2 pending 0x21cfab0
@@ -13927,136 +13728,34 @@ UnitTypes ValueManager::GetCheapestBuilderForImprovement(ImprovementTypes improv
     return best;
 }
 
-// XP2 pending 0x21d0b10
+// Linux XP2 RVA 0x21d0b10
 GameCore::FixedPoint ValueManager::Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods) {
-    /* XP2 assembly
-    0x21d0b10: push   rbp
-    0x21d0b11: push   r15
-    0x21d0b13: push   r14
-    0x21d0b15: push   r13
-    0x21d0b17: push   r12
-    0x21d0b19: push   rbx
-    0x21d0b1a: sub    rsp,0x108
-    0x21d0b21: mov    r15,r9
-    0x21d0b24: mov    ebx,r8d
-    0x21d0b27: mov    ebp,ecx
-    0x21d0b29: mov    r12,rdx
-    0x21d0b2c: mov    r13d,esi
-    0x21d0b2f: mov    r14,rdi
-    0x21d0b32: cmp    ebp,ebx
-    0x21d0b34: jge    21d0b4d
-    0x21d0b36: mov    rdi,r15
-    0x21d0b39: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x21d0b3e: mov    rdi,rax
-    0x21d0b41: mov    esi,r13d
-    0x21d0b44: call   1fb94d8 <GameCore::Player::Culture::IsPolicyObsolete(GameCore::PolicyTypes) const@plt>
-    0x21d0b49: test   al,al
-    0x21d0b4b: je     21d0b61
-    0x21d0b4d: mov    rsi,QWORD PTR [rip+0x193b834]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x21d0b54: mov    rdi,r14
-    0x21d0b57: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d0b5c: jmp    21d0c98
-    0x21d0b61: mov    rdi,rsp
-    0x21d0b64: xor    esi,esi
-    0x21d0b66: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d0b6b: lea    rdi,[rsp+0x28]
-    0x21d0b70: call   1eb9b30 <GameCore::AI::GameModifierAnalysis::GameModifierAnalysis()@plt>
-    0x21d0b75: mov    QWORD PTR [rsp+0xa8],r15
-    0x21d0b7d: mov    DWORD PTR [rsp+0xdc],ebp
-    0x21d0b84: mov    DWORD PTR [rsp+0xe0],ebx
-    0x21d0b8b: mov    rdi,r12
-    0x21d0b8e: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x21d0b93: movss  DWORD PTR [rsp+0xe4],xmm0
-    0x21d0b9c: call   1e958b0 <GameCore::Definitions::GetPolicyDefinitions()@plt>
-    0x21d0ba1: mov    rdi,rax
-    0x21d0ba4: mov    esi,r13d
-    0x21d0ba7: call   1e36410 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>::At(unsigned int) const@plt>
-    0x21d0bac: mov    rbx,rax
-    0x21d0baf: call   1f5c3d0 <GameCore::Definitions::GetPolicy_XP1Definitions()@plt>
-    0x21d0bb4: mov    rbp,rax
-    0x21d0bb7: mov    rdi,rbx
-    0x21d0bba: call   1fb63d0 <GameCore::Definition::Policy::GetPolicyTypeHash() const@plt>
-    0x21d0bbf: mov    rdi,rbp
-    0x21d0bc2: mov    esi,eax
-    0x21d0bc4: call   1ed55c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy_XP1>::Find(unsigned int) const@plt>
-    0x21d0bc9: mov    rbx,rax
-    0x21d0bcc: test   rbx,rbx
-    0x21d0bcf: je     21d0c3e
-    0x21d0bd1: mov    rdi,rbx
-    0x21d0bd4: call   1e9cf30 <GameCore::Definition::Policy_XP1::IsRequiresDarkAge() const@plt>
-    0x21d0bd9: test   al,al
-    0x21d0bdb: je     21d0c02
-    0x21d0bdd: mov    rdi,r15
-    0x21d0be0: call   1e03540 <GameCore::Player::Instance::GetEras() const@plt>
-    0x21d0be5: mov    rdi,rax
-    0x21d0be8: call   1e64440 <GameCore::Player::Eras::HasDarkAge() const@plt>
-    0x21d0bed: test   al,al
-    0x21d0bef: je     21d0c02
-    0x21d0bf1: lea    rdi,[rsp+0x10]
-    0x21d0bf6: mov    esi,0xfa
-    0x21d0bfb: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d0c00: jmp    21d0c31
-    0x21d0c02: mov    rdi,rbx
-    0x21d0c05: call   1f86e40 <GameCore::Definition::Policy_XP1::IsRequiresGoldenAge() const@plt>
-    0x21d0c0a: test   al,al
-    0x21d0c0c: je     21d0c3e
-    0x21d0c0e: mov    rdi,r15
-    0x21d0c11: call   1e03540 <GameCore::Player::Instance::GetEras() const@plt>
-    0x21d0c16: mov    rdi,rax
-    0x21d0c19: call   1e4c550 <GameCore::Player::Eras::HasGoldenAge() const@plt>
-    0x21d0c1e: test   al,al
-    0x21d0c20: je     21d0c3e
-    0x21d0c22: lea    rdi,[rsp+0x10]
-    0x21d0c27: mov    esi,0xfa
-    0x21d0c2c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d0c31: mov    rdi,rsp
-    0x21d0c34: lea    rsi,[rsp+0x10]
-    0x21d0c39: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21d0c3e: mov    rbx,QWORD PTR [rsp+0x140]
-    0x21d0c46: test   rbx,rbx
-    0x21d0c49: je     21d0c83
-    0x21d0c4b: lea    rdi,[rsp+0x10]
-    0x21d0c50: call   1e2b250 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d0c55: lea    rdi,[rsp+0x8]
-    0x21d0c5a: lea    rsi,[rsp+0x28]
-    0x21d0c5f: lea    rcx,[rsp+0x10]
-    0x21d0c64: mov    rdx,rbx
-    0x21d0c67: call   1f800a0 <GameCore::AI::ValueManager::ModifierValue(GameCore::AI::GameModifierAnalysis&, Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> > const&, Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x21d0c6c: mov    rdi,rsp
-    0x21d0c6f: lea    rsi,[rsp+0x8]
-    0x21d0c74: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21d0c79: lea    rdi,[rsp+0x10]
-    0x21d0c7e: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d0c83: mov    rsi,rsp
-    0x21d0c86: mov    rdi,r14
-    0x21d0c89: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d0c8e: lea    rdi,[rsp+0x28]
-    0x21d0c93: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21d0c98: mov    rax,r14
-    0x21d0c9b: add    rsp,0x108
-    0x21d0ca2: pop    rbx
-    0x21d0ca3: pop    r12
-    0x21d0ca5: pop    r13
-    0x21d0ca7: pop    r14
-    0x21d0ca9: pop    r15
-    0x21d0cab: pop    rbp
-    0x21d0cac: ret
-    0x21d0cad: jmp    21d0cc6
-    0x21d0caf: jmp    21d0cc6
-    0x21d0cb1: mov    rbx,rax
-    0x21d0cb4: lea    rdi,[rsp+0x10]
-    0x21d0cb9: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d0cbe: jmp    21d0cc9
-    0x21d0cc0: jmp    21d0cc6
-    0x21d0cc2: jmp    21d0cc6
-    0x21d0cc4: jmp    21d0cc6
-    0x21d0cc6: mov    rbx,rax
-    0x21d0cc9: lea    rdi,[rsp+0x28]
-    0x21d0cce: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21d0cd3: mov    rdi,rbx
-    0x21d0cd6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21d0b10);
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    if (startTurn >= endTurn) return invalid;
+    const auto id = static_cast<int>(policy);
+    const auto* state = treePolicies(player);
+    const auto* upkeep = player.active_upkeep();
+    if (state && upkeep && upkeep->culture_turn.context) {
+        if (state->IsPolicyObsolete(*upkeep->culture_turn.context, id)) return invalid;
+    } else if (state && player.game && player.game->grants) {
+        auto& grants = *player.game->grants;
+        auto& owner = grants.players.at(player.GetID());
+        const Simulation::Policies::Context context{grants.policies, upkeep ? upkeep->civic_rules : grants.civics,
+            upkeep ? upkeep->culture : owner.culture, upkeep ? upkeep->tech_rules : grants.techs,
+            upkeep ? upkeep->techs : owner.techs, grants.game.GetCurrentGameTurn()};
+        if (state->IsPolicyObsolete(context, id)) return invalid;
+    }
+    FixedPoint value;
+    const auto* row = Definitions::GetPolicyDefinitions().At(id);
+    const auto* extension = Definitions::GetPolicy_XP1Definitions().Find(row->GetPolicyTypeHash());
+    if (extension) {
+        const auto* eras = player.GetEras();
+        if (eras && ((extension->IsRequiresDarkAge() && eras->HasDarkAge()) ||
+                     (extension->IsRequiresGoldenAge() && eras->HasGoldenAge())))
+            value += FixedPoint{250};
+    }
+    value += treeModifiers(player, discountRate, startTurn, endTurn, mods);
+    return value;
 }
 
 // XP2 pending 0x21d0d00

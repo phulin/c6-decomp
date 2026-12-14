@@ -54,7 +54,6 @@ public:
     }
     int EstimatedTimeToResearch(GameCore::CivicTypes civic) const;
     void IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoint amount);
-    // XP2 declaration 0x202d110
     GameCore::FixedPoint GetValueOfPolicy(GameCore::PolicyTypes policy) const;
     int GetBestParkSpot() const;
     // XP2 declaration 0x202d180
@@ -111,7 +110,6 @@ public:
     // DWARF: const Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1, 0> > & GetRockBandDestinations() const;
     const std::vector<GameCore::AI::RockBandAnalysis> & GetRockBandDestinations() const;
     GameCore::FixedPoint GetValueOfGovt(GameCore::GovernmentTypes govt) const;
-    // XP2 declaration 0x21d5bc0
     GameCore::FixedPoint BestPolicyValue(GameCore::GovernmentSlotTypes slotType) const;
     // XP2 declaration 0x21d65a0
     bool HasNaturalist() const;
@@ -140,7 +138,7 @@ private:
     FAutoVariable<BoostManager, CultureAi> m_boostManager;  // 0x248
     FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_congressPseudoYieldPreferences;  // 0x298
     FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_pseudoYieldPreferences;  // 0x2c0
-    FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_bestSlotPolicyValues;  // 0x2e8
+    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_bestSlotPolicyValues;  // 0x2e8
     ::FAutoVariable<eastl::vector<int>, GameCore::AI::CultureAi> m_nationalParkSpots;  // 0x310
     ::FAutoVariable<int, GameCore::AI::CultureAi> m_numNaturalists;  // 0x340
     ::FAutoVariable<bool, GameCore::AI::CultureAi> m_mustChangePolicies;  // 0x358
@@ -151,7 +149,7 @@ private:
     RockBandAnalyzer m_threadedRockbandAnalyzer;  // 0x4a8
     bool m_changingGovernment;  // 0x4e0
     FAutoVariable<CivicAnalysis::Rows, GameCore::AI::CultureAi> m_civicAnalyzers;  // 0x4e8
-    FAutoVariable<std::vector<GameCore::AI::PolicyAnalysis>, GameCore::AI::CultureAi> m_policyAnalyzers;  // 0x510
+    FAutoVariable<PolicyAnalysis::Rows, GameCore::AI::CultureAi> m_policyAnalyzers;  // 0x510
     FAutoVariable<std::vector<GameCore::AI::ResolutionAnalysis>, GameCore::AI::CultureAi> m_resolutionAnalyzers;  // 0x538
     FAutoVariable<std::vector<GameCore::AI::RockBandAnalysis>, GameCore::AI::CultureAi> m_rockbandAnalyzers;  // 0x560
     FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_govtValues;  // 0x588
