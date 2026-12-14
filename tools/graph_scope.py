@@ -331,19 +331,7 @@ def implementation_work(names, roles, status, paths, extended, widened):
     return counts
 
 
-def main():
-    require(json.loads((OUT / "summary.json").read_text())["sha256"] == MODULE, "wrong graph")
-    names, sizes = {}, {}
-    for r in read("symbols"):
-        names.setdefault(r["rva"], r["symbol"])
-        sizes[r["rva"]] = int(r["size"])
-    status, digest = records(names)
-    old = {r["rva"]: r for r in read("functions", inv.OUT)}
-    work = {a for a, r in old.items() if r["class"] in ("confirmed", "candidate")}
-    callbacks = list(read("callbacks"))
-    enabled, inactive, availability = stock_callbacks(names, callbacks)
-    stop = {a: why for a, n in names.items() if (why := boundary(n))}
-    stop.update(dict.fromkeys(inactive, "unused-rule"))
+def gameplay_edges(callbacks):
     graph = defaultdict(list)
     for r in read("direct"):
         if r["target"]:
@@ -358,6 +346,23 @@ def main():
     for r in read("observed"):
         samples.add((r["site"], r["child"]))
         graph[r["source"]].append((4, r["site"], r["child"], "stack-descendant"))
+    return graph, samples
+
+
+def main():
+    require(json.loads((OUT / "summary.json").read_text())["sha256"] == MODULE, "wrong graph")
+    names, sizes = {}, {}
+    for r in read("symbols"):
+        names.setdefault(r["rva"], r["symbol"])
+        sizes[r["rva"]] = int(r["size"])
+    status, digest = records(names)
+    old = {r["rva"]: r for r in read("functions", inv.OUT)}
+    work = {a for a, r in old.items() if r["class"] in ("confirmed", "candidate")}
+    callbacks = list(read("callbacks"))
+    enabled, inactive, availability = stock_callbacks(names, callbacks)
+    stop = {a: why for a, n in names.items() if (why := boundary(n))}
+    stop.update(dict.fromkeys(inactive, "unused-rule"))
+    graph, samples = gameplay_edges(callbacks)
     roots = {hex(a): tag for a, tag in inv.select_roots({int(a, 16): n for a, n in names.items()}, inv.ROOTS).items()
              if tag != "snapshot"}
     roots.update({r["target"]: "script" for r in read("scripts", inv.OUT) if r["kind"] == "binding"})

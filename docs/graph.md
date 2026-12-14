@@ -42,6 +42,30 @@ can share an implementation, while a single indirect call can hide
 gameplay behavior. The number of indexed addresses is not a measure
 of gameplay fidelity.
 
+## Lua entry points
+
+Run `python3 -B tools/lua_scope.py` after generating the graph. It follows
+the stock edge types, adds references from binding functions to native
+methods passed as pointers, and retains the same exclusion boundaries.
+The local files `lua_entries.tsv`, `lua_mentions.tsv` and `lua_review.tsv`
+record roots, script locations and example paths under `target/graph`.
+
+The scan finds 1,313 named GameCore Lua interface methods including XP1
+and XP2. Of those, 1,302 have registration references. The 68 original
+bindings add no screened candidates beyond the stock walk. Matching
+names in the 13 selected scripts expands that to 145 roots and three
+candidates. Across 110 non-UI scripts, 451 roots give 15 candidates.
+Starting from all named methods gives 102 candidates, including interfaces
+used by editors and UI. Seven roots stop at an exclusion boundary.
+
+Colon calls such as `GetX()` can match several receiver classes and
+dynamic lookups can escape the lexical scan. Four scenario paths with
+specific call sites appear in [the trigger list](runtime_triggers.tsv).
+None of these counts establishes which scenario callbacks actually run.
+
+For a separate estimate of adding autonomous minor players and barbarians,
+see [NPC policy scope](npc.md#optional-policy-scope).
+
 ## Auditing indirect calls
 
 Run `python3 tools/dispatch_audit.py` after `graph_scope.py`. The audit checks
