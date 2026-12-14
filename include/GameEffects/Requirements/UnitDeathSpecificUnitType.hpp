@@ -1,22 +1,18 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/requirements/requirements.hpp"
+#include "c6/modifiers/events/plot_events.hpp"
 
 namespace GameEffects::Requirements {
 
 class UnitDeathSpecificUnitType : public GameEffects::Requirements::ConstRequirement {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    explicit UnitDeathSpecificUnitType(c6::modifiers::events::PlotEvents&);
+    ~UnitDeathSpecificUnitType() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const c6::requirements::Parameters&) override;
 private:
-    // XP2 declaration 0x2396460
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    // XP2 declaration 0x2435610
-    virtual ~UnitDeathSpecificUnitType();
-    // XP2 declaration 0x2557460
-    UnitDeathSpecificUnitType();
+    c6::modifiers::events::PlotEvents& data_;
 };
 
 } // namespace GameEffects::Requirements

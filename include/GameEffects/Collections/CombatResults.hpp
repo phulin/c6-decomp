@@ -1,30 +1,23 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/events/plot_events.hpp"
+#include "c6/ranged_operations/combat_results.hpp"
 
 namespace GameEffects::Collections {
 
 class CombatResults : public GameEffects::Collections::SimpleCollection {
 public:
-    // XP2 declaration 0x233fa50
-    // XP2 declaration 0x233fab0
-    virtual ~CombatResults();
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    virtual bool IsStreamingCollection() const;
-protected:
-    // XP2 declaration 0x233fb20
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
-    // XP2 declaration 0x233fbe0
-    void OnCombatOccurred(const GameCore::Combat::Results & results);
-public:
-    // XP2 declaration 0x245cd00
-    CombatResults();
+    explicit CombatResults(c6::modifiers::events::PlotEvents&);
+    ~CombatResults() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool IsStreamingCollection() const override;
+    void OnCombatOccurred(const c6::ranged_operations::Results&);
 private:
-    GameCore::Message::Handle m_OnCombatOccurredEventHandle;  // 0x58
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+    c6::modifiers::events::PlotEvents& data_;
+    c6::requirements::Unsubscribe m_OnCombatOccurredEventHandle{};
 };
 
 } // namespace GameEffects::Collections

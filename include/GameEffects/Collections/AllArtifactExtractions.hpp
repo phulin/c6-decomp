@@ -1,28 +1,20 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/events/plot_events.hpp"
 
 namespace GameEffects::Collections {
 
 class AllArtifactExtractions : public GameEffects::Collections::SimpleCollection {
 public:
-    // XP2 declaration 0x233dfc0
-    // XP2 declaration 0x233e020
-    virtual ~AllArtifactExtractions();
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-protected:
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
+    explicit AllArtifactExtractions(c6::modifiers::events::PlotEvents&);
+    ~AllArtifactExtractions() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
 private:
-    // XP2 declaration 0x233e070
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-public:
-    // XP2 declaration 0x2457270
-    AllArtifactExtractions();
-private:
-    GameCore::Message::Handle m_OnExtraction;  // 0x58
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+    c6::modifiers::events::PlotEvents& data_;
+    c6::requirements::Unsubscribe m_OnExtraction{};
 };
 
 } // namespace GameEffects::Collections

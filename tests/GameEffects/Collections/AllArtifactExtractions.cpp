@@ -1,6 +1,0 @@
-#include "GameEffects/Collections/AllArtifactExtractions.hpp"
-
-// XP2 test 0x233dfc0 AllArtifactExtractions::~AllArtifactExtractions
-// XP2 test 0x233e020 AllArtifactExtractions::~AllArtifactExtractions
-// XP2 test 0x233e070 AllArtifactExtractions::OnInitialize
-// XP2 test 0x2457270 AllArtifactExtractions::AllArtifactExtractions

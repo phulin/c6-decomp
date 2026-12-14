@@ -1,0 +1,63 @@
+rva	implementation	test	status	limits
+0x233dfc0	GameEffects::Collections::AllArtifactExtractions::~AllArtifactExtractions	tests/c6/modifiers/plot_events.cpp artifact	implemented	Unsubscribes before releasing the base.
+0x233e020	GameEffects::Collections::AllArtifactExtractions::~AllArtifactExtractions	tests/c6/modifiers/plot_events.cpp artifact	implemented	Unsubscribes before releasing the base.
+0x233e070	GameEffects::Collections::AllArtifactExtractions::OnInitialize	tests/c6/modifiers/plot_events.cpp artifact	implemented	Subscribes to artifact_extracted and replaces the prior handle.
+0x233f110	GameEffects::Collections::AllUnitDeaths::~AllUnitDeaths	tests/c6/modifiers/plot_events.cpp deaths	implemented	Unsubscribes before releasing the base.
+0x233f170	GameEffects::Collections::AllUnitDeaths::~AllUnitDeaths	tests/c6/modifiers/plot_events.cpp deaths	implemented	Unsubscribes before releasing the base.
+0x233f1b0	GameEffects::Collections::AllUnitDeaths::GetItems	tests/c6/modifiers/plot_events.cpp deaths	implemented	Inclusive zero through kill count. Null results do not draw RNG. Requires game stats.
+0x233f290	GameEffects::Collections::AllUnitDeaths::OnInitialize	tests/c6/modifiers/plot_events.cpp deaths	implemented	Uses the live game signal. Death collections require bound stats.
+0x233fa50	GameEffects::Collections::CombatResults::~CombatResults	tests/c6/modifiers/plot_events.cpp district	implemented	Unsubscribes before releasing the base.
+0x233fab0	GameEffects::Collections::CombatResults::~CombatResults	tests/c6/modifiers/plot_events.cpp district	implemented	Unsubscribes before releasing the base.
+0x233fb20	GameEffects::Collections::CombatResults::OnInitialize	tests/c6/modifiers/plot_events.cpp district	implemented	Subscribes to combat_occurred and replaces the prior handle.
+0x233fbe0	GameEffects::Collections::CombatResults::OnCombatOccurred	tests/c6/modifiers/plot_events.cpp district	implemented	Temporary subject borrows the combat record for synchronous dispatch.
+0x234cb90	GameEffects::Effects::AdjustGameProperty::Initialize	tests/c6/modifiers/plot_events.cpp deaths	implemented	Signed Q8 amount and hashed Key.
+0x234cc80	GameEffects::Effects::AdjustGameProperty::Apply	tests/c6/modifiers/plot_events.cpp deaths	implemented	Live game property conversion and wrapping signed replacement.
+0x234ccd0	GameEffects::Effects::AdjustGameProperty::Remove	tests/c6/modifiers/plot_events.cpp deaths	implemented	Live game property conversion and wrapping signed replacement.
+0x236b550	GameEffects::Effects::GrantFreeUnitOnPlot::Initialize	tests/c6/modifiers/plot_events.cpp artifact	implemented	Base effect context retains the owner. Unit definitions use the supplied catalog.
+0x236b670	GameEffects::Effects::GrantFreeUnitOnPlot::Apply	tests/c6/modifiers/plot_events.cpp artifact	implemented	StartingGrants placement flag 16 and range-three stacking fallback. Invalid final location requests immediate destruction.
+0x2371190	GameEffects::Effects::StealPopOnPlotToCreateUnit::Initialize	tests/c6/modifiers/plot_events.cpp district	implemented	Base effect context retains the owner. Unit definitions use the supplied catalog.
+0x23712f0	GameEffects::Effects::StealPopOnPlotToCreateUnit::Apply	tests/c6/modifiers/plot_events.cpp district	implemented	Live StartingGrants and unit lifetime manager. Placement uses supplied world rules. Population effects require host binding.
+0x2377d30	GameEffects::Requirements::CombatOtherPlayerIsHuman::OnInitialize	tests/c6/modifiers/plot_events.cpp opponent	implemented	No arguments or signal subscriptions.
+0x2377d40	GameEffects::Requirements::CombatOtherPlayerIsHuman::~CombatOtherPlayerIsHuman	tests/c6/modifiers/plot_events.cpp opponent	implemented	C++ base and shared owner lifetime.
+0x2377d60	GameEffects::Requirements::CombatOtherPlayerIsHuman::Test	tests/c6/modifiers/plot_events.cpp opponent	implemented	Participating player only. Opposing district takes precedence over unit.
+0x2377ed0	GameEffects::Requirements::CombatResultsAttackingUnitHasTag::OnInitialize	tests/c6/modifiers/plot_events.cpp district	implemented	Uses attacker definition hash and supplied tag repository.
+0x2377ff0	GameEffects::Requirements::CombatResultsDefenderIsDistrict::OnInitialize	tests/c6/modifiers/plot_events.cpp district	implemented	Requires a district at defender slot one.
+0x2385eb0	GameEffects::Requirements::PlayerIsBarbarian::OnInitialize	tests/c6/modifiers/plot_events.cpp deaths	implemented	Subject player first, context only if the subject lacks the interface.
+0x2390ea0	GameEffects::Requirements::RandomValueLessThan::OnInitialize	tests/c6/modifiers/plot_events.cpp deaths	implemented	Stored roll, Q8 chance times population, then inverse speed scaling. Requires nonzero speed.
+0x23962e0	GameEffects::Requirements::UnitDeathKilledBySpecificUnitType::OnInitialize	tests/c6/modifiers/plot_events.cpp deaths	implemented	Missing death interface rejects initialization. Invalid unit type is NeverMet.
+0x23963c0	GameEffects::Requirements::UnitDeathKilledByUnit::OnInitialize	tests/c6/modifiers/plot_events.cpp deaths	implemented	Missing death interface rejects initialization. Killer type -1 is NeverMet.
+0x2396460	GameEffects::Requirements::UnitDeathSpecificUnitType::OnInitialize	tests/c6/modifiers/plot_events.cpp deaths	implemented	Missing death interface rejects initialization. Victim matches the exact unit index.
+0x2396540	c6::requirements::UnitDeathXTurnsAgo::OnInitialize	tests/c6/modifiers/plot_events.cpp deaths	implemented	Turns, Scaling and optional ScalingType. Only bound instances subscribe to game turn start.
+0x2396770	c6::requirements::UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo	tests/c6/modifiers/plot_events.cpp deaths	implemented	Unsubscribes before releasing the base.
+0x23967d0	c6::requirements::UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo	tests/c6/modifiers/plot_events.cpp deaths	implemented	Unsubscribes before releasing the base.
+0x23967f0	c6::requirements::UnitDeathXTurnsAgo::Test	tests/c6/modifiers/plot_events.cpp deaths	implemented	Exact turn equality. Named scaling uses the bound speed table.
+0x23f9e40	GameEffects::Collections::AllArtifactExtractions::OnInitialize lambda	tests/c6/modifiers/plot_events.cpp artifact	implemented	A non-null plot supplies the saved location and current game turn.
+0x23fa730	GameEffects::Collections::AllUnitDeaths::OnInitialize lambda	tests/c6/modifiers/plot_events.cpp deaths	implemented	GameStats has already counted the delayed death before combat dispatch.
+0x23fac30	GameEffects::Collections::CombatResults::OnInitialize lambda	tests/c6/modifiers/plot_events.cpp district	implemented	Dispatch the borrowed combat record synchronously.
+0x2409830	c6::requirements::UnitDeathXTurnsAgo::OnInitialize lambda	tests/c6/modifiers/plot_events.cpp deaths	implemented	Turn start invalidates the active leaf.
+0x2431d80	GameEffects::Effects::AdjustGameProperty::~AdjustGameProperty	tests/c6/modifiers/plot_events.cpp deaths	implemented	C++ base and shared owner lifetime.
+0x24345e0	GameEffects::Effects::GrantFreeUnitOnPlot::~GrantFreeUnitOnPlot	tests/c6/modifiers/plot_events.cpp artifact	implemented	C++ base and shared owner lifetime.
+0x2434610	GameEffects::Effects::GrantFreeUnitOnPlot::~GrantFreeUnitOnPlot	tests/c6/modifiers/plot_events.cpp artifact	implemented	C++ base and shared owner lifetime.
+0x2434d70	GameEffects::Effects::StealPopOnPlotToCreateUnit::~StealPopOnPlotToCreateUnit	tests/c6/modifiers/plot_events.cpp district	implemented	C++ base and shared owner lifetime.
+0x2434da0	GameEffects::Effects::StealPopOnPlotToCreateUnit::~StealPopOnPlotToCreateUnit	tests/c6/modifiers/plot_events.cpp district	implemented	C++ base and shared owner lifetime.
+0x2435040	GameEffects::Requirements::CombatResultsAttackingUnitHasTag::~CombatResultsAttackingUnitHasTag	tests/c6/modifiers/plot_events.cpp district	implemented	C++ base and shared owner lifetime.
+0x2435060	GameEffects::Requirements::CombatResultsDefenderIsDistrict::~CombatResultsDefenderIsDistrict	tests/c6/modifiers/plot_events.cpp district	implemented	C++ base and shared owner lifetime.
+0x2435260	GameEffects::Requirements::PlayerIsBarbarian::~PlayerIsBarbarian	tests/c6/modifiers/plot_events.cpp deaths	implemented	C++ base and shared owner lifetime.
+0x2435590	GameEffects::Requirements::RandomValueLessThan::~RandomValueLessThan	tests/c6/modifiers/plot_events.cpp deaths	implemented	C++ base and shared owner lifetime.
+0x24355d0	GameEffects::Requirements::UnitDeathKilledBySpecificUnitType::~UnitDeathKilledBySpecificUnitType	tests/c6/modifiers/plot_events.cpp deaths	implemented	C++ base and shared owner lifetime.
+0x24355f0	GameEffects::Requirements::UnitDeathKilledByUnit::~UnitDeathKilledByUnit	tests/c6/modifiers/plot_events.cpp deaths	implemented	C++ base and shared owner lifetime.
+0x2435610	GameEffects::Requirements::UnitDeathSpecificUnitType::~UnitDeathSpecificUnitType	tests/c6/modifiers/plot_events.cpp deaths	implemented	C++ base and shared owner lifetime.
+0x2457270	GameEffects::Collections::AllArtifactExtractions::AllArtifactExtractions	tests/c6/modifiers/plot_events.cpp artifact	implemented	Host services borrowed for the callback lifetime.
+0x245afe0	GameEffects::Collections::AllUnitDeaths::AllUnitDeaths	tests/c6/modifiers/plot_events.cpp deaths	implemented	Host services borrowed for the callback lifetime.
+0x245cd00	GameEffects::Collections::CombatResults::CombatResults	tests/c6/modifiers/plot_events.cpp district	implemented	Host services borrowed for the callback lifetime.
+0x248d000	GameEffects::Effects::AdjustGameProperty::AdjustGameProperty	tests/c6/modifiers/plot_events.cpp deaths	implemented	Host services borrowed for the callback lifetime.
+0x24e8710	GameEffects::Effects::GrantFreeUnitOnPlot::GrantFreeUnitOnPlot	tests/c6/modifiers/plot_events.cpp artifact	implemented	Host services borrowed for the callback lifetime.
+0x24fa6f0	GameEffects::Effects::StealPopOnPlotToCreateUnit::StealPopOnPlotToCreateUnit	tests/c6/modifiers/plot_events.cpp district	implemented	Host services borrowed for the callback lifetime.
+0x2506920	GameEffects::Requirements::CombatOtherPlayerIsHuman::CombatOtherPlayerIsHuman	tests/c6/modifiers/plot_events.cpp opponent	implemented	Host services borrowed for the callback lifetime.
+0x2507100	GameEffects::Requirements::CombatResultsAttackingUnitHasTag::CombatResultsAttackingUnitHasTag	tests/c6/modifiers/plot_events.cpp district	implemented	Host services borrowed for the callback lifetime.
+0x25078e0	GameEffects::Requirements::CombatResultsDefenderIsDistrict::CombatResultsDefenderIsDistrict	tests/c6/modifiers/plot_events.cpp district	implemented	Host services borrowed for the callback lifetime.
+0x252cd20	GameEffects::Requirements::PlayerIsBarbarian::PlayerIsBarbarian	tests/c6/modifiers/plot_events.cpp deaths	implemented	Host services borrowed for the callback lifetime.
+0x254e690	GameEffects::Requirements::RandomValueLessThan::RandomValueLessThan	tests/c6/modifiers/plot_events.cpp deaths	implemented	Host services borrowed for the callback lifetime.
+0x2556480	GameEffects::Requirements::UnitDeathKilledBySpecificUnitType::UnitDeathKilledBySpecificUnitType	tests/c6/modifiers/plot_events.cpp deaths	implemented	Host services borrowed for the callback lifetime.
+0x2556c80	GameEffects::Requirements::UnitDeathKilledByUnit::UnitDeathKilledByUnit	tests/c6/modifiers/plot_events.cpp deaths	implemented	Host services borrowed for the callback lifetime.
+0x2557460	GameEffects::Requirements::UnitDeathSpecificUnitType::UnitDeathSpecificUnitType	tests/c6/modifiers/plot_events.cpp deaths	implemented	Host services borrowed for the callback lifetime.

@@ -27,6 +27,7 @@ macro_rules! cpp_checks {
 }
 
 cpp_checks!(auto_archive);
+cpp_checks!(plot_events);
 cpp_checks!(building_name, cached_gossip_string);
 cpp_checks!(cache_accessors);
 cpp_checks!(cache_containers);

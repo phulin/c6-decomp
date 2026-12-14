@@ -1,22 +1,18 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/requirements/requirements.hpp"
+#include "c6/modifiers/events/plot_events.hpp"
 
 namespace GameEffects::Requirements {
 
 class PlayerIsBarbarian : public GameEffects::Requirements::ConstRequirement {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    explicit PlayerIsBarbarian(c6::modifiers::events::PlotEvents&);
+    ~PlayerIsBarbarian() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const c6::requirements::Parameters&) override;
 private:
-    // XP2 declaration 0x2385eb0
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    // XP2 declaration 0x2435260
-    virtual ~PlayerIsBarbarian();
-    // XP2 declaration 0x252cd20
-    PlayerIsBarbarian();
+    c6::modifiers::events::PlotEvents& data_;
 };
 
 } // namespace GameEffects::Requirements

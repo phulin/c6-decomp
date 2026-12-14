@@ -1,31 +1,25 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "c6/modifiers/events/plot_events.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 
 namespace GameEffects::Effects {
 
 class StealPopOnPlotToCreateUnit : public GameEffects::Effects::BaseEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2371190
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23712f0
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2434d70
-    // XP2 declaration 0x2434da0
-    virtual ~StealPopOnPlotToCreateUnit();
-    // XP2 declaration 0x24fa6f0
-    StealPopOnPlotToCreateUnit();
+    explicit StealPopOnPlotToCreateUnit(c6::modifiers::events::PlotEvents&);
+    ~StealPopOnPlotToCreateUnit() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const c6::modifiers::Object&) override;
+    bool Remove(const c6::modifiers::Object&) override;
+    bool SupportsRemove() const override;
 private:
-    GameCore::UnitTypes m_UnitType;  // 0x8
-    bool m_AllowUniqueOverride;  // 0xc
-    bool m_AllowAlternative;  // 0xd
-    int m_Amount;  // 0x10
-    GameEffects::ModifierObjectReference m_Owner;  // 0x18
+    c6::modifiers::events::PlotEvents& data_;
+    std::int32_t m_UnitType = -1;
+    bool m_AllowUniqueOverride{}, m_AllowAlternative{};
+    int m_Amount{};
 };
 
 } // namespace GameEffects::Effects

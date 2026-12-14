@@ -8,6 +8,7 @@
 #include "GameEffects/Effects/AdjustPlayerProperty.hpp"
 #include "GameEffects/Effects/CityGrantHero.hpp"
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
+#include "GameEffects/Effects/AdjustGameProperty.hpp"
 #include "GameEffects/type_info.hpp"
 #include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
 #include "GameEffects/Effects/AdjustPlayerImmediateTradingPost.hpp"
@@ -64,6 +65,8 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerValidUnitBuild>(*this); });
     if (name == GameEffects::Effects::AssignPlayerProperty::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignPlayerProperty>(*this); });
+    if (name == GameEffects::Effects::AdjustGameProperty::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustGameProperty>(*this); });
     if (name == GameEffects::Effects::AssignGameProperty::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignGameProperty>(*this); });
     if (name == TriggerGameMechanic::GetTypeName())

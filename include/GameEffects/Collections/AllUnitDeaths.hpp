@@ -1,29 +1,20 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/events/plot_events.hpp"
 
 namespace GameEffects::Collections {
 
 class AllUnitDeaths : public GameEffects::Collections::SimpleCollection {
 public:
-    // XP2 declaration 0x233f110
-    // XP2 declaration 0x233f170
-    virtual ~AllUnitDeaths();
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-protected:
-    // XP2 declaration 0x233f1b0
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
+    explicit AllUnitDeaths(c6::modifiers::events::PlotEvents&);
+    ~AllUnitDeaths() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
 private:
-    // XP2 declaration 0x233f290
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-public:
-    // XP2 declaration 0x245afe0
-    AllUnitDeaths();
-private:
-    GameCore::Message::Handle m_OnCombat;  // 0x58
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+    c6::modifiers::events::PlotEvents& data_;
+    c6::requirements::Unsubscribe m_OnCombat{};
 };
 
 } // namespace GameEffects::Collections

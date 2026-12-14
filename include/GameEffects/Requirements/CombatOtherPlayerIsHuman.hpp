@@ -1,26 +1,19 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/requirements/requirements.hpp"
+#include "c6/modifiers/events/plot_events.hpp"
 
 namespace GameEffects::Requirements {
 
 class CombatOtherPlayerIsHuman : public GameEffects::Requirements::SimpleRequirement {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    explicit CombatOtherPlayerIsHuman(c6::modifiers::events::PlotEvents&);
+    ~CombatOtherPlayerIsHuman() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const c6::requirements::Parameters&) override;
+    c6::requirements::State Test() override;
 private:
-    // XP2 declaration 0x2377d30
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    // XP2 declaration 0x2377d40
-    virtual ~CombatOtherPlayerIsHuman();
-private:
-    // XP2 declaration 0x2377d60
-    virtual GameEffects::RequirementState Test();
-public:
-    // XP2 declaration 0x2506920
-    CombatOtherPlayerIsHuman();
+    c6::modifiers::events::PlotEvents& data_;
 };
 
 } // namespace GameEffects::Requirements

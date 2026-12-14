@@ -1,30 +1,24 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "c6/modifiers/events/plot_events.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 
 namespace GameEffects::Effects {
 
 class GrantFreeUnitOnPlot : public GameEffects::Effects::BaseEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x236b550
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x236b670
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x24345e0
-    // XP2 declaration 0x2434610
-    virtual ~GrantFreeUnitOnPlot();
-    // XP2 declaration 0x24e8710
-    GrantFreeUnitOnPlot();
+    explicit GrantFreeUnitOnPlot(c6::modifiers::events::PlotEvents&);
+    ~GrantFreeUnitOnPlot() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const c6::modifiers::Object&) override;
+    bool Remove(const c6::modifiers::Object&) override;
+    bool SupportsRemove() const override;
 private:
-    GameCore::UnitTypes m_UnitType;  // 0x8
-    bool m_AllowUniqueOverride;  // 0xc
-    bool m_AllowAlternative;  // 0xd
-    GameEffects::ModifierObjectReference m_Owner;  // 0x10
+    c6::modifiers::events::PlotEvents& data_;
+    std::int32_t m_UnitType = -1;
+    bool m_AllowUniqueOverride{}, m_AllowAlternative{};
 };
 
 } // namespace GameEffects::Effects

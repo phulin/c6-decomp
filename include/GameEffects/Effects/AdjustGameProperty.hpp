@@ -1,27 +1,25 @@
 #pragma once
 
-#include "xp2/types.hpp"
 #include "c6/modifiers/world_effects.hpp"
 
 namespace GameEffects::Effects {
 
 class AdjustGameProperty : public GameEffects::Effects::GameEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x234cb90
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x234cc80
-    virtual bool Apply(GameEffects::GameReference object);
-    // XP2 declaration 0x234ccd0
-    virtual bool Remove(GameEffects::GameReference object);
-    // XP2 declaration 0x2431d80
-    virtual ~AdjustGameProperty();
-    // XP2 declaration 0x248d000
-    static void Construct();
+    explicit AdjustGameProperty(c6::modifiers::WorldBindings&);
+    ~AdjustGameProperty() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const c6::modifiers::Object&) override;
+    bool Remove(const c6::modifiers::Object&) override;
+    bool Apply(c6::initialization::Initializer&);
+    bool Remove(c6::initialization::Initializer&);
+    bool Apply(Game&) override;
+    bool Remove(Game&) override;
 private:
-    uint32_t m_Key;  // 0x8
-    int32_t m_Amount;  // 0xc
+    std::uint32_t m_Key{};
+    std::int32_t m_Amount{};
 };
 
 } // namespace GameEffects::Effects

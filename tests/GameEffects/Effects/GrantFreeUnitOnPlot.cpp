@@ -1,7 +1,0 @@
-#include "GameEffects/Effects/GrantFreeUnitOnPlot.hpp"
-
-// XP2 test 0x236b550 GrantFreeUnitOnPlot::Initialize
-// XP2 test 0x236b670 GrantFreeUnitOnPlot::Apply
-// XP2 test 0x24345e0 GrantFreeUnitOnPlot::~GrantFreeUnitOnPlot
-// XP2 test 0x2434610 GrantFreeUnitOnPlot::~GrantFreeUnitOnPlot
-// XP2 test 0x24e8710 GrantFreeUnitOnPlot::GrantFreeUnitOnPlot
