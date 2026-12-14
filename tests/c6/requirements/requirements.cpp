@@ -362,6 +362,20 @@ std::shared_ptr<Fraction> Progress(int value, int total, int weight) {
     return leaf;
 }
 
+template<class T>
+void CheckReleaseDuringNotification() {
+    auto member = Make(NotMet);
+    std::shared_ptr<SimpleRequirementSet> set = Group<T>({member});
+    std::weak_ptr<SimpleRequirementSet> weak = set;
+    bool notified = false;
+    set->Subscribe([&](const RequirementSet*) { set.reset(); });
+    set->Subscribe([&](const RequirementSet*) { notified = !weak.expired(); });
+    member->SetState(Met, true);
+    Check(notified && weak.expired() && member->GetOnStateChanged().Empty(),
+          "set survives its own dispatch and detaches from the member on return");
+    member->SetState(NotMet, true);
+}
+
 void CheckLifetime() {
     std::vector<int> releases;
     auto set = std::make_shared<TestAll>();
@@ -438,6 +452,8 @@ int main() {
         CheckAny();
         CheckTrigger();
         CheckLifetime();
+        CheckReleaseDuringNotification<TestAll>();
+        CheckReleaseDuringNotification<TestAny>();
         CheckProgress();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
@@ -445,22 +461,12 @@ int main() {
     }
 }
 
-// XP2 test 0x2336710 SimpleRequirementSet::~SimpleRequirementSet
 // XP2 test 0x23372b0 SimpleRequirementSet::ToString
 // XP2 test 0x23374e0 SimpleRequirementSet::PushTextArguments
 
-// XP2 test 0x2430aa0 TestAll::~TestAll
-// XP2 test 0x244d4a0 TestAll::TestAll
-
-// XP2 test 0x2430ac0 TestAny::~TestAny
-// XP2 test 0x244dab0 TestAny::TestAny
-
 // XP2 test 0x233a7c0 ConstRequirement::ToString
 // XP2 test 0x233a9e0 ConstRequirement::PushTextArguments
-// XP2 test 0x2430ba0 ConstRequirement::~ConstRequirement
-// XP2 test 0x2436f40 ConstRequirement::~ConstRequirement
 
-// XP2 test 0x233abb0 SimpleRequirement::~SimpleRequirement
 // XP2 test 0x233ae30 SimpleRequirement::ToString
 // XP2 test 0x233b050 SimpleRequirement::PushTextArguments
 

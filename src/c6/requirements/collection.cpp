@@ -20,13 +20,11 @@ bool NeverMetRequirement::OnInitialize(const Parameters&) {
     return true;
 }
 
-CollectionRequirement::~CollectionRequirement() { Disconnect(); }
-
 void CollectionRequirement::Disconnect() {
+    for (auto& entry : items_) if (entry.disconnect) entry.disconnect();
     if (changed_) changed_();
     if (membership_) membership_();
-    for (auto& entry : items_) if (entry.disconnect) entry.disconnect();
-    items_.clear();
+    while (!items_.empty()) items_.pop_back();
     collection_.reset();
 }
 
@@ -335,33 +333,11 @@ void AlwaysMetRequirement::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("This requirement is always going to be marked as 'always met'.  It's useful for debugging.");
 }
 
-// XP2 pending 0x2430ae0
-void AlwaysMetRequirement::Destruct() {
-    /* XP2 assembly
-    0x2430ae0: push   rbx
-    0x2430ae1: mov    rbx,rdi
-    0x2430ae4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2430ae9: mov    rdi,rbx
-    0x2430aec: pop    rbx
-    0x2430aed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430ae0);
-}
+// Linux XP2 RVA 0x2430ae0
+AlwaysMetRequirement::~AlwaysMetRequirement() = default;
 
-// XP2 pending 0x2450830
-void AlwaysMetRequirement::Construct() {
-    /* XP2 assembly
-    0x2450830: push   rbx
-    0x2450831: mov    rbx,rdi
-    0x2450834: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2450839: mov    rax,QWORD PTR [rip+0x16bfd00]        # 3b10540 <vtable for GameEffects::Requirements::AlwaysMet+0xd7b48>
-    0x2450840: add    rax,0x10
-    0x2450844: mov    QWORD PTR [rbx],rax
-    0x2450847: pop    rbx
-    0x2450848: ret
-    */
-    ::xp2::unimplemented(0x2450830);
-}
+// Linux XP2 RVA 0x2450830
+AlwaysMetRequirement::AlwaysMetRequirement() = default;
 
 } // namespace c6::requirements
 
@@ -370,18 +346,8 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x2338d10
 void CollectionAllMet::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430b00
-void CollectionAllMet::Destruct() {
-    /* XP2 assembly
-    0x2430b00: push   rbx
-    0x2430b01: mov    rbx,rdi
-    0x2430b04: call   1e30e80 <GameEffects::Requirements::CollectionRequirement::~CollectionRequirement()@plt>
-    0x2430b09: mov    rdi,rbx
-    0x2430b0c: pop    rbx
-    0x2430b0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430b00);
-}
+// Linux XP2 RVA 0x2430b00
+CollectionAllMet::~CollectionAllMet() = default;
 
 // XP2 pending 0x2451030
 void CollectionAllMet::Construct() {
@@ -405,18 +371,8 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x2338f60
 void CollectionAnyMet::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430b20
-void CollectionAnyMet::Destruct() {
-    /* XP2 assembly
-    0x2430b20: push   rbx
-    0x2430b21: mov    rbx,rdi
-    0x2430b24: call   1e30e80 <GameEffects::Requirements::CollectionRequirement::~CollectionRequirement()@plt>
-    0x2430b29: mov    rdi,rbx
-    0x2430b2c: pop    rbx
-    0x2430b2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430b20);
-}
+// Linux XP2 RVA 0x2430b20
+CollectionAnyMet::~CollectionAnyMet() = default;
 
 // XP2 pending 0x24518d0
 void CollectionAnyMet::Construct() {
@@ -440,18 +396,8 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x2339120
 void CollectionCountAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430b40
-void CollectionCountAtLeast::Destruct() {
-    /* XP2 assembly
-    0x2430b40: push   rbx
-    0x2430b41: mov    rbx,rdi
-    0x2430b44: call   1e30e80 <GameEffects::Requirements::CollectionRequirement::~CollectionRequirement()@plt>
-    0x2430b49: mov    rdi,rbx
-    0x2430b4c: pop    rbx
-    0x2430b4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430b40);
-}
+// Linux XP2 RVA 0x2430b40
+CollectionCountAtLeast::~CollectionCountAtLeast() = default;
 
 // XP2 pending 0x24520d0
 void CollectionCountAtLeast::Construct() {
@@ -475,18 +421,8 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x2339280
 void CollectionCountEquals::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430b60
-void CollectionCountEquals::Destruct() {
-    /* XP2 assembly
-    0x2430b60: push   rbx
-    0x2430b61: mov    rbx,rdi
-    0x2430b64: call   1e30e80 <GameEffects::Requirements::CollectionRequirement::~CollectionRequirement()@plt>
-    0x2430b69: mov    rdi,rbx
-    0x2430b6c: pop    rbx
-    0x2430b6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430b60);
-}
+// Linux XP2 RVA 0x2430b60
+CollectionCountEquals::~CollectionCountEquals() = default;
 
 // XP2 pending 0x24528d0
 void CollectionCountEquals::Construct() {
@@ -510,18 +446,8 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x23393f0
 void CollectionCountGreaterThan::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430b80
-void CollectionCountGreaterThan::Destruct() {
-    /* XP2 assembly
-    0x2430b80: push   rbx
-    0x2430b81: mov    rbx,rdi
-    0x2430b84: call   1e30e80 <GameEffects::Requirements::CollectionRequirement::~CollectionRequirement()@plt>
-    0x2430b89: mov    rdi,rbx
-    0x2430b8c: pop    rbx
-    0x2430b8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430b80);
-}
+// Linux XP2 RVA 0x2430b80
+CollectionCountGreaterThan::~CollectionCountGreaterThan() = default;
 
 // XP2 pending 0x24530d0
 void CollectionCountGreaterThan::Construct() {
@@ -542,12 +468,9 @@ void CollectionCountGreaterThan::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2339540
-// XP2 pending 0x23f8980
-void CollectionRequirement::Destruct() {
-    /* XP2 assembly
-    0x2339540: ud2
-    */
+// Linux XP2 RVA 0x2339540
+// Linux XP2 RVA 0x23f8980
+CollectionRequirement::~CollectionRequirement() {
     /* XP2 assembly
     0x23f8980: push   r15
     0x23f8982: push   r14
@@ -629,7 +552,7 @@ void CollectionRequirement::Destruct() {
     0x23f8abb: mov    rdi,rbx
     0x23f8abe: call   1fcd1f0 <__clang_call_terminate>
     */
-    ::xp2::unimplemented(0x2339540);
+    Disconnect();
 }
 
 } // namespace c6::requirements
@@ -642,33 +565,11 @@ void NeverMetRequirement::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("This requirement is always going to be marked as 'never met'.  It's useful for debugging.");
 }
 
-// XP2 pending 0x2430be0
-void NeverMetRequirement::Destruct() {
-    /* XP2 assembly
-    0x2430be0: push   rbx
-    0x2430be1: mov    rbx,rdi
-    0x2430be4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2430be9: mov    rdi,rbx
-    0x2430bec: pop    rbx
-    0x2430bed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430be0);
-}
+// Linux XP2 RVA 0x2430be0
+NeverMetRequirement::~NeverMetRequirement() = default;
 
-// XP2 pending 0x2454cb0
-void NeverMetRequirement::Construct() {
-    /* XP2 assembly
-    0x2454cb0: push   rbx
-    0x2454cb1: mov    rbx,rdi
-    0x2454cb4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2454cb9: mov    rax,QWORD PTR [rip+0x16bee98]        # 3b13b58 <vtable for GameEffects::Requirements::NeverMet+0xdaa90>
-    0x2454cc0: add    rax,0x10
-    0x2454cc4: mov    QWORD PTR [rbx],rax
-    0x2454cc7: pop    rbx
-    0x2454cc8: ret
-    */
-    ::xp2::unimplemented(0x2454cb0);
-}
+// Linux XP2 RVA 0x2454cb0
+NeverMetRequirement::NeverMetRequirement() = default;
 
 } // namespace c6::requirements
 

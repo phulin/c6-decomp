@@ -160,6 +160,7 @@ bool ConstRequirement::OnInitialize(const Parameters&) { return true; }
 // Linux XP2 RVA 0x233aae0
 SimpleRequirement::SimpleRequirement() = default;
 
+// Linux XP2 RVA 0x233abb0
 // Linux XP2 RVA 0x23f8ad0
 SimpleRequirement::~SimpleRequirement() { Deactivate(); }
 
@@ -292,6 +293,7 @@ bool SimpleRequirement::References(const Object& object) const {
 // Linux XP2 RVA 0x2336430
 SimpleRequirementSet::SimpleRequirementSet() = default;
 
+// Linux XP2 RVA 0x2336710
 // Linux XP2 RVA 0x23f88b0
 SimpleRequirementSet::~SimpleRequirementSet() { RemoveAllRequirements(); }
 
@@ -579,14 +581,6 @@ bool TestAny::GetProgress(std::int32_t& current, std::int32_t& total) const {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2336710
-void SimpleRequirementSet::Destruct() {
-    /* XP2 assembly
-    0x2336710: ud2
-    */
-    ::xp2::unimplemented(0x2336710);
-}
-
 // XP2 pending 0x23372b0
 const std::string & SimpleRequirementSet::ToString() const {
     /* XP2 assembly
@@ -740,33 +734,11 @@ void TestAll::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("This requirement set is met if *all* of the inner requirements are met.");
 }
 
-// XP2 pending 0x2430aa0
-void TestAll::Destruct() {
-    /* XP2 assembly
-    0x2430aa0: push   rbx
-    0x2430aa1: mov    rbx,rdi
-    0x2430aa4: call   1e27930 <GameEffects::RequirementSets::SimpleRequirementSet::~SimpleRequirementSet()@plt>
-    0x2430aa9: mov    rdi,rbx
-    0x2430aac: pop    rbx
-    0x2430aad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430aa0);
-}
+// Linux XP2 RVA 0x2430aa0
+TestAll::~TestAll() = default;
 
-// XP2 pending 0x244d4a0
-void TestAll::Construct() {
-    /* XP2 assembly
-    0x244d4a0: push   rbx
-    0x244d4a1: mov    rbx,rdi
-    0x244d4a4: call   1f41f50 <GameEffects::RequirementSets::SimpleRequirementSet::SimpleRequirementSet()@plt>
-    0x244d4a9: mov    rax,QWORD PTR [rip+0x16c3618]        # 3b10ac8 <vtable for GameEffects::RequirementSets::TestAll+0xd8290>
-    0x244d4b0: add    rax,0x10
-    0x244d4b4: mov    QWORD PTR [rbx],rax
-    0x244d4b7: pop    rbx
-    0x244d4b8: ret
-    */
-    ::xp2::unimplemented(0x244d4a0);
-}
+// Linux XP2 RVA 0x244d4a0
+TestAll::TestAll() = default;
 
 } // namespace c6::requirements
 
@@ -781,33 +753,11 @@ void TestAny::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("This requirement set is met if *any* of the inner requirements are met.");
 }
 
-// XP2 pending 0x2430ac0
-void TestAny::Destruct() {
-    /* XP2 assembly
-    0x2430ac0: push   rbx
-    0x2430ac1: mov    rbx,rdi
-    0x2430ac4: call   1e27930 <GameEffects::RequirementSets::SimpleRequirementSet::~SimpleRequirementSet()@plt>
-    0x2430ac9: mov    rdi,rbx
-    0x2430acc: pop    rbx
-    0x2430acd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430ac0);
-}
+// Linux XP2 RVA 0x2430ac0
+TestAny::~TestAny() = default;
 
-// XP2 pending 0x244dab0
-void TestAny::Construct() {
-    /* XP2 assembly
-    0x244dab0: push   rbx
-    0x244dab1: mov    rbx,rdi
-    0x244dab4: call   1f41f50 <GameEffects::RequirementSets::SimpleRequirementSet::SimpleRequirementSet()@plt>
-    0x244dab9: mov    rax,QWORD PTR [rip+0x16c0410]        # 3b0ded0 <vtable for GameEffects::RequirementSets::TestAny+0xd55b8>
-    0x244dac0: add    rax,0x10
-    0x244dac4: mov    QWORD PTR [rbx],rax
-    0x244dac7: pop    rbx
-    0x244dac8: ret
-    */
-    ::xp2::unimplemented(0x244dab0);
-}
+// Linux XP2 RVA 0x244dab0
+TestAny::TestAny() = default;
 
 } // namespace c6::requirements
 
@@ -953,17 +903,9 @@ void ConstRequirement::PushTextArguments(GameEffects::LocalizedString & str) con
     ::xp2::unimplemented(0x233a9e0);
 }
 
-// XP2 pending 0x2430ba0
-// XP2 pending 0x2436f40
-void ConstRequirement::Destruct() {
-    /* XP2 assembly
-    0x2430ba0: push   rbx
-    0x2430ba1: mov    rbx,rdi
-    0x2430ba4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2430ba9: mov    rdi,rbx
-    0x2430bac: pop    rbx
-    0x2430bad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
+// Linux XP2 RVA 0x2430ba0
+// Linux XP2 RVA 0x2436f40
+ConstRequirement::~ConstRequirement() {
     /* XP2 assembly
     0x2436f40: push   rbx
     0x2436f41: mov    rbx,rdi
@@ -984,20 +926,11 @@ void ConstRequirement::Destruct() {
     0x2436f82: pop    rbx
     0x2436f83: jmp    1f71260 <GameEffects::IRequirement::~IRequirement()@plt>
     */
-    ::xp2::unimplemented(0x2430ba0);
 }
 
 } // namespace c6::requirements
 
 namespace c6::requirements {
-
-// XP2 pending 0x233abb0
-void SimpleRequirement::Destruct() {
-    /* XP2 assembly
-    0x233abb0: ud2
-    */
-    ::xp2::unimplemented(0x233abb0);
-}
 
 // XP2 pending 0x233ae30
 const std::string & SimpleRequirement::ToString() const {

@@ -161,8 +161,6 @@ private:
     State state_ = NotMet;
 
 public:
-    // XP2 declaration 0x233abb0
-    void Destruct();
     // XP2 declaration 0x233ae30
     // DWARF: virtual const std::__1::string & ToString() const;
     const std::string & ToString() const;
@@ -174,6 +172,7 @@ public:
 class ConstRequirement : public SimpleRequirement {
 public:
     ConstRequirement();
+    ~ConstRequirement() override;
     bool Initialize(const Parameters&) override;
     bool OnInitialize(const Parameters&) override;
     void Activate() override;
@@ -203,9 +202,6 @@ public:
     const std::string & ToString() const;
     // XP2 declaration 0x233a9e0
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x2430ba0
-    // XP2 declaration 0x2436f40
-    void Destruct();
 };
 
 struct SetDefinition {
@@ -277,8 +273,6 @@ private:
     std::vector<Unsubscribe> handles_;
 
 public:
-    // XP2 declaration 0x2336710
-    void Destruct();
     // XP2 declaration 0x23372b0
     // DWARF: virtual const std::__1::string & ToString() const;
     const std::string & ToString() const;
@@ -288,30 +282,22 @@ public:
 
 class TestAll final : public SimpleRequirementSet {
 public:
+    TestAll();
+    ~TestAll() override;
     State Test() override;
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
-
-public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430aa0
-    void Destruct();
-    // XP2 declaration 0x244d4a0
-    static void Construct();
 };
 
 class TestAny final : public SimpleRequirementSet {
 public:
+    TestAny();
+    ~TestAny() override;
     State Test() override;
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
-
-public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430ac0
-    void Destruct();
-    // XP2 declaration 0x244dab0
-    static void Construct();
 };
 
 } // namespace c6::requirements

@@ -165,6 +165,46 @@ void subscriptions() {
           f.list->GetOnItemsAddedOrRemoved().Empty(), "lifetime cleanup");
 }
 
+template<class T>
+void release_collection() {
+    Fixture f;
+    f.list->objects = {f.a, f.b};
+    auto child = f.child(f.a);
+    // Drop the last owner before the collection's own callback in the snapshot.
+    std::shared_ptr<SimpleRequirement> leaf;
+    auto detach = f.list->GetOnChanged().Subscribe([&] { leaf.reset(); });
+    leaf = f.make<T>();
+    check(!child->GetOnStateChanged().Empty(), "child attached");
+    std::weak_ptr<SimpleRequirement> observed = leaf;
+    f.list->Invalidate();
+    detach();
+    check(observed.expired() && child->GetOnStateChanged().Empty() &&
+          f.list->GetOnChanged().Empty() && f.list->GetOnItemsAddedOrRemoved().Empty(),
+          "release during dispatch cancels pending and child callbacks");
+    child->SetState(Met, true);
+    f.list->Invalidate();
+}
+
+template<class T>
+void release_constant() {
+    std::unique_ptr<SimpleRequirement> leaf(new T);
+    auto definition = std::make_shared<Definition>();
+    auto subject = object(42);
+    check(leaf->Initialize({definition, {}, subject}), "constant setup");
+    std::weak_ptr<const Definition> retained = definition;
+    definition.reset();
+    bool released = false;
+    auto sentinel = std::shared_ptr<bool>(&released, [&](bool* flag) {
+        *flag = !retained.expired() && subject.use_count() == 2;
+    });
+    auto detach = leaf->GetOnStateChanged().Subscribe([sentinel](auto*, State, State) {});
+    sentinel.reset();
+    leaf.reset();
+    check(released && retained.expired() && subject.use_count() == 1,
+          "release signal before registry references");
+    detach();
+}
+
 void counts() {
     Fixture f;
     f.args.count_q8 = 2 * 256 + 1;
@@ -235,6 +275,13 @@ int main() try {
     registration();
     nested();
     subscriptions();
+    release_constant<AlwaysMetRequirement>();
+    release_constant<NeverMetRequirement>();
+    release_collection<CollectionAllMet>();
+    release_collection<CollectionAnyMet>();
+    release_collection<CollectionCountAtLeast>();
+    release_collection<CollectionCountEquals>();
+    release_collection<CollectionCountGreaterThan>();
     counts();
     progress();
 } catch (const std::exception& e) {
@@ -242,29 +289,15 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2430ae0 AlwaysMet::~AlwaysMet
-// XP2 test 0x2450830 AlwaysMet::AlwaysMet
-
-// XP2 test 0x2430b00 CollectionAllMet::~CollectionAllMet
 // XP2 test 0x2451030 CollectionAllMet::CollectionAllMet
 
-// XP2 test 0x2430b20 CollectionAnyMet::~CollectionAnyMet
 // XP2 test 0x24518d0 CollectionAnyMet::CollectionAnyMet
 
-// XP2 test 0x2430b40 CollectionCountAtLeast::~CollectionCountAtLeast
 // XP2 test 0x24520d0 CollectionCountAtLeast::CollectionCountAtLeast
 
-// XP2 test 0x2430b60 CollectionCountEquals::~CollectionCountEquals
 // XP2 test 0x24528d0 CollectionCountEquals::CollectionCountEquals
 
-// XP2 test 0x2430b80 CollectionCountGreaterThan::~CollectionCountGreaterThan
 // XP2 test 0x24530d0 CollectionCountGreaterThan::CollectionCountGreaterThan
-
-// XP2 test 0x2339540 CollectionRequirement::~CollectionRequirement
-// XP2 test 0x23f8980 CollectionRequirement::~CollectionRequirement
-
-// XP2 test 0x2430be0 NeverMet::~NeverMet
-// XP2 test 0x2454cb0 NeverMet::NeverMet
 
 // XP2 test 0x23913a0 RequirementSetIsMet::~RequirementSetIsMet
 // XP2 test 0x2391430 RequirementSetIsMet::~RequirementSetIsMet

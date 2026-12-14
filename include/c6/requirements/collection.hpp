@@ -7,27 +7,23 @@
 namespace c6::requirements {
 
 struct AlwaysMetRequirement final : ConstRequirement {
+    AlwaysMetRequirement();
+    ~AlwaysMetRequirement() override;
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430ae0
-    void Destruct();
-    // XP2 declaration 0x2450830
-    static void Construct();
 };
 
 struct NeverMetRequirement final : ConstRequirement {
+    NeverMetRequirement();
+    ~NeverMetRequirement() override;
     static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430be0
-    void Destruct();
-    // XP2 declaration 0x2454cb0
-    static void Construct();
 };
 
 struct CollectionArguments {
@@ -92,15 +88,11 @@ private:
     std::vector<Item> items_{};
     Unsubscribe changed_{}, membership_{};
     void Disconnect();
-
-public:
-    // XP2 declaration 0x2339540
-    // XP2 declaration 0x23f8980
-    void Destruct();
 };
 
 struct CollectionAllMet final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
+    ~CollectionAllMet() override;
     static std::string_view GetTypeName();
     bool CollectionRequirement_OnInitialize(const Parameters&) override;
     State Test() override;
@@ -110,28 +102,26 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430b00
-    void Destruct();
     // XP2 declaration 0x2451030
     static void Construct();
 };
 
 struct CollectionAnyMet final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
+    ~CollectionAnyMet() override;
     static std::string_view GetTypeName();
     State Test() override;
     bool GetProgress(Int&, Int&) const override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430b20
-    void Destruct();
     // XP2 declaration 0x24518d0
     static void Construct();
 };
 
 struct CollectionCountAtLeast final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
+    ~CollectionCountAtLeast() override;
     static std::string_view GetTypeName();
     bool CollectionRequirement_OnInitialize(const Parameters&) override;
     State Test() override;
@@ -140,14 +130,13 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430b40
-    void Destruct();
     // XP2 declaration 0x24520d0
     static void Construct();
 };
 
 struct CollectionCountEquals final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
+    ~CollectionCountEquals() override;
     static std::string_view GetTypeName();
     bool CollectionRequirement_OnInitialize(const Parameters&) override;
     State Test() override;
@@ -157,14 +146,13 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430b60
-    void Destruct();
     // XP2 declaration 0x24528d0
     static void Construct();
 };
 
 struct CollectionCountGreaterThan final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
+    ~CollectionCountGreaterThan() override;
     static std::string_view GetTypeName();
     bool CollectionRequirement_OnInitialize(const Parameters&) override;
     State Test() override;
@@ -173,8 +161,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430b80
-    void Destruct();
     // XP2 declaration 0x24530d0
     static void Construct();
 };
