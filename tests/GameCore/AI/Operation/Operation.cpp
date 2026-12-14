@@ -523,6 +523,9 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         goal.m_target.Location.SetInvalid();
         check(!goal.IsTargetValid(false));
         goal.m_target.Location = target;
+        goal.m_target.Enemy = Enemy{-1};
+        check(!goal.IsTargetValid(false));
+        goal.m_target.Enemy = Enemy{1};
         GameCore::Game::DiplomaticRelations live{3};
         GameCore::Diplomacy::Manager sessions;
         Simulation::Contact::Manager contacts{game, live, sessions, 0};
@@ -566,6 +569,10 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     roster.grants.formation_strength[1][1] = 3;
     check(knowledge.GetArmyAt(Enemy{1}, target, 3, info, 0, 2, false) ==
           23 + rules.COMBAT_CORPS_STRENGTH_MODIFIER() - int(51 * rules.COMBAT_WOUNDED_DAMAGE_MULTIPLIER() * 0.01f));
+    knowledge.UpdateUnit(Enemy{1}, Type{0}, west, 0, Rank{2}, 2);
+    roster.grants.formation_strength[1][0] = 7;
+    check(knowledge.GetArmyAt(Enemy{1}, target, 3, info, 0, 2, false) ==
+          27 + rules.COMBAT_ARMY_STRENGTH_MODIFIER());
     game.config.participants = {1, 2};
     knowledge.Uninitialize();
     check(!knowledge.NumKnownCities() && !knowledge.NumKnownCamps() && !army.size());
@@ -685,7 +692,9 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         tile.water = true;
         check(!settle.IsTargetValid(false));
         tile.water = false;
-        check(settle.IsTargetValid(true));
+        grants.occupants.AddUnit({29, 7}, target, 0, world.map);
+        check(settle.IsTargetValid(true) && !grants.players.contains(29));
+        check(grants.occupants.RemoveUnit({29, 7}, target, 0) == 0);
         relations.war_types[2] = -1;
         settle.m_blockedTurns = 2;
         check(settle.IsTargetValid(false) && !settle.IsTargetValid(true));

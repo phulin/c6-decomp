@@ -1341,6 +1341,11 @@ int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const Simulation::Plot
     const auto& definitions = game->grants->types;
     const auto& army = m_playerArmies.at(int(player));
     const auto* rules = parameters ? parameters : Context::Globals::GetParameters();
+    // 0x2001599..0x20015f0 snapshots both land modifiers before scanning.
+    const auto* owner = game->GetPlayer(int(player));
+    const auto* units = owner ? owner->GetUnits() : nullptr;
+    const int corps = units ? units->GetModifiedArmyCorpsStrength(true, true) : 0;
+    const int armyBonus = units ? units->GetModifiedArmyCorpsStrength(true, false) : 0;
     ArmyKnowledge::UnitInfoList nearby;
     unsigned strength = 0;
     for (unsigned i = 0; i < definitions.size(); ++i) {
@@ -1355,8 +1360,8 @@ int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const Simulation::Plot
             strength -= int(float(damage) * 0.01f);
             const int rank = int(unit.MilitaryFormation);
             if (rank == 1 || rank == 2) {
-                const auto* units = game->GetPlayer(int(player))->GetUnits();
-                strength += units->GetModifiedArmyCorpsStrength(true, rank == 1);
+                if (!units) throw std::logic_error("formation observation requires the player's unit roster");
+                strength += rank == 1 ? corps : armyBonus;
                 strength += rank == 1 ? rules->COMBAT_CORPS_STRENGTH_MODIFIER() : rules->COMBAT_ARMY_STRENGTH_MODIFIER();
             }
         }

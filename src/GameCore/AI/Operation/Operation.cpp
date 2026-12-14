@@ -1705,7 +1705,8 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
         const auto& knowledge = targets.GetKnowledgeBase();
         CivKnowledge::ArmyInfo army;
         const auto near = [&](PlayerTypes other) {
-            return knowledge.GetArmyAt(other, location, 6, army, 10, 2, false) > 0;
+            return static_cast<unsigned>(other) < knowledge.m_playerArmies.size() &&
+                   knowledge.GetArmyAt(other, location, 6, army, 10, 2, false) > 0;
         };
         if (!near(m_target.Enemy)) return false;
         const auto& game = *m_player->game;
@@ -1737,8 +1738,9 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
         const auto& grants = cities.grants;
         if (grants.occupants.GetUnitCount(location) <= 0) return true;
         for (const auto key : grants.occupants.GetUnits(location, 0)) {
-            const auto& units = grants.players.at(key.owner).units;
-            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(units, key.id);
+            const auto roster = grants.players.find(key.owner);
+            if (roster == grants.players.end()) continue;
+            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->second.units, key.id);
             if (!unit || unit->GetOwner() == owner) continue;
             const auto* relations = diplomaticRelations(game);
             const auto* wars = relations ? relations : m_player->GetTargets().relations;
