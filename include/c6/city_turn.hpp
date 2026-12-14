@@ -253,6 +253,14 @@ struct PowerContext {
 };
 
 struct FreePowerSource {
+    // Linux XP2 RVA 0x28c0c20
+    FreePowerSource& operator=(FreePowerSource&&) noexcept = default;
+    // Linux XP2 RVA 0x28c0bd0
+    FreePowerSource(FreePowerSource&&) noexcept = default;
+    // Linux XP2 RVA 0x28b7070
+    FreePowerSource(const FreePowerSource&) = default;
+    // Linux XP2 RVA 0x28b6f50
+    FreePowerSource& operator=(const FreePowerSource&) = default;
     FreePowerSource();
     std::int32_t amount_q8, type, count;
     PlotCoord plot;
@@ -262,20 +270,20 @@ struct FreePowerSource {
     bool operator==(const FreePowerSource&) const = default;
 
 public:
-    // XP2 declaration 0x28b6f50
-    GameCore::City::FreePowerSource & Assign(const GameCore::City::FreePowerSource &);
-    // XP2 declaration 0x28b7070
-    static void Construct(const GameCore::City::FreePowerSource &);
     // XP2 declaration 0x28c0500
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x28c0bd0
-    static void Construct(GameCore::City::FreePowerSource &&);
-    // XP2 declaration 0x28c0c20
-    GameCore::City::FreePowerSource & Assign(GameCore::City::FreePowerSource &&);
 };
 
 struct TemporaryPowerSource {
+    // Linux XP2 RVA 0x28c1240
+    TemporaryPowerSource& operator=(TemporaryPowerSource&&) noexcept = default;
+    // Linux XP2 RVA 0x28c10a0
+    TemporaryPowerSource(TemporaryPowerSource&&) noexcept = default;
+    // Linux XP2 RVA 0x28b7380
+    TemporaryPowerSource(const TemporaryPowerSource&) = default;
+    // Linux XP2 RVA 0x28b7250
+    TemporaryPowerSource& operator=(const TemporaryPowerSource&) = default;
     TemporaryPowerSource();
     std::int32_t amount_q8, resource;
     WorkerCityID generator;
@@ -285,17 +293,9 @@ struct TemporaryPowerSource {
     bool operator==(const TemporaryPowerSource&) const = default;
 
 public:
-    // XP2 declaration 0x28b7250
-    GameCore::City::TemporaryPowerSource & Assign(const GameCore::City::TemporaryPowerSource &);
-    // XP2 declaration 0x28b7380
-    static void Construct(const GameCore::City::TemporaryPowerSource &);
     // XP2 declaration 0x28c0570
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x28c10a0
-    static void Construct(GameCore::City::TemporaryPowerSource &&);
-    // XP2 declaration 0x28c1240
-    GameCore::City::TemporaryPowerSource & Assign(GameCore::City::TemporaryPowerSource &&);
 };
 
 struct GeneratedPowerSource {
@@ -325,6 +325,15 @@ public:
 };
 
 struct RequiredPowerSource {
+    // Linux XP2 RVA 0x28c1760
+    RequiredPowerSource& operator=(RequiredPowerSource&&) noexcept = default;
+    RequiredPowerSource();
+    // Linux XP2 RVA 0x28c15d0
+    RequiredPowerSource(RequiredPowerSource&&) noexcept = default;
+    // Linux XP2 RVA 0x28b7690
+    RequiredPowerSource(const RequiredPowerSource&) = default;
+    // Linux XP2 RVA 0x28b7570
+    RequiredPowerSource& operator=(const RequiredPowerSource&) = default;
     std::int32_t amount_q8;
     std::int32_t building;
     std::int32_t project;
@@ -334,19 +343,9 @@ struct RequiredPowerSource {
     bool operator==(const RequiredPowerSource&) const = default;
 
 public:
-    // XP2 declaration 0x28b7570
-    GameCore::City::RequiredPowerSource & Assign(const GameCore::City::RequiredPowerSource &);
-    // XP2 declaration 0x28b7690
-    static void Construct(const GameCore::City::RequiredPowerSource &);
     // XP2 declaration 0x28c0600
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x28c15d0
-    static void Construct(GameCore::City::RequiredPowerSource &&);
-    // XP2 declaration 0x28c15f0
-    static void Construct();
-    // XP2 declaration 0x28c1760
-    GameCore::City::RequiredPowerSource & Assign(GameCore::City::RequiredPowerSource &&);
 };
 
 struct CityPower {
@@ -392,20 +391,15 @@ struct CityPower {
     void DoTurnActivate(const PowerContext& context);
 
 public:
-    // XP2 declaration 0x271d3a0
-    const GameCore::City::FreePowerSourceList & GetFreePowerSources() const;
-    // XP2 declaration 0x271d440
-    const GameCore::City::TemporaryPowerSourceList & GetTemporaryPowerSources() const;
-    // XP2 declaration 0x271d4e0
-    const GameCore::City::RequiredPowerSourceList & GetRequiredPowerSources() const;
-    // XP2 declaration 0x271d570
-    const GameCore::City::GeneratedPowerSourceList & GetGeneratedPowerSources() const;
+    [[nodiscard]] const std::vector<FreePowerSource>& GetFreePowerSources() const;
+    [[nodiscard]] const std::vector<TemporaryPowerSource>& GetTemporaryPowerSources() const;
+    [[nodiscard]] const std::vector<RequiredPowerSource>& GetRequiredPowerSources() const;
+    [[nodiscard]] const std::vector<GeneratedPowerSource>& GetGeneratedPowerSources() const;
     // XP2 declaration 0x28b68f0
     GameCore::City::Power & Assign(const GameCore::City::Power &);
     // XP2 declaration 0x28be660
     void Destruct();
-    // XP2 declaration 0x28bed00
-    GameCore::FixedPoint GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const;
+    [[nodiscard]] std::int32_t GetFreePowerAtPlot(PlotCoord location) const noexcept;
     // XP2 declaration 0x28bf750
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

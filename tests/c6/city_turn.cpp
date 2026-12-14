@@ -1001,35 +1001,17 @@ int main() {
 
 // XP2 test 0x2882430 Culture::toString
 
-// XP2 test 0x28b6f50 FreePowerSource::operator=
-// XP2 test 0x28b7070 FreePowerSource::FreePowerSource
 // XP2 test 0x28c0500 FreePowerSource::toString
-// XP2 test 0x28c0bd0 FreePowerSource::FreePowerSource
-// XP2 test 0x28c0c20 FreePowerSource::operator=
 
 // XP2 test 0x28c0660 GeneratedPowerSource::toString
 
-// XP2 test 0x271d3a0 Power::GetFreePowerSources
-// XP2 test 0x271d440 Power::GetTemporaryPowerSources
-// XP2 test 0x271d4e0 Power::GetRequiredPowerSources
-// XP2 test 0x271d570 Power::GetGeneratedPowerSources
 // XP2 test 0x28b68f0 Power::operator=
 // XP2 test 0x28be660 Power::~Power
-// XP2 test 0x28bed00 Power::GetFreePowerAtPlot
 // XP2 test 0x28bf750 Power::toString
 
-// XP2 test 0x28b7570 RequiredPowerSource::operator=
-// XP2 test 0x28b7690 RequiredPowerSource::RequiredPowerSource
 // XP2 test 0x28c0600 RequiredPowerSource::toString
-// XP2 test 0x28c15d0 RequiredPowerSource::RequiredPowerSource
-// XP2 test 0x28c15f0 RequiredPowerSource::RequiredPowerSource
-// XP2 test 0x28c1760 RequiredPowerSource::operator=
 
-// XP2 test 0x28b7250 TemporaryPowerSource::operator=
-// XP2 test 0x28b7380 TemporaryPowerSource::TemporaryPowerSource
 // XP2 test 0x28c0570 TemporaryPowerSource::toString
-// XP2 test 0x28c10a0 TemporaryPowerSource::TemporaryPowerSource
-// XP2 test 0x28c1240 TemporaryPowerSource::operator=
 
 // XP2 test 0x28c8f10 TurnManager::TurnManager
 // XP2 test 0x28c8f20 TurnManager::~TurnManager

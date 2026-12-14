@@ -1,3 +1,4 @@
+#include "GameCore/Cache/City/Power.hpp"
 #include "c6/power.hpp"
 
 #include "c6/city_yield.hpp"
@@ -98,6 +99,117 @@ void sources() {
     check(power.free_sources.empty() && power.free_sources.capacity() >= 5 && power.temporary_sources.empty()
           && power.generated_sources.empty() && power.sources.empty() && power.required_q8 == 512
           && power.free_q8 == 2, "initialization clears only lists");
+}
+
+template<class T, class Matches>
+void transfers(const T& row, Matches matches) {
+    T copy(row);
+    T moved(std::move(copy));
+    T assigned, transferred;
+    check(&(assigned = moved) == &assigned && &(transferred = std::move(assigned)) == &transferred,
+          "source assignment returns destination");
+    check(matches(copy) && matches(moved) && matches(assigned) && matches(transferred),
+          "source transfers preserve the original fields");
+}
+
+void power_snapshot() {
+    using Cache = GameCore::Cache::City::Power;
+    using Source = GameCore::FreePowerSourceTypes;
+    namespace Reflection = GameCore::CityPower::Reflection;
+    static_assert(sizeof(Reflection::FreePowerSource1) == 20 && sizeof(Reflection::RequiredPowerSource1) == 12);
+    static_assert(sizeof(Reflection::TemporaryPowerSource1) == 16 && sizeof(Reflection::GeneratedPowerSource1) == 32);
+    static_assert(offsetof(Reflection::GeneratedPowerSource1, m_kToCity) == 16);
+    static_assert(offsetof(Reflection::GeneratedPowerSource1, m_kLocation) == 24);
+
+    Reflection::GeneratedPowerSource1 empty;
+    check(!empty.m_xAmount.raw && !empty.m_xSourceConsumed.raw && empty.m_kLocation == PlotCoord::Default()
+          && empty.m_kToCity.IsInvalid() && empty.m_kToCity.GetType() == 2, "generated source defaults");
+    check(RequiredPowerSource{} == RequiredPowerSource{0, -1, -1}, "required source defaults");
+    const GameCore::Player::CityID id(static_cast<GameCore::PlayerTypes>(0x10002), 0x80000003u);
+    transfers(id, [](const auto& key) { return key.GetBits() == 0x8000000300020002ULL; });
+
+    Grid grid;
+    auto& power = grid.local;
+    const auto& target = grid.cities[1];
+    const auto& context = target.context;
+    const ProjectPower projects[]{{3, 2, true}};
+    grid.rules.projects = projects;
+    grid.queue.entries.push_back({{ProductionKind::project, 3}});
+    check(&power.GetFreePowerSources() == &power.free_sources &&
+          &power.GetRequiredPowerSources() == &power.sources &&
+          &power.GetTemporaryPowerSources() == &power.temporary_sources &&
+          &power.GetGeneratedPowerSources() == &power.generated_sources, "live source list identity");
+    power.ChangeFreePower(257, 3, site, context);
+    power.ChangeFreePower(15, 4, site, context);
+    power.ChangeFreePower(2, 3, invalid, context);
+    check(power.GetFreePowerAtPlot(site) == 0, "unmodified free power has no plot credit");
+    power.ChangeModifiedFreePower(-1, context);
+    check(power.GetFreePowerAtPlot(site) == 0, "negative modifier has no plot credit");
+    power.ChangeModifiedFreePower(51, context);
+    check(power.GetFreePowerAtPlot(site) == 385 && power.GetFreePowerAtPlot(other) == 0 &&
+          power.GetFreePowerAtPlot(invalid) == 3, "first coordinate match and truncated Q8 scale");
+
+    power.ChangeTemporaryPower(7, 1, 3, home, site, target, grid.network);
+    power.ChangeGeneratedPower(5, 1, 2, nearby, site);
+    power.ChangeGeneratedPower(8, 2, 4, nearby, site);
+    power.ChangeGeneratedPower(6, 2, 4, nearby, invalid);
+    power.ChangeGeneratedPower(1, 2, -2, nearby, other);
+    auto gameplay = []<class T>(const T& source) {
+        transfers(source, [&](const T& actual) { return actual == source; });
+    };
+    gameplay(power.GetFreePowerSources().front());
+    gameplay(power.GetTemporaryPowerSources().front());
+    gameplay(power.GetRequiredPowerSources().front());
+
+    Cache cache(nullptr);
+    cache.Initialize(&power, false, context);
+    check(cache.GetFreePower().raw == 411 && cache.GetTemporaryPower().raw == 7 &&
+          cache.GetRequiredPower().raw == 1024 && cache.GetMissingPower().raw == 606 &&
+          cache.IsFullyPowered() && cache.IsFullyPoweredByActiveProject(), "project overrides shortage");
+    check(cache.CountFreePowerBySource(static_cast<Source>(3)).raw == 259 &&
+          cache.CountFreePowerBySource(static_cast<Source>(-1)).raw == 0, "raw unmodified source totals");
+    Cache::FreePowerSourceFixedList free;
+    Cache::GeneratedPowerSourceFixedList generated;
+    check(cache.CountFreePowerByPlots(free) == 1, "group free by valid location");
+    transfers(free.front(), [](const auto& row) {
+        return row.m_xAmount.raw == 272 && row.m_iNumUniqueSources == 2 &&
+               row.m_kLocation == site && static_cast<int>(row.m_eSource) == 3;
+    });
+    check(cache.CountGeneratedPowerByPlots(generated) == 3 && generated[1].m_xAmount.raw == 8 &&
+          generated[2].m_kLocation == other && generated[2].m_xSourceConsumed.raw == -2,
+          "group by valid location and fuel across recipients, overflowing inline capacity");
+    transfers(generated.front(), [](const auto& row) {
+        return row.m_xAmount.raw == 12 && row.m_xSourceConsumed.raw == 5 && row.m_kLocation == site &&
+               row.m_kToCity.GetBits() == 0x800020000ULL && static_cast<int>(row.m_eSource) == 1;
+    });
+    transfers(cache.GetTemporaryPowerSources().front(), [](const auto& row) {
+        return row.m_xAmount.raw == 7 && static_cast<int>(row.m_eSource) == 1 &&
+               row.m_kFromCity.GetBits() == 0x800020000ULL;
+    });
+    transfers(cache.GetRequiredPowerSources().front(), [](const auto& row) {
+        return row.m_xAmount.raw == 512 && static_cast<int>(row.m_eBuildingSource) == -1 &&
+               static_cast<int>(row.m_eProjectSource) == 3;
+    });
+
+    Cache::Values before, saved;
+    Cache::Fill(&power, before, context);
+    saved = before;
+    power.ResetTemporaryPower();
+    power.ChangeFreePower(-257, 3, site, context);
+    grid.queue.entries.clear();
+    power.RecalculatePower(context);
+    check(power.GetFreePowerAtPlot(site) == 0, "zero row still wins the live plot search");
+    Cache::Fill(&power, before, context);
+    check(saved.m_kVariants.m_bFullyPoweredByActiveProject && saved.m_kVariants.m_xFreePower.raw == 411 &&
+          saved.m_vFreePowerSources.size() == 3 && saved.m_vRequiredPowerSources.size() == 2 &&
+          saved.m_vTemporaryPowerSources.size() == 1 && saved.m_vGeneratedPowerSources.size() == 5 &&
+          cache.GetGeneratedPowerSources().size() == 5, "snapshots own independent lists");
+    cache.Update(&power, false, true, context);
+    check(!cache.IsFullyPoweredByActiveProject() && !cache.IsFullyPowered() &&
+          cache.GetGeneratedPowerSources().empty() && cache.GetTemporaryPowerSources().empty() &&
+          cache.CountGeneratedPowerByPlots(generated) == 0 && generated.empty() &&
+          cache.CountFreePowerByPlots(free) == 1 && free.front().m_xAmount.raw == 15 &&
+          power.GetGeneratedPowerSources().size() == 5, "refresh filters depleted rows without erasing live keys");
 }
 
 void generation() {
@@ -483,6 +595,7 @@ void maintenance() {
 int main() {
     try {
         sources();
+        power_snapshot();
         generation();
         temporary();
         notifications();

@@ -67,3 +67,29 @@ a 32-bit object sentinel. The component validity address is shared with blocking
 rosters. They exercise callback ordering, fractional demand, wrapped range, depleted
 stock and repeated maintenance. No direct RNG call was identified in these routines.
 Subscriber behavior and RNG consumption are external. No live engine comparison was run.
+
+## Live sources and cache snapshots
+
+The four source getters borrow the live city vectors. The plot query at
+`0x28bed00` requires a positive percentage modifier and scales only the first
+matching coordinate in Q8, including a depleted row. The predicate at
+`0x28bfc30` compares coordinates without validating the plot or checking source
+type. The surrounding tourism calculation at call site `0x2a7ac79` remains pending.
+
+[Cache fill](../src/GameCore/Cache/City/Power.cpp) takes the same power context
+as city activation. It samples totals and project flags before rebuilding each
+list with positive rows in live order. The cache preserves raw source amounts.
+Its plot queries skip invalid locations, combine free rows by location, and
+combine generated rows by location and fuel while retaining the first recipient.
+The event-stream overload of Update remains pending.
+
+The focused power check exercises cache refresh after resetting generation,
+project override, fixed-vector overflow and independent snapshot ownership.
+GNU objdump comparisons of native and local object code checked the sequence
+of getter, clear, construction and insertion calls in Fill, vector construction,
+unwind and destruction order, and the city copy and move overloads in generated
+rows. The five reflection defaults initialize Q8 fields, coordinates and city
+IDs where present. They leave scalar tags, counts and flags for Fill to write.
+These checks establish selected field and call ordering only. The simulator
+uses existing worker city IDs and standard vectors for live rows and converts
+IDs to typed city components when filling the EASTL cache.
