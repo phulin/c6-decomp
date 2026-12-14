@@ -6,19 +6,13 @@
 
 namespace GameCore::GameEras::Reflection {
 
+// Linux XP2 RVA 0x274c4a0 (implicit default constructor)
+// Linux XP2 RVA 0x274c510 (implicit copy assignment)
+// Linux XP2 RVA 0x274c550 (implicit destructor)
 class PlayerChoices1 {
 public:
-    // XP2 declaration 0x274c4a0
-    PlayerChoices1();
-    // XP2 declaration 0x274c510
-    GameCore::GameEras::Reflection::PlayerChoices1 & operator=(const GameCore::GameEras::Reflection::PlayerChoices1 &);
-    // XP2 declaration 0x274c550
-    ~PlayerChoices1();
-    // XP2 declaration 0x274c610
-    bool operator!=(const GameCore::GameEras::Reflection::PlayerChoices1 & rhs) const;
-    // XP2 declaration 0x274c7a0
-    bool operator==(const GameCore::GameEras::Reflection::PlayerChoices1 & rhs) const;
-private:
+    bool operator!=(const PlayerChoices1& rhs) const;
+    bool operator==(const PlayerChoices1& rhs) const;
     eastl::vector<GameCore::CommemorationTypes> vCommemorateOptions;  // 0x0
     eastl::vector<int> vComplimentOptions;  // 0x20
     eastl::vector<GameCore::CommemorationTypes> vActiveCommemorations;  // 0x40

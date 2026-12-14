@@ -6,19 +6,13 @@
 
 namespace GameCore::GameEras::Reflection {
 
+// Linux XP2 RVA 0x274c590 (implicit default constructor)
+// Linux XP2 RVA 0x274c5c0 (implicit copy assignment)
+// Linux XP2 RVA 0x274c5f0 (implicit destructor)
 class PlayerThresholds1 {
 public:
-    // XP2 declaration 0x274c590
-    PlayerThresholds1();
-    // XP2 declaration 0x274c5c0
-    GameCore::GameEras::Reflection::PlayerThresholds1 & operator=(const GameCore::GameEras::Reflection::PlayerThresholds1 &);
-    // XP2 declaration 0x274c5f0
-    ~PlayerThresholds1();
-    // XP2 declaration 0x274c620
-    bool operator!=(const GameCore::GameEras::Reflection::PlayerThresholds1 & rhs) const;
-    // XP2 declaration 0x274c940
-    bool operator==(const GameCore::GameEras::Reflection::PlayerThresholds1 & rhs) const;
-private:
+    bool operator!=(const PlayerThresholds1& rhs) const;
+    bool operator==(const PlayerThresholds1& rhs) const;
     int iGoldenAgeThreshold;  // 0x0
     int iDarkAgeThreshold;  // 0x4
     int iGoldenAgeBaseThreshold;  // 0x8

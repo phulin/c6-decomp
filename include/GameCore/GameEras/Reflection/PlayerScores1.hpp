@@ -6,19 +6,13 @@
 
 namespace GameCore::GameEras::Reflection {
 
+// Linux XP2 RVA 0x274c3f0 (implicit default constructor)
+// Linux XP2 RVA 0x274c420 (implicit copy assignment)
+// Linux XP2 RVA 0x274c470 (implicit destructor)
 class PlayerScores1 {
 public:
-    // XP2 declaration 0x274c3f0
-    PlayerScores1();
-    // XP2 declaration 0x274c420
-    GameCore::GameEras::Reflection::PlayerScores1 & operator=(const GameCore::GameEras::Reflection::PlayerScores1 &);
-    // XP2 declaration 0x274c470
-    ~PlayerScores1();
-    // XP2 declaration 0x274c600
-    bool operator!=(const GameCore::GameEras::Reflection::PlayerScores1 & rhs) const;
-    // XP2 declaration 0x274c630
-    bool operator==(const GameCore::GameEras::Reflection::PlayerScores1 & rhs) const;
-private:
+    bool operator!=(const PlayerScores1& rhs) const;
+    bool operator==(const PlayerScores1& rhs) const;
     eastl::vector<int> vEraScores;  // 0x0
     int iEraScorePerTechBoost;  // 0x20
     int iEraScorePerCivicBoost;  // 0x24

@@ -1,3 +1,4 @@
+#include "GameCore/Cache/GameEras/EventStream/Entry.hpp"
 #include "c6/eras/eras.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/components/game_components.hpp"
@@ -77,6 +78,190 @@ struct Fixture : init::Effects {
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
 };
+
+void TestEraCache() {
+    using Cache = GameCore::Cache::Game::Eras;
+    using Player = GameCore::PlayerTypes;
+    using Choice = GameCore::CommemorationTypes;
+    constexpr auto last = Player(63);
+    Fixture f;
+    auto& world = f.world;
+    world.SetCurrentEra(1, 70);
+    world.countdown = 6;
+    f.game.players[0].era = 0;
+    world.golden[63] = world.dark[0] = true;
+    world.always_allowed[0] = -2;
+    world.always_allowed[63] = 2;
+    auto& choices = world.choices[63];
+    choices.available = {8, 1, 8};
+    choices.compliments = {21, 5};
+    choices.active = {4};
+    choices.remaining = 1;
+    auto& current = f.scores.current[63];
+    auto& previous = f.scores.previous[63];
+    current.points = {9, -3, 1};
+    previous.points = {std::numeric_limits<int>::max(), 1};
+    world.older_scores[63].points = {-5, 2};
+    for (int i = 0; i < 22; ++i) {
+        current.modifiers[i] = 100 + i;
+        previous.modifiers[i] = -100 - i;
+        world.older_scores[63].modifiers[i] = 300 + i;
+    }
+    auto& thresholds = world.thresholds[63];
+    thresholds.baseline = 17;
+    thresholds.golden = 53;
+    thresholds.dark = 32;
+    thresholds.shifts = {4, -6};
+    auto& prior = world.previous_thresholds[63];
+    prior.golden = 31;
+    prior.dark = 8;
+    prior.shifts = {-10};
+
+    Cache cache;
+    cache.Initialize(&world, true);
+    check(cache.GetCurrentEra() == GameCore::EraTypes(1) && cache.GetFinalEra() == GameCore::EraTypes(2) &&
+          cache.GetCurrentEraStartTurn() == 4 && cache.GetCurrentEraMinimumEndTurn() == 44 &&
+          cache.GetCurrentEraMaximumEndTurn() == 64 && cache.GetNextEraCountdown() == 6 &&
+          cache.GetCurrentEraNumPlayersMoreAdvanced() == 1 && cache.GetCurrentEraNumPlayersAsOrLessAdvanced() == 1,
+          "cached era chronology and advancement");
+    check(cache.HasGoldenAge(last) && cache.HasHeroicGoldenAge(last) && !cache.HasDarkAge(last) &&
+          cache.HasDarkAge(Player(0)) && !cache.IsPlayerAlwaysAllowedCommemorationQuest(Player(0)) &&
+          cache.IsPlayerAlwaysAllowedCommemorationQuest(last), "age flags and positive quest counters");
+    check(cache.GetPlayerCurrentScore(last) == 7 && cache.GetPlayerPreviousScore(last) == std::numeric_limits<int>::min(),
+          "cached score totals wrap at 32 bits");
+    check(cache.GetPlayerGoldenAgeThreshold(last) == 51 && cache.GetPlayerDarkAgeThreshold(last) == 30 &&
+          cache.GetPlayerGoldenAgeBaseThreshold(last) == 53 && cache.GetPlayerDarkAgeBaseThreshold(last) == 32 &&
+          cache.GetPlayerThresholdBaseline(last) == 17 && cache.GetPlayerPreviousGoldenAgeThreshold(last) == 21 &&
+          cache.GetPlayerPreviousDarkAgeThreshold(last) == 0, "cached shifted, base and previous thresholds");
+
+    using Getter = int (Cache::*)(Player) const;
+    struct Modifier { Getter current, previous; int slot; };
+    constexpr Modifier modifiers[] = {
+        {&Cache::GetPlayerCurrentEraScorePerTechBoost,
+         &Cache::GetPlayerPreviousEraScorePerTechBoost, 0},
+        {&Cache::GetPlayerCurrentEraScorePerCivicBoost,
+         &Cache::GetPlayerPreviousEraScorePerCivicBoost, 1},
+        {&Cache::GetPlayerCurrentEraScorePerCurrentTech,
+         &Cache::GetPlayerPreviousEraScorePerCurrentTech, 2},
+        {&Cache::GetPlayerCurrentEraScorePerCurrentCivic,
+         &Cache::GetPlayerPreviousEraScorePerCurrentCivic, 3},
+        {&Cache::GetPlayerCurrentEraScorePerCityReligionConversion,
+         &Cache::GetPlayerPreviousEraScorePerCityReligionConversion, 4},
+        {&Cache::GetPlayerCurrentEraScorePerDistrictConstructed,
+         &Cache::GetPlayerPreviousEraScorePerDistrictConstructed, 5},
+        {&Cache::GetPlayerCurrentEraScorePerCorpsKilled,
+         &Cache::GetPlayerPreviousEraScorePerCorpsKilled, 7},
+        {&Cache::GetPlayerCurrentEraScorePerArmyKilled,
+         &Cache::GetPlayerPreviousEraScorePerArmyKilled, 8},
+        {&Cache::GetPlayerCurrentEraScorePerTradeRouteCompleted,
+         &Cache::GetPlayerPreviousEraScorePerTradeRouteCompleted, 9},
+        {&Cache::GetPlayerCurrentEraScorePerContinentDiscovered,
+         &Cache::GetPlayerPreviousEraScorePerContinentDiscovered, 10},
+        {&Cache::GetPlayerCurrentEraScorePerNaturalWonderDiscovered,
+         &Cache::GetPlayerPreviousEraScorePerNaturalWonderDiscovered, 11},
+        {&Cache::GetPlayerCurrentEraScorePerNonBarbarianUnitSeaKilled,
+         &Cache::GetPlayerPreviousEraScorePerNonBarbarianUnitSeaKilled, 12},
+        {&Cache::GetPlayerCurrentEraScorePerScienceBuildingConstructed,
+         &Cache::GetPlayerPreviousEraScorePerScienceBuildingConstructed, 13},
+        {&Cache::GetPlayerCurrentEraScorePerCultureBuildingConstructed,
+         &Cache::GetPlayerPreviousEraScorePerCultureBuildingConstructed, 14},
+        {&Cache::GetPlayerCurrentEraScorePerAerodromeBuildingConstructed,
+         &Cache::GetPlayerPreviousEraScorePerAerodromeBuildingConstructed, 15},
+        {&Cache::GetPlayerCurrentEraScorePerIndustrialBuildingConstructed,
+         &Cache::GetPlayerPreviousEraScorePerIndustrialBuildingConstructed, 16},
+        {&Cache::GetPlayerCurrentEraScorePerSpySuccessfulMission,
+         &Cache::GetPlayerPreviousEraScorePerSpySuccessfulMission, 17},
+        {&Cache::GetPlayerCurrentEraScorePerArtifactExtracted,
+         &Cache::GetPlayerPreviousEraScorePerArtifactExtracted, 18},
+        {&Cache::GetPlayerCurrentEraScorePerGreatPersonEarned,
+         &Cache::GetPlayerPreviousEraScorePerGreatPersonEarned, 19},
+        {&Cache::GetPlayerCurrentEraScorePerNonBarbarianUnitKilledByGDR,
+         &Cache::GetPlayerPreviousEraScorePerNonBarbarianUnitKilledByGDR, 20},
+        {&Cache::GetPlayerCurrentEraScorePerUnitPromotionEarned,
+         &Cache::GetPlayerPreviousEraScorePerUnitPromotionEarned, 21},
+    };
+    for (const auto& [now, before, slot] : modifiers) {
+        check((cache.*now)(last) == (slot == 15 ? 113 : 100 + slot) && (cache.*before)(last) == -100 - slot,
+              "reflected modifier slots and current aerodrome alias");
+        check((cache.*now)(Player(-1)) == 0 && (cache.*before)(Player(64)) == 0, "invalid modifier player");
+    }
+    eastl::vector<int> values{99};
+    cache.GetPlayerCurrentEraScores(last, values);
+    check(values == eastl::vector<int>{9, -3, 1}, "current points");
+    cache.GetPlayerPreviousEraScores(last, values);
+    check(values == eastl::vector<int>{std::numeric_limits<int>::max(), 1}, "previous points");
+    cache.GetPlayerPreviousPreviousEraScores(last, values);
+    check(values == eastl::vector<int>{-5, 2}, "older points");
+    cache.GetPlayerThresholdShifts(last, values);
+    check(values == eastl::vector<int>{4, -6}, "threshold shift order");
+    cache.GetPlayerComplimentChoices(last, values);
+    check(values == eastl::vector<int>{21, 5}, "compliment ids");
+    eastl::vector<Choice> ids;
+    cache.GetPlayerCommemorateChoices(last, ids);
+    check(ids == eastl::vector<Choice>{Choice(8), Choice(1), Choice(8)}, "ordered dedication ids");
+    cache.GetPlayerActiveCommemorations(last, ids);
+    check(ids == eastl::vector<Choice>{Choice(4)} && cache.GetPlayerNumAllowedCommemorations(last) == 1,
+          "active and remaining dedications");
+    for (Player invalid : {Player(-1), Player(64)}) {
+        check(!cache.HasGoldenAge(invalid) && !cache.HasHeroicGoldenAge(invalid) && !cache.HasDarkAge(invalid) &&
+              !cache.IsPlayerAlwaysAllowedCommemorationQuest(invalid) && !cache.GetPlayerCurrentScore(invalid) &&
+              !cache.GetPlayerPreviousScore(invalid) && !cache.GetPlayerNumAllowedCommemorations(invalid) &&
+              cache.GetPlayerGoldenAgeThreshold(invalid) == 10 && cache.GetPlayerGoldenAgeBaseThreshold(invalid) == 10 &&
+              cache.GetPlayerPreviousGoldenAgeThreshold(invalid) == 10 && !cache.GetPlayerThresholdBaseline(invalid) &&
+              !cache.GetPlayerDarkAgeThreshold(invalid) && !cache.GetPlayerDarkAgeBaseThreshold(invalid) &&
+              !cache.GetPlayerPreviousDarkAgeThreshold(invalid), "invalid player defaults");
+        for (auto read : {&Cache::GetPlayerCurrentEraScores, &Cache::GetPlayerPreviousEraScores,
+                          &Cache::GetPlayerPreviousPreviousEraScores, &Cache::GetPlayerThresholdShifts,
+                          &Cache::GetPlayerComplimentChoices}) {
+            values = {42};
+            (cache.*read)(invalid, values);
+            check(values.empty(), "invalid player clears output");
+        }
+        for (auto read : {&Cache::GetPlayerCommemorateChoices, &Cache::GetPlayerActiveCommemorations}) {
+            ids = {Choice(5)};
+            (cache.*read)(invalid, ids);
+            check(ids.empty(), "invalid player clears dedications");
+        }
+    }
+
+    GameCore::Cache::GameEras::EventStream::Entry event;
+    Cache::Fill(&world, event.m_kValues, true);
+    Cache::Values saved;
+    saved = event.m_kValues;
+    auto& v = event.m_kValues.m_kVariants;
+    const auto& original = saved.m_kVariants;
+    check(saved == event.m_kValues && v.m_akPreviousPreviousPlayerScores[63].iEraScorePerAerodromeBuildingConstructed == 315,
+          "event copy preserves older modifiers");
+    v.m_akPreviousPreviousPlayerScores[63].vEraScores[1]++;
+    check(v.m_akPreviousPreviousPlayerScores[63] != original.m_akPreviousPreviousPlayerScores[63] &&
+          !(saved == event.m_kValues), "independent score history");
+    v = original;
+    v.m_akCurrentPlayerChoices[63].vActiveCommemorations.clear();
+    check(v.m_akCurrentPlayerChoices[63] != original.m_akCurrentPlayerChoices[63] && !(v == original),
+          "independent choices");
+    v = original;
+    v.m_akPreviousPlayerThresholds[63].vThresholdShifts[0]++;
+    check(v.m_akPreviousPlayerThresholds[63] != original.m_akPreviousPlayerThresholds[63] && !(v == original),
+          "independent threshold histories");
+    v = original;
+    Cache::Fill(nullptr, event.m_kValues, false);
+    current.points = {2};
+    world.golden.clear();
+    world.dark.clear();
+    world.always_allowed.clear();
+    world.choices.clear();
+    Cache::Check(&world, event.m_kValues);
+    cache.Update(nullptr, true, true);
+    cache.Uninitialize();
+    check(saved == event.m_kValues && cache.GetPlayerCurrentScore(last) == 7, "scratch, null and teardown preserve values");
+    cache.Update(&world, true, true);
+    check(cache.GetPlayerCurrentScore(last) == 2 && !cache.HasGoldenAge(last) && !cache.HasHeroicGoldenAge(last) &&
+          !cache.HasDarkAge(Player(0)) && cache.IsPlayerAlwaysAllowedCommemorationQuest(last),
+          "sync refresh clears short age arrays and preserves absent quest flags");
+    cache.Update(event);
+    v.m_akCurrentPlayerScores[63].vEraScores.clear();
+    check(cache.GetPlayerCurrentScore(last) == 7 && cache.HasHeroicGoldenAge(last), "replay owns its snapshot");
+}
 
 void TestConstruction() {
     Fixture f;
@@ -863,6 +1048,7 @@ void TestTransition() {
 int main() {
     try {
         TestConstruction();
+        TestEraCache();
         TestEmergencyGold();
         TestScoreModifiers();
         TestScoreSignals();

@@ -50,3 +50,28 @@ At `0x299595b` through `0x2995c2a`, the same subscriber is attached to ten offen
 [Direct tests](../tests/c6/eras/eras.cpp) use synthetic game state, including reordered era definitions, disabled nodes, missing references, threshold overflow, the two countdown boundaries, score snapshots, tied city ranks and signal ordering. The fixture consumes one gameplay draw in the supplied agenda callback. No direct RNG call was found in the era functions. Actual subscriber RNG remains external.
 
 The read-only catalog `c6-re/artifacts/linux-village-research-boost/native-3/rules/gameplay.sqlite` (SHA-256 `c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e`) supplies the checked XP2 defaults. These include base thresholds 28 and 14, Ancient adjustment −3, ten countdown turns, 40 and 60 turn bounds through Information, and the Quick scaling example. The tests verify the reconstructed logic against instruction-derived expectations. No live engine run or archived transition comparison was performed for this component.
+
+## Cached game eras
+
+The [cache functions](functions/cache_game_eras.tsv) snapshot the live era
+manager after its 64 player rows have been initialized. Fill reads the shared
+era chronology and copies three generations of point lists, two generations
+of thresholds and the current choices. The score rows skip modifier slot 6.
+For the current aerodrome field, XP2 reads science slot 13 a second time at
+`0x274a49b`. The two older rows read aerodrome slot 15.
+
+A null source leaves the destination unchanged. Short golden and dark lists
+clear missing flags. A short quest list leaves missing flags untouched.
+For missing score, choice or threshold rows the simulator uses empty lists
+and zeroes scalar fields that XP2 leaves indeterminate. Read or compare a
+snapshot only after filling it. The release sync check fills and discards a
+temporary. The event update copies the entry's values before the manager
+destroys the entry. Event publication and manager dispatch remain pending.
+
+The [computed check](../tests/c6/eras/eras.cpp) covers all reflected modifiers,
+32-bit totals, invalid players, refresh and event ownership. DWARF identifies
+17 implicit special members on the reflection rows, variants, values and
+event entry. GNU objdump checks verified native member call order and
+compared local emitted bodies and 23 caller probes with explicitly defaulted
+C++ declarations. These comparisons cover ownership and generated code
+within the host build. They do not establish binary layout or live parity.

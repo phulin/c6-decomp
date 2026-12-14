@@ -5,13 +5,10 @@
 
 namespace GameCore::Cache::GameEras::EventStream {
 
+// Linux XP2 RVA 0x274dca0 (implicit default constructor)
+// Linux XP2 RVA 0x274e660 (implicit destructor)
 class Entry {
 public:
-    // XP2 declaration 0x274dca0
-    Entry();
-    // XP2 declaration 0x274e660
-    ~Entry();
-private:
     GameCore::Cache::Game::Eras::Values m_kValues;  // 0x0
 };
 
