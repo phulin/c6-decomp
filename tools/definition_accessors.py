@@ -8,7 +8,7 @@ import re
 from accessors import Access, decode, read
 from inventory import ROOT, digest, require
 from row_lifetimes import TYPES
-from special_members import Native
+from special_members import Native, eastl_flags
 
 NS = "GameCore::Definition::"
 RECORDS = ROOT / "docs/functions/definition_accessors.tsv"
@@ -156,7 +156,7 @@ def compile_calls(entries):
         source.write_text("\n".join(lines))
         obj = source.with_suffix(".o")
         layout = subprocess.check_output(
-            ["clang++-18", "-std=c++20", "-O2", "-I", ROOT / "include", "-Wno-return-type-c-linkage",
+            ["clang++-18", "-std=c++20", "-O2", *eastl_flags(), "-I", ROOT / "include", "-Wno-return-type-c-linkage",
              "-Xclang", "-fdump-record-layouts", "-c", source, "-o", obj], text=True)
         asm = subprocess.check_output(["objdump", "-dr", "-Mintel", "--no-show-raw-insn", obj], text=True)
     offsets = {}

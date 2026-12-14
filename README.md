@@ -34,6 +34,14 @@ The library and executable have no game or Rust dependency. Run
 `cargo nextest run --locked` after rebuilding to launch the C++ unit tests.
 The ignored tests require the local research materials described in the handoff.
 
+CMake fetches pinned EASTL and EABase sources. For an offline build, pass
+`-DFETCHCONTENT_SOURCE_DIR_EASTL=/path/to/EASTL` and
+`-DFETCHCONTENT_SOURCE_DIR_EABASE=/path/to/EABase` with the unpacked revisions
+from [EASTL.cmake](cmake/EASTL.cmake). The standalone assembly probes read
+the same include paths and compile definitions after configuration. They
+do not need the simulator built. If you configure with a different `-B`
+directory, set `C6_BUILD` to that directory when running the probes or Cargo.
+
 ## Command format
 
 Choose a mode as the executable's only argument. Send one whitespace-separated

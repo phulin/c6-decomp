@@ -25,3 +25,11 @@ target_include_directories(EASTL SYSTEM PUBLIC
 # On Linux EASTL_DLL selects EASTL's own aligned new[]/delete[] implementation
 # in allocator.h, avoiding a dependency on EA's custom global new[] overloads.
 target_compile_definitions(EASTL PUBLIC EASTL_OPENSOURCE=1 EASTL_DLL=1)
+
+# Standalone GCC and Clang probes compile simulator headers outside CMake.
+# Emit one argument per line so paths with spaces remain a single argument.
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/eastl-probe-flags.txt" CONTENT
+"-isystem
+$<JOIN:$<TARGET_PROPERTY:EASTL,INTERFACE_SYSTEM_INCLUDE_DIRECTORIES>,\n-isystem\n>
+-D$<JOIN:$<TARGET_PROPERTY:EASTL,INTERFACE_COMPILE_DEFINITIONS>,\n-D>
+")

@@ -82,6 +82,13 @@ class Native:
         return aliases
 
 
+def eastl_flags():
+    build = ROOT / os.environ.get("C6_BUILD", "target/cpp")
+    flags = build / "eastl-probe-flags.txt"
+    require(flags.is_file(), f"Run cmake -S {ROOT} -B {build} to configure EASTL for probes")
+    return flags.read_text().splitlines()
+
+
 def compile_probe(source, include, *, literal=None, compiler=None, flags=()):
     """Keep every section, instruction byte and relocation for exact caller comparisons."""
     work = ROOT / "target"
@@ -90,7 +97,7 @@ def compile_probe(source, include, *, literal=None, compiler=None, flags=()):
         path = Path(tmp) / "probe.o"
         subprocess.run([compiler or os.environ.get("CXX", "c++"), "-std=c++20", "-O3", "-DNDEBUG",
                         "-fno-fast-math", "-ffp-contract=off", "-ffunction-sections",
-                        *flags, "-I", include, "-x", "c++", "-c", "-o", path, "-"],
+                        *eastl_flags(), *flags, "-I", include, "-x", "c++", "-c", "-o", path, "-"],
                        input=source, text=True, check=True)
         dump = objdump(path, "-drwt", "-Mintel")
         require("file format elf64-x86-64" in dump, "unsupported compiler target")
