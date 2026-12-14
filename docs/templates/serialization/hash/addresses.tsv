@@ -1,0 +1,251 @@
+rva	operation	archetype
+0x1fe81f0		Serialization.HashToIndex
+0x1fe8220	-	Serialization.HashToIndex
+0x1ff7260	-	Serialization.HashToIndex
+0x1ff81f0		Serialization.HashToIndex
+0x1ffb930	-	Serialization.HashToIndex
+0x1ffbbd0	-	Serialization.HashToIndex
+0x1ffbe70	-	Serialization.HashToIndex
+0x1ffc120	-	Serialization.HashToIndex
+0x1ffc3c0	-	Serialization.HashToIndex
+0x2016480	-	Serialization.HashToIndex
+0x2017150	-	Serialization.HashToIndex
+0x2017f10		Serialization.HashToIndex
+0x203c070		Serialization.HashToIndex
+0x203c5c0		Serialization.HashToIndex
+0x203c5f0		Serialization.HashToIndex
+0x203c680	-	Serialization.HashToIndex
+0x203d7e0		Serialization.HashToIndex
+0x20982d0		Serialization.HashToIndex
+0x20e9e40		Serialization.HashToIndex
+0x20e9e80	-	Serialization.HashToIndex
+0x20e9ec0	-	Serialization.HashToIndex
+0x20e9f00	-	Serialization.HashToIndex
+0x20e9f40		Serialization.HashToIndex
+0x20e9f70	-	Serialization.HashToIndex
+0x20e9fa0		Serialization.HashToIndex
+0x2119840	-	Serialization.HashToIndex
+0x21504e0		Serialization.HashToIndex
+0x21512c0		Serialization.HashToIndex
+0x215ad50		Serialization.HashToIndex
+0x217a940		Serialization.HashToIndex
+0x21951d0	-	Serialization.HashToIndex
+0x21ad460		Serialization.HashToIndex
+0x21de2b0		Serialization.HashToIndex
+0x265b700	-	Serialization.HashToIndex
+0x26ef060		Serialization.HashToIndex
+0x26ef3a0		Serialization.HashToIndex
+0x282a380		Serialization.HashToIndex
+0x297b430		Serialization.HashToIndex
+0x2a55eb0	-	Serialization.HashToIndex
+0x2a56c30		Serialization.HashToIndex
+0x2a829e0		Serialization.HashToIndex
+0x2abe930		Serialization.HashToIndex
+0x2b07e00		Serialization.HashToIndex
+0x2b50780		Serialization.HashToIndex
+0x2b50a30		Serialization.HashToIndex
+0x2bc67f0		Serialization.HashToIndex
+0x2bf6fc0		Serialization.HashToIndex
+0x2bf7020		Serialization.HashToIndex
+0x2bf7080		Serialization.HashToIndex
+0x2bf70e0		Serialization.HashToIndex
+0x2bf7140		Serialization.HashToIndex
+0x2bf7870		Serialization.HashToIndex
+0x2bf78d0		Serialization.HashToIndex
+0x2bf7930		Serialization.HashToIndex
+0x2bf7990		Serialization.HashToIndex
+0x2bf79f0		Serialization.HashToIndex
+0x2bf7a50		Serialization.HashToIndex
+0x2bf7ae0		Serialization.HashToIndex
+0x2bf7b40		Serialization.HashToIndex
+0x2bf7ba0		Serialization.HashToIndex
+0x2c19290	-	Serialization.HashToIndex
+0x2c2cde0		Serialization.HashToIndex
+0x2d510b0	-	Serialization.HashToIndex
+0x2d51110		Serialization.HashToIndex
+0x2d511a0	-	Serialization.HashToIndex
+0x2d51230		Serialization.HashToIndex
+0x2d51290		Serialization.HashToIndex
+0x2d512f0		Serialization.HashToIndex
+0x2d51380		Serialization.HashToIndex
+0x2d513e0		Serialization.HashToIndex
+0x2d51440		Serialization.HashToIndex
+0x1fe7d20		Serialization.IndexToHash
+0x1fe7f50		Serialization.IndexToHash
+0x20054a0	-	Serialization.IndexToHash
+0x2005d70	-	Serialization.IndexToHash
+0x2015830	-	Serialization.IndexToHash
+0x20166e0	-	Serialization.IndexToHash
+0x20173b0	-	Serialization.IndexToHash
+0x2018180		Serialization.IndexToHash
+0x203be20		Serialization.IndexToHash
+0x203c170		Serialization.IndexToHash
+0x203c390		Serialization.IndexToHash
+0x203c620	-	Serialization.IndexToHash
+0x203c6c0		Serialization.IndexToHash
+0x2097ef0		Serialization.IndexToHash
+0x20e9070		Serialization.IndexToHash
+0x20e92e0	-	Serialization.IndexToHash
+0x20e9550		Serialization.IndexToHash
+0x20e97a0		Serialization.IndexToHash
+0x20e97f0	-	Serialization.IndexToHash
+0x20e9a60		Serialization.IndexToHash
+0x20e9ab0	-	Serialization.IndexToHash
+0x20e9b00		Serialization.IndexToHash
+0x20e9b70	-	Serialization.IndexToHash
+0x20e9be0		Serialization.IndexToHash
+0x2119550		Serialization.IndexToHash
+0x215ab00		Serialization.IndexToHash
+0x217a6c0		Serialization.IndexToHash
+0x26eee40		Serialization.IndexToHash
+0x26efcf0		Serialization.IndexToHash
+0x2829e10		Serialization.IndexToHash
+0x289d1a0		Serialization.IndexToHash
+0x297b3e0		Serialization.IndexToHash
+0x29c7d30		Serialization.IndexToHash
+0x2b50970		Serialization.IndexToHash
+0x2bf7170		Serialization.IndexToHash
+0x2bf71c0		Serialization.IndexToHash
+0x2bf7210		Serialization.IndexToHash
+0x2bf7260		Serialization.IndexToHash
+0x2bf72b0		Serialization.IndexToHash
+0x2bf7bd0		Serialization.IndexToHash
+0x2bf7c20		Serialization.IndexToHash
+0x2bf7c70		Serialization.IndexToHash
+0x2bf7cc0		Serialization.IndexToHash
+0x2bf7d10		Serialization.IndexToHash
+0x2bf7d60		Serialization.IndexToHash
+0x2bf7db0		Serialization.IndexToHash
+0x2bf7e00		Serialization.IndexToHash
+0x2bf7e50		Serialization.IndexToHash
+0x2bf7ea0		Serialization.IndexToHash
+0x2d516e0	-	Serialization.IndexToHash
+0x2d51730	-	Serialization.IndexToHash
+0x2d51780		Serialization.IndexToHash
+0x2d517d0		Serialization.IndexToHash
+0x2d51820	-	Serialization.IndexToHash
+0x2d51870		Serialization.IndexToHash
+0x2d518c0		Serialization.IndexToHash
+0x2d51910		Serialization.IndexToHash
+0x2d51960		Serialization.IndexToHash
+0x2d519b0		Serialization.IndexToHash
+0x2d51a00		Serialization.IndexToHash
+0x2d51a50		Serialization.IndexToHash
+0x2d51aa0		Serialization.IndexToHash
+0x2d51af0	-	Serialization.IndexToHash
+0x2d51b40	-	Serialization.IndexToHash
+0x1fe2010		Serialization.ReadHashToIndex
+0x1fe2040		Serialization.ReadHashToIndex
+0x20024f0		Serialization.ReadHashToIndex
+0x2002780		Serialization.ReadHashToIndex
+0x200de10		Serialization.ReadHashToIndex
+0x200e300		Serialization.ReadHashToIndex
+0x2035560		Serialization.ReadHashToIndex
+0x2035690		Serialization.ReadHashToIndex
+0x2035720		Serialization.ReadHashToIndex
+0x2035780		Serialization.ReadHashToIndex
+0x20969b0		Serialization.ReadHashToIndex
+0x20e8300		Serialization.ReadHashToIndex
+0x20e83c0		Serialization.ReadHashToIndex
+0x20e83f0		Serialization.ReadHashToIndex
+0x2118c70		Serialization.ReadHashToIndex
+0x215a8f0		Serialization.ReadHashToIndex
+0x2179430		Serialization.ReadHashToIndex
+0x26ee160		Serialization.ReadHashToIndex
+0x26ee300		Serialization.ReadHashToIndex
+0x28290d0		Serialization.ReadHashToIndex
+0x29c39c0		Serialization.ReadHashToIndex
+0x29c3a20		Serialization.ReadHashToIndex
+0x2c5fd60		Serialization.ReadHashToIndex
+0x2c601c0		Serialization.ReadHashToIndex
+0x2c60660		Serialization.ReadHashToIndex
+0x2c60850		Serialization.ReadHashToIndex
+0x2c60a20		Serialization.ReadHashToIndex
+0x2dd8750		Serialization.ReadHashToIndex
+0x200e180		Serialization.ReadHashToIndexVersioned
+0x200e510		Serialization.ReadHashToIndexVersioned
+0x20356c0		Serialization.ReadHashToIndexVersioned
+0x20e8330		Serialization.ReadHashToIndexVersioned
+0x20e8360		Serialization.ReadHashToIndexVersioned
+0x20e8390		Serialization.ReadHashToIndexVersioned
+0x20e8420		Serialization.ReadHashToIndexVersioned
+0x20e8450		Serialization.ReadHashToIndexVersioned
+0x20e8480		Serialization.ReadHashToIndexVersioned
+0x20e84b0		Serialization.ReadHashToIndexVersioned
+0x20e84e0		Serialization.ReadHashToIndexVersioned
+0x20e8510		Serialization.ReadHashToIndexVersioned
+0x20e8540		Serialization.ReadHashToIndexVersioned
+0x20e8570	-	Serialization.ReadHashToIndexVersioned
+0x20e85a0		Serialization.ReadHashToIndexVersioned
+0x26ede40		Serialization.ReadHashToIndexVersioned
+0x2899890		Serialization.ReadHashToIndexVersioned
+0x28998c0		Serialization.ReadHashToIndexVersioned
+0x28998f0		Serialization.ReadHashToIndexVersioned
+0x2899920		Serialization.ReadHashToIndexVersioned
+0x297a410		Serialization.ReadHashToIndexVersioned
+0x29c3a50		Serialization.ReadHashToIndexVersioned
+0x2ba9690		Serialization.ReadHashToIndexVersioned
+0x1fe1fa0		Serialization.WriteIndexToHash
+0x1fe1fd0		Serialization.WriteIndexToHash
+0x20024c0	-	Serialization.WriteIndexToHash
+0x2002750	-	Serialization.WriteIndexToHash
+0x200dea0	-	Serialization.WriteIndexToHash
+0x200e200	-	Serialization.WriteIndexToHash
+0x200e340		Serialization.WriteIndexToHash
+0x200e590		Serialization.WriteIndexToHash
+0x2035490		Serialization.WriteIndexToHash
+0x2035630		Serialization.WriteIndexToHash
+0x2035660		Serialization.WriteIndexToHash
+0x20356f0	-	Serialization.WriteIndexToHash
+0x2035750		Serialization.WriteIndexToHash
+0x20968c0		Serialization.WriteIndexToHash
+0x20e80d0		Serialization.WriteIndexToHash
+0x20e8100		Serialization.WriteIndexToHash
+0x20e8130		Serialization.WriteIndexToHash
+0x20e8160		Serialization.WriteIndexToHash
+0x20e8190	-	Serialization.WriteIndexToHash
+0x20e81c0		Serialization.WriteIndexToHash
+0x20e81f0	-	Serialization.WriteIndexToHash
+0x20e8220		Serialization.WriteIndexToHash
+0x20e8250	-	Serialization.WriteIndexToHash
+0x20e8280		Serialization.WriteIndexToHash
+0x2118be0		Serialization.WriteIndexToHash
+0x215a8a0		Serialization.WriteIndexToHash
+0x21792e0		Serialization.WriteIndexToHash
+0x26eddd0		Serialization.WriteIndexToHash
+0x26ee970		Serialization.WriteIndexToHash
+0x2828f60		Serialization.WriteIndexToHash
+0x2899860		Serialization.WriteIndexToHash
+0x297a3e0		Serialization.WriteIndexToHash
+0x29c39f0		Serialization.WriteIndexToHash
+0x2b503a0		Serialization.WriteIndexToHash
+0x2bf6f90		Serialization.WriteIndexToHash
+0x2bf6ff0		Serialization.WriteIndexToHash
+0x2bf7050		Serialization.WriteIndexToHash
+0x2bf70b0		Serialization.WriteIndexToHash
+0x2bf7110		Serialization.WriteIndexToHash
+0x2bf7840		Serialization.WriteIndexToHash
+0x2bf78a0		Serialization.WriteIndexToHash
+0x2bf7900		Serialization.WriteIndexToHash
+0x2bf7960		Serialization.WriteIndexToHash
+0x2bf79c0		Serialization.WriteIndexToHash
+0x2bf7a20		Serialization.WriteIndexToHash
+0x2bf7a80		Serialization.WriteIndexToHash
+0x2bf7ab0		Serialization.WriteIndexToHash
+0x2bf7b10		Serialization.WriteIndexToHash
+0x2bf7b70		Serialization.WriteIndexToHash
+0x2d51050	-	Serialization.WriteIndexToHash
+0x2d51080	-	Serialization.WriteIndexToHash
+0x2d510e0		Serialization.WriteIndexToHash
+0x2d51140		Serialization.WriteIndexToHash
+0x2d51170	-	Serialization.WriteIndexToHash
+0x2d511d0		Serialization.WriteIndexToHash
+0x2d51200		Serialization.WriteIndexToHash
+0x2d51260		Serialization.WriteIndexToHash
+0x2d512c0		Serialization.WriteIndexToHash
+0x2d51320		Serialization.WriteIndexToHash
+0x2d51350		Serialization.WriteIndexToHash
+0x2d513b0		Serialization.WriteIndexToHash
+0x2d51410		Serialization.WriteIndexToHash
+0x2d51470	-	Serialization.WriteIndexToHash
+0x2d514a0	-	Serialization.WriteIndexToHash

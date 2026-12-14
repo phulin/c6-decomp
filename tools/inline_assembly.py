@@ -103,6 +103,9 @@ def main():
     import type_assembly
     type_groups = type_assembly.review(evidence(), listings)
     print(f"{sum(map(len, type_groups.values())):,} type lookup listings verified")
+    import hash_assembly
+    hashes = hash_assembly.review(evidence(), listings)
+    print(f"{sum(map(len, hashes.values())):,} serialization hash listings verified")
     import export_assembly
     export_assembly.review(evidence(), listings)
     import signal_assembly
