@@ -1,20 +1,21 @@
 # c6-decomp
 
-A standalone C++20 simulation library for selected Gathering Storm mechanics.
-It can run individual calculations and replay small command sequences. The
-[handoff](HANDOFF.md) describes the reconstructed systems and their limits.
-A complete match still requires additional gameplay systems and integration.
+A standalone C++20 reconstruction of simulation-relevant functions from the
+pinned Linux Gathering Storm XP2 build. Production builds a C++ library and
+CLI. It does not use a Rust simulator or support older builds and save formats.
 
-The directories under `include`, `src` and `tests` follow C++ namespaces.
-Use the [worklist](docs/runtime_worklist.md) to find pending functions by
-address and the [implementation guide](docs/stitching.md) to read their
-inline assembly and add tests. [Function records](docs/functions/) list
-reconstructed behavior and any remaining limits. Calling a pending body
-prints its original address and aborts. The [address accounting](docs/classification.md)
-separates pending code from unplaced symbols and implemented gameplay.
+The source tree mirrors native namespaces. Shared engine types and systems live
+under GameCore, GameEffects, Hex and related paths; simulator components live
+under c6. Headers, implementations and tests follow the same layout. Use the
+[current worklist](docs/runtime_worklist.md) to locate pending functions by
+address and the [implementation guide](docs/stitching.md) for the reconstruction
+procedure. [Function records](docs/functions/) describe implemented behavior
+and limits. Calling a pending body prints its original address and aborts.
+[Address accounting](docs/classification.md) separates pending code from
+unplaced symbols and recorded implementations.
 
-The simulation target includes [barbarian and city-state decisions](docs/npc.md#autonomous-barbarians-and-city-states).
-Major civilizations receive external orders.
+The simulation includes [barbarian and city-state decisions](docs/npc.md#autonomous-barbarians-and-city-states).
+Major civilizations receive external choices and orders.
 
 ## Build and run
 

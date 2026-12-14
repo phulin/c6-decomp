@@ -1,83 +1,66 @@
-# Implementing and auditing XP2 functions
+# Reconstructing XP2 functions
 
-The [address inventory](scaffold_inventory.tsv) gives a module for each
-pending address in the initial active tree. Its baseline is the 61,281
-method entries from commit `168eeac0` plus 2,092 namespace entries.
-The module is the path without extension under `include`, `src` and
-`tests`. Keep the row when promoting a function. Update the module
-when moving pending code. Add a row when placing a new pending body.
-
-## Finding the owning class
-
-The same module path identifies the header, source and test file.
-For example, [Unit](../include/GameCore/Definition/unit.hpp) contains both
-the implemented population-cost getter and the pending pseudo-yield
-getter. Its [source](../src/GameCore/Definition/unit.cpp) retains the
-assembly for the latter.
-
-Where the simulator already has a class with a different name, the
-[native declarations](../include/xp2/types.hpp) can alias it. For example,
-`GameCore::Random` names [c6::Random](../include/c6/random.hpp). Both names
-refer to the same state and methods. Use the [owner decisions](scaffold_owners.tsv)
-when a simulator view combines several native classes.
-
-Calling a pending body prints its RVA and aborts. Some pending lifecycle
-methods use explicit `Construct`, `Destruct` or `Assign` calls so normal
-C++ object lifetime and assignment keep working. Where a pending method
-would replace an existing virtual callback or overload, an explicit
-`xp2::NativeCall` argument can distinguish it. Reconcile the signature and
-existing behavior when implementing the native method. Opaque dependencies
-and template arguments retain their original spelling where the underlying
-types are still missing. These stand-ins cannot establish binary compatibility.
+The source tree mirrors native namespaces. Shared engine and XP2-shaped code
+lives under paths such as GameCore, GameEffects and Hex; simulator components
+and integrations live under c6. The matching headers, sources and checks are
+under include, src and tests. The
+[runtime worklist](runtime_worklist.md) gives source and test homes from
+standard pending/test markers. Its current behavior-tree candidates marked
+scaffold=missing are partial C++ definitions with retained assembly; their
+limits are in [tree execution](functions/tree_execution.tsv). Blank homes
+mean the standard markers are absent, not that the implementation is absent.
+Focused records live in [docs/functions](functions/README.md).
 
 ## Find and implement a function
 
-1. Select a simulation candidate using the [runtime worklist](runtime_worklist.md)
-   and the [whole-image classification](classification.md). Find its
-   declaration, pending definition and test marker by RVA, for example
-   `rg 'XP2 .* 0x206d490' include src tests`. Read the GNU objdump listing in
-   the body or run `python3 tools/xp2.py 0x206d490`.
-2. Check DWARF ownership and the [split class decisions](scaffold_owners.tsv).
-   Some simulator views share a native class. The table lists the native
-   file and line, module and owning type for imported pending declarations
-   where applicable, and implementation modules. Multiple destructor entry points can share
-   one declaration and definition. Inspect each listing.
-3. Implement the behavior. Remove the listing and the three pending markers.
-   Put `// Linux XP2 RVA 0x...` directly above the definition. Preserve
-   the other addresses sharing a body. Replace the test marker with a
-   direct test and register it. Record the implementation, test and limits
-   in the [function records](functions/README.md).
-4. Build and run focused tests. Then run both checks below. The first
-   verifies the working tree and writes an index. The second verifies the
-   listing text, including each address in shared definitions.
+1. Select a current candidate from the worklist. Use its source and test
+   homes when present. For scaffold=missing rows, inspect the function record
+   and search for an existing partial definition and retained listing before
+   adding source or a test. Use the owner, method and DWARF indexes where a
+   code home is still needed. Read the GNU objdump listing in an existing
+   pending body or run python3 -B tools/xp2.py 0x....
+2. Check XP2 DWARF ownership, inheritance and the existing declarations.
+   Preserve native call boundaries when a callee is still pending. Inspect the
+   callers and recorded evidence, and account for actor, mode and rule guards.
+3. Implement the observed behavior and add direct C++ checks, including
+   rejected operations where applicable. Put
+   // Linux XP2 RVA 0x... immediately above every reconstructed definition,
+   including inline definitions and overloads. Do not invent addresses for
+   local helpers.
+4. Remove the pending listing and markers when the function is complete. For
+   partial work, retain pending status and document the missing branches and
+   limits in its function record. Keep original-engine comparisons,
+   archived captures and computed C++ checks clearly distinguished.
 
-```sh
-python3 tools/stitch_audit.py
-python3 tools/inline_assembly.py
-```
+The focused [function records](functions/README.md) connect addresses,
+implementations, checks and limitations. For shared generic code, consult the
+matching guide under docs/templates; its marker and assembly checks cover the
+named instantiations, not every gameplay caller or binary layout.
 
-## Evidence
+## Audit and checks
 
-The [original import findings](scaffold_import.tsv) record historical paths.
-The audit checks the corresponding decisions for [class owners](scaffold_owners.tsv),
-[repeated tags](scaffold_tags.tsv), [shared bodies](scaffold_shared.tsv)
-and [additional addresses](scaffold_outside.tsv). For repeated tags,
-`primary_occurrence` counts matches in the primary file starting at one.
-Reconstruct a mapped closure within its enclosing function. The audit checks
-the enclosing signature against the native symbol and verifies its source path.
+Configure CMake with C6_CHECKS enabled, build the focused check target, then
+run its corresponding nextest filter. For example:
 
-After generating the [graph](graph.md), run `python3 tools/classes.py` to
-extract DWARF with LLVM 18, check GNU objdump instruction bytes against the
-pinned image, index classes and methods and run isolated accessor checks.
-Use `--render-only` to refresh the indexes using existing local inputs.
-The raw types, enums and incomplete declarations are JSON Lines files in
-`target/classes`. The class and method indexes use original DWARF lines.
-`homes.tsv` records C++ sites and closure parents at the last successful audit.
-A linked checkout can read the primary checkout's assembly and DWARF evidence.
+~~~sh
+cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release -DC6_CHECKS=ON
+cmake --build target/cpp -j 8 --target check_combat
+cargo nextest run --locked combat
+~~~
 
-For an incomplete executable body with a function record, use the
-existing RVA tag and mark the record `partial`. An optional `assembly`
-column set to `inline` retains the GNU listing at the start of the
-function. The inline audit checks these against the pinned cache and
-requires one matching definition per retained address. Partial
-reconstructions remain pending in the whole-image classification.
+Run the address and assembly/template audits after updating markers or
+records:
+
+~~~sh
+python3 -B tools/stitch_audit.py
+python3 -B tools/inline_assembly.py
+~~~
+
+The stitch audit checks source locations, markers, provenance and import
+decisions. The inline assembly audit checks retained listings and template
+coverage against the pinned image and local indexes. Their inputs include
+DWARF, GNU objdump and graph caches; see the relevant guide under
+docs/templates for family-specific commands and limits. After regenerating
+the [graph](graph.md), python3 -B tools/classes.py refreshes the DWARF and
+method indexes against the pinned image. Its --render-only option reuses
+existing local inputs.
