@@ -298,6 +298,7 @@ void water() {
 
 void permissions() {
     Fixture f;
+    f.game.AllocateInstance(0);
     auto& w = f.world;
     f.cities.features[0].removable = true;
     f.plot.feature = 0;
