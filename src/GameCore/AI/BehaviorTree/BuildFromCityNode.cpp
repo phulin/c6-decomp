@@ -789,8 +789,9 @@ void BuildFromCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, Gam
     0x26dd7a3: mov    rdi,rbx
     0x26dd7a6: call   1f76d40 <_Unwind_Resume@plt>
     */
+    if (player.GetAiControlManager().human) return;
     auto& d = data.get<BuildFromCityData>();
-    if (player.GetAiControlManager().human || !d.MakeContract) return;
+    if (!d.MakeContract) return;
     constexpr xp2::Specialization<"GameCore::AI::Control::UnitRequestContract"> asUnit{};
     if (currentTree.GetContract(d.UnitContract).As(asUnit)) return;
     auto handle = manager.controlFactory->CreateContract(Control::ContractType{0});

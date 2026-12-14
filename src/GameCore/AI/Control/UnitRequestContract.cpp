@@ -200,8 +200,8 @@ UnitRequestContract::UnitRequestContract() {
     archive.Register("m_keepControl", &m_keepControl);
 }
 
-// Linux XP2 RVA 0x2009b70
 // Linux XP2 RVA 0x2009cf0
+// Linux XP2 RVA 0x2009b70
 UnitRequestContract::~UnitRequestContract() {
     /* XP2 assembly
     0x2009b70: push   r14

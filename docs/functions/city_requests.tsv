@@ -1,71 +1,71 @@
 rva	implementation	test	status	limits	assembly
-0x1fe48c0	c6::ai_cities::Contract::GetProgress	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x1fe48e0	c6::ai_cities::Contract::GetPresentValue	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x1fe5790	c6::ai_cities::Contract::GetPriority	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x200d8d0	c6::ai_cities::Contract::GetPlayer	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x200dc00	c6::ai_cities::Contract::SetPresentValue	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x200dc40	c6::ai_cities::Contract::SetStatus	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x200dc60	c6::ai_cities::Contract::GetOwner	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x200dca0	c6::ai_cities::Contract::GetId	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x200dcc0	c6::ai_cities::Contract::SetEstimate	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x200dcf0	c6::ai_cities::Contract::GetTimeLimit	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x200df40	c6::ai_cities::Contract::CompleteContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2018e00	c6::ai_cities::Contract::AddHandle	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2018e20	c6::ai_cities::Contract::RemoveHandle	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2019140	c6::ai_cities::Contract::Claim	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x201cd30	c6::ai_cities::Contract::GetAutoArchive	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2021200	c6::ai_cities::Contract::SubmitContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2021310	c6::ai_cities::Contract::MarkContractAccepted	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x26db260	c6::ai_cities::Contract::TimeEstimate	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2702bf0	c6::ai_cities::Contract::SetTimeLimit	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x20185c0	c6::ai_cities::Contract::Contract	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Logical archive fields only. Native synchronization and archive delegates pending.	inline
-0x2018960	c6::ai_cities::Contract::~Contract	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Logical archive lifetime. Simulator borrows the registered manager while alive.	inline
-0x2018ac0	c6::ai_cities::Contract::~Contract	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Logical archive lifetime. Simulator borrows the registered manager while alive.	inline
-0x2018ae0	c6::ai_cities::Contract::InitializeBase	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2018b80	c6::ai_cities::Contract::InitArchive	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x1fdf810	c6::ai_cities::CityBuild::GetReservedPlot	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	City evaluation view represents an absent reservation by INVALID_ID.	-
-0x1fe3a80	GameCore::AI::Control::Handle::operator->	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x1fe48b0	GameCore::AI::Control::Handle::operator==	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x1fe48d0	GameCore::AI::Control::Handle::operator!=	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x1fe4900	GameCore::AI::Control::Handle::operator->	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x1fe4c00	GameCore::AI::Control::Handle::As	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x1fe5960	GameCore::AI::Control::Handle::As	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x20182e0	GameCore::AI::Control::Handle::Handle	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x20182f0	GameCore::AI::Control::Handle::~Handle	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x20183c0	GameCore::AI::Control::Handle::Handle	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x20183e0	GameCore::AI::Control::Handle::operator=	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2018410	GameCore::AI::Control::Handle::Handle	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2018430	GameCore::AI::Control::Handle::Subscribe	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2018470	GameCore::AI::Control::Handle::operator=	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x2018310	GameCore::AI::Control::Handle::Release	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Live handles own references. Player shutdown and post-load validity gates pending.	inline
-0x2018510	GameCore::AI::Control::Handle::get	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Live and empty handles. Lazy post-load lookup pending.	inline
-0x201f040	c6::AIControl::SubmitContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Player signal OR collector. City receivers are bound on city AI creation.	-
-0x201f100	c6::AIControl::RemoveContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x201f1e0	c6::AIControl::FindContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x201f250	c6::AIControl::CheckContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x201f3a0	c6::AIControl::GetMyCities	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Live cities in recycled slot order.	-
-0x1fe23c0	c6::initialization::Player::GetGrandStrategicAI	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x200dc10	GameCore::AI::GrandStrategic::GetUnitPriorityBoost	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x211fe30	GameCore::AI::GrandStrategic::GrandStrategic	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Construct borrowed priority vector owner. Planner, victory and strategy state initialization pending.	inline
-0x21205d0	GameCore::AI::GrandStrategic::~GrandStrategic	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Member cleanup for the priority vector owner only. Unrepresented strategic subsystems pending.	inline
-0x201c9a0	GameCore::AI::Control::Factory::Factory	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x201c9b0	GameCore::AI::Control::Factory::Initialize	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x201c9c0	GameCore::AI::Control::Factory::CreateContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x201ca10	GameCore::AI::Control::Factory::CreateRawContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Unit request and out-of-range cases. Other four contract classes pending.	inline
-0x1fe4c10	GameCore::AI::Control::UnitRequestContract::GetUnit	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	One mutually exclusive city order.	-
-0x1fe4c40	GameCore::AI::Control::UnitRequestContract::GetBuilding	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	One mutually exclusive city order.	-
-0x1fe4c60	GameCore::AI::Control::UnitRequestContract::GetDistrict	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	One mutually exclusive city order.	-
-0x2009890	GameCore::AI::Control::UnitRequestContract::UnitRequestContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Optional city order represents the three invalid type defaults. Native location and per-type archive fields pending.	inline
-0x2009b70	GameCore::AI::Control::UnitRequestContract::~UnitRequestContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Disconnect live unit creation before base removal. Building, district and native archive cleanup pending.	inline
-0x2009cf0	GameCore::AI::Control::UnitRequestContract::~UnitRequestContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Disconnect live unit creation before base removal. Building, district and native archive cleanup pending.	inline
-0x200a0e0	GameCore::AI::Control::UnitRequestContract::Initialize	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Borrow the resolved player instead of repeating global lookup. Q8 value, priority adjustment before military gate.	-
-0x2009fb0	GameCore::AI::Control::UnitRequestContract::UnitCreated	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Existing Find tests controller identity. StartingUnit and any bound NPC view receive the same controller.	-
-0x200a3b0	GameCore::AI::Control::UnitRequestContract::Execute	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Unit order, status and completion subscription. Building and district builds and diagnostics pending.	inline
-0x200aa00	GameCore::AI::Control::UnitRequestContract::Update	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Unit estimate and current order only. Other city production kinds pending.	inline
-0x200ad20	GameCore::AI::Control::UnitRequestContract::Validate	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Non-sea units. CLASS_RECON from city unit definitions. Naval access, buildings and districts pending.	inline
-0x26b7060	GameCore::AI::BehaviorTree::BehaviorTree::ManageContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x26b7080	GameCore::AI::BehaviorTree::BehaviorTree::GetContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x26b7110	GameCore::AI::BehaviorTree::BehaviorTree::GetContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x26b71a0	GameCore::AI::BehaviorTree::BehaviorTree::RemoveContract	tests/c6/ai_cities/ai_cities.cpp buildRequests	implemented	Configured city production path.	-
-0x26dccd0	GameCore::AI::BehaviorTree::BuildFromCityNode::Update	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Unit list, shared output and controlled city selection. Building and district checks pending.	inline
-0x26dd2c0	GameCore::AI::BehaviorTree::BuildFromCityNode::Execute	tests/c6/ai_cities/ai_cities.cpp buildRequests	partial	Configured nonhuman city-state unit request. Shared factory borrowed by tree manager. Building and district cases pending.	inline
+0x1fe48c0	c6::ai_cities::Contract::GetProgress	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x1fe48e0	c6::ai_cities::Contract::GetPresentValue	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x1fe5790	c6::ai_cities::Contract::GetPriority	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x200d8d0	c6::ai_cities::Contract::GetPlayer	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x200dc00	c6::ai_cities::Contract::SetPresentValue	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x200dc40	c6::ai_cities::Contract::SetStatus	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x200dc60	c6::ai_cities::Contract::GetOwner	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x200dca0	c6::ai_cities::Contract::GetId	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x200dcc0	c6::ai_cities::Contract::SetEstimate	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x200dcf0	c6::ai_cities::Contract::GetTimeLimit	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x200df40	c6::ai_cities::Contract::CompleteContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2018e00	c6::ai_cities::Contract::AddHandle	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2018e20	c6::ai_cities::Contract::RemoveHandle	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2019140	c6::ai_cities::Contract::Claim	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x201cd30	c6::ai_cities::Contract::GetAutoArchive	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2021200	c6::ai_cities::Contract::SubmitContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2021310	c6::ai_cities::Contract::MarkContractAccepted	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x26db260	c6::ai_cities::Contract::TimeEstimate	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2702bf0	c6::ai_cities::Contract::SetTimeLimit	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x20185c0	c6::ai_cities::Contract::Contract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Logical archive fields only. Native synchronization and archive delegates pending.	inline
+0x2018960	c6::ai_cities::Contract::~Contract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Logical archive lifetime. Simulator borrows the registered manager while alive.	inline
+0x2018ac0	c6::ai_cities::Contract::~Contract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Deleting entry invokes partial complete destructor then scalar delete. See tools/city_requests.py.	-
+0x2018ae0	c6::ai_cities::Contract::InitializeBase	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2018b80	c6::ai_cities::Contract::InitArchive	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x1fdf810	c6::ai_cities::CityBuild::GetReservedPlot	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	City evaluation view represents an absent reservation by INVALID_ID.	-
+0x1fe3a80	GameCore::AI::Control::Handle::operator->	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x1fe48b0	GameCore::AI::Control::Handle::operator==	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x1fe48d0	GameCore::AI::Control::Handle::operator!=	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x1fe4900	GameCore::AI::Control::Handle::operator->	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x1fe4c00	GameCore::AI::Control::Handle::As	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x1fe5960	GameCore::AI::Control::Handle::As	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x20182e0	GameCore::AI::Control::Handle::Handle	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x20182f0	GameCore::AI::Control::Handle::~Handle	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x20183c0	GameCore::AI::Control::Handle::Handle	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x20183e0	GameCore::AI::Control::Handle::operator=	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2018410	GameCore::AI::Control::Handle::Handle	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2018430	GameCore::AI::Control::Handle::Subscribe	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2018470	GameCore::AI::Control::Handle::operator=	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x2018310	GameCore::AI::Control::Handle::Release	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Live handles own references. Player shutdown and post-load validity gates pending.	inline
+0x2018510	GameCore::AI::Control::Handle::get	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Live and empty handles. Lazy post-load lookup pending.	inline
+0x201f040	c6::AIControl::SubmitContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Player signal OR collector. City receivers are bound on city AI creation.	-
+0x201f100	c6::AIControl::RemoveContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x201f1e0	c6::AIControl::FindContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x201f250	c6::AIControl::CheckContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x201f3a0	c6::AIControl::GetMyCities	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Live cities in recycled slot order.	-
+0x1fe23c0	c6::initialization::Player::GetGrandStrategicAI	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x200dc10	GameCore::AI::GrandStrategic::GetUnitPriorityBoost	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x211fe30	GameCore::AI::GrandStrategic::GrandStrategic	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Construct borrowed priority vector owner. Planner, victory and strategy state initialization pending.	inline
+0x21205d0	GameCore::AI::GrandStrategic::~GrandStrategic	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Member cleanup for the priority vector owner only. Unrepresented strategic subsystems pending.	inline
+0x201c9a0	GameCore::AI::Control::Factory::Factory	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x201c9b0	GameCore::AI::Control::Factory::Initialize	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x201c9c0	GameCore::AI::Control::Factory::CreateContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x201ca10	GameCore::AI::Control::Factory::CreateRawContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Unit request and out-of-range cases. Other four contract classes pending.	inline
+0x1fe4c10	GameCore::AI::Control::UnitRequestContract::GetUnit	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	One mutually exclusive city order.	-
+0x1fe4c40	GameCore::AI::Control::UnitRequestContract::GetBuilding	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	One mutually exclusive city order.	-
+0x1fe4c60	GameCore::AI::Control::UnitRequestContract::GetDistrict	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	One mutually exclusive city order.	-
+0x2009890	GameCore::AI::Control::UnitRequestContract::UnitRequestContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Optional city order represents the three invalid type defaults. Native location and per-type archive fields pending.	inline
+0x2009b70	GameCore::AI::Control::UnitRequestContract::~UnitRequestContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Disconnect live unit creation before base removal. Building, district and native archive cleanup pending.	inline
+0x2009cf0	GameCore::AI::Control::UnitRequestContract::~UnitRequestContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Deleting entry invokes partial complete destructor then scalar delete. See tools/city_requests.py.	-
+0x200a0e0	GameCore::AI::Control::UnitRequestContract::Initialize	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Borrow the resolved player instead of repeating global lookup. Q8 value, priority adjustment before military gate.	-
+0x2009fb0	GameCore::AI::Control::UnitRequestContract::UnitCreated	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Existing Find tests controller identity. StartingUnit and any bound NPC view receive the same controller.	-
+0x200a3b0	GameCore::AI::Control::UnitRequestContract::Execute	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Unit order, status and completion subscription. Building and district builds and diagnostics pending.	inline
+0x200aa00	GameCore::AI::Control::UnitRequestContract::Update	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Unit estimate and current order only. Other city production kinds pending.	inline
+0x200ad20	GameCore::AI::Control::UnitRequestContract::Validate	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Non-sea units. CLASS_RECON from city unit definitions. Naval access, buildings and districts pending.	inline
+0x26b7060	GameCore::AI::BehaviorTree::BehaviorTree::ManageContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x26b7080	GameCore::AI::BehaviorTree::BehaviorTree::GetContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x26b7110	GameCore::AI::BehaviorTree::BehaviorTree::GetContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x26b71a0	GameCore::AI::BehaviorTree::BehaviorTree::RemoveContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x26dccd0	GameCore::AI::BehaviorTree::BuildFromCityNode::Update	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Unit list, shared output and controlled city selection. Building and district checks pending.	inline
+0x26dd2c0	GameCore::AI::BehaviorTree::BuildFromCityNode::Execute	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Configured nonhuman city-state unit request. Shared factory borrowed by tree manager. Building and district cases pending.	inline

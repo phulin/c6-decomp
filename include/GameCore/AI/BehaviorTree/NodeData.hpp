@@ -65,7 +65,7 @@ struct BuildFromCityData {
     SharedData<const bool> ReleaseUnitWhenBuilt;
     SharedData<int> ContractId, ContractPriority;
     SharedData<const PriorityList<DistrictTypes>> DesiredDistricts;
-    SharedData<const PlotCoord> DesiredLocation;
+    SharedData<const c6::PlotCoord> DesiredLocation;
     SharedData<const int> PresentValue;
     unsigned UnitContract{}, ChosenCity{UINT32_MAX};
     bool MakeContract{};

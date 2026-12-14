@@ -9758,8 +9758,8 @@ Contract::Contract() {
     archive.Register("m_extraPresentValue", &value_q8);
 }
 
-// Linux XP2 RVA 0x2018960
 // Linux XP2 RVA 0x2018ac0
+// Linux XP2 RVA 0x2018960
 Contract::~Contract() {
     /* XP2 assembly
     0x2018960: push   r15
@@ -9838,8 +9838,7 @@ Contract::~Contract() {
     0x2018ab1: mov    rdi,r15
     0x2018ab4: call   1fcd1f0 <__clang_call_terminate>
     */
-    if (instance && !control_lifetime.expired())
-        instance->GetAiControlManager().RemoveContract(id);
+    if (auto control = registered_control.lock()) control->RemoveContract(id);
 }
 
 // Linux XP2 RVA 0x2018ae0

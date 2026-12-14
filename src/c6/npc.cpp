@@ -3184,7 +3184,7 @@ void AIControl::SubmitContract(GameCore::AI::Control::Handle & contract) {
     if (contract == nullptr || contract->GetProgress() > ai_cities::Progress::claimed) return;
     contract->SubmitContract();
     contracts.push_back(contract.get());
-    contract->control_lifetime = signal_lifetime;
+    contract->registered_control = std::shared_ptr<AIControl>(signal_lifetime, this);
     if (owner->GetSignals().received_new_contract.Dispatch(contract))
         contract->MarkContractAccepted();
 }

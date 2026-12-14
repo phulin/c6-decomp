@@ -2151,6 +2151,7 @@ BehaviorTree::~BehaviorTree() {
 
 // Linux XP2 RVA 0x26b5ea0
 void BehaviorTree::Uninitialize() {
+    m_syncArchive.variables[18].dirty = true;
     for (auto& contract : m_managedContracts) {
         if (contract.get() && contract->GetOwner() == GetControlId()) {
             contract->CancelContract();
@@ -2262,6 +2263,7 @@ void BehaviorTree::Reset(Control::ControlPriority priority, bool firstActivation
     std::fill(m_actionStates.begin(), m_actionStates.end(), BT_READY);
     m_isActive = false;
     if (m_treeManager) EditBlackboard().CleanJobs(manager().currentTurn());
+    m_syncArchive.variables[18].dirty = true;
     for (auto& contract : m_managedContracts)
         if (contract == nullptr || contract->GetProgress() == c6::ai_cities::Progress::invalid)
             contract.Release();
@@ -2431,6 +2433,7 @@ const GameCore::AI::Operation::Operation * BehaviorTree::GetOperation() const {
 
 // Linux XP2 RVA 0x26b7060
 void BehaviorTree::ManageContract(GameCore::AI::Control::Handle & contract) {
+    m_syncArchive.variables[18].dirty = true;
     m_managedContracts.push_back(contract);
 }
 
@@ -2450,6 +2453,7 @@ const GameCore::AI::Control::Handle BehaviorTree::GetContract(unsigned id) const
 
 // Linux XP2 RVA 0x26b71a0
 void BehaviorTree::RemoveContract(unsigned id) {
+    m_syncArchive.variables[18].dirty = true;
     std::erase_if(m_managedContracts, [id](const Control::Handle& contract) {
         return contract->GetId() == id;
     });

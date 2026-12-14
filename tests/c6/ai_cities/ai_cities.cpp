@@ -533,6 +533,78 @@ void buildRequests() {
     check(failed->GetProgress() == Progress::cancelled && f.gameplay.calls == 0, "owner cancels without RNG");
 }
 
+void requestPrototype() {
+    namespace bt = GameCore::AI::BehaviorTree;
+    namespace control = GameCore::AI::Control;
+    using enum bt::DataTypes;
+    using enum bt::ACTION_STATE;
+    constexpr control::ControlPriority normal{2};
+    Fixture f;
+    f.config.slots[0].level = religion::minor_level;
+    f.turns.players[0].major = false;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.ai_control = &f.control;
+    f.control.initialized = true;
+    GameCore::AI::Military military;
+    GameCore::AI::GrandStrategic strategic;
+    player.military_ai = &military;
+    player.grand_strategic_ai = &strategic;
+    strategic.unitPriorityBoosts() = {4, -3};
+    f.roster.grants.build_units = {1};
+    f.techs.unit_techs.resize(1);
+    f.culture.unit_civics.resize(1);
+    control::Factory factory;
+    GameCore::Definition::BehaviorTreeCollection rows;
+    auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
+    row->SetTreeName("build");
+    row->SetCollectionIndex(0);
+    rows.push_back(std::move(row));
+    bt::Factory definitions;
+    auto& source = definitions.configure(rows)[0];
+    source.Initialize(1, definitions.prototypeManager(), true);
+    auto& def = source.m_definitions[0];
+    def.NodeShape = bt::NODE_SHAPE::NS_LEAF;
+    def.NodeType = bt::NODE_TYPE::NT_BUILD_FROM_CITY;
+    auto& d = def.Data.value.emplace<bt::BuildFromCityData>();
+    auto* units = source.EditBlackboard().GetList<bt::PriorityList<GameCore::UnitTypes>>(UNIT_LIST);
+    bt::PriorityList<GameCore::UnitTypes> list{{GameCore::UnitTypes{0}, 1, {}}};
+    d.DesiredUnits.Initialize(units, static_cast<int>(UNIT_LIST), units->emplace(list));
+    bt::Manager manager;
+    manager.factory = &definitions;
+    player.behavior_trees = &manager;
+    manager.grants = &f.grants;
+    manager.controlFactory = &factory;
+    manager.Initialize(&player);
+    bt::BehaviorTree::InitializeUpdateFunctions();
+    auto& city = f.ai();
+    city.production_event = "build";
+    city.units_q8 = {100, 90, 0, 0, 0};
+    city.CheckForUnitOrBuilding();
+    auto* tree = manager.FindById(city.trees[1]);
+    check(tree && tree->Update(normal) && tree->GetActionState() == BT_RUNNING,
+          "configured city event executes copied request");
+    auto& copied = tree->m_definitions[0].Data.get<bt::BuildFromCityData>();
+    check(copied.DesiredUnits.Get() != d.DesiredUnits.Get() && !d.UnitContract &&
+          copied.UnitContract == 1 && tree->GetAutoArchive().variables.at(18).dirty,
+          "copied blackboard and managed handle archive");
+    auto handle = tree->GetContract(1);
+    check(handle && handle->GetPriority() == -1 && !handle->GetPresentValue().raw,
+          "tree priority plus negative replacement boost, default present value");
+    auto empty = factory.CreateContract(control::ContractType{0});
+    tree->ManageContract(empty);
+    tree->Reset(normal, false);
+    check(!tree->GetContract(2) && tree->GetContract(1) == handle.get(), "prune invalid only");
+    f.control.SubmitContract(empty);
+    check(f.control.CheckContract(2) && empty->GetProgress() == Progress::submitted, "unclaimed submission");
+    empty.Release();
+    check(!f.control.CheckContract(2), "unclaimed last release removes manager entry");
+    manager.DestroyTree(city.trees[1], none);
+    check(handle->GetProgress() == Progress::cancelled && !f.gameplay.calls, "temporary tree cancellation");
+}
+
 void decisions() {
     Fixture f;
     auto& a = f.ai();
@@ -921,6 +993,7 @@ int main() {
     orders();
     contracts();
     buildRequests();
+    requestPrototype();
     decisions();
     trees();
     purchases();

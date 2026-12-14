@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x1fd0a50	c6::ai_cities::CityEvaluationJob::ResetTurn	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
 0x1fd10a0	c6::ai_cities::CityEvaluationJob::IsUpdated	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
 0x1fd3bf0	c6::ai_cities::CityEvaluationJob::Execute	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
-0x1fd7dd0	c6::ai_cities::CityBuild::ReceiveContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Reference-counted handles and supplied contract validation, update and execution. No native archive or handle manager.
+0x1fd7dd0	c6::ai_cities::CityBuild::ReceiveContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
 0x1fd87c0	c6::ai_cities::CityBuild::CalculateYields	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	Live CityYields and found-city plot ownership. Assumes initialized yield definitions and city location.
 0x1fd8cb0	c6::ai_cities::CityBuild::DoOffTurn	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
 0x1fd9590	c6::ai_cities::CityBuild::QueueNextBuild	tests/c6/ai_cities/ai_cities.cpp decisions	implemented	Supplied score and contract producers. Includes major-only fallback.
@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x1fda530	c6::ai_cities::CityBuild::BuildUnit	tests/c6/ai_cities/ai_cities.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
 0x1fda630	c6::ai_cities::CityBuild::BuildProject	tests/c6/ai_cities/ai_cities.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
 0x1fda700	c6::ai_cities::CityBuild::GetBestUnitToBuild	tests/c6/ai_cities/ai_cities.cpp scoring	implemented	Supplied ordered efficiency rows. CanTrain uses live training state. No tie draw.
-0x1fda930	c6::ai_cities::CityBuild::UpdateWorkingContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Reference-counted handles and supplied contract validation, update and execution. No native archive or handle manager.
+0x1fda930	c6::ai_cities::CityBuild::UpdateWorkingContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
 0x1fdaa10	c6::ai_cities::CityBuild::CheckGrowth	tests/c6/ai_cities/ai_cities.cpp focus	implemented	Uses the registered SetFocus request and Start with supplied yield inputs.
 0x1fdab40	c6::ai_cities::CityBuild::UpdateBuildQueueForThreat	tests/c6/ai_cities/ai_cities.cpp threats	implemented	Uses the current front and supplied unit request fields, defense data and task bias.
 0x1fdb2e0	c6::ai_cities::CityBuild::UnitValue	tests/c6/ai_cities/ai_cities.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
@@ -41,9 +41,9 @@ rva	implementation	test	status	limits
 0x1fde4e0	c6::ai_cities::CityBuild::DoTurn	tests/c6/ai_cities/ai_cities.cpp purchases	implemented	Ordered unit recommendations, live purchases and reselection. Other AI managers and score producers are external.
 0x1fde5b0	c6::ai_cities::CityBuild::DoTurnDeactivate	tests/c6/ai_cities/ai_cities.cpp activation	implemented	Visits current cities. The per-city method is empty, including priority -1.
 0x1fdf250	c6::ai_cities::CityBuild::DefensiveBuildsOnly	tests/c6/ai_cities/ai_cities.cpp decisions	implemented	Supplied threat and war footing with live center damage.
-0x1fe3a90	c6::ai_cities::Contract::FailContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Reference-counted handles and supplied contract validation, update and execution. No native archive or handle manager.
+0x1fe3a90	c6::ai_cities::Contract::FailContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
 0x1fe4a90	c6::ai_cities::CityBuild::IsUnderThreat	tests/c6/ai_cities/ai_cities.cpp decisions	implemented	Supplied threat and war footing with live center damage.
-0x1fe4b80	c6::ai_cities::Contract::CancelContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Reference-counted handles and supplied contract validation, update and execution. No native archive or handle manager.
+0x1fe4b80	c6::ai_cities::Contract::CancelContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
 0x1fe4ff0	c6::ai_cities::CityBuild::GetBestImprovementToMake	tests/c6/ai_cities/ai_cities.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
 0x1fe6430	c6::ai_cities::CityEvaluationJob::MarkUpdated	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
 0x20a4af0	c6::ai_cities::EconomicAI::TryPurchaseUnit	tests/c6/ai_cities/ai_cities.cpp purchases	implemented	AI savings and balances supplied before the call. Uses the existing gold purchase handler. Creation and placement effects supplied.

@@ -49,6 +49,8 @@ using CheckTime = std::function<Status()>;
 
 enum class Progress : Int { invalid, claimed, submitted, accepted, failed, active, cancelled, completed };
 struct Contract {
+    Contract();
+    virtual ~Contract();
     Progress progress = Progress::invalid;
     Int value_q8 = 0;
     c6::FAutoArchiveClassContainer<Contract> archive{*this, "Control::Contract"};
@@ -59,7 +61,7 @@ struct Contract {
     // The game owns the player and the control manager. Manager teardown
     // can precede the final city or tree handle.
     initialization::Player* instance{};
-    std::weak_ptr<void> control_lifetime;
+    std::weak_ptr<AIControl> registered_control;
     std::optional<ProductionItem> request{};
     void FailContract();
     void CancelContract();
@@ -79,7 +81,6 @@ public:
     void SetStatus(Progress status);
 
     Id GetOwner() const;
-
     Id GetId() const;
     void SetEstimate(int estimate);
     int GetTimeLimit() const;
@@ -185,9 +186,6 @@ public:
     // DWARF: void LogContract<GameCore::AI::CityBuild>(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const;
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller, ::xp2::Specialization<"GameCore::AI::CityBuild">) const;
 
-    Contract();
-
-    virtual ~Contract();
 
     GameCore::AI::Control::Handle InitializeBase(GameCore::PlayerTypes player, Id systemOwner, int priority);
     void InitArchive();

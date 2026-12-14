@@ -191,10 +191,22 @@ The raid-score test changes the score from the live game signal before
 the threshold comparison, and owner notices pass through the player's
 signals. Tests use synthetic trees and check no gameplay draws.
 
-Partial entries retain verified inline assembly. The local registry
+The [city request path](functions/city_requests.tsv) follows the recorded return at
+`0x26dd69c` from the unit initializer. Bind a shared control factory on
+the tree managers, the player's military and priority components, and
+player signals before creating city AI receivers. The
+[city check](../tests/c6/ai_cities/ai_cities.cpp) uses a configured minor
+tree and real queue admission. It emits the player completion signal
+directly. Delivery from training, naval checks, district and building
+requests, and post-load handle lookup remain open. Run
+`python3 -B tools/city_requests.py` to verify the native transfers,
+deleting slots and emitted cleanup calls.
+
+Run `python3 -B tools/city_requests.py` to check XP2 callers, virtual slots
+and emitted cleanup. Partial entries retain verified inline assembly. The local registry
 uses dense indices for the three selectors, four decorators, raid-score
-decision and notification leaf. Other payloads and the SQL factory,
-leader triggers, event subscriptions, contract pruning and cancellation,
+and recruitment decisions, notification, spawn and city request leaves.
+Other payloads and the SQL factory, leader triggers, event subscriptions,
 military operation teardown, archive desync handling and native controller
 ID recycling remain open. The simulator must supply a live player,
 control, signals, game, and the grants, barbarian manager and difficulty
