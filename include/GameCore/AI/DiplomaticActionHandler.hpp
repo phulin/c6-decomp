@@ -11,7 +11,6 @@ namespace GameCore::AI {
 class DiplomaticActionHandler {
 public:
     class DesirabilityEvaluator;
-    // XP2 declaration 0x206d990
     bool IsInitialized() const;
     GameCore::PlayerTypes GetOpponent() const;
     // XP2 declaration 0x206f960
@@ -21,15 +20,12 @@ public:
     // XP2 declaration 0x2084330
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2085820
     DiplomaticActionHandler();
-    // XP2 declaration 0x20858b0
     ~DiplomaticActionHandler();
     // XP2 declaration 0x20858e0
     DiplomaticActionHandler(GameCore::AI::DiplomaticActionHandler && rhs);
     // XP2 declaration 0x2085990
     GameCore::AI::DiplomaticActionHandler & operator=(GameCore::AI::DiplomaticActionHandler && rhs);
-    // XP2 declaration 0x2085ab0
     void Uninitialize();
     // XP2 declaration 0x2085ad0
     void Execute(const uint32_t nThreadID);

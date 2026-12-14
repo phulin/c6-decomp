@@ -1,4 +1,6 @@
 #include "GameCore/AI/DiplomaticSupport.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/AI/DiplomaticTransition.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -1184,52 +1186,16 @@ bool DiplomaticSupport::DeclaredFriend(const GameCore::Player::Instance & owner,
     xp2::unimplemented(0x209be50);
 }
 
-// XP2 pending 0x209be80
+// Linux XP2 RVA 0x209be80
 bool DiplomaticSupport::HasMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    /* XP2 assembly
-    0x209be80: push   rbp
-    0x209be81: push   rbx
-    0x209be82: push   rax
-    0x209be83: mov    rbx,rsi
-    0x209be86: mov    rdi,rdx
-    0x209be89: call   1e05e60 <GameCore::Player::Instance::GetInfluence() const@plt>
-    0x209be8e: mov    rdi,rax
-    0x209be91: call   1fb8c08 <GameCore::Player::Influence::GetSuzerain() const@plt>
-    0x209be96: mov    ebp,eax
-    0x209be98: mov    rdi,rbx
-    0x209be9b: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x209bea0: cmp    ebp,eax
-    0x209bea2: sete   al
-    0x209bea5: add    rsp,0x8
-    0x209bea9: pop    rbx
-    0x209beaa: pop    rbp
-    0x209beab: ret
-    */
-    xp2::unimplemented(0x209be80);
+    const auto* upkeep = opponent.active_upkeep();
+    return upkeep && upkeep->levies && upkeep->levies->players.at(opponent.GetID()).GetSuzerain() == owner.GetID();
 }
 
-// XP2 pending 0x209beb0
+// Linux XP2 RVA 0x209beb0
 bool DiplomaticSupport::NotMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    /* XP2 assembly
-    0x209beb0: push   rbp
-    0x209beb1: push   rbx
-    0x209beb2: push   rax
-    0x209beb3: mov    rbx,rsi
-    0x209beb6: mov    rdi,rdx
-    0x209beb9: call   1e05e60 <GameCore::Player::Instance::GetInfluence() const@plt>
-    0x209bebe: mov    rdi,rax
-    0x209bec1: call   1fb8c08 <GameCore::Player::Influence::GetSuzerain() const@plt>
-    0x209bec6: mov    ebp,eax
-    0x209bec8: mov    rdi,rbx
-    0x209becb: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x209bed0: cmp    ebp,eax
-    0x209bed2: setne  al
-    0x209bed5: add    rsp,0x8
-    0x209bed9: pop    rbx
-    0x209beda: pop    rbp
-    0x209bedb: ret
-    */
-    xp2::unimplemented(0x209beb0);
+    const auto* upkeep = opponent.active_upkeep();
+    return !upkeep || !upkeep->levies || upkeep->levies->players.at(opponent.GetID()).GetSuzerain() != owner.GetID();
 }
 
 // XP2 pending 0x209bee0

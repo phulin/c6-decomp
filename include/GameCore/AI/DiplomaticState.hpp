@@ -40,9 +40,7 @@ public:
     // XP2 declaration 0x20961c0
     void InitializeSignals(GameCore::AI::Diplomatic * ownerDiplomacy);
 private:
-    // XP2 declaration 0x20961d0
     void UpdateState(GameCore::AI::Diplomatic * ownerDiplomacy);
-    // XP2 declaration 0x20964f0
     void UpdateScore(const GameCore::AI::Diplomatic * ownerDiplomacy);
     // XP2 declaration 0x2096590
     void ImmediateUpdate(GameCore::PlayerTypes opponent);

@@ -3405,7 +3405,7 @@ void Instance::InitializeAiSystems() {
     }
     if (m_pkDiplomaticAi && game) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
-        if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian)
+        if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
             GetDiplomaticAI().Initialize(this);
     }
     if (GetCityManager() && game && game->config.GetPlayerConfiguration(GetID()).IsMinor())

@@ -1628,10 +1628,43 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         trees[id].grants = &world.grants;
         trees[id].Initialize(&player);
     }
+    using Status = GameCore::AI::OffTurnProcessingStatus;
+    using Access = GameCore::DiplomaticVisibilityTypes;
+    using Priority = GameCore::AI::Control::ControlPriority;
+    std::array<GameCore::Player::Diplomacy, 3> relationsByPlayer;
+    for (int id : game.lists.alive) {
+        auto& row = relationsByPlayer[id];
+        relations.players[id] = &row;
+        row.player = id;
+        row.m_pPlayer = &game.players[id];
+        row.EditBlackboard().Initialize(row, world.gameplay, true, false);
+        game.players[id].GetDiplomaticAI().Initialize(&game.players[id]);
+    }
+    auto& freeDiplomacy = game.players[1].GetDiplomaticAI();
+    auto& cityDiplomacy = game.players[2].GetDiplomaticAI();
+    auto& board = relationsByPlayer[2].EditBlackboard();
+    board.Activate(1, 1, -320, -640, 0, 0, 0, 0, "limited", 1);
+    board.Activate(1, 2, 512, 512, 0, 0, 0, 0, "secret", 4);
+    cityDiplomacy.AdjustBaseDiplomacy(PlayerTypes{1}, 3);
+    cityDiplomacy.AdjustDiplomaticScore(GameCore::FixedPoint{11}, PlayerTypes{1}, Access{2});
+    int polls = 0;
+    const auto stop = [&] {
+        ++polls;
+        check(!cityDiplomacy.HasAnalyzedDiplomaticRelations(), "continuation precedes completion");
+        return Status::PROCESSED_STOP;
+    };
+    check(cityDiplomacy.DoOffTurn(stop) == Status::PROCESSED_CONTINUE && !polls &&
+          !cityDiplomacy.HasAnalyzedDiplomaticRelations() &&
+          cityDiplomacy.GetDiplomaticScore(PlayerTypes{1}) == 14 &&
+          cityDiplomacy.GetKnownDiplomaticScore(PlayerTypes{1}, Access{2}) == 11,
+          "military wait preserves prior adjustments without spending scheduler time");
     controls[0].DoTurnActivate(true, world.gameplay);
     controls[1].DoTurnActivate(true, world.gameplay);
     check(controllers[0].HasAnalyzedForces() && controllers[1].HasAnalyzedForces() &&
           !cultures[0].HasAnalyzedPolicyTree() && !ai.AreJobsRunning(), "only barbarians bypass policy analysis");
+    check(!game.players[0].GetDiplomaticAI().HasAnalyzedDiplomaticRelations() &&
+          freeDiplomacy.HasAnalyzedDiplomaticRelations() && !cityDiplomacy.HasAnalyzedDiplomaticRelations(),
+          "Free Cities retry diplomacy after military while barbarians skip the listener");
     check(!controllers[0].GetAllOperations().size() && !controllers[1].GetAllOperations().size() &&
           controls[0].controllers.empty() && controls[1].controllers.empty(),
           "valid explicit barbarian job and invalid Free Cities jobs do not self-start");
@@ -1674,12 +1707,25 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
               !defense.GetRegionalStrengthOf(PlayerTypes{2}) && defense.GetDesiredTech() == GameCore::TechTypes{-1} &&
               defense.GetLevyValues().size() == 64 && defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw == 256,
               "one minor capital without regional forces receives one combat preference point");
+        check(cityDiplomacy.DoOffTurn(stop) == Status::PROCESSED_STOP && polls == 1 &&
+              cityDiplomacy.HasAnalyzedDiplomaticRelations() &&
+              cityDiplomacy.GetDiplomaticScore(PlayerTypes{1}) == 3 &&
+              cityDiplomacy.GetKnownDiplomaticScore(PlayerTypes{1}, Access{0}) == 0 &&
+              cityDiplomacy.GetKnownDiplomaticScore(PlayerTypes{1}, Access{1}) == -2 &&
+              cityDiplomacy.GetKnownDiplomaticScore(PlayerTypes{1}, Access{4}) == 0 &&
+              cityDiplomacy.GetNumMajorsMet() == 0 && !cityDiplomacy.IsMajorThreat(PlayerTypes{1}) &&
+              !cityDiplomacy.GetThreatValue(PlayerTypes{1}).raw,
+              "base and signed Q8 modifiers are recomputed separately for each visibility");
+        check(cityDiplomacy.DoOffTurn(stop) == Status::NOT_PROCESSED && polls == 1,
+              "completed diplomacy does not consume another continuation");
         control.DoTurn(false, world.gameplay);
         check(!control.HasOutOfTurnProcessing() && tail == 1, "completed off-turn work is not repeated");
         control.DoTurnActivate(false, world.gameplay);
         check(!defense.GetAllOperations().size(), "repeat activation skips operation selection");
         control.BeginTurn();
-        check(!defense.HasAnalyzedForces(), "next turn reopens evaluation");
+        check(!defense.HasAnalyzedForces() && !cityDiplomacy.HasAnalyzedDiplomaticRelations(),
+              "next turn reopens military and diplomatic evaluation");
+        board.Activate(1, 2, 1024, 1024, 0, 0, 0, 0, "secret", 4);
         const int before = tail;
         std::vector<int> order;
         auto observer = signals.turn_activate.SubscribeHandle([&](int priority, bool first) {
@@ -1689,10 +1735,54 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
                   "only priority two starts the operation after the job barrier");
         });
         defenders.manager.DoTurnActivate(false, {});
+        check(cityDiplomacy.HasAnalyzedDiplomaticRelations() &&
+              cityDiplomacy.GetDiplomaticScore(PlayerTypes{1}) == 5 &&
+              cityDiplomacy.GetKnownDiplomaticScore(PlayerTypes{1}, Access{4}) == 2,
+              "activation retry recomputes from the previous base and latest blackboard");
         check(tail == before + 2 && order == std::vector<int>{4, 3, 2, 1, 0} &&
               !world.gameplay.GetCallCount() && world.gameplay.GetSeed() == seed,
               "player activation drains the continue and idle passes before priorities without gameplay RNG");
         observer.Unsubscribe();
+        // A fresh controller may receive activation before its first off-turn poll.
+        // Only a first activation at priority three publishes the evaluator result.
+        for (auto [priority, first] : {std::pair{2, true}, {3, false}, {3, true}}) {
+            cityDiplomacy.Initialize(&game.players[2]);
+            cityDiplomacy.AdjustDiplomaticScore(GameCore::FixedPoint{7}, PlayerTypes{1}, Access{0});
+            cityDiplomacy.DoTurnActivate(Priority{priority}, first);
+            check(cityDiplomacy.DoOffTurn(stop) == Status::PROCESSED_STOP &&
+                  cityDiplomacy.GetDiplomaticScore(PlayerTypes{1}) == (priority == 3 && first ? 7 : 2),
+                  "only a completed action job bypasses diplomatic score recomputation");
+        }
+        // Supply a major in the same opponent slot, with a nonidentity knowledge index.
+        const auto oldLevel = std::exchange(world.config.slots[1].level, Initialization::major);
+        const int oldStrength = std::exchange(freeStats.history.military, minorStats.history.military + 100);
+        game.lists.majors = {1};
+        game.player_to_index[1] = 4;
+        knowledge.m_playerKnowledge.resize(64);
+        knowledge.m_playerKnowledge[4].Initialize(PlayerTypes{1});
+        cityDiplomacy.CalculateThreatAndTrust();
+        check(!cityDiplomacy.GetNumMajorsMet() &&
+              &knowledge.GetPlayerKnowledge(PlayerTypes{1}) == &knowledge.m_playerKnowledge[4],
+              "unmet majors excluded and player knowledge follows the allocation table");
+        relations.SetHasMet(2, 1, 1);
+        cityDiplomacy.CalculateThreatAndTrust();
+        check(cityDiplomacy.GetNumMajorsMet() == 1 && !cityDiplomacy.GetThreatValue(PlayerTypes{1}).raw,
+              "a lead of exactly one hundred adds no military threat");
+        ++freeStats.history.military;
+        cityDiplomacy.CalculateThreatAndTrust();
+        check(cityDiplomacy.GetThreatValue(PlayerTypes{1}) == GameCore::FixedPoint{101 * 0.05f} &&
+              !cityDiplomacy.IsMajorThreat(PlayerTypes{1}), "full strength lead weighted beyond threshold");
+        game.lists.majors.clear();
+        game.player_to_index[1] = 1;
+        world.config.slots[1].level = oldLevel;
+        freeStats.history.military = oldStrength;
+        relationsByPlayer[1].met[2] = relationsByPlayer[2].met[1] = false;
+        relations.pairs.at(relations.index(2, 1)).met_turn = -1;
+        cityDiplomacy.CalculateThreatAndTrust();
+        check(!cityDiplomacy.GetNumMajorsMet() && !cityDiplomacy.GetThreatValue(PlayerTypes{1}).raw,
+              "reanalysis clears a departed major's prior threat");
+        cityDiplomacy.Uninitialize();
+        freeDiplomacy.Uninitialize();
         auto* selected = defense.EditOperation(0x10000);
         check(selected && defense.GetAllOperations().size() == 1 && selected->GetOpDef().OpName == "Attack Barb Camp" &&
               selected->GetTargetPoint() == middle && selected->m_rallyPoint == home &&

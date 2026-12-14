@@ -36,6 +36,7 @@
 #include "GameCore/Quests/Manager.hpp"
 #include "GameEffects/Effects/Purchase.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 
 #include <algorithm>
@@ -285,6 +286,20 @@ void diplomaticValues() {
           copied.Next() == 0, "trigger copies retain independent destinations");
     constexpr PlayerTypes major{1}, free{5}, none{-1};
     constexpr PseudoYieldTypes yield{0};
+    auto actionJob = std::make_unique<GameCore::AI::ActionEvalVector>();
+    actionJob->Initialize(64);
+    check(!actionJob->IsReady() && actionJob->end() - actionJob->begin() == 64 &&
+          !(*actionJob)[63].IsInitialized() && std::as_const(*actionJob)[63].GetOpponent() == none,
+          "fresh inline handlers are inactive through the last opponent slot");
+    actionJob->Execute(0);
+    check(actionJob->IsReady(), "empty diplomatic action pass still completes");
+    actionJob->ResetTurn();
+    check(!actionJob->IsReady() && actionJob->end() - actionJob->begin() == 64,
+          "new turn reopens the job without dropping handlers");
+    actionJob->Execute(0);
+    (*actionJob)[0].Uninitialize();
+    actionJob->Uninitialize();
+    check(!actionJob->IsReady() && actionJob->begin() == actionJob->end(), "release action slots and result");
     auto statesByOpponent = std::make_unique<GameCore::AI::StateVector>();
     statesByOpponent->Initialize(64);
     auto& state = (*statesByOpponent)[63];
@@ -396,6 +411,14 @@ void diplomaticValues() {
         diplomacy.at_war[1] = false;
         candidate.EvaluateTransition();
         check(candidate.MustTransition(), "peace condition accepts after war");
+        rule.SetAllowTransitionCheck("HasMaxInfluence");
+        candidate.Initialize(0, {});
+        candidate.EvaluateTransition();
+        check(!candidate.MustTransition(), "a major without a suzerain fails the minor influence condition");
+        rule.SetAllowTransitionCheck("NotMaxInfluence");
+        candidate.Initialize(0, {});
+        candidate.EvaluateTransition();
+        check(candidate.MustTransition(), "the inverse influence condition accepts the same opponent");
         rule.SetAllowTransitionCheck(nullptr);
         roster.manager.upkeep = nullptr;
         std::vector<std::tuple<int, int, int>> events;
@@ -428,7 +451,10 @@ void diplomaticValues() {
     check(!owner.m_pkDiplomaticAi && !ai.PseudoYieldBonus(yield, major).raw && normalized(major) == 255 &&
           f.game.GetSignals().players_met.Empty() && f.game.GetSignals().war_declared.Empty() &&
           f.game.GetSignals().peace_declared.Empty() && f.game.GetSignals().player_denounced.Empty() &&
-          f.game.GetSignals().denounce_ended.Empty(), "teardown releases signals, player and opponent states");
+          f.game.GetSignals().denounce_ended.Empty() && owner.GetSignals().turn_activate.Empty() &&
+          !owner.GetSignals().start_new_turn.GetSubscriptionCount() &&
+          !owner.GetSignals().off_turn_processing.GetSubscriptionCount(),
+          "teardown releases signals, player and opponent states");
     {
         Roster roster{f.source};
         owner.InitializeAiSystems();
@@ -443,6 +469,76 @@ void diplomaticValues() {
         check(ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(major) == -1 &&
               f.game.GetSignals().players_met.Empty() && f.game.GetSignals().war_declared.Empty(),
               "barbarian initializes slots but skips contact and transition subscriptions");
+    }
+    {
+        f.config.slots[0].level = init::free_cities;
+        owner.ever_alive = false;
+        Roster roster{f.source};
+        owner.InitializeAiSystems();
+        check(!owner.GetSignals().off_turn_processing.GetSubscriptionCount(), "inactive Free Cities skip analysis");
+        owner.ever_alive = true;
+        owner.InitializeAiSystems();
+        owner.InitializeAiSystems();
+        check(owner.GetSignals().off_turn_processing.GetSubscriptionCount() == 1 &&
+              owner.GetSignals().start_new_turn.GetSubscriptionCount() == 1 &&
+              owner.GetSignals().start_new_turn.Dispatch(GameCore::AI::Control::ControlPriority{-1}) &&
+              !ai.HasAnalyzedDiplomaticRelations(), "Free Cities subscribe once and request work on reset");
+
+        GameCore::Game::DiplomaticRelations world{3};
+        GameCore::Diplomacy::Manager sessions;
+        Contact::Manager contacts{f.game, world, sessions, 0};
+        Deals::Context deals;
+        Diplomacy::WarContext wars{deals};
+        Diplomacy::ProposalEffects proposals{wars};
+        Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+        f.game.player_lifecycle.diplomacy = &diplomacy;
+        f.game.lists.majors = {2, 1};
+        std::array<GameCore::Player::Diplomacy, 3> players;
+        for (int id : {0, 1, 2}) {
+            auto& person = f.game.players[id];
+            person.game = &f.game;
+            person.id = id;
+            players[id].player = id;
+            world.players[id] = &players[id];
+            if (id == 0) continue;
+            // Supply incoming scores without running major turn logic.
+            person.m_pkDiplomaticAi = &f.world.diplomacy[id];
+            person.GetDiplomaticAI().Initialize(&person);
+            person.GetDiplomaticAI().AdjustDiplomaticScore(FixedPoint{3}, PlayerTypes{0},
+                                                           GameCore::DiplomaticVisibilityTypes{1});
+            world.SetHasMet(0, id, 1);
+        }
+        ai.AnalyzeDiplomaticPartners();
+        check(!ai.WantsToBefriend(major), "unknown scores cannot nominate a trader partner");
+        players[0].visibility[1] = players[0].visibility[2] = 1;
+        ai.DoTurnActivate(GameCore::AI::Control::ControlPriority{2}, true);
+        ai.DoTurnActivate(GameCore::AI::Control::ControlPriority{3}, false);
+        check(!ai.WantsToBefriend(PlayerTypes{2}), "partner list waits for the first priority-three activation");
+        owner.GetSignals().turn_activate.Emit(3, true);
+        check(ai.WantsToBefriend(PlayerTypes{2}) && !ai.WantsToBefriend(major),
+              "equal positive incoming scores keep the first alive major");
+        players[2].denounced_turn[0] = 1;
+        ai.AnalyzeDiplomaticPartners();
+        check(ai.WantsToBefriend(major), "an incoming denouncement frees the next eligible slot");
+        f.turns.turn = 39;
+        world.alliance_limit = 30;
+        world.SetHasDeclaredFriendship(0, 1, true, 11);
+        ai.AnalyzeDiplomaticPartners();
+        check(!ai.WantsToBefriend(major), "unexpired friendship exhausts the partner budget");
+        world.SetHasDeclaredFriendship(0, 1, true, 10);
+        ai.AnalyzeDiplomaticPartners();
+        check(ai.WantsToBefriend(major), "friend expiring next turn qualifies at the inclusive cutoff");
+        players[2].denounced_turn[0] = -1;
+        players[0].visibility[2] = 0;
+        ai.AnalyzeDiplomaticPartners();
+        check(!ai.WantsToBefriend(major), "a nonpositive final budget clears the best candidate");
+        for (int id : {1, 2}) {
+            f.game.players[id].GetDiplomaticAI().Uninitialize();
+            f.game.players[id].m_pkDiplomaticAi = nullptr;
+        }
+        f.game.player_lifecycle.diplomacy = nullptr;
+        check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
+              "diplomatic jobs and preference analysis consume no gameplay RNG");
     }
     global.m_diplomaticSupport.Uninitialize();
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
@@ -3089,19 +3185,14 @@ int main() {
     }
 }
 
-// XP2 test 0x1fe5120 Diplomatic::HasAnalyzedDiplomaticRelations
 // XP2 test 0x205d390 Diplomatic::InitArchive
 // XP2 test 0x205d5a0 Diplomatic::Diplomatic
 // XP2 test 0x205e370 Diplomatic::~Diplomatic
 // XP2 test 0x205e600 Diplomatic::~Diplomatic
-// XP2 test 0x205ef60 Diplomatic::DoTurnActivate
 // XP2 test 0x205fd60 Diplomatic::AdjustAllianceCosts
 // XP2 test 0x2060290 Diplomatic::GetPartnerActionPreference
 // XP2 test 0x20602e0 Diplomatic::LogDiplomaticScores
 // XP2 test 0x20605d0 Diplomatic::LogActionScores
-// XP2 test 0x2060870 Diplomatic::AnalyzeDiplomaticPartners
-// XP2 test 0x2060b70 Diplomatic::DoOffTurn
-// XP2 test 0x2060e10 Diplomatic::CalculateThreatAndTrust
 // XP2 test 0x20612d0 Diplomatic::ReceiveContract
 // XP2 test 0x2061510 Diplomatic::ReinitializeStates
 // XP2 test 0x20617f0 Diplomatic::GetDiplomaticModifiers
@@ -3118,8 +3209,6 @@ int main() {
 // XP2 test 0x20628c0 Diplomatic::SetPartnerActionPreference
 // XP2 test 0x20629e0 Diplomatic::ChangePartnerActionWorth
 // XP2 test 0x2062a30 Diplomatic::OnEmergencyAllianceEnded
-// XP2 test 0x2062b90 Diplomatic::AdjustBaseDiplomacy
-// XP2 test 0x2062c10 Diplomatic::AdjustDiplomaticScore
 // XP2 test 0x2062cb0 Diplomatic::WillUseNukesAgainst
 // XP2 test 0x2062d80 Diplomatic::MakePromise
 // XP2 test 0x2063190 Diplomatic::DealValue
@@ -3156,13 +3245,8 @@ int main() {
 // XP2 test 0x206e1c0 Diplomatic::GetTrustValue
 // XP2 test 0x206e300 Diplomatic::GetPlayer
 // XP2 test 0x206f310 Diplomatic::GetFavorTradedThisTurn
-// XP2 test 0x206f370 Diplomatic::IsMajorThreat
-// XP2 test 0x206f9a0 Diplomatic::GetKnownDiplomaticScore
 // XP2 test 0x206f9e0 Diplomatic::GetMinimalForceStrengthToWatch
 // XP2 test 0x206fa00 Diplomatic::GetMinimalForceStrengthToWorry
-// XP2 test 0x206fa20 Diplomatic::GetDiplomaticScore
-// XP2 test 0x208c510 Diplomatic::GetThreatValue
-// XP2 test 0x208c540 Diplomatic::GetNumMajorsMet
 // XP2 test 0x208ea70 Diplomatic::SetTradeWithHuman
 // XP2 test 0x208eb70 Diplomatic::GetAllianceDesirability
 // XP2 test 0x208ebe0 Diplomatic::GetTradeWithHuman

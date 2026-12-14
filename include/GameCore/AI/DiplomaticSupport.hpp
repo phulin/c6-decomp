@@ -27,9 +27,7 @@ private:
     bool CanOfferAlliance(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
     // XP2 declaration 0x209be50
     bool DeclaredFriend(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
-    // XP2 declaration 0x209be80
     bool HasMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
-    // XP2 declaration 0x209beb0
     bool NotMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
     // XP2 declaration 0x209bee0
     bool GoToWar(GameCore::Player::Instance & diplo, const GameCore::Player::Instance & opponent);

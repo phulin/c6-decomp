@@ -11,6 +11,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include <cmath>
+#include <stdexcept>
 
 namespace GameCore::AI {
 
@@ -1754,28 +1755,12 @@ void CivKnowledge::InitializePlayer(GameCore::PlayerTypes player) {
     xp2::unimplemented(0x2001fb0);
 }
 
-// XP2 pending 0x2002030
+// Linux XP2 RVA 0x2002030
 const GameCore::AI::PlayerKnowledge & CivKnowledge::GetPlayerKnowledge(GameCore::PlayerTypes player) const {
-    /* XP2 assembly
-    0x2002030: push   rbp
-    0x2002031: push   rbx
-    0x2002032: push   rax
-    0x2002033: mov    ebp,esi
-    0x2002035: mov    rbx,rdi
-    0x2002038: add    rbx,0x650
-    0x200203f: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2002044: mov    rdi,rax
-    0x2002047: call   1f71270 <GameCore::Player::Manager::GetPlayerToIndex() const@plt>
-    0x200204c: movsxd rcx,ebp
-    0x200204f: movsxd rsi,DWORD PTR [rax+rcx*4]
-    0x2002053: mov    rdi,rbx
-    0x2002056: call   1f4b4e0 <Types::Vector<GameCore::AI::PlayerKnowledge, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x200205b: add    rsp,0x8
-    0x200205f: pop    rbx
-    0x2002060: pop    rbp
-    0x2002061: ret
-    */
-    xp2::unimplemented(0x2002030);
+    if (!game) throw std::logic_error("missing player knowledge allocation table");
+    const auto index = game->GetPlayerToIndex()[int(player)];
+    if (unsigned(index) >= m_playerKnowledge.size()) throw std::out_of_range("player knowledge index");
+    return m_playerKnowledge[index];
 }
 
 // XP2 pending 0x2002070

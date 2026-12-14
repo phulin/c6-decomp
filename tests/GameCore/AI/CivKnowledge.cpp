@@ -11,6 +11,5 @@
 // XP2 test 0x2001b60 CivKnowledge::GetArmyStrength
 // XP2 test 0x2001f20 CivKnowledge::UnitKilledBy
 // XP2 test 0x2001fb0 CivKnowledge::InitializePlayer
-// XP2 test 0x2002030 CivKnowledge::GetPlayerKnowledge
 // XP2 test 0x2002070 CivKnowledge::LogCivKnowledge
 // XP2 test 0x21b0ed0 CivKnowledge::operator=

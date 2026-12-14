@@ -88,7 +88,6 @@ public:
     void UnitKilledBy(const GameCore::Unit::Instance * unit, GameCore::PlayerTypes player);
     // XP2 declaration 0x2001fb0
     void InitializePlayer(GameCore::PlayerTypes player);
-    // XP2 declaration 0x2002030
     const GameCore::AI::PlayerKnowledge & GetPlayerKnowledge(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x2002070
     void LogCivKnowledge() const;

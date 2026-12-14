@@ -5,8 +5,6 @@
 // XP2 test 0x209bac0 DiplomaticSupport::CanDeclareFriendship
 // XP2 test 0x209bc10 DiplomaticSupport::CanOfferAlliance
 // XP2 test 0x209be50 DiplomaticSupport::DeclaredFriend
-// XP2 test 0x209be80 DiplomaticSupport::HasMaxInfluence
-// XP2 test 0x209beb0 DiplomaticSupport::NotMaxInfluence
 // XP2 test 0x209bee0 DiplomaticSupport::GoToWar
 // XP2 test 0x209c1e0 DiplomaticSupport::MakePeace
 // XP2 test 0x209c220 DiplomaticSupport::OnDenouncePlayer

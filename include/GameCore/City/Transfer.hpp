@@ -2,6 +2,7 @@
 
 #include "GameCore/AI/TradeItem.hpp"
 #include "GameCore/AI/StateVector.hpp"
+#include "GameCore/AI/ActionEvalVector.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "FAutoVariable.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -112,6 +113,24 @@ struct CityRules {
 
 }
 
+namespace Types::LinearAlloc {
+
+// Each of these XP2 inline vectors has room for a full row and 16 bytes of alignment.
+template<class T, unsigned N>
+    requires ((std::is_same_v<T, FixedPointT<8>> && N == 64) ||
+              (std::is_same_v<T, Types::InlineVector<FixedPointT<8>, 64>> && N == 5))
+struct DefaultInlineStatic<T, N, Platform::StaticHeapAllocator<1, 0>> {
+    static constexpr unsigned inline_capacity = N;
+    T* inline_data() {
+        void* storage = m_aInlineBuffer;
+        std::size_t room = sizeof(m_aInlineBuffer);
+        return static_cast<T*>(std::align(16, sizeof(T) * N, storage, room));
+    }
+private:
+    unsigned char m_aInlineBuffer[sizeof(T) * N + 16];
+};
+}
+
 namespace GameCore::AI {
 
 template<class T>
@@ -120,12 +139,25 @@ using AllianceIndexType = IndexList<T, Definition::AllianceCollection, &Definiti
 struct Diplomatic {
 private:
     GameCore::Player::Instance* m_pPlayer = nullptr; // 0xa0
+    FAutoVariable<Control::ControlPriority, Diplomatic> m_priority; // 0xa8
     GameCore::Message::Handle m_metPlayerSignal; // 0xc0
+    GameCore::Message::Handle m_turnActivatedSignal; // 0xd0
+    GameCore::Message::Handle m_startTurnSignal; // 0xe0
+    GameCore::Message::Handle m_offTurnSignal; // 0xf0
     GameCore::Message::Handle m_warStartedSignal; // 0x120
     GameCore::Message::Handle m_warEndedSignal; // 0x130
     GameCore::Message::Handle m_denouncementHandle; // 0x160
     GameCore::Message::Handle m_denouncementEndedHandle; // 0x170
+    FAutoVariable<bool, Diplomatic> m_doneOffTurn; // 0x230
+    using Scores = ::Types::InlineVector<FixedPoint, 64>;
+    FAutoVariable<Scores, Diplomatic> m_diplomaticScores; // 0x248
+    FAutoVariable<Scores, Diplomatic> m_baseDiploScores; // 0x380
+    FAutoVariable<::Types::InlineVector<Scores, 5>, Diplomatic> m_visibleScores; // 0x4b8
+    FAutoVariable<ActionEvalVector, Diplomatic> m_diploActionEvaluator; // 0xac0
     FAutoVariable<StateVector, Diplomatic> m_diplomaticStates; // 0x2d28
+    FAutoVariable<int, Diplomatic> m_numMajorsMet; // 0x6068
+    FAutoVariable<::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerThreats; // 0x6080
+    FAutoVariable<::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerMajorThreats; // 0x60a8
     FAutoVariable<PlayerTypes, Diplomatic> m_bestPotentialFriend = [] {
         FAutoVariable<PlayerTypes, Diplomatic> value;
         value.m_value = PlayerTypes{-1};
@@ -150,7 +182,6 @@ public:
     [[nodiscard]] Simulation::CityTransfer::Int DisposeOfRebelledCity(const Simulation::ActivationCity&) const;
 
 public:
-    // XP2 declaration 0x1fe5120
     bool HasAnalyzedDiplomaticRelations() const;
     void InitializeLists(const GameCore::Player::Instance * player);
     // XP2 declaration 0x205d390
@@ -162,7 +193,6 @@ public:
     void Destruct();
     void Initialize(GameCore::Player::Instance * pPlayer);
     void Uninitialize();
-    // XP2 declaration 0x205ef60
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     // XP2 declaration 0x205fd60
     void AdjustAllianceCosts();
@@ -172,11 +202,8 @@ public:
     void LogDiplomaticScores();
     // XP2 declaration 0x20605d0
     void LogActionScores();
-    // XP2 declaration 0x2060870
     void AnalyzeDiplomaticPartners();
-    // XP2 declaration 0x2060b70
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
-    // XP2 declaration 0x2060e10
     void CalculateThreatAndTrust();
     // XP2 declaration 0x20612d0
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
@@ -218,9 +245,7 @@ public:
     void OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
     const char * GetDiplomaticState(GameCore::PlayerTypes player) const;
     int GetDiplomaticStateIndex(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x2062b90
     void AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount);
-    // XP2 declaration 0x2062c10
     void AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility);
     GameCore::PlayerTypes GetPlayerId() const;
     // XP2 declaration 0x2062cb0
@@ -301,20 +326,15 @@ public:
     const GameCore::Player::Instance * GetPlayer() const;
     // XP2 declaration 0x206f310
     int GetFavorTradedThisTurn() const;
-    // XP2 declaration 0x206f370
     bool IsMajorThreat(GameCore::PlayerTypes opponent) const;
-    // XP2 declaration 0x206f9a0
     int GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const;
     bool WantsToBefriend(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x206f9e0
     GameCore::FixedPoint GetMinimalForceStrengthToWatch() const;
     // XP2 declaration 0x206fa00
     GameCore::FixedPoint GetMinimalForceStrengthToWorry() const;
-    // XP2 declaration 0x206fa20
     int GetDiplomaticScore(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x208c510
     GameCore::FixedPoint GetThreatValue(GameCore::PlayerTypes opponent) const;
-    // XP2 declaration 0x208c540
     int GetNumMajorsMet() const;
     // XP2 declaration 0x208ea70
     void SetTradeWithHuman(bool trade);

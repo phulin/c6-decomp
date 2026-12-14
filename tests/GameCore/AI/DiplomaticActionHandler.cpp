@@ -1,14 +1,10 @@
 #include "GameCore/AI/DiplomaticActionHandler.hpp"
 
-// XP2 test 0x206d990 DiplomaticActionHandler::IsInitialized
 // XP2 test 0x206f960 DiplomaticActionHandler::ClearAction
 // XP2 test 0x20840e0 DiplomaticActionHandler::Initialize
 // XP2 test 0x2084330 DiplomaticActionHandler::toString
-// XP2 test 0x2085820 DiplomaticActionHandler::DiplomaticActionHandler
-// XP2 test 0x20858b0 DiplomaticActionHandler::~DiplomaticActionHandler
 // XP2 test 0x20858e0 DiplomaticActionHandler::DiplomaticActionHandler
 // XP2 test 0x2085990 DiplomaticActionHandler::operator=
-// XP2 test 0x2085ab0 DiplomaticActionHandler::Uninitialize
 // XP2 test 0x2085ad0 DiplomaticActionHandler::Execute
 // XP2 test 0x2085cc0 DiplomaticActionHandler::ChangeDesirability
 // XP2 test 0x2085ec0 DiplomaticActionHandler::ChangeCost

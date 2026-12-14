@@ -2,18 +2,9 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x206d990
+// Linux XP2 RVA 0x206d990
 bool DiplomaticActionHandler::IsInitialized() const {
-    /* XP2 assembly
-    0x206d990: cmp    DWORD PTR [rdi+0x10],0xffffffff
-    0x206d994: je     206d99e
-    0x206d996: cmp    DWORD PTR [rdi+0x14],0xffffffff
-    0x206d99a: setne  al
-    0x206d99d: ret
-    0x206d99e: xor    eax,eax
-    0x206d9a0: ret
-    */
-    xp2::unimplemented(0x206d990);
+    return m_owner != PlayerTypes{-1} && m_opponent != PlayerTypes{-1};
 }
 
 // Linux XP2 RVA 0x206de30
@@ -196,67 +187,15 @@ AutoVariableString DiplomaticActionHandler::toString() const {
     xp2::unimplemented(0x2084330);
 }
 
-// XP2 pending 0x2085820
+// Linux XP2 RVA 0x2085820
 DiplomaticActionHandler::DiplomaticActionHandler() {
-    /* XP2 assembly
-    0x2085820: push   r15
-    0x2085822: push   r14
-    0x2085824: push   rbx
-    0x2085825: mov    rbx,rdi
-    0x2085828: mov    BYTE PTR [rbx],0x0
-    0x208582b: mov    QWORD PTR [rbx+0x8],0x0
-    0x2085833: mov    QWORD PTR [rbx+0x10],0xffffffffffffffff
-    0x208583b: lea    rdi,[rbx+0x18]
-    0x208583f: xor    esi,esi
-    0x2085841: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2085846: lea    rdi,[rbx+0x1c]
-    0x208584a: xor    esi,esi
-    0x208584c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2085851: lea    rdi,[rbx+0x20]
-    0x2085855: xor    esi,esi
-    0x2085857: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x208585c: lea    r14,[rbx+0x28]
-    0x2085860: mov    rdi,r14
-    0x2085863: call   1f4b340 <eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>::vector()@plt>
-    0x2085868: lea    r15,[rbx+0x48]
-    0x208586c: mov    rdi,r15
-    0x208586f: call   1fa7c10 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector()@plt>
-    0x2085874: add    rbx,0x68
-    0x2085878: mov    rdi,rbx
-    0x208587b: call   1fa7c10 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector()@plt>
-    0x2085880: pop    rbx
-    0x2085881: pop    r14
-    0x2085883: pop    r15
-    0x2085885: ret
-    0x2085886: mov    rbx,rax
-    0x2085889: mov    rdi,r15
-    0x208588c: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
-    0x2085891: jmp    2085896
-    0x2085893: mov    rbx,rax
-    0x2085896: mov    rdi,r14
-    0x2085899: call   1f95940 <eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>::~vector()@plt>
-    0x208589e: mov    rdi,rbx
-    0x20858a1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2085820);
+    m_isInitialized = false;
+    m_evaluators = nullptr;
+    m_owner = m_opponent = PlayerTypes{-1};
 }
 
-// XP2 pending 0x20858b0
-DiplomaticActionHandler::~DiplomaticActionHandler() {
-    /* XP2 assembly
-    0x20858b0: push   rbx
-    0x20858b1: mov    rbx,rdi
-    0x20858b4: lea    rdi,[rbx+0x68]
-    0x20858b8: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
-    0x20858bd: lea    rdi,[rbx+0x48]
-    0x20858c1: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
-    0x20858c6: add    rbx,0x28
-    0x20858ca: mov    rdi,rbx
-    0x20858cd: pop    rbx
-    0x20858ce: jmp    1f95940 <eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x20858b0);
-}
+// Linux XP2 RVA 0x20858b0
+DiplomaticActionHandler::~DiplomaticActionHandler() = default;
 
 // XP2 pending 0x20858e0
 DiplomaticActionHandler::DiplomaticActionHandler(GameCore::AI::DiplomaticActionHandler && rhs) {
@@ -400,16 +339,12 @@ GameCore::AI::DiplomaticActionHandler & DiplomaticActionHandler::operator=(GameC
     xp2::unimplemented(0x2085990);
 }
 
-// XP2 pending 0x2085ab0
+// Linux XP2 RVA 0x2085ab0
 void DiplomaticActionHandler::Uninitialize() {
-    /* XP2 assembly
-    0x2085ab0: mov    BYTE PTR [rdi],0x0
-    0x2085ab3: mov    QWORD PTR [rdi+0x8],0x0
-    0x2085abb: mov    QWORD PTR [rdi+0x10],0xffffffffffffffff
-    0x2085ac3: add    rdi,0x28
-    0x2085ac7: jmp    1f19eb0 <eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>::clear()@plt>
-    */
-    xp2::unimplemented(0x2085ab0);
+    m_isInitialized = false;
+    m_evaluators = nullptr;
+    m_owner = m_opponent = PlayerTypes{-1};
+    m_desirabilityEvaluators.clear();
 }
 
 // XP2 pending 0x2085ad0
