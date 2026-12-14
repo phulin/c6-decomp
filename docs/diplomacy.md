@@ -106,7 +106,7 @@ after game speed adjustment with key `0xafc894aa`. A nonnegative stamp must
 be strictly older than the cutoff. The stamp resets before the signal.
 Kudos and warnings retry from a detached message list. A request failure
 appends to the next retry list. War, alliance and favor gates can suppress
-a message entirely. The Casus Belli update runs last.
+a message entirely. The Casus Belli scan runs last through the shared manager’s bound `WarContext`.
 
 Bind `apply_weariness` to `WearinessDistribution::ApplyWarWeariness`
 with the current owner and that player's [relation sources](relations.md).

@@ -890,7 +890,7 @@ void PlayerDiplomacy::DoTurn(Int turn) {
         if (m.kudo) SendKudoTo(m.other, m.reason, m.alternate);
         else SendWarningTo(m.other, m.reason, m.alternate);
     }
-    if (update_casus_belli) update_casus_belli();
+    if (manager && manager->wars) UpdateAvailableCasusBelli(*manager->wars);
 }
 
 // Linux XP2 RVA 0x2aa4c10

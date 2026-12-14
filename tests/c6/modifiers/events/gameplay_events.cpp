@@ -9,6 +9,22 @@ namespace {
 using namespace c6::modifiers;
 using ev::Source;
 
+struct CitySubject final : ModifierObject, ev::CityInterface {
+    explicit CitySubject(ev::Component component) : ModifierObject{0}, component{component} {}
+    ev::Component GetCityComponentId() const override { return component; }
+    ev::City* EditCity() override { return nullptr; }
+    ev::City* GetCity() const override { return nullptr; }
+    ev::Component component;
+};
+
+struct UnitSubject final : ModifierObject, ev::UnitInterface {
+    explicit UnitSubject(ev::Component component) : ModifierObject{0}, component{component} {}
+    ev::Unit* EditUnit() override { return nullptr; }
+    const ev::Unit* GetUnit() const override { return nullptr; }
+    ev::Component GetUnitComponentId() const override { return component; }
+    ev::Component component;
+};
+
 struct EventFixture : OwnerFixture {
     PlayerDistrictProduction districts{{}, {}};
     DistrictProduction production{districts, yields, {&district}};
@@ -152,6 +168,8 @@ void unit_events() {
     e.OnUnitAbilityEarned_AttachGameEffects(&u, 0);
     e.OnUnitPromotionEarned_AttachGameEffects(&u, 0);
     auto primary = f.objects.MakeObject(&u);
+    auto generic = f.objects.pool.Share(std::make_shared<UnitSubject>(unit_lifetime::GetComponentID(u)));
+    f.system.AttachModifier(generic, "A", true);
     std::string trace;
     ability->GetOnDestroyed().Subscribe([&](const Object&) {
         trace += 'A';
@@ -162,7 +180,8 @@ void unit_events() {
     e.OnUnitDestroyed_DetachGameEffects(nullptr);
     check(trace.empty(), "null unit ignored");
     e.OnUnitDestroyed_DetachGameEffects(&u);
-    check(trace == "APU" && f.unit.GetModifierObject() == primary && f.system.GetAllModifiers().empty(),
+    check(trace == "APU" && f.unit.GetModifierObject() == primary && f.system.GetAllModifiers().empty() &&
+          !f.count(generic),
           "unit destruction snapshots the pool and preserves the live unit cache");
 }
 
@@ -214,8 +233,11 @@ void city_events() {
     e.OnProjectCompleted_AttachGameEffects(&f.city, 0);
     e.OnUnitAbilityEarned_AttachGameEffects(&f.unit, 0);
     check(f.system.GetAllModifiers().size() == 5 && f.count(f.objects.MakeObject(&f.city)) == 1, "project uses city");
+    auto generic = f.objects.pool.Share(std::make_shared<CitySubject>(f.city.GetComponentID()));
+    f.system.AttachModifier(generic, "A", true);
     e.OnCityDestroyed_DetachGameEffects(&f.city);
-    check(f.system.GetAllModifiers().size() == 1 && f.count(f.objects.MakeAbility(&f.unit, 0)) == 1,
+    check(f.system.GetAllModifiers().size() == 1 && f.count(f.objects.MakeAbility(&f.unit, 0)) == 1 &&
+          !f.count(generic),
           "city cleanup includes districts, buildings, improvements and projects");
 }
 } // namespace

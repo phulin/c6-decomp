@@ -47,9 +47,7 @@ struct Player {
 
 struct Roster {
     std::vector<const Player*> alive{}, majors{}, minors{};
-    std::function<std::optional<Id>(const Object&)> player_id;
     std::function<const Player*(Id)> player;
-    std::function<std::optional<WorkerCityID>(const Object&)> city_id;
     std::function<const City*(WorkerCityID)> city;
     // Resolve the unit or city subject via village::UnitNearestOwnerCity::GetItems.
     std::function<Object(const Object&)> nearest_owner_city{};
@@ -75,6 +73,7 @@ public:
     ~RosterCollection() override;
 protected:
     void Disconnect();
+    std::optional<Id> OwnerPlayerID() const;
     const Player* OwnerPlayer() const;
     const City* LiveCity() const;
     Roster& data_;

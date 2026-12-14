@@ -237,7 +237,8 @@ void GameplayEvents::OnCityDestroyed_DetachGameEffects(const City* city) {
             return district->GetCityComponentId() == city->GetComponentID();
         if (const auto* improvement = dynamic_cast<const ImprovementObject*>(object.get()))
             return improvement->GetCityComponentId() == city->GetComponentID();
-        return city_component && city_component(object) == city->GetComponentID();
+        const auto* owner = dynamic_cast<const CityInterface*>(object.get());
+        return owner && owner->GetCityComponentId() == city->GetComponentID();
     });
 }
 
@@ -255,7 +256,8 @@ void GameplayEvents::OnUnitDestroyed_DetachGameEffects(const Unit* unit) {
     const auto key = unit_lifetime::GetComponentID(*unit);
     DestroyMatching(*this, [&](const Object& object) {
         if (const auto* owner = dynamic_cast<const UnitObject*>(object.get())) return owner->GetUnitComponentId() == key;
-        return unit_component && unit_component(object) == key;
+        const auto* owner = dynamic_cast<const UnitInterface*>(object.get());
+        return owner && owner->GetUnitComponentId() == key;
     });
 }
 

@@ -28,10 +28,13 @@ struct Game {
     c6::Treasury treasury0{0}, treasury1{1};
     c6::TreasuryInputs gold0, gold1;
     Context context;
+    c6::diplomacy::DiplomaticRelations relations{2};
+    Treaties treaties{relations};
     Manager manager{context};
 
     Game() {
         context.consumption = rules;
+        context.treaties = &treaties;
         context.players.emplace(0, Player{treasury0, gold0, stock0});
         context.players.emplace(1, Player{treasury1, gold1, stock1});
         context.turn = 7;
@@ -511,13 +514,12 @@ void TestItem() {
     item.OnRemoveFromDeal(deal);
     Check(item.IsEnacted() && item.enacted_turn == 7 && item.GetEndTurn() == 10,
           "stamp and default no-op hooks");
-    int queries = 0;
-    c.at_war = [&](Int a, Int b) { ++queries; return a == 0 && b == 1 && c.turn == 8; };
     Check(!item.IsExpired(), "normal term");
     c.turn = 8;
-    Check(item.IsExpired(), "war");
+    c.treaties->relations.war_types.at(c.treaties->relations.index(0, 1)) = 0;
+    Check(item.IsExpired(), "live war state expires the term");
     c.turn = 10;
-    Check(item.IsExpired() && queries == 2, "end turn inclusive and skips war query");
+    Check(item.IsExpired(), "end turn inclusive");
     item.enacted_turn = std::numeric_limits<Int>::max();
     Check(item.GetEndTurn() == std::numeric_limits<Int>::min() + 2, "wrapped signed end");
 }
@@ -927,9 +929,10 @@ void TestWar() {
     Game g;
     auto& c = g.context;
     Instance deal{c, 0, 1};
-    int reports = 0, war_queries = 0;
-    c.at_war = [&](Int, Int) { ++war_queries; return true; };
-    c.started_war = [](Int sender, Int) { return sender == 1; };
+    int reports = 0;
+    const auto slot = c.treaties->relations.index(0, 1);
+    c.treaties->relations.war_types.at(slot) = 0;
+    c.treaties->relations.pairs.at(slot).aggressor = 1;
     c.war_expiration = [&](Int a, Int b, const Item& item) {
         Check(a == 1 && b == 0 && &item == deal.items.front().get(), "initiator first, item still linked");
         ++reports;
@@ -937,7 +940,7 @@ void TestWar() {
     deal.Append<Gold>(0, 1, 30, 1);
     deal.Append<Gold>(1, 0, 30, 1);
     deal.RemoveExpiredItems();
-    Check(reports == 1 && deal.items.empty() && war_queries == 4, "one signal, repeated war queries");
+    Check(reports == 1 && deal.items.empty(), "live war state expires both terms with one initiator report");
     deal.Append<Gold>(1, 0, 30, 1);
     deal.RemoveExpiredItems();
     Check(reports == 2, "sender initiated second cancellation");
@@ -1042,11 +1045,7 @@ void TestModifiers() {
     auto& c = g.context;
     Instance d{c, 0, 1};
     std::vector<Int> events;
-    c.find_item_by_type = [&](const Instance& source, Int a, Int b, Id type, Id sub) {
-        Check(&source == &d && a == 0 && b == 1 && type == 0x8bbf84cc && sub == 0x209afa81,
-              "exclusion lookup");
-        return true;
-    };
+    d.Append<Agreements>(0, 1, 0, Agreements::peace);
     c.evaluate_q8 = [&](Int player, const Instance&) {
         events.push_back(player);
         return player == 0 ? 11 * q : 11 * q - 1;
@@ -1057,7 +1056,7 @@ void TestModifiers() {
     };
     g.manager.UpdateDiploModifiers(d, 0, 1);
     Check(events.empty(), "exempt item bypass");
-    c.find_item_by_type = {};
+    d.ClearItems();
     g.manager.UpdateDiploModifiers(d, 0, 1);
     Check(events == std::vector<Int>{0, 1, 111}, "both valuations first, strict threshold");
     c.lopsided_threshold = 9;

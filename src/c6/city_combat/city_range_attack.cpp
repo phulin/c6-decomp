@@ -10,6 +10,7 @@
 #include "c6/fortify/fortify.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/visibility/visibility.hpp"
+#include "c6/initialization/starting_grants.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -132,7 +133,11 @@ const Unit* District::GetGarrisonedUnit() const {
     if (!complete || internal_only) return nullptr;
     if (!strength) return garrison;
     const auto* best = strength->placement.GetBestDefender(location, -1, -1, nullptr, 0);
-    return best && fortify::IsCombat(*best) ? strength->resolve(*best) : nullptr;
+    if (!best || !fortify::IsCombat(*best)) return nullptr;
+    const auto player = strength->units.players.find(best->owner);
+    if (player == strength->units.players.end()) return nullptr;
+    const auto unit = player->second.units.find(best->id);
+    return unit == player->second.units.end() ? nullptr : &unit->second;
 }
 
 // Linux XP2 RVA 0x29204f0
@@ -158,7 +163,12 @@ Int District::GetBaseDefenseStrengthModifiers(bool ignore_garrison) const {
     // This lookup always runs and excludes air. It has no completion or internal-only test.
     const auto* best = strength->placement.GetBestDefender(location, -1, -1, nullptr, 0x10);
     if (best && !ignore_garrison) {
-        const auto* unit = strength->resolve(*best);
+        const auto player = strength->units.players.find(best->owner);
+        const Unit* unit = nullptr;
+        if (player != strength->units.players.end()) {
+            const auto found = player->second.units.find(best->id);
+            if (found != player->second.units.end()) unit = &found->second;
+        }
         if (!unit) throw std::logic_error("district defender missing from unit roster");
         const auto& health = unit->health;
         const auto wound = combat::GetStrengthReductionForDamage(Multiply(health.damage, 100) / 100,

@@ -137,6 +137,11 @@ std::int32_t Context::GetHandlerIDFromHash(std::uint32_t hash) const {
 }
 
 std::uint32_t Manager::FormationFriendlyCount() const {
+    if (moves && moves->placement_rules) {
+        const auto& rules = *moves->placement_rules;
+        return rules.GetFriendlyUnitsOfTypeCount(
+            rules.occupants(operations.location, unit.layer), false);
+    }
     return moves && moves->formation_friendly_count
         ? moves->formation_friendly_count(*this) : context.friendly_count;
 }
@@ -426,27 +431,6 @@ void MoveServices::BindPlacement(const movement::Placement& rules) {
     }
     rules.BindPath(finder->path);
     placement_rules = &rules;
-    slowed_by_zoc = [&rules](auto from, auto to, auto dest) {
-        return rules.IsSlowedByZOC(from, to, dest);
-    };
-    in_zoc = [&rules](auto pos) { return rules.IsSlowedByZOC(pos, pos, std::nullopt); };
-    validate = rules.Validator();
-    water = finder->path.queries.water;
-    friendly_count = [&rules](const Manager& actor) {
-        const auto list = rules.occupants(actor.operations.location, actor.unit.layer);
-        return rules.GetFriendlyUnitsOfTypeCount(actor.unit, list, false);
-    };
-    formation_friendly_count = [&rules](const Manager& actor) {
-        const auto list = rules.occupants(actor.operations.location, actor.unit.layer);
-        return rules.GetFriendlyUnitsOfTypeCount(list, false);
-    };
-    best_defender = [&rules](auto dest) {
-        return rules.GetBestDefender(dest, -1, rules.owner, nullptr, 0x101) != nullptr;
-    };
-    enemy_city = [&rules](auto dest) { return rules.IsEnemyCity(dest, rules.owner); };
-    enemy_at = [&rules](const Manager& actor, auto dest) {
-        return rules.IsEnemyAt(actor.unit, dest);
-    };
 }
 
 MoveExecution::MoveExecution(const Manager& actor)
@@ -454,6 +438,11 @@ MoveExecution::MoveExecution(const Manager& actor)
       context(actor.context), id(*actor.unit.formation) {}
 
 std::int32_t MoveExecution::Valid(PlotCoord location, std::uint32_t options) const {
+    if (world.placement_rules) {
+        const auto& rules = *world.placement_rules;
+        return group.formation.IsValidLocation(world.player.units, location, options, nullptr,
+                                               INT32_MAX, {}, rules.Validator());
+    }
     return group.formation.IsValidLocation(world.player.units, location, options, nullptr,
                                            INT32_MAX, {}, world.validate);
 }
@@ -683,7 +672,10 @@ bool MoveExecution::MoveChildren(PlotCoord /*from*/, PlotCoord to, bool complete
 // Linux XP2 RVA 0x29487d0
 bool MoveExecution::IsInZOC() const {
     const auto* plot = context.map->GetPlot(group.location);
-    return plot && world.in_zoc(plot->location);
+    if (!plot) return false;
+    return world.placement_rules
+        ? world.placement_rules->IsSlowedByZOC(plot->location, plot->location, std::nullopt)
+        : world.in_zoc(plot->location);
 }
 
 // Local extraction of the reverse occupant loop in Formation::Movement::MoveTo.
@@ -702,9 +694,8 @@ void MoveExecution::ResolveCaptures(PlotCoord entered, PlotCoord target) {
         }
         combat.kill(*other, true, context.owner);
         combat.notify(*other, *attacker, 0x3f11d594, target);
-        if (combat.religious_strength(*other) > 0) {
-            const auto religion = combat.religion(*other);
-            combat.impact(-1, religion, group.location, context.owner, true);
+        if (other->unit.religious_strength > 0) {
+            combat.impact(-1, other->unit.religion, group.location, context.owner, true);
         }
     }
 }
@@ -730,13 +721,20 @@ std::int32_t MoveExecution::MoveTo(PlotCoord dest, std::uint32_t flags) {
             return -1;
         }
         if (!(flags & 0x10) && cache.path.front().GetTurns() == 1 && Valid(dest, 0) != 1 &&
-            !world.best_defender(dest) && !world.enemy_city(dest) && Valid(dest, 1) == 1) {
+            !(world.placement_rules
+                ? world.placement_rules->GetBestDefender(dest, -1, world.placement_rules->owner,
+                                                         nullptr, 0x101) != nullptr
+                : world.best_defender(dest)) &&
+            !(world.placement_rules
+                ? world.placement_rules->IsEnemyCity(dest, world.placement_rules->owner)
+                : world.enemy_city(dest)) && Valid(dest, 1) == 1) {
             flags |= 0x10;
         }
         const auto option = (flags >> 4) & 1u;
         // A naval member can separate on land when the relaxed check succeeds.
         if (Valid(to, option) != 1 && formation.GetMovesRemaining() > 0 &&
-            formation.IncludesUnitOfDomain(player.units, 0) && !world.water(to) &&
+            formation.IncludesUnitOfDomain(player.units, 0) &&
+            !(world.placement_rules ? world.placement_rules->plot(to).water : world.water(to)) &&
             Valid(to, option | 0x80) == 1) {
             std::vector<Manager*> members;
             (void)group.GetUnits(members);
@@ -766,7 +764,9 @@ std::int32_t MoveExecution::MoveTo(PlotCoord dest, std::uint32_t flags) {
         static_cast<std::int32_t>(static_cast<std::uint32_t>(formation.GetMaxMoves(player.units)) << 8),
         formation.GetMovesRemaining()};
     const auto cost = attack ? step.MovementCostNoZOC() :
-        step.MovementCost(!(flags & 0x800) && world.slowed_by_zoc(from, to, dest), flags);
+        step.MovementCost(!(flags & 0x800) && (world.placement_rules
+            ? world.placement_rules->IsSlowedByZOC(from, to, dest)
+            : world.slowed_by_zoc(from, to, dest)), flags);
     if (formation.HasMoved() && cost > formation.GetMovesRemaining()) {
         group.CompleteMovement();
         resume();
@@ -851,7 +851,9 @@ bool MoveTo::Update(Manager& manager, const Node& node, ProcessingData& data) co
                     world.attack(manager, next->GetLocation(), teleported);
                     data.teleported = teleported;
                     data.done = true;
-                } else if (world.enemy_at(manager, next->GetLocation())) {
+                } else if (world.placement_rules
+                    ? world.placement_rules->IsEnemyAt(manager.unit, next->GetLocation())
+                    : world.enemy_at(manager, next->GetLocation())) {
                     data.done = true;
                 }
             }
@@ -880,8 +882,13 @@ bool MoveTo::Update(Manager& manager, const Node& node, ProcessingData& data) co
     const auto here = manager.operations.location;
     if (!here.IsValid()) {
         data.done = true;
-    } else if ((world.friendly_count(manager) <= context.plot_unit_limit &&
-               world.validate(manager.unit, here, 0, nullptr, INT32_MAX, {})) || data.teleported) {
+    } else if (((world.placement_rules
+                ? world.placement_rules->GetFriendlyUnitsOfTypeCount(manager.unit,
+                    world.placement_rules->occupants(here, manager.unit.layer), false)
+                : world.friendly_count(manager)) <= context.plot_unit_limit &&
+               (world.placement_rules
+                ? world.placement_rules->IsValidLocation(manager.unit, here, 0)
+                : world.validate(manager.unit, here, 0, nullptr, INT32_MAX, {}))) || data.teleported) {
         data.last_valid_location = here;
     } else if (data.done && data.last_valid_location.IsValid()) {
         execution.SetUnit(manager, data.last_valid_location, 1, 0);

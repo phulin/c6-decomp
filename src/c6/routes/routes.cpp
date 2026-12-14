@@ -494,16 +494,7 @@ bool Manager::WritePortals(std::ostream& out) const {
     return true;
 }
 
-void Manager::BindExits(movement::PathQueries& queries) const {
-    queries.portal_exits = [this, exits = std::vector<PlotCoord>{}](PlotCoord p) mutable {
-        exits.clear();
-        if (const auto* portal = GetPortalAtPlot(p)) {
-            for (std::uint32_t i = 0; i < portal->GetExitCount(); ++i)
-                exits.push_back(portal->GetExitPlotLocation(i));
-        }
-        return std::span<const PlotCoord>{exits};
-    };
-}
+void Manager::BindExits(movement::PathQueries& queries) const { queries.portals = this; }
 
 void Manager::BindMovement(skip_turn::MoveServices& services) const {
     auto& queries = services.finder->path.queries;

@@ -761,18 +761,16 @@ void CheckLocations() {
     PlayerCulture a{game}, b{game}, c{game};
     std::array majors{Major{0, 0, a}, Major{3, 1, b}, Major{1, 2, c}};
     majors[0].met.set(3);
-    std::array<TourismCity, 2> cities{};
-    cities[0].record = [](PlayerCulture& p) { p.AddTourismAtPlot(8, 3); };
-    cities[1].record = [](PlayerCulture& p) { p.AddTourismAtPlot(4, 3); };
-    TourismWorld world{majors[0], majors, 3, cities};
-    world.record_parks = [](PlayerCulture& p) { p.AddTourismAtPlot(7, 3); };
+    TourismWorld world{majors[0], majors, 3};
     a.ChangeTourismModifier(-125);
     Check(a.GetTourismModifier() == -100, "plot rate lower limit");
     a.ChangeTourismModifier(175);
     Check(a.GetTourismModifier() == 50, "plot rate retains raw value");
-    a.RecordTourism(world);
+    a.AddTourismAtPlot(8, 3);
+    a.AddTourismAtPlot(4, 3);
+    a.AddTourismAtPlot(7, 3);
     Check(a.locations == std::vector<TourismLocation>{{8, 4}, {4, 4}, {7, 4}},
-        "city order then parks and whole amounts");
+        "ordered plot accumulation and whole amounts");
     a.tourists_from[0] = 100;
     a.tourists_from[3] = 2;
     a.tourists_from[1] = 2;
@@ -915,13 +913,9 @@ void CheckActivation() {
     majors[0].met.set(1);
     majors[1].met.set(0);
     std::array<TourismCity, 1> cities{TourismCity{0, 1}};
-    cities[0].record = [&](PlayerCulture& p) {
-        Check(p.completed_civic == 0 && p.queue == std::vector{1} && p.staycationers == 1
-            && p.GetLastTurnStaycationers() == 9 && state.IsPolicyActive(0), "before tourism");
-        p.AddTourismAtPlot(8, 1);
-    };
     const TourismWorld world{majors[0], majors, 2, cities};
     turn.tourism = &world;
+    a.AddTourismAtPlot(8, 1);
     bool obsolete = false;
     turn.policy_signal = [&](const auto&, policy::Signal signal, int id) {
         obsolete = signal == policy::Signal::PolicyObsoleted && id == 0

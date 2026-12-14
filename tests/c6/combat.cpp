@@ -3,6 +3,7 @@
 #include "c6/religion/combat_strength.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/random.hpp"
+#include "construction_fixture.hpp"
 
 #include <cstdint>
 #include <iostream>
@@ -212,16 +213,12 @@ void check_terrain()
 void check_live_support()
 {
     using namespace c6::combat;
+    c6::test::ConstructionFixture fixture;
     c6::Map map{4, 3, true, false};
     c6::initialization::UnitContainer occupants;
-    c6::research::GameTechs techs;
-    c6::civics::GameCulture culture;
-    c6::policies::Rules policies;
-    c6::initialization::GrantPlayer owner{c6::Treasury{1}, c6::religion::PlayerReligion{1},
-        c6::research::PlayerTechs{techs}, c6::civics::PlayerCulture{culture},
-        c6::policies::PlayerPolicies{policies}, c6::research::ResearchEffects{}};
+    auto& owner = fixture.grants.State(1);
     const c6::PlotCoord center{0, 0}, across_seam{3, 0};
-    CombatMap world{map, occupants, [&](int id) { return id == 1 ? &owner : nullptr; },
+    CombatMap world{map, occupants, fixture.grants,
                     {1, 0}, center, {2, 2}};
     MeleeContext context{};
     context.world = &world;
@@ -518,6 +515,7 @@ void check_defense_types()
 void check_melee_proposals()
 {
     using namespace c6::combat;
+    c6::test::ConstructionFixture fixture;
     MeleeUnit a{.owner = 0, .combat = 20}, d{.owner = 1, .combat = 20};
     d.max_damage = 160;
     d.damage = 90;
@@ -526,7 +524,7 @@ void check_melee_proposals()
     CombatProposals proposals;
     c6::Map map{4, 3, false, false};
     c6::initialization::UnitContainer occupants;
-    CombatMap world{map, occupants, {}, {0, 0}, {1, 0}, {1, 0}};
+    CombatMap world{map, occupants, fixture.grants, {0, 0}, {1, 0}, {1, 0}};
     MeleeContext context{};
     context.world = &world;
     context.type = CombatType::ranged;
@@ -544,25 +542,16 @@ void check_melee_proposals()
         check(random.calls == 2, "forget follows both damage rolls");
         events += 'F';
     };
-    context.experience = [&](bool attacking, bool kill) {
-        check(!proposals.GetCombatInfo(1) && kill == (d.formation_class != FormationClass::civilian),
-              "both awards use defender damage against global cap");
-        events += attacking ? 'A' : 'D';
-        return attacking ? 5 : 3;
-    };
-    context.defender_count = [&] { events += 'C'; return 2; };
     auto result = GenerateMeleeDamage(a, d, context, &random);
-    check(events == "PFDAC" && result.attacker.strength.modifier_q8 == 4 * 256 &&
+    check(events == "PF" && result.attacker.strength.modifier_q8 == 4 * 256 &&
           result.defender.strength.modifier_q8 == -7 * 256 && result.defender.final_damage_to < 160,
-          "proposal read by both sides, rounded storage, ordered callbacks");
-    check(!result.advances && result.retaliates && result.attacker_max == 100 &&
-          result.defender_max == 160 && result.attacker_xp == 5 && result.defender_xp == 3,
+          "proposal surrounds damage, rounded storage");
+    check(result.retaliates && result.attacker_max == 100 && result.defender_max == 160,
           "melee result fields");
     d.formation_class = FormationClass::civilian;
     events.clear();
-    context.defender_count = [&] { events += 'C'; return 1; };
     result = GenerateMeleeDamage(a, d, context, &random);
-    check(events == "DAC" && random.calls == 2 && result.advances && result.retaliates &&
+    check(events.empty() && random.calls == 2 && result.retaliates &&
           !result.defender.final_damage_to, "civilian skips proposals and rolls, keeps result tail");
 }
 

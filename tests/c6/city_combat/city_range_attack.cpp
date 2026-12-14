@@ -279,7 +279,7 @@ void district_strength() {
     };
     f.placement.delayed_death = [&](auto&) { return unit.health.delayed_death; };
     Int walls[7]{0, 0, 0, 0, 0, 0, 3}, bonuses[]{2, 4};
-    DistrictStrength strength{f.grants, f.placement, [&](const auto&) { return &unit; }, walls, bonuses};
+    DistrictStrength strength{f.grants, f.placement, walls, bonuses};
     site.strength = &strength;
     check(site.GetGarrisonedUnit() == &unit && site.HasGarrisonedUnit(), "live district garrison");
     site.complete = false;

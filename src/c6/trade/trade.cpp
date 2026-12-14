@@ -2678,8 +2678,7 @@ void Manager::Bind(CityYields& yields) {
         effect.per_major_partner_q8 = source ? source->GetYieldPerMajorTradePartner(yield) : 0;
         effect.per_foreign_route_q8 = source ? read_rates(*source, yield).per_foreign_route : 0;
     }
-    yields.outgoing_q8 = [this](CityID id, Int yield) { return CalculateYieldFromOutgoingRoutes(id, yield); };
-    yields.incoming_q8 = [this](CityID id, Int yield) { return CalculateYieldFromIncomingRoutes(id, yield); };
+    yields.trade_manager = this;
 }
 
 } // namespace c6::trade

@@ -155,7 +155,6 @@ struct Rules {
     Id victory_range = 6, capture_range = 6;
     std::function<bool(Id owner)> observer_can_see{};
     std::function<bool(PlotCoord)> local_visibility{};
-    std::function<void(const StartingUnit&, Id count)> healed{};
     std::function<void(Notice)> notify{};
     std::function<congress::Player&(Id)> congress{};
     std::function<bool(const StartingUnit&)> has_spread_dissent{};

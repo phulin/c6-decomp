@@ -59,6 +59,10 @@ bool World::HasFallout(Id plot) const {
     return fallout ? fallout->HasFallout(plot) : tiles.at(plot).fallout;
 }
 
+bool World::CanWorkFallout(Id player, Id plot) const {
+    return cleanup && cleanup->IsAllowedToWorkFallout(player, plot);
+}
+
 const Player& World::State(Id id) const {
     static const Player empty{};
     auto it = players.find(id);
@@ -1146,7 +1150,7 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
     const auto* p = world.yields.map.GetPlot(*location);
     if (!p) return false;
     const auto& plot = world.yields.plots.at(p->index);
-    if (world.HasFallout(p->index) && !world.can_work_fallout(plot.owner, p->index)) return false;
+    if (world.HasFallout(p->index) && !world.CanWorkFallout(plot.owner, p->index)) return false;
     const Id key = op.parameters ? op.parameters->improvement : -1;
     const Id type = world.GetImprovementReference(key);
     if (type != -1 && world.definitions.at(type).IsBuildOnAdjacentPlot()) return false;

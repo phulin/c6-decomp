@@ -13,7 +13,7 @@
 namespace c6 {
 
 namespace movement { struct Unit; }
-namespace initialization { struct UnitContainer; struct GrantPlayer; }
+namespace initialization { struct UnitContainer; struct StartingGrants; }
 
 class Random;
 
@@ -310,7 +310,8 @@ struct AdjacentUnit {
 struct CombatMap {
     const Map& map;
     const initialization::UnitContainer& occupants;
-    std::function<initialization::GrantPlayer*(std::int32_t)> player;
+    // Live roster used to resolve occupants found on adjacent plots.
+    const initialization::StartingGrants& grants;
     PlotCoord attacker, defender, target;
 };
 
@@ -348,9 +349,6 @@ struct MeleeContext {
     std::function<std::int32_t(Bonus, const MeleeUnit&, const MeleeUnit&, CombatType, bool)> bonus{};
     CombatProposals* proposals = nullptr;
     std::uint32_t proposal_id = 0; // Already proposed for the two modifier entry points.
-    // Melee result callbacks in native order. XP arguments are attacking and kill.
-    std::function<std::int32_t(bool, bool)> experience{};
-    std::function<std::uint32_t()> defender_count{};
     const CityCombatPlots* cities = nullptr;
     const StrengthRules* rules = nullptr;
 };
@@ -384,8 +382,7 @@ struct MeleeDamage {
     MemberDamage attacker;
     MemberDamage defender;
     std::int32_t attacker_max = 0, defender_max = 0;
-    std::int32_t attacker_xp = 0, defender_xp = 0;
-    bool advances = false, retaliates = false;
+    bool retaliates = false;
 };
 
 // Calculates the exchange. Does not validate the attack or apply its results.

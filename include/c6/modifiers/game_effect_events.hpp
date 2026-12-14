@@ -46,7 +46,7 @@ public:
 struct AllianceEffects {
     ModifierSystem& system;
     diplomacy::DiplomaticRelations& relations;
-    std::function<Object(const collections::AllianceReference&)> make_object;
+    events::Objects& objects;
     struct Row { Id type, minimum_level; std::string modifier; };
     std::vector<Row> rows{};
 };
@@ -56,7 +56,6 @@ struct EventRules {
     ModifierSystem& system;
     using Names = std::vector<std::string>;
     Names game{};
-    std::function<Object(Id subtype, Id value)> game_object{};
     using Hash = std::uint32_t;
     // TraitModifiers rows after the left joins to LeaderTraits and CivilizationTraits.
     struct TraitRow { std::optional<Hash> leader, civilization; std::string modifier; };

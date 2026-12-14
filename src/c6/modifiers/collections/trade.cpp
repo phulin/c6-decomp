@@ -69,28 +69,28 @@ bool AllianceTradeRoutes::GetItems(Objects& out) {
 
 // Linux XP2 RVA 0x239a930
 void AllianceTradeRoutes::OnTradeRouteAdded(WorkerCityID from, WorkerCityID to) {
-    const auto pair = groups_.alliance(GetOwner());
+    const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(from.owner))
         AddItem(routes_.MakeTradeRouteObject(from, to));
 }
 
 // Linux XP2 RVA 0x239a9e0
 void AllianceTradeRoutes::OnTradeRouteRemoved(WorkerCityID from, WorkerCityID to) {
-    const auto pair = groups_.alliance(GetOwner());
+    const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(from.owner))
         RemoveItem(routes_.MakeTradeRouteObject(from, to));
 }
 
 // Linux XP2 RVA 0x239aa80
 void AllianceTradeRoutes::OnPotentialTradeRouteAdded(WorkerCityID from, WorkerCityID to) {
-    const auto pair = groups_.alliance(GetOwner());
+    const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(from.owner))
         AddItem(routes_.MakePotentialTradeRouteObject(from, to));
 }
 
 // Linux XP2 RVA 0x239ab30
 void AllianceTradeRoutes::OnPotentialTradeRouteRemoved(WorkerCityID from, WorkerCityID to) {
-    const auto pair = groups_.alliance(GetOwner());
+    const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(from.owner))
         RemoveItem(routes_.MakePotentialTradeRouteObject(from, to));
 }

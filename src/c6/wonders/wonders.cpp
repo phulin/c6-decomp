@@ -246,7 +246,7 @@ bool can_clear(const World& world, Id player, const Plot& p) {
     const auto& tile = world.builder.tiles.at(p.index);
     if (tile.national_park) return false;
     const bool fallout = world.fallout ? world.fallout->HasFallout(p.index) : world.builder.HasFallout(p.index);
-    return !fallout || (world.builder.can_work_fallout && world.builder.can_work_fallout(player, p.index));
+    return !fallout || world.builder.CanWorkFallout(player, p.index);
 }
 
 Id prerequisite(const std::map<Id, Id>& requirements, Id type) {

@@ -242,24 +242,12 @@ void CheckBase() {
     Check(y.CalculateYieldFromDistricts(production).Value() == 9 * 256, "extra times district count");
     row.per_district = -1;
     Check(y.CalculateYieldFromDistricts(production).Value() == 3 * 256, "no negative per district");
-    std::vector<int> order;
-    y.outgoing_q8 = [&](WorkerCityID key, Index yield) {
-        Check(key == f.state.key, "outgoing route origin");
-        order.push_back(1);
-        return yield == production ? 77 : 0;
-    };
-    y.incoming_q8 = [&](WorkerCityID key, Index yield) {
-        Check(key == f.state.key, "incoming route destination");
-        order.push_back(2);
-        return yield == production ? -8 : 0;
-    };
     row.per_foreign_route_q8 = 11;
     y.foreign_routes = 3;
-    Check(y.GetYieldFromOutgoingTradeRoutes(production) == 77
-        && y.GetYieldFromIncomingTradeRoutes(production) == -8
+    Check(y.GetYieldFromOutgoingTradeRoutes(production) == 0
+        && y.GetYieldFromIncomingTradeRoutes(production) == 0
         && y.GetYieldFromForeignRoutesPassingThrough(production) == 33
-        && y.GetYieldFromForeignRoutesPassingThrough(-1) == 0, "route amounts and passing count");
-    order.clear();
+        && y.GetYieldFromForeignRoutesPassingThrough(-1) == 0, "no route manager and passing count");
     y.major_partners = 2;
     row.per_major_partner_q8 = -1;
     Check(y.GetYieldFromMajorTradePartners(production) == 0, "nonpositive partner bonus");
@@ -450,7 +438,7 @@ void CheckGranary() {
     const WorkerInputs workers{.city = f.state.key, .plots = plots, .yields = available,
         .food_surplus_q8 = [&] {
             return CityGrowth::GetFoodSurplus(f.city, y.GetYield(food), standard);
-        }, .get_yield = py::WorkerQuery{f.rules, plots}};
+        }, .yield_rules = &f.rules};
     f.citizens.DoFoundCity(f.city, workers);
     Check(y.GetYield(food) == 1024 && y.GetProductionYield() == 1024, "Palace and first citizen");
     f.owned.entries[1] = {502, 0, false};

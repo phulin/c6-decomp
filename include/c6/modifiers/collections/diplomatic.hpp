@@ -21,11 +21,11 @@ struct DiplomaticRoster {
     Roster& roster;
     congress::EmergencyStore& emergencies;
     const diplomacy::DiplomaticRelations& relations;
-    std::function<std::optional<AllianceReference>(const Object&)> alliance{};
     std::function<Object(AllianceReference)> alliance_object{};
-    std::function<std::optional<congress::EmergencyStore::Key>(const Object&)> emergency{};
     requirements::Signal<const Player&, const Player&, Id> declared{}, ended{};
 
+    [[nodiscard]] std::optional<AllianceReference> AllianceFor(const Object&) const;
+    [[nodiscard]] std::optional<congress::EmergencyStore::Key> EmergencyFor(const Object&) const;
     void OnRelationSignal(diplomacy::RelationSignal, Id first, Id second, Id value);
     [[nodiscard]] std::optional<CollectionFactory> Factory(std::uint32_t type, std::string_view name);
 };

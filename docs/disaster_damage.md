@@ -1,13 +1,13 @@
 # Disaster damage
 
-Call `disaster_damage::Manager::Bind()` to install the [damage dispatcher](../src/c6/disaster_damage/disaster_damage.cpp) on the [random event manager](random_events.md). Keep the managers at stable addresses. Use the same initialized map, builder, cities, unit lifetime store, processor turn, weather and gameplay stream throughout. The existing flood, eruption, reactor and weather rolls select which damage rows reach this dispatcher. A missing row or unknown damage hash has no effect.
+Call `disaster_damage::Manager::Bind()` to connect the [random event manager](random_events.md) to the live damage manager. The event manager calls its avoidance, notification and damage methods directly while bound. Keep both managers at stable addresses. Use the same initialized map, builder, cities, unit lifetime store, processor turn, weather and gameplay stream throughout. The existing flood, eruption, reactor and weather rolls select which damage rows reach this dispatcher. A missing row or unknown damage hash has no effect.
 
 ## Inputs and effects
 
 * Supply the damage definition array in collection order. `DamageRule::index` selects its entry. Each rule has a damage hash, a signed event key, minimum and maximum HP and fallout duration. Use raw event hashes and bind the four type-index lookups, or supply resolved indices throughout. The spread branch tests the raw event key for zero. A real hash is required there for event index zero.
 * Key the building, unit and district target collections and the builder's drought improvement lists by resolved event index. Keep ordered joins, including repeated entries. Supply the XP2 resistance and retreat sets. The building vector follows base building order and carries cost, wonder and XP2 pillage flags. An absent XP2 row permits pillaging.
 * Populate the yield map with owners, city IDs and district pointers and supply DistrictWork records sharing those same flags. Supply TurnDistrict maximum HP, damage references and reporting effects. Bind the city owner’s assigned [governor](governors.md), population effects and any pillage and removal subscribers. An established governor prevents structural damage when its protection counter is positive. The destruction signal precedes the required city destruction and capital relocation callback.
-* Supply layer-zero occupants and their live health, formation class, movement domain, disaster charges, queue and operation managers. Bind health death requests to the same lifetime manager. Supply the war predicate there. Immunity and opposing damage modifiers receive the resolved event index for domain damage and the original key for specified unit damage.
+* Supply layer-zero occupants and their live health, formation class, movement domain, disaster charges, queue and operation managers. Bind health death requests to the same lifetime manager. Supply the war predicate there. Immunity and opposing damage read the current owner's player counters directly; the event resolver accepts the resolved index for domain damage and the original key for specified unit damage.
 * Set all living players for event history. For player signals, set living majors on weather, or on the event manager if weather is absent. The first signal receives all 64 rows of 19 counters plus the ordered district attempt list. One subsequent signal goes to each living major, including unaffected players. The aggregate view also supports externally supplied damage handlers. Use `add_count` for raw counter changes and `AdjustFertility` for storm grants.
 
 ## Order and accounting
@@ -36,10 +36,10 @@ fraction rounds down on conversion to a whole number. Bind the same event
 index resolver when applying and removing effects and when processing an
 event. The resolver accepts both a hash and a collection index.
 
-* Binding the damage dispatcher installs player immunity, opposing damage
-  and territorial avoidance queries wherever the host left the callback
-  empty. Each query looks up the current player, so a reused slot cannot
-  retain the previous player's modifiers.
+* Damage reads immunity and opposing-damage counters from the current player
+  on each hit. Binding the dispatcher connects territorial avoidance to the
+  same live player state. A reused slot therefore cannot retain the previous
+  player's modifiers.
 * A valid event can be avoided on a valid plot owned by a living major
   player. Lookup checks the original key against the owner's list. The
   avoidance notification goes to living majors in allocation order if

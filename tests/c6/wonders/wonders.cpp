@@ -8,6 +8,8 @@
 #include "c6/stats/stats.hpp"
 #include "c6/district_placement.hpp"
 #include "c6/harvest/harvest.hpp"
+#include "c6/cleanup_orders/cleanup_orders.hpp"
+#include "c6/visibility/visibility.hpp"
 #include "c6/unit_pillage/unit_pillage.hpp"
 
 #include <stdexcept>
@@ -323,11 +325,14 @@ void permissions() {
     w.chop_rules.clear();
     w.prevent_harvest.clear();
     f.tile.fallout = true;
-    check(!w.CanPlayerRemoveFeature(f.p, 0) && !w.CanPlayerHarvestResource(f.p, 0, false, true),
-          "cannot clear fallout");
-    f.builder.can_work_fallout = [](int, int) { return true; };
-    check(w.CanPlayerRemoveFeature(f.p, 0) && w.CanPlayerHarvestResource(f.p, 0, false, true),
-          "fallout permission");
+    world::Fallout fallout{f.map};
+    visibility::Instance local_visibility;
+    cleanup_orders::World cleanup{f.builder, fallout, local_visibility};
+    f.builder.cleanup = &cleanup;
+    fallout.AddFallout(f.p->index, 1);
+    check(!f.builder.CanWorkFallout(-1, f.p->index) && f.builder.CanWorkFallout(0, f.p->index) &&
+          w.CanPlayerRemoveFeature(f.p, 0) && w.CanPlayerHarvestResource(f.p, 0, false, true),
+          "valid-player fallout permission");
     f.tile.fallout = false;
     f.plot.owner = -1;
     f.plot.city_id = UINT32_MAX;

@@ -302,8 +302,8 @@ rva	implementation	test	status	limits
 0x2ae1e10	c6::PlayerDistrictProduction::GetDistrictCreationUnit	tests/c6/production.cpp CheckProductionCosts	implemented	Live owner resolves unit hashes. Unbound fixtures supply indices.
 0x2ae2620	c6::PlayerDistrictProduction::CanEverZone	tests/c6/production.cpp CheckZoningAdmission	implemented	Resolved definition indices and player replacements.
 0x2ae2660	c6::PlayerDistrictProduction::GetBuildDistrict	tests/c6/production.cpp CheckBuildingDistricts	implemented	Uses district type resolution and initialized player replacements.
-0x2ae2690	c6::PlayerDistrictProduction::HaveTechToZone	tests/c6/production.cpp CheckZoningAdmission	implemented	Alternate unlock rows use owner research or a supplied query.
-0x2ae2720	c6::PlayerDistrictProduction::HaveCivicToZone	tests/c6/production.cpp CheckZoningAdmission	implemented	Alternate unlock rows use owner culture or a supplied query.
+0x2ae2690	c6::PlayerDistrictProduction::HaveTechToZone	tests/c6/production.cpp CheckZoningAdmission	implemented	Prerequisite and alternate unlock rows query the owning player's live research component.
+0x2ae2720	c6::PlayerDistrictProduction::HaveCivicToZone	tests/c6/production.cpp CheckZoningAdmission	implemented	Prerequisite and alternate unlock rows query the owning player's live culture component.
 0x2ae27b0	c6::PlayerDistrictProduction::HaveTechAndCivicToZone	tests/c6/production.cpp CheckZoningAdmission, CheckCanProduce	implemented	Both checks run in order. Diagnostic names represented by definition indices.
 0x2b2bc40	c6::PlayerBuildingProduction::ObsoleteWonders	tests/c6/production.cpp CheckPlayerBuildings	implemented	Supplied era chronology and resolved building reference.
 0x2b35590	c6::Treasury::ChangeGoldRateChange	tests/c6/treasury.cpp CheckRateEvents	implemented	Signed Q8 addition through the change-sensitive setter.

@@ -1,6 +1,7 @@
 #include "c6/auto_variable.hpp"
 #include "c6/growth.hpp"
 
+#include "c6/appeal.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/initialization/initialization.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -13,6 +14,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <functional>
 #include <istream>
 #include <limits>
 #include <ostream>
@@ -29,6 +31,12 @@ constexpr std::uint32_t luxury_class = 0xa9f06a65u;
 constexpr std::int32_t q8_scale = 256;
 constexpr auto minimum_int = std::numeric_limits<std::int32_t>::min();
 constexpr auto maximum_int = std::numeric_limits<std::int32_t>::max();
+
+std::int32_t worker_yield(const WorkerInputs& inputs, std::int32_t plot,
+                          std::int32_t yield, std::int32_t player) {
+    if (!inputs.yield_rules) throw std::bad_function_call();
+    return plot_yield::WorkerQuery{*inputs.yield_rules, inputs.plots}(plot, yield, player);
+}
 
 // A live city can have a persistent listener and a scoped observer for the
 // same report. Both see the payload captured after the population signal.
@@ -207,7 +215,9 @@ void City::ChangePopulation(std::int32_t delta, const PopulationEffects* effects
     population = static_cast<std::int32_t>(next);
     if (effects) {
         effects->citizens.ChangeNumCitizens(*this, delta, effects->workers);
-        if (effects->religion) effects->religion(*this, delta);
+        if (effects->faith && effects->religions) {
+            effects->faith->DoPopulationChange(delta, *effects->religions);
+        }
     }
     if (const auto* record = growth.parent; record && record->districts.world) {
         record->districts.world->grants.game.GetSignals().city_population_changed.Emit(record, delta);
@@ -229,7 +239,7 @@ bool OtherOwningCity::operator()(WorkerCityID owning_city) const noexcept {
 void SimpleScoring::Initialize(std::int32_t index, const WorkerInputs& inputs) {
     plot = index;
     for (const auto& yield : inputs.yields) {
-        const auto value = inputs.get_yield(plot, yield.index, -1);
+        const auto value = worker_yield(inputs, plot, yield.index, -1);
         if (yield.index == inputs.food_index) {
             food = static_cast<std::int32_t>(std::int64_t{food} + value);
         }
@@ -357,7 +367,7 @@ std::int32_t CityCitizens::GetPlotWorkerCapacity(std::int32_t index, const Worke
     }
     bool positive = false;
     for (std::size_t i = 0; i < inputs.yields.size(); ++i) {
-        if (inputs.get_yield(index, static_cast<std::int32_t>(i), inputs.city.owner) > 0) {
+        if (worker_yield(inputs, index, static_cast<std::int32_t>(i), inputs.city.owner) > 0) {
             positive = true;
             break;
         }
@@ -574,8 +584,12 @@ bool CityCitizens::TryAssignAllWorkers(bool notify, const WorkerInputs& inputs) 
     std::vector<SimpleScoring> candidates;
     const OtherOwningCity other{inputs.city};
     for (std::int32_t i = 0; i < static_cast<std::int32_t>(plots.size()); ++i) {
-        if (inputs.update_appeal) {
-            inputs.update_appeal(i, other);
+        if (inputs.appeal && static_cast<std::size_t>(i) < inputs.plots.size() && inputs.plots[i].present) {
+            const auto* plot = inputs.appeal->EditPlot(inputs.plots[i].location);
+            inputs.appeal->UpdateAndTestAdjacent(plot, [&](const appeal::Plot& adjacent) {
+                const auto& tile = inputs.appeal->Yields().plots.at(adjacent.index);
+                return other({tile.owner, tile.city_id});
+            });
         }
         if (!CanWork(i, inputs)) {
             continue;

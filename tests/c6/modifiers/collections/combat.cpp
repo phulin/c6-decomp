@@ -1,4 +1,6 @@
 #include "c6/modifiers/collections/combat.hpp"
+#include "c6/modifiers/events/objects/alliance.hpp"
+#include "c6/modifiers/events/objects/emergency.hpp"
 #include "c6/diplomacy/relations.hpp"
 
 #include <iostream>
@@ -13,6 +15,28 @@ void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 Object object(Id id) { return std::make_shared<ModifierObject>(id); }
+
+struct PlayerSubject final : ModifierObject, c6::modifiers::events::PlayerInterface {
+    PlayerSubject(Id instance, Id player) : ModifierObject{instance}, player{player} {}
+    c6::modifiers::events::Player* EditPlayer() override { return nullptr; }
+    const c6::modifiers::events::Player* GetPlayer() const override { return nullptr; }
+    Id GetPlayerId() const override { return player; }
+    Id player;
+};
+
+struct AllianceSubject final : ModifierObject, c6::modifiers::events::AllianceInterface {
+    AllianceSubject(Id instance, col::AllianceReference alliance)
+        : ModifierObject{instance}, alliance{alliance} {}
+    col::AllianceReference GetAlliance() const override { return alliance; }
+    col::AllianceReference alliance;
+};
+
+struct EmergencySubject final : ModifierObject, c6::modifiers::events::EmergencyInterface {
+    EmergencySubject(Id instance, c6::congress::EmergencyStore::Key key)
+        : ModifierObject{instance}, key{key} {}
+    c6::congress::EmergencyStore::Key GetEmergency() const override { return key; }
+    c6::congress::EmergencyStore::Key key;
+};
 
 void participants() {
     MeleeUnit a{}, d{};
@@ -76,7 +100,9 @@ struct Fixture {
     ModifierSystem system;
     CombatProposals proposals{&system};
     col::CombatRoster roster{groups, proposals};
-    Object player = object(20), unit = object(21), alliance = object(22), emergency = object(23);
+    Object player = std::make_shared<PlayerSubject>(20, 1), unit = object(21);
+    Object alliance = std::make_shared<AllianceSubject>(22, col::AllianceReference{4, 2, 5});
+    Object emergency = std::make_shared<EmergencySubject>(23, c6::congress::EmergencyStore::Key{3, 2, 7});
     MeleeUnit a{}, b{}, c{};
     Fixture() {
         a.owner = 1;
@@ -85,25 +111,12 @@ struct Fixture {
         b.id = 7;
         c.owner = 3;
         c.id = 9;
-        data.player_id = [this](const Object& o) -> std::optional<Id> {
-            if (o == player) return 1;
-            if (o == unit) return -1;
-            return {};
-        };
         roster.unit = [this](const Object& o) { return o == unit ? &a : nullptr; };
-        groups.alliance = [this](const Object& o) -> std::optional<col::AllianceReference> {
-            if (o == alliance) return col::AllianceReference{4, 2, 5};
-            return {};
-        };
         auto& row = store.entries.emplace_back();
         row.target = 3;
         row.type = 2;
         row.start = 7;
         row.members = {5};
-        groups.emergency = [this](const Object& o) -> std::optional<c6::congress::EmergencyStore::Key> {
-            if (o == emergency) return c6::congress::EmergencyStore::Key{3, 2, 7};
-            return {};
-        };
     }
 };
 

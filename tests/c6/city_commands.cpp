@@ -39,6 +39,9 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     religion::GameReligion religions{map, *this};
     found_city::World cities{grants, religions};
     city_transfer::World transfers{cities};
+    py::Definitions worker_defs{{0, 1, 2, 3, 4, 5}};
+    py::Rules worker_rules{map, worker_defs};
+    py::Player worker_player{};
     std::map<Hash, std::vector<WorkerPlot>> plots{};
     WorkerYield focus[6]{{0}, {1}, {2}, {3}, {4}, {5}};
     Record& city = add(key, center);
@@ -69,6 +72,11 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         turns.players[0].active = turns.players[0].human = true;
         turns.local_player = 0;
         cities.plots.resize(map.GetPlotCount());
+        worker_defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
+        worker_defs.terrains = {{111}, {112}};
+        worker_defs.terrain_changes = {{111, {py::food, 2}}, {112, {py::production, 4}}};
+        worker_rules.players.slots[0] = {0, &worker_player};
+        for (auto& plot : worker_rules.plots) plot.terrain = 0;
         for (Int i : {0, 1, 3}) assign(at(i), key);
         tile(center).city = true;
         tile(center).district = 0;
@@ -82,13 +90,11 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
                 if (!plot) continue;
                 list[i].location = plot->location;
                 list[i].working_city_matches = tile(plot->location).working == record.key;
+                worker_rules.plots.at(plot->index).terrain = i == 3 ? 1 : 0;
             }
             WorkerInputs inputs{record.key, list, focus};
             inputs.food_surplus_q8 = [&, id = record.key.id] { allocations.push_back(id); return 0; };
-            inputs.get_yield = [](Int index, Int yield, Int) {
-                if (index == 3) return yield == 1 ? 4 : 0;
-                return yield == 0 ? 2 : 0;
-            };
+            inputs.yield_rules = &worker_rules;
             inputs.report_workers = [&](WorkerCityID, PlotCoord location, Int count, Int) {
                 changes.emplace_back(location, count);
             };
@@ -395,7 +401,7 @@ void recorded_citizen() {
     const auto workers = f.cities.workers;
     f.cities.workers = [&](Record& city) {
         auto inputs = workers(city);
-        inputs.get_yield = py::WorkerQuery{rules, inputs.plots};
+        inputs.yield_rules = &rules;
         return inputs;
     };
     CityYields rates{f.city.city, citizens, f.city.queue, rules, state};

@@ -58,11 +58,12 @@ terrain without an owning city the branch at `0x2b6e90a` supplies 1%, so an
 extraction of one rounds up to two.
 
 `IsObsolete` at `0x2b70200` resolves the optional ObsoleteTech reference
-(`0x2b74d60`), calls the player's HasTech if present, then clears the result
-at `0x2b7027c`. The definition pass checks obsolescence only for accumulating
-rows. The plot pass checks before testing the accumulation flag. Neither call
-suppresses a credit. The archived Iron row has a null ObsoleteTech. These
-branches and missing-owner arithmetic have synthetic tests.
+(`0x2b74d60`) and queries the bound owner's live research component when the
+player and technology graph are present. XP2 clears the result at `0x2b7027c`,
+so neither the definition pass nor the plot pass suppresses a resource credit.
+The definition pass checks only accumulating rows; the plot pass checks before
+testing the accumulation flag. The archived Iron row has a null ObsoleteTech.
+Synthetic checks cover both unbound resources and live owner state.
 
 ## Effects and boundaries
 

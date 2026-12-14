@@ -15,9 +15,6 @@ namespace c6::modifiers {
 struct WorldBindings {
     terrain::Builder& terrain;
     climate::Manager& climate;
-    std::function<archaeology::World*(const Object&)> archaeology;
-    std::function<const initialization::Player*(const Object&)> player;
-    std::function<const Map::Plot*(const Object&)> plot;
     std::span<const ArgumentFunction> functions{};
     production_commands::World* production = nullptr;
     std::span<const std::string> yield_types{};

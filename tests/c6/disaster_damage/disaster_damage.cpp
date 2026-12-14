@@ -58,6 +58,15 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     List hits{}, kills{}, reports{};
     DamageByPlayer counts{};
 
+    init::Player& initialize_player(Id id) {
+        if (!game.manager_initialized) {
+            game.InitializePlayerManager();
+            game.player_lifecycle.definitions.random_events = 2;
+        }
+        config.slots[id].level = init::major;
+        return *game.ManagerInitializePlayer(id, 0);
+    }
+
     Fixture() {
         rng.Initialize(1);
         processor.turn = 18;
@@ -88,6 +97,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         governor.ChangePreventStructuralDamage(1);
         damage.operations = [&](StartingUnit& unit) -> ops::Manager& { return operations.at(unit.id); };
         damage.Bind();
+        check(events.damage_manager == &damage, "event manager binds live disaster dispatch");
     }
     Record& city() { return cities.players.at(2).cities.at(4); }
     void improve(Id type) {
@@ -200,8 +210,8 @@ void player_effects_in_game() {
     f.damage.DamageUnit(10, 2, 10, 10, 1, affected, f.rng);
     check(unit.health.damage == 25 && f.rng.calls == 3, "bonus removed immediately");
     check(avoid.Initialize({.random_event_type = 1}) && avoid.Apply(owner) &&
-          f.events.effects.avoids(10, 1) && !f.events.effects.avoids(9, 1) &&
-          !f.events.effects.avoids(10, 2), "territory reads event list");
+          f.damage.AvoidsRandomEvent(10, 1) && !f.damage.AvoidsRandomEvent(9, 1) &&
+          !f.damage.AvoidsRandomEvent(10, 2), "territory reads event list");
     visibility::Manager sight(f.game);
     f.game.visibility = &sight;
     sight.Initialize(5, 5, false, false);
@@ -223,7 +233,7 @@ void player_effects_in_game() {
     f.damage.AvoidsRandomEventNotification(10, 1);
     check(recipients == List{4}, "only revealed recipients");
     reveal.SetRevealed(2, 10, true);
-    f.events.effects.notify_avoided(10, 1);
+    f.damage.AvoidsRandomEventNotification(10, 1);
     check(recipients == List{4, 2, 4}, "alive major allocation order");
     f.config.slots[2].level = init::barbarian;
     f.game.InitializeLists();
@@ -241,10 +251,10 @@ void player_effects_in_game() {
     check(f.resources.consumed.at(0).amount_q8 == 3 * 256 && f.resources.co2_by_usage[0] == 60,
           "live emissions reduction");
     f.game.UninitializePlayer(2);
-    check(!f.events.effects.avoids(10, 1) && !f.resources.GetCO2GenerationReduction(2, 0),
+    check(!f.damage.AvoidsRandomEvent(10, 1) && !f.resources.GetCO2GenerationReduction(2, 0),
           "callbacks tolerate player removal");
     f.game.ManagerInitializePlayer(2, 0);
-    check(!f.events.effects.avoids(10, 1) && !f.resources.GetCO2GenerationReduction(2, 0),
+    check(!f.damage.AvoidsRandomEvent(10, 1) && !f.resources.GetCO2GenerationReduction(2, 0),
           "slot reuse does not inherit modifiers");
 }
 
@@ -486,20 +496,15 @@ void civilians() {
     d.retreat_on_capture.insert(8);
     Id owner = 71;
     check(!d.KillCivilian(10, 42, owner) && owner == 71, "unresolved civilian event");
+    f.initialize_player(5).random_event_no_unit_damage = {0, 1};
     List trace;
-    d.immune = [&](Id player, Id type) {
-        check(type == 1, "civilian uses resolved index");
-        trace.push_back(player);
-        return player == 5;
-    };
     f.cities.dispatch = [&](found_city::Step step, Record*, StartingUnit* victim, Id) {
         if (step == found_city::Step::delayed_death) trace.push_back(-victim->owner);
     };
     check(d.KillCivilian(10, 10001, owner) == 2 && owner == 6 &&
-          trace == List{3, 5, 6, -3, -6}, "collect first, kill in map order, credit last owner");
+          trace == List{-3, -6}, "collect first, kill in map order, credit last owner");
     check(a.health.delayed_death && e.health.delayed_death && !c.health.delayed_death &&
           !b.health.delayed_death && f.grants.layer_zero_counts[10] == 3, "retreat and immunity");
-    d.immune = {};
     f.dispatch(0xb1e8a5d9, 10);
     check(f.counts.at(5).units == 1 && !f.rng.calls, "civilian slot");
 }
@@ -521,14 +526,10 @@ void units() {
     k.health.delayed_death = true;
     Id owner = -1;
     f.lifetime.at_war = [](Id attacker, Id defender) { return attacker == 4 && defender == 2; };
-    d.opposing_percent = [](Id defender, Id event) {
-        check(defender == 2 && event == 1, "war bonus from plot owner");
-        return 50;
-    };
-    d.immune = [](Id player, Id event) {
-        check(event == 1, "normal domain uses resolved event");
-        return player == 8;
-    };
+    auto& opposing = f.initialize_player(2);
+    opposing.opposing_damage = {0, 50};
+    auto& immune = f.initialize_player(8);
+    immune.random_event_no_unit_damage = {0, 1};
     check(d.DamageUnit(10, 2, 10, 20, 1, owner, f.rng) == 1 && owner == 8 &&
           f.rng.calls == 5 && f.rng.seed == 4182499122u, "roll before immunity on matching units");
     check(a.health.delayed_death && f.kills == List{1} && f.hits == List{1, 2} &&
@@ -540,10 +541,7 @@ void units() {
     check(!a.operations.queue.empty() && !e.operations.queue.empty() && !g.operations.queue.empty()
           && !k.operations.queue.empty(), "dead, other domain, civilian and delayed excluded");
     d.targets[1].units = {-1, 14, 14, 12, 15};
-    d.immune = [](Id, Id event) {
-        check(event == 10001, "specified damage uses raw event");
-        return false;
-    };
+    immune.random_event_no_unit_damage[1] = 0;
     check(!d.DamageSpecifiedUnit(10, 42, owner, 5, 5, f.rng) && f.rng.calls == 5,
           "missing event does not draw");
     check(!d.DamageSpecifiedUnit(10, 10001, owner, 5, 65541, f.rng) && owner == 7 &&
@@ -553,7 +551,6 @@ void units() {
     d.targets[1].units = {14};
     f.dispatch(0xfdf34e62, 10, 100, 100);
     check(g.health.delayed_death && f.counts.counts[6][16] == 1, "specified civilian death");
-    d.immune = {};
     f.dispatch(0x5e6ed6b7, 10, 100, 100);
     f.dispatch(0xe8571d69, 10, 100, 100);
     check(e.health.delayed_death && b.health.delayed_death && j.health.delayed_death &&

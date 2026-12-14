@@ -77,7 +77,7 @@ bool World::ObserverCanSeePlayer(Id player) const {
 void World::BindBuilder() const {
     if (&build.yields.map != &fallout.map) throw std::invalid_argument("fallout map mismatch");
     build.fallout = &fallout;
-    build.can_work_fallout = [this](Id player, Id index) { return IsAllowedToWorkFallout(player, index); };
+    build.cleanup = this;
 }
 
 void World::RefreshWorker(WorkerPlot& worker) const {

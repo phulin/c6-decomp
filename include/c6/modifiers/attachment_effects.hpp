@@ -72,11 +72,9 @@ struct AttachmentBindings {
     const initialization::MinorCivBonuses& bonuses;
     std::function<Object(const initialization::Player&)> player_object;
     std::function<Object(const initialization::StartingUnit&)> unit_object;
-    std::function<const initialization::StartingUnit*(const Object&)> unit;
 
     // Optional definition resolvers and registered numeric functions.
     std::function<std::uint32_t(const Definition&)> promotion_class{};
-    std::function<Id(const Definition&)> minor_bonus{};
     std::span<const ArgumentFunction> functions{};
     // Optional damage callbacks when the owner's unit end-turn service is absent.
     combat::HealthEffects* health = nullptr;

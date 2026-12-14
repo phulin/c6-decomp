@@ -475,7 +475,7 @@ struct PlayerDiplomacy {
     Int denounce_limit = 0, decay_war = 0, decay_peace = 0;
     Int favor = 0;
     std::vector<std::pair<Id, Int>> promise_costs{};
-    std::function<void()> update_blackboard{}, apply_weariness{}, update_casus_belli{};
+    std::function<void()> update_blackboard{}, apply_weariness{};
     std::function<void(Int)> denouncement_expired{};
     std::function<void(Message)> sent{};
 

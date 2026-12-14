@@ -138,7 +138,7 @@ Id World::CalculateHarvestYield(Id amount, Id player, const Plot& p) const {
 
 bool World::Permitted(Id player, const Plot& p) const {
     const auto& tile = build.tiles.at(p.index);
-    return !tile.national_park && (!build.HasFallout(p.index) || build.can_work_fallout(player, p.index));
+    return !tile.national_park && (!build.HasFallout(p.index) || build.CanWorkFallout(player, p.index));
 }
 
 bool World::IsPreventHarvestResource(Id player) const {

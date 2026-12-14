@@ -5,6 +5,19 @@
 
 namespace c6::modifiers::collections {
 namespace {
+std::optional<Id> ResolvePlayerID(const Object& object) {
+    const auto* interface = object ? dynamic_cast<const events::PlayerInterface*>(object.get()) : nullptr;
+    return interface ? std::optional<Id>{interface->GetPlayerId()} : std::nullopt;
+}
+
+std::optional<WorkerCityID> ResolveCityID(const Object& object) {
+    const auto* interface = object ? dynamic_cast<const events::CityInterface*>(object.get()) : nullptr;
+    if (!interface) return {};
+    const auto component = interface->GetCityComponentId();
+    if (!component.IsValid()) return {};
+    return WorkerCityID{component.owner, component.id};
+}
+
 bool Ready(const District& district) {
     return district.complete && !district.marked_for_delete;
 }
@@ -19,13 +32,17 @@ void RosterCollection::Disconnect() {
     }
 }
 
+std::optional<Id> RosterCollection::OwnerPlayerID() const {
+    return ResolvePlayerID(GetOwner());
+}
+
 const Player* RosterCollection::OwnerPlayer() const {
-    const auto id = data_.player_id(GetOwner());
+    const auto id = OwnerPlayerID();
     return id ? data_.player(*id) : nullptr;
 }
 
 const City* RosterCollection::LiveCity() const {
-    const auto id = data_.city_id(GetOwner());
+    const auto id = ResolveCityID(GetOwner());
     return id ? data_.city(*id) : nullptr;
 }
 
@@ -236,10 +253,10 @@ bool PlayerCapitalCity::GetItems(Objects& out) {
 }
 
 // Linux XP2 RVA 0x2341290
-void PlayerCapitalCity::OnPlayerCapitalCityChanged(const City& city) { if (data_.player_id(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
+void PlayerCapitalCity::OnPlayerCapitalCityChanged(const City& city) { if (ResolvePlayerID(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
 
 // Linux XP2 RVA 0x23412e0
-void PlayerCapitalCity::OnCityDestroyed(const City& city) { if (data_.player_id(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
+void PlayerCapitalCity::OnCityDestroyed(const City& city) { if (ResolvePlayerID(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
 
 // Linux XP2 RVA 0x2341150
 bool PlayerCapitalCity::OnInitialize() {
@@ -272,7 +289,7 @@ bool PlayerUnits::GetItems(Objects& out) {
 // Linux XP2 RVA 0x23421b0
 bool PlayerUnits::OnInitialize() {
     Disconnect();
-    const auto id = data_.player_id(GetOwner());
+    const auto id = ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.unit_created.Subscribe(
         // Linux XP2 RVA 0x23fc1c0
@@ -358,7 +375,7 @@ bool CityDistricts::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239b4a0
 bool CityDistricts::OnInitialize() {
     Disconnect();
-    const auto id = data_.city_id(GetOwner());
+    const auto id = ResolveCityID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.constructed.Subscribe(
         // Linux XP2 RVA 0x240c080
@@ -409,7 +426,7 @@ void PlayerBuiltCities::OnCityCreated(const City& city, bool transfer) { if (cit
 // Linux XP2 RVA 0x239e590
 bool PlayerBuiltCities::OnInitialize() {
     Disconnect();
-    if (auto id = data_.player_id(GetOwner())) owner_ = *id;
+    if (auto id = ResolvePlayerID(GetOwner())) owner_ = *id;
     handles_[0] = data_.built.Subscribe([this](const City& city, bool transfer) { OnCityCreated(city, transfer); });
     return true;
 }
@@ -429,7 +446,7 @@ bool PlayerCities::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239ece0
 bool PlayerCities::OnInitialize() {
     Disconnect();
-    const auto id = data_.player_id(GetOwner());
+    const auto id = ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.built.Subscribe(
         // Linux XP2 RVA 0x240d970
@@ -462,7 +479,7 @@ bool PlayerCityStateUnits::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239f120
 bool PlayerCityStateUnits::OnInitialize() {
     Disconnect();
-    const auto id = data_.player_id(GetOwner());
+    const auto id = ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.unit_created.Subscribe(
         // Linux XP2 RVA 0x240dbe0
@@ -509,7 +526,7 @@ bool PlayerDistricts::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239f610
 bool PlayerDistricts::OnInitialize() {
     Disconnect();
-    const auto id = data_.player_id(GetOwner());
+    const auto id = ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.constructed.Subscribe(
         // Linux XP2 RVA 0x240e300
@@ -539,7 +556,7 @@ bool PlayerGovernors::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239f970
 bool PlayerGovernors::OnInitialize() {
     Disconnect();
-    const auto id = data_.player_id(GetOwner());
+    const auto id = ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.appointed.Subscribe(
         // Linux XP2 RVA 0x240e580
@@ -561,7 +578,7 @@ bool PlayerTrainedUnits::GetItems(Objects&) { return false; }
 // Linux XP2 RVA 0x239fb00
 bool PlayerTrainedUnits::OnInitialize() {
     Disconnect();
-    const auto id = data_.player_id(GetOwner());
+    const auto id = ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.unit_initialized.Subscribe(
         // Linux XP2 RVA 0x240e6c0
@@ -582,7 +599,7 @@ bool UnitNearestOwnerCity::GetItems(Objects& out) {
 // Linux XP2 RVA 0x23a0850
 bool UnitNearestOwnerCity::OnInitialize() {
     Disconnect();
-    if (!GetOwner() || !data_.player_id(GetOwner())) return false;
+    if (!GetOwner() || !ResolvePlayerID(GetOwner())) return false;
     handles_[0] = data_.built.Subscribe(
         // Linux XP2 RVA 0x240eba0
         [this](const City& city, bool) { OnCityBuiltOrDestroyed(city); });
@@ -594,7 +611,7 @@ bool UnitNearestOwnerCity::OnInitialize() {
 
 // Linux XP2 RVA 0x23a09a0
 void UnitNearestOwnerCity::OnCityBuiltOrDestroyed(const City& city) {
-    if (data_.player_id(GetOwner()).value_or(-1) == city.key.owner) Invalidate();
+    if (ResolvePlayerID(GetOwner()).value_or(-1) == city.key.owner) Invalidate();
 }
 
 namespace {

@@ -21,13 +21,16 @@ Great People. A fresh individual produces a retirement warning. The warning
 itself has no effect on the unit's remaining charges.
 
 Bind `builder::World` to a [founding world](found_city.md) and the
-[plot yield rules](plot_yield.md) for the same initialized map. Supply aligned
-definition indices including the improvement build rows, valid terrains,
-resources and units. The operation reads acquired technologies, civics,
-movement, formations, occupants and charges from the starting roster. The
-yield players should borrow that same research state. Supply initialized
-visibility, districts, city IDs, area counts, city worker inputs and any
-special permissions. The yield plot is authoritative for placement checks.
+[plot yield rules](plot_yield.md) for the same initialized map. Bind the
+[cleanup world](cleanup_orders.md) with `cleanup_orders::World::BindBuilder()`
+so fallout checks use the live player permission rules; an unbound cleanup
+world denies work on fallout. Supply aligned definition indices including the
+improvement build rows, valid terrains, resources and units. The operation
+reads acquired technologies, civics, movement, formations, occupants and
+charges from the starting roster. The yield players should borrow that same
+research state. Supply initialized visibility, districts, city IDs, area counts,
+city worker inputs and any special permissions. The yield plot is authoritative
+for placement checks.
 Placement writes the signed 16-bit type to that plot and updates the founding
 plot's improvement view. The latter also stores the improvement owner.
 The host must keep the two plot views consistent across other map operations.

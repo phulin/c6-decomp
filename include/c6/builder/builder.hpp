@@ -13,6 +13,7 @@ namespace c6::unit_operations { struct BuildParameters; }
 namespace c6::world { struct Fallout; }
 namespace c6::monopolies { struct Manager; }
 namespace c6::unit_pillage { struct World; }
+namespace c6::cleanup_orders { struct World; }
 namespace c6::visibility { struct Instance; }
 namespace c6::requirements { struct RelationQueries; }
 
@@ -224,7 +225,8 @@ struct World {
     // A bound manager takes precedence over the supplied tile snapshot.
     const world::Fallout* fallout = nullptr;
     [[nodiscard]] bool HasFallout(Id plot) const;
-    std::function<bool(Id, Id)> can_work_fallout{};
+    [[nodiscard]] bool CanWorkFallout(Id player, Id plot) const;
+    const cleanup_orders::World* cleanup = nullptr;
     std::map<std::pair<Mode, Id>, std::string> resource_effects{}; // Mode and raw resource to localization key
     std::optional<BusinessRules> economy{};
     std::function<bool(Id, Id, const Plot&, Mode)> economic_allowed{}; // Fallback without live rules

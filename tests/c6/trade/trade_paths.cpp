@@ -351,37 +351,22 @@ void jobs() {
     g.graph.UpdatePaths(g, home, 1);
     check(g.HasExistingPath(home, far) && !g.HasExistingPath(home, last) &&
           g.graph.next_id == 3 && g.graph.edges[1].destination.AsCityID() == far, "batch uses requested owner and city order");
-    g.effects.test_path = [](CityID, CityID) -> std::optional<Nodes> {
-        throw std::runtime_error("path unavailable");
-    };
-    bool caught = false;
-    try {
-        g.graph.UpdatePaths(g, home, 1);
-    } catch (const std::runtime_error&) {
-        caught = true;
-    }
-    check(caught && g.graph.jobs->running.empty() && g.graph.jobs->submitted.empty() &&
-          std::ranges::all_of(m.finders, [](const auto& f) { return !f->depth; }),
-          "throwing path query releases finders and clears borrowed work");
-    std::array<std::atomic<Int>, 3> calls{};
-    g.effects.test_path = [&](CityID, CityID destination) {
-        ++calls[destination == mid ? 0 : destination == far ? 1 : 2];
-        return Nodes{{1, 0}, start};
-    };
     for (int i = 0; i < 10; ++i) g.graph.UpdatePaths(g, home, 0);
-    check(calls[0] == 10 && calls[1] == 10 && calls[2] == 10, "atomic claims across workers and caller");
+    check(g.graph.Validate() && g.GetExistingPath(home, mid) && g.GetExistingPath(home, far) &&
+          !finder->depth && g.graph.jobs->running.empty() && g.graph.jobs->submitted.empty(),
+          "parallel cache refreshes complete through the live pathfinder");
     f.q.alive = false;
     g.graph.UpdatePaths(g, home, 0);
-    check(calls[0] == 10 && finder->depth == 1 && edge->path == Path{0, 1},
+    check(finder->depth == 1 && edge->path == Path{0, 1, 2},
           "one queued entry takes empty claims branch with retained lock");
     finder->ReleaseLock();
     edge->active = true;
     g.graph.UpdatePaths(g, home, 0);
-    check(!finder->depth && calls[0] == 10, "no work skips acquire");
+    check(!finder->depth, "active-only work skips acquire");
     edge->active = false;
     m.SetMaxPathFinders(1);
     g.graph.UpdatePaths(g, home, 0);
-    check(calls[0] == 11 && !finder->depth, "single finder processes inline");
+    check(g.GetExistingPath(home, mid) && !finder->depth, "single finder processes inline");
 }
 } // namespace
 

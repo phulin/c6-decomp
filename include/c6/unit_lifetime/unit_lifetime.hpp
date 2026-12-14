@@ -46,7 +46,6 @@ struct PathInputs {
     const routes::Manager& routes;
     // Bind the actor's const MoveExecution::TestMoveTo overload.
     std::function<Id(skip_turn::PathCache*, PlotCoord, std::uint32_t)> test_move;
-    std::function<bool(const StartingUnit&)> can_attack{};
 };
 
 // One per game. Bind the same player, placement and formation stores used

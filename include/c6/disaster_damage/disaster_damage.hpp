@@ -53,8 +53,6 @@ struct Manager {
     std::function<void(Record&, DistrictWork&)> district_pillaged{};
     std::function<void(Id owner, Record&)> city_signal{};
     std::function<void(Record&, bool)> destroy_and_move_capital{};
-    std::function<bool(Id player, Id event)> immune{};
-    std::function<Id(Id player, Id event)> opposing_percent{};
     std::function<skip_turn::Manager&(StartingUnit&)> operations{};
 
     // Message localization and delivery are supplied by the reporting service.

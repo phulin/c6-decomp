@@ -87,15 +87,23 @@ void formations() {
     auto& unit = *f.grants.InitUnit(0, warrior, center);
     PlayerUnitProduction costs;
     UnitTraining training{{}, costs, nullptr};
+    auto& grant_player = f.grants.State(0);
+    f.techs.nodes = {{6}, {7}};
+    f.culture.nodes = {{4}};
+    grant_player.techs.acquired.resize(8);
+    grant_player.culture.acquired.resize(5);
+    grant_player.culture.acquired[4] = true;
+    training.creation = &f.live;
+    training.has_civic = [](Id) -> bool { throw std::runtime_error("live civic query was overridden"); };
+    training.has_tech = [](Id) -> bool { throw std::runtime_error("live technology query was overridden"); };
     AdjustCorpsArmyPrereq unlock;
     check(unlock.Initialize() && unlock.corps && unlock.domain == 2 && unlock.Apply(costs) &&
           training.CanFormMilitaryFormation(2, 1), "empty land unlock");
     check(unlock.Initialize(true, "DOMAIN_LAND", 4, 6) && unlock.Apply(costs) &&
           !training.CanFormMilitaryFormation(2, 1) && training.CanFormMilitaryFormation(0, 1),
           "land corps restricted");
-    training.has_civic = [](Id id) { return id == 4; };
     check(!training.CanFormMilitaryFormation(2, 1), "technology also required");
-    training.has_tech = [](Id id) { return id == 6; };
+    grant_player.techs.acquired[6] = true;
     check(training.CanFormMilitaryFormation(2, 1) && unlock.Initialize(true, "DOMAIN_LAND", -1, 7) &&
           unlock.Apply(costs) && costs.GetCorpsArmyUnlockCivic(true, true) == 4 &&
           !training.CanFormMilitaryFormation(2, 1), "unspecified prerequisite retained");

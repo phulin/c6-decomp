@@ -1,4 +1,5 @@
 #include "c6/movement/movement.hpp"
+#include "c6/routes/routes.hpp"
 #include "c6/visibility/visibility.hpp"
 
 #include <bit>
@@ -1086,7 +1087,6 @@ struct RouteSearch {
         q.placement = [](auto, auto) { return 1; };
         q.canyon = q.mountain;
         q.friendly_count = [this](auto p) { return unsigned(p == s.origin); };
-        q.portal_exits = [](auto) { return std::span<const c6::PlotCoord>{}; };
         q.is_automated = [](auto) { return false; };
     }
 };
@@ -1772,19 +1772,25 @@ void CheckPathExpansion() {
     root.remaining_q8 = 512;
     root.turn = 1;
     root.cache.revealed = true;
-    const c6::PlotCoord exits[] = {{5, 6}, {4, 4}};
-    s.queries.portal_exits = [&](auto p) {
-        return p == s.origin ? std::span<const c6::PlotCoord>(exits) : std::span<const c6::PlotCoord>{};
-    };
+    c6::Map map(5, 5, false, false);
+    c6::routes::Area area;
+    c6::routes::Layers layers{[&](const c6::Map::Plot&) { return &area; }, {}, {}};
+    c6::routes::Manager portals(map, layers);
+    portals.Initialize(map, [](std::string_view) {});
+    portals.AddPortalAtPlot({1, 1}, {0, 0});
+    portals.AddPortalAtPlot({3, 4}, {0, 0});
+    portals.AddPortalAtPlot({4, 4}, {0, 0});
+    portals.BindExits(s.queries);
     c6::PlotCoord out{};
     Check(s.PathNodeExtraChildrenCount(root) == 2 && s.PathNodeGetExtraChildren(root, 1, out) &&
-          !s.PathNodeGetExtraChildren(root, 2, out) && out == s.destination,
-          "portal lookup preserves output on invalid index");
+          out == s.destination && !s.PathNodeGetExtraChildren(root, 2, out) && out == s.destination,
+          "direct portal lookup preserves output on invalid index");
     s.includes_naval = true;
     Check(!s.PathNodeExtraChildrenCount(root), "naval portal exclusion");
     s.includes_naval = false;
     f.CreateChildren(root);
-    Check(root.children == std::vector<PackedCoord>{{2, 2}, {2, 1}, {2, 0}, {1, 0}, {0, 1}, {1, 2}, {4, 4}},
+    Check(root.children == std::vector<PackedCoord>{{2, 2}, {2, 1}, {2, 0}, {1, 0}, {0, 1}, {1, 2},
+                                                      {3, 4}, {4, 4}},
           "odd row directions then valid portal exits");
     Check(f.Step() == 1 && f.last_node == &f.normal(s.destination) &&
           !f.last_node->children.empty(), "expand even the destination before returning success");
@@ -1795,7 +1801,6 @@ void CheckPathExpansion() {
     g.path.destination = {2, 1};
     g.path.PathInitialize(aborted.input);
     g.path.queries.friendly_count = [](auto) { return 1u; };
-    g.path.queries.portal_exits = {};
     g.AddToOpen(g.normal(g.path.origin));
     Check(g.Step() == -1 && !g.last_node && g.path.abort &&
           !g.normal({2, 0}).cache.initialized && g.normal({2, 2}).cache.initialized,

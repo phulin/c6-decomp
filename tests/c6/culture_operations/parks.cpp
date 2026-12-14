@@ -130,30 +130,29 @@ void park_tourism() {
     parks.DesignatePark(0, f.p->location);
     parks.ChangeTourismNationalParksModifier(0, 100);
     c6::tourism::Rules rules{f.cities};
-    c6::tourism::City city{f.city, rules};
+    plot_yield::DistrictState district_state{1, true};
+    DistrictYields district_yields{f.yields, district_state, *f.neighbor(1)};
+    c6::tourism::District district{district_yields, 7};
+    const c6::tourism::District* districts[]{&district};
+    c6::tourism::City city{f.city, rules, nullptr, districts};
     city.ChangeNationalParkTourismModifier(50);
     check(city.GetNonreligiousTourism() == 24, "city tourism adds the local rate after the founder bonus");
     auto& culture = f.grants.State(0).culture;
     civics::Major major{0, 0, culture};
     civics::TourismWorld world{major, {}, 1};
     world.parks = &parks;
-    world.record_parks = [](auto&) { throw std::runtime_error("double recording"); };
-    std::array<civics::TourismCity, 1> cities{};
-    cities[0].record = [](auto& player) {
-        check(player.locations.empty(), "record cities before parks");
-        player.AddTourismAtPlot(7, 4);
-    };
+    std::array<civics::TourismCity, 1> cities{civics::TourismCity{.live = &city}};
     world.cities = cities;
     culture.RecordTourism(world);
-    check(culture.locations == std::vector<civics::TourismLocation>{{7, 4}, {f.p->index, 16}},
-          "player records base tourism once without city percentage");
+    check(culture.locations == std::vector<civics::TourismLocation>{{f.neighbor(1)->index, 7}, {f.p->index, 16}},
+          "player records live city output before live parks");
     f.harvest.impassable_terrain.insert(0);
     f.harvest.OnTerrainOrFeatureChanged(*f.p);
     check(!parks.GetCount() && !f.tile.national_park && !city.GetNonreligiousTourism(),
           "impassable terrain clears registered park and city tourism");
     culture.locations.clear();
     culture.RecordTourism(world);
-    check(culture.locations == std::vector<civics::TourismLocation>{{7, 4}}, "no stale plot tourism");
+    check(culture.locations.empty(), "no stale plot tourism");
 }
 
 void registration() {

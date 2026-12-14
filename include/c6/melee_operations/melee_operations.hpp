@@ -32,7 +32,6 @@ struct ReligiousCombat {
     // District types with AllowsHolyCity in definition order.
     std::vector<Id> holy_city_districts{};
     std::function<std::optional<Site>(PlotCoord)> district{};
-    std::function<Id(const Unit&)> friendly_bonus{};
     std::function<Id(Id)> religion_index{};
 
     [[nodiscard]] Id GetReligiousTerrainBonus(const movement::Placement&, const Map::Plot*,

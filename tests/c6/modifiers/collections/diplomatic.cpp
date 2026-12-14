@@ -1,4 +1,6 @@
 #include "c6/modifiers/collections/diplomatic.hpp"
+#include "c6/modifiers/events/objects/alliance.hpp"
+#include "c6/modifiers/events/objects/emergency.hpp"
 #include "c6/diplomacy/relations.hpp"
 
 #include <iostream>
@@ -16,18 +18,39 @@ void check(bool ok, const char* reason) {
 
 Object object(Id id) { return std::make_shared<ModifierObject>(id); }
 
+struct PlayerSubject final : ModifierObject, c6::modifiers::events::PlayerInterface {
+    PlayerSubject(Id instance, Id player) : ModifierObject{instance}, player{player} {}
+    c6::modifiers::events::Player* EditPlayer() override { return nullptr; }
+    const c6::modifiers::events::Player* GetPlayer() const override { return nullptr; }
+    Id GetPlayerId() const override { return player; }
+    Id player;
+};
+
+struct AllianceSubject final : ModifierObject, c6::modifiers::events::AllianceInterface {
+    AllianceSubject(Id instance, AllianceReference alliance) : ModifierObject{instance}, alliance{alliance} {}
+    AllianceReference GetAlliance() const override { return alliance; }
+    AllianceReference alliance;
+};
+
+struct EmergencySubject final : ModifierObject, c6::modifiers::events::EmergencyInterface {
+    EmergencySubject(Id instance, Store::Key key) : ModifierObject{instance}, key{key} {}
+    Store::Key GetEmergency() const override { return key; }
+    Store::Key key;
+};
+
 struct Fixture {
     col::Roster data;
     Store store;
     c6::diplomacy::DiplomaticRelations game{4};
     col::DiplomaticRoster groups{data, store, game};
-    col::Player p{object(1), 1}, q{object(2), 2}, other{object(3), 3};
+    col::Player p{std::make_shared<PlayerSubject>(1, 1), 1}, q{object(2), 2}, other{object(3), 3};
     col::City a{object(4), {1, 10}, true}, b{object(5), {2, 10}, true};
     col::City ruins{object(6), {1, 11}, false, true}, outside{object(7), {3, 10}};
     col::District d{object(8), a.key}, e{object(9), b.key}, pending{object(10), a.key, false};
     col::District marked{object(11), b.key, true, true}, distant{object(12), outside.key};
     col::Unit u{object(13), 1}, v{object(14), 2}, lost{object(15), 1, true}, third{object(16), 3};
-    Object pair = object(17), emergency = object(18);
+    Object pair = std::make_shared<AllianceSubject>(17, AllianceReference{2, 1, 5});
+    Object emergency = std::make_shared<EmergencySubject>(18, Store::Key{2, 4, 10});
     AllianceReference members{2, 1, 5};
     Store::Key key{2, 4, 10};
     std::vector<AllianceReference> references;
@@ -42,18 +65,6 @@ struct Fixture {
         data.majors = {&p, nullptr, &other, &q};
         data.player = [this](Id id) {
             return id == 1 ? &p : id == 2 ? &q : id == 3 ? &other : nullptr;
-        };
-        data.player_id = [this](const Object& owner) -> std::optional<Id> {
-            if (owner == p.object) return p.id;
-            return {};
-        };
-        groups.alliance = [this](const Object& owner) -> std::optional<AllianceReference> {
-            if (owner == pair) return members;
-            return {};
-        };
-        groups.emergency = [this](const Object& owner) -> std::optional<Store::Key> {
-            if (owner == emergency) return key;
-            return {};
         };
         groups.alliance_object = [this](AllianceReference ref) {
             references.push_back(ref);

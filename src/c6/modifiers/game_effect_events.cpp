@@ -8,6 +8,7 @@
 #include "c6/village/village.hpp"
 #include "c6/modifiers/collections/diplomatic.hpp"
 #include "c6/modifiers/events/effect_owners.hpp"
+#include "c6/modifiers/events/external_types.hpp"
 #include "c6/fortify/fortify.hpp"
 #include "c6/great_people/great_activation.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -307,14 +308,14 @@ void GameEventHandler::OnAllianceStarted_AttachGameEffects(
         if (row.type == ref.type && row.minimum_level <= level) names.push_back(row.modifier);
     }
     const auto definitions = Definitions(effects.system, std::move(names));
-    if (!definitions.empty()) Attach(effects.system, effects.make_object(ref), definitions);
+    if (!definitions.empty()) Attach(effects.system, events::MakeObject(effects.objects, ref), definitions);
 }
 
 // Linux XP2 RVA 0x23e68c0
 void GameEventHandler::OnAllianceEnded_DetachGameEffects(
         AllianceEffects& effects, const collections::AllianceReference& ref) {
     if (ref.second == -1 || ref.first == -1 || ref.type == -1) return;
-    effects.system.ObjectDestroyed(effects.make_object(ref));
+    effects.system.ObjectDestroyed(events::MakeObject(effects.objects, ref));
 }
 
 // Linux XP2 RVA 0x23e6aa0
@@ -413,7 +414,7 @@ void GameEventHandler::OnGreatWorkRemoved_DetachGameEffects(
 // Linux XP2 RVA 0x23e3490
 void GameEventHandler::OnGameStarted_AttachGameEffects(EventRules& rules) {
     const auto definitions = Definitions(rules.system, rules.game);
-    if (!definitions.empty()) Attach(rules.system, rules.game_object(0, 0), definitions);
+    if (!definitions.empty()) Attach(rules.system, events::MakeGameObject(rules.objects, 0, 0), definitions);
 }
 
 void GameEventHandler::BindAnnexation(EventRules& rules, requirements::CitySignals& signals) {

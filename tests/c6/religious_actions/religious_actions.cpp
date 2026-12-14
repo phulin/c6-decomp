@@ -1,4 +1,5 @@
 #include "c6/religious_actions/religious_actions.hpp"
+#include "c6/initialization/player_events.hpp"
 #include "c6/relics/relics.hpp"
 #include "unit_owner_fixture.hpp"
 
@@ -268,12 +269,13 @@ void healing() {
     f.trace.clear();
     f.rules.observer_can_see = [](Id owner) { return owner == 0; };
     f.rules.local_visibility = [](PlotCoord location) { return location == center; };
-    f.rules.healed = [&](const Unit& actor, Id count) {
-        check(count == 4 && actor.religion.GetReligiousHealCharges() == 1 &&
+    auto disconnect_first = f.game.GetSignals().unit_religious_heal.Subscribe([&](const Unit* actor, Id count) {
+        check(actor == &f.unit && count == 4 && actor->religion.GetReligiousHealCharges() == 1 &&
               f.manager.unit.CanMove() && late.health.damage == 2, "signal after charge before moves");
         f.trace += "signal ";
-    };
+    });
     handler.Start(f.manager, {}, data);
+    disconnect_first();
     check(data.action && !data.remove && !f.manager.unit.CanMove() && f.unit.health.damage == 0 &&
           other.health.damage == 42 && weak.health.damage == 42 && different_layer.health.damage == 10 &&
           foreign.health.damage == 2 && early.health.damage == 2 && late.health.damage == 2, "heal and finish");
@@ -298,11 +300,13 @@ void healing() {
     Scenario signal(apostle);
     signal.unit.religion.ChangeReligiousHealCharges(-1, signal);
     signal.unit.health.damage = 20;
-    signal.rules.healed = [&](const Unit& actor, Id count) {
-        check(count == 1 && actor.religion.GetReligiousHealCharges() == 0, "last charge visible to listener");
+    auto disconnect_last = signal.game.GetSignals().unit_religious_heal.Subscribe([&](const Unit* actor, Id count) {
+        check(actor == &signal.unit && count == 1 && actor->religion.GetReligiousHealCharges() == 0,
+              "last charge visible to listener");
         signal.unit.religion.ChangeReligiousHealCharges(1, signal);
-    };
+    });
     ReligiousHeal{signal.rules}.Start(signal.manager, {}, data);
+    disconnect_last();
     check(!signal.unit.operations.IsDelayedDeath() && !signal.manager.unit.CanMove() &&
           signal.unit.religion.GetReligiousHealCharges() == 1, "reread charge after signal");
     signal.unchanged_rng();

@@ -30,8 +30,7 @@ struct Fixture {
         players[4].free_cities = true;
     }
     const CulturalIdentity* cities[3]{&a, &b, nullptr};
-    Context w{.map = &map, .alive = players, .cities = cities,
-              .loyalty_level = [](Int loyalty) { return loyalty / 256; }};
+    Context w{.map = &map, .alive = players, .cities = cities};
 };
 
 void TestConstructors() {
@@ -632,7 +631,6 @@ void TestTrends() {
     check(!a.IsAlwaysFullyLoyalAtLocation(w), "captured coastal city");
     a.always_loyal = 1;
     a.cached_level = 22;
-    w.loyalty_level = {};
     a.DoTurnActivate(w);
     check(a.GetLoyalty() == 25600 && a.GetLastLoyaltyChnage() == 87 * 256 &&
           a.cached_level == 22 && a.trend == Trend::steady && a.turns == -1, "forced loyal path");
@@ -651,9 +649,8 @@ void TestActivation() {
               (type == 0x0242e68c && value == 1), "event argument");
         order.push_back(type);
     };
-    w.loyalty_level = [&](Int loyalty) { order.push_back(2); return loyalty / 256; };
     w.notify = [&](const auto&, auto type) { order.push_back(type); };
-    const std::vector<std::uint32_t> warning{1, 0x89de2474, 0x0242e68c, 2, 0x8d5c2ec4};
+    const std::vector<std::uint32_t> warning{1, 0x89de2474, 0x0242e68c, 0x8d5c2ec4};
     a.DoTurnActivate(w);
     check(order == warning && a.cached_level == 30 && a.turns == 6, "fall begins in order");
     order.clear();
@@ -661,7 +658,7 @@ void TestActivation() {
     check(order == warning && a.cached_level == 25, "quarter crossed");
     order.clear();
     a.DoTurnActivate(w);
-    check(order.size() == 4 && order.back() == 2, "already below quarter");
+    check(order.size() == 3 && order.back() == 0x0242e68c, "already below quarter");
     order.clear();
     a.ChangeLoyalty(w, 0);
     check(order.empty() && a.GetLastLoyaltyChnage() == -1280, "zero preserves previous delta");
@@ -669,17 +666,6 @@ void TestActivation() {
     check(a.GetLoyalty() == 0 && a.GetLastLoyaltyChnage() == -6000 &&
           a.GetTransferPlayer() == 62 && order.size() == 2, "zero suppresses trend event");
 
-    Fixture changed;
-    changed.a.loyalty_q8 = 40 * 256;
-    changed.w.loyalty_level = [&](Int loyalty) {
-        check(changed.a.trend == Trend::rising && changed.a.turns == 11,
-              "first trend pass before level");
-        changed.a.per_turn_q8 = -6 * 256;
-        return loyalty;
-    };
-    changed.a.DoTurnActivate(changed.w);
-    check(changed.a.trend == Trend::falling && changed.a.turns == 45 &&
-          changed.a.GetLoyalty() == 45 * 256, "second trend pass uses updated sources");
 
     // Governor probe records pressure 8 and capped loyalty on turns 1 and 5.
     // The neighborhood and therefore the requested change are synthetic.

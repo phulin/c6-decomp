@@ -1,10 +1,15 @@
 #include "terrain_fixture.hpp"
 #include "c6/components/archaeology.hpp"
+#include "c6/components/culture_components.hpp"
+#include "c6/components/game_components.hpp"
+#include "c6/modifiers/events/external_types.hpp"
 #include "c6/production_commands/production_commands.hpp"
 #include "c6/modifiers/world_effects.hpp"
 
 namespace {
 using namespace c6::modifiers;
+namespace ev = c6::modifiers::events;
+namespace comp = c6::components;
 
 Definition definition(ModifierArguments arguments = {}) {
     auto d = std::make_shared<SimpleModifierDefinition>();
@@ -18,17 +23,28 @@ struct WorldFixture : Fixture {
     relics::Rules rules;
     relics::Culture culture_state{gameplay, rules};
     archaeology::World sites{harvest, culture_state, 1};
-    Object world = std::make_shared<ModifierObject>(1);
-    Object player = std::make_shared<ModifierObject>(2);
-    Object origin = std::make_shared<ModifierObject>(3);
-    WorldBindings bindings{b, climate,
-        [this](const Object& o) { return o == world ? &sites : nullptr; },
-        [this](const Object& o) { return o == player ? &game.players[0] : nullptr; },
-        [this](const Object& o) { return o == origin ? &p : nullptr; }};
+    ev::Objects objects{cities, yields};
+    comp::Context component_context;
+    comp::Game component_registry{component_context, {}};
+    Object invalid = std::make_shared<ModifierObject>(4);
+    Object world = ev::MakeGameObject(objects, 0, 0);
+    Object player;
+    Object origin;
+    WorldBindings bindings{b, climate};
 
     WorldFixture() {
         game.players[0].id = 0;
         processor.players[0].valid = true;
+        game.player_to_index[0] = game.player_to_id[0] = 0;
+        component_registry.archaeology_index = 0;
+        component_registry.live.push_back({init::MakeHash("GameArchaeology"), "GameArchaeology", {},
+            comp::GameArchaeologyComponent::CreateComponent(sites)});
+        game.components = &component_registry;
+        player = objects.MakeObject(&game.players[0]);
+        ev::ImprovementReference reference;
+        reference.plot = p.index;
+        reference.owner = 0;
+        origin = ev::MakeObject(objects, reference);
     }
 };
 
@@ -36,11 +52,11 @@ void mechanics() {
     WorldFixture f;
     TriggerGameMechanic effect(f.bindings);
     check(effect.GetTypeName() == "EFFECT_TRIGGER_GAME_MECHANIC" && !effect.SupportsRemove(), "mechanic type");
-    check(effect.Initialize(definition()) && !effect.Apply(f.world), "missing mechanic");
+    check(effect.Initialize(definition()) && !effect.Apply(f.invalid), "missing game interface");
     check(effect.Initialize(definition({{"MechanicName", "generatelandantiquities"}})) &&
           !effect.Apply(f.world) && !f.sites.land_generated, "case sensitive");
     check(effect.Initialize(definition({{"MechanicName", "GenerateLandAntiquities"}})) &&
-          !effect.Apply(f.player) && !f.sites.land_generated, "invalid game interface");
+          !effect.Apply(f.invalid) && !f.sites.land_generated, "invalid game interface");
     check(effect.Apply(f.world) && f.sites.land_generated && !f.sites.sea_generated, "land only");
     check(!effect.Remove(f.player) && !effect.Remove(f.world) && !effect.GameEffect::Remove(f.sites) &&
           f.sites.land_generated, "one way");
@@ -58,7 +74,7 @@ void players() {
     ExploreEntireMap explore(f.bindings);
     auto& v = f.sight.EditVisibility(0);
     check(explore.GetTypeName() == "EFFECT_EXPLORE_ENTIRE_MAP" && !explore.SupportsRemove() &&
-          !explore.Apply(f.world) && !v.GetNumRevealedHexes(), "no player");
+          !explore.Apply(f.invalid) && !v.GetNumRevealedHexes(), "no player");
     check(!explore.Apply(f.player) && v.GetNumRevealedHexes() == f.map.GetPlotCount() &&
           !v.IsVisible(0u), "exploration returns false despite revealing every plot");
     check(!explore.Remove(f.world) && !explore.Remove(f.player) &&
@@ -66,7 +82,7 @@ void players() {
           "revelation persists");
     AddSequesteredCarbon carbon(f.bindings);
     check(carbon.GetTypeName() == "EFFECT_ADD_PLAYER_SEQUESTERED_CARBON" &&
-          carbon.Initialize(definition({{"Amount", "-1.25"}})) && !carbon.Apply(f.origin) &&
+          carbon.Initialize(definition({{"Amount", "-1.25"}})) && !carbon.Apply(f.invalid) &&
           f.climate.sequestered.empty(), "no carbon without player");
     check(carbon.Apply(f.player) && !carbon.Remove(f.player) && f.climate.GetPlayerCarbonSequestered(0) == -2,
           "signed arithmetic shift and permanent change");
@@ -94,7 +110,7 @@ void district_charges() {
     auto factory = f.bindings.Factory(31, effect.GetTypeName());
     check(factory && factory->type == 31, "district effect registered");
     auto bonus = factory->create(definition({{"Amount", "20"}}), f.world);
-    check(bonus && !bonus->apply(f.origin, 1) && bonus->apply(f.player, 1) &&
+    check(bonus && !bonus->apply(f.invalid, 1) && bonus->apply(f.player, 1) &&
           bonus->apply(f.player, 2) && owner.district_percent == 45 &&
           bonus->remove(f.player, 1) && owner.district_percent == 25 &&
           !owner.project_percent && !owner.wonder_percent && !f.gameplay.calls, "stacked build charges");

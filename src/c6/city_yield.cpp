@@ -5,6 +5,7 @@
 #include "c6/treasury.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/tourism/tourism.hpp"
+#include "c6/trade/trade.hpp"
 
 #include <algorithm>
 #include <array>
@@ -559,12 +560,12 @@ TrackedValue CityYields::CalculateYieldFromDistricts(Index yield) const {
 
 // Linux XP2 RVA 0x2896290
 Index CityYields::GetYieldFromOutgoingTradeRoutes(Index yield) const {
-    return outgoing_q8 ? outgoing_q8(state.key, yield) : 0;
+    return trade_manager ? trade_manager->CalculateYieldFromOutgoingRoutes(state.key, yield) : 0;
 }
 
 // Linux XP2 RVA 0x28962e0
 Index CityYields::GetYieldFromIncomingTradeRoutes(Index yield) const {
-    return incoming_q8 ? incoming_q8(state.key, yield) : 0;
+    return trade_manager ? trade_manager->CalculateYieldFromIncomingRoutes(state.key, yield) : 0;
 }
 
 // Linux XP2 RVA 0x28c8770

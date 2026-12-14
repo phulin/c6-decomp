@@ -47,6 +47,11 @@ struct Fixture {
     CityStream::State state{r, transfer, works};
 
     Fixture() {
+        defs.yields = {{0x24f057ec}, {0xbb19ce0a}, {0xb761634a},
+                       {0x3a81f8ab}, {0xeb3f55e8}, {0x7f0f8e76}};
+        defs.terrains = {{0x81234567}};
+        defs.terrain_changes = {{0x81234567, {0, 2}}};
+        for (auto& plot : rules.plots) plot.terrain = 0;
         transfer.activation.owner = 0;
         r.yields.emplace(CityYields{r.city, r.citizens, r.queue, rules, r.plot_state});
         r.yields->gold = &r.gold;
@@ -574,14 +579,15 @@ void activate(Fixture& city, Id granary, bool first, Random& rng) {
     for (auto& p : plots) p.present = false;
     for (int i : {0, 1, 3}) plots[i] = {.location = {i, 0}, .owner = 0};
     PopulationEffects pop{r.citizens, {.city = r.key, .plots = plots, .yields = r.citizens.focus}};
-    pop.workers.get_yield = [](int, int type, int) { return type == 0 ? 2 : 0; };
+    pop.workers.yield_rules = &city.rules;
     pop.workers.food_surplus_q8 = [&] {
         return CityGrowth::GetFoodSurplus(r.city, r.turn.ResolveGrowth(inputs).food_yield_q8, completion.economic);
     };
     Events events;
     religion::CityReligion* live[]{&r.faith};
     religion::GameReligion faith{map, events, {}, {}, live, live};
-    pop.religion = [&](City&, int delta) { r.faith.DoPopulationChange(delta, faith); };
+    pop.faith = &r.faith;
+    pop.religions = &faith;
     inputs.population = &pop;
     identity::Player owner{.id = 0, .capital = &r.identity};
     const identity::CulturalIdentity* sources[]{&r.identity};

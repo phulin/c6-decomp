@@ -38,13 +38,15 @@ struct Fixture {
         p.met.insert(1);
         q.met.insert(0);
         p.capacity = q.capacity = 4;
-        p.revealed = q.revealed = {0, 2, 4, 6};
+        for (unsigned i = 0; i < game.map.GetPlotCount(); ++i) {
+            p.revealed.insert(i);
+            q.revealed.insert(i);
+        }
+        game.base_range = 8;
         p.units = {{trader, 0}};
         q.units = {{{1, 262147}, 4}};
         game.cities = {{home, 0}, {local, 2}, {foreign, 4}, {abroad, 6}};
         for (auto& c : game.cities) c.posts = std::vector<bool>(2);
-        game.effects.has_new_path = [](CityID, CityID) { return true; };
-        game.effects.find_path = [](CityID, CityID) { return Path{0, 1, 2, 3, 4}; };
     }
 };
 
@@ -1093,8 +1095,6 @@ void recorded_interruption() {
     // linux-trade-war/native-1/action/route-round-{0,1}/after-unit-0-262147.bin.
     for (unsigned i = 0; i < game.map.GetPlotCount(); ++i) f.p.revealed.insert(i);
     game.base_range = 8;
-    game.effects.find_path = {};
-    game.effects.has_new_path = {};
     check(game.StartRoute(u, home, foreign, -1), "international trip for war interruption");
     MakeTradeRoute order{from, to, 1};
     order.Update(game, u);
@@ -1207,11 +1207,6 @@ void batch_yields() {
           g.CalculateDestinationYieldsFromAttachingResource(home, local, -1) == zero &&
           g.CalculateDestinationYieldsFromPath(home, foreign) == zero &&
           g.CalculateOriginYieldsFromPath(home, no_city) == zero, "zero vectors sized by definitions");
-    Int searches = 0;
-    g.effects.find_path = [&](CityID, CityID) {
-        ++searches;
-        return Path{0, 1, 2, 3, 4};
-    };
     g.cities[1].posts[0] = true;
     g.cities[2].posts[0] = true;
     f.p.rates[gold].foreign_post = 7;
@@ -1219,11 +1214,11 @@ void batch_yields() {
     f.p.rates[production].path_tile = -47;
     g.plots[1].water = true;
     g.efficiency = {0, 0, 0, 2, 256};
-    check(g.CalculateOriginYieldsFromPath(home, foreign) == Amounts{0, -512, 316} && searches == 1,
+    check(g.CalculateOriginYieldsFromPath(home, foreign) == Amounts{0, -512, 316},
           "one cold search shared across path yields");
     g.graph.AddPathToCity(home, foreign, {0, 1, 2, 3, 4});
     g.efficiency.max_ratio_q8 = 64;
-    check(g.CalculateOriginYieldsFromPath(home, foreign) == Amounts{0, -512, 202} && searches == 1,
+    check(g.CalculateOriginYieldsFromPath(home, foreign) == Amounts{0, -512, 202},
           "cached path and efficiency cap");
     Amounts total{std::numeric_limits<Int>::max(), 4, 5};
     Add(total, {1, -1});
@@ -1311,35 +1306,25 @@ void activation() {
     });
     check(reports == 1 && !u.IsOnActiveRoute(nullptr) && !u.IsOnActiveRoute(&g), "stale route pair");
     check(g.StartRoute(u, home, foreign, -1) && u.IsOnActiveRoute(&g), "active trader");
-    std::vector<CityID> visits;
-    g.effects.test_path = [&](CityID from, CityID to) -> std::optional<std::vector<PlotCoord>> {
-        check(from == home, "activation can only refresh its own city");
-        visits.push_back(to);
-        if (to == abroad) return std::nullopt;
-        return std::vector<PlotCoord>{{2, 0}, {1, 0}, {0, 0}};
-    };
     g.UpdatePathsForIdleTrader(u);
     graph.UpdatePaths(g, home, -1);
     graph.UpdatePaths(g, {0, 999}, 0);
-    check(visits.empty(), "active, invalid owner and missing city skip cache");
+    check(!graph.GetPath(home, local) && !graph.GetEdge(home, abroad),
+          "active, invalid owner and missing city skip cache");
     graph.UpdatePaths(g, home, 0);
-    check(visits == std::vector{local, abroad} && *graph.GetPath(home, local) == Path{0, 1, 2} &&
-          !graph.GetPath(home, abroad) && graph.GetEdge(home, abroad), "inactive edges only");
-    visits.clear();
+    check(graph.GetPath(home, local) && graph.GetPath(home, abroad) &&
+          graph.GetEdge(home, abroad), "inactive edges use live path search");
     f.q.alive = false;
     graph.UpdatePathsFromCity(g, home);
-    check(visits == std::vector{local}, "alive cities only");
-    auto saved = g.effects.test_path;
-    g.effects.test_path = [](CityID, CityID) { return std::nullopt; };
+    check(graph.GetPath(home, local), "alive cities only");
+    f.p.revealed.clear();
     graph.UpdatePathsFromCity(g, home);
-    check(*graph.GetPath(home, local) == Path{0, 1, 2}, "failed refresh preserves cache");
-    g.effects.test_path = saved;
+    check(graph.GetPath(home, local), "failed refresh preserves cached path");
     f.q.alive = true;
-    visits.clear();
+    f.p.revealed.clear();
+    for (unsigned i = 0; i < g.map.GetPlotCount(); ++i) f.p.revealed.insert(i);
     Unit idle{{0, 4}, 0};
     g.UpdatePathsForIdleTrader(idle);
-    check(visits == std::vector{local, abroad}, "idle cache refresh");
-    visits.clear();
     f.p.units.push_back(idle);
     f.p.units.push_back(idle);
     idle.plot = 4;
@@ -1354,7 +1339,7 @@ void activation() {
     idle.trader = false;
     f.p.units.push_back(idle);
     g.DoTurnActivate(0);
-    check(visits == std::vector{local, abroad, local, abroad}, "each eligible trader in order");
+    check(g.graph.GetPath(home, local) && g.graph.GetPath(home, abroad), "each eligible trader refreshes city paths");
     g.effects.available_capacity = [&](Int owner) {
         check(owner == 0 && f.p.last_capacity == 1, "capacity report before write");
         f.p.capacity = 3;
@@ -1403,15 +1388,14 @@ void eligibility() {
     check(!g.IsRouteAllowed(home, foreign, false), "origin required");
     f.p.revealed = {0, 4, 6};
     f.p.major = f.q.major = true;
-    g.effects.has_new_path = {};
     check(!g.HasAnyPath(home, foreign) && !g.CanStartRouteWithResource(home, foreign, -1), "missing path");
-    int searches = 0;
-    g.effects.has_new_path = [&](CityID, CityID) { ++searches; return true; };
-    check(g.HasAnyPath(home, foreign) && !g.CanStartRouteWithResource(home, foreign, 0) &&
-          !g.StartRoute(u, home, foreign, 4) && searches == 3 &&
-          g.graph.edges.empty() && g.next_id == 0 && u.origin == no_city, "resource rejected after path");
+    for (unsigned i = 0; i < g.map.GetPlotCount(); ++i) f.p.revealed.insert(i);
+    check(g.HasAnyPath(home, foreign) && !g.CanStartRouteWithResource(home, foreign, 0),
+          "resource rejected after live path search");
+    check(!g.StartRoute(u, home, foreign, 4) && g.graph.edges.empty() &&
+          g.next_id == 0 && u.origin == no_city, "invalid resource rejected before route creation");
     check(g.StartRoute(u, home, foreign, -1) && !g.StartRoute(u, home, foreign, -1) &&
-          g.HasAnyPath(home, foreign) && searches == 4, "cache and duplicate rejection");
+          g.HasAnyPath(home, foreign), "cached path and duplicate rejection");
     Unit other{{0, 12}, 0};
     check(g.StartRoute(other, home, abroad, -1) && g.CountOutgoingRoutes(0) == 2 &&
           g.CountOutgoingRoutesTo(home, 1) == 2 && g.CountOutgoingMajorTradingPartners(home) == 1 &&
@@ -1423,13 +1407,14 @@ void eligibility() {
 
     Fixture cold;
     auto& missing = cold.game;
-    missing.effects.find_path = [](CityID, CityID) { return Path{}; };
+    missing.base_range = 0;
+    missing.land_refuel = missing.water_refuel = 0;
     bool signalled = false;
     missing.effects.started = [&](const Route&) { signalled = true; };
     auto& idle = cold.p.units.front();
-    check(missing.StartRoute(idle, home, local, -1) && signalled && missing.next_id == 1 &&
-          idle.destination == local && !idle.IsOnActiveRoute(&missing) && !missing.graph.GetPath(home, local),
-          "failed second search leaves assigned endpoints but no active edge");
+    check(!missing.StartRoute(idle, home, local, -1) && !signalled && !missing.next_id &&
+          idle.origin == no_city && idle.destination == no_city && !missing.graph.GetPath(home, local),
+          "unreachable destination is rejected before route creation");
 }
 
 void expiration() {
@@ -1575,8 +1560,6 @@ void recorded_trip() {
     f.p.capacity = 1;
     g.base_duration = 20;
     g.era_change = 0;
-    g.effects.find_path = {};
-    g.effects.has_new_path = {};
     check(g.StartRoute(u, home, local, -1) && *g.GetExistingPath(home, local) == path,
           "computed domestic path agrees with archived outbound steps");
     MakeTradeRoute op{path.front(), path.back(), 1};
@@ -1641,7 +1624,6 @@ void path_yields() {
     check(g.CalculateOriginYieldFromPath(home, foreign, production) == -512 &&
           !g.CalculateOriginYieldFromPath(no_city, foreign, gold), "negative floor and no efficiency");
     g.StartRoute(f.p.units.front(), home, foreign, -1);
-    g.effects.find_path = [](CityID, CityID) -> Path { throw std::runtime_error("expected cached path"); };
     check(g.CalculateOriginYieldFromPath(home, foreign, gold) == 572, "live path cache");
 }
 
@@ -1788,9 +1770,6 @@ void preview() {
 void city_yields() {
     Fixture f;
     auto& g = f.game;
-    g.effects.find_path = [](CityID a, CityID b) {
-        return Path{a.owner == 0 ? 0 : 4, b.owner == 0 ? 0 : 4};
-    };
     g.StartRoute(f.p.units.front(), home, foreign, -1);
     g.StartRoute(f.q.units.front(), foreign, home, -1);
     Unit additional{{0, 11}, 0};
@@ -1825,7 +1804,7 @@ void city_yields() {
           yields.GetYieldFromIncomingTradeRoutes(production) == 31 &&
           yields.CalculateYield(production).Value() == 173, "production includes both directions and counts");
     g.ExpireRoute(home, foreign);
-    check(yields.GetYieldFromOutgoingTradeRoutes(production) == 59, "callbacks read live edges");
+    check(yields.GetYieldFromOutgoingTradeRoutes(production) == 59, "manager binding reads live edges");
     g.CancelRoute(foreign, home);
     g.Bind(yields);
     check(yields.CalculateYield(production).Value() == 64, "refresh counts after cancellation");

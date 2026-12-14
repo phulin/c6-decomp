@@ -159,6 +159,26 @@ GrantPlayer* grant_state(const Player& player) {
     return it == grants->players.end() ? nullptr : &it->second;
 }
 
+const research::GameTechs* player_tech_rules(const Player& player) {
+    if (const auto* active = player.active_upkeep()) return &active->tech_rules;
+    if (player.roster) return &player.roster->player.world.cities.grants.techs;
+    if (player.game) {
+        if (player.game->grants) return &player.game->grants->techs;
+        if (player.game->graphs) return &player.game->graphs->techs;
+    }
+    return nullptr;
+}
+
+const civics::GameCulture* player_civic_rules(const Player& player) {
+    if (const auto* active = player.active_upkeep()) return &active->civic_rules;
+    if (player.roster) return &player.roster->player.world.cities.grants.civics;
+    if (player.game) {
+        if (player.game->grants) return &player.game->grants->civics;
+        if (player.game->graphs) return &player.game->graphs->culture;
+    }
+    return nullptr;
+}
+
 UnitManager* units_for(Player& player) {
     auto* state = grant_state(player);
     auto* manager = state ? state->unit_manager : nullptr;
@@ -1568,13 +1588,10 @@ void PlayerDistrictProduction::SetDistrictUnlockTech(std::int32_t district, std:
 bool PlayerDistrictProduction::HasDistrictUnlockModifiedCivic(std::int32_t district) const {
     for (const auto& [type, civic] : unlock_civics) {
         if (type != district) continue;
-        if (has_civic) {
-            if (has_civic(civic)) return true;
-        } else {
-            const auto& player = GetPlayer();
-            if (const auto* culture = player.GetCulture();
-                culture && culture->HasCivic(player.roster->player.world.cities.grants.civics, civic)) return true;
-        }
+        const auto& player = GetPlayer();
+        const auto* culture = player.GetCulture();
+        const auto* rules = player_civic_rules(player);
+        if (culture && rules && culture->HasCivic(*rules, civic)) return true;
     }
     return false;
 }
@@ -1583,13 +1600,10 @@ bool PlayerDistrictProduction::HasDistrictUnlockModifiedCivic(std::int32_t distr
 bool PlayerDistrictProduction::HasDistrictUnlockModifiedTech(std::int32_t district) const {
     for (const auto& [type, tech] : unlock_techs) {
         if (type != district) continue;
-        if (has_tech) {
-            if (has_tech(tech)) return true;
-        } else {
-            const auto& player = GetPlayer();
-            if (const auto* techs = player.GetTechs();
-                techs && techs->HasTech(player.roster->player.world.cities.grants.techs, tech)) return true;
-        }
+        const auto& player = GetPlayer();
+        const auto* techs = player.GetTechs();
+        const auto* rules = player_tech_rules(player);
+        if (techs && rules && techs->HasTech(*rules, tech)) return true;
     }
     return false;
 }

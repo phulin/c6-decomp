@@ -392,7 +392,6 @@ void test_path_projection() {
         return step;
     };
     query.renewal_zoc = query.slowed_by_zoc = [](auto, auto) { return false; };
-    query.portal_exits = [](auto) { return std::span<const PlotCoord>{}; };
     skip_turn::Manager actor{moving, unit.operations, &active, context, preview, &state, &services};
     const skip_turn::MoveExecution move(actor);
     inputs.test_move = [&](auto* output, auto p, auto flags) { return move.TestMoveTo(output, p, flags); };

@@ -57,7 +57,7 @@ class Treasury;
 namespace found_city { struct Plot; struct Record; }
 namespace appeal { struct Instance; }
 namespace plot_yield { struct CityState; struct Plot; struct Resource; struct Rules; }
-namespace religion { struct CityReligion; }
+namespace religion { struct CityReligion; struct GameReligion; }
 
 struct GrowthRates {
     const initialization::Configuration& configuration;
@@ -588,12 +588,12 @@ struct WorkerInputs {
     std::int32_t food_index = 0;
     std::int32_t gold_index = 2;
     std::int32_t normal_capacity = 1;
-    // Bind both queries for assignment. Appeal and report subscribers are optional.
+    // The owner supplies food surplus. Yield reads use the live plot rules directly.
     std::function<std::int32_t()> food_surplus_q8{};
-    std::function<std::int32_t(std::int32_t plot, std::int32_t yield, std::int32_t player)> get_yield{};
-    std::function<void(std::int32_t plot, OtherOwningCity)> update_appeal{};
+    const plot_yield::Rules* yield_rules = nullptr;
     std::function<void(WorkerCityID, PlotCoord, std::int32_t count, std::int32_t)> report_workers{};
     std::function<void(PlotCoord, ImprovementWork)> report_improvement{};
+    appeal::Instance* appeal = nullptr;
 };
 
 struct SimpleScoring {
@@ -678,7 +678,8 @@ public:
 struct PopulationEffects {
     CityCitizens& citizens;
     WorkerInputs workers{};
-    std::function<void(City&, std::int32_t delta)> religion{};
+    religion::CityReligion* faith = nullptr;
+    const religion::GameReligion* religions = nullptr;
     std::function<void(const City&, std::int32_t delta)> signal{};
     std::function<void(WorkerCityID, std::int32_t population)> report_population{};
 };

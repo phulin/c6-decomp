@@ -14,6 +14,7 @@
 #include "c6/blocking.hpp"
 #include "c6/pillage.hpp"
 #include "c6/player_effects/player_grants.hpp"
+#include "construction_fixture.hpp"
 
 #include <array>
 #include <cstdint>
@@ -140,54 +141,7 @@ void CheckQueries() {
     Check(queue.overflow_q8 == 1025 && queue.salvage_q8 == 10000, "queries preserve carried production");
 }
 
-void CheckRequiredProgress() {
-    auto queue = Queue();
-    int calls = 0;
-    const c6::ProductionCostQueries costs{
-        .unit = [&](int index, int formation) {
-            ++calls;
-            Check(index == 20 && formation == 2, "unit cost uses the front formation");
-            return 90;
-        },
-        .building = [&](int index, int feature) {
-            ++calls;
-            Check(index == 0 && feature == -1, "building cost excludes feature removal");
-            return 60;
-        },
-        .district = [&](int index, int feature) {
-            ++calls;
-            Check(index == 2 && feature == -1, "district cost excludes feature removal");
-            return 63;
-        },
-        .project = [&](int index) {
-            ++calls;
-            Check(index == -1, "the project cost query handles its own invalid index");
-            return -7;
-        },
-    };
-    queue.buildings_q8[0] = 1281;
-    queue.overflow_q8 = 1024;
-    queue.salvage_q8 = 256;
-    Check(queue.GetCurrentBuildProgressRequired(costs) == 0 && calls == 0, "idle cost");
-    for (int kind : {-1, 4}) {
-        queue.entries = {{{static_cast<ProductionKind>(kind), 0}}, {building}};
-        Check(queue.GetCurrentBuildProgressRequired(costs) == 0 && calls == 0,
-            "unknown front has zero cost even with a valid second order");
-    }
-    queue.entries = {{{ProductionKind::unit, 20}, 2}, {{ProductionKind::unit, 20}, 0}};
-    Check(queue.GetCurrentBuildProgressRequired(costs) == 90 && calls == 1, "front unit cost");
-    queue.entries.front() = {building, 2};
-    Check(queue.GetCurrentBuildProgressRequired(costs) == 60 && calls == 2,
-        "whole Monument cost ignores progress and carry");
-    queue.entries.front() = {{ProductionKind::district, 2}, 1};
-    Check(queue.GetCurrentBuildProgressRequired(costs) == 63 && calls == 3, "whole Campus cost");
-    queue.entries.front() = {{ProductionKind::project, -1}};
-    Check(queue.GetCurrentBuildProgressRequired(costs) == -7 && calls == 4,
-        "project cost passes through unchanged");
-    Check(queue.entries.size() == 2 && queue.buildings_q8[0] == 1281
-            && queue.overflow_q8 == 1024 && queue.salvage_q8 == 256,
-        "required progress preserves orders, progress and carry");
-}
+void CheckRequiredProgress();
 
 void CheckPercentSetters() {
     auto queue = Queue();
@@ -1139,7 +1093,6 @@ void CheckUnitCompletion() {
     c6::CityCitizens citizens{.unassigned = 3};
     c6::PopulationEffects effects{.citizens = citizens};
     effects.workers.food_surplus_q8 = [] { return 0; };
-    effects.workers.get_yield = [](int, int, int) { return 0; };
     effects.signal = [&](const auto&, int delta) {
         Check(q.Front()->item == unit, "population change precedes removal");
         order.push_back(delta);
@@ -1226,7 +1179,7 @@ void CheckRecordedGranary() {
     Check(queue.CanConstruct(3, result) && result.technology == -1 && queue.CanConstruct(3, 502) &&
           updates == 1 && city.queue.GetSize() == 1 && !queue.GetCurrentBuildProgress() &&
           queue.GetConstructionPlot(3) == 502, "Granary selection after Pottery");
-    Check(queue.GetBuildingProductionCost(3) == 65 && queue.GetCurrentBuildProgressRequired({}) == 65 &&
+    Check(queue.GetBuildingProductionCost(3) == 65 && queue.GetCurrentBuildProgressRequired() == 65 &&
           queue.NumEntries(granary.type_hash) == 1, "Granary derives its cost from the definition");
     Check(!queue.AddProgress(granary, 16639, &completion) && !buildings.HasBuilding(3)
         && queue.GetConstructionPlot(3) == 502, "Granary before activation");
@@ -1480,6 +1433,35 @@ struct QueryFixture : DistrictFixture {
         q.overflow_q8 = 256;
     }
 };
+
+void CheckRequiredProgress() {
+    QueryFixture f;
+    auto& queue = f.q;
+    f.owner.entries[0].cost = 30;
+    f.project_row.cost = -7;
+    queue.buildings_q8[0] = 1281;
+    queue.overflow_q8 = 1024;
+    queue.salvage_q8 = 256;
+    queue.entries.clear();
+    Check(queue.GetCurrentBuildProgressRequired() == 0, "idle cost");
+    for (int kind : {-1, 4}) {
+        queue.entries = {{{static_cast<ProductionKind>(kind), 0}}, {building}};
+        Check(queue.GetCurrentBuildProgressRequired() == 0,
+            "unknown front has zero cost even with a valid second order");
+    }
+    queue.entries = {{{ProductionKind::unit, 0}, 2}, {{ProductionKind::unit, 0}, 0}};
+    Check(queue.GetCurrentBuildProgressRequired() == 90, "unit cost uses the front formation");
+    queue.entries.front() = {building, 2};
+    Check(queue.GetCurrentBuildProgressRequired() == 20,
+        "whole Monument cost ignores progress and carry");
+    queue.entries.front() = {{ProductionKind::district, 2}, 1};
+    Check(queue.GetCurrentBuildProgressRequired() == 63, "whole Campus cost");
+    queue.entries.front() = {project};
+    Check(queue.GetCurrentBuildProgressRequired() == -7, "project cost passes through unchanged");
+    Check(queue.entries.size() == 2 && queue.buildings_q8[0] == 1281
+            && queue.overflow_q8 == 1024 && queue.salvage_q8 == 256,
+        "required progress preserves orders, progress and carry");
+}
 
 void CheckProductionLookup() {
     QueryFixture f;
@@ -1826,7 +1808,7 @@ void CheckRecordedCampus() {
           "Campus hash and typed operation both reach the placement check");
     Check(q.CanZone(2, plot) && build.MakeDistrict(2, plot, request) && q.AddOrder(request) &&
           q.GetZoningPlot(2) == 503 && !f.state.complete &&
-          q.GetCurrentBuildProgressRequired({}) == 63 && f.instance.cost == 63, "selected Campus fields");
+          q.GetCurrentBuildProgressRequired() == 63 && f.instance.cost == 63, "selected Campus fields");
     Check(q.AddProgress({}, 16641, 16385, true) && f.world.plots[503].IsDistrictComplete() &&
           f.instance.cost == 63 && q.GetZoningPlot(2) == -1 && !q.Front() && !q.districts_q8[2] &&
           q.previous_type_hash == 0x71d9cd60 && q.overflow_q8 == 257, "completed Campus fields");
@@ -1870,7 +1852,7 @@ void CheckProjectCosts() {
     f.work.scaling.civic_percent = 50;
     f.work.scaling.tech_percent = 25;
     f.work.scaling.economic = c6::Economic{150};
-    Check(q.GetProjectProductionCost(-1) == -1 && q.GetCurrentBuildProgressRequired({}) == 19,
+    Check(q.GetProjectProductionCost(-1) == -1 && q.GetCurrentBuildProgressRequired() == 19,
           "project cost uses higher progress and discards fractions before speed adjustment");
     def.model = 8;
     def.parameter = 7;
@@ -3225,19 +3207,41 @@ void CheckBuildingDistricts() {
 
 void CheckZoningAdmission() {
     DistrictFixture f;
+    c6::test::ConstructionFixture live;
     auto& player = f.player;
     auto& q = f.q;
     auto& def = f.types[0];
+    auto& owner = live.game.players[0];
+    live.game.grants = &live.grants;
+    owner.game = &live.game;
+    owner.id = 0;
+    owner.districts = &player;
+    player.owner = &owner;
+    live.techs.nodes = {{4}, {6}};
+    live.culture.nodes = {{8}};
+    auto& grants = live.grants.State(0);
+    grants.techs.acquired.resize(7);
+    grants.culture.acquired.resize(9);
     def.technology = 4;
     def.civic = 8;
     int missing = -1;
     Check(!player.HaveTechToZone(0, &missing) && missing == 4 &&
           !player.HaveCivicToZone(0, &missing) && missing == 8 &&
           player.HaveTechToZone(-1) && player.HaveCivicToZone(-1), "missing references");
-    int civic_checks = 0;
-    player.has_civic = [&](int id) { ++civic_checks; return id == 8; };
-    Check(!player.HaveTechAndCivicToZone(0) && civic_checks == 1, "check civic despite missing technology");
-    player.modified_tech = [](int id) { return id == 0; };
+    c6::ProductionDiagnostics diagnostics;
+    Check(!player.HaveTechAndCivicToZone(0, &diagnostics) &&
+          std::get<c6::ProductionDiagnostics::Messages>(diagnostics.values.at(c6::ProductionDiagnostics::failure)) ==
+              c6::ProductionDiagnostics::Messages{{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}},
+                  {"LOC_DISTRICT_REPAIR_MISSING_PREREQ_CIVIC", {8}}},
+          "check both missing prerequisites");
+    grants.culture.acquired[8] = true;
+    diagnostics = {};
+    Check(!player.HaveTechAndCivicToZone(0, &diagnostics) &&
+          std::get<c6::ProductionDiagnostics::Messages>(diagnostics.values.at(c6::ProductionDiagnostics::failure)) ==
+              c6::ProductionDiagnostics::Messages{{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}}},
+          "owned civic still leaves missing technology");
+    player.SetDistrictUnlockTech(0, 6);
+    grants.techs.acquired[6] = true;
     Check(player.HaveTechAndCivicToZone(0) && player.CanEverZone(0) && !player.CanEverZone(-1), "unlock override");
     const int replacements[]{1, 1, 2};
     player.build_districts = replacements;

@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x284dcd0	c6::CityBuildQueue::OnNewFrontEntry	tests/c6/production.cpp CheckQueueFront	implemented	Four typed front handlers supplied.
 0x284de20	c6::CityBuildQueue::Clear	tests/c6/production.cpp CheckQueueFront	implemented	Event subscriber supplied.
 0x284f6e0	c6::CityBuildQueue::CheckProduction	tests/c6/production.cpp CheckProductionDecision	implemented	Caller supplies delayed death and notification sink.
-0x284f800	c6::CityBuildQueue::GetCurrentBuildProgressRequired	tests/c6/production.cpp::CheckRequiredProgress	implemented	Bound district, project and building costs. Caller supplies unit and unbound costs.
+0x284f800	c6::CityBuildQueue::GetCurrentBuildProgressRequired	tests/c6/production.cpp::CheckRequiredProgress	implemented	Requires the live production manager matching the queued kind; reads its whole cost directly.
 0x2854870	c6::CityBuildQueue::GetBuildingProductionCost	tests/c6/production.cpp CheckBuildingCosts, CheckRecordedGranary, tests/c6/wonders/wonders.cpp coastal_sites	implemented	Bind configuration, StartEra rates, matching XP2 multipliers and feature removal counts. Economic supports stock speeds.
 0x2855a10	c6::CityBuildQueue::GetPercentComplete	tests/c6/production.cpp CheckProductionEstimates, CheckRecordedGranary	implemented	Hash-only overload. Uses loaded catalogs and bound costs.
 0x2855b80	c6::CityBuildQueue::GetProgress	tests/c6/production.cpp CheckProductionLookup, CheckRecordedGranary	implemented	HashID overload. Uses loaded catalogs.

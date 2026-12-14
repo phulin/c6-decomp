@@ -1,5 +1,6 @@
 #include "c6/village/village.hpp"
 #include "c6/modifiers/collections/roster.hpp"
+#include "c6/modifiers/events/external_types.hpp"
 
 #include "c6/congress/congress.hpp"
 #include "c6/espionage.hpp"
@@ -25,6 +26,14 @@ using namespace c6::village;
 void expect(bool pass, const char* what) {
     if (!pass) throw std::runtime_error(what);
 }
+
+struct PlayerSubject final : modifiers::ModifierObject, modifiers::events::PlayerInterface {
+    PlayerSubject(Int instance, Int player) : ModifierObject{instance}, player{player} {}
+    modifiers::events::Player* EditPlayer() override { return nullptr; }
+    const modifiers::events::Player* GetPlayer() const override { return nullptr; }
+    Int GetPlayerId() const override { return player; }
+    Int player;
+};
 
 struct Fixture : test::ConstructionFixture {
     GoodyHut hut{grants};
@@ -740,15 +749,12 @@ void nearest_city() {
 
     namespace col = c6::modifiers::collections;
     col::Roster roster;
-    auto owner = std::make_shared<modifiers::ModifierObject>(10);
+    auto owner = std::make_shared<PlayerSubject>(10, 0);
     auto wrapper = std::make_shared<modifiers::ModifierObject>(11);
-    roster.player_id = [&](const modifiers::Object& obj) -> std::optional<Int> {
-        if (obj == owner) return 0;
-        return {};
-    };
     roster.nearest_owner_city = [&](const modifiers::Object& obj) -> modifiers::Object {
+        const auto* player = obj ? dynamic_cast<const modifiers::events::PlayerInterface*>(obj.get()) : nullptr;
         std::vector<CityRecord*> found;
-        collection.GetItems({roster.player_id(obj).value_or(-1), &f.unit}, found);
+        collection.GetItems({player ? player->GetPlayerId() : -1, &f.unit}, found);
         return found.empty() || found.front() != &f.city ? nullptr : wrapper;
     };
     auto name = col::UnitNearestOwnerCity::GetTypeName();

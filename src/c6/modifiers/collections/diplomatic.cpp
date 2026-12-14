@@ -1,4 +1,6 @@
 #include "c6/modifiers/collections/diplomatic.hpp"
+#include "c6/modifiers/events/objects/alliance.hpp"
+#include "c6/modifiers/events/objects/emergency.hpp"
 #include "c6/diplomacy/relations.hpp"
 
 namespace c6::modifiers::collections {
@@ -27,18 +29,28 @@ void DiplomaticRoster::OnRelationSignal(diplomacy::RelationSignal signal, Id fir
     (signal == alliance_started ? declared : ended).Emit(*a, *b, value);
 }
 
+std::optional<AllianceReference> DiplomaticRoster::AllianceFor(const Object& object) const {
+    const auto* interface = object ? dynamic_cast<const events::AllianceInterface*>(object.get()) : nullptr;
+    return interface ? std::optional<AllianceReference>{interface->GetAlliance()} : std::nullopt;
+}
+
+std::optional<congress::EmergencyStore::Key> DiplomaticRoster::EmergencyFor(const Object& object) const {
+    const auto* interface = object ? dynamic_cast<const events::EmergencyInterface*>(object.get()) : nullptr;
+    return interface ? std::optional<congress::EmergencyStore::Key>{interface->GetEmergency()} : std::nullopt;
+}
+
 const congress::Emergency* DiplomaticCollection::Event() const {
-    const auto key = groups_.emergency(GetOwner());
+    const auto key = groups_.EmergencyFor(GetOwner());
     return key ? groups_.emergencies.GetEmergency(*key) : nullptr;
 }
 
 congress::Emergency* DiplomaticCollection::EditEvent() const {
-    const auto key = groups_.emergency(GetOwner());
+    const auto key = groups_.EmergencyFor(GetOwner());
     return key ? groups_.emergencies.EditEmergency(*key) : nullptr;
 }
 
 std::array<const Player*, 2> DiplomaticCollection::Allies() const {
-    const auto pair = groups_.alliance(GetOwner());
+    const auto pair = groups_.AllianceFor(GetOwner());
     if (!pair) return {};
     return {data_.player(pair->first), data_.player(pair->second)};
 }
@@ -75,7 +87,7 @@ bool AllianceCities::OnInitialize() {
 
 // Linux XP2 RVA 0x23996b0
 void AllianceCities::OnCityBuildOrDestroyed(const City& city) {
-    const auto pair = groups_.alliance(GetOwner());
+    const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(city.key.owner)) Invalidate();
 }
 
@@ -106,7 +118,7 @@ bool AllianceDistricts::OnInitialize() {
 
 // Linux XP2 RVA 0x2399e50
 void AllianceDistricts::OnDistrictBuiltOrDestroyed(const District& d) {
-    const auto pair = groups_.alliance(GetOwner());
+    const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(d.city.owner)) Invalidate();
 }
 
@@ -133,7 +145,7 @@ bool AlliancePlayers::OnInitialize() {
 
 // Linux XP2 RVA 0x239a1b0
 void AlliancePlayers::OnPlayerRemovedFromOrAddedToGame(const Player& player) {
-    const auto pair = groups_.alliance(GetOwner());
+    const auto pair = groups_.AllianceFor(GetOwner());
     if (!pair || pair->Contains(player.id)) Invalidate();
 }
 
@@ -148,7 +160,7 @@ bool AllianceTrainedUnits::IsStreamingCollection() const {
 // Linux XP2 RVA 0x239ac80
 bool AllianceTrainedUnits::OnInitialize() {
     Disconnect();
-    if (const auto pair = groups_.alliance(GetOwner())) pair_ = *pair;
+    if (const auto pair = groups_.AllianceFor(GetOwner())) pair_ = *pair;
     handles_[0] = data_.unit_created.Subscribe(
         [this](const Unit& u, const City*) { OnUnitCreated(u); });
     return true;
@@ -351,7 +363,7 @@ bool EmergencyPlayers::OnInitialize() {
 
 // Linux XP2 RVA 0x239cf10
 void EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame(const Player& player) {
-    const auto key = groups_.emergency(GetOwner());
+    const auto key = groups_.EmergencyFor(GetOwner());
     if (!key) {
         Invalidate();
         return;
@@ -426,7 +438,7 @@ bool PlayerAlliances::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239e370
 bool PlayerAlliances::OnInitialize() {
     Disconnect();
-    const auto id = data_.player_id(GetOwner());
+    const auto id = OwnerPlayerID();
     if (!id) return false;
     handles_[0] = groups_.declared.Subscribe(
         // Linux XP2 RVA 0x240d680

@@ -406,13 +406,8 @@ void PathfinderCachingJob::Initialize(Work& entries, Claims& status) {
 // Linux XP2 RVA 0x2bf96e0
 void PathfinderCachingJob::Execute(MovementPathFinder* finder, WorkEntry& entry) {
     if (!finder) return;
-    if (entry.edge && game.effects.test_path) {
-        auto nodes = game.effects.test_path(entry.edge->origin.AsCityID(), entry.edge->destination.AsCityID());
-        if (!nodes) return;
-        result = std::move(*nodes);
-    } else if (!Movement::Edit(game).TestPath(finder, game, entry.owner, entry.from, entry.to, 0, &result)) {
+    if (!Movement::Edit(game).TestPath(finder, game, entry.owner, entry.from, entry.to, 0, &result))
         return;
-    }
     if (entry.edge) entry.edge->AddNewPathFromCacheResult(game.map, result);
 }
 
@@ -521,7 +516,6 @@ bool Manager::HasNewPath(CityID from, CityID to) const {
     const auto origin = std::ranges::find(cities, from, &CityTrade::key);
     const auto destination = std::ranges::find(cities, to, &CityTrade::key);
     if (origin == cities.end() || destination == cities.end()) return false;
-    if (effects.has_new_path) return effects.has_new_path(from, to);
     return PathFinders().TestPath(*this, from.owner, map.GetPlotXY(origin->plot),
                                   map.GetPlotXY(destination->plot), 0, nullptr);
 }
@@ -535,10 +529,6 @@ bool Manager::FindNewPath(CityID from, CityID to, Path& path) const {
     if (const auto* reverse = graph.GetPathToCity(to, from)) {
         path.assign(reverse->rbegin(), reverse->rend());
         return true;
-    }
-    if (effects.find_path) {
-        path = effects.find_path(from, to);
-        return !path.empty();
     }
     Nodes nodes;
     if (!PathFinders().TestPath(*this, from.owner, map.GetPlotXY(origin->plot),

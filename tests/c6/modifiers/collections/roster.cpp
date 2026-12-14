@@ -1,4 +1,5 @@
 #include "c6/modifiers/collections/roster.hpp"
+#include "c6/modifiers/events/external_types.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -14,13 +15,35 @@ void check(bool ok, const char* reason) {
 
 Object object(Id id) { return std::make_shared<ModifierObject>(id); }
 
+struct PlayerSubject final : ModifierObject, c6::modifiers::events::PlayerInterface {
+    PlayerSubject(Id instance, Id player) : ModifierObject{instance}, player{player} {}
+    c6::modifiers::events::Player* EditPlayer() override { return nullptr; }
+    const c6::modifiers::events::Player* GetPlayer() const override { return nullptr; }
+    Id GetPlayerId() const override { return player; }
+    Id player;
+};
+
+struct CitySubject final : ModifierObject, c6::modifiers::events::CityInterface {
+    CitySubject(Id instance, c6::modifiers::events::Component component)
+        : ModifierObject{instance}, component{component} {}
+    c6::modifiers::events::Component GetCityComponentId() const override { return component; }
+    c6::modifiers::events::City* EditCity() override { return nullptr; }
+    c6::modifiers::events::City* GetCity() const override { return nullptr; }
+    c6::modifiers::events::Component component;
+};
+
+Object player_object(Id instance, Id player) { return std::make_shared<PlayerSubject>(instance, player); }
+Object city_object(Id instance, c6::modifiers::events::Component component) {
+    return std::make_shared<CitySubject>(instance, component);
+}
+
 struct Fixture {
     col::Roster data;
-    col::Player p{object(1), 1}, minor{object(2), 2, false, true, true, 1};
+    col::Player p{player_object(1, 1), 1}, minor{player_object(2, 2), 2, false, true, true, 1};
     col::Player dead{object(3), 3, true, false, false};
     col::Unit unit{object(4), 1}, lost{object(5), 1, true};
     col::Unit first{object(6), 2}, last{object(7), 2}, dying{object(8), 2, true};
-    col::City a{object(9), {1, 4}, true}, b{object(10), {1, 5}};
+    col::City a{city_object(9, {1, 2, 4}), {1, 4}, true}, b{object(10), {1, 5}};
     col::City foreign{object(11), {2, 4}, true}, ruins{object(12), {1, 6}, true, true};
     col::District one{object(13), a.key}, two{object(14), b.key}, other{object(15), foreign.key};
     col::District pending{object(16), a.key, false}, marked{object(17), a.key, true, true};
@@ -39,16 +62,7 @@ struct Fixture {
         data.alive = {&minor, &p};
         data.majors = {&dead, &p};
         data.minors = {&minor};
-        data.player_id = [this](const Object& o) -> std::optional<Id> {
-            if (o == p.object) return p.id;
-            if (o == minor.object) return minor.id;
-            return {};
-        };
         data.player = [this](Id id) { return id == 1 ? &p : id == 2 ? &minor : nullptr; };
-        data.city_id = [this](const Object& o) -> std::optional<WorkerCityID> {
-            if (o == a.object) return a.key;
-            return {};
-        };
         data.city = [this](WorkerCityID key) { return key == a.key ? live : nullptr; };
     }
 

@@ -220,8 +220,16 @@ void links() {
           m.GetSourcePlotInArea(&w.plain, {11, 12}) == -1, "two areas and first source match");
     movement::PathQueries queries;
     m.BindExits(queries);
-    const auto exits = queries.portal_exits(b);
-    check(exits.size() == 3 && exits[0] == a && exits[1] == c && exits[2] == d, "movement order");
+    movement::PathSearch search{};
+    search.queries = queries;
+    movement::PathNode origin{b.x, b.y};
+    PlotCoord exit{};
+    const auto* linked = m.GetPortalAtPlot(b);
+    check(search.PathNodeExtraChildrenCount(origin) == 3 &&
+          search.PathNodeGetExtraChildren(origin, 0, exit) && exit == linked->GetExitPlotLocation(0) &&
+          search.PathNodeGetExtraChildren(origin, 1, exit) && exit == linked->GetExitPlotLocation(1) &&
+          search.PathNodeGetExtraChildren(origin, 2, exit) && exit == linked->GetExitPlotLocation(2),
+          "movement reads live portal exits in table order");
     m.RemovePortalAtPlot(b, first);
     check(!m.GetSharedArea(a, b) && !m.GetPortalAtPlot(a)->HasExitAt(b) &&
           m.GetPortalAtPlot(b)->HasExitAt(a) && m.GetPortalAtPlot(d)->HasExitAt(b),
@@ -229,7 +237,7 @@ void links() {
     m.RemovePortalLinks(m.GetPortalAtPlot(b));
     m.RemovePortalAtPlot(b, first);
     m.RemovePortalAtPlot(b, second);
-    check(queries.portal_exits(b).empty() && !m.GetPortalAtPlot(d)->HasExitAt(b) &&
+    check(search.PathNodeExtraChildrenCount(origin) == 0 && !m.GetPortalAtPlot(d)->HasExitAt(b) &&
           m.GetIndexedPortal(2) == m.GetPortalAtPlot(d), "remove last source and compact");
     m.AddPortalAtPlot(a, second);
     m.RemoveAllPortalsAtPlot(a);

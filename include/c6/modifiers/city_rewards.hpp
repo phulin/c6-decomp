@@ -14,7 +14,6 @@ struct CityRewardBindings {
     std::span<const std::string> yield_types{}, feature_types{};
     std::span<const ArgumentFunction> functions{};
     std::function<const civics::TourismWorld&(Id owner)> tourism{};
-    std::function<ProductionCostQueries(const found_city::Record&)> costs{};
     std::function<ProductionRules(const found_city::Record&)> rules{};
     std::function<const BuildingCompletion*(const found_city::Record&)> completion{};
 };

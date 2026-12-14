@@ -17,6 +17,7 @@ namespace tourism { struct City; }
 namespace builder { struct Player; }
 struct CityGold;
 namespace found_city { struct CityResources; }
+namespace trade { struct Manager; }
 
 struct CityYieldEffects {
     std::int32_t extra_per_population_q8 = 0, per_district = 0;
@@ -162,7 +163,7 @@ struct CityYields {
     Index major_partners = 0, foreign_routes = 0, gold_per_citizen = 0;
     const CityGold* gold = nullptr;
     // Empty queries mean the city has no applicable routes.
-    std::function<Index(WorkerCityID, Index yield)> outgoing_q8{}, incoming_q8{};
+    trade::Manager* trade_manager = nullptr;
     const religion::CityReligion* religion = nullptr;
     // Resolve majority religion, valid founder and worship building.
     std::function<std::optional<WorshipYields>(Index)> worship{};

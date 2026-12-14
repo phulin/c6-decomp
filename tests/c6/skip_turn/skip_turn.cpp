@@ -892,7 +892,6 @@ struct Walk : Fixture, mv::Reporter {
         q.plot_owner = [](auto) { return -1; };
         q.edge = [this](auto from, auto to) { return world.edge(from, to); };
         q.renewal_zoc = q.slowed_by_zoc = [](auto, auto) { return false; };
-        q.portal_exits = [](auto) { return std::span<const PlotCoord>{}; };
         auto& effects = world.ordinary;
         effects.remove = [&](auto& m, auto from) {
             Check(m.operations.location == from, "remove before location write");
@@ -1213,8 +1212,8 @@ void EntryCaptures() {
               type == 0x3f11d594 && p == w.goal, "notify at final target after kill");
         notified = true;
     };
-    c.religious_strength = [](auto&) { return 1; };
-    c.religion = [](auto&) { return 12; };
+    doomed.unit.religious_strength = 1;
+    doomed.unit.religion = 12;
     c.impact = [&](auto winner, auto loser, auto p, auto owner, bool flag) {
         Check(notified && winner == -1 && loser == 12 && p == w.middle && owner == w.ctx.owner &&
               flag && w.reports.empty(), "religious impact before charging at current formation plot");
@@ -1340,6 +1339,33 @@ struct LegalWalk : Walk {
         };
         List(origin).push_back(&unit);
         world.BindPlacement(rules);
+        world.validate = [](const auto&, auto, auto, auto*, auto, auto) -> int {
+            throw std::logic_error("bound placement must validate directly");
+        };
+        world.slowed_by_zoc = [](auto, auto, auto) -> bool {
+            throw std::logic_error("bound placement must query ZOC directly");
+        };
+        world.in_zoc = [](auto) -> bool {
+            throw std::logic_error("bound placement must query current ZOC directly");
+        };
+        world.water = [](auto) -> bool {
+            throw std::logic_error("bound placement must query water directly");
+        };
+        world.best_defender = [](auto) -> bool {
+            throw std::logic_error("bound placement must query defenders directly");
+        };
+        world.enemy_city = [](auto) -> bool {
+            throw std::logic_error("bound placement must query enemy cities directly");
+        };
+        world.friendly_count = [](const auto&) -> std::uint32_t {
+            throw std::logic_error("bound placement must count occupants directly");
+        };
+        world.formation_friendly_count = [](const auto&) -> std::uint32_t {
+            throw std::logic_error("bound placement must count formation occupants directly");
+        };
+        world.enemy_at = [](const auto&, auto) -> bool {
+            throw std::logic_error("bound placement must query enemy units directly");
+        };
         world.ordinary.remove = [&](auto& actor, auto pos) {
             Check(std::erase(List(pos), &actor.unit) == 1, "remove existing map reference");
         };

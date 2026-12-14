@@ -1,5 +1,6 @@
 #include "c6/production.hpp"
 #include "c6/score/score.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -172,6 +173,13 @@ void TestEmpire() {
 
 void TestDistrictAvailability() {
     c6::PlayerDistrictProduction player{};
+    c6::test::ConstructionFixture owner_fixture;
+    owner_fixture.game.grants = &owner_fixture.grants;
+    auto& grant = owner_fixture.grants.State(0);
+    auto& owner = owner_fixture.game.players[0];
+    owner.id = 0;
+    owner.game = &owner_fixture.game;
+    player.owner = &owner;
     Player stats{.zoning = &player};
     Check(!stats.GetNumUniqueDistrictsAvailable(false) && !stats.GetAverageNumConstructableDistricts(),
           "empty collection");
@@ -185,11 +193,14 @@ void TestDistrictAvailability() {
     definitions[4].technology = 7;
     definitions[4].civic = 9;
     definitions[5].present = false;
-    bool learned = false;
-    std::vector<Int> seen;
-    player.has_tech = [&](Int t) { seen.push_back(t); return learned; };
-    player.has_civic = [&](Int c) { seen.push_back(c); return true; };
-    Check(stats.GetNumUniqueDistrictsAvailable(true) == 2 && seen == std::vector<Int>{8, 7, 9} &&
+    owner_fixture.techs.nodes.resize(9);
+    for (Int i = 0; i < 9; ++i) owner_fixture.techs.nodes[i].type = i;
+    owner_fixture.culture.nodes.resize(10);
+    for (Int i = 0; i < 10; ++i) owner_fixture.culture.nodes[i].type = i;
+    grant.techs.acquired.resize(9);
+    grant.culture.acquired.resize(10);
+    grant.culture.acquired[9] = true;
+    Check(stats.GetNumUniqueDistrictsAvailable(true) == 2 &&
           stats.GetNumUniqueDistrictsAvailable(false) == 3, "prerequisites before replacement and both unlocks");
     c6::plot_yield::DistrictState a{2, true, true}, b{2, true}, c{3, false}, d{1, true};
     c6::DistrictWork first{a, 0}, second{b, 1}, third{c, 2}, fourth{d, 3};
@@ -197,7 +208,8 @@ void TestDistrictAvailability() {
     Check(stats.GetNumDistrictsOfType(1, false, true, false) == 2 &&
           stats.GetNumDistrictsCompleted(true, false) == 3 &&
           stats.GetAverageNumConstructableDistricts() == 256, "completed and pillaged, exact types for average");
-    learned = true;
+    grant.techs.acquired[7] = true;
+    grant.techs.acquired[8] = true;
     Check(stats.GetNumUniqueDistrictsAvailable(true) == 3 &&
           stats.GetAverageNumConstructableDistricts() == 170, "two thirds truncated in Q8");
     c.complete = true;

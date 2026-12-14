@@ -521,11 +521,6 @@ public:
 };
 
 struct Effects {
-    // The cache query supplies destination-first pathfinder nodes. The direct
-    // search supplies origin-first map indices, including the endpoints.
-    std::function<std::optional<std::vector<PlotCoord>>(CityID, CityID)> test_path{};
-    std::function<bool(CityID, CityID)> has_new_path{};
-    std::function<Path(CityID, CityID)> find_path{};
     std::function<void(Int)> available_capacity{}, report_capacity{}, upgrade_routes{};
     std::function<bool(std::uint32_t)> has_capability{};
     std::function<void(Int owner, Int route)> notify_upgrade{};
@@ -708,7 +703,7 @@ struct Manager {
     Int CalculateYieldFromOutgoingRoutes(CityID city, Int yield);
     Int CalculateYieldFromIncomingRoutes(CityID city, Int yield);
 
-    // Local adapter. Keep this manager alive while the callbacks are installed.
+    // Borrow this manager while city yields query its live routes.
     void Bind(CityYields& yields);
 
 public:

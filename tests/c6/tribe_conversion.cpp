@@ -97,6 +97,9 @@ struct Fixture : owner_tests::Fixture {
             sessions.players[i].major = config.slots[i].IsMajor();
         }
         defs.terrains = {{100}};
+        defs.yields = {{plot_yield::food}};
+        defs.terrain_changes = {{100, {plot_yield::food, 1}}};
+        cities.yield_rules = &yields;
         defs.improvements = {{200}};
         for (auto& plot : yields.plots) plot.terrain = 0;
         builder.definitions.resize(1);
@@ -113,7 +116,7 @@ struct Fixture : owner_tests::Fixture {
             });
             WorkerInputs work{city.key, plots, food};
             work.food_surplus_q8 = [] { return 0; };
-            work.get_yield = [](Id, Id, Id) { return 1; };
+            work.yield_rules = &yields;
             return work;
         };
         units[0].clan_excluded = true;

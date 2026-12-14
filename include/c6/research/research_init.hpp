@@ -7,6 +7,7 @@
 
 namespace c6::builder { struct World; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
+namespace c6::initialization { struct GrantPlayer; }
 namespace c6::religion { struct GameReligion; }
 namespace c6::policies { struct Rules; }
 namespace c6::found_city { struct Record; }
@@ -72,11 +73,11 @@ struct BoostPlayer {
     bool major = true;
     stats::Stats* stats = nullptr;
     std::function<std::int32_t()> majors_met{}, minors_met{};
-    // Player::Districts::GetNumDistrictsOfType(type, true, false).
     std::function<std::int32_t(std::int32_t)> districts{};
-    std::function<std::int32_t(std::int32_t)> build_unit{}, units_of_type{};
 
     const initialization::Player* roster = nullptr;
+    // Live unit ownership and build replacements belong to this player manager.
+    const initialization::GrantPlayer* unit_roster = nullptr;
 
     [[nodiscard]] std::int32_t GetNumUniqueDistrictsCompleted(bool specialty) const;
 };

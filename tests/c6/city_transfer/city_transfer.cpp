@@ -826,11 +826,20 @@ void citizen_components() {
 void citizen_transfer() {
     Fixture f;
     f.gameplay.Initialize(314);
+    f.cities.yield_rules = &f.plots;
+    f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
+                     {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
+    f.defs.terrains = {{100}, {101}};
+    f.defs.terrain_changes = {{100, {plot_yield::food, 4}}, {101, {plot_yield::production, 1}}};
+    plot_yield::Player plot_player;
+    f.plots.players.slots[1] = {1, &plot_player};
     auto& old = f.create();
     old.citizens.focus[0].favored = true;
     old.citizens.plots[1].forced = 1;
     old.citizens.pending_post_load = true;
     const WorkerPlot plots[]{{center}, {{13, 8}}, {{12, 9}}};
+    f.plots.plots.at(f.map.GetPlotIndex(plots[1].location)).terrain = 0;
+    f.plots.plots.at(f.map.GetPlotIndex(plots[2].location)).terrain = 1;
     std::vector<WorkerCityID> reports;
     f.world.effects.report_block = [&](Record& city, Hash, bool begin) {
         if (!begin) return;
@@ -842,11 +851,7 @@ void citizen_transfer() {
         f.cities.workers = [&](Record&) {
             WorkerInputs inputs{.plots = plots};
             inputs.food_surplus_q8 = [] { return 0; };
-            inputs.get_yield = [](Int plot, Int yield, Int player) {
-                check(player == 1 || player == -1, "capacity uses the recipient owner");
-                if (plot == 1 && yield == 0) return 4;
-                return plot == 2 && yield == 1 ? 1 : 0;
-            };
+            inputs.yield_rules = &f.plots;
             inputs.report_workers = [&](WorkerCityID key, PlotCoord, Int, Int) { reports.push_back(key); };
             return inputs;
         };
@@ -2170,26 +2175,24 @@ void district_modifiers() {
     districts.SetDistrictUnlockCivic(1, 0);
     districts.SetDistrictUnlockCivic(1, 1);
     districts.SetDistrictUnlockCivic(1, 1);
-    std::vector<Int> visits;
-    districts.has_tech = districts.has_civic = [&](Int id) { visits.push_back(id); return id == 1; };
+    districts.owner = &instance;
+    f.techs.nodes = {{0}, {1}, {2}};
+    f.culture.nodes = {{0}, {1}, {2}};
+    roster.grants.techs.acquired = {false, true, false};
+    roster.grants.culture.acquired = {false, true, false};
     check(districts.HasDistrictUnlockModifiedTech(1) && districts.HasDistrictUnlockModifiedCivic(1) &&
           !districts.HasDistrictUnlockModifiedTech(3) && !districts.HasDistrictUnlockModifiedCivic(3) &&
-          visits == std::vector<Int>{0, 1, 0, 1}, "only matching rows visited to first success");
-    visits.clear();
+          districts.unlock_techs.size() == 4 && districts.unlock_civics.size() == 4,
+          "alternate unlocks read the attached owner's live research");
     check(!districts.HasDistrictUnlockModifiedTech(0) && !districts.HasDistrictUnlockModifiedCivic(0) &&
-          visits == std::vector<Int>{2, 2} && districts.unlock_civics.size() == 4,
-          "unsatisfied overrides and duplicate appends");
-    districts.has_tech = districts.has_civic = {};
-    f.techs.nodes = {{0}, {1}};
-    f.culture.nodes = {{0}, {1}};
-    roster.grants.techs.acquired = {false, true};
-    roster.grants.culture.acquired = {true, false};
+          districts.unlock_civics.size() == 4,
+          "unowned overrides fail and duplicate rows remain stored");
     check(instance.GetID() == 0 && instance.GetTechs() == &roster.grants.techs &&
           instance.GetCulture() == &roster.grants.culture,
           "publishing the player ID preserves attached roster research");
     check(districts.HaveTechAndCivicToZone(1), "live alternate unlocks reach zoning");
     roster.grants.techs.acquired[1] = false;
-    f.culture.nodes[0].active = false;
+    roster.grants.culture.acquired[1] = false;
     check(!districts.HaveTechToZone(1) && !districts.HaveCivicToZone(1), "eligibility follows owner graphs");
 
     f.grants.types.resize(2);

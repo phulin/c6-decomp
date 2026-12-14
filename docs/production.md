@@ -511,10 +511,12 @@ front again. If empty it can bank generic yield and request a decision a
 second time. Bind `rules_for` when rejection could reveal an unbound order.
 
 The city and game bindings read the owner's live research, culture,
-government and religion. Supply tier sorting and each religion's enabled
-building list. The majority enables religious buildings and the founder
-check uses the owner's religion separately. The city river and six adjacent
-terrains come from the plot rules. Flood Barriers enumerate the owning city's
+government and religion when the corresponding graph nodes are present.
+Supplied research callbacks cover production contexts without those nodes.
+Supply tier sorting and each religion's enabled building list. The majority
+enables religious buildings and the founder check uses the owner's religion
+separately. The city river and six adjacent terrains come from the plot rules.
+Flood Barriers enumerate the owning city's
 coastal lowlands at `0x2dee1e0`. The callback at `0x285e3e0` rechecks the
 full city ID and accepts flooded tiles until submergence.
 
@@ -610,21 +612,18 @@ disassembly. No live engine comparison ran.
 
 [GetCurrentBuildProgressRequired](functions/queue_query.tsv) returns the
 front order's whole cost. Empty queues and kinds outside 0–3 return zero
-without consulting any cost query. The jump table at `0x2f200d0` selects
+without consulting a cost query. The jump table at `0x2f200d0` selects
 one of four calls. Units pass their queued formation. Buildings and
 districts pass feature −1. Neither cost callee reads the resource argument
 in this build (`0x2854870`, `0x2855510`). Projects pass only their index.
 The query forwards the signed result without subtracting progress or carry.
 
-Bind `ProductionCostQueries` to the city and owner. The native owner lookup
-before reading the front ends in a pointer read at `0x1fcc1b0` whose result
-is unused. Bound district, project and building cost contexts perform their
-own calculations. Unit costs and other unbound paths use the supplied callbacks.
-Purchases can use the queue’s unit cost calculation.
-`CheckRequiredProgress` checks dispatch and arguments directly. Its injected Monument and Campus
-costs match the `required(queue)` observations in the archived city batches
-below, including Monument progress of 1281 Q8 at cost 60. These are unit
-tests of the query, with no live engine comparison or cost derivation.
+The queue reads each cost from its bound unit, building, district or project
+production manager. A missing manager for a queued kind is a binding error.
+`CheckRequiredProgress` checks the four dispatch paths against bound manager
+state. Its Monument and Campus costs match the `required(queue)` observations
+in the archived city batches below. These are unit tests, with no live engine
+comparison or cost derivation.
 
 ## Ordinary building completion
 
@@ -757,8 +756,9 @@ identify the caller. Both set the same final stock bypass in XP2.
 * Eligibility first checks death, the player's table and disabled flag,
   domain, major-only status, technology and civic. Only a sea domain needs
   a completed military district or a valid city domain mask. The live
-  binding reads the grant player's technology and civic graphs unless a
-  query override is provided. Obsolescence at `0x2bf4560` accepts any known
+  binding reads the grant player's technology and civic graphs. Query
+  callbacks apply only when no live creation binding is present. Obsolescence
+  at `0x2bf4560` accepts any known
   mandatory technology, mandatory civic, ordinary technology or ordinary
   civic, in that order.
 * At `0x2851204` the queue scans **every** upgrade row. For each upgrade
@@ -913,8 +913,10 @@ the previous front's remaining cost.
   mode. [District placement](district_placement.md) connects the city
   population, player roster, terrain checks and hexspace scan. Supply
   movement occupancy, war relations, location search and unlock modifiers.
-  The public call checks both technology and civic even when the former
-  is missing. Failure of the queued legality check pops the order. On a
+  `HaveTechToZone` and `HaveCivicToZone` read the owning player's live
+  research and culture components. Alternate unlock rows use those same
+  ownership queries. The public call checks both prerequisites even when
+  technology is missing. Failure of the queued legality check pops the order. On a
   valid plot, `PreCreateDistrict` at `0x285b640` writes zoning before the map
   builder runs. The builder must expose the new instance in the city's
   district order. The local model also accepts an already resolved record.
@@ -982,6 +984,8 @@ Admission, cost and completion use direct row access at `0x1fe4b10`.
   The first denial stops the check. The queue next checks other cities,
   player statistics, prerequisites, district replacements, consumed and required
   buildings, capital eligibility, damage cooldown, pillaging and fallout.
+  Technology and civic prerequisites read the owning player's live graphs
+  when their nodes are present; supplied queries cover contexts without them.
   Bind the player's building replacement table for both building checks.
   A −1 replacement skips the check. Preview returns after the repair
   cooldown and initial product checks, before pillaging and fallout.

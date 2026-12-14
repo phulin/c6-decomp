@@ -327,15 +327,6 @@ struct ProductionRules {
     std::int32_t adjacent_city_river_q8 = 256;
 };
 
-// Whole-cost queries bound to the city and its owner. Only the front
-// order's query is called. Building and district queries take a feature index.
-struct ProductionCostQueries {
-    std::function<std::int32_t(std::int32_t index, std::int32_t formation)> unit;
-    std::function<std::int32_t(std::int32_t index, std::int32_t feature)> building;
-    std::function<std::int32_t(std::int32_t index, std::int32_t feature)> district;
-    std::function<std::int32_t(std::int32_t index)> project;
-};
-
 struct DistrictBuildingModifier {
     std::int32_t district;
     std::int32_t percent;
@@ -974,7 +965,7 @@ struct PlayerDistrictProduction {
     std::vector<DistrictCreationUnit> creation_units{};
     // Empty replacement table means identity for valid definitions.
     std::span<const std::int32_t> build_districts{};
-    std::function<bool(std::int32_t)> has_tech{}, has_civic{}, modified_tech{}, modified_civic{}, banned{};
+    std::function<bool(std::int32_t)> banned{};
     std::vector<std::int32_t> no_adjacent_city{}, required_features{}; // Signed modifier counts.
     std::vector<std::int32_t> banned_districts{};
     std::vector<DistrictCreateYield> creation_yields{};
@@ -1566,7 +1557,7 @@ struct CityBuildQueue {
     [[nodiscard]] std::uint32_t GetCurrentProductionKind() const noexcept;
     [[nodiscard]] std::uint32_t GetPreviousProductionTypeHash() const noexcept;
     [[nodiscard]] std::int32_t GetCurrentBuildProgress() const;  // raw Q8
-    [[nodiscard]] std::int32_t GetCurrentBuildProgressRequired(const ProductionCostQueries& costs) const;
+    [[nodiscard]] std::int32_t GetCurrentBuildProgressRequired() const;
     [[nodiscard]] std::int32_t GetProgress(ProductionItem item) const;  // whole
     [[nodiscard]] bool HasProductionProgress(ProductionItem item) const;
     [[nodiscard]] std::int32_t GetPercentComplete(ProductionItem item, std::int32_t cost) const;

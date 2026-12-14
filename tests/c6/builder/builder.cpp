@@ -101,7 +101,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
             worker_plots[1].improvement_owner = cities.plots[p.index].improvement_owner;
             WorkerInputs inputs{record.key, worker_plots, worker_yields};
             inputs.food_surplus_q8 = [] { return 0; };
-            inputs.get_yield = py::WorkerQuery{yields, worker_plots};
+            inputs.yield_rules = &yields;
             return inputs;
         };
         context.handlers[9] = &handler;
@@ -245,7 +245,6 @@ void requests() {
     check(!m.CanStart(request, {}, true), "adjacent operation excluded even for visibility");
     row.adjacent_plot = false;
     f.tile.fallout = true;
-    f.w.can_work_fallout = [&](Id owner, Id plot) { return owner != 0 || plot != f.p.index; };
     check(!m.CanStart(request, {}, true), "fallout before preview");
     f.tile.fallout = false;
     f.w.drought_improvements[3] = {plantation};

@@ -49,7 +49,7 @@ rva	implementation	test	status	limits
 0x2dc3b20	c6::builder::BuildImprovementAdjacent::GetOperationType	tests/c6/builder/builder_operations.cpp requests	implemented	-
 0x2dc3bf0	c6::builder::AdjacentParameters::Read	tests/c6/builder/builder_operations.cpp requests	implemented	After typed scalar conversion. No wire serialization.
 0x2dc3cc0	c6::builder::BuildImprovementAdjacent::BuildImprovementAdjacent	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc3cf0	c6::builder::BuildImprovementAdjacent::CanStart	tests/c6/builder/builder_operations.cpp adjacency	implemented	Structured preview values before localization. Supplied fallout permissions.
+0x2dc3cf0	c6::builder::BuildImprovementAdjacent::CanStart	tests/c6/builder/builder_operations.cpp adjacency	implemented	Structured preview values before localization. Bound cleanup world supplies live fallout permission; missing binding denies work.
 0x2dc4690	c6::builder::BuildImprovementAdjacent::GetImprovementReference	tests/c6/builder/builder_operations.cpp requests	implemented	Shares index and hash lookup with BuildImprovement.
 0x2dc4730	c6::builder::BuildImprovementAdjacent::Start	tests/c6/builder/builder_operations.cpp adjacency	implemented	Bind culture bomb, visibility team query, worker inputs and report handlers.
 0x2dc4b70	c6::builder::BuildImprovementAdjacent::MakeRequest	tests/c6/builder/builder_operations.cpp requests	implemented	-

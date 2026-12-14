@@ -192,13 +192,15 @@ void visit_neighbors(const MeleeContext& context, Center center, Visit visit)
             for (const auto key : world.occupants.GetUnitsByIndex(plot->location, layer)) {
                 const NotificationTarget id{static_cast<std::int16_t>(key.owner), 0, key.id};
                 if (!id.IsValid()) continue;
-                auto* player = world.player(id.owner);
-                const auto* unit = player ? player->FindByID(id.id) : nullptr;
-                if (!unit) continue;
-                const auto& mover = player->movement.units.at(unit->id);
-                visit(AdjacentUnit{unit->owner, unit->id, fortify::IsCombat(mover), mover.GetDomain() == 1,
-                                   mover.IsEmbarked(), mover.activity == skip_turn::intercept,
-                                   unit->health.damage, unit->health.anti_air_combat, unit->levied});
+                const auto player = world.grants.players.find(id.owner);
+                if (player == world.grants.players.end()) continue;
+                const auto unit = player->second.units.find(id.id);
+                if (unit == player->second.units.end()) continue;
+                const auto& mover = player->second.movement.units.at(unit->second.id);
+                visit(AdjacentUnit{unit->second.owner, unit->second.id, fortify::IsCombat(mover),
+                                   mover.GetDomain() == 1, mover.IsEmbarked(),
+                                   mover.activity == skip_turn::intercept, unit->second.health.damage,
+                                   unit->second.health.anti_air_combat, unit->second.levied});
             }
         }
     }
@@ -1130,12 +1132,6 @@ MeleeDamage GenerateMeleeDamage(const MeleeUnit& attacker, const MeleeUnit& defe
     d.strength.modifier_q8 = q8(d.strength.RoundedModifier());
     result.attacker_max = attacker.max_damage;
     result.defender_max = defender.max_damage;
-    if (context.experience) {
-        const bool kill = d.final_damage_to >= max_hit_points;
-        result.defender_xp = context.experience(false, kill);
-        result.attacker_xp = context.experience(true, kill);
-    }
-    result.advances = !context.defender_count || context.defender_count() < 2;
     result.retaliates = true;
     return result;
 }

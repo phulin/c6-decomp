@@ -297,11 +297,11 @@ verification. Wildcard tests check the gameplay RNG call count.
 Negotiation choices and noninteger variant payloads remain external.
 The internal fixed-offer test at `0x2c75a60`, compiler-generated deleting
 destructor wrappers, presentation functions and logging are excluded.
-The peace exemption uses
-the proposal lookup unless overridden. Treaty bindings supply war relations.
-Without war queries or bindings, the default is peace. Valuations, diplomacy
-blackboard changes, visibility and event subscribers are external. Callbacks must preserve
-the lists being visited. Reporting uses callbacks and reason codes. Logging is omitted and
+The peace exemption reads the proposal with `Instance::FindItemByType`. Treaty
+bindings supply live war state and the declared aggressor; without that binding,
+the default is peace. Valuations and diplomacy blackboard changes still need
+their owning gameplay inputs. Visibility and event subscribers remain external.
+Callbacks must preserve the lists being visited. Reporting uses callbacks and reason codes. Logging is omitted and
 localization uses host inputs. These functions make no direct RNG calls.
 
 [Manager tests](../tests/c6/deals/deals.cpp) and [item tests](../tests/c6/deals/deal_terms.cpp) use instruction-derived expectations and

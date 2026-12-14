@@ -832,12 +832,22 @@ void archived(const std::filesystem::path& root) {
         check(rng.peek() == EOF && expected.read(random_bytes.data(), 18) && expected.peek() == EOF,
               "citizen order RNG boundaries");
         const WorkerPlot plots[]{{{18, 11}}, {{19, 12}}, {.present = false}, {{19, 10}}};
+        f.defs.yields = {{0x24f057ec}, {0xbb19ce0a}, {0xb761634a},
+                         {0x3a81f8ab}, {0xeb3f55e8}, {0x7f0f8e76}};
+        f.defs.terrains = {{0x90000001}, {0x90000002}};
+        f.defs.terrain_changes = {{0x90000001, {0, 2}}, {0x90000001, {1, 2}},
+            {0x90000002, {0, 2}}, {0x90000002, {1, 2}}, {0x90000002, {2, 2}}};
+        plot_yield::Player plot_player;
+        f.plots.players.slots[0] = {0, &plot_player};
+        for (auto& plot : f.plots.plots) plot.terrain = 0;
+        for (int index : {1, 3}) {
+            const auto* plot = f.map.GetPlot(plots[index].location);
+            if (plot) f.plots.plots.at(plot->index).terrain = 1;
+        }
         f.cities.workers = [&](found_city::Record&) {
             WorkerInputs inputs{.plots = plots};
             inputs.food_surplus_q8 = [] { return 0; };
-            inputs.get_yield = [](Id plot, Id yield, Id) {
-                return yield < 2 || (plot == 3 && yield == 2) ? 2 : 0;
-            };
+            inputs.yield_rules = &f.plots;
             return inputs;
         };
         const CityCitizens* first = nullptr;

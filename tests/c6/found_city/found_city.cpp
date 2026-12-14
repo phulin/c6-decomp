@@ -44,6 +44,8 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
     religion::GameReligion religions{map, *this};
     World w{grants, religions};
+    plot_yield::Definitions worker_defs{{0, 1, 2, 3, 4, 5}};
+    plot_yield::Rules worker_rules{map, worker_defs};
     std::map<Hash, Id> results{};
     FoundCity handler{w, &results};
     ops::Context context{0, first, 0, -1, 0, 17, 8, true, true, true, false,
@@ -67,6 +69,13 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         game.lists.ever_alive = game.lists.majors = {0, 1};
         grants.eras.resize(1);
         grants.eras[0].major_units = {{0}, {21, 1, true}};
+        worker_defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
+                              {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
+        worker_defs.terrains = {{100}, {101}, {102}};
+        worker_defs.terrain_changes = {{100, {plot_yield::food, 1}},
+            {101, {plot_yield::food, 4}}, {102, {plot_yield::food, 8}}};
+        for (auto& plot : worker_rules.plots) plot.terrain = 0;
+        w.yield_rules = &worker_rules;
         grants.types.resize(22);
         grants.types[0].hash = 0xd0649d28;
         grants.types[0].formation_class = 1;
@@ -100,9 +109,14 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
                     list.push_back(WorkerPlot{p->location});
                     list.back().working_city_matches = tile(p->location).working == city.key;
                 });
+            auto* rules = w.YieldRules();
+            for (std::size_t i = 0; rules && i < list.size(); ++i) {
+                if (const auto* plot = rules->map.GetPlot(list[i].location))
+                    rules->plots.at(plot->index).terrain = i == 3 ? 1 : 0;
+            }
             WorkerInputs inputs{city.key, list, yields};
             inputs.food_surplus_q8 = [] { return 0; };
-            inputs.get_yield = [](Id index, Id, Id) { return index == 3 ? 4 : 1; };
+            inputs.yield_rules = rules;
             return inputs;
         };
         w.dispatch = [&](Step step, Record* city, StartingUnit* unit, Id index) {
@@ -2025,7 +2039,11 @@ void test_recorded_plot_purchase() {
         auto& plots = f.plots.at(first);
         plots.push_back(WorkerPlot{target, true, tile.working == record.key});
         inputs.plots = plots;
-        inputs.get_yield = [](Id index, Id, Id) { return index == 7 ? 8 : 1; };
+        if (auto* rules = f.w.YieldRules()) {
+            const auto* actual = rules->map.GetPlot(target);
+            if (actual) rules->plots.at(actual->index).terrain = 2;
+            inputs.yield_rules = rules;
+        }
         return inputs;
     };
     f.w.dispatch = [&](Step step, Record* record, StartingUnit*, Id index) {

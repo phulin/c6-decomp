@@ -814,7 +814,7 @@ bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::
     const auto* source = location ? map.GetPlot(*location) : nullptr;
     if (!source) return false;
     if (world.HasFallout(source->index) &&
-        !world.can_work_fallout(rules.plots.at(source->index).owner, source->index)) return false;
+        !world.CanWorkFallout(rules.plots.at(source->index).owner, source->index)) return false;
     const Id key = op.parameters ? op.parameters->improvement : -1;
     const Id type = GetImprovementReference(key);
     const auto target = op.parameters ? op.parameters->target : PlotCoord{-9999, -9999};

@@ -122,13 +122,6 @@ void purchase_production() {
     PurchaseProductionInCity purchase(f.bindings);
     f.def->arguments = {{"Amount", "9999"}};
     check(purchase.Initialize(f.def), "no arguments required");
-    int queries = 0;
-    f.bindings.costs = [&](const auto&) {
-        ProductionCostQueries costs;
-        costs.unit = [](int, int) { return 10; };
-        costs.building = [&](int, int) { ++queries; return 10; };
-        return costs;
-    };
     BuildingWork work;
     BuildingCompletion completion{.buildings = f.city.buildings, .game_era = 3, .work = &work};
     BuildingDefinition row;
@@ -157,7 +150,7 @@ void purchase_production() {
     queue.buildings_q8 = {2 * 256 + 128};
     gold.SetGoldBalance(9 * 256 + 100);
     f.game.players[0].initialized = false;
-    check(!purchase.Apply(f.city) && queries == 1 && queue.buildings_q8[0] == 640 &&
+    check(!purchase.Apply(f.city) && queue.buildings_q8[0] == 640 &&
           gold.GetGoldBalance() == 2404, "query front before rejecting invalid owner");
     f.game.players[0].initialized = true;
     int progress_at_payment = -1;
@@ -170,6 +163,7 @@ void purchase_production() {
           gold.GetGoldBalance() == 22 * 256, "whole remaining cost and zero base");
     check(purchase.Apply(f.city) && gold.GetGoldBalance() == 22 * 256, "empty queue still succeeds");
     queue.entries = {{{ProductionKind::unit, 0}}};
+    f.units.entries[0].cost = 10;
     queue.units_q8 = {5 * 256};
     queue.overflow_q8 = 3;
     gold.SetGoldBalance(0);

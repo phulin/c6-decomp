@@ -1,5 +1,8 @@
 #include "c6/found_city/found_city_effects.hpp"
 #include "c6/harvest/harvest.hpp"
+#include "c6/cleanup_orders/cleanup_orders.hpp"
+#include "c6/world/fallout.hpp"
+#include "c6/visibility/visibility.hpp"
 #include "c6/builder/builder_operations.hpp"
 #include "c6/culture_operations/culture_operations.hpp"
 #include "c6/climate/climate.hpp"
@@ -231,10 +234,14 @@ void eligibility() {
           "national park");
     tile.national_park = false;
     tile.fallout = true;
-    bool allowed = false;
-    f.build.can_work_fallout = [&](Id owner, Id index) { return owner == 0 && index == p->index && allowed; };
-    check(!w.CanPlayerRemoveFeature(p, 0, true) && !w.CanUnitHarvestResource(p, &unit, true), "fallout");
-    allowed = true;
+    world::Fallout fallout{f.map};
+    visibility::Instance local_visibility;
+    cleanup_orders::World cleanup{f.build, fallout, local_visibility};
+    f.build.cleanup = &cleanup;
+    fallout.AddFallout(p->index, 1);
+    check(!f.build.CanWorkFallout(-1, p->index) && f.build.CanWorkFallout(0, p->index) &&
+          w.CanPlayerRemoveFeature(p, 0, true) && w.CanUnitHarvestResource(p, &unit, true),
+          "live fallout permission follows the player");
     player.prevent_harvest = 1;
     player.behavior = {{0, false, types.gold, 4}, {0, true, types.gold, 2}};
     Preview banned;

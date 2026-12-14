@@ -250,13 +250,15 @@ bool CityEffect::Remove(found_city::Record&) { return false; }
 
 // Linux XP2 RVA 0x2371be0
 bool UnitEffect::Apply(const Object& object) {
-    const auto* unit = data_.unit(object);
+    auto* interface = object ? dynamic_cast<events::UnitInterface*>(object.get()) : nullptr;
+    const auto* unit = interface ? interface->EditUnit() : nullptr;
     return unit && Apply(*unit);
 }
 
 // Linux XP2 RVA 0x2371c20
 bool UnitEffect::Remove(const Object& object) {
-    const auto* unit = data_.unit(object);
+    auto* interface = object ? dynamic_cast<events::UnitInterface*>(object.get()) : nullptr;
+    const auto* unit = interface ? interface->EditUnit() : nullptr;
     return unit && Remove(*unit);
 }
 
@@ -329,8 +331,7 @@ bool AttachModifierToMinorCivBonusType::Initialize(const Definition& def) {
     system_ = data_.system;
     ArgumentProcessor args(def, context);
     const auto it = data_.bonuses.indices.find(args.GetStringValue("MinorCivBonusType", ""));
-    bonus_ = data_.minor_bonus ? data_.minor_bonus(def) :
-        (it == data_.bonuses.indices.end() ? -1 : it->second);
+    bonus_ = it == data_.bonuses.indices.end() ? -1 : it->second;
     id_ = args.GetStringValue("ModifierId", "");
     return true;
 }

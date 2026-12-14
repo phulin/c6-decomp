@@ -69,9 +69,8 @@ struct Instance {
     void Update(PlotCoord location);
     void UpdateAndTestAdjacent(const Plot*, std::function<bool(const Plot&)> test);
 
-    // Borrow this instance for the lifetime of the installed callbacks.
+    // Bind the live map query used by its owning world.
     void BindMap();
-    void BindWorkers(WorkerInputs&);
     [[nodiscard]] std::function<void(Index)> CityUpdater();
     [[nodiscard]] plot_yield::Rules& Yields() const;
 

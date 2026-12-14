@@ -84,10 +84,17 @@ void Candidates() {
     legality.Bind();
     g.rules.actions = &actions;
     g.rules.agreement_actions = kinds;
-    const Id wars[]{15, 12, 18};
+    const Id wars[]{c6::diplomacy::war::formal};
     g.rules.wars = wars;
-    g.rules.war_type_allowed = [](Int, bool, Id war, Int, Int) { return war != 12; };
-    g.rules.can_declare = [](Int, Int, Id, bool, bool, Int) { return true; };
+    actions.rules[0x1379da9e].index = 6;
+    actions.rules[0x1379da9e].denouncement_turns = 0;
+    legality.valid_actions[0].push_back({6});
+    for (Int player : {0, 1}) {
+        g.players[player].denounced_turn[2] = 0;
+        g.players[player].denounced_turn[3] = 0;
+    }
+    g.players[2].denounced_turn[0] = g.players[2].denounced_turn[1] = 0;
+    g.players[3].denounced_turn[0] = g.players[3].denounced_turn[1] = 0;
     r.SetHasMet(0, 2, 1);
     r.SetHasMet(1, 2, 1);
     r.SetHasMet(0, 3, 1);
@@ -470,37 +477,49 @@ void WarTerms() {
     auto& c = g.context;
     auto& r = g.relations;
     A term{c, 0, 1, 15, A::joint_war};
-    Int checks = 0;
-    std::vector<Id> types;
-    g.rules.war_type_allowed = [&](Int actor, bool joint, Id war, Int other, Int target) {
-        Check(actor == 0 && other == 1 && target == 2 && joint == term.IsBidirectional(), "type operands");
-        types.push_back(war);
-        return war != 0xd75800ed;
+    c6::diplomacy::WarContext actions{c};
+    actions.peace_minimum = 0;
+    std::vector<Int> action_actors;
+    bool allow_all_actions = false;
+    std::vector<Int> action_indices;
+    actions.rules[0x15b9a4db].index = 8;
+    actions.rules[0x1379da9e].index = 7;
+    actions.action_valid = [&](Int actor, Int action, Int target, bool first, bool, bool,
+                               c6::diplomacy::Fields*, bool notifications) {
+        Check(target == 2 && !first && !notifications, "war type action query operands");
+        action_actors.push_back(actor);
+        action_indices.push_back(action);
+        return allow_all_actions || action != 8;
     };
-    g.rules.can_declare = [&](Int actor, Int target, Id war, bool flag, bool skip, Int value) {
-        Check((actor == 0 || actor == 1) && target == 2 && war == 0x1d3fe969 && flag &&
-              !skip && value == -1, "declaration arguments");
-        return ++checks > 1;
-    };
+    g.rules.actions = &actions;
     Check(term.IsValid(nullptr) == 2 && term.IsBidirectional(), "missing target");
     term.parameters[A::value_key] = {2};
     c.players.at(2).major = false;
-    Check(term.IsValid(nullptr) == 2 && !checks, "minor invalid");
+    Check(term.IsValid(nullptr) == 2, "minor invalid");
     c.players.at(2).major = true;
-    Check(!g.rules.IsDealItemValid(0, term) && !checks, "both must know the target");
+    Check(!g.rules.IsDealItemValid(0, term), "both must know the target");
     r.SetHasMet(0, 2, 1);
     r.SetHasMet(1, 2, 1);
     r.SetHasDeclaredFriendship(0, 2, true, 1);
-    Check(!g.rules.IsDealItemValid(0, term) && !checks, "friend protected");
+    Check(!g.rules.IsDealItemValid(0, term), "friend protected");
     r.SetHasDeclaredFriendship(0, 2, false, 1);
     c.players.at(1).team = c.players.at(2).team = 5;
-    Check(!term.IsValid(nullptr) && !checks, "teammate protected");
+    Check(!term.IsValid(nullptr), "teammate protected");
     c.players.at(2).team = -1;
-    Check(term.IsValid(nullptr) == 0 && term.IsValid(nullptr) == 1 && checks == 3 &&
-          types.back() == 0x73b8c966, "war eligibility fallback and both declarations");
+    r.SetIsInDefensivePact(1, 2, true, c.turn);
+    action_actors.clear(); action_indices.clear();
+    Check(term.IsValid(nullptr) == 0 && action_actors == std::vector<Int>{0, 1, 0, 0} &&
+          action_indices == std::vector<Int>{8, 8, 7, 7},
+          "live defensive pact rejects the second declaration after war type fallback");
+    r.SetIsInDefensivePact(1, 2, false, c.turn);
+    action_actors.clear(); action_indices.clear();
+    Check(term.IsValid(nullptr) == 1 && action_actors == std::vector<Int>{0, 1, 0, 0} &&
+          action_indices == std::vector<Int>{8, 8, 7, 7},
+          "war eligibility uses direct type and declaration queries");
     std::vector<Int> sent;
     g.rules.send_war_action = [&](Int owner, Int target, Id type, bool enabled) {
-        Check(target == 2 && enabled && type == (sent.size() < 2 ? 0x1d3fe969u : 8u), "war action payload");
+        Check(target == 2 && enabled && type == (sent.size() < 2 ? 0x1d3fe969u : c6::diplomacy::war::formal),
+              "war action payload");
         sent.push_back(owner);
         g.rules.SetAtWar(c, owner, target, Int(type));
     };
@@ -515,8 +534,11 @@ void WarTerms() {
           r.pairs[r.index(1, 2)].joint_turn == c.turn, "sentinel partner uses native triangular offset");
     r.SetJointWarTarget(1, 0, -1, c.turn);
     term.subtype = A::third_party_war;
-    term.parameters[A::war_type_key] = {8, 3};
-    Check(!term.IsBidirectional() && term.IsValid(nullptr) == 1 && types.back() == 8 && checks == 4,
+    term.parameters[A::war_type_key] = {c6::diplomacy::war::formal, 3};
+    allow_all_actions = true;
+    action_actors.clear(); action_indices.clear();
+    Check(!term.IsBidirectional() && term.IsValid(nullptr) == 1 && action_actors == std::vector<Int>{0} &&
+          action_indices == std::vector<Int>{7},
           "explicit war type, third-party sender joins existing war");
     term.Enact(2);
     Check(term.IsStillValid() && sent == std::vector<Int>{0, 1, 0}, "third-party sends once");

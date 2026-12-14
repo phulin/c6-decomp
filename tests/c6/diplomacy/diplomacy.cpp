@@ -1,4 +1,7 @@
 #include "c6/diplomacy/diplomacy.hpp"
+#include "c6/deals/deals.hpp"
+#include "c6/diplomacy/treaty_terms.hpp"
+#include "c6/diplomacy/war_declaration.hpp"
 
 #include <iostream>
 #include <limits>
@@ -553,15 +556,37 @@ void TestTurn() {
         Check(p.messages.empty(), "original retry vector cleared before dispatch");
         trace += msg.kudo ? 'K' : 'S';
     };
-    p.update_casus_belli = [&] { trace += 'C'; };
+    DiplomaticRelations relations{4};
+    relations.players[0] = &p;
+    relations.SetHasMet(0, 2, 1);
+    relations.SetHasMet(0, 1, 1);
+    c6::Treasury money{0};
+    c6::TreasuryInputs income;
+    c6::PlayerResources stock{c6::Economic{100}, {}};
+    c6::deals::Context game;
+    std::array<Int, 4> treaty_alive{0, 1, 2, 3};
+    c6::deals::Treaties treaties{relations, {}, {}, treaty_alive};
+    game.treaties = &treaties;
+    for (Int player : treaty_alive)
+        game.players.emplace(player, c6::deals::Player{money, income, stock});
+    c6::diplomacy::WarContext wars{game};
+    Int action_calls = 0;
+    wars.action_valid = [&](Int owner, Int, Int target, bool, bool, bool, Fields*, bool) {
+        if (action_calls == 0) Check(trace == "BW21K", "casus-belli query follows message retries");
+        if (action_calls == 18) Check(trace == "BW21KBW3S", "next casus-belli scan still runs last");
+        Check(owner == 0 && (target == 1 || target == 2), "casus-belli query uses met majors");
+        ++action_calls;
+        return false;
+    };
+    m.wars = &wars;
     p.DoTurn(8);
-    Check(trace == "BW21KC" && p.GetDenouncedTurn(3) == 3 && p.HasDenounced(0) &&
+    Check(trace == "BW21K" && action_calls == 18 && p.GetDenouncedTurn(3) == 3 && p.HasDenounced(0) &&
           p.messages == std::vector<Message>{{false, 1, 11, true}} &&
           m.open.front().pending.front().type == 0x3bde59e3,
           "strict cutoff in major order, retry failures survive to next turn");
     m.AbandonSession(1, -1);
     p.DoTurn(9);
-    Check(trace == "BW21KCBW3SC" && p.messages.empty() &&
+    Check(trace == "BW21KBW3S" && action_calls == 36 && p.messages.empty() &&
           m.open.front().pending.front().type == 0x8e012493, "retry succeeds next activation");
     p.ResetDenouncement(-1);
     Check(p.HasDenounced(0), "reset sentinel ignored");

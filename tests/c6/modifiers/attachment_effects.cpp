@@ -10,6 +10,15 @@
 namespace {
 using namespace c6::modifiers;
 namespace init = c6::initialization;
+namespace ev = c6::modifiers::events;
+
+struct UnitSubject final : ModifierObject, ev::UnitInterface {
+    explicit UnitSubject(init::StartingUnit& value) : unit(value) {}
+    init::StartingUnit* EditUnit() override { return &unit; }
+    const init::StartingUnit* GetUnit() const override { return &unit; }
+    ev::Component GetUnitComponentId() const override { return c6::unit_lifetime::GetComponentID(unit); }
+    init::StartingUnit& unit;
+};
 
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
@@ -19,15 +28,14 @@ struct Fixture {
     c6::test::ConstructionFixture map;
     init::MinorCivBonuses bonuses;
     init::StartingUnit unit{0, 0, 7};
-    Object target = std::make_shared<ModifierObject>(7);
+    Object target = std::make_shared<UnitSubject>(unit);
     Object slots[3];
     std::shared_ptr<SimpleModifierDefinition> child = std::make_shared<SimpleModifierDefinition>();
     std::shared_ptr<SimpleModifierDefinition> parent = std::make_shared<SimpleModifierDefinition>();
     ModifierSystem system;
     AttachmentBindings bindings{&system, map.grants, bonuses,
         [this](const init::Player& p) { return slots[p.GetID()]; },
-        [this](const init::StartingUnit& u) { return &u == &unit ? target : Object{}; },
-        [this](const Object& o) { return o && o == target ? &unit : nullptr; }};
+        [this](const init::StartingUnit& u) { return &u == &unit ? target : Object{}; }};
 
     Fixture() {
         for (int i = 0; i < 3; ++i) {
@@ -182,9 +190,8 @@ struct UnitFixture : owner_tests::Fixture {
     c6::city_transfer::Roster roster{player};
     init::StartingUnit& unit = *grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
     init::MinorCivBonuses bonuses;
-    Object target = std::make_shared<ModifierObject>(7);
-    AttachmentBindings bindings{nullptr, grants, bonuses, {}, {},
-        [this](const Object& o) { return o == target ? &unit : nullptr; }};
+    Object target = std::make_shared<UnitSubject>(unit);
+    AttachmentBindings bindings{nullptr, grants, bonuses, {}, {}};
     std::shared_ptr<SimpleModifierDefinition> def = std::make_shared<SimpleModifierDefinition>();
     UnitFixture() {
         bindings.health = this;

@@ -1,5 +1,6 @@
 #include "c6/teleport_operations/teleport_operations.hpp"
 #include "c6/teleport_operations/unit_teleport.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
 #include "GameEffects/type_info.hpp"
 #include "construction_fixture.hpp"
 
@@ -15,6 +16,16 @@ namespace uo = unit_operations;
 
 constexpr PlotCoord home{6, 6}, away{10, 6}, port{7, 6}, distant{11, 6};
 constexpr Hash sea_hash = 0xc8ce5dfb, city_hash = 0x1e5838b9, air_hash = 0xc124d677;
+
+struct UnitSubject final : modifiers::ModifierObject, modifiers::events::UnitInterface {
+    explicit UnitSubject(init::StartingUnit& value) : unit(value) {}
+    init::StartingUnit* EditUnit() override { return &unit; }
+    const init::StartingUnit* GetUnit() const override { return &unit; }
+    modifiers::events::Component GetUnitComponentId() const override {
+        return {static_cast<std::int16_t>(unit.owner), 1, unit.id};
+    }
+    init::StartingUnit& unit;
+};
 
 void check(bool condition, const char* what) {
     if (!condition) throw std::runtime_error(what);
@@ -215,9 +226,8 @@ struct Bermuda : Fixture {
     init::MinorCivBonuses bonuses;
     ops::Manager& actor = add(0);
     init::StartingUnit& unit = player.units.at(actor.context.unit_id);
-    modifiers::Object target = std::make_shared<modifiers::ModifierObject>(unit.id);
-    modifiers::AttachmentBindings bindings{nullptr, grants, bonuses, {}, {},
-        [this](const modifiers::Object& object) { return object == target ? &unit : nullptr; }};
+    modifiers::Object target = std::make_shared<UnitSubject>(unit);
+    modifiers::AttachmentBindings bindings{nullptr, grants, bonuses, {}, {}};
     TeleportTo handler{state};
     UnitTeleport::Resolve resolve = [this](const init::StartingUnit& u) { return &actors.at(u.id); };
     UnitTeleport effect{bindings, handler, pairs, resolve};

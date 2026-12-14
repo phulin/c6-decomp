@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x2b6ea90	c6::PlayerResources::AllocateLuxuries	tests/c6/luxury.cpp:CheckEvents	implemented	Caller supplies growth sources, chronology and event recipient. Demand uses Economic::GetAmenitiesNeeded.
 0x2b6eee0	c6::PlayerResources::PayResourceMaintenanceCosts	tests/c6/stockpile.cpp:Maintenance	implemented	Ordered building rows and climate callback supplied by caller.
 0x2b6ffc0	c6::PlayerResources::IsNoCapResource	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2b70200	c6::PlayerResources::IsObsolete	tests/c6/stockpile.cpp:Obsolescence	implemented	Collection indices and player HasTech binding. Native return is always false.
+0x2b70200	c6::PlayerResources::IsObsolete	tests/c6/stockpile.cpp:Obsolescence	implemented	Queries the bound owner's live research graph when present. Native return is always false.
 0x2b70290	c6::PlayerResources::DoTurnDeactivate	tests/c6/stockpile.cpp:Caps	implemented	-
 0x2b70350	c6::PlayerResources::GetLuxuries	tests/c6/luxury.cpp:CheckModifiers	implemented	-
 0x2b703c0	c6::PlayerResources::GetNumOwnedLuxuries	tests/c6/luxury.cpp:CheckQueries	implemented	-

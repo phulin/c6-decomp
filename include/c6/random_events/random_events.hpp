@@ -19,6 +19,7 @@
 
 namespace c6 { struct CityBuildings; }
 namespace c6::weather { struct Manager; }
+namespace c6::disaster_damage { struct Manager; }
 
 namespace c6::random_events {
 
@@ -161,7 +162,6 @@ struct Manager {
 
     // The four Types::GetIndex results. Empty callbacks accept resolved indices.
     std::function<Id(Id)> event_index{}, river_index{}, volcano_index{}, feature_index{};
-    std::function<Id(Id setting, Id type, EventChoices&, Id turn, Random&)> populate_accidents{};
     Trigger trigger_accident{}, trigger_climate{};
 
     map_turn::RiverManager* rivers = nullptr;
@@ -173,6 +173,7 @@ struct Manager {
     // Resolved owners by river when the corresponding XP2 definition list is absent.
     std::map<Id, Id> prevention_districts{}, prevention_wonders{};
     MapEffects effects{};
+    disaster_damage::Manager* damage_manager = nullptr;
     weather::Manager* weather = nullptr;
     world::Fallout* fallout = nullptr;
     std::function<CityBuildings*(Id plot)> buildings_at{};

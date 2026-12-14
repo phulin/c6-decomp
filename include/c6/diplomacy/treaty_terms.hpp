@@ -17,8 +17,6 @@ struct Treaties {
     Int beaker_percentage = 10, min_war_turns = 10, peace_decay = 2000;
     bool permanent_war = false;
     std::function<Int(Int player)> science_q8{};
-    std::function<bool(Int actor, bool joint, Id war, Int other, Int target)> war_type_allowed{};
-    std::function<bool(Int actor, Int target, Id war, bool, bool, Int)> can_declare{};
     std::function<void(Int player, Int target, Id war, bool)> send_war_action{};
     std::function<void(Int a, Int b)> meet{}, reset_occupied{}, unblock_influence{};
     std::function<bool(Int player)> can_receive_influence{};

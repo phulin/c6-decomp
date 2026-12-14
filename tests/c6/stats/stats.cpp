@@ -179,36 +179,29 @@ void TestActivation() {
     s.cities = cities;
     f.congress.favor = 6;
     Check(GetDiplomaticFavor(f.congress) == 6, "live favor");
-    std::vector<Int> order;
-    town.yields.outgoing_q8 = [&](WorkerCityID, Int yield) {
-        Check(s.GetMilitaryStrength(-1, false) == 22 && s.history.current_favor == 0,
-              "military before city yield before favor");
-        order.push_back(yield);
-        return yield == 0 ? 387 : 0;
-    };
+    bool signalled = false;
     s.science_changed = [&](Int player) {
         Check(player == 1 && s.GetScienceVictoryPoints() == 129 && s.GetNewFavor() == 6 &&
-              s.GetYield(0, true) == 387, "progress and all earlier writes visible at signal");
-        order.push_back(8);
+              s.GetYield(0, true) == 0, "progress and all earlier writes visible at signal");
+        signalled = true;
     };
     const Int yield_order[]{3, 1, 2, 0, 5, 4};
     s.yield_order = yield_order;
     s.ChangeScienceVictoryPointsPerTurn(129);
     s.DoTurnActivate();
-    Check(order == std::vector<Int>{3, 1, 2, 0, 5, 4, 8}, "activation order");
+    Check(signalled, "activation signal follows the yield and favor updates");
     Check(s.GetMilitaryStrength(1, true) == 5 && s.GetMilitaryStrength(2, false) == 10 &&
           s.GetMilitaryStrength(0, true) == 4 && s.GetMilitaryStrength(3, true) == 23 &&
           s.GetMilitaryStrength(-1, false) == 22, "cached domains and separately rounded gold");
     s.ChangeScienceVictoryPointsPerTurn(-129);
     f.congress.favor = 1;
     f.owner.treasury.SetGoldBalance(0);
-    town.yields.outgoing_q8 = {};
     land.damage = 100;
     Check(s.GetMilitaryStrength(2, true) == 10 && s.CalculateMilitaryStrength(2) == 0,
           "cached military remains unchanged");
     s.DoTurnActivate();
     Check(s.GetNewFavor() == -5 && s.history.favor_gains == 6 && s.GetYield(0, true) == 0 &&
-          s.GetMilitaryStrength(-1, true) == 11 && order.size() == 7, "negative favor and zero rate");
+          s.GetMilitaryStrength(-1, true) == 11, "negative favor and zero rate");
     f.congress.favor = 3;
     s.DoTurnActivate();
     Check(s.GetNewFavor() == 2 && s.history.favor_gains == 8 && f.congress.favor_earned == 0,
@@ -243,19 +236,18 @@ void TestYields() {
     a.yields.buildings[0].changes = {{0, 2}, {3, 1}};
     b.yields.district_count = 2;
     b.yields.effects[0].per_district = 3;
-    b.yields.outgoing_q8 = [](WorkerCityID, Int yield) { return yield == 0 ? 11 : 0; };
     Check(s.GetTileYields() == 512 && s.GetBuildingYields() == 768, "worked tile and owned building");
     Check(s.GetPopulationYields() == 2 * (128 + 76), "population science and culture truncated per city");
-    Check(s.GetOutgoingTradeRouteYields() == 11 && s.GetDistrictYields() == 6 * 256 &&
+    Check(s.GetOutgoingTradeRouteYields() == 0 && s.GetDistrictYields() == 6 * 256 &&
           GetYieldFromDistricts(b.yields, 0) == 6 * 256, "route and district components");
-    Check(s.GetYield(-1, false) == 0 && s.GetYield(0, false) == 2571 && s.GetYield(0, true) == 0,
+    Check(s.GetYield(-1, false) == 0 && s.GetYield(0, false) == 2560 && s.GetYield(0, true) == 0,
           "sum both cities before the first snapshot");
     s.DoTurnActivate();
     b.yields.effects[0].change = 1;
-    Check(s.GetYield(0, true) == 2571 && s.GetYield(0, false) == 2827, "snapshot independent of live yields");
+    Check(s.GetYield(0, true) == 2560 && s.GetYield(0, false) == 2816, "snapshot independent of live yields");
     bool rejected = false;
     try { (void)s.GetYield(-1, true); } catch (const std::out_of_range&) { rejected = true; }
-    Check(rejected && s.GetYield(0, true) == 2571, "cached path checks its index first");
+    Check(rejected && s.GetYield(0, true) == 2560, "cached path checks its index first");
     a.queue.entries = {{{ProductionKind::unit, 7}, 1}};
     b.queue.entries = {{{ProductionKind::building, 7}}, {{ProductionKind::unit, 7}}};
     Check(s.GetNumUnitsOfType(7, 2, false, true) == 1 && s.GetNumUnitsOfType(7, 2, true, false) == 0,

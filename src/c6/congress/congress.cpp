@@ -2357,8 +2357,7 @@ void Manager::RefundVotes(const Resolution& r) {
         } else {
             const Int percent = p.GetResolutionEffectRefundPercent(r.type, r.GetSelectedOption());
             if (percent) p.ChangeDiplomaticFavor(mul(cost(), percent) / 100, 9);
-            if (change_victory_points) change_victory_points(p, 1);
-            else if (p.statistics)
+            if (p.statistics)
                 p.statistics->ChangeDiplomaticVictoryPointsBasedOnTooltip("LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS", 1);
             else p.victory_points_q8 = add(p.victory_points_q8, 256);
         }

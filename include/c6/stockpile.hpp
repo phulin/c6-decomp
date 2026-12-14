@@ -169,7 +169,6 @@ struct ResourceEffects {
     std::function<void()> compute_park_amenities;
     bool game_present = true;
     bool uninitializing = false;
-    std::function<bool(std::int32_t)> has_tech{};
     // A bound roster (even empty) runs the player's allocator instead of allocate_luxuries.
     std::optional<std::span<const LuxuryCity>> luxury_cities{};
     std::optional<std::int32_t> chronology{};
@@ -249,7 +248,7 @@ public:
     [[nodiscard]] std::int32_t GetResourceAccumulationPerTurn(std::int32_t id) const;
     void ChangeAccumulatedResourcesPerTurn(std::int32_t id, std::int32_t delta);
 
-    [[nodiscard]] bool IsObsolete(std::int32_t id, const ResourceEffects& effects = {}) const;
+    [[nodiscard]] bool IsObsolete(std::int32_t id) const;
     void IncrementAccumulatedResources(std::span<const ResourceCity> cities, const ResourceEffects& effects = {});
     void DoTurnActivate(std::span<const ResourceCity> cities, const ResourceEffects& effects = {});
     // Ordered by city, then by Building_ResourceCost row.

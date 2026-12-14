@@ -81,16 +81,17 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         cities.workers = [&](Record& city) {
             WorkerInputs inputs{city.key, workers, focus};
             inputs.food_surplus_q8 = [] { return 0; };
-            inputs.get_yield = [](Int i, Int y, Int) { return i == 1 ? (y ? 0 : 2) : (y ? 4 : 0); };
+            inputs.yield_rules = &rules;
             return inputs;
         };
         record.citizens.plots.resize(3);
         record.growth.food.other_base_q8 = 768;
         defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
         rules.players.slots[0] = {0, &plot_player};
-        defs.terrains = {{111}};
-        defs.terrain_changes = {{111, {py::production, 2}}};
+        defs.terrains = {{111}, {112}};
+        defs.terrain_changes = {{111, {py::production, 4}}, {112, {py::food, 2}}};
         for (auto& plot : rules.plots) plot.terrain = 0;
+        rules.plots.at(map.GetPlotIndex(workers[1].location)).terrain = 1;
         rates.buildings.resize(3);
         rates.effects[0].change = 4;
         rates.effects[1].change = 4;

@@ -155,8 +155,7 @@ std::optional<research::BoostPlayer> StartingGrants::FindBoostPlayer(Id owner) {
     research::BoostPlayer player{state.techs, state.culture, state.research_effects,
                                   owner == Initializer::scratch_id, slot.level == barbarian,
                                   slot.IsMajor(), state.statistics};
-    player.build_unit = [&state](Id type) { return state.GetBuildUnit(type); };
-    player.units_of_type = [&state](Id type) { return state.GetNumUnitsOfType(type); };
+    player.unit_roster = &state;
     player.roster = game.GetPlayer(owner);
     return player;
 }
@@ -1061,7 +1060,9 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
     Id status = 1;
     if (options & 1) {
         PlotCoord alternate = invalid;
-        status = services
+        status = rules
+            ? rules->IsValidLocation(actor->unit, destination, validation, &alternate, INT32_MAX, {})
+            : services
             ? services->validate(actor->unit, destination, validation, &alternate, INT32_MAX, {})
             : grants->IsValidLocation(*unit, destination, validation, &alternate, INT32_MAX);
         if (!status) return 0;

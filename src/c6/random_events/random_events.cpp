@@ -7,6 +7,7 @@
 #include "c6/terrain/terrain.hpp"
 #include "c6/weather/weather.hpp"
 #include "c6/visibility/visibility.hpp"
+#include "c6/disaster_damage/disaster_damage.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -243,9 +244,8 @@ void Manager::CompilePossibleEvents(world::RandomEvents& world, Id setting, Id t
             contribution = PopulateRiverEvents(row.type, frequency, out, increase);
             break;
         case nuclear_accident:
-            if (populate_accidents) contribution = populate_accidents(setting, row.type, out, turn, gameplay);
-            else if (fallout) contribution = PopulatePossibleNuclearAccidents(setting, row.type, out);
-            else throw std::logic_error("missing accident population handler");
+            if (!fallout) throw std::logic_error("missing fallout manager");
+            contribution = PopulatePossibleNuclearAccidents(setting, row.type, out);
             if (!row.unit_triggered) accident_weight = add(accident_weight, contribution);
             continue;
         case storm: case drought: case fire:
@@ -312,6 +312,10 @@ void detail::finish_damage(const Manager& manager, Id type, const DamageByPlayer
 void detail::roll_damage(const Manager& manager, Id rule, Id percent, Id plot,
                          DamageByPlayer& damage, Random& gameplay) {
     if (percent <= gameplay.Get(100)) return;
+    if (manager.damage_manager) {
+        manager.damage_manager->DealEventDamage(rule, plot, damage, gameplay);
+        return;
+    }
     if (!manager.effects.deal_damage) throw std::logic_error("missing event damage handler");
     manager.effects.deal_damage(rule, plot, damage, gameplay);
 }
@@ -579,8 +583,14 @@ bool Manager::FloodRiver(Id river, Id type, Id turn, Id& protector, Damage& out,
     bool notified = false;
     for (const auto& rule : row->damage) {
         for (Id plot : site->floodplains) {
-            if (effects.avoids && rivers->AvoidsRandomEvent(plot, type, effects.avoids)) {
-                if (!notified && effects.notify_avoided) effects.notify_avoided(plot, type);
+            const bool avoided = effects.avoids
+                ? rivers->AvoidsRandomEvent(plot, type, effects.avoids)
+                : damage_manager && damage_manager->AvoidsRandomEvent(plot, type);
+            if (avoided) {
+                if (!notified) {
+                    if (effects.notify_avoided) effects.notify_avoided(plot, type);
+                    else if (damage_manager) damage_manager->AvoidsRandomEventNotification(plot, type);
+                }
                 notified = true;
                 continue;
             }

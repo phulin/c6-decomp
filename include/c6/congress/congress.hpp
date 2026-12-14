@@ -565,7 +565,6 @@ struct Manager {
     std::function<void(Signal, Int)> signal;
     std::function<void(Int target, Int type)> prepare_emergency;
     std::function<void(Int player, Int target, Int type)> reject_emergency;
-    std::function<void(Player&, Int)> change_victory_points;
     std::function<void(const std::string& modifier, const char* key, const std::string& value,
                        bool)> attach_modifier;
     std::function<void()> destroy_congress_object;

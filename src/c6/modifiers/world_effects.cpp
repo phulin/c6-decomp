@@ -1,14 +1,37 @@
 #include "c6/modifiers/world_effects.hpp"
 
 #include "c6/components/archaeology.hpp"
+#include "c6/components/culture_components.hpp"
+#include "c6/components/game_components.hpp"
 #include "c6/climate/climate.hpp"
 #include "c6/diplomacy/diplomacy.hpp"
 #include "c6/production_commands/production_commands.hpp"
 #include "c6/terrain/terrain.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
+#include "c6/modifiers/events/object_interfaces.hpp"
 
 #include <stdexcept>
 
 namespace c6::modifiers {
+namespace {
+
+archaeology::World* ArchaeologyFromObject(const Object& object) {
+    auto* interface = object ? dynamic_cast<events::GameInterface*>(object.get()) : nullptr;
+    auto* game = interface ? interface->EditGame() : nullptr;
+    return game && game->components ? components::GameArchaeologyComponent::Edit(*game->components) : nullptr;
+}
+
+const initialization::Player* PlayerFromObject(const Object& object) {
+    auto* interface = object ? dynamic_cast<events::PlayerInterface*>(object.get()) : nullptr;
+    return interface ? interface->EditPlayer() : nullptr;
+}
+
+const Map::Plot* PlotFromObject(const Object& object) {
+    const auto* interface = object ? dynamic_cast<const events::PlotInterface*>(object.get()) : nullptr;
+    return interface ? interface->GetPlot() : nullptr;
+}
+
+} // namespace
 
 std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::string_view name) {
     if (name == TriggerGameMechanic::GetTypeName())
@@ -30,13 +53,13 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
 
 // Linux XP2 RVA 0x2369880
 bool GameEffect::Apply(const Object& object) {
-    auto* game = data_.archaeology(object);
+    auto* game = ArchaeologyFromObject(object);
     return game && Apply(*game);
 }
 
 // Linux XP2 RVA 0x23698c0
 bool GameEffect::Remove(const Object& object) {
-    auto* game = data_.archaeology(object);
+    auto* game = ArchaeologyFromObject(object);
     return game && Remove(*game);
 }
 
@@ -68,13 +91,13 @@ bool TriggerGameMechanic::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2370dc0
 bool PlayerEffect::Apply(const Object& object) {
-    const auto* player = data_.player(object);
+    const auto* player = PlayerFromObject(object);
     return player && Apply(*player);
 }
 
 // Linux XP2 RVA 0x2370e00
 bool PlayerEffect::Remove(const Object& object) {
-    const auto* player = data_.player(object);
+    const auto* player = PlayerFromObject(object);
     return player && Remove(*player);
 }
 
@@ -221,7 +244,7 @@ bool MapRemoveCliffsInDirection::Initialize(const Definition& def) {
 
 // Linux XP2 RVA 0x236f9f0
 bool MapRemoveCliffsInDirection::Apply(const Object& object) {
-    const auto* origin = data_.plot(object);
+    const auto* origin = PlotFromObject(object);
     if (!origin) return true;
     auto& builder = data_.terrain;
     const auto& rules = builder.world.build.yields;

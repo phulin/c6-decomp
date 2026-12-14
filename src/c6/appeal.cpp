@@ -352,15 +352,6 @@ std::function<void(Index)> Instance::CityUpdater() {
     };
 }
 
-void Instance::BindWorkers(WorkerInputs& inputs) {
-    inputs.update_appeal = [this, plots = inputs.plots](Index index, OtherOwningCity other) {
-        if (Hash(index) >= plots.size() || !plots[index].present) return;
-        UpdateAndTestAdjacent(EditPlot(plots[index].location), [&](const Plot& adjacent) {
-            const auto& tile = Yields().plots.at(adjacent.index);
-            return other({tile.owner, tile.city_id});
-        });
-    };
-}
 
 namespace req = requirements;
 

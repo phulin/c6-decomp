@@ -4,6 +4,7 @@
 #include "c6/climate/climate.hpp"
 #include "c6/terrain/terrain.hpp"
 #include "c6/modifiers/world_effects.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
 #include "c6/congress/congress.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/stats/stats.hpp"
@@ -288,10 +289,11 @@ void diplomatic_quarter() {
     terrain::Builder terrain{harvest, f.world};
     ResourceClimate fuel;
     climate::Manager climate{fuel, &f.yields};
-    auto subject = std::make_shared<modifiers::ModifierObject>(4);
+    modifiers::events::Objects object_pool{f.cities, f.yields};
     auto& player = f.game.players[0];
-    modifiers::WorldBindings bindings{terrain, climate, {},
-        [&](const modifiers::Object& object) { return object == subject ? &player : nullptr; }, {}};
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+    auto subject = object_pool.MakeObject(&player);
+    modifiers::WorldBindings bindings{terrain, climate};
     const std::string yields[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE"};
     bindings.yield_types = yields;
     auto def = std::make_shared<modifiers::SimpleModifierDefinition>();

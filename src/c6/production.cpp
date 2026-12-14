@@ -1,6 +1,7 @@
 #include "GameCore/Utilities/utilities.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/production.hpp"
+#include "c6/initialization/initialization.hpp"
 #include "c6/project_definitions.hpp"
 #include "c6/civics/civics.hpp"
 #include "c6/research/research.hpp"
@@ -19,6 +20,7 @@
 #include "c6/district_placement.hpp"
 #include "c6/harvest/harvest.hpp"
 #include "c6/turn.hpp"
+#include "c6/quests/upkeep.hpp"
 #include "c6/training.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/espionage.hpp"
@@ -86,6 +88,26 @@ namespace {
 bool Reject(ProductionDiagnostics* diagnostics, const char* key, std::vector<std::int32_t> arguments = {}) {
     if (diagnostics) diagnostics->AddString(ProductionDiagnostics::failure, {key, std::move(arguments)});
     return false;
+}
+
+const research::GameTechs* DistrictTechRules(const initialization::Player& player) {
+    if (const auto* upkeep = player.active_upkeep()) return &upkeep->tech_rules;
+    if (player.roster) return &player.roster->player.world.cities.grants.techs;
+    if (player.game) {
+        if (player.game->grants) return &player.game->grants->techs;
+        if (player.game->graphs) return &player.game->graphs->techs;
+    }
+    return nullptr;
+}
+
+const civics::GameCulture* DistrictCivicRules(const initialization::Player& player) {
+    if (const auto* upkeep = player.active_upkeep()) return &upkeep->civic_rules;
+    if (player.roster) return &player.roster->player.world.cities.grants.civics;
+    if (player.game) {
+        if (player.game->grants) return &player.game->grants->civics;
+        if (player.game->graphs) return &player.game->graphs->culture;
+    }
+    return nullptr;
 }
 
 constexpr std::int32_t one = 256;
@@ -812,8 +834,12 @@ bool PlayerDistrictProduction::CanEverZone(std::int32_t index) const {
 bool PlayerDistrictProduction::HaveTechToZone(std::int32_t index, std::int32_t* missing) const {
     if (!Valid(definitions, index)) return true;
     const auto technology = definitions[index].technology;
-    if (technology == -1 || (has_tech && has_tech(technology)) ||
-        HasDistrictUnlockModifiedTech(index) || (modified_tech && modified_tech(index)))
+    if (technology == -1) return true;
+    const auto& player = GetPlayer();
+    const auto* techs = player.GetTechs();
+    const auto* rules = DistrictTechRules(player);
+    if ((techs && rules && techs->HasTech(*rules, technology)) ||
+        HasDistrictUnlockModifiedTech(index))
         return true;
     if (missing) *missing = technology;
     return false;
@@ -823,8 +849,12 @@ bool PlayerDistrictProduction::HaveTechToZone(std::int32_t index, std::int32_t* 
 bool PlayerDistrictProduction::HaveCivicToZone(std::int32_t index, std::int32_t* missing) const {
     if (!Valid(definitions, index)) return true;
     const auto civic = definitions[index].civic;
-    if (civic == -1 || (has_civic && has_civic(civic)) ||
-        HasDistrictUnlockModifiedCivic(index) || (modified_civic && modified_civic(index)))
+    if (civic == -1) return true;
+    const auto& player = GetPlayer();
+    const auto* culture = player.GetCulture();
+    const auto* rules = DistrictCivicRules(player);
+    if ((culture && rules && culture->HasCivic(*rules, civic)) ||
+        HasDistrictUnlockModifiedCivic(index))
         return true;
     if (missing) *missing = civic;
     return false;
@@ -1277,12 +1307,18 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
         const auto& players = game->grants.players;
         if (auto it = players.find(city->key.owner); it != players.end()) owner = &it->second;
     }
-    if (!options.ignore_tech && def.technology != -1 &&
-        !(production.has_tech ? production.has_tech(def.technology) :
-          owner && owner->techs.HasTech(game->grants.techs, def.technology))) result.technology = def.technology;
-    if (!options.ignore_civic && def.civic != -1 &&
-        !(production.has_civic ? production.has_civic(def.civic) :
-          owner && owner->culture.HasCivic(game->grants.civics, def.civic))) result.civic = def.civic;
+    if (!options.ignore_tech && def.technology != -1) {
+        const bool known = owner && game && game->grants.techs.GetTechNode(def.technology)
+            ? owner->techs.HasTech(game->grants.techs, def.technology)
+            : production.has_tech && production.has_tech(def.technology);
+        if (!known) result.technology = def.technology;
+    }
+    if (!options.ignore_civic && def.civic != -1) {
+        const bool known = owner && game && game->grants.civics.GetCivicNode(def.civic)
+            ? owner->culture.HasCivic(game->grants.civics, def.civic)
+            : production.has_civic && production.has_civic(def.civic);
+        if (!known) result.civic = def.civic;
+    }
 
     const auto& buildings = def.completion->buildings;
     const auto& work = *def.completion->work;
@@ -1999,7 +2035,14 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
         return total;
     };
     if (def.simultaneous_limit && count_others(0) >= *def.simultaneous_limit) return false;
-    const auto* owner = project_owner(project_city(*this));
+    const auto* city = project_city(*this);
+    const auto* owner = project_owner(city);
+    const initialization::GrantPlayer* live = nullptr;
+    const found_city::World* game = city ? city->districts.world : nullptr;
+    if (city && game) {
+        const auto& players = game->grants.players;
+        if (auto it = players.find(city->key.owner); it != players.end()) live = &it->second;
+    }
     const auto completed = [&](std::int32_t project) {
         const auto* stats = owner ? owner->GetStats() : nullptr;
         return (stats ? stats->projects : work.stats).GetNumProjectsAdvanced(project);
@@ -2021,9 +2064,19 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     }
     if (!satisfied) return false;
     const auto technology = ReferenceIndex(def.GetPrereqTechReference(), def.technology);
-    if (technology != -1 && (!work.has_tech || !work.has_tech(technology))) return false;
+    if (technology != -1) {
+        const bool known = live && game && game->grants.techs.GetTechNode(technology)
+            ? live->techs.HasTech(game->grants.techs, technology)
+            : work.has_tech && work.has_tech(technology);
+        if (!known) return false;
+    }
     const auto civic = ReferenceIndex(def.GetPrereqCivicReference(), def.civic);
-    if (civic != -1 && (!work.has_civic || !work.has_civic(civic))) return false;
+    if (civic != -1) {
+        const bool known = live && game && game->grants.civics.GetCivicNode(civic)
+            ? live->culture.HasCivic(game->grants.civics, civic)
+            : work.has_civic && work.has_civic(civic);
+        if (!known) return false;
+    }
     auto district_type = ReferenceIndex(def.GetPrereqDistrictReference(), def.prerequisite_district);
     auto* districts = effects.districts;
     if (district_type != -1) {
@@ -2365,18 +2418,25 @@ std::int32_t CityBuildQueue::GetCurrentBuildProgress() const {
 }
 
 // Linux XP2 RVA 0x284f800
-std::int32_t CityBuildQueue::GetCurrentBuildProgressRequired(const ProductionCostQueries& costs) const {
+std::int32_t CityBuildQueue::GetCurrentBuildProgressRequired() const {
     if (entries.empty()) {
         return 0;
     }
     const auto& front = entries.front();
     const auto index = front.item.index;
     switch (front.item.kind) {
-    case ProductionKind::unit: return costs.unit(index, front.formation);
-    case ProductionKind::building: return effects.buildings && effects.buildings->costs
-        ? GetBuildingProductionCost(index) : costs.building(index, -1);
-    case ProductionKind::district: return effects.districts ? GetDistrictProductionCost(index) : costs.district(index, -1);
-    case ProductionKind::project: return effects.projects ? GetProjectProductionCost(index) : costs.project(index);
+    case ProductionKind::unit:
+        if (!effects.units) throw std::logic_error("missing unit production cost context");
+        return GetUnitProductionCost(index, front.formation);
+    case ProductionKind::building:
+        if (!effects.buildings) throw std::logic_error("missing building production cost context");
+        return GetBuildingProductionCost(index);
+    case ProductionKind::district:
+        if (!effects.districts) throw std::logic_error("missing district production cost context");
+        return GetDistrictProductionCost(index);
+    case ProductionKind::project:
+        if (!effects.projects) throw std::logic_error("missing project production cost context");
+        return GetProjectProductionCost(index);
     }
     return 0;
 }
@@ -3357,15 +3417,15 @@ std::vector<std::int32_t>& BuildUnits(const UnitTraining& training) {
 }
 
 bool KnowsTech(const UnitTraining& training, std::int32_t id) {
-    if (training.has_tech) return training.has_tech(id);
     const auto* live = training.creation;
-    return live && live->grants.players.at(live->owner).techs.HasTech(live->grants.techs, id);
+    if (live) return live->grants.players.at(live->owner).techs.HasTech(live->grants.techs, id);
+    return training.has_tech && training.has_tech(id);
 }
 
 bool KnowsCivic(const UnitTraining& training, std::int32_t id) {
-    if (training.has_civic) return training.has_civic(id);
     const auto* live = training.creation;
-    return live && live->grants.players.at(live->owner).culture.HasCivic(live->grants.civics, id);
+    if (live) return live->grants.players.at(live->owner).culture.HasCivic(live->grants.civics, id);
+    return training.has_civic && training.has_civic(id);
 }
 
 std::uint32_t TrainingProperty(std::uint32_t level) {

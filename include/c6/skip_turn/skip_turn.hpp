@@ -470,7 +470,6 @@ struct CaptureServices {
     std::function<std::int32_t(Manager&, Manager&, PlotCoord)> try_capture;
     std::function<void(Manager&, bool, std::int32_t)> kill;
     std::function<void(Manager&, Manager&, std::uint32_t, PlotCoord)> notify;
-    std::function<std::int32_t(const Manager&)> religious_strength, religion;
     std::function<void(std::int32_t, std::int32_t, PlotCoord, std::int32_t, bool)> impact;
 };
 

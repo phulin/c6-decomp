@@ -170,17 +170,16 @@ void Advisor() {
     stock.ChangeFreeResources(0, 100);
     std::vector<Int> events;
     ResourceEffects signals{};
-    signals.has_tech = [&](Int type) { events.push_back(type); return true; };
     signals.advisor_negative_rate = [&](Int owner, Int type) {
         Check(owner == 4, "negative-rate owner");
         events.push_back(type);
     };
     stock.CheckNotifications(units, signals);
-    Check(events == std::vector<Int>{7, 0, 3}, "obsolete probe, strict shortfall, negative rate and Q8 overflow");
+    Check(events == std::vector<Int>{0, 3}, "strict shortfall, negative rate and Q8 overflow");
     units.demand[0] = 1;
     events.clear();
     stock.CheckNotifications(units, signals);
-    Check(events == std::vector<Int>{7, 3}, "reread live unit demand");
+    Check(events == std::vector<Int>{3}, "reread live unit demand");
 }
 
 void ResourceSources() {
@@ -440,17 +439,10 @@ void Obsolescence() {
     constexpr ResourceDefinition definitions[]{{}, {}, {}, {}, {.present = false}};
     PlayerResources player{Economic{100}, {strategic, ordinary, iron, std::nullopt, strategic}, definitions};
     Check(strategic.GetTechnologyReference() == 4 && !iron.GetTechnologyReference(), "optional ObsoleteTech");
-    std::string trace;
     ResourceEffects effects{};
-    effects.has_tech = [&](Int tech) {
-        trace += std::to_string(tech);
-        return tech == 4;
-    };
     for (int id : {-1, 0, 1, 2, 3, 4, 5})
-        Check(!player.IsObsolete(id, effects), "XP2 discards the player's acquisition result");
-    Check(trace == "46", "only resolved technology references call HasTech");
-
-    trace.clear();
+        Check(!player.IsObsolete(id), "XP2 discards the player's acquisition result");
+    std::string trace;
     effects.begin_change_block = [&] { trace += '['; };
     effects.end_change_block = [&] { trace += ']'; };
     effects.amount_changed = [&](Int, Kind, Int) { trace += '+'; };
@@ -461,9 +453,28 @@ void Obsolescence() {
         {.visible_resource = 0, .district = true}, {.visible_resource = 3}, {.visible_resource = 4}};
     const ResourceCity cities[]{{purchased}};
     player.IncrementAccumulatedResources(cities, effects);
-    Check(trace == "[4+R644+R]R", "definition check follows accumulate, plot check precedes it");
+    Check(trace == "[+R+R]R", "definition check follows accumulate, plot check precedes it");
     Check(player.GetAvailableResourceAmount(0) == 3 && player.GetResourceAccumulationPerTurn(0) == 512 &&
           player.GetAvailableResourceAmount(1) == 0, "known ObsoleteTech does not suppress extraction");
+
+    test::ConstructionFixture live_fixture;
+    auto& owner = live_fixture.game.players[0];
+    owner.id = 0;
+    owner.game = &live_fixture.game;
+    live_fixture.game.grants = &live_fixture.grants;
+    initialization::ResearchComponents graphs{live_fixture.culture, live_fixture.techs, 0, 1};
+    live_fixture.game.graphs = &graphs;
+    live_fixture.techs.definitions = {{100}};
+    live_fixture.techs.nodes = {{0}};
+    auto& state = live_fixture.grants.State(0);
+    state.techs.acquired = {true};
+    static constexpr ResourceConsumption known{true, 0, 2, 50, 0};
+    static constexpr ResourceDefinition live_definition{};
+    PlayerResources live{Economic{100}, {known}, std::span{&live_definition, 1}};
+    live.Initialize(owner, live_fixture.viewer);
+    Check(!live.IsObsolete(0), "live HasTech result is discarded for acquired owner");
+    state.techs.acquired[0] = false;
+    Check(!live.IsObsolete(0), "live HasTech result is discarded for unacquired owner");
 }
 
 void TerrainAndDiversity() {

@@ -1228,12 +1228,8 @@ void PlayerCulture::AddTourismAtPlot(Int plot, Int amount) {
 
 // Linux XP2 RVA 0x2a725c0
 void PlayerCulture::RecordTourism(const TourismWorld& world) {
-    for (const auto& city : world.cities) {
-        if (city.live) city.live->RecordTourism();
-        else if (city.record) city.record(*this);
-    }
+    for (const auto& city : world.cities) if (city.live) city.live->RecordTourism();
     if (world.parks) world.parks->RecordTourismFromParks(world.owner.id);
-    else if (world.record_parks) world.record_parks(*this);
 }
 
 // Linux XP2 RVA 0x2a78be0

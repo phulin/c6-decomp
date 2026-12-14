@@ -393,12 +393,13 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
     yields.religion = &city.faith;
     yields.effects[types.faith].extra_per_population_q8 = 128;
     rates[0] = city.gold.rates = faith_city.rates = &yields;
-    population.workers.get_yield = py::WorkerQuery{host.terrain, plots};
+    population.workers.yield_rules = &host.terrain;
     population.workers.food_surplus_q8 = [this] {
         return CityGrowth::GetFoodSurplus(city.city, city.yields->GetYield(host.defs.types.food),
                                           completion.economic);
     };
-    population.religion = [this](City&, Id delta) { city.faith.DoPopulationChange(delta, host.faith); };
+    population.faith = &city.faith;
+    population.religions = &host.faith;
     city.citizens.DoFoundCity(city.city, workers());
 
     border.capability = true;

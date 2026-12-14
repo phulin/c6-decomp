@@ -19,6 +19,7 @@
 #include <vector>
 
 namespace c6::diplomacy { struct PlayerDiplomacy; }
+namespace c6::routes { class Manager; }
 namespace c6::visibility { struct Instance; }
 namespace c6 { struct NotificationTarget; }
 namespace c6::initialization { struct GrantPlayer; struct StartingGrants; }
@@ -303,7 +304,7 @@ struct PathQueries {
     std::function<std::int32_t(std::int32_t, std::int32_t)> bribe_turns;
     std::function<bool(PlotCoord)> hills, canyon;
     std::function<std::int32_t(PlotCoord)> adjacent_nonrevealed;
-    std::function<std::span<const PlotCoord>(PlotCoord)> portal_exits;
+    const routes::Manager* portals = nullptr; // Borrowed; null when the world has no route manager.
     std::function<bool(std::uint32_t)> is_automated;
     std::function<std::int32_t(PlotCoord)> location_layer{};
     // When bound, the search uses the owner's live visibility instead of

@@ -89,32 +89,27 @@ Id roll(Id low, Id high, Random& random) {
     return static_cast<Id>(static_cast<Hash>(low) + random.Get(bound));
 }
 
+const initialization::Player* player(const Manager& manager, Id id) {
+    if (static_cast<Hash>(id) > initialization::Initializer::scratch_id) return nullptr;
+    return manager.builder.game.grants.game.GetPlayer(id);
+}
+
+bool immune_to_damage(const Manager& manager, Id owner, Id event) {
+    const auto* state = player(manager, owner);
+    return state && state->GetRandomEventNoUnitDamage(event, manager.events.event_index);
+}
+
+Id opposing_damage(const Manager& manager, Id owner, Id event) {
+    const auto* state = player(manager, owner);
+    return state ? state->GetRandomEventModifiedDamageOpposingPlayer(event, manager.events.event_index) : 0;
+}
+
 } // namespace
 
 void Manager::Bind() {
     if (events.climate.map != &builder.yields || &builder.game != &lifetime.world)
         throw std::logic_error("disaster damage managers must share the map and roster");
-    auto player = [this](Id id) -> const initialization::Player* {
-        if (static_cast<Hash>(id) > initialization::Initializer::scratch_id) return nullptr;
-        return builder.game.grants.game.GetPlayer(id);
-    };
-    if (!immune) immune = [this, player](Id owner, Id event) {
-        const auto* state = player(owner);
-        return state && state->GetRandomEventNoUnitDamage(event, events.event_index);
-    };
-    if (!opposing_percent) opposing_percent = [this, player](Id owner, Id event) {
-        const auto* state = player(owner);
-        return state ? state->GetRandomEventModifiedDamageOpposingPlayer(event, events.event_index) : 0;
-    };
-    if (!events.effects.avoids) events.effects.avoids = [this](Id plot, Id event) {
-        return AvoidsRandomEvent(plot, event);
-    };
-    if (!events.effects.notify_avoided) events.effects.notify_avoided = [this](Id plot, Id event) {
-        AvoidsRandomEventNotification(plot, event);
-    };
-    events.effects.deal_damage = [this](Id rule, Id plot, DamageByPlayer& damage, Random& random) {
-        DealEventDamage(rule, plot, damage, random);
-    };
+    events.damage_manager = this;
 }
 
 // Linux XP2 RVA 0x2de5ee0
@@ -401,7 +396,7 @@ Id Manager::KillCivilian(Id plot, Id event, Id& owner) {
             retreat_on_capture.contains(unit->type)) continue;
         const Id type = resolve(events.event_index, event);
         if (!random_events::detail::find_event(events, type) ||
-            (immune && immune(unit->owner, type))) continue;
+            immune_to_damage(*this, unit->owner, type)) continue;
         victims.push_back(key);
         owner = unit->owner;
     }
@@ -414,10 +409,10 @@ bool Manager::damage_unit(StartingUnit& unit, Id plot, Id event, Id& owner, Id a
     if (unit.owner != -1) {
         const Id defender = builder.yields.plots.at(plot).owner;
         if (defender != -1 && lifetime.at_war && lifetime.at_war(unit.owner, defender)) {
-            const Id adjustment = opposing_percent ? opposing_percent(defender, event) : 0;
+            const Id adjustment = opposing_damage(*this, defender, event);
             amount = static_cast<Id>((100u + adjustment) * amount) / 100;
         }
-        if (immune && immune(unit.owner, event)) amount = 0;
+        if (immune_to_damage(*this, unit.owner, event)) amount = 0;
         if (!specified && (unit.disaster_charges > 0 || retreat_xp1.contains(unit.type)))
             amount = 0;
         owner = unit.owner;

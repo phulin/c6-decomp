@@ -581,19 +581,28 @@ struct BoostFixture {
     congress::Player congress;
     score::Player score;
     stats::Stats stats{treasury, congress}, other_stats{treasury, congress};
-    BoostPlayer players[3]{{a, culture, first, false, false, true, &stats},
-                           {b, culture, second, false, false, true, &other_stats},
-                           {b, culture, third}};
+    policies::Rules unit_policy_rules{};
+    initialization::GrantPlayer unit_roster;
+    BoostPlayer players[3];
     BoostWorld world{t, c};
     BoostManager manager;
     IDs lookups, awards;
 
-    BoostFixture() {
+    BoostFixture()
+        : unit_roster{Treasury{1}, religion::PlayerReligion{.id = 1}, PlayerTechs{t},
+                      civics::PlayerCulture{c}, policies::PlayerPolicies{unit_policy_rules}},
+          players{BoostPlayer{a, culture, first, false, false, true, &stats},
+                  BoostPlayer{b, culture, second, false, false, true, &other_stats},
+                  BoostPlayer{b, culture, third}} {
         t.definitions.resize(64, {40});
         for (int i = 0; i < 64; ++i) t.boosts.push_back({i, 50});
         t.InitializeNewGame(random);
         a.Reset(t);
         b.Reset(t);
+        unit_roster.build_units.resize(64);
+        for (std::size_t i = 0; i < unit_roster.build_units.size(); ++i)
+            unit_roster.build_units[i] = static_cast<std::int32_t>(i);
+        players[0].unit_roster = &unit_roster;
         stats.score = &score;
         world.player = [&](int owner) -> std::optional<BoostPlayer> {
             lookups.push_back(owner);
@@ -607,6 +616,10 @@ struct BoostFixture {
             if (report == BoostReport::triggered) awards.push_back(-id);
         };
         manager.Initialize(&world);
+    }
+
+    void add_unit(std::int32_t owner, std::int32_t type, std::int32_t id) {
+        unit_roster.units.emplace(id, initialization::StartingUnit{owner, type, id});
     }
 
     void bind(std::vector<BoostRule> rows) {
@@ -686,28 +699,30 @@ void unit_boosts() {
     const auto own = rule(9, 2, 3);
     auto two = rule(3, 100, 3);
     two.unit2 = 4;
-    IDs order;
-    f.players[0].build_unit = [&](int type) { order.push_back(type); return type + 5; };
-    int count = 1;
-    f.players[0].units_of_type = [&](int type) { order.push_back(-type); return count; };
+    f.unit_roster.build_units[3] = 8;
+    f.unit_roster.build_units[4] = 9;
+    f.add_unit(1, 8, 0);
+    IDs replacement_queries;
     f.world.same_or_replacement = [&](int base, int actual) {
-        order.push_back(100);
+        replacement_queries.push_back(100);
         return base == 3 && actual == 8;
     };
     m.OnUnitCreated(unit, rule(9));
     m.OnUnitCreated({1, 3}, own);
     m.OnUnitCreated(unit, own);
-    expect(order == IDs{3, 100, 3, 100, -8} && f.awards.empty(), "lookup before matching and counting");
-    count = 2;
+    expect(replacement_queries == IDs{100, 100} && f.unit_roster.GetBuildUnit(3) == 8 &&
+           f.unit_roster.GetNumUnitsOfType(8) == 1 && f.awards.empty(),
+           "live unit replacement and count reject insufficient units");
+    f.add_unit(1, 8, 1);
     f.lookups.clear();
     m.OnUnitCreated(unit, own);
     expect(f.lookups == IDs{1, 1} && f.awards == IDs{9}, "resolve owner again before award");
-    order.clear();
-    count = 0;
     m.CheckForTwoUnitTypes(unit, own);
     m.CheckForTwoUnitTypes(unit, two);
-    expect(order == IDs{3, 4, -3, -4} && !f.a.boost_triggered[3], "count both original IDs");
-    count = 2;
+    expect(f.unit_roster.GetNumUnitsOfType(3) == 0 && f.unit_roster.GetNumUnitsOfType(4) == 0 &&
+           !f.a.boost_triggered[3], "two type boost reads live original type counts");
+    f.add_unit(1, 3, 2);
+    f.add_unit(1, 4, 3);
     m.CheckForTwoUnitTypes(unit, two);
     m.OnEncounterUnit(1, 7, rule(1, 1, 3));
     expect(f.awards == IDs{9, 3}, "positive pair and failed encounter");
@@ -1106,16 +1121,14 @@ void map_boosts() {
     expect(f.awards.back() == 12, "improved tile count ignores construction type");
 
     auto both = rule(60, 99, 5);
-    IDs queries;
-    f.players[0].build_unit = [&](int id) { queries.push_back(id); return 9; };
-    int count = 0;
-    f.players[0].units_of_type = [&](int id) { queries.push_back(id); return count; };
+    f.unit_roster.build_units[5] = 9;
     m.CheckUnitAndImprovement(1, both);
     both.improvement = 1;
     m.CheckUnitAndImprovement(-1, both);
     m.CheckUnitAndImprovement(1, both);
-    expect(queries == IDs{5, 9} && f.awards.size() == 5, "reference guards and replacement count");
-    count = 1;
+    expect(f.unit_roster.GetBuildUnit(5) == 9 && f.unit_roster.GetNumUnitsOfType(9) == 0 &&
+           f.awards.size() == 5, "reference guards and live replacement count");
+    f.add_unit(1, 9, 0);
     both.resource = 0;
     m.CheckUnitAndImprovement(1, both);
     plot.resource = 0;
@@ -1189,7 +1202,8 @@ void player_boosts() {
     const auto bound = game.grants.FindBoostPlayer(1);
     auto& roster = game.game.players[1];
     expect(bound && bound->roster == &roster && bound->major && bound->stats == &f.stats &&
-           bound->build_unit(0) == 1 && bound->units_of_type(1) == 0, "starting grant player bindings");
+           bound->unit_roster == &grant && bound->unit_roster->GetBuildUnit(0) == 1 &&
+           bound->unit_roster->GetNumUnitsOfType(1) == 0, "starting grant player bindings");
     game.grants.State(initialization::Initializer::scratch_id);
     expect(game.grants.FindBoostPlayer(initialization::Initializer::scratch_id)->scratch,
            "starting grants preserve the scratch player exclusion");

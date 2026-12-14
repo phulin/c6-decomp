@@ -1170,7 +1170,8 @@ void test_winner() {
     m.players.at(0).statistics = &stats;
     Int signals = 0;
     stats.diplomatic_changed = [&](Int id, Int delta, bool resolution) {
-        check(id == 0 && delta == 1 && !resolution && stats.GetDiplomaticVictoryPoints() == 256,
+        check(id == 0 && delta == 1 && !resolution &&
+              stats.GetDiplomaticVictoryPoints() == 256 * (signals + 1),
               "voting point signal sees the new total");
         ++signals;
     };
@@ -1190,9 +1191,13 @@ void test_winner() {
     };
     m.ApplyResolution(r);
     check(applied == std::vector<std::string>{"first","last"}, "selected effect order");
-    m.change_victory_points = [](Player& p, Int amount) { p.victory_points_q8 += 512 * amount; };
     m.RefundVotes(r);
-    check(m.players[0].victory_points_q8 == 768, "external stats subscriber");
+    check(m.players[0].victory_points_q8 == 512 && stats.GetDiplomaticVictoryPoints() == 512 &&
+          signals == 2, "repeated vote points use the live Stats receiver");
+    m.players.at(0).statistics = nullptr;
+    m.RefundVotes(r);
+    check(m.players[0].victory_points_q8 == 768 && stats.GetDiplomaticVictoryPoints() == 512 &&
+          signals == 2, "detached player increments its balance directly");
 }
 
 void test_sessions() {

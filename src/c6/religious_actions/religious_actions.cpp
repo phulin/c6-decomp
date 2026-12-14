@@ -1,5 +1,7 @@
 #include "c6/religious_actions/religious_actions.hpp"
 
+#include "c6/initialization/player_events.hpp"
+
 #include "c6/congress/congress.hpp"
 #include "c6/fortify/fortify.hpp"
 #include "c6/relics/relics.hpp"
@@ -367,7 +369,7 @@ void ReligiousHeal::Start(ops::Manager& manager, const ops::Node&, ops::StartDat
             report_heal(rules, manager.effects, *target, 0x8cda1c06);
         }
         unit.religion.ChangeReligiousHealCharges(-1, manager.effects);
-        if (rules.healed) rules.healed(unit, Id(targets.size()));
+        rules.lifetime.world.grants.game.GetSignals().unit_religious_heal.Emit(&unit, Id(targets.size()));
         if (unit.religion.GetReligiousHealCharges() > 0) finish(rules, unit);
         else {
             manager.Send({ops::EventType(0xc1300ee7), 0, 0});

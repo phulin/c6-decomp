@@ -80,7 +80,9 @@ See the [function records](functions/deal_candidates.tsv).
   Alliances need friendship and a free type on each side. Open borders,
   peace and pacts have no additional check here. The player check at
   `0x2aa9390` is a distinct function. The item check calls it only for war
-  terms. Supply `war_type_allowed` and `can_declare` for these branches.
+  terms. Bind `Treaties::actions` to the shared `WarContext`; the live
+  `PlayerDiplomacy` methods check war types and declaration legality against
+  that state.
 
 ## State changes
 

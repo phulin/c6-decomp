@@ -17,7 +17,7 @@ bool PurchaseProductionInCity::Initialize(const Definition& definition) {
 // Linux XP2 RVA 0x2370f50
 bool PurchaseProductionInCity::Apply(found_city::Record& city) {
     auto& game = data.world.game.grants.game;
-    const auto required = city.GetBuildQueue().GetCurrentBuildProgressRequired(data.costs(city));
+    const auto required = city.GetBuildQueue().GetCurrentBuildProgressRequired();
     const auto progress = player_effects::AsInt(city.GetBuildQueue().GetCurrentBuildProgress());
     auto* player = game.GetPlayer(city.GetOwner());
     if (!player || !player->IsValid(game.config)) return false;

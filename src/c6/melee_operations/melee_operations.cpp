@@ -100,8 +100,8 @@ Id ReligiousCombat::GetTerritoryBonus(const Unit& unit, const Map::Plot* plot, r
     if (!plot) return 0;
     const auto& world = actions.lifetime.world;
     Hash bonus = 0;
-    if (type != ranged_operations::Type::air && friendly_bonus && world.plots.at(plot->index).owner == unit.owner)
-        bonus = Hash(friendly_bonus(unit));
+    if (type != ranged_operations::Type::air && world.plots.at(plot->index).owner == unit.owner)
+        bonus = Hash(unit.health.GetFriendlyTerritoryCombatMod());
     if (type == ranged_operations::Type::religious) {
         const auto* city = owning_city(world, *plot);
         if (city && unit.religion == city->faith.GetMajorityReligion())
@@ -635,10 +635,8 @@ void World::GenerateMeleeUnitVsUnitCombatResults(Results& r, Random* random) con
     const bool civilian = d.formation_class == combat::FormationClass::civilian;
     const auto& rules = placement(*r.attacker);
     auto& units = sight.units;
-    combat::CombatMap live{rules.map, units.occupants, [&](Id player) -> initialization::GrantPlayer* {
-        const auto it = units.players.find(player);
-        return it == units.players.end() ? nullptr : &it->second;
-    }, r.attacker->orders.operations.location, r.defender->orders.operations.location, r.location};
+    combat::CombatMap live{rules.map, units.occupants, units,
+        r.attacker->orders.operations.location, r.defender->orders.operations.location, r.location};
     const auto* target = rules.map.GetPlot(r.location);
     if (!civilian) emit(Step::propose, r);
     auto context = !civilian && modifiers ? modifiers(r) : combat::MeleeContext{};
@@ -662,8 +660,6 @@ void World::GenerateMeleeUnitVsUnitCombatResults(Results& r, Random* random) con
     }
 
     // The operation writes the damage fields before XP and the occupant query.
-    context.experience = {};
-    context.defender_count = {};
     const auto damage = combat::GenerateMeleeDamage(a, d, context, random);
     if (!civilian) emit(Step::forget, r);
     r.SetDamageTo(Slot::defender, damage.defender.damage_to);

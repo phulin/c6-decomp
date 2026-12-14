@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -50,6 +51,42 @@ void CheckThrows(Action action, const char* message) {
     }
     throw std::runtime_error(message);
 }
+
+namespace py = c6::plot_yield;
+
+struct WorkerYieldRules {
+    c6::Map map{16, 12, true, false};
+    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    py::Rules rules{map, defs};
+    std::map<py::Index, py::Hash> terrain_by_plot{};
+
+    WorkerYieldRules() {
+        defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science},
+                       {py::culture}, {py::faith}};
+    }
+
+    void Set(c6::PlotCoord location, py::Index yield, py::Index amount) {
+        const auto* plot = map.GetPlot(location);
+        if (!plot) throw std::invalid_argument("worker test plot is outside the map");
+        auto found = terrain_by_plot.find(plot->index);
+        if (found == terrain_by_plot.end()) {
+            const auto type = static_cast<py::Hash>(0x10000u + terrain_by_plot.size());
+            defs.terrains.push_back({type});
+            found = terrain_by_plot.emplace(plot->index, type).first;
+            rules.plots.at(plot->index).terrain = static_cast<py::Index>(defs.terrains.size() - 1);
+        }
+        defs.terrain_changes.push_back({found->second, {yield, amount}});
+    }
+
+    void Clear(c6::PlotCoord location) {
+        const auto* plot = map.GetPlot(location);
+        if (!plot) throw std::invalid_argument("worker test plot is outside the map");
+        const auto type = static_cast<py::Hash>(0x20000u + terrain_by_plot.size());
+        defs.terrains.push_back({type});
+        terrain_by_plot[plot->index] = type;
+        rules.plots.at(plot->index).terrain = static_cast<py::Index>(defs.terrains.size() - 1);
+    }
+};
 
 void CheckGrowthConstruction() {
     using namespace c6;
@@ -210,8 +247,9 @@ void CheckPopulationBroadcast() {
     Check(sequence.empty() && city.population == 1, "no signal or report for rejected change");
     PopulationEffects effects{record.citizens};
     effects.workers.city = {3, 0x55550001};
+    effects.faith = &record.faith;
+    effects.religions = &f.religions;
     effects.workers.food_surplus_q8 = [&] { sequence += 'W'; return 0; };
-    effects.religion = [&](City&, int) { sequence += 'F'; };
     effects.signal = [&](const City&, int) {
         sequence += 's';
         Check(city.population == 2 && city.growth.GetFood() == 767, "signal sees post-growth value");
@@ -222,7 +260,7 @@ void CheckPopulationBroadcast() {
         sequence += 'r';
     };
     CityGrowth::AddGrowth(city, 768, standard, &effects);
-    Check(sequence == "WFSsRr" && count == 3 && reported == record.GetComponentID(),
+    Check(sequence == "WSsRr" && count == 3 && reported == record.GetComponentID(),
           "workers and religion precede both signals and the shared report payload");
     sequence.clear();
     city.ChangePopulation(1);
@@ -326,14 +364,15 @@ void CheckPlotWorkers() {
 void CheckWorkerScores() {
     using c6::SimpleScoring;
     const c6::WorkerYield yields[] = {{2, true}, {0, true, true}, {1}, {3, true}};
-    const int values[] = {4, 3, 7, -1};
-    std::vector<int> queries;
-    c6::WorkerInputs inputs{.yields = yields};
-    inputs.get_yield = [&](int index, int yield, int player) {
-        Check(index == 5 && player == -1, "scoring uses no player");
-        queries.push_back(yield);
-        return values[yield];
-    };
+    WorkerYieldRules world;
+    c6::WorkerPlot plots[6]{};
+    plots[5].location = world.map.GetPlotXY(5);
+    world.Set(plots[5].location, 0, 4);
+    world.Set(plots[5].location, 1, 3);
+    world.Set(plots[5].location, 2, 7);
+    world.Set(plots[5].location, 3, -1);
+    c6::WorkerInputs inputs{.plots = plots, .yields = yields};
+    inputs.yield_rules = &world.rules;
     SimpleScoring score;
     Check(score.plot == -1 && score.food == 0 && score.favored == 0 && score.other == 0,
         "empty score has no plot and zero totals");
@@ -346,9 +385,9 @@ void CheckWorkerScores() {
         return result;
     };
     score.Initialize(5, inputs);
-    Check(queries == std::vector<int>({2, 0, 1, 3}) && score.plot == 5 && score.food == 4
+    Check(score.plot == 5 && score.food == 4
         && score.favored == 5 && score.other == 6,
-        "definition order, disfavored food and single-weight gold");
+        "live yields in definition order, disfavored food and single-weight gold");
     score.Initialize(5, inputs);
     Check(score.food == 8 && score.favored == 10 && score.other == 12,
         "Initialize accumulates into the existing score");
@@ -392,12 +431,12 @@ void CheckWorkerCapacity() {
     c6::WorkerPlot plots[] = {{}, {.location = {1, 0}}};
     const c6::WorkerYield yields[] = {{2}, {0}, {1}};
     c6::WorkerInputs inputs{.city = {7, 19}, .plots = plots, .yields = yields};
-    std::vector<int> queries;
-    inputs.get_yield = [&](int index, int yield, int owner) {
-        Check(index == 1 && owner == 7, "capacity queries the city owner's yield");
-        queries.push_back(yield);
-        return yield == 1 ? 1 : -1;
-    };
+    WorkerYieldRules world;
+    py::Player player;
+    world.rules.players.slots[7] = {7, &player};
+    world.Set(plots[1].location, 0, -1);
+    world.Set(plots[1].location, 1, 1);
+    inputs.yield_rules = &world.rules;
     auto capacity = [&] { return CityCitizens::GetPlotWorkerCapacity(1, inputs); };
     auto& plot = plots[1];
     Check(!CityCitizens::CanWork(-1, inputs) && !CityCitizens::CanWork(0, inputs)
@@ -419,10 +458,9 @@ void CheckWorkerCapacity() {
     Check(capacity() == 0, "impassable terrain denied");
     plot.owner_can_work_impassable = true;
     plot.fallout = true;
-    Check(capacity() == 0 && queries.empty(), "fallout denied before any yields");
+    Check(capacity() == 0, "fallout denied before yield eligibility");
     plot.allowed_to_work_fallout = true;
-    Check(capacity() == 1 && queries == std::vector<int>({0, 1}),
-        "capacity stops on first positive yield in numeric order");
+    Check(capacity() == 1, "capacity requires a positive live yield");
     plot.improvement_workable = false;
     Check(capacity() == 0, "unworkable improvement");
     plot.improvement_workable = true;
@@ -440,7 +478,7 @@ void CheckWorkerCapacity() {
     Check(capacity() == 1, "missing district slots still allow building slots");
     plot.district_slots = -2;
     Check(capacity() == -1 && CityCitizens::CanWork(1, inputs), "CanWork checks nonzero capacity");
-    inputs.get_yield = [](int, int, int) { return 0; };
+    world.Clear(plot.location);
     Check(capacity() == 0, "no positive yield excludes even a district");
 }
 
@@ -477,31 +515,28 @@ void CheckWorkerAssignment() {
     c6::WorkerPlot plots[] = {{}, {.location = {1, 0}}, {.location = {2, 0}}, {.present = false}};
     const c6::WorkerYield yields[] = {{1}, {0}};
     c6::WorkerInputs inputs{.city = {3, 4}, .plots = plots, .yields = yields};
+    WorkerYieldRules world;
+    py::Player player;
+    world.rules.players.slots[3] = {3, &player};
+    world.Set(plots[1].location, 1, 4);
+    world.Set(plots[2].location, 0, 1);
+    inputs.yield_rules = &world.rules;
     c6::CityCitizens citizens{{{1}, {}, {}, {}}, 1};
     const c6::OtherOwningCity other{inputs.city};
     Check(!other({3, 4}) && other({3, 5}) && other({2, 4}), "appeal predicate compares both fields");
 
     std::vector<int> calls;
     inputs.food_surplus_q8 = [&] { calls.push_back(90); return -1; };
-    inputs.update_appeal = [&](int index, c6::OtherOwningCity predicate) {
-        Check(!predicate(inputs.city), "appeal predicate bound to the city");
-        calls.push_back(index);
-    };
-    inputs.get_yield = [&](int index, int yield, int player) {
-        calls.push_back((player == -1 ? 20 : 10) + index);
-        return index == 1 ? (yield == 1 ? 4 : 0) : (yield == 0 ? 1 : 0);
-    };
     inputs.report_workers = [&](auto, c6::PlotCoord where, int count, int) {
         calls.push_back(30 + where.x * 2 + count);
     };
     Check(citizens.TryAssignAllWorkers(true, inputs) && citizens.plots[2].ordinary == 1
         && citizens.assigned == 1 && citizens.unassigned == 0,
         "negative fractional surplus rounds down and selects a one-food plot");
-    Check(calls == std::vector<int>({90, 0, 1, 11, 11, 21, 21, 11, 11,
-        2, 12, 22, 22, 12, 3, 12, 35}), "appeal, distinct capacity queries, scoring and reporting");
+    Check(calls == std::vector<int>({90, 35}), "live yield queries and worker reporting");
     calls.clear();
     citizens.ChangeNumCitizens({1, 0}, 0, inputs);
-    Check(!calls.empty() && calls.front() == 90 && calls.back() == 3 && citizens.assigned == 1,
+    Check(!calls.empty() && calls.front() == 90 && citizens.assigned == 1,
         "zero pool still scores every candidate");
     citizens.ChangeNumCitizens({2, 0}, 1, inputs);
     Check(citizens.plots[1].ordinary == 1 && citizens.assigned == 2 && calls.back() == 33,
@@ -515,20 +550,17 @@ void CheckWorkerAssignment() {
     inputs.normal_capacity = 2;
     calls.clear();
     Check(citizens.TryAssignAllWorkers(false, inputs) && citizens.plots[1].ordinary == 0
-        && citizens.plots[2].ordinary == 2 && citizens.unassigned == 1 && calls.back() == 12,
+    && citizens.plots[2].ordinary == 2 && citizens.unassigned == 1 && calls.back() == 90,
         "forced count is subtracted twice, duplicate slots assigned with reports disabled");
     Check(citizens.GetPlotForcedWorkers(-1) == 0 && citizens.GetPlotForcedWorkers(4) == 0
         && citizens.GetPlotForcedWorkers(1) == 1, "forced count is bounded by city indices");
 
     citizens = {{{1}, {}, {}, {}}, 1};
     plots[2].present = false;
-    int owner_queries = 0;
-    inputs.get_yield = [&](int, int, int player) {
-        return player == -1 || ++owner_queries <= 2 ? 1 : 0;
-    };
-    Check(citizens.TryAssignAllWorkers(true, inputs) && owner_queries == 4
+    world.Clear(plots[1].location);
+    Check(citizens.TryAssignAllWorkers(true, inputs)
         && citizens.assigned == 0 && citizens.unassigned == 1,
-        "assignment rechecks capacity and skips a plot that lost its yield");
+        "assignment skips a plot with no live yield");
     plots[1].present = false;
     Check(citizens.TryAssignAllWorkers(true, inputs) && citizens.unassigned == 1,
         "empty candidate list still returns true");
@@ -539,7 +571,9 @@ void CheckWorkerReset() {
     c6::WorkerPlot plots[] = {{}, {.location = {1, 0}}, {.location = {2, 0}}, {.location = {3, 0}}};
     const c6::WorkerYield yields[] = {{0}};
     c6::WorkerInputs inputs{.plots = plots, .yields = yields};
-    inputs.get_yield = [](int plot, int, int) { return plot; };
+    WorkerYieldRules world;
+    for (int plot = 1; plot < 4; ++plot) world.Set(plots[plot].location, 0, plot);
+    inputs.yield_rules = &world.rules;
     inputs.food_surplus_q8 = [] { return 0; };
     std::vector<int> reports;
     inputs.report_workers = [&](auto, c6::PlotCoord where, int count, int) {
@@ -586,6 +620,9 @@ void CheckPopulationEffects() {
     const c6::WorkerPlot plots[] = {{}, {.location = {1, 0}}, {.location = {2, 0}}};
     const c6::WorkerYield yields[] = {{0}};
     const int food[] = {2, 2, 2};
+    WorkerYieldRules world;
+    world.Set(plots[1].location, 0, 2);
+    world.Set(plots[2].location, 0, 2);
     c6::GrowthSources sources;
     sources.food.plot_food = food;
     sources.food.other_base_q8 = food_unit;  // Granary
@@ -596,17 +633,10 @@ void CheckPopulationEffects() {
         calls.push_back(1);
         return c6::CityGrowth::GetFoodSurplus(city, city.GetFoodYield(sources, citizens), standard);
     };
-    workers.get_yield = [&](int index, int, int) { return food[index]; };
+    workers.yield_rules = &world.rules;
     workers.report_workers = [&](auto, auto, int, int) { calls.push_back(2); };
     int expected_delta = 1;
-    int expected_food = 767;
     int expected_population = 2;
-    effects.religion = [&](c6::City& changed, int delta) {
-        Check(&changed == &city && delta == expected_delta && city.GetPopulation() == expected_population
-            && city.growth.GetFood() == expected_food && citizens.assigned == expected_population,
-            "religion sees new population and workers before the final food adjustment");
-        calls.push_back(3);
-    };
     effects.signal = [&](const c6::City& changed, int delta) {
         Check(&changed == &city && delta == expected_delta, "population signal carries delta");
         calls.push_back(4);
@@ -620,29 +650,26 @@ void CheckPopulationEffects() {
     Check(city.GetPopulation() == 1 && calls.empty(), "reject nonpositive result before all effects");
 
     c6::CityGrowth::DoCityGrowth(city, {city.GetFoodYield(sources, citizens), 8, 2}, standard, &effects);
-    Check(calls == std::vector<int>({1, 2, 3, 4, 5}) && city.growth.GetFood() == 767
+    Check(calls == std::vector<int>({1, 2, 4, 5}) && city.growth.GetFood() == 767
         && city.GetFoodYield(sources, citizens) == 1792 && citizens.plots[2].ordinary == 1,
-        "Granary growth reaches automatic assignment, religion, signal and report");
+        "Granary growth reaches automatic assignment, signal and report");
     calls.clear();
     c6::CityGrowth::DoCityGrowth(city, {city.GetFoodYield(sources, citizens), 8, 2}, standard, &effects);
     Check(city.growth.GetFood() == 1535 && calls.empty(), "no population callbacks below threshold");
 
     expected_delta = -1;
-    expected_food = -1;
     expected_population = 1;
     c6::CityGrowth::AddGrowth(city, -1536, standard, &effects);
-    Check(calls == std::vector<int>({1, 2, 3, 4, 5}) && city.growth.GetFood() == 2304,
+    Check(calls == std::vector<int>({1, 2, 4, 5}) && city.growth.GetFood() == 2304,
         "starvation callback sees negative food before refill from full deficit");
     calls.clear();
     c6::CityGrowth::AddGrowth(city, -2305, standard, &effects);
     Check(calls.empty() && city.growth.GetFood() == 0, "population one starvation suppresses effects");
 
     expected_delta = 0;
-    expected_food = 0;
     city.ChangePopulation(0, &effects);
-    Check(calls == std::vector<int>({1, 3, 4, 5}), "zero delta still runs every population stage");
+    Check(calls == std::vector<int>({1, 4, 5}), "zero delta still reports and signals");
     expected_delta = 1;
-    expected_food = 24 * food_unit + 1;
     expected_population = 2;
     c6::CityGrowth::AddGrowth(city, 39 * food_unit + 1, standard, &effects);
     Check(city.growth.GetFood() == 23 * food_unit, "carryover cap follows the callbacks");
@@ -653,7 +680,6 @@ void CheckPopulationEffects() {
         Check(count == 3, "event reads population after signal");
         calls.push_back(5);
     };
-    effects.religion = {};
     city.ChangePopulation(0, &effects);
     Check(calls == std::vector<int>({1, 5}), "report reflects a subscriber write");
     city = {1, 1};

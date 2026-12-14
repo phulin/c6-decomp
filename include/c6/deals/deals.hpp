@@ -71,8 +71,6 @@ struct Context {
     bool initialized = true;
     std::map<Int, Player> players;
     std::span<const std::optional<ResourceConsumption>> consumption{};
-    std::function<bool(Int, Int)> at_war{};
-    std::function<bool(Int, Int)> started_war{};
     std::function<void(Reason)> reject{};
     std::function<void(Int, Int, const Item&)> war_expiration{};
     std::function<void(Int, Int, const Instance&)> enacted{};
@@ -82,7 +80,6 @@ struct Context {
     std::function<void(Int, Int)> recheck_visibility{};
 
     Int lopsided_threshold = 10;
-    std::function<bool(const Instance&, Int, Int, Id, Id)> find_item_by_type{};
     std::function<Int(Int, const Instance&)> evaluate_q8{};
     std::function<void(Int, Int, Int)> change_one_sided_value{};
 

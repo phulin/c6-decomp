@@ -1182,7 +1182,7 @@ public:
     String::Basic GetAdjacencyBonusTooltip(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::YieldTypes eYield) const;
 };
 
-// Borrow both inputs for as long as WorkerInputs::get_yield is bound.
+// Borrow both inputs for as long as WorkerInputs::yield_rules is bound.
 struct WorkerQuery {
     const Rules& rules;
     std::span<const WorkerPlot> plots;

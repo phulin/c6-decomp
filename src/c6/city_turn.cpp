@@ -4,10 +4,12 @@
 #include "c6/identity/identity.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/map/instance.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <stdexcept>
 
@@ -656,7 +658,9 @@ GrowthInputs CityTurnState::ResolveGrowth(const CityTurnInputs& inputs) const {
         for (std::size_t i = 0; i < food.size(); ++i) {
             const auto index = static_cast<std::int32_t>(i);
             if (citizens.GetPlotIndexWorkers(index) > 0) {
-                food[i] = workers.get_yield(index, workers.food_index, workers.city.owner);
+                if (!workers.yield_rules) throw std::bad_function_call();
+                food[i] = plot_yield::WorkerQuery{*workers.yield_rules, workers.plots}(
+                    index, workers.food_index, workers.city.owner);
             }
         }
         sources.food.plot_food = food;

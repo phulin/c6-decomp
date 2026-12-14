@@ -498,8 +498,8 @@ void bindings() {
     const WorkerYield food[] = {{0}};
     WorkerInputs workers{.city = f.city.key, .plots = plots, .yields = food};
     workers.food_surplus_q8 = [] { return 0; };
-    workers.get_yield = py::WorkerQuery{f.yields, plots};
-    f.rules.BindWorkers(workers);
+    workers.yield_rules = &f.yields;
+    workers.appeal = &f.rules;
     adjacent.appeal = 0;
     auto& citizens = f.city.citizens;
     citizens.plots.resize(plots.size());
@@ -511,8 +511,14 @@ void bindings() {
         if (&plot == neighbor) ++repeat;
     });
     f.city.city.growth.ChangeExtraAppeal(65536);
-    workers.update_appeal(0, OtherOwningCity{f.city.key});
-    workers.update_appeal(0, OtherOwningCity{{1, 42}});
+    f.rules.UpdateAndTestAdjacent(f.rules.EditPlot(center->location), [&](const Plot& adjacent_plot) {
+        const auto& tile = f.yields.plots.at(adjacent_plot.index);
+        return OtherOwningCity{f.city.key}({tile.owner, tile.city_id});
+    });
+    f.rules.UpdateAndTestAdjacent(f.rules.EditPlot(center->location), [&](const Plot& adjacent_plot) {
+        const auto& tile = f.yields.plots.at(adjacent_plot.index);
+        return OtherOwningCity{{1, 42}}({tile.owner, tile.city_id});
+    });
     check(repeat == 3, "only another owning city triggers second comparison");
     check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "no RNG draws");
 }

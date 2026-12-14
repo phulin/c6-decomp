@@ -1146,8 +1146,8 @@ void Instance::RemoveExpiredItems() {
             continue;
         }
         if (AtWar(item) && !signaled) {
-            const bool sender_started = context.started_war ? context.started_war(item.from, item.to)
-                : context.treaties && context.treaties->relations.StartedWarWith(item.from, item.to);
+            const bool sender_started = context.treaties &&
+                context.treaties->relations.StartedWarWith(item.from, item.to);
             if (context.war_expiration) {
                 if (sender_started) context.war_expiration(item.from, item.to, item);
                 else context.war_expiration(item.to, item.from, item);
@@ -1249,9 +1249,7 @@ Int Manager::EnactWorkingDeal(Int first, Int second) {
 
 // Linux XP2 RVA 0x2c748c0
 void Manager::UpdateDiploModifiers(const Instance& deal, Int first, Int second) {
-    if (context_.find_item_by_type
-        ? context_.find_item_by_type(deal, first, second, Agreements::type, Agreements::peace)
-        : deal.FindItemByType(first, second, Agreements::type, Agreements::peace) != nullptr) return;
+    if (deal.FindItemByType(first, second, Agreements::type, Agreements::peace)) return;
     if (!context_.evaluate_q8) return;
     const Int a = context_.evaluate_q8(first, deal) >> 8;
     const Int b = context_.evaluate_q8(second, deal) >> 8;

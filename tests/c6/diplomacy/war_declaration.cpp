@@ -75,8 +75,9 @@ void JointWarTypes() {
     check(owner.IsJointWarTypeAllowed(war::holy, 1, 2, world) && actors == std::vector<Int>{0, 1},
           "try partner after owner");
     actors.clear();
-    check(g.terms.war_type_allowed(1, true, war::holy, 0, 2) && actors == std::vector<Int>{1},
-          "bound treaty query short circuits");
+    check(g.terms.actions == &world &&
+          g.relations.player(1).IsJointWarTypeAllowed(war::holy, 0, 2, world) &&
+          actors == std::vector<Int>{1}, "treaties bind the live WarContext for direct validation");
     actors.clear();
     check(!owner.IsJointWarTypeAllowed(war::surprise, 1, 2, world) &&
           !owner.IsJointWarTypeAllowed(war::joint, 1, 2, world) &&
@@ -96,7 +97,7 @@ void JointWarTypes() {
     check(!owner.IsThirdPartyWarTypeAllowed(war::holy, 1, 2, world) && actors == std::vector<Int>{0},
           "third-party uses only owner");
     expect_formal = true;
-    check(g.terms.war_type_allowed(0, false, war::formal, 1, 2), "formal third-party exception");
+    check(owner.IsThirdPartyWarTypeAllowed(war::formal, 1, 2, world), "formal third-party exception");
 }
 
 void WarmongerPoints() {

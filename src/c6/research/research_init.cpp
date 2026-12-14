@@ -26,6 +26,11 @@ Int Whole(Int cost) {
     return static_cast<Int>(static_cast<std::uint32_t>(cost) << 8);
 }
 
+const initialization::GrantPlayer& LiveUnits(const research::BoostPlayer& player) {
+    if (!player.unit_roster) throw std::logic_error("research boost requires the live unit roster");
+    return *player.unit_roster;
+}
+
 // Shared body for the technology and civic specializations.
 Int WeightedDraw(std::span<const WeightedPrereq> pool, Random& gameplay) {
     using Choices = weighted::WeightedVector<Int, 1>;
@@ -1089,8 +1094,10 @@ void BoostManager::CheckNumCitiesFollowingYourReligion(Int type, const BoostRule
 void BoostManager::CheckUnitAndImprovement(Int owner, const BoostRule& row) const {
     if (row.unit == -1 || row.improvement == -1 || owner == -1) return;
     const auto player = FindPlayer(owner);
-    if (!player || !player->build_unit || !player->units_of_type || !parent->build) return;
-    if (player->units_of_type(player->build_unit(row.unit)) <= 0) return;
+    if (!player || !parent->build) return;
+    const auto& units = LiveUnits(*player);
+    const Int build = units.GetBuildUnit(row.unit);
+    if (units.GetNumUnitsOfType(build) <= 0) return;
     const auto& yields = parent->build->yields;
     for (Int x = 0; x < yields.map.GetGridWidth(); ++x) {
         for (Int y = 0; y < yields.map.GetGridHeight(); ++y) {
@@ -1237,11 +1244,12 @@ void BoostManager::CheckForTwoUnitTypes(const BoostUnit& unit, const BoostRule& 
     if (row.unit == -1 || row.unit2 == -1) return;
     const auto player = FindPlayer(unit.owner);
     if (!player) return;
+    const auto& units = LiveUnits(*player);
     // Both replacement lookups run, but XP2 counts the original types.
-    player->build_unit(row.unit);
-    player->build_unit(row.unit2);
-    const Int first = player->units_of_type(row.unit);
-    const Int second = player->units_of_type(row.unit2);
+    (void)units.GetBuildUnit(row.unit);
+    (void)units.GetBuildUnit(row.unit2);
+    const Int first = units.GetNumUnitsOfType(row.unit);
+    const Int second = units.GetNumUnitsOfType(row.unit2);
     if (first > 0 && second > 0) TriggerBoost(row, &*player);
 }
 
@@ -1459,8 +1467,9 @@ void BoostManager::OnUnitCreated(const BoostUnit& unit, const BoostRule& row) co
     if (row.unit == -1) return;
     const auto owner = FindPlayer(unit.owner);
     if (!owner) return;
-    const Int build = owner->build_unit(row.unit);
-    if (!SameUnit(row.unit, unit.type) || owner->units_of_type(build) < row.num_items) return;
+    const auto& units = LiveUnits(*owner);
+    const Int build = units.GetBuildUnit(row.unit);
+    if (!SameUnit(row.unit, unit.type) || units.GetNumUnitsOfType(build) < row.num_items) return;
     const auto player = FindPlayer(unit.owner);
     TriggerBoost(row, player ? &*player : nullptr);
 }

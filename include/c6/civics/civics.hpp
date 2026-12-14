@@ -346,7 +346,6 @@ struct TourismCity {
     std::int32_t nonreligious = 0;
     std::int32_t min_era = -1;
     std::int32_t enhanced_percent = 0;
-    std::function<void(PlayerCulture&)> record{};
     const tourism::City* live = nullptr; // Supplies both recording and current outputs when bound.
 };
 
@@ -368,14 +367,13 @@ struct TourismWorld {
     std::span<const Major> alive_majors; // Manager order, including owner.
     std::int32_t ever_alive_majors;
     std::span<const TourismCity> cities{};
-    std::function<void(PlayerCulture&)> record_parks{};
     std::int32_t religion_created = -1;
     std::int32_t alliances_q8 = 0;
     std::optional<std::int32_t> monopoly_bonus{}; // Absent when disallowed.
     bool game_present = true;
     bool winning_team = false;
     bool culture_victory_enabled = true;
-    culture_operations::NationalParks* parks = nullptr; // Live manager takes precedence over record_parks.
+    culture_operations::NationalParks* parks = nullptr;
 };
 
 enum class CivicStep {

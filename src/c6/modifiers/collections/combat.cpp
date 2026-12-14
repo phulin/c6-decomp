@@ -31,7 +31,7 @@ bool PlayerCombat::ObjectRelevant(const Object& object) const {
 bool PlayerCombat::OnInitialize() {
     Disconnect();
     proposals_ = nullptr;
-    const auto player = data_.player_id(GetOwner());
+    const auto player = OwnerPlayerID();
     if (!player || *player == -1) return false;
     player_ = *player;
     proposals_ = &roster_.proposals;
@@ -107,7 +107,7 @@ bool AllianceCombats::ObjectRelevant(const Object& object) const {
 bool AllianceCombats::OnInitialize() {
     Disconnect();
     proposals_ = nullptr;
-    const auto pair = groups_.alliance(GetOwner());
+    const auto pair = groups_.AllianceFor(GetOwner());
     if (!pair) return false;
     pair_ = *pair;
     proposals_ = &roster_.proposals;
@@ -150,7 +150,7 @@ bool EmergencyCombats::ObjectRelevant(const Object& object) const {
 bool EmergencyCombats::OnInitialize() {
     Disconnect();
     proposals_ = nullptr;
-    if (!groups_.emergency(GetOwner())) return false;
+    if (!groups_.EmergencyFor(GetOwner())) return false;
     proposals_ = &roster_.proposals;
     handles_[0] = proposals_->GetCombatProposedEvent().Subscribe(
         // Linux XP2 RVA 0x240c870

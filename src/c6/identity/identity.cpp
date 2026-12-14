@@ -1014,7 +1014,7 @@ void CulturalIdentity::DoTurnActivate(const Context& w) {
         turns = -1;
     } else {
         ChangeLoyalty(w, CalculateLoyaltyPerTurn(w));
-        const Int level = w.loyalty_level(GetLoyalty());
+        const Int level = CityGrowth::GetLoyaltyLevel(GetLoyalty());
         if (cached_level != level) cached_level = level;
     }
     RecalculateConversionTrends(w);

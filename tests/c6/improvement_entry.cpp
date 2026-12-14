@@ -554,12 +554,16 @@ void live_sight() {
 
 void annex() {
     Fixture f;
+    f.cities.yield_rules = &f.yields;
     std::vector<WorkerPlot> plots{{f.city.identity.location}};
     std::array<WorkerYield, 1> yields{{{0}}};
     f.cities.workers = [&](auto& city) {
         WorkerInputs inputs{city.key, plots, yields};
         inputs.food_surplus_q8 = [] { return 0; };
-        inputs.get_yield = [](Id, Id, Id) { return 1; };
+        f.defs.yields = {{plot_yield::food}};
+        f.defs.terrain_changes = {{100, {plot_yield::food, 1}}};
+        f.yields.players.slots[0] = {0, &f.viewer};
+        inputs.yield_rules = &f.yields;
         return inputs;
     };
     f.place(f.p, 1, 0);

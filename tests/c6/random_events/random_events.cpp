@@ -29,12 +29,14 @@ struct Fixture {
     map_turn::FeatureManager features{map};
     plot_yield::River river{};
     Manager events{atmosphere};
+    world::Fallout fallout{grid};
     world::RandomEvents state{};
     Random rng{};
 
     Fixture() {
         events.rivers = &rivers;
         events.features = &features;
+        events.fallout = &fallout;
         river.type = 4;
         river.floodplains = {8, 12, 13};
         rivers.rivers = {&river};
@@ -198,15 +200,12 @@ void compilation() {
         {.type=10, .effect_operator=storm, .frequencies={{1, -1}}},
         {.type=11, .effect_operator=0, .frequencies={{1, 9}}}
     };
-    m.populate_accidents = [&](Id setting, Id type, EventChoices& out, Id turn, Random& rng) {
-        check(setting == 1 && type == 9 && turn == 7 && &rng == &f.rng, "accident population args");
-        out.weights.push_back({static_cast<Id>(out.events.size()), 4});
-        out.events.push_back({type, 1});
-        return 4;
-    };
+    f.fallout.buildings = {{true, 0}};
+    f.fallout.AddNuclearReactor(3, 0);
+    f.fallout.reactors.back().age = 4;
     m.CompilePossibleEvents(f.state, 1, 7, f.rng);
     check(choices.events == std::vector<PossibleEvent>{{1, 0}, {3, 0}, {4, 0, -1, 5},
-              {5, 0, -1, -1, 6}, {7, 0, 4}, {8, 0}, {9, 1}, {}} &&
+              {5, 0, -1, -1, 6}, {7, 0, 4}, {8, 0}, {9, 0, -1, -1, -1, 3}, {}} &&
           choices.GetTotalWeight() == 100 && choices.weights.back().weight == 27 &&
           m.triggerable == std::vector<PossibleEvent>{{2, 0}} && f.rng.calls == 0,
           "definition order, unit separation and no-event remainder");

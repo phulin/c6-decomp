@@ -33,7 +33,6 @@ void PlayerDiplomacy::ResetOccupiedCities(Int other, city_transfer::World& trans
 namespace c6::deals {
 
 bool Context::AtWar(Int first, Int second) const {
-    if (at_war) return at_war(first, second);
     return treaties && treaties->relations.IsAtWar(first, second);
 }
 
@@ -120,8 +119,11 @@ bool Treaties::IsDealItemValid(Int actor, const Item& item) const {
     const bool joint = action == Agreements::joint_war;
     if (!joint && action != Agreements::third_party_war) return false;
     const Int target = value;
+    if (!actions) throw std::logic_error("missing war context for deal validation");
     const auto allowed = [&](Id war) {
-        return war_type_allowed(actor, joint, war, other, target);
+        const auto& owner = relations.player(actor);
+        return joint ? owner.IsJointWarTypeAllowed(war, other, target, *actions)
+                     : owner.IsThirdPartyWarTypeAllowed(war, other, target, *actions);
     };
     Id war = allowed(0xd75800ed) ? 0xd75800ed : 0x73b8c966;
     if (auto it = item.parameters.find(Agreements::war_type_key); it != item.parameters.end())
@@ -140,8 +142,8 @@ bool Treaties::IsDealItemValid(Int actor, const Item& item) const {
         context.AtWar(actor, target) || (joint && context.AtWar(other, target)) ||
         !relations.player(actor).HasMet(target, relations) ||
         !relations.player(other).HasMet(target, relations) || !allowed(war)) return false;
-    return can_declare(actor, target, 0x1d3fe969, true, false, -1) &&
-           (!joint || can_declare(other, target, 0x1d3fe969, true, false, -1));
+    return relations.player(actor).CanDeclareWarOn(target, 0x1d3fe969, true, false, -1, *actions) &&
+           (!joint || relations.player(other).CanDeclareWarOn(target, 0x1d3fe969, true, false, -1, *actions));
 }
 
 // Linux XP2 RVA 0x2984860

@@ -5,6 +5,7 @@
 
 #include "c6/fortify/fortify.hpp"
 #include "c6/initialization/starting_grants.hpp"
+#include "c6/routes/routes.hpp"
 #include "c6/terrain/terrain.hpp"
 #include "c6/visibility/visibility.hpp"
 
@@ -1506,16 +1507,17 @@ int32_t PathSearch::PathCost(const PathNode& parent, const PathNode& child) {
 
 // Linux XP2 RVA 0x2947510
 int32_t PathSearch::PathNodeExtraChildrenCount(const PathNode& node) const {
-    return IncludesNavalUnit() ? 0 : static_cast<int32_t>(queries.portal_exits(node.location()).size());
+    if (IncludesNavalUnit() || !queries.portals) return 0;
+    const auto* portal = queries.portals->GetPortalAtPlot(node.location());
+    return portal ? static_cast<int32_t>(portal->GetExitCount()) : 0;
 }
 
 // Linux XP2 RVA 0x2947550
 bool PathSearch::PathNodeGetExtraChildren(const PathNode& node, int32_t index, PlotCoord& out) const {
-    const auto exits = queries.portal_exits(node.location());
-    if (index < 0 || static_cast<std::size_t>(index) >= exits.size()) {
-        return false;
-    }
-    out = exits[index];
+    if (!queries.portals || index < 0) return false;
+    const auto* portal = queries.portals->GetPortalAtPlot(node.location());
+    if (!portal || static_cast<std::uint32_t>(index) >= portal->GetExitCount()) return false;
+    out = portal->GetExitPlotLocation(static_cast<std::uint32_t>(index));
     return true;
 }
 

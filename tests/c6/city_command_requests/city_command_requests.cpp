@@ -267,14 +267,20 @@ void citizen_commands() {
     WorkerYield focus[3]{{0}, {1}, {2}};
     using Hex = found_city::CityHexspace;
     std::vector<WorkerPlot> plots(Hex::GetNumPlots());
+    f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
+                     {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
+    f.defs.terrain_changes = {{100, {plot_yield::food, 2}}, {101, {plot_yield::production, 4}}};
+    for (auto& plot : f.yields.plots) plot.terrain = 0;
     for (Id i = 0; i < Id(plots.size()); ++i) {
         plots[i].location = Hex::GetPlotFromCityIndex(f.map, f.city, i)->location;
         plots[i].working_city_matches = i == 0 || i == 1 || i == 3;
+        const auto* plot = f.map.GetPlot(plots[i].location);
+        f.yields.plots.at(plot->index).terrain = i == 3 ? 1 : 0;
     }
     f.cities.workers = [&](found_city::Record& city) {
         WorkerInputs jobs{city.key, plots, focus};
         jobs.food_surplus_q8 = [] { return 0; };
-        jobs.get_yield = [](Id i, Id y, Id) { return y == 0 ? 2 : i == 3 ? 4 : 0; };
+        jobs.yield_rules = &f.yields;
         return jobs;
     };
     auto& workers = f.city.citizens;

@@ -54,12 +54,6 @@ congress::EmergencyStore::Key MakeEmergencyReference(Id target, Id type, Id star
     return {target, type, start};
 }
 
-void BindGameObjects(EventRules& rules) {
-    rules.game_object = [&objects = rules.objects](Id subtype, Id value) {
-        return MakeGameObject(objects, subtype, value);
-    };
-}
-
 void BindCongressObjects(EventRules& rules, congress::Manager& manager) {
     auto& objects = rules.objects;
     auto& system = rules.system;
@@ -73,22 +67,8 @@ void BindCongressObjects(EventRules& rules, congress::Manager& manager) {
     };
 }
 
-void BindAllianceObjects(Objects& objects, AllianceEffects& effects) {
-    effects.make_object = [&objects](const collections::AllianceReference& key) {
-        return MakeObject(objects, key);
-    };
-}
-
 void BindRouteObjects(Objects& objects, collections::TradeRoster& routes, trade::Manager& manager) {
     if (&routes.game != &manager) throw std::invalid_argument("inconsistent trade managers");
-    routes.groups.alliance = [](const Object& owner) -> std::optional<collections::AllianceReference> {
-        if (auto* value = dynamic_cast<AllianceInterface*>(owner.get())) return value->GetAlliance();
-        return {};
-    };
-    routes.groups.emergency = [](const Object& owner) -> std::optional<congress::EmergencyStore::Key> {
-        if (auto* value = dynamic_cast<EmergencyInterface*>(owner.get())) return value->GetEmergency();
-        return {};
-    };
     routes.groups.alliance_object = [&objects](collections::AllianceReference key) {
         return MakeObject(objects, key);
     };

@@ -897,7 +897,7 @@ void CheckGranary() {
     const c6::WorkerInputs inputs{.city = {0, 9}, .plots = plots, .yields = yields,
         .food_surplus_q8 = [&] {
             return c6::CityGrowth::GetFoodSurplus(city, resolve().food_yield_q8, standard);
-        }, .get_yield = query};
+        }, .yield_rules = &rules};
     citizens.DoFoundCity(city, inputs);
     Check(query(-1, 0, 0) == 0 && query(0, 1, -1) == 1 && query(2, 0, 0) == 2
         && citizens.GetPlotIndexWorkers(1) == 1 && citizens.GetPlotIndexWorkers(2) == 0,

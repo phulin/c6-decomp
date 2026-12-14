@@ -262,13 +262,11 @@ void portals() {
     check(!portal.Apply({}) && !routes.GetIndexedPortal(0) && !portal.Apply(center)
           && routes.GetIndexedPortal(3) && !routes.GetIndexedPortal(4)
           && !routes.GetPortalAtPlot(coast) && !routes.GetPortalAtPlot(peak), "four eligible entrances");
-    mv::PathQueries queries;
-    routes.BindExits(queries);
-    const auto exits = queries.portal_exits(land->location);
-    check(std::ranges::find(exits, opposite->location) != exits.end(), "new link available to pathfinder");
+    check(routes.GetPortalAtPlot(land->location)->HasExitAt(opposite->location),
+          "new link available to pathfinder");
     check(!portal.Remove({}) && routes.GetPortalAtPlot(land) && !portal.Remove(center)
-          && queries.portal_exits(land->location).empty() && !routes.GetIndexedPortal(0),
-          "removal updates bound path query");
+          && !routes.GetPortalAtPlot(land->location) && !routes.GetIndexedPortal(0),
+          "live portal lookup follows removal");
     f.unchanged_rng();
 }
 

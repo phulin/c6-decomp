@@ -40,7 +40,6 @@ inline constexpr Hash ranged = 0x2ec4ce4d, district_vs_unit = 0x068286ea;
 struct DistrictStrength {
     const initialization::StartingGrants& units;
     const movement::Placement& placement;
-    std::function<const Unit*(const movement::Unit&)> resolve;
     std::span<const Int> outer_strength{}, city_strength{};
     // Nullopt means the owner cannot receive influence.
     std::function<std::optional<Int>(Int)> most_tokens{};

@@ -2,6 +2,7 @@
 #include "c6/requirements/city.hpp"
 #include "c6/modifiers/collections/diplomatic.hpp"
 #include "c6/modifiers/events/gameplay_events.hpp"
+#include "c6/modifiers/events/external_types.hpp"
 #include "c6/great_people/great_activation.hpp"
 #include "c6/quests/quests.hpp"
 #include "c6/village/village.hpp"
@@ -124,13 +125,10 @@ void alliances() {
     }
     relations.level_two = 10;
     relations.level_three = 20;
-    auto owner = f.objects.pool.Share(std::make_shared<Token>(1));
     const collections::AllianceReference ref{0, 1, 4};
-    AllianceEffects effects{f.system, relations, [&](const auto& key) {
-        check(key == ref, "preserved alliance order");
-        f.trace += '+';
-        return owner;
-    }, {{4, 2, "C"}, {3, 1, "D"}, {4, 1, "B"}, {4, 1, "A"}, {4, 3, "G"}}};
+    auto owner = ev::MakeObject(f.objects, ref);
+    AllianceEffects effects{f.system, relations, f.objects,
+        {{4, 2, "C"}, {3, 1, "D"}, {4, 1, "B"}, {4, 1, "A"}, {4, 3, "G"}}};
     owner->GetOnDestroyed().Subscribe([&](const Object& object) {
         check(object == owner && !f.count(owner), "cleared alliance before destruction signal");
         f.trace += '-';
@@ -144,9 +142,9 @@ void alliances() {
     e.OnAllianceLeveled_ReapplyGameEffects(effects, 0, 1, 2);
     check(f.trace.empty(), "invalid, absent or empty alliance");
     e.OnAllianceStarted_AttachGameEffects(effects, ref);
-    check(f.trace == "+A" && f.count(owner) == 1, "level one selection");
+    check(f.trace == "A" && f.count(owner) == 1, "level one selection");
     e.OnAllianceEnded_DetachGameEffects(effects, ref);
-    check(f.trace == "+A+-", "direct end");
+    check(f.trace == "A-", "direct end");
     f.trace.clear();
     relations.effects.signal = [&](auto signal, Id first, Id second, Id value) {
         e.OnRelationSignal(effects, signal, first, second, value);
@@ -154,13 +152,13 @@ void alliances() {
     relations.SetIsAllied(0, 1, 4, 1);
     players[0].ChangeAlliancePointsWithPlayer(1, 10);
     e.OnAllianceLeveled_ReapplyGameEffects(effects, 0, 1, 3);
-    check(f.trace == "+A+-+AC" && f.count(owner) == 2, "live level, cumulative ordered reattachment");
+    check(f.trace == "A-AC" && f.count(owner) == 2, "live level, cumulative ordered reattachment");
     relations.points_multiplier = 10;
     relations.friendship_limit = 30;
     const Id living[] = {0, 1};
     relations.DoTurn(2, living);
     relations.SetIsAllied(0, 1, -1, 2);
-    check(f.trace == "+A+-+AC+-+ACG+-" && !f.count(owner) && !f.gameplay.calls, "signal teardown");
+    check(f.trace == "A-AC-ACG-" && !f.count(owner) && !f.gameplay.calls, "signal teardown");
 }
 
 void initialization_hooks() {
@@ -189,11 +187,7 @@ void initialization_hooks() {
     rules.barbarian_leader = 13;
     e.OnPlayerInitialized_AttachGameEffects(rules, &player);
     check(f.trace == "ACG", "barbarian leader override");
-    auto game = f.objects.pool.Share(std::make_shared<Token>(8));
-    rules.game_object = [&](Id type, Id id) {
-        check(!type && !id, "primary game object");
-        return game;
-    };
+    auto game = ev::MakeGameObject(f.objects, 0, 0);
     rules.game = {"F", "D"};
     e.OnGameStarted_AttachGameEffects(rules);
     check(f.trace == "ACGDF" && f.count(game) == 2 && !f.gameplay.calls, "game definitions");
@@ -378,8 +372,8 @@ void registration() {
         relations.players[i] = &players[i];
     }
     auto primary = f.objects.pool.Share(std::make_shared<Token>(11));
-    auto alliance = f.objects.pool.Share(std::make_shared<Token>(12));
-    AllianceEffects effects{f.system, relations, [&](const auto&) { return alliance; }, {{4, 1, "A"}}};
+    auto alliance = ev::MakeObject(f.objects, collections::AllianceReference{0, 1, 4});
+    AllianceEffects effects{f.system, relations, f.objects, {{4, 1, "A"}}};
     const quests::CommemorationDefinition rows[]{{42, {"G"}}};
     quests::CommemorationEffects commemorations{f.system, rows, [&](Id, Id, Id) { return primary; }};
     auto subscriptions = [&](bool active) {
@@ -410,7 +404,6 @@ void registration() {
         subscriptions(true);
         handler.WhenPlayerUnitMoves(0, [&](const auto&, PlotCoord, PlotCoord) { f.trace += 'M'; });
         moved.Emit(f.unit, {}, {});
-        f.rules.game_object = [&](Id, Id) { return primary; };
         f.rules.game = {"D"};
         s.game_started.Emit();
         f.rules.agenda_types[1] = "agenda";

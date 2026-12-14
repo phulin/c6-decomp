@@ -176,7 +176,6 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
         q.revealed = [](auto) { return true; };
         q.feature = [](auto) { return std::nullopt; };
         q.renewal_zoc = q.slowed_by_zoc = [](auto, auto) { return false; };
-        q.portal_exits = [](auto) { return std::span<const PlotCoord>{}; };
         auto& effects = moves.ordinary;
         effects.remove = [&](auto& m, auto p) {
             grants.occupants.RemoveUnit({m.unit.owner, m.context.unit_id}, p, 0);
@@ -1167,7 +1166,7 @@ void religious_bonuses() {
     owned.purchased = f.city.key;
     owned.owner = 0;
     f.city.faith.ChangeReligiousCombatBonus(-3);
-    rules.friendly_bonus = [](const auto&) { return 4; };
+    f.a.unit.health.ChangeFriendlyTerritoryCombatMod(4);
     check(rules.GetTerritoryBonus(f.d.move, plot, Type::religious) == -3 * 256 &&
           rules.GetTerritoryBonus(f.a.move, plot, Type::religious) == 4 * 256 &&
           !rules.GetTerritoryBonus(f.a.move, plot, Type::air) &&

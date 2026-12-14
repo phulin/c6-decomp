@@ -85,7 +85,6 @@ struct Fixture : ops::Effects, mv::Reporter {
             q.feature = [](auto) { return std::nullopt; };
             q.edge = services.edge;
             q.renewal_zoc = q.slowed_by_zoc = [](auto, auto) { return false; };
-            q.portal_exits = [](auto) { return std::span<const PlotCoord>{}; };
             auto& place = services.ordinary;
             place.remove = [&f](auto& actor, auto p) {
                 auto& stack = f.stacks[f.map.GetPlotIndex(p)];

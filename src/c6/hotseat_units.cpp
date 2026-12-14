@@ -161,8 +161,6 @@ HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, city_transfer::Roster&
     q.feature = [](PlotCoord) { return std::nullopt; };
     if (const auto* portals = routes::Manager::Get(w.grants.game))
         portals->BindMovement(services);
-    else
-        q.portal_exits = [](PlotCoord) { return std::span<const PlotCoord>{}; };
     q.canyon = q.hills = [](PlotCoord) { return false; };
     q.adjacent_nonrevealed = [](PlotCoord) { return 0; };
 

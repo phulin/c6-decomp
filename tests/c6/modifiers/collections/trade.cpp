@@ -1,4 +1,6 @@
 #include "c6/modifiers/collections/trade.hpp"
+#include "c6/modifiers/events/objects/alliance.hpp"
+#include "c6/modifiers/events/objects/emergency.hpp"
 #include "c6/diplomacy/relations.hpp"
 
 #include <iostream>
@@ -16,6 +18,18 @@ void check(bool ok, const char* reason) {
 
 Object object(Id id) { return std::make_shared<ModifierObject>(id); }
 
+struct AllianceSubject final : ModifierObject, c6::modifiers::events::AllianceInterface {
+    AllianceSubject(Id instance, col::AllianceReference alliance) : ModifierObject{instance}, alliance{alliance} {}
+    col::AllianceReference GetAlliance() const override { return alliance; }
+    col::AllianceReference alliance;
+};
+
+struct EmergencySubject final : ModifierObject, c6::modifiers::events::EmergencyInterface {
+    EmergencySubject(Id instance, c6::congress::EmergencyStore::Key key) : ModifierObject{instance}, key{key} {}
+    c6::congress::EmergencyStore::Key GetEmergency() const override { return key; }
+    c6::congress::EmergencyStore::Key key;
+};
+
 struct Fixture {
     c6::Map map{9, 5, true, false};
     tr::Manager game{map};
@@ -27,7 +41,8 @@ struct Fixture {
     col::Player p{object(1), 1}, q{object(2), 2};
     col::City a{object(3), {1, 1}}, b{object(4), {2, 1}}, c{object(5), {1, 2}};
     CityID x{3, 3}, y{3, 4};
-    Object alliance = object(6), emergency = object(7);
+    Object alliance = std::make_shared<AllianceSubject>(6, col::AllianceReference{1, 2, 0});
+    Object emergency = std::make_shared<EmergencySubject>(7, c6::congress::EmergencyStore::Key{2, 5, 10});
     col::AllianceTradeRoutes allies{routes};
     col::EmergencyTradeRoutes members{routes};
 
@@ -35,20 +50,11 @@ struct Fixture {
         p.cities = {&c, &a};
         q.cities = {&b};
         data.player = [this](Id id) { return id == 1 ? &p : id == 2 ? &q : nullptr; };
-        groups.alliance = [this](const Object& owner) -> std::optional<col::AllianceReference> {
-            if (owner == alliance) return col::AllianceReference{1, 2, 0};
-            return {};
-        };
         auto& e = store.entries.emplace_back();
         e.target = 2;
         e.type = 5;
         e.start = 10;
         e.members = {9, 1};
-        groups.emergency = [this](const Object& owner) -> std::optional<c6::congress::EmergencyStore::Key> {
-            if (owner == emergency)
-                return c6::congress::EmergencyStore::Key{store.entries.front().target, 5, 10};
-            return {};
-        };
         routes.active = [](const tr::Route& route) { return object(route.id); };
         routes.by_city = [](CityID from, CityID to) { return object(100 + 10 * from.owner + to.owner); };
         routes.potential = [](CityID from, CityID to) { return object(200 + 10 * from.owner + to.owner); };

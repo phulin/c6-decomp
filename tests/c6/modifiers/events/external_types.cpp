@@ -262,10 +262,9 @@ int main() {
     auto& objects = f.objects;
     modifiers::ModifierSystem system;
     modifiers::EventRules rules{objects, system};
-    ev::BindGameObjects(rules);
     auto game = ev::MakeGameObject(objects, 0, 0);
     auto congress_owner = ev::MakeCongressObject(objects);
-    check(game == rules.game_object(0, 0) && game != rules.game_object(0, 1) &&
+    check(game == ev::MakeGameObject(rules.objects, 0, 0) && game != ev::MakeGameObject(rules.objects, 0, 1) &&
           congress_owner == ev::MakeCongressObject(objects) && congress_owner != game,
           "game and congress share only identical owners");
     auto team = ev::MakeObject(objects, 1);
@@ -295,18 +294,17 @@ int main() {
     col::DiplomaticRoster groups{roster, store, diplomacy};
     trade::Manager manager(f.map);
     col::TradeRoster routes{groups, manager};
-    modifiers::AllianceEffects effects{system, diplomacy, {}};
-    ev::BindAllianceObjects(objects, effects);
+    modifiers::AllianceEffects effects{system, diplomacy, objects};
     ev::BindRouteObjects(objects, routes, manager);
     const col::AllianceReference pair{1, 2, 6};
     auto alliance = ev::MakeObject(objects, pair);
-    check(effects.make_object({2, 1, 6}) == alliance && groups.alliance_object(pair) == alliance &&
-          groups.alliance(alliance) == pair && !groups.alliance(game), "canonical alliance owner");
+    check(ev::MakeObject(objects, {2, 1, 6}) == alliance && groups.alliance_object(pair) == alliance &&
+          groups.AllianceFor(alliance) == pair && !groups.AllianceFor(game), "canonical alliance owner");
     map::Instance world(f.map, f.b);
     auto reference = ev::MakeEmergencyReference(1, 7, -1);
     auto event = ev::MakeObject(objects, store, {world}, reference);
-    check(reference == congress::EmergencyStore::Key{1, 7, -1} && groups.emergency(event) == reference &&
-          !groups.emergency(alliance) && event == ev::MakeObject(objects, store, {world}, reference),
+    check(reference == congress::EmergencyStore::Key{1, 7, -1} && groups.EmergencyFor(event) == reference &&
+          !groups.EmergencyFor(alliance) && event == ev::MakeObject(objects, store, {world}, reference),
           "emergency preserves wildcard start");
     const trade::CityID a{1, 1}, b{2, 3};
     trade::Route route;

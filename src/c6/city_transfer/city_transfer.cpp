@@ -1153,9 +1153,8 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     replace_buildings(*this, *city, saved_works);
     publish_buildings(*this, *city);
     PopulationEffects population_effects{city->EditCitizens(), cities.Workers(*city)};
-    population_effects.religion = [&](City&, Int delta) {
-        city->faith.DoPopulationChange(delta, cities.religions);
-    };
+    population_effects.faith = &city->faith;
+    population_effects.religions = &cities.religions;
     population_effects.signal = [&](const City&, Int) {
         if (cities.dispatch) cities.dispatch(found_city::Step::population, city, nullptr, -1);
     };

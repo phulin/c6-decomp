@@ -307,10 +307,9 @@ void recording() {
     const std::array cities{civics::TourismCity{.live = &c}};
     const civics::Major me{0, 0, player};
     civics::TourismWorld world{me, {}, 1, cities};
-    world.record_parks = [](auto& p) { p.AddTourismAtPlot(27, 2); };
     player.RecordTourism(world);
-    check(out == List{{site, 40}, {f.p->index, 14}, {f.neighbor(3)->index, 8}, {23, 12}, {25, 18}, {27, 3}}
-          && !f.gameplay.GetCallCount(), "player accumulates live city then parks");
+    check(out == List{{site, 40}, {f.p->index, 14}, {f.neighbor(3)->index, 8}, {23, 12}, {25, 18}}
+          && !f.gameplay.GetCallCount(), "player records the live city output");
 }
 
 void enhanced_era() {

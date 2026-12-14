@@ -644,7 +644,7 @@ void test_granary() {
     constexpr WorkerYield worker_yields[]{{0}, {1}, {2}, {3}, {4}, {5}};
     PopulationEffects population{citizens, {.city = {0, owner.id}, .plots = plots_for_work,
                                           .yields = worker_yields}};
-    population.workers.get_yield = py::WorkerQuery{rules, plots_for_work};
+    population.workers.yield_rules = &rules;
     population.workers.food_surplus_q8 = [&] {
         if (!owner.trace.empty() && owner.trace.back() == "identity") {
             owner.trace.push_back("citizens");
@@ -652,12 +652,8 @@ void test_granary() {
         return CityGrowth::GetFoodSurplus(city, state.ResolveGrowth(inputs).food_yield_q8,
                                           completion.economic);
     };
-    population.religion = [&](City& changed, int delta) {
-        check(&changed == &city && delta == 1 && citizens.assigned == 2,
-              "population and workers before religious pressure");
-        belief.DoPopulationChange(delta, religions);
-        owner.trace.push_back("religion");
-    };
+    population.faith = &belief;
+    population.religions = &religions;
     inputs.population = &population;
     citizens.DoFoundCity(city, population.workers);
     check(citizens.GetPlotIndexWorkers(1) == 1 && !citizens.GetPlotIndexWorkers(2),
@@ -708,7 +704,8 @@ void test_granary() {
     check(two_citizens.Initialize(params) && !two_citizens.IsMet() &&
           full_loyalty.Initialize(params) && full_loyalty.IsMet(), "starting city requirements");
     population.signal = [&](const City& changed, int delta) {
-        check(&changed == &city && !owner.trace.empty() && owner.trace.back() == "religion", "religion before population signal");
+        check(&changed == &city && delta == 1 && citizens.assigned == 2 && events.reports == 1,
+              "religious pressure and workers before population signal");
         signals.population.Emit(&requirement_city, delta);
     };
     governors::Site site{owner.id, loyalty, &rates};
@@ -762,7 +759,7 @@ void test_granary() {
     turn.completion_cities = &owned_queues;
     game.activate(1);
     check(owner.trace == std::vector<std::string_view>{
-              "religion", "culture", "identity", "citizens", "combat", "power"},
+              "culture", "identity", "citizens", "combat", "power"},
           "first activation order");
     check(rates.project == 0xffffffffu && !rates.effects[types.food].project_q8 &&
           rates.GetProductionYield() == 1280, "project yield reset and second worker production");

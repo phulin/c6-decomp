@@ -900,8 +900,21 @@ void CheckDistrictEffects() {
     AdjustDistrictPrereq prereq;
     f.zones[1].technology = 1;
     f.zones[1].civic = 2;
-    player.has_civic = [](int id) { return id == 8; };
-    player.has_tech = [](int id) { return id == 7; };
+    test::ConstructionFixture live;
+    auto& owner = live.game.players[0];
+    live.game.grants = &live.grants;
+    owner.game = &live.game;
+    owner.id = 0;
+    owner.districts = &player;
+    player.owner = &owner;
+    live.techs.nodes = {{1}, {7}, {9}};
+    live.culture.nodes = {{2}, {8}};
+    auto& grants = live.grants.State(0);
+    grants.techs.acquired.resize(10);
+    grants.techs.acquired[7] = true;
+    grants.techs.acquired[9] = true;
+    grants.culture.acquired.resize(9);
+    grants.culture.acquired[8] = true;
     Check(!player.HaveTechAndCivicToZone(1) && prereq.Initialize({.district = 1, .tech = 7}) &&
         prereq.Apply(player) && player.HaveTechToZone(1) && player.unlock_civics.empty(),
         "alternate technology alone leaves civic unchanged");
@@ -929,8 +942,6 @@ void CheckDistrictEffects() {
     Check(!award.Remove(player) && player.creation_yields.empty() && payouts == std::vector{400 * 256},
         "appeal award requires the selected improvement, removal returns false");
 
-    test::ConstructionFixture live;
-    live.game.players[0].districts = &player;
     city_transfer::World world{live.cities};
     city_transfer::Player owner{world, 0};
     city_transfer::Roster roster{owner};

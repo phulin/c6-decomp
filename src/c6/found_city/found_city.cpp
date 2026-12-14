@@ -392,6 +392,8 @@ WorkerInputs World::Workers(Record& city) const {
     auto inputs = workers(city);
     inputs.city = city.key;
     if (inputs.yields.empty()) inputs.yields = city.citizens.focus;
+    inputs.appeal = appeal;
+    inputs.yield_rules = YieldRules();
     return inputs;
 }
 
@@ -1680,7 +1682,8 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     if (!HasDistrict(city)) return false;
 
     PopulationEffects effects{city.citizens, Workers(city)};
-    effects.religion = [&](City&, Id delta) { city.faith.DoPopulationChange(delta, religions); };
+    effects.faith = &city.faith;
+    effects.religions = &religions;
     effects.signal = [&](const City&, Id) { Signal(Step::population, &city); };
     city.city.ChangePopulation(population, &effects);
     if (!loading) {

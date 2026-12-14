@@ -377,7 +377,7 @@ bool Manager::GetMoveToPath(NotificationTarget key, std::uint32_t destination, s
     const auto* plot = map.GetPlot(static_cast<Id>(destination));
     if (!unit || !plot) return false;
     const auto& moving = world.grants.players.at(unit->owner).movement.units.at(unit->id);
-    const bool attack = inputs.can_attack ? inputs.can_attack(*unit) : moving.can_attack;
+    const bool attack = moving.can_attack;
     const auto flags = attack && moving.GetAttacksRemaining() > 0 ? 0x4010u : 0x4000u;
     skip_turn::PathCache cache;
     if (inputs.test_move(&cache, plot->location, flags) <= 0) return false;

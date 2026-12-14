@@ -342,7 +342,6 @@ void DiplomaticActions::Bind() {
     for (auto* owner : world.treaties().relations.players) {
         if (!owner) continue;
         owner->manager = &sessions;
-        owner->update_casus_belli = [this, owner] { owner->UpdateAvailableCasusBelli(proposals.world); };
     }
 }
 

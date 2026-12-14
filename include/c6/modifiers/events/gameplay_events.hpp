@@ -27,8 +27,6 @@ struct GameplayEvents : GameEventHandler {
                    const great_people::GreatActivation&, AllianceEffects&, quests::CommemorationEffects&);
     Objects& objects;
     ModifierSystem& system;
-    // Resolve additional host-defined modifier objects during deletion scans.
-    std::function<Component(const Object&)> city_component{}, unit_component{};
     void BindGreatPeople(const great_people::GreatPeople&);
     void OnGreatPersonCreated_AttachGameEffects(const great_people::GreatPeople&, Unit*, Id type, Id yield, Id percent);
     void BindPlots(requirements::PlotConditions&);

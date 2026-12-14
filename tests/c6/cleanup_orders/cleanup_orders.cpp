@@ -46,6 +46,10 @@ struct Game : Fixture {
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
         yields.players.slots[0] = {0, &player};
+        defs.yields = {{plot_yield::food}};
+        defs.terrains = {{100}};
+        defs.terrain_changes = {{100, {plot_yield::food, 1}}};
+        for (auto& plot : yields.plots) plot.terrain = 0;
         unit.build_charges = 2;
         manager.unit.combat = 0;
         fallout.OnMapInitialized();
@@ -227,7 +231,7 @@ void work() {
     WorkerPlot plots[2]{{.location = other}, {.location = center}};
     WorkerYield yields[]{{0}};
     WorkerInputs workers{{0, 77}, plots, yields};
-    workers.get_yield = [](Id, Id, Id) { return 1; };
+    workers.yield_rules = &f.yields;
     rules.RefreshWorker(plots[1]);
     check(!improve.CanStart(f.manager, {}, center, true) && !remove.CanStart(f.manager, {}, center, false) &&
           !CityCitizens::CanWork(1, workers), "live fallout overrides clean snapshots");
@@ -242,9 +246,9 @@ void work() {
     check(improve.CanStart(second, {}, center, true) && remove.CanStart(second, {}, center, false) &&
           CityCitizens::CanWork(1, workers), "cleanup restores access despite stale contaminated snapshot");
     f.fallout.AddFallout(f.index, 1);
-    check(!f.build.can_work_fallout(-1, f.index), "later contamination");
+    check(!f.build.CanWorkFallout(-1, f.index), "later contamination");
     f.fallout.UpdateFallout();
-    check(!f.build.HasFallout(f.index) && f.build.can_work_fallout(-1, f.index), "natural recovery");
+    check(!f.build.HasFallout(f.index) && f.build.CanWorkFallout(-1, f.index), "natural recovery");
     f.unchanged_rng();
 }
 

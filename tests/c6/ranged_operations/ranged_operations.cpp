@@ -717,7 +717,7 @@ void district_modifiers() {
     DistrictCombat state{200};
     CityDefenses defenses;
     city_range_attack::District strike{{barbarian, 8}, to, f.city, state, defenses, 2, true};
-    city_range_attack::DistrictStrength live{f.grants, f.placement, [&](const auto&) { return &f.d.unit; }};
+    city_range_attack::DistrictStrength live{f.grants, f.placement};
     strike.strength = &live;
     f.city.EditCombat().ChangeInnerDefenseStrengthModifier(1);
     district.strike = &strike;

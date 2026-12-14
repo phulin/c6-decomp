@@ -1,5 +1,6 @@
 #include "c6/stockpile.hpp"
 #include "c6/initialization/starting_grants.hpp"
+#include "c6/research/research.hpp"
 #include "c6/builder/builder.hpp"
 #include "c6/influence/envoy_orders.hpp"
 #include "c6/found_city/found_city.hpp"
@@ -378,7 +379,7 @@ std::vector<Int> PlayerResources::GetPowerResourceDemandsPerTurn() const {
 void PlayerResources::CheckNotifications(const UnitActivation& units, const ResourceEffects& effects) const {
     for (Int id = 0; Valid(id); ++id) {
         if (!Accumulates(id)) continue;
-        (void)IsObsolete(id, effects);
+        (void)IsObsolete(id);
         const Int unit_demand = GetUnitResourceDemandPerTurn(id, units);
         const Int demand = Add(unit_demand, GetPowerResourceDemandPerTurn(id));
         if (GetResourceAccumulationPerTurn(id) < ToQ8(demand >> 8) && effects.advisor_negative_rate)
@@ -476,10 +477,13 @@ std::optional<Int> ResourceConsumption::GetTechnologyReference() const noexcept 
 }
 
 // Linux XP2 RVA 0x2b70200
-bool PlayerResources::IsObsolete(Int id, const ResourceEffects& effects) const {
+bool PlayerResources::IsObsolete(Int id) const {
     if (!HasDefinition(id) || !consumption_[id]) return false;
     const auto tech = consumption_[id]->GetTechnologyReference();
-    if (tech && effects.has_tech) (void)effects.has_tech(*tech);
+    if (tech && player_ && player_->game && player_->game->graphs) {
+        if (const auto* research = player_->GetTechs())
+            (void)research->HasTech(player_->game->graphs->techs, *tech);
+    }
     // XP2 clears the result even after calling HasTech.
     return false;
 }
@@ -548,7 +552,7 @@ void PlayerResources::IncrementAccumulatedResources(std::span<const ResourceCity
     if (effects.begin_change_block) effects.begin_change_block();
     for (Int id = 0; Valid(id); ++id) {
         if (!Accumulates(id)) continue;
-        (void)IsObsolete(id, effects);
+        (void)IsObsolete(id);
         const Int imported = GetResourceImportedExtracted(id);
         if (imported > 0) ChangeResourceAmount(id, Kind::Owned, imported, effects);
         const Int free = GetFreeResourcesExtracted(id);
@@ -560,7 +564,7 @@ void PlayerResources::IncrementAccumulatedResources(std::span<const ResourceCity
         for (const auto& plot : city.purchased_plots) {
             const Int id = plot.visible_resource;
             if (!HasDefinition(id) || !consumption_[id]) continue;
-            (void)IsObsolete(id, effects);
+            (void)IsObsolete(id);
             if (!consumption_[id]->IsAccumulate()) continue;
             const Int delta = Extraction(city, plot);
             if (!delta) continue;

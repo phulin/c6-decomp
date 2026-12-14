@@ -853,7 +853,7 @@ void captured_improvement() {
         ++workers;
         WorkerInputs inputs{record.key, plots, yields};
         inputs.food_surplus_q8 = [] { return 0; };
-        inputs.get_yield = py::WorkerQuery{f.yields, plots};
+        inputs.yield_rules = &f.yields;
         return inputs;
     };
     f.grants.State(1);
@@ -916,7 +916,6 @@ void adjacency() {
     check(!m.CanStart(request), "same water state required");
     f.adjacent.terrain = 0;
     f.build.tiles[f.source.index].fallout = true;
-    f.build.can_work_fallout = [](Id, Id) { return false; };
     check(!m.CanStart(request, {}, true), "origin fallout even for visible query");
     f.build.tiles[f.source.index].fallout = false;
     request.parameters->target = {8, 6};
@@ -947,7 +946,7 @@ void adjacency() {
         order.push_back(4);
         WorkerInputs inputs{record.key, plots, yields};
         inputs.food_surplus_q8 = [] { return 0; };
-        inputs.get_yield = py::WorkerQuery{f.yields, plots};
+        inputs.yield_rules = &f.yields;
         return inputs;
     };
     f.build.constructed = [&](const Plot& p, const Parameters& params) {

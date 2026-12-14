@@ -105,16 +105,7 @@ deals::Treaties& WarContext::treaties() const {
 void WarContext::Bind(Manager& sessions) {
     auto& terms = treaties();
     sessions.wars = this;
-    if (!terms.war_type_allowed) {
-        terms.war_type_allowed = [this](Int actor, bool joint, Id type, Int other, Int target) {
-            const auto& owner = treaties().relations.player(actor);
-            return joint ? owner.IsJointWarTypeAllowed(type, other, target, *this)
-                         : owner.IsThirdPartyWarTypeAllowed(type, other, target, *this);
-        };
-    }
-    terms.can_declare = [this](Int from, Int to, Id type, bool skip, bool cause, Int delay) {
-        return treaties().relations.player(from).CanDeclareWarOn(to, type, skip, cause, delay, *this);
-    };
+    terms.actions = this;
     terms.send_war_action = [&sessions](Int from, Int to, Id type, bool joint) {
         sessions.SendAction(SetWarState::Create(from, to, type, joint));
     };
