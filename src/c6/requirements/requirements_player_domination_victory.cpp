@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23ba690
-void PlayerDominationVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ba690: ret
-    */
-    ::xp2::unimplemented(0x23ba690);
-}
+// Linux XP2 RVA 0x23ba690
+void PlayerDominationVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23ba6a0
 bool PlayerDominationVictory::GetProgress(int & current, int & total) const {

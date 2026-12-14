@@ -1,4 +1,5 @@
 #include "c6/weighted/utilities_weighted_vector.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/espionage.hpp"
 
 #include "c6/contact/contact.hpp"
@@ -1124,32 +1125,15 @@ GameCore::Unit::Experience & UnitExperience::Assign(const GameCore::Unit::Experi
 
 namespace c6 {
 
-// XP2 pending 0x236e7b0
-const char * GrantUnitTypeUnlimitedPromotionChoices::GetTypeName() {
-    /* XP2 assembly
-    0x236e7b0: lea    rax,[rip+0xb2cbf4]        # 2e9b3ab <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5c7b>
-    0x236e7b7: ret
-    */
-    ::xp2::unimplemented(0x236e7b0);
-}
+// Linux XP2 RVA 0x236e7b0
+const char* GrantUnitTypeUnlimitedPromotionChoices::GetTypeName() { return "EFFECT_GRANT_UNIT_TYPE_UNLIMITED_PROMOTION_CHOICES"; }
 
-// XP2 pending 0x236e7c0
-void GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236e7c0: push   rax
-    0x236e7c1: lea    rsi,[rip+0xb9b2b2]        # 2f09a7a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x21a>
-    0x236e7c8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236e7cd: lea    rsi,[rip+0xb29f09]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x236e7d4: mov    rdi,rax
-    0x236e7d7: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236e7dc: lea    rsi,[rip+0xb2cb36]        # 2e9b319 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5be9>
-    0x236e7e3: mov    rdi,rax
-    0x236e7e6: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x236e7eb: mov    rdi,rax
-    0x236e7ee: pop    rax
-    0x236e7ef: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x236e7c0);
+// Linux XP2 RVA 0x236e7c0
+void GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("UnitType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_UNIT")
+        .IsRequired();
 }
 
 // XP2 pending 0x24349f0
@@ -1184,22 +1168,11 @@ void GrantUnitTypeUnlimitedPromotionChoices::Construct() {
 
 namespace c6 {
 
-// XP2 pending 0x2370e50
-const char * PlayerUnitsGrantRandomBasePromotion::GetTypeName() {
-    /* XP2 assembly
-    0x2370e50: lea    rax,[rip+0xb2a9a1]        # 2e9b7f8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x60c8>
-    0x2370e57: ret
-    */
-    ::xp2::unimplemented(0x2370e50);
-}
+// Linux XP2 RVA 0x2370e50
+const char* PlayerUnitsGrantRandomBasePromotion::GetTypeName() { return "EFFECT_GRANT_RANDOM_BASE_PROMOTION"; }
 
-// XP2 pending 0x2370e60
-void PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2370e60: ret
-    */
-    ::xp2::unimplemented(0x2370e60);
-}
+// Linux XP2 RVA 0x2370e60
+void PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434d10
 void PlayerUnitsGrantRandomBasePromotion::Destruct() {

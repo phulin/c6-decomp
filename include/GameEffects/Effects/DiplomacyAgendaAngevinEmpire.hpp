@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class DiplomacyAgendaAngevinEmpire : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
-    // XP2 declaration 0x23d9e10
     static const char * GetTypeName();
-    // XP2 declaration 0x23d9e20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x23d9e30

@@ -1,29 +1,15 @@
 #include "GameEffects/Requirements/Met.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x233aa20
-const char * Met::GetTypeName() {
-    /* XP2 assembly
-    0x233aa20: lea    rax,[rip+0xad9468]        # 2e13e8f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x23df>
-    0x233aa27: ret
-    */
-    xp2::unimplemented(0x233aa20);
-}
+// Linux XP2 RVA 0x233aa20
+const char* Met::GetTypeName() { return "REQUIREMENT_MET"; }
 
-// XP2 pending 0x233aa30
-void Met::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233aa30: push   rbx
-    0x233aa31: mov    rbx,rdi
-    0x233aa34: lea    rsi,[rip+0xb5bb0c]        # 2e96547 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe17>
-    0x233aa3b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x233aa40: lea    rsi,[rip+0xb5baa6]        # 2e964ed <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdbd>
-    0x233aa47: mov    rdi,rbx
-    0x233aa4a: pop    rbx
-    0x233aa4b: jmp    1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    */
-    xp2::unimplemented(0x233aa30);
+// Linux XP2 RVA 0x233aa30
+void Met::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Met");
+    info.Description("This requirement is always going to be marked as 'met'.  It's useful for debugging.");
 }
 
 // XP2 pending 0x233aa50

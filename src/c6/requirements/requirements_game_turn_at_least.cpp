@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x237a3d0
-void GameTurnAtLeast::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237a3d0: ret
-    */
-    ::xp2::unimplemented(0x237a3d0);
-}
+// Linux XP2 RVA 0x237a3d0
+void GameTurnAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237a3e0
 void GameTurnAtLeast::PushTextArguments(GameEffects::LocalizedString & str) const {

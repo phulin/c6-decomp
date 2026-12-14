@@ -1,4 +1,5 @@
 #include "c6/player_effects/player_bonuses.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/pillage.hpp"
 
@@ -679,22 +680,11 @@ GameCore::Player::Bonuses & BonusComponent::Assign(const GameCore::Player::Bonus
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23cfbe0
-const char * AdjustDistrictAddNavalUnit::GetTypeName() {
-    /* XP2 assembly
-    0x23cfbe0: lea    rax,[rip+0xad29b2]        # 2ea2599 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xce69>
-    0x23cfbe7: ret
-    */
-    ::xp2::unimplemented(0x23cfbe0);
-}
+// Linux XP2 RVA 0x23cfbe0
+const char* AdjustDistrictAddNavalUnit::GetTypeName() { return "EFFECT_DISTRICT_ADD_NAVAL_UNIT"; }
 
-// XP2 pending 0x23cfbf0
-void AdjustDistrictAddNavalUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cfbf0: ret
-    */
-    ::xp2::unimplemented(0x23cfbf0);
-}
+// Linux XP2 RVA 0x23cfbf0
+void AdjustDistrictAddNavalUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437830
 void AdjustDistrictAddNavalUnit::Destruct() {
@@ -728,22 +718,11 @@ void AdjustDistrictAddNavalUnit::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x234c290
-const char * AdjustFlatBonus::GetTypeName() {
-    /* XP2 assembly
-    0x234c290: lea    rax,[rip+0xac63a8]        # 2e1263f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xb8f>
-    0x234c297: ret
-    */
-    ::xp2::unimplemented(0x234c290);
-}
+// Linux XP2 RVA 0x234c290
+const char* AdjustFlatBonus::GetTypeName() { return "EFFECT_ADJUST_FLAT_BONUS"; }
 
-// XP2 pending 0x234c2a0
-void AdjustFlatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234c2a0: ret
-    */
-    ::xp2::unimplemented(0x234c2a0);
-}
+// Linux XP2 RVA 0x234c2a0
+void AdjustFlatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431c50
 void AdjustFlatBonus::Destruct() {
@@ -777,22 +756,11 @@ void AdjustFlatBonus::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d3180
-const char * AdjustPlayerCapital::GetTypeName() {
-    /* XP2 assembly
-    0x23d3180: lea    rax,[rip+0xacfefd]        # 2ea3084 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd954>
-    0x23d3187: ret
-    */
-    ::xp2::unimplemented(0x23d3180);
-}
+// Linux XP2 RVA 0x23d3180
+const char* AdjustPlayerCapital::GetTypeName() { return "EFFECT_ADJUST_PLAYER_CAPITAL"; }
 
-// XP2 pending 0x23d3190
-void AdjustPlayerCapital::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d3190: ret
-    */
-    ::xp2::unimplemented(0x23d3190);
-}
+// Linux XP2 RVA 0x23d3190
+void AdjustPlayerCapital::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437d60
 void AdjustPlayerCapital::Destruct() {
@@ -826,22 +794,11 @@ void AdjustPlayerCapital::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x234e280
-const char * AdjustPlayerCityTiles::GetTypeName() {
-    /* XP2 assembly
-    0x234e280: lea    rax,[rip+0xb49c28]        # 2e97eaf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x277f>
-    0x234e287: ret
-    */
-    ::xp2::unimplemented(0x234e280);
-}
+// Linux XP2 RVA 0x234e280
+const char* AdjustPlayerCityTiles::GetTypeName() { return "EFFECT_ADJUST_PLAYER_CITY_TILES"; }
 
-// XP2 pending 0x234e290
-void AdjustPlayerCityTiles::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234e290: ret
-    */
-    ::xp2::unimplemented(0x234e290);
-}
+// Linux XP2 RVA 0x234e290
+void AdjustPlayerCityTiles::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431fe0
 void AdjustPlayerCityTiles::Destruct() {
@@ -875,22 +832,11 @@ void AdjustPlayerCityTiles::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d3b50
-const char * AdjustPlayerGreatPersonFavorModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23d3b50: lea    rax,[rip+0xacf652]        # 2ea31a9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xda79>
-    0x23d3b57: ret
-    */
-    ::xp2::unimplemented(0x23d3b50);
-}
+// Linux XP2 RVA 0x23d3b50
+const char* AdjustPlayerGreatPersonFavorModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GREATPERSON_FAVOR_MODIFIER"; }
 
-// XP2 pending 0x23d3b60
-void AdjustPlayerGreatPersonFavorModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d3b60: ret
-    */
-    ::xp2::unimplemented(0x23d3b60);
-}
+// Linux XP2 RVA 0x23d3b60
+void AdjustPlayerGreatPersonFavorModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437e60
 void AdjustPlayerGreatPersonFavorModifier::Destruct() {
@@ -924,22 +870,11 @@ void AdjustPlayerGreatPersonFavorModifier::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d3c60
-const char * AdjustPlayerHealingFromDispersal::GetTypeName() {
-    /* XP2 assembly
-    0x23d3c60: lea    rax,[rip+0xa3edd2]        # 2e12a39 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xf89>
-    0x23d3c67: ret
-    */
-    ::xp2::unimplemented(0x23d3c60);
-}
+// Linux XP2 RVA 0x23d3c60
+const char* AdjustPlayerHealingFromDispersal::GetTypeName() { return "EFFECT_ADJUST_PLAYER_HEALING_FROM_DISPERSAL"; }
 
-// XP2 pending 0x23d3c70
-void AdjustPlayerHealingFromDispersal::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d3c70: ret
-    */
-    ::xp2::unimplemented(0x23d3c70);
-}
+// Linux XP2 RVA 0x23d3c70
+void AdjustPlayerHealingFromDispersal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437e80
 void AdjustPlayerHealingFromDispersal::Destruct() {
@@ -973,22 +908,11 @@ void AdjustPlayerHealingFromDispersal::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d6b40
-const char * AdjustSettledForeignContinentUnitClass::GetTypeName() {
-    /* XP2 assembly
-    0x23d6b40: lea    rax,[rip+0xacce4d]        # 2ea3994 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe264>
-    0x23d6b47: ret
-    */
-    ::xp2::unimplemented(0x23d6b40);
-}
+// Linux XP2 RVA 0x23d6b40
+const char* AdjustSettledForeignContinentUnitClass::GetTypeName() { return "EFFECT_SETTLED_FOREIGN_CONTINENT_UNIT_CLASS"; }
 
-// XP2 pending 0x23d6b50
-void AdjustSettledForeignContinentUnitClass::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6b50: ret
-    */
-    ::xp2::unimplemented(0x23d6b50);
-}
+// Linux XP2 RVA 0x23d6b50
+void AdjustSettledForeignContinentUnitClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438300
 void AdjustSettledForeignContinentUnitClass::Destruct() {
@@ -1022,22 +946,11 @@ void AdjustSettledForeignContinentUnitClass::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d8010
-const char * AdjustUnitIgnoreStrategicResourceLevied::GetTypeName() {
-    /* XP2 assembly
-    0x23d8010: lea    rax,[rip+0xacbd3e]        # 2ea3d55 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe625>
-    0x23d8017: ret
-    */
-    ::xp2::unimplemented(0x23d8010);
-}
+// Linux XP2 RVA 0x23d8010
+const char* AdjustUnitIgnoreStrategicResourceLevied::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_STRATEGIC_RESOURCE_LEVIED"; }
 
-// XP2 pending 0x23d8020
-void AdjustUnitIgnoreStrategicResourceLevied::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d8020: ret
-    */
-    ::xp2::unimplemented(0x23d8020);
-}
+// Linux XP2 RVA 0x23d8020
+void AdjustUnitIgnoreStrategicResourceLevied::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24385d0
 void AdjustUnitIgnoreStrategicResourceLevied::Destruct() {
@@ -1071,22 +984,11 @@ void AdjustUnitIgnoreStrategicResourceLevied::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23a96c0
-const char * AdjustUnitPillageDistrictModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a96c0: lea    rax,[rip+0xa697d8]        # 2e12e9f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x13ef>
-    0x23a96c7: ret
-    */
-    ::xp2::unimplemented(0x23a96c0);
-}
+// Linux XP2 RVA 0x23a96c0
+const char* AdjustUnitPillageDistrictModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER"; }
 
-// XP2 pending 0x23a96d0
-void AdjustUnitPillageDistrictModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a96d0: ret
-    */
-    ::xp2::unimplemented(0x23a96d0);
-}
+// Linux XP2 RVA 0x23a96d0
+void AdjustUnitPillageDistrictModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24365a0
 // XP2 pending 0x24365d0
@@ -1135,22 +1037,11 @@ void AdjustUnitPillageDistrictModifier::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23a9800
-const char * AdjustUnitPillageImprovementModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a9800: lea    rax,[rip+0xa69afe]        # 2e13305 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1855>
-    0x23a9807: ret
-    */
-    ::xp2::unimplemented(0x23a9800);
-}
+// Linux XP2 RVA 0x23a9800
+const char* AdjustUnitPillageImprovementModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_PILLAGE_IMPROVEMENT_MODIFIER"; }
 
-// XP2 pending 0x23a9810
-void AdjustUnitPillageImprovementModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a9810: ret
-    */
-    ::xp2::unimplemented(0x23a9810);
-}
+// Linux XP2 RVA 0x23a9810
+void AdjustUnitPillageImprovementModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24365f0
 void AdjustUnitPillageImprovementModifier::Destruct() {
@@ -1184,29 +1075,14 @@ void AdjustUnitPillageImprovementModifier::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23dc820
-const char * FoundForeignContinentCityTradeRouteCapacity::GetTypeName() {
-    /* XP2 assembly
-    0x23dc820: lea    rax,[rip+0xac7c62]        # 2ea4489 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xed59>
-    0x23dc827: ret
-    */
-    ::xp2::unimplemented(0x23dc820);
-}
+// Linux XP2 RVA 0x23dc820
+const char* FoundForeignContinentCityTradeRouteCapacity::GetTypeName() { return "EFFECT_GRANT_FOUND_FOREIGN_CITY_TRADE_ROUTE_CAPACITY"; }
 
-// XP2 pending 0x23dc830
-void FoundForeignContinentCityTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dc830: push   rax
-    0x23dc831: lea    rsi,[rip+0xabc37e]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23dc838: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23dc83d: lea    rsi,[rip+0xba3ca8]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23dc844: mov    rdi,rax
-    0x23dc847: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23dc84c: mov    rdi,rax
-    0x23dc84f: pop    rax
-    0x23dc850: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23dc830);
+// Linux XP2 RVA 0x23dc830
+void FoundForeignContinentCityTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2438b00
@@ -1241,29 +1117,14 @@ void FoundForeignContinentCityTradeRouteCapacity::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23dc930
-const char * GoldenAgeTradeRouteCapacity::GetTypeName() {
-    /* XP2 assembly
-    0x23dc930: lea    rax,[rip+0xac7b87]        # 2ea44be <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xed8e>
-    0x23dc937: ret
-    */
-    ::xp2::unimplemented(0x23dc930);
-}
+// Linux XP2 RVA 0x23dc930
+const char* GoldenAgeTradeRouteCapacity::GetTypeName() { return "EFFECT_GRANT_GOLDEN_AGE_TRADE_ROUTE_CAPACITY"; }
 
-// XP2 pending 0x23dc940
-void GoldenAgeTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dc940: push   rax
-    0x23dc941: lea    rsi,[rip+0xabc26e]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23dc948: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23dc94d: lea    rsi,[rip+0xba3b98]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23dc954: mov    rdi,rax
-    0x23dc957: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23dc95c: mov    rdi,rax
-    0x23dc95f: pop    rax
-    0x23dc960: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23dc940);
+// Linux XP2 RVA 0x23dc940
+void GoldenAgeTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2438b20
@@ -1298,22 +1159,11 @@ void GoldenAgeTradeRouteCapacity::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x236a090
-const char * GrantCombatAdjacency::GetTypeName() {
-    /* XP2 assembly
-    0x236a090: lea    rax,[rip+0xaa98f2]        # 2e13989 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1ed9>
-    0x236a097: ret
-    */
-    ::xp2::unimplemented(0x236a090);
-}
+// Linux XP2 RVA 0x236a090
+const char* GrantCombatAdjacency::GetTypeName() { return "EFFECT_GRANT_COMBAT_ADJACENCY"; }
 
-// XP2 pending 0x236a0a0
-void GrantCombatAdjacency::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236a0a0: ret
-    */
-    ::xp2::unimplemented(0x236a0a0);
-}
+// Linux XP2 RVA 0x236a0a0
+void GrantCombatAdjacency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434430
 void GrantCombatAdjacency::Destruct() {
@@ -1347,29 +1197,14 @@ void GrantCombatAdjacency::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23dcdf0
-const char * GrantInfluenceTokenLevyMilitary::GetTypeName() {
-    /* XP2 assembly
-    0x23dcdf0: lea    rax,[rip+0xac76f4]        # 2ea44eb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xedbb>
-    0x23dcdf7: ret
-    */
-    ::xp2::unimplemented(0x23dcdf0);
-}
+// Linux XP2 RVA 0x23dcdf0
+const char* GrantInfluenceTokenLevyMilitary::GetTypeName() { return "EFFECT_GRANT_INFLUENCE_TOKEN_LEVY_MILITARY"; }
 
-// XP2 pending 0x23dce00
-void GrantInfluenceTokenLevyMilitary::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dce00: push   rax
-    0x23dce01: lea    rsi,[rip+0xabbdae]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23dce08: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23dce0d: lea    rsi,[rip+0xba36d8]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23dce14: mov    rdi,rax
-    0x23dce17: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23dce1c: mov    rdi,rax
-    0x23dce1f: pop    rax
-    0x23dce20: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23dce00);
+// Linux XP2 RVA 0x23dce00
+void GrantInfluenceTokenLevyMilitary::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2438b80

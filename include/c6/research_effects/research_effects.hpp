@@ -44,9 +44,7 @@ struct GrantBoostWithGreatPerson {
     bool Remove(great_people::GreatPeoplePoints&) const;
 
 public:
-    // XP2 declaration 0x23adf90
     static const char * GetTypeName();
-    // XP2 declaration 0x23adfa0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436d10
     void Destruct();
@@ -67,9 +65,7 @@ struct AdjustCivicBoost {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23499d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23499e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2349b80
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -99,9 +95,7 @@ struct AdjustTechnologyBoost {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23545e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23545f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23547a0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -126,9 +120,7 @@ struct AdjustFreeCivicBoostWonderEra {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x234c6e0
     static const char * GetTypeName();
-    // XP2 declaration 0x234c6f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431ce0
     void Destruct();
@@ -144,9 +136,7 @@ struct AdjustFreeTechBoostWonderEra {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x234c8c0
     static const char * GetTypeName();
-    // XP2 declaration 0x234c8d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431d20
     void Destruct();
@@ -161,9 +151,7 @@ struct GrantPlayerRandomCivic {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236bcd0
     static const char * GetTypeName();
-    // XP2 declaration 0x236bce0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24346b0
     void Destruct();
@@ -178,9 +166,7 @@ struct GrantPlayerRandomTechnology {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236bdc0
     static const char * GetTypeName();
-    // XP2 declaration 0x236bdd0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24346d0
     void Destruct();
@@ -202,9 +188,7 @@ struct GrantPlayerSpecificTechBoostGreatPerson {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236bf90
     static const char * GetTypeName();
-    // XP2 declaration 0x236bfa0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x236c1c0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -228,9 +212,7 @@ struct GrantPlayerSpecificTechnology {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236c1f0
     static const char * GetTypeName();
-    // XP2 declaration 0x236c200
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434710
     void Destruct();
@@ -246,9 +228,7 @@ struct GrantAllTechnologyBoostByEra {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x2369ac0
     static const char * GetTypeName();
-    // XP2 declaration 0x2369ad0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434370
     void Destruct();
@@ -264,9 +244,7 @@ struct GrantRandomCivicBoostByEra {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236c920
     static const char * GetTypeName();
-    // XP2 declaration 0x236c930
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24347e0
     void Destruct();
@@ -282,9 +260,7 @@ struct GrantRandomTechnologyBoostByEra {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236cc20
     static const char * GetTypeName();
-    // XP2 declaration 0x236cc30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434820
     void Destruct();
@@ -300,9 +276,7 @@ struct GrantRandomCivicBoostsOnNewEra {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x236cb10
     static const char * GetTypeName();
-    // XP2 declaration 0x236cb20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434800
     void Destruct();
@@ -318,9 +292,7 @@ struct GrantRandomTechnologyBoostsOnNewEra {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x236ce10
     static const char * GetTypeName();
-    // XP2 declaration 0x236ce20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434840
     void Destruct();

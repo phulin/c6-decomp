@@ -26,9 +26,7 @@ struct AdjustInquisitionStartCharges {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23a5500
     static const char * GetTypeName();
-    // XP2 declaration 0x23a5510
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435ed0
     void Destruct();
@@ -43,9 +41,7 @@ struct AdjustUnitConvertsBarbarians {
     bool Remove(Unit&) const;
 
 public:
-    // XP2 declaration 0x23568b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23568c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432d40
     // XP2 declaration 0x2432d70

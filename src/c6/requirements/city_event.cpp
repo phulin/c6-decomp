@@ -1,4 +1,5 @@
 #include "c6/requirements/city_event.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/congress/congress.hpp"
@@ -315,13 +316,8 @@ void CityRazed::OnCityRazed(Int previous, const WorkerCityID* city) {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b0020
-void CityConverted::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b0020: ret
-    */
-    ::xp2::unimplemented(0x23b0020);
-}
+// Linux XP2 RVA 0x23b0020
+void CityConverted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b00e0
 // XP2 pending 0x23b0140
@@ -367,13 +363,8 @@ void CityConverted::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b3510
-void CityLiberated::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b3510: ret
-    */
-    ::xp2::unimplemented(0x23b3510);
-}
+// Linux XP2 RVA 0x23b3510
+void CityLiberated::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b3620
 // XP2 pending 0x23b3680
@@ -419,13 +410,8 @@ void CityLiberated::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b3850
-void CityOccupied::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b3850: ret
-    */
-    ::xp2::unimplemented(0x23b3850);
-}
+// Linux XP2 RVA 0x23b3850
+void CityOccupied::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b3b60
 // XP2 pending 0x23b3c50
@@ -507,13 +493,8 @@ void CityOccupied::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23778e0
-void CityOriginalOwner::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23778e0: ret
-    */
-    ::xp2::unimplemented(0x23778e0);
-}
+// Linux XP2 RVA 0x23778e0
+void CityOriginalOwner::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434fe0
 void CityOriginalOwner::Destruct() {
@@ -547,13 +528,8 @@ void CityOriginalOwner::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b3f80
-void CityOwnerAllyIsAtWar::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b3f80: ret
-    */
-    ::xp2::unimplemented(0x23b3f80);
-}
+// Linux XP2 RVA 0x23b3f80
+void CityOwnerAllyIsAtWar::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b41a0
 // XP2 pending 0x23b4220
@@ -606,13 +582,8 @@ void CityOwnerAllyIsAtWar::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b42d0
-void CityRazed::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b42d0: ret
-    */
-    ::xp2::unimplemented(0x23b42d0);
-}
+// Linux XP2 RVA 0x23b42d0
+void CityRazed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b43e0
 // XP2 pending 0x23b4440
@@ -658,30 +629,14 @@ void CityRazed::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23779c0
-void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23779c0: push   rbx
-    0x23779c1: mov    rbx,rdi
-    0x23779c4: lea    rsi,[rip+0xb242bc]        # 2e9bc87 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6557>
-    0x23779cb: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23779d0: mov    rdi,rbx
-    0x23779d3: call   1e761a0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ICityInterface>()@plt>
-    0x23779d8: lea    rsi,[rip+0xb242c0]        # 2e9bc9f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x656f>
-    0x23779df: mov    rdi,rbx
-    0x23779e2: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23779e7: lea    rsi,[rip+0xbab4cb]        # 2f22eb9 <typeinfo name for GameCore::City::Instance::SubscribeToSignals()::$_5+0xa9>
-    0x23779ee: mov    rdi,rbx
-    0x23779f1: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23779f6: lea    rsi,[rip+0xb242d6]        # 2e9bcd3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x65a3>
-    0x23779fd: mov    rdi,rax
-    0x2377a00: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x2377a05: lea    rsi,[rip+0xc08051]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x2377a0c: mov    rdi,rax
-    0x2377a0f: pop    rbx
-    0x2377a10: jmp    1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23779c0);
+// Linux XP2 RVA 0x23779c0
+void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("CityTransferTypeMatches");
+    info.SubjectInterface<GameEffects::ICityInterface>();
+    info.Description("Requirement for filtering city acquisitions by type");
+    info.Argument("TransferType")
+        .Description("BY_COMBAT, BY_GIFT, BY_LIBERATION, BY_CULTURAL_IDENTITY, BY_SETTLER")
+        .ArgumentType("text");
 }
 
 // XP2 pending 0x2435000
@@ -716,13 +671,8 @@ void CityTransferTypeMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2379dd0
-void FriendlyCityOccupied::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2379dd0: ret
-    */
-    ::xp2::unimplemented(0x2379dd0);
-}
+// Linux XP2 RVA 0x2379dd0
+void FriendlyCityOccupied::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2379e90
 // XP2 pending 0x2379ef0

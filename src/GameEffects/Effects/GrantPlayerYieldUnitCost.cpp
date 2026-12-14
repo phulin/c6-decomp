@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x236c2f0
-const char * GrantPlayerYieldUnitCost::GetTypeName() {
-    /* XP2 assembly
-    0x236c2f0: lea    rax,[rip+0xb2ee03]        # 2e9b0fa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x59ca>
-    0x236c2f7: ret
-    */
-    xp2::unimplemented(0x236c2f0);
-}
+// Linux XP2 RVA 0x236c2f0
+const char* GrantPlayerYieldUnitCost::GetTypeName() { return "EFFECT_GRANT_PLAYER_YIELD_PERCENT_UNIT_COST"; }
 
-// XP2 pending 0x236c300
-void GrantPlayerYieldUnitCost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236c300: ret
-    */
-    xp2::unimplemented(0x236c300);
-}
+// Linux XP2 RVA 0x236c300
+void GrantPlayerYieldUnitCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x236c310
 bool GrantPlayerYieldUnitCost::Initialize(const GameEffects::EffectParameters & parameters) {

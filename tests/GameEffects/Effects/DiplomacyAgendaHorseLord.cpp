@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaHorseLord.hpp"
 
-// XP2 test 0x23da8c0 DiplomacyAgendaHorseLord::GetTypeName
-// XP2 test 0x23da8d0 DiplomacyAgendaHorseLord::GetTypeInfo
 // XP2 test 0x23da8e0 DiplomacyAgendaHorseLord::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23daaf0 DiplomacyAgendaHorseLord::Apply
 // XP2 test 0x23dac90 DiplomacyAgendaHorseLord::Remove

@@ -9,9 +9,7 @@ class AdjustUnitDisasterCharges : public GameEffects::Effects::UnitEffect {
 public:
     // XP2 declaration 0x23d7960
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23d7a40
     static const char * GetTypeName();
-    // XP2 declaration 0x23d7a50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23d7a60
     virtual bool Apply(GameEffects::UnitReference object);

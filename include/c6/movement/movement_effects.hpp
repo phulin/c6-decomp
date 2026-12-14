@@ -30,9 +30,7 @@ struct AdjustEmbarkedUnitMovement {
     bool Remove(initialization::GrantPlayer&) const;
 
 public:
-    // XP2 declaration 0x234b4e0
     static const char * GetTypeName();
-    // XP2 declaration 0x234b4f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431ac0
     void Destruct();
@@ -47,9 +45,7 @@ struct AdjustUnitSeaMovement {
     bool Remove(Unit&) const;
 
 public:
-    // XP2 declaration 0x235b100
     static const char * GetTypeName();
-    // XP2 declaration 0x235b110
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433640
     void Destruct();
@@ -64,9 +60,7 @@ struct AdjustUnitExertZoc {
     bool Remove(StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x23573d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23573e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432f10
     void Destruct();
@@ -81,9 +75,7 @@ struct AdjustUnitIgnoreZoc {
     bool Remove(Unit&) const;
 
 public:
-    // XP2 declaration 0x2359240
     static const char * GetTypeName();
-    // XP2 declaration 0x2359250
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433220
     void Destruct();
@@ -98,9 +90,7 @@ struct AdjustUnitAttackAndMove {
     bool Remove(Unit&) const;
 
 public:
-    // XP2 declaration 0x2355330
     static const char * GetTypeName();
-    // XP2 declaration 0x2355340
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432b90
     void Destruct();
@@ -115,9 +105,7 @@ struct AdjustUnitMoveAndAttack {
     bool Remove(StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x23598d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23598e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433330
     void Destruct();
@@ -132,9 +120,7 @@ struct AdjustUnitTradeRoutePlunderImmunity {
     bool Remove(trade::Unit&) const;
 
 public:
-    // XP2 declaration 0x235bd10
     static const char * GetTypeName();
-    // XP2 declaration 0x235bd20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24337c0
     void Destruct();
@@ -150,9 +136,7 @@ struct AdjustUnitValidTerrain {
     bool Remove(Unit&) const;
 
 public:
-    // XP2 declaration 0x23a9cd0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a9ce0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436660
     void Destruct();
@@ -175,9 +159,7 @@ private:
     bool change(Unit&, bool removing) const;
 
 public:
-    // XP2 declaration 0x2358c00
     static const char * GetTypeName();
-    // XP2 declaration 0x2358c10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433200
     void Destruct();
@@ -194,9 +176,7 @@ struct AdjustUnitHiddenVisibility {
     bool Remove(initialization::Initializer&, UnitMaintenance*) const;
 
 public:
-    // XP2 declaration 0x2358680
     static const char * GetTypeName();
-    // XP2 declaration 0x2358690
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433140
     void Destruct();
@@ -211,9 +191,7 @@ struct AdjustUnitSeeHidden {
     bool Remove(unit_sight::Manager&, StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x235b220
     static const char * GetTypeName();
-    // XP2 declaration 0x235b230
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433660
     void Destruct();
@@ -228,9 +206,7 @@ struct AdjustUnitSeeThroughFeatures {
     bool Remove(unit_sight::Manager&, StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x235b2e0
     static const char * GetTypeName();
-    // XP2 declaration 0x235b2f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433680
     void Destruct();
@@ -245,9 +221,7 @@ struct AdjustUnitSeeThroughTerrain {
     bool Remove(unit_sight::Manager&, StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x235b3b0
     static const char * GetTypeName();
-    // XP2 declaration 0x235b3c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24336a0
     void Destruct();
@@ -262,9 +236,7 @@ struct AdjustUnitSight {
     bool Remove(unit_sight::Manager&, StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x235b480
     static const char * GetTypeName();
-    // XP2 declaration 0x235b490
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24336c0
     void Destruct();
@@ -282,9 +254,7 @@ struct AddMountainPortal {
     bool Remove(std::optional<PlotCoord> source) const;
 
 public:
-    // XP2 declaration 0x23cc990
     static const char * GetTypeName();
-    // XP2 declaration 0x23cc9a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24372c0
     void Destruct();
@@ -305,9 +275,7 @@ struct GrantUnitFeatureYield {
     bool Remove(const StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x236dd80
     static const char * GetTypeName();
-    // XP2 declaration 0x236dd90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434970
     void Destruct();
@@ -323,9 +291,7 @@ struct GrantUnitTerrainYield {
     bool Remove(const StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x236e590
     static const char * GetTypeName();
-    // XP2 declaration 0x236e5a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24349d0
     void Destruct();
@@ -341,9 +307,7 @@ struct GrantUnitNaturalWonderYield {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236e390
     static const char * GetTypeName();
-    // XP2 declaration 0x236e3a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24349b0
     void Destruct();

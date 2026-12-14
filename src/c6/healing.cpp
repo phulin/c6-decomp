@@ -487,22 +487,11 @@ bool UnitDamageMinimum::OnInitialize(const requirements::Parameters& parameters)
 
 namespace c6::combat {
 
-// XP2 pending 0x23a38c0
-const char * AdjustCityReligiousHeal::GetTypeName() {
-    /* XP2 assembly
-    0x23a38c0: lea    rax,[rip+0xafa701]        # 2e9dfc8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8898>
-    0x23a38c7: ret
-    */
-    ::xp2::unimplemented(0x23a38c0);
-}
+// Linux XP2 RVA 0x23a38c0
+const char* AdjustCityReligiousHeal::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGIOUS_HEAL"; }
 
-// XP2 pending 0x23a38d0
-void AdjustCityReligiousHeal::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a38d0: ret
-    */
-    ::xp2::unimplemented(0x23a38d0);
-}
+// Linux XP2 RVA 0x23a38d0
+void AdjustCityReligiousHeal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435c10
 void AdjustCityReligiousHeal::Destruct() {
@@ -536,22 +525,11 @@ void AdjustCityReligiousHeal::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23a45e0
-const char * AdjustDisableHealing::GetTypeName() {
-    /* XP2 assembly
-    0x23a45e0: lea    rax,[rip+0xaf9add]        # 2e9e0c4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8994>
-    0x23a45e7: ret
-    */
-    ::xp2::unimplemented(0x23a45e0);
-}
+// Linux XP2 RVA 0x23a45e0
+const char* AdjustDisableHealing::GetTypeName() { return "EFFECT_ADJUST_DISABLE_HEALING"; }
 
-// XP2 pending 0x23a45f0
-void AdjustDisableHealing::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a45f0: ret
-    */
-    ::xp2::unimplemented(0x23a45f0);
-}
+// Linux XP2 RVA 0x23a45f0
+void AdjustDisableHealing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435d60
 void AdjustDisableHealing::Destruct() {
@@ -585,22 +563,11 @@ void AdjustDisableHealing::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2358060
-const char * AdjustUnitHeal::GetTypeName() {
-    /* XP2 assembly
-    0x2358060: lea    rax,[rip+0xb40ed0]        # 2e98f37 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3807>
-    0x2358067: ret
-    */
-    ::xp2::unimplemented(0x2358060);
-}
+// Linux XP2 RVA 0x2358060
+const char* AdjustUnitHeal::GetTypeName() { return "EFFECT_ADJUST_UNIT_HEAL"; }
 
-// XP2 pending 0x2358070
-void AdjustUnitHeal::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2358070: ret
-    */
-    ::xp2::unimplemented(0x2358070);
-}
+// Linux XP2 RVA 0x2358070
+void AdjustUnitHeal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24330e0
 void AdjustUnitHeal::Destruct() {
@@ -634,22 +601,11 @@ void AdjustUnitHeal::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2358160
-const char * AdjustUnitHealingModifiers::GetTypeName() {
-    /* XP2 assembly
-    0x2358160: lea    rax,[rip+0xb40de8]        # 2e98f4f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x381f>
-    0x2358167: ret
-    */
-    ::xp2::unimplemented(0x2358160);
-}
+// Linux XP2 RVA 0x2358160
+const char* AdjustUnitHealingModifiers::GetTypeName() { return "EFFECT_ADJUST_UNIT_HEALING_MODIFIERS"; }
 
-// XP2 pending 0x2358170
-void AdjustUnitHealingModifiers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2358170: ret
-    */
-    ::xp2::unimplemented(0x2358170);
-}
+// Linux XP2 RVA 0x2358170
+void AdjustUnitHealingModifiers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433100
 void AdjustUnitHealingModifiers::Destruct() {
@@ -683,22 +639,11 @@ void AdjustUnitHealingModifiers::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23583f0
-const char * AdjustUnitHealingReligionModifiers::GetTypeName() {
-    /* XP2 assembly
-    0x23583f0: lea    rax,[rip+0xb40b7d]        # 2e98f74 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3844>
-    0x23583f7: ret
-    */
-    ::xp2::unimplemented(0x23583f0);
-}
+// Linux XP2 RVA 0x23583f0
+const char* AdjustUnitHealingReligionModifiers::GetTypeName() { return "EFFECT_ADJUST_UNIT_HEALING_RELIGION_MODIFIERS"; }
 
-// XP2 pending 0x2358400
-void AdjustUnitHealingReligionModifiers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2358400: ret
-    */
-    ::xp2::unimplemented(0x2358400);
-}
+// Linux XP2 RVA 0x2358400
+void AdjustUnitHealingReligionModifiers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433120
 void AdjustUnitHealingReligionModifiers::Destruct() {
@@ -732,22 +677,11 @@ void AdjustUnitHealingReligionModifiers::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x235a130
-const char * AdjustUnitPostCombatHeal::GetTypeName() {
-    /* XP2 assembly
-    0x235a130: lea    rax,[rip+0xb3f20b]        # 2e99342 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3c12>
-    0x235a137: ret
-    */
-    ::xp2::unimplemented(0x235a130);
-}
+// Linux XP2 RVA 0x235a130
+const char* AdjustUnitPostCombatHeal::GetTypeName() { return "EFFECT_ADJUST_UNIT_POST_COMBAT_HEAL"; }
 
-// XP2 pending 0x235a140
-void AdjustUnitPostCombatHeal::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235a140: ret
-    */
-    ::xp2::unimplemented(0x235a140);
-}
+// Linux XP2 RVA 0x235a140
+void AdjustUnitPostCombatHeal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24334d0
 void AdjustUnitPostCombatHeal::Destruct() {
@@ -781,22 +715,11 @@ void AdjustUnitPostCombatHeal::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x236b9a0
-const char * GrantHealAfterAction::GetTypeName() {
-    /* XP2 assembly
-    0x236b9a0: lea    rax,[rip+0xb2f63f]        # 2e9afe6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x58b6>
-    0x236b9a7: ret
-    */
-    ::xp2::unimplemented(0x236b9a0);
-}
+// Linux XP2 RVA 0x236b9a0
+const char* GrantHealAfterAction::GetTypeName() { return "EFFECT_GRANT_HEAL_AFTER_ACTION"; }
 
-// XP2 pending 0x236b9b0
-void GrantHealAfterAction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236b9b0: ret
-    */
-    ::xp2::unimplemented(0x236b9b0);
-}
+// Linux XP2 RVA 0x236b9b0
+void GrantHealAfterAction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434630
 void GrantHealAfterAction::Destruct() {
@@ -830,13 +753,8 @@ void GrantHealAfterAction::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x237b8c0
-void OpponentIsWounded::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237b8c0: ret
-    */
-    ::xp2::unimplemented(0x237b8c0);
-}
+// Linux XP2 RVA 0x237b8c0
+void OpponentIsWounded::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435180
 void OpponentIsWounded::Destruct() {
@@ -870,13 +788,8 @@ void OpponentIsWounded::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2385e00
-void PlayerIsAttacking::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2385e00: ret
-    */
-    ::xp2::unimplemented(0x2385e00);
-}
+// Linux XP2 RVA 0x2385e00
+void PlayerIsAttacking::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435240
 void PlayerIsAttacking::Destruct() {
@@ -910,13 +823,8 @@ void PlayerIsAttacking::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23961c0
-void UnitDamageMinimum::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23961c0: ret
-    */
-    ::xp2::unimplemented(0x23961c0);
-}
+// Linux XP2 RVA 0x23961c0
+void UnitDamageMinimum::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24355b0
 void UnitDamageMinimum::Destruct() {

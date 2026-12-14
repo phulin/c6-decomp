@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
 
-// XP2 test 0x235c370 AdjustValidFeaturesWonders::GetTypeName
-// XP2 test 0x235c380 AdjustValidFeaturesWonders::GetTypeInfo
 // XP2 test 0x235c390 AdjustValidFeaturesWonders::Initialize
 // XP2 test 0x235c400 AdjustValidFeaturesWonders::Apply
 // XP2 test 0x235c420 AdjustValidFeaturesWonders::Remove

@@ -1,28 +1,15 @@
 #include "GameEffects/Collections/OwnerUnit.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Collections {
 
-// XP2 pending 0x2340e40
-const char * OwnerUnit::GetTypeName() {
-    /* XP2 assembly
-    0x2340e40: lea    rax,[rip+0xb5607a]        # 2e96ec1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1791>
-    0x2340e47: ret
-    */
-    xp2::unimplemented(0x2340e40);
-}
+// Linux XP2 RVA 0x2340e40
+const char* OwnerUnit::GetTypeName() { return "COLLECTION_OWNER_UNIT"; }
 
-// XP2 pending 0x2340e50
-void OwnerUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2340e50: push   rbx
-    0x2340e51: mov    rbx,rdi
-    0x2340e54: lea    rsi,[rip+0xb5607c]        # 2e96ed7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x17a7>
-    0x2340e5b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x2340e60: mov    rdi,rbx
-    0x2340e63: pop    rbx
-    0x2340e64: jmp    1f2bda0 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IUnitInterface>()@plt>
-    */
-    xp2::unimplemented(0x2340e50);
+// Linux XP2 RVA 0x2340e50
+void OwnerUnit::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("A unit object that is inferred from the owner rather than the owner itself.  Useful when stacking limitations are necessary.");
+    info.ContextInterface<GameEffects::IUnitInterface>();
 }
 
 // XP2 pending 0x2340e70

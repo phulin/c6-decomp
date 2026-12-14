@@ -324,49 +324,32 @@ int main() {
     }
 }
 
-// XP2 test 0x23a38c0 AdjustCityReligiousHeal::GetTypeName
-// XP2 test 0x23a38d0 AdjustCityReligiousHeal::GetTypeInfo
 // XP2 test 0x2435c10 AdjustCityReligiousHeal::~AdjustCityReligiousHeal
 // XP2 test 0x257d850 AdjustCityReligiousHeal::AdjustCityReligiousHeal
 
-// XP2 test 0x23a45e0 AdjustDisableHealing::GetTypeName
-// XP2 test 0x23a45f0 AdjustDisableHealing::GetTypeInfo
 // XP2 test 0x2435d60 AdjustDisableHealing::~AdjustDisableHealing
 // XP2 test 0x2580910 AdjustDisableHealing::AdjustDisableHealing
 
-// XP2 test 0x2358060 AdjustUnitHeal::GetTypeName
-// XP2 test 0x2358070 AdjustUnitHeal::GetTypeInfo
 // XP2 test 0x24330e0 AdjustUnitHeal::~AdjustUnitHeal
 // XP2 test 0x24bc2d0 AdjustUnitHeal::AdjustUnitHeal
 
-// XP2 test 0x2358160 AdjustUnitHealingModifiers::GetTypeName
-// XP2 test 0x2358170 AdjustUnitHealingModifiers::GetTypeInfo
 // XP2 test 0x2433100 AdjustUnitHealingModifiers::~AdjustUnitHealingModifiers
 // XP2 test 0x24bc830 AdjustUnitHealingModifiers::AdjustUnitHealingModifiers
 
-// XP2 test 0x23583f0 AdjustUnitHealingReligionModifiers::GetTypeName
-// XP2 test 0x2358400 AdjustUnitHealingReligionModifiers::GetTypeInfo
 // XP2 test 0x2433120 AdjustUnitHealingReligionModifiers::~AdjustUnitHealingReligionModifiers
 // XP2 test 0x24bcd90 AdjustUnitHealingReligionModifiers::AdjustUnitHealingReligionModifiers
 
-// XP2 test 0x235a130 AdjustUnitPostCombatHeal::GetTypeName
-// XP2 test 0x235a140 AdjustUnitPostCombatHeal::GetTypeInfo
 // XP2 test 0x24334d0 AdjustUnitPostCombatHeal::~AdjustUnitPostCombatHeal
 // XP2 test 0x24c5400 AdjustUnitPostCombatHeal::AdjustUnitPostCombatHeal
 
-// XP2 test 0x236b9a0 GrantHealAfterAction::GetTypeName
-// XP2 test 0x236b9b0 GrantHealAfterAction::GetTypeInfo
 // XP2 test 0x2434630 GrantHealAfterAction::~GrantHealAfterAction
 // XP2 test 0x24e8c50 GrantHealAfterAction::GrantHealAfterAction
 
-// XP2 test 0x237b8c0 OpponentIsWounded::GetTypeInfo
 // XP2 test 0x2435180 OpponentIsWounded::~OpponentIsWounded
 // XP2 test 0x2514da0 OpponentIsWounded::OpponentIsWounded
 
-// XP2 test 0x2385e00 PlayerIsAttacking::GetTypeInfo
 // XP2 test 0x2435240 PlayerIsAttacking::~PlayerIsAttacking
 // XP2 test 0x252c540 PlayerIsAttacking::PlayerIsAttacking
 
-// XP2 test 0x23961c0 UnitDamageMinimum::GetTypeInfo
 // XP2 test 0x24355b0 UnitDamageMinimum::~UnitDamageMinimum
 // XP2 test 0x2555ca0 UnitDamageMinimum::UnitDamageMinimum

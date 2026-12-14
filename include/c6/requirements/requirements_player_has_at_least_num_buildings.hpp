@@ -20,7 +20,6 @@ private:
     Unsubscribe m_OnBuildingPillageChanged{};
 
 public:
-    // XP2 declaration 0x237f540
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237f550
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

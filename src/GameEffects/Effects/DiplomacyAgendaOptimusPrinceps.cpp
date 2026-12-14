@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2363ce0
-const char * DiplomacyAgendaOptimusPrinceps::GetTypeName() {
-    /* XP2 assembly
-    0x2363ce0: lea    rax,[rip+0xb36718]        # 2e9a3ff <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4ccf>
-    0x2363ce7: ret
-    */
-    xp2::unimplemented(0x2363ce0);
-}
+// Linux XP2 RVA 0x2363ce0
+const char* DiplomacyAgendaOptimusPrinceps::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_OPTIMUS_PRINCEPS"; }
 
-// XP2 pending 0x2363cf0
-void DiplomacyAgendaOptimusPrinceps::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2363cf0: ret
-    */
-    xp2::unimplemented(0x2363cf0);
-}
+// Linux XP2 RVA 0x2363cf0
+void DiplomacyAgendaOptimusPrinceps::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2363d00
 bool DiplomacyAgendaOptimusPrinceps::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

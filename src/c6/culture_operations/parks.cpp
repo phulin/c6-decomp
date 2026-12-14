@@ -162,13 +162,8 @@ void UnitPlotHasNationalPark::OnUnitMoved(const PlotUnit& unit, PlotCoord, PlotC
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f4530
-void UnitPlotHasNationalPark::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f4530: ret
-    */
-    ::xp2::unimplemented(0x23f4530);
-}
+// Linux XP2 RVA 0x23f4530
+void UnitPlotHasNationalPark::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f48a0
 void UnitPlotHasNationalPark::Destruct() {

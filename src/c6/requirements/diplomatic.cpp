@@ -261,13 +261,8 @@ void PlayerIsSharingInfo::OnUpdate(View first, View second) {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b5ac0
-void NearCultureBorder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b5ac0: ret
-    */
-    ::xp2::unimplemented(0x23b5ac0);
-}
+// Linux XP2 RVA 0x23b5ac0
+void NearCultureBorder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b5ca0
 // XP2 pending 0x23b5d00
@@ -313,13 +308,8 @@ void NearCultureBorder::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237c700
-void PlayerCivilized::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237c700: ret
-    */
-    ::xp2::unimplemented(0x237c700);
-}
+// Linux XP2 RVA 0x237c700
+void PlayerCivilized::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237c980
 // XP2 pending 0x237c9e0
@@ -365,13 +355,8 @@ void PlayerCivilized::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2386830
-void PlayerIsNotWarmonger::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2386830: ret
-    */
-    ::xp2::unimplemented(0x2386830);
-}
+// Linux XP2 RVA 0x2386830
+void PlayerIsNotWarmonger::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2386a10
 // XP2 pending 0x2386a70
@@ -417,13 +402,8 @@ void PlayerIsNotWarmonger::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bf740
-void PlayerIsSameReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bf740: ret
-    */
-    ::xp2::unimplemented(0x23bf740);
-}
+// Linux XP2 RVA 0x23bf740
+void PlayerIsSameReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bf800
 // XP2 pending 0x23bf860
@@ -469,13 +449,8 @@ void PlayerIsSameReligion::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bfe20
-void PlayerIsSharingInfo::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bfe20: ret
-    */
-    ::xp2::unimplemented(0x23bfe20);
-}
+// Linux XP2 RVA 0x23bfe20
+void PlayerIsSharingInfo::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c0240
 // XP2 pending 0x23c03b0

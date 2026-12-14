@@ -8,9 +8,7 @@ namespace GameEffects::Requirements {
 
 class PlayerNukeLover : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x2388290
     static const char * GetTypeName();
-    // XP2 declaration 0x23882a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x23882b0

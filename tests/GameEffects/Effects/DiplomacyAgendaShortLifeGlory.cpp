@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaShortLifeGlory.hpp"
 
-// XP2 test 0x23ac340 DiplomacyAgendaShortLifeGlory::GetTypeName
-// XP2 test 0x23ac350 DiplomacyAgendaShortLifeGlory::GetTypeInfo
 // XP2 test 0x23ac360 DiplomacyAgendaShortLifeGlory::GetEffectNameTextKey
 // XP2 test 0x23ac390 DiplomacyAgendaShortLifeGlory::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23ac550 DiplomacyAgendaShortLifeGlory::Apply

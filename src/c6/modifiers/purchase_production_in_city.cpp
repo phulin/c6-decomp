@@ -43,22 +43,11 @@ bool PurchaseProductionInCity::SupportsRemove() const { return false; }
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2370f10
-const char * PurchaseProductionInCity::GetTypeName() {
-    /* XP2 assembly
-    0x2370f10: lea    rax,[rip+0xb2a904]        # 2e9b81b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x60eb>
-    0x2370f17: ret
-    */
-    ::xp2::unimplemented(0x2370f10);
-}
+// Linux XP2 RVA 0x2370f10
+const char* PurchaseProductionInCity::GetTypeName() { return "EFFECT_PURCHASE_PRODUCTION_IN_CITY"; }
 
-// XP2 pending 0x2370f20
-void PurchaseProductionInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2370f20: ret
-    */
-    ::xp2::unimplemented(0x2370f20);
-}
+// Linux XP2 RVA 0x2370f20
+void PurchaseProductionInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434d30
 void PurchaseProductionInCity::Destruct() {

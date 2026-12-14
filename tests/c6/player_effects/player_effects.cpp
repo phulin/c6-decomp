@@ -266,62 +266,38 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x23ce2f0 AdjustCO2GenerationReduction::GetTypeName
-// XP2 test 0x23ce300 AdjustCO2GenerationReduction::GetTypeInfo
 // XP2 test 0x2437530 AdjustCO2GenerationReduction::~AdjustCO2GenerationReduction
 // XP2 test 0x25e7f40 AdjustCO2GenerationReduction::AdjustCO2GenerationReduction
 
-// XP2 test 0x234a0c0 AdjustDistrictAirSlots::GetTypeName
-// XP2 test 0x234a0d0 AdjustDistrictAirSlots::GetTypeInfo
 // XP2 test 0x2431860 AdjustDistrictAirSlots::~AdjustDistrictAirSlots
 // XP2 test 0x2480e30 AdjustDistrictAirSlots::AdjustDistrictAirSlots
 
-// XP2 test 0x234c170 AdjustFeaturePrereq::GetTypeName
-// XP2 test 0x234c180 AdjustFeaturePrereq::GetTypeInfo
 // XP2 test 0x2431c30 AdjustFeaturePrereq::~AdjustFeaturePrereq
 // XP2 test 0x2489a40 AdjustFeaturePrereq::AdjustFeaturePrereq
 
-// XP2 test 0x234e4e0 AdjustPlayerEmbarkUnitPass::GetTypeName
-// XP2 test 0x234e4f0 AdjustPlayerEmbarkUnitPass::GetTypeInfo
 // XP2 test 0x2432020 AdjustPlayerEmbarkUnitPass::~AdjustPlayerEmbarkUnitPass
 // XP2 test 0x2494180 AdjustPlayerEmbarkUnitPass::AdjustPlayerEmbarkUnitPass
 
-// XP2 test 0x23d4220 AdjustPlayerRandomEventsAvoided::GetTypeName
-// XP2 test 0x23d4230 AdjustPlayerRandomEventsAvoided::GetTypeInfo
 // XP2 test 0x2437f40 AdjustPlayerRandomEventsAvoided::~AdjustPlayerRandomEventsAvoided
 // XP2 test 0x26025d0 AdjustPlayerRandomEventsAvoided::AdjustPlayerRandomEventsAvoided
 
-// XP2 test 0x23d53f0 AdjustPlayerTerrainWorkImpassableModifier::GetTypeName
-// XP2 test 0x23d5400 AdjustPlayerTerrainWorkImpassableModifier::GetTypeInfo
 // XP2 test 0x24380c0 AdjustPlayerTerrainWorkImpassableModifier::~AdjustPlayerTerrainWorkImpassableModifier
 // XP2 test 0x2606700 AdjustPlayerTerrainWorkImpassableModifier::AdjustPlayerTerrainWorkImpassableModifier
 
-// XP2 test 0x23d62b0 AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeName
-// XP2 test 0x23d62c0 AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeInfo
 // XP2 test 0x2438200 AdjustRandomEventModifiedDamageOpposingPlayer::~AdjustRandomEventModifiedDamageOpposingPlayer
 // XP2 test 0x2609cc0 AdjustRandomEventModifiedDamageOpposingPlayer::AdjustRandomEventModifiedDamageOpposingPlayer
 
-// XP2 test 0x23d63d0 AdjustRandomEventNoUnitDamage::GetTypeName
-// XP2 test 0x23d63e0 AdjustRandomEventNoUnitDamage::GetTypeInfo
 // XP2 test 0x2438220 AdjustRandomEventNoUnitDamage::~AdjustRandomEventNoUnitDamage
 // XP2 test 0x260a220 AdjustRandomEventNoUnitDamage::AdjustRandomEventNoUnitDamage
 
-// XP2 test 0x23d98e0 CityRecommissionReactor::GetTypeName
-// XP2 test 0x23d98f0 CityRecommissionReactor::GetTypeInfo
 // XP2 test 0x2438850 CityRecommissionReactor::~CityRecommissionReactor
 // XP2 test 0x2618430 CityRecommissionReactor::CityRecommissionReactor
 
-// XP2 test 0x23699e0 GrantAirSlots::GetTypeName
-// XP2 test 0x23699f0 GrantAirSlots::GetTypeInfo
 // XP2 test 0x2434350 GrantAirSlots::~GrantAirSlots
 // XP2 test 0x24e1f00 GrantAirSlots::GrantAirSlots
 
-// XP2 test 0x236fe90 PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeName
-// XP2 test 0x236fea0 PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeInfo
 // XP2 test 0x2434ba0 PlayerAdjustFeatureRequiredForSpecialtyDistricts::~PlayerAdjustFeatureRequiredForSpecialtyDistricts
 // XP2 test 0x24f5bd0 PlayerAdjustFeatureRequiredForSpecialtyDistricts::PlayerAdjustFeatureRequiredForSpecialtyDistricts
 
-// XP2 test 0x23700e0 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeName
-// XP2 test 0x23700f0 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeInfo
 // XP2 test 0x2434c00 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::~PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity
 // XP2 test 0x24f6bd0 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity

@@ -202,13 +202,8 @@ void PlayerIsCloseToVictory::OnTurnStart(const PlayerView* player) {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bdd40
-void PlayerHasHighestRankInAnyVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bdd40: ret
-    */
-    ::xp2::unimplemented(0x23bdd40);
-}
+// Linux XP2 RVA 0x23bdd40
+void PlayerHasHighestRankInAnyVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bde00
 // XP2 pending 0x23bde60
@@ -254,13 +249,8 @@ void PlayerHasHighestRankInAnyVictory::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f3390
-void PlayerHasScienceVP::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f3390: ret
-    */
-    ::xp2::unimplemented(0x23f3390);
-}
+// Linux XP2 RVA 0x23f3390
+void PlayerHasScienceVP::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f3440
 void PlayerHasScienceVP::PushTextArguments(GameEffects::LocalizedString & str) const {
@@ -418,25 +408,15 @@ void PlayerIsCloseToVictory::Destruct() {
     ::xp2::unimplemented(0x2385f10);
 }
 
-// XP2 pending 0x2386050
-void PlayerIsCloseToVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2386050: ret
-    */
-    ::xp2::unimplemented(0x2386050);
-}
+// Linux XP2 RVA 0x2386050
+void PlayerIsCloseToVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
-// XP2 pending 0x2395ba0
-void TouristsExceedStaycationers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2395ba0: ret
-    */
-    ::xp2::unimplemented(0x2395ba0);
-}
+// Linux XP2 RVA 0x2395ba0
+void TouristsExceedStaycationers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2395c60
 // XP2 pending 0x2395cc0

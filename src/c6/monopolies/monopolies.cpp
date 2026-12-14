@@ -1,4 +1,5 @@
 #include "c6/monopolies/monopolies.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/builder/builder.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
@@ -1163,23 +1164,12 @@ AutoVariableString ResourceMonopolySummary::toString() const {
 
 namespace c6::monopolies {
 
-// XP2 pending 0x235edb0
-void CityGrantRandomResourceProduct::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235edb0: push   rax
-    0x235edb1: lea    rsi,[rip+0xc21f3b]        # 2f80cf3 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x533>
-    0x235edb8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x235edbd: lea    rsi,[rip+0xb3aaf4]        # 2e998b8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4188>
-    0x235edc4: mov    rdi,rax
-    0x235edc7: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x235edcc: lea    rsi,[rip+0xc20c8a]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x235edd3: mov    rdi,rax
-    0x235edd6: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x235eddb: mov    rdi,rax
-    0x235edde: pop    rax
-    0x235eddf: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x235edb0);
+// Linux XP2 RVA 0x235edb0
+void CityGrantRandomResourceProduct::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("ResourceType")
+        .Description("The type of Resource the product is made from.")
+        .ArgumentType("text")
+        .IsRequired();
 }
 
 // XP2 pending 0x2433bc0

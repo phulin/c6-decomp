@@ -536,13 +536,8 @@ bool UnitConditions::Register(modifiers::RequirementSystem& system, std::uint32_
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b57a0
-void GreatPersonTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b57a0: ret
-    */
-    ::xp2::unimplemented(0x23b57a0);
-}
+// Linux XP2 RVA 0x23b57a0
+void GreatPersonTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b58e0
 // XP2 pending 0x23b5940
@@ -588,13 +583,8 @@ void GreatPersonTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2395ef0
-void UnitAdjacentToOwnerTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2395ef0: ret
-    */
-    ::xp2::unimplemented(0x2395ef0);
-}
+// Linux XP2 RVA 0x2395ef0
+void UnitAdjacentToOwnerTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2395fd0
 // XP2 pending 0x2396030
@@ -640,13 +630,8 @@ void UnitAdjacentToOwnerTerritory::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23968d0
-void UnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23968d0: ret
-    */
-    ::xp2::unimplemented(0x23968d0);
-}
+// Linux XP2 RVA 0x23968d0
+void UnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435630
 void UnitDomainMatches::Destruct() {
@@ -680,13 +665,8 @@ void UnitDomainMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c9c90
-void UnitEmbarked::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c9c90: ret
-    */
-    ::xp2::unimplemented(0x23c9c90);
-}
+// Linux XP2 RVA 0x23c9c90
+void UnitEmbarked::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c9d60
 // XP2 pending 0x23c9dc0
@@ -732,13 +712,8 @@ void UnitEmbarked::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2396a50
-void UnitEraTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2396a50: ret
-    */
-    ::xp2::unimplemented(0x2396a50);
-}
+// Linux XP2 RVA 0x2396a50
+void UnitEraTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435650
 void UnitEraTypeMatches::Destruct() {
@@ -772,13 +747,8 @@ void UnitEraTypeMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c9ea0
-void UnitInEmergencyTargetTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c9ea0: ret
-    */
-    ::xp2::unimplemented(0x23c9ea0);
-}
+// Linux XP2 RVA 0x23c9ea0
+void UnitInEmergencyTargetTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c9f80
 // XP2 pending 0x23c9fe0
@@ -824,13 +794,8 @@ void UnitInEmergencyTargetTerritory::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23970b0
-void UnitInEnemyTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23970b0: ret
-    */
-    ::xp2::unimplemented(0x23970b0);
-}
+// Linux XP2 RVA 0x23970b0
+void UnitInEnemyTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2397190
 // XP2 pending 0x23971f0
@@ -876,13 +841,8 @@ void UnitInEnemyTerritory::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2397390
-void UnitInFormation::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2397390: ret
-    */
-    ::xp2::unimplemented(0x2397390);
-}
+// Linux XP2 RVA 0x2397390
+void UnitInFormation::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2397460
 // XP2 pending 0x23974c0
@@ -928,13 +888,8 @@ void UnitInFormation::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23975b0
-void UnitInOwnerTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23975b0: ret
-    */
-    ::xp2::unimplemented(0x23975b0);
-}
+// Linux XP2 RVA 0x23975b0
+void UnitInOwnerTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2397720
 // XP2 pending 0x23977a0
@@ -987,13 +942,8 @@ void UnitInOwnerTerritory::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2397910
-void UnitIsBarbarian::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2397910: ret
-    */
-    ::xp2::unimplemented(0x2397910);
-}
+// Linux XP2 RVA 0x2397910
+void UnitIsBarbarian::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24356b0
 void UnitIsBarbarian::Destruct() {
@@ -1027,13 +977,8 @@ void UnitIsBarbarian::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23979c0
-void UnitIsCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23979c0: ret
-    */
-    ::xp2::unimplemented(0x23979c0);
-}
+// Linux XP2 RVA 0x23979c0
+void UnitIsCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24356d0
 void UnitIsCombat::Destruct() {
@@ -1067,13 +1012,8 @@ void UnitIsCombat::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f4380
-void UnitIsLevied::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f4380: ret
-    */
-    ::xp2::unimplemented(0x23f4380);
-}
+// Linux XP2 RVA 0x23f4380
+void UnitIsLevied::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f4450
 // XP2 pending 0x23f44b0
@@ -1119,13 +1059,8 @@ void UnitIsLevied::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2397a30
-void UnitNearReligiousCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2397a30: ret
-    */
-    ::xp2::unimplemented(0x2397a30);
-}
+// Linux XP2 RVA 0x2397a30
+void UnitNearReligiousCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2397c90
 // XP2 pending 0x2397d40
@@ -1189,13 +1124,8 @@ void UnitNearReligiousCity::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2397fc0
-void UnitOnCoast::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2397fc0: ret
-    */
-    ::xp2::unimplemented(0x2397fc0);
-}
+// Linux XP2 RVA 0x2397fc0
+void UnitOnCoast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2398100
 // XP2 pending 0x2398160
@@ -1241,13 +1171,8 @@ void UnitOnCoast::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2398270
-void UnitOnHomeContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2398270: ret
-    */
-    ::xp2::unimplemented(0x2398270);
-}
+// Linux XP2 RVA 0x2398270
+void UnitOnHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2398350
 // XP2 pending 0x23983b0
@@ -1293,13 +1218,8 @@ void UnitOnHomeContinent::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23984e0
-void UnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23984e0: ret
-    */
-    ::xp2::unimplemented(0x23984e0);
-}
+// Linux XP2 RVA 0x23984e0
+void UnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24356f0
 void UnitPromotionClassMatches::Destruct() {
@@ -1333,13 +1253,8 @@ void UnitPromotionClassMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23986e0
-void UnitTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23986e0: ret
-    */
-    ::xp2::unimplemented(0x23986e0);
-}
+// Linux XP2 RVA 0x23986e0
+void UnitTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435710
 void UnitTagMatches::Destruct() {
@@ -1373,13 +1288,8 @@ void UnitTagMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23988b0
-void UnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23988b0: ret
-    */
-    ::xp2::unimplemented(0x23988b0);
-}
+// Linux XP2 RVA 0x23988b0
+void UnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435730
 void UnitTypeMatches::Destruct() {

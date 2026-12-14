@@ -24,7 +24,6 @@ private:
     std::int32_t m_iClimateLevel{};
 
 public:
-    // XP2 declaration 0x23f2530
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f2680
     // XP2 declaration 0x23f26e0

@@ -26,9 +26,7 @@ struct BecomeCitySuzerain {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x235e720
     static const char * GetTypeName();
-    // XP2 declaration 0x235e730
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433b40
     void Destruct();
@@ -44,9 +42,7 @@ struct GrantFreeEnvoysHere {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236a990
     static const char * GetTypeName();
-    // XP2 declaration 0x236a9a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24344b0
     void Destruct();
@@ -66,9 +62,7 @@ struct GrantUnitByClassAndApplyAbility {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236d8e0
     static const char * GetTypeName();
-    // XP2 declaration 0x236d8f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434920
     // XP2 declaration 0x2434950
@@ -93,9 +87,7 @@ struct GrantUnitInEachDistrict {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236dfa0
     static const char * GetTypeName();
-    // XP2 declaration 0x236dfb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434990
     void Destruct();
@@ -113,9 +105,7 @@ struct UnitTransferCityAsGiftAndApplyModifier {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x2372100
     static const char * GetTypeName();
-    // XP2 declaration 0x2372110
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434e60
     // XP2 declaration 0x2434e90

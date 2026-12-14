@@ -7,9 +7,7 @@ namespace GameEffects::Requirements {
 
 class Met : public GameEffects::Requirements::ConstRequirement {
 public:
-    // XP2 declaration 0x233aa20
     static const char * GetTypeName();
-    // XP2 declaration 0x233aa30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x233aa50

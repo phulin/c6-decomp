@@ -531,13 +531,8 @@ void AllianceCities::Destruct() {
     ::xp2::unimplemented(0x2399200);
 }
 
-// XP2 pending 0x23992a0
-void AllianceCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23992a0: ret
-    */
-    ::xp2::unimplemented(0x23992a0);
-}
+// Linux XP2 RVA 0x23992a0
+void AllianceCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2561dc0
 void AllianceCities::Construct() {
@@ -623,13 +618,8 @@ void AllianceDistricts::Destruct() {
     ::xp2::unimplemented(0x2399a20);
 }
 
-// XP2 pending 0x2399ac0
-void AllianceDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2399ac0: ret
-    */
-    ::xp2::unimplemented(0x2399ac0);
-}
+// Linux XP2 RVA 0x2399ac0
+void AllianceDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2563120
 void AllianceDistricts::Construct() {
@@ -715,13 +705,8 @@ void AlliancePlayers::Destruct() {
     ::xp2::unimplemented(0x2399eb0);
 }
 
-// XP2 pending 0x2399f50
-void AlliancePlayers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2399f50: ret
-    */
-    ::xp2::unimplemented(0x2399f50);
-}
+// Linux XP2 RVA 0x2399f50
+void AlliancePlayers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x25639f0
 void AlliancePlayers::Construct() {
@@ -800,13 +785,8 @@ void AllianceTrainedUnits::Destruct() {
     ::xp2::unimplemented(0x239abd0);
 }
 
-// XP2 pending 0x239ac60
-void AllianceTrainedUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239ac60: ret
-    */
-    ::xp2::unimplemented(0x239ac60);
-}
+// Linux XP2 RVA 0x239ac60
+void AllianceTrainedUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2564e20
 void AllianceTrainedUnits::Construct() {
@@ -887,13 +867,8 @@ void AllianceUnits::Destruct() {
     ::xp2::unimplemented(0x239ade0);
 }
 
-// XP2 pending 0x239ae80
-void AllianceUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239ae80: ret
-    */
-    ::xp2::unimplemented(0x239ae80);
-}
+// Linux XP2 RVA 0x239ae80
+void AllianceUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x25657c0
 void AllianceUnits::Construct() {
@@ -979,13 +954,8 @@ void EmergencyCapitalCities::Destruct() {
     ::xp2::unimplemented(0x239b890);
 }
 
-// XP2 pending 0x239b930
-void EmergencyCapitalCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239b930: ret
-    */
-    ::xp2::unimplemented(0x239b930);
-}
+// Linux XP2 RVA 0x239b930
+void EmergencyCapitalCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2567210
 void EmergencyCapitalCities::Construct() {
@@ -1071,13 +1041,8 @@ void EmergencyCities::Destruct() {
     ::xp2::unimplemented(0x239bc40);
 }
 
-// XP2 pending 0x239bce0
-void EmergencyCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239bce0: ret
-    */
-    ::xp2::unimplemented(0x239bce0);
-}
+// Linux XP2 RVA 0x239bce0
+void EmergencyCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2567b00
 void EmergencyCities::Construct() {
@@ -1163,13 +1128,8 @@ void EmergencyDistricts::Destruct() {
     ::xp2::unimplemented(0x239c5b0);
 }
 
-// XP2 pending 0x239c650
-void EmergencyDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239c650: ret
-    */
-    ::xp2::unimplemented(0x239c650);
-}
+// Linux XP2 RVA 0x239c650
+void EmergencyDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2568ca0
 void EmergencyDistricts::Construct() {
@@ -1255,13 +1215,8 @@ void EmergencyPlayers::Destruct() {
     ::xp2::unimplemented(0x239cbc0);
 }
 
-// XP2 pending 0x239cc60
-void EmergencyPlayers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239cc60: ret
-    */
-    ::xp2::unimplemented(0x239cc60);
-}
+// Linux XP2 RVA 0x239cc60
+void EmergencyPlayers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2569570
 void EmergencyPlayers::Construct() {
@@ -1347,13 +1302,8 @@ void EmergencyUnits::Destruct() {
     ::xp2::unimplemented(0x239da40);
 }
 
-// XP2 pending 0x239dae0
-void EmergencyUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239dae0: ret
-    */
-    ::xp2::unimplemented(0x239dae0);
-}
+// Linux XP2 RVA 0x239dae0
+void EmergencyUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x256a790
 void EmergencyUnits::Construct() {
@@ -1439,13 +1389,8 @@ void PlayerAlliances::Destruct() {
     ::xp2::unimplemented(0x239e0d0);
 }
 
-// XP2 pending 0x239e170
-void PlayerAlliances::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239e170: ret
-    */
-    ::xp2::unimplemented(0x239e170);
-}
+// Linux XP2 RVA 0x239e170
+void PlayerAlliances::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x256b060
 void PlayerAlliances::Construct() {

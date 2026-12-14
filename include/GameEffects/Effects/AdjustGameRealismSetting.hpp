@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustGameRealismSetting : public GameEffects::Effects::GameEffect {
 public:
-    // XP2 declaration 0x23d04a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d04b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23d04c0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

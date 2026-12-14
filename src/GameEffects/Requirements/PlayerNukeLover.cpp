@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2388290
-const char * PlayerNukeLover::GetTypeName() {
-    /* XP2 assembly
-    0x2388290: lea    rax,[rip+0xb149c8]        # 2e9cc5f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x752f>
-    0x2388297: ret
-    */
-    xp2::unimplemented(0x2388290);
-}
+// Linux XP2 RVA 0x2388290
+const char* PlayerNukeLover::GetTypeName() { return "REQUIREMENT_PLAYER_NUKE_LOVER"; }
 
-// XP2 pending 0x23882a0
-void PlayerNukeLover::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23882a0: ret
-    */
-    xp2::unimplemented(0x23882a0);
-}
+// Linux XP2 RVA 0x23882a0
+void PlayerNukeLover::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23882b0
 bool PlayerNukeLover::OnInitialize(const GameEffects::RequirementParameters & parameters) {

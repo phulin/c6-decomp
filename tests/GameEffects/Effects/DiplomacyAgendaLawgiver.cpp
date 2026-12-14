@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaLawgiver.hpp"
 
-// XP2 test 0x23db3d0 DiplomacyAgendaLawgiver::GetTypeName
-// XP2 test 0x23db3e0 DiplomacyAgendaLawgiver::GetTypeInfo
 // XP2 test 0x23db3f0 DiplomacyAgendaLawgiver::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23db5d0 DiplomacyAgendaLawgiver::Apply
 // XP2 test 0x23db790 DiplomacyAgendaLawgiver::ComputeLawgiverStatus

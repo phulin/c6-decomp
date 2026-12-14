@@ -8,9 +8,7 @@ namespace GameEffects::Requirements {
 
 class PlayerHasMostWMDCityHits : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x23844e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23844f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2384500
     virtual void PushTextArguments(GameEffects::LocalizedString & str) const;

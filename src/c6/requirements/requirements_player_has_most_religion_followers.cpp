@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2384100
-void PlayerHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2384100: ret
-    */
-    ::xp2::unimplemented(0x2384100);
-}
+// Linux XP2 RVA 0x2384100
+void PlayerHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2384110
 void PlayerHasMostReligionFollowers::PushTextArguments(GameEffects::LocalizedString & str) const {

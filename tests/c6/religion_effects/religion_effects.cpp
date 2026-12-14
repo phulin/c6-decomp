@@ -605,203 +605,125 @@ int main() {
     }
 }
 
-// XP2 test 0x2343e50 AddPlayerBeliefYield::GetTypeName
-// XP2 test 0x2343e60 AddPlayerBeliefYield::GetTypeInfo
 // XP2 test 0x2430eb0 AddPlayerBeliefYield::~AddPlayerBeliefYield
 // XP2 test 0x246a000 AddPlayerBeliefYield::AddPlayerBeliefYield
 
-// XP2 test 0x2344160 AddReligiousBeliefYield::GetTypeName
-// XP2 test 0x2344170 AddReligiousBeliefYield::GetTypeInfo
 // XP2 test 0x2430ef0 AddReligiousBeliefYield::~AddReligiousBeliefYield
 // XP2 test 0x246aab0 AddReligiousBeliefYield::AddReligiousBeliefYield
 
-// XP2 test 0x2344390 AddReligiousBuilding::GetTypeName
-// XP2 test 0x23443a0 AddReligiousBuilding::GetTypeInfo
 // XP2 test 0x2430f10 AddReligiousBuilding::~AddReligiousBuilding
 // XP2 test 0x246b010 AddReligiousBuilding::AddReligiousBuilding
 
-// XP2 test 0x2344490 AddReligiousBuildingMultiplier::GetTypeName
-// XP2 test 0x23444a0 AddReligiousBuildingMultiplier::GetTypeInfo
 // XP2 test 0x2430f30 AddReligiousBuildingMultiplier::~AddReligiousBuildingMultiplier
 // XP2 test 0x246b590 AddReligiousBuildingMultiplier::AddReligiousBuildingMultiplier
 
-// XP2 test 0x23445f0 AddReligiousUnit::GetTypeName
-// XP2 test 0x2344600 AddReligiousUnit::GetTypeInfo
 // XP2 test 0x2430f50 AddReligiousUnit::~AddReligiousUnit
 // XP2 test 0x246baf0 AddReligiousUnit::AddReligiousUnit
 
-// XP2 test 0x23455b0 AdjustBuildingSpreadCharges::GetTypeName
-// XP2 test 0x23455c0 AdjustBuildingSpreadCharges::GetTypeInfo
 // XP2 test 0x24310c0 AdjustBuildingSpreadCharges::~AdjustBuildingSpreadCharges
 // XP2 test 0x246f180 AdjustBuildingSpreadCharges::AdjustBuildingSpreadCharges
 
-// XP2 test 0x2347980 AdjustCityReligionExtraPromotions::GetTypeName
-// XP2 test 0x2347990 AdjustCityReligionExtraPromotions::GetTypeInfo
 // XP2 test 0x2431460 AdjustCityReligionExtraPromotions::~AdjustCityReligionExtraPromotions
 // XP2 test 0x2477f30 AdjustCityReligionExtraPromotions::AdjustCityReligionExtraPromotions
 
-// XP2 test 0x23a3630 AdjustCityReligionIgnorePressure::GetTypeName
-// XP2 test 0x23a3640 AdjustCityReligionIgnorePressure::GetTypeInfo
 // XP2 test 0x2435bb0 AdjustCityReligionIgnorePressure::~AdjustCityReligionIgnorePressure
 // XP2 test 0x257c830 AdjustCityReligionIgnorePressure::AdjustCityReligionIgnorePressure
 
-// XP2 test 0x23a3700 AdjustCityReligionPressure::GetTypeName
-// XP2 test 0x23a3710 AdjustCityReligionPressure::GetTypeInfo
 // XP2 test 0x2435bd0 AdjustCityReligionPressure::~AdjustCityReligionPressure
 // XP2 test 0x257cd90 AdjustCityReligionPressure::AdjustCityReligionPressure
 
-// XP2 test 0x234bf70 AdjustFaithPeacefulReligionFounders::GetTypeName
-// XP2 test 0x234bf80 AdjustFaithPeacefulReligionFounders::GetTypeInfo
 // XP2 test 0x2431bf0 AdjustFaithPeacefulReligionFounders::~AdjustFaithPeacefulReligionFounders
 // XP2 test 0x2488f80 AdjustFaithPeacefulReligionFounders::AdjustFaithPeacefulReligionFounders
 
-// XP2 test 0x234c9b0 AdjustGainsAllFollowerBeliefs::GetTypeName
-// XP2 test 0x234c9c0 AdjustGainsAllFollowerBeliefs::GetTypeInfo
 // XP2 test 0x2431d40 AdjustGainsAllFollowerBeliefs::~AdjustGainsAllFollowerBeliefs
 // XP2 test 0x248c540 AdjustGainsAllFollowerBeliefs::AdjustGainsAllFollowerBeliefs
 
-// XP2 test 0x234caa0 AdjustGainsFounderBeliefMajorityReligion::GetTypeName
-// XP2 test 0x234cab0 AdjustGainsFounderBeliefMajorityReligion::GetTypeInfo
 // XP2 test 0x2431d60 AdjustGainsFounderBeliefMajorityReligion::~AdjustGainsFounderBeliefMajorityReligion
 // XP2 test 0x248caa0 AdjustGainsFounderBeliefMajorityReligion::AdjustGainsFounderBeliefMajorityReligion
 
-// XP2 test 0x234e690 AdjustPlayerFaithFromDispersal::GetTypeName
-// XP2 test 0x234e6a0 AdjustPlayerFaithFromDispersal::GetTypeInfo
 // XP2 test 0x2432060 AdjustPlayerFaithFromDispersal::~AdjustPlayerFaithFromDispersal
 // XP2 test 0x2494c40 AdjustPlayerFaithFromDispersal::AdjustPlayerFaithFromDispersal
 
-// XP2 test 0x23d57a0 AdjustPlayerTradeRouteReligiousPressure::GetTypeName
-// XP2 test 0x23d57b0 AdjustPlayerTradeRouteReligiousPressure::GetTypeInfo
 // XP2 test 0x2438120 AdjustPlayerTradeRouteReligiousPressure::~AdjustPlayerTradeRouteReligiousPressure
 // XP2 test 0x2607720 AdjustPlayerTradeRouteReligiousPressure::AdjustPlayerTradeRouteReligiousPressure
 
-// XP2 test 0x23536a0 AdjustReligionAwardsEnvoy::GetTypeName
-// XP2 test 0x23536b0 AdjustReligionAwardsEnvoy::GetTypeInfo
 // XP2 test 0x2432880 AdjustReligionAwardsEnvoy::~AdjustReligionAwardsEnvoy
 // XP2 test 0x24a8980 AdjustReligionAwardsEnvoy::AdjustReligionAwardsEnvoy
 
-// XP2 test 0x23a8610 AdjustReligionAwardsEnvoyReligiousPressure::GetTypeName
-// XP2 test 0x23a8620 AdjustReligionAwardsEnvoyReligiousPressure::GetTypeInfo
 // XP2 test 0x24363f0 AdjustReligionAwardsEnvoyReligiousPressure::~AdjustReligionAwardsEnvoyReligiousPressure
 // XP2 test 0x2591cb0 AdjustReligionAwardsEnvoyReligiousPressure::AdjustReligionAwardsEnvoyReligiousPressure
 
-// XP2 test 0x23537a0 AdjustReligionBuildingDiscount::GetTypeName
-// XP2 test 0x23537b0 AdjustReligionBuildingDiscount::GetTypeInfo
 // XP2 test 0x24328a0 AdjustReligionBuildingDiscount::~AdjustReligionBuildingDiscount
 // XP2 test 0x24a8ee0 AdjustReligionBuildingDiscount::AdjustReligionBuildingDiscount
 
-// XP2 test 0x2353880 AdjustReligionEnableAutoSpread::GetTypeName
-// XP2 test 0x2353890 AdjustReligionEnableAutoSpread::GetTypeInfo
 // XP2 test 0x24328c0 AdjustReligionEnableAutoSpread::~AdjustReligionEnableAutoSpread
 // XP2 test 0x24a9440 AdjustReligionEnableAutoSpread::AdjustReligionEnableAutoSpread
 
-// XP2 test 0x2353ab0 AdjustReligiousSpreadDistance::GetTypeName
-// XP2 test 0x2353ac0 AdjustReligiousSpreadDistance::GetTypeInfo
 // XP2 test 0x2432900 AdjustReligiousSpreadDistance::~AdjustReligiousSpreadDistance
 // XP2 test 0x24a9f00 AdjustReligiousSpreadDistance::AdjustReligiousSpreadDistance
 
-// XP2 test 0x2353be0 AdjustReligiousSpreadStrength::GetTypeName
-// XP2 test 0x2353bf0 AdjustReligiousSpreadStrength::GetTypeInfo
 // XP2 test 0x2432920 AdjustReligiousSpreadStrength::~AdjustReligiousSpreadStrength
 // XP2 test 0x24aa460 AdjustReligiousSpreadStrength::AdjustReligiousSpreadStrength
 
-// XP2 test 0x2356ef0 AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeName
-// XP2 test 0x2356f00 AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeInfo
 // XP2 test 0x2432e20 AdjustUnitEnableWallAttackWholeGameSameReligion::~AdjustUnitEnableWallAttackWholeGameSameReligion
 // XP2 test 0x24b5cb0 AdjustUnitEnableWallAttackWholeGameSameReligion::AdjustUnitEnableWallAttackWholeGameSameReligion
 
-// XP2 test 0x2356f70 AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeName
-// XP2 test 0x2356f80 AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeInfo
 // XP2 test 0x2432e40 AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::~AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass
 // XP2 test 0x24b6210 AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass
 
-// XP2 test 0x23572f0 AdjustUnitEvictPercent::GetTypeName
-// XP2 test 0x2357300 AdjustUnitEvictPercent::GetTypeInfo
 // XP2 test 0x2432ec0 AdjustUnitEvictPercent::~AdjustUnitEvictPercent
 // XP2 test 0x2432ef0 AdjustUnitEvictPercent::~AdjustUnitEvictPercent
 // XP2 test 0x24b7790 AdjustUnitEvictPercent::AdjustUnitEvictPercent
 
-// XP2 test 0x23a9430 AdjustUnitFaithOnDistrictPlunder::GetTypeName
-// XP2 test 0x23a9440 AdjustUnitFaithOnDistrictPlunder::GetTypeInfo
 // XP2 test 0x2436540 AdjustUnitFaithOnDistrictPlunder::~AdjustUnitFaithOnDistrictPlunder
 // XP2 test 0x2594de0 AdjustUnitFaithOnDistrictPlunder::AdjustUnitFaithOnDistrictPlunder
 
-// XP2 test 0x23a9510 AdjustUnitFaithOnImprovementPlunder::GetTypeName
-// XP2 test 0x23a9520 AdjustUnitFaithOnImprovementPlunder::GetTypeInfo
 // XP2 test 0x2436560 AdjustUnitFaithOnImprovementPlunder::~AdjustUnitFaithOnImprovementPlunder
 // XP2 test 0x2595340 AdjustUnitFaithOnImprovementPlunder::AdjustUnitFaithOnImprovementPlunder
 
-// XP2 test 0x2357910 AdjustUnitForeignSpread::GetTypeName
-// XP2 test 0x2357920 AdjustUnitForeignSpread::GetTypeInfo
 // XP2 test 0x2432fd0 AdjustUnitForeignSpread::~AdjustUnitForeignSpread
 // XP2 test 0x2433000 AdjustUnitForeignSpread::~AdjustUnitForeignSpread
 // XP2 test 0x24b9d30 AdjustUnitForeignSpread::AdjustUnitForeignSpread
 
-// XP2 test 0x2359310 AdjustUnitInitiationYield::GetTypeName
-// XP2 test 0x2359320 AdjustUnitInitiationYield::GetTypeInfo
 // XP2 test 0x2433240 AdjustUnitInitiationYield::~AdjustUnitInitiationYield
 // XP2 test 0x2433270 AdjustUnitInitiationYield::~AdjustUnitInitiationYield
 // XP2 test 0x24bfe00 AdjustUnitInitiationYield::AdjustUnitInitiationYield
 
-// XP2 test 0x23d80f0 AdjustUnitInitiationYieldPopulation::GetTypeName
-// XP2 test 0x23d8100 AdjustUnitInitiationYieldPopulation::GetTypeInfo
 // XP2 test 0x24385f0 AdjustUnitInitiationYieldPopulation::~AdjustUnitInitiationYieldPopulation
 // XP2 test 0x2613e00 AdjustUnitInitiationYieldPopulation::AdjustUnitInitiationYieldPopulation
 
-// XP2 test 0x2359460 AdjustUnitLandVictorySpread::GetTypeName
-// XP2 test 0x2359470 AdjustUnitLandVictorySpread::GetTypeInfo
 // XP2 test 0x2433290 AdjustUnitLandVictorySpread::~AdjustUnitLandVictorySpread
 // XP2 test 0x24c0360 AdjustUnitLandVictorySpread::AdjustUnitLandVictorySpread
 
-// XP2 test 0x2359c30 AdjustUnitNoForeignSpread::GetTypeName
-// XP2 test 0x2359c40 AdjustUnitNoForeignSpread::GetTypeInfo
 // XP2 test 0x24333e0 AdjustUnitNoForeignSpread::~AdjustUnitNoForeignSpread
 // XP2 test 0x2433410 AdjustUnitNoForeignSpread::~AdjustUnitNoForeignSpread
 // XP2 test 0x24c33c0 AdjustUnitNoForeignSpread::AdjustUnitNoForeignSpread
 
-// XP2 test 0x235b560 AdjustUnitSpreadCharges::GetTypeName
-// XP2 test 0x235b570 AdjustUnitSpreadCharges::GetTypeInfo
 // XP2 test 0x24336e0 AdjustUnitSpreadCharges::~AdjustUnitSpreadCharges
 // XP2 test 0x2433710 AdjustUnitSpreadCharges::~AdjustUnitSpreadCharges
 // XP2 test 0x24c95b0 AdjustUnitSpreadCharges::AdjustUnitSpreadCharges
 
-// XP2 test 0x235ced0 AdoptAllyFoundedReligions::GetTypeName
-// XP2 test 0x235cee0 AdoptAllyFoundedReligions::GetTypeInfo
 // XP2 test 0x2433940 AdoptAllyFoundedReligions::~AdoptAllyFoundedReligions
 // XP2 test 0x24cebe0 AdoptAllyFoundedReligions::AdoptAllyFoundedReligions
 
-// XP2 test 0x236bb10 GrantPlayerFaithFromHarvest::GetTypeName
-// XP2 test 0x236bb20 GrantPlayerFaithFromHarvest::GetTypeInfo
 // XP2 test 0x2434670 GrantPlayerFaithFromHarvest::~GrantPlayerFaithFromHarvest
 // XP2 test 0x24e9710 GrantPlayerFaithFromHarvest::GrantPlayerFaithFromHarvest
 
-// XP2 test 0x236bbf0 GrantPlayerFaithFromRemoveFeature::GetTypeName
-// XP2 test 0x236bc00 GrantPlayerFaithFromRemoveFeature::GetTypeInfo
 // XP2 test 0x2434690 GrantPlayerFaithFromRemoveFeature::~GrantPlayerFaithFromRemoveFeature
 // XP2 test 0x24e9c70 GrantPlayerFaithFromRemoveFeature::GrantPlayerFaithFromRemoveFeature
 
-// XP2 test 0x236beb0 GrantPlayerReligiousPressureGreatPersonActivated::GetTypeName
-// XP2 test 0x236bec0 GrantPlayerReligiousPressureGreatPersonActivated::GetTypeInfo
 // XP2 test 0x24346f0 GrantPlayerReligiousPressureGreatPersonActivated::~GrantPlayerReligiousPressureGreatPersonActivated
 // XP2 test 0x24eac90 GrantPlayerReligiousPressureGreatPersonActivated::GrantPlayerReligiousPressureGreatPersonActivated
 
-// XP2 test 0x23ae5d0 GrantReligiousPressureVersusEmergencyMembers::GetTypeName
-// XP2 test 0x23ae5e0 GrantReligiousPressureVersusEmergencyMembers::GetTypeInfo
 // XP2 test 0x2436d70 GrantReligiousPressureVersusEmergencyMembers::~GrantReligiousPressureVersusEmergencyMembers
 // XP2 test 0x2436da0 GrantReligiousPressureVersusEmergencyMembers::~GrantReligiousPressureVersusEmergencyMembers
 // XP2 test 0x25a1a10 GrantReligiousPressureVersusEmergencyMembers::GrantReligiousPressureVersusEmergencyMembers
 
-// XP2 test 0x236fca0 NaturalWonderRelic::GetTypeName
-// XP2 test 0x236fcb0 NaturalWonderRelic::GetTypeInfo
 // XP2 test 0x2434b60 NaturalWonderRelic::~NaturalWonderRelic
 // XP2 test 0x24f5110 NaturalWonderRelic::NaturalWonderRelic
 
-// XP2 test 0x2371970 TreatCapitalAsHolyCity::GetTypeName
-// XP2 test 0x2371980 TreatCapitalAsHolyCity::GetTypeInfo
 // XP2 test 0x2434dc0 TreatCapitalAsHolyCity::~TreatCapitalAsHolyCity
 // XP2 test 0x24fad50 TreatCapitalAsHolyCity::TreatCapitalAsHolyCity
 
-// XP2 test 0x23af740 TreatHolySiteAsHolyCity::GetTypeName
-// XP2 test 0x23af750 TreatHolySiteAsHolyCity::GetTypeInfo
 // XP2 test 0x2436f20 TreatHolySiteAsHolyCity::~TreatHolySiteAsHolyCity
 // XP2 test 0x25a4080 TreatHolySiteAsHolyCity::TreatHolySiteAsHolyCity

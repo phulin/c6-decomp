@@ -59,7 +59,6 @@ struct DoNothing final : BaseEffect {
     bool SupportsRemove() const override;
 
 public:
-    // XP2 declaration 0x2327d80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430a40
     void Destruct();
@@ -198,7 +197,6 @@ private:
     Id amount_ = 0;
 
 public:
-    // XP2 declaration 0x23569b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432d90
     void Destruct();
@@ -217,7 +215,6 @@ private:
     bool movement_only_ = false;
 
 public:
-    // XP2 declaration 0x23710a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434d50
     void Destruct();
@@ -236,7 +233,6 @@ private:
     bool ignore_ = false;
 
 public:
-    // XP2 declaration 0x2358930
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24331a0
     void Destruct();
@@ -257,7 +253,6 @@ private:
     ModifierArguments arguments_;
 
 public:
-    // XP2 declaration 0x235e380
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433af0
     // XP2 declaration 0x2433b20
@@ -281,7 +276,6 @@ private:
     std::uint32_t promotion_class_ = UINT32_MAX;
 
 public:
-    // XP2 declaration 0x23d8c10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438740
     // XP2 declaration 0x2438770
@@ -304,7 +298,6 @@ private:
     Id bonus_ = -1;
 
 public:
-    // XP2 declaration 0x23d8fe0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438790
     // XP2 declaration 0x24387c0
@@ -327,7 +320,6 @@ private:
     Id player_ = -1;
 
 public:
-    // XP2 declaration 0x23d9450
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24387e0
     // XP2 declaration 0x2438810

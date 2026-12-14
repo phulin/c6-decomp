@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23767e0
-void CityHasResourceTypeImproved::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23767e0: ret
-    */
-    ::xp2::unimplemented(0x23767e0);
-}
+// Linux XP2 RVA 0x23767e0
+void CityHasResourceTypeImproved::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2376cc0
 // XP2 pending 0x2376e30

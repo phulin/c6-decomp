@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2375820
-void CityHasCounterspy::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2375820: ret
-    */
-    ::xp2::unimplemented(0x2375820);
-}
+// Linux XP2 RVA 0x2375820
+void CityHasCounterspy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2375830
 bool CityHasCounterspy::OnInitialize(const GameEffects::RequirementParameters & parameters) {

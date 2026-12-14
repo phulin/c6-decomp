@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaTrieuDefender.hpp"
 
-// XP2 test 0x2364e40 DiplomacyAgendaTrieuDefender::GetTypeName
-// XP2 test 0x2364e50 DiplomacyAgendaTrieuDefender::GetTypeInfo
 // XP2 test 0x2364e60 DiplomacyAgendaTrieuDefender::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2364fd0 DiplomacyAgendaTrieuDefender::GetEffectNameTextKey
 // XP2 test 0x2365000 DiplomacyAgendaTrieuDefender::CalculateScore

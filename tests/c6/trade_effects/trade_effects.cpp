@@ -357,233 +357,141 @@ int main() {
     }
 }
 
-// XP2 test 0x2347c10 AdjustCityStateTradeRouteDistrictYield::GetTypeName
-// XP2 test 0x2347c20 AdjustCityStateTradeRouteDistrictYield::GetTypeInfo
 // XP2 test 0x24314c0 AdjustCityStateTradeRouteDistrictYield::~AdjustCityStateTradeRouteDistrictYield
 // XP2 test 0x2478f50 AdjustCityStateTradeRouteDistrictYield::AdjustCityStateTradeRouteDistrictYield
 
-// XP2 test 0x2347d90 AdjustCityStateTradeRouteFlatYield::GetTypeName
-// XP2 test 0x2347da0 AdjustCityStateTradeRouteFlatYield::GetTypeInfo
 // XP2 test 0x24314e0 AdjustCityStateTradeRouteFlatYield::~AdjustCityStateTradeRouteFlatYield
 // XP2 test 0x24794b0 AdjustCityStateTradeRouteFlatYield::AdjustCityStateTradeRouteFlatYield
 
-// XP2 test 0x2348030 AdjustCityTradeRouteYieldForDomestic::GetTypeName
-// XP2 test 0x2348040 AdjustCityTradeRouteYieldForDomestic::GetTypeInfo
 // XP2 test 0x2431520 AdjustCityTradeRouteYieldForDomestic::~AdjustCityTradeRouteYieldForDomestic
 // XP2 test 0x2479f70 AdjustCityTradeRouteYieldForDomestic::AdjustCityTradeRouteYieldForDomestic
 
-// XP2 test 0x23481b0 AdjustCityTradeRouteYieldForInternational::GetTypeName
-// XP2 test 0x23481c0 AdjustCityTradeRouteYieldForInternational::GetTypeInfo
 // XP2 test 0x2431540 AdjustCityTradeRouteYieldForInternational::~AdjustCityTradeRouteYieldForInternational
 // XP2 test 0x247a4d0 AdjustCityTradeRouteYieldForInternational::AdjustCityTradeRouteYieldForInternational
 
-// XP2 test 0x2348330 AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::GetTypeName
-// XP2 test 0x2348340 AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::GetTypeInfo
 // XP2 test 0x2431560 AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::~AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational
 // XP2 test 0x247aa60 AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational
 
-// XP2 test 0x23484b0 AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::GetTypeName
-// XP2 test 0x23484c0 AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::GetTypeInfo
 // XP2 test 0x2431580 AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::~AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic
 // XP2 test 0x247afd0 AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic
 
-// XP2 test 0x2348630 AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::GetTypeName
-// XP2 test 0x2348640 AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::GetTypeInfo
 // XP2 test 0x24315a0 AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::~AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational
 // XP2 test 0x247b530 AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational
 
-// XP2 test 0x23487b0 AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeName
-// XP2 test 0x23487c0 AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeInfo
 // XP2 test 0x24315c0 AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::~AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic
 // XP2 test 0x247ba90 AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic
 
-// XP2 test 0x2348930 AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetTypeName
-// XP2 test 0x2348940 AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetTypeInfo
 // XP2 test 0x24315e0 AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::~AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational
 // XP2 test 0x247c020 AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational
 
-// XP2 test 0x2348ab0 AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeName
-// XP2 test 0x2348ac0 AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeInfo
 // XP2 test 0x2431600 AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::~AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational
 // XP2 test 0x247c5c0 AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational
 
-// XP2 test 0x2348c30 AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeName
-// XP2 test 0x2348c40 AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeInfo
 // XP2 test 0x2431620 AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::~AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational
 // XP2 test 0x247cb60 AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational
 
-// XP2 test 0x2349050 AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeName
-// XP2 test 0x2349060 AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeInfo
 // XP2 test 0x2431690 AdjustCityYieldFromForeignTradeRoutesPassingThrough::~AdjustCityYieldFromForeignTradeRoutesPassingThrough
 // XP2 test 0x247d6d0 AdjustCityYieldFromForeignTradeRoutesPassingThrough::AdjustCityYieldFromForeignTradeRoutesPassingThrough
 
-// XP2 test 0x23496b0 AdjustCityYieldPerMajorTradePartner::GetTypeName
-// XP2 test 0x23496c0 AdjustCityYieldPerMajorTradePartner::GetTypeInfo
 // XP2 test 0x2431740 AdjustCityYieldPerMajorTradePartner::~AdjustCityYieldPerMajorTradePartner
 // XP2 test 0x247ed20 AdjustCityYieldPerMajorTradePartner::AdjustCityYieldPerMajorTradePartner
 
-// XP2 test 0x234c500 AdjustForbidLandRoute::GetTypeName
-// XP2 test 0x234c510 AdjustForbidLandRoute::GetTypeInfo
 // XP2 test 0x2431ca0 AdjustForbidLandRoute::~AdjustForbidLandRoute
 // XP2 test 0x248aa60 AdjustForbidLandRoute::AdjustForbidLandRoute
 
-// XP2 test 0x234c5f0 AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeName
-// XP2 test 0x234c600 AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeInfo
 // XP2 test 0x2431cc0 AdjustFreeCivicBoostFirstTradingPostEachCiv::~AdjustFreeCivicBoostFirstTradingPostEachCiv
 // XP2 test 0x248afc0 AdjustFreeCivicBoostFirstTradingPostEachCiv::AdjustFreeCivicBoostFirstTradingPostEachCiv
 
-// XP2 test 0x234c7d0 AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeName
-// XP2 test 0x234c7e0 AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeInfo
 // XP2 test 0x2431d00 AdjustFreeTechBoostFirstTradingPostEachCiv::~AdjustFreeTechBoostFirstTradingPostEachCiv
 // XP2 test 0x248ba80 AdjustFreeTechBoostFirstTradingPostEachCiv::AdjustFreeTechBoostFirstTradingPostEachCiv
 
-// XP2 test 0x234ecb0 AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeName
-// XP2 test 0x234ecc0 AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeInfo
 // XP2 test 0x2432120 AdjustPlayerInternationalTradeRouteYieldModifier::~AdjustPlayerInternationalTradeRouteYieldModifier
 // XP2 test 0x2432150 AdjustPlayerInternationalTradeRouteYieldModifier::~AdjustPlayerInternationalTradeRouteYieldModifier
 // XP2 test 0x2496d20 AdjustPlayerInternationalTradeRouteYieldModifier::AdjustPlayerInternationalTradeRouteYieldModifier
 
-// XP2 test 0x234efd0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeName
-// XP2 test 0x234efe0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeInfo
 // XP2 test 0x2432170 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::~AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity
 // XP2 test 0x24972c0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity
 
-// XP2 test 0x234f9a0 AdjustPlayerProgressDiffTradeBonus::GetTypeName
-// XP2 test 0x234f9b0 AdjustPlayerProgressDiffTradeBonus::GetTypeInfo
 // XP2 test 0x24322b0 AdjustPlayerProgressDiffTradeBonus::~AdjustPlayerProgressDiffTradeBonus
 // XP2 test 0x249a880 AdjustPlayerProgressDiffTradeBonus::AdjustPlayerProgressDiffTradeBonus
 
-// XP2 test 0x2350df0 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeName
-// XP2 test 0x2350e00 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeInfo
 // XP2 test 0x2432470 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::~AdjustPlayerTradeRouteDestinationYieldForAllyRoute
 // XP2 test 0x249eb10 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::AdjustPlayerTradeRouteDestinationYieldForAllyRoute
 
-// XP2 test 0x2350f70 AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeName
-// XP2 test 0x2350f80 AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeInfo
 // XP2 test 0x2432490 AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::~AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute
 // XP2 test 0x249f0b0 AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute
 
-// XP2 test 0x23510f0 AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeName
-// XP2 test 0x2351100 AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeInfo
 // XP2 test 0x24324b0 AdjustPlayerTradeRouteOriginYieldForAllyRoute::~AdjustPlayerTradeRouteOriginYieldForAllyRoute
 // XP2 test 0x249f650 AdjustPlayerTradeRouteOriginYieldForAllyRoute::AdjustPlayerTradeRouteOriginYieldForAllyRoute
 
-// XP2 test 0x2351270 AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeName
-// XP2 test 0x2351280 AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeInfo
 // XP2 test 0x24324d0 AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::~AdjustPlayerTradeRouteOriginYieldForSuzerainRoute
 // XP2 test 0x249fbf0 AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute
 
-// XP2 test 0x23a8000 AdjustPlayerTradeRouteYieldModifier::GetTypeName
-// XP2 test 0x23a8010 AdjustPlayerTradeRouteYieldModifier::GetTypeInfo
 // XP2 test 0x2436370 AdjustPlayerTradeRouteYieldModifier::~AdjustPlayerTradeRouteYieldModifier
 // XP2 test 0x25906f0 AdjustPlayerTradeRouteYieldModifier::AdjustPlayerTradeRouteYieldModifier
 
-// XP2 test 0x23514d0 AdjustPlayerTradeRouteYieldPerFollower::GetTypeName
-// XP2 test 0x23514e0 AdjustPlayerTradeRouteYieldPerFollower::GetTypeInfo
 // XP2 test 0x2432510 AdjustPlayerTradeRouteYieldPerFollower::~AdjustPlayerTradeRouteYieldPerFollower
 // XP2 test 0x24a06f0 AdjustPlayerTradeRouteYieldPerFollower::AdjustPlayerTradeRouteYieldPerFollower
 
-// XP2 test 0x2351660 AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeName
-// XP2 test 0x2351670 AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeInfo
 // XP2 test 0x2432530 AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::~AdjustPlayerTradeRouteYieldPerImprovementInTargetCity
 // XP2 test 0x24a0c60 AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity
 
-// XP2 test 0x2351910 AdjustPlayerTradeRouteYieldPerPathTile::GetTypeName
-// XP2 test 0x2351920 AdjustPlayerTradeRouteYieldPerPathTile::GetTypeInfo
 // XP2 test 0x2432550 AdjustPlayerTradeRouteYieldPerPathTile::~AdjustPlayerTradeRouteYieldPerPathTile
 // XP2 test 0x24a11f0 AdjustPlayerTradeRouteYieldPerPathTile::AdjustPlayerTradeRouteYieldPerPathTile
 
-// XP2 test 0x2351aa0 AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeName
-// XP2 test 0x2351ab0 AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeInfo
 // XP2 test 0x2432570 AdjustPlayerTradeRouteYieldPerPostInForeignCity::~AdjustPlayerTradeRouteYieldPerPostInForeignCity
 // XP2 test 0x24a1760 AdjustPlayerTradeRouteYieldPerPostInForeignCity::AdjustPlayerTradeRouteYieldPerPostInForeignCity
 
-// XP2 test 0x2351c20 AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeName
-// XP2 test 0x2351c30 AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeInfo
 // XP2 test 0x2432590 AdjustPlayerTradeRouteYieldPerPostInOwnCity::~AdjustPlayerTradeRouteYieldPerPostInOwnCity
 // XP2 test 0x24a1cc0 AdjustPlayerTradeRouteYieldPerPostInOwnCity::AdjustPlayerTradeRouteYieldPerPostInOwnCity
 
-// XP2 test 0x23d5940 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeName
-// XP2 test 0x23d5950 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeInfo
 // XP2 test 0x2438140 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::~AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic
 // XP2 test 0x2607c80 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic
 
-// XP2 test 0x23d5bf0 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeName
-// XP2 test 0x23d5c00 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeInfo
 // XP2 test 0x2438160 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::~AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational
 // XP2 test 0x26081e0 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational
 
-// XP2 test 0x23547d0 AdjustTradeRouteCapacity::GetTypeName
-// XP2 test 0x23547e0 AdjustTradeRouteCapacity::GetTypeInfo
 // XP2 test 0x2432a70 AdjustTradeRouteCapacity::~AdjustTradeRouteCapacity
 // XP2 test 0x24ad4c0 AdjustTradeRouteCapacity::AdjustTradeRouteCapacity
 
-// XP2 test 0x23548b0 AdjustTradeRouteCapacityOnMeeting::GetTypeName
-// XP2 test 0x23548c0 AdjustTradeRouteCapacityOnMeeting::GetTypeInfo
 // XP2 test 0x2432a90 AdjustTradeRouteCapacityOnMeeting::~AdjustTradeRouteCapacityOnMeeting
 // XP2 test 0x24ada20 AdjustTradeRouteCapacityOnMeeting::AdjustTradeRouteCapacityOnMeeting
 
-// XP2 test 0x23549a0 AdjustTradeRouteWaterRange::GetTypeName
-// XP2 test 0x23549b0 AdjustTradeRouteWaterRange::GetTypeInfo
 // XP2 test 0x2432ab0 AdjustTradeRouteWaterRange::~AdjustTradeRouteWaterRange
 // XP2 test 0x24adf80 AdjustTradeRouteWaterRange::AdjustTradeRouteWaterRange
 
-// XP2 test 0x2354a80 AdjustTradeRouteYield::GetTypeName
-// XP2 test 0x2354a90 AdjustTradeRouteYield::GetTypeInfo
 // XP2 test 0x2432ad0 AdjustTradeRouteYield::~AdjustTradeRouteYield
 // XP2 test 0x24ae510 AdjustTradeRouteYield::AdjustTradeRouteYield
 
-// XP2 test 0x23a88e0 AdjustTradeRouteYieldChange::GetTypeName
-// XP2 test 0x23a88f0 AdjustTradeRouteYieldChange::GetTypeInfo
 // XP2 test 0x2436430 AdjustTradeRouteYieldChange::~AdjustTradeRouteYieldChange
 // XP2 test 0x2592770 AdjustTradeRouteYieldChange::AdjustTradeRouteYieldChange
 
-// XP2 test 0x2354c00 AdjustTradeRouteYieldForDomestic::GetTypeName
-// XP2 test 0x2354c10 AdjustTradeRouteYieldForDomestic::GetTypeInfo
 // XP2 test 0x2432af0 AdjustTradeRouteYieldForDomestic::~AdjustTradeRouteYieldForDomestic
 // XP2 test 0x24aeac0 AdjustTradeRouteYieldForDomestic::AdjustTradeRouteYieldForDomestic
 
-// XP2 test 0x2354db0 AdjustTradeRouteYieldForInternational::GetTypeName
-// XP2 test 0x2354dc0 AdjustTradeRouteYieldForInternational::GetTypeInfo
 // XP2 test 0x2432b10 AdjustTradeRouteYieldForInternational::~AdjustTradeRouteYieldForInternational
 // XP2 test 0x24af070 AdjustTradeRouteYieldForInternational::AdjustTradeRouteYieldForInternational
 
-// XP2 test 0x2354f60 AdjustTradeRouteYieldFromOthers::GetTypeName
-// XP2 test 0x2354f70 AdjustTradeRouteYieldFromOthers::GetTypeInfo
 // XP2 test 0x2432b30 AdjustTradeRouteYieldFromOthers::~AdjustTradeRouteYieldFromOthers
 // XP2 test 0x24af610 AdjustTradeRouteYieldFromOthers::AdjustTradeRouteYieldFromOthers
 
-// XP2 test 0x23550e0 AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeName
-// XP2 test 0x23550f0 AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeInfo
 // XP2 test 0x2432b50 AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::~AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic
 // XP2 test 0x24afbb0 AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic
 
-// XP2 test 0x23a8bc0 AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeName
-// XP2 test 0x23a8bd0 AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeInfo
 // XP2 test 0x2436450 AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::~AdjustTradeRouteYieldPerSpecialtyDistrictForInternational
 // XP2 test 0x2592d20 AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational
 
-// XP2 test 0x23a8d40 AdjustTradeRouteYieldToOthers::GetTypeName
-// XP2 test 0x23a8d50 AdjustTradeRouteYieldToOthers::GetTypeInfo
 // XP2 test 0x2436470 AdjustTradeRouteYieldToOthers::~AdjustTradeRouteYieldToOthers
 // XP2 test 0x25932d0 AdjustTradeRouteYieldToOthers::AdjustTradeRouteYieldToOthers
 
-// XP2 test 0x2369cb0 GrantCityRoadToCapital::GetTypeName
-// XP2 test 0x2369cc0 GrantCityRoadToCapital::GetTypeInfo
 // XP2 test 0x24343b0 GrantCityRoadToCapital::~GrantCityRoadToCapital
 // XP2 test 0x24e2f00 GrantCityRoadToCapital::GrantCityRoadToCapital
 
-// XP2 test 0x2369d60 GrantCityTradingPost::GetTypeName
-// XP2 test 0x2369d70 GrantCityTradingPost::GetTypeInfo
 // XP2 test 0x24343d0 GrantCityTradingPost::~GrantCityTradingPost
 // XP2 test 0x24e3440 GrantCityTradingPost::GrantCityTradingPost
 
-// XP2 test 0x23dd170 GrantRouteInRadius::GetTypeName
-// XP2 test 0x23dd180 GrantRouteInRadius::GetTypeInfo
 // XP2 test 0x2438bc0 GrantRouteInRadius::~GrantRouteInRadius
 // XP2 test 0x261fa80 GrantRouteInRadius::GrantRouteInRadius
 
-// XP2 test 0x23dd900 TradeRouteDisable::GetTypeName
-// XP2 test 0x23dd910 TradeRouteDisable::GetTypeInfo
 // XP2 test 0x2438c60 TradeRouteDisable::~TradeRouteDisable
 // XP2 test 0x2621740 TradeRouteDisable::TradeRouteDisable

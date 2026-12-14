@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AttachModifierToAdjacentPlotUnits.hpp"
 
-// XP2 test 0x23aad10 AttachModifierToAdjacentPlotUnits::GetTypeName
-// XP2 test 0x23aad20 AttachModifierToAdjacentPlotUnits::GetTypeInfo
 // XP2 test 0x23aad70 AttachModifierToAdjacentPlotUnits::Initialize
 // XP2 test 0x23aaf50 AttachModifierToAdjacentPlotUnits::Apply
 // XP2 test 0x23ab220 AttachModifierToAdjacentPlotUnits::Remove

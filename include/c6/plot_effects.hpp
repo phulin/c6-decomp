@@ -36,9 +36,7 @@ struct AdjustImprovementProperty {
     bool Remove(const PlotTarget&) const;
 
 public:
-    // XP2 declaration 0x234d810
     static const char * GetTypeName();
-    // XP2 declaration 0x234d820
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431ee0
     void Destruct();
@@ -53,9 +51,7 @@ struct GrantImprovementAdjacentYields {
     bool Remove(const PlotTarget&) const;
 
 public:
-    // XP2 declaration 0x23ae1f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ae200
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436d50
     void Destruct();
@@ -70,9 +66,7 @@ struct AdjustCityYieldPerFlood {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x23cf6f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf700
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24377b0
     void Destruct();
@@ -87,9 +81,7 @@ struct AdjustTerrainYieldFromAdjacentImprovements {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x23d6e10
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6e20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438360
     void Destruct();
@@ -104,9 +96,7 @@ struct AdjustCityYieldPerTerrainClassCitiesImprovement {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x23cf930
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf940
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24377f0
     void Destruct();
@@ -121,9 +111,7 @@ struct AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2352640
     static const char * GetTypeName();
-    // XP2 declaration 0x2352650
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24326e0
     void Destruct();
@@ -138,9 +126,7 @@ struct AdjustImprovementValidTerrain {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x23d1bd0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d1be0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437b20
     void Destruct();
@@ -155,9 +141,7 @@ struct AdjustCityAllowedImprovement {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x23a2740
     static const char * GetTypeName();
-    // XP2 declaration 0x23a2750
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24359b0
     void Destruct();
@@ -172,9 +156,7 @@ struct ImprovementAdjacency {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x236f690
     static const char * GetTypeName();
-    // XP2 declaration 0x236f6a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434af0
     // XP2 declaration 0x2434b20
@@ -190,9 +172,7 @@ struct DistrictAdjacency {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x23ad3a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ad3b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436be0
     // XP2 declaration 0x2436c10
@@ -208,9 +188,7 @@ struct FeatureAdjacency {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x23ad6f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ad700
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436c30
     // XP2 declaration 0x2436c60
@@ -226,9 +204,7 @@ struct RiverAdjacency {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x23aef40
     static const char * GetTypeName();
-    // XP2 declaration 0x23aef50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436e50
     // XP2 declaration 0x2436e80
@@ -244,9 +220,7 @@ struct TerrainAdjacency {
     bool Remove(CityState&) const;
 
 public:
-    // XP2 declaration 0x23af240
     static const char * GetTypeName();
-    // XP2 declaration 0x23af250
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436ea0
     // XP2 declaration 0x2436ed0

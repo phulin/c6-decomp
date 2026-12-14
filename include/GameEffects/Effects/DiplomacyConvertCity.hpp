@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class DiplomacyConvertCity : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
-    // XP2 declaration 0x23669e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23669f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 protected:
     // XP2 declaration 0x2366a00

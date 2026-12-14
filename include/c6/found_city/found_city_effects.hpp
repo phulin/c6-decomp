@@ -17,9 +17,7 @@ struct AdjustBorderExpansion {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x2344dc0
     static const char * GetTypeName();
-    // XP2 declaration 0x2344dd0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431010
     void Destruct();
@@ -33,9 +31,7 @@ struct NoCultureBorderExpansion {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23dd460
     static const char * GetTypeName();
-    // XP2 declaration 0x23dd470
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438be0
     void Destruct();
@@ -51,9 +47,7 @@ struct AdjustDisableSettling {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23a4930
     static const char * GetTypeName();
-    // XP2 declaration 0x23a4940
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435dc0
     void Destruct();
@@ -69,9 +63,7 @@ struct AdjustCityReligionOnCapture {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x2347a60
     static const char * GetTypeName();
-    // XP2 declaration 0x2347a70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431480
     void Destruct();
@@ -85,9 +77,7 @@ struct GrantPlot {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236c540
     static const char * GetTypeName();
-    // XP2 declaration 0x236c550
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434750
     void Destruct();
@@ -183,9 +173,7 @@ struct AdjustPlotYield {
     [[nodiscard]] modifiers::Effect Bind() const;
 
 public:
-    // XP2 declaration 0x2352ed0
     static const char * GetTypeName();
-    // XP2 declaration 0x2352ee0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24327a0
     // XP2 declaration 0x24327d0
@@ -223,9 +211,7 @@ public:
     // XP2 declaration 0x233f7b0
     // XP2 declaration 0x233f810
     void Destruct();
-    // XP2 declaration 0x233f830
     static const char * GetTypeName();
-    // XP2 declaration 0x233f840
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x245c440
     static void Construct();
@@ -245,9 +231,7 @@ public:
     // XP2 declaration 0x2341d50
     // XP2 declaration 0x2341db0
     void Destruct();
-    // XP2 declaration 0x2341dd0
     static const char * GetTypeName();
-    // XP2 declaration 0x2341de0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24640b0
     static void Construct();
@@ -267,9 +251,7 @@ public:
     // XP2 declaration 0x2342310
     // XP2 declaration 0x2342370
     void Destruct();
-    // XP2 declaration 0x2342390
     static const char * GetTypeName();
-    // XP2 declaration 0x23423a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2465240
     static void Construct();

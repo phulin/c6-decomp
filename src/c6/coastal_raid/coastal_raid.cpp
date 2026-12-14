@@ -1184,22 +1184,11 @@ CoastalRaid::~CoastalRaid() = default;
 
 namespace c6::coastal_raid {
 
-// XP2 pending 0x23d75f0
-const char * AdjustUnitAdvancedCoastalRaid::GetTypeName() {
-    /* XP2 assembly
-    0x23d75f0: lea    rax,[rip+0xacc575]        # 2ea3b6c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe43c>
-    0x23d75f7: ret
-    */
-    ::xp2::unimplemented(0x23d75f0);
-}
+// Linux XP2 RVA 0x23d75f0
+const char* AdjustUnitAdvancedCoastalRaid::GetTypeName() { return "EFFECT_ADJUST_UNIT_ADVANCED_COASTAL_RAID"; }
 
-// XP2 pending 0x23d7600
-void AdjustUnitAdvancedCoastalRaid::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d7600: ret
-    */
-    ::xp2::unimplemented(0x23d7600);
-}
+// Linux XP2 RVA 0x23d7600
+void AdjustUnitAdvancedCoastalRaid::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438440
 void AdjustUnitAdvancedCoastalRaid::Destruct() {
@@ -1233,22 +1222,11 @@ void AdjustUnitAdvancedCoastalRaid::Construct() {
 
 namespace c6::coastal_raid {
 
-// XP2 pending 0x235ae40
-const char * AdjustUnitRaiding::GetTypeName() {
-    /* XP2 assembly
-    0x235ae40: lea    rax,[rip+0xb3e579]        # 2e993c0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3c90>
-    0x235ae47: ret
-    */
-    ::xp2::unimplemented(0x235ae40);
-}
+// Linux XP2 RVA 0x235ae40
+const char* AdjustUnitRaiding::GetTypeName() { return "EFFECT_ADJUST_UNIT_RAIDING"; }
 
-// XP2 pending 0x235ae50
-void AdjustUnitRaiding::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235ae50: ret
-    */
-    ::xp2::unimplemented(0x235ae50);
-}
+// Linux XP2 RVA 0x235ae50
+void AdjustUnitRaiding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433600
 void AdjustUnitRaiding::Destruct() {

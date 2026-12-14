@@ -49,22 +49,11 @@ AllCapitalCities::~AllCapitalCities() {
     xp2::unimplemented(0x233e120);
 }
 
-// XP2 pending 0x233e1b0
-const char * AllCapitalCities::GetTypeName() {
-    /* XP2 assembly
-    0x233e1b0: lea    rax,[rip+0xad59c5]        # 2e13b7c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x20cc>
-    0x233e1b7: ret
-    */
-    xp2::unimplemented(0x233e1b0);
-}
+// Linux XP2 RVA 0x233e1b0
+const char* AllCapitalCities::GetTypeName() { return "COLLECTION_ALL_CAPITAL_CITIES"; }
 
-// XP2 pending 0x233e1c0
-void AllCapitalCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233e1c0: ret
-    */
-    xp2::unimplemented(0x233e1c0);
-}
+// Linux XP2 RVA 0x233e1c0
+void AllCapitalCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x233e1d0
 bool AllCapitalCities::GetItems(GameEffects::ModifierObjectReferenceList & items) {

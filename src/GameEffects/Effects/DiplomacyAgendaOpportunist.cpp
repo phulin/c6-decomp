@@ -1,64 +1,25 @@
 #include "GameEffects/Effects/DiplomacyAgendaOpportunist.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23639a0
-const char * DiplomacyAgendaOpportunist::GetTypeName() {
-    /* XP2 assembly
-    0x23639a0: lea    rax,[rip+0xb3697a]        # 2e9a321 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4bf1>
-    0x23639a7: ret
-    */
-    xp2::unimplemented(0x23639a0);
-}
+// Linux XP2 RVA 0x23639a0
+const char* DiplomacyAgendaOpportunist::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_OPPORTUNIST"; }
 
-// XP2 pending 0x23639b0
-void DiplomacyAgendaOpportunist::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23639b0: push   r14
-    0x23639b2: push   rbx
-    0x23639b3: push   rax
-    0x23639b4: mov    rbx,rdi
-    0x23639b7: lea    rsi,[rip+0xb36987]        # 2e9a345 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4c15>
-    0x23639be: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23639c3: lea    r14,[rip+0xc1cb22]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23639ca: mov    rdi,rax
-    0x23639cd: mov    rsi,r14
-    0x23639d0: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23639d5: lea    rsi,[rip+0xbc2c39]        # 2f26615 <GameCore::Configuration::Game::CurrentVersion+0xd39>
-    0x23639dc: mov    rdi,rax
-    0x23639df: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23639e4: lea    rsi,[rip+0xb36971]        # 2e9a35c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4c2c>
-    0x23639eb: mov    rdi,rbx
-    0x23639ee: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23639f3: mov    rdi,rax
-    0x23639f6: mov    rsi,r14
-    0x23639f9: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23639fe: lea    rsi,[rip+0xc23ae3]        # 2f874e8 <GameCore::Fractal::EstimateDirection(int, int)::displacements+0xb8>
-    0x2363a05: mov    rdi,rax
-    0x2363a08: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x2363a0d: lea    rsi,[rip+0xb36960]        # 2e9a374 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4c44>
-    0x2363a14: mov    rdi,rbx
-    0x2363a17: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2363a1c: mov    rdi,rax
-    0x2363a1f: mov    rsi,r14
-    0x2363a22: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x2363a27: lea    rsi,[rip+0xb3df78]        # 2ea19a6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc276>
-    0x2363a2e: mov    rdi,rax
-    0x2363a31: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x2363a36: lea    rsi,[rip+0xb3694c]        # 2e9a389 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4c59>
-    0x2363a3d: mov    rdi,rbx
-    0x2363a40: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2363a45: mov    rdi,rax
-    0x2363a48: mov    rsi,r14
-    0x2363a4b: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x2363a50: lea    rsi,[rip+0xb3694a]        # 2e9a3a1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4c71>
-    0x2363a57: mov    rdi,rax
-    0x2363a5a: add    rsp,0x8
-    0x2363a5e: pop    rbx
-    0x2363a5f: pop    r14
-    0x2363a61: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    xp2::unimplemented(0x23639b0);
+// Linux XP2 RVA 0x23639b0
+void DiplomacyAgendaOpportunist::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("RecentSurpriseWarBonus")
+        .ArgumentType("int")
+        .DefaultValue("15");
+    info.Argument("SurpriseWarDegradeTurns")
+        .ArgumentType("int")
+        .DefaultValue("3");
+    info.Argument("EachSurpriseWarBonus")
+        .ArgumentType("int")
+        .DefaultValue("1");
+    info.Argument("NeverSurpriseWarPenalty")
+        .ArgumentType("int")
+        .DefaultValue("-6");
 }
 
 // XP2 pending 0x2363a70

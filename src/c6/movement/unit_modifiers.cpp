@@ -1,4 +1,5 @@
 #include "c6/movement/unit_modifiers.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/coastal_raid/coastal_raid.hpp"
 #include "c6/ranged_operations/ranged_operations.hpp"
@@ -1184,22 +1185,11 @@ AutoVariableString CombatModifiers::toString() const {
 
 namespace c6::combat {
 
-// XP2 pending 0x23cd050
-const char * AdjustAdjacentLevyCombatBonus::GetTypeName() {
-    /* XP2 assembly
-    0x23cd050: lea    rax,[rip+0xad4f90]        # 2ea1fe7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc8b7>
-    0x23cd057: ret
-    */
-    ::xp2::unimplemented(0x23cd050);
-}
+// Linux XP2 RVA 0x23cd050
+const char* AdjustAdjacentLevyCombatBonus::GetTypeName() { return "EFFECT_ADJUST_ADJACENT_LEVIED_UNIT_COMBAT_BONUS"; }
 
-// XP2 pending 0x23cd060
-void AdjustAdjacentLevyCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cd060: ret
-    */
-    ::xp2::unimplemented(0x23cd060);
-}
+// Linux XP2 RVA 0x23cd060
+void AdjustAdjacentLevyCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437360
 void AdjustAdjacentLevyCombatBonus::Destruct() {
@@ -1233,22 +1223,11 @@ void AdjustAdjacentLevyCombatBonus::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23d2360
-const char * AdjustNumberAlliesCombatBonus::GetTypeName() {
-    /* XP2 assembly
-    0x23d2360: lea    rax,[rip+0xad0a16]        # 2ea2d7d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd64d>
-    0x23d2367: ret
-    */
-    ::xp2::unimplemented(0x23d2360);
-}
+// Linux XP2 RVA 0x23d2360
+const char* AdjustNumberAlliesCombatBonus::GetTypeName() { return "EFFECT_ADJUST_NUMBER_ALLIES_UNIT_COMBAT_BONUS"; }
 
-// XP2 pending 0x23d2370
-void AdjustNumberAlliesCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d2370: ret
-    */
-    ::xp2::unimplemented(0x23d2370);
-}
+// Linux XP2 RVA 0x23d2370
+void AdjustNumberAlliesCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437be0
 void AdjustNumberAlliesCombatBonus::Destruct() {
@@ -1282,22 +1261,11 @@ void AdjustNumberAlliesCombatBonus::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2355260
-const char * AdjustUnitAdvancedPillaging::GetTypeName() {
-    /* XP2 assembly
-    0x2355260: lea    rax,[rip+0xb4377e]        # 2e989e5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x32b5>
-    0x2355267: ret
-    */
-    ::xp2::unimplemented(0x2355260);
-}
+// Linux XP2 RVA 0x2355260
+const char* AdjustUnitAdvancedPillaging::GetTypeName() { return "EFFECT_ADJUST_UNIT_ADVANCED_PILLAGING"; }
 
-// XP2 pending 0x2355270
-void AdjustUnitAdvancedPillaging::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2355270: ret
-    */
-    ::xp2::unimplemented(0x2355270);
-}
+// Linux XP2 RVA 0x2355270
+void AdjustUnitAdvancedPillaging::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432b70
 void AdjustUnitAdvancedPillaging::Destruct() {
@@ -1331,22 +1299,11 @@ void AdjustUnitAdvancedPillaging::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23d76d0
-const char * AdjustUnitAgainstDistrictCombatBonus::GetTypeName() {
-    /* XP2 assembly
-    0x23d76d0: lea    rax,[rip+0xacc4d5]        # 2ea3bac <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe47c>
-    0x23d76d7: ret
-    */
-    ::xp2::unimplemented(0x23d76d0);
-}
+// Linux XP2 RVA 0x23d76d0
+const char* AdjustUnitAgainstDistrictCombatBonus::GetTypeName() { return "EFFECT_ADJUST_UNIT_AGAINST_DISTRICT_COMBAT_BONUS"; }
 
-// XP2 pending 0x23d76e0
-void AdjustUnitAgainstDistrictCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d76e0: ret
-    */
-    ::xp2::unimplemented(0x23d76e0);
-}
+// Linux XP2 RVA 0x23d76e0
+void AdjustUnitAgainstDistrictCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438460
 void AdjustUnitAgainstDistrictCombatBonus::Destruct() {
@@ -1380,22 +1337,11 @@ void AdjustUnitAgainstDistrictCombatBonus::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23d77b0
-const char * AdjustUnitAntiAirStrength::GetTypeName() {
-    /* XP2 assembly
-    0x23d77b0: lea    rax,[rip+0xacc426]        # 2ea3bdd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe4ad>
-    0x23d77b7: ret
-    */
-    ::xp2::unimplemented(0x23d77b0);
-}
+// Linux XP2 RVA 0x23d77b0
+const char* AdjustUnitAntiAirStrength::GetTypeName() { return "EFFECT_ADJUST_UNIT_ANTI_AIR_STRENGTH"; }
 
-// XP2 pending 0x23d77c0
-void AdjustUnitAntiAirStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d77c0: ret
-    */
-    ::xp2::unimplemented(0x23d77c0);
-}
+// Linux XP2 RVA 0x23d77c0
+void AdjustUnitAntiAirStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438480
 void AdjustUnitAntiAirStrength::Destruct() {
@@ -1429,22 +1375,11 @@ void AdjustUnitAntiAirStrength::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23555b0
-const char * AdjustUnitBarbarianCombat::GetTypeName() {
-    /* XP2 assembly
-    0x23555b0: lea    rax,[rip+0xabdb12]        # 2e130c9 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1619>
-    0x23555b7: ret
-    */
-    ::xp2::unimplemented(0x23555b0);
-}
+// Linux XP2 RVA 0x23555b0
+const char* AdjustUnitBarbarianCombat::GetTypeName() { return "EFFECT_ADJUST_UNIT_BARBARIAN_COMBAT"; }
 
-// XP2 pending 0x23555c0
-void AdjustUnitBarbarianCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23555c0: ret
-    */
-    ::xp2::unimplemented(0x23555c0);
-}
+// Linux XP2 RVA 0x23555c0
+void AdjustUnitBarbarianCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432bf0
 void AdjustUnitBarbarianCombat::Destruct() {
@@ -1478,22 +1413,11 @@ void AdjustUnitBarbarianCombat::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2355a40
-const char * AdjustUnitBypassWalls::GetTypeName() {
-    /* XP2 assembly
-    0x2355a40: lea    rax,[rip+0xabd6ee]        # 2e13135 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1685>
-    0x2355a47: ret
-    */
-    ::xp2::unimplemented(0x2355a40);
-}
+// Linux XP2 RVA 0x2355a40
+const char* AdjustUnitBypassWalls::GetTypeName() { return "EFFECT_ADJUST_UNIT_BYPASS_WALLS"; }
 
-// XP2 pending 0x2355a50
-void AdjustUnitBypassWalls::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2355a50: ret
-    */
-    ::xp2::unimplemented(0x2355a50);
-}
+// Linux XP2 RVA 0x2355a50
+void AdjustUnitBypassWalls::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432c80
 void AdjustUnitBypassWalls::Destruct() {
@@ -1527,22 +1451,11 @@ void AdjustUnitBypassWalls::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2355b10
-const char * AdjustUnitCannotAttack::GetTypeName() {
-    /* XP2 assembly
-    0x2355b10: lea    rax,[rip+0xabd63e]        # 2e13155 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x16a5>
-    0x2355b17: ret
-    */
-    ::xp2::unimplemented(0x2355b10);
-}
+// Linux XP2 RVA 0x2355b10
+const char* AdjustUnitCannotAttack::GetTypeName() { return "EFFECT_ADJUST_UNIT_CANNOT_ATTACK"; }
 
-// XP2 pending 0x2355b20
-void AdjustUnitCannotAttack::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2355b20: ret
-    */
-    ::xp2::unimplemented(0x2355b20);
-}
+// Linux XP2 RVA 0x2355b20
+void AdjustUnitCannotAttack::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432ca0
 void AdjustUnitCannotAttack::Destruct() {
@@ -1576,22 +1489,11 @@ void AdjustUnitCannotAttack::Construct() {
 
 namespace c6::movement {
 
-// XP2 pending 0x2355be0
-const char * AdjustUnitClearTerrainStartMovement::GetTypeName() {
-    /* XP2 assembly
-    0x2355be0: lea    rax,[rip+0xabd58f]        # 2e13176 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x16c6>
-    0x2355be7: ret
-    */
-    ::xp2::unimplemented(0x2355be0);
-}
+// Linux XP2 RVA 0x2355be0
+const char* AdjustUnitClearTerrainStartMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_CLEAR_TERRAIN_START_MOVEMENT"; }
 
-// XP2 pending 0x2355bf0
-void AdjustUnitClearTerrainStartMovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2355bf0: ret
-    */
-    ::xp2::unimplemented(0x2355bf0);
-}
+// Linux XP2 RVA 0x2355bf0
+void AdjustUnitClearTerrainStartMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432cc0
 void AdjustUnitClearTerrainStartMovement::Destruct() {
@@ -1625,22 +1527,11 @@ void AdjustUnitClearTerrainStartMovement::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2355e40
-const char * AdjustUnitCombatStrength::GetTypeName() {
-    /* XP2 assembly
-    0x2355e40: lea    rax,[rip+0xb42ca1]        # 2e98ae8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x33b8>
-    0x2355e47: ret
-    */
-    ::xp2::unimplemented(0x2355e40);
-}
+// Linux XP2 RVA 0x2355e40
+const char* AdjustUnitCombatStrength::GetTypeName() { return "EFFECT_ADJUST_UNIT_COMBAT_STRENGTH"; }
 
-// XP2 pending 0x2355e50
-void AdjustUnitCombatStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2355e50: ret
-    */
-    ::xp2::unimplemented(0x2355e50);
-}
+// Linux XP2 RVA 0x2355e50
+void AdjustUnitCombatStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432d00
 void AdjustUnitCombatStrength::Destruct() {
@@ -1674,22 +1565,11 @@ void AdjustUnitCombatStrength::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23a9200
-const char * AdjustUnitDiploVizCombatModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a9200: lea    rax,[rip+0xaf5c19]        # 2e9ee20 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x96f0>
-    0x23a9207: ret
-    */
-    ::xp2::unimplemented(0x23a9200);
-}
+// Linux XP2 RVA 0x23a9200
+const char* AdjustUnitDiploVizCombatModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_DIPLO_VISIBILITY_COMBAT_MODIFIER"; }
 
-// XP2 pending 0x23a9210
-void AdjustUnitDiploVizCombatModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a9210: ret
-    */
-    ::xp2::unimplemented(0x23a9210);
-}
+// Linux XP2 RVA 0x23a9210
+void AdjustUnitDiploVizCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436500
 void AdjustUnitDiploVizCombatModifier::Destruct() {
@@ -1723,22 +1603,11 @@ void AdjustUnitDiploVizCombatModifier::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2356e00
-const char * AdjustUnitEnableWallAttack::GetTypeName() {
-    /* XP2 assembly
-    0x2356e00: lea    rax,[rip+0xabc3c8]        # 2e131cf <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x171f>
-    0x2356e07: ret
-    */
-    ::xp2::unimplemented(0x2356e00);
-}
+// Linux XP2 RVA 0x2356e00
+const char* AdjustUnitEnableWallAttack::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK"; }
 
-// XP2 pending 0x2356e10
-void AdjustUnitEnableWallAttack::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2356e10: ret
-    */
-    ::xp2::unimplemented(0x2356e10);
-}
+// Linux XP2 RVA 0x2356e10
+void AdjustUnitEnableWallAttack::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432e00
 void AdjustUnitEnableWallAttack::Destruct() {
@@ -1772,22 +1641,11 @@ void AdjustUnitEnableWallAttack::Construct() {
 
 namespace c6::movement {
 
-// XP2 pending 0x23d7d70
-const char * AdjustUnitEnemyTerritoryStartMovement::GetTypeName() {
-    /* XP2 assembly
-    0x23d7d70: lea    rax,[rip+0xacbf46]        # 2ea3cbd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe58d>
-    0x23d7d77: ret
-    */
-    ::xp2::unimplemented(0x23d7d70);
-}
+// Linux XP2 RVA 0x23d7d70
+const char* AdjustUnitEnemyTerritoryStartMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENEMY_TERRITORY_START_MOVEMENT"; }
 
-// XP2 pending 0x23d7d80
-void AdjustUnitEnemyTerritoryStartMovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d7d80: ret
-    */
-    ::xp2::unimplemented(0x23d7d80);
-}
+// Linux XP2 RVA 0x23d7d80
+void AdjustUnitEnemyTerritoryStartMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438570
 void AdjustUnitEnemyTerritoryStartMovement::Destruct() {
@@ -1821,22 +1679,11 @@ void AdjustUnitEnemyTerritoryStartMovement::Construct() {
 
 namespace c6::movement {
 
-// XP2 pending 0x2357040
-const char * AdjustUnitEnterForeignLands::GetTypeName() {
-    /* XP2 assembly
-    0x2357040: lea    rax,[rip+0xb41c73]        # 2e98cba <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x358a>
-    0x2357047: ret
-    */
-    ::xp2::unimplemented(0x2357040);
-}
+// Linux XP2 RVA 0x2357040
+const char* AdjustUnitEnterForeignLands::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENTER_FOREIGN_LANDS"; }
 
-// XP2 pending 0x2357050
-void AdjustUnitEnterForeignLands::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357050: ret
-    */
-    ::xp2::unimplemented(0x2357050);
-}
+// Linux XP2 RVA 0x2357050
+void AdjustUnitEnterForeignLands::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432e60
 void AdjustUnitEnterForeignLands::Destruct() {
@@ -1870,22 +1717,11 @@ void AdjustUnitEnterForeignLands::Construct() {
 
 namespace c6::movement {
 
-// XP2 pending 0x2357220
-const char * AdjustUnitEscortMobility::GetTypeName() {
-    /* XP2 assembly
-    0x2357220: lea    rax,[rip+0xb41ae9]        # 2e98d10 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x35e0>
-    0x2357227: ret
-    */
-    ::xp2::unimplemented(0x2357220);
-}
+// Linux XP2 RVA 0x2357220
+const char* AdjustUnitEscortMobility::GetTypeName() { return "EFFECT_ADJUST_UNIT_ESCORT_MOBILITY"; }
 
-// XP2 pending 0x2357230
-void AdjustUnitEscortMobility::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357230: ret
-    */
-    ::xp2::unimplemented(0x2357230);
-}
+// Linux XP2 RVA 0x2357230
+void AdjustUnitEscortMobility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432ea0
 void AdjustUnitEscortMobility::Destruct() {
@@ -1919,22 +1755,11 @@ void AdjustUnitEscortMobility::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2357840
-const char * AdjustUnitForceRetreat::GetTypeName() {
-    /* XP2 assembly
-    0x2357840: lea    rax,[rip+0xb415bf]        # 2e98e06 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x36d6>
-    0x2357847: ret
-    */
-    ::xp2::unimplemented(0x2357840);
-}
+// Linux XP2 RVA 0x2357840
+const char* AdjustUnitForceRetreat::GetTypeName() { return "EFFECT_ADJUST_UNIT_FORCE_RETREAT"; }
 
-// XP2 pending 0x2357850
-void AdjustUnitForceRetreat::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357850: ret
-    */
-    ::xp2::unimplemented(0x2357850);
-}
+// Linux XP2 RVA 0x2357850
+void AdjustUnitForceRetreat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432fb0
 void AdjustUnitForceRetreat::Destruct() {
@@ -1968,22 +1793,11 @@ void AdjustUnitForceRetreat::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23579f0
-const char * AdjustUnitFriendlyTerritoryCombat::GetTypeName() {
-    /* XP2 assembly
-    0x23579f0: lea    rax,[rip+0xb41468]        # 2e98e5f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x372f>
-    0x23579f7: ret
-    */
-    ::xp2::unimplemented(0x23579f0);
-}
+// Linux XP2 RVA 0x23579f0
+const char* AdjustUnitFriendlyTerritoryCombat::GetTypeName() { return "EFFECT_ADJUST_UNIT_FRIENDLY_TERRITORY_COMBAT"; }
 
-// XP2 pending 0x2357a00
-void AdjustUnitFriendlyTerritoryCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357a00: ret
-    */
-    ::xp2::unimplemented(0x2357a00);
-}
+// Linux XP2 RVA 0x2357a00
+void AdjustUnitFriendlyTerritoryCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433020
 void AdjustUnitFriendlyTerritoryCombat::Destruct() {
@@ -2017,22 +1831,11 @@ void AdjustUnitFriendlyTerritoryCombat::Construct() {
 
 namespace c6::movement {
 
-// XP2 pending 0x2357ad0
-const char * AdjustUnitFriendlyTerritoryStartMovement::GetTypeName() {
-    /* XP2 assembly
-    0x2357ad0: lea    rax,[rip+0xabb75f]        # 2e13236 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1786>
-    0x2357ad7: ret
-    */
-    ::xp2::unimplemented(0x2357ad0);
-}
+// Linux XP2 RVA 0x2357ad0
+const char* AdjustUnitFriendlyTerritoryStartMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_FRIENDLY_TERRITORY_START_MOVEMENT"; }
 
-// XP2 pending 0x2357ae0
-void AdjustUnitFriendlyTerritoryStartMovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357ae0: ret
-    */
-    ::xp2::unimplemented(0x2357ae0);
-}
+// Linux XP2 RVA 0x2357ae0
+void AdjustUnitFriendlyTerritoryStartMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433040
 void AdjustUnitFriendlyTerritoryStartMovement::Destruct() {
@@ -2066,22 +1869,11 @@ void AdjustUnitFriendlyTerritoryStartMovement::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2358770
-const char * AdjustUnitHolyCitiesCombatModifier::GetTypeName() {
-    /* XP2 assembly
-    0x2358770: lea    rax,[rip+0xb40850]        # 2e98fc7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3897>
-    0x2358777: ret
-    */
-    ::xp2::unimplemented(0x2358770);
-}
+// Linux XP2 RVA 0x2358770
+const char* AdjustUnitHolyCitiesCombatModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_HOLY_CITIES_COMBAT_MODIFIER"; }
 
-// XP2 pending 0x2358780
-void AdjustUnitHolyCitiesCombatModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2358780: ret
-    */
-    ::xp2::unimplemented(0x2358780);
-}
+// Linux XP2 RVA 0x2358780
+void AdjustUnitHolyCitiesCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433160
 void AdjustUnitHolyCitiesCombatModifier::Destruct() {
@@ -2115,22 +1907,11 @@ void AdjustUnitHolyCitiesCombatModifier::Construct() {
 
 namespace c6::movement {
 
-// XP2 pending 0x2358850
-const char * AdjustUnitIgnoreCliffWalls::GetTypeName() {
-    /* XP2 assembly
-    0x2358850: lea    rax,[rip+0xb4079f]        # 2e98ff6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x38c6>
-    0x2358857: ret
-    */
-    ::xp2::unimplemented(0x2358850);
-}
+// Linux XP2 RVA 0x2358850
+const char* AdjustUnitIgnoreCliffWalls::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_CLIFF_WALLS"; }
 
-// XP2 pending 0x2358860
-void AdjustUnitIgnoreCliffWalls::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2358860: ret
-    */
-    ::xp2::unimplemented(0x2358860);
-}
+// Linux XP2 RVA 0x2358860
+void AdjustUnitIgnoreCliffWalls::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433180
 void AdjustUnitIgnoreCliffWalls::Destruct() {
@@ -2164,22 +1945,11 @@ void AdjustUnitIgnoreCliffWalls::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23d7f40
-const char * AdjustUnitIgnoreRangedVsDistrictPenalty::GetTypeName() {
-    /* XP2 assembly
-    0x23d7f40: lea    rax,[rip+0xacbdd9]        # 2ea3d20 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe5f0>
-    0x23d7f47: ret
-    */
-    ::xp2::unimplemented(0x23d7f40);
-}
+// Linux XP2 RVA 0x23d7f40
+const char* AdjustUnitIgnoreRangedVsDistrictPenalty::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_RANGED_VS_DISTRICT_PENALTY"; }
 
-// XP2 pending 0x23d7f50
-void AdjustUnitIgnoreRangedVsDistrictPenalty::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d7f50: ret
-    */
-    ::xp2::unimplemented(0x23d7f50);
-}
+// Linux XP2 RVA 0x23d7f50
+void AdjustUnitIgnoreRangedVsDistrictPenalty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24385b0
 void AdjustUnitIgnoreRangedVsDistrictPenalty::Destruct() {
@@ -2213,22 +1983,11 @@ void AdjustUnitIgnoreRangedVsDistrictPenalty::Construct() {
 
 namespace c6::movement {
 
-// XP2 pending 0x2358a40
-const char * AdjustUnitIgnoreRivers::GetTypeName() {
-    /* XP2 assembly
-    0x2358a40: lea    rax,[rip+0xb406af]        # 2e990f6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c6>
-    0x2358a47: ret
-    */
-    ::xp2::unimplemented(0x2358a40);
-}
+// Linux XP2 RVA 0x2358a40
+const char* AdjustUnitIgnoreRivers::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_RIVERS"; }
 
-// XP2 pending 0x2358a50
-void AdjustUnitIgnoreRivers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2358a50: ret
-    */
-    ::xp2::unimplemented(0x2358a50);
-}
+// Linux XP2 RVA 0x2358a50
+void AdjustUnitIgnoreRivers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24331c0
 void AdjustUnitIgnoreRivers::Destruct() {
@@ -2262,22 +2021,11 @@ void AdjustUnitIgnoreRivers::Construct() {
 
 namespace c6::movement {
 
-// XP2 pending 0x2358b30
-const char * AdjustUnitIgnoreShores::GetTypeName() {
-    /* XP2 assembly
-    0x2358b30: lea    rax,[rip+0xb405e0]        # 2e99117 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39e7>
-    0x2358b37: ret
-    */
-    ::xp2::unimplemented(0x2358b30);
-}
+// Linux XP2 RVA 0x2358b30
+const char* AdjustUnitIgnoreShores::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_SHORES"; }
 
-// XP2 pending 0x2358b40
-void AdjustUnitIgnoreShores::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2358b40: ret
-    */
-    ::xp2::unimplemented(0x2358b40);
-}
+// Linux XP2 RVA 0x2358b40
+void AdjustUnitIgnoreShores::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24331e0
 void AdjustUnitIgnoreShores::Destruct() {
@@ -2311,22 +2059,11 @@ void AdjustUnitIgnoreShores::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23597f0
-const char * AdjustUnitMilitaryPoliciesCombatModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23597f0: lea    rax,[rip+0xb3f9fc]        # 2e991f3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3ac3>
-    0x23597f7: ret
-    */
-    ::xp2::unimplemented(0x23597f0);
-}
+// Linux XP2 RVA 0x23597f0
+const char* AdjustUnitMilitaryPoliciesCombatModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_MILITARY_POLICIES_COMBAT_MODIFIER"; }
 
-// XP2 pending 0x2359800
-void AdjustUnitMilitaryPoliciesCombatModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359800: ret
-    */
-    ::xp2::unimplemented(0x2359800);
-}
+// Linux XP2 RVA 0x2359800
+void AdjustUnitMilitaryPoliciesCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433310
 void AdjustUnitMilitaryPoliciesCombatModifier::Destruct() {
@@ -2360,22 +2097,11 @@ void AdjustUnitMilitaryPoliciesCombatModifier::Construct() {
 
 namespace c6::movement {
 
-// XP2 pending 0x2359990
-const char * AdjustUnitMovement::GetTypeName() {
-    /* XP2 assembly
-    0x2359990: lea    rax,[rip+0xab991f]        # 2e132b6 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1806>
-    0x2359997: ret
-    */
-    ::xp2::unimplemented(0x2359990);
-}
+// Linux XP2 RVA 0x2359990
+const char* AdjustUnitMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_MOVEMENT"; }
 
-// XP2 pending 0x23599a0
-void AdjustUnitMovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23599a0: ret
-    */
-    ::xp2::unimplemented(0x23599a0);
-}
+// Linux XP2 RVA 0x23599a0
+void AdjustUnitMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433350
 void AdjustUnitMovement::Destruct() {
@@ -2409,22 +2135,11 @@ void AdjustUnitMovement::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2359b50
-const char * AdjustUnitNeighborCombatModifier::GetTypeName() {
-    /* XP2 assembly
-    0x2359b50: lea    rax,[rip+0xb3f704]        # 2e9925b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3b2b>
-    0x2359b57: ret
-    */
-    ::xp2::unimplemented(0x2359b50);
-}
+// Linux XP2 RVA 0x2359b50
+const char* AdjustUnitNeighborCombatModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_NEIGHBOR_COMBAT_MODIFIER"; }
 
-// XP2 pending 0x2359b60
-void AdjustUnitNeighborCombatModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359b60: ret
-    */
-    ::xp2::unimplemented(0x2359b60);
-}
+// Linux XP2 RVA 0x2359b60
+void AdjustUnitNeighborCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24333c0
 void AdjustUnitNeighborCombatModifier::Destruct() {
@@ -2458,22 +2173,11 @@ void AdjustUnitNeighborCombatModifier::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2359d00
-const char * AdjustUnitNoReductionForDamage::GetTypeName() {
-    /* XP2 assembly
-    0x2359d00: lea    rax,[rip+0xb3f580]        # 2e99287 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3b57>
-    0x2359d07: ret
-    */
-    ::xp2::unimplemented(0x2359d00);
-}
+// Linux XP2 RVA 0x2359d00
+const char* AdjustUnitNoReductionForDamage::GetTypeName() { return "EFFECT_ADJUST_UNIT_NO_REDUCTION_DAMAGE"; }
 
-// XP2 pending 0x2359d10
-void AdjustUnitNoReductionForDamage::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359d10: ret
-    */
-    ::xp2::unimplemented(0x2359d10);
-}
+// Linux XP2 RVA 0x2359d10
+void AdjustUnitNoReductionForDamage::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433430
 void AdjustUnitNoReductionForDamage::Destruct() {
@@ -2507,22 +2211,11 @@ void AdjustUnitNoReductionForDamage::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2359de0
-const char * AdjustUnitNumAttacks::GetTypeName() {
-    /* XP2 assembly
-    0x2359de0: lea    rax,[rip+0xb3f4d3]        # 2e992ba <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3b8a>
-    0x2359de7: ret
-    */
-    ::xp2::unimplemented(0x2359de0);
-}
+// Linux XP2 RVA 0x2359de0
+const char* AdjustUnitNumAttacks::GetTypeName() { return "EFFECT_ADJUST_UNIT_NUM_ATTACKS"; }
 
-// XP2 pending 0x2359df0
-void AdjustUnitNumAttacks::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359df0: ret
-    */
-    ::xp2::unimplemented(0x2359df0);
-}
+// Linux XP2 RVA 0x2359df0
+void AdjustUnitNumAttacks::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433450
 void AdjustUnitNumAttacks::Destruct() {
@@ -2556,22 +2249,11 @@ void AdjustUnitNumAttacks::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2359f70
-const char * AdjustUnitPerLuxuryAttackModifier::GetTypeName() {
-    /* XP2 assembly
-    0x2359f70: lea    rax,[rip+0xb3f37b]        # 2e992f2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3bc2>
-    0x2359f77: ret
-    */
-    ::xp2::unimplemented(0x2359f70);
-}
+// Linux XP2 RVA 0x2359f70
+const char* AdjustUnitPerLuxuryAttackModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_PER_LUXURY_ATTACK_MODIFIER"; }
 
-// XP2 pending 0x2359f80
-void AdjustUnitPerLuxuryAttackModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359f80: ret
-    */
-    ::xp2::unimplemented(0x2359f80);
-}
+// Linux XP2 RVA 0x2359f80
+void AdjustUnitPerLuxuryAttackModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433490
 void AdjustUnitPerLuxuryAttackModifier::Destruct() {
@@ -2605,22 +2287,11 @@ void AdjustUnitPerLuxuryAttackModifier::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x23d8300
-const char * AdjustUnitPerUnusedMovementCombatBonus::GetTypeName() {
-    /* XP2 assembly
-    0x23d8300: lea    rax,[rip+0xacbad1]        # 2ea3dd8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe6a8>
-    0x23d8307: ret
-    */
-    ::xp2::unimplemented(0x23d8300);
-}
+// Linux XP2 RVA 0x23d8300
+const char* AdjustUnitPerUnusedMovementCombatBonus::GetTypeName() { return "EFFECT_ADJUST_UNIT_PER_UNUSED_MOVEMENT_COMBAT_BONUS"; }
 
-// XP2 pending 0x23d8310
-void AdjustUnitPerUnusedMovementCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d8310: ret
-    */
-    ::xp2::unimplemented(0x23d8310);
-}
+// Linux XP2 RVA 0x23d8310
+void AdjustUnitPerUnusedMovementCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438630
 void AdjustUnitPerUnusedMovementCombatBonus::Destruct() {
@@ -2654,22 +2325,11 @@ void AdjustUnitPerUnusedMovementCombatBonus::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x235a050
-const char * AdjustUnitPlunderYields::GetTypeName() {
-    /* XP2 assembly
-    0x235a050: lea    rax,[rip+0xb3f2c9]        # 2e99320 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3bf0>
-    0x235a057: ret
-    */
-    ::xp2::unimplemented(0x235a050);
-}
+// Linux XP2 RVA 0x235a050
+const char* AdjustUnitPlunderYields::GetTypeName() { return "EFFECT_ADJUST_UNIT_PLUNDER_YIELDS"; }
 
-// XP2 pending 0x235a060
-void AdjustUnitPlunderYields::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235a060: ret
-    */
-    ::xp2::unimplemented(0x235a060);
-}
+// Linux XP2 RVA 0x235a060
+void AdjustUnitPlunderYields::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24334b0
 void AdjustUnitPlunderYields::Destruct() {
@@ -2703,22 +2363,11 @@ void AdjustUnitPlunderYields::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x235b770
-const char * AdjustUnitStrengthReductionForDamageModifier::GetTypeName() {
-    /* XP2 assembly
-    0x235b770: lea    rax,[rip+0xab7c0c]        # 2e13383 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x18d3>
-    0x235b777: ret
-    */
-    ::xp2::unimplemented(0x235b770);
-}
+// Linux XP2 RVA 0x235b770
+const char* AdjustUnitStrengthReductionForDamageModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_STRENGTH_REDUCTION_FOR_DAMAGE_MODIFIER"; }
 
-// XP2 pending 0x235b780
-void AdjustUnitStrengthReductionForDamageModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235b780: ret
-    */
-    ::xp2::unimplemented(0x235b780);
-}
+// Linux XP2 RVA 0x235b780
+void AdjustUnitStrengthReductionForDamageModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433730
 void AdjustUnitStrengthReductionForDamageModifier::Destruct() {
@@ -2752,59 +2401,22 @@ void AdjustUnitStrengthReductionForDamageModifier::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x235bf30
-const char * AdjustUnitWMDProtection::GetTypeName() {
-    /* XP2 assembly
-    0x235bf30: lea    rax,[rip+0xb3d5a3]        # 2e994da <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3daa>
-    0x235bf37: ret
-    */
-    ::xp2::unimplemented(0x235bf30);
-}
+// Linux XP2 RVA 0x235bf30
+const char* AdjustUnitWMDProtection::GetTypeName() { return "EFFECT_ADJUST_UNIT_WMD_PROTECTION"; }
 
-// XP2 pending 0x235bf40
-void AdjustUnitWMDProtection::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235bf40: push   r14
-    0x235bf42: push   rbx
-    0x235bf43: push   rax
-    0x235bf44: mov    rbx,rdi
-    0x235bf47: lea    rsi,[rip+0xb3d5ae]        # 2e994fc <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3dcc>
-    0x235bf4e: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x235bf53: mov    rdi,rbx
-    0x235bf56: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x235bf5b: lea    rsi,[rip+0xb3d5b2]        # 2e99514 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3de4>
-    0x235bf62: mov    rdi,rbx
-    0x235bf65: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x235bf6a: lea    rsi,[rip+0xb3d5fb]        # 2e9956c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3e3c>
-    0x235bf71: mov    rdi,rbx
-    0x235bf74: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x235bf79: lea    rsi,[rip+0xb3d5f2]        # 2e99572 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3e42>
-    0x235bf80: mov    rdi,rax
-    0x235bf83: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x235bf88: lea    r14,[rip+0xc2455d]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x235bf8f: mov    rdi,rax
-    0x235bf92: mov    rsi,r14
-    0x235bf95: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x235bf9a: xor    esi,esi
-    0x235bf9c: mov    rdi,rax
-    0x235bf9f: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x235bfa4: lea    rsi,[rip+0xba8a97]        # 2f04a42 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x502>
-    0x235bfab: mov    rdi,rbx
-    0x235bfae: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x235bfb3: lea    rsi,[rip+0xb3d5fc]        # 2e995b6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3e86>
-    0x235bfba: mov    rdi,rax
-    0x235bfbd: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x235bfc2: mov    rdi,rax
-    0x235bfc5: mov    rsi,r14
-    0x235bfc8: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x235bfcd: xor    esi,esi
-    0x235bfcf: mov    rdi,rax
-    0x235bfd2: add    rsp,0x8
-    0x235bfd6: pop    rbx
-    0x235bfd7: pop    r14
-    0x235bfd9: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x235bf40);
+// Linux XP2 RVA 0x235bf40
+void AdjustUnitWMDProtection::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustUnitWMDProtection");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Description("Game Effect for adjusting a unit's resistance to WMD detonations and subsequent fallout");
+    info.Argument("Blast")
+        .Description("The integer percent value of resistance to damage from a WMD blast.")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
+    info.Argument("Fallout")
+        .Description("The integer percent value of resistance to damage from WMD fallout.")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
 }
 
 // XP2 pending 0x2433800
@@ -2839,42 +2451,18 @@ void AdjustUnitWMDProtection::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x235c130
-const char * AdjustUnitWaterProtection::GetTypeName() {
-    /* XP2 assembly
-    0x235c130: lea    rax,[rip+0xb3d4c3]        # 2e995fa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3eca>
-    0x235c137: ret
-    */
-    ::xp2::unimplemented(0x235c130);
-}
+// Linux XP2 RVA 0x235c130
+const char* AdjustUnitWaterProtection::GetTypeName() { return "EFFECT_ADJUST_UNIT_WATER_DAMAGE_PROTECTION"; }
 
-// XP2 pending 0x235c140
-void AdjustUnitWaterProtection::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235c140: push   rbx
-    0x235c141: mov    rbx,rdi
-    0x235c144: lea    rsi,[rip+0xb3d4da]        # 2e99625 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3ef5>
-    0x235c14b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x235c150: mov    rdi,rbx
-    0x235c153: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x235c158: lea    rsi,[rip+0xb3cf10]        # 2e9906f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x393f>
-    0x235c15f: mov    rdi,rbx
-    0x235c162: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x235c167: lea    rsi,[rip+0xb3d4d1]        # 2e9963f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3f0f>
-    0x235c16e: mov    rdi,rbx
-    0x235c171: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x235c176: lea    rsi,[rip+0xb3d4ce]        # 2e9964b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3f1b>
-    0x235c17d: mov    rdi,rax
-    0x235c180: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x235c185: lea    rsi,[rip+0xc24360]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x235c18c: mov    rdi,rax
-    0x235c18f: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x235c194: xor    esi,esi
-    0x235c196: mov    rdi,rax
-    0x235c199: pop    rbx
-    0x235c19a: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x235c140);
+// Linux XP2 RVA 0x235c140
+void AdjustUnitWaterProtection::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustUnitWaterProtection");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Description("Game Effect for adjusting a unit's resistance to water damage");
+    info.Argument("WaterDamage")
+        .Description("The integer percent value of resistance to damage from water")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
 }
 
 // XP2 pending 0x2433820

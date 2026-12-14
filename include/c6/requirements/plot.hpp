@@ -146,7 +146,6 @@ private:
     bool mutable_ = true;
 
 public:
-    // XP2 declaration 0x238a280
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238a440
     // XP2 declaration 0x238a4c0
@@ -159,7 +158,6 @@ struct PlotAdjacentToCoast final : AdjacentPlotRequirement {
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238bc60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435380
     void Destruct();
@@ -173,7 +171,6 @@ struct PlotAdjacentToLake final : AdjacentPlotRequirement {
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238bcc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24353a0
     void Destruct();
@@ -187,7 +184,6 @@ struct PlotAdjacentToMountain final : AdjacentPlotRequirement {
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238bd20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24353c0
     void Destruct();
@@ -201,7 +197,6 @@ struct PlotAdjacentToNaturalWonder final : AdjacentPlotRequirement {
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238bd80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24353e0
     void Destruct();
@@ -215,7 +210,6 @@ struct PlotAdjacentToRiver final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238c300
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435400
     void Destruct();
@@ -234,7 +228,6 @@ private:
     std::string tag_;
 
 public:
-    // XP2 declaration 0x238cc60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238ce70
     // XP2 declaration 0x238cf00
@@ -253,7 +246,6 @@ private:
     bool mutable_ = true;
 
 public:
-    // XP2 declaration 0x238cfa0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238d190
     // XP2 declaration 0x238d210
@@ -266,7 +258,6 @@ struct PlotIsCoast final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238e6c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435440
     void Destruct();
@@ -280,7 +271,6 @@ struct PlotIsCoastalLand final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238e700
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435460
     void Destruct();
@@ -294,7 +284,6 @@ struct PlotIsFreshWater final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238e740
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435480
     void Destruct();
@@ -308,7 +297,6 @@ struct PlotIsHills final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238e780
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24354a0
     void Destruct();
@@ -322,7 +310,6 @@ struct PlotIsLake final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238e7c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24354c0
     void Destruct();
@@ -336,7 +323,6 @@ struct PlotIsOwnerCapitalContinent final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238e800
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24354e0
     void Destruct();
@@ -353,7 +339,6 @@ private:
     Hash hash_ = 0;
 
 public:
-    // XP2 declaration 0x238fe20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435550
     void Destruct();
@@ -370,7 +355,6 @@ private:
     Int terrain_ = -1;
 
 public:
-    // XP2 declaration 0x238ffc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435570
     void Destruct();
@@ -387,7 +371,6 @@ struct PlotHasAnyFeature final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x23c7100
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c7410
     // XP2 declaration 0x23c7490
@@ -400,7 +383,6 @@ struct PlotIsImpassable final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x23c7b60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437190
     void Destruct();
@@ -414,7 +396,6 @@ struct PlotIsMountain final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x23c7bb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24371b0
     void Destruct();
@@ -433,7 +414,6 @@ private:
     Int improvement_ = -1;
 
 public:
-    // XP2 declaration 0x238b5a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238b830
     // XP2 declaration 0x238b900
@@ -451,7 +431,6 @@ private:
     std::string class_{};
 
 public:
-    // XP2 declaration 0x238b990
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238bb40
     // XP2 declaration 0x238bbb0
@@ -467,7 +446,6 @@ struct PlotHasAnyImprovement final : PlotLeaf {
     void OnImprovementConstructedOrDestroyed(const Plot* plot);
 
 public:
-    // XP2 declaration 0x238d280
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238d4e0
     // XP2 declaration 0x238d5b0
@@ -490,7 +468,6 @@ private:
     bool fixed_ = true;
 
 public:
-    // XP2 declaration 0x238ddd0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238e1c0
     // XP2 declaration 0x238e2b0
@@ -508,7 +485,6 @@ private:
     std::string class_{};
 
 public:
-    // XP2 declaration 0x238f250
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238f520
     // XP2 declaration 0x238f590
@@ -524,7 +500,6 @@ private:
     std::string tag_{};
 
 public:
-    // XP2 declaration 0x238f690
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435500
     // XP2 declaration 0x2435530
@@ -544,7 +519,6 @@ private:
     std::vector<Int> resources_{};
 
 public:
-    // XP2 declaration 0x238f810
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238f820
     // XP2 declaration 0x238f890
@@ -563,7 +537,6 @@ public:
     // XP2 declaration 0x238fbf0
     // XP2 declaration 0x238fc50
     void Destruct();
-    // XP2 declaration 0x238fc80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
@@ -577,7 +550,6 @@ struct PlotHasAnyResource final : PlotLeaf {
     void OnResourceChangedConst(const Plot* plot);
 
 public:
-    // XP2 declaration 0x23c7540
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c7970
     // XP2 declaration 0x23c7a20
@@ -597,7 +569,6 @@ private:
     std::string class_{};
 
 public:
-    // XP2 declaration 0x2641530
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2641a90
     // XP2 declaration 0x2641bc0
@@ -615,7 +586,6 @@ private:
     Int building_ = -1;
 
 public:
-    // XP2 declaration 0x2389e70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238a0d0
     // XP2 declaration 0x238a180
@@ -633,7 +603,6 @@ struct PlotAdjacentToWonder final : AdjacentPlotRequirement {
     void OnBuildingPillageChanged(Int owner, Int building);
 
 public:
-    // XP2 declaration 0x238c360
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238c540
     // XP2 declaration 0x238c5f0
@@ -646,7 +615,6 @@ struct PlotDistrictIsDefended final : PlotLeaf {
     State TestPlot(const Plot* plot) override;
 
 public:
-    // XP2 declaration 0x238cbf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435420
     void Destruct();
@@ -665,7 +633,6 @@ private:
     Int district_ = -1;
 
 public:
-    // XP2 declaration 0x23c4770
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c4910
     // XP2 declaration 0x23c4990
@@ -681,7 +648,6 @@ struct PlotDistrictIsFunctioning final : PlotLeaf {
     void OnDistrictUpdated(const DistrictWork& district);
 
 public:
-    // XP2 declaration 0x23c5ca0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c5ed0
     // XP2 declaration 0x23c5fa0
@@ -700,7 +666,6 @@ private:
     bool functioning_ = false;
 
 public:
-    // XP2 declaration 0x23c60a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c6480
     // XP2 declaration 0x23c6560
@@ -719,7 +684,6 @@ private:
     bool exact_ = false, functioning_ = true;
 
 public:
-    // XP2 declaration 0x23c6690
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c6a60
     // XP2 declaration 0x23c6b30
@@ -737,7 +701,6 @@ private:
     bool functioning_ = true;
 
 public:
-    // XP2 declaration 0x23c6c50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c6f10
     // XP2 declaration 0x23c6fe0

@@ -85,9 +85,7 @@ private:
     std::int32_t differential_;
 
 public:
-    // XP2 declaration 0x237eaa0
     static const char * GetTypeName();
-    // XP2 declaration 0x237eab0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237ec80
     // XP2 declaration 0x237ed00
@@ -113,9 +111,7 @@ public:
     bool GetProgress(std::int32_t&, std::int32_t&) const override;
 
 public:
-    // XP2 declaration 0x237fc90
     static const char * GetTypeName();
-    // XP2 declaration 0x237fca0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237ff70
     void PushTextArguments(GameEffects::LocalizedString & str) const;
@@ -135,9 +131,7 @@ public:
     bool GetProgress(std::int32_t&, std::int32_t&) const override;
 
 public:
-    // XP2 declaration 0x2385370
     static const char * GetTypeName();
-    // XP2 declaration 0x2385380
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2385670
     void PushTextArguments(GameEffects::LocalizedString & str) const;
@@ -159,9 +153,7 @@ private:
     std::int32_t minimum_q8_;
 
 public:
-    // XP2 declaration 0x2380ec0
     static const char * GetTypeName();
-    // XP2 declaration 0x2380ed0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2381090
     // XP2 declaration 0x23810f0
@@ -175,9 +167,7 @@ public:
     State Test() override;
 
 public:
-    // XP2 declaration 0x237f450
     static const char * GetTypeName();
-    // XP2 declaration 0x237f460
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435220
     void Destruct();
@@ -196,9 +186,7 @@ public:
     void OnPlayerDisconnect(std::int32_t);
 
 public:
-    // XP2 declaration 0x2386120
     static const char * GetTypeName();
-    // XP2 declaration 0x2386130
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2386280
     // XP2 declaration 0x2386300
@@ -214,9 +202,7 @@ public:
     void OnGovernmentChanged(const PlayerView&, std::int32_t);
 
 public:
-    // XP2 declaration 0x2385120
     static const char * GetTypeName();
-    // XP2 declaration 0x2385130
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23851f0
     // XP2 declaration 0x2385250
@@ -232,9 +218,7 @@ public:
     void OnPlayerDarkAgeChanged(std::int32_t, bool);
 
 public:
-    // XP2 declaration 0x23bcaf0
     static const char * GetTypeName();
-    // XP2 declaration 0x23bcb00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bcbc0
     // XP2 declaration 0x23bcc20
@@ -250,9 +234,7 @@ public:
     void OnPlayerGoldenAgeChanged(std::int32_t, bool);
 
 public:
-    // XP2 declaration 0x23bd540
     static const char * GetTypeName();
-    // XP2 declaration 0x23bd550
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bd610
     // XP2 declaration 0x23bd670
@@ -273,9 +255,7 @@ private:
     std::int32_t amount_;
 
 public:
-    // XP2 declaration 0x23bc000
     static const char * GetTypeName();
-    // XP2 declaration 0x23bc010
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bc2e0
     // XP2 declaration 0x23bc3b0
@@ -292,9 +272,7 @@ public:
     void OnBuildingCompleted(const WorkerCityID&, std::int32_t, bool);
 
 public:
-    // XP2 declaration 0x23bc590
     static const char * GetTypeName();
-    // XP2 declaration 0x23bc5a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bc6c0
     // XP2 declaration 0x23bc720
@@ -311,9 +289,7 @@ public:
     void OnDistrictCompleted(std::int32_t owner, bool);
 
 public:
-    // XP2 declaration 0x23bcd50
     static const char * GetTypeName();
-    // XP2 declaration 0x23bcd60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bce80
     // XP2 declaration 0x23bcee0
@@ -335,7 +311,6 @@ public:
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x2386490
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24352a0
     void Destruct();
@@ -354,7 +329,6 @@ private:
     Lookup team_;
 
 public:
-    // XP2 declaration 0x2386fc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24352e0
     void Destruct();
@@ -369,7 +343,6 @@ public:
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23886c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435340
     void Destruct();
@@ -388,7 +361,6 @@ private:
     Lookup emergency_;
 
 public:
-    // XP2 declaration 0x23bf640
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437150
     void Destruct();

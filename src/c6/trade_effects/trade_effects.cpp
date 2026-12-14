@@ -1,4 +1,5 @@
 #include "c6/trade_effects/trade_effects.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/player_effects/player_effects.hpp"
 #include "c6/builder/builder_operations.hpp"
 #include "c6/unit_pillage/unit_pillage.hpp"
@@ -969,22 +970,11 @@ bool AdjustPlayerInternationalTradeRouteYieldModifier::Remove(Player& target) co
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2347c10
-const char * AdjustCityStateTradeRouteDistrictYield::GetTypeName() {
-    /* XP2 assembly
-    0x2347c10: lea    rax,[rip+0xb4f8d8]        # 2e974ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1dbf>
-    0x2347c17: ret
-    */
-    ::xp2::unimplemented(0x2347c10);
-}
+// Linux XP2 RVA 0x2347c10
+const char* AdjustCityStateTradeRouteDistrictYield::GetTypeName() { return "EFFECT_ADJUST_CITY_STATE_TRADE_ROUTE_DISTRICT_YIELD"; }
 
-// XP2 pending 0x2347c20
-void AdjustCityStateTradeRouteDistrictYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2347c20: ret
-    */
-    ::xp2::unimplemented(0x2347c20);
-}
+// Linux XP2 RVA 0x2347c20
+void AdjustCityStateTradeRouteDistrictYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24314c0
 void AdjustCityStateTradeRouteDistrictYield::Destruct() {
@@ -1018,22 +1008,11 @@ void AdjustCityStateTradeRouteDistrictYield::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2347d90
-const char * AdjustCityStateTradeRouteFlatYield::GetTypeName() {
-    /* XP2 assembly
-    0x2347d90: lea    rax,[rip+0xb4f78c]        # 2e97523 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1df3>
-    0x2347d97: ret
-    */
-    ::xp2::unimplemented(0x2347d90);
-}
+// Linux XP2 RVA 0x2347d90
+const char* AdjustCityStateTradeRouteFlatYield::GetTypeName() { return "EFFECT_ADJUST_CITY_STATE_TRADE_ROUTE_FLAT_YIELD"; }
 
-// XP2 pending 0x2347da0
-void AdjustCityStateTradeRouteFlatYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2347da0: ret
-    */
-    ::xp2::unimplemented(0x2347da0);
-}
+// Linux XP2 RVA 0x2347da0
+void AdjustCityStateTradeRouteFlatYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24314e0
 void AdjustCityStateTradeRouteFlatYield::Destruct() {
@@ -1067,22 +1046,11 @@ void AdjustCityStateTradeRouteFlatYield::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2348030
-const char * AdjustCityTradeRouteYieldForDomestic::GetTypeName() {
-    /* XP2 assembly
-    0x2348030: lea    rax,[rip+0xb4f51c]        # 2e97553 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1e23>
-    0x2348037: ret
-    */
-    ::xp2::unimplemented(0x2348030);
-}
+// Linux XP2 RVA 0x2348030
+const char* AdjustCityTradeRouteYieldForDomestic::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_FOR_DOMESTIC"; }
 
-// XP2 pending 0x2348040
-void AdjustCityTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2348040: ret
-    */
-    ::xp2::unimplemented(0x2348040);
-}
+// Linux XP2 RVA 0x2348040
+void AdjustCityTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431520
 void AdjustCityTradeRouteYieldForDomestic::Destruct() {
@@ -1116,22 +1084,11 @@ void AdjustCityTradeRouteYieldForDomestic::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23481b0
-const char * AdjustCityTradeRouteYieldForInternational::GetTypeName() {
-    /* XP2 assembly
-    0x23481b0: lea    rax,[rip+0xb4f3ce]        # 2e97585 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1e55>
-    0x23481b7: ret
-    */
-    ::xp2::unimplemented(0x23481b0);
-}
+// Linux XP2 RVA 0x23481b0
+const char* AdjustCityTradeRouteYieldForInternational::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL"; }
 
-// XP2 pending 0x23481c0
-void AdjustCityTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23481c0: ret
-    */
-    ::xp2::unimplemented(0x23481c0);
-}
+// Linux XP2 RVA 0x23481c0
+void AdjustCityTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431540
 void AdjustCityTradeRouteYieldForInternational::Destruct() {
@@ -1165,22 +1122,11 @@ void AdjustCityTradeRouteYieldForInternational::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2348330
-const char * AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::GetTypeName() {
-    /* XP2 assembly
-    0x2348330: lea    rax,[rip+0xac9e49]        # 2e12180 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x6d0>
-    0x2348337: ret
-    */
-    ::xp2::unimplemented(0x2348330);
-}
+// Linux XP2 RVA 0x2348330
+const char* AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_LUXURY_RESOURCE_FOR_INTERNATIONAL"; }
 
-// XP2 pending 0x2348340
-void AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2348340: ret
-    */
-    ::xp2::unimplemented(0x2348340);
-}
+// Linux XP2 RVA 0x2348340
+void AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431560
 void AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Destruct() {
@@ -1216,22 +1162,11 @@ void AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Cons
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23484b0
-const char * AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::GetTypeName() {
-    /* XP2 assembly
-    0x23484b0: lea    rax,[rip+0xb4f105]        # 2e975bc <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1e8c>
-    0x23484b7: ret
-    */
-    ::xp2::unimplemented(0x23484b0);
-}
+// Linux XP2 RVA 0x23484b0
+const char* AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_STRATEGIC_RESOURCE_FOR_DOMESTIC"; }
 
-// XP2 pending 0x23484c0
-void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23484c0: ret
-    */
-    ::xp2::unimplemented(0x23484c0);
-}
+// Linux XP2 RVA 0x23484c0
+void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431580
 void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Destruct() {
@@ -1265,22 +1200,11 @@ void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Constr
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2348630
-const char * AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::GetTypeName() {
-    /* XP2 assembly
-    0x2348630: lea    rax,[rip+0xac9ba0]        # 2e121d7 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x727>
-    0x2348637: ret
-    */
-    ::xp2::unimplemented(0x2348630);
-}
+// Linux XP2 RVA 0x2348630
+const char* AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_STRATEGIC_RESOURCE_FOR_INTERNATIONAL"; }
 
-// XP2 pending 0x2348640
-void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2348640: ret
-    */
-    ::xp2::unimplemented(0x2348640);
-}
+// Linux XP2 RVA 0x2348640
+void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24315a0
 void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::Destruct() {
@@ -1314,22 +1238,11 @@ void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::C
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23487b0
-const char * AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeName() {
-    /* XP2 assembly
-    0x23487b0: lea    rax,[rip+0xb4ee5a]        # 2e97611 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1ee1>
-    0x23487b7: ret
-    */
-    ::xp2::unimplemented(0x23487b0);
-}
+// Linux XP2 RVA 0x23487b0
+const char* AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_LOCAL_BONUS_RESOURCE_FOR_DOMESTIC"; }
 
-// XP2 pending 0x23487c0
-void AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23487c0: ret
-    */
-    ::xp2::unimplemented(0x23487c0);
-}
+// Linux XP2 RVA 0x23487c0
+void AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24315c0
 void AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Destruct() {
@@ -1363,22 +1276,11 @@ void AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2348930
-const char * AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetTypeName() {
-    /* XP2 assembly
-    0x2348930: lea    rax,[rip+0xb4ed25]        # 2e9765c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1f2c>
-    0x2348937: ret
-    */
-    ::xp2::unimplemented(0x2348930);
-}
+// Linux XP2 RVA 0x2348930
+const char* AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_LOCAL_BONUS_RESOURCE_FOR_INTERNATIONAL"; }
 
-// XP2 pending 0x2348940
-void AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2348940: ret
-    */
-    ::xp2::unimplemented(0x2348940);
-}
+// Linux XP2 RVA 0x2348940
+void AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24315e0
 void AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Destruct() {
@@ -1414,22 +1316,11 @@ void AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Construct()
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2348ab0
-const char * AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeName() {
-    /* XP2 assembly
-    0x2348ab0: lea    rax,[rip+0xb4ebf5]        # 2e976ac <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1f7c>
-    0x2348ab7: ret
-    */
-    ::xp2::unimplemented(0x2348ab0);
-}
+// Linux XP2 RVA 0x2348ab0
+const char* AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_LOCAL_LUXURY_RESOURCE_FOR_INTERNATIONAL"; }
 
-// XP2 pending 0x2348ac0
-void AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2348ac0: ret
-    */
-    ::xp2::unimplemented(0x2348ac0);
-}
+// Linux XP2 RVA 0x2348ac0
+void AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431600
 void AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Destruct() {
@@ -1465,22 +1356,11 @@ void AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Construct(
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2348c30
-const char * AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeName() {
-    /* XP2 assembly
-    0x2348c30: lea    rax,[rip+0xb4eac6]        # 2e976fd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1fcd>
-    0x2348c37: ret
-    */
-    ::xp2::unimplemented(0x2348c30);
-}
+// Linux XP2 RVA 0x2348c30
+const char* AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_LOCAL_STRATEGIC_RESOURCE_FOR_INTERNATIONAL"; }
 
-// XP2 pending 0x2348c40
-void AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2348c40: ret
-    */
-    ::xp2::unimplemented(0x2348c40);
-}
+// Linux XP2 RVA 0x2348c40
+void AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431620
 void AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Destruct() {
@@ -1516,22 +1396,11 @@ void AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Constru
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2349050
-const char * AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeName() {
-    /* XP2 assembly
-    0x2349050: lea    rax,[rip+0xb4e6fa]        # 2e97751 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2021>
-    0x2349057: ret
-    */
-    ::xp2::unimplemented(0x2349050);
-}
+// Linux XP2 RVA 0x2349050
+const char* AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_FROM_FOREIGN_TRADE_ROUTES_PASSING_THROUGH"; }
 
-// XP2 pending 0x2349060
-void AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2349060: ret
-    */
-    ::xp2::unimplemented(0x2349060);
-}
+// Linux XP2 RVA 0x2349060
+void AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431690
 void AdjustCityYieldFromForeignTradeRoutesPassingThrough::Destruct() {
@@ -1565,22 +1434,11 @@ void AdjustCityYieldFromForeignTradeRoutesPassingThrough::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23496b0
-const char * AdjustCityYieldPerMajorTradePartner::GetTypeName() {
-    /* XP2 assembly
-    0x23496b0: lea    rax,[rip+0xb4e10a]        # 2e977c1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2091>
-    0x23496b7: ret
-    */
-    ::xp2::unimplemented(0x23496b0);
-}
+// Linux XP2 RVA 0x23496b0
+const char* AdjustCityYieldPerMajorTradePartner::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_PER_MAJOR_TRADE_PARTNER"; }
 
-// XP2 pending 0x23496c0
-void AdjustCityYieldPerMajorTradePartner::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23496c0: ret
-    */
-    ::xp2::unimplemented(0x23496c0);
-}
+// Linux XP2 RVA 0x23496c0
+void AdjustCityYieldPerMajorTradePartner::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431740
 void AdjustCityYieldPerMajorTradePartner::Destruct() {
@@ -1616,22 +1474,11 @@ void AdjustCityYieldPerMajorTradePartner::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x234c500
-const char * AdjustForbidLandRoute::GetTypeName() {
-    /* XP2 assembly
-    0x234c500: lea    rax,[rip+0xb4b6d4]        # 2e97bdb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x24ab>
-    0x234c507: ret
-    */
-    ::xp2::unimplemented(0x234c500);
-}
+// Linux XP2 RVA 0x234c500
+const char* AdjustForbidLandRoute::GetTypeName() { return "EFFECT_ADJUST_FORBID_LAND_ROUTE"; }
 
-// XP2 pending 0x234c510
-void AdjustForbidLandRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234c510: ret
-    */
-    ::xp2::unimplemented(0x234c510);
-}
+// Linux XP2 RVA 0x234c510
+void AdjustForbidLandRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431ca0
 void AdjustForbidLandRoute::Destruct() {
@@ -1665,22 +1512,11 @@ void AdjustForbidLandRoute::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x234c5f0
-const char * AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeName() {
-    /* XP2 assembly
-    0x234c5f0: lea    rax,[rip+0xb4b604]        # 2e97bfb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x24cb>
-    0x234c5f7: ret
-    */
-    ::xp2::unimplemented(0x234c5f0);
-}
+// Linux XP2 RVA 0x234c5f0
+const char* AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeName() { return "EFFECT_ADJUST_FREE_CIVIC_BOOST_FIRST_TRADING_POST_EACH_CIV"; }
 
-// XP2 pending 0x234c600
-void AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234c600: ret
-    */
-    ::xp2::unimplemented(0x234c600);
-}
+// Linux XP2 RVA 0x234c600
+void AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431cc0
 void AdjustFreeCivicBoostFirstTradingPostEachCiv::Destruct() {
@@ -1714,22 +1550,11 @@ void AdjustFreeCivicBoostFirstTradingPostEachCiv::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x234c7d0
-const char * AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeName() {
-    /* XP2 assembly
-    0x234c7d0: lea    rax,[rip+0xb4b489]        # 2e97c60 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2530>
-    0x234c7d7: ret
-    */
-    ::xp2::unimplemented(0x234c7d0);
-}
+// Linux XP2 RVA 0x234c7d0
+const char* AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeName() { return "EFFECT_ADJUST_FREE_TECH_BOOST_FIRST_TRADING_POST_EACH_CIV"; }
 
-// XP2 pending 0x234c7e0
-void AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234c7e0: ret
-    */
-    ::xp2::unimplemented(0x234c7e0);
-}
+// Linux XP2 RVA 0x234c7e0
+void AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431d00
 void AdjustFreeTechBoostFirstTradingPostEachCiv::Destruct() {
@@ -1763,22 +1588,11 @@ void AdjustFreeTechBoostFirstTradingPostEachCiv::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x234ecb0
-const char * AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeName() {
-    /* XP2 assembly
-    0x234ecb0: lea    rax,[rip+0xb49386]        # 2e9803d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x290d>
-    0x234ecb7: ret
-    */
-    ::xp2::unimplemented(0x234ecb0);
-}
+// Linux XP2 RVA 0x234ecb0
+const char* AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_INTERNATIONAL_TRADE_ROUTE_YIELD_MODIFIER"; }
 
-// XP2 pending 0x234ecc0
-void AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234ecc0: ret
-    */
-    ::xp2::unimplemented(0x234ecc0);
-}
+// Linux XP2 RVA 0x234ecc0
+void AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432120
 // XP2 pending 0x2432150
@@ -1845,22 +1659,11 @@ void AdjustPlayerInternationalTradeRouteYieldModifier::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x234efd0
-const char * AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeName() {
-    /* XP2 assembly
-    0x234efd0: lea    rax,[rip+0xb490a4]        # 2e9807b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x294b>
-    0x234efd7: ret
-    */
-    ::xp2::unimplemented(0x234efd0);
-}
+// Linux XP2 RVA 0x234efd0
+const char* AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeName() { return "EFFECT_ADJUST_PLAYER_INTERNATIONAL_TRADE_ROUTE_YIELD_PER_IMPROVEMENT_IN_ORIGIN_CITY"; }
 
-// XP2 pending 0x234efe0
-void AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234efe0: ret
-    */
-    ::xp2::unimplemented(0x234efe0);
-}
+// Linux XP2 RVA 0x234efe0
+void AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432170
 void AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Destruct() {
@@ -1894,22 +1697,11 @@ void AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Constru
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x234f9a0
-const char * AdjustPlayerProgressDiffTradeBonus::GetTypeName() {
-    /* XP2 assembly
-    0x234f9a0: lea    rax,[rip+0xb488bd]        # 2e98264 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2b34>
-    0x234f9a7: ret
-    */
-    ::xp2::unimplemented(0x234f9a0);
-}
+// Linux XP2 RVA 0x234f9a0
+const char* AdjustPlayerProgressDiffTradeBonus::GetTypeName() { return "EFFECT_ADJUST_PLAYER_PROGRESS_DIFF_TRADE_BONUS"; }
 
-// XP2 pending 0x234f9b0
-void AdjustPlayerProgressDiffTradeBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234f9b0: ret
-    */
-    ::xp2::unimplemented(0x234f9b0);
-}
+// Linux XP2 RVA 0x234f9b0
+void AdjustPlayerProgressDiffTradeBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24322b0
 void AdjustPlayerProgressDiffTradeBonus::Destruct() {
@@ -1943,22 +1735,11 @@ void AdjustPlayerProgressDiffTradeBonus::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2350df0
-const char * AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeName() {
-    /* XP2 assembly
-    0x2350df0: lea    rax,[rip+0xac1e7e]        # 2e12c75 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x11c5>
-    0x2350df7: ret
-    */
-    ::xp2::unimplemented(0x2350df0);
-}
+// Linux XP2 RVA 0x2350df0
+const char* AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE"; }
 
-// XP2 pending 0x2350e00
-void AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2350e00: ret
-    */
-    ::xp2::unimplemented(0x2350e00);
-}
+// Linux XP2 RVA 0x2350e00
+void AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432470
 void AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Destruct() {
@@ -1994,22 +1775,11 @@ void AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2350f70
-const char * AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeName() {
-    /* XP2 assembly
-    0x2350f70: lea    rax,[rip+0xb47448]        # 2e983bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2c8f>
-    0x2350f77: ret
-    */
-    ::xp2::unimplemented(0x2350f70);
-}
+// Linux XP2 RVA 0x2350f70
+const char* AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_SUZERAIN_ROUTE"; }
 
-// XP2 pending 0x2350f80
-void AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2350f80: ret
-    */
-    ::xp2::unimplemented(0x2350f80);
-}
+// Linux XP2 RVA 0x2350f80
+void AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432490
 void AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Destruct() {
@@ -2045,22 +1815,11 @@ void AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23510f0
-const char * AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeName() {
-    /* XP2 assembly
-    0x23510f0: lea    rax,[rip+0xac1bc0]        # 2e12cb7 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1207>
-    0x23510f7: ret
-    */
-    ::xp2::unimplemented(0x23510f0);
-}
+// Linux XP2 RVA 0x23510f0
+const char* AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE"; }
 
-// XP2 pending 0x2351100
-void AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351100: ret
-    */
-    ::xp2::unimplemented(0x2351100);
-}
+// Linux XP2 RVA 0x2351100
+void AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24324b0
 void AdjustPlayerTradeRouteOriginYieldForAllyRoute::Destruct() {
@@ -2096,22 +1855,11 @@ void AdjustPlayerTradeRouteOriginYieldForAllyRoute::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2351270
-const char * AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeName() {
-    /* XP2 assembly
-    0x2351270: lea    rax,[rip+0xb4718e]        # 2e98405 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2cd5>
-    0x2351277: ret
-    */
-    ::xp2::unimplemented(0x2351270);
-}
+// Linux XP2 RVA 0x2351270
+const char* AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_SUZERAIN_ROUTE"; }
 
-// XP2 pending 0x2351280
-void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351280: ret
-    */
-    ::xp2::unimplemented(0x2351280);
-}
+// Linux XP2 RVA 0x2351280
+void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24324d0
 void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Destruct() {
@@ -2147,22 +1895,11 @@ void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23a8000
-const char * AdjustPlayerTradeRouteYieldModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a8000: lea    rax,[rip+0xaf6ca2]        # 2e9eca9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9579>
-    0x23a8007: ret
-    */
-    ::xp2::unimplemented(0x23a8000);
-}
+// Linux XP2 RVA 0x23a8000
+const char* AdjustPlayerTradeRouteYieldModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_MODIFIER"; }
 
-// XP2 pending 0x23a8010
-void AdjustPlayerTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a8010: ret
-    */
-    ::xp2::unimplemented(0x23a8010);
-}
+// Linux XP2 RVA 0x23a8010
+void AdjustPlayerTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436370
 void AdjustPlayerTradeRouteYieldModifier::Destruct() {
@@ -2196,22 +1933,11 @@ void AdjustPlayerTradeRouteYieldModifier::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23514d0
-const char * AdjustPlayerTradeRouteYieldPerFollower::GetTypeName() {
-    /* XP2 assembly
-    0x23514d0: lea    rax,[rip+0xb46f6f]        # 2e98446 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2d16>
-    0x23514d7: ret
-    */
-    ::xp2::unimplemented(0x23514d0);
-}
+// Linux XP2 RVA 0x23514d0
+const char* AdjustPlayerTradeRouteYieldPerFollower::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_FOLLOWER"; }
 
-// XP2 pending 0x23514e0
-void AdjustPlayerTradeRouteYieldPerFollower::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23514e0: ret
-    */
-    ::xp2::unimplemented(0x23514e0);
-}
+// Linux XP2 RVA 0x23514e0
+void AdjustPlayerTradeRouteYieldPerFollower::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432510
 void AdjustPlayerTradeRouteYieldPerFollower::Destruct() {
@@ -2247,22 +1973,11 @@ void AdjustPlayerTradeRouteYieldPerFollower::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2351660
-const char * AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeName() {
-    /* XP2 assembly
-    0x2351660: lea    rax,[rip+0xb46e13]        # 2e9847a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2d4a>
-    0x2351667: ret
-    */
-    ::xp2::unimplemented(0x2351660);
-}
+// Linux XP2 RVA 0x2351660
+const char* AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_IMPROVEMENT_IN_TARGET_CITY"; }
 
-// XP2 pending 0x2351670
-void AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351670: ret
-    */
-    ::xp2::unimplemented(0x2351670);
-}
+// Linux XP2 RVA 0x2351670
+void AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432530
 void AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Destruct() {
@@ -2296,22 +2011,11 @@ void AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2351910
-const char * AdjustPlayerTradeRouteYieldPerPathTile::GetTypeName() {
-    /* XP2 assembly
-    0x2351910: lea    rax,[rip+0xb46ba9]        # 2e984c0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2d90>
-    0x2351917: ret
-    */
-    ::xp2::unimplemented(0x2351910);
-}
+// Linux XP2 RVA 0x2351910
+const char* AdjustPlayerTradeRouteYieldPerPathTile::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_PATH_TILE"; }
 
-// XP2 pending 0x2351920
-void AdjustPlayerTradeRouteYieldPerPathTile::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351920: ret
-    */
-    ::xp2::unimplemented(0x2351920);
-}
+// Linux XP2 RVA 0x2351920
+void AdjustPlayerTradeRouteYieldPerPathTile::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432550
 void AdjustPlayerTradeRouteYieldPerPathTile::Destruct() {
@@ -2347,22 +2051,11 @@ void AdjustPlayerTradeRouteYieldPerPathTile::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2351aa0
-const char * AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeName() {
-    /* XP2 assembly
-    0x2351aa0: lea    rax,[rip+0xb46a4e]        # 2e984f5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2dc5>
-    0x2351aa7: ret
-    */
-    ::xp2::unimplemented(0x2351aa0);
-}
+// Linux XP2 RVA 0x2351aa0
+const char* AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_POST_IN_FOREIGN_CITY"; }
 
-// XP2 pending 0x2351ab0
-void AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351ab0: ret
-    */
-    ::xp2::unimplemented(0x2351ab0);
-}
+// Linux XP2 RVA 0x2351ab0
+void AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432570
 void AdjustPlayerTradeRouteYieldPerPostInForeignCity::Destruct() {
@@ -2396,22 +2089,11 @@ void AdjustPlayerTradeRouteYieldPerPostInForeignCity::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2351c20
-const char * AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeName() {
-    /* XP2 assembly
-    0x2351c20: lea    rax,[rip+0xb4690e]        # 2e98535 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2e05>
-    0x2351c27: ret
-    */
-    ::xp2::unimplemented(0x2351c20);
-}
+// Linux XP2 RVA 0x2351c20
+const char* AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_POST_IN_OWN_CITY"; }
 
-// XP2 pending 0x2351c30
-void AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351c30: ret
-    */
-    ::xp2::unimplemented(0x2351c30);
-}
+// Linux XP2 RVA 0x2351c30
+void AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432590
 void AdjustPlayerTradeRouteYieldPerPostInOwnCity::Destruct() {
@@ -2445,22 +2127,11 @@ void AdjustPlayerTradeRouteYieldPerPostInOwnCity::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23d5940
-const char * AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeName() {
-    /* XP2 assembly
-    0x23d5940: lea    rax,[rip+0xacdcdf]        # 2ea3626 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdef6>
-    0x23d5947: ret
-    */
-    ::xp2::unimplemented(0x23d5940);
-}
+// Linux XP2 RVA 0x23d5940
+const char* AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_TERRAIN_FOR_DOMESTIC"; }
 
-// XP2 pending 0x23d5950
-void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d5950: ret
-    */
-    ::xp2::unimplemented(0x23d5950);
-}
+// Linux XP2 RVA 0x23d5950
+void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438140
 void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Destruct() {
@@ -2494,22 +2165,11 @@ void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23d5bf0
-const char * AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeName() {
-    /* XP2 assembly
-    0x23d5bf0: lea    rax,[rip+0xacda6f]        # 2ea3666 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdf36>
-    0x23d5bf7: ret
-    */
-    ::xp2::unimplemented(0x23d5bf0);
-}
+// Linux XP2 RVA 0x23d5bf0
+const char* AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_TERRAIN_FOR_INTERNATIONAL"; }
 
-// XP2 pending 0x23d5c00
-void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d5c00: ret
-    */
-    ::xp2::unimplemented(0x23d5c00);
-}
+// Linux XP2 RVA 0x23d5c00
+void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438160
 void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Destruct() {
@@ -2543,22 +2203,11 @@ void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Construc
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23547d0
-const char * AdjustTradeRouteCapacity::GetTypeName() {
-    /* XP2 assembly
-    0x23547d0: lea    rax,[rip+0xabe7cf]        # 2e12fa6 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x14f6>
-    0x23547d7: ret
-    */
-    ::xp2::unimplemented(0x23547d0);
-}
+// Linux XP2 RVA 0x23547d0
+const char* AdjustTradeRouteCapacity::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_CAPACITY"; }
 
-// XP2 pending 0x23547e0
-void AdjustTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23547e0: ret
-    */
-    ::xp2::unimplemented(0x23547e0);
-}
+// Linux XP2 RVA 0x23547e0
+void AdjustTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432a70
 void AdjustTradeRouteCapacity::Destruct() {
@@ -2592,22 +2241,11 @@ void AdjustTradeRouteCapacity::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23548b0
-const char * AdjustTradeRouteCapacityOnMeeting::GetTypeName() {
-    /* XP2 assembly
-    0x23548b0: lea    rax,[rip+0xb44052]        # 2e98909 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x31d9>
-    0x23548b7: ret
-    */
-    ::xp2::unimplemented(0x23548b0);
-}
+// Linux XP2 RVA 0x23548b0
+const char* AdjustTradeRouteCapacityOnMeeting::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_CAPACITY_ON_MEETING"; }
 
-// XP2 pending 0x23548c0
-void AdjustTradeRouteCapacityOnMeeting::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23548c0: ret
-    */
-    ::xp2::unimplemented(0x23548c0);
-}
+// Linux XP2 RVA 0x23548c0
+void AdjustTradeRouteCapacityOnMeeting::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432a90
 void AdjustTradeRouteCapacityOnMeeting::Destruct() {
@@ -2641,22 +2279,11 @@ void AdjustTradeRouteCapacityOnMeeting::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23549a0
-const char * AdjustTradeRouteWaterRange::GetTypeName() {
-    /* XP2 assembly
-    0x23549a0: lea    rax,[rip+0xb43f97]        # 2e9893e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x320e>
-    0x23549a7: ret
-    */
-    ::xp2::unimplemented(0x23549a0);
-}
+// Linux XP2 RVA 0x23549a0
+const char* AdjustTradeRouteWaterRange::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_WATER_RANGE"; }
 
-// XP2 pending 0x23549b0
-void AdjustTradeRouteWaterRange::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23549b0: ret
-    */
-    ::xp2::unimplemented(0x23549b0);
-}
+// Linux XP2 RVA 0x23549b0
+void AdjustTradeRouteWaterRange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432ab0
 void AdjustTradeRouteWaterRange::Destruct() {
@@ -2690,22 +2317,11 @@ void AdjustTradeRouteWaterRange::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2354a80
-const char * AdjustTradeRouteYield::GetTypeName() {
-    /* XP2 assembly
-    0x2354a80: lea    rax,[rip+0xabe572]        # 2e12ff9 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1549>
-    0x2354a87: ret
-    */
-    ::xp2::unimplemented(0x2354a80);
-}
+// Linux XP2 RVA 0x2354a80
+const char* AdjustTradeRouteYield::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD"; }
 
-// XP2 pending 0x2354a90
-void AdjustTradeRouteYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2354a90: ret
-    */
-    ::xp2::unimplemented(0x2354a90);
-}
+// Linux XP2 RVA 0x2354a90
+void AdjustTradeRouteYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432ad0
 void AdjustTradeRouteYield::Destruct() {
@@ -2741,65 +2357,24 @@ void AdjustTradeRouteYield::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23a88e0
-const char * AdjustTradeRouteYieldChange::GetTypeName() {
-    /* XP2 assembly
-    0x23a88e0: lea    rax,[rip+0xa6a732]        # 2e13019 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1569>
-    0x23a88e7: ret
-    */
-    ::xp2::unimplemented(0x23a88e0);
-}
+// Linux XP2 RVA 0x23a88e0
+const char* AdjustTradeRouteYieldChange::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_CHANGE"; }
 
-// XP2 pending 0x23a88f0
-void AdjustTradeRouteYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a88f0: push   r15
-    0x23a88f2: push   r14
-    0x23a88f4: push   rbx
-    0x23a88f5: mov    rbx,rdi
-    0x23a88f8: lea    rsi,[rip+0xaf02b7]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23a88ff: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23a8904: lea    rsi,[rip+0xbd7be1]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23a890b: mov    rdi,rax
-    0x23a890e: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23a8913: mov    rdi,rax
-    0x23a8916: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23a891b: lea    rsi,[rip+0xa62600]        # 2e0af22 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x182>
-    0x23a8922: mov    rdi,rbx
-    0x23a8925: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23a892a: lea    r14,[rip+0xaef6b2]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23a8931: mov    rdi,rax
-    0x23a8934: mov    rsi,r14
-    0x23a8937: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23a893c: lea    r15,[rip+0xaf07ad]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
-    0x23a8943: mov    rdi,rax
-    0x23a8946: mov    rsi,r15
-    0x23a8949: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23a894e: lea    rsi,[rip+0xa625c0]        # 2e0af15 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x175>
-    0x23a8955: mov    rdi,rbx
-    0x23a8958: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23a895d: mov    rdi,rax
-    0x23a8960: mov    rsi,r14
-    0x23a8963: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23a8968: mov    rdi,rax
-    0x23a896b: mov    rsi,r15
-    0x23a896e: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23a8973: lea    rsi,[rip+0xaee79a]        # 2e97114 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x19e4>
-    0x23a897a: mov    rdi,rbx
-    0x23a897d: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23a8982: lea    rsi,[rip+0xaefd54]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x23a8989: mov    rdi,rax
-    0x23a898c: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23a8991: lea    rsi,[rip+0xaefd4e]        # 2e986e6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fb6>
-    0x23a8998: mov    rdi,rax
-    0x23a899b: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x23a89a0: mov    rdi,rax
-    0x23a89a3: pop    rbx
-    0x23a89a4: pop    r14
-    0x23a89a6: pop    r15
-    0x23a89a8: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23a88f0);
+// Linux XP2 RVA 0x23a88f0
+void AdjustTradeRouteYieldChange::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
+    info.Argument("AffectDestination")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("AffectOrigin")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("YieldType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_YIELD")
+        .IsRequired();
 }
 
 // XP2 pending 0x2436430
@@ -2834,22 +2409,11 @@ void AdjustTradeRouteYieldChange::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2354c00
-const char * AdjustTradeRouteYieldForDomestic::GetTypeName() {
-    /* XP2 assembly
-    0x2354c00: lea    rax,[rip+0xabe439]        # 2e13040 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1590>
-    0x2354c07: ret
-    */
-    ::xp2::unimplemented(0x2354c00);
-}
+// Linux XP2 RVA 0x2354c00
+const char* AdjustTradeRouteYieldForDomestic::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC"; }
 
-// XP2 pending 0x2354c10
-void AdjustTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2354c10: ret
-    */
-    ::xp2::unimplemented(0x2354c10);
-}
+// Linux XP2 RVA 0x2354c10
+void AdjustTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432af0
 void AdjustTradeRouteYieldForDomestic::Destruct() {
@@ -2885,22 +2449,11 @@ void AdjustTradeRouteYieldForDomestic::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2354db0
-const char * AdjustTradeRouteYieldForInternational::GetTypeName() {
-    /* XP2 assembly
-    0x2354db0: lea    rax,[rip+0xabe2b6]        # 2e1306d <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x15bd>
-    0x2354db7: ret
-    */
-    ::xp2::unimplemented(0x2354db0);
-}
+// Linux XP2 RVA 0x2354db0
+const char* AdjustTradeRouteYieldForInternational::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL"; }
 
-// XP2 pending 0x2354dc0
-void AdjustTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2354dc0: ret
-    */
-    ::xp2::unimplemented(0x2354dc0);
-}
+// Linux XP2 RVA 0x2354dc0
+void AdjustTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432b10
 void AdjustTradeRouteYieldForInternational::Destruct() {
@@ -2936,22 +2489,11 @@ void AdjustTradeRouteYieldForInternational::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2354f60
-const char * AdjustTradeRouteYieldFromOthers::GetTypeName() {
-    /* XP2 assembly
-    0x2354f60: lea    rax,[rip+0xb43a0e]        # 2e98975 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3245>
-    0x2354f67: ret
-    */
-    ::xp2::unimplemented(0x2354f60);
-}
+// Linux XP2 RVA 0x2354f60
+const char* AdjustTradeRouteYieldFromOthers::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_FROM_OTHERS"; }
 
-// XP2 pending 0x2354f70
-void AdjustTradeRouteYieldFromOthers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2354f70: ret
-    */
-    ::xp2::unimplemented(0x2354f70);
-}
+// Linux XP2 RVA 0x2354f70
+void AdjustTradeRouteYieldFromOthers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432b30
 void AdjustTradeRouteYieldFromOthers::Destruct() {
@@ -2987,22 +2529,11 @@ void AdjustTradeRouteYieldFromOthers::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23550e0
-const char * AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeName() {
-    /* XP2 assembly
-    0x23550e0: lea    rax,[rip+0xb438ba]        # 2e989a1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3271>
-    0x23550e7: ret
-    */
-    ::xp2::unimplemented(0x23550e0);
-}
+// Linux XP2 RVA 0x23550e0
+const char* AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_PER_SPECIALTY_DISTRICT_FOR_DOMESTIC"; }
 
-// XP2 pending 0x23550f0
-void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23550f0: ret
-    */
-    ::xp2::unimplemented(0x23550f0);
-}
+// Linux XP2 RVA 0x23550f0
+void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432b50
 void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Destruct() {
@@ -3038,22 +2569,11 @@ void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23a8bc0
-const char * AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeName() {
-    /* XP2 assembly
-    0x23a8bc0: lea    rax,[rip+0xaf61cd]        # 2e9ed94 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9664>
-    0x23a8bc7: ret
-    */
-    ::xp2::unimplemented(0x23a8bc0);
-}
+// Linux XP2 RVA 0x23a8bc0
+const char* AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_PER_SPECIALTY_DISTRICT_FOR_INTERNATIONAL"; }
 
-// XP2 pending 0x23a8bd0
-void AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a8bd0: ret
-    */
-    ::xp2::unimplemented(0x23a8bd0);
-}
+// Linux XP2 RVA 0x23a8bd0
+void AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436450
 void AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Destruct() {
@@ -3089,22 +2609,11 @@ void AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23a8d40
-const char * AdjustTradeRouteYieldToOthers::GetTypeName() {
-    /* XP2 assembly
-    0x23a8d40: lea    rax,[rip+0xa6a358]        # 2e1309f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x15ef>
-    0x23a8d47: ret
-    */
-    ::xp2::unimplemented(0x23a8d40);
-}
+// Linux XP2 RVA 0x23a8d40
+const char* AdjustTradeRouteYieldToOthers::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS"; }
 
-// XP2 pending 0x23a8d50
-void AdjustTradeRouteYieldToOthers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a8d50: ret
-    */
-    ::xp2::unimplemented(0x23a8d50);
-}
+// Linux XP2 RVA 0x23a8d50
+void AdjustTradeRouteYieldToOthers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436470
 void AdjustTradeRouteYieldToOthers::Destruct() {
@@ -3140,22 +2649,11 @@ void AdjustTradeRouteYieldToOthers::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2369cb0
-const char * GrantCityRoadToCapital::GetTypeName() {
-    /* XP2 assembly
-    0x2369cb0: lea    rax,[rip+0xb31131]        # 2e9ade8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x56b8>
-    0x2369cb7: ret
-    */
-    ::xp2::unimplemented(0x2369cb0);
-}
+// Linux XP2 RVA 0x2369cb0
+const char* GrantCityRoadToCapital::GetTypeName() { return "EFFECT_GRANT_CITY_ROAD_TO_CAPITAL"; }
 
-// XP2 pending 0x2369cc0
-void GrantCityRoadToCapital::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2369cc0: ret
-    */
-    ::xp2::unimplemented(0x2369cc0);
-}
+// Linux XP2 RVA 0x2369cc0
+void GrantCityRoadToCapital::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24343b0
 void GrantCityRoadToCapital::Destruct() {
@@ -3189,22 +2687,11 @@ void GrantCityRoadToCapital::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x2369d60
-const char * GrantCityTradingPost::GetTypeName() {
-    /* XP2 assembly
-    0x2369d60: lea    rax,[rip+0xb310a3]        # 2e9ae0a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x56da>
-    0x2369d67: ret
-    */
-    ::xp2::unimplemented(0x2369d60);
-}
+// Linux XP2 RVA 0x2369d60
+const char* GrantCityTradingPost::GetTypeName() { return "EFFECT_GRANT_CITY_TRADING_POST"; }
 
-// XP2 pending 0x2369d70
-void GrantCityTradingPost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2369d70: ret
-    */
-    ::xp2::unimplemented(0x2369d70);
-}
+// Linux XP2 RVA 0x2369d70
+void GrantCityTradingPost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24343d0
 void GrantCityTradingPost::Destruct() {
@@ -3238,22 +2725,11 @@ void GrantCityTradingPost::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23dd170
-const char * GrantRouteInRadius::GetTypeName() {
-    /* XP2 assembly
-    0x23dd170: lea    rax,[rip+0xac73cb]        # 2ea4542 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xee12>
-    0x23dd177: ret
-    */
-    ::xp2::unimplemented(0x23dd170);
-}
+// Linux XP2 RVA 0x23dd170
+const char* GrantRouteInRadius::GetTypeName() { return "EFFECT_GRANT_ROUTE_IN_RADIUS"; }
 
-// XP2 pending 0x23dd180
-void GrantRouteInRadius::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dd180: ret
-    */
-    ::xp2::unimplemented(0x23dd180);
-}
+// Linux XP2 RVA 0x23dd180
+void GrantRouteInRadius::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438bc0
 void GrantRouteInRadius::Destruct() {
@@ -3287,22 +2763,11 @@ void GrantRouteInRadius::Construct() {
 
 namespace c6::trade_effects {
 
-// XP2 pending 0x23dd900
-const char * TradeRouteDisable::GetTypeName() {
-    /* XP2 assembly
-    0x23dd900: lea    rax,[rip+0xac6d0c]        # 2ea4613 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xeee3>
-    0x23dd907: ret
-    */
-    ::xp2::unimplemented(0x23dd900);
-}
+// Linux XP2 RVA 0x23dd900
+const char* TradeRouteDisable::GetTypeName() { return "EFFECT_TRADE_ROUTE_DISABLE"; }
 
-// XP2 pending 0x23dd910
-void TradeRouteDisable::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dd910: ret
-    */
-    ::xp2::unimplemented(0x23dd910);
-}
+// Linux XP2 RVA 0x23dd910
+void TradeRouteDisable::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438c60
 void TradeRouteDisable::Destruct() {

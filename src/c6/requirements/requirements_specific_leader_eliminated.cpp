@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23917c0
-void SpecificLeaderEliminated::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23917c0: ret
-    */
-    ::xp2::unimplemented(0x23917c0);
-}
+// Linux XP2 RVA 0x23917c0
+void SpecificLeaderEliminated::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23917d0
 bool SpecificLeaderEliminated::OnInitialize(const GameEffects::RequirementParameters & parameters) {

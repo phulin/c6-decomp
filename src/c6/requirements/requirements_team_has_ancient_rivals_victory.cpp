@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23922b0
-void TeamHasAncientRivalsVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23922b0: ret
-    */
-    ::xp2::unimplemented(0x23922b0);
-}
+// Linux XP2 RVA 0x23922b0
+void TeamHasAncientRivalsVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23922c0
 void TeamHasAncientRivalsVictory::PushTextArguments(GameEffects::LocalizedString & str) const {

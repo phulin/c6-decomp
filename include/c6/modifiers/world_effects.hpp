@@ -53,7 +53,6 @@ private:
     std::string name_;
 
 public:
-    // XP2 declaration 0x2371a70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434de0
     // XP2 declaration 0x2434e10
@@ -91,7 +90,6 @@ private:
     Id amount_ = 0;
 
 public:
-    // XP2 declaration 0x2351db0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24325b0
     void Destruct();
@@ -111,7 +109,6 @@ private:
     Id yield_ = -1, amount_ = 0;
 
 public:
-    // XP2 declaration 0x2370350
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434c40
     void Destruct();
@@ -131,7 +128,6 @@ private:
     Id yield_ = -1, amount_ = 0;
 
 public:
-    // XP2 declaration 0x2370470
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434c60
     void Destruct();
@@ -149,7 +145,6 @@ struct ExploreEntireMap final : PlayerEffect {
     bool SupportsRemove() const override;
 
 public:
-    // XP2 declaration 0x2369820
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434300
     void Destruct();
@@ -170,7 +165,6 @@ private:
     Id amount_ = 0;
 
 public:
-    // XP2 declaration 0x23ccbe0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24372e0
     void Destruct();
@@ -194,7 +188,6 @@ private:
     std::uint32_t directions_ = 0;
 
 public:
-    // XP2 declaration 0x236f950
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434b40
     void Destruct();

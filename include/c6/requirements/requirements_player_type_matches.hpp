@@ -14,9 +14,7 @@ private:
     PlayerQueries queries_;
 
 public:
-    // XP2 declaration 0x2389470
     static const char * GetTypeName();
-    // XP2 declaration 0x2389480
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435360
     void Destruct();

@@ -597,22 +597,11 @@ void PlayerWithShieldOrOnIt::OnDealEnacted(Int first, Int second, const deals::I
 
 namespace c6::requirements {
 
-// XP2 pending 0x2378170
-const char * CultureBombed::GetTypeName() {
-    /* XP2 assembly
-    0x2378170: lea    rax,[rip+0xb23c69]        # 2e9bde0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x66b0>
-    0x2378177: ret
-    */
-    ::xp2::unimplemented(0x2378170);
-}
+// Linux XP2 RVA 0x2378170
+const char* CultureBombed::GetTypeName() { return "REQUIREMENT_CULTURE_BOMBED"; }
 
-// XP2 pending 0x2378180
-void CultureBombed::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2378180: ret
-    */
-    ::xp2::unimplemented(0x2378180);
-}
+// Linux XP2 RVA 0x2378180
+void CultureBombed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2378240
 // XP2 pending 0x23782a0
@@ -698,43 +687,21 @@ void PlayerAllianceLevelWithPlayer::Destruct() {
     ::xp2::unimplemented(0x23b6e60);
 }
 
-// XP2 pending 0x23b6ee0
-const char * PlayerAllianceLevelWithPlayer::GetTypeName() {
-    /* XP2 assembly
-    0x23b6ee0: lea    rax,[rip+0xae8f2a]        # 2e9fe11 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa6e1>
-    0x23b6ee7: ret
-    */
-    ::xp2::unimplemented(0x23b6ee0);
-}
+// Linux XP2 RVA 0x23b6ee0
+const char* PlayerAllianceLevelWithPlayer::GetTypeName() { return "REQUIREMENT_PLAYER_IS_AT_LEAST_ALLIANCE_LEVEL_WITH_EMERGENCY_PLAYER"; }
 
-// XP2 pending 0x23b6ef0
-void PlayerAllianceLevelWithPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b6ef0: ret
-    */
-    ::xp2::unimplemented(0x23b6ef0);
-}
+// Linux XP2 RVA 0x23b6ef0
+void PlayerAllianceLevelWithPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b7390
-const char * PlayerAtWarAndHaveMet::GetTypeName() {
-    /* XP2 assembly
-    0x23b7390: lea    rax,[rip+0xae8af4]        # 2e9fe8b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa75b>
-    0x23b7397: ret
-    */
-    ::xp2::unimplemented(0x23b7390);
-}
+// Linux XP2 RVA 0x23b7390
+const char* PlayerAtWarAndHaveMet::GetTypeName() { return "REQUIREMENT_PLAYER_AT_WAR_AND_HAS_MET"; }
 
-// XP2 pending 0x23b73a0
-void PlayerAtWarAndHaveMet::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b73a0: ret
-    */
-    ::xp2::unimplemented(0x23b73a0);
-}
+// Linux XP2 RVA 0x23b73a0
+void PlayerAtWarAndHaveMet::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b7590
 // XP2 pending 0x23b7640
@@ -798,22 +765,11 @@ void PlayerAtWarAndHaveMet::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b7b80
-const char * PlayerAtWarWithNeighbor::GetTypeName() {
-    /* XP2 assembly
-    0x23b7b80: lea    rax,[rip+0xae835a]        # 2e9fee1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa7b1>
-    0x23b7b87: ret
-    */
-    ::xp2::unimplemented(0x23b7b80);
-}
+// Linux XP2 RVA 0x23b7b80
+const char* PlayerAtWarWithNeighbor::GetTypeName() { return "REQUIREMENT_PLAYER_AT_WAR_WITH_NEIGHBOR"; }
 
-// XP2 pending 0x23b7b90
-void PlayerAtWarWithNeighbor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b7b90: ret
-    */
-    ::xp2::unimplemented(0x23b7b90);
-}
+// Linux XP2 RVA 0x23b7b90
+void PlayerAtWarWithNeighbor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b7ce0
 // XP2 pending 0x23b7d60
@@ -866,13 +822,8 @@ void PlayerAtWarWithNeighbor::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237d0e0
-void PlayerDealEnacted::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237d0e0: ret
-    */
-    ::xp2::unimplemented(0x237d0e0);
-}
+// Linux XP2 RVA 0x237d0e0
+void PlayerDealEnacted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237d1a0
 // XP2 pending 0x237d200
@@ -918,22 +869,11 @@ void PlayerDealEnacted::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b9420
-const char * PlayerDeclaredWar::GetTypeName() {
-    /* XP2 assembly
-    0x23b9420: lea    rax,[rip+0xae6bde]        # 2ea0005 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa8d5>
-    0x23b9427: ret
-    */
-    ::xp2::unimplemented(0x23b9420);
-}
+// Linux XP2 RVA 0x23b9420
+const char* PlayerDeclaredWar::GetTypeName() { return "REQUIREMENT_PLAYER_DECLARED_WAR"; }
 
-// XP2 pending 0x23b9430
-void PlayerDeclaredWar::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b9430: ret
-    */
-    ::xp2::unimplemented(0x23b9430);
-}
+// Linux XP2 RVA 0x23b9430
+void PlayerDeclaredWar::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b9730
 // XP2 pending 0x23b97b0
@@ -1044,43 +984,21 @@ void PlayerHasActiveAllianceOfAtLeastLevel::Destruct() {
     ::xp2::unimplemented(0x23bbbb0);
 }
 
-// XP2 pending 0x23bbc80
-const char * PlayerHasActiveAllianceOfAtLeastLevel::GetTypeName() {
-    /* XP2 assembly
-    0x23bbc80: lea    rax,[rip+0xae44d6]        # 2ea015d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaa2d>
-    0x23bbc87: ret
-    */
-    ::xp2::unimplemented(0x23bbc80);
-}
+// Linux XP2 RVA 0x23bbc80
+const char* PlayerHasActiveAllianceOfAtLeastLevel::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_ACTIVE_ALLIANCE_OF_AT_LEAST_LEVEL"; }
 
-// XP2 pending 0x23bbc90
-void PlayerHasActiveAllianceOfAtLeastLevel::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bbc90: ret
-    */
-    ::xp2::unimplemented(0x23bbc90);
-}
+// Linux XP2 RVA 0x23bbc90
+void PlayerHasActiveAllianceOfAtLeastLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
-// XP2 pending 0x23be100
-const char * PlayerHasManyAlliances::GetTypeName() {
-    /* XP2 assembly
-    0x23be100: lea    rax,[rip+0xae21f1]        # 2ea02f8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xabc8>
-    0x23be107: ret
-    */
-    ::xp2::unimplemented(0x23be100);
-}
+// Linux XP2 RVA 0x23be100
+const char* PlayerHasManyAlliances::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_MANY_ALLIANCES"; }
 
-// XP2 pending 0x23be110
-void PlayerHasManyAlliances::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23be110: ret
-    */
-    ::xp2::unimplemented(0x23be110);
-}
+// Linux XP2 RVA 0x23be110
+void PlayerHasManyAlliances::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23be290
 // XP2 pending 0x23be2f0
@@ -1126,22 +1044,11 @@ void PlayerHasManyAlliances::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2383580
-const char * PlayerHasMet::GetTypeName() {
-    /* XP2 assembly
-    0x2383580: lea    rax,[rip+0xb1927e]        # 2e9c805 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x70d5>
-    0x2383587: ret
-    */
-    ::xp2::unimplemented(0x2383580);
-}
+// Linux XP2 RVA 0x2383580
+const char* PlayerHasMet::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_MET"; }
 
-// XP2 pending 0x2383590
-void PlayerHasMet::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2383590: ret
-    */
-    ::xp2::unimplemented(0x2383590);
-}
+// Linux XP2 RVA 0x2383590
+void PlayerHasMet::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2383650
 // XP2 pending 0x23836b0
@@ -1187,22 +1094,11 @@ void PlayerHasMet::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23be650
-const char * PlayerIsAtPeace::GetTypeName() {
-    /* XP2 assembly
-    0x23be650: lea    rax,[rip+0xa55b96]        # 2e141ed <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x273d>
-    0x23be657: ret
-    */
-    ::xp2::unimplemented(0x23be650);
-}
+// Linux XP2 RVA 0x23be650
+const char* PlayerIsAtPeace::GetTypeName() { return "REQUIREMENT_PLAYER_IS_AT_PEACE"; }
 
-// XP2 pending 0x23be660
-void PlayerIsAtPeace::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23be660: ret
-    */
-    ::xp2::unimplemented(0x23be660);
-}
+// Linux XP2 RVA 0x23be660
+void PlayerIsAtPeace::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23be940
 // XP2 pending 0x23bea10
@@ -1273,22 +1169,11 @@ void PlayerIsAtPeace::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bec40
-const char * PlayerIsAtPeaceWithAllMajors::GetTypeName() {
-    /* XP2 assembly
-    0x23bec40: lea    rax,[rip+0xae1727]        # 2ea036e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xac3e>
-    0x23bec47: ret
-    */
-    ::xp2::unimplemented(0x23bec40);
-}
+// Linux XP2 RVA 0x23bec40
+const char* PlayerIsAtPeaceWithAllMajors::GetTypeName() { return "REQUIREMENT_PLAYER_IS_AT_PEACE_WITH_ALL_MAJORS"; }
 
-// XP2 pending 0x23bec50
-void PlayerIsAtPeaceWithAllMajors::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bec50: ret
-    */
-    ::xp2::unimplemented(0x23bec50);
-}
+// Linux XP2 RVA 0x23bec50
+void PlayerIsAtPeaceWithAllMajors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bee00
 // XP2 pending 0x23beeb0
@@ -1352,22 +1237,11 @@ void PlayerIsAtPeaceWithAllMajors::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bf000
-const char * PlayerIsAtWar::GetTypeName() {
-    /* XP2 assembly
-    0x23bf000: lea    rax,[rip+0xae1396]        # 2ea039d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xac6d>
-    0x23bf007: ret
-    */
-    ::xp2::unimplemented(0x23bf000);
-}
+// Linux XP2 RVA 0x23bf000
+const char* PlayerIsAtWar::GetTypeName() { return "REQUIREMENT_PLAYER_IS_AT_WAR"; }
 
-// XP2 pending 0x23bf010
-void PlayerIsAtWar::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bf010: ret
-    */
-    ::xp2::unimplemented(0x23bf010);
-}
+// Linux XP2 RVA 0x23bf010
+void PlayerIsAtWar::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bf1a0
 // XP2 pending 0x23bf220
@@ -1420,14 +1294,8 @@ void PlayerIsAtWar::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2386520
-const char * PlayerIsNeighbor::GetTypeName() {
-    /* XP2 assembly
-    0x2386520: lea    rax,[rip+0xb16543]        # 2e9ca6a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x733a>
-    0x2386527: ret
-    */
-    ::xp2::unimplemented(0x2386520);
-}
+// Linux XP2 RVA 0x2386520
+const char* PlayerIsNeighbor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_NEIGHBOR"; }
 
 // XP2 pending 0x2386530
 // XP2 pending 0x23865b0
@@ -1476,34 +1344,18 @@ void PlayerIsNeighbor::Destruct() {
     ::xp2::unimplemented(0x2386530);
 }
 
-// XP2 pending 0x23865d0
-void PlayerIsNeighbor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23865d0: ret
-    */
-    ::xp2::unimplemented(0x23865d0);
-}
+// Linux XP2 RVA 0x23865d0
+void PlayerIsNeighbor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
-// XP2 pending 0x2387a70
-const char * PlayerMetXTurnsAgo::GetTypeName() {
-    /* XP2 assembly
-    0x2387a70: lea    rax,[rip+0xb15184]        # 2e9cbfb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x74cb>
-    0x2387a77: ret
-    */
-    ::xp2::unimplemented(0x2387a70);
-}
+// Linux XP2 RVA 0x2387a70
+const char* PlayerMetXTurnsAgo::GetTypeName() { return "REQUIREMENT_PLAYER_MET_X_TURNS_AGO"; }
 
-// XP2 pending 0x2387a80
-void PlayerMetXTurnsAgo::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2387a80: ret
-    */
-    ::xp2::unimplemented(0x2387a80);
-}
+// Linux XP2 RVA 0x2387a80
+void PlayerMetXTurnsAgo::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2387c60
 // XP2 pending 0x2387ce0
@@ -1556,13 +1408,8 @@ void PlayerMetXTurnsAgo::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23892b0
-void PlayerTurnStarted::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23892b0: ret
-    */
-    ::xp2::unimplemented(0x23892b0);
-}
+// Linux XP2 RVA 0x23892b0
+void PlayerTurnStarted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2389370
 // XP2 pending 0x23893d0
@@ -1608,13 +1455,8 @@ void PlayerTurnStarted::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23895d0
-void PlayerWithShieldOrOnIt::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23895d0: ret
-    */
-    ::xp2::unimplemented(0x23895d0);
-}
+// Linux XP2 RVA 0x23895d0
+void PlayerWithShieldOrOnIt::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23897a0
 // XP2 pending 0x2389820

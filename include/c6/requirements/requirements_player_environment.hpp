@@ -21,7 +21,6 @@ private:
     Unsubscribe m_OnTurnStartedHandle{};
 
 public:
-    // XP2 declaration 0x237db30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237db40
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

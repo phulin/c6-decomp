@@ -16,9 +16,7 @@ struct AdjustPlayerCulturalIdentityPressureRadiusFromCapital {
     bool Remove(Player& player) const;
 
 public:
-    // XP2 declaration 0x23a5ba0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a5bb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435fb0
     void Destruct();
@@ -33,9 +31,7 @@ struct AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin {
     bool Remove(Player& player) const;
 
 public:
-    // XP2 declaration 0x23a77a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a77b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24362b0
     void Destruct();
@@ -50,9 +46,7 @@ struct AdjustPlayerLoyaltyMartialLawModifier {
     bool Remove(Player& player) const;
 
 public:
-    // XP2 declaration 0x23a79b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a79c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24362f0
     void Destruct();
@@ -69,9 +63,7 @@ struct AdjustPlayerPostCombatLoyalty {
     bool Remove(Player& player) const;
 
 public:
-    // XP2 declaration 0x23a7a90
     static const char * GetTypeName();
-    // XP2 declaration 0x23a7aa0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436310
     void Destruct();
@@ -87,9 +79,7 @@ struct AdjustPlayerPostPillageLoyalty {
     bool Remove(Player& player) const;
 
 public:
-    // XP2 declaration 0x23a7d20
     static const char * GetTypeName();
-    // XP2 declaration 0x23a7d30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436330
     void Destruct();
@@ -104,9 +94,7 @@ struct AdjustPlayerSkipFreeCityStepModifier {
     bool Remove(Player& player) const;
 
 public:
-    // XP2 declaration 0x23d5030
     static const char * GetTypeName();
-    // XP2 declaration 0x23d5040
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438040
     void Destruct();
@@ -120,9 +108,7 @@ struct AdjustPlayerAlwaysLoyalCoastalHomeContinent {
     bool Remove(Player& player) const;
 
 public:
-    // XP2 declaration 0x23d26b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d26c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437c40
     void Destruct();
@@ -138,9 +124,7 @@ struct AdjustIdentityPerTurnFromNearbyGreatWorks {
     bool Remove(Player& player) const;
 
 public:
-    // XP2 declaration 0x23d16f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d1700
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437ac0
     void Destruct();
@@ -156,9 +140,7 @@ struct AdjustIdentityPerTurnFromNearbyWonders {
     bool Remove(Player& player) const;
 
 public:
-    // XP2 declaration 0x23d18f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d1900
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437ae0
     void Destruct();
@@ -173,9 +155,7 @@ struct AdjustCityAlwaysLoyal {
     bool Remove(CulturalIdentity& city, const Context& w) const;
 
 public:
-    // XP2 declaration 0x23a28e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a28f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24359f0
     void Destruct();
@@ -190,9 +170,7 @@ struct AdjustCityIdentityPerCitizen {
     bool Remove(CulturalIdentity& city) const;
 
 public:
-    // XP2 declaration 0x23a2ff0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a3000
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435af0
     void Destruct();
@@ -208,9 +186,7 @@ struct AdjustCityIdentityPerTurn {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23a3120
     static const char * GetTypeName();
-    // XP2 declaration 0x23a3130
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435b10
     void Destruct();
@@ -225,9 +201,7 @@ struct AdjustCityIdentityPressure {
     bool Remove(CulturalIdentity& city) const;
 
 public:
-    // XP2 declaration 0x23a3250
     static const char * GetTypeName();
-    // XP2 declaration 0x23a3260
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435b30
     void Destruct();
@@ -242,9 +216,7 @@ struct AdjustCityIdentityPressureFromAges {
     bool Remove(CulturalIdentity& city) const;
 
 public:
-    // XP2 declaration 0x23a3370
     static const char * GetTypeName();
-    // XP2 declaration 0x23a3380
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435b50
     void Destruct();
@@ -259,9 +231,7 @@ struct AdjustLoyaltyFromGreatWorksCitizenModifier {
     bool Remove(CulturalIdentity& city) const;
 
 public:
-    // XP2 declaration 0x23d1ce0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d1cf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437b40
     void Destruct();
@@ -277,9 +247,7 @@ struct GrantCityLoyalty {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23ae0e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ae0f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436d30
     void Destruct();

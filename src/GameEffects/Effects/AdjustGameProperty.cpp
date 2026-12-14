@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x234cb70
-const char * AdjustGameProperty::GetTypeName() {
-    /* XP2 assembly
-    0x234cb70: lea    rax,[rip+0xac5b09]        # 2e12680 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xbd0>
-    0x234cb77: ret
-    */
-    xp2::unimplemented(0x234cb70);
-}
+// Linux XP2 RVA 0x234cb70
+const char* AdjustGameProperty::GetTypeName() { return "EFFECT_ADJUST_GAME_PROPERTY"; }
 
-// XP2 pending 0x234cb80
-void AdjustGameProperty::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234cb80: ret
-    */
-    xp2::unimplemented(0x234cb80);
-}
+// Linux XP2 RVA 0x234cb80
+void AdjustGameProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x234cb90
 bool AdjustGameProperty::Initialize(const GameEffects::EffectParameters & parameters) {

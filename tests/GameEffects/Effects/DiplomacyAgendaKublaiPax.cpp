@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaKublaiPax.hpp"
 
-// XP2 test 0x2362870 DiplomacyAgendaKublaiPax::GetTypeName
-// XP2 test 0x2362880 DiplomacyAgendaKublaiPax::GetTypeInfo
 // XP2 test 0x2362890 DiplomacyAgendaKublaiPax::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2362a50 DiplomacyAgendaKublaiPax::GetEffectNameTextKey
 // XP2 test 0x2362a80 DiplomacyAgendaKublaiPax::CalculateScore

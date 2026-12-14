@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2377fd0
-const char * CombatResultsDefenderIsDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x2377fd0: lea    rax,[rip+0xb23dd9]        # 2e9bdb0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6680>
-    0x2377fd7: ret
-    */
-    xp2::unimplemented(0x2377fd0);
-}
+// Linux XP2 RVA 0x2377fd0
+const char* CombatResultsDefenderIsDistrict::GetTypeName() { return "REQUIREMENT_COMBAT_RESULTS_DEFENDER_IS_DISTRICT"; }
 
-// XP2 pending 0x2377fe0
-void CombatResultsDefenderIsDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2377fe0: ret
-    */
-    xp2::unimplemented(0x2377fe0);
-}
+// Linux XP2 RVA 0x2377fe0
+void CombatResultsDefenderIsDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2377ff0
 bool CombatResultsDefenderIsDistrict::OnInitialize(const GameEffects::RequirementParameters & parameters) {

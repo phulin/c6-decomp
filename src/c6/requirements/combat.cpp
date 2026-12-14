@@ -1,4 +1,5 @@
 #include "c6/requirements/combat.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/religion/combat_strength.hpp"
 #include "c6/requirements/emergency.hpp"
@@ -629,13 +630,8 @@ bool CombatConditions::Register(modifiers::RequirementSystem& system, std::uint3
 
 namespace c6::requirements {
 
-// XP2 pending 0x23af840
-void AllianceAtWarWithCombatTarget::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23af840: ret
-    */
-    ::xp2::unimplemented(0x23af840);
-}
+// Linux XP2 RVA 0x23af840
+void AllianceAtWarWithCombatTarget::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436f90
 void AllianceAtWarWithCombatTarget::Destruct() {
@@ -669,13 +665,8 @@ void AllianceAtWarWithCombatTarget::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b4900
-void AllianceNotCombatTargetReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b4900: ret
-    */
-    ::xp2::unimplemented(0x23b4900);
-}
+// Linux XP2 RVA 0x23b4900
+void AllianceNotCombatTargetReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437030
 void AllianceNotCombatTargetReligion::Destruct() {
@@ -709,13 +700,8 @@ void AllianceNotCombatTargetReligion::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2374150
-void AttackerPlotImprovementDefenseStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2374150: ret
-    */
-    ::xp2::unimplemented(0x2374150);
-}
+// Linux XP2 RVA 0x2374150
+void AttackerPlotImprovementDefenseStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2374420
 // XP2 pending 0x2374550
@@ -786,13 +772,8 @@ void AttackerPlotImprovementDefenseStrength::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2374650
-void AttackerPlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2374650: ret
-    */
-    ::xp2::unimplemented(0x2374650);
-}
+// Linux XP2 RVA 0x2374650
+void AttackerPlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23747f0
 // XP2 pending 0x2374870
@@ -884,13 +865,8 @@ void AttackerPlotRequirement::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b4670
-void CombatAttackerIsPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b4670: ret
-    */
-    ::xp2::unimplemented(0x23b4670);
-}
+// Linux XP2 RVA 0x23b4670
+void CombatAttackerIsPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436fd0
 void CombatAttackerIsPlayer::Destruct() {
@@ -924,13 +900,8 @@ void CombatAttackerIsPlayer::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b4830
-void CombatDefenderIsPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b4830: ret
-    */
-    ::xp2::unimplemented(0x23b4830);
-}
+// Linux XP2 RVA 0x23b4830
+void CombatDefenderIsPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437010
 void CombatDefenderIsPlayer::Destruct() {
@@ -964,13 +935,8 @@ void CombatDefenderIsPlayer::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b4a80
-void CombatResultsUnitDied::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b4a80: ret
-    */
-    ::xp2::unimplemented(0x23b4a80);
-}
+// Linux XP2 RVA 0x23b4a80
+void CombatResultsUnitDied::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437050
 void CombatResultsUnitDied::Destruct() {
@@ -1004,13 +970,8 @@ void CombatResultsUnitDied::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2378080
-void CombatTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2378080: ret
-    */
-    ::xp2::unimplemented(0x2378080);
-}
+// Linux XP2 RVA 0x2378080
+void CombatTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435080
 void CombatTypeMatches::Destruct() {
@@ -1044,13 +1005,8 @@ void CombatTypeMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b4c80
-void CombatVersusTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b4c80: ret
-    */
-    ::xp2::unimplemented(0x23b4c80);
-}
+// Linux XP2 RVA 0x23b4c80
+void CombatVersusTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437070
 void CombatVersusTypeMatches::Destruct() {
@@ -1084,13 +1040,8 @@ void CombatVersusTypeMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2379600
-void DistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2379600: ret
-    */
-    ::xp2::unimplemented(0x2379600);
-}
+// Linux XP2 RVA 0x2379600
+void DistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24350a0
 void DistrictTypeMatches::Destruct() {
@@ -1124,39 +1075,18 @@ void DistrictTypeMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b6230
-void OpponentEraAgeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b6230: push   rbx
-    0x23b6231: mov    rbx,rdi
-    0x23b6234: lea    rsi,[rip+0xae9a12]        # 2e9fc4d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa51d>
-    0x23b623b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23b6240: lea    rsi,[rip+0xae9a1c]        # 2e9fc63 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa533>
-    0x23b6247: mov    rdi,rbx
-    0x23b624a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23b624f: lea    rsi,[rip+0xbaafc8]        # 2f6121e <Serialization::CurrentVersion+0x4e>
-    0x23b6256: mov    rdi,rbx
-    0x23b6259: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23b625e: lea    rsi,[rip+0xae9a42]        # 2e9fca7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa577>
-    0x23b6265: mov    rdi,rax
-    0x23b6268: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23b626d: lea    rsi,[rip+0xbc97e9]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23b6274: mov    rdi,rax
-    0x23b6277: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23b627c: lea    rsi,[rip+0xae9a3f]        # 2e9fcc2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa592>
-    0x23b6283: mov    rdi,rax
-    0x23b6286: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23b628b: mov    rdi,rax
-    0x23b628e: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23b6293: mov    rdi,rbx
-    0x23b6296: call   1e67030 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IPlayerInterface>()@plt>
-    0x23b629b: mov    rdi,rbx
-    0x23b629e: call   1f39c80 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IProposedCombatInterface>()@plt>
-    0x23b62a3: mov    rdi,rbx
-    0x23b62a6: pop    rbx
-    0x23b62a7: jmp    1ee5580 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IGameInterface>()@plt>
-    */
-    ::xp2::unimplemented(0x23b6230);
+// Linux XP2 RVA 0x23b6230
+void OpponentEraAgeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("OpponentEraAgeMatches");
+    info.Description("Checks whether the opponent is in a Golden or Dark age (or neither)");
+    info.Argument("Type")
+        .Description("Type of Age: GOLDEN, DARK, NONE")
+        .ArgumentType("text")
+        .DefaultValue("NONE")
+        .IsRequired();
+    info.ContextInterface<GameEffects::IPlayerInterface>();
+    info.SubjectInterface<GameEffects::IProposedCombatInterface>();
+    info.SubjectInterface<GameEffects::IGameInterface>();
 }
 
 // XP2 pending 0x2437090
@@ -1191,36 +1121,17 @@ void OpponentEraAgeMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b65d0
-void OpponentEraAtLeast::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b65d0: push   rbx
-    0x23b65d1: mov    rbx,rdi
-    0x23b65d4: lea    rsi,[rip+0xae971a]        # 2e9fcf5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa5c5>
-    0x23b65db: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23b65e0: lea    rsi,[rip+0xae9721]        # 2e9fd08 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa5d8>
-    0x23b65e7: mov    rdi,rbx
-    0x23b65ea: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23b65ef: lea    rsi,[rip+0xa54883]        # 2e0ae79 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0xd9>
-    0x23b65f6: mov    rdi,rbx
-    0x23b65f9: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23b65fe: lea    rsi,[rip+0xae20d8]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x23b6605: mov    rdi,rax
-    0x23b6608: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23b660d: lea    rsi,[rip+0xae4b8b]        # 2e9b19f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5a6f>
-    0x23b6614: mov    rdi,rax
-    0x23b6617: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x23b661c: mov    rdi,rax
-    0x23b661f: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23b6624: mov    rdi,rbx
-    0x23b6627: call   1e67030 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IPlayerInterface>()@plt>
-    0x23b662c: mov    rdi,rbx
-    0x23b662f: call   1f39c80 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IProposedCombatInterface>()@plt>
-    0x23b6634: mov    rdi,rbx
-    0x23b6637: pop    rbx
-    0x23b6638: jmp    1ee5580 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IGameInterface>()@plt>
-    */
-    ::xp2::unimplemented(0x23b65d0);
+// Linux XP2 RVA 0x23b65d0
+void OpponentEraAtLeast::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("OpponentEraAtLeast");
+    info.Description("Checks whether the opponent unit is from this era or later");
+    info.Argument("MinimumEra")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_ERA")
+        .IsRequired();
+    info.ContextInterface<GameEffects::IPlayerInterface>();
+    info.SubjectInterface<GameEffects::IProposedCombatInterface>();
+    info.SubjectInterface<GameEffects::IGameInterface>();
 }
 
 // XP2 pending 0x24370b0
@@ -1255,13 +1166,8 @@ void OpponentEraAtLeast::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b67a0
-void OpponentIsBarbarian::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b67a0: ret
-    */
-    ::xp2::unimplemented(0x23b67a0);
-}
+// Linux XP2 RVA 0x23b67a0
+void OpponentIsBarbarian::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24370d0
 void OpponentIsBarbarian::Destruct() {
@@ -1295,13 +1201,8 @@ void OpponentIsBarbarian::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237b380
-void OpponentIsDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237b380: ret
-    */
-    ::xp2::unimplemented(0x237b380);
-}
+// Linux XP2 RVA 0x237b380
+void OpponentIsDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435100
 void OpponentIsDistrict::Destruct() {
@@ -1335,13 +1236,8 @@ void OpponentIsDistrict::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237b430
-void OpponentIsFortified::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237b430: ret
-    */
-    ::xp2::unimplemented(0x237b430);
-}
+// Linux XP2 RVA 0x237b430
+void OpponentIsFortified::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435120
 void OpponentIsFortified::Destruct() {
@@ -1375,13 +1271,8 @@ void OpponentIsFortified::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b6a20
-void OpponentIsFreeCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b6a20: ret
-    */
-    ::xp2::unimplemented(0x23b6a20);
-}
+// Linux XP2 RVA 0x23b6a20
+void OpponentIsFreeCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24370f0
 void OpponentIsFreeCity::Destruct() {
@@ -1415,13 +1306,8 @@ void OpponentIsFreeCity::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b6bb0
-void OpponentIsMinorCiv::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b6bb0: ret
-    */
-    ::xp2::unimplemented(0x23b6bb0);
-}
+// Linux XP2 RVA 0x23b6bb0
+void OpponentIsMinorCiv::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437110
 void OpponentIsMinorCiv::Destruct() {
@@ -1455,13 +1341,8 @@ void OpponentIsMinorCiv::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237b530
-void OpponentIsOtherReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237b530: ret
-    */
-    ::xp2::unimplemented(0x237b530);
-}
+// Linux XP2 RVA 0x237b530
+void OpponentIsOtherReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435140
 void OpponentIsOtherReligion::Destruct() {
@@ -1495,13 +1376,8 @@ void OpponentIsOtherReligion::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237b740
-void OpponentIsStronger::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237b740: ret
-    */
-    ::xp2::unimplemented(0x237b740);
-}
+// Linux XP2 RVA 0x237b740
+void OpponentIsStronger::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435160
 void OpponentIsStronger::Destruct() {
@@ -1535,13 +1411,8 @@ void OpponentIsStronger::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237b9c0
-void OpponentUnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237b9c0: ret
-    */
-    ::xp2::unimplemented(0x237b9c0);
-}
+// Linux XP2 RVA 0x237b9c0
+void OpponentUnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24351a0
 void OpponentUnitDomainMatches::Destruct() {
@@ -1575,13 +1446,8 @@ void OpponentUnitDomainMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237bb90
-void OpponentUnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237bb90: ret
-    */
-    ::xp2::unimplemented(0x237bb90);
-}
+// Linux XP2 RVA 0x237bb90
+void OpponentUnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24351c0
 void OpponentUnitPromotionClassMatches::Destruct() {
@@ -1615,13 +1481,8 @@ void OpponentUnitPromotionClassMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237bd60
-void OpponentUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237bd60: ret
-    */
-    ::xp2::unimplemented(0x237bd60);
-}
+// Linux XP2 RVA 0x237bd60
+void OpponentUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24351e0
 void OpponentUnitTagMatches::Destruct() {
@@ -1655,13 +1516,8 @@ void OpponentUnitTagMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237bef0
-void OpponentUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237bef0: ret
-    */
-    ::xp2::unimplemented(0x237bef0);
-}
+// Linux XP2 RVA 0x237bef0
+void OpponentUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435200
 void OpponentUnitTypeMatches::Destruct() {
@@ -1695,23 +1551,12 @@ void OpponentUnitTypeMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b6cf0
-void OpponentWasKilled::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b6cf0: push   rbx
-    0x23b6cf1: mov    rbx,rdi
-    0x23b6cf4: lea    rsi,[rip+0xae90bb]        # 2e9fdb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa686>
-    0x23b6cfb: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23b6d00: lea    rsi,[rip+0xae90c2]        # 2e9fdc9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa699>
-    0x23b6d07: mov    rdi,rbx
-    0x23b6d0a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23b6d0f: mov    rdi,rbx
-    0x23b6d12: call   1e67030 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IPlayerInterface>()@plt>
-    0x23b6d17: mov    rdi,rbx
-    0x23b6d1a: pop    rbx
-    0x23b6d1b: jmp    1f63770 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ICombatResultsInterface>()@plt>
-    */
-    ::xp2::unimplemented(0x23b6cf0);
+// Linux XP2 RVA 0x23b6cf0
+void OpponentWasKilled::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("PlayerIsVictorious");
+    info.Description("Is the player in the context the victor in the provided combat results?");
+    info.ContextInterface<GameEffects::IPlayerInterface>();
+    info.SubjectInterface<GameEffects::ICombatResultsInterface>();
 }
 
 // XP2 pending 0x2437130

@@ -1,39 +1,19 @@
 #include "GameEffects/Effects/AttachUnitModifier.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23ab6f0
-const char * AttachUnitModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23ab6f0: lea    rax,[rip+0xaf3a93]        # 2e9f18a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9a5a>
-    0x23ab6f7: ret
-    */
-    xp2::unimplemented(0x23ab6f0);
-}
+// Linux XP2 RVA 0x23ab6f0
+const char* AttachUnitModifier::GetTypeName() { return "EFFECT_ATTACH_UNIT_MODIFIER"; }
 
-// XP2 pending 0x23ab700
-void AttachUnitModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ab700: push   rbx
-    0x23ab701: mov    rbx,rdi
-    0x23ab704: lea    rsi,[rip+0xaf3a9b]        # 2e9f1a6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9a76>
-    0x23ab70b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23ab710: lea    rsi,[rip+0xaee061]        # 2e99778 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4048>
-    0x23ab717: mov    rdi,rbx
-    0x23ab71a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23ab71f: mov    rdi,rbx
-    0x23ab722: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x23ab727: lea    rsi,[rip+0xaf5c14]        # 2ea1342 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xbc12>
-    0x23ab72e: mov    rdi,rbx
-    0x23ab731: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23ab736: lea    rsi,[rip+0xbd4320]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23ab73d: mov    rdi,rax
-    0x23ab740: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23ab745: mov    rdi,rax
-    0x23ab748: pop    rbx
-    0x23ab749: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    xp2::unimplemented(0x23ab700);
+// Linux XP2 RVA 0x23ab700
+void AttachUnitModifier::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Attach Unit Modifier");
+    info.Description("Attach a modifier of the specified ID to the object.");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Argument("ModifierId")
+        .ArgumentType("text")
+        .IsRequired();
 }
 
 // XP2 pending 0x23ab750

@@ -20,7 +20,6 @@ private:
     Unsubscribe m_OnUnitDestroyedHandle{};
 
 public:
-    // XP2 declaration 0x2388e10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2388e20
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

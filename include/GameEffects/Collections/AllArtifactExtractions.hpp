@@ -11,9 +11,7 @@ public:
     // XP2 declaration 0x233dfc0
     // XP2 declaration 0x233e020
     virtual ~AllArtifactExtractions();
-    // XP2 declaration 0x233e040
     static const char * GetTypeName();
-    // XP2 declaration 0x233e050
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 protected:
     // XP2 declaration 0x233e060

@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x238ecb0
-void PlotPropertyMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238ecb0: ret
-    */
-    ::xp2::unimplemented(0x238ecb0);
-}
+// Linux XP2 RVA 0x238ecb0
+void PlotPropertyMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238ecc0
 bool PlotPropertyMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {

@@ -1,49 +1,21 @@
 #include "GameEffects/Requirements/CityLocationMatches.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x23776f0
-const char * CityLocationMatches::GetTypeName() {
-    /* XP2 assembly
-    0x23776f0: lea    rax,[rip+0xb244e4]        # 2e9bbdb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x64ab>
-    0x23776f7: ret
-    */
-    xp2::unimplemented(0x23776f0);
-}
+// Linux XP2 RVA 0x23776f0
+const char* CityLocationMatches::GetTypeName() { return "REQUIREMENT_CITY_LOCATION_MATCHES"; }
 
-// XP2 pending 0x2377700
-void CityLocationMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2377700: push   r14
-    0x2377702: push   rbx
-    0x2377703: push   rax
-    0x2377704: mov    rbx,rdi
-    0x2377707: lea    rsi,[rip+0xb244ef]        # 2e9bbfd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x64cd>
-    0x237770e: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x2377713: mov    rdi,rax
-    0x2377716: call   1e761a0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ICityInterface>()@plt>
-    0x237771b: lea    rsi,[rip+0xc0d012]        # 2f84734 <typeinfo name for GameCore::Messages::BaseMessage+0x54>
-    0x2377722: mov    rdi,rbx
-    0x2377725: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x237772a: lea    r14,[rip+0xc08dbb]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x2377731: mov    rdi,rax
-    0x2377734: mov    rsi,r14
-    0x2377737: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x237773c: mov    rdi,rax
-    0x237773f: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x2377744: lea    rsi,[rip+0xa9c05f]        # 2e137aa <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1cfa>
-    0x237774b: mov    rdi,rbx
-    0x237774e: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2377753: mov    rdi,rax
-    0x2377756: mov    rsi,r14
-    0x2377759: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x237775e: mov    rdi,rax
-    0x2377761: add    rsp,0x8
-    0x2377765: pop    rbx
-    0x2377766: pop    r14
-    0x2377768: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    xp2::unimplemented(0x2377700);
+// Linux XP2 RVA 0x2377700
+void CityLocationMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Check if a city's center district is at the specified location.");
+    info.SubjectInterface<GameEffects::ICityInterface>();
+    info.Argument("X")
+        .ArgumentType("int")
+        .IsRequired();
+    info.Argument("Y")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2377770

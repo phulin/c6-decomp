@@ -1,4 +1,5 @@
 #include "c6/requirements/requirements_plot_wonder_era.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/requirements/plot.hpp"
 #include "c6/requirements/requirements_plot_near_capital.hpp"
 #include "c6/requirements/requirements_plot_improvement_tag_matches.hpp"
@@ -1281,27 +1282,13 @@ void AdjacentPlotRequirement::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2389e70
-void PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2389e70: push   rbx
-    0x2389e71: mov    rbx,rdi
-    0x2389e74: lea    rsi,[rip+0xb12f96]        # 2e9ce11 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x76e1>
-    0x2389e7b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x2389e80: lea    rsi,[rip+0xb849a1]        # 2f0e828 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0x118>
-    0x2389e87: mov    rdi,rbx
-    0x2389e8a: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2389e8f: lea    rsi,[rip+0xb0e847]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x2389e96: mov    rdi,rax
-    0x2389e99: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x2389e9e: lea    rsi,[rip+0xb0f9db]        # 2e99880 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4150>
-    0x2389ea5: mov    rdi,rax
-    0x2389ea8: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x2389ead: mov    rdi,rax
-    0x2389eb0: pop    rbx
-    0x2389eb1: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x2389e70);
+// Linux XP2 RVA 0x2389e70
+void PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Is there an adjacent plot that contains the specified building?");
+    info.Argument("BuildingType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_BUILDING")
+        .IsRequired();
 }
 
 // XP2 pending 0x238a0d0
@@ -1366,13 +1353,8 @@ void PlotAdjacentBuildingTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c4770
-void PlotAdjacentDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c4770: ret
-    */
-    ::xp2::unimplemented(0x23c4770);
-}
+// Linux XP2 RVA 0x23c4770
+void PlotAdjacentDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c4910
 // XP2 pending 0x23c4990
@@ -1425,13 +1407,8 @@ void PlotAdjacentDistrictTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238a280
-void PlotAdjacentFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238a280: ret
-    */
-    ::xp2::unimplemented(0x238a280);
-}
+// Linux XP2 RVA 0x238a280
+void PlotAdjacentFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238a440
 // XP2 pending 0x238a4c0
@@ -1484,13 +1461,8 @@ void PlotAdjacentFeatureTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238b5a0
-void PlotAdjacentImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238b5a0: ret
-    */
-    ::xp2::unimplemented(0x238b5a0);
-}
+// Linux XP2 RVA 0x238b5a0
+void PlotAdjacentImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238b830
 // XP2 pending 0x238b900
@@ -1561,13 +1533,8 @@ void PlotAdjacentImprovementTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238b990
-void PlotAdjacentResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238b990: ret
-    */
-    ::xp2::unimplemented(0x238b990);
-}
+// Linux XP2 RVA 0x238b990
+void PlotAdjacentResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238bb40
 // XP2 pending 0x238bbb0
@@ -1617,13 +1584,8 @@ void PlotAdjacentResourceClassTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238bc60
-void PlotAdjacentToCoast::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238bc60: ret
-    */
-    ::xp2::unimplemented(0x238bc60);
-}
+// Linux XP2 RVA 0x238bc60
+void PlotAdjacentToCoast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435380
 void PlotAdjacentToCoast::Destruct() {
@@ -1657,13 +1619,8 @@ void PlotAdjacentToCoast::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238bcc0
-void PlotAdjacentToLake::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238bcc0: ret
-    */
-    ::xp2::unimplemented(0x238bcc0);
-}
+// Linux XP2 RVA 0x238bcc0
+void PlotAdjacentToLake::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24353a0
 void PlotAdjacentToLake::Destruct() {
@@ -1697,13 +1654,8 @@ void PlotAdjacentToLake::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238bd20
-void PlotAdjacentToMountain::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238bd20: ret
-    */
-    ::xp2::unimplemented(0x238bd20);
-}
+// Linux XP2 RVA 0x238bd20
+void PlotAdjacentToMountain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24353c0
 void PlotAdjacentToMountain::Destruct() {
@@ -1737,13 +1689,8 @@ void PlotAdjacentToMountain::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238bd80
-void PlotAdjacentToNaturalWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238bd80: ret
-    */
-    ::xp2::unimplemented(0x238bd80);
-}
+// Linux XP2 RVA 0x238bd80
+void PlotAdjacentToNaturalWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24353e0
 void PlotAdjacentToNaturalWonder::Destruct() {
@@ -1777,13 +1724,8 @@ void PlotAdjacentToNaturalWonder::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238c300
-void PlotAdjacentToRiver::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238c300: ret
-    */
-    ::xp2::unimplemented(0x238c300);
-}
+// Linux XP2 RVA 0x238c300
+void PlotAdjacentToRiver::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435400
 void PlotAdjacentToRiver::Destruct() {
@@ -1817,13 +1759,8 @@ void PlotAdjacentToRiver::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238c360
-void PlotAdjacentToWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238c360: ret
-    */
-    ::xp2::unimplemented(0x238c360);
-}
+// Linux XP2 RVA 0x238c360
+void PlotAdjacentToWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238c540
 // XP2 pending 0x238c5f0
@@ -1887,13 +1824,8 @@ void PlotAdjacentToWonder::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238cbf0
-void PlotDistrictIsDefended::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238cbf0: ret
-    */
-    ::xp2::unimplemented(0x238cbf0);
-}
+// Linux XP2 RVA 0x238cbf0
+void PlotDistrictIsDefended::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435420
 void PlotDistrictIsDefended::Destruct() {
@@ -1927,18 +1859,10 @@ void PlotDistrictIsDefended::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c5ca0
-void PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c5ca0: push   rbx
-    0x23c5ca1: mov    rbx,rdi
-    0x23c5ca4: lea    rsi,[rip+0xadaadd]        # 2ea0788 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb058>
-    0x23c5cab: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23c5cb0: mov    rdi,rbx
-    0x23c5cb3: pop    rbx
-    0x23c5cb4: jmp    1f7e4e0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlotInterface>()@plt>
-    */
-    ::xp2::unimplemented(0x23c5ca0);
+// Linux XP2 RVA 0x23c5ca0
+void PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Test if a plot contains a functioning district.");
+    info.SubjectInterface<GameEffects::IPlotInterface>();
 }
 
 // XP2 pending 0x23c5ed0
@@ -2010,41 +1934,18 @@ void PlotDistrictIsFunctioning::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c60a0
-void PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c60a0: push   rbx
-    0x23c60a1: mov    rbx,rdi
-    0x23c60a4: lea    rsi,[rip+0xada70d]        # 2ea07b8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb088>
-    0x23c60ab: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23c60b0: mov    rdi,rbx
-    0x23c60b3: call   1f7e4e0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlotInterface>()@plt>
-    0x23c60b8: lea    rsi,[rip+0xbc30d2]        # 2f89191 <GameCore::Stopwatch::Log(char const*, double)::ms_nestingOffset+0x171>
-    0x23c60bf: mov    rdi,rbx
-    0x23c60c2: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23c60c7: lea    rsi,[rip+0xada724]        # 2ea07f2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb0c2>
-    0x23c60ce: mov    rdi,rax
-    0x23c60d1: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23c60d6: lea    rsi,[rip+0xbb9980]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23c60dd: mov    rdi,rax
-    0x23c60e0: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23c60e5: mov    rdi,rax
-    0x23c60e8: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23c60ed: lea    rsi,[rip+0xad96cb]        # 2e9f7bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa08f>
-    0x23c60f4: mov    rdi,rbx
-    0x23c60f7: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23c60fc: lea    rsi,[rip+0xada71c]        # 2ea081f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb0ef>
-    0x23c6103: mov    rdi,rax
-    0x23c6106: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23c610b: lea    rsi,[rip+0xad1ed1]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23c6112: mov    rdi,rax
-    0x23c6115: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23c611a: lea    rsi,[rip+0xad2fcf]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
-    0x23c6121: mov    rdi,rax
-    0x23c6124: pop    rbx
-    0x23c6125: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23c60a0);
+// Linux XP2 RVA 0x23c60a0
+void PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Test if a plot contains a District with the provided tag.");
+    info.SubjectInterface<GameEffects::IPlotInterface>();
+    info.Argument("Tag")
+        .Description("The tag to check that the district contains.")
+        .ArgumentType("text")
+        .IsRequired();
+    info.Argument("MustBeFunctioning")
+        .Description("Require the district be functioning (not pillaged).")
+        .ArgumentType("bool")
+        .DefaultValue("false");
 }
 
 // XP2 pending 0x23c6480
@@ -2120,61 +2021,23 @@ void PlotDistrictTagMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c6690
-void PlotDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c6690: push   r14
-    0x23c6692: push   rbx
-    0x23c6693: push   rax
-    0x23c6694: mov    rbx,rdi
-    0x23c6697: lea    rsi,[rip+0xada1b5]        # 2ea0853 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb123>
-    0x23c669e: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23c66a3: mov    rdi,rbx
-    0x23c66a6: call   1f7e4e0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlotInterface>()@plt>
-    0x23c66ab: lea    rsi,[rip+0xb6a4d6]        # 2f30b88 <Serialization::CurrentVersion+0x80>
-    0x23c66b2: mov    rdi,rbx
-    0x23c66b5: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23c66ba: lea    rsi,[rip+0xad9071]        # 2e9f732 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa002>
-    0x23c66c1: mov    rdi,rax
-    0x23c66c4: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23c66c9: lea    rsi,[rip+0xad200d]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x23c66d0: mov    rdi,rax
-    0x23c66d3: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23c66d8: lea    rsi,[rip+0xad510b]        # 2e9b7ea <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x60ba>
-    0x23c66df: mov    rdi,rax
-    0x23c66e2: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x23c66e7: mov    rdi,rax
-    0x23c66ea: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23c66ef: lea    rsi,[rip+0xad9063]        # 2e9f759 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa029>
-    0x23c66f6: mov    rdi,rbx
-    0x23c66f9: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23c66fe: lea    rsi,[rip+0xad905f]        # 2e9f764 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa034>
-    0x23c6705: mov    rdi,rax
-    0x23c6708: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23c670d: lea    r14,[rip+0xad18cf]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23c6714: mov    rdi,rax
-    0x23c6717: mov    rsi,r14
-    0x23c671a: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23c671f: lea    rsi,[rip+0xad29ca]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
-    0x23c6726: mov    rdi,rax
-    0x23c6729: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23c672e: lea    rsi,[rip+0xad908a]        # 2e9f7bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa08f>
-    0x23c6735: mov    rdi,rbx
-    0x23c6738: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23c673d: lea    rsi,[rip+0xada0db]        # 2ea081f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb0ef>
-    0x23c6744: mov    rdi,rax
-    0x23c6747: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23c674c: mov    rdi,rax
-    0x23c674f: mov    rsi,r14
-    0x23c6752: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23c6757: lea    rsi,[rip+0xad67dc]        # 2e9cf3a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x780a>
-    0x23c675e: mov    rdi,rax
-    0x23c6761: add    rsp,0x8
-    0x23c6765: pop    rbx
-    0x23c6766: pop    r14
-    0x23c6768: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23c6690);
+// Linux XP2 RVA 0x23c6690
+void PlotDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Test if a plot contains the specified District or a comparable match.");
+    info.SubjectInterface<GameEffects::IPlotInterface>();
+    info.Argument("DistrictType")
+        .Description("The type of the district to check for.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_DISTRICT")
+        .IsRequired();
+    info.Argument("ExactMatch")
+        .Description("Whether or not the district must be an exact match or if it can be a replacement district.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("MustBeFunctioning")
+        .Description("Require the district be functioning (not pillaged).")
+        .ArgumentType("bool")
+        .DefaultValue("true");
 }
 
 // XP2 pending 0x23c6a60
@@ -2246,13 +2109,8 @@ void PlotDistrictTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238cc60
-void PlotFeatureTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238cc60: ret
-    */
-    ::xp2::unimplemented(0x238cc60);
-}
+// Linux XP2 RVA 0x238cc60
+void PlotFeatureTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238ce70
 // XP2 pending 0x238cf00
@@ -2309,23 +2167,12 @@ void PlotFeatureTagMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238cfa0
-void PlotFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238cfa0: push   rax
-    0x238cfa1: lea    rsi,[rip+0xbf3d99]        # 2f80d41 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x581>
-    0x238cfa8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x238cfad: lea    rsi,[rip+0xb0b729]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x238cfb4: mov    rdi,rax
-    0x238cfb7: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x238cfbc: lea    rsi,[rip+0xb0c83f]        # 2e99802 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x40d2>
-    0x238cfc3: mov    rdi,rax
-    0x238cfc6: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x238cfcb: mov    rdi,rax
-    0x238cfce: pop    rax
-    0x238cfcf: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x238cfa0);
+// Linux XP2 RVA 0x238cfa0
+void PlotFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("FeatureType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_FEATURE")
+        .IsRequired();
 }
 
 // XP2 pending 0x238d190
@@ -2379,30 +2226,14 @@ void PlotFeatureTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c6c50
-void PlotHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c6c50: push   rbx
-    0x23c6c51: mov    rbx,rdi
-    0x23c6c54: lea    rsi,[rip+0xad9c3e]        # 2ea0899 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb169>
-    0x23c6c5b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23c6c60: mov    rdi,rbx
-    0x23c6c63: call   1f7e4e0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlotInterface>()@plt>
-    0x23c6c68: lea    rsi,[rip+0xad8b50]        # 2e9f7bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa08f>
-    0x23c6c6f: mov    rdi,rbx
-    0x23c6c72: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23c6c77: lea    rsi,[rip+0xad9c43]        # 2ea08c1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb191>
-    0x23c6c7e: mov    rdi,rax
-    0x23c6c81: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23c6c86: lea    rsi,[rip+0xad1356]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23c6c8d: mov    rdi,rax
-    0x23c6c90: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23c6c95: lea    rsi,[rip+0xad629e]        # 2e9cf3a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x780a>
-    0x23c6c9c: mov    rdi,rax
-    0x23c6c9f: pop    rbx
-    0x23c6ca0: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23c6c50);
+// Linux XP2 RVA 0x23c6c50
+void PlotHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Test if a plot has any active district.");
+    info.SubjectInterface<GameEffects::IPlotInterface>();
+    info.Argument("MustBeFunctioning")
+        .Description("Require that the district be functioning (not pillaged).")
+        .ArgumentType("bool")
+        .DefaultValue("true");
 }
 
 // XP2 pending 0x23c6f10
@@ -2474,13 +2305,8 @@ void PlotHasAnyDistrict::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c7100
-void PlotHasAnyFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c7100: ret
-    */
-    ::xp2::unimplemented(0x23c7100);
-}
+// Linux XP2 RVA 0x23c7100
+void PlotHasAnyFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c7410
 // XP2 pending 0x23c7490
@@ -2533,13 +2359,8 @@ void PlotHasAnyFeature::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238d280
-void PlotHasAnyImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238d280: ret
-    */
-    ::xp2::unimplemented(0x238d280);
-}
+// Linux XP2 RVA 0x238d280
+void PlotHasAnyImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238d4e0
 // XP2 pending 0x238d5b0
@@ -2610,13 +2431,8 @@ void PlotHasAnyImprovement::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c7540
-void PlotHasAnyResource::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c7540: ret
-    */
-    ::xp2::unimplemented(0x23c7540);
-}
+// Linux XP2 RVA 0x23c7540
+void PlotHasAnyResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c7970
 // XP2 pending 0x23c7a20
@@ -2680,13 +2496,8 @@ void PlotHasAnyResource::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2641530
-void PlotImprovedResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2641530: ret
-    */
-    ::xp2::unimplemented(0x2641530);
-}
+// Linux XP2 RVA 0x2641530
+void PlotImprovedResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2641a90
 // XP2 pending 0x2641bc0
@@ -2779,13 +2590,8 @@ void PlotImprovedResourceClassTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238ddd0
-void PlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238ddd0: ret
-    */
-    ::xp2::unimplemented(0x238ddd0);
-}
+// Linux XP2 RVA 0x238ddd0
+void PlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238e1c0
 // XP2 pending 0x238e2b0
@@ -2867,13 +2673,8 @@ void PlotImprovementTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238e6c0
-void PlotIsCoast::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238e6c0: ret
-    */
-    ::xp2::unimplemented(0x238e6c0);
-}
+// Linux XP2 RVA 0x238e6c0
+void PlotIsCoast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435440
 void PlotIsCoast::Destruct() {
@@ -2907,13 +2708,8 @@ void PlotIsCoast::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238e700
-void PlotIsCoastalLand::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238e700: ret
-    */
-    ::xp2::unimplemented(0x238e700);
-}
+// Linux XP2 RVA 0x238e700
+void PlotIsCoastalLand::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435460
 void PlotIsCoastalLand::Destruct() {
@@ -2947,13 +2743,8 @@ void PlotIsCoastalLand::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238e740
-void PlotIsFreshWater::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238e740: ret
-    */
-    ::xp2::unimplemented(0x238e740);
-}
+// Linux XP2 RVA 0x238e740
+void PlotIsFreshWater::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435480
 void PlotIsFreshWater::Destruct() {
@@ -2987,13 +2778,8 @@ void PlotIsFreshWater::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238e780
-void PlotIsHills::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238e780: ret
-    */
-    ::xp2::unimplemented(0x238e780);
-}
+// Linux XP2 RVA 0x238e780
+void PlotIsHills::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24354a0
 void PlotIsHills::Destruct() {
@@ -3027,13 +2813,8 @@ void PlotIsHills::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c7b60
-void PlotIsImpassable::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c7b60: ret
-    */
-    ::xp2::unimplemented(0x23c7b60);
-}
+// Linux XP2 RVA 0x23c7b60
+void PlotIsImpassable::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437190
 void PlotIsImpassable::Destruct() {
@@ -3067,13 +2848,8 @@ void PlotIsImpassable::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238e7c0
-void PlotIsLake::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238e7c0: ret
-    */
-    ::xp2::unimplemented(0x238e7c0);
-}
+// Linux XP2 RVA 0x238e7c0
+void PlotIsLake::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24354c0
 void PlotIsLake::Destruct() {
@@ -3107,13 +2883,8 @@ void PlotIsLake::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c7bb0
-void PlotIsMountain::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c7bb0: ret
-    */
-    ::xp2::unimplemented(0x23c7bb0);
-}
+// Linux XP2 RVA 0x23c7bb0
+void PlotIsMountain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24371b0
 void PlotIsMountain::Destruct() {
@@ -3147,13 +2918,8 @@ void PlotIsMountain::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238e800
-void PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238e800: ret
-    */
-    ::xp2::unimplemented(0x238e800);
-}
+// Linux XP2 RVA 0x238e800
+void PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24354e0
 void PlotIsOwnerCapitalContinent::Destruct() {
@@ -3187,13 +2953,8 @@ void PlotIsOwnerCapitalContinent::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238f250
-void PlotResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238f250: ret
-    */
-    ::xp2::unimplemented(0x238f250);
-}
+// Linux XP2 RVA 0x238f250
+void PlotResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238f520
 // XP2 pending 0x238f590
@@ -3243,13 +3004,8 @@ void PlotResourceClassTypeMatches::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238f690
-void PlotResourceTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238f690: ret
-    */
-    ::xp2::unimplemented(0x238f690);
-}
+// Linux XP2 RVA 0x238f690
+void PlotResourceTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435500
 // XP2 pending 0x2435530
@@ -3299,13 +3055,8 @@ void PlotResourceTagMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238f810
-void PlotResourceTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238f810: ret
-    */
-    ::xp2::unimplemented(0x238f810);
-}
+// Linux XP2 RVA 0x238f810
+void PlotResourceTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238f820
 // XP2 pending 0x238f890
@@ -3395,45 +3146,22 @@ void PlotResourceVisible::Destruct() {
     ::xp2::unimplemented(0x238fbf0);
 }
 
-// XP2 pending 0x238fc80
-void PlotResourceVisible::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238fc80: ret
-    */
-    ::xp2::unimplemented(0x238fc80);
-}
+// Linux XP2 RVA 0x238fc80
+void PlotResourceVisible::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
-// XP2 pending 0x238fe20
-void PlotTerrainClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238fe20: push   rbx
-    0x238fe21: mov    rbx,rdi
-    0x238fe24: lea    rsi,[rip+0xb0d3f3]        # 2e9d21e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7aee>
-    0x238fe2b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x238fe30: lea    rsi,[rip+0xb0d3ff]        # 2e9d236 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7b06>
-    0x238fe37: mov    rdi,rbx
-    0x238fe3a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x238fe3f: lea    rsi,[rip+0xbf16f6]        # 2f8153c <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xd7c>
-    0x238fe46: mov    rdi,rbx
-    0x238fe49: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x238fe4e: lea    rsi,[rip+0xb0d43f]        # 2e9d294 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7b64>
-    0x238fe55: mov    rdi,rax
-    0x238fe58: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x238fe5d: lea    rsi,[rip+0xb08879]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x238fe64: mov    rdi,rax
-    0x238fe67: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x238fe6c: lea    rsi,[rip+0xb0d43d]        # 2e9d2b0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7b80>
-    0x238fe73: mov    rdi,rax
-    0x238fe76: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x238fe7b: mov    rdi,rax
-    0x238fe7e: pop    rbx
-    0x238fe7f: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x238fe20);
+// Linux XP2 RVA 0x238fe20
+void PlotTerrainClassMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("PlotTerrainClassMatches");
+    info.Description("Determine if the terrain type of the subject plot is a member of the specified terrain class.");
+    info.Argument("TerrainClass")
+        .Description("The terrain class expected.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_TERRAIN_CLASS")
+        .IsRequired();
 }
 
 // XP2 pending 0x2435550
@@ -3468,13 +3196,8 @@ void PlotTerrainClassMatches::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x238ffc0
-void PlotTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238ffc0: ret
-    */
-    ::xp2::unimplemented(0x238ffc0);
-}
+// Linux XP2 RVA 0x238ffc0
+void PlotTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435570
 void PlotTerrainTypeMatches::Destruct() {

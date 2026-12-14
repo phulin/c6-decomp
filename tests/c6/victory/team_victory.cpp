@@ -214,10 +214,6 @@ int main() {
 // XP2 test 0x2320be0 ScoringLineItem::GetDatabaseRowId
 // XP2 test 0x2320f30 ScoringLineItem::SetCategoryReference
 
-// XP2 test 0x23c9040 TeamDominationVictory::GetTypeName
-// XP2 test 0x23c9050 TeamDominationVictory::GetTypeInfo
 // XP2 test 0x23c95d0 TeamDominationVictory::~TeamDominationVictory
 
-// XP2 test 0x23932b0 TeamHasHighestScore::GetTypeName
-// XP2 test 0x23932c0 TeamHasHighestScore::GetTypeInfo
 // XP2 test 0x2393520 TeamHasHighestScore::~TeamHasHighestScore

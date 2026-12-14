@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AdjustPlayerWMDCount.hpp"
 
-// XP2 test 0x23523d0 AdjustPlayerWMDCount::GetTypeName
-// XP2 test 0x23523e0 AdjustPlayerWMDCount::GetTypeInfo
 // XP2 test 0x23523f0 AdjustPlayerWMDCount::Initialize
 // XP2 test 0x23524b0 AdjustPlayerWMDCount::Apply
 // XP2 test 0x2352500 AdjustPlayerWMDCount::Remove

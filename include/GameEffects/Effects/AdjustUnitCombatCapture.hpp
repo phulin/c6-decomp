@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustUnitCombatCapture : public GameEffects::Effects::UnitEffect {
 public:
-    // XP2 declaration 0x2355cc0
     static const char * GetTypeName();
-    // XP2 declaration 0x2355cd0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2355ce0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

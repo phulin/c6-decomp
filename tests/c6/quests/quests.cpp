@@ -975,12 +975,8 @@ int main() {
 // XP2 test 0x2d2acc0 CommemorationAvailable::Register
 // XP2 test 0x2d2ad80 CommemorationAvailable::~CommemorationAvailable
 
-// XP2 test 0x23a5a70 AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeName
-// XP2 test 0x23a5a80 AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeInfo
 // XP2 test 0x2435f90 AdjustPlayerAlwaysAllowCommemorationQuestCount::~AdjustPlayerAlwaysAllowCommemorationQuestCount
 // XP2 test 0x2586010 AdjustPlayerAlwaysAllowCommemorationQuestCount::AdjustPlayerAlwaysAllowCommemorationQuestCount
 
-// XP2 test 0x23b7170 PlayerAlwaysAllowedCommemorationQuest::GetTypeName
-// XP2 test 0x23b7180 PlayerAlwaysAllowedCommemorationQuest::GetTypeInfo
 // XP2 test 0x23b7240 PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest
 // XP2 test 0x23b72a0 PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest

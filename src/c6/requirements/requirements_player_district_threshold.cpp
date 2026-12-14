@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b9b10
-void PlayerDistrictThreshold::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b9b10: ret
-    */
-    ::xp2::unimplemented(0x23b9b10);
-}
+// Linux XP2 RVA 0x23b9b10
+void PlayerDistrictThreshold::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23ba390
 // XP2 pending 0x23ba460

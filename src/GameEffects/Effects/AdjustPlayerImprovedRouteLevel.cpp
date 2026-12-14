@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x234ebd0
-const char * AdjustPlayerImprovedRouteLevel::GetTypeName() {
-    /* XP2 assembly
-    0x234ebd0: lea    rax,[rip+0xb4943c]        # 2e98013 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28e3>
-    0x234ebd7: ret
-    */
-    xp2::unimplemented(0x234ebd0);
-}
+// Linux XP2 RVA 0x234ebd0
+const char* AdjustPlayerImprovedRouteLevel::GetTypeName() { return "EFFECT_ADJUST_PLAYER_IMPROVED_ROUTE_LEVEL"; }
 
-// XP2 pending 0x234ebe0
-void AdjustPlayerImprovedRouteLevel::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234ebe0: ret
-    */
-    xp2::unimplemented(0x234ebe0);
-}
+// Linux XP2 RVA 0x234ebe0
+void AdjustPlayerImprovedRouteLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x234ebf0
 bool AdjustPlayerImprovedRouteLevel::Initialize(const GameEffects::EffectParameters & parameters) {

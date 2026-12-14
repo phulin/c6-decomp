@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23623a0
-const char * DiplomacyAgendaHammurabiDistricts::GetTypeName() {
-    /* XP2 assembly
-    0x23623a0: lea    rax,[rip+0xb37c11]        # 2e99fb8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4888>
-    0x23623a7: ret
-    */
-    xp2::unimplemented(0x23623a0);
-}
+// Linux XP2 RVA 0x23623a0
+const char* DiplomacyAgendaHammurabiDistricts::GetTypeName() { return "EFFECT_PLAYER_DIPLOMACY_AGENDA_DISTRICT_SPREAD"; }
 
-// XP2 pending 0x23623b0
-void DiplomacyAgendaHammurabiDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23623b0: ret
-    */
-    xp2::unimplemented(0x23623b0);
-}
+// Linux XP2 RVA 0x23623b0
+void DiplomacyAgendaHammurabiDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23623c0
 bool DiplomacyAgendaHammurabiDistricts::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

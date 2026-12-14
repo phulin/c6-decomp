@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2383190
-void PlayerHasImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2383190: ret
-    */
-    ::xp2::unimplemented(0x2383190);
-}
+// Linux XP2 RVA 0x2383190
+void PlayerHasImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23834f0
 void PlayerHasImprovement::Destruct() {

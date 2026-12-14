@@ -19,7 +19,6 @@ private:
     std::int32_t m_EraChronologyIndex{};
 
 public:
-    // XP2 declaration 0x2379700
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2379710
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

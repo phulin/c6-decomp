@@ -1,41 +1,19 @@
 #include "GameEffects/Effects/AdjustPlayerBanUnitProductionYield.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23d2bd0
-const char * AdjustPlayerBanUnitProductionYield::GetTypeName() {
-    /* XP2 assembly
-    0x23d2bd0: lea    rax,[rip+0xad029e]        # 2ea2e75 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd745>
-    0x23d2bd7: ret
-    */
-    xp2::unimplemented(0x23d2bd0);
-}
+// Linux XP2 RVA 0x23d2bd0
+const char* AdjustPlayerBanUnitProductionYield::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_UNIT_PRODUCTION_YIELD"; }
 
-// XP2 pending 0x23d2be0
-void AdjustPlayerBanUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d2be0: push   rbx
-    0x23d2be1: mov    rbx,rdi
-    0x23d2be4: lea    rsi,[rip+0xad02b9]        # 2ea2ea4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd774>
-    0x23d2beb: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23d2bf0: lea    rsi,[rip+0xad02d0]        # 2ea2ec7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd797>
-    0x23d2bf7: mov    rdi,rbx
-    0x23d2bfa: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23d2bff: lea    rsi,[rip+0xac450e]        # 2e97114 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x19e4>
-    0x23d2c06: mov    rdi,rbx
-    0x23d2c09: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d2c0e: lea    rsi,[rip+0xad030e]        # 2ea2f23 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd7f3>
-    0x23d2c15: mov    rdi,rax
-    0x23d2c18: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d2c1d: lea    rsi,[rip+0xbace39]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23d2c24: mov    rdi,rax
-    0x23d2c27: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d2c2c: lea    rsi,[rip+0xad0334]        # 2ea2f67 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd837>
-    0x23d2c33: mov    rdi,rax
-    0x23d2c36: pop    rbx
-    0x23d2c37: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    xp2::unimplemented(0x23d2be0);
+// Linux XP2 RVA 0x23d2be0
+void AdjustPlayerBanUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustPlayerBanUnitProductionYield");
+    info.Description("Game Effect for banning a specified unit production yield type (Production, Gold, or Faith)");
+    info.Argument("YieldType")
+        .Description("A text value indicating the YieldType to be banned from player use.")
+        .ArgumentType("text")
+        .DefaultValue("NO_YIELD");
 }
 
 // XP2 pending 0x23d2c40

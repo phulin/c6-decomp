@@ -36,9 +36,7 @@ struct AdjustUnitRaiding {
     bool Remove(Modifiers&) const;
 
 public:
-    // XP2 declaration 0x235ae40
     static const char * GetTypeName();
-    // XP2 declaration 0x235ae50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433600
     void Destruct();
@@ -53,9 +51,7 @@ struct AdjustUnitAdvancedCoastalRaid {
     bool Remove(Modifiers&) const;
 
 public:
-    // XP2 declaration 0x23d75f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d7600
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438440
     void Destruct();

@@ -254,22 +254,11 @@ bool EnableUnitFaithPurchase::Remove(CityGold& gold, std::span<const TrainingDef
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x23a17c0
-const char * AdjustAllBuildingsPurchaseCost::GetTypeName() {
-    /* XP2 assembly
-    0x23a17c0: lea    rax,[rip+0xafc524]        # 2e9dceb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x85bb>
-    0x23a17c7: ret
-    */
-    ::xp2::unimplemented(0x23a17c0);
-}
+// Linux XP2 RVA 0x23a17c0
+const char* AdjustAllBuildingsPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_ALL_BUILDINGS_PURCHASE_COST"; }
 
-// XP2 pending 0x23a17d0
-void AdjustAllBuildingsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a17d0: ret
-    */
-    ::xp2::unimplemented(0x23a17d0);
-}
+// Linux XP2 RVA 0x23a17d0
+void AdjustAllBuildingsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435830
 void AdjustAllBuildingsPurchaseCost::Destruct() {
@@ -303,22 +292,11 @@ void AdjustAllBuildingsPurchaseCost::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x23cd130
-const char * AdjustAllDistrictsPurchaseCost::GetTypeName() {
-    /* XP2 assembly
-    0x23cd130: lea    rax,[rip+0xad4ee0]        # 2ea2017 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc8e7>
-    0x23cd137: ret
-    */
-    ::xp2::unimplemented(0x23cd130);
-}
+// Linux XP2 RVA 0x23cd130
+const char* AdjustAllDistrictsPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_ALL_DISTRICTS_PURCHASE_COST"; }
 
-// XP2 pending 0x23cd140
-void AdjustAllDistrictsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cd140: ret
-    */
-    ::xp2::unimplemented(0x23cd140);
-}
+// Linux XP2 RVA 0x23cd140
+void AdjustAllDistrictsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437380
 void AdjustAllDistrictsPurchaseCost::Destruct() {
@@ -352,22 +330,11 @@ void AdjustAllDistrictsPurchaseCost::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x23cd490
-const char * AdjustAllUnitsPurchaseCost::GetTypeName() {
-    /* XP2 assembly
-    0x23cd490: lea    rax,[rip+0xa45ff7]        # 2e1348e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x19de>
-    0x23cd497: ret
-    */
-    ::xp2::unimplemented(0x23cd490);
-}
+// Linux XP2 RVA 0x23cd490
+const char* AdjustAllUnitsPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_ALL_UNITS_PURCHASE_COST"; }
 
-// XP2 pending 0x23cd4a0
-void AdjustAllUnitsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cd4a0: ret
-    */
-    ::xp2::unimplemented(0x23cd4a0);
-}
+// Linux XP2 RVA 0x23cd4a0
+void AdjustAllUnitsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24373e0
 // XP2 pending 0x2437410
@@ -417,22 +384,11 @@ void AdjustAllUnitsPurchaseCost::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x2345400
-const char * AdjustBuildingPurchaseCost::GetTypeName() {
-    /* XP2 assembly
-    0x2345400: lea    rax,[rip+0xb51e2e]        # 2e97235 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1b05>
-    0x2345407: ret
-    */
-    ::xp2::unimplemented(0x2345400);
-}
+// Linux XP2 RVA 0x2345400
+const char* AdjustBuildingPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_BUILDING_PURCHASE_COST"; }
 
-// XP2 pending 0x2345410
-void AdjustBuildingPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2345410: ret
-    */
-    ::xp2::unimplemented(0x2345410);
-}
+// Linux XP2 RVA 0x2345410
+void AdjustBuildingPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24310a0
 void AdjustBuildingPurchaseCost::Destruct() {
@@ -466,22 +422,11 @@ void AdjustBuildingPurchaseCost::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x23a2d50
-const char * AdjustCityGoldFromCitizens::GetTypeName() {
-    /* XP2 assembly
-    0x23a2d50: lea    rax,[rip+0xa6f1ad]        # 2e11f04 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x454>
-    0x23a2d57: ret
-    */
-    ::xp2::unimplemented(0x23a2d50);
-}
+// Linux XP2 RVA 0x23a2d50
+const char* AdjustCityGoldFromCitizens::GetTypeName() { return "EFFECT_ADJUST_CITY_GOLD_FROM_CITIZENS"; }
 
-// XP2 pending 0x23a2d60
-void AdjustCityGoldFromCitizens::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a2d60: ret
-    */
-    ::xp2::unimplemented(0x23a2d60);
-}
+// Linux XP2 RVA 0x23a2d60
+void AdjustCityGoldFromCitizens::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435a90
 void AdjustCityGoldFromCitizens::Destruct() {
@@ -515,22 +460,11 @@ void AdjustCityGoldFromCitizens::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x2352df0
-const char * AdjustPlotPurchaseCost::GetTypeName() {
-    /* XP2 assembly
-    0x2352df0: lea    rax,[rip+0xac001e]        # 2e12e15 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1365>
-    0x2352df7: ret
-    */
-    ::xp2::unimplemented(0x2352df0);
-}
+// Linux XP2 RVA 0x2352df0
+const char* AdjustPlotPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_PLOT_PURCHASE_COST"; }
 
-// XP2 pending 0x2352e00
-void AdjustPlotPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2352e00: ret
-    */
-    ::xp2::unimplemented(0x2352e00);
-}
+// Linux XP2 RVA 0x2352e00
+void AdjustPlotPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432780
 void AdjustPlotPurchaseCost::Destruct() {
@@ -564,22 +498,11 @@ void AdjustPlotPurchaseCost::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x23d5fd0
-const char * AdjustPlotPurchaseCostTerrain::GetTypeName() {
-    /* XP2 assembly
-    0x23d5fd0: lea    rax,[rip+0xacd7d9]        # 2ea37b0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe080>
-    0x23d5fd7: ret
-    */
-    ::xp2::unimplemented(0x23d5fd0);
-}
+// Linux XP2 RVA 0x23d5fd0
+const char* AdjustPlotPurchaseCostTerrain::GetTypeName() { return "EFFECT_ADJUST_PLOT_PURCHASE_COST_TERRAIN"; }
 
-// XP2 pending 0x23d5fe0
-void AdjustPlotPurchaseCostTerrain::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d5fe0: ret
-    */
-    ::xp2::unimplemented(0x23d5fe0);
-}
+// Linux XP2 RVA 0x23d5fe0
+void AdjustPlotPurchaseCostTerrain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24381a0
 void AdjustPlotPurchaseCostTerrain::Destruct() {
@@ -613,22 +536,11 @@ void AdjustPlotPurchaseCostTerrain::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x235aae0
-const char * AdjustUnitPurchaseCost::GetTypeName() {
-    /* XP2 assembly
-    0x235aae0: lea    rax,[rip+0xb3e8b8]        # 2e9939f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3c6f>
-    0x235aae7: ret
-    */
-    ::xp2::unimplemented(0x235aae0);
-}
+// Linux XP2 RVA 0x235aae0
+const char* AdjustUnitPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_UNIT_PURCHASE_COST"; }
 
-// XP2 pending 0x235aaf0
-void AdjustUnitPurchaseCost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235aaf0: ret
-    */
-    ::xp2::unimplemented(0x235aaf0);
-}
+// Linux XP2 RVA 0x235aaf0
+void AdjustUnitPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24335b0
 // XP2 pending 0x24335e0
@@ -695,22 +607,11 @@ void AdjustUnitPurchaseCost::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x23694f0
-const char * EnableBuildingFaithPurchase::GetTypeName() {
-    /* XP2 assembly
-    0x23694f0: lea    rax,[rip+0xb31885]        # 2e9ad7c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x564c>
-    0x23694f7: ret
-    */
-    ::xp2::unimplemented(0x23694f0);
-}
+// Linux XP2 RVA 0x23694f0
+const char* EnableBuildingFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_BUILDING_FAITH_PURCHASE"; }
 
-// XP2 pending 0x2369500
-void EnableBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2369500: ret
-    */
-    ::xp2::unimplemented(0x2369500);
-}
+// Linux XP2 RVA 0x2369500
+void EnableBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434270
 void EnableBuildingFaithPurchase::Destruct() {
@@ -744,22 +645,11 @@ void EnableBuildingFaithPurchase::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x23695d0
-const char * EnableSpecificBuildingFaithPurchase::GetTypeName() {
-    /* XP2 assembly
-    0x23695d0: lea    rax,[rip+0xb317cb]        # 2e9ada2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5672>
-    0x23695d7: ret
-    */
-    ::xp2::unimplemented(0x23695d0);
-}
+// Linux XP2 RVA 0x23695d0
+const char* EnableSpecificBuildingFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_SPECIFIC_BUILDING_FAITH_PURCHASE"; }
 
-// XP2 pending 0x23695e0
-void EnableSpecificBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23695e0: ret
-    */
-    ::xp2::unimplemented(0x23695e0);
-}
+// Linux XP2 RVA 0x23695e0
+void EnableSpecificBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434290
 void EnableSpecificBuildingFaithPurchase::Destruct() {
@@ -793,22 +683,11 @@ void EnableSpecificBuildingFaithPurchase::Construct() {
 
 namespace c6::purchase_effects {
 
-// XP2 pending 0x23696b0
-const char * EnableUnitFaithPurchase::GetTypeName() {
-    /* XP2 assembly
-    0x23696b0: lea    rax,[rip+0xaaa0f5]        # 2e137ac <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1cfc>
-    0x23696b7: ret
-    */
-    ::xp2::unimplemented(0x23696b0);
-}
+// Linux XP2 RVA 0x23696b0
+const char* EnableUnitFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_UNIT_FAITH_PURCHASE"; }
 
-// XP2 pending 0x23696c0
-void EnableUnitFaithPurchase::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23696c0: ret
-    */
-    ::xp2::unimplemented(0x23696c0);
-}
+// Linux XP2 RVA 0x23696c0
+void EnableUnitFaithPurchase::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24342b0
 // XP2 pending 0x24342e0

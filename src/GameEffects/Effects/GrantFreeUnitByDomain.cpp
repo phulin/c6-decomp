@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x236b100
-const char * GrantFreeUnitByDomain::GetTypeName() {
-    /* XP2 assembly
-    0x236b100: lea    rax,[rip+0xb2fe77]        # 2e9af7e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x584e>
-    0x236b107: ret
-    */
-    xp2::unimplemented(0x236b100);
-}
+// Linux XP2 RVA 0x236b100
+const char* GrantFreeUnitByDomain::GetTypeName() { return "EFFECT_GRANT_UNIT_BY_DOMAIN"; }
 
-// XP2 pending 0x236b110
-void GrantFreeUnitByDomain::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236b110: ret
-    */
-    xp2::unimplemented(0x236b110);
-}
+// Linux XP2 RVA 0x236b110
+void GrantFreeUnitByDomain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x236b120
 bool GrantFreeUnitByDomain::Initialize(const GameEffects::EffectParameters & parameters) {

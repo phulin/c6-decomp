@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaCanadianExpeditionary.hpp"
 
-// XP2 test 0x23da270 DiplomacyAgendaCanadianExpeditionary::GetTypeName
-// XP2 test 0x23da280 DiplomacyAgendaCanadianExpeditionary::GetTypeInfo
 // XP2 test 0x23da290 DiplomacyAgendaCanadianExpeditionary::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23da420 DiplomacyAgendaCanadianExpeditionary::Apply
 // XP2 test 0x23da5b0 DiplomacyAgendaCanadianExpeditionary::Remove

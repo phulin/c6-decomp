@@ -134,9 +134,7 @@ struct GrantUnitTypeUnlimitedPromotionChoices {
     bool Remove(PlayerPromotions&) const;
 
 public:
-    // XP2 declaration 0x236e7b0
     static const char * GetTypeName();
-    // XP2 declaration 0x236e7c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24349f0
     void Destruct();
@@ -151,9 +149,7 @@ struct PlayerUnitsGrantRandomBasePromotion {
     bool Remove() const;
 
 public:
-    // XP2 declaration 0x2370e50
     static const char * GetTypeName();
-    // XP2 declaration 0x2370e60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434d10
     void Destruct();

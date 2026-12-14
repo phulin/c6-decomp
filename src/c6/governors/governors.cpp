@@ -1,4 +1,5 @@
 #include "c6/recycled_id_container.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/governors/governors.hpp"
 
 #include "c6/city_yield.hpp"
@@ -2397,22 +2398,11 @@ AutoVariableString Governors::toString() const {
 
 namespace c6::governors {
 
-// XP2 pending 0x23ce440
-const char * AdjustCanFaithPurchaseDistricts::GetTypeName() {
-    /* XP2 assembly
-    0x23ce440: lea    rax,[rip+0xad3dbc]        # 2ea2203 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcad3>
-    0x23ce447: ret
-    */
-    ::xp2::unimplemented(0x23ce440);
-}
+// Linux XP2 RVA 0x23ce440
+const char* AdjustCanFaithPurchaseDistricts::GetTypeName() { return "EFFECT_ADJUST_CAN_FAITH_PURCHASE_DISTRICTS"; }
 
-// XP2 pending 0x23ce450
-void AdjustCanFaithPurchaseDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ce450: ret
-    */
-    ::xp2::unimplemented(0x23ce450);
-}
+// Linux XP2 RVA 0x23ce450
+void AdjustCanFaithPurchaseDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437550
 void AdjustCanFaithPurchaseDistricts::Destruct() {
@@ -2446,22 +2436,11 @@ void AdjustCanFaithPurchaseDistricts::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23ce520
-const char * AdjustChangeResourcePowerProvidedGovernor::GetTypeName() {
-    /* XP2 assembly
-    0x23ce520: lea    rax,[rip+0xa44949]        # 2e12e70 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x13c0>
-    0x23ce527: ret
-    */
-    ::xp2::unimplemented(0x23ce520);
-}
+// Linux XP2 RVA 0x23ce520
+const char* AdjustChangeResourcePowerProvidedGovernor::GetTypeName() { return "EFFECT_ADJUST_RESOURCE_POWER_PROVIDED_GOVERNOR"; }
 
-// XP2 pending 0x23ce530
-void AdjustChangeResourcePowerProvidedGovernor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ce530: ret
-    */
-    ::xp2::unimplemented(0x23ce530);
-}
+// Linux XP2 RVA 0x23ce530
+void AdjustChangeResourcePowerProvidedGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437570
 void AdjustChangeResourcePowerProvidedGovernor::Destruct() {
@@ -2495,22 +2474,11 @@ void AdjustChangeResourcePowerProvidedGovernor::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23a29a0
-const char * AdjustCityAmenitiesFromGovernors::GetTypeName() {
-    /* XP2 assembly
-    0x23a29a0: lea    rax,[rip+0xa6f3cd]        # 2e11d74 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2c4>
-    0x23a29a7: ret
-    */
-    ::xp2::unimplemented(0x23a29a0);
-}
+// Linux XP2 RVA 0x23a29a0
+const char* AdjustCityAmenitiesFromGovernors::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_GOVERNORS"; }
 
-// XP2 pending 0x23a29b0
-void AdjustCityAmenitiesFromGovernors::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a29b0: ret
-    */
-    ::xp2::unimplemented(0x23a29b0);
-}
+// Linux XP2 RVA 0x23a29b0
+void AdjustCityAmenitiesFromGovernors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435a10
 void AdjustCityAmenitiesFromGovernors::Destruct() {
@@ -2544,22 +2512,11 @@ void AdjustCityAmenitiesFromGovernors::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23a2ba0
-const char * AdjustCityCanPurchaseDistricts::GetTypeName() {
-    /* XP2 assembly
-    0x23a2ba0: lea    rax,[rip+0xafb2a2]        # 2e9de49 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8719>
-    0x23a2ba7: ret
-    */
-    ::xp2::unimplemented(0x23a2ba0);
-}
+// Linux XP2 RVA 0x23a2ba0
+const char* AdjustCityCanPurchaseDistricts::GetTypeName() { return "EFFECT_ADJUST_CITY_CAN_PURCHASE_DISTRICTS"; }
 
-// XP2 pending 0x23a2bb0
-void AdjustCityCanPurchaseDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a2bb0: ret
-    */
-    ::xp2::unimplemented(0x23a2bb0);
-}
+// Linux XP2 RVA 0x23a2bb0
+void AdjustCityCanPurchaseDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435a50
 void AdjustCityCanPurchaseDistricts::Destruct() {
@@ -2593,22 +2550,11 @@ void AdjustCityCanPurchaseDistricts::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23491d0
-const char * AdjustCityYieldModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23491d0: lea    rax,[rip+0xac907a]        # 2e12251 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x7a1>
-    0x23491d7: ret
-    */
-    ::xp2::unimplemented(0x23491d0);
-}
+// Linux XP2 RVA 0x23491d0
+const char* AdjustCityYieldModifier::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_MODIFIER"; }
 
-// XP2 pending 0x23491e0
-void AdjustCityYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23491e0: ret
-    */
-    ::xp2::unimplemented(0x23491e0);
-}
+// Linux XP2 RVA 0x23491e0
+void AdjustCityYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24316b0
 // XP2 pending 0x24316e0
@@ -2675,22 +2621,11 @@ void AdjustCityYieldModifier::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23a3ec0
-const char * AdjustCityYieldModifierPerGovernorTitle::GetTypeName() {
-    /* XP2 assembly
-    0x23a3ec0: lea    rax,[rip+0xafa174]        # 2e9e03b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x890b>
-    0x23a3ec7: ret
-    */
-    ::xp2::unimplemented(0x23a3ec0);
-}
+// Linux XP2 RVA 0x23a3ec0
+const char* AdjustCityYieldModifierPerGovernorTitle::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_MODIFIER_PER_GOVERNOR_TITLE"; }
 
-// XP2 pending 0x23a3ed0
-void AdjustCityYieldModifierPerGovernorTitle::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a3ed0: ret
-    */
-    ::xp2::unimplemented(0x23a3ed0);
-}
+// Linux XP2 RVA 0x23a3ed0
+void AdjustCityYieldModifierPerGovernorTitle::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435cb0
 void AdjustCityYieldModifierPerGovernorTitle::Destruct() {
@@ -2726,22 +2661,11 @@ void AdjustCityYieldModifierPerGovernorTitle::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23d02e0
-const char * AdjustExtraHealGovernor::GetTypeName() {
-    /* XP2 assembly
-    0x23d02e0: lea    rax,[rip+0xad23a1]        # 2ea2688 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcf58>
-    0x23d02e7: ret
-    */
-    ::xp2::unimplemented(0x23d02e0);
-}
+// Linux XP2 RVA 0x23d02e0
+const char* AdjustExtraHealGovernor::GetTypeName() { return "EFFECT_ADJUST_EXTRA_HEAL_GOVERNOR"; }
 
-// XP2 pending 0x23d02f0
-void AdjustExtraHealGovernor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d02f0: ret
-    */
-    ::xp2::unimplemented(0x23d02f0);
-}
+// Linux XP2 RVA 0x23d02f0
+void AdjustExtraHealGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24378f0
 void AdjustExtraHealGovernor::Destruct() {
@@ -2775,22 +2699,11 @@ void AdjustExtraHealGovernor::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23d03c0
-const char * AdjustFeatureNoImprovementAppealGovernor::GetTypeName() {
-    /* XP2 assembly
-    0x23d03c0: lea    rax,[rip+0xad22e3]        # 2ea26aa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcf7a>
-    0x23d03c7: ret
-    */
-    ::xp2::unimplemented(0x23d03c0);
-}
+// Linux XP2 RVA 0x23d03c0
+const char* AdjustFeatureNoImprovementAppealGovernor::GetTypeName() { return "EFFECT_ADJUST_FEATURE_NO_IMPROVEMENT_APPEAL_GOVERNOR"; }
 
-// XP2 pending 0x23d03d0
-void AdjustFeatureNoImprovementAppealGovernor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d03d0: ret
-    */
-    ::xp2::unimplemented(0x23d03d0);
-}
+// Linux XP2 RVA 0x23d03d0
+void AdjustFeatureNoImprovementAppealGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437910
 void AdjustFeatureNoImprovementAppealGovernor::Destruct() {
@@ -2824,22 +2737,11 @@ void AdjustFeatureNoImprovementAppealGovernor::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23d0d70
-const char * AdjustGovernorAlliancePoints::GetTypeName() {
-    /* XP2 assembly
-    0x23d0d70: lea    rax,[rip+0xad1beb]        # 2ea2962 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd232>
-    0x23d0d77: ret
-    */
-    ::xp2::unimplemented(0x23d0d70);
-}
+// Linux XP2 RVA 0x23d0d70
+const char* AdjustGovernorAlliancePoints::GetTypeName() { return "EFFECT_ADJUST_GOVERNOR_ALLIANCE_POINTS"; }
 
-// XP2 pending 0x23d0d80
-void AdjustGovernorAlliancePoints::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d0d80: ret
-    */
-    ::xp2::unimplemented(0x23d0d80);
-}
+// Linux XP2 RVA 0x23d0d80
+void AdjustGovernorAlliancePoints::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24379e0
 void AdjustGovernorAlliancePoints::Destruct() {
@@ -2873,22 +2775,11 @@ void AdjustGovernorAlliancePoints::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23d0e50
-const char * AdjustGovernorGrievenceScore::GetTypeName() {
-    /* XP2 assembly
-    0x23d0e50: lea    rax,[rip+0xad1b32]        # 2ea2989 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd259>
-    0x23d0e57: ret
-    */
-    ::xp2::unimplemented(0x23d0e50);
-}
+// Linux XP2 RVA 0x23d0e50
+const char* AdjustGovernorGrievenceScore::GetTypeName() { return "EFFECT_ADJUST_GOVERNOR_GRIEVENCE_SCORE"; }
 
-// XP2 pending 0x23d0e60
-void AdjustGovernorGrievenceScore::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d0e60: ret
-    */
-    ::xp2::unimplemented(0x23d0e60);
-}
+// Linux XP2 RVA 0x23d0e60
+void AdjustGovernorGrievenceScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437a00
 void AdjustGovernorGrievenceScore::Destruct() {
@@ -2922,89 +2813,30 @@ void AdjustGovernorGrievenceScore::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23a5120
-const char * AdjustGovernorIdentityPressure::GetTypeName() {
-    /* XP2 assembly
-    0x23a5120: lea    rax,[rip+0xaf909f]        # 2e9e1c6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8a96>
-    0x23a5127: ret
-    */
-    ::xp2::unimplemented(0x23a5120);
-}
+// Linux XP2 RVA 0x23a5120
+const char* AdjustGovernorIdentityPressure::GetTypeName() { return "EFFECT_ADJUST_GOVERNOR_IDENTITY_PRESSURE"; }
 
-// XP2 pending 0x23a5130
-void AdjustGovernorIdentityPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a5130: push   r15
-    0x23a5132: push   r14
-    0x23a5134: push   r12
-    0x23a5136: push   rbx
-    0x23a5137: push   rax
-    0x23a5138: mov    rbx,rdi
-    0x23a513b: lea    rsi,[rip+0xaf90ad]        # 2e9e1ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8abf>
-    0x23a5142: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23a5147: mov    rdi,rbx
-    0x23a514a: call   1fb6dc0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IGovernorInterface>()@plt>
-    0x23a514f: lea    rsi,[rip+0xaf90b8]        # 2e9e20e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8ade>
-    0x23a5156: mov    rdi,rbx
-    0x23a5159: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23a515e: lea    rsi,[rip+0xaf3a51]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23a5165: mov    rdi,rbx
-    0x23a5168: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23a516d: lea    rsi,[rip+0xaf9101]        # 2e9e275 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8b45>
-    0x23a5174: mov    rdi,rax
-    0x23a5177: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23a517c: lea    rsi,[rip+0xbdb369]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23a5183: mov    rdi,rax
-    0x23a5186: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23a518b: xor    esi,esi
-    0x23a518d: mov    rdi,rax
-    0x23a5190: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23a5195: lea    rsi,[rip+0xaf910e]        # 2e9e2aa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8b7a>
-    0x23a519c: mov    rdi,rbx
-    0x23a519f: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23a51a4: lea    rsi,[rip+0xaf910e]        # 2e9e2b9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8b89>
-    0x23a51ab: mov    rdi,rax
-    0x23a51ae: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23a51b3: lea    r14,[rip+0xaf2e29]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23a51ba: mov    rdi,rax
-    0x23a51bd: mov    rsi,r14
-    0x23a51c0: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23a51c5: lea    r15,[rip+0xaf3f24]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
-    0x23a51cc: mov    rdi,rax
-    0x23a51cf: mov    rsi,r15
-    0x23a51d2: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23a51d7: lea    r12,[rip+0xaf9132]        # 2e9e310 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8be0>
-    0x23a51de: mov    rdi,rbx
-    0x23a51e1: mov    rsi,r12
-    0x23a51e4: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23a51e9: lea    rsi,[rip+0xaf912e]        # 2e9e31e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8bee>
-    0x23a51f0: mov    rdi,rax
-    0x23a51f3: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23a51f8: mov    rdi,rax
-    0x23a51fb: mov    rsi,r14
-    0x23a51fe: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23a5203: mov    rdi,rax
-    0x23a5206: mov    rsi,r15
-    0x23a5209: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23a520e: mov    rdi,rbx
-    0x23a5211: mov    rsi,r12
-    0x23a5214: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23a5219: lea    rsi,[rip+0xaf9154]        # 2e9e374 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8c44>
-    0x23a5220: mov    rdi,rax
-    0x23a5223: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23a5228: mov    rdi,rax
-    0x23a522b: mov    rsi,r14
-    0x23a522e: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23a5233: mov    rdi,rax
-    0x23a5236: mov    rsi,r15
-    0x23a5239: add    rsp,0x8
-    0x23a523d: pop    rbx
-    0x23a523e: pop    r12
-    0x23a5240: pop    r14
-    0x23a5242: pop    r15
-    0x23a5244: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23a5130);
+// Linux XP2 RVA 0x23a5130
+void AdjustGovernorIdentityPressure::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustGovernorIdentityPressure");
+    info.SubjectInterface<GameEffects::IGovernorInterface>();
+    info.Description("Game Effect for adjusting the external domestic and foreign identity pressure strengths of a Governor.");
+    info.Argument("Amount")
+        .Description("The delta amount of pressure to modify the strength.")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
+    info.Argument("DomesticCities")
+        .Description("If true, the effect will apply the value to the Governor's external domestic pressure.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("ForeignCities")
+        .Description("If true, the effect will apply the value to the Governor's external foreign pressure.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("ForeignCities")
+        .Description("If true, the effect will apply only once per")
+        .ArgumentType("bool")
+        .DefaultValue("false");
 }
 
 // XP2 pending 0x2435e90
@@ -3039,22 +2871,11 @@ void AdjustGovernorIdentityPressure::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23d1af0
-const char * AdjustIgnoreIdentityPressure::GetTypeName() {
-    /* XP2 assembly
-    0x23d1af0: lea    rax,[rip+0xad1183]        # 2ea2c7a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd54a>
-    0x23d1af7: ret
-    */
-    ::xp2::unimplemented(0x23d1af0);
-}
+// Linux XP2 RVA 0x23d1af0
+const char* AdjustIgnoreIdentityPressure::GetTypeName() { return "EFFECT_ADJUST_IGNORE_IDENTITY_PRESSURE"; }
 
-// XP2 pending 0x23d1b00
-void AdjustIgnoreIdentityPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d1b00: ret
-    */
-    ::xp2::unimplemented(0x23d1b00);
-}
+// Linux XP2 RVA 0x23d1b00
+void AdjustIgnoreIdentityPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437b00
 void AdjustIgnoreIdentityPressure::Destruct() {
@@ -3088,22 +2909,11 @@ void AdjustIgnoreIdentityPressure::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23a76c0
-const char * AdjustPlayerGovernorPoints::GetTypeName() {
-    /* XP2 assembly
-    0x23a76c0: lea    rax,[rip+0xa6b304]        # 2e129cb <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xf1b>
-    0x23a76c7: ret
-    */
-    ::xp2::unimplemented(0x23a76c0);
-}
+// Linux XP2 RVA 0x23a76c0
+const char* AdjustPlayerGovernorPoints::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS"; }
 
-// XP2 pending 0x23a76d0
-void AdjustPlayerGovernorPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a76d0: ret
-    */
-    ::xp2::unimplemented(0x23a76d0);
-}
+// Linux XP2 RVA 0x23a76d0
+void AdjustPlayerGovernorPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436290
 void AdjustPlayerGovernorPoints::Destruct() {
@@ -3137,22 +2947,11 @@ void AdjustPlayerGovernorPoints::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23d61d0
-const char * AdjustPreventStructuralDamage::GetTypeName() {
-    /* XP2 assembly
-    0x23d61d0: lea    rax,[rip+0xacd62a]        # 2ea3801 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe0d1>
-    0x23d61d7: ret
-    */
-    ::xp2::unimplemented(0x23d61d0);
-}
+// Linux XP2 RVA 0x23d61d0
+const char* AdjustPreventStructuralDamage::GetTypeName() { return "EFFECT_ADJUST_PREVENT_STRUCTURAL_DAMAGE"; }
 
-// XP2 pending 0x23d61e0
-void AdjustPreventStructuralDamage::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d61e0: ret
-    */
-    ::xp2::unimplemented(0x23d61e0);
-}
+// Linux XP2 RVA 0x23d61e0
+void AdjustPreventStructuralDamage::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24381e0
 void AdjustPreventStructuralDamage::Destruct() {
@@ -3186,22 +2985,11 @@ void AdjustPreventStructuralDamage::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23ad9d0
-const char * GovernorAdjustCityCopyLuxuriesForImport::GetTypeName() {
-    /* XP2 assembly
-    0x23ad9d0: lea    rax,[rip+0xa65e2a]        # 2e13801 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1d51>
-    0x23ad9d7: ret
-    */
-    ::xp2::unimplemented(0x23ad9d0);
-}
+// Linux XP2 RVA 0x23ad9d0
+const char* GovernorAdjustCityCopyLuxuriesForImport::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_CITY_COPY_LUXURIES_FOR_IMPORT"; }
 
-// XP2 pending 0x23ad9e0
-void GovernorAdjustCityCopyLuxuriesForImport::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ad9e0: ret
-    */
-    ::xp2::unimplemented(0x23ad9e0);
-}
+// Linux XP2 RVA 0x23ad9e0
+void GovernorAdjustCityCopyLuxuriesForImport::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436c80
 void GovernorAdjustCityCopyLuxuriesForImport::Destruct() {
@@ -3235,22 +3023,11 @@ void GovernorAdjustCityCopyLuxuriesForImport::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23dca40
-const char * GovernorAdjustCityCopyStrategicsForImport::GetTypeName() {
-    /* XP2 assembly
-    0x23dca40: lea    rax,[rip+0xa36def]        # 2e13836 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1d86>
-    0x23dca47: ret
-    */
-    ::xp2::unimplemented(0x23dca40);
-}
+// Linux XP2 RVA 0x23dca40
+const char* GovernorAdjustCityCopyStrategicsForImport::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_CITY_COPY_STRATEGICS_FOR_IMPORT"; }
 
-// XP2 pending 0x23dca50
-void GovernorAdjustCityCopyStrategicsForImport::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dca50: ret
-    */
-    ::xp2::unimplemented(0x23dca50);
-}
+// Linux XP2 RVA 0x23dca50
+void GovernorAdjustCityCopyStrategicsForImport::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438b40
 void GovernorAdjustCityCopyStrategicsForImport::Destruct() {
@@ -3284,22 +3061,11 @@ void GovernorAdjustCityCopyStrategicsForImport::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23adae0
-const char * GovernorAdjustCityTokensGranted::GetTypeName() {
-    /* XP2 assembly
-    0x23adae0: lea    rax,[rip+0xa65d86]        # 2e1386d <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1dbd>
-    0x23adae7: ret
-    */
-    ::xp2::unimplemented(0x23adae0);
-}
+// Linux XP2 RVA 0x23adae0
+const char* GovernorAdjustCityTokensGranted::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED"; }
 
-// XP2 pending 0x23adaf0
-void GovernorAdjustCityTokensGranted::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23adaf0: ret
-    */
-    ::xp2::unimplemented(0x23adaf0);
-}
+// Linux XP2 RVA 0x23adaf0
+void GovernorAdjustCityTokensGranted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436ca0
 void GovernorAdjustCityTokensGranted::Destruct() {
@@ -3333,22 +3099,11 @@ void GovernorAdjustCityTokensGranted::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23adc80
-const char * GovernorAdjustCityTokensGrantedModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23adc80: lea    rax,[rip+0xa65c11]        # 2e13898 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1de8>
-    0x23adc87: ret
-    */
-    ::xp2::unimplemented(0x23adc80);
-}
+// Linux XP2 RVA 0x23adc80
+const char* GovernorAdjustCityTokensGrantedModifier::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED_MODIFIER"; }
 
-// XP2 pending 0x23adc90
-void GovernorAdjustCityTokensGrantedModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23adc90: ret
-    */
-    ::xp2::unimplemented(0x23adc90);
-}
+// Linux XP2 RVA 0x23adc90
+void GovernorAdjustCityTokensGrantedModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436cc0
 void GovernorAdjustCityTokensGrantedModifier::Destruct() {
@@ -3382,22 +3137,11 @@ void GovernorAdjustCityTokensGrantedModifier::Construct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23ade20
-const char * GovernorAdjustIdentityPerTitle::GetTypeName() {
-    /* XP2 assembly
-    0x23ade20: lea    rax,[rip+0xaf1642]        # 2e9f469 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9d39>
-    0x23ade27: ret
-    */
-    ::xp2::unimplemented(0x23ade20);
-}
+// Linux XP2 RVA 0x23ade20
+const char* GovernorAdjustIdentityPerTitle::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_IDENITITY_PER_TITLE"; }
 
-// XP2 pending 0x23ade30
-void GovernorAdjustIdentityPerTitle::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ade30: ret
-    */
-    ::xp2::unimplemented(0x23ade30);
-}
+// Linux XP2 RVA 0x23ade30
+void GovernorAdjustIdentityPerTitle::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436ce0
 void GovernorAdjustIdentityPerTitle::Destruct() {

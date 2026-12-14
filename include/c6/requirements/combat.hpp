@@ -74,7 +74,6 @@ private:
     Int amount_ = 0;
 
 public:
-    // XP2 declaration 0x2374150
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2374420
     // XP2 declaration 0x2374550
@@ -92,7 +91,6 @@ private:
     Int improvement_ = -1;
 
 public:
-    // XP2 declaration 0x2374650
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23747f0
     // XP2 declaration 0x2374870
@@ -114,7 +112,6 @@ struct CombatTypeMatches final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x2378080
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435080
     void Destruct();
@@ -128,7 +125,6 @@ struct DistrictTypeMatches final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x2379600
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24350a0
     void Destruct();
@@ -142,7 +138,6 @@ struct OpponentIsDistrict final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x237b380
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435100
     void Destruct();
@@ -156,7 +151,6 @@ struct OpponentIsFortified final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x237b430
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435120
     void Destruct();
@@ -171,7 +165,6 @@ struct OpponentIsOtherReligion final : CombatConstant {
     bool ArePlayersFollowingDifferentReligions(Int first, Int second) const;
 
 public:
-    // XP2 declaration 0x237b530
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435140
     void Destruct();
@@ -185,7 +178,6 @@ struct OpponentIsStronger final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x237b740
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435160
     void Destruct();
@@ -199,7 +191,6 @@ struct OpponentUnitDomainMatches final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x237b9c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24351a0
     void Destruct();
@@ -213,7 +204,6 @@ struct OpponentUnitPromotionClassMatches final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x237bb90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24351c0
     void Destruct();
@@ -227,7 +217,6 @@ struct OpponentUnitTagMatches final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x237bd60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24351e0
     void Destruct();
@@ -241,7 +230,6 @@ struct OpponentUnitTypeMatches final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x237bef0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435200
     void Destruct();
@@ -255,7 +243,6 @@ struct AllianceAtWarWithCombatTarget final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23af840
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436f90
     void Destruct();
@@ -269,7 +256,6 @@ struct CombatAttackerIsPlayer final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b4670
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436fd0
     void Destruct();
@@ -283,7 +269,6 @@ struct CombatDefenderIsPlayer final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b4830
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437010
     void Destruct();
@@ -297,7 +282,6 @@ struct AllianceNotCombatTargetReligion final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b4900
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437030
     void Destruct();
@@ -311,7 +295,6 @@ struct CombatResultsUnitDied final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b4a80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437050
     void Destruct();
@@ -325,7 +308,6 @@ struct CombatVersusTypeMatches final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b4c80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437070
     void Destruct();
@@ -339,7 +321,6 @@ struct OpponentEraAgeMatches final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b6230
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437090
     void Destruct();
@@ -353,7 +334,6 @@ struct OpponentEraAtLeast final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b65d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24370b0
     void Destruct();
@@ -367,7 +347,6 @@ struct OpponentIsBarbarian final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b67a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24370d0
     void Destruct();
@@ -381,7 +360,6 @@ struct OpponentIsFreeCity final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b6a20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24370f0
     void Destruct();
@@ -395,7 +373,6 @@ struct OpponentIsMinorCiv final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b6bb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437110
     void Destruct();
@@ -409,7 +386,6 @@ struct OpponentWasKilled final : CombatConstant {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b6cf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437130
     void Destruct();

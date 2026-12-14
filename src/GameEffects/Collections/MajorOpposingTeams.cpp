@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/MajorOpposingTeams.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Collections {
 
@@ -62,29 +63,14 @@ MajorOpposingTeams::~MajorOpposingTeams() {
     xp2::unimplemented(0x2340060);
 }
 
-// XP2 pending 0x2340120
-const char * MajorOpposingTeams::GetTypeName() {
-    /* XP2 assembly
-    0x2340120: lea    rax,[rip+0xb56bef]        # 2e96d16 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x15e6>
-    0x2340127: ret
-    */
-    xp2::unimplemented(0x2340120);
-}
+// Linux XP2 RVA 0x2340120
+const char* MajorOpposingTeams::GetTypeName() { return "COLLECTION_MAJOR_OPPOSING_TEAMS"; }
 
-// XP2 pending 0x2340130
-void MajorOpposingTeams::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2340130: push   rbx
-    0x2340131: mov    rbx,rdi
-    0x2340134: lea    rsi,[rip+0xb56bfb]        # 2e96d36 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1606>
-    0x234013b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x2340140: mov    rdi,rbx
-    0x2340143: call   1e6d080 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::ITeamInterface>()@plt>
-    0x2340148: mov    rdi,rbx
-    0x234014b: pop    rbx
-    0x234014c: jmp    1f26be0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ITeamInterface>()@plt>
-    */
-    xp2::unimplemented(0x2340130);
+// Linux XP2 RVA 0x2340130
+void MajorOpposingTeams::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("A collection of all teams containing major players EXCEPT the owner team.");
+    info.ContextInterface<GameEffects::ITeamInterface>();
+    info.SubjectInterface<GameEffects::ITeamInterface>();
 }
 
 // XP2 pending 0x2340160

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23da270
-const char * DiplomacyAgendaCanadianExpeditionary::GetTypeName() {
-    /* XP2 assembly
-    0x23da270: lea    rax,[rip+0xac9fbd]        # 2ea4234 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xeb04>
-    0x23da277: ret
-    */
-    xp2::unimplemented(0x23da270);
-}
+// Linux XP2 RVA 0x23da270
+const char* DiplomacyAgendaCanadianExpeditionary::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_CANADIAN_EXPEDITIONARY"; }
 
-// XP2 pending 0x23da280
-void DiplomacyAgendaCanadianExpeditionary::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23da280: ret
-    */
-    xp2::unimplemented(0x23da280);
-}
+// Linux XP2 RVA 0x23da280
+void DiplomacyAgendaCanadianExpeditionary::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23da290
 bool DiplomacyAgendaCanadianExpeditionary::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

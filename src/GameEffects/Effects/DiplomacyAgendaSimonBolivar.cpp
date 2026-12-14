@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23d9a00
-const char * DiplomacyAgendaSimonBolivar::GetTypeName() {
-    /* XP2 assembly
-    0x23d9a00: lea    rax,[rip+0xaca76e]        # 2ea4175 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xea45>
-    0x23d9a07: ret
-    */
-    xp2::unimplemented(0x23d9a00);
-}
+// Linux XP2 RVA 0x23d9a00
+const char* DiplomacyAgendaSimonBolivar::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_SIMON_BOLIVAR"; }
 
-// XP2 pending 0x23d9a10
-void DiplomacyAgendaSimonBolivar::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d9a10: ret
-    */
-    xp2::unimplemented(0x23d9a10);
-}
+// Linux XP2 RVA 0x23d9a10
+void DiplomacyAgendaSimonBolivar::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23d9a20
 bool DiplomacyAgendaSimonBolivar::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

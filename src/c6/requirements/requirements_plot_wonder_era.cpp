@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2390840
-void PlotWonderEra::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2390840: ret
-    */
-    ::xp2::unimplemented(0x2390840);
-}
+// Linux XP2 RVA 0x2390840
+void PlotWonderEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2390b10
 // XP2 pending 0x2390bc0

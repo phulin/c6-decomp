@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2369bd0
-const char * GrantCityOwnerInfluenceTokenWonder::GetTypeName() {
-    /* XP2 assembly
-    0x2369bd0: lea    rax,[rip+0xaa9d51]        # 2e13928 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1e78>
-    0x2369bd7: ret
-    */
-    xp2::unimplemented(0x2369bd0);
-}
+// Linux XP2 RVA 0x2369bd0
+const char* GrantCityOwnerInfluenceTokenWonder::GetTypeName() { return "EFFECT_GRANT_CITY_OWNER_INFLUENCE_TOKEN_WONDER"; }
 
-// XP2 pending 0x2369be0
-void GrantCityOwnerInfluenceTokenWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2369be0: ret
-    */
-    xp2::unimplemented(0x2369be0);
-}
+// Linux XP2 RVA 0x2369be0
+void GrantCityOwnerInfluenceTokenWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2369bf0
 bool GrantCityOwnerInfluenceTokenWonder::Initialize(const GameEffects::EffectParameters & parameters) {

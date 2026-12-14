@@ -20,7 +20,6 @@ private:
     std::int32_t m_eGreatPerson{};
 
 public:
-    // XP2 declaration 0x23bd7b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bd7c0
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

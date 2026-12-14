@@ -32,9 +32,7 @@ struct AdjustUnitParadropAbility {
     bool Remove(movement::Unit&) const;
 
 public:
-    // XP2 declaration 0x23a95f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a9600
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436580
     void Destruct();
@@ -49,9 +47,7 @@ struct AdjustUnitJumpAbility {
     bool Remove(movement::Unit&) const;
 
 public:
-    // XP2 declaration 0x23d8210
     static const char * GetTypeName();
-    // XP2 declaration 0x23d8220
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438610
     void Destruct();

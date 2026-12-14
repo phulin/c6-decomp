@@ -1,37 +1,18 @@
 #include "GameEffects/Effects/AttachModifierToAdjacentPlotUnits.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23aad10
-const char * AttachModifierToAdjacentPlotUnits::GetTypeName() {
-    /* XP2 assembly
-    0x23aad10: lea    rax,[rip+0xaf434e]        # 2e9f065 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9935>
-    0x23aad17: ret
-    */
-    xp2::unimplemented(0x23aad10);
-}
+// Linux XP2 RVA 0x23aad10
+const char* AttachModifierToAdjacentPlotUnits::GetTypeName() { return "EFFECT_ATTACH_PERMANENT_MODIFIER_TO_ADJACENT_PLOT_UNITS"; }
 
-// XP2 pending 0x23aad20
-void AttachModifierToAdjacentPlotUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23aad20: push   rbx
-    0x23aad21: mov    rbx,rdi
-    0x23aad24: lea    rsi,[rip+0xaf4372]        # 2e9f09d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x996d>
-    0x23aad2b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23aad30: lea    rsi,[rip+0xaf4388]        # 2e9f0bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x998f>
-    0x23aad37: mov    rdi,rbx
-    0x23aad3a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23aad3f: lea    rsi,[rip+0xaf65fc]        # 2ea1342 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xbc12>
-    0x23aad46: mov    rdi,rbx
-    0x23aad49: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23aad4e: lea    rsi,[rip+0xbd4d08]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23aad55: mov    rdi,rax
-    0x23aad58: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23aad5d: mov    rdi,rax
-    0x23aad60: pop    rbx
-    0x23aad61: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    xp2::unimplemented(0x23aad20);
+// Linux XP2 RVA 0x23aad20
+void AttachModifierToAdjacentPlotUnits::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Attach Modifier to Adjacent Plots");
+    info.Description("Attach a permanent modifier of the specified ID to the units around the provided plot.");
+    info.Argument("ModifierId")
+        .ArgumentType("text")
+        .IsRequired();
 }
 
 // XP2 pending 0x23aad70

@@ -18,9 +18,7 @@ struct PurchaseProductionInCity final : CityEffect {
     bool SupportsRemove() const override;
 
 public:
-    // XP2 declaration 0x2370f10
     static const char * GetTypeName();
-    // XP2 declaration 0x2370f20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434d30
     void Destruct();

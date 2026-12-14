@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23523d0
-const char * AdjustPlayerWMDCount::GetTypeName() {
-    /* XP2 assembly
-    0x23523d0: lea    rax,[rip+0xac1168]        # 2e1353f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1a8f>
-    0x23523d7: ret
-    */
-    xp2::unimplemented(0x23523d0);
-}
+// Linux XP2 RVA 0x23523d0
+const char* AdjustPlayerWMDCount::GetTypeName() { return "EFFECT_ADJUST_PLAYER_WMD_COUNT"; }
 
-// XP2 pending 0x23523e0
-void AdjustPlayerWMDCount::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23523e0: ret
-    */
-    xp2::unimplemented(0x23523e0);
-}
+// Linux XP2 RVA 0x23523e0
+void AdjustPlayerWMDCount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23523f0
 bool AdjustPlayerWMDCount::Initialize(const GameEffects::EffectParameters & parameters) {

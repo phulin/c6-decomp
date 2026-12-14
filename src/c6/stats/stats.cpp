@@ -1794,22 +1794,11 @@ void Stats::LogStats() {
 
 namespace c6::stats {
 
-// XP2 pending 0x23d4c60
-const char * AdjustPlayerScienceVPPerTurn::GetTypeName() {
-    /* XP2 assembly
-    0x23d4c60: lea    rax,[rip+0xa3dea6]        # 2e12b0d <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x105d>
-    0x23d4c67: ret
-    */
-    ::xp2::unimplemented(0x23d4c60);
-}
+// Linux XP2 RVA 0x23d4c60
+const char* AdjustPlayerScienceVPPerTurn::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS_PER_TURN"; }
 
-// XP2 pending 0x23d4c70
-void AdjustPlayerScienceVPPerTurn::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d4c70: ret
-    */
-    ::xp2::unimplemented(0x23d4c70);
-}
+// Linux XP2 RVA 0x23d4c70
+void AdjustPlayerScienceVPPerTurn::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437fe0
 void AdjustPlayerScienceVPPerTurn::Destruct() {

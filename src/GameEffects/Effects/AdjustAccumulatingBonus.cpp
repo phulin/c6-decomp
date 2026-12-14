@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23a1510
-const char * AdjustAccumulatingBonus::GetTypeName() {
-    /* XP2 assembly
-    0x23a1510: lea    rax,[rip+0xafc784]        # 2e9dc9b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x856b>
-    0x23a1517: ret
-    */
-    xp2::unimplemented(0x23a1510);
-}
+// Linux XP2 RVA 0x23a1510
+const char* AdjustAccumulatingBonus::GetTypeName() { return "EFFECT_ADJUST_ACCUMULATING_BONUS"; }
 
-// XP2 pending 0x23a1520
-void AdjustAccumulatingBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a1520: ret
-    */
-    xp2::unimplemented(0x23a1520);
-}
+// Linux XP2 RVA 0x23a1520
+void AdjustAccumulatingBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a1530
 bool AdjustAccumulatingBonus::Initialize(const GameEffects::EffectParameters & parameters) {

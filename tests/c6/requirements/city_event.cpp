@@ -286,34 +286,26 @@ int main() {
     }
 }
 
-// XP2 test 0x23b0020 CityConverted::GetTypeInfo
 // XP2 test 0x23b00e0 CityConverted::~CityConverted
 // XP2 test 0x23b0140 CityConverted::~CityConverted
 
-// XP2 test 0x23b3510 CityLiberated::GetTypeInfo
 // XP2 test 0x23b3620 CityLiberated::~CityLiberated
 // XP2 test 0x23b3680 CityLiberated::~CityLiberated
 
-// XP2 test 0x23b3850 CityOccupied::GetTypeInfo
 // XP2 test 0x23b3b60 CityOccupied::~CityOccupied
 // XP2 test 0x23b3c50 CityOccupied::~CityOccupied
 
-// XP2 test 0x23778e0 CityOriginalOwner::GetTypeInfo
 // XP2 test 0x2434fe0 CityOriginalOwner::~CityOriginalOwner
 // XP2 test 0x2505180 CityOriginalOwner::CityOriginalOwner
 
-// XP2 test 0x23b3f80 CityOwnerAllyIsAtWar::GetTypeInfo
 // XP2 test 0x23b41a0 CityOwnerAllyIsAtWar::~CityOwnerAllyIsAtWar
 // XP2 test 0x23b4220 CityOwnerAllyIsAtWar::~CityOwnerAllyIsAtWar
 
-// XP2 test 0x23b42d0 CityRazed::GetTypeInfo
 // XP2 test 0x23b43e0 CityRazed::~CityRazed
 // XP2 test 0x23b4440 CityRazed::~CityRazed
 
-// XP2 test 0x23779c0 CityTransferTypeMatches::GetTypeInfo
 // XP2 test 0x2435000 CityTransferTypeMatches::~CityTransferTypeMatches
 // XP2 test 0x2505970 CityTransferTypeMatches::CityTransferTypeMatches
 
-// XP2 test 0x2379dd0 FriendlyCityOccupied::GetTypeInfo
 // XP2 test 0x2379e90 FriendlyCityOccupied::~FriendlyCityOccupied
 // XP2 test 0x2379ef0 FriendlyCityOccupied::~FriendlyCityOccupied

@@ -1466,22 +1466,11 @@ bool Manager::IsValid(unsigned int uiPlotIndex) const {
 
 namespace c6::visibility {
 
-// XP2 pending 0x23a59a0
-const char * AdjustPlayerAllAlliancesProvideSharedVis::GetTypeName() {
-    /* XP2 assembly
-    0x23a59a0: lea    rax,[rip+0xaf8af3]        # 2e9e49a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8d6a>
-    0x23a59a7: ret
-    */
-    ::xp2::unimplemented(0x23a59a0);
-}
+// Linux XP2 RVA 0x23a59a0
+const char* AdjustPlayerAllAlliancesProvideSharedVis::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALL_ALLIANCES_PROVIDE_SHARED_VIS"; }
 
-// XP2 pending 0x23a59b0
-void AdjustPlayerAllAlliancesProvideSharedVis::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a59b0: ret
-    */
-    ::xp2::unimplemented(0x23a59b0);
-}
+// Linux XP2 RVA 0x23a59b0
+void AdjustPlayerAllAlliancesProvideSharedVis::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435f70
 void AdjustPlayerAllAlliancesProvideSharedVis::Destruct() {
@@ -1515,22 +1504,11 @@ void AdjustPlayerAllAlliancesProvideSharedVis::Construct() {
 
 namespace c6::visibility {
 
-// XP2 pending 0x23aa050
-const char * AllianceGrantSharedVis::GetTypeName() {
-    /* XP2 assembly
-    0x23aa050: lea    rax,[rip+0xaf4f7f]        # 2e9efd6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x98a6>
-    0x23aa057: ret
-    */
-    ::xp2::unimplemented(0x23aa050);
-}
+// Linux XP2 RVA 0x23aa050
+const char* AllianceGrantSharedVis::GetTypeName() { return "EFFECT_ALLIANCE_GRANT_SHARED_VIS"; }
 
-// XP2 pending 0x23aa060
-void AllianceGrantSharedVis::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23aa060: ret
-    */
-    ::xp2::unimplemented(0x23aa060);
-}
+// Linux XP2 RVA 0x23aa060
+void AllianceGrantSharedVis::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24366b0
 // XP2 pending 0x24366e0

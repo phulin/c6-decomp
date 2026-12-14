@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustCityIgnoreStrategicResourceRequirements : public GameEffects::Effects::CityEffect {
 public:
-    // XP2 declaration 0x23a3490
     static const char * GetTypeName();
-    // XP2 declaration 0x23a34a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23a34b0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x235f2a0
-const char * CityRemoveOtherReligions::GetTypeName() {
-    /* XP2 assembly
-    0x235f2a0: lea    rax,[rip+0xb3a664]        # 2e9990b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x41db>
-    0x235f2a7: ret
-    */
-    xp2::unimplemented(0x235f2a0);
-}
+// Linux XP2 RVA 0x235f2a0
+const char* CityRemoveOtherReligions::GetTypeName() { return "EFFECT_CITY_REMOVE_OTHER_RELIGIONS"; }
 
-// XP2 pending 0x235f2b0
-void CityRemoveOtherReligions::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235f2b0: ret
-    */
-    xp2::unimplemented(0x235f2b0);
-}
+// Linux XP2 RVA 0x235f2b0
+void CityRemoveOtherReligions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x235f2c0
 bool CityRemoveOtherReligions::Initialize(const GameEffects::EffectParameters & parameters) {

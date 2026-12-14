@@ -1,4 +1,5 @@
 #include "c6/modifiers/attachment_effects.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/modifiers/events/effect_owners.hpp"
@@ -468,13 +469,8 @@ bool AdjustUnitIgnoreResourceMaintenance::Remove(const Unit& unit) {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x23569b0
-void AdjustUnitDamage::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23569b0: ret
-    */
-    ::xp2::unimplemented(0x23569b0);
-}
+// Linux XP2 RVA 0x23569b0
+void AdjustUnitDamage::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432d90
 void AdjustUnitDamage::Destruct() {
@@ -493,33 +489,15 @@ void AdjustUnitDamage::Destruct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2358930
-void AdjustUnitIgnoreResourceMaintenance::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2358930: push   rbx
-    0x2358931: mov    rbx,rdi
-    0x2358934: lea    rsi,[rip+0xb40710]        # 2e9904b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x391b>
-    0x235893b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x2358940: mov    rdi,rbx
-    0x2358943: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x2358948: lea    rsi,[rip+0xb40720]        # 2e9906f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x393f>
-    0x235894f: mov    rdi,rbx
-    0x2358952: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x2358957: lea    rsi,[rip+0xab24f8]        # 2e0ae56 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0xb6>
-    0x235895e: mov    rdi,rbx
-    0x2358961: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2358966: lea    rsi,[rip+0xb40740]        # 2e990ad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x397d>
-    0x235896d: mov    rdi,rax
-    0x2358970: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x2358975: lea    rsi,[rip+0xb3f667]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x235897c: mov    rdi,rax
-    0x235897f: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x2358984: lea    rsi,[rip+0xb40765]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
-    0x235898b: mov    rdi,rax
-    0x235898e: pop    rbx
-    0x235898f: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x2358930);
+// Linux XP2 RVA 0x2358930
+void AdjustUnitIgnoreResourceMaintenance::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustUnitIgnoreResourceMaintenance");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Description("Game Effect for adjusting a unit's resistance to water damage");
+    info.Argument("Ignore")
+        .Description("When set to true, the unit no longer accrues resource maintenance.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
 }
 
 // XP2 pending 0x24331a0
@@ -566,27 +544,13 @@ void AllianceEffect::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x235e380
-void AttachModifierEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235e380: push   rbx
-    0x235e381: mov    rbx,rdi
-    0x235e384: lea    rsi,[rip+0xb3b3dd]        # 2e99768 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4038>
-    0x235e38b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x235e390: lea    rsi,[rip+0xb3b3e1]        # 2e99778 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4048>
-    0x235e397: mov    rdi,rbx
-    0x235e39a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x235e39f: lea    rsi,[rip+0xb42f9c]        # 2ea1342 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xbc12>
-    0x235e3a6: mov    rdi,rbx
-    0x235e3a9: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x235e3ae: lea    rsi,[rip+0xc216a8]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x235e3b5: mov    rdi,rax
-    0x235e3b8: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x235e3bd: mov    rdi,rax
-    0x235e3c0: pop    rbx
-    0x235e3c1: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x235e380);
+// Linux XP2 RVA 0x235e380
+void AttachModifierEffect::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Attach Modifier");
+    info.Description("Attach a modifier of the specified ID to the object.");
+    info.Argument("ModifierId")
+        .ArgumentType("text")
+        .IsRequired();
 }
 
 // XP2 pending 0x2433af0
@@ -641,37 +605,17 @@ void AttachModifierEffect::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x23d8c10
-void AttachModifierIfPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d8c10: push   rbx
-    0x23d8c11: mov    rbx,rdi
-    0x23d8c14: lea    rsi,[rip+0xacb37f]        # 2ea3f9a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe86a>
-    0x23d8c1b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23d8c20: lea    rsi,[rip+0xacb3b1]        # 2ea3fd8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe8a8>
-    0x23d8c27: mov    rdi,rbx
-    0x23d8c2a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23d8c2f: mov    rdi,rbx
-    0x23d8c32: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x23d8c37: lea    rsi,[rip+0xac8704]        # 2ea1342 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xbc12>
-    0x23d8c3e: mov    rdi,rbx
-    0x23d8c41: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d8c46: lea    rsi,[rip+0xba6e10]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23d8c4d: mov    rdi,rax
-    0x23d8c50: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d8c55: mov    rdi,rax
-    0x23d8c58: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23d8c5d: lea    rsi,[rip+0xac2303]        # 2e9af67 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5837>
-    0x23d8c64: mov    rdi,rbx
-    0x23d8c67: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d8c6c: lea    rsi,[rip+0xba7879]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23d8c73: mov    rdi,rax
-    0x23d8c76: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d8c7b: mov    rdi,rax
-    0x23d8c7e: pop    rbx
-    0x23d8c7f: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23d8c10);
+// Linux XP2 RVA 0x23d8c10
+void AttachModifierIfPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Attach Modifier to all units with a particular PromotionClass");
+    info.Description("Attach a modifier of the specified ID to the units matching the specified UnitPromotionClassType.");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Argument("ModifierId")
+        .ArgumentType("text")
+        .IsRequired();
+    info.Argument("UnitPromotionClassType")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2438740
@@ -722,37 +666,17 @@ void AttachModifierIfPromotionClassMatches::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x23d8fe0
-void AttachModifierToMinorCivBonusType::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d8fe0: push   rbx
-    0x23d8fe1: mov    rbx,rdi
-    0x23d8fe4: lea    rsi,[rip+0xacb07b]        # 2ea4066 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe936>
-    0x23d8feb: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23d8ff0: lea    rsi,[rip+0xacb094]        # 2ea408b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe95b>
-    0x23d8ff7: mov    rdi,rbx
-    0x23d8ffa: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23d8fff: mov    rdi,rbx
-    0x23d9002: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x23d9007: lea    rsi,[rip+0xac8334]        # 2ea1342 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xbc12>
-    0x23d900e: mov    rdi,rbx
-    0x23d9011: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d9016: lea    rsi,[rip+0xba6a40]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23d901d: mov    rdi,rax
-    0x23d9020: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d9025: mov    rdi,rax
-    0x23d9028: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23d902d: lea    rsi,[rip+0xacb045]        # 2ea4079 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe949>
-    0x23d9034: mov    rdi,rbx
-    0x23d9037: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d903c: lea    rsi,[rip+0xba74a9]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23d9043: mov    rdi,rax
-    0x23d9046: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d904b: mov    rdi,rax
-    0x23d904e: pop    rbx
-    0x23d904f: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23d8fe0);
+// Linux XP2 RVA 0x23d8fe0
+void AttachModifierToMinorCivBonusType::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Attach Modifier to MinorCivBonusType");
+    info.Description("Attach a modifier of the specified ID to the players matching the specified MinorCivBonusType.");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Argument("ModifierId")
+        .ArgumentType("text")
+        .IsRequired();
+    info.Argument("MinorCivBonusType")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2438790
@@ -803,37 +727,17 @@ void AttachModifierToMinorCivBonusType::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x23d9450
-void AttachModifierToPlayerType::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d9450: push   rbx
-    0x23d9451: mov    rbx,rdi
-    0x23d9454: lea    rsi,[rip+0xacac8f]        # 2ea40ea <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe9ba>
-    0x23d945b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23d9460: lea    rsi,[rip+0xacaca1]        # 2ea4108 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe9d8>
-    0x23d9467: mov    rdi,rbx
-    0x23d946a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23d946f: mov    rdi,rbx
-    0x23d9472: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x23d9477: lea    rsi,[rip+0xac7ec4]        # 2ea1342 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xbc12>
-    0x23d947e: mov    rdi,rbx
-    0x23d9481: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d9486: lea    rsi,[rip+0xba65d0]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23d948d: mov    rdi,rax
-    0x23d9490: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d9495: mov    rdi,rax
-    0x23d9498: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23d949d: lea    rsi,[rip+0xacac59]        # 2ea40fd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe9cd>
-    0x23d94a4: mov    rdi,rbx
-    0x23d94a7: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d94ac: lea    rsi,[rip+0xba7039]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23d94b3: mov    rdi,rax
-    0x23d94b6: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d94bb: mov    rdi,rax
-    0x23d94be: pop    rbx
-    0x23d94bf: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23d9450);
+// Linux XP2 RVA 0x23d9450
+void AttachModifierToPlayerType::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Attach Modifier to PlayerType");
+    info.Description("Attach a modifier of the specified ID to the specified PlayerType.");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Argument("ModifierId")
+        .ArgumentType("text")
+        .IsRequired();
+    info.Argument("PlayerType")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x24387e0
@@ -1022,13 +926,8 @@ void DistrictEffect::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2327d80
-void DoNothing::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2327d80: ret
-    */
-    ::xp2::unimplemented(0x2327d80);
-}
+// Linux XP2 RVA 0x2327d80
+void DoNothing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430a40
 void DoNothing::Destruct() {
@@ -1098,13 +997,8 @@ void GovernorEffect::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x23710a0
-void RestoreUnitMovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23710a0: ret
-    */
-    ::xp2::unimplemented(0x23710a0);
-}
+// Linux XP2 RVA 0x23710a0
+void RestoreUnitMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434d50
 void RestoreUnitMovement::Destruct() {

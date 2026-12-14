@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 
-// XP2 test 0x23abc70 DiplomacyCulturalId::GetTypeName
-// XP2 test 0x23abc80 DiplomacyCulturalId::GetTypeInfo
 // XP2 test 0x23abc90 DiplomacyCulturalId::Apply
 // XP2 test 0x23abd10 DiplomacyCulturalId::Remove
 // XP2 test 0x23abd20 DiplomacyCulturalId::SupportsRemove

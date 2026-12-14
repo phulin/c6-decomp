@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaAyyubidDynasty.hpp"
 
-// XP2 test 0x2360750 DiplomacyAgendaAyyubidDynasty::GetTypeName
-// XP2 test 0x2360760 DiplomacyAgendaAyyubidDynasty::GetTypeInfo
 // XP2 test 0x2360770 DiplomacyAgendaAyyubidDynasty::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2360890 DiplomacyAgendaAyyubidDynasty::Apply
 // XP2 test 0x2360970 DiplomacyAgendaAyyubidDynasty::AtWarWithOurReligion

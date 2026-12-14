@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustHealCharges : public GameEffects::Effects::UnitEffect {
 public:
-    // XP2 declaration 0x234d540
     static const char * GetTypeName();
-    // XP2 declaration 0x234d550
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x234d560
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

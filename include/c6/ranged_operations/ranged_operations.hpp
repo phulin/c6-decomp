@@ -404,9 +404,7 @@ struct AdjustUnitBypassCombatUnit {
     bool Remove(Unit&) const;
 
 public:
-    // XP2 declaration 0x2355950
     static const char * GetTypeName();
-    // XP2 declaration 0x2355960
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432c60
     void Destruct();
@@ -421,9 +419,7 @@ struct AdjustUnitFightWhileEmbarked {
     bool Remove(Unit&) const;
 
 public:
-    // XP2 declaration 0x23d7e50
     static const char * GetTypeName();
-    // XP2 declaration 0x23d7e60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438590
     void Destruct();

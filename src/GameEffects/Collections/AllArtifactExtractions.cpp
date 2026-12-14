@@ -42,22 +42,11 @@ AllArtifactExtractions::~AllArtifactExtractions() {
     xp2::unimplemented(0x233dfc0);
 }
 
-// XP2 pending 0x233e040
-const char * AllArtifactExtractions::GetTypeName() {
-    /* XP2 assembly
-    0x233e040: lea    rax,[rip+0xb58b67]        # 2e96bae <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x147e>
-    0x233e047: ret
-    */
-    xp2::unimplemented(0x233e040);
-}
+// Linux XP2 RVA 0x233e040
+const char* AllArtifactExtractions::GetTypeName() { return "COLLECTION_ALL_ARTIFACT_EXTRACTIONS"; }
 
-// XP2 pending 0x233e050
-void AllArtifactExtractions::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233e050: ret
-    */
-    xp2::unimplemented(0x233e050);
-}
+// Linux XP2 RVA 0x233e050
+void AllArtifactExtractions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x233e060
 bool AllArtifactExtractions::GetItems(GameEffects::ModifierObjectReferenceList & items) {

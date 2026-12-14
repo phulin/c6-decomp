@@ -40,22 +40,11 @@ bool GrantYieldPerExcessLuxuries::SupportsRemove() const { return false; }
 
 namespace c6::modifiers {
 
-// XP2 pending 0x236ef10
-const char * GrantYieldPerExcessLuxuries::GetTypeName() {
-    /* XP2 assembly
-    0x236ef10: lea    rax,[rip+0xb2c4ef]        # 2e9b406 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5cd6>
-    0x236ef17: ret
-    */
-    ::xp2::unimplemented(0x236ef10);
-}
+// Linux XP2 RVA 0x236ef10
+const char* GrantYieldPerExcessLuxuries::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_EXCESS_LUXURIES"; }
 
-// XP2 pending 0x236ef20
-void GrantYieldPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236ef20: ret
-    */
-    ::xp2::unimplemented(0x236ef20);
-}
+// Linux XP2 RVA 0x236ef20
+void GrantYieldPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434a70
 void GrantYieldPerExcessLuxuries::Destruct() {

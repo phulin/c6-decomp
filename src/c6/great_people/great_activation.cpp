@@ -546,22 +546,11 @@ ActivateGreatPerson::~ActivateGreatPerson() = default;
 
 namespace c6::great_people {
 
-// XP2 pending 0x2343d70
-const char * AddExpendedGreatPersonTiles::GetTypeName() {
-    /* XP2 assembly
-    0x2343d70: lea    rax,[rip+0xb53351]        # 2e970c8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1998>
-    0x2343d77: ret
-    */
-    ::xp2::unimplemented(0x2343d70);
-}
+// Linux XP2 RVA 0x2343d70
+const char* AddExpendedGreatPersonTiles::GetTypeName() { return "EFFECT_ADD_EXPENDED_GREAT_PERSON_TILES"; }
 
-// XP2 pending 0x2343d80
-void AddExpendedGreatPersonTiles::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2343d80: ret
-    */
-    ::xp2::unimplemented(0x2343d80);
-}
+// Linux XP2 RVA 0x2343d80
+void AddExpendedGreatPersonTiles::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430e90
 void AddExpendedGreatPersonTiles::Destruct() {

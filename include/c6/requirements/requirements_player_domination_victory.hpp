@@ -20,7 +20,6 @@ private:
     Unsubscribe m_OnPlayerRemovedEventHandle{};
 
 public:
-    // XP2 declaration 0x23ba690
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23ba6a0
     bool GetProgress(int & current, int & total) const;

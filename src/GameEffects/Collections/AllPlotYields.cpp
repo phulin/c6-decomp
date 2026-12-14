@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/AllPlotYields.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Collections {
 
@@ -42,32 +43,15 @@ AllPlotYields::~AllPlotYields() {
     xp2::unimplemented(0x233eba0);
 }
 
-// XP2 pending 0x233ec20
-const char * AllPlotYields::GetTypeName() {
-    /* XP2 assembly
-    0x233ec20: lea    rax,[rip+0xb57fca]        # 2e96bf1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x14c1>
-    0x233ec27: ret
-    */
-    xp2::unimplemented(0x233ec20);
-}
+// Linux XP2 RVA 0x233ec20
+const char* AllPlotYields::GetTypeName() { return "COLLECTION_ALL_PLOT_YIELDS"; }
 
-// XP2 pending 0x233ec30
-void AllPlotYields::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233ec30: push   rbx
-    0x233ec31: mov    rbx,rdi
-    0x233ec34: lea    rsi,[rip+0xb57fd1]        # 2e96c0c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x14dc>
-    0x233ec3b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x233ec40: lea    rsi,[rip+0xb57fd3]        # 2e96c1a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x14ea>
-    0x233ec47: mov    rdi,rbx
-    0x233ec4a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x233ec4f: mov    rdi,rbx
-    0x233ec52: call   1f4c530 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IGameInterface>()@plt>
-    0x233ec57: mov    rdi,rbx
-    0x233ec5a: pop    rbx
-    0x233ec5b: jmp    1f64410 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlotYieldsInterface>()@plt>
-    */
-    xp2::unimplemented(0x233ec30);
+// Linux XP2 RVA 0x233ec30
+void AllPlotYields::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AllPlotYields");
+    info.Description("A collection of all plot yield objects.");
+    info.ContextInterface<GameEffects::IGameInterface>();
+    info.SubjectInterface<GameEffects::IPlotYieldsInterface>();
 }
 
 // XP2 pending 0x233ec60

@@ -363,13 +363,8 @@ void PlayerEraAtLeast::OnPlayerChangeEra(Int id, Int, Int) {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2377b50
-void CivilizationLevel::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2377b50: ret
-    */
-    ::xp2::unimplemented(0x2377b50);
-}
+// Linux XP2 RVA 0x2377b50
+void CivilizationLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435020
 void CivilizationLevel::Destruct() {
@@ -403,13 +398,8 @@ void CivilizationLevel::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b4de0
-void GameEraAtLeastExpansion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b4de0: ret
-    */
-    ::xp2::unimplemented(0x23b4de0);
-}
+// Linux XP2 RVA 0x23b4de0
+void GameEraAtLeastExpansion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b4f30
 // XP2 pending 0x23b4f90
@@ -455,13 +445,8 @@ void GameEraAtLeastExpansion::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b5060
-void GameEraAtMostExpansion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b5060: ret
-    */
-    ::xp2::unimplemented(0x23b5060);
-}
+// Linux XP2 RVA 0x23b5060
+void GameEraAtMostExpansion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b51b0
 // XP2 pending 0x23b5210
@@ -507,13 +492,8 @@ void GameEraAtMostExpansion::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b52e0
-void GameEraIs::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b52e0: ret
-    */
-    ::xp2::unimplemented(0x23b52e0);
-}
+// Linux XP2 RVA 0x23b52e0
+void GameEraIs::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b5430
 // XP2 pending 0x23b5490
@@ -559,13 +539,8 @@ void GameEraIs::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b5560
-void GameHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b5560: ret
-    */
-    ::xp2::unimplemented(0x23b5560);
-}
+// Linux XP2 RVA 0x23b5560
+void GameHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b5570
 void GameHasCivilizationOrLeaderTrait::PushTextArguments(GameEffects::LocalizedString & str) const {
@@ -607,13 +582,8 @@ void GameHasCivilizationOrLeaderTrait::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237ad30
-void MapHasFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237ad30: ret
-    */
-    ::xp2::unimplemented(0x237ad30);
-}
+// Linux XP2 RVA 0x237ad30
+void MapHasFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24350e0
 void MapHasFeature::Destruct() {
@@ -647,13 +617,8 @@ void MapHasFeature::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2380280
-void PlayerHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2380280: ret
-    */
-    ::xp2::unimplemented(0x2380280);
-}
+// Linux XP2 RVA 0x2380280
+void PlayerHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2380320
 void PlayerHasCivilizationOrLeaderTrait::Destruct() {
@@ -687,13 +652,8 @@ void PlayerHasCivilizationOrLeaderTrait::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bfd10
-void PlayerIsSameSex::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bfd10: ret
-    */
-    ::xp2::unimplemented(0x23bfd10);
-}
+// Linux XP2 RVA 0x23bfd10
+void PlayerIsSameSex::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437170
 void PlayerIsSameSex::Destruct() {

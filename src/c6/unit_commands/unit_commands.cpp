@@ -3317,22 +3317,11 @@ void Manager::Destruct() {
 
 namespace c6::unit_commands {
 
-// XP2 pending 0x235a840
-const char * AdjustUnitPromoteNoFinishMoves::GetTypeName() {
-    /* XP2 assembly
-    0x235a840: lea    rax,[rip+0xb3eb1f]        # 2e99366 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3c36>
-    0x235a847: ret
-    */
-    ::xp2::unimplemented(0x235a840);
-}
+// Linux XP2 RVA 0x235a840
+const char* AdjustUnitPromoteNoFinishMoves::GetTypeName() { return "EFFECT_ADJUST_UNIT_PROMOTE_NO_FINISH_MOVES"; }
 
-// XP2 pending 0x235a850
-void AdjustUnitPromoteNoFinishMoves::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235a850: ret
-    */
-    ::xp2::unimplemented(0x235a850);
-}
+// Linux XP2 RVA 0x235a850
+void AdjustUnitPromoteNoFinishMoves::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433570
 void AdjustUnitPromoteNoFinishMoves::Destruct() {

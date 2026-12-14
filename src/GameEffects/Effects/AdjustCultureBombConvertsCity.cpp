@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2349db0
-const char * AdjustCultureBombConvertsCity::GetTypeName() {
-    /* XP2 assembly
-    0x2349db0: lea    rax,[rip+0xb4da97]        # 2e9784e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x211e>
-    0x2349db7: ret
-    */
-    xp2::unimplemented(0x2349db0);
-}
+// Linux XP2 RVA 0x2349db0
+const char* AdjustCultureBombConvertsCity::GetTypeName() { return "EFFECT_ADJUST_CULTURE_BOMB_CONVERTS_CITY"; }
 
-// XP2 pending 0x2349dc0
-void AdjustCultureBombConvertsCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2349dc0: ret
-    */
-    xp2::unimplemented(0x2349dc0);
-}
+// Linux XP2 RVA 0x2349dc0
+void AdjustCultureBombConvertsCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2349dd0
 bool AdjustCultureBombConvertsCity::Initialize(const GameEffects::EffectParameters & parameters) {

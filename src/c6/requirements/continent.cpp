@@ -327,22 +327,11 @@ void PlayerSharesHomeContinent::OnCityDestroyed(const WorkerCityID* city) {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b7f10
-const char * PlayerAttackedContinent::GetTypeName() {
-    /* XP2 assembly
-    0x23b7f10: lea    rax,[rip+0xae7ff2]        # 2e9ff09 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa7d9>
-    0x23b7f17: ret
-    */
-    ::xp2::unimplemented(0x23b7f10);
-}
+// Linux XP2 RVA 0x23b7f10
+const char* PlayerAttackedContinent::GetTypeName() { return "REQUIREMENT_PLAYER_ATTACKED_CONTINENT"; }
 
-// XP2 pending 0x23b7f20
-void PlayerAttackedContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b7f20: ret
-    */
-    ::xp2::unimplemented(0x23b7f20);
-}
+// Linux XP2 RVA 0x23b7f20
+void PlayerAttackedContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b7fe0
 // XP2 pending 0x23b8040
@@ -388,22 +377,11 @@ void PlayerAttackedContinent::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b8490
-const char * PlayerCoastalCities::GetTypeName() {
-    /* XP2 assembly
-    0x23b8490: lea    rax,[rip+0xae7acc]        # 2e9ff63 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa833>
-    0x23b8497: ret
-    */
-    ::xp2::unimplemented(0x23b8490);
-}
+// Linux XP2 RVA 0x23b8490
+const char* PlayerCoastalCities::GetTypeName() { return "REQUIREMENT_PLAYER_COASTAL_CITIES"; }
 
-// XP2 pending 0x23b84a0
-void PlayerCoastalCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b84a0: ret
-    */
-    ::xp2::unimplemented(0x23b84a0);
-}
+// Linux XP2 RVA 0x23b84a0
+void PlayerCoastalCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b87f0
 // XP2 pending 0x23b88c0
@@ -474,22 +452,11 @@ void PlayerCoastalCities::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bc7f0
-const char * PlayerHasCityOnEmergencyPlotContinent::GetTypeName() {
-    /* XP2 assembly
-    0x23bc7f0: lea    rax,[rip+0xae39ed]        # 2ea01e4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaab4>
-    0x23bc7f7: ret
-    */
-    ::xp2::unimplemented(0x23bc7f0);
-}
+// Linux XP2 RVA 0x23bc7f0
+const char* PlayerHasCityOnEmergencyPlotContinent::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_CITY_ON_EMERGENCY_PLOT_CONTINENT"; }
 
-// XP2 pending 0x23bc800
-void PlayerHasCityOnEmergencyPlotContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bc800: ret
-    */
-    ::xp2::unimplemented(0x23bc800);
-}
+// Linux XP2 RVA 0x23bc800
+void PlayerHasCityOnEmergencyPlotContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bc8c0
 // XP2 pending 0x23bc920
@@ -535,22 +502,11 @@ void PlayerHasCityOnEmergencyPlotContinent::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c0e60
-const char * PlayerMountainCities::GetTypeName() {
-    /* XP2 assembly
-    0x23c0e60: lea    rax,[rip+0xadf68e]        # 2ea04f5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xadc5>
-    0x23c0e67: ret
-    */
-    ::xp2::unimplemented(0x23c0e60);
-}
+// Linux XP2 RVA 0x23c0e60
+const char* PlayerMountainCities::GetTypeName() { return "REQUIREMENT_PLAYER_MOUNTAIN_CITIES"; }
 
-// XP2 pending 0x23c0e70
-void PlayerMountainCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c0e70: ret
-    */
-    ::xp2::unimplemented(0x23c0e70);
-}
+// Linux XP2 RVA 0x23c0e70
+void PlayerMountainCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c1220
 // XP2 pending 0x23c12f0
@@ -621,22 +577,11 @@ void PlayerMountainCities::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c1e70
-const char * PlayerOnNonHomeContinent::GetTypeName() {
-    /* XP2 assembly
-    0x23c1e70: lea    rax,[rip+0xade703]        # 2ea057a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xae4a>
-    0x23c1e77: ret
-    */
-    ::xp2::unimplemented(0x23c1e70);
-}
+// Linux XP2 RVA 0x23c1e70
+const char* PlayerOnNonHomeContinent::GetTypeName() { return "REQUIREMENT_PLAYER_ON_NON_HOME_CONTINENT"; }
 
-// XP2 pending 0x23c1e80
-void PlayerOnNonHomeContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c1e80: ret
-    */
-    ::xp2::unimplemented(0x23c1e80);
-}
+// Linux XP2 RVA 0x23c1e80
+void PlayerOnNonHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c20d0
 // XP2 pending 0x23c21a0
@@ -707,22 +652,11 @@ void PlayerOnNonHomeContinent::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c24e0
-const char * PlayerPeacefulOnContinent::GetTypeName() {
-    /* XP2 assembly
-    0x23c24e0: lea    rax,[rip+0xade0bc]        # 2ea05a3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xae73>
-    0x23c24e7: ret
-    */
-    ::xp2::unimplemented(0x23c24e0);
-}
+// Linux XP2 RVA 0x23c24e0
+const char* PlayerPeacefulOnContinent::GetTypeName() { return "REQUIREMENT_PLAYER_PEACEFUL_ON_CONTINENT"; }
 
-// XP2 pending 0x23c24f0
-void PlayerPeacefulOnContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c24f0: ret
-    */
-    ::xp2::unimplemented(0x23c24f0);
-}
+// Linux XP2 RVA 0x23c24f0
+void PlayerPeacefulOnContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c25b0
 // XP2 pending 0x23c2610
@@ -768,22 +702,11 @@ void PlayerPeacefulOnContinent::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c2ed0
-const char * PlayerSharesHomeContinent::GetTypeName() {
-    /* XP2 assembly
-    0x23c2ed0: lea    rax,[rip+0xadd748]        # 2ea061f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaeef>
-    0x23c2ed7: ret
-    */
-    ::xp2::unimplemented(0x23c2ed0);
-}
+// Linux XP2 RVA 0x23c2ed0
+const char* PlayerSharesHomeContinent::GetTypeName() { return "REQUIREMENT_PLAYER_SHARES_HOME_CONTINENT"; }
 
-// XP2 pending 0x23c2ee0
-void PlayerSharesHomeContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c2ee0: ret
-    */
-    ::xp2::unimplemented(0x23c2ee0);
-}
+// Linux XP2 RVA 0x23c2ee0
+void PlayerSharesHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c3130
 // XP2 pending 0x23c3200

@@ -290,55 +290,44 @@ int main() try {
 
 // XP2 test 0x2399200 AllianceCities::~AllianceCities
 // XP2 test 0x2399270 AllianceCities::~AllianceCities
-// XP2 test 0x23992a0 AllianceCities::GetTypeInfo
 // XP2 test 0x2561dc0 AllianceCities::AllianceCities
 
 // XP2 test 0x2399a20 AllianceDistricts::~AllianceDistricts
 // XP2 test 0x2399a90 AllianceDistricts::~AllianceDistricts
-// XP2 test 0x2399ac0 AllianceDistricts::GetTypeInfo
 // XP2 test 0x2563120 AllianceDistricts::AllianceDistricts
 
 // XP2 test 0x2399eb0 AlliancePlayers::~AlliancePlayers
 // XP2 test 0x2399f20 AlliancePlayers::~AlliancePlayers
-// XP2 test 0x2399f50 AlliancePlayers::GetTypeInfo
 // XP2 test 0x25639f0 AlliancePlayers::AlliancePlayers
 
 // XP2 test 0x239abd0 AllianceTrainedUnits::~AllianceTrainedUnits
 // XP2 test 0x239ac30 AllianceTrainedUnits::~AllianceTrainedUnits
-// XP2 test 0x239ac60 AllianceTrainedUnits::GetTypeInfo
 // XP2 test 0x2564e20 AllianceTrainedUnits::AllianceTrainedUnits
 
 // XP2 test 0x239ade0 AllianceUnits::~AllianceUnits
 // XP2 test 0x239ae50 AllianceUnits::~AllianceUnits
-// XP2 test 0x239ae80 AllianceUnits::GetTypeInfo
 // XP2 test 0x25657c0 AllianceUnits::AllianceUnits
 
 // XP2 test 0x239b890 EmergencyCapitalCities::~EmergencyCapitalCities
 // XP2 test 0x239b900 EmergencyCapitalCities::~EmergencyCapitalCities
-// XP2 test 0x239b930 EmergencyCapitalCities::GetTypeInfo
 // XP2 test 0x2567210 EmergencyCapitalCities::EmergencyCapitalCities
 
 // XP2 test 0x239bc40 EmergencyCities::~EmergencyCities
 // XP2 test 0x239bcb0 EmergencyCities::~EmergencyCities
-// XP2 test 0x239bce0 EmergencyCities::GetTypeInfo
 // XP2 test 0x2567b00 EmergencyCities::EmergencyCities
 
 // XP2 test 0x239c5b0 EmergencyDistricts::~EmergencyDistricts
 // XP2 test 0x239c620 EmergencyDistricts::~EmergencyDistricts
-// XP2 test 0x239c650 EmergencyDistricts::GetTypeInfo
 // XP2 test 0x2568ca0 EmergencyDistricts::EmergencyDistricts
 
 // XP2 test 0x239cbc0 EmergencyPlayers::~EmergencyPlayers
 // XP2 test 0x239cc30 EmergencyPlayers::~EmergencyPlayers
-// XP2 test 0x239cc60 EmergencyPlayers::GetTypeInfo
 // XP2 test 0x2569570 EmergencyPlayers::EmergencyPlayers
 
 // XP2 test 0x239da40 EmergencyUnits::~EmergencyUnits
 // XP2 test 0x239dab0 EmergencyUnits::~EmergencyUnits
-// XP2 test 0x239dae0 EmergencyUnits::GetTypeInfo
 // XP2 test 0x256a790 EmergencyUnits::EmergencyUnits
 
 // XP2 test 0x239e0d0 PlayerAlliances::~PlayerAlliances
 // XP2 test 0x239e140 PlayerAlliances::~PlayerAlliances
-// XP2 test 0x239e170 PlayerAlliances::GetTypeInfo
 // XP2 test 0x256b060 PlayerAlliances::PlayerAlliances

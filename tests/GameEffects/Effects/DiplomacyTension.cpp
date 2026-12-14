@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyTension.hpp"
 
-// XP2 test 0x23dc350 DiplomacyTension::GetTypeName
-// XP2 test 0x23dc360 DiplomacyTension::GetTypeInfo
 // XP2 test 0x23dc370 DiplomacyTension::Apply
 // XP2 test 0x23dc3f0 DiplomacyTension::Remove
 // XP2 test 0x23dc400 DiplomacyTension::SupportsRemove

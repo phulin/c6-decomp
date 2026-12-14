@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x235c370
-const char * AdjustValidFeaturesWonders::GetTypeName() {
-    /* XP2 assembly
-    0x235c370: lea    rax,[rip+0xab720e]        # 2e13585 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1ad5>
-    0x235c377: ret
-    */
-    xp2::unimplemented(0x235c370);
-}
+// Linux XP2 RVA 0x235c370
+const char* AdjustValidFeaturesWonders::GetTypeName() { return "EFFECT_ADJUST_VALID_FEATURES_WONDERS"; }
 
-// XP2 pending 0x235c380
-void AdjustValidFeaturesWonders::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235c380: ret
-    */
-    xp2::unimplemented(0x235c380);
-}
+// Linux XP2 RVA 0x235c380
+void AdjustValidFeaturesWonders::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x235c390
 bool AdjustValidFeaturesWonders::Initialize(const GameEffects::EffectParameters & parameters) {

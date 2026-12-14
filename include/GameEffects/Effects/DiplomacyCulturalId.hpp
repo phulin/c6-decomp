@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class DiplomacyCulturalId : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
-    // XP2 declaration 0x23abc70
     static const char * GetTypeName();
-    // XP2 declaration 0x23abc80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23abc90
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);

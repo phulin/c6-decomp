@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23d4b30
-const char * AdjustPlayerScienceVP::GetTypeName() {
-    /* XP2 assembly
-    0x23d4b30: lea    rax,[rip+0xace8ee]        # 2ea3425 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdcf5>
-    0x23d4b37: ret
-    */
-    xp2::unimplemented(0x23d4b30);
-}
+// Linux XP2 RVA 0x23d4b30
+const char* AdjustPlayerScienceVP::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS"; }
 
-// XP2 pending 0x23d4b40
-void AdjustPlayerScienceVP::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d4b40: ret
-    */
-    xp2::unimplemented(0x23d4b40);
-}
+// Linux XP2 RVA 0x23d4b40
+void AdjustPlayerScienceVP::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23d4b50
 bool AdjustPlayerScienceVP::Initialize(const GameEffects::EffectParameters & parameters) {

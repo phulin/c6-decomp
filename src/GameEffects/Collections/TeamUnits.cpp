@@ -49,22 +49,11 @@ TeamUnits::~TeamUnits() {
     xp2::unimplemented(0x2342f40);
 }
 
-// XP2 pending 0x2342fd0
-const char * TeamUnits::GetTypeName() {
-    /* XP2 assembly
-    0x2342fd0: lea    rax,[rip+0xb5400c]        # 2e96fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x18b3>
-    0x2342fd7: ret
-    */
-    xp2::unimplemented(0x2342fd0);
-}
+// Linux XP2 RVA 0x2342fd0
+const char* TeamUnits::GetTypeName() { return "COLLECTION_TEAM_UNITS"; }
 
-// XP2 pending 0x2342fe0
-void TeamUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2342fe0: ret
-    */
-    xp2::unimplemented(0x2342fe0);
-}
+// Linux XP2 RVA 0x2342fe0
+void TeamUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2342ff0
 bool TeamUnits::GetItems(GameEffects::ModifierObjectReferenceList & items) {

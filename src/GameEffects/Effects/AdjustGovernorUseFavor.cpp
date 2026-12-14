@@ -1,67 +1,28 @@
 #include "GameEffects/Effects/AdjustGovernorUseFavor.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23d0f80
-const char * AdjustGovernorUseFavor::GetTypeName() {
-    /* XP2 assembly
-    0x23d0f80: lea    rax,[rip+0xad1a29]        # 2ea29b0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd280>
-    0x23d0f87: ret
-    */
-    xp2::unimplemented(0x23d0f80);
-}
+// Linux XP2 RVA 0x23d0f80
+const char* AdjustGovernorUseFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GOVERNOR_FAVOR"; }
 
-// XP2 pending 0x23d0f90
-void AdjustGovernorUseFavor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d0f90: push   rbx
-    0x23d0f91: mov    rbx,rdi
-    0x23d0f94: lea    rsi,[rip+0xad1a39]        # 2ea29d4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd2a4>
-    0x23d0f9b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23d0fa0: mov    rdi,rbx
-    0x23d0fa3: call   1efed40 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>()@plt>
-    0x23d0fa8: lea    rsi,[rip+0xad1a3c]        # 2ea29eb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd2bb>
-    0x23d0faf: mov    rdi,rbx
-    0x23d0fb2: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23d0fb7: lea    rsi,[rip+0xad1aae]        # 2ea2a6c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd33c>
-    0x23d0fbe: mov    rdi,rbx
-    0x23d0fc1: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d0fc6: lea    rsi,[rip+0xad1aac]        # 2ea2a79 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd349>
-    0x23d0fcd: mov    rdi,rax
-    0x23d0fd0: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d0fd5: lea    rsi,[rip+0xbaea81]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23d0fdc: mov    rdi,rax
-    0x23d0fdf: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d0fe4: lea    rsi,[rip+0xad1ad9]        # 2ea2ac4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd394>
-    0x23d0feb: mov    rdi,rax
-    0x23d0fee: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23d0ff3: lea    rsi,[rip+0xacd401]        # 2e9e3fb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8ccb>
-    0x23d0ffa: mov    rdi,rbx
-    0x23d0ffd: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d1002: lea    rsi,[rip+0xad1ac7]        # 2ea2ad0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd3a0>
-    0x23d1009: mov    rdi,rax
-    0x23d100c: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d1011: lea    rsi,[rip+0xac6fcb]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23d1018: mov    rdi,rax
-    0x23d101b: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d1020: lea    rsi,[rip+0xac80c9]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
-    0x23d1027: mov    rdi,rax
-    0x23d102a: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23d102f: lea    rsi,[rip+0xad1ae2]        # 2ea2b18 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd3e8>
-    0x23d1036: mov    rdi,rbx
-    0x23d1039: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d103e: lea    rsi,[rip+0xad1adf]        # 2ea2b24 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd3f4>
-    0x23d1045: mov    rdi,rax
-    0x23d1048: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d104d: lea    rsi,[rip+0xbaf498]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23d1054: mov    rdi,rax
-    0x23d1057: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d105c: xor    esi,esi
-    0x23d105e: mov    rdi,rax
-    0x23d1061: pop    rbx
-    0x23d1062: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    xp2::unimplemented(0x23d0f90);
+// Linux XP2 RVA 0x23d0f90
+void AdjustGovernorUseFavor::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustGovernorUseFavor");
+    info.SubjectInterface<GameEffects::IPlayerInterface>();
+    info.Description("Game Effect for granting Favor through promoting the specified governor type OR neutralizing all governors of the specified type");
+    info.Argument("GovernorType")
+        .Description("A text value indicating the Governor type that grants favor when promoted.")
+        .ArgumentType("text")
+        .DefaultValue("NO_GOVERNOR");
+    info.Argument("Neutralize")
+        .Description("A boolean value determining if the Governor type should be neutralized.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("FavorAmount")
+        .Description("An integer value indicating the amount of favor gained when the specified governor is promoted")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
 }
 
 // XP2 pending 0x23d1070

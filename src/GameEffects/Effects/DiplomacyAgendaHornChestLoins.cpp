@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23abea0
-const char * DiplomacyAgendaHornChestLoins::GetTypeName() {
-    /* XP2 assembly
-    0x23abea0: lea    rax,[rip+0xaf3364]        # 2e9f20b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9adb>
-    0x23abea7: ret
-    */
-    xp2::unimplemented(0x23abea0);
-}
+// Linux XP2 RVA 0x23abea0
+const char* DiplomacyAgendaHornChestLoins::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_HORN_CHEST_LOINS"; }
 
-// XP2 pending 0x23abeb0
-void DiplomacyAgendaHornChestLoins::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23abeb0: ret
-    */
-    xp2::unimplemented(0x23abeb0);
-}
+// Linux XP2 RVA 0x23abeb0
+void DiplomacyAgendaHornChestLoins::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23abec0
 bool DiplomacyAgendaHornChestLoins::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

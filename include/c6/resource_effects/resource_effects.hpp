@@ -32,9 +32,7 @@ struct AdjustCityResourceHarvestBonus {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23a39a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a39b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435c30
     void Destruct();
@@ -49,9 +47,7 @@ struct AdjustCityExtraAccumulate {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23ce6f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce700
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24375b0
     void Destruct();
@@ -66,9 +62,7 @@ struct AdjustCityExtraAccumulateForStrategicDiversity {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23ce7d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce7e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24375d0
     void Destruct();
@@ -83,9 +77,7 @@ struct AdjustCityExtraAccumulateSpecificResource {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23ce8b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce8c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24375f0
     void Destruct();
@@ -100,9 +92,7 @@ struct AdjustCityExtraAmenityForLuxuryDiversity {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23ce9d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce9e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437610
     void Destruct();
@@ -117,9 +107,7 @@ struct AdjustExtraAccumaltionTerrainModifier {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23d01c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d01d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24378d0
     void Destruct();
@@ -134,9 +122,7 @@ struct AdjustPlayerPreventHarvestResource {
     bool Remove(PlayerResources& player) const;
 
 public:
-    // XP2 declaration 0x23d4140
     static const char * GetTypeName();
-    // XP2 declaration 0x23d4150
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437f20
     void Destruct();
@@ -151,9 +137,7 @@ struct AdjustPlayerResourceAccumulationModifier {
     bool Remove(PlayerResources& player) const;
 
 public:
-    // XP2 declaration 0x23d42f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d4300
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437f60
     void Destruct();
@@ -168,9 +152,7 @@ struct AdjustPlayerResourceStockpileCap {
     bool Remove(PlayerResources& player, const ResourceEffects& effects = {}) const;
 
 public:
-    // XP2 declaration 0x23d4620
     static const char * GetTypeName();
-    // XP2 declaration 0x23d4630
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437f80
     void Destruct();
@@ -185,9 +167,7 @@ struct AdjustPlayerFreeResourceImportExtraction {
     bool Remove(PlayerResources& player) const;
 
 public:
-    // XP2 declaration 0x23d3a30
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3a40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437e40
     void Destruct();
@@ -202,9 +182,7 @@ struct AdjustPlayerFreeResourceImport {
     bool Remove(deals::Player& player) const;
 
 public:
-    // XP2 declaration 0x234e880
     static const char * GetTypeName();
-    // XP2 declaration 0x234e890
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24320a0
     void Destruct();
@@ -219,9 +197,7 @@ struct AdjustPlayerBanResource {
     bool Remove(PlayerResources& player) const;
 
 public:
-    // XP2 declaration 0x23d2b00
     static const char * GetTypeName();
-    // XP2 declaration 0x23d2b10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437cc0
     void Destruct();
@@ -236,9 +212,7 @@ struct AdjustPlayerNoCapResource {
     bool Remove(PlayerResources& player) const;
 
 public:
-    // XP2 declaration 0x23d3e20
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3e30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437ec0
     void Destruct();
@@ -253,9 +227,7 @@ struct AdjustPlayerFullAccessOneStrategic {
     bool Remove(PlayerResources& player) const;
 
 public:
-    // XP2 declaration 0x234e9a0
     static const char * GetTypeName();
-    // XP2 declaration 0x234e9b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24320c0
     void Destruct();
@@ -270,9 +242,7 @@ struct AdjustPlayerOwnedBonusResourceAmenities {
     bool Remove(PlayerResources& player, const ResourceEffects& effects = {}) const;
 
 public:
-    // XP2 declaration 0x234f7e0
     static const char * GetTypeName();
-    // XP2 declaration 0x234f7f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432270
     void Destruct();
@@ -287,9 +257,7 @@ struct AdjustPlayerOwnedLuxuryAmenities {
     bool Remove(PlayerResources& player, const ResourceEffects& effects = {}) const;
 
 public:
-    // XP2 declaration 0x234f8c0
     static const char * GetTypeName();
-    // XP2 declaration 0x234f8d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432290
     void Destruct();
@@ -305,9 +273,7 @@ struct GrantFreeResourceFromUnitPlot {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236aca0
     static const char * GetTypeName();
-    // XP2 declaration 0x236acb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24344f0
     void Destruct();
@@ -322,9 +288,7 @@ struct GrantFreeResourceInCity {
     bool Remove(const Record&, builder::World&) const;
 
 public:
-    // XP2 declaration 0x236ade0
     static const char * GetTypeName();
-    // XP2 declaration 0x236adf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434510
     void Destruct();
@@ -340,9 +304,7 @@ struct GrantFreeResourceVisibility {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236af20
     static const char * GetTypeName();
-    // XP2 declaration 0x236af30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434530
     void Destruct();
@@ -357,9 +319,7 @@ struct GrantPlayerFreeResourceExtracted {
     bool Remove(PlayerResources&) const;
 
 public:
-    // XP2 declaration 0x23dcef0
     static const char * GetTypeName();
-    // XP2 declaration 0x23dcf00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438ba0
     void Destruct();
@@ -375,9 +335,7 @@ struct GrantFreeResourceExtracted {
     bool Remove(const Record&, const Resolve&) const;
 
 public:
-    // XP2 declaration 0x23dcb50
     static const char * GetTypeName();
-    // XP2 declaration 0x23dcb60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438b60
     void Destruct();

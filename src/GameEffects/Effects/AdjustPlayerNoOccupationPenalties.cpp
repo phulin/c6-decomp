@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x234f500
-const char * AdjustPlayerNoOccupationPenalties::GetTypeName() {
-    /* XP2 assembly
-    0x234f500: lea    rax,[rip+0xb48c78]        # 2e9817f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2a4f>
-    0x234f507: ret
-    */
-    xp2::unimplemented(0x234f500);
-}
+// Linux XP2 RVA 0x234f500
+const char* AdjustPlayerNoOccupationPenalties::GetTypeName() { return "EFFECT_ADJUST_PLAYER_NO_OCCUPATION_PENALTIES"; }
 
-// XP2 pending 0x234f510
-void AdjustPlayerNoOccupationPenalties::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234f510: ret
-    */
-    xp2::unimplemented(0x234f510);
-}
+// Linux XP2 RVA 0x234f510
+void AdjustPlayerNoOccupationPenalties::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x234f520
 bool AdjustPlayerNoOccupationPenalties::Initialize(const GameEffects::EffectParameters & parameters) {

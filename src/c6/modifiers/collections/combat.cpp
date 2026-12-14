@@ -232,13 +232,8 @@ void AllianceCombats::Destruct() {
     ::xp2::unimplemented(0x2399710);
 }
 
-// XP2 pending 0x23997b0
-void AllianceCombats::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23997b0: ret
-    */
-    ::xp2::unimplemented(0x23997b0);
-}
+// Linux XP2 RVA 0x23997b0
+void AllianceCombats::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x25626c0
 void AllianceCombats::Construct() {
@@ -324,13 +319,8 @@ void EmergencyCombats::Destruct() {
     ::xp2::unimplemented(0x239c240);
 }
 
-// XP2 pending 0x239c2e0
-void EmergencyCombats::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239c2e0: ret
-    */
-    ::xp2::unimplemented(0x239c2e0);
-}
+// Linux XP2 RVA 0x239c2e0
+void EmergencyCombats::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x25683d0
 void EmergencyCombats::Construct() {
@@ -409,13 +399,8 @@ void PlayerCombat::Destruct() {
     ::xp2::unimplemented(0x2341330);
 }
 
-// XP2 pending 0x23413c0
-void PlayerCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23413c0: ret
-    */
-    ::xp2::unimplemented(0x23413c0);
-}
+// Linux XP2 RVA 0x23413c0
+void PlayerCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2462890
 void PlayerCombat::Construct() {
@@ -487,12 +472,7 @@ void UnitCombat::Destruct() {
     ::xp2::unimplemented(0x2343340);
 }
 
-// XP2 pending 0x23433d0
-void UnitCombat::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23433d0: ret
-    */
-    ::xp2::unimplemented(0x23433d0);
-}
+// Linux XP2 RVA 0x23433d0
+void UnitCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::modifiers::collections

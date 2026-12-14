@@ -213,7 +213,6 @@ struct CityGrantRandomResourceProduct final : modifiers::BaseEffect {
     bool SupportsRemove() const override;
 
 public:
-    // XP2 declaration 0x235edb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433bc0
     void Destruct();

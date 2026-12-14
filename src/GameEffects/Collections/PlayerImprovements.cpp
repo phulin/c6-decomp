@@ -78,22 +78,11 @@ PlayerImprovements::~PlayerImprovements() {
     xp2::unimplemented(0x2341790);
 }
 
-// XP2 pending 0x23418a0
-const char * PlayerImprovements::GetTypeName() {
-    /* XP2 assembly
-    0x23418a0: lea    rax,[rip+0xb556c6]        # 2e96f6d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x183d>
-    0x23418a7: ret
-    */
-    xp2::unimplemented(0x23418a0);
-}
+// Linux XP2 RVA 0x23418a0
+const char* PlayerImprovements::GetTypeName() { return "COLLECTION_PLAYER_IMPROVEMENTS"; }
 
-// XP2 pending 0x23418b0
-void PlayerImprovements::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23418b0: ret
-    */
-    xp2::unimplemented(0x23418b0);
-}
+// Linux XP2 RVA 0x23418b0
+void PlayerImprovements::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23418c0
 bool PlayerImprovements::GetItems(GameEffects::ModifierObjectReferenceList & items) {

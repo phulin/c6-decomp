@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class TradeRouteCancel : public GameEffects::Effects::TradeRouteEffect {
 public:
-    // XP2 declaration 0x23af610
     static const char * GetTypeName();
-    // XP2 declaration 0x23af620
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23af630
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

@@ -19,7 +19,6 @@ private:
     std::int32_t m_eScalingType{};
 
 public:
-    // XP2 declaration 0x2396530
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2396540
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

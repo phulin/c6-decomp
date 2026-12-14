@@ -120,9 +120,7 @@ struct DiplomacySimpleEffect : DiplomacyBaseEffect {
 public:
     // XP2 declaration 0x235f870
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2367d70
     static const char * GetTypeName();
-    // XP2 declaration 0x2367d80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433e90
     // XP2 declaration 0x2434220
@@ -142,9 +140,7 @@ struct DiplomacyBrokenPromise final : DiplomacySimpleEffect {
     Int amount = 0;
 
 public:
-    // XP2 declaration 0x2366800
     static const char * GetTypeName();
-    // XP2 declaration 0x2366810
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2366990
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -165,9 +161,7 @@ struct DiplomacyKeptPromise final : DiplomacySimpleEffect {
     Int amount = 0;
 
 public:
-    // XP2 declaration 0x2367350
     static const char * GetTypeName();
-    // XP2 declaration 0x2367360
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23674e0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -188,9 +182,7 @@ struct DiplomacyNoPromise final : DiplomacySimpleEffect {
     Int amount = 0;
 
 public:
-    // XP2 declaration 0x2367530
     static const char * GetTypeName();
-    // XP2 declaration 0x2367540
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23676c0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -211,9 +203,7 @@ struct DiplomacyBrokenPledge final : DiplomacySimpleEffect {
     Int amount = 0;
 
 public:
-    // XP2 declaration 0x23ac770
     static const char * GetTypeName();
-    // XP2 declaration 0x23ac780
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23ac900
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -234,9 +224,7 @@ struct DiplomacyKeptPledge final : DiplomacySimpleEffect {
     Int amount = 0;
 
 public:
-    // XP2 declaration 0x23ac950
     static const char * GetTypeName();
-    // XP2 declaration 0x23ac960
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23acae0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -257,9 +245,7 @@ struct DiplomacyNoPledge final : DiplomacySimpleEffect {
     Int amount = 0;
 
 public:
-    // XP2 declaration 0x23acb30
     static const char * GetTypeName();
-    // XP2 declaration 0x23acb40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23accc0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -282,9 +268,7 @@ struct DiplomacyArchaeology final : DiplomacySimpleEffect {
     Int amount = 0;
 
 public:
-    // XP2 declaration 0x2365be0
     static const char * GetTypeName();
-    // XP2 declaration 0x2365bf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2365e40
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -307,9 +291,7 @@ struct DiplomacyEspionage final : DiplomacySimpleEffect {
     Int amount = 0;
 
 public:
-    // XP2 declaration 0x2366bf0
     static const char * GetTypeName();
-    // XP2 declaration 0x2366c00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2366e60
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -328,9 +310,7 @@ struct DiplomacyForceIncursion final : DiplomacySimpleEffect {
     [[nodiscard]] bool SupportsRemove() const override;
 
 public:
-    // XP2 declaration 0x2366eb0
     static const char * GetTypeName();
-    // XP2 declaration 0x2366ec0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2367050
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -348,9 +328,7 @@ struct DiplomacyGovernments final : DiplomacySimpleEffect {
     bool Remove(Int other, Int id) override;
 
 public:
-    // XP2 declaration 0x23670a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23670b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2367300
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -369,9 +347,7 @@ struct DiplomacyOneSidedTrades final : DiplomacySimpleEffect {
     Id trade_per_point = 0;
 
 public:
-    // XP2 declaration 0x2367710
     static const char * GetTypeName();
-    // XP2 declaration 0x2367720
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23678d0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -395,9 +371,7 @@ struct DiplomacySettledCities final : DiplomacySimpleEffect {
     Int penalty = 0, range = 0;
 
 public:
-    // XP2 declaration 0x2367920
     static const char * GetTypeName();
-    // XP2 declaration 0x2367930
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2367c20
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -434,9 +408,7 @@ struct DiplomacyThirdPartyEffects final : DiplomacySimpleEffect {
 public:
     // XP2 declaration 0x2368240
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-    // XP2 declaration 0x2368260
     static const char * GetTypeName();
-    // XP2 declaration 0x2368270
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2369410
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -456,9 +428,7 @@ struct DiplomacyRandomEffect final : DiplomacySimpleEffect {
     Int range = 0, difficulty_offset = 0;
 
 public:
-    // XP2 declaration 0x23acd10
     static const char * GetTypeName();
-    // XP2 declaration 0x23acd20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23acf50
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -481,9 +451,7 @@ struct DiplomacyTradeRelations final : DiplomacySimpleEffect {
     bool per_route = false, only_inbound = false;
 
 public:
-    // XP2 declaration 0x23acfa0
     static const char * GetTypeName();
-    // XP2 declaration 0x23acfb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436bb0
     void Destruct();
@@ -502,9 +470,7 @@ struct DiplomacyNewWarmonger final : DiplomacySimpleEffect {
     Int lower_limit = 0, percent = 0;
 
 public:
-    // XP2 declaration 0x23dc170
     static const char * GetTypeName();
-    // XP2 declaration 0x23dc180
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23dc300
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -526,9 +492,7 @@ struct DiplomacyThirdPartyWarmonger final : DiplomacySimpleEffect {
     Int lower_limit = 0, percent = 0;
 
 public:
-    // XP2 declaration 0x23dc460
     static const char * GetTypeName();
-    // XP2 declaration 0x23dc470
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23dc6c0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;

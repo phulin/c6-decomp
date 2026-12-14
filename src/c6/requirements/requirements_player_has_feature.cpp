@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2381a40
-void PlayerHasFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2381a40: ret
-    */
-    ::xp2::unimplemented(0x2381a40);
-}
+// Linux XP2 RVA 0x2381a40
+void PlayerHasFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2381a50
 bool PlayerHasFeature::OnInitialize(const GameEffects::RequirementParameters & parameters) {

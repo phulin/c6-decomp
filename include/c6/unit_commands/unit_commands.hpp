@@ -111,9 +111,7 @@ struct AdjustUnitPromoteNoFinishMoves {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x235a840
     static const char * GetTypeName();
-    // XP2 declaration 0x235a850
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433570
     void Destruct();

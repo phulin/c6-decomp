@@ -387,22 +387,11 @@ void PlayerIsSuzerainOfX::OnPlayerGaveInfluenceToken(View, View) {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237c360
-const char * PlayerCityStateProtector::GetTypeName() {
-    /* XP2 assembly
-    0x237c360: lea    rax,[rip+0xb1fd43]        # 2e9c0aa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x697a>
-    0x237c367: ret
-    */
-    ::xp2::unimplemented(0x237c360);
-}
+// Linux XP2 RVA 0x237c360
+const char* PlayerCityStateProtector::GetTypeName() { return "REQUIREMENT_PLAYER_CITY_STATE_PROTECTOR"; }
 
-// XP2 pending 0x237c370
-void PlayerCityStateProtector::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237c370: ret
-    */
-    ::xp2::unimplemented(0x237c370);
-}
+// Linux XP2 RVA 0x237c370
+void PlayerCityStateProtector::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237c560
 // XP2 pending 0x237c5c0
@@ -448,22 +437,11 @@ void PlayerCityStateProtector::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b8c20
-const char * PlayerCompetingMinors::GetTypeName() {
-    /* XP2 assembly
-    0x23b8c20: lea    rax,[rip+0xae737c]        # 2e9ffa3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa873>
-    0x23b8c27: ret
-    */
-    ::xp2::unimplemented(0x23b8c20);
-}
+// Linux XP2 RVA 0x23b8c20
+const char* PlayerCompetingMinors::GetTypeName() { return "REQUIREMENT_PLAYER_COMPETING_MINORS"; }
 
-// XP2 pending 0x23b8c30
-void PlayerCompetingMinors::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b8c30: ret
-    */
-    ::xp2::unimplemented(0x23b8c30);
-}
+// Linux XP2 RVA 0x23b8c30
+void PlayerCompetingMinors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b8d70
 // XP2 pending 0x23b8dd0
@@ -509,22 +487,11 @@ void PlayerCompetingMinors::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b8f60
-const char * PlayerConqueringAllyingMinors::GetTypeName() {
-    /* XP2 assembly
-    0x23b8f60: lea    rax,[rip+0xae7071]        # 2e9ffd8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa8a8>
-    0x23b8f67: ret
-    */
-    ::xp2::unimplemented(0x23b8f60);
-}
+// Linux XP2 RVA 0x23b8f60
+const char* PlayerConqueringAllyingMinors::GetTypeName() { return "REQUIREMENT_PLAYER_CONQUERING_ALLYING_MINORS"; }
 
-// XP2 pending 0x23b8f70
-void PlayerConqueringAllyingMinors::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b8f70: ret
-    */
-    ::xp2::unimplemented(0x23b8f70);
-}
+// Linux XP2 RVA 0x23b8f70
+void PlayerConqueringAllyingMinors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b9150
 // XP2 pending 0x23b9200
@@ -588,22 +555,11 @@ void PlayerConqueringAllyingMinors::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bd270
-const char * PlayerHasGivenInfluenceTokens::GetTypeName() {
-    /* XP2 assembly
-    0x23bd270: lea    rax,[rip+0xa56ff8]        # 2e1426f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x27bf>
-    0x23bd277: ret
-    */
-    ::xp2::unimplemented(0x23bd270);
-}
+// Linux XP2 RVA 0x23bd270
+const char* PlayerHasGivenInfluenceTokens::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_GIVEN_INFLUENCE_TOKENS"; }
 
-// XP2 pending 0x23bd280
-void PlayerHasGivenInfluenceTokens::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bd280: ret
-    */
-    ::xp2::unimplemented(0x23bd280);
-}
+// Linux XP2 RVA 0x23bd280
+void PlayerHasGivenInfluenceTokens::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bd3c0
 // XP2 pending 0x23bd420
@@ -649,22 +605,11 @@ void PlayerHasGivenInfluenceTokens::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c0610
-const char * PlayerIsSuzerain::GetTypeName() {
-    /* XP2 assembly
-    0x23c0610: lea    rax,[rip+0xadfe99]        # 2ea04b0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xad80>
-    0x23c0617: ret
-    */
-    ::xp2::unimplemented(0x23c0610);
-}
+// Linux XP2 RVA 0x23c0610
+const char* PlayerIsSuzerain::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZERAIN"; }
 
-// XP2 pending 0x23c0620
-void PlayerIsSuzerain::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c0620: ret
-    */
-    ::xp2::unimplemented(0x23c0620);
-}
+// Linux XP2 RVA 0x23c0620
+void PlayerIsSuzerain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c0870
 // XP2 pending 0x23c0940
@@ -735,22 +680,11 @@ void PlayerIsSuzerain::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f3c50
-const char * PlayerIsSuzerainBonusEnabled::GetTypeName() {
-    /* XP2 assembly
-    0x23f3c50: lea    rax,[rip+0xab197c]        # 2ea55d3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfea3>
-    0x23f3c57: ret
-    */
-    ::xp2::unimplemented(0x23f3c50);
-}
+// Linux XP2 RVA 0x23f3c50
+const char* PlayerIsSuzerainBonusEnabled::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZERAIN_BONUS_ENABLED"; }
 
-// XP2 pending 0x23f3c60
-void PlayerIsSuzerainBonusEnabled::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f3c60: ret
-    */
-    ::xp2::unimplemented(0x23f3c60);
-}
+// Linux XP2 RVA 0x23f3c60
+void PlayerIsSuzerainBonusEnabled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f3d20
 // XP2 pending 0x23f3d80
@@ -796,22 +730,11 @@ void PlayerIsSuzerainBonusEnabled::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c0b00
-const char * PlayerIsSuzerainXType::GetTypeName() {
-    /* XP2 assembly
-    0x23c0b00: lea    rax,[rip+0xadf9c8]        # 2ea04cf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xad9f>
-    0x23c0b07: ret
-    */
-    ::xp2::unimplemented(0x23c0b00);
-}
+// Linux XP2 RVA 0x23c0b00
+const char* PlayerIsSuzerainXType::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZERAIN_X_TYPE"; }
 
-// XP2 pending 0x23c0b10
-void PlayerIsSuzerainXType::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c0b10: ret
-    */
-    ::xp2::unimplemented(0x23c0b10);
-}
+// Linux XP2 RVA 0x23c0b10
+void PlayerIsSuzerainXType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c0c90
 // XP2 pending 0x23c0d00
@@ -861,22 +784,11 @@ void PlayerIsSuzerainXType::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c1700
-const char * PlayerNotCompetingMinors::GetTypeName() {
-    /* XP2 assembly
-    0x23c1700: lea    rax,[rip+0xadee24]        # 2ea052b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xadfb>
-    0x23c1707: ret
-    */
-    ::xp2::unimplemented(0x23c1700);
-}
+// Linux XP2 RVA 0x23c1700
+const char* PlayerNotCompetingMinors::GetTypeName() { return "REQUIREMENT_PLAYER_NOT_COMPETING_MINORS"; }
 
-// XP2 pending 0x23c1710
-void PlayerNotCompetingMinors::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c1710: ret
-    */
-    ::xp2::unimplemented(0x23c1710);
-}
+// Linux XP2 RVA 0x23c1710
+void PlayerNotCompetingMinors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c17d0
 // XP2 pending 0x23c1830
@@ -922,22 +834,11 @@ void PlayerNotCompetingMinors::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c19c0
-const char * PlayerNotInvolvedMinors::GetTypeName() {
-    /* XP2 assembly
-    0x23c19c0: lea    rax,[rip+0xadeb8c]        # 2ea0553 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xae23>
-    0x23c19c7: ret
-    */
-    ::xp2::unimplemented(0x23c19c0);
-}
+// Linux XP2 RVA 0x23c19c0
+const char* PlayerNotInvolvedMinors::GetTypeName() { return "REQUIREMENT_PLAYER_NOT_INVOLVED_MINORS"; }
 
-// XP2 pending 0x23c19d0
-void PlayerNotInvolvedMinors::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c19d0: ret
-    */
-    ::xp2::unimplemented(0x23c19d0);
-}
+// Linux XP2 RVA 0x23c19d0
+void PlayerNotInvolvedMinors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c1bb0
 // XP2 pending 0x23c1c60

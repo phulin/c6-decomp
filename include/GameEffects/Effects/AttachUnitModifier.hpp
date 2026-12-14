@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AttachUnitModifier : public GameEffects::Effects::BaseEffect {
 public:
-    // XP2 declaration 0x23ab6f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ab700
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23ab750
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

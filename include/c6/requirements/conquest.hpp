@@ -35,7 +35,6 @@ private:
     Unsubscribe handle_;
 
 public:
-    // XP2 declaration 0x237cc60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237cc70
     void PushTextArguments(GameEffects::LocalizedString & str) const;
@@ -61,7 +60,6 @@ private:
     void changed(Id, const found_city::Record*);
 
 public:
-    // XP2 declaration 0x2391a70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2391a80
     void PushTextArguments(GameEffects::LocalizedString & str) const;

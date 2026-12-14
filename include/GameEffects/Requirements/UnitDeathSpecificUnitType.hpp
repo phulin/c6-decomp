@@ -7,9 +7,7 @@ namespace GameEffects::Requirements {
 
 class UnitDeathSpecificUnitType : public GameEffects::Requirements::ConstRequirement {
 public:
-    // XP2 declaration 0x2396440
     static const char * GetTypeName();
-    // XP2 declaration 0x2396450
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x2396460

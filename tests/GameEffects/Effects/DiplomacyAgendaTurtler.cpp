@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaTurtler.hpp"
 
-// XP2 test 0x23dbff0 DiplomacyAgendaTurtler::GetTypeName
-// XP2 test 0x23dc000 DiplomacyAgendaTurtler::GetTypeInfo
 // XP2 test 0x23dc010 DiplomacyAgendaTurtler::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23dc0e0 DiplomacyAgendaTurtler::Apply
 // XP2 test 0x23dc160 DiplomacyAgendaTurtler::Remove

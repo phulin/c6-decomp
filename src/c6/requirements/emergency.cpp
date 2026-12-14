@@ -222,13 +222,8 @@ State PlayerHasEnvoyWithEmergencyPlayer::Test() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b4580
-void CombatAttackerIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b4580: ret
-    */
-    ::xp2::unimplemented(0x23b4580);
-}
+// Linux XP2 RVA 0x23b4580
+void CombatAttackerIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436fb0
 void CombatAttackerIsEmergencyMember::Destruct() {
@@ -262,13 +257,8 @@ void CombatAttackerIsEmergencyMember::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f2330
-void CombatAttackerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f2330: ret
-    */
-    ::xp2::unimplemented(0x23f2330);
-}
+// Linux XP2 RVA 0x23f2330
+void CombatAttackerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438d20
 void CombatAttackerIsEmergencyMemberWithScore::Destruct() {
@@ -302,13 +292,8 @@ void CombatAttackerIsEmergencyMemberWithScore::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b4740
-void CombatDefenderIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b4740: ret
-    */
-    ::xp2::unimplemented(0x23b4740);
-}
+// Linux XP2 RVA 0x23b4740
+void CombatDefenderIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436ff0
 void CombatDefenderIsEmergencyMember::Destruct() {
@@ -342,13 +327,8 @@ void CombatDefenderIsEmergencyMember::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f2430
-void CombatDefenderIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f2430: ret
-    */
-    ::xp2::unimplemented(0x23f2430);
-}
+// Linux XP2 RVA 0x23f2430
+void CombatDefenderIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438d40
 void CombatDefenderIsEmergencyMemberWithScore::Destruct() {
@@ -422,43 +402,21 @@ void PlayerAtWarWithEmergencyPlayer::Destruct() {
     ::xp2::unimplemented(0x23b78c0);
 }
 
-// XP2 pending 0x23b7940
-const char * PlayerAtWarWithEmergencyPlayer::GetTypeName() {
-    /* XP2 assembly
-    0x23b7940: lea    rax,[rip+0xae856a]        # 2e9feb1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa781>
-    0x23b7947: ret
-    */
-    ::xp2::unimplemented(0x23b7940);
-}
+// Linux XP2 RVA 0x23b7940
+const char* PlayerAtWarWithEmergencyPlayer::GetTypeName() { return "REQUIREMENT_PLAYER_AT_WAR_WITH_EMERGENCY_MEMBER"; }
 
-// XP2 pending 0x23b7950
-void PlayerAtWarWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b7950: ret
-    */
-    ::xp2::unimplemented(0x23b7950);
-}
+// Linux XP2 RVA 0x23b7950
+void PlayerAtWarWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f2e50
-const char * PlayerGotFirstPlaceInEmergency::GetTypeName() {
-    /* XP2 assembly
-    0x23f2e50: lea    rax,[rip+0xab2606]        # 2ea545d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfd2d>
-    0x23f2e57: ret
-    */
-    ::xp2::unimplemented(0x23f2e50);
-}
+// Linux XP2 RVA 0x23f2e50
+const char* PlayerGotFirstPlaceInEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_GOT_FIRST_PLACE_IN_EMERGENCY"; }
 
-// XP2 pending 0x23f2e60
-void PlayerGotFirstPlaceInEmergency::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f2e60: ret
-    */
-    ::xp2::unimplemented(0x23f2e60);
-}
+// Linux XP2 RVA 0x23f2e60
+void PlayerGotFirstPlaceInEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438d60
 void PlayerGotFirstPlaceInEmergency::Destruct() {
@@ -492,22 +450,11 @@ void PlayerGotFirstPlaceInEmergency::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f2f10
-const char * PlayerGotHighTierScoreInEmergency::GetTypeName() {
-    /* XP2 assembly
-    0x23f2f10: lea    rax,[rip+0xab2576]        # 2ea548d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfd5d>
-    0x23f2f17: ret
-    */
-    ::xp2::unimplemented(0x23f2f10);
-}
+// Linux XP2 RVA 0x23f2f10
+const char* PlayerGotHighTierScoreInEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_GOT_HIGH_TIER_SCORE_IN_EMERGENCY"; }
 
-// XP2 pending 0x23f2f20
-void PlayerGotHighTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f2f20: ret
-    */
-    ::xp2::unimplemented(0x23f2f20);
-}
+// Linux XP2 RVA 0x23f2f20
+void PlayerGotHighTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438d80
 void PlayerGotHighTierScoreInEmergency::Destruct() {
@@ -541,22 +488,11 @@ void PlayerGotHighTierScoreInEmergency::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f2fd0
-const char * PlayerGotLowTierScoreInEmergency::GetTypeName() {
-    /* XP2 assembly
-    0x23f2fd0: lea    rax,[rip+0xab24ea]        # 2ea54c1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfd91>
-    0x23f2fd7: ret
-    */
-    ::xp2::unimplemented(0x23f2fd0);
-}
+// Linux XP2 RVA 0x23f2fd0
+const char* PlayerGotLowTierScoreInEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_GOT_LOW_TIER_SCORE_IN_EMERGENCY"; }
 
-// XP2 pending 0x23f2fe0
-void PlayerGotLowTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f2fe0: ret
-    */
-    ::xp2::unimplemented(0x23f2fe0);
-}
+// Linux XP2 RVA 0x23f2fe0
+void PlayerGotLowTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438da0
 void PlayerGotLowTierScoreInEmergency::Destruct() {
@@ -630,43 +566,21 @@ void PlayerHasEnvoyWithEmergencyPlayer::Destruct() {
     ::xp2::unimplemented(0x23bcfc0);
 }
 
-// XP2 pending 0x23bd040
-const char * PlayerHasEnvoyWithEmergencyPlayer::GetTypeName() {
-    /* XP2 assembly
-    0x23bd040: lea    rax,[rip+0xae3215]        # 2ea025c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xab2c>
-    0x23bd047: ret
-    */
-    ::xp2::unimplemented(0x23bd040);
-}
+// Linux XP2 RVA 0x23bd040
+const char* PlayerHasEnvoyWithEmergencyPlayer::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_ENVOY_WITH_EMERGENCY_DATA_PLAYER"; }
 
-// XP2 pending 0x23bd050
-void PlayerHasEnvoyWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bd050: ret
-    */
-    ::xp2::unimplemented(0x23bd050);
-}
+// Linux XP2 RVA 0x23bd050
+void PlayerHasEnvoyWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f3710
-const char * PlayerInJointEmergency::GetTypeName() {
-    /* XP2 assembly
-    0x23f3710: lea    rax,[rip+0xab1e58]        # 2ea556f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfe3f>
-    0x23f3717: ret
-    */
-    ::xp2::unimplemented(0x23f3710);
-}
+// Linux XP2 RVA 0x23f3710
+const char* PlayerInJointEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_IN_JOINT_EMERGENCY"; }
 
-// XP2 pending 0x23f3720
-void PlayerInJointEmergency::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f3720: ret
-    */
-    ::xp2::unimplemented(0x23f3720);
-}
+// Linux XP2 RVA 0x23f3720
+void PlayerInJointEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f38a0
 // XP2 pending 0x23f3920
@@ -719,22 +633,11 @@ void PlayerInJointEmergency::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f3b40
-const char * PlayerIsEmergencyMemberWithScore::GetTypeName() {
-    /* XP2 assembly
-    0x23f3b40: lea    rax,[rip+0xab1a5a]        # 2ea55a1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfe71>
-    0x23f3b47: ret
-    */
-    ::xp2::unimplemented(0x23f3b40);
-}
+// Linux XP2 RVA 0x23f3b40
+const char* PlayerIsEmergencyMemberWithScore::GetTypeName() { return "REQUIREMENT_PLAYER_IS_EMERGENCY_MEMBER_WITH_SCORE"; }
 
-// XP2 pending 0x23f3b50
-void PlayerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f3b50: ret
-    */
-    ::xp2::unimplemented(0x23f3b50);
-}
+// Linux XP2 RVA 0x23f3b50
+void PlayerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438dc0
 void PlayerIsEmergencyMemberWithScore::Destruct() {

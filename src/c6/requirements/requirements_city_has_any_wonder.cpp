@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2375040
-void CityHasAnyWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2375040: ret
-    */
-    ::xp2::unimplemented(0x2375040);
-}
+// Linux XP2 RVA 0x2375040
+void CityHasAnyWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2375180
 // XP2 pending 0x2375200

@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c5680
-void PlotAnyAdjacentResource::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c5680: ret
-    */
-    ::xp2::unimplemented(0x23c5680);
-}
+// Linux XP2 RVA 0x23c5680
+void PlotAnyAdjacentResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c5ab0
 // XP2 pending 0x23c5b60

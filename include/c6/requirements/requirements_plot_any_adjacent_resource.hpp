@@ -20,7 +20,6 @@ private:
     PlotSubscriptions events_{};
 
 public:
-    // XP2 declaration 0x23c5680
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c5ab0
     // XP2 declaration 0x23c5b60

@@ -43,7 +43,6 @@ public:
     // XP2 declaration 0x2373f10
     // XP2 declaration 0x2373f70
     void Destruct();
-    // XP2 declaration 0x2373fa0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
@@ -57,7 +56,6 @@ struct DeclaredFriend final : TreatyRequirement {
     void OnDeclareFriendship(View first, View second);
 
 public:
-    // XP2 declaration 0x23783d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2378520
     // XP2 declaration 0x23785a0
@@ -73,7 +71,6 @@ struct DefensivePact final : TreatyRequirement {
     void OnDefensivePactEstablished(View first, View second);
 
 public:
-    // XP2 declaration 0x2378740
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2378860
     // XP2 declaration 0x23788e0
@@ -89,7 +86,6 @@ struct Delegation final : TreatyRequirement {
     void OnDelegationEstablished(View first, View second);
 
 public:
-    // XP2 declaration 0x2378a40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2378b80
     // XP2 declaration 0x2378c00
@@ -105,7 +101,6 @@ struct DemandReceived final : TreatyRequirement {
     void OnDemandReceived(View first, View second);
 
 public:
-    // XP2 declaration 0x2378d60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2378e20
     // XP2 declaration 0x2378e80
@@ -122,7 +117,6 @@ struct Denounced final : TreatyRequirement {
     void OnPlayerDenounceEnded(View first, View second);
 
 public:
-    // XP2 declaration 0x2379020
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2379160
     // XP2 declaration 0x23791e0
@@ -138,7 +132,6 @@ struct DenouncedFriend final : TreatyRequirement {
     void OnPlayerTurnStart(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x2379340
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2379400
     // XP2 declaration 0x2379460
@@ -154,7 +147,6 @@ struct EspionageIntrusionDetected final : TreatyRequirement {
     void OnEspionageDetected(View first, View second);
 
 public:
-    // XP2 declaration 0x23799e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2379aa0
     // XP2 declaration 0x2379b00
@@ -170,7 +162,6 @@ struct HadFriendlyMeeting final : TreatyRequirement {
     void OnPlayersMet(View first, View second);
 
 public:
-    // XP2 declaration 0x237aad0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237ab90
     // XP2 declaration 0x237abf0
@@ -190,7 +181,6 @@ private:
     Int grace_ = 0;
 
 public:
-    // XP2 declaration 0x237ae70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237b100
     // XP2 declaration 0x237b1b0
@@ -206,7 +196,6 @@ struct ResidentEmbassy final : TreatyRequirement {
     void OnResidentEmbassyEstablished(View first, View second);
 
 public:
-    // XP2 declaration 0x23914c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23915e0
     // XP2 declaration 0x2391660

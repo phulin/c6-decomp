@@ -334,13 +334,9 @@ int main() {
 
 
 
-// XP2 test 0x23a5500 AdjustInquisitionStartCharges::GetTypeName
-// XP2 test 0x23a5510 AdjustInquisitionStartCharges::GetTypeInfo
 // XP2 test 0x2435ed0 AdjustInquisitionStartCharges::~AdjustInquisitionStartCharges
 // XP2 test 0x2583fd0 AdjustInquisitionStartCharges::AdjustInquisitionStartCharges
 
-// XP2 test 0x23568b0 AdjustUnitConvertsBarbarians::GetTypeName
-// XP2 test 0x23568c0 AdjustUnitConvertsBarbarians::GetTypeInfo
 // XP2 test 0x2432d40 AdjustUnitConvertsBarbarians::~AdjustUnitConvertsBarbarians
 // XP2 test 0x2432d70 AdjustUnitConvertsBarbarians::~AdjustUnitConvertsBarbarians
 // XP2 test 0x24b4710 AdjustUnitConvertsBarbarians::AdjustUnitConvertsBarbarians

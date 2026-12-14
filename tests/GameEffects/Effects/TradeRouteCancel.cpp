@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/TradeRouteCancel.hpp"
 
-// XP2 test 0x23af610 TradeRouteCancel::GetTypeName
-// XP2 test 0x23af620 TradeRouteCancel::GetTypeInfo
 // XP2 test 0x23af630 TradeRouteCancel::Initialize
 // XP2 test 0x23af640 TradeRouteCancel::Apply
 // XP2 test 0x23af6a0 TradeRouteCancel::Remove

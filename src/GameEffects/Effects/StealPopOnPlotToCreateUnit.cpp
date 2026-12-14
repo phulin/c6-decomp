@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2371170
-const char * StealPopOnPlotToCreateUnit::GetTypeName() {
-    /* XP2 assembly
-    0x2371170: lea    rax,[rip+0xb2a6f1]        # 2e9b868 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6138>
-    0x2371177: ret
-    */
-    xp2::unimplemented(0x2371170);
-}
+// Linux XP2 RVA 0x2371170
+const char* StealPopOnPlotToCreateUnit::GetTypeName() { return "EFFECT_STEAL_POP_ON_PLOT_TO_CREATE_UNIT"; }
 
-// XP2 pending 0x2371180
-void StealPopOnPlotToCreateUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2371180: ret
-    */
-    xp2::unimplemented(0x2371180);
-}
+// Linux XP2 RVA 0x2371180
+void StealPopOnPlotToCreateUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2371190
 bool StealPopOnPlotToCreateUnit::Initialize(const GameEffects::EffectParameters & parameters) {

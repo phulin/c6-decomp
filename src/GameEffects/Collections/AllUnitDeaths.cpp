@@ -42,22 +42,11 @@ AllUnitDeaths::~AllUnitDeaths() {
     xp2::unimplemented(0x233f110);
 }
 
-// XP2 pending 0x233f190
-const char * AllUnitDeaths::GetTypeName() {
-    /* XP2 assembly
-    0x233f190: lea    rax,[rip+0xb57ac0]        # 2e96c57 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1527>
-    0x233f197: ret
-    */
-    xp2::unimplemented(0x233f190);
-}
+// Linux XP2 RVA 0x233f190
+const char* AllUnitDeaths::GetTypeName() { return "COLLECTION_ALL_UNIT_DEATHS"; }
 
-// XP2 pending 0x233f1a0
-void AllUnitDeaths::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233f1a0: ret
-    */
-    xp2::unimplemented(0x233f1a0);
-}
+// Linux XP2 RVA 0x233f1a0
+void AllUnitDeaths::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x233f1b0
 bool AllUnitDeaths::GetItems(GameEffects::ModifierObjectReferenceList & items) {

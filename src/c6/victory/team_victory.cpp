@@ -701,22 +701,11 @@ void TieBreaker::SetCategoryReference(const GameCore::Definition::ScoringCategor
 
 namespace c6::victory {
 
-// XP2 pending 0x23c9040
-const char * TeamDominationVictory::GetTypeName() {
-    /* XP2 assembly
-    0x23c9040: lea    rax,[rip+0xad7afb]        # 2ea0b42 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb412>
-    0x23c9047: ret
-    */
-    ::xp2::unimplemented(0x23c9040);
-}
+// Linux XP2 RVA 0x23c9040
+const char* TeamDominationVictory::GetTypeName() { return "REQUIREMENT_TEAM_DOMINATION_VICTORY"; }
 
-// XP2 pending 0x23c9050
-void TeamDominationVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c9050: ret
-    */
-    ::xp2::unimplemented(0x23c9050);
-}
+// Linux XP2 RVA 0x23c9050
+void TeamDominationVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c95d0
 void TeamDominationVictory::Destruct() {
@@ -735,22 +724,11 @@ void TeamDominationVictory::Destruct() {
 
 namespace c6::victory {
 
-// XP2 pending 0x23932b0
-const char * TeamHasHighestScore::GetTypeName() {
-    /* XP2 assembly
-    0x23932b0: lea    rax,[rip+0xb0a1e6]        # 2e9d49d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7d6d>
-    0x23932b7: ret
-    */
-    ::xp2::unimplemented(0x23932b0);
-}
+// Linux XP2 RVA 0x23932b0
+const char* TeamHasHighestScore::GetTypeName() { return "REQUIREMENT_TEAM_HAS_HIGHEST_SCORE"; }
 
-// XP2 pending 0x23932c0
-void TeamHasHighestScore::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23932c0: ret
-    */
-    ::xp2::unimplemented(0x23932c0);
-}
+// Linux XP2 RVA 0x23932c0
+void TeamHasHighestScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2393520
 void TeamHasHighestScore::Destruct() {

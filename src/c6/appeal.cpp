@@ -538,22 +538,11 @@ void Instance::Destruct() {
 
 namespace c6::appeal {
 
-// XP2 pending 0x23462c0
-const char * AdjustCityAppeal::GetTypeName() {
-    /* XP2 assembly
-    0x23462c0: lea    rax,[rip+0xb51082]        # 2e97349 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1c19>
-    0x23462c7: ret
-    */
-    ::xp2::unimplemented(0x23462c0);
-}
+// Linux XP2 RVA 0x23462c0
+const char* AdjustCityAppeal::GetTypeName() { return "EFFECT_ADJUST_CITY_APPEAL"; }
 
-// XP2 pending 0x23462d0
-void AdjustCityAppeal::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23462d0: ret
-    */
-    ::xp2::unimplemented(0x23462d0);
-}
+// Linux XP2 RVA 0x23462d0
+void AdjustCityAppeal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24311f0
 void AdjustCityAppeal::Destruct() {
@@ -587,22 +576,11 @@ void AdjustCityAppeal::Construct() {
 
 namespace c6::appeal {
 
-// XP2 pending 0x234c050
-const char * AdjustFeatureAppealModifier::GetTypeName() {
-    /* XP2 assembly
-    0x234c050: lea    rax,[rip+0xb4bb1b]        # 2e97b72 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2442>
-    0x234c057: ret
-    */
-    ::xp2::unimplemented(0x234c050);
-}
+// Linux XP2 RVA 0x234c050
+const char* AdjustFeatureAppealModifier::GetTypeName() { return "EFFECT_ADJUST_FEATURE_APPEAL_MODIFIER"; }
 
-// XP2 pending 0x234c060
-void AdjustFeatureAppealModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234c060: ret
-    */
-    ::xp2::unimplemented(0x234c060);
-}
+// Linux XP2 RVA 0x234c060
+void AdjustFeatureAppealModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431c10
 void AdjustFeatureAppealModifier::Destruct() {
@@ -676,22 +654,11 @@ void PlotIsAppealBetween::Destruct() {
     ::xp2::unimplemented(0x238e400);
 }
 
-// XP2 pending 0x238e480
-const char * PlotIsAppealBetween::GetTypeName() {
-    /* XP2 assembly
-    0x238e480: lea    rax,[rip+0xa8610f]        # 2e14596 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2ae6>
-    0x238e487: ret
-    */
-    ::xp2::unimplemented(0x238e480);
-}
+// Linux XP2 RVA 0x238e480
+const char* PlotIsAppealBetween::GetTypeName() { return "REQUIREMENT_PLOT_IS_APPEAL_BETWEEN"; }
 
-// XP2 pending 0x238e490
-void PlotIsAppealBetween::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238e490: ret
-    */
-    ::xp2::unimplemented(0x238e490);
-}
+// Linux XP2 RVA 0x238e490
+void PlotIsAppealBetween::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::appeal
 

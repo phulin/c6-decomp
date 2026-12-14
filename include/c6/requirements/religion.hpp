@@ -60,9 +60,7 @@ public:
     void OnCityChangedPantheon(const ReligionCity*, std::int32_t, std::int32_t);
 
 public:
-    // XP2 declaration 0x2384c80
     static const char * GetTypeName();
-    // XP2 declaration 0x2384c90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2384d70
     // XP2 declaration 0x2384dd0
@@ -78,9 +76,7 @@ public:
     void OnCityChangedPantheon(const ReligionCity*, std::int32_t, std::int32_t);
 
 public:
-    // XP2 declaration 0x2374b40
     static const char * GetTypeName();
-    // XP2 declaration 0x2374b50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2374c10
     // XP2 declaration 0x2374c70
@@ -96,9 +92,7 @@ public:
     void OnCityChangedReligion(const ReligionCity*, std::int32_t, std::int32_t);
 
 public:
-    // XP2 declaration 0x2374d70
     static const char * GetTypeName();
-    // XP2 declaration 0x2374d80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2374e40
     // XP2 declaration 0x2374ea0
@@ -114,9 +108,7 @@ public:
     void OnReligionFounded(std::int32_t, std::int32_t);
 
 public:
-    // XP2 declaration 0x2379c10
     static const char * GetTypeName();
-    // XP2 declaration 0x2379c20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2379ce0
     // XP2 declaration 0x2379d40
@@ -132,9 +124,7 @@ public:
     void OnReligionFounded(std::int32_t, std::int32_t);
 
 public:
-    // XP2 declaration 0x23baef0
     static const char * GetTypeName();
-    // XP2 declaration 0x23baf00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bafc0
     // XP2 declaration 0x23bb020
@@ -153,9 +143,7 @@ private:
     std::int32_t belief_;
 
 public:
-    // XP2 declaration 0x237f1d0
     static const char * GetTypeName();
-    // XP2 declaration 0x237f1e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237f300
     // XP2 declaration 0x237f360
@@ -171,9 +159,7 @@ public:
     void OnCityChangesReligion(const ReligionCity*, std::int32_t, std::int32_t);
 
 public:
-    // XP2 declaration 0x237ef10
     static const char * GetTypeName();
-    // XP2 declaration 0x237ef20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237efe0
     // XP2 declaration 0x237f040
@@ -189,9 +175,7 @@ public:
     void OnCityChangedReligion(const ReligionCity*, std::int32_t, std::int32_t);
 
 public:
-    // XP2 declaration 0x23873e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23873f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23874b0
     // XP2 declaration 0x2387510
@@ -207,9 +191,7 @@ public:
     void OnCityChangedReligion(const ReligionCity*, std::int32_t, std::int32_t);
 
 public:
-    // XP2 declaration 0x2388b50
     static const char * GetTypeName();
-    // XP2 declaration 0x2388b60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2388c20
     // XP2 declaration 0x2388c80
@@ -228,9 +210,7 @@ private:
     std::int32_t delay_;
 
 public:
-    // XP2 declaration 0x23887e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23887f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2388930
     // XP2 declaration 0x2388990
@@ -243,9 +223,7 @@ public:
     State Test() override;
 
 public:
-    // XP2 declaration 0x2386be0
     static const char * GetTypeName();
-    // XP2 declaration 0x2386bf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24352c0
     void Destruct();

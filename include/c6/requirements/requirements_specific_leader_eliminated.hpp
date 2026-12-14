@@ -17,7 +17,6 @@ private:
     std::int32_t m_eSpecificLeader{};
 
 public:
-    // XP2 declaration 0x23917c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23917d0
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

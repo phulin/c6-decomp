@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23a98f0
-const char * AdjustUnitStrengthFromCulturalIdentity::GetTypeName() {
-    /* XP2 assembly
-    0x23a98f0: lea    rax,[rip+0xaf55cc]        # 2e9eec3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9793>
-    0x23a98f7: ret
-    */
-    xp2::unimplemented(0x23a98f0);
-}
+// Linux XP2 RVA 0x23a98f0
+const char* AdjustUnitStrengthFromCulturalIdentity::GetTypeName() { return "EFFECT_ADJUST_UNIT_STRENGTH_FROM_CITY_CULTURAL_IDENTITY"; }
 
-// XP2 pending 0x23a9900
-void AdjustUnitStrengthFromCulturalIdentity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a9900: ret
-    */
-    xp2::unimplemented(0x23a9900);
-}
+// Linux XP2 RVA 0x23a9900
+void AdjustUnitStrengthFromCulturalIdentity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a9910
 bool AdjustUnitStrengthFromCulturalIdentity::Initialize(const GameEffects::EffectParameters & parameters) {

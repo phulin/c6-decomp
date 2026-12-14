@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x235f910
-const char * DiplomacyAgendaEthiopianHighlands::GetTypeName() {
-    /* XP2 assembly
-    0x235f910: lea    rax,[rip+0xb3a096]        # 2e999ad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x427d>
-    0x235f917: ret
-    */
-    xp2::unimplemented(0x235f910);
-}
+// Linux XP2 RVA 0x235f910
+const char* DiplomacyAgendaEthiopianHighlands::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_ETHIOPIAN_HIGHLANDS"; }
 
-// XP2 pending 0x235f920
-void DiplomacyAgendaEthiopianHighlands::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235f920: ret
-    */
-    xp2::unimplemented(0x235f920);
-}
+// Linux XP2 RVA 0x235f920
+void DiplomacyAgendaEthiopianHighlands::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x235f930
 bool DiplomacyAgendaEthiopianHighlands::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

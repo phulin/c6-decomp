@@ -1,33 +1,17 @@
 #include "GameEffects/Requirements/PlayerLeaderTagMatches.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x23870d0
-const char * PlayerLeaderTagMatches::GetTypeName() {
-    /* XP2 assembly
-    0x23870d0: lea    rax,[rip+0xb15a27]        # 2e9cafe <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x73ce>
-    0x23870d7: ret
-    */
-    xp2::unimplemented(0x23870d0);
-}
+// Linux XP2 RVA 0x23870d0
+const char* PlayerLeaderTagMatches::GetTypeName() { return "REQUIREMENT_PLAYER_LEADER_TAG_MATCHES"; }
 
-// XP2 pending 0x23870e0
-void PlayerLeaderTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23870e0: push   rbx
-    0x23870e1: mov    rbx,rdi
-    0x23870e4: lea    rsi,[rip+0xc020a6]        # 2f89191 <GameCore::Stopwatch::Log(char const*, double)::ms_nestingOffset+0x171>
-    0x23870eb: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23870f0: lea    rsi,[rip+0xbf8966]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23870f7: mov    rdi,rax
-    0x23870fa: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23870ff: mov    rdi,rax
-    0x2387102: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x2387107: mov    rdi,rbx
-    0x238710a: pop    rbx
-    0x238710b: jmp    1efed40 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>()@plt>
-    */
-    xp2::unimplemented(0x23870e0);
+// Linux XP2 RVA 0x23870e0
+void PlayerLeaderTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Tag")
+        .ArgumentType("text")
+        .IsRequired();
+    info.SubjectInterface<GameEffects::IPlayerInterface>();
 }
 
 // XP2 pending 0x2387110

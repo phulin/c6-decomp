@@ -292,9 +292,7 @@ public:
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
 
 public:
-    // XP2 declaration 0x23376c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23376d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430aa0
     void Destruct();
@@ -308,9 +306,7 @@ public:
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
 
 public:
-    // XP2 declaration 0x23379f0
     static const char * GetTypeName();
-    // XP2 declaration 0x2337a00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430ac0
     void Destruct();

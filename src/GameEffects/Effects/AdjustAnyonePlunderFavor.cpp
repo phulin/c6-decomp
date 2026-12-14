@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23cdb00
-const char * AdjustAnyonePlunderFavor::GetTypeName() {
-    /* XP2 assembly
-    0x23cdb00: lea    rax,[rip+0xad45df]        # 2ea20e6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc9b6>
-    0x23cdb07: ret
-    */
-    xp2::unimplemented(0x23cdb00);
-}
+// Linux XP2 RVA 0x23cdb00
+const char* AdjustAnyonePlunderFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ANYONE_PLUNDER_FAVOR"; }
 
-// XP2 pending 0x23cdb10
-void AdjustAnyonePlunderFavor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cdb10: ret
-    */
-    xp2::unimplemented(0x23cdb10);
-}
+// Linux XP2 RVA 0x23cdb10
+void AdjustAnyonePlunderFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23cdb20
 bool AdjustAnyonePlunderFavor::Initialize(const GameEffects::EffectParameters & parameters) {

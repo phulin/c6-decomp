@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23db3d0
-const char * DiplomacyAgendaLawgiver::GetTypeName() {
-    /* XP2 assembly
-    0x23db3d0: lea    rax,[rip+0xac8f76]        # 2ea434d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xec1d>
-    0x23db3d7: ret
-    */
-    xp2::unimplemented(0x23db3d0);
-}
+// Linux XP2 RVA 0x23db3d0
+const char* DiplomacyAgendaLawgiver::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_LAWGIVER"; }
 
-// XP2 pending 0x23db3e0
-void DiplomacyAgendaLawgiver::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23db3e0: ret
-    */
-    xp2::unimplemented(0x23db3e0);
-}
+// Linux XP2 RVA 0x23db3e0
+void DiplomacyAgendaLawgiver::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23db3f0
 bool DiplomacyAgendaLawgiver::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

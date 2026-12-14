@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x237f540
-void PlayerHasAtLeastNumBuildings::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237f540: ret
-    */
-    ::xp2::unimplemented(0x237f540);
-}
+// Linux XP2 RVA 0x237f540
+void PlayerHasAtLeastNumBuildings::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237f550
 bool PlayerHasAtLeastNumBuildings::OnInitialize(const GameEffects::RequirementParameters & parameters) {

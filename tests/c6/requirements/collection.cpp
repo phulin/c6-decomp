@@ -242,37 +242,29 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2338ca0 AlwaysMet::GetTypeInfo
 // XP2 test 0x2430ae0 AlwaysMet::~AlwaysMet
 // XP2 test 0x2450830 AlwaysMet::AlwaysMet
 
-// XP2 test 0x2338d10 CollectionAllMet::GetTypeInfo
 // XP2 test 0x2430b00 CollectionAllMet::~CollectionAllMet
 // XP2 test 0x2451030 CollectionAllMet::CollectionAllMet
 
-// XP2 test 0x2338f60 CollectionAnyMet::GetTypeInfo
 // XP2 test 0x2430b20 CollectionAnyMet::~CollectionAnyMet
 // XP2 test 0x24518d0 CollectionAnyMet::CollectionAnyMet
 
-// XP2 test 0x2339120 CollectionCountAtLeast::GetTypeInfo
 // XP2 test 0x2430b40 CollectionCountAtLeast::~CollectionCountAtLeast
 // XP2 test 0x24520d0 CollectionCountAtLeast::CollectionCountAtLeast
 
-// XP2 test 0x2339280 CollectionCountEquals::GetTypeInfo
 // XP2 test 0x2430b60 CollectionCountEquals::~CollectionCountEquals
 // XP2 test 0x24528d0 CollectionCountEquals::CollectionCountEquals
 
-// XP2 test 0x23393f0 CollectionCountGreaterThan::GetTypeInfo
 // XP2 test 0x2430b80 CollectionCountGreaterThan::~CollectionCountGreaterThan
 // XP2 test 0x24530d0 CollectionCountGreaterThan::CollectionCountGreaterThan
 
 // XP2 test 0x2339540 CollectionRequirement::~CollectionRequirement
 // XP2 test 0x23f8980 CollectionRequirement::~CollectionRequirement
 
-// XP2 test 0x233aa70 NeverMet::GetTypeInfo
 // XP2 test 0x2430be0 NeverMet::~NeverMet
 // XP2 test 0x2454cb0 NeverMet::NeverMet
 
-// XP2 test 0x23911e0 RequirementSetIsMet::GetTypeInfo
 // XP2 test 0x23913a0 RequirementSetIsMet::~RequirementSetIsMet
 // XP2 test 0x2391430 RequirementSetIsMet::~RequirementSetIsMet

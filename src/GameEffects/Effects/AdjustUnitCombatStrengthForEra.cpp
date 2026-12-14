@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23561a0
-const char * AdjustUnitCombatStrengthForEra::GetTypeName() {
-    /* XP2 assembly
-    0x23561a0: lea    rax,[rip+0xb4296c]        # 2e98b13 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x33e3>
-    0x23561a7: ret
-    */
-    xp2::unimplemented(0x23561a0);
-}
+// Linux XP2 RVA 0x23561a0
+const char* AdjustUnitCombatStrengthForEra::GetTypeName() { return "EFFECT_ADJUST_UNIT_COMBAT_STRENGTH_FOR_ERA"; }
 
-// XP2 pending 0x23561b0
-void AdjustUnitCombatStrengthForEra::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23561b0: ret
-    */
-    xp2::unimplemented(0x23561b0);
-}
+// Linux XP2 RVA 0x23561b0
+void AdjustUnitCombatStrengthForEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23561c0
 bool AdjustUnitCombatStrengthForEra::Initialize(const GameEffects::EffectParameters & parameters) {

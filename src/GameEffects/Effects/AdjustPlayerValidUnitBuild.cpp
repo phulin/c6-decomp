@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2352300
-const char * AdjustPlayerValidUnitBuild::GetTypeName() {
-    /* XP2 assembly
-    0x2352300: lea    rax,[rip+0xb462fb]        # 2e98602 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2ed2>
-    0x2352307: ret
-    */
-    xp2::unimplemented(0x2352300);
-}
+// Linux XP2 RVA 0x2352300
+const char* AdjustPlayerValidUnitBuild::GetTypeName() { return "EFFECT_ADJUST_PLAYER_VALID_UNIT_BUILD"; }
 
-// XP2 pending 0x2352310
-void AdjustPlayerValidUnitBuild::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2352310: ret
-    */
-    xp2::unimplemented(0x2352310);
-}
+// Linux XP2 RVA 0x2352310
+void AdjustPlayerValidUnitBuild::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2352320
 bool AdjustPlayerValidUnitBuild::Initialize(const GameEffects::EffectParameters & parameters) {

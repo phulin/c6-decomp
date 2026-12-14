@@ -543,22 +543,11 @@ Paradrop::~Paradrop() = default;
 
 namespace c6::relocation_commands {
 
-// XP2 pending 0x23d8210
-const char * AdjustUnitJumpAbility::GetTypeName() {
-    /* XP2 assembly
-    0x23d8210: lea    rax,[rip+0xacbba1]        # 2ea3db8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe688>
-    0x23d8217: ret
-    */
-    ::xp2::unimplemented(0x23d8210);
-}
+// Linux XP2 RVA 0x23d8210
+const char* AdjustUnitJumpAbility::GetTypeName() { return "EFFECT_ADJUST_UNIT_JUMP_ABILITY"; }
 
-// XP2 pending 0x23d8220
-void AdjustUnitJumpAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d8220: ret
-    */
-    ::xp2::unimplemented(0x23d8220);
-}
+// Linux XP2 RVA 0x23d8220
+void AdjustUnitJumpAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438610
 void AdjustUnitJumpAbility::Destruct() {
@@ -592,22 +581,11 @@ void AdjustUnitJumpAbility::Construct() {
 
 namespace c6::relocation_commands {
 
-// XP2 pending 0x23a95f0
-const char * AdjustUnitParadropAbility::GetTypeName() {
-    /* XP2 assembly
-    0x23a95f0: lea    rax,[rip+0xa69e55]        # 2e1344c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x199c>
-    0x23a95f7: ret
-    */
-    ::xp2::unimplemented(0x23a95f0);
-}
+// Linux XP2 RVA 0x23a95f0
+const char* AdjustUnitParadropAbility::GetTypeName() { return "EFFECT_ADJUST_UNIT_PARADROP_ABILITY"; }
 
-// XP2 pending 0x23a9600
-void AdjustUnitParadropAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a9600: ret
-    */
-    ::xp2::unimplemented(0x23a9600);
-}
+// Linux XP2 RVA 0x23a9600
+void AdjustUnitParadropAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436580
 void AdjustUnitParadropAbility::Destruct() {

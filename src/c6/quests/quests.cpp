@@ -1425,22 +1425,11 @@ void CommemorationAvailable::Destruct() {
 
 namespace c6::quests {
 
-// XP2 pending 0x23a5a70
-const char * AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeName() {
-    /* XP2 assembly
-    0x23a5a70: lea    rax,[rip+0xaf8a59]        # 2e9e4d0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8da0>
-    0x23a5a77: ret
-    */
-    ::xp2::unimplemented(0x23a5a70);
-}
+// Linux XP2 RVA 0x23a5a70
+const char* AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALWAYS_ALLOW_COMMEMORATION_QUEST_COUNT"; }
 
-// XP2 pending 0x23a5a80
-void AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a5a80: ret
-    */
-    ::xp2::unimplemented(0x23a5a80);
-}
+// Linux XP2 RVA 0x23a5a80
+void AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435f90
 void AdjustPlayerAlwaysAllowCommemorationQuestCount::Destruct() {
@@ -1474,22 +1463,11 @@ void AdjustPlayerAlwaysAllowCommemorationQuestCount::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b7170
-const char * PlayerAlwaysAllowedCommemorationQuest::GetTypeName() {
-    /* XP2 assembly
-    0x23b7170: lea    rax,[rip+0xae8cde]        # 2e9fe55 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa725>
-    0x23b7177: ret
-    */
-    ::xp2::unimplemented(0x23b7170);
-}
+// Linux XP2 RVA 0x23b7170
+const char* PlayerAlwaysAllowedCommemorationQuest::GetTypeName() { return "REQUIREMENT_PLAYER_ALWAYS_ALLOWED_COMMEMORATION_QUEST"; }
 
-// XP2 pending 0x23b7180
-void PlayerAlwaysAllowedCommemorationQuest::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b7180: ret
-    */
-    ::xp2::unimplemented(0x23b7180);
-}
+// Linux XP2 RVA 0x23b7180
+void PlayerAlwaysAllowedCommemorationQuest::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b7240
 // XP2 pending 0x23b72a0

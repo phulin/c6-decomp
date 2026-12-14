@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2382b50
-void PlayerHasHighestScore::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2382b50: ret
-    */
-    ::xp2::unimplemented(0x2382b50);
-}
+// Linux XP2 RVA 0x2382b50
+void PlayerHasHighestScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2382b60
 bool PlayerHasHighestScore::OnInitialize(const GameEffects::RequirementParameters & parameters) {

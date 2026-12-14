@@ -75,9 +75,7 @@ public:
     void OnPlayerTurnStart(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x237e750
     static const char * GetTypeName();
-    // XP2 declaration 0x237e760
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237e900
     // XP2 declaration 0x237e960
@@ -94,9 +92,7 @@ public:
     void OnTurnStarted(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x2385970
     static const char * GetTypeName();
-    // XP2 declaration 0x2385980
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2385b20
     // XP2 declaration 0x2385b80
@@ -113,9 +109,7 @@ public:
     void OnTurnStarted(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x2387ed0
     static const char * GetTypeName();
-    // XP2 declaration 0x2387ee0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23880e0
     // XP2 declaration 0x2388140
@@ -132,9 +126,7 @@ public:
     void OnTurnStart(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x2389a30
     static const char * GetTypeName();
-    // XP2 declaration 0x2389a40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2389c10
     // XP2 declaration 0x2389c70
@@ -151,9 +143,7 @@ public:
     void OnCityChanged(const WorkerCityID* city);
 
 public:
-    // XP2 declaration 0x23bb420
     static const char * GetTypeName();
-    // XP2 declaration 0x23bb430
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bb7f0
     // XP2 declaration 0x23bb8e0
@@ -170,9 +160,7 @@ public:
     void OnPlayerTurnStart(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x23c27d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23c27e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c2980
     // XP2 declaration 0x23c29e0
@@ -189,9 +177,7 @@ public:
     void OnPopulationChanged();
 
 public:
-    // XP2 declaration 0x23c2b20
     static const char * GetTypeName();
-    // XP2 declaration 0x23c2b30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c2d60
     // XP2 declaration 0x23c2de0
@@ -208,9 +194,7 @@ public:
     void OnPlayerTurnStart(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x23c34a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23c34b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c3650
     // XP2 declaration 0x23c36b0
@@ -227,9 +211,7 @@ public:
     void OnPlayerTurnStart(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x23f2760
     static const char * GetTypeName();
-    // XP2 declaration 0x23f2770
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f2910
     // XP2 declaration 0x23f2970
@@ -246,9 +228,7 @@ public:
     void OnPlayerTurnStart(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x23f2af0
     static const char * GetTypeName();
-    // XP2 declaration 0x23f2b00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f2ca0
     // XP2 declaration 0x23f2d00
@@ -266,7 +246,6 @@ public:
     void OnBuildingCompleted(const WorkerCityID&);
 
 public:
-    // XP2 declaration 0x237c060
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237c1a0
     // XP2 declaration 0x237c200
@@ -284,7 +263,6 @@ public:
     void OnGreatPersonGained(const StandingUnit&);
 
 public:
-    // XP2 declaration 0x23bb0b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bb240
     // XP2 declaration 0x23bb2a0
@@ -302,7 +280,6 @@ public:
     void OnGreatPersonCreated(const StandingUnit*);
 
 public:
-    // XP2 declaration 0x23b8230
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b8350
     // XP2 declaration 0x23b83b0
@@ -320,7 +297,6 @@ public:
     void OnUnitCreatedOrDestroyed(const StandingUnit*);
 
 public:
-    // XP2 declaration 0x237f970
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237fb40
     // XP2 declaration 0x237fbc0
@@ -345,7 +321,6 @@ private:
     bool above_;
 
 public:
-    // XP2 declaration 0x23c3830
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c4240
     // XP2 declaration 0x23c4330

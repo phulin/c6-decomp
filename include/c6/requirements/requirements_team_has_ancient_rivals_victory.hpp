@@ -16,7 +16,6 @@ private:
     Unsubscribe m_OnGameTurnIncrementedEventHandle{};
 
 public:
-    // XP2 declaration 0x23922b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23922c0
     void PushTextArguments(GameEffects::LocalizedString & str) const;

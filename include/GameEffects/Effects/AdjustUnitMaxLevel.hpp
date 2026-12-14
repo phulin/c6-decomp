@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustUnitMaxLevel : public GameEffects::Effects::CityEffect {
 public:
-    // XP2 declaration 0x2359600
     static const char * GetTypeName();
-    // XP2 declaration 0x2359610
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2359620
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

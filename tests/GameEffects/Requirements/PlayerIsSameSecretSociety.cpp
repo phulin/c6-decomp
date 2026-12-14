@@ -1,7 +1,5 @@
 #include "GameEffects/Requirements/PlayerIsSameSecretSociety.hpp"
 
-// XP2 test 0x23bfa30 PlayerIsSameSecretSociety::GetTypeName
-// XP2 test 0x23bfa40 PlayerIsSameSecretSociety::GetTypeInfo
 // XP2 test 0x23bfa50 PlayerIsSameSecretSociety::OnInitialize
 // XP2 test 0x23bfb60 PlayerIsSameSecretSociety::~PlayerIsSameSecretSociety
 // XP2 test 0x23bfbe0 PlayerIsSameSecretSociety::~PlayerIsSameSecretSociety

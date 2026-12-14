@@ -1,6 +1,5 @@
 #include "c6/requirements/requirements_team_has_most_religion_followers.hpp"
 
-// XP2 test 0x2394670 TeamHasMostReligionFollowers::GetTypeInfo
 // XP2 test 0x2394680 TeamHasMostReligionFollowers::PushTextArguments
 // XP2 test 0x2394750 TeamHasMostReligionFollowers::CheckFollowerCount
 // XP2 test 0x23947d0 TeamHasMostReligionFollowers::OnInitialize

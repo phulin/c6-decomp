@@ -543,22 +543,11 @@ void AttachModifierResult::Destruct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2326fa0
-const char * Owner::GetTypeName() {
-    /* XP2 assembly
-    0x2326fa0: lea    rax,[rip+0xaecdaa]        # 2e13d51 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x22a1>
-    0x2326fa7: ret
-    */
-    ::xp2::unimplemented(0x2326fa0);
-}
+// Linux XP2 RVA 0x2326fa0
+const char* Owner::GetTypeName() { return "COLLECTION_OWNER"; }
 
-// XP2 pending 0x2326fb0
-void Owner::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2326fb0: ret
-    */
-    ::xp2::unimplemented(0x2326fb0);
-}
+// Linux XP2 RVA 0x2326fb0
+void Owner::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24309c0
 void Owner::Destruct() {

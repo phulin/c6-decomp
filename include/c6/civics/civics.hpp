@@ -424,9 +424,7 @@ struct AddCultureBombTrigger {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23439e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23439f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430e50
     void Destruct();
@@ -440,9 +438,7 @@ struct AllDistrictsCultureBomb {
     bool Remove(PlayerCulture&, std::span<const ZoningDefinition>) const;
 
 public:
-    // XP2 declaration 0x23d8ac0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d8ad0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438720
     void Destruct();

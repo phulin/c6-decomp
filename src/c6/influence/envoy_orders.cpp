@@ -1036,22 +1036,11 @@ bool AdjustPlayerYieldModifierPerTributary::Remove(EnvoyPlayer& p) const {
 
 namespace c6::influence {
 
-// XP2 pending 0x23a4730
-const char * AdjustDisableInfluence::GetTypeName() {
-    /* XP2 assembly
-    0x23a4730: lea    rax,[rip+0xaf99ab]        # 2e9e0e2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x89b2>
-    0x23a4737: ret
-    */
-    ::xp2::unimplemented(0x23a4730);
-}
+// Linux XP2 RVA 0x23a4730
+const char* AdjustDisableInfluence::GetTypeName() { return "EFFECT_ADJUST_DISABLE_INFLUENCE"; }
 
-// XP2 pending 0x23a4740
-void AdjustDisableInfluence::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a4740: ret
-    */
-    ::xp2::unimplemented(0x23a4740);
-}
+// Linux XP2 RVA 0x23a4740
+void AdjustDisableInfluence::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435d80
 void AdjustDisableInfluence::Destruct() {
@@ -1085,22 +1074,11 @@ void AdjustDisableInfluence::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x234b200
-const char * AdjustDuplicateFirstInfluenceToken::GetTypeName() {
-    /* XP2 assembly
-    0x234b200: lea    rax,[rip+0xac729b]        # 2e124a2 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x9f2>
-    0x234b207: ret
-    */
-    ::xp2::unimplemented(0x234b200);
-}
+// Linux XP2 RVA 0x234b200
+const char* AdjustDuplicateFirstInfluenceToken::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_FIRST_INFLUENCE_TOKEN"; }
 
-// XP2 pending 0x234b210
-void AdjustDuplicateFirstInfluenceToken::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234b210: ret
-    */
-    ::xp2::unimplemented(0x234b210);
-}
+// Linux XP2 RVA 0x234b210
+void AdjustDuplicateFirstInfluenceToken::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431a60
 void AdjustDuplicateFirstInfluenceToken::Destruct() {
@@ -1134,22 +1112,11 @@ void AdjustDuplicateFirstInfluenceToken::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x234b320
-const char * AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeName() {
-    /* XP2 assembly
-    0x234b320: lea    rax,[rip+0xac71a9]        # 2e124d0 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xa20>
-    0x234b327: ret
-    */
-    ::xp2::unimplemented(0x234b320);
-}
+// Linux XP2 RVA 0x234b320
+const char* AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_RIVAL_GOVERNMENT"; }
 
-// XP2 pending 0x234b330
-void AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234b330: ret
-    */
-    ::xp2::unimplemented(0x234b330);
-}
+// Linux XP2 RVA 0x234b330
+void AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431a80
 void AdjustDuplicateInfluenceTokenWhenRivalGovernment::Destruct() {
@@ -1183,22 +1150,11 @@ void AdjustDuplicateInfluenceTokenWhenRivalGovernment::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x23a4f60
-const char * AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeName() {
-    /* XP2 assembly
-    0x23a4f60: lea    rax,[rip+0xaf91e9]        # 2e9e150 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8a20>
-    0x23a4f67: ret
-    */
-    ::xp2::unimplemented(0x23a4f60);
-}
+// Linux XP2 RVA 0x23a4f60
+const char* AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_SAME_RELIGION"; }
 
-// XP2 pending 0x23a4f70
-void AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a4f70: ret
-    */
-    ::xp2::unimplemented(0x23a4f70);
-}
+// Linux XP2 RVA 0x23a4f70
+void AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435e50
 void AdjustDuplicateInfluenceTokenWhenSameReligion::Destruct() {
@@ -1232,22 +1188,11 @@ void AdjustDuplicateInfluenceTokenWhenSameReligion::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x234b400
-const char * AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeName() {
-    /* XP2 assembly
-    0x234b400: lea    rax,[rip+0xb4c66f]        # 2e97a76 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2346>
-    0x234b407: ret
-    */
-    ::xp2::unimplemented(0x234b400);
-}
+// Linux XP2 RVA 0x234b400
+const char* AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_TRADE_ROUTE_TO"; }
 
-// XP2 pending 0x234b410
-void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234b410: ret
-    */
-    ::xp2::unimplemented(0x234b410);
-}
+// Linux XP2 RVA 0x234b410
+void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431aa0
 void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Destruct() {
@@ -1281,22 +1226,11 @@ void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x234db00
-const char * AdjustInfluencePointsPerTurn::GetTypeName() {
-    /* XP2 assembly
-    0x234db00: lea    rax,[rip+0xac4c67]        # 2e1276e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xcbe>
-    0x234db07: ret
-    */
-    ::xp2::unimplemented(0x234db00);
-}
+// Linux XP2 RVA 0x234db00
+const char* AdjustInfluencePointsPerTurn::GetTypeName() { return "EFFECT_ADJUST_INFLUENCE_POINTS_PER_TURN"; }
 
-// XP2 pending 0x234db10
-void AdjustInfluencePointsPerTurn::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234db10: ret
-    */
-    ::xp2::unimplemented(0x234db10);
-}
+// Linux XP2 RVA 0x234db10
+void AdjustInfluencePointsPerTurn::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431f00
 void AdjustInfluencePointsPerTurn::Destruct() {
@@ -1330,22 +1264,11 @@ void AdjustInfluencePointsPerTurn::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x234f340
-const char * AdjustPlayerLevyDiscount::GetTypeName() {
-    /* XP2 assembly
-    0x234f340: lea    rax,[rip+0xb48dd7]        # 2e9811e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x29ee>
-    0x234f347: ret
-    */
-    ::xp2::unimplemented(0x234f340);
-}
+// Linux XP2 RVA 0x234f340
+const char* AdjustPlayerLevyDiscount::GetTypeName() { return "EFFECT_ADJUST_PLAYER_LEVY_DISCOUNT_PERCENT"; }
 
-// XP2 pending 0x234f350
-void AdjustPlayerLevyDiscount::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234f350: ret
-    */
-    ::xp2::unimplemented(0x234f350);
-}
+// Linux XP2 RVA 0x234f350
+void AdjustPlayerLevyDiscount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24321d0
 void AdjustPlayerLevyDiscount::Destruct() {
@@ -1379,22 +1302,11 @@ void AdjustPlayerLevyDiscount::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x234f5e0
-const char * AdjustPlayerOpenBordersFromInfluence::GetTypeName() {
-    /* XP2 assembly
-    0x234f5e0: lea    rax,[rip+0xac34a3]        # 2e12a8a <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xfda>
-    0x234f5e7: ret
-    */
-    ::xp2::unimplemented(0x234f5e0);
-}
+// Linux XP2 RVA 0x234f5e0
+const char* AdjustPlayerOpenBordersFromInfluence::GetTypeName() { return "EFFECT_ADJUST_PLAYER_OPEN_BORDERS_FROM_INFLUENCE"; }
 
-// XP2 pending 0x234f5f0
-void AdjustPlayerOpenBordersFromInfluence::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234f5f0: ret
-    */
-    ::xp2::unimplemented(0x234f5f0);
-}
+// Linux XP2 RVA 0x234f5f0
+void AdjustPlayerOpenBordersFromInfluence::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432230
 void AdjustPlayerOpenBordersFromInfluence::Destruct() {
@@ -1428,22 +1340,11 @@ void AdjustPlayerOpenBordersFromInfluence::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x23d5110
-const char * AdjustPlayerSuzerainBonusDisabled::GetTypeName() {
-    /* XP2 assembly
-    0x23d5110: lea    rax,[rip+0xace3e0]        # 2ea34f7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xddc7>
-    0x23d5117: ret
-    */
-    ::xp2::unimplemented(0x23d5110);
-}
+// Linux XP2 RVA 0x23d5110
+const char* AdjustPlayerSuzerainBonusDisabled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SUZERAIN_BONUS_DISABLED"; }
 
-// XP2 pending 0x23d5120
-void AdjustPlayerSuzerainBonusDisabled::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d5120: ret
-    */
-    ::xp2::unimplemented(0x23d5120);
-}
+// Linux XP2 RVA 0x23d5120
+void AdjustPlayerSuzerainBonusDisabled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438060
 void AdjustPlayerSuzerainBonusDisabled::Destruct() {
@@ -1477,22 +1378,11 @@ void AdjustPlayerSuzerainBonusDisabled::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x2350ab0
-const char * AdjustPlayerTokenOnFirstMeeting::GetTypeName() {
-    /* XP2 assembly
-    0x2350ab0: lea    rax,[rip+0xb478dc]        # 2e98393 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2c63>
-    0x2350ab7: ret
-    */
-    ::xp2::unimplemented(0x2350ab0);
-}
+// Linux XP2 RVA 0x2350ab0
+const char* AdjustPlayerTokenOnFirstMeeting::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOKEN_ON_FIRST_MEETING"; }
 
-// XP2 pending 0x2350ac0
-void AdjustPlayerTokenOnFirstMeeting::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2350ac0: ret
-    */
-    ::xp2::unimplemented(0x2350ac0);
-}
+// Linux XP2 RVA 0x2350ac0
+void AdjustPlayerTokenOnFirstMeeting::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432410
 void AdjustPlayerTokenOnFirstMeeting::Destruct() {
@@ -1526,22 +1416,11 @@ void AdjustPlayerTokenOnFirstMeeting::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x2350bd0
-const char * AdjustPlayerTokenOnTradeRouteStarted::GetTypeName() {
-    /* XP2 assembly
-    0x2350bd0: lea    rax,[rip+0xac203a]        # 2e12c11 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1161>
-    0x2350bd7: ret
-    */
-    ::xp2::unimplemented(0x2350bd0);
-}
+// Linux XP2 RVA 0x2350bd0
+const char* AdjustPlayerTokenOnTradeRouteStarted::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOKEN_ON_TRADE_ROUTE_STARTED"; }
 
-// XP2 pending 0x2350be0
-void AdjustPlayerTokenOnTradeRouteStarted::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2350be0: ret
-    */
-    ::xp2::unimplemented(0x2350be0);
-}
+// Linux XP2 RVA 0x2350be0
+void AdjustPlayerTokenOnTradeRouteStarted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432430
 void AdjustPlayerTokenOnTradeRouteStarted::Destruct() {
@@ -1575,22 +1454,11 @@ void AdjustPlayerTokenOnTradeRouteStarted::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x23527f0
-const char * AdjustPlayerYieldChangePerTributary::GetTypeName() {
-    /* XP2 assembly
-    0x23527f0: lea    rax,[rip+0xac0581]        # 2e12d78 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x12c8>
-    0x23527f7: ret
-    */
-    ::xp2::unimplemented(0x23527f0);
-}
+// Linux XP2 RVA 0x23527f0
+const char* AdjustPlayerYieldChangePerTributary::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_TRIBUTARY"; }
 
-// XP2 pending 0x2352800
-void AdjustPlayerYieldChangePerTributary::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2352800: ret
-    */
-    ::xp2::unimplemented(0x2352800);
-}
+// Linux XP2 RVA 0x2352800
+void AdjustPlayerYieldChangePerTributary::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432700
 void AdjustPlayerYieldChangePerTributary::Destruct() {
@@ -1624,22 +1492,11 @@ void AdjustPlayerYieldChangePerTributary::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x2352970
-const char * AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeName() {
-    /* XP2 assembly
-    0x2352970: lea    rax,[rip+0xac0431]        # 2e12da8 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x12f8>
-    0x2352977: ret
-    */
-    ::xp2::unimplemented(0x2352970);
-}
+// Linux XP2 RVA 0x2352970
+const char* AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_USED_INFLUENCE_TOKEN"; }
 
-// XP2 pending 0x2352980
-void AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2352980: ret
-    */
-    ::xp2::unimplemented(0x2352980);
-}
+// Linux XP2 RVA 0x2352980
+void AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432720
 void AdjustPlayerYieldChangePerUsedInfluenceToken::Destruct() {
@@ -1673,22 +1530,11 @@ void AdjustPlayerYieldChangePerUsedInfluenceToken::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x2352c70
-const char * AdjustPlayerYieldModifierPerTributary::GetTypeName() {
-    /* XP2 assembly
-    0x2352c70: lea    rax,[rip+0xac016c]        # 2e12de3 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1333>
-    0x2352c77: ret
-    */
-    ::xp2::unimplemented(0x2352c70);
-}
+// Linux XP2 RVA 0x2352c70
+const char* AdjustPlayerYieldModifierPerTributary::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_MODIFIER_PER_TRIBUTARY"; }
 
-// XP2 pending 0x2352c80
-void AdjustPlayerYieldModifierPerTributary::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2352c80: ret
-    */
-    ::xp2::unimplemented(0x2352c80);
-}
+// Linux XP2 RVA 0x2352c80
+void AdjustPlayerYieldModifierPerTributary::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432760
 void AdjustPlayerYieldModifierPerTributary::Destruct() {
@@ -1722,22 +1568,11 @@ void AdjustPlayerYieldModifierPerTributary::Construct() {
 
 namespace c6::influence {
 
-// XP2 pending 0x23aabf0
-const char * AlliancePlayersShareSuzerain::GetTypeName() {
-    /* XP2 assembly
-    0x23aabf0: lea    rax,[rip+0xaf444f]        # 2e9f046 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9916>
-    0x23aabf7: ret
-    */
-    ::xp2::unimplemented(0x23aabf0);
-}
+// Linux XP2 RVA 0x23aabf0
+const char* AlliancePlayersShareSuzerain::GetTypeName() { return "EFFECT_ALLIANCE_SHARE_SUZERAIN"; }
 
-// XP2 pending 0x23aac00
-void AlliancePlayersShareSuzerain::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23aac00: ret
-    */
-    ::xp2::unimplemented(0x23aac00);
-}
+// Linux XP2 RVA 0x23aac00
+void AlliancePlayersShareSuzerain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436930
 // XP2 pending 0x2436960

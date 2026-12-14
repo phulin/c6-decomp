@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2385e90
-const char * PlayerIsBarbarian::GetTypeName() {
-    /* XP2 assembly
-    0x2385e90: lea    rax,[rip+0xa8e375]        # 2e1420c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x275c>
-    0x2385e97: ret
-    */
-    xp2::unimplemented(0x2385e90);
-}
+// Linux XP2 RVA 0x2385e90
+const char* PlayerIsBarbarian::GetTypeName() { return "REQUIREMENT_PLAYER_IS_BARBARIAN"; }
 
-// XP2 pending 0x2385ea0
-void PlayerIsBarbarian::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2385ea0: ret
-    */
-    xp2::unimplemented(0x2385ea0);
-}
+// Linux XP2 RVA 0x2385ea0
+void PlayerIsBarbarian::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2385eb0
 bool PlayerIsBarbarian::OnInitialize(const GameEffects::RequirementParameters & parameters) {

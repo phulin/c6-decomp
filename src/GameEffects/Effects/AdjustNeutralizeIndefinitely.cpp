@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23a5600
-const char * AdjustNeutralizeIndefinitely::GetTypeName() {
-    /* XP2 assembly
-    0x23a5600: lea    rax,[rip+0xaf8dce]        # 2e9e3d5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8ca5>
-    0x23a5607: ret
-    */
-    xp2::unimplemented(0x23a5600);
-}
+// Linux XP2 RVA 0x23a5600
+const char* AdjustNeutralizeIndefinitely::GetTypeName() { return "EFFECT_ADJUST_NEUTRALIZE_INDEFINITELY"; }
 
-// XP2 pending 0x23a5610
-void AdjustNeutralizeIndefinitely::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a5610: ret
-    */
-    xp2::unimplemented(0x23a5610);
-}
+// Linux XP2 RVA 0x23a5610
+void AdjustNeutralizeIndefinitely::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a5620
 bool AdjustNeutralizeIndefinitely::Initialize(const GameEffects::EffectParameters & parameters) {

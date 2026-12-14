@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/StealPopOnPlotToCreateUnit.hpp"
 
-// XP2 test 0x2371170 StealPopOnPlotToCreateUnit::GetTypeName
-// XP2 test 0x2371180 StealPopOnPlotToCreateUnit::GetTypeInfo
 // XP2 test 0x2371190 StealPopOnPlotToCreateUnit::Initialize
 // XP2 test 0x23712f0 StealPopOnPlotToCreateUnit::Apply
 // XP2 test 0x2371670 StealPopOnPlotToCreateUnit::Remove

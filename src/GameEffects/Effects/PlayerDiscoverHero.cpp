@@ -1,36 +1,18 @@
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2370580
-const char * PlayerDiscoverHero::GetTypeName() {
-    /* XP2 assembly
-    0x2370580: lea    rax,[rip+0xb2b172]        # 2e9b6f9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5fc9>
-    0x2370587: ret
-    */
-    xp2::unimplemented(0x2370580);
-}
+// Linux XP2 RVA 0x2370580
+const char* PlayerDiscoverHero::GetTypeName() { return "EFFECT_PLAYER_DISCOVER_HERO"; }
 
-// XP2 pending 0x2370590
-void PlayerDiscoverHero::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2370590: push   rax
-    0x2370591: lea    rsi,[rip+0xba336b]        # 2f13903 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x353>
-    0x2370598: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x237059d: lea    rsi,[rip+0xb2926b]        # 2e9980f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x40df>
-    0x23705a4: mov    rdi,rax
-    0x23705a7: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23705ac: lea    rsi,[rip+0xb2812a]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x23705b3: mov    rdi,rax
-    0x23705b6: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23705bb: lea    rsi,[rip+0xb29266]        # 2e99828 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x40f8>
-    0x23705c2: mov    rdi,rax
-    0x23705c5: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x23705ca: mov    rdi,rax
-    0x23705cd: pop    rax
-    0x23705ce: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    xp2::unimplemented(0x2370590);
+// Linux XP2 RVA 0x2370590
+void PlayerDiscoverHero::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("HeroClassType")
+        .Description("The Hero Class to grant.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_HEROCLASS")
+        .IsRequired();
 }
 
 // XP2 pending 0x23705e0

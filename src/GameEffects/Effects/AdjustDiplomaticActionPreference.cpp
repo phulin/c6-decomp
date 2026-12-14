@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2349e90
-const char * AdjustDiplomaticActionPreference::GetTypeName() {
-    /* XP2 assembly
-    0x2349e90: lea    rax,[rip+0xb4d9e0]        # 2e97877 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2147>
-    0x2349e97: ret
-    */
-    xp2::unimplemented(0x2349e90);
-}
+// Linux XP2 RVA 0x2349e90
+const char* AdjustDiplomaticActionPreference::GetTypeName() { return "EFFECT_ADJUST_DIPLOMATIC_ACTION_PREFERENCE"; }
 
-// XP2 pending 0x2349ea0
-void AdjustDiplomaticActionPreference::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2349ea0: ret
-    */
-    xp2::unimplemented(0x2349ea0);
-}
+// Linux XP2 RVA 0x2349ea0
+void AdjustDiplomaticActionPreference::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2349eb0
 bool AdjustDiplomaticActionPreference::Initialize(const GameEffects::EffectParameters & parameters) {

@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class DiplomacyAgendaRavenBanner : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
-    // XP2 declaration 0x23dbc70
     static const char * GetTypeName();
-    // XP2 declaration 0x23dbc80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x23dbc90

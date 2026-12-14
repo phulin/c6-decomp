@@ -1,4 +1,5 @@
 #include "c6/rock_band_effects/rock_band_effects.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace c6::rock_band_effects {
 namespace {
@@ -271,33 +272,15 @@ bool AdjustYieldPerTourismBomb::Remove(RockBand& subject) const {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d4a20
-const char * AdjustPlayerRockBandUnitAlbumSales::GetTypeName() {
-    /* XP2 assembly
-    0x23d4a20: lea    rax,[rip+0xace9b0]        # 2ea33d7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdca7>
-    0x23d4a27: ret
-    */
-    ::xp2::unimplemented(0x23d4a20);
-}
+// Linux XP2 RVA 0x23d4a20
+const char* AdjustPlayerRockBandUnitAlbumSales::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ROCK_BAND_UNIT_ALBUM_SALES"; }
 
-// XP2 pending 0x23d4a30
-void AdjustPlayerRockBandUnitAlbumSales::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d4a30: push   rbx
-    0x23d4a31: mov    rbx,rdi
-    0x23d4a34: lea    rsi,[rip+0xace9cc]        # 2ea3407 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdcd7>
-    0x23d4a3b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23d4a40: lea    rsi,[rip+0xac416f]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23d4a47: mov    rdi,rbx
-    0x23d4a4a: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d4a4f: lea    rsi,[rip+0xbaba96]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23d4a56: mov    rdi,rax
-    0x23d4a59: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d4a5e: mov    rdi,rax
-    0x23d4a61: pop    rbx
-    0x23d4a62: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23d4a30);
+// Linux XP2 RVA 0x23d4a30
+void AdjustPlayerRockBandUnitAlbumSales::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Adjust rock band album sales.");
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2437fa0
@@ -332,22 +315,11 @@ void AdjustPlayerRockBandUnitAlbumSales::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d6660
-const char * AdjustRockBandLevelDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x23d6660: lea    rax,[rip+0xacd26f]        # 2ea38d6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe1a6>
-    0x23d6667: ret
-    */
-    ::xp2::unimplemented(0x23d6660);
-}
+// Linux XP2 RVA 0x23d6660
+const char* AdjustRockBandLevelDistrict::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_LEVEL_DISTRICT"; }
 
-// XP2 pending 0x23d6670
-void AdjustRockBandLevelDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6670: ret
-    */
-    ::xp2::unimplemented(0x23d6670);
-}
+// Linux XP2 RVA 0x23d6670
+void AdjustRockBandLevelDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438260
 void AdjustRockBandLevelDistrict::Destruct() {
@@ -381,22 +353,11 @@ void AdjustRockBandLevelDistrict::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d6780
-const char * AdjustRockBandLevelImprovement::GetTypeName() {
-    /* XP2 assembly
-    0x23d6780: lea    rax,[rip+0xacd17b]        # 2ea3902 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe1d2>
-    0x23d6787: ret
-    */
-    ::xp2::unimplemented(0x23d6780);
-}
+// Linux XP2 RVA 0x23d6780
+const char* AdjustRockBandLevelImprovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_LEVEL_IMPROVEMENT"; }
 
-// XP2 pending 0x23d6790
-void AdjustRockBandLevelImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6790: ret
-    */
-    ::xp2::unimplemented(0x23d6790);
-}
+// Linux XP2 RVA 0x23d6790
+void AdjustRockBandLevelImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438280
 void AdjustRockBandLevelImprovement::Destruct() {
@@ -430,22 +391,11 @@ void AdjustRockBandLevelImprovement::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d68a0
-const char * AdjustRockBandLevelNationalPark::GetTypeName() {
-    /* XP2 assembly
-    0x23d68a0: lea    rax,[rip+0xacd08a]        # 2ea3931 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe201>
-    0x23d68a7: ret
-    */
-    ::xp2::unimplemented(0x23d68a0);
-}
+// Linux XP2 RVA 0x23d68a0
+const char* AdjustRockBandLevelNationalPark::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_LEVEL_NATIONAL_PARK"; }
 
-// XP2 pending 0x23d68b0
-void AdjustRockBandLevelNationalPark::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d68b0: ret
-    */
-    ::xp2::unimplemented(0x23d68b0);
-}
+// Linux XP2 RVA 0x23d68b0
+void AdjustRockBandLevelNationalPark::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24382a0
 void AdjustRockBandLevelNationalPark::Destruct() {
@@ -479,22 +429,11 @@ void AdjustRockBandLevelNationalPark::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d6980
-const char * AdjustRockBandLevelNaturalWonder::GetTypeName() {
-    /* XP2 assembly
-    0x23d6980: lea    rax,[rip+0xaccfdb]        # 2ea3962 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe232>
-    0x23d6987: ret
-    */
-    ::xp2::unimplemented(0x23d6980);
-}
+// Linux XP2 RVA 0x23d6980
+const char* AdjustRockBandLevelNaturalWonder::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_LEVEL_NATURAL_WONDER"; }
 
-// XP2 pending 0x23d6990
-void AdjustRockBandLevelNaturalWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6990: ret
-    */
-    ::xp2::unimplemented(0x23d6990);
-}
+// Linux XP2 RVA 0x23d6990
+void AdjustRockBandLevelNaturalWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24382c0
 void AdjustRockBandLevelNaturalWonder::Destruct() {
@@ -528,22 +467,11 @@ void AdjustRockBandLevelNaturalWonder::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d6a60
-const char * AdjustRockBandTourismBombValueTargetPeace::GetTypeName() {
-    /* XP2 assembly
-    0x23d6a60: lea    rax,[rip+0xa3ca69]        # 2e134d0 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1a20>
-    0x23d6a67: ret
-    */
-    ::xp2::unimplemented(0x23d6a60);
-}
+// Linux XP2 RVA 0x23d6a60
+const char* AdjustRockBandTourismBombValueTargetPeace::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_TOURISM_BOMB_VALUE_PEACE"; }
 
-// XP2 pending 0x23d6a70
-void AdjustRockBandTourismBombValueTargetPeace::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6a70: ret
-    */
-    ::xp2::unimplemented(0x23d6a70);
-}
+// Linux XP2 RVA 0x23d6a70
+void AdjustRockBandTourismBombValueTargetPeace::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24382e0
 void AdjustRockBandTourismBombValueTargetPeace::Destruct() {
@@ -577,22 +505,11 @@ void AdjustRockBandTourismBombValueTargetPeace::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d6fa0
-const char * AdjustTourismBombConvertCity::GetTypeName() {
-    /* XP2 assembly
-    0x23d6fa0: lea    rax,[rip+0xaccac0]        # 2ea3a67 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe337>
-    0x23d6fa7: ret
-    */
-    ::xp2::unimplemented(0x23d6fa0);
-}
+// Linux XP2 RVA 0x23d6fa0
+const char* AdjustTourismBombConvertCity::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_CONVERT_CITY"; }
 
-// XP2 pending 0x23d6fb0
-void AdjustTourismBombConvertCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6fb0: ret
-    */
-    ::xp2::unimplemented(0x23d6fb0);
-}
+// Linux XP2 RVA 0x23d6fb0
+void AdjustTourismBombConvertCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438380
 void AdjustTourismBombConvertCity::Destruct() {
@@ -626,22 +543,11 @@ void AdjustTourismBombConvertCity::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d7080
-const char * AdjustTourismBombDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x23d7080: lea    rax,[rip+0xacca0d]        # 2ea3a94 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe364>
-    0x23d7087: ret
-    */
-    ::xp2::unimplemented(0x23d7080);
-}
+// Linux XP2 RVA 0x23d7080
+const char* AdjustTourismBombDistrict::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_DISTRICT"; }
 
-// XP2 pending 0x23d7090
-void AdjustTourismBombDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d7090: ret
-    */
-    ::xp2::unimplemented(0x23d7090);
-}
+// Linux XP2 RVA 0x23d7090
+void AdjustTourismBombDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24383a0
 void AdjustTourismBombDistrict::Destruct() {
@@ -675,22 +581,11 @@ void AdjustTourismBombDistrict::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d71a0
-const char * AdjustTourismBombNationalPark::GetTypeName() {
-    /* XP2 assembly
-    0x23d71a0: lea    rax,[rip+0xacc916]        # 2ea3abd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe38d>
-    0x23d71a7: ret
-    */
-    ::xp2::unimplemented(0x23d71a0);
-}
+// Linux XP2 RVA 0x23d71a0
+const char* AdjustTourismBombNationalPark::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_NATIONAL_PARK"; }
 
-// XP2 pending 0x23d71b0
-void AdjustTourismBombNationalPark::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d71b0: ret
-    */
-    ::xp2::unimplemented(0x23d71b0);
-}
+// Linux XP2 RVA 0x23d71b0
+void AdjustTourismBombNationalPark::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24383c0
 void AdjustTourismBombNationalPark::Destruct() {
@@ -724,22 +619,11 @@ void AdjustTourismBombNationalPark::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d7280
-const char * AdjustTourismBombNaturalWonder::GetTypeName() {
-    /* XP2 assembly
-    0x23d7280: lea    rax,[rip+0xacc864]        # 2ea3aeb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe3bb>
-    0x23d7287: ret
-    */
-    ::xp2::unimplemented(0x23d7280);
-}
+// Linux XP2 RVA 0x23d7280
+const char* AdjustTourismBombNaturalWonder::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_NATURAL_WONDER"; }
 
-// XP2 pending 0x23d7290
-void AdjustTourismBombNaturalWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d7290: ret
-    */
-    ::xp2::unimplemented(0x23d7290);
-}
+// Linux XP2 RVA 0x23d7290
+void AdjustTourismBombNaturalWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24383e0
 void AdjustTourismBombNaturalWonder::Destruct() {
@@ -773,22 +657,11 @@ void AdjustTourismBombNaturalWonder::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d7360
-const char * AdjustTourismBombRange::GetTypeName() {
-    /* XP2 assembly
-    0x23d7360: lea    rax,[rip+0xacc7b3]        # 2ea3b1a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe3ea>
-    0x23d7367: ret
-    */
-    ::xp2::unimplemented(0x23d7360);
-}
+// Linux XP2 RVA 0x23d7360
+const char* AdjustTourismBombRange::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_RANGE"; }
 
-// XP2 pending 0x23d7370
-void AdjustTourismBombRange::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d7370: ret
-    */
-    ::xp2::unimplemented(0x23d7370);
-}
+// Linux XP2 RVA 0x23d7370
+void AdjustTourismBombRange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438400
 void AdjustTourismBombRange::Destruct() {
@@ -822,22 +695,11 @@ void AdjustTourismBombRange::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d74d0
-const char * AdjustTourismBombValueImprovement::GetTypeName() {
-    /* XP2 assembly
-    0x23d74d0: lea    rax,[rip+0xacc669]        # 2ea3b40 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe410>
-    0x23d74d7: ret
-    */
-    ::xp2::unimplemented(0x23d74d0);
-}
+// Linux XP2 RVA 0x23d74d0
+const char* AdjustTourismBombValueImprovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_IMPROVEMENT"; }
 
-// XP2 pending 0x23d74e0
-void AdjustTourismBombValueImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d74e0: ret
-    */
-    ::xp2::unimplemented(0x23d74e0);
-}
+// Linux XP2 RVA 0x23d74e0
+void AdjustTourismBombValueImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438420
 void AdjustTourismBombValueImprovement::Destruct() {
@@ -871,22 +733,11 @@ void AdjustTourismBombValueImprovement::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d8660
-const char * AdjustUnitPostTourismBombLoyalty::GetTypeName() {
-    /* XP2 assembly
-    0x23d8660: lea    rax,[rip+0xacb811]        # 2ea3e78 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe748>
-    0x23d8667: ret
-    */
-    ::xp2::unimplemented(0x23d8660);
-}
+// Linux XP2 RVA 0x23d8660
+const char* AdjustUnitPostTourismBombLoyalty::GetTypeName() { return "EFFECT_ADJUST_UNIT_POST_TOURISM_BOMB_LOYALTY"; }
 
-// XP2 pending 0x23d8670
-void AdjustUnitPostTourismBombLoyalty::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d8670: ret
-    */
-    ::xp2::unimplemented(0x23d8670);
-}
+// Linux XP2 RVA 0x23d8670
+void AdjustUnitPostTourismBombLoyalty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24386a0
 void AdjustUnitPostTourismBombLoyalty::Destruct() {
@@ -920,22 +771,11 @@ void AdjustUnitPostTourismBombLoyalty::Construct() {
 
 namespace c6::rock_band_effects {
 
-// XP2 pending 0x23d89a0
-const char * AdjustYieldPerTourismBomb::GetTypeName() {
-    /* XP2 assembly
-    0x23d89a0: lea    rax,[rip+0xacb56e]        # 2ea3f15 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe7e5>
-    0x23d89a7: ret
-    */
-    ::xp2::unimplemented(0x23d89a0);
-}
+// Linux XP2 RVA 0x23d89a0
+const char* AdjustYieldPerTourismBomb::GetTypeName() { return "EFFECT_ADJUST_UNIT_YIELD_PER_TOURISM_BOMB"; }
 
-// XP2 pending 0x23d89b0
-void AdjustYieldPerTourismBomb::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d89b0: ret
-    */
-    ::xp2::unimplemented(0x23d89b0);
-}
+// Linux XP2 RVA 0x23d89b0
+void AdjustYieldPerTourismBomb::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438700
 void AdjustYieldPerTourismBomb::Destruct() {

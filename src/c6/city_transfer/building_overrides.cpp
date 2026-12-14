@@ -203,13 +203,8 @@ bool AdjustPlayerValidBuilding::Remove(BuildingOverrides& player) const {
 
 namespace c6::city_transfer {
 
-// XP2 pending 0x2352050
-void AdjustPlayerValidBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2352050: ret
-    */
-    ::xp2::unimplemented(0x2352050);
-}
+// Linux XP2 RVA 0x2352050
+void AdjustPlayerValidBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432610
 void AdjustPlayerValidBuilding::Destruct() {

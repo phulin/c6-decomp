@@ -20,7 +20,6 @@ private:
     std::int32_t m_propertyMinimum{};
 
 public:
-    // XP2 declaration 0x238ecb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238ecc0
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

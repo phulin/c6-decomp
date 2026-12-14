@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class ActivateVolcanoes : public GameEffects::Effects::GameEffect {
 public:
-    // XP2 declaration 0x23cc680
     static const char * GetTypeName();
-    // XP2 declaration 0x23cc690
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23cc6a0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

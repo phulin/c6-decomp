@@ -1,55 +1,24 @@
 #include "GameEffects/Effects/AdjustGlobalWMDStockpile.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23d0560
-const char * AdjustGlobalWMDStockpile::GetTypeName() {
-    /* XP2 assembly
-    0x23d0560: lea    rax,[rip+0xad21ae]        # 2ea2715 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcfe5>
-    0x23d0567: ret
-    */
-    xp2::unimplemented(0x23d0560);
-}
+// Linux XP2 RVA 0x23d0560
+const char* AdjustGlobalWMDStockpile::GetTypeName() { return "EFFECT_ADJUST_GLOBAL_WMD_STOCKPILE"; }
 
-// XP2 pending 0x23d0570
-void AdjustGlobalWMDStockpile::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d0570: push   rbx
-    0x23d0571: mov    rbx,rdi
-    0x23d0574: lea    rsi,[rip+0xad21bd]        # 2ea2738 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd008>
-    0x23d057b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23d0580: mov    rdi,rbx
-    0x23d0583: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x23d0588: lea    rsi,[rip+0xad21c2]        # 2ea2751 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd021>
-    0x23d058f: mov    rdi,rbx
-    0x23d0592: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23d0597: lea    rsi,[rip+0xad22d2]        # 2ea2870 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd140>
-    0x23d059e: mov    rdi,rbx
-    0x23d05a1: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d05a6: lea    rsi,[rip+0xad22ce]        # 2ea287b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd14b>
-    0x23d05ad: mov    rdi,rax
-    0x23d05b0: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d05b5: lea    rsi,[rip+0xac7a27]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23d05bc: mov    rdi,rax
-    0x23d05bf: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d05c4: lea    rsi,[rip+0xac8b25]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
-    0x23d05cb: mov    rdi,rax
-    0x23d05ce: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23d05d3: lea    rsi,[rip+0xac85dc]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23d05da: mov    rdi,rbx
-    0x23d05dd: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d05e2: lea    rsi,[rip+0xad22df]        # 2ea28c8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd198>
-    0x23d05e9: mov    rdi,rax
-    0x23d05ec: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d05f1: lea    rsi,[rip+0xbafef4]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23d05f8: mov    rdi,rax
-    0x23d05fb: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d0600: xor    esi,esi
-    0x23d0602: mov    rdi,rax
-    0x23d0605: pop    rbx
-    0x23d0606: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    xp2::unimplemented(0x23d0570);
+// Linux XP2 RVA 0x23d0570
+void AdjustGlobalWMDStockpile::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustGlobalWMDStockpile");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Description("Game Effect for adjusting the number of WMDs for players in the game, primarily as a result of a World Congress resolution. If TargetOnly is set to true, effect only applies to the target player. If false, effect applies to all players based on the number of WMDs the target player has.");
+    info.Argument("TargetOnly")
+        .Description("A boolean value indicating if the effect only pertains to the target player.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("Amount")
+        .Description("If TargetOnly == true, this is the value to set the target player's WMD count(s) to.")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
 }
 
 // XP2 pending 0x23d0610

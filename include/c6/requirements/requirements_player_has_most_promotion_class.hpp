@@ -19,7 +19,6 @@ private:
     Unsubscribe m_OnUnitDestroyedEventHandle{};
 
 public:
-    // XP2 declaration 0x23837e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23837f0
     void PushTextArguments(GameEffects::LocalizedString & str) const;

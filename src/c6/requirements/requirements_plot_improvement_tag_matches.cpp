@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x238d9f0
-void PlotImprovementTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238d9f0: ret
-    */
-    ::xp2::unimplemented(0x238d9f0);
-}
+// Linux XP2 RVA 0x238d9f0
+void PlotImprovementTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238dc30
 // XP2 pending 0x238dcc0

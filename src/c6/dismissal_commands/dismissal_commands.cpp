@@ -394,22 +394,11 @@ Unlevy::~Unlevy() = default;
 
 namespace c6::dismissal_commands {
 
-// XP2 pending 0x235eec0
-const char * CityLevyUnitsInTerritory::GetTypeName() {
-    /* XP2 assembly
-    0x235eec0: lea    rax,[rip+0xb3aa20]        # 2e998e7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x41b7>
-    0x235eec7: ret
-    */
-    ::xp2::unimplemented(0x235eec0);
-}
+// Linux XP2 RVA 0x235eec0
+const char* CityLevyUnitsInTerritory::GetTypeName() { return "EFFECT_CITY_LEVY_UNITS_IN_TERRITORY"; }
 
-// XP2 pending 0x235eed0
-void CityLevyUnitsInTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235eed0: ret
-    */
-    ::xp2::unimplemented(0x235eed0);
-}
+// Linux XP2 RVA 0x235eed0
+void CityLevyUnitsInTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433be0
 void CityLevyUnitsInTerritory::Destruct() {

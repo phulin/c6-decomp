@@ -37,7 +37,6 @@ public:
     // XP2 declaration 0x239a210
     // XP2 declaration 0x239a300
     void Destruct();
-    // XP2 declaration 0x239a330
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x25642e0
     static void Construct();
@@ -59,7 +58,6 @@ public:
     // XP2 declaration 0x239cf90
     // XP2 declaration 0x239d080
     void Destruct();
-    // XP2 declaration 0x239d0b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2569e60
     static void Construct();

@@ -46,22 +46,11 @@ bool GrantYieldPerFeatureTypeInCity::SupportsRemove() const { return false; }
 
 namespace c6::modifiers {
 
-// XP2 pending 0x236f080
-const char * GrantYieldPerFeatureTypeInCity::GetTypeName() {
-    /* XP2 assembly
-    0x236f080: lea    rax,[rip+0xb2c3a6]        # 2e9b42d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5cfd>
-    0x236f087: ret
-    */
-    ::xp2::unimplemented(0x236f080);
-}
+// Linux XP2 RVA 0x236f080
+const char* GrantYieldPerFeatureTypeInCity::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_FEATURE_IN_CITY"; }
 
-// XP2 pending 0x236f090
-void GrantYieldPerFeatureTypeInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236f090: ret
-    */
-    ::xp2::unimplemented(0x236f090);
-}
+// Linux XP2 RVA 0x236f090
+void GrantYieldPerFeatureTypeInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434a90
 void GrantYieldPerFeatureTypeInCity::Destruct() {

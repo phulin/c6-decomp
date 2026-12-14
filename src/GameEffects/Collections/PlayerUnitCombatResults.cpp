@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/PlayerUnitCombatResults.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Collections {
 
@@ -42,32 +43,15 @@ PlayerUnitCombatResults::~PlayerUnitCombatResults() {
     xp2::unimplemented(0x239fbd0);
 }
 
-// XP2 pending 0x239fc50
-const char * PlayerUnitCombatResults::GetTypeName() {
-    /* XP2 assembly
-    0x239fc50: lea    rax,[rip+0xafddf3]        # 2e9da4a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x831a>
-    0x239fc57: ret
-    */
-    xp2::unimplemented(0x239fc50);
-}
+// Linux XP2 RVA 0x239fc50
+const char* PlayerUnitCombatResults::GetTypeName() { return "COLLECTION_PLAYER_COMBAT_RESULTS"; }
 
-// XP2 pending 0x239fc60
-void PlayerUnitCombatResults::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239fc60: push   rbx
-    0x239fc61: mov    rbx,rdi
-    0x239fc64: lea    rsi,[rip+0xbdbb03]        # 2f7b76e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0x10e>
-    0x239fc6b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x239fc70: lea    rsi,[rip+0xaf7015]        # 2e96c8c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x155c>
-    0x239fc77: mov    rdi,rbx
-    0x239fc7a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x239fc7f: mov    rdi,rbx
-    0x239fc82: call   1f4c530 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IGameInterface>()@plt>
-    0x239fc87: mov    rdi,rbx
-    0x239fc8a: pop    rbx
-    0x239fc8b: jmp    1f63770 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ICombatResultsInterface>()@plt>
-    */
-    xp2::unimplemented(0x239fc60);
+// Linux XP2 RVA 0x239fc60
+void PlayerUnitCombatResults::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("CombatResults");
+    info.Description("A collection of all combat results.");
+    info.ContextInterface<GameEffects::IGameInterface>();
+    info.SubjectInterface<GameEffects::ICombatResultsInterface>();
 }
 
 // XP2 pending 0x239fc90

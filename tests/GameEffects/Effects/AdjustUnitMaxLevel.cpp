@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 
-// XP2 test 0x2359600 AdjustUnitMaxLevel::GetTypeName
-// XP2 test 0x2359610 AdjustUnitMaxLevel::GetTypeInfo
 // XP2 test 0x2359620 AdjustUnitMaxLevel::Initialize
 // XP2 test 0x23596a0 AdjustUnitMaxLevel::Apply
 // XP2 test 0x23596c0 AdjustUnitMaxLevel::Remove

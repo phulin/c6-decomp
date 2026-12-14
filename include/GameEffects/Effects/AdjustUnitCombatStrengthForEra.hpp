@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustUnitCombatStrengthForEra : public GameEffects::Effects::UnitEffect {
 public:
-    // XP2 declaration 0x23561a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23561b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23561c0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

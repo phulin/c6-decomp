@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23a3490
-const char * AdjustCityIgnoreStrategicResourceRequirements::GetTypeName() {
-    /* XP2 assembly
-    0x23a3490: lea    rax,[rip+0xa6eaad]        # 2e11f44 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x494>
-    0x23a3497: ret
-    */
-    xp2::unimplemented(0x23a3490);
-}
+// Linux XP2 RVA 0x23a3490
+const char* AdjustCityIgnoreStrategicResourceRequirements::GetTypeName() { return "EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS"; }
 
-// XP2 pending 0x23a34a0
-void AdjustCityIgnoreStrategicResourceRequirements::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a34a0: ret
-    */
-    xp2::unimplemented(0x23a34a0);
-}
+// Linux XP2 RVA 0x23a34a0
+void AdjustCityIgnoreStrategicResourceRequirements::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a34b0
 bool AdjustCityIgnoreStrategicResourceRequirements::Initialize(const GameEffects::EffectParameters & parameters) {

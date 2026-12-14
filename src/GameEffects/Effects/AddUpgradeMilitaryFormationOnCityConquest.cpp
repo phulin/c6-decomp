@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23a14a0
-const char * AddUpgradeMilitaryFormationOnCityConquest::GetTypeName() {
-    /* XP2 assembly
-    0x23a14a0: lea    rax,[rip+0xafc7b6]        # 2e9dc5d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x852d>
-    0x23a14a7: ret
-    */
-    xp2::unimplemented(0x23a14a0);
-}
+// Linux XP2 RVA 0x23a14a0
+const char* AddUpgradeMilitaryFormationOnCityConquest::GetTypeName() { return "EFFECT_ADD_PLAYER_UPGRADE_MILITARY_FORMATION_ON_CITY_CONQUEST"; }
 
-// XP2 pending 0x23a14b0
-void AddUpgradeMilitaryFormationOnCityConquest::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a14b0: ret
-    */
-    xp2::unimplemented(0x23a14b0);
-}
+// Linux XP2 RVA 0x23a14b0
+void AddUpgradeMilitaryFormationOnCityConquest::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a14c0
 bool AddUpgradeMilitaryFormationOnCityConquest::Initialize(const GameEffects::EffectParameters & parameters) {

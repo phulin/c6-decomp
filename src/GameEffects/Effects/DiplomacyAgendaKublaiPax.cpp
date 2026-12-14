@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2362870
-const char * DiplomacyAgendaKublaiPax::GetTypeName() {
-    /* XP2 assembly
-    0x2362870: lea    rax,[rip+0xb3785e]        # 2e9a0d5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x49a5>
-    0x2362877: ret
-    */
-    xp2::unimplemented(0x2362870);
-}
+// Linux XP2 RVA 0x2362870
+const char* DiplomacyAgendaKublaiPax::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_KUBLAI_PAX"; }
 
-// XP2 pending 0x2362880
-void DiplomacyAgendaKublaiPax::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2362880: ret
-    */
-    xp2::unimplemented(0x2362880);
-}
+// Linux XP2 RVA 0x2362880
+void DiplomacyAgendaKublaiPax::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2362890
 bool DiplomacyAgendaKublaiPax::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

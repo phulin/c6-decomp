@@ -22,7 +22,6 @@ private:
     std::int32_t m_EraAtMostIndex{};
 
 public:
-    // XP2 declaration 0x2390840
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2390b10
     // XP2 declaration 0x2390bc0

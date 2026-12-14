@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustActiveBuildingProduction : public GameEffects::Effects::CityEffect {
 public:
-    // XP2 declaration 0x23446f0
     static const char * GetTypeName();
-    // XP2 declaration 0x2344700
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2344710
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AddBelief : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23438c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23438d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2343910
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

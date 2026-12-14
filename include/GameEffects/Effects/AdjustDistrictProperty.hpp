@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustDistrictProperty : public GameEffects::Effects::DistrictEffect {
 public:
-    // XP2 declaration 0x234aa20
     static const char * GetTypeName();
-    // XP2 declaration 0x234aa30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x234aa40
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

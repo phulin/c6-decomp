@@ -1,4 +1,5 @@
 #include "c6/village/village.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/unit_upgrade/unit_upgrade.hpp"
 
@@ -626,22 +627,11 @@ void GoodyHut::Destruct() {
 
 namespace c6::village {
 
-// XP2 pending 0x2347330
-const char * AdjustCityPopulation::GetTypeName() {
-    /* XP2 assembly
-    0x2347330: lea    rax,[rip+0xacac89]        # 2e11fc0 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x510>
-    0x2347337: ret
-    */
-    ::xp2::unimplemented(0x2347330);
-}
+// Linux XP2 RVA 0x2347330
+const char* AdjustCityPopulation::GetTypeName() { return "EFFECT_ADJUST_CITY_POPULATION"; }
 
-// XP2 pending 0x2347340
-void AdjustCityPopulation::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2347340: ret
-    */
-    ::xp2::unimplemented(0x2347340);
-}
+// Linux XP2 RVA 0x2347340
+void AdjustCityPopulation::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24313a0
 void AdjustCityPopulation::Destruct() {
@@ -675,22 +665,11 @@ void AdjustCityPopulation::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x23d1eb0
-const char * AdjustMostAdvancedStrategicResourceCount::GetTypeName() {
-    /* XP2 assembly
-    0x23d1eb0: lea    rax,[rip+0xad0e6c]        # 2ea2d23 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd5f3>
-    0x23d1eb7: ret
-    */
-    ::xp2::unimplemented(0x23d1eb0);
-}
+// Linux XP2 RVA 0x23d1eb0
+const char* AdjustMostAdvancedStrategicResourceCount::GetTypeName() { return "EFFECT_ADJUST_MOST_ADVANCED_STRATEGIC_RESOURCE_COUNT"; }
 
-// XP2 pending 0x23d1ec0
-void AdjustMostAdvancedStrategicResourceCount::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d1ec0: ret
-    */
-    ::xp2::unimplemented(0x23d1ec0);
-}
+// Linux XP2 RVA 0x23d1ec0
+void AdjustMostAdvancedStrategicResourceCount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437b80
 void AdjustMostAdvancedStrategicResourceCount::Destruct() {
@@ -724,22 +703,11 @@ void AdjustMostAdvancedStrategicResourceCount::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x234fc70
-const char * AdjustPlayerRandomCivicBoostGoodyHut::GetTypeName() {
-    /* XP2 assembly
-    0x234fc70: lea    rax,[rip+0xb4862f]        # 2e982a6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2b76>
-    0x234fc77: ret
-    */
-    ::xp2::unimplemented(0x234fc70);
-}
+// Linux XP2 RVA 0x234fc70
+const char* AdjustPlayerRandomCivicBoostGoodyHut::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RANDOM_CIVIC_BOOST_GOODY_HUT"; }
 
-// XP2 pending 0x234fc80
-void AdjustPlayerRandomCivicBoostGoodyHut::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234fc80: ret
-    */
-    ::xp2::unimplemented(0x234fc80);
-}
+// Linux XP2 RVA 0x234fc80
+void AdjustPlayerRandomCivicBoostGoodyHut::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24322f0
 void AdjustPlayerRandomCivicBoostGoodyHut::Destruct() {
@@ -773,22 +741,11 @@ void AdjustPlayerRandomCivicBoostGoodyHut::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x234fdf0
-const char * AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeName() {
-    /* XP2 assembly
-    0x234fdf0: lea    rax,[rip+0xb484ef]        # 2e982e6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2bb6>
-    0x234fdf7: ret
-    */
-    ::xp2::unimplemented(0x234fdf0);
-}
+// Linux XP2 RVA 0x234fdf0
+const char* AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RANDOM_TECHNOLOGY_BOOST_GOODY_HUT"; }
 
-// XP2 pending 0x234fe00
-void AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234fe00: ret
-    */
-    ::xp2::unimplemented(0x234fe00);
-}
+// Linux XP2 RVA 0x234fe00
+void AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432310
 void AdjustPlayerRandomTechnologyBoostGoodyHut::Destruct() {
@@ -822,22 +779,11 @@ void AdjustPlayerRandomTechnologyBoostGoodyHut::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x2357bb0
-const char * AdjustUnitGrantExperience::GetTypeName() {
-    /* XP2 assembly
-    0x2357bb0: lea    rax,[rip+0xabb6b4]        # 2e1326b <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x17bb>
-    0x2357bb7: ret
-    */
-    ::xp2::unimplemented(0x2357bb0);
-}
+// Linux XP2 RVA 0x2357bb0
+const char* AdjustUnitGrantExperience::GetTypeName() { return "EFFECT_ADJUST_UNIT_GRANT_EXPERIENCE"; }
 
-// XP2 pending 0x2357bc0
-void AdjustUnitGrantExperience::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357bc0: ret
-    */
-    ::xp2::unimplemented(0x2357bc0);
-}
+// Linux XP2 RVA 0x2357bc0
+void AdjustUnitGrantExperience::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433060
 void AdjustUnitGrantExperience::Destruct() {
@@ -871,22 +817,11 @@ void AdjustUnitGrantExperience::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x235be20
-const char * AdjustUnitUpgradeGoodyHut::GetTypeName() {
-    /* XP2 assembly
-    0x235be20: lea    rax,[rip+0xb3d68e]        # 2e994b5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3d85>
-    0x235be27: ret
-    */
-    ::xp2::unimplemented(0x235be20);
-}
+// Linux XP2 RVA 0x235be20
+const char* AdjustUnitUpgradeGoodyHut::GetTypeName() { return "EFFECT_ADJUST_UNIT_UPGRADE_GOODY_HUT"; }
 
-// XP2 pending 0x235be30
-void AdjustUnitUpgradeGoodyHut::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235be30: ret
-    */
-    ::xp2::unimplemented(0x235be30);
-}
+// Linux XP2 RVA 0x235be30
+void AdjustUnitUpgradeGoodyHut::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24337e0
 void AdjustUnitUpgradeGoodyHut::Destruct() {
@@ -920,22 +855,11 @@ void AdjustUnitUpgradeGoodyHut::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x236aff0
-const char * GrantFreeUnitByClass::GetTypeName() {
-    /* XP2 assembly
-    0x236aff0: lea    rax,[rip+0xb2ff55]        # 2e9af4c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x581c>
-    0x236aff7: ret
-    */
-    ::xp2::unimplemented(0x236aff0);
-}
+// Linux XP2 RVA 0x236aff0
+const char* GrantFreeUnitByClass::GetTypeName() { return "EFFECT_GRANT_UNIT_BY_CLASS"; }
 
-// XP2 pending 0x236b000
-void GrantFreeUnitByClass::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236b000: ret
-    */
-    ::xp2::unimplemented(0x236b000);
-}
+// Linux XP2 RVA 0x236b000
+void GrantFreeUnitByClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434550
 void GrantFreeUnitByClass::Destruct() {
@@ -969,22 +893,11 @@ void GrantFreeUnitByClass::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x236b380
-const char * GrantFreeUnitInCity::GetTypeName() {
-    /* XP2 assembly
-    0x236b380: lea    rax,[rip+0xaa8769]        # 2e13af0 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2040>
-    0x236b387: ret
-    */
-    ::xp2::unimplemented(0x236b380);
-}
+// Linux XP2 RVA 0x236b380
+const char* GrantFreeUnitInCity::GetTypeName() { return "EFFECT_GRANT_UNIT_IN_CITY"; }
 
-// XP2 pending 0x236b390
-void GrantFreeUnitInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236b390: ret
-    */
-    ::xp2::unimplemented(0x236b390);
-}
+// Linux XP2 RVA 0x236b390
+void GrantFreeUnitInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24345c0
 void GrantFreeUnitInCity::Destruct() {
@@ -1018,29 +931,14 @@ void GrantFreeUnitInCity::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x236ba10
-const char * GrantInfluenceToken::GetTypeName() {
-    /* XP2 assembly
-    0x236ba10: lea    rax,[rip+0xaa8003]        # 2e13a1a <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1f6a>
-    0x236ba17: ret
-    */
-    ::xp2::unimplemented(0x236ba10);
-}
+// Linux XP2 RVA 0x236ba10
+const char* GrantInfluenceToken::GetTypeName() { return "EFFECT_GRANT_INFLUENCE_TOKEN"; }
 
-// XP2 pending 0x236ba20
-void GrantInfluenceToken::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236ba20: push   rax
-    0x236ba21: lea    rsi,[rip+0xb2d18e]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x236ba28: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236ba2d: lea    rsi,[rip+0xc14ab8]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x236ba34: mov    rdi,rax
-    0x236ba37: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236ba3c: mov    rdi,rax
-    0x236ba3f: pop    rax
-    0x236ba40: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x236ba20);
+// Linux XP2 RVA 0x236ba20
+void GrantInfluenceToken::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2434650
@@ -1075,29 +973,14 @@ void GrantInfluenceToken::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x236cf20
-const char * GrantRelic::GetTypeName() {
-    /* XP2 assembly
-    0x236cf20: lea    rax,[rip+0xb2e2ed]        # 2e9b214 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5ae4>
-    0x236cf27: ret
-    */
-    ::xp2::unimplemented(0x236cf20);
-}
+// Linux XP2 RVA 0x236cf20
+const char* GrantRelic::GetTypeName() { return "EFFECT_GRANT_RELIC"; }
 
-// XP2 pending 0x236cf30
-void GrantRelic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236cf30: push   rax
-    0x236cf31: lea    rsi,[rip+0xb2bc7e]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x236cf38: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236cf3d: lea    rsi,[rip+0xc135a8]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x236cf44: mov    rdi,rax
-    0x236cf47: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236cf4c: mov    rdi,rax
-    0x236cf4f: pop    rax
-    0x236cf50: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x236cf30);
+// Linux XP2 RVA 0x236cf30
+void GrantRelic::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2434860
@@ -1132,22 +1015,11 @@ void GrantRelic::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x236ebd0
-const char * GrantYield::GetTypeName() {
-    /* XP2 assembly
-    0x236ebd0: lea    rax,[rip+0xaa4f33]        # 2e13b0a <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x205a>
-    0x236ebd7: ret
-    */
-    ::xp2::unimplemented(0x236ebd0);
-}
+// Linux XP2 RVA 0x236ebd0
+const char* GrantYield::GetTypeName() { return "EFFECT_GRANT_YIELD"; }
 
-// XP2 pending 0x236ebe0
-void GrantYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236ebe0: ret
-    */
-    ::xp2::unimplemented(0x236ebe0);
-}
+// Linux XP2 RVA 0x236ebe0
+void GrantYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434a30
 void GrantYield::Destruct() {
@@ -1181,22 +1053,11 @@ void GrantYield::Construct() {
 
 namespace c6::village {
 
-// XP2 pending 0x236ed60
-const char * GrantYieldBasedOnCurrentYieldRate::GetTypeName() {
-    /* XP2 assembly
-    0x236ed60: lea    rax,[rip+0xaa4db6]        # 2e13b1d <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x206d>
-    0x236ed67: ret
-    */
-    ::xp2::unimplemented(0x236ed60);
-}
+// Linux XP2 RVA 0x236ed60
+const char* GrantYieldBasedOnCurrentYieldRate::GetTypeName() { return "EFFECT_GRANT_YIELD_BASED_ON_CURRENT_YIELD_RATE"; }
 
-// XP2 pending 0x236ed70
-void GrantYieldBasedOnCurrentYieldRate::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236ed70: ret
-    */
-    ::xp2::unimplemented(0x236ed70);
-}
+// Linux XP2 RVA 0x236ed70
+void GrantYieldBasedOnCurrentYieldRate::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434a50
 void GrantYieldBasedOnCurrentYieldRate::Destruct() {

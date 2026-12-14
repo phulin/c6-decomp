@@ -465,13 +465,9 @@ int main() {
 // XP2 test 0x2c91ec0 Manager::IsValid
 // XP2 test 0x2c91f00 Manager::IsValid
 
-// XP2 test 0x23a59a0 AdjustPlayerAllAlliancesProvideSharedVis::GetTypeName
-// XP2 test 0x23a59b0 AdjustPlayerAllAlliancesProvideSharedVis::GetTypeInfo
 // XP2 test 0x2435f70 AdjustPlayerAllAlliancesProvideSharedVis::~AdjustPlayerAllAlliancesProvideSharedVis
 // XP2 test 0x2585ab0 AdjustPlayerAllAlliancesProvideSharedVis::AdjustPlayerAllAlliancesProvideSharedVis
 
-// XP2 test 0x23aa050 AllianceGrantSharedVis::GetTypeName
-// XP2 test 0x23aa060 AllianceGrantSharedVis::GetTypeInfo
 // XP2 test 0x24366b0 AllianceGrantSharedVis::~AllianceGrantSharedVis
 // XP2 test 0x24366e0 AllianceGrantSharedVis::~AllianceGrantSharedVis
 // XP2 test 0x2597910 AllianceGrantSharedVis::AllianceGrantSharedVis

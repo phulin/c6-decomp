@@ -25,7 +25,6 @@ private:
     Int amount_ = 0;
 
 public:
-    // XP2 declaration 0x23cee50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437670
     void Destruct();
@@ -50,9 +49,7 @@ struct AdjustDistrictTourismAdjacencyYieldModifier {
     bool Remove(District&) const;
 
 public:
-    // XP2 declaration 0x234abd0
     static const char * GetTypeName();
-    // XP2 declaration 0x234abe0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24319a0
     void Destruct();
@@ -67,9 +64,7 @@ struct AdjustCityGreatWorkYield {
     bool Remove(CityCulture&) const;
 
 public:
-    // XP2 declaration 0x2346980
     static const char * GetTypeName();
-    // XP2 declaration 0x2346990
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24312a0
     void Destruct();
@@ -84,9 +79,7 @@ struct AdjustCityTourismLateEras {
     bool Remove(CityCulture&) const;
 
 public:
-    // XP2 declaration 0x2347f10
     static const char * GetTypeName();
-    // XP2 declaration 0x2347f20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431500
     void Destruct();
@@ -110,9 +103,7 @@ struct AdjustCityTourism {
     [[nodiscard]] modifiers::Effect Bind() const;
 
 public:
-    // XP2 declaration 0x23a3c10
     static const char * GetTypeName();
-    // XP2 declaration 0x23a3c20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435c90
     void Destruct();
@@ -128,9 +119,7 @@ struct AdjustExtraGreatWorkSlots {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x234b6c0
     static const char * GetTypeName();
-    // XP2 declaration 0x234b6d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431b00
     void Destruct();
@@ -146,9 +135,7 @@ struct GrantYieldPerGreatWorkInCity {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236f2e0
     static const char * GetTypeName();
-    // XP2 declaration 0x236f2f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434ab0
     void Destruct();
@@ -163,9 +150,7 @@ struct AdjustPlayerAutoThemedBuilding {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x234e170
     static const char * GetTypeName();
-    // XP2 declaration 0x234e180
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431fc0
     void Destruct();
@@ -181,9 +166,7 @@ struct AdjustAutoThemedBuildingsWithXSlots {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x23cdce0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cdcf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437490
     void Destruct();
@@ -199,9 +182,7 @@ struct AdjustGreatWorkObjectNoTourism {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x23d12a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d12b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437a40
     void Destruct();
@@ -216,9 +197,7 @@ struct AdjustGreatWorkObjectTourismModifier {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x23d13b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d13c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437a60
     void Destruct();
@@ -233,9 +212,7 @@ struct AdjustPlayerAlwaysFullReligiousTourism {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x234e0a0
     static const char * GetTypeName();
-    // XP2 declaration 0x234e0b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431fa0
     void Destruct();
@@ -250,9 +227,7 @@ struct AdjustPlayerTourismFromNationalParks {
     bool Remove(culture_operations::NationalParks&, Int player) const;
 
 public:
-    // XP2 declaration 0x23a7f00
     static const char * GetTypeName();
-    // XP2 declaration 0x23a7f10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436350
     void Destruct();
@@ -267,9 +242,7 @@ struct AdjustDistrictTourismChange {
     bool Remove(District&) const;
 
 public:
-    // XP2 declaration 0x234acf0
     static const char * GetTypeName();
-    // XP2 declaration 0x234ad00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24319c0
     void Destruct();
@@ -284,9 +257,7 @@ struct AdjustCityImprovementTourism {
     bool Remove(City&) const;
 
 public:
-    // XP2 declaration 0x23cef20
     static const char * GetTypeName();
-    // XP2 declaration 0x23cef30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437690
     void Destruct();
@@ -301,9 +272,7 @@ struct AdjustCityNationalParkTourism {
     bool Remove(City&) const;
 
 public:
-    // XP2 declaration 0x23cf000
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf010
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24376b0
     void Destruct();
@@ -318,9 +287,7 @@ struct AdjustCityTourismPerFeature {
     bool Remove(City&) const;
 
 public:
-    // XP2 declaration 0x23cf4f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf500
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437770
     void Destruct();
@@ -335,9 +302,7 @@ struct AdjustAllGreatWorksTourismModifier {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x23cd2d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cd2e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24373a0
     void Destruct();
@@ -352,9 +317,7 @@ struct AdjustAllGreatWorksYieldsModifier {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x23cd3b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cd3c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24373c0
     void Destruct();
@@ -369,9 +332,7 @@ struct AdjustPlayerReligiousTourismReduction {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x234ff70
     static const char * GetTypeName();
-    // XP2 declaration 0x234ff80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432330
     void Destruct();
@@ -386,9 +347,7 @@ struct AdjustPlayerTourism {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x2350cf0
     static const char * GetTypeName();
-    // XP2 declaration 0x2350d00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432450
     void Destruct();
@@ -403,9 +362,7 @@ struct AdjustPlayerTradeRouteTourismModifier {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x23513f0
     static const char * GetTypeName();
-    // XP2 declaration 0x2351400
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24324f0
     void Destruct();
@@ -420,9 +377,7 @@ struct AdjustPlayerOverallTourismReduction {
     bool Remove(PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x23d3ef0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3f00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437ee0
     void Destruct();

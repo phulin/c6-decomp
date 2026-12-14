@@ -20,7 +20,6 @@ private:
     std::int32_t m_team{};
 
 public:
-    // XP2 declaration 0x2393b80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2393b90
     void PushTextArguments(GameEffects::LocalizedString & str) const;

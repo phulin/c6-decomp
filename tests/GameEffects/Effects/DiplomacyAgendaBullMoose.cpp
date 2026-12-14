@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaBullMoose.hpp"
 
-// XP2 test 0x235f420 DiplomacyAgendaBullMoose::GetTypeName
-// XP2 test 0x235f430 DiplomacyAgendaBullMoose::GetTypeInfo
 // XP2 test 0x235f440 DiplomacyAgendaBullMoose::DiplomacySimpleEffect_Initialize
 // XP2 test 0x235f460 DiplomacyAgendaBullMoose::Apply
 // XP2 test 0x235f780 DiplomacyAgendaBullMoose::Remove

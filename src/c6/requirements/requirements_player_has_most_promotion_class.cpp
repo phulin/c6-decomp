@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23837e0
-void PlayerHasMostPromotionClass::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23837e0: ret
-    */
-    ::xp2::unimplemented(0x23837e0);
-}
+// Linux XP2 RVA 0x23837e0
+void PlayerHasMostPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23837f0
 void PlayerHasMostPromotionClass::PushTextArguments(GameEffects::LocalizedString & str) const {

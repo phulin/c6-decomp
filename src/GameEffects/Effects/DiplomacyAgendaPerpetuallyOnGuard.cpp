@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23646e0
-const char * DiplomacyAgendaPerpetuallyOnGuard::GetTypeName() {
-    /* XP2 assembly
-    0x23646e0: lea    rax,[rip+0xb35e3a]        # 2e9a521 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4df1>
-    0x23646e7: ret
-    */
-    xp2::unimplemented(0x23646e0);
-}
+// Linux XP2 RVA 0x23646e0
+const char* DiplomacyAgendaPerpetuallyOnGuard::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_PERPETUALLY_ON_GUARD"; }
 
-// XP2 pending 0x23646f0
-void DiplomacyAgendaPerpetuallyOnGuard::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23646f0: ret
-    */
-    xp2::unimplemented(0x23646f0);
-}
+// Linux XP2 RVA 0x23646f0
+void DiplomacyAgendaPerpetuallyOnGuard::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2364700
 bool DiplomacyAgendaPerpetuallyOnGuard::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

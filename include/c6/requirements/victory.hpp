@@ -49,7 +49,6 @@ private:
     bool Counts(Int&, Int&, bool& automatic) const;
 
 public:
-    // XP2 declaration 0x2395ba0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2395c60
     // XP2 declaration 0x2395cc0
@@ -71,7 +70,6 @@ private:
     const stats::Stats* Stats() const;
 
 public:
-    // XP2 declaration 0x23f3390
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f3440
     void PushTextArguments(GameEffects::LocalizedString & str) const;
@@ -90,7 +88,6 @@ public:
     void OnGameTurnIncremented();
 
 public:
-    // XP2 declaration 0x23bdd40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bde00
     // XP2 declaration 0x23bde60
@@ -110,7 +107,6 @@ public:
     // XP2 declaration 0x2385f10
     // XP2 declaration 0x2385f70
     void Destruct();
-    // XP2 declaration 0x2386050
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 

@@ -29,7 +29,6 @@ private:
     bool m_bAboveThreshold{};
 
 public:
-    // XP2 declaration 0x23b9b10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23ba390
     // XP2 declaration 0x23ba460

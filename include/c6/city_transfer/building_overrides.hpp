@@ -54,7 +54,6 @@ struct AdjustPlayerValidBuilding final : modifiers::BaseEffect {
     bool Remove(BuildingOverrides&) const;
 
 public:
-    // XP2 declaration 0x2352050
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432610
     void Destruct();

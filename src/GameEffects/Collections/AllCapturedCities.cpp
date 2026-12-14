@@ -42,22 +42,11 @@ AllCapturedCities::~AllCapturedCities() {
     xp2::unimplemented(0x233e560);
 }
 
-// XP2 pending 0x233e5e0
-const char * AllCapturedCities::GetTypeName() {
-    /* XP2 assembly
-    0x233e5e0: lea    rax,[rip+0xb585eb]        # 2e96bd2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x14a2>
-    0x233e5e7: ret
-    */
-    xp2::unimplemented(0x233e5e0);
-}
+// Linux XP2 RVA 0x233e5e0
+const char* AllCapturedCities::GetTypeName() { return "COLLECTION_ALL_CAPTURED_CITIES"; }
 
-// XP2 pending 0x233e5f0
-void AllCapturedCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233e5f0: ret
-    */
-    xp2::unimplemented(0x233e5f0);
-}
+// Linux XP2 RVA 0x233e5f0
+void AllCapturedCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x233e600
 bool AllCapturedCities::IsStreamingCollection() const {

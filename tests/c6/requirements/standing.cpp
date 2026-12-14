@@ -426,72 +426,47 @@ int main() {
     }
 }
 
-// XP2 test 0x237c060 PlayerBuiltWonder::GetTypeInfo
 // XP2 test 0x237c1a0 PlayerBuiltWonder::~PlayerBuiltWonder
 // XP2 test 0x237c200 PlayerBuiltWonder::~PlayerBuiltWonder
 
-// XP2 test 0x23b8230 PlayerCanEverEarnGreatPersonClass::GetTypeInfo
 // XP2 test 0x23b8350 PlayerCanEverEarnGreatPersonClass::~PlayerCanEverEarnGreatPersonClass
 // XP2 test 0x23b83b0 PlayerCanEverEarnGreatPersonClass::~PlayerCanEverEarnGreatPersonClass
 
-// XP2 test 0x23f2760 PlayerDiploVPLead::GetTypeName
-// XP2 test 0x23f2770 PlayerDiploVPLead::GetTypeInfo
 // XP2 test 0x23f2910 PlayerDiploVPLead::~PlayerDiploVPLead
 // XP2 test 0x23f2970 PlayerDiploVPLead::~PlayerDiploVPLead
 
-// XP2 test 0x237e750 PlayerExplorationLead::GetTypeName
-// XP2 test 0x237e760 PlayerExplorationLead::GetTypeInfo
 // XP2 test 0x237e900 PlayerExplorationLead::~PlayerExplorationLead
 // XP2 test 0x237e960 PlayerExplorationLead::~PlayerExplorationLead
 
-// XP2 test 0x23f2af0 PlayerFavorLead::GetTypeName
-// XP2 test 0x23f2b00 PlayerFavorLead::GetTypeInfo
 // XP2 test 0x23f2ca0 PlayerFavorLead::~PlayerFavorLead
 // XP2 test 0x23f2d00 PlayerFavorLead::~PlayerFavorLead
 
-// XP2 test 0x23bb0b0 PlayerGotGreatPerson::GetTypeInfo
 // XP2 test 0x23bb240 PlayerGotGreatPerson::~PlayerGotGreatPerson
 // XP2 test 0x23bb2a0 PlayerGotGreatPerson::~PlayerGotGreatPerson
 
-// XP2 test 0x23bb420 PlayerHappinessLead::GetTypeName
-// XP2 test 0x23bb430 PlayerHappinessLead::GetTypeInfo
 // XP2 test 0x23bb7f0 PlayerHappinessLead::~PlayerHappinessLead
 // XP2 test 0x23bb8e0 PlayerHappinessLead::~PlayerHappinessLead
 
-// XP2 test 0x237f970 PlayerHasAtLeastNumMilitaryUnits::GetTypeInfo
 // XP2 test 0x237fb40 PlayerHasAtLeastNumMilitaryUnits::~PlayerHasAtLeastNumMilitaryUnits
 // XP2 test 0x237fbc0 PlayerHasAtLeastNumMilitaryUnits::~PlayerHasAtLeastNumMilitaryUnits
 
-// XP2 test 0x2385970 PlayerIncomeLead::GetTypeName
-// XP2 test 0x2385980 PlayerIncomeLead::GetTypeInfo
 // XP2 test 0x2385b20 PlayerIncomeLead::~PlayerIncomeLead
 // XP2 test 0x2385b80 PlayerIncomeLead::~PlayerIncomeLead
 
-// XP2 test 0x2387ed0 PlayerMilitaryStrengthLead::GetTypeName
-// XP2 test 0x2387ee0 PlayerMilitaryStrengthLead::GetTypeInfo
 // XP2 test 0x23880e0 PlayerMilitaryStrengthLead::~PlayerMilitaryStrengthLead
 // XP2 test 0x2388140 PlayerMilitaryStrengthLead::~PlayerMilitaryStrengthLead
 
-// XP2 test 0x23c27d0 PlayerPillageLead::GetTypeName
-// XP2 test 0x23c27e0 PlayerPillageLead::GetTypeInfo
 // XP2 test 0x23c2980 PlayerPillageLead::~PlayerPillageLead
 // XP2 test 0x23c29e0 PlayerPillageLead::~PlayerPillageLead
 
-// XP2 test 0x23c2b20 PlayerPopulationLead::GetTypeName
-// XP2 test 0x23c2b30 PlayerPopulationLead::GetTypeInfo
 // XP2 test 0x23c2d60 PlayerPopulationLead::~PlayerPopulationLead
 // XP2 test 0x23c2de0 PlayerPopulationLead::~PlayerPopulationLead
 
-// XP2 test 0x23c34a0 PlayerTourismLead::GetTypeName
-// XP2 test 0x23c34b0 PlayerTourismLead::GetTypeInfo
 // XP2 test 0x23c3650 PlayerTourismLead::~PlayerTourismLead
 // XP2 test 0x23c36b0 PlayerTourismLead::~PlayerTourismLead
 
-// XP2 test 0x23c3830 PlayerWallThreshold::GetTypeInfo
 // XP2 test 0x23c4240 PlayerWallThreshold::~PlayerWallThreshold
 // XP2 test 0x23c4330 PlayerWallThreshold::~PlayerWallThreshold
 
-// XP2 test 0x2389a30 PlayerYieldLead::GetTypeName
-// XP2 test 0x2389a40 PlayerYieldLead::GetTypeInfo
 // XP2 test 0x2389c10 PlayerYieldLead::~PlayerYieldLead
 // XP2 test 0x2389c70 PlayerYieldLead::~PlayerYieldLead

@@ -576,22 +576,11 @@ void PlayerDistrictThreshold::OnDistrictConstructed(Int owner) {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237eaa0
-const char * PlayerFinishedResearch::GetTypeName() {
-    /* XP2 assembly
-    0x237eaa0: lea    rax,[rip+0xb1da08]        # 2e9c4af <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6d7f>
-    0x237eaa7: ret
-    */
-    ::xp2::unimplemented(0x237eaa0);
-}
+// Linux XP2 RVA 0x237eaa0
+const char* PlayerFinishedResearch::GetTypeName() { return "REQUIREMENT_PLAYER_FINISHED_RESEARCH"; }
 
-// XP2 pending 0x237eab0
-void PlayerFinishedResearch::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237eab0: ret
-    */
-    ::xp2::unimplemented(0x237eab0);
-}
+// Linux XP2 RVA 0x237eab0
+void PlayerFinishedResearch::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237ec80
 // XP2 pending 0x237ed00
@@ -644,22 +633,11 @@ void PlayerFinishedResearch::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237f450
-const char * PlayerHandicapAtOrAbove::GetTypeName() {
-    /* XP2 assembly
-    0x237f450: lea    rax,[rip+0xb1d0f6]        # 2e9c54d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6e1d>
-    0x237f457: ret
-    */
-    ::xp2::unimplemented(0x237f450);
-}
+// Linux XP2 RVA 0x237f450
+const char* PlayerHandicapAtOrAbove::GetTypeName() { return "REQUIREMENT_PLAYER_HANDICAP_AT_OR_ABOVE"; }
 
-// XP2 pending 0x237f460
-void PlayerHandicapAtOrAbove::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237f460: ret
-    */
-    ::xp2::unimplemented(0x237f460);
-}
+// Linux XP2 RVA 0x237f460
+void PlayerHandicapAtOrAbove::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435220
 void PlayerHandicapAtOrAbove::Destruct() {
@@ -693,22 +671,11 @@ void PlayerHandicapAtOrAbove::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bc000
-const char * PlayerHasAtLeastNumCities::GetTypeName() {
-    /* XP2 assembly
-    0x23bc000: lea    rax,[rip+0xae418f]        # 2ea0196 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaa66>
-    0x23bc007: ret
-    */
-    ::xp2::unimplemented(0x23bc000);
-}
+// Linux XP2 RVA 0x23bc000
+const char* PlayerHasAtLeastNumCities::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUMBER_CITIES"; }
 
-// XP2 pending 0x23bc010
-void PlayerHasAtLeastNumCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bc010: ret
-    */
-    ::xp2::unimplemented(0x23bc010);
-}
+// Linux XP2 RVA 0x23bc010
+void PlayerHasAtLeastNumCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bc2e0
 // XP2 pending 0x23bc3b0
@@ -779,22 +746,11 @@ void PlayerHasAtLeastNumCities::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bc590
-const char * PlayerHasBuilding::GetTypeName() {
-    /* XP2 assembly
-    0x23bc590: lea    rax,[rip+0xae3c2d]        # 2ea01c4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaa94>
-    0x23bc597: ret
-    */
-    ::xp2::unimplemented(0x23bc590);
-}
+// Linux XP2 RVA 0x23bc590
+const char* PlayerHasBuilding::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_BUILDING"; }
 
-// XP2 pending 0x23bc5a0
-void PlayerHasBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bc5a0: ret
-    */
-    ::xp2::unimplemented(0x23bc5a0);
-}
+// Linux XP2 RVA 0x23bc5a0
+void PlayerHasBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bc6c0
 // XP2 pending 0x23bc720
@@ -840,22 +796,11 @@ void PlayerHasBuilding::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237fc90
-const char * PlayerHasCivic::GetTypeName() {
-    /* XP2 assembly
-    0x237fc90: lea    rax,[rip+0xb1c93f]        # 2e9c5d6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6ea6>
-    0x237fc97: ret
-    */
-    ::xp2::unimplemented(0x237fc90);
-}
+// Linux XP2 RVA 0x237fc90
+const char* PlayerHasCivic::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_CIVIC"; }
 
-// XP2 pending 0x237fca0
-void PlayerHasCivic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237fca0: ret
-    */
-    ::xp2::unimplemented(0x237fca0);
-}
+// Linux XP2 RVA 0x237fca0
+void PlayerHasCivic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237ff70
 void PlayerHasCivic::PushTextArguments(GameEffects::LocalizedString & str) const {
@@ -998,22 +943,11 @@ void PlayerHasCivic::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2380ec0
-const char * PlayerHasCompletedProject::GetTypeName() {
-    /* XP2 assembly
-    0x2380ec0: lea    rax,[rip+0xb1b7e6]        # 2e9c6ad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6f7d>
-    0x2380ec7: ret
-    */
-    ::xp2::unimplemented(0x2380ec0);
-}
+// Linux XP2 RVA 0x2380ec0
+const char* PlayerHasCompletedProject::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_COMPLETED_PROJECT"; }
 
-// XP2 pending 0x2380ed0
-void PlayerHasCompletedProject::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2380ed0: ret
-    */
-    ::xp2::unimplemented(0x2380ed0);
-}
+// Linux XP2 RVA 0x2380ed0
+void PlayerHasCompletedProject::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2381090
 // XP2 pending 0x23810f0
@@ -1059,22 +993,11 @@ void PlayerHasCompletedProject::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bcaf0
-const char * PlayerHasDarkAge::GetTypeName() {
-    /* XP2 assembly
-    0x23bcaf0: lea    rax,[rip+0xae3725]        # 2ea021c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaaec>
-    0x23bcaf7: ret
-    */
-    ::xp2::unimplemented(0x23bcaf0);
-}
+// Linux XP2 RVA 0x23bcaf0
+const char* PlayerHasDarkAge::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_DARK_AGE"; }
 
-// XP2 pending 0x23bcb00
-void PlayerHasDarkAge::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bcb00: ret
-    */
-    ::xp2::unimplemented(0x23bcb00);
-}
+// Linux XP2 RVA 0x23bcb00
+void PlayerHasDarkAge::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bcbc0
 // XP2 pending 0x23bcc20
@@ -1120,22 +1043,11 @@ void PlayerHasDarkAge::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bcd50
-const char * PlayerHasDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x23bcd50: lea    rax,[rip+0xae34e5]        # 2ea023c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xab0c>
-    0x23bcd57: ret
-    */
-    ::xp2::unimplemented(0x23bcd50);
-}
+// Linux XP2 RVA 0x23bcd50
+const char* PlayerHasDistrict::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_DISTRICT"; }
 
-// XP2 pending 0x23bcd60
-void PlayerHasDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bcd60: ret
-    */
-    ::xp2::unimplemented(0x23bcd60);
-}
+// Linux XP2 RVA 0x23bcd60
+void PlayerHasDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bce80
 // XP2 pending 0x23bcee0
@@ -1181,22 +1093,11 @@ void PlayerHasDistrict::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bd540
-const char * PlayerHasGoldenAge::GetTypeName() {
-    /* XP2 assembly
-    0x23bd540: lea    rax,[rip+0xa56d89]        # 2e142d0 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2820>
-    0x23bd547: ret
-    */
-    ::xp2::unimplemented(0x23bd540);
-}
+// Linux XP2 RVA 0x23bd540
+const char* PlayerHasGoldenAge::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_GOLDEN_AGE"; }
 
-// XP2 pending 0x23bd550
-void PlayerHasGoldenAge::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bd550: ret
-    */
-    ::xp2::unimplemented(0x23bd550);
-}
+// Linux XP2 RVA 0x23bd550
+void PlayerHasGoldenAge::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bd610
 // XP2 pending 0x23bd670
@@ -1242,22 +1143,11 @@ void PlayerHasGoldenAge::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2385120
-const char * PlayerHasSameGovernment::GetTypeName() {
-    /* XP2 assembly
-    0x2385120: lea    rax,[rip+0xb17871]        # 2e9c998 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7268>
-    0x2385127: ret
-    */
-    ::xp2::unimplemented(0x2385120);
-}
+// Linux XP2 RVA 0x2385120
+const char* PlayerHasSameGovernment::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_SAME_GOVERNMENT"; }
 
-// XP2 pending 0x2385130
-void PlayerHasSameGovernment::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2385130: ret
-    */
-    ::xp2::unimplemented(0x2385130);
-}
+// Linux XP2 RVA 0x2385130
+void PlayerHasSameGovernment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23851f0
 // XP2 pending 0x2385250
@@ -1303,22 +1193,11 @@ void PlayerHasSameGovernment::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2385370
-const char * PlayerHasTechnology::GetTypeName() {
-    /* XP2 assembly
-    0x2385370: lea    rax,[rip+0xb17648]        # 2e9c9bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x728f>
-    0x2385377: ret
-    */
-    ::xp2::unimplemented(0x2385370);
-}
+// Linux XP2 RVA 0x2385370
+const char* PlayerHasTechnology::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_TECHNOLOGY"; }
 
-// XP2 pending 0x2385380
-void PlayerHasTechnology::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2385380: ret
-    */
-    ::xp2::unimplemented(0x2385380);
-}
+// Linux XP2 RVA 0x2385380
+void PlayerHasTechnology::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2385670
 void PlayerHasTechnology::PushTextArguments(GameEffects::LocalizedString & str) const {
@@ -1461,13 +1340,8 @@ void PlayerHasTechnology::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bf640
-void PlayerIsEmergencyTarget::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bf640: ret
-    */
-    ::xp2::unimplemented(0x23bf640);
-}
+// Linux XP2 RVA 0x23bf640
+void PlayerIsEmergencyTarget::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437150
 void PlayerIsEmergencyTarget::Destruct() {
@@ -1501,22 +1375,11 @@ void PlayerIsEmergencyTarget::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2386120
-const char * PlayerIsHuman::GetTypeName() {
-    /* XP2 assembly
-    0x2386120: lea    rax,[rip+0xb1690b]        # 2e9ca32 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7302>
-    0x2386127: ret
-    */
-    ::xp2::unimplemented(0x2386120);
-}
+// Linux XP2 RVA 0x2386120
+const char* PlayerIsHuman::GetTypeName() { return "REQUIREMENT_PLAYER_IS_HUMAN"; }
 
-// XP2 pending 0x2386130
-void PlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2386130: ret
-    */
-    ::xp2::unimplemented(0x2386130);
-}
+// Linux XP2 RVA 0x2386130
+void PlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2386280
 // XP2 pending 0x2386300
@@ -1569,13 +1432,8 @@ void PlayerIsHuman::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2386490
-void PlayerIsMinor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2386490: ret
-    */
-    ::xp2::unimplemented(0x2386490);
-}
+// Linux XP2 RVA 0x2386490
+void PlayerIsMinor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24352a0
 void PlayerIsMinor::Destruct() {
@@ -1609,13 +1467,8 @@ void PlayerIsMinor::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2386fc0
-void PlayerIsTeamMember::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2386fc0: ret
-    */
-    ::xp2::unimplemented(0x2386fc0);
-}
+// Linux XP2 RVA 0x2386fc0
+void PlayerIsTeamMember::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24352e0
 void PlayerIsTeamMember::Destruct() {
@@ -1649,13 +1502,8 @@ void PlayerIsTeamMember::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23886c0
-void PlayerOwnsObject::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23886c0: ret
-    */
-    ::xp2::unimplemented(0x23886c0);
-}
+// Linux XP2 RVA 0x23886c0
+void PlayerOwnsObject::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435340
 void PlayerOwnsObject::Destruct() {

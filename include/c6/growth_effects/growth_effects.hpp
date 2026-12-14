@@ -29,9 +29,7 @@ struct AdjustAddAmenityPerAdjacentLuxury {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2344830
     static const char * GetTypeName();
-    // XP2 declaration 0x2344840
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430f90
     void Destruct();
@@ -46,9 +44,7 @@ struct AdjustBuildingHousing {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2344ea0
     static const char * GetTypeName();
-    // XP2 declaration 0x2344eb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431030
     void Destruct();
@@ -63,9 +59,7 @@ struct AdjustCitiesFreshWaterBonus {
     bool Remove(found_city::Player& player) const;
 
 public:
-    // XP2 declaration 0x2345810
     static const char * GetTypeName();
-    // XP2 declaration 0x2345820
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431100
     void Destruct();
@@ -80,9 +74,7 @@ struct AdjustCityAmenitiesFromCityStates {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2346020
     static const char * GetTypeName();
-    // XP2 declaration 0x2346030
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431190
     void Destruct();
@@ -97,9 +89,7 @@ struct AdjustCityAmenitiesFromGreatPeople {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2346100
     static const char * GetTypeName();
-    // XP2 declaration 0x2346110
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24311b0
     void Destruct();
@@ -114,9 +104,7 @@ struct AdjustCityAmenitiesFromReligion {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23461e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23461f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24311d0
     void Destruct();
@@ -132,9 +120,7 @@ struct AdjustCityEntertainmentFromWonderAdjacentNextToLake {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x2346700
     static const char * GetTypeName();
-    // XP2 declaration 0x2346710
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431260
     void Destruct();
@@ -149,9 +135,7 @@ struct AdjustCityGrowth {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2346bb0
     static const char * GetTypeName();
-    // XP2 declaration 0x2346bc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24312c0
     void Destruct();
@@ -167,9 +151,7 @@ struct AdjustCityHappinessYield {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2346e40
     static const char * GetTypeName();
-    // XP2 declaration 0x2346e50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431300
     void Destruct();
@@ -184,9 +166,7 @@ struct AdjustCityHousingFromGreatPeople {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2346fb0
     static const char * GetTypeName();
-    // XP2 declaration 0x2346fc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431320
     void Destruct();
@@ -201,9 +181,7 @@ struct AdjustCityHousingFromGreatWorks {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2347090
     static const char * GetTypeName();
-    // XP2 declaration 0x23470a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431340
     void Destruct();
@@ -218,9 +196,7 @@ struct AdjustDistrictAmenity {
     bool Remove(DistrictWork& district, district_placement::World& world) const;
 
 public:
-    // XP2 declaration 0x234a1a0
     static const char * GetTypeName();
-    // XP2 declaration 0x234a1b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431880
     void Destruct();
@@ -235,9 +211,7 @@ struct AdjustDistrictExtraEntertainment {
     bool Remove(DistrictWork& district) const;
 
 public:
-    // XP2 declaration 0x234a3c0
     static const char * GetTypeName();
-    // XP2 declaration 0x234a3d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24318c0
     void Destruct();
@@ -252,9 +226,7 @@ struct AdjustDistrictExtraRegionalEntertainment {
     bool Remove(DistrictWork& district) const;
 
 public:
-    // XP2 declaration 0x234a4a0
     static const char * GetTypeName();
-    // XP2 declaration 0x234a4b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24318e0
     void Destruct();
@@ -269,9 +241,7 @@ struct AdjustDistrictExtraRegionalRange {
     bool Remove(DistrictWork& district) const;
 
 public:
-    // XP2 declaration 0x234a580
     static const char * GetTypeName();
-    // XP2 declaration 0x234a590
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431900
     void Destruct();
@@ -286,9 +256,7 @@ struct AdjustDistrictHousing {
     bool Remove(DistrictWork& district, district_placement::World& world) const;
 
 public:
-    // XP2 declaration 0x234a780
     static const char * GetTypeName();
-    // XP2 declaration 0x234a790
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431940
     void Destruct();
@@ -303,9 +271,7 @@ struct AdjustImprovementHousing {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x234d730
     static const char * GetTypeName();
-    // XP2 declaration 0x234d740
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431ec0
     void Destruct();
@@ -320,9 +286,7 @@ struct AdjustNoFreshWaterHousing {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x234dd30
     static const char * GetTypeName();
-    // XP2 declaration 0x234dd40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431f40
     void Destruct();
@@ -337,9 +301,7 @@ struct AdjustPolicyAmenity {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2353320
     static const char * GetTypeName();
-    // XP2 declaration 0x2353330
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24327f0
     void Destruct();
@@ -354,9 +316,7 @@ struct AdjustPolicyHousing {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x2353400
     static const char * GetTypeName();
-    // XP2 declaration 0x2353410
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432810
     void Destruct();
@@ -378,9 +338,7 @@ struct AdjustPopulationFromPlot {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23534e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23534f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432830
     // XP2 declaration 0x2432860
@@ -396,9 +354,7 @@ struct AdjustWaterHousing {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x235c620
     static const char * GetTypeName();
-    // XP2 declaration 0x235c630
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24338a0
     void Destruct();
@@ -413,9 +369,7 @@ struct AdjustCityHousingPerDistrict {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23a2f10
     static const char * GetTypeName();
-    // XP2 declaration 0x23a2f20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435ad0
     void Destruct();
@@ -430,9 +384,7 @@ struct AdjustCitySettlerConsumePop {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23a3a80
     static const char * GetTypeName();
-    // XP2 declaration 0x23a3a90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435c50
     void Destruct();
@@ -447,9 +399,7 @@ struct AdjustExtraStartingPopulationOffHomeContinent {
     bool Remove(found_city::Player& player) const;
 
 public:
-    // XP2 declaration 0x23a5040
     static const char * GetTypeName();
-    // XP2 declaration 0x23a5050
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435e70
     void Destruct();
@@ -464,9 +414,7 @@ struct AdjustImprovementAmenity {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23a5420
     static const char * GetTypeName();
-    // XP2 declaration 0x23a5430
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435eb0
     void Destruct();
@@ -481,9 +429,7 @@ struct AdjustTraitAmenity {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23a8f30
     static const char * GetTypeName();
-    // XP2 declaration 0x23a8f40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436490
     void Destruct();
@@ -499,9 +445,7 @@ struct AdjustCityEntertainment {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23ce600
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce610
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437590
     void Destruct();
@@ -524,9 +468,7 @@ struct AdjustCityFreePower {
     bool Remove(const PowerTarget& target, const PowerRules& rules) const;
 
 public:
-    // XP2 declaration 0x23ceab0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ceac0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437630
     void Destruct();
@@ -541,9 +483,7 @@ struct AdjustCityPopulationCreateUnit {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23cf0e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf0f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24376d0
     void Destruct();
@@ -558,9 +498,7 @@ struct AdjustCityRequiredPower {
     bool Remove(Record& city, const PowerRules& rules) const;
 
 public:
-    // XP2 declaration 0x23cf2a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf2b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437730
     void Destruct();
@@ -576,9 +514,7 @@ struct AdjustModifiedFreePowerInCity {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d1dc0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d1dd0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437b60
     void Destruct();
@@ -594,9 +530,7 @@ struct AdjustNaturalWonderAmenity {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d21a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d21b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437ba0
     void Destruct();
@@ -611,9 +545,7 @@ struct AdjustPopulationAfterConquest {
     bool Remove(city_transfer::CityRules& rules) const;
 
 public:
-    // XP2 declaration 0x23d60f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6100
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24381c0
     void Destruct();
@@ -628,9 +560,7 @@ struct AdjustReligionAmenitiesForMinimumFollowers {
     bool Remove(Record& city) const;
 
 public:
-    // XP2 declaration 0x23d64f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6500
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438240
     void Destruct();

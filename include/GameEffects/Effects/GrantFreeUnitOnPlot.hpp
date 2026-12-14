@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class GrantFreeUnitOnPlot : public GameEffects::Effects::BaseEffect {
 public:
-    // XP2 declaration 0x236b530
     static const char * GetTypeName();
-    // XP2 declaration 0x236b540
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x236b550
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

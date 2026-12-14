@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustNeutralizeIndefinitely : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23a5600
     static const char * GetTypeName();
-    // XP2 declaration 0x23a5610
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23a5620
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x235fe10
-const char * DiplomacyAgendaAmbiorixArmy::GetTypeName() {
-    /* XP2 assembly
-    0x235fe10: lea    rax,[rip+0xb39ca3]        # 2e99aba <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x438a>
-    0x235fe17: ret
-    */
-    xp2::unimplemented(0x235fe10);
-}
+// Linux XP2 RVA 0x235fe10
+const char* DiplomacyAgendaAmbiorixArmy::GetTypeName() { return "EFFECT_PLAYER_DIPLOMACY_AGENDA_COMPARE_ARMY_SIZE"; }
 
-// XP2 pending 0x235fe20
-void DiplomacyAgendaAmbiorixArmy::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235fe20: ret
-    */
-    xp2::unimplemented(0x235fe20);
-}
+// Linux XP2 RVA 0x235fe20
+void DiplomacyAgendaAmbiorixArmy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x235fe30
 bool DiplomacyAgendaAmbiorixArmy::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

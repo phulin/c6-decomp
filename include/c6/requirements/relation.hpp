@@ -62,9 +62,7 @@ public:
     void OnCultureBombed(Int owner, Int previous);
 
 public:
-    // XP2 declaration 0x2378170
     static const char * GetTypeName();
-    // XP2 declaration 0x2378180
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2378240
     // XP2 declaration 0x23782a0
@@ -81,9 +79,7 @@ public:
     void OnPlayersMet(View, View);
 
 public:
-    // XP2 declaration 0x2383580
     static const char * GetTypeName();
-    // XP2 declaration 0x2383590
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2383650
     // XP2 declaration 0x23836b0
@@ -103,9 +99,7 @@ private:
     Int turns_;
 
 public:
-    // XP2 declaration 0x2387a70
     static const char * GetTypeName();
-    // XP2 declaration 0x2387a80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2387c60
     // XP2 declaration 0x2387ce0
@@ -124,9 +118,7 @@ public:
     void OnPeaceDeclared(View, View);
 
 public:
-    // XP2 declaration 0x23b7390
     static const char * GetTypeName();
-    // XP2 declaration 0x23b73a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b7590
     // XP2 declaration 0x23b7640
@@ -147,9 +139,7 @@ private:
     Int minimum_;
 
 public:
-    // XP2 declaration 0x23be650
     static const char * GetTypeName();
-    // XP2 declaration 0x23be660
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23be940
     // XP2 declaration 0x23bea10
@@ -167,9 +157,7 @@ public:
     void OnPeaceDeclared(View, View);
 
 public:
-    // XP2 declaration 0x23bec40
     static const char * GetTypeName();
-    // XP2 declaration 0x23bec50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bee00
     // XP2 declaration 0x23beeb0
@@ -188,9 +176,7 @@ private:
     Int owner_ = -1;
 
 public:
-    // XP2 declaration 0x23bf000
     static const char * GetTypeName();
-    // XP2 declaration 0x23bf010
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bf1a0
     // XP2 declaration 0x23bf220
@@ -212,9 +198,7 @@ public:
     // XP2 declaration 0x23bbbb0
     // XP2 declaration 0x23bbc60
     void Destruct();
-    // XP2 declaration 0x23bbc80
     static const char * GetTypeName();
-    // XP2 declaration 0x23bbc90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
@@ -233,9 +217,7 @@ public:
     // XP2 declaration 0x23b6e60
     // XP2 declaration 0x23b6ec0
     void Destruct();
-    // XP2 declaration 0x23b6ee0
     static const char * GetTypeName();
-    // XP2 declaration 0x23b6ef0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
@@ -253,9 +235,7 @@ private:
     bool fewer_;
 
 public:
-    // XP2 declaration 0x23be100
     static const char * GetTypeName();
-    // XP2 declaration 0x23be110
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23be290
     // XP2 declaration 0x23be2f0
@@ -283,12 +263,10 @@ private:
     WarQueries& data_;
 
 public:
-    // XP2 declaration 0x2386520
     static const char * GetTypeName();
     // XP2 declaration 0x2386530
     // XP2 declaration 0x23865b0
     void Destruct();
-    // XP2 declaration 0x23865d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
@@ -304,9 +282,7 @@ private:
     WarQueries& data_;
 
 public:
-    // XP2 declaration 0x23b7b80
     static const char * GetTypeName();
-    // XP2 declaration 0x23b7b90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b7ce0
     // XP2 declaration 0x23b7d60
@@ -334,9 +310,7 @@ private:
     Int opponent_ = -1, type_ = -1;
 
 public:
-    // XP2 declaration 0x23b9420
     static const char * GetTypeName();
-    // XP2 declaration 0x23b9430
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b9730
     // XP2 declaration 0x23b97b0
@@ -354,7 +328,6 @@ public:
     void OnDealEnacted(Int, Int, const deals::Instance&);
 
 public:
-    // XP2 declaration 0x237d0e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237d1a0
     // XP2 declaration 0x237d200
@@ -372,7 +345,6 @@ public:
     void OnPlayerTurnStart(const PlayerView*);
 
 public:
-    // XP2 declaration 0x23892b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2389370
     // XP2 declaration 0x23893d0
@@ -393,7 +365,6 @@ private:
     Int minimum_;
 
 public:
-    // XP2 declaration 0x23895d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23897a0
     // XP2 declaration 0x2389820

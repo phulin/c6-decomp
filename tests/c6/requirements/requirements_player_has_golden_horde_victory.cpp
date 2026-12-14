@@ -1,6 +1,5 @@
 #include "c6/requirements/requirements_player_has_golden_horde_victory.hpp"
 
-// XP2 test 0x2381f90 PlayerHasGoldenHordeVictory::GetTypeInfo
 // XP2 test 0x2381fa0 PlayerHasGoldenHordeVictory::PushTextArguments
 // XP2 test 0x23822c0 PlayerHasGoldenHordeVictory::GetBarbariansKilledNum
 // XP2 test 0x23822d0 PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedNum

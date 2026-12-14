@@ -2770,22 +2770,11 @@ void PlayerEras::Destruct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a5e20
-const char * AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeName() {
-    /* XP2 assembly
-    0x23a5e20: lea    rax,[rip+0xaf8762]        # 2e9e589 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8e59>
-    0x23a5e27: ret
-    */
-    ::xp2::unimplemented(0x23a5e20);
-}
+// Linux XP2 RVA 0x23a5e20
+const char* AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_AERODROME_BUILDING_CONSTRUCTED"; }
 
-// XP2 pending 0x23a5e30
-void AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a5e30: ret
-    */
-    ::xp2::unimplemented(0x23a5e30);
-}
+// Linux XP2 RVA 0x23a5e30
+void AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435ff0
 void AdjustPlayerEraScorePerAerodromeBuildingConstructed::Destruct() {
@@ -2819,22 +2808,11 @@ void AdjustPlayerEraScorePerAerodromeBuildingConstructed::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a5f50
-const char * AdjustPlayerEraScorePerArmyKilled::GetTypeName() {
-    /* XP2 assembly
-    0x23a5f50: lea    rax,[rip+0xaf8674]        # 2e9e5cb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8e9b>
-    0x23a5f57: ret
-    */
-    ::xp2::unimplemented(0x23a5f50);
-}
+// Linux XP2 RVA 0x23a5f50
+const char* AdjustPlayerEraScorePerArmyKilled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_ARMY_KILLED"; }
 
-// XP2 pending 0x23a5f60
-void AdjustPlayerEraScorePerArmyKilled::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a5f60: ret
-    */
-    ::xp2::unimplemented(0x23a5f60);
-}
+// Linux XP2 RVA 0x23a5f60
+void AdjustPlayerEraScorePerArmyKilled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436010
 void AdjustPlayerEraScorePerArmyKilled::Destruct() {
@@ -2868,22 +2846,11 @@ void AdjustPlayerEraScorePerArmyKilled::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6080
-const char * AdjustPlayerEraScorePerArtifactExtracted::GetTypeName() {
-    /* XP2 assembly
-    0x23a6080: lea    rax,[rip+0xaf8573]        # 2e9e5fa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8eca>
-    0x23a6087: ret
-    */
-    ::xp2::unimplemented(0x23a6080);
-}
+// Linux XP2 RVA 0x23a6080
+const char* AdjustPlayerEraScorePerArtifactExtracted::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_ARTIFACT_EXTRACTED"; }
 
-// XP2 pending 0x23a6090
-void AdjustPlayerEraScorePerArtifactExtracted::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a6090: ret
-    */
-    ::xp2::unimplemented(0x23a6090);
-}
+// Linux XP2 RVA 0x23a6090
+void AdjustPlayerEraScorePerArtifactExtracted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436030
 void AdjustPlayerEraScorePerArtifactExtracted::Destruct() {
@@ -2917,22 +2884,11 @@ void AdjustPlayerEraScorePerArtifactExtracted::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a61b0
-const char * AdjustPlayerEraScorePerCityReligionConversion::GetTypeName() {
-    /* XP2 assembly
-    0x23a61b0: lea    rax,[rip+0xaf8479]        # 2e9e630 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8f00>
-    0x23a61b7: ret
-    */
-    ::xp2::unimplemented(0x23a61b0);
-}
+// Linux XP2 RVA 0x23a61b0
+const char* AdjustPlayerEraScorePerCityReligionConversion::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CITY_RELIGION_CONVERSION"; }
 
-// XP2 pending 0x23a61c0
-void AdjustPlayerEraScorePerCityReligionConversion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a61c0: ret
-    */
-    ::xp2::unimplemented(0x23a61c0);
-}
+// Linux XP2 RVA 0x23a61c0
+void AdjustPlayerEraScorePerCityReligionConversion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436050
 void AdjustPlayerEraScorePerCityReligionConversion::Destruct() {
@@ -2966,22 +2922,11 @@ void AdjustPlayerEraScorePerCityReligionConversion::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a62e0
-const char * AdjustPlayerEraScorePerCivicBoost::GetTypeName() {
-    /* XP2 assembly
-    0x23a62e0: lea    rax,[rip+0xa6c28d]        # 2e12574 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xac4>
-    0x23a62e7: ret
-    */
-    ::xp2::unimplemented(0x23a62e0);
-}
+// Linux XP2 RVA 0x23a62e0
+const char* AdjustPlayerEraScorePerCivicBoost::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CIVIC_BOOST"; }
 
-// XP2 pending 0x23a62f0
-void AdjustPlayerEraScorePerCivicBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a62f0: ret
-    */
-    ::xp2::unimplemented(0x23a62f0);
-}
+// Linux XP2 RVA 0x23a62f0
+void AdjustPlayerEraScorePerCivicBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436070
 void AdjustPlayerEraScorePerCivicBoost::Destruct() {
@@ -3015,22 +2960,11 @@ void AdjustPlayerEraScorePerCivicBoost::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6410
-const char * AdjustPlayerEraScorePerContinentDiscovered::GetTypeName() {
-    /* XP2 assembly
-    0x23a6410: lea    rax,[rip+0xaf8255]        # 2e9e66c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8f3c>
-    0x23a6417: ret
-    */
-    ::xp2::unimplemented(0x23a6410);
-}
+// Linux XP2 RVA 0x23a6410
+const char* AdjustPlayerEraScorePerContinentDiscovered::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CONTINENT_DISCOVERED"; }
 
-// XP2 pending 0x23a6420
-void AdjustPlayerEraScorePerContinentDiscovered::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a6420: ret
-    */
-    ::xp2::unimplemented(0x23a6420);
-}
+// Linux XP2 RVA 0x23a6420
+void AdjustPlayerEraScorePerContinentDiscovered::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436090
 void AdjustPlayerEraScorePerContinentDiscovered::Destruct() {
@@ -3064,22 +2998,11 @@ void AdjustPlayerEraScorePerContinentDiscovered::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6540
-const char * AdjustPlayerEraScorePerCorpsKilled::GetTypeName() {
-    /* XP2 assembly
-    0x23a6540: lea    rax,[rip+0xaf815d]        # 2e9e6a4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8f74>
-    0x23a6547: ret
-    */
-    ::xp2::unimplemented(0x23a6540);
-}
+// Linux XP2 RVA 0x23a6540
+const char* AdjustPlayerEraScorePerCorpsKilled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CORPS_KILLED"; }
 
-// XP2 pending 0x23a6550
-void AdjustPlayerEraScorePerCorpsKilled::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a6550: ret
-    */
-    ::xp2::unimplemented(0x23a6550);
-}
+// Linux XP2 RVA 0x23a6550
+void AdjustPlayerEraScorePerCorpsKilled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24360b0
 void AdjustPlayerEraScorePerCorpsKilled::Destruct() {
@@ -3113,22 +3036,11 @@ void AdjustPlayerEraScorePerCorpsKilled::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6670
-const char * AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeName() {
-    /* XP2 assembly
-    0x23a6670: lea    rax,[rip+0xaf805d]        # 2e9e6d4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8fa4>
-    0x23a6677: ret
-    */
-    ::xp2::unimplemented(0x23a6670);
-}
+// Linux XP2 RVA 0x23a6670
+const char* AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CULTURE_BUILDING_CONSTRUCTED"; }
 
-// XP2 pending 0x23a6680
-void AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a6680: ret
-    */
-    ::xp2::unimplemented(0x23a6680);
-}
+// Linux XP2 RVA 0x23a6680
+void AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24360d0
 void AdjustPlayerEraScorePerCultureBuildingConstructed::Destruct() {
@@ -3162,22 +3074,11 @@ void AdjustPlayerEraScorePerCultureBuildingConstructed::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a67a0
-const char * AdjustPlayerEraScorePerCurrentCivic::GetTypeName() {
-    /* XP2 assembly
-    0x23a67a0: lea    rax,[rip+0xaf7f6d]        # 2e9e714 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8fe4>
-    0x23a67a7: ret
-    */
-    ::xp2::unimplemented(0x23a67a0);
-}
+// Linux XP2 RVA 0x23a67a0
+const char* AdjustPlayerEraScorePerCurrentCivic::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CURRENT_CIVIC"; }
 
-// XP2 pending 0x23a67b0
-void AdjustPlayerEraScorePerCurrentCivic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a67b0: ret
-    */
-    ::xp2::unimplemented(0x23a67b0);
-}
+// Linux XP2 RVA 0x23a67b0
+void AdjustPlayerEraScorePerCurrentCivic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24360f0
 void AdjustPlayerEraScorePerCurrentCivic::Destruct() {
@@ -3211,22 +3112,11 @@ void AdjustPlayerEraScorePerCurrentCivic::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a68d0
-const char * AdjustPlayerEraScorePerCurrentTech::GetTypeName() {
-    /* XP2 assembly
-    0x23a68d0: lea    rax,[rip+0xaf7e6e]        # 2e9e745 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9015>
-    0x23a68d7: ret
-    */
-    ::xp2::unimplemented(0x23a68d0);
-}
+// Linux XP2 RVA 0x23a68d0
+const char* AdjustPlayerEraScorePerCurrentTech::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CURRENT_TECH"; }
 
-// XP2 pending 0x23a68e0
-void AdjustPlayerEraScorePerCurrentTech::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a68e0: ret
-    */
-    ::xp2::unimplemented(0x23a68e0);
-}
+// Linux XP2 RVA 0x23a68e0
+void AdjustPlayerEraScorePerCurrentTech::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436110
 void AdjustPlayerEraScorePerCurrentTech::Destruct() {
@@ -3260,22 +3150,11 @@ void AdjustPlayerEraScorePerCurrentTech::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6a00
-const char * AdjustPlayerEraScorePerDistrictConstructed::GetTypeName() {
-    /* XP2 assembly
-    0x23a6a00: lea    rax,[rip+0xaf7d6e]        # 2e9e775 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9045>
-    0x23a6a07: ret
-    */
-    ::xp2::unimplemented(0x23a6a00);
-}
+// Linux XP2 RVA 0x23a6a00
+const char* AdjustPlayerEraScorePerDistrictConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_DISTRICT_CONSTRUCTED"; }
 
-// XP2 pending 0x23a6a10
-void AdjustPlayerEraScorePerDistrictConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a6a10: ret
-    */
-    ::xp2::unimplemented(0x23a6a10);
-}
+// Linux XP2 RVA 0x23a6a10
+void AdjustPlayerEraScorePerDistrictConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436130
 void AdjustPlayerEraScorePerDistrictConstructed::Destruct() {
@@ -3309,22 +3188,11 @@ void AdjustPlayerEraScorePerDistrictConstructed::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6b30
-const char * AdjustPlayerEraScorePerGreatPersonEarned::GetTypeName() {
-    /* XP2 assembly
-    0x23a6b30: lea    rax,[rip+0xaf7c76]        # 2e9e7ad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x907d>
-    0x23a6b37: ret
-    */
-    ::xp2::unimplemented(0x23a6b30);
-}
+// Linux XP2 RVA 0x23a6b30
+const char* AdjustPlayerEraScorePerGreatPersonEarned::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_GREAT_PERSON_EARNED"; }
 
-// XP2 pending 0x23a6b40
-void AdjustPlayerEraScorePerGreatPersonEarned::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a6b40: ret
-    */
-    ::xp2::unimplemented(0x23a6b40);
-}
+// Linux XP2 RVA 0x23a6b40
+void AdjustPlayerEraScorePerGreatPersonEarned::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436150
 void AdjustPlayerEraScorePerGreatPersonEarned::Destruct() {
@@ -3358,22 +3226,11 @@ void AdjustPlayerEraScorePerGreatPersonEarned::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6c60
-const char * AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeName() {
-    /* XP2 assembly
-    0x23a6c60: lea    rax,[rip+0xaf7b7d]        # 2e9e7e4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x90b4>
-    0x23a6c67: ret
-    */
-    ::xp2::unimplemented(0x23a6c60);
-}
+// Linux XP2 RVA 0x23a6c60
+const char* AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_INDUSTRIAL_BUILDING_CONSTRUCTED"; }
 
-// XP2 pending 0x23a6c70
-void AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a6c70: ret
-    */
-    ::xp2::unimplemented(0x23a6c70);
-}
+// Linux XP2 RVA 0x23a6c70
+void AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436170
 void AdjustPlayerEraScorePerIndustrialBuildingConstructed::Destruct() {
@@ -3407,22 +3264,11 @@ void AdjustPlayerEraScorePerIndustrialBuildingConstructed::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6d90
-const char * AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeName() {
-    /* XP2 assembly
-    0x23a6d90: lea    rax,[rip+0xaf7a90]        # 2e9e827 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x90f7>
-    0x23a6d97: ret
-    */
-    ::xp2::unimplemented(0x23a6d90);
-}
+// Linux XP2 RVA 0x23a6d90
+const char* AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_NATURAL_WONDER_DISCOVERED"; }
 
-// XP2 pending 0x23a6da0
-void AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a6da0: ret
-    */
-    ::xp2::unimplemented(0x23a6da0);
-}
+// Linux XP2 RVA 0x23a6da0
+void AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436190
 void AdjustPlayerEraScorePerNaturalWonderDiscovered::Destruct() {
@@ -3456,22 +3302,11 @@ void AdjustPlayerEraScorePerNaturalWonderDiscovered::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23d35e0
-const char * AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeName() {
-    /* XP2 assembly
-    0x23d35e0: lea    rax,[rip+0xacfb01]        # 2ea30e8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd9b8>
-    0x23d35e7: ret
-    */
-    ::xp2::unimplemented(0x23d35e0);
-}
+// Linux XP2 RVA 0x23d35e0
+const char* AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_NON_BARBARIAN_UNIT_KILLED_BY_GDR"; }
 
-// XP2 pending 0x23d35f0
-void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d35f0: ret
-    */
-    ::xp2::unimplemented(0x23d35f0);
-}
+// Linux XP2 RVA 0x23d35f0
+void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437de0
 void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Destruct() {
@@ -3505,22 +3340,11 @@ void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6ec0
-const char * AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeName() {
-    /* XP2 assembly
-    0x23a6ec0: lea    rax,[rip+0xaf799d]        # 2e9e864 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9134>
-    0x23a6ec7: ret
-    */
-    ::xp2::unimplemented(0x23a6ec0);
-}
+// Linux XP2 RVA 0x23a6ec0
+const char* AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_NON_BARBARIAN_UNIT_SEA_KILLED"; }
 
-// XP2 pending 0x23a6ed0
-void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a6ed0: ret
-    */
-    ::xp2::unimplemented(0x23a6ed0);
-}
+// Linux XP2 RVA 0x23a6ed0
+void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24361b0
 void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Destruct() {
@@ -3554,22 +3378,11 @@ void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a6ff0
-const char * AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeName() {
-    /* XP2 assembly
-    0x23a6ff0: lea    rax,[rip+0xaf78ae]        # 2e9e8a5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9175>
-    0x23a6ff7: ret
-    */
-    ::xp2::unimplemented(0x23a6ff0);
-}
+// Linux XP2 RVA 0x23a6ff0
+const char* AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_SCIENCE_BUILDING_CONSTRUCTED"; }
 
-// XP2 pending 0x23a7000
-void AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a7000: ret
-    */
-    ::xp2::unimplemented(0x23a7000);
-}
+// Linux XP2 RVA 0x23a7000
+void AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24361d0
 void AdjustPlayerEraScorePerScienceBuildingConstructed::Destruct() {
@@ -3603,22 +3416,11 @@ void AdjustPlayerEraScorePerScienceBuildingConstructed::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a7120
-const char * AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeName() {
-    /* XP2 assembly
-    0x23a7120: lea    rax,[rip+0xaf77be]        # 2e9e8e5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x91b5>
-    0x23a7127: ret
-    */
-    ::xp2::unimplemented(0x23a7120);
-}
+// Linux XP2 RVA 0x23a7120
+const char* AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_SPY_SUCCESSFUL_MISSION"; }
 
-// XP2 pending 0x23a7130
-void AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a7130: ret
-    */
-    ::xp2::unimplemented(0x23a7130);
-}
+// Linux XP2 RVA 0x23a7130
+void AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24361f0
 void AdjustPlayerEraScorePerSpySuccessfulMission::Destruct() {
@@ -3652,22 +3454,11 @@ void AdjustPlayerEraScorePerSpySuccessfulMission::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a7250
-const char * AdjustPlayerEraScorePerTechBoost::GetTypeName() {
-    /* XP2 assembly
-    0x23a7250: lea    rax,[rip+0xa6b34c]        # 2e125a3 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xaf3>
-    0x23a7257: ret
-    */
-    ::xp2::unimplemented(0x23a7250);
-}
+// Linux XP2 RVA 0x23a7250
+const char* AdjustPlayerEraScorePerTechBoost::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_TECH_BOOST"; }
 
-// XP2 pending 0x23a7260
-void AdjustPlayerEraScorePerTechBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a7260: ret
-    */
-    ::xp2::unimplemented(0x23a7260);
-}
+// Linux XP2 RVA 0x23a7260
+void AdjustPlayerEraScorePerTechBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436210
 void AdjustPlayerEraScorePerTechBoost::Destruct() {
@@ -3701,22 +3492,11 @@ void AdjustPlayerEraScorePerTechBoost::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a7380
-const char * AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeName() {
-    /* XP2 assembly
-    0x23a7380: lea    rax,[rip+0xaf7598]        # 2e9e91f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x91ef>
-    0x23a7387: ret
-    */
-    ::xp2::unimplemented(0x23a7380);
-}
+// Linux XP2 RVA 0x23a7380
+const char* AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_TRADE_ROUTE_COMPLETED"; }
 
-// XP2 pending 0x23a7390
-void AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a7390: ret
-    */
-    ::xp2::unimplemented(0x23a7390);
-}
+// Linux XP2 RVA 0x23a7390
+void AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436230
 void AdjustPlayerEraScorePerTradeRouteCompleted::Destruct() {
@@ -3750,22 +3530,11 @@ void AdjustPlayerEraScorePerTradeRouteCompleted::Construct() {
 
 namespace c6::eras {
 
-// XP2 pending 0x23a74b0
-const char * AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeName() {
-    /* XP2 assembly
-    0x23a74b0: lea    rax,[rip+0xaf74a1]        # 2e9e958 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9228>
-    0x23a74b7: ret
-    */
-    ::xp2::unimplemented(0x23a74b0);
-}
+// Linux XP2 RVA 0x23a74b0
+const char* AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_UNIT_PROMOTION_EARNED"; }
 
-// XP2 pending 0x23a74c0
-void AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a74c0: ret
-    */
-    ::xp2::unimplemented(0x23a74c0);
-}
+// Linux XP2 RVA 0x23a74c0
+void AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436250
 void AdjustPlayerEraScorePerUnitPromotionEarned::Destruct() {

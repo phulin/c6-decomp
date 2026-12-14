@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustPlayerNoOccupationPenalties : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x234f500
     static const char * GetTypeName();
-    // XP2 declaration 0x234f510
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x234f520
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

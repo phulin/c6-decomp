@@ -180,13 +180,8 @@ void TeamConqueredXCityStates::OnCityReturned(Id old, const City* city) { change
 
 namespace c6::requirements {
 
-// XP2 pending 0x237cc60
-void PlayerConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237cc60: ret
-    */
-    ::xp2::unimplemented(0x237cc60);
-}
+// Linux XP2 RVA 0x237cc60
+void PlayerConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237cc70
 void PlayerConqueredXCityStates::PushTextArguments(GameEffects::LocalizedString & str) const {
@@ -298,13 +293,8 @@ void PlayerConqueredXCityStates::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2391a70
-void TeamConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2391a70: ret
-    */
-    ::xp2::unimplemented(0x2391a70);
-}
+// Linux XP2 RVA 0x2391a70
+void TeamConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2391a80
 void TeamConqueredXCityStates::PushTextArguments(GameEffects::LocalizedString & str) const {

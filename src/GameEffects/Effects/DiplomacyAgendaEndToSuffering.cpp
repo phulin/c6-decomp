@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23615e0
-const char * DiplomacyAgendaEndToSuffering::GetTypeName() {
-    /* XP2 assembly
-    0x23615e0: lea    rax,[rip+0xb387fe]        # 2e99de5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x46b5>
-    0x23615e7: ret
-    */
-    xp2::unimplemented(0x23615e0);
-}
+// Linux XP2 RVA 0x23615e0
+const char* DiplomacyAgendaEndToSuffering::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_END_TO_SUFFERING"; }
 
-// XP2 pending 0x23615f0
-void DiplomacyAgendaEndToSuffering::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23615f0: ret
-    */
-    xp2::unimplemented(0x23615f0);
-}
+// Linux XP2 RVA 0x23615f0
+void DiplomacyAgendaEndToSuffering::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2361600
 bool DiplomacyAgendaEndToSuffering::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

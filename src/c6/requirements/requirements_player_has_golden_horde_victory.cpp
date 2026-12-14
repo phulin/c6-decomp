@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2381f90
-void PlayerHasGoldenHordeVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2381f90: ret
-    */
-    ::xp2::unimplemented(0x2381f90);
-}
+// Linux XP2 RVA 0x2381f90
+void PlayerHasGoldenHordeVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2381fa0
 void PlayerHasGoldenHordeVictory::PushTextArguments(GameEffects::LocalizedString & str) const {

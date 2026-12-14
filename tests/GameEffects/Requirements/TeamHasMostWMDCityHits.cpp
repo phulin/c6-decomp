@@ -1,7 +1,5 @@
 #include "GameEffects/Requirements/TeamHasMostWMDCityHits.hpp"
 
-// XP2 test 0x2395250 TeamHasMostWMDCityHits::GetTypeName
-// XP2 test 0x2395260 TeamHasMostWMDCityHits::GetTypeInfo
 // XP2 test 0x2395270 TeamHasMostWMDCityHits::PushTextArguments
 // XP2 test 0x2395430 TeamHasMostWMDCityHits::CheckWMDHitCount
 // XP2 test 0x23955c0 TeamHasMostWMDCityHits::OnInitialize

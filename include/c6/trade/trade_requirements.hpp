@@ -47,7 +47,6 @@ private:
     requirements::Unsubscribe started_{}, ended_{};
 
 public:
-    // XP2 declaration 0x23af9e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23afb30
     // XP2 declaration 0x23afbb0
@@ -68,7 +67,6 @@ public:
     bool OnInitialize(const requirements::Parameters&) override;
 
 public:
-    // XP2 declaration 0x23c9880
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24371d0
     void Destruct();
@@ -83,7 +81,6 @@ public:
     bool OnInitialize(const requirements::Parameters&) override;
 
 public:
-    // XP2 declaration 0x23c99b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24371f0
     void Destruct();
@@ -98,7 +95,6 @@ public:
     bool OnInitialize(const requirements::Parameters&) override;
 
 public:
-    // XP2 declaration 0x23c9ad0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437210
     void Destruct();
@@ -113,7 +109,6 @@ public:
     bool OnInitialize(const requirements::Parameters&) override;
 
 public:
-    // XP2 declaration 0x23c9bf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437230
     void Destruct();

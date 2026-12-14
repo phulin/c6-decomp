@@ -178,9 +178,7 @@ struct Owner final : SimpleCollection {
     bool GetItems(Objects& out) override;
 
 public:
-    // XP2 declaration 0x2326fa0
     static const char * GetTypeName();
-    // XP2 declaration 0x2326fb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24309c0
     void Destruct();

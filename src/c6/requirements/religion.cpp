@@ -1,4 +1,5 @@
 #include "c6/requirements/religion.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/turn.hpp"
 
 namespace c6::requirements {
@@ -302,22 +303,11 @@ State PlayerIsReligionFounder::Test() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2374b40
-const char * CityFollowsPantheon::GetTypeName() {
-    /* XP2 assembly
-    0x2374b40: lea    rax,[rip+0xa9f36c]        # 2e13eb3 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2403>
-    0x2374b47: ret
-    */
-    ::xp2::unimplemented(0x2374b40);
-}
+// Linux XP2 RVA 0x2374b40
+const char* CityFollowsPantheon::GetTypeName() { return "REQUIREMENT_CITY_FOLLOWS_PANTHEON"; }
 
-// XP2 pending 0x2374b50
-void CityFollowsPantheon::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2374b50: ret
-    */
-    ::xp2::unimplemented(0x2374b50);
-}
+// Linux XP2 RVA 0x2374b50
+void CityFollowsPantheon::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2374c10
 // XP2 pending 0x2374c70
@@ -363,22 +353,11 @@ void CityFollowsPantheon::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2374d70
-const char * CityFollowsReligion::GetTypeName() {
-    /* XP2 assembly
-    0x2374d70: lea    rax,[rip+0xa9f15e]        # 2e13ed5 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2425>
-    0x2374d77: ret
-    */
-    ::xp2::unimplemented(0x2374d70);
-}
+// Linux XP2 RVA 0x2374d70
+const char* CityFollowsReligion::GetTypeName() { return "REQUIREMENT_CITY_FOLLOWS_RELIGION"; }
 
-// XP2 pending 0x2374d80
-void CityFollowsReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2374d80: ret
-    */
-    ::xp2::unimplemented(0x2374d80);
-}
+// Linux XP2 RVA 0x2374d80
+void CityFollowsReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2374e40
 // XP2 pending 0x2374ea0
@@ -424,22 +403,11 @@ void CityFollowsReligion::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2379c10
-const char * FoundedNoReligion::GetTypeName() {
-    /* XP2 assembly
-    0x2379c10: lea    rax,[rip+0xb2226a]        # 2e9be81 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6751>
-    0x2379c17: ret
-    */
-    ::xp2::unimplemented(0x2379c10);
-}
+// Linux XP2 RVA 0x2379c10
+const char* FoundedNoReligion::GetTypeName() { return "REQUIREMENT_FOUNDED_NO_RELIGION"; }
 
-// XP2 pending 0x2379c20
-void FoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2379c20: ret
-    */
-    ::xp2::unimplemented(0x2379c20);
-}
+// Linux XP2 RVA 0x2379c20
+void FoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2379ce0
 // XP2 pending 0x2379d40
@@ -485,22 +453,11 @@ void FoundedNoReligion::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23baef0
-const char * PlayerFoundedNoReligion::GetTypeName() {
-    /* XP2 assembly
-    0x23baef0: lea    rax,[rip+0xae51d9]        # 2ea00d0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa9a0>
-    0x23baef7: ret
-    */
-    ::xp2::unimplemented(0x23baef0);
-}
+// Linux XP2 RVA 0x23baef0
+const char* PlayerFoundedNoReligion::GetTypeName() { return "REQUIREMENT_PLAYER_FOUNDED_NO_RELIGION"; }
 
-// XP2 pending 0x23baf00
-void PlayerFoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23baf00: ret
-    */
-    ::xp2::unimplemented(0x23baf00);
-}
+// Linux XP2 RVA 0x23baf00
+void PlayerFoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bafc0
 // XP2 pending 0x23bb020
@@ -546,22 +503,11 @@ void PlayerFoundedNoReligion::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237ef10
-const char * PlayerFoundedOurReligion::GetTypeName() {
-    /* XP2 assembly
-    0x237ef10: lea    rax,[rip+0xb1d5d3]        # 2e9c4ea <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6dba>
-    0x237ef17: ret
-    */
-    ::xp2::unimplemented(0x237ef10);
-}
+// Linux XP2 RVA 0x237ef10
+const char* PlayerFoundedOurReligion::GetTypeName() { return "REQUIREMENT_PLAYER_FOUNDED_OUR_RELIGION"; }
 
-// XP2 pending 0x237ef20
-void PlayerFoundedOurReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237ef20: ret
-    */
-    ::xp2::unimplemented(0x237ef20);
-}
+// Linux XP2 RVA 0x237ef20
+void PlayerFoundedOurReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237efe0
 // XP2 pending 0x237f040
@@ -607,22 +553,11 @@ void PlayerFoundedOurReligion::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237f1d0
-const char * PlayerFoundedReligionWithBelief::GetTypeName() {
-    /* XP2 assembly
-    0x237f1d0: lea    rax,[rip+0xb1d33b]        # 2e9c512 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6de2>
-    0x237f1d7: ret
-    */
-    ::xp2::unimplemented(0x237f1d0);
-}
+// Linux XP2 RVA 0x237f1d0
+const char* PlayerFoundedReligionWithBelief::GetTypeName() { return "REQUIREMENT_PLAYER_FOUNDED_RELIGION_WITH_BELIEF"; }
 
-// XP2 pending 0x237f1e0
-void PlayerFoundedReligionWithBelief::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237f1e0: ret
-    */
-    ::xp2::unimplemented(0x237f1e0);
-}
+// Linux XP2 RVA 0x237f1e0
+void PlayerFoundedReligionWithBelief::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237f300
 // XP2 pending 0x237f360
@@ -668,32 +603,15 @@ void PlayerFoundedReligionWithBelief::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2384c80
-const char * PlayerHasPantheon::GetTypeName() {
-    /* XP2 assembly
-    0x2384c80: lea    rax,[rip+0xa8f66b]        # 2e142f2 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2842>
-    0x2384c87: ret
-    */
-    ::xp2::unimplemented(0x2384c80);
-}
+// Linux XP2 RVA 0x2384c80
+const char* PlayerHasPantheon::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_PANTHEON"; }
 
-// XP2 pending 0x2384c90
-void PlayerHasPantheon::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2384c90: push   rbx
-    0x2384c91: mov    rbx,rdi
-    0x2384c94: lea    rsi,[rip+0xb17c79]        # 2e9c914 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x71e4>
-    0x2384c9b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x2384ca0: lea    rsi,[rip+0xb17c81]        # 2e9c928 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x71f8>
-    0x2384ca7: mov    rdi,rbx
-    0x2384caa: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x2384caf: mov    rdi,rbx
-    0x2384cb2: call   1f69010 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IBeliefInterface>()@plt>
-    0x2384cb7: mov    rdi,rbx
-    0x2384cba: pop    rbx
-    0x2384cbb: jmp    1efed40 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>()@plt>
-    */
-    ::xp2::unimplemented(0x2384c90);
+// Linux XP2 RVA 0x2384c90
+void PlayerHasPantheon::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Player has Pantheon");
+    info.Description("Does the player (subject) have the belief (context) as its pantheon?");
+    info.ContextInterface<GameEffects::IBeliefInterface>();
+    info.SubjectInterface<GameEffects::IPlayerInterface>();
 }
 
 // XP2 pending 0x2384d70
@@ -740,22 +658,11 @@ void PlayerHasPantheon::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2386be0
-const char * PlayerIsReligionFounder::GetTypeName() {
-    /* XP2 assembly
-    0x2386be0: lea    rax,[rip+0xa8d661]        # 2e14248 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2798>
-    0x2386be7: ret
-    */
-    ::xp2::unimplemented(0x2386be0);
-}
+// Linux XP2 RVA 0x2386be0
+const char* PlayerIsReligionFounder::GetTypeName() { return "REQUIREMENT_PLAYER_IS_RELIGION_FOUNDER"; }
 
-// XP2 pending 0x2386bf0
-void PlayerIsReligionFounder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2386bf0: ret
-    */
-    ::xp2::unimplemented(0x2386bf0);
-}
+// Linux XP2 RVA 0x2386bf0
+void PlayerIsReligionFounder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24352c0
 void PlayerIsReligionFounder::Destruct() {
@@ -789,22 +696,11 @@ void PlayerIsReligionFounder::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23873e0
-const char * PlayerMajorityReligionIsOwner::GetTypeName() {
-    /* XP2 assembly
-    0x23873e0: lea    rax,[rip+0xb15770]        # 2e9cb57 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7427>
-    0x23873e7: ret
-    */
-    ::xp2::unimplemented(0x23873e0);
-}
+// Linux XP2 RVA 0x23873e0
+const char* PlayerMajorityReligionIsOwner::GetTypeName() { return "REQUIREMENT_PLAYER_MAJORITY_RELIGION_IS_OWNER"; }
 
-// XP2 pending 0x23873f0
-void PlayerMajorityReligionIsOwner::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23873f0: ret
-    */
-    ::xp2::unimplemented(0x23873f0);
-}
+// Linux XP2 RVA 0x23873f0
+void PlayerMajorityReligionIsOwner::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23874b0
 // XP2 pending 0x2387510
@@ -850,22 +746,11 @@ void PlayerMajorityReligionIsOwner::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23887e0
-const char * PlayerReligionNotReceived::GetTypeName() {
-    /* XP2 assembly
-    0x23887e0: lea    rax,[rip+0xb144d2]        # 2e9ccb9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7589>
-    0x23887e7: ret
-    */
-    ::xp2::unimplemented(0x23887e0);
-}
+// Linux XP2 RVA 0x23887e0
+const char* PlayerReligionNotReceived::GetTypeName() { return "REQUIREMENT_PLAYER_RELIGION_NOT_RECEIVED"; }
 
-// XP2 pending 0x23887f0
-void PlayerReligionNotReceived::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23887f0: ret
-    */
-    ::xp2::unimplemented(0x23887f0);
-}
+// Linux XP2 RVA 0x23887f0
+void PlayerReligionNotReceived::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2388930
 // XP2 pending 0x2388990
@@ -911,22 +796,11 @@ void PlayerReligionNotReceived::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2388b50
-const char * PlayerReligionReceived::GetTypeName() {
-    /* XP2 assembly
-    0x2388b50: lea    rax,[rip+0xb14199]        # 2e9ccf0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x75c0>
-    0x2388b57: ret
-    */
-    ::xp2::unimplemented(0x2388b50);
-}
+// Linux XP2 RVA 0x2388b50
+const char* PlayerReligionReceived::GetTypeName() { return "REQUIREMENT_PLAYER_RELIGION_RECEIVED"; }
 
-// XP2 pending 0x2388b60
-void PlayerReligionReceived::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2388b60: ret
-    */
-    ::xp2::unimplemented(0x2388b60);
-}
+// Linux XP2 RVA 0x2388b60
+void PlayerReligionReceived::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2388c20
 // XP2 pending 0x2388c80

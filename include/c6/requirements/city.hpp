@@ -127,9 +127,7 @@ private:
     std::int32_t building_;
 
 public:
-    // XP2 declaration 0x23753d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23753e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2375620
     // XP2 declaration 0x23756d0
@@ -149,9 +147,7 @@ private:
     std::uint32_t tier_;
 
 public:
-    // XP2 declaration 0x23f1d00
     static const char * GetTypeName();
-    // XP2 declaration 0x23f1d10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f1ef0
     // XP2 declaration 0x23f1f70
@@ -171,9 +167,7 @@ private:
     bool exact_, functioning_;
 
 public:
-    // XP2 declaration 0x23b0340
     static const char * GetTypeName();
-    // XP2 declaration 0x23b0350
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b0720
     // XP2 declaration 0x23b07f0
@@ -194,9 +188,7 @@ private:
     bool functioning_;
 
 public:
-    // XP2 declaration 0x23b2ac0
     static const char * GetTypeName();
-    // XP2 declaration 0x23b2ad0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b2e60
     // XP2 declaration 0x23b2f30
@@ -215,9 +207,7 @@ private:
     std::int32_t amount_q8_, amount_ = 0;
 
 public:
-    // XP2 declaration 0x23b2830
     static const char * GetTypeName();
-    // XP2 declaration 0x23b2840
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b2980
     // XP2 declaration 0x23b29e0
@@ -233,9 +223,7 @@ public:
     void OnCityLoyaltyScoreChanged(const CityView&);
 
 public:
-    // XP2 declaration 0x23b0950
     static const char * GetTypeName();
-    // XP2 declaration 0x23b0960
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b0b40
     // XP2 declaration 0x23b0ba0
@@ -255,9 +243,7 @@ private:
     const GarrisonUnit* moved_ = nullptr;
 
 public:
-    // XP2 declaration 0x23b0cd0
     static const char * GetTypeName();
-    // XP2 declaration 0x23b0ce0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b0e50
     // XP2 declaration 0x23b0eb0
@@ -278,9 +264,7 @@ private:
     std::int32_t feature_;
 
 public:
-    // XP2 declaration 0x2375e20
     static const char * GetTypeName();
-    // XP2 declaration 0x2375e30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2376190
     // XP2 declaration 0x2376280
@@ -296,9 +280,7 @@ public:
     void OnNationalParkBuilt(std::int32_t, PlotCoord);
 
 public:
-    // XP2 declaration 0x2376590
     static const char * GetTypeName();
-    // XP2 declaration 0x23765a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2376660
     // XP2 declaration 0x23766c0
@@ -314,9 +296,7 @@ public:
     void OnCapitalChanged(std::int32_t);
 
 public:
-    // XP2 declaration 0x2377270
     static const char * GetTypeName();
-    // XP2 declaration 0x2377280
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2377360
     // XP2 declaration 0x23773c0
@@ -337,9 +317,7 @@ private:
     std::int32_t district_, yield_, amount_q8_, amount_ = 0;
 
 public:
-    // XP2 declaration 0x23b1b60
     static const char * GetTypeName();
-    // XP2 declaration 0x23b1b70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b1db0
     // XP2 declaration 0x23b1e30
@@ -358,9 +336,7 @@ private:
     std::int32_t feature_, amount_q8_, amount_ = 0;
 
 public:
-    // XP2 declaration 0x23b23e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23b23f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b2600
     // XP2 declaration 0x23b2680
@@ -381,9 +357,7 @@ private:
     bool hills_;
 
 public:
-    // XP2 declaration 0x23b3070
     static const char * GetTypeName();
-    // XP2 declaration 0x23b3080
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b32c0
     // XP2 declaration 0x23b3340
@@ -399,9 +373,7 @@ public:
     void OnCityPowerChanged(const CityView&, bool);
 
 public:
-    // XP2 declaration 0x23f2100
     static const char * GetTypeName();
-    // XP2 declaration 0x23f2110
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f21d0
     // XP2 declaration 0x23f2230

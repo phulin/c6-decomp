@@ -139,9 +139,7 @@ struct AdjustCitySpyBonus {
     bool Remove(found_city::Record&) const;
 
 public:
-    // XP2 declaration 0x2347b30
     static const char * GetTypeName();
-    // XP2 declaration 0x2347b40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24314a0
     void Destruct();
@@ -156,9 +154,7 @@ struct AdjustDistrictWithinOneHexEspionageDefenseBonus {
     bool Remove(DistrictWork&) const;
 
 public:
-    // XP2 declaration 0x234add0
     static const char * GetTypeName();
-    // XP2 declaration 0x234ade0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24319e0
     void Destruct();
@@ -173,9 +169,7 @@ struct GrantSpy {
     bool Remove(PlayerEspionage&) const;
 
 public:
-    // XP2 declaration 0x236d170
     static const char * GetTypeName();
-    // XP2 declaration 0x236d180
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434880
     void Destruct();
@@ -191,9 +185,7 @@ struct AdjustPlayerSpyBonus {
     bool Remove(PlayerEspionage&) const;
 
 public:
-    // XP2 declaration 0x2350050
     static const char * GetTypeName();
-    // XP2 declaration 0x2350060
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432350
     void Destruct();
@@ -208,9 +200,7 @@ struct AdjustPlayerStealTechBoosts {
     bool Remove(PlayerEspionage&) const;
 
 public:
-    // XP2 declaration 0x23501a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23501b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432370
     void Destruct();
@@ -225,9 +215,7 @@ struct AdjustPlayerCounterSpyYieldAwardPerLevel {
     bool Remove(PlayerEspionage&) const;
 
 public:
-    // XP2 declaration 0x234e360
     static const char * GetTypeName();
-    // XP2 declaration 0x234e370
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432000
     void Destruct();
@@ -242,9 +230,7 @@ struct AdjustPlayerTargetCitySpyYieldPercent {
     bool Remove(PlayerEspionage&) const;
 
 public:
-    // XP2 declaration 0x2350990
     static const char * GetTypeName();
-    // XP2 declaration 0x23509a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24323f0
     void Destruct();
@@ -261,9 +247,7 @@ struct AdjustSpyOperationChance {
     bool Remove(UnitEspionage&) const;
 
 public:
-    // XP2 declaration 0x2354350
     static const char * GetTypeName();
-    // XP2 declaration 0x2354360
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24329e0
     void Destruct();
@@ -279,9 +263,7 @@ struct AdjustSpyOperationTime {
     bool Remove(UnitEspionage&) const;
 
 public:
-    // XP2 declaration 0x23544c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23544d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432a00
     void Destruct();
@@ -296,9 +278,7 @@ struct AdjustSpyOffensiveOperationTime {
     bool Remove(UnitEspionage&) const;
 
 public:
-    // XP2 declaration 0x23a8720
     static const char * GetTypeName();
-    // XP2 declaration 0x23a8730
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436410
     void Destruct();
@@ -313,9 +293,7 @@ struct AdjustEscapeBoost {
     bool Remove(UnitEspionage&) const;
 
 public:
-    // XP2 declaration 0x234b5c0
     static const char * GetTypeName();
-    // XP2 declaration 0x234b5d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431ae0
     void Destruct();
@@ -331,9 +309,7 @@ struct AdjustBoostAllSpies {
     bool Remove(UnitEspionage&) const;
 
 public:
-    // XP2 declaration 0x23ce190
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce1a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437510
     void Destruct();
@@ -348,9 +324,7 @@ struct AdjustSpyEstablishTime {
     bool Remove(UnitEspionage&) const;
 
 public:
-    // XP2 declaration 0x2354250
     static const char * GetTypeName();
-    // XP2 declaration 0x2354260
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24329c0
     void Destruct();
@@ -365,9 +339,7 @@ struct AdjustSpyCounterspyAdjacentLevelBoost {
     bool Remove(UnitEspionage&) const;
 
 public:
-    // XP2 declaration 0x23d6c20
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6c30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438320
     void Destruct();
@@ -382,9 +354,7 @@ struct AdjustSpyCounterspyEntireCity {
     bool Remove(UnitEspionage&) const;
 
 public:
-    // XP2 declaration 0x23d6d20
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6d30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438340
     void Destruct();
@@ -526,9 +496,7 @@ struct KillEmergencyTargetSpyInCity {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23aea40
     static const char * GetTypeName();
-    // XP2 declaration 0x23aea50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436dc0
     // XP2 declaration 0x2436df0

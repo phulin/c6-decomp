@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class GrantCityOwnerInfluenceTokenWonder : public GameEffects::Effects::CityEffect {
 public:
-    // XP2 declaration 0x2369bd0
     static const char * GetTypeName();
-    // XP2 declaration 0x2369be0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2369bf0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

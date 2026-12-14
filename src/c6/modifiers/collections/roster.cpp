@@ -1,4 +1,5 @@
 #include "c6/modifiers/collections/roster.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/modifiers/events/external_types.hpp"
 
 #include <algorithm>
@@ -700,13 +701,8 @@ void AllCities::Destruct() {
     ::xp2::unimplemented(0x2398b60);
 }
 
-// XP2 pending 0x2398c00
-void AllCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2398c00: ret
-    */
-    ::xp2::unimplemented(0x2398c00);
-}
+// Linux XP2 RVA 0x2398c00
+void AllCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2560a10
 void AllCities::Construct() {
@@ -792,13 +788,8 @@ void AllDistricts::Destruct() {
     ::xp2::unimplemented(0x2398ea0);
 }
 
-// XP2 pending 0x2398f40
-void AllDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2398f40: ret
-    */
-    ::xp2::unimplemented(0x2398f40);
-}
+// Linux XP2 RVA 0x2398f40
+void AllDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x25612e0
 void AllDistricts::Construct() {
@@ -895,13 +886,8 @@ void AllPlayers::Destruct() {
     ::xp2::unimplemented(0x233e730);
 }
 
-// XP2 pending 0x233e800
-void AllPlayers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233e800: ret
-    */
-    ::xp2::unimplemented(0x233e800);
-}
+// Linux XP2 RVA 0x233e800
+void AllPlayers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2459290
 void AllPlayers::Construct() {
@@ -998,13 +984,8 @@ void AllUnits::Destruct() {
     ::xp2::unimplemented(0x233f340);
 }
 
-// XP2 pending 0x233f3e0
-void AllUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233f3e0: ret
-    */
-    ::xp2::unimplemented(0x233f3e0);
-}
+// Linux XP2 RVA 0x233f3e0
+void AllUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x245b970
 void AllUnits::Construct() {
@@ -1090,13 +1071,8 @@ void CityDistricts::Destruct() {
     ::xp2::unimplemented(0x239b280);
 }
 
-// XP2 pending 0x239b320
-void CityDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239b320: ret
-    */
-    ::xp2::unimplemented(0x239b320);
-}
+// Linux XP2 RVA 0x239b320
+void CityDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2566090
 void CityDistricts::Construct() {
@@ -1175,13 +1151,8 @@ void CityTrainedUnits::Destruct() {
     ::xp2::unimplemented(0x239b6f0);
 }
 
-// XP2 pending 0x239b780
-void CityTrainedUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239b780: ret
-    */
-    ::xp2::unimplemented(0x239b780);
-}
+// Linux XP2 RVA 0x239b780
+void CityTrainedUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2566960
 void CityTrainedUnits::Construct() {
@@ -1273,20 +1244,11 @@ void MajorOpposingPlayers::Destruct() {
     ::xp2::unimplemented(0x233fc50);
 }
 
-// XP2 pending 0x233fd20
-void MajorOpposingPlayers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233fd20: push   rbx
-    0x233fd21: mov    rbx,rdi
-    0x233fd24: lea    rsi,[rip+0xb56fa7]        # 2e96cd2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x15a2>
-    0x233fd2b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x233fd30: mov    rdi,rbx
-    0x233fd33: call   1e6d080 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::ITeamInterface>()@plt>
-    0x233fd38: mov    rdi,rbx
-    0x233fd3b: pop    rbx
-    0x233fd3c: jmp    1efed40 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>()@plt>
-    */
-    ::xp2::unimplemented(0x233fd20);
+// Linux XP2 RVA 0x233fd20
+void MajorOpposingPlayers::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("A collection of all major players EXCEPT those in the owner's team.");
+    info.ContextInterface<GameEffects::ITeamInterface>();
+    info.SubjectInterface<GameEffects::IPlayerInterface>();
 }
 
 // XP2 pending 0x245d5d0
@@ -1396,13 +1358,8 @@ void MajorPlayers::Destruct() {
     ::xp2::unimplemented(0x23404c0);
 }
 
-// XP2 pending 0x2340590
-void MajorPlayers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2340590: ret
-    */
-    ::xp2::unimplemented(0x2340590);
-}
+// Linux XP2 RVA 0x2340590
+void MajorPlayers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x245f410
 void MajorPlayers::Construct() {
@@ -1510,13 +1467,8 @@ void MajorTeams::Destruct() {
     ::xp2::unimplemented(0x2340850);
 }
 
-// XP2 pending 0x2340920
-void MajorTeams::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2340920: ret
-    */
-    ::xp2::unimplemented(0x2340920);
-}
+// Linux XP2 RVA 0x2340920
+void MajorTeams::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x245fd10
 void MajorTeams::Construct() {
@@ -1566,18 +1518,10 @@ void MajorTeams::Construct() {
 
 namespace c6::modifiers::collections {
 
-// XP2 pending 0x2340c10
-void OwnerCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2340c10: push   rbx
-    0x2340c11: mov    rbx,rdi
-    0x2340c14: lea    rsi,[rip+0xb56192]        # 2e96dad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x167d>
-    0x2340c1b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x2340c20: mov    rdi,rbx
-    0x2340c23: pop    rbx
-    0x2340c24: jmp    1e04f70 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::ICityInterface>()@plt>
-    */
-    ::xp2::unimplemented(0x2340c10);
+// Linux XP2 RVA 0x2340c10
+void OwnerCity::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("A city object that is inferred from the owner rather than the owner itself.  Useful when stacking limitations are necessary.");
+    info.ContextInterface<GameEffects::ICityInterface>();
 }
 
 // XP2 pending 0x2430d20
@@ -1667,13 +1611,8 @@ void PlayerBuiltCities::Destruct() {
     ::xp2::unimplemented(0x239e4d0);
 }
 
-// XP2 pending 0x239e560
-void PlayerBuiltCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239e560: ret
-    */
-    ::xp2::unimplemented(0x239e560);
-}
+// Linux XP2 RVA 0x239e560
+void PlayerBuiltCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x256b930
 void PlayerBuiltCities::Construct() {
@@ -1752,13 +1691,8 @@ void PlayerCapitalCity::Destruct() {
     ::xp2::unimplemented(0x2340f60);
 }
 
-// XP2 pending 0x2341000
-void PlayerCapitalCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2341000: ret
-    */
-    ::xp2::unimplemented(0x2341000);
-}
+// Linux XP2 RVA 0x2341000
+void PlayerCapitalCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2461fb0
 void PlayerCapitalCity::Construct() {
@@ -1844,13 +1778,8 @@ void PlayerCities::Destruct() {
     ::xp2::unimplemented(0x239eaf0);
 }
 
-// XP2 pending 0x239eb90
-void PlayerCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239eb90: ret
-    */
-    ::xp2::unimplemented(0x239eb90);
-}
+// Linux XP2 RVA 0x239eb90
+void PlayerCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x256ccb0
 void PlayerCities::Construct() {
@@ -1965,13 +1894,8 @@ void PlayerCityStateUnits::Destruct() {
     ::xp2::unimplemented(0x239ee40);
 }
 
-// XP2 pending 0x239ef60
-void PlayerCityStateUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239ef60: ret
-    */
-    ::xp2::unimplemented(0x239ef60);
-}
+// Linux XP2 RVA 0x239ef60
+void PlayerCityStateUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x256d5a0
 void PlayerCityStateUnits::Construct() {
@@ -2086,13 +2010,8 @@ void PlayerDistricts::Destruct() {
     ::xp2::unimplemented(0x239f430);
 }
 
-// XP2 pending 0x239f4d0
-void PlayerDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239f4d0: ret
-    */
-    ::xp2::unimplemented(0x239f4d0);
-}
+// Linux XP2 RVA 0x239f4d0
+void PlayerDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x256dee0
 void PlayerDistricts::Construct() {
@@ -2171,13 +2090,8 @@ void PlayerGovernors::Destruct() {
     ::xp2::unimplemented(0x239f770);
 }
 
-// XP2 pending 0x239f800
-void PlayerGovernors::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239f800: ret
-    */
-    ::xp2::unimplemented(0x239f800);
-}
+// Linux XP2 RVA 0x239f800
+void PlayerGovernors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x256e7b0
 void PlayerGovernors::Construct() {
@@ -2249,13 +2163,8 @@ void PlayerTrainedUnits::Destruct() {
     ::xp2::unimplemented(0x239fa40);
 }
 
-// XP2 pending 0x239fad0
-void PlayerTrainedUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239fad0: ret
-    */
-    ::xp2::unimplemented(0x239fad0);
-}
+// Linux XP2 RVA 0x239fad0
+void PlayerTrainedUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x256f270
 void PlayerTrainedUnits::Construct() {
@@ -2334,13 +2243,8 @@ void PlayerUnits::Destruct() {
     ::xp2::unimplemented(0x2341fc0);
 }
 
-// XP2 pending 0x2342060
-void PlayerUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2342060: ret
-    */
-    ::xp2::unimplemented(0x2342060);
-}
+// Linux XP2 RVA 0x2342060
+void PlayerUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2464970
 void PlayerUnits::Construct() {
@@ -2437,13 +2341,8 @@ void TeamPlayers::Destruct() {
     ::xp2::unimplemented(0x2342b90);
 }
 
-// XP2 pending 0x2342c60
-void TeamPlayers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2342c60: ret
-    */
-    ::xp2::unimplemented(0x2342c60);
-}
+// Linux XP2 RVA 0x2342c60
+void TeamPlayers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2466d90
 void TeamPlayers::Construct() {
@@ -2493,13 +2392,8 @@ void TeamPlayers::Construct() {
 
 namespace c6::modifiers::collections {
 
-// XP2 pending 0x23a0650
-void UnitNearestOwnerCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a0650: ret
-    */
-    ::xp2::unimplemented(0x23a0650);
-}
+// Linux XP2 RVA 0x23a0650
+void UnitNearestOwnerCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a0660
 // XP2 pending 0x23a06d0

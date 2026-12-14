@@ -19,9 +19,7 @@ struct GrantYieldPerFeatureTypeInCity final : CityEffect {
     bool SupportsRemove() const override;
 
 public:
-    // XP2 declaration 0x236f080
     static const char * GetTypeName();
-    // XP2 declaration 0x236f090
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434a90
     void Destruct();

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23a5c80
-const char * AdjustPlayerEraScore::GetTypeName() {
-    /* XP2 assembly
-    0x23a5c80: lea    rax,[rip+0xaf88c9]        # 2e9e550 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8e20>
-    0x23a5c87: ret
-    */
-    xp2::unimplemented(0x23a5c80);
-}
+// Linux XP2 RVA 0x23a5c80
+const char* AdjustPlayerEraScore::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_PRIDE_MOMENT"; }
 
-// XP2 pending 0x23a5c90
-void AdjustPlayerEraScore::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a5c90: ret
-    */
-    xp2::unimplemented(0x23a5c90);
-}
+// Linux XP2 RVA 0x23a5c90
+void AdjustPlayerEraScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a5ca0
 bool AdjustPlayerEraScore::Initialize(const GameEffects::EffectParameters & parameters) {

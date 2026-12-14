@@ -294,9 +294,7 @@ struct AdjustPlayerAlwaysAllowCommemorationQuestCount {
     bool Remove(eras::GameEras&, Id player) const;
 
 public:
-    // XP2 declaration 0x23a5a70
     static const char * GetTypeName();
-    // XP2 declaration 0x23a5a80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435f90
     void Destruct();
@@ -340,9 +338,7 @@ private:
     Begun& begun_;
 
 public:
-    // XP2 declaration 0x23b7170
     static const char * GetTypeName();
-    // XP2 declaration 0x23b7180
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b7240
     // XP2 declaration 0x23b72a0

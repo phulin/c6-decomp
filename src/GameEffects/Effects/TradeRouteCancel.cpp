@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23af610
-const char * TradeRouteCancel::GetTypeName() {
-    /* XP2 assembly
-    0x23af610: lea    rax,[rip+0xaefff7]        # 2e9f60e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9ede>
-    0x23af617: ret
-    */
-    xp2::unimplemented(0x23af610);
-}
+// Linux XP2 RVA 0x23af610
+const char* TradeRouteCancel::GetTypeName() { return "EFFECT_TRADE_ROUTE_CANCEL"; }
 
-// XP2 pending 0x23af620
-void TradeRouteCancel::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23af620: ret
-    */
-    xp2::unimplemented(0x23af620);
-}
+// Linux XP2 RVA 0x23af620
+void TradeRouteCancel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23af630
 bool TradeRouteCancel::Initialize(const GameEffects::EffectParameters & parameters) {

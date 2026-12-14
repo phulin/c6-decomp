@@ -20,7 +20,6 @@ private:
     Int m_eLeaderType{};
 
 public:
-    // XP2 declaration 0x2386cc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2386de0
     // XP2 declaration 0x2386e50

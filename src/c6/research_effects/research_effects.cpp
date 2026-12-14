@@ -1,4 +1,5 @@
 #include "c6/research_effects/research_effects.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/player_effects/player_effects.hpp"
 #include "c6/great_people/great_people.hpp"
 
@@ -342,22 +343,11 @@ bool GrantRandomTechnologyBoostsOnNewEra::Remove(Player& player) const {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x23499d0
-const char * AdjustCivicBoost::GetTypeName() {
-    /* XP2 assembly
-    0x23499d0: lea    rax,[rip+0xac8928]        # 2e122ff <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x84f>
-    0x23499d7: ret
-    */
-    ::xp2::unimplemented(0x23499d0);
-}
+// Linux XP2 RVA 0x23499d0
+const char* AdjustCivicBoost::GetTypeName() { return "EFFECT_ADJUST_CIVIC_BOOST"; }
 
-// XP2 pending 0x23499e0
-void AdjustCivicBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23499e0: ret
-    */
-    ::xp2::unimplemented(0x23499e0);
-}
+// Linux XP2 RVA 0x23499e0
+void AdjustCivicBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2349b80
 void AdjustCivicBoost::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -427,22 +417,11 @@ void AdjustCivicBoost::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x234c6e0
-const char * AdjustFreeCivicBoostWonderEra::GetTypeName() {
-    /* XP2 assembly
-    0x234c6e0: lea    rax,[rip+0xb4b54f]        # 2e97c36 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2506>
-    0x234c6e7: ret
-    */
-    ::xp2::unimplemented(0x234c6e0);
-}
+// Linux XP2 RVA 0x234c6e0
+const char* AdjustFreeCivicBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST_FREE_CIVIC_BOOST_WONDER_ERA"; }
 
-// XP2 pending 0x234c6f0
-void AdjustFreeCivicBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234c6f0: ret
-    */
-    ::xp2::unimplemented(0x234c6f0);
-}
+// Linux XP2 RVA 0x234c6f0
+void AdjustFreeCivicBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431ce0
 void AdjustFreeCivicBoostWonderEra::Destruct() {
@@ -476,22 +455,11 @@ void AdjustFreeCivicBoostWonderEra::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x234c8c0
-const char * AdjustFreeTechBoostWonderEra::GetTypeName() {
-    /* XP2 assembly
-    0x234c8c0: lea    rax,[rip+0xb4b3d3]        # 2e97c9a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x256a>
-    0x234c8c7: ret
-    */
-    ::xp2::unimplemented(0x234c8c0);
-}
+// Linux XP2 RVA 0x234c8c0
+const char* AdjustFreeTechBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST_FREE_TECH_BOOST_WONDER_ERA"; }
 
-// XP2 pending 0x234c8d0
-void AdjustFreeTechBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234c8d0: ret
-    */
-    ::xp2::unimplemented(0x234c8d0);
-}
+// Linux XP2 RVA 0x234c8d0
+void AdjustFreeTechBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431d20
 void AdjustFreeTechBoostWonderEra::Destruct() {
@@ -525,22 +493,11 @@ void AdjustFreeTechBoostWonderEra::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x23545e0
-const char * AdjustTechnologyBoost::GetTypeName() {
-    /* XP2 assembly
-    0x23545e0: lea    rax,[rip+0xabdd32]        # 2e12319 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x869>
-    0x23545e7: ret
-    */
-    ::xp2::unimplemented(0x23545e0);
-}
+// Linux XP2 RVA 0x23545e0
+const char* AdjustTechnologyBoost::GetTypeName() { return "EFFECT_ADJUST_TECHNOLOGY_BOOST"; }
 
-// XP2 pending 0x23545f0
-void AdjustTechnologyBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23545f0: ret
-    */
-    ::xp2::unimplemented(0x23545f0);
-}
+// Linux XP2 RVA 0x23545f0
+void AdjustTechnologyBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23547a0
 void AdjustTechnologyBoost::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -610,22 +567,11 @@ void AdjustTechnologyBoost::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x2369ac0
-const char * GrantAllTechnologyBoostByEra::GetTypeName() {
-    /* XP2 assembly
-    0x2369ac0: lea    rax,[rip+0xaa9e1a]        # 2e138e1 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1e31>
-    0x2369ac7: ret
-    */
-    ::xp2::unimplemented(0x2369ac0);
-}
+// Linux XP2 RVA 0x2369ac0
+const char* GrantAllTechnologyBoostByEra::GetTypeName() { return "EFFECT_GRANT_ALL_TECHNOLOGY_BOOST_BY_ERA"; }
 
-// XP2 pending 0x2369ad0
-void GrantAllTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2369ad0: ret
-    */
-    ::xp2::unimplemented(0x2369ad0);
-}
+// Linux XP2 RVA 0x2369ad0
+void GrantAllTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434370
 void GrantAllTechnologyBoostByEra::Destruct() {
@@ -659,22 +605,11 @@ void GrantAllTechnologyBoostByEra::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x23adf90
-const char * GrantBoostWithGreatPerson::GetTypeName() {
-    /* XP2 assembly
-    0x23adf90: lea    rax,[rip+0xaf14fd]        # 2e9f494 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9d64>
-    0x23adf97: ret
-    */
-    ::xp2::unimplemented(0x23adf90);
-}
+// Linux XP2 RVA 0x23adf90
+const char* GrantBoostWithGreatPerson::GetTypeName() { return "EFFECT_GRANT_BOOST_WITH_GREAT_PERSON"; }
 
-// XP2 pending 0x23adfa0
-void GrantBoostWithGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23adfa0: ret
-    */
-    ::xp2::unimplemented(0x23adfa0);
-}
+// Linux XP2 RVA 0x23adfa0
+void GrantBoostWithGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436d10
 void GrantBoostWithGreatPerson::Destruct() {
@@ -708,22 +643,11 @@ void GrantBoostWithGreatPerson::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x236bcd0
-const char * GrantPlayerRandomCivic::GetTypeName() {
-    /* XP2 assembly
-    0x236bcd0: lea    rax,[rip+0xb2f32e]        # 2e9b005 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x58d5>
-    0x236bcd7: ret
-    */
-    ::xp2::unimplemented(0x236bcd0);
-}
+// Linux XP2 RVA 0x236bcd0
+const char* GrantPlayerRandomCivic::GetTypeName() { return "EFFECT_GRANT_PLAYER_RANDOM_CIVIC"; }
 
-// XP2 pending 0x236bce0
-void GrantPlayerRandomCivic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236bce0: ret
-    */
-    ::xp2::unimplemented(0x236bce0);
-}
+// Linux XP2 RVA 0x236bce0
+void GrantPlayerRandomCivic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24346b0
 void GrantPlayerRandomCivic::Destruct() {
@@ -757,22 +681,11 @@ void GrantPlayerRandomCivic::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x236bdc0
-const char * GrantPlayerRandomTechnology::GetTypeName() {
-    /* XP2 assembly
-    0x236bdc0: lea    rax,[rip+0xb2f25f]        # 2e9b026 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x58f6>
-    0x236bdc7: ret
-    */
-    ::xp2::unimplemented(0x236bdc0);
-}
+// Linux XP2 RVA 0x236bdc0
+const char* GrantPlayerRandomTechnology::GetTypeName() { return "EFFECT_GRANT_PLAYER_RANDOM_TECHNOLOGY"; }
 
-// XP2 pending 0x236bdd0
-void GrantPlayerRandomTechnology::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236bdd0: ret
-    */
-    ::xp2::unimplemented(0x236bdd0);
-}
+// Linux XP2 RVA 0x236bdd0
+void GrantPlayerRandomTechnology::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24346d0
 void GrantPlayerRandomTechnology::Destruct() {
@@ -806,22 +719,11 @@ void GrantPlayerRandomTechnology::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x236bf90
-const char * GrantPlayerSpecificTechBoostGreatPerson::GetTypeName() {
-    /* XP2 assembly
-    0x236bf90: lea    rax,[rip+0xb2f0f3]        # 2e9b08a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x595a>
-    0x236bf97: ret
-    */
-    ::xp2::unimplemented(0x236bf90);
-}
+// Linux XP2 RVA 0x236bf90
+const char* GrantPlayerSpecificTechBoostGreatPerson::GetTypeName() { return "EFFECT_GRANT_PLAYER_SPECIFIC_TECH_BOOST_GREAT_PERSON"; }
 
-// XP2 pending 0x236bfa0
-void GrantPlayerSpecificTechBoostGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236bfa0: ret
-    */
-    ::xp2::unimplemented(0x236bfa0);
-}
+// Linux XP2 RVA 0x236bfa0
+void GrantPlayerSpecificTechBoostGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x236c1c0
 void GrantPlayerSpecificTechBoostGreatPerson::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -882,22 +784,11 @@ void GrantPlayerSpecificTechBoostGreatPerson::Destruct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x236c1f0
-const char * GrantPlayerSpecificTechnology::GetTypeName() {
-    /* XP2 assembly
-    0x236c1f0: lea    rax,[rip+0xb2eedb]        # 2e9b0d2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x59a2>
-    0x236c1f7: ret
-    */
-    ::xp2::unimplemented(0x236c1f0);
-}
+// Linux XP2 RVA 0x236c1f0
+const char* GrantPlayerSpecificTechnology::GetTypeName() { return "EFFECT_GRANT_PLAYER_SPECIFIC_TECHNOLOGY"; }
 
-// XP2 pending 0x236c200
-void GrantPlayerSpecificTechnology::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236c200: ret
-    */
-    ::xp2::unimplemented(0x236c200);
-}
+// Linux XP2 RVA 0x236c200
+void GrantPlayerSpecificTechnology::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434710
 void GrantPlayerSpecificTechnology::Destruct() {
@@ -931,58 +822,22 @@ void GrantPlayerSpecificTechnology::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x236c920
-const char * GrantRandomCivicBoostByEra::GetTypeName() {
-    /* XP2 assembly
-    0x236c920: lea    rax,[rip+0xaa7191]        # 2e13ab8 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2008>
-    0x236c927: ret
-    */
-    ::xp2::unimplemented(0x236c920);
-}
+// Linux XP2 RVA 0x236c920
+const char* GrantRandomCivicBoostByEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_CIVIC_BOOST_BY_ERA"; }
 
-// XP2 pending 0x236c930
-void GrantRandomCivicBoostByEra::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236c930: push   r15
-    0x236c932: push   r14
-    0x236c934: push   rbx
-    0x236c935: mov    rbx,rdi
-    0x236c938: lea    rsi,[rip+0xb2c277]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x236c93f: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236c944: lea    rsi,[rip+0xc13ba1]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x236c94b: mov    rdi,rax
-    0x236c94e: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236c953: mov    rdi,rax
-    0x236c956: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x236c95b: lea    rsi,[rip+0xa9e603]        # 2e0af65 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x1c5>
-    0x236c962: mov    rdi,rbx
-    0x236c965: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236c96a: lea    r14,[rip+0xb2bd6c]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x236c971: mov    rdi,rax
-    0x236c974: mov    rsi,r14
-    0x236c977: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236c97c: lea    r15,[rip+0xb2e81c]        # 2e9b19f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5a6f>
-    0x236c983: mov    rdi,rax
-    0x236c986: mov    rsi,r15
-    0x236c989: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x236c98e: mov    rdi,rax
-    0x236c991: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x236c996: lea    rsi,[rip+0xa9e5d5]        # 2e0af72 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x1d2>
-    0x236c99d: mov    rdi,rbx
-    0x236c9a0: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236c9a5: mov    rdi,rax
-    0x236c9a8: mov    rsi,r14
-    0x236c9ab: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236c9b0: mov    rdi,rax
-    0x236c9b3: mov    rsi,r15
-    0x236c9b6: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x236c9bb: mov    rdi,rax
-    0x236c9be: pop    rbx
-    0x236c9bf: pop    r14
-    0x236c9c1: pop    r15
-    0x236c9c3: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x236c930);
+// Linux XP2 RVA 0x236c930
+void GrantRandomCivicBoostByEra::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
+    info.Argument("StartEraType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_ERA")
+        .IsRequired();
+    info.Argument("EndEraType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_ERA")
+        .IsRequired();
 }
 
 // XP2 pending 0x24347e0
@@ -1017,22 +872,11 @@ void GrantRandomCivicBoostByEra::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x236cb10
-const char * GrantRandomCivicBoostsOnNewEra::GetTypeName() {
-    /* XP2 assembly
-    0x236cb10: lea    rax,[rip+0xb2e691]        # 2e9b1a8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5a78>
-    0x236cb17: ret
-    */
-    ::xp2::unimplemented(0x236cb10);
-}
+// Linux XP2 RVA 0x236cb10
+const char* GrantRandomCivicBoostsOnNewEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_CIVIC_BOOST_ON_NEW_ERA"; }
 
-// XP2 pending 0x236cb20
-void GrantRandomCivicBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236cb20: ret
-    */
-    ::xp2::unimplemented(0x236cb20);
-}
+// Linux XP2 RVA 0x236cb20
+void GrantRandomCivicBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434800
 void GrantRandomCivicBoostsOnNewEra::Destruct() {
@@ -1066,58 +910,22 @@ void GrantRandomCivicBoostsOnNewEra::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x236cc20
-const char * GrantRandomTechnologyBoostByEra::GetTypeName() {
-    /* XP2 assembly
-    0x236cc20: lea    rax,[rip+0xaa6e65]        # 2e13a8c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1fdc>
-    0x236cc27: ret
-    */
-    ::xp2::unimplemented(0x236cc20);
-}
+// Linux XP2 RVA 0x236cc20
+const char* GrantRandomTechnologyBoostByEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA"; }
 
-// XP2 pending 0x236cc30
-void GrantRandomTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236cc30: push   r15
-    0x236cc32: push   r14
-    0x236cc34: push   rbx
-    0x236cc35: mov    rbx,rdi
-    0x236cc38: lea    rsi,[rip+0xb2bf77]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x236cc3f: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236cc44: lea    rsi,[rip+0xc138a1]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x236cc4b: mov    rdi,rax
-    0x236cc4e: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236cc53: mov    rdi,rax
-    0x236cc56: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x236cc5b: lea    rsi,[rip+0xa9e303]        # 2e0af65 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x1c5>
-    0x236cc62: mov    rdi,rbx
-    0x236cc65: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236cc6a: lea    r14,[rip+0xb2ba6c]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x236cc71: mov    rdi,rax
-    0x236cc74: mov    rsi,r14
-    0x236cc77: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236cc7c: lea    r15,[rip+0xb2e51c]        # 2e9b19f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5a6f>
-    0x236cc83: mov    rdi,rax
-    0x236cc86: mov    rsi,r15
-    0x236cc89: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x236cc8e: mov    rdi,rax
-    0x236cc91: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x236cc96: lea    rsi,[rip+0xa9e2d5]        # 2e0af72 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x1d2>
-    0x236cc9d: mov    rdi,rbx
-    0x236cca0: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236cca5: mov    rdi,rax
-    0x236cca8: mov    rsi,r14
-    0x236ccab: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236ccb0: mov    rdi,rax
-    0x236ccb3: mov    rsi,r15
-    0x236ccb6: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x236ccbb: mov    rdi,rax
-    0x236ccbe: pop    rbx
-    0x236ccbf: pop    r14
-    0x236ccc1: pop    r15
-    0x236ccc3: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x236cc30);
+// Linux XP2 RVA 0x236cc30
+void GrantRandomTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
+    info.Argument("StartEraType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_ERA")
+        .IsRequired();
+    info.Argument("EndEraType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_ERA")
+        .IsRequired();
 }
 
 // XP2 pending 0x2434820
@@ -1152,22 +960,11 @@ void GrantRandomTechnologyBoostByEra::Construct() {
 
 namespace c6::research_effects {
 
-// XP2 pending 0x236ce10
-const char * GrantRandomTechnologyBoostsOnNewEra::GetTypeName() {
-    /* XP2 assembly
-    0x236ce10: lea    rax,[rip+0xb2e3cd]        # 2e9b1e4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5ab4>
-    0x236ce17: ret
-    */
-    ::xp2::unimplemented(0x236ce10);
-}
+// Linux XP2 RVA 0x236ce10
+const char* GrantRandomTechnologyBoostsOnNewEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_ON_NEW_ERA"; }
 
-// XP2 pending 0x236ce20
-void GrantRandomTechnologyBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236ce20: ret
-    */
-    ::xp2::unimplemented(0x236ce20);
-}
+// Linux XP2 RVA 0x236ce20
+void GrantRandomTechnologyBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434840
 void GrantRandomTechnologyBoostsOnNewEra::Destruct() {

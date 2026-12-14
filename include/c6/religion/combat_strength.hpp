@@ -86,9 +86,7 @@ struct AdjustUnitFlankingBonusModifier {
     bool Remove(MeleeUnit&) const;
 
 public:
-    // XP2 declaration 0x2357750
     static const char * GetTypeName();
-    // XP2 declaration 0x2357760
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432f90
     void Destruct();
@@ -103,9 +101,7 @@ struct AdjustUnitSupportBonusModifier {
     bool Remove(MeleeUnit&) const;
 
 public:
-    // XP2 declaration 0x235b850
     static const char * GetTypeName();
-    // XP2 declaration 0x235b860
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433750
     void Destruct();

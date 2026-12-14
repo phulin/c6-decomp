@@ -102,9 +102,7 @@ struct AdjustPlayerScienceVPPerTurn {
     bool Remove(Stats&) const;
 
 public:
-    // XP2 declaration 0x23d4c60
     static const char * GetTypeName();
-    // XP2 declaration 0x23d4c70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437fe0
     void Destruct();

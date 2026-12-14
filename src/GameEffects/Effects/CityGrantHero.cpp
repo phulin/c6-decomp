@@ -1,56 +1,23 @@
 #include "GameEffects/Effects/CityGrantHero.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x235ebd0
-const char * CityGrantHero::GetTypeName() {
-    /* XP2 assembly
-    0x235ebd0: lea    rax,[rip+0xab4b77]        # 2e1374e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1c9e>
-    0x235ebd7: ret
-    */
-    xp2::unimplemented(0x235ebd0);
-}
+// Linux XP2 RVA 0x235ebd0
+const char* CityGrantHero::GetTypeName() { return "EFFECT_CITY_GRANT_HERO"; }
 
-// XP2 pending 0x235ebe0
-void CityGrantHero::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235ebe0: push   r14
-    0x235ebe2: push   rbx
-    0x235ebe3: push   rax
-    0x235ebe4: mov    rbx,rdi
-    0x235ebe7: lea    rsi,[rip+0xbb4d15]        # 2f13903 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x353>
-    0x235ebee: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x235ebf3: lea    rsi,[rip+0xb3ac15]        # 2e9980f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x40df>
-    0x235ebfa: mov    rdi,rax
-    0x235ebfd: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x235ec02: lea    r14,[rip+0xb39ad4]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x235ec09: mov    rdi,rax
-    0x235ec0c: mov    rsi,r14
-    0x235ec0f: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x235ec14: lea    rsi,[rip+0xb3ac0d]        # 2e99828 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x40f8>
-    0x235ec1b: mov    rdi,rax
-    0x235ec1e: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x235ec23: mov    rdi,rax
-    0x235ec26: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x235ec2b: lea    rsi,[rip+0xaac316]        # 2e0af48 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x1a8>
-    0x235ec32: mov    rdi,rbx
-    0x235ec35: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x235ec3a: lea    rsi,[rip+0xb3abf6]        # 2e99837 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4107>
-    0x235ec41: mov    rdi,rax
-    0x235ec44: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x235ec49: mov    rdi,rax
-    0x235ec4c: mov    rsi,r14
-    0x235ec4f: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x235ec54: lea    rsi,[rip+0xb3ac25]        # 2e99880 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4150>
-    0x235ec5b: mov    rdi,rax
-    0x235ec5e: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x235ec63: mov    rdi,rax
-    0x235ec66: add    rsp,0x8
-    0x235ec6a: pop    rbx
-    0x235ec6b: pop    r14
-    0x235ec6d: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    xp2::unimplemented(0x235ebe0);
+// Linux XP2 RVA 0x235ebe0
+void CityGrantHero::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("HeroClassType")
+        .Description("The Hero Class to grant.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_HEROCLASS")
+        .IsRequired();
+    info.Argument("LocationBuildingType")
+        .Description("The Building in the city that the Hero will spawn at and be linked with.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_BUILDING")
+        .IsRequired();
 }
 
 // XP2 pending 0x235ec80

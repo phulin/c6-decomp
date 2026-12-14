@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustAnyonePlunderFavor : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23cdb00
     static const char * GetTypeName();
-    // XP2 declaration 0x23cdb10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23cdb20
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

@@ -60,22 +60,11 @@ AllTeams::~AllTeams() {
     xp2::unimplemented(0x233ed60);
 }
 
-// XP2 pending 0x233ee20
-const char * AllTeams::GetTypeName() {
-    /* XP2 assembly
-    0x233ee20: lea    rax,[rip+0xb57e1b]        # 2e96c42 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1512>
-    0x233ee27: ret
-    */
-    xp2::unimplemented(0x233ee20);
-}
+// Linux XP2 RVA 0x233ee20
+const char* AllTeams::GetTypeName() { return "COLLECTION_ALL_TEAMS"; }
 
-// XP2 pending 0x233ee30
-void AllTeams::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233ee30: ret
-    */
-    xp2::unimplemented(0x233ee30);
-}
+// Linux XP2 RVA 0x233ee30
+void AllTeams::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x233ee40
 bool AllTeams::GetItems(GameEffects::ModifierObjectReferenceList & items) {

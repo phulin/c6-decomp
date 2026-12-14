@@ -1,4 +1,5 @@
 #include "c6/tourism/tourism_effects.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/culture_operations/culture_operations.hpp"
 #include "c6/relics/relics.hpp"
@@ -491,22 +492,11 @@ bool AdjustPlayerOverallTourismReduction::Remove(PlayerCulture& subject) const {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23cd2d0
-const char * AdjustAllGreatWorksTourismModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23cd2d0: lea    rax,[rip+0xad4d6a]        # 2ea2041 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc911>
-    0x23cd2d7: ret
-    */
-    ::xp2::unimplemented(0x23cd2d0);
-}
+// Linux XP2 RVA 0x23cd2d0
+const char* AdjustAllGreatWorksTourismModifier::GetTypeName() { return "EFFECT_ADJUST_ALL_GREAT_WORKS_TOURISM_MODIFIER"; }
 
-// XP2 pending 0x23cd2e0
-void AdjustAllGreatWorksTourismModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cd2e0: ret
-    */
-    ::xp2::unimplemented(0x23cd2e0);
-}
+// Linux XP2 RVA 0x23cd2e0
+void AdjustAllGreatWorksTourismModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24373a0
 void AdjustAllGreatWorksTourismModifier::Destruct() {
@@ -540,22 +530,11 @@ void AdjustAllGreatWorksTourismModifier::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23cd3b0
-const char * AdjustAllGreatWorksYieldsModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23cd3b0: lea    rax,[rip+0xad4cb9]        # 2ea2070 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc940>
-    0x23cd3b7: ret
-    */
-    ::xp2::unimplemented(0x23cd3b0);
-}
+// Linux XP2 RVA 0x23cd3b0
+const char* AdjustAllGreatWorksYieldsModifier::GetTypeName() { return "EFFECT_ADJUST_ALL_GREAT_WORKS_YIELDS_MODIFIER"; }
 
-// XP2 pending 0x23cd3c0
-void AdjustAllGreatWorksYieldsModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cd3c0: ret
-    */
-    ::xp2::unimplemented(0x23cd3c0);
-}
+// Linux XP2 RVA 0x23cd3c0
+void AdjustAllGreatWorksYieldsModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24373c0
 void AdjustAllGreatWorksYieldsModifier::Destruct() {
@@ -589,22 +568,11 @@ void AdjustAllGreatWorksYieldsModifier::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23cdce0
-const char * AdjustAutoThemedBuildingsWithXSlots::GetTypeName() {
-    /* XP2 assembly
-    0x23cdce0: lea    rax,[rip+0xad4429]        # 2ea2110 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc9e0>
-    0x23cdce7: ret
-    */
-    ::xp2::unimplemented(0x23cdce0);
-}
+// Linux XP2 RVA 0x23cdce0
+const char* AdjustAutoThemedBuildingsWithXSlots::GetTypeName() { return "EFFECT_ADJUST_AUTO_THEMED_BUILDINGS_WITH_X_SLOTS"; }
 
-// XP2 pending 0x23cdcf0
-void AdjustAutoThemedBuildingsWithXSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cdcf0: ret
-    */
-    ::xp2::unimplemented(0x23cdcf0);
-}
+// Linux XP2 RVA 0x23cdcf0
+void AdjustAutoThemedBuildingsWithXSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437490
 void AdjustAutoThemedBuildingsWithXSlots::Destruct() {
@@ -638,22 +606,11 @@ void AdjustAutoThemedBuildingsWithXSlots::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x2346980
-const char * AdjustCityGreatWorkYield::GetTypeName() {
-    /* XP2 assembly
-    0x2346980: lea    rax,[rip+0xb50a3d]        # 2e973c4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1c94>
-    0x2346987: ret
-    */
-    ::xp2::unimplemented(0x2346980);
-}
+// Linux XP2 RVA 0x2346980
+const char* AdjustCityGreatWorkYield::GetTypeName() { return "EFFECT_ADJUST_CITY_GREATWORK_YIELD"; }
 
-// XP2 pending 0x2346990
-void AdjustCityGreatWorkYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2346990: ret
-    */
-    ::xp2::unimplemented(0x2346990);
-}
+// Linux XP2 RVA 0x2346990
+void AdjustCityGreatWorkYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24312a0
 void AdjustCityGreatWorkYield::Destruct() {
@@ -687,13 +644,8 @@ void AdjustCityGreatWorkYield::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23cee50
-void AdjustCityGreenEnergyTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cee50: ret
-    */
-    ::xp2::unimplemented(0x23cee50);
-}
+// Linux XP2 RVA 0x23cee50
+void AdjustCityGreenEnergyTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437670
 void AdjustCityGreenEnergyTourism::Destruct() {
@@ -727,22 +679,11 @@ void AdjustCityGreenEnergyTourism::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23cef20
-const char * AdjustCityImprovementTourism::GetTypeName() {
-    /* XP2 assembly
-    0x23cef20: lea    rax,[rip+0xa431e6]        # 2e1210d <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x65d>
-    0x23cef27: ret
-    */
-    ::xp2::unimplemented(0x23cef20);
-}
+// Linux XP2 RVA 0x23cef20
+const char* AdjustCityImprovementTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_IMPROVEMENT_TOURISM"; }
 
-// XP2 pending 0x23cef30
-void AdjustCityImprovementTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cef30: ret
-    */
-    ::xp2::unimplemented(0x23cef30);
-}
+// Linux XP2 RVA 0x23cef30
+void AdjustCityImprovementTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437690
 void AdjustCityImprovementTourism::Destruct() {
@@ -776,22 +717,11 @@ void AdjustCityImprovementTourism::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23cf000
-const char * AdjustCityNationalParkTourism::GetTypeName() {
-    /* XP2 assembly
-    0x23cf000: lea    rax,[rip+0xad32ee]        # 2ea22f5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcbc5>
-    0x23cf007: ret
-    */
-    ::xp2::unimplemented(0x23cf000);
-}
+// Linux XP2 RVA 0x23cf000
+const char* AdjustCityNationalParkTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_NATIONAL_PARK_TOURISM"; }
 
-// XP2 pending 0x23cf010
-void AdjustCityNationalParkTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cf010: ret
-    */
-    ::xp2::unimplemented(0x23cf010);
-}
+// Linux XP2 RVA 0x23cf010
+void AdjustCityNationalParkTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24376b0
 void AdjustCityNationalParkTourism::Destruct() {
@@ -825,22 +755,11 @@ void AdjustCityNationalParkTourism::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23a3c10
-const char * AdjustCityTourism::GetTypeName() {
-    /* XP2 assembly
-    0x23a3c10: lea    rax,[rip+0xa6e4db]        # 2e120f2 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x642>
-    0x23a3c17: ret
-    */
-    ::xp2::unimplemented(0x23a3c10);
-}
+// Linux XP2 RVA 0x23a3c10
+const char* AdjustCityTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURISM"; }
 
-// XP2 pending 0x23a3c20
-void AdjustCityTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a3c20: ret
-    */
-    ::xp2::unimplemented(0x23a3c20);
-}
+// Linux XP2 RVA 0x23a3c20
+void AdjustCityTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435c90
 void AdjustCityTourism::Destruct() {
@@ -874,22 +793,11 @@ void AdjustCityTourism::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x2347f10
-const char * AdjustCityTourismLateEras::GetTypeName() {
-    /* XP2 assembly
-    0x2347f10: lea    rax,[rip+0xaca21d]        # 2e12134 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x684>
-    0x2347f17: ret
-    */
-    ::xp2::unimplemented(0x2347f10);
-}
+// Linux XP2 RVA 0x2347f10
+const char* AdjustCityTourismLateEras::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURISM_LATE_ERAS"; }
 
-// XP2 pending 0x2347f20
-void AdjustCityTourismLateEras::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2347f20: ret
-    */
-    ::xp2::unimplemented(0x2347f20);
-}
+// Linux XP2 RVA 0x2347f20
+void AdjustCityTourismLateEras::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431500
 void AdjustCityTourismLateEras::Destruct() {
@@ -923,22 +831,11 @@ void AdjustCityTourismLateEras::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23cf4f0
-const char * AdjustCityTourismPerFeature::GetTypeName() {
-    /* XP2 assembly
-    0x23cf4f0: lea    rax,[rip+0xa42c62]        # 2e12159 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x6a9>
-    0x23cf4f7: ret
-    */
-    ::xp2::unimplemented(0x23cf4f0);
-}
+// Linux XP2 RVA 0x23cf4f0
+const char* AdjustCityTourismPerFeature::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURISM_PER_FEATURE"; }
 
-// XP2 pending 0x23cf500
-void AdjustCityTourismPerFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cf500: ret
-    */
-    ::xp2::unimplemented(0x23cf500);
-}
+// Linux XP2 RVA 0x23cf500
+void AdjustCityTourismPerFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437770
 void AdjustCityTourismPerFeature::Destruct() {
@@ -972,22 +869,11 @@ void AdjustCityTourismPerFeature::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x234abd0
-const char * AdjustDistrictTourismAdjacencyYieldModifier::GetTypeName() {
-    /* XP2 assembly
-    0x234abd0: lea    rax,[rip+0xb4cdaa]        # 2e97981 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2251>
-    0x234abd7: ret
-    */
-    ::xp2::unimplemented(0x234abd0);
-}
+// Linux XP2 RVA 0x234abd0
+const char* AdjustDistrictTourismAdjacencyYieldModifier::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_TOURISM_ADJACENCY_YIELD_MOFIFIER"; }
 
-// XP2 pending 0x234abe0
-void AdjustDistrictTourismAdjacencyYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234abe0: ret
-    */
-    ::xp2::unimplemented(0x234abe0);
-}
+// Linux XP2 RVA 0x234abe0
+void AdjustDistrictTourismAdjacencyYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24319a0
 void AdjustDistrictTourismAdjacencyYieldModifier::Destruct() {
@@ -1021,22 +907,11 @@ void AdjustDistrictTourismAdjacencyYieldModifier::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x234acf0
-const char * AdjustDistrictTourismChange::GetTypeName() {
-    /* XP2 assembly
-    0x234acf0: lea    rax,[rip+0xb4ccc2]        # 2e979b9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2289>
-    0x234acf7: ret
-    */
-    ::xp2::unimplemented(0x234acf0);
-}
+// Linux XP2 RVA 0x234acf0
+const char* AdjustDistrictTourismChange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_TOURISM_CHANGE"; }
 
-// XP2 pending 0x234ad00
-void AdjustDistrictTourismChange::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234ad00: ret
-    */
-    ::xp2::unimplemented(0x234ad00);
-}
+// Linux XP2 RVA 0x234ad00
+void AdjustDistrictTourismChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24319c0
 void AdjustDistrictTourismChange::Destruct() {
@@ -1070,22 +945,11 @@ void AdjustDistrictTourismChange::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x234b6c0
-const char * AdjustExtraGreatWorkSlots::GetTypeName() {
-    /* XP2 assembly
-    0x234b6c0: lea    rax,[rip+0xb4c437]        # 2e97afe <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x23ce>
-    0x234b6c7: ret
-    */
-    ::xp2::unimplemented(0x234b6c0);
-}
+// Linux XP2 RVA 0x234b6c0
+const char* AdjustExtraGreatWorkSlots::GetTypeName() { return "EFFECT_ADJUST_EXTRA_GREAT_WORK_SLOTS"; }
 
-// XP2 pending 0x234b6d0
-void AdjustExtraGreatWorkSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234b6d0: ret
-    */
-    ::xp2::unimplemented(0x234b6d0);
-}
+// Linux XP2 RVA 0x234b6d0
+void AdjustExtraGreatWorkSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431b00
 void AdjustExtraGreatWorkSlots::Destruct() {
@@ -1119,22 +983,11 @@ void AdjustExtraGreatWorkSlots::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23d12a0
-const char * AdjustGreatWorkObjectNoTourism::GetTypeName() {
-    /* XP2 assembly
-    0x23d12a0: lea    rax,[rip+0xad18dc]        # 2ea2b83 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd453>
-    0x23d12a7: ret
-    */
-    ::xp2::unimplemented(0x23d12a0);
-}
+// Linux XP2 RVA 0x23d12a0
+const char* AdjustGreatWorkObjectNoTourism::GetTypeName() { return "EFFECT_ADJUST_GREAT_WORK_OBJECT_NO_TOURISM"; }
 
-// XP2 pending 0x23d12b0
-void AdjustGreatWorkObjectNoTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d12b0: ret
-    */
-    ::xp2::unimplemented(0x23d12b0);
-}
+// Linux XP2 RVA 0x23d12b0
+void AdjustGreatWorkObjectNoTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437a40
 void AdjustGreatWorkObjectNoTourism::Destruct() {
@@ -1168,22 +1021,11 @@ void AdjustGreatWorkObjectNoTourism::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23d13b0
-const char * AdjustGreatWorkObjectTourismModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23d13b0: lea    rax,[rip+0xad1801]        # 2ea2bb8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd488>
-    0x23d13b7: ret
-    */
-    ::xp2::unimplemented(0x23d13b0);
-}
+// Linux XP2 RVA 0x23d13b0
+const char* AdjustGreatWorkObjectTourismModifier::GetTypeName() { return "EFFECT_ADJUST_GREAT_WORK_OBJECT_TOURISM_MODIFIER"; }
 
-// XP2 pending 0x23d13c0
-void AdjustGreatWorkObjectTourismModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d13c0: ret
-    */
-    ::xp2::unimplemented(0x23d13c0);
-}
+// Linux XP2 RVA 0x23d13c0
+void AdjustGreatWorkObjectTourismModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437a60
 void AdjustGreatWorkObjectTourismModifier::Destruct() {
@@ -1217,22 +1059,11 @@ void AdjustGreatWorkObjectTourismModifier::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x234e0a0
-const char * AdjustPlayerAlwaysFullReligiousTourism::GetTypeName() {
-    /* XP2 assembly
-    0x234e0a0: lea    rax,[rip+0xac4714]        # 2e127bb <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xd0b>
-    0x234e0a7: ret
-    */
-    ::xp2::unimplemented(0x234e0a0);
-}
+// Linux XP2 RVA 0x234e0a0
+const char* AdjustPlayerAlwaysFullReligiousTourism::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM"; }
 
-// XP2 pending 0x234e0b0
-void AdjustPlayerAlwaysFullReligiousTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234e0b0: ret
-    */
-    ::xp2::unimplemented(0x234e0b0);
-}
+// Linux XP2 RVA 0x234e0b0
+void AdjustPlayerAlwaysFullReligiousTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431fa0
 void AdjustPlayerAlwaysFullReligiousTourism::Destruct() {
@@ -1266,22 +1097,11 @@ void AdjustPlayerAlwaysFullReligiousTourism::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x234e170
-const char * AdjustPlayerAutoThemedBuilding::GetTypeName() {
-    /* XP2 assembly
-    0x234e170: lea    rax,[rip+0xb49d0e]        # 2e97e85 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2755>
-    0x234e177: ret
-    */
-    ::xp2::unimplemented(0x234e170);
-}
+// Linux XP2 RVA 0x234e170
+const char* AdjustPlayerAutoThemedBuilding::GetTypeName() { return "EFFECT_ADJUST_PLAYER_AUTO_THEMED_BUILDING"; }
 
-// XP2 pending 0x234e180
-void AdjustPlayerAutoThemedBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234e180: ret
-    */
-    ::xp2::unimplemented(0x234e180);
-}
+// Linux XP2 RVA 0x234e180
+void AdjustPlayerAutoThemedBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431fc0
 void AdjustPlayerAutoThemedBuilding::Destruct() {
@@ -1315,22 +1135,11 @@ void AdjustPlayerAutoThemedBuilding::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23d3ef0
-const char * AdjustPlayerOverallTourismReduction::GetTypeName() {
-    /* XP2 assembly
-    0x23d3ef0: lea    rax,[rip+0xacf31c]        # 2ea3213 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdae3>
-    0x23d3ef7: ret
-    */
-    ::xp2::unimplemented(0x23d3ef0);
-}
+// Linux XP2 RVA 0x23d3ef0
+const char* AdjustPlayerOverallTourismReduction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_OVERALL_TOURISM_REDUCTION"; }
 
-// XP2 pending 0x23d3f00
-void AdjustPlayerOverallTourismReduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d3f00: ret
-    */
-    ::xp2::unimplemented(0x23d3f00);
-}
+// Linux XP2 RVA 0x23d3f00
+void AdjustPlayerOverallTourismReduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437ee0
 void AdjustPlayerOverallTourismReduction::Destruct() {
@@ -1364,22 +1173,11 @@ void AdjustPlayerOverallTourismReduction::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x234ff70
-const char * AdjustPlayerReligiousTourismReduction::GetTypeName() {
-    /* XP2 assembly
-    0x234ff70: lea    rax,[rip+0xb483a6]        # 2e9831d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2bed>
-    0x234ff77: ret
-    */
-    ::xp2::unimplemented(0x234ff70);
-}
+// Linux XP2 RVA 0x234ff70
+const char* AdjustPlayerReligiousTourismReduction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RELIGIOUS_TOURISM_REDUCTION"; }
 
-// XP2 pending 0x234ff80
-void AdjustPlayerReligiousTourismReduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234ff80: ret
-    */
-    ::xp2::unimplemented(0x234ff80);
-}
+// Linux XP2 RVA 0x234ff80
+void AdjustPlayerReligiousTourismReduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432330
 void AdjustPlayerReligiousTourismReduction::Destruct() {
@@ -1413,29 +1211,14 @@ void AdjustPlayerReligiousTourismReduction::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x2350cf0
-const char * AdjustPlayerTourism::GetTypeName() {
-    /* XP2 assembly
-    0x2350cf0: lea    rax,[rip+0xac1ffd]        # 2e12cf4 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1244>
-    0x2350cf7: ret
-    */
-    ::xp2::unimplemented(0x2350cf0);
-}
+// Linux XP2 RVA 0x2350cf0
+const char* AdjustPlayerTourism::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOURISM"; }
 
-// XP2 pending 0x2350d00
-void AdjustPlayerTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2350d00: push   rax
-    0x2350d01: lea    rsi,[rip+0xb47eae]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x2350d08: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2350d0d: lea    rsi,[rip+0xc2f7d8]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x2350d14: mov    rdi,rax
-    0x2350d17: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x2350d1c: mov    rdi,rax
-    0x2350d1f: pop    rax
-    0x2350d20: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x2350d00);
+// Linux XP2 RVA 0x2350d00
+void AdjustPlayerTourism::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2432450
@@ -1470,29 +1253,14 @@ void AdjustPlayerTourism::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23a7f00
-const char * AdjustPlayerTourismFromNationalParks::GetTypeName() {
-    /* XP2 assembly
-    0x23a7f00: lea    rax,[rip+0xaf6d71]        # 2e9ec78 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9548>
-    0x23a7f07: ret
-    */
-    ::xp2::unimplemented(0x23a7f00);
-}
+// Linux XP2 RVA 0x23a7f00
+const char* AdjustPlayerTourismFromNationalParks::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOURISM_FROM_NATIONAL_PARKS"; }
 
-// XP2 pending 0x23a7f10
-void AdjustPlayerTourismFromNationalParks::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a7f10: push   rax
-    0x23a7f11: lea    rsi,[rip+0xaf0c9e]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23a7f18: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23a7f1d: lea    rsi,[rip+0xbd85c8]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23a7f24: mov    rdi,rax
-    0x23a7f27: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23a7f2c: mov    rdi,rax
-    0x23a7f2f: pop    rax
-    0x23a7f30: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23a7f10);
+// Linux XP2 RVA 0x23a7f10
+void AdjustPlayerTourismFromNationalParks::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2436350
@@ -1527,22 +1295,11 @@ void AdjustPlayerTourismFromNationalParks::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x23513f0
-const char * AdjustPlayerTradeRouteTourismModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23513f0: lea    rax,[rip+0xac184c]        # 2e12c43 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1193>
-    0x23513f7: ret
-    */
-    ::xp2::unimplemented(0x23513f0);
-}
+// Linux XP2 RVA 0x23513f0
+const char* AdjustPlayerTradeRouteTourismModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_TOURISM_MODIFIER"; }
 
-// XP2 pending 0x2351400
-void AdjustPlayerTradeRouteTourismModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351400: ret
-    */
-    ::xp2::unimplemented(0x2351400);
-}
+// Linux XP2 RVA 0x2351400
+void AdjustPlayerTradeRouteTourismModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24324f0
 void AdjustPlayerTradeRouteTourismModifier::Destruct() {
@@ -1576,22 +1333,11 @@ void AdjustPlayerTradeRouteTourismModifier::Construct() {
 
 namespace c6::tourism {
 
-// XP2 pending 0x236f2e0
-const char * GrantYieldPerGreatWorkInCity::GetTypeName() {
-    /* XP2 assembly
-    0x236f2e0: lea    rax,[rip+0xb2c16d]        # 2e9b454 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5d24>
-    0x236f2e7: ret
-    */
-    ::xp2::unimplemented(0x236f2e0);
-}
+// Linux XP2 RVA 0x236f2e0
+const char* GrantYieldPerGreatWorkInCity::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_GREAT_WORK_IN_CITY"; }
 
-// XP2 pending 0x236f2f0
-void GrantYieldPerGreatWorkInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236f2f0: ret
-    */
-    ::xp2::unimplemented(0x236f2f0);
-}
+// Linux XP2 RVA 0x236f2f0
+void GrantYieldPerGreatWorkInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434ab0
 void GrantYieldPerGreatWorkInCity::Destruct() {

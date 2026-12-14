@@ -1,4 +1,5 @@
 #include "c6/great_people/great_effects.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/found_city/found_city.hpp"
 #include "c6/great_people/great_grants.hpp"
@@ -304,22 +305,11 @@ bool AdjustUnitGreatPeoplePointsPerKillStrength::Remove(ranged_operations::Actor
 
 namespace c6::great_people {
 
-// XP2 pending 0x23a2e30
-const char * AdjustCityGreatPersonPointsModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a2e30: lea    rax,[rip+0xa6f09d]        # 2e11ed4 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x424>
-    0x23a2e37: ret
-    */
-    ::xp2::unimplemented(0x23a2e30);
-}
+// Linux XP2 RVA 0x23a2e30
+const char* AdjustCityGreatPersonPointsModifier::GetTypeName() { return "EFFECT_ADJUST_CITY_GREAT_PERSON_POINTS_MODIFIER"; }
 
-// XP2 pending 0x23a2e40
-void AdjustCityGreatPersonPointsModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a2e40: ret
-    */
-    ::xp2::unimplemented(0x23a2e40);
-}
+// Linux XP2 RVA 0x23a2e40
+void AdjustCityGreatPersonPointsModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435ab0
 void AdjustCityGreatPersonPointsModifier::Destruct() {
@@ -353,22 +343,11 @@ void AdjustCityGreatPersonPointsModifier::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x2346cd0
-const char * AdjustCityHappinessGreatPerson::GetTypeName() {
-    /* XP2 assembly
-    0x2346cd0: lea    rax,[rip+0xb50710]        # 2e973e7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1cb7>
-    0x2346cd7: ret
-    */
-    ::xp2::unimplemented(0x2346cd0);
-}
+// Linux XP2 RVA 0x2346cd0
+const char* AdjustCityHappinessGreatPerson::GetTypeName() { return "EFFECT_ADJUST_CITY_HAPPINESS_GREAT_PERSON"; }
 
-// XP2 pending 0x2346ce0
-void AdjustCityHappinessGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2346ce0: ret
-    */
-    ::xp2::unimplemented(0x2346ce0);
-}
+// Linux XP2 RVA 0x2346ce0
+void AdjustCityHappinessGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24312e0
 void AdjustCityHappinessGreatPerson::Destruct() {
@@ -402,22 +381,11 @@ void AdjustCityHappinessGreatPerson::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x23a4a10
-const char * AdjustDistrictGreatPersonPoints::GetTypeName() {
-    /* XP2 assembly
-    0x23a4a10: lea    rax,[rip+0xa6d95f]        # 2e12376 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x8c6>
-    0x23a4a17: ret
-    */
-    ::xp2::unimplemented(0x23a4a10);
-}
+// Linux XP2 RVA 0x23a4a10
+const char* AdjustDistrictGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_GREAT_PERSON_POINTS"; }
 
-// XP2 pending 0x23a4a20
-void AdjustDistrictGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a4a20: ret
-    */
-    ::xp2::unimplemented(0x23a4a20);
-}
+// Linux XP2 RVA 0x23a4a20
+void AdjustDistrictGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435de0
 void AdjustDistrictGreatPersonPoints::Destruct() {
@@ -453,22 +421,11 @@ void AdjustDistrictGreatPersonPoints::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x234cf70
-const char * AdjustGreatPersonGuarantee::GetTypeName() {
-    /* XP2 assembly
-    0x234cf70: lea    rax,[rip+0xb4adc7]        # 2e97d3e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x260e>
-    0x234cf77: ret
-    */
-    ::xp2::unimplemented(0x234cf70);
-}
+// Linux XP2 RVA 0x234cf70
+const char* AdjustGreatPersonGuarantee::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_GUARANTEE"; }
 
-// XP2 pending 0x234cf80
-void AdjustGreatPersonGuarantee::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234cf80: ret
-    */
-    ::xp2::unimplemented(0x234cf80);
-}
+// Linux XP2 RVA 0x234cf80
+void AdjustGreatPersonGuarantee::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431de0
 void AdjustGreatPersonGuarantee::Destruct() {
@@ -502,22 +459,11 @@ void AdjustGreatPersonGuarantee::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x234d0a0
-const char * AdjustGreatPersonPatronageDiscountPercent::GetTypeName() {
-    /* XP2 assembly
-    0x234d0a0: lea    rax,[rip+0xac5467]        # 2e1250e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xa5e>
-    0x234d0a7: ret
-    */
-    ::xp2::unimplemented(0x234d0a0);
-}
+// Linux XP2 RVA 0x234d0a0
+const char* AdjustGreatPersonPatronageDiscountPercent::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_PATRONAGE_DISCOUNT_PERCENT"; }
 
-// XP2 pending 0x234d0b0
-void AdjustGreatPersonPatronageDiscountPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234d0b0: ret
-    */
-    ::xp2::unimplemented(0x234d0b0);
-}
+// Linux XP2 RVA 0x234d0b0
+void AdjustGreatPersonPatronageDiscountPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431e00
 void AdjustGreatPersonPatronageDiscountPercent::Destruct() {
@@ -551,22 +497,11 @@ void AdjustGreatPersonPatronageDiscountPercent::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x234d1c0
-const char * AdjustGreatPersonPointPercent::GetTypeName() {
-    /* XP2 assembly
-    0x234d1c0: lea    rax,[rip+0xac54f7]        # 2e126be <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xc0e>
-    0x234d1c7: ret
-    */
-    ::xp2::unimplemented(0x234d1c0);
-}
+// Linux XP2 RVA 0x234d1c0
+const char* AdjustGreatPersonPointPercent::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_POINTS_PERCENT"; }
 
-// XP2 pending 0x234d1d0
-void AdjustGreatPersonPointPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234d1d0: ret
-    */
-    ::xp2::unimplemented(0x234d1d0);
-}
+// Linux XP2 RVA 0x234d1d0
+void AdjustGreatPersonPointPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431e20
 void AdjustGreatPersonPointPercent::Destruct() {
@@ -600,22 +535,11 @@ void AdjustGreatPersonPointPercent::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x234d2e0
-const char * AdjustGreatPersonPoints::GetTypeName() {
-    /* XP2 assembly
-    0x234d2e0: lea    rax,[rip+0xac53b5]        # 2e1269c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xbec>
-    0x234d2e7: ret
-    */
-    ::xp2::unimplemented(0x234d2e0);
-}
+// Linux XP2 RVA 0x234d2e0
+const char* AdjustGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_POINTS"; }
 
-// XP2 pending 0x234d2f0
-void AdjustGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234d2f0: ret
-    */
-    ::xp2::unimplemented(0x234d2f0);
-}
+// Linux XP2 RVA 0x234d2f0
+void AdjustGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431e40
 void AdjustGreatPersonPoints::Destruct() {
@@ -651,22 +575,11 @@ void AdjustGreatPersonPoints::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x234d460
-const char * AdjustGreatPersonPointsRefundPercent::GetTypeName() {
-    /* XP2 assembly
-    0x234d460: lea    rax,[rip+0xb4a8fc]        # 2e97d63 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2633>
-    0x234d467: ret
-    */
-    ::xp2::unimplemented(0x234d460);
-}
+// Linux XP2 RVA 0x234d460
+const char* AdjustGreatPersonPointsRefundPercent::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_POINTS_REFUND_PERCENT"; }
 
-// XP2 pending 0x234d470
-void AdjustGreatPersonPointsRefundPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234d470: ret
-    */
-    ::xp2::unimplemented(0x234d470);
-}
+// Linux XP2 RVA 0x234d470
+void AdjustGreatPersonPointsRefundPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431e60
 void AdjustGreatPersonPointsRefundPercent::Destruct() {
@@ -700,22 +613,11 @@ void AdjustGreatPersonPointsRefundPercent::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x23d2290
-const char * AdjustNoGreatPersonPoints::GetTypeName() {
-    /* XP2 assembly
-    0x23d2290: lea    rax,[rip+0xa404ff]        # 2e12796 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xce6>
-    0x23d2297: ret
-    */
-    ::xp2::unimplemented(0x23d2290);
-}
+// Linux XP2 RVA 0x23d2290
+const char* AdjustNoGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_NO_GREAT_PERSON_POINTS"; }
 
-// XP2 pending 0x23d22a0
-void AdjustNoGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d22a0: ret
-    */
-    ::xp2::unimplemented(0x23d22a0);
-}
+// Linux XP2 RVA 0x23d22a0
+void AdjustNoGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437bc0
 void AdjustNoGreatPersonPoints::Destruct() {
@@ -749,33 +651,15 @@ void AdjustNoGreatPersonPoints::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x234e770
-const char * AdjustPlayerFreeGreatPersonPoints::GetTypeName() {
-    /* XP2 assembly
-    0x234e770: lea    rax,[rip+0xb497e5]        # 2e97f5c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x282c>
-    0x234e777: ret
-    */
-    ::xp2::unimplemented(0x234e770);
-}
+// Linux XP2 RVA 0x234e770
+const char* AdjustPlayerFreeGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_GREAT_PERSON_POINTS"; }
 
-// XP2 pending 0x234e780
-void AdjustPlayerFreeGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234e780: push   rbx
-    0x234e781: mov    rbx,rdi
-    0x234e784: lea    rsi,[rip+0xb497ff]        # 2e97f8a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x285a>
-    0x234e78b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x234e790: lea    rsi,[rip+0xb4a41f]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x234e797: mov    rdi,rbx
-    0x234e79a: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x234e79f: lea    rsi,[rip+0xc31d46]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x234e7a6: mov    rdi,rax
-    0x234e7a9: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x234e7ae: mov    rdi,rax
-    0x234e7b1: pop    rbx
-    0x234e7b2: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x234e780);
+// Linux XP2 RVA 0x234e780
+void AdjustPlayerFreeGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Adjust the number of free great person points.");
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2432080
@@ -810,22 +694,11 @@ void AdjustPlayerFreeGreatPersonPoints::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x2352af0
-const char * AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeName() {
-    /* XP2 assembly
-    0x2352af0: lea    rax,[rip+0xb45b31]        # 2e98628 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2ef8>
-    0x2352af7: ret
-    */
-    ::xp2::unimplemented(0x2352af0);
-}
+// Linux XP2 RVA 0x2352af0
+const char* AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_MODIFIER_PER_EARNED_GREAT_PERSON"; }
 
-// XP2 pending 0x2352b00
-void AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2352b00: ret
-    */
-    ::xp2::unimplemented(0x2352b00);
-}
+// Linux XP2 RVA 0x2352b00
+void AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432740
 void AdjustPlayerYieldModifierPerEarnedGreatPerson::Destruct() {
@@ -859,41 +732,18 @@ void AdjustPlayerYieldModifierPerEarnedGreatPerson::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x2357cf0
-const char * AdjustUnitGreatPeoplePointsPerKill::GetTypeName() {
-    /* XP2 assembly
-    0x2357cf0: lea    rax,[rip+0xb41195]        # 2e98e8c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x375c>
-    0x2357cf7: ret
-    */
-    ::xp2::unimplemented(0x2357cf0);
-}
+// Linux XP2 RVA 0x2357cf0
+const char* AdjustUnitGreatPeoplePointsPerKill::GetTypeName() { return "EFFECT_ADJUST_GREAT_PEOPLE_POINTS_PER_KILL"; }
 
-// XP2 pending 0x2357d00
-void AdjustUnitGreatPeoplePointsPerKill::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357d00: push   rbx
-    0x2357d01: mov    rbx,rdi
-    0x2357d04: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x2357d09: lea    rsi,[rip+0xb40ea6]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x2357d10: mov    rdi,rbx
-    0x2357d13: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2357d18: lea    rsi,[rip+0xc287cd]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x2357d1f: mov    rdi,rax
-    0x2357d22: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x2357d27: lea    rsi,[rip+0xab3186]        # 2e0aeb4 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x114>
-    0x2357d2e: mov    rdi,rbx
-    0x2357d31: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2357d36: lea    rsi,[rip+0xb409a0]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x2357d3d: mov    rdi,rax
-    0x2357d40: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x2357d45: lea    rsi,[rip+0xb4116b]        # 2e98eb7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3787>
-    0x2357d4c: mov    rdi,rax
-    0x2357d4f: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x2357d54: mov    rdi,rax
-    0x2357d57: pop    rbx
-    0x2357d58: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x2357d00);
+// Linux XP2 RVA 0x2357d00
+void AdjustUnitGreatPeoplePointsPerKill::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Argument("Amount")
+        .ArgumentType("int");
+    info.Argument("GreatPersonClassType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_GREAT_PERSON_CLASS")
+        .IsRequired();
 }
 
 // XP2 pending 0x2433080
@@ -928,22 +778,11 @@ void AdjustUnitGreatPeoplePointsPerKill::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x2357e60
-const char * AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeName() {
-    /* XP2 assembly
-    0x2357e60: lea    rax,[rip+0xb41068]        # 2e98ecf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x379f>
-    0x2357e67: ret
-    */
-    ::xp2::unimplemented(0x2357e60);
-}
+// Linux XP2 RVA 0x2357e60
+const char* AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeName() { return "EFFECT_ADJUST_GREAT_PEOPLE_POINTS_PER_KILL_BY_DEFEATED_STRENGTH"; }
 
-// XP2 pending 0x2357e70
-void AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357e70: ret
-    */
-    ::xp2::unimplemented(0x2357e70);
-}
+// Linux XP2 RVA 0x2357e70
+void AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24330a0
 void AdjustUnitGreatPeoplePointsPerKillStrength::Destruct() {
@@ -977,22 +816,11 @@ void AdjustUnitGreatPeoplePointsPerKillStrength::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x2357f80
-const char * AdjustUnitGreatPersonCharges::GetTypeName() {
-    /* XP2 assembly
-    0x2357f80: lea    rax,[rip+0xb40f88]        # 2e98f0f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x37df>
-    0x2357f87: ret
-    */
-    ::xp2::unimplemented(0x2357f80);
-}
+// Linux XP2 RVA 0x2357f80
+const char* AdjustUnitGreatPersonCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_GREAT_PERSON_CHARGES"; }
 
-// XP2 pending 0x2357f90
-void AdjustUnitGreatPersonCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357f90: ret
-    */
-    ::xp2::unimplemented(0x2357f90);
-}
+// Linux XP2 RVA 0x2357f90
+void AdjustUnitGreatPersonCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24330c0
 void AdjustUnitGreatPersonCharges::Destruct() {
@@ -1026,22 +854,11 @@ void AdjustUnitGreatPersonCharges::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x236ab40
-const char * GrantFreeGreatPersonClassInCity::GetTypeName() {
-    /* XP2 assembly
-    0x236ab40: lea    rax,[rip+0xaa8e60]        # 2e139a7 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1ef7>
-    0x236ab47: ret
-    */
-    ::xp2::unimplemented(0x236ab40);
-}
+// Linux XP2 RVA 0x236ab40
+const char* GrantFreeGreatPersonClassInCity::GetTypeName() { return "EFFECT_GRANT_GREAT_PERSON_CLASS_IN_CITY"; }
 
-// XP2 pending 0x236ab50
-void GrantFreeGreatPersonClassInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236ab50: ret
-    */
-    ::xp2::unimplemented(0x236ab50);
-}
+// Linux XP2 RVA 0x236ab50
+void GrantFreeGreatPersonClassInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24344d0
 void GrantFreeGreatPersonClassInCity::Destruct() {

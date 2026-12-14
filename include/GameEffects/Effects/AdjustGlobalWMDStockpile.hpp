@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustGlobalWMDStockpile : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23d0560
     static const char * GetTypeName();
-    // XP2 declaration 0x23d0570
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23d0610
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

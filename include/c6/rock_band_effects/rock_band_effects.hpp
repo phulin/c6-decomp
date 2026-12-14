@@ -25,9 +25,7 @@ struct AdjustPlayerRockBandUnitAlbumSales {
     bool Remove(GrantPlayer&) const;
 
 public:
-    // XP2 declaration 0x23d4a20
     static const char * GetTypeName();
-    // XP2 declaration 0x23d4a30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437fa0
     void Destruct();
@@ -42,9 +40,7 @@ struct AdjustRockBandLevelDistrict {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d6660
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6670
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438260
     void Destruct();
@@ -59,9 +55,7 @@ struct AdjustRockBandLevelImprovement {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d6780
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6790
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438280
     void Destruct();
@@ -76,9 +70,7 @@ struct AdjustRockBandLevelNationalPark {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d68a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d68b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24382a0
     void Destruct();
@@ -93,9 +85,7 @@ struct AdjustRockBandLevelNaturalWonder {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d6980
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6990
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24382c0
     void Destruct();
@@ -110,9 +100,7 @@ struct AdjustRockBandTourismBombValueTargetPeace {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d6a60
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6a70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24382e0
     void Destruct();
@@ -127,9 +115,7 @@ struct AdjustTourismBombConvertCity {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d6fa0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6fb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438380
     void Destruct();
@@ -144,9 +130,7 @@ struct AdjustTourismBombDistrict {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d7080
     static const char * GetTypeName();
-    // XP2 declaration 0x23d7090
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24383a0
     void Destruct();
@@ -161,9 +145,7 @@ struct AdjustTourismBombNationalPark {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d71a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d71b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24383c0
     void Destruct();
@@ -178,9 +160,7 @@ struct AdjustTourismBombNaturalWonder {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d7280
     static const char * GetTypeName();
-    // XP2 declaration 0x23d7290
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24383e0
     void Destruct();
@@ -195,9 +175,7 @@ struct AdjustTourismBombRange {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d7360
     static const char * GetTypeName();
-    // XP2 declaration 0x23d7370
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438400
     void Destruct();
@@ -212,9 +190,7 @@ struct AdjustTourismBombValueImprovement {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d74d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d74e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438420
     void Destruct();
@@ -229,9 +205,7 @@ struct AdjustUnitPostTourismBombLoyalty {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d8660
     static const char * GetTypeName();
-    // XP2 declaration 0x23d8670
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24386a0
     void Destruct();
@@ -246,9 +220,7 @@ struct AdjustYieldPerTourismBomb {
     bool Remove(RockBand&) const;
 
 public:
-    // XP2 declaration 0x23d89a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d89b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438700
     void Destruct();

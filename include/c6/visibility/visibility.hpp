@@ -307,9 +307,7 @@ struct AllianceGrantSharedVis {
     bool Remove(Id first, Id second, const diplomacy::DiplomaticRelations&);
 
 public:
-    // XP2 declaration 0x23aa050
     static const char * GetTypeName();
-    // XP2 declaration 0x23aa060
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24366b0
     // XP2 declaration 0x24366e0
@@ -326,9 +324,7 @@ struct AdjustPlayerAllAlliancesProvideSharedVis {
     bool Remove(diplomacy::PlayerDiplomacy& player);
 
 public:
-    // XP2 declaration 0x23a59a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a59b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435f70
     void Destruct();

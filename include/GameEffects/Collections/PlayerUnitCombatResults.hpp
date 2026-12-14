@@ -11,9 +11,7 @@ public:
     // XP2 declaration 0x239fbd0
     // XP2 declaration 0x239fc30
     virtual ~PlayerUnitCombatResults();
-    // XP2 declaration 0x239fc50
     static const char * GetTypeName();
-    // XP2 declaration 0x239fc60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x239fc90
     virtual bool IsStreamingCollection() const;

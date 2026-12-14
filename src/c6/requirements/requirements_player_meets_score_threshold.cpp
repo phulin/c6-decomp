@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2387690
-void PlayerMeetsScoreThreshold::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2387690: ret
-    */
-    ::xp2::unimplemented(0x2387690);
-}
+// Linux XP2 RVA 0x2387690
+void PlayerMeetsScoreThreshold::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23876a0
 bool PlayerMeetsScoreThreshold::OnInitialize(const GameEffects::RequirementParameters & parameters) {

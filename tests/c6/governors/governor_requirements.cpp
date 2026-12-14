@@ -199,14 +199,11 @@ int main() {
     }
 }
 
-// XP2 test 0x23b1140 CityHasGovernor::GetTypeInfo
 // XP2 test 0x23b1360 CityHasGovernor::~CityHasGovernor
 // XP2 test 0x23b1410 CityHasGovernor::~CityHasGovernor
 
-// XP2 test 0x23b1650 CityHasGovernorWithXTitles::GetTypeInfo
 // XP2 test 0x23b18e0 CityHasGovernorWithXTitles::~CityHasGovernorWithXTitles
 // XP2 test 0x23b1990 CityHasGovernorWithXTitles::~CityHasGovernorWithXTitles
 
-// XP2 test 0x23b1fb0 CityHasSpecificGovernorPromotion::GetTypeInfo
 // XP2 test 0x23b2190 CityHasSpecificGovernorPromotion::~CityHasSpecificGovernorPromotion
 // XP2 test 0x23b2210 CityHasSpecificGovernorPromotion::~CityHasSpecificGovernorPromotion

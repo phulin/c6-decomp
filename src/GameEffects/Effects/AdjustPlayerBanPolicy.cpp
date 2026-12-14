@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23d2a20
-const char * AdjustPlayerBanPolicy::GetTypeName() {
-    /* XP2 assembly
-    0x23d2a20: lea    rax,[rip+0xad042e]        # 2ea2e55 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd725>
-    0x23d2a27: ret
-    */
-    xp2::unimplemented(0x23d2a20);
-}
+// Linux XP2 RVA 0x23d2a20
+const char* AdjustPlayerBanPolicy::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_POLICY"; }
 
-// XP2 pending 0x23d2a30
-void AdjustPlayerBanPolicy::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d2a30: ret
-    */
-    xp2::unimplemented(0x23d2a30);
-}
+// Linux XP2 RVA 0x23d2a30
+void AdjustPlayerBanPolicy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23d2a40
 bool AdjustPlayerBanPolicy::Initialize(const GameEffects::EffectParameters & parameters) {

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x235f420
-const char * DiplomacyAgendaBullMoose::GetTypeName() {
-    /* XP2 assembly
-    0x235f420: lea    rax,[rip+0xb3a507]        # 2e9992e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x41fe>
-    0x235f427: ret
-    */
-    xp2::unimplemented(0x235f420);
-}
+// Linux XP2 RVA 0x235f420
+const char* DiplomacyAgendaBullMoose::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_BULL_MOOSE"; }
 
-// XP2 pending 0x235f430
-void DiplomacyAgendaBullMoose::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235f430: ret
-    */
-    xp2::unimplemented(0x235f430);
-}
+// Linux XP2 RVA 0x235f430
+void DiplomacyAgendaBullMoose::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x235f440
 bool DiplomacyAgendaBullMoose::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

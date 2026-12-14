@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaEndToSuffering.hpp"
 
-// XP2 test 0x23615e0 DiplomacyAgendaEndToSuffering::GetTypeName
-// XP2 test 0x23615f0 DiplomacyAgendaEndToSuffering::GetTypeInfo
 // XP2 test 0x2361600 DiplomacyAgendaEndToSuffering::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2361840 DiplomacyAgendaEndToSuffering::Apply
 // XP2 test 0x2361a90 DiplomacyAgendaEndToSuffering::Remove

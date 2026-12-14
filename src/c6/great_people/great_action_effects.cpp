@@ -1,4 +1,5 @@
 #include "c6/great_people/great_action_effects.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/district_placement.hpp"
 #include "c6/elimination/elimination.hpp"
@@ -213,22 +214,11 @@ bool UnitTransferCityAsGiftAndApplyModifier::SupportsRemove() const { return fal
 
 namespace c6::great_people {
 
-// XP2 pending 0x235e720
-const char * BecomeCitySuzerain::GetTypeName() {
-    /* XP2 assembly
-    0x235e720: lea    rax,[rip+0xb3b086]        # 2e997ad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x407d>
-    0x235e727: ret
-    */
-    ::xp2::unimplemented(0x235e720);
-}
+// Linux XP2 RVA 0x235e720
+const char* BecomeCitySuzerain::GetTypeName() { return "EFFECT_BECOME_CITY_SUZERAIN"; }
 
-// XP2 pending 0x235e730
-void BecomeCitySuzerain::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235e730: ret
-    */
-    ::xp2::unimplemented(0x235e730);
-}
+// Linux XP2 RVA 0x235e730
+void BecomeCitySuzerain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433b40
 void BecomeCitySuzerain::Destruct() {
@@ -262,22 +252,11 @@ void BecomeCitySuzerain::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x236a990
-const char * GrantFreeEnvoysHere::GetTypeName() {
-    /* XP2 assembly
-    0x236a990: lea    rax,[rip+0xb3054a]        # 2e9aee1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x57b1>
-    0x236a997: ret
-    */
-    ::xp2::unimplemented(0x236a990);
-}
+// Linux XP2 RVA 0x236a990
+const char* GrantFreeEnvoysHere::GetTypeName() { return "EFFECT_GRANT_FREE_ENVOYS_HERE"; }
 
-// XP2 pending 0x236a9a0
-void GrantFreeEnvoysHere::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236a9a0: ret
-    */
-    ::xp2::unimplemented(0x236a9a0);
-}
+// Linux XP2 RVA 0x236a9a0
+void GrantFreeEnvoysHere::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24344b0
 void GrantFreeEnvoysHere::Destruct() {
@@ -311,22 +290,11 @@ void GrantFreeEnvoysHere::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x236d8e0
-const char * GrantUnitByClassAndApplyAbility::GetTypeName() {
-    /* XP2 assembly
-    0x236d8e0: lea    rax,[rip+0xb2d9a7]        # 2e9b28e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5b5e>
-    0x236d8e7: ret
-    */
-    ::xp2::unimplemented(0x236d8e0);
-}
+// Linux XP2 RVA 0x236d8e0
+const char* GrantUnitByClassAndApplyAbility::GetTypeName() { return "EFFECT_GRANT_UNIT_OF_CLASS_AND_APPLY_ABILITY"; }
 
-// XP2 pending 0x236d8f0
-void GrantUnitByClassAndApplyAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236d8f0: ret
-    */
-    ::xp2::unimplemented(0x236d8f0);
-}
+// Linux XP2 RVA 0x236d8f0
+void GrantUnitByClassAndApplyAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434920
 // XP2 pending 0x2434950
@@ -379,59 +347,22 @@ void GrantUnitByClassAndApplyAbility::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x236dfa0
-const char * GrantUnitInEachDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x236dfa0: lea    rax,[rip+0xb2d33e]        # 2e9b2e5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5bb5>
-    0x236dfa7: ret
-    */
-    ::xp2::unimplemented(0x236dfa0);
-}
+// Linux XP2 RVA 0x236dfa0
+const char* GrantUnitInEachDistrict::GetTypeName() { return "EFFECT_GRANT_UNIT_IN_EACH_DISTRICT"; }
 
-// XP2 pending 0x236dfb0
-void GrantUnitInEachDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236dfb0: push   r14
-    0x236dfb2: push   rbx
-    0x236dfb3: push   rax
-    0x236dfb4: mov    rbx,rdi
-    0x236dfb7: lea    rsi,[rip+0xb2d34a]        # 2e9b308 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5bd8>
-    0x236dfbe: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236dfc3: lea    r14,[rip+0xb2a019]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x236dfca: mov    rdi,rax
-    0x236dfcd: mov    rsi,r14
-    0x236dfd0: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236dfd5: lea    rsi,[rip+0xac1882]        # 2e2f85e <typeinfo name for GameCore::Message::Slot<GameCore::AI::Research, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::Research*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::Research::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0x1ce>
-    0x236dfdc: mov    rdi,rax
-    0x236dfdf: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x236dfe4: lea    rsi,[rip+0xb9ba8f]        # 2f09a7a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x21a>
-    0x236dfeb: mov    rdi,rbx
-    0x236dfee: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236dff3: lea    rsi,[rip+0xb2a6e3]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x236dffa: mov    rdi,rax
-    0x236dffd: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236e002: lea    rsi,[rip+0xb2d310]        # 2e9b319 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5be9>
-    0x236e009: mov    rdi,rax
-    0x236e00c: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x236e011: mov    rdi,rax
-    0x236e014: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x236e019: lea    rsi,[rip+0xb2cf7f]        # 2e9af9f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x586f>
-    0x236e020: mov    rdi,rbx
-    0x236e023: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236e028: lea    rsi,[rip+0xb2d2f4]        # 2e9b323 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5bf3>
-    0x236e02f: mov    rdi,rax
-    0x236e032: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x236e037: mov    rdi,rax
-    0x236e03a: mov    rsi,r14
-    0x236e03d: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236e042: lea    rsi,[rip+0xac181a]        # 2e2f863 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Research, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::Research*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::Research::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0x1d3>
-    0x236e049: mov    rdi,rax
-    0x236e04c: add    rsp,0x8
-    0x236e050: pop    rbx
-    0x236e051: pop    r14
-    0x236e053: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x236dfb0);
+// Linux XP2 RVA 0x236dfb0
+void GrantUnitInEachDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("IgnoreDefensible")
+        .ArgumentType("bool")
+        .DefaultValue("True");
+    info.Argument("UnitType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_UNIT")
+        .IsRequired();
+    info.Argument("UniqueOverride")
+        .Description("Whether or not to override with unique units")
+        .ArgumentType("bool")
+        .DefaultValue("False");
 }
 
 // XP2 pending 0x2434990
@@ -466,22 +397,11 @@ void GrantUnitInEachDistrict::Construct() {
 
 namespace c6::great_people {
 
-// XP2 pending 0x2372100
-const char * UnitTransferCityAsGiftAndApplyModifier::GetTypeName() {
-    /* XP2 assembly
-    0x2372100: lea    rax,[rip+0xb2985d]        # 2e9b964 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6234>
-    0x2372107: ret
-    */
-    ::xp2::unimplemented(0x2372100);
-}
+// Linux XP2 RVA 0x2372100
+const char* UnitTransferCityAsGiftAndApplyModifier::GetTypeName() { return "EFFECT_UNIT_TRANSFER_CITY_AS_GIFT_AND_APPLY_MODIFIER"; }
 
-// XP2 pending 0x2372110
-void UnitTransferCityAsGiftAndApplyModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2372110: ret
-    */
-    ::xp2::unimplemented(0x2372110);
-}
+// Linux XP2 RVA 0x2372110
+void UnitTransferCityAsGiftAndApplyModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434e60
 // XP2 pending 0x2434e90

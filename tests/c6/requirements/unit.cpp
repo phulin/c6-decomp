@@ -343,74 +343,56 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x23b57a0 GreatPersonTypeMatches::GetTypeInfo
 // XP2 test 0x23b58e0 GreatPersonTypeMatches::~GreatPersonTypeMatches
 // XP2 test 0x23b5940 GreatPersonTypeMatches::~GreatPersonTypeMatches
 
-// XP2 test 0x2395ef0 UnitAdjacentToOwnerTerritory::GetTypeInfo
 // XP2 test 0x2395fd0 UnitAdjacentToOwnerTerritory::~UnitAdjacentToOwnerTerritory
 // XP2 test 0x2396030 UnitAdjacentToOwnerTerritory::~UnitAdjacentToOwnerTerritory
 
-// XP2 test 0x23968d0 UnitDomainMatches::GetTypeInfo
 // XP2 test 0x2435630 UnitDomainMatches::~UnitDomainMatches
 // XP2 test 0x2558460 UnitDomainMatches::UnitDomainMatches
 
-// XP2 test 0x23c9c90 UnitEmbarked::GetTypeInfo
 // XP2 test 0x23c9d60 UnitEmbarked::~UnitEmbarked
 // XP2 test 0x23c9dc0 UnitEmbarked::~UnitEmbarked
 
-// XP2 test 0x2396a50 UnitEraTypeMatches::GetTypeInfo
 // XP2 test 0x2435650 UnitEraTypeMatches::~UnitEraTypeMatches
 // XP2 test 0x2558c40 UnitEraTypeMatches::UnitEraTypeMatches
 
-// XP2 test 0x23c9ea0 UnitInEmergencyTargetTerritory::GetTypeInfo
 // XP2 test 0x23c9f80 UnitInEmergencyTargetTerritory::~UnitInEmergencyTargetTerritory
 // XP2 test 0x23c9fe0 UnitInEmergencyTargetTerritory::~UnitInEmergencyTargetTerritory
 
-// XP2 test 0x23970b0 UnitInEnemyTerritory::GetTypeInfo
 // XP2 test 0x2397190 UnitInEnemyTerritory::~UnitInEnemyTerritory
 // XP2 test 0x23971f0 UnitInEnemyTerritory::~UnitInEnemyTerritory
 
-// XP2 test 0x2397390 UnitInFormation::GetTypeInfo
 // XP2 test 0x2397460 UnitInFormation::~UnitInFormation
 // XP2 test 0x23974c0 UnitInFormation::~UnitInFormation
 
-// XP2 test 0x23975b0 UnitInOwnerTerritory::GetTypeInfo
 // XP2 test 0x2397720 UnitInOwnerTerritory::~UnitInOwnerTerritory
 // XP2 test 0x23977a0 UnitInOwnerTerritory::~UnitInOwnerTerritory
 
-// XP2 test 0x2397910 UnitIsBarbarian::GetTypeInfo
 // XP2 test 0x24356b0 UnitIsBarbarian::~UnitIsBarbarian
 // XP2 test 0x255c670 UnitIsBarbarian::UnitIsBarbarian
 
-// XP2 test 0x23979c0 UnitIsCombat::GetTypeInfo
 // XP2 test 0x24356d0 UnitIsCombat::~UnitIsCombat
 // XP2 test 0x255ce50 UnitIsCombat::UnitIsCombat
 
-// XP2 test 0x23f4380 UnitIsLevied::GetTypeInfo
 // XP2 test 0x23f4450 UnitIsLevied::~UnitIsLevied
 // XP2 test 0x23f44b0 UnitIsLevied::~UnitIsLevied
 
-// XP2 test 0x2397a30 UnitNearReligiousCity::GetTypeInfo
 // XP2 test 0x2397c90 UnitNearReligiousCity::~UnitNearReligiousCity
 // XP2 test 0x2397d40 UnitNearReligiousCity::~UnitNearReligiousCity
 
-// XP2 test 0x2397fc0 UnitOnCoast::GetTypeInfo
 // XP2 test 0x2398100 UnitOnCoast::~UnitOnCoast
 // XP2 test 0x2398160 UnitOnCoast::~UnitOnCoast
 
-// XP2 test 0x2398270 UnitOnHomeContinent::GetTypeInfo
 // XP2 test 0x2398350 UnitOnHomeContinent::~UnitOnHomeContinent
 // XP2 test 0x23983b0 UnitOnHomeContinent::~UnitOnHomeContinent
 
-// XP2 test 0x23984e0 UnitPromotionClassMatches::GetTypeInfo
 // XP2 test 0x24356f0 UnitPromotionClassMatches::~UnitPromotionClassMatches
 // XP2 test 0x255eeb0 UnitPromotionClassMatches::UnitPromotionClassMatches
 
-// XP2 test 0x23986e0 UnitTagMatches::GetTypeInfo
 // XP2 test 0x2435710 UnitTagMatches::~UnitTagMatches
 // XP2 test 0x255f690 UnitTagMatches::UnitTagMatches
 
-// XP2 test 0x23988b0 UnitTypeMatches::GetTypeInfo
 // XP2 test 0x2435730 UnitTypeMatches::~UnitTypeMatches
 // XP2 test 0x255fe70 UnitTypeMatches::UnitTypeMatches

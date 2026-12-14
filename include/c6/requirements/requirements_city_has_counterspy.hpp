@@ -17,7 +17,6 @@ private:
     Unsubscribe m_OnUnitMovedHandle{};
 
 public:
-    // XP2 declaration 0x2375820
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2375830
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

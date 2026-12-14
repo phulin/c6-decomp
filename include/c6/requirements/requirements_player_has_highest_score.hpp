@@ -19,7 +19,6 @@ private:
     Unsubscribe m_OnGameTurnIncrementedEventHandle{};
 
 public:
-    // XP2 declaration 0x2382b50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2382b60
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

@@ -155,22 +155,17 @@ int main() {
     }
 }
 
-// XP2 test 0x23af9e0 AllianceCityHasRouteBetweenAllies::GetTypeInfo
 // XP2 test 0x23afb30 AllianceCityHasRouteBetweenAllies::~AllianceCityHasRouteBetweenAllies
 // XP2 test 0x23afbb0 AllianceCityHasRouteBetweenAllies::~AllianceCityHasRouteBetweenAllies
 
-// XP2 test 0x23c9880 TradeRouteBetweenAllianceMembers::GetTypeInfo
 // XP2 test 0x24371d0 TradeRouteBetweenAllianceMembers::~TradeRouteBetweenAllianceMembers
 // XP2 test 0x25dc2b0 TradeRouteBetweenAllianceMembers::TradeRouteBetweenAllianceMembers
 
-// XP2 test 0x23c99b0 TradeRouteBetweenEmergencyMemberAndTarget::GetTypeInfo
 // XP2 test 0x24371f0 TradeRouteBetweenEmergencyMemberAndTarget::~TradeRouteBetweenEmergencyMemberAndTarget
 // XP2 test 0x25dca90 TradeRouteBetweenEmergencyMemberAndTarget::TradeRouteBetweenEmergencyMemberAndTarget
 
-// XP2 test 0x23c9ad0 TradeRouteBetweenEmergencyMembers::GetTypeInfo
 // XP2 test 0x2437210 TradeRouteBetweenEmergencyMembers::~TradeRouteBetweenEmergencyMembers
 // XP2 test 0x25dd270 TradeRouteBetweenEmergencyMembers::TradeRouteBetweenEmergencyMembers
 
-// XP2 test 0x23c9bf0 TradeRouteDestinationIsCityState::GetTypeInfo
 // XP2 test 0x2437230 TradeRouteDestinationIsCityState::~TradeRouteDestinationIsCityState
 // XP2 test 0x25dda50 TradeRouteDestinationIsCityState::TradeRouteDestinationIsCityState

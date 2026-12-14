@@ -50,9 +50,7 @@ public:
     void OnTradeDealChanged(Int, Int);
 
 public:
-    // XP2 declaration 0x23811b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23811c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2381640
     // XP2 declaration 0x23817b0
@@ -78,9 +76,7 @@ public:
     void OnPlayerResourceVisibilityChanged(const PlayerView*, Int);
 
 public:
-    // XP2 declaration 0x2384ed0
     static const char * GetTypeName();
-    // XP2 declaration 0x2384ee0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2385000
     // XP2 declaration 0x2385060
@@ -97,9 +93,7 @@ public:
     void OnPlayerResourcesChanged(const PlayerView*, Int);
 
 public:
-    // XP2 declaration 0x23be400
     static const char * GetTypeName();
-    // XP2 declaration 0x23be410
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23be530
     // XP2 declaration 0x23be590
@@ -116,9 +110,7 @@ public:
     void OnPlayerResourcesChanged(const PlayerView*, Int);
 
 public:
-    // XP2 declaration 0x23f3090
     static const char * GetTypeName();
-    // XP2 declaration 0x23f30a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f31c0
     // XP2 declaration 0x23f3220

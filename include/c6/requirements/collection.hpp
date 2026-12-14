@@ -11,7 +11,6 @@ struct AlwaysMetRequirement final : ConstRequirement {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x2338ca0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430ae0
     void Destruct();
@@ -24,7 +23,6 @@ struct NeverMetRequirement final : ConstRequirement {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x233aa70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430be0
     void Destruct();
@@ -59,7 +57,6 @@ private:
     Unsubscribe disconnect_{};
 
 public:
-    // XP2 declaration 0x23911e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23913a0
     // XP2 declaration 0x2391430
@@ -112,7 +109,6 @@ private:
     std::uint32_t minimum_ = 0;
 
 public:
-    // XP2 declaration 0x2338d10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430b00
     void Destruct();
@@ -127,7 +123,6 @@ struct CollectionAnyMet final : CollectionRequirement {
     bool GetProgress(Int&, Int&) const override;
 
 public:
-    // XP2 declaration 0x2338f60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430b20
     void Destruct();
@@ -144,7 +139,6 @@ private:
     Int count_ = 0;
 
 public:
-    // XP2 declaration 0x2339120
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430b40
     void Destruct();
@@ -162,7 +156,6 @@ private:
     Int count_ = 0;
 
 public:
-    // XP2 declaration 0x2339280
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430b60
     void Destruct();
@@ -179,7 +172,6 @@ private:
     Int count_ = 0;
 
 public:
-    // XP2 declaration 0x23393f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430b80
     void Destruct();

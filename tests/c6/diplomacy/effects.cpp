@@ -707,8 +707,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2365be0 DiplomacyArchaeology::GetTypeName
-// XP2 test 0x2365bf0 DiplomacyArchaeology::GetTypeInfo
 // XP2 test 0x2365e40 DiplomacyArchaeology::PushTextArguments
 // XP2 test 0x2434020 DiplomacyArchaeology::~DiplomacyArchaeology
 // XP2 test 0x2434040 DiplomacyArchaeology::GetEffectNameTextKey
@@ -717,103 +715,69 @@ int main() {
 // XP2 test 0x2434050 DiplomacyBaseEffect::~DiplomacyBaseEffect
 // XP2 test 0x2434060 DiplomacyBaseEffect::~DiplomacyBaseEffect
 
-// XP2 test 0x23ac770 DiplomacyBrokenPledge::GetTypeName
-// XP2 test 0x23ac780 DiplomacyBrokenPledge::GetTypeInfo
 // XP2 test 0x23ac900 DiplomacyBrokenPledge::PushTextArguments
 // XP2 test 0x2436af0 DiplomacyBrokenPledge::~DiplomacyBrokenPledge
 // XP2 test 0x2436b10 DiplomacyBrokenPledge::GetEffectNameTextKey
 
-// XP2 test 0x2366800 DiplomacyBrokenPromise::GetTypeName
-// XP2 test 0x2366810 DiplomacyBrokenPromise::GetTypeInfo
 // XP2 test 0x2366990 DiplomacyBrokenPromise::PushTextArguments
 // XP2 test 0x2434070 DiplomacyBrokenPromise::~DiplomacyBrokenPromise
 // XP2 test 0x2434090 DiplomacyBrokenPromise::GetEffectNameTextKey
 
-// XP2 test 0x2366bf0 DiplomacyEspionage::GetTypeName
-// XP2 test 0x2366c00 DiplomacyEspionage::GetTypeInfo
 // XP2 test 0x2366e60 DiplomacyEspionage::PushTextArguments
 // XP2 test 0x24340d0 DiplomacyEspionage::~DiplomacyEspionage
 // XP2 test 0x24340f0 DiplomacyEspionage::GetEffectNameTextKey
 
-// XP2 test 0x2366eb0 DiplomacyForceIncursion::GetTypeName
-// XP2 test 0x2366ec0 DiplomacyForceIncursion::GetTypeInfo
 // XP2 test 0x2367050 DiplomacyForceIncursion::PushTextArguments
 // XP2 test 0x2434100 DiplomacyForceIncursion::~DiplomacyForceIncursion
 // XP2 test 0x2434120 DiplomacyForceIncursion::GetEffectNameTextKey
 
-// XP2 test 0x23670a0 DiplomacyGovernments::GetTypeName
-// XP2 test 0x23670b0 DiplomacyGovernments::GetTypeInfo
 // XP2 test 0x2367300 DiplomacyGovernments::PushTextArguments
 // XP2 test 0x2434130 DiplomacyGovernments::~DiplomacyGovernments
 
-// XP2 test 0x23ac950 DiplomacyKeptPledge::GetTypeName
-// XP2 test 0x23ac960 DiplomacyKeptPledge::GetTypeInfo
 // XP2 test 0x23acae0 DiplomacyKeptPledge::PushTextArguments
 // XP2 test 0x2436b20 DiplomacyKeptPledge::~DiplomacyKeptPledge
 // XP2 test 0x2436b40 DiplomacyKeptPledge::GetEffectNameTextKey
 
-// XP2 test 0x2367350 DiplomacyKeptPromise::GetTypeName
-// XP2 test 0x2367360 DiplomacyKeptPromise::GetTypeInfo
 // XP2 test 0x23674e0 DiplomacyKeptPromise::PushTextArguments
 // XP2 test 0x2434160 DiplomacyKeptPromise::~DiplomacyKeptPromise
 // XP2 test 0x2434180 DiplomacyKeptPromise::GetEffectNameTextKey
 
-// XP2 test 0x23dc170 DiplomacyNewWarmonger::GetTypeName
-// XP2 test 0x23dc180 DiplomacyNewWarmonger::GetTypeInfo
 // XP2 test 0x23dc300 DiplomacyNewWarmonger::PushTextArguments
 // XP2 test 0x2438a50 DiplomacyNewWarmonger::~DiplomacyNewWarmonger
 // XP2 test 0x2438a70 DiplomacyNewWarmonger::GetEffectNameTextKey
 
-// XP2 test 0x23acb30 DiplomacyNoPledge::GetTypeName
-// XP2 test 0x23acb40 DiplomacyNoPledge::GetTypeInfo
 // XP2 test 0x23accc0 DiplomacyNoPledge::PushTextArguments
 // XP2 test 0x2436b50 DiplomacyNoPledge::~DiplomacyNoPledge
 // XP2 test 0x2436b70 DiplomacyNoPledge::GetEffectNameTextKey
 
-// XP2 test 0x2367530 DiplomacyNoPromise::GetTypeName
-// XP2 test 0x2367540 DiplomacyNoPromise::GetTypeInfo
 // XP2 test 0x23676c0 DiplomacyNoPromise::PushTextArguments
 // XP2 test 0x2434190 DiplomacyNoPromise::~DiplomacyNoPromise
 // XP2 test 0x24341b0 DiplomacyNoPromise::GetEffectNameTextKey
 
-// XP2 test 0x2367710 DiplomacyOneSidedTrades::GetTypeName
-// XP2 test 0x2367720 DiplomacyOneSidedTrades::GetTypeInfo
 // XP2 test 0x23678d0 DiplomacyOneSidedTrades::PushTextArguments
 // XP2 test 0x24341c0 DiplomacyOneSidedTrades::~DiplomacyOneSidedTrades
 // XP2 test 0x24341e0 DiplomacyOneSidedTrades::GetEffectNameTextKey
 
-// XP2 test 0x23acd10 DiplomacyRandomEffect::GetTypeName
-// XP2 test 0x23acd20 DiplomacyRandomEffect::GetTypeInfo
 // XP2 test 0x23acf50 DiplomacyRandomEffect::PushTextArguments
 // XP2 test 0x2436b80 DiplomacyRandomEffect::~DiplomacyRandomEffect
 // XP2 test 0x2436ba0 DiplomacyRandomEffect::GetEffectNameTextKey
 
-// XP2 test 0x2367920 DiplomacySettledCities::GetTypeName
-// XP2 test 0x2367930 DiplomacySettledCities::GetTypeInfo
 // XP2 test 0x2367c20 DiplomacySettledCities::PushTextArguments
 // XP2 test 0x24341f0 DiplomacySettledCities::~DiplomacySettledCities
 // XP2 test 0x2434210 DiplomacySettledCities::GetEffectNameTextKey
 
 // XP2 test 0x235f870 DiplomacySimpleEffect::PushTextArguments
-// XP2 test 0x2367d70 DiplomacySimpleEffect::GetTypeName
-// XP2 test 0x2367d80 DiplomacySimpleEffect::GetTypeInfo
 // XP2 test 0x2433e90 DiplomacySimpleEffect::~DiplomacySimpleEffect
 // XP2 test 0x2434220 DiplomacySimpleEffect::~DiplomacySimpleEffect
 // XP2 test 0x2434150 DiplomacySimpleEffect::GetEffectNameTextKey
 
 // XP2 test 0x2368240 DiplomacyThirdPartyEffects::GetEffectNameTextKey
-// XP2 test 0x2368260 DiplomacyThirdPartyEffects::GetTypeName
-// XP2 test 0x2368270 DiplomacyThirdPartyEffects::GetTypeInfo
 // XP2 test 0x2369410 DiplomacyThirdPartyEffects::PushTextArguments
 // XP2 test 0x2434240 DiplomacyThirdPartyEffects::~DiplomacyThirdPartyEffects
 
-// XP2 test 0x23dc460 DiplomacyThirdPartyWarmonger::GetTypeName
-// XP2 test 0x23dc470 DiplomacyThirdPartyWarmonger::GetTypeInfo
 // XP2 test 0x23dc6c0 DiplomacyThirdPartyWarmonger::PushTextArguments
 // XP2 test 0x2438ab0 DiplomacyThirdPartyWarmonger::~DiplomacyThirdPartyWarmonger
 // XP2 test 0x2438ad0 DiplomacyThirdPartyWarmonger::GetEffectNameTextKey
 
-// XP2 test 0x23acfa0 DiplomacyTradeRelations::GetTypeName
-// XP2 test 0x23acfb0 DiplomacyTradeRelations::GetTypeInfo
 // XP2 test 0x2436bb0 DiplomacyTradeRelations::~DiplomacyTradeRelations
 // XP2 test 0x2436bd0 DiplomacyTradeRelations::GetEffectNameTextKey

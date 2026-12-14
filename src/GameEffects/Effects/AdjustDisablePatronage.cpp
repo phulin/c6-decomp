@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23a4810
-const char * AdjustDisablePatronage::GetTypeName() {
-    /* XP2 assembly
-    0x23a4810: lea    rax,[rip+0xaf98eb]        # 2e9e102 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x89d2>
-    0x23a4817: ret
-    */
-    xp2::unimplemented(0x23a4810);
-}
+// Linux XP2 RVA 0x23a4810
+const char* AdjustDisablePatronage::GetTypeName() { return "EFFECT_ADJUST_DISABLE_PATRONAGE"; }
 
-// XP2 pending 0x23a4820
-void AdjustDisablePatronage::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a4820: ret
-    */
-    xp2::unimplemented(0x23a4820);
-}
+// Linux XP2 RVA 0x23a4820
+void AdjustDisablePatronage::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a4830
 bool AdjustDisablePatronage::Initialize(const GameEffects::EffectParameters & parameters) {

@@ -1,6 +1,5 @@
 #include "c6/requirements/requirements_player_has_most_promotion_class.hpp"
 
-// XP2 test 0x23837e0 PlayerHasMostPromotionClass::GetTypeInfo
 // XP2 test 0x23837f0 PlayerHasMostPromotionClass::PushTextArguments
 // XP2 test 0x23839b0 PlayerHasMostPromotionClass::CheckUnitCount
 // XP2 test 0x2383b20 PlayerHasMostPromotionClass::OnInitialize

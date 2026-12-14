@@ -87,9 +87,7 @@ struct AdjustPlayerEnforceBorders {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x234e5b0
     static const char * GetTypeName();
-    // XP2 declaration 0x234e5c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432040
     void Destruct();
@@ -105,9 +103,7 @@ struct AdjustBlockEntryUnitType {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23ce080
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce090
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24374f0
     void Destruct();
@@ -122,9 +118,7 @@ struct AdjustPlayerOtherGovernmentIntolerance {
     bool Remove(civics::PlayerCulture&) const;
 
 public:
-    // XP2 declaration 0x234f670
     static const char * GetTypeName();
-    // XP2 declaration 0x234f680
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432250
     void Destruct();
@@ -141,9 +135,7 @@ struct AdjustPlayerWarmongerMultiplier {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23a83c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a83d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24363b0
     void Destruct();
@@ -156,9 +148,7 @@ struct PlayerAdjustFavorFromDelegations {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x23dd4e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23dd4f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438c00
     void Destruct();
@@ -173,9 +163,7 @@ struct PlayerAdjustFavorFromEmbassies {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x23dd5c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23dd5d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438c20
     void Destruct();
@@ -190,9 +178,7 @@ struct AdjustPlayerAlliedWarWarmongerDiscount {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x234dfc0
     static const char * GetTypeName();
-    // XP2 declaration 0x234dfd0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431f80
     void Destruct();
@@ -207,9 +193,7 @@ struct AdjustPlayerJointWarExperience {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x234f180
     static const char * GetTypeName();
-    // XP2 declaration 0x234f190
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432190
     void Destruct();
@@ -224,9 +208,7 @@ struct AdjustPlayerJointWarPlunder {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x234f260
     static const char * GetTypeName();
-    // XP2 declaration 0x234f270
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24321b0
     void Destruct();
@@ -241,9 +223,7 @@ struct AdjustPlayerMaxWarmongerPercent {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x234f420
     static const char * GetTypeName();
-    // XP2 declaration 0x234f430
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24321f0
     void Destruct();
@@ -259,9 +239,7 @@ struct AdjustWarWeariness {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x235c440
     static const char * GetTypeName();
-    // XP2 declaration 0x235c450
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433880
     void Destruct();
@@ -276,9 +254,7 @@ struct AdjustPlayerAlliancePointsForCommonEnemyModifier {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x23a5700
     static const char * GetTypeName();
-    // XP2 declaration 0x23a5710
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435f10
     void Destruct();
@@ -293,9 +269,7 @@ struct AdjustPlayerAlliancePointsForModifier {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x23a57e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a57f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435f30
     void Destruct();
@@ -310,9 +284,7 @@ struct AdjustPlayerAlliancePointsForTradeModifier {
     bool Remove(PlayerDiplomacy&) const;
 
 public:
-    // XP2 declaration 0x23a58c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a58d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435f50
     void Destruct();
@@ -328,9 +300,7 @@ struct AdjustGrievanceDecay {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d14d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d14e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437a80
     void Destruct();
@@ -346,9 +316,7 @@ struct AdjustGrievanceGeneration {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d15e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d15f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437aa0
     void Destruct();
@@ -364,9 +332,7 @@ struct DisableGrievanceDecay {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23dc710
     static const char * GetTypeName();
-    // XP2 declaration 0x23dc720
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438ae0
     void Destruct();
@@ -382,9 +348,7 @@ struct AlliancePlayerCultureSharingWithAlly {
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
 public:
-    // XP2 declaration 0x23aa1d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23aa1e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436700
     // XP2 declaration 0x2436730
@@ -401,9 +365,7 @@ struct AlliancePlayerEnvoyPointsPerAllyTributary {
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
 public:
-    // XP2 declaration 0x23aa340
     static const char * GetTypeName();
-    // XP2 declaration 0x23aa350
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436750
     // XP2 declaration 0x2436780
@@ -420,9 +382,7 @@ struct AlliancePlayerReligiousPressure {
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
 public:
-    // XP2 declaration 0x23aa4b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23aa4c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24367a0
     // XP2 declaration 0x24367d0
@@ -439,9 +399,7 @@ struct AlliancePlayerResearchAgreement {
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
 public:
-    // XP2 declaration 0x23aa620
     static const char * GetTypeName();
-    // XP2 declaration 0x23aa630
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24367f0
     // XP2 declaration 0x2436820
@@ -458,9 +416,7 @@ struct AlliancePlayerScienceForAllyTechs {
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
 public:
-    // XP2 declaration 0x23aa7a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23aa7b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436840
     // XP2 declaration 0x2436870
@@ -477,9 +433,7 @@ struct AlliancePlayerTourismSharingWithAlly {
     bool Remove(tourism::Player& first, tourism::Player& second) const;
 
 public:
-    // XP2 declaration 0x23aa910
     static const char * GetTypeName();
-    // XP2 declaration 0x23aa920
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436890
     // XP2 declaration 0x24368c0
@@ -496,9 +450,7 @@ struct AlliancePlayerFaithIncomeFromAllyReligion {
     bool Remove(PlayerDiplomacy& first, PlayerDiplomacy& second) const;
 
 public:
-    // XP2 declaration 0x23aaa80
     static const char * GetTypeName();
-    // XP2 declaration 0x23aaa90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24368e0
     // XP2 declaration 0x2436910

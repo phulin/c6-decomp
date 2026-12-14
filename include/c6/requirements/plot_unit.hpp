@@ -33,7 +33,6 @@ struct PlotAdjacentToOwner final : PlotPairRequirement {
     State Test() override;
 
 public:
-    // XP2 declaration 0x238bde0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238c130
     // XP2 declaration 0x238c1b0
@@ -51,7 +50,6 @@ struct PlotAdjacentToOwnerAtWar final : PlotPairRequirement {
     void OnPeaceDeclared(Int first, Int second);
 
 public:
-    // XP2 declaration 0x23c4f90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c52d0
     // XP2 declaration 0x23c5380
@@ -70,7 +68,6 @@ public:
     // XP2 declaration 0x23c4a60
     // XP2 declaration 0x23c4ac0
     void Destruct();
-    // XP2 declaration 0x23c4af0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
@@ -87,7 +84,6 @@ private:
     bool functioning_ = true;
 
 public:
-    // XP2 declaration 0x23c8160
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c84c0
     // XP2 declaration 0x23c85b0
@@ -106,7 +102,6 @@ private:
     bool exact_ = false, functioning_ = true;
 
 public:
-    // XP2 declaration 0x23c8760
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c8b50
     // XP2 declaration 0x23c8c20
@@ -122,7 +117,6 @@ struct PlotUnitEmbarked final : PlotLeaf {
     void OnUnitMoved();
 
 public:
-    // XP2 declaration 0x23c8db0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c8e70
     // XP2 declaration 0x23c8ed0
@@ -143,7 +137,6 @@ private:
     bool center_ = true;
 
 public:
-    // XP2 declaration 0x238a540
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238a860
     // XP2 declaration 0x238a8d0
@@ -164,7 +157,6 @@ private:
     bool center_ = false;
 
 public:
-    // XP2 declaration 0x238ae20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238b030
     // XP2 declaration 0x238b090
@@ -182,7 +174,6 @@ private:
     Int type_ = -1;
 
 public:
-    // XP2 declaration 0x238c810
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238c950
     // XP2 declaration 0x238c9b0
@@ -200,7 +191,6 @@ private:
     Int type_ = -1, layer_ = 0;
 
 public:
-    // XP2 declaration 0x2390460
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2390600
     // XP2 declaration 0x2390660
@@ -219,7 +209,6 @@ private:
     bool matched_ = false;
 
 public:
-    // XP2 declaration 0x23c7c00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c7e90
     // XP2 declaration 0x23c7f00
@@ -235,7 +224,6 @@ struct PlotUnitFlanked final : PlotLeaf {
     void OnUnitMoved();
 
 public:
-    // XP2 declaration 0x2390080
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2390140
     // XP2 declaration 0x23901a0

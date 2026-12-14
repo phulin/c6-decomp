@@ -740,22 +740,11 @@ bool AdjustReligionAmenitiesForMinimumFollowers::Remove(Record& city) const {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2344830
-const char * AdjustAddAmenityPerAdjacentLuxury::GetTypeName() {
-    /* XP2 assembly
-    0x2344830: lea    rax,[rip+0xb52963]        # 2e9719a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1a6a>
-    0x2344837: ret
-    */
-    ::xp2::unimplemented(0x2344830);
-}
+// Linux XP2 RVA 0x2344830
+const char* AdjustAddAmenityPerAdjacentLuxury::GetTypeName() { return "EFFECT_ADJUST_ADD_AMENITY_PER_ADJACENT_LUXURY"; }
 
-// XP2 pending 0x2344840
-void AdjustAddAmenityPerAdjacentLuxury::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344840: ret
-    */
-    ::xp2::unimplemented(0x2344840);
-}
+// Linux XP2 RVA 0x2344840
+void AdjustAddAmenityPerAdjacentLuxury::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430f90
 void AdjustAddAmenityPerAdjacentLuxury::Destruct() {
@@ -789,22 +778,11 @@ void AdjustAddAmenityPerAdjacentLuxury::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2344ea0
-const char * AdjustBuildingHousing::GetTypeName() {
-    /* XP2 assembly
-    0x2344ea0: lea    rax,[rip+0xaccd68]        # 2e11c0f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x15f>
-    0x2344ea7: ret
-    */
-    ::xp2::unimplemented(0x2344ea0);
-}
+// Linux XP2 RVA 0x2344ea0
+const char* AdjustBuildingHousing::GetTypeName() { return "EFFECT_ADJUST_BUILDING_HOUSING"; }
 
-// XP2 pending 0x2344eb0
-void AdjustBuildingHousing::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344eb0: ret
-    */
-    ::xp2::unimplemented(0x2344eb0);
-}
+// Linux XP2 RVA 0x2344eb0
+void AdjustBuildingHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431030
 void AdjustBuildingHousing::Destruct() {
@@ -838,22 +816,11 @@ void AdjustBuildingHousing::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2345810
-const char * AdjustCitiesFreshWaterBonus::GetTypeName() {
-    /* XP2 assembly
-    0x2345810: lea    rax,[rip+0xb51a69]        # 2e97280 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1b50>
-    0x2345817: ret
-    */
-    ::xp2::unimplemented(0x2345810);
-}
+// Linux XP2 RVA 0x2345810
+const char* AdjustCitiesFreshWaterBonus::GetTypeName() { return "EFFECT_ADJUST_CITIES_FRESHWATER_HOUSING_BONUS"; }
 
-// XP2 pending 0x2345820
-void AdjustCitiesFreshWaterBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2345820: ret
-    */
-    ::xp2::unimplemented(0x2345820);
-}
+// Linux XP2 RVA 0x2345820
+void AdjustCitiesFreshWaterBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431100
 void AdjustCitiesFreshWaterBonus::Destruct() {
@@ -887,22 +854,11 @@ void AdjustCitiesFreshWaterBonus::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2346020
-const char * AdjustCityAmenitiesFromCityStates::GetTypeName() {
-    /* XP2 assembly
-    0x2346020: lea    rax,[rip+0xb512c5]        # 2e972ec <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1bbc>
-    0x2346027: ret
-    */
-    ::xp2::unimplemented(0x2346020);
-}
+// Linux XP2 RVA 0x2346020
+const char* AdjustCityAmenitiesFromCityStates::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_CITY_STATES"; }
 
-// XP2 pending 0x2346030
-void AdjustCityAmenitiesFromCityStates::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2346030: ret
-    */
-    ::xp2::unimplemented(0x2346030);
-}
+// Linux XP2 RVA 0x2346030
+void AdjustCityAmenitiesFromCityStates::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431190
 void AdjustCityAmenitiesFromCityStates::Destruct() {
@@ -936,22 +892,11 @@ void AdjustCityAmenitiesFromCityStates::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2346100
-const char * AdjustCityAmenitiesFromGreatPeople::GetTypeName() {
-    /* XP2 assembly
-    0x2346100: lea    rax,[rip+0xb51213]        # 2e9731a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1bea>
-    0x2346107: ret
-    */
-    ::xp2::unimplemented(0x2346100);
-}
+// Linux XP2 RVA 0x2346100
+const char* AdjustCityAmenitiesFromGreatPeople::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_GREAT_PEOPLE"; }
 
-// XP2 pending 0x2346110
-void AdjustCityAmenitiesFromGreatPeople::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2346110: ret
-    */
-    ::xp2::unimplemented(0x2346110);
-}
+// Linux XP2 RVA 0x2346110
+void AdjustCityAmenitiesFromGreatPeople::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24311b0
 void AdjustCityAmenitiesFromGreatPeople::Destruct() {
@@ -985,22 +930,11 @@ void AdjustCityAmenitiesFromGreatPeople::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23461e0
-const char * AdjustCityAmenitiesFromReligion::GetTypeName() {
-    /* XP2 assembly
-    0x23461e0: lea    rax,[rip+0xacbb62]        # 2e11d49 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x299>
-    0x23461e7: ret
-    */
-    ::xp2::unimplemented(0x23461e0);
-}
+// Linux XP2 RVA 0x23461e0
+const char* AdjustCityAmenitiesFromReligion::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_RELIGION"; }
 
-// XP2 pending 0x23461f0
-void AdjustCityAmenitiesFromReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23461f0: ret
-    */
-    ::xp2::unimplemented(0x23461f0);
-}
+// Linux XP2 RVA 0x23461f0
+void AdjustCityAmenitiesFromReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24311d0
 void AdjustCityAmenitiesFromReligion::Destruct() {
@@ -1034,22 +968,11 @@ void AdjustCityAmenitiesFromReligion::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23ce600
-const char * AdjustCityEntertainment::GetTypeName() {
-    /* XP2 assembly
-    0x23ce600: lea    rax,[rip+0xa43832]        # 2e11e39 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x389>
-    0x23ce607: ret
-    */
-    ::xp2::unimplemented(0x23ce600);
-}
+// Linux XP2 RVA 0x23ce600
+const char* AdjustCityEntertainment::GetTypeName() { return "EFFECT_ADJUST_CITY_ENTERTAINMENT"; }
 
-// XP2 pending 0x23ce610
-void AdjustCityEntertainment::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ce610: ret
-    */
-    ::xp2::unimplemented(0x23ce610);
-}
+// Linux XP2 RVA 0x23ce610
+void AdjustCityEntertainment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437590
 void AdjustCityEntertainment::Destruct() {
@@ -1083,22 +1006,11 @@ void AdjustCityEntertainment::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2346700
-const char * AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeName() {
-    /* XP2 assembly
-    0x2346700: lea    rax,[rip+0xb50c5c]        # 2e97363 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1c33>
-    0x2346707: ret
-    */
-    ::xp2::unimplemented(0x2346700);
-}
+// Linux XP2 RVA 0x2346700
+const char* AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeName() { return "EFFECT_ADJUST_CITY_ENTERTAINMENT_FROM_WONDER_ADJACENT_TO_LAKE"; }
 
-// XP2 pending 0x2346710
-void AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2346710: ret
-    */
-    ::xp2::unimplemented(0x2346710);
-}
+// Linux XP2 RVA 0x2346710
+void AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431260
 void AdjustCityEntertainmentFromWonderAdjacentNextToLake::Destruct() {
@@ -1132,22 +1044,11 @@ void AdjustCityEntertainmentFromWonderAdjacentNextToLake::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23ceab0
-const char * AdjustCityFreePower::GetTypeName() {
-    /* XP2 assembly
-    0x23ceab0: lea    rax,[rip+0xa433ff]        # 2e11eb6 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x406>
-    0x23ceab7: ret
-    */
-    ::xp2::unimplemented(0x23ceab0);
-}
+// Linux XP2 RVA 0x23ceab0
+const char* AdjustCityFreePower::GetTypeName() { return "EFFECT_ADJUST_CITY_FREE_POWER"; }
 
-// XP2 pending 0x23ceac0
-void AdjustCityFreePower::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ceac0: ret
-    */
-    ::xp2::unimplemented(0x23ceac0);
-}
+// Linux XP2 RVA 0x23ceac0
+void AdjustCityFreePower::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437630
 void AdjustCityFreePower::Destruct() {
@@ -1181,22 +1082,11 @@ void AdjustCityFreePower::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2346bb0
-const char * AdjustCityGrowth::GetTypeName() {
-    /* XP2 assembly
-    0x2346bb0: lea    rax,[rip+0xacb373]        # 2e11f2a <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x47a>
-    0x2346bb7: ret
-    */
-    ::xp2::unimplemented(0x2346bb0);
-}
+// Linux XP2 RVA 0x2346bb0
+const char* AdjustCityGrowth::GetTypeName() { return "EFFECT_ADJUST_CITY_GROWTH"; }
 
-// XP2 pending 0x2346bc0
-void AdjustCityGrowth::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2346bc0: ret
-    */
-    ::xp2::unimplemented(0x2346bc0);
-}
+// Linux XP2 RVA 0x2346bc0
+void AdjustCityGrowth::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24312c0
 void AdjustCityGrowth::Destruct() {
@@ -1230,22 +1120,11 @@ void AdjustCityGrowth::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2346e40
-const char * AdjustCityHappinessYield::GetTypeName() {
-    /* XP2 assembly
-    0x2346e40: lea    rax,[rip+0xb505d8]        # 2e9741f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1cef>
-    0x2346e47: ret
-    */
-    ::xp2::unimplemented(0x2346e40);
-}
+// Linux XP2 RVA 0x2346e40
+const char* AdjustCityHappinessYield::GetTypeName() { return "EFFECT_ADJUST_CITY_HAPPINESS_YIELD"; }
 
-// XP2 pending 0x2346e50
-void AdjustCityHappinessYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2346e50: ret
-    */
-    ::xp2::unimplemented(0x2346e50);
-}
+// Linux XP2 RVA 0x2346e50
+void AdjustCityHappinessYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431300
 void AdjustCityHappinessYield::Destruct() {
@@ -1279,22 +1158,11 @@ void AdjustCityHappinessYield::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2346fb0
-const char * AdjustCityHousingFromGreatPeople::GetTypeName() {
-    /* XP2 assembly
-    0x2346fb0: lea    rax,[rip+0xb5048b]        # 2e97442 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1d12>
-    0x2346fb7: ret
-    */
-    ::xp2::unimplemented(0x2346fb0);
-}
+// Linux XP2 RVA 0x2346fb0
+const char* AdjustCityHousingFromGreatPeople::GetTypeName() { return "EFFECT_ADJUST_CITY_HOUSING_FROM_GREAT_PEOPLE"; }
 
-// XP2 pending 0x2346fc0
-void AdjustCityHousingFromGreatPeople::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2346fc0: ret
-    */
-    ::xp2::unimplemented(0x2346fc0);
-}
+// Linux XP2 RVA 0x2346fc0
+void AdjustCityHousingFromGreatPeople::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431320
 void AdjustCityHousingFromGreatPeople::Destruct() {
@@ -1328,22 +1196,11 @@ void AdjustCityHousingFromGreatPeople::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2347090
-const char * AdjustCityHousingFromGreatWorks::GetTypeName() {
-    /* XP2 assembly
-    0x2347090: lea    rax,[rip+0xb503d8]        # 2e9746f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1d3f>
-    0x2347097: ret
-    */
-    ::xp2::unimplemented(0x2347090);
-}
+// Linux XP2 RVA 0x2347090
+const char* AdjustCityHousingFromGreatWorks::GetTypeName() { return "EFFECT_ADJUST_CITY_HOUSING_FROM_GREAT_WORKS"; }
 
-// XP2 pending 0x23470a0
-void AdjustCityHousingFromGreatWorks::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23470a0: ret
-    */
-    ::xp2::unimplemented(0x23470a0);
-}
+// Linux XP2 RVA 0x23470a0
+void AdjustCityHousingFromGreatWorks::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431340
 void AdjustCityHousingFromGreatWorks::Destruct() {
@@ -1377,22 +1234,11 @@ void AdjustCityHousingFromGreatWorks::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23a2f10
-const char * AdjustCityHousingPerDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x23a2f10: lea    rax,[rip+0xafaf68]        # 2e9de7f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x874f>
-    0x23a2f17: ret
-    */
-    ::xp2::unimplemented(0x23a2f10);
-}
+// Linux XP2 RVA 0x23a2f10
+const char* AdjustCityHousingPerDistrict::GetTypeName() { return "EFFECT_ADJUST_CITY_HOUSING_PER_DISTRICT"; }
 
-// XP2 pending 0x23a2f20
-void AdjustCityHousingPerDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a2f20: ret
-    */
-    ::xp2::unimplemented(0x23a2f20);
-}
+// Linux XP2 RVA 0x23a2f20
+void AdjustCityHousingPerDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435ad0
 void AdjustCityHousingPerDistrict::Destruct() {
@@ -1426,22 +1272,11 @@ void AdjustCityHousingPerDistrict::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23cf0e0
-const char * AdjustCityPopulationCreateUnit::GetTypeName() {
-    /* XP2 assembly
-    0x23cf0e0: lea    rax,[rip+0xad3237]        # 2ea231e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcbee>
-    0x23cf0e7: ret
-    */
-    ::xp2::unimplemented(0x23cf0e0);
-}
+// Linux XP2 RVA 0x23cf0e0
+const char* AdjustCityPopulationCreateUnit::GetTypeName() { return "EFFECT_ADJUST_CITY_POPULATION_UNIT_CREATED"; }
 
-// XP2 pending 0x23cf0f0
-void AdjustCityPopulationCreateUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cf0f0: ret
-    */
-    ::xp2::unimplemented(0x23cf0f0);
-}
+// Linux XP2 RVA 0x23cf0f0
+void AdjustCityPopulationCreateUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24376d0
 void AdjustCityPopulationCreateUnit::Destruct() {
@@ -1475,22 +1310,11 @@ void AdjustCityPopulationCreateUnit::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23cf2a0
-const char * AdjustCityRequiredPower::GetTypeName() {
-    /* XP2 assembly
-    0x23cf2a0: lea    rax,[rip+0xad310a]        # 2ea23b1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcc81>
-    0x23cf2a7: ret
-    */
-    ::xp2::unimplemented(0x23cf2a0);
-}
+// Linux XP2 RVA 0x23cf2a0
+const char* AdjustCityRequiredPower::GetTypeName() { return "EFFECT_ADJUST_CITY_REQUIRED_POWER"; }
 
-// XP2 pending 0x23cf2b0
-void AdjustCityRequiredPower::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cf2b0: ret
-    */
-    ::xp2::unimplemented(0x23cf2b0);
-}
+// Linux XP2 RVA 0x23cf2b0
+void AdjustCityRequiredPower::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437730
 void AdjustCityRequiredPower::Destruct() {
@@ -1524,22 +1348,11 @@ void AdjustCityRequiredPower::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23a3a80
-const char * AdjustCitySettlerConsumePop::GetTypeName() {
-    /* XP2 assembly
-    0x23a3a80: lea    rax,[rip+0xafa58d]        # 2e9e014 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x88e4>
-    0x23a3a87: ret
-    */
-    ::xp2::unimplemented(0x23a3a80);
-}
+// Linux XP2 RVA 0x23a3a80
+const char* AdjustCitySettlerConsumePop::GetTypeName() { return "EFFECT_ADJUST_CITY_SETTLER_CONSUME_POP"; }
 
-// XP2 pending 0x23a3a90
-void AdjustCitySettlerConsumePop::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a3a90: ret
-    */
-    ::xp2::unimplemented(0x23a3a90);
-}
+// Linux XP2 RVA 0x23a3a90
+void AdjustCitySettlerConsumePop::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435c50
 void AdjustCitySettlerConsumePop::Destruct() {
@@ -1573,22 +1386,11 @@ void AdjustCitySettlerConsumePop::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x234a1a0
-const char * AdjustDistrictAmenity::GetTypeName() {
-    /* XP2 assembly
-    0x234a1a0: lea    rax,[rip+0xac81b0]        # 2e12357 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x8a7>
-    0x234a1a7: ret
-    */
-    ::xp2::unimplemented(0x234a1a0);
-}
+// Linux XP2 RVA 0x234a1a0
+const char* AdjustDistrictAmenity::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_AMENITY"; }
 
-// XP2 pending 0x234a1b0
-void AdjustDistrictAmenity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234a1b0: ret
-    */
-    ::xp2::unimplemented(0x234a1b0);
-}
+// Linux XP2 RVA 0x234a1b0
+void AdjustDistrictAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431880
 void AdjustDistrictAmenity::Destruct() {
@@ -1622,22 +1424,11 @@ void AdjustDistrictAmenity::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x234a3c0
-const char * AdjustDistrictExtraEntertainment::GetTypeName() {
-    /* XP2 assembly
-    0x234a3c0: lea    rax,[rip+0xb4d503]        # 2e978ca <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x219a>
-    0x234a3c7: ret
-    */
-    ::xp2::unimplemented(0x234a3c0);
-}
+// Linux XP2 RVA 0x234a3c0
+const char* AdjustDistrictExtraEntertainment::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_ENTERTAINMENT"; }
 
-// XP2 pending 0x234a3d0
-void AdjustDistrictExtraEntertainment::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234a3d0: ret
-    */
-    ::xp2::unimplemented(0x234a3d0);
-}
+// Linux XP2 RVA 0x234a3d0
+void AdjustDistrictExtraEntertainment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24318c0
 void AdjustDistrictExtraEntertainment::Destruct() {
@@ -1671,22 +1462,11 @@ void AdjustDistrictExtraEntertainment::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x234a4a0
-const char * AdjustDistrictExtraRegionalEntertainment::GetTypeName() {
-    /* XP2 assembly
-    0x234a4a0: lea    rax,[rip+0xb4d44e]        # 2e978f5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x21c5>
-    0x234a4a7: ret
-    */
-    ::xp2::unimplemented(0x234a4a0);
-}
+// Linux XP2 RVA 0x234a4a0
+const char* AdjustDistrictExtraRegionalEntertainment::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_ENTERTAINMENT"; }
 
-// XP2 pending 0x234a4b0
-void AdjustDistrictExtraRegionalEntertainment::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234a4b0: ret
-    */
-    ::xp2::unimplemented(0x234a4b0);
-}
+// Linux XP2 RVA 0x234a4b0
+void AdjustDistrictExtraRegionalEntertainment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24318e0
 void AdjustDistrictExtraRegionalEntertainment::Destruct() {
@@ -1720,22 +1500,11 @@ void AdjustDistrictExtraRegionalEntertainment::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x234a580
-const char * AdjustDistrictExtraRegionalRange::GetTypeName() {
-    /* XP2 assembly
-    0x234a580: lea    rax,[rip+0xb4d3a2]        # 2e97929 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x21f9>
-    0x234a587: ret
-    */
-    ::xp2::unimplemented(0x234a580);
-}
+// Linux XP2 RVA 0x234a580
+const char* AdjustDistrictExtraRegionalRange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_RANGE"; }
 
-// XP2 pending 0x234a590
-void AdjustDistrictExtraRegionalRange::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234a590: ret
-    */
-    ::xp2::unimplemented(0x234a590);
-}
+// Linux XP2 RVA 0x234a590
+void AdjustDistrictExtraRegionalRange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431900
 void AdjustDistrictExtraRegionalRange::Destruct() {
@@ -1769,22 +1538,11 @@ void AdjustDistrictExtraRegionalRange::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x234a780
-const char * AdjustDistrictHousing::GetTypeName() {
-    /* XP2 assembly
-    0x234a780: lea    rax,[rip+0xac7c1a]        # 2e123a1 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x8f1>
-    0x234a787: ret
-    */
-    ::xp2::unimplemented(0x234a780);
-}
+// Linux XP2 RVA 0x234a780
+const char* AdjustDistrictHousing::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_HOUSING"; }
 
-// XP2 pending 0x234a790
-void AdjustDistrictHousing::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234a790: ret
-    */
-    ::xp2::unimplemented(0x234a790);
-}
+// Linux XP2 RVA 0x234a790
+void AdjustDistrictHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431940
 void AdjustDistrictHousing::Destruct() {
@@ -1818,22 +1576,11 @@ void AdjustDistrictHousing::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23a5040
-const char * AdjustExtraStartingPopulationOffHomeContinent::GetTypeName() {
-    /* XP2 assembly
-    0x23a5040: lea    rax,[rip+0xaf9144]        # 2e9e18b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8a5b>
-    0x23a5047: ret
-    */
-    ::xp2::unimplemented(0x23a5040);
-}
+// Linux XP2 RVA 0x23a5040
+const char* AdjustExtraStartingPopulationOffHomeContinent::GetTypeName() { return "EFFECT_ADJUST_EXTRA_STARTING_POPULATION_OFF_HOME_CONTINENT"; }
 
-// XP2 pending 0x23a5050
-void AdjustExtraStartingPopulationOffHomeContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a5050: ret
-    */
-    ::xp2::unimplemented(0x23a5050);
-}
+// Linux XP2 RVA 0x23a5050
+void AdjustExtraStartingPopulationOffHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435e70
 void AdjustExtraStartingPopulationOffHomeContinent::Destruct() {
@@ -1867,22 +1614,11 @@ void AdjustExtraStartingPopulationOffHomeContinent::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23a5420
-const char * AdjustImprovementAmenity::GetTypeName() {
-    /* XP2 assembly
-    0x23a5420: lea    rax,[rip+0xa6d2e0]        # 2e12707 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xc57>
-    0x23a5427: ret
-    */
-    ::xp2::unimplemented(0x23a5420);
-}
+// Linux XP2 RVA 0x23a5420
+const char* AdjustImprovementAmenity::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_AMENITY"; }
 
-// XP2 pending 0x23a5430
-void AdjustImprovementAmenity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a5430: ret
-    */
-    ::xp2::unimplemented(0x23a5430);
-}
+// Linux XP2 RVA 0x23a5430
+void AdjustImprovementAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435eb0
 void AdjustImprovementAmenity::Destruct() {
@@ -1916,22 +1652,11 @@ void AdjustImprovementAmenity::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x234d730
-const char * AdjustImprovementHousing::GetTypeName() {
-    /* XP2 assembly
-    0x234d730: lea    rax,[rip+0xac5015]        # 2e1274c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xc9c>
-    0x234d737: ret
-    */
-    ::xp2::unimplemented(0x234d730);
-}
+// Linux XP2 RVA 0x234d730
+const char* AdjustImprovementHousing::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_HOUSING"; }
 
-// XP2 pending 0x234d740
-void AdjustImprovementHousing::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234d740: ret
-    */
-    ::xp2::unimplemented(0x234d740);
-}
+// Linux XP2 RVA 0x234d740
+void AdjustImprovementHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431ec0
 void AdjustImprovementHousing::Destruct() {
@@ -1965,22 +1690,11 @@ void AdjustImprovementHousing::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23d1dc0
-const char * AdjustModifiedFreePowerInCity::GetTypeName() {
-    /* XP2 assembly
-    0x23d1dc0: lea    rax,[rip+0xad0f32]        # 2ea2cf9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd5c9>
-    0x23d1dc7: ret
-    */
-    ::xp2::unimplemented(0x23d1dc0);
-}
+// Linux XP2 RVA 0x23d1dc0
+const char* AdjustModifiedFreePowerInCity::GetTypeName() { return "EFFECT_ADJUST_MODIFIED_FREE_POWER_IN_CITY"; }
 
-// XP2 pending 0x23d1dd0
-void AdjustModifiedFreePowerInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d1dd0: ret
-    */
-    ::xp2::unimplemented(0x23d1dd0);
-}
+// Linux XP2 RVA 0x23d1dd0
+void AdjustModifiedFreePowerInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437b60
 void AdjustModifiedFreePowerInCity::Destruct() {
@@ -2014,22 +1728,11 @@ void AdjustModifiedFreePowerInCity::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23d21a0
-const char * AdjustNaturalWonderAmenity::GetTypeName() {
-    /* XP2 assembly
-    0x23d21a0: lea    rax,[rip+0xad0bb1]        # 2ea2d58 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd628>
-    0x23d21a7: ret
-    */
-    ::xp2::unimplemented(0x23d21a0);
-}
+// Linux XP2 RVA 0x23d21a0
+const char* AdjustNaturalWonderAmenity::GetTypeName() { return "EFFECT_ADJUST_NATURAL_WONDER_AMENITY"; }
 
-// XP2 pending 0x23d21b0
-void AdjustNaturalWonderAmenity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d21b0: ret
-    */
-    ::xp2::unimplemented(0x23d21b0);
-}
+// Linux XP2 RVA 0x23d21b0
+void AdjustNaturalWonderAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437ba0
 void AdjustNaturalWonderAmenity::Destruct() {
@@ -2063,22 +1766,11 @@ void AdjustNaturalWonderAmenity::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x234dd30
-const char * AdjustNoFreshWaterHousing::GetTypeName() {
-    /* XP2 assembly
-    0x234dd30: lea    rax,[rip+0xb4a0d4]        # 2e97e0b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x26db>
-    0x234dd37: ret
-    */
-    ::xp2::unimplemented(0x234dd30);
-}
+// Linux XP2 RVA 0x234dd30
+const char* AdjustNoFreshWaterHousing::GetTypeName() { return "EFFECT_ADJUST_NO_FRESH_WATER_HOUSING"; }
 
-// XP2 pending 0x234dd40
-void AdjustNoFreshWaterHousing::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234dd40: ret
-    */
-    ::xp2::unimplemented(0x234dd40);
-}
+// Linux XP2 RVA 0x234dd40
+void AdjustNoFreshWaterHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431f40
 void AdjustNoFreshWaterHousing::Destruct() {
@@ -2112,22 +1804,11 @@ void AdjustNoFreshWaterHousing::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2353320
-const char * AdjustPolicyAmenity::GetTypeName() {
-    /* XP2 assembly
-    0x2353320: lea    rax,[rip+0xabfbca]        # 2e12ef1 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1441>
-    0x2353327: ret
-    */
-    ::xp2::unimplemented(0x2353320);
-}
+// Linux XP2 RVA 0x2353320
+const char* AdjustPolicyAmenity::GetTypeName() { return "EFFECT_ADJUST_POLICY_AMENITY"; }
 
-// XP2 pending 0x2353330
-void AdjustPolicyAmenity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2353330: ret
-    */
-    ::xp2::unimplemented(0x2353330);
-}
+// Linux XP2 RVA 0x2353330
+void AdjustPolicyAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24327f0
 void AdjustPolicyAmenity::Destruct() {
@@ -2161,22 +1842,11 @@ void AdjustPolicyAmenity::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x2353400
-const char * AdjustPolicyHousing::GetTypeName() {
-    /* XP2 assembly
-    0x2353400: lea    rax,[rip+0xabfb07]        # 2e12f0e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x145e>
-    0x2353407: ret
-    */
-    ::xp2::unimplemented(0x2353400);
-}
+// Linux XP2 RVA 0x2353400
+const char* AdjustPolicyHousing::GetTypeName() { return "EFFECT_ADJUST_POLICY_HOUSING"; }
 
-// XP2 pending 0x2353410
-void AdjustPolicyHousing::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2353410: ret
-    */
-    ::xp2::unimplemented(0x2353410);
-}
+// Linux XP2 RVA 0x2353410
+void AdjustPolicyHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432810
 void AdjustPolicyHousing::Destruct() {
@@ -2210,22 +1880,11 @@ void AdjustPolicyHousing::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23d60f0
-const char * AdjustPopulationAfterConquest::GetTypeName() {
-    /* XP2 assembly
-    0x23d60f0: lea    rax,[rip+0xacd6e2]        # 2ea37d9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe0a9>
-    0x23d60f7: ret
-    */
-    ::xp2::unimplemented(0x23d60f0);
-}
+// Linux XP2 RVA 0x23d60f0
+const char* AdjustPopulationAfterConquest::GetTypeName() { return "EFFECT_ADJUST_POPULATION_AFTER_CONQUEST"; }
 
-// XP2 pending 0x23d6100
-void AdjustPopulationAfterConquest::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6100: ret
-    */
-    ::xp2::unimplemented(0x23d6100);
-}
+// Linux XP2 RVA 0x23d6100
+void AdjustPopulationAfterConquest::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24381c0
 void AdjustPopulationAfterConquest::Destruct() {
@@ -2259,22 +1918,11 @@ void AdjustPopulationAfterConquest::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23534e0
-const char * AdjustPopulationFromPlot::GetTypeName() {
-    /* XP2 assembly
-    0x23534e0: lea    rax,[rip+0xb4526b]        # 2e98752 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3022>
-    0x23534e7: ret
-    */
-    ::xp2::unimplemented(0x23534e0);
-}
+// Linux XP2 RVA 0x23534e0
+const char* AdjustPopulationFromPlot::GetTypeName() { return "EFFECT_ADJUST_POPULATION_FROM_PLOT"; }
 
-// XP2 pending 0x23534f0
-void AdjustPopulationFromPlot::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23534f0: ret
-    */
-    ::xp2::unimplemented(0x23534f0);
-}
+// Linux XP2 RVA 0x23534f0
+void AdjustPopulationFromPlot::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432830
 // XP2 pending 0x2432860
@@ -2323,22 +1971,11 @@ void AdjustPopulationFromPlot::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23d64f0
-const char * AdjustReligionAmenitiesForMinimumFollowers::GetTypeName() {
-    /* XP2 assembly
-    0x23d64f0: lea    rax,[rip+0xacd3a8]        # 2ea389f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe16f>
-    0x23d64f7: ret
-    */
-    ::xp2::unimplemented(0x23d64f0);
-}
+// Linux XP2 RVA 0x23d64f0
+const char* AdjustReligionAmenitiesForMinimumFollowers::GetTypeName() { return "EFFECT_ADJUST_RELIGION_AMENITIES_FOR_MINIMUM_FOLLOWERS"; }
 
-// XP2 pending 0x23d6500
-void AdjustReligionAmenitiesForMinimumFollowers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6500: ret
-    */
-    ::xp2::unimplemented(0x23d6500);
-}
+// Linux XP2 RVA 0x23d6500
+void AdjustReligionAmenitiesForMinimumFollowers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438240
 void AdjustReligionAmenitiesForMinimumFollowers::Destruct() {
@@ -2372,22 +2009,11 @@ void AdjustReligionAmenitiesForMinimumFollowers::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x23a8f30
-const char * AdjustTraitAmenity::GetTypeName() {
-    /* XP2 assembly
-    0x23a8f30: lea    rax,[rip+0xaf5ea6]        # 2e9eddd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x96ad>
-    0x23a8f37: ret
-    */
-    ::xp2::unimplemented(0x23a8f30);
-}
+// Linux XP2 RVA 0x23a8f30
+const char* AdjustTraitAmenity::GetTypeName() { return "EFFECT_ADJUST_TRAIT_AMENITY"; }
 
-// XP2 pending 0x23a8f40
-void AdjustTraitAmenity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a8f40: ret
-    */
-    ::xp2::unimplemented(0x23a8f40);
-}
+// Linux XP2 RVA 0x23a8f40
+void AdjustTraitAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436490
 void AdjustTraitAmenity::Destruct() {
@@ -2421,22 +2047,11 @@ void AdjustTraitAmenity::Construct() {
 
 namespace c6::growth_effects {
 
-// XP2 pending 0x235c620
-const char * AdjustWaterHousing::GetTypeName() {
-    /* XP2 assembly
-    0x235c620: lea    rax,[rip+0xb3d061]        # 2e99688 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3f58>
-    0x235c627: ret
-    */
-    ::xp2::unimplemented(0x235c620);
-}
+// Linux XP2 RVA 0x235c620
+const char* AdjustWaterHousing::GetTypeName() { return "EFFECT_ADJUST_WATER_HOUSING"; }
 
-// XP2 pending 0x235c630
-void AdjustWaterHousing::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235c630: ret
-    */
-    ::xp2::unimplemented(0x235c630);
-}
+// Linux XP2 RVA 0x235c630
+void AdjustWaterHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24338a0
 void AdjustWaterHousing::Destruct() {

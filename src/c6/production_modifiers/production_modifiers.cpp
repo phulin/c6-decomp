@@ -1,4 +1,5 @@
 #include "c6/production_modifiers/production_modifiers.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/city_yield.hpp"
@@ -1354,22 +1355,11 @@ bool GrantProductionInCity::SupportsRemove() const {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23cce90
-const char * AdjustAdjacentCityRiverBuildingProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23cce90: lea    rax,[rip+0xad50e4]        # 2ea1f7b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc84b>
-    0x23cce97: ret
-    */
-    ::xp2::unimplemented(0x23cce90);
-}
+// Linux XP2 RVA 0x23cce90
+const char* AdjustAdjacentCityRiverBuildingProduction::GetTypeName() { return "EFFECT_ADJUST_ADJACENT_CITY_RIVER_BUILDING_PRODUCTION"; }
 
-// XP2 pending 0x23ccea0
-void AdjustAdjacentCityRiverBuildingProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ccea0: ret
-    */
-    ::xp2::unimplemented(0x23ccea0);
-}
+// Linux XP2 RVA 0x23ccea0
+void AdjustAdjacentCityRiverBuildingProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437320
 void AdjustAdjacentCityRiverBuildingProduction::Destruct() {
@@ -1403,22 +1393,11 @@ void AdjustAdjacentCityRiverBuildingProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23ccf70
-const char * AdjustAdjacentCityRiverDistrictProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23ccf70: lea    rax,[rip+0xad503a]        # 2ea1fb1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc881>
-    0x23ccf77: ret
-    */
-    ::xp2::unimplemented(0x23ccf70);
-}
+// Linux XP2 RVA 0x23ccf70
+const char* AdjustAdjacentCityRiverDistrictProduction::GetTypeName() { return "EFFECT_ADJUST_ADJACENT_CITY_RIVER_DISTRICT_PRODUCTION"; }
 
-// XP2 pending 0x23ccf80
-void AdjustAdjacentCityRiverDistrictProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ccf80: ret
-    */
-    ::xp2::unimplemented(0x23ccf80);
-}
+// Linux XP2 RVA 0x23ccf80
+void AdjustAdjacentCityRiverDistrictProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437340
 void AdjustAdjacentCityRiverDistrictProduction::Destruct() {
@@ -1452,22 +1431,11 @@ void AdjustAdjacentCityRiverDistrictProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23a1690
-const char * AdjustAllBuildingProductionModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a1690: lea    rax,[rip+0xafc625]        # 2e9dcbc <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x858c>
-    0x23a1697: ret
-    */
-    ::xp2::unimplemented(0x23a1690);
-}
+// Linux XP2 RVA 0x23a1690
+const char* AdjustAllBuildingProductionModifier::GetTypeName() { return "EFFECT_ADJUST_ALL_BUILDING_PRODUCTION_MODIFIER"; }
 
-// XP2 pending 0x23a16a0
-void AdjustAllBuildingProductionModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a16a0: ret
-    */
-    ::xp2::unimplemented(0x23a16a0);
-}
+// Linux XP2 RVA 0x23a16a0
+void AdjustAllBuildingProductionModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435810
 void AdjustAllBuildingProductionModifier::Destruct() {
@@ -1501,22 +1469,11 @@ void AdjustAllBuildingProductionModifier::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2344910
-const char * AdjustAllDistrictProductionModifier::GetTypeName() {
-    /* XP2 assembly
-    0x2344910: lea    rax,[rip+0xb528bc]        # 2e971d3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1aa3>
-    0x2344917: ret
-    */
-    ::xp2::unimplemented(0x2344910);
-}
+// Linux XP2 RVA 0x2344910
+const char* AdjustAllDistrictProductionModifier::GetTypeName() { return "EFFECT_ADJUST_ALL_DISTRICT_PRODUCTION_MODIFIER"; }
 
-// XP2 pending 0x2344920
-void AdjustAllDistrictProductionModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344920: ret
-    */
-    ::xp2::unimplemented(0x2344920);
-}
+// Linux XP2 RVA 0x2344920
+void AdjustAllDistrictProductionModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430fb0
 void AdjustAllDistrictProductionModifier::Destruct() {
@@ -1550,22 +1507,11 @@ void AdjustAllDistrictProductionModifier::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23449f0
-const char * AdjustAllDistrictsProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23449f0: lea    rax,[rip+0xacd154]        # 2e11b4b <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x9b>
-    0x23449f7: ret
-    */
-    ::xp2::unimplemented(0x23449f0);
-}
+// Linux XP2 RVA 0x23449f0
+const char* AdjustAllDistrictsProduction::GetTypeName() { return "EFFECT_ADJUST_ALL_DISTRICTS_PRODUCTION"; }
 
-// XP2 pending 0x2344a00
-void AdjustAllDistrictsProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344a00: ret
-    */
-    ::xp2::unimplemented(0x2344a00);
-}
+// Linux XP2 RVA 0x2344a00
+void AdjustAllDistrictsProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430fd0
 void AdjustAllDistrictsProduction::Destruct() {
@@ -1599,22 +1545,11 @@ void AdjustAllDistrictsProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2344c00
-const char * AdjustAllProjectsProduction::GetTypeName() {
-    /* XP2 assembly
-    0x2344c00: lea    rax,[rip+0xb52608]        # 2e9720f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1adf>
-    0x2344c07: ret
-    */
-    ::xp2::unimplemented(0x2344c00);
-}
+// Linux XP2 RVA 0x2344c00
+const char* AdjustAllProjectsProduction::GetTypeName() { return "EFFECT_ADJUST_ALL_PROJECTS_PRODUCTION"; }
 
-// XP2 pending 0x2344c10
-void AdjustAllProjectsProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344c10: ret
-    */
-    ::xp2::unimplemented(0x2344c10);
-}
+// Linux XP2 RVA 0x2344c10
+void AdjustAllProjectsProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430ff0
 void AdjustAllProjectsProduction::Destruct() {
@@ -1648,22 +1583,11 @@ void AdjustAllProjectsProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23a1960
-const char * AdjustAllUnitProductionModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a1960: lea    rax,[rip+0xafc3ae]        # 2e9dd15 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x85e5>
-    0x23a1967: ret
-    */
-    ::xp2::unimplemented(0x23a1960);
-}
+// Linux XP2 RVA 0x23a1960
+const char* AdjustAllUnitProductionModifier::GetTypeName() { return "EFFECT_ADJUST_ALL_UNIT_PRODUCTION_MODIFIER"; }
 
-// XP2 pending 0x23a1970
-void AdjustAllUnitProductionModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a1970: ret
-    */
-    ::xp2::unimplemented(0x23a1970);
-}
+// Linux XP2 RVA 0x23a1970
+void AdjustAllUnitProductionModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435850
 void AdjustAllUnitProductionModifier::Destruct() {
@@ -1697,22 +1621,11 @@ void AdjustAllUnitProductionModifier::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2344f80
-const char * AdjustBuildingProduction::GetTypeName() {
-    /* XP2 assembly
-    0x2344f80: lea    rax,[rip+0xaccca7]        # 2e11c2e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x17e>
-    0x2344f87: ret
-    */
-    ::xp2::unimplemented(0x2344f80);
-}
+// Linux XP2 RVA 0x2344f80
+const char* AdjustBuildingProduction::GetTypeName() { return "EFFECT_ADJUST_BUILDING_PRODUCTION"; }
 
-// XP2 pending 0x2344f90
-void AdjustBuildingProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344f90: ret
-    */
-    ::xp2::unimplemented(0x2344f90);
-}
+// Linux XP2 RVA 0x2344f90
+void AdjustBuildingProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431050
 // XP2 pending 0x2431080
@@ -1779,22 +1692,11 @@ void AdjustBuildingProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23459d0
-const char * AdjustCityAllMilitaryUnitsProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23459d0: lea    rax,[rip+0xacc31c]        # 2e11cf3 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x243>
-    0x23459d7: ret
-    */
-    ::xp2::unimplemented(0x23459d0);
-}
+// Linux XP2 RVA 0x23459d0
+const char* AdjustCityAllMilitaryUnitsProduction::GetTypeName() { return "EFFECT_ADJUST_CITY_ALL_MILITARY_UNITS_PRODUCTION"; }
 
-// XP2 pending 0x23459e0
-void AdjustCityAllMilitaryUnitsProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23459e0: ret
-    */
-    ::xp2::unimplemented(0x23459e0);
-}
+// Linux XP2 RVA 0x23459e0
+void AdjustCityAllMilitaryUnitsProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431140
 // XP2 pending 0x2431170
@@ -1844,22 +1746,11 @@ void AdjustCityAllMilitaryUnitsProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23463a0
-const char * AdjustCityCorpsArmyProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23463a0: lea    rax,[rip+0xacba3d]        # 2e11de4 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x334>
-    0x23463a7: ret
-    */
-    ::xp2::unimplemented(0x23463a0);
-}
+// Linux XP2 RVA 0x23463a0
+const char* AdjustCityCorpsArmyProduction::GetTypeName() { return "EFFECT_ADJUST_CITY_CORPS_ARMY_PRODUCTION"; }
 
-// XP2 pending 0x23463b0
-void AdjustCityCorpsArmyProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23463b0: ret
-    */
-    ::xp2::unimplemented(0x23463b0);
-}
+// Linux XP2 RVA 0x23463b0
+void AdjustCityCorpsArmyProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431210
 // XP2 pending 0x2431240
@@ -1909,22 +1800,11 @@ void AdjustCityCorpsArmyProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23468a0
-const char * AdjustCityExtraDistricts::GetTypeName() {
-    /* XP2 assembly
-    0x23468a0: lea    rax,[rip+0xb50afa]        # 2e973a1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1c71>
-    0x23468a7: ret
-    */
-    ::xp2::unimplemented(0x23468a0);
-}
+// Linux XP2 RVA 0x23468a0
+const char* AdjustCityExtraDistricts::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_DISTRICTS"; }
 
-// XP2 pending 0x23468b0
-void AdjustCityExtraDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23468b0: ret
-    */
-    ::xp2::unimplemented(0x23468b0);
-}
+// Linux XP2 RVA 0x23468b0
+void AdjustCityExtraDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431280
 void AdjustCityExtraDistricts::Destruct() {
@@ -1958,22 +1838,11 @@ void AdjustCityExtraDistricts::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2347410
-const char * AdjustCityProductionBuilding::GetTypeName() {
-    /* XP2 assembly
-    0x2347410: lea    rax,[rip+0xacabc7]        # 2e11fde <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x52e>
-    0x2347417: ret
-    */
-    ::xp2::unimplemented(0x2347410);
-}
+// Linux XP2 RVA 0x2347410
+const char* AdjustCityProductionBuilding::GetTypeName() { return "EFFECT_ADJUST_CITY_PRODUCTION_BUILDING"; }
 
-// XP2 pending 0x23474a0
-void AdjustCityProductionBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23474a0: ret
-    */
-    ::xp2::unimplemented(0x23474a0);
-}
+// Linux XP2 RVA 0x23474a0
+void AdjustCityProductionBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24313c0
 void AdjustCityProductionBuilding::Destruct() {
@@ -2007,22 +1876,11 @@ void AdjustCityProductionBuilding::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23474f0
-const char * AdjustCityProductionDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x23474f0: lea    rax,[rip+0xacab0e]        # 2e12005 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x555>
-    0x23474f7: ret
-    */
-    ::xp2::unimplemented(0x23474f0);
-}
+// Linux XP2 RVA 0x23474f0
+const char* AdjustCityProductionDistrict::GetTypeName() { return "EFFECT_ADJUST_CITY_PRODUCTION_DISTRICT"; }
 
-// XP2 pending 0x2347500
-void AdjustCityProductionDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2347500: ret
-    */
-    ::xp2::unimplemented(0x2347500);
-}
+// Linux XP2 RVA 0x2347500
+void AdjustCityProductionDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24313e0
 void AdjustCityProductionDistrict::Destruct() {
@@ -2056,22 +1914,11 @@ void AdjustCityProductionDistrict::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23475d0
-const char * AdjustCityProductionUnit::GetTypeName() {
-    /* XP2 assembly
-    0x23475d0: lea    rax,[rip+0xacaa55]        # 2e1202c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x57c>
-    0x23475d7: ret
-    */
-    ::xp2::unimplemented(0x23475d0);
-}
+// Linux XP2 RVA 0x23475d0
+const char* AdjustCityProductionUnit::GetTypeName() { return "EFFECT_ADJUST_CITY_PRODUCTION_UNIT"; }
 
-// XP2 pending 0x23475e0
-void AdjustCityProductionUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23475e0: ret
-    */
-    ::xp2::unimplemented(0x23475e0);
-}
+// Linux XP2 RVA 0x23475e0
+void AdjustCityProductionUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431400
 void AdjustCityProductionUnit::Destruct() {
@@ -2105,42 +1952,18 @@ void AdjustCityProductionUnit::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23cf3c0
-const char * AdjustCityStrategicResourceRequirementModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23cf3c0: lea    rax,[rip+0xad300c]        # 2ea23d3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcca3>
-    0x23cf3c7: ret
-    */
-    ::xp2::unimplemented(0x23cf3c0);
-}
+// Linux XP2 RVA 0x23cf3c0
+const char* AdjustCityStrategicResourceRequirementModifier::GetTypeName() { return "EFFECT_ADJUST_CITY_STRATEGIC_RESOURCE_REQUIREMENT_MODIFIER"; }
 
-// XP2 pending 0x23cf3d0
-void AdjustCityStrategicResourceRequirementModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cf3d0: push   rbx
-    0x23cf3d1: mov    rbx,rdi
-    0x23cf3d4: lea    rsi,[rip+0xad3033]        # 2ea240e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xccde>
-    0x23cf3db: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23cf3e0: mov    rdi,rbx
-    0x23cf3e3: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
-    0x23cf3e8: lea    rsi,[rip+0xad304e]        # 2ea243d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcd0d>
-    0x23cf3ef: mov    rdi,rbx
-    0x23cf3f2: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23cf3f7: lea    rsi,[rip+0xac97b8]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23cf3fe: mov    rdi,rbx
-    0x23cf401: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23cf406: lea    rsi,[rip+0xad3079]        # 2ea2486 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcd56>
-    0x23cf40d: mov    rdi,rax
-    0x23cf410: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23cf415: lea    rsi,[rip+0xbb10d0]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23cf41c: mov    rdi,rax
-    0x23cf41f: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23cf424: xor    esi,esi
-    0x23cf426: mov    rdi,rax
-    0x23cf429: pop    rbx
-    0x23cf42a: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23cf3d0);
+// Linux XP2 RVA 0x23cf3d0
+void AdjustCityStrategicResourceRequirementModifier::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustCityStrategicResourceRequirementModifier");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Description("Game Effect for adjusting the strategic resource cost modifier for units");
+    info.Argument("Amount")
+        .Description("The integer percent value of discount on strategic resources required for unit production")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
 }
 
 // XP2 pending 0x2437750
@@ -2175,22 +1998,11 @@ void AdjustCityStrategicResourceRequirementModifier::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23cfcc0
-const char * AdjustDistrictAdjacentNaturalWonderProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23cfcc0: lea    rax,[rip+0xad28f1]        # 2ea25b8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xce88>
-    0x23cfcc7: ret
-    */
-    ::xp2::unimplemented(0x23cfcc0);
-}
+// Linux XP2 RVA 0x23cfcc0
+const char* AdjustDistrictAdjacentNaturalWonderProduction::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_ADJACENT_NATURAL_WONDER_PRODUCTION"; }
 
-// XP2 pending 0x23cfcd0
-void AdjustDistrictAdjacentNaturalWonderProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cfcd0: ret
-    */
-    ::xp2::unimplemented(0x23cfcd0);
-}
+// Linux XP2 RVA 0x23cfcd0
+void AdjustDistrictAdjacentNaturalWonderProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437850
 void AdjustDistrictAdjacentNaturalWonderProduction::Destruct() {
@@ -2224,22 +2036,11 @@ void AdjustDistrictAdjacentNaturalWonderProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23cff10
-const char * AdjustDistrictBuildingProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23cff10: lea    rax,[rip+0xad26ff]        # 2ea2616 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcee6>
-    0x23cff17: ret
-    */
-    ::xp2::unimplemented(0x23cff10);
-}
+// Linux XP2 RVA 0x23cff10
+const char* AdjustDistrictBuildingProduction::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_BUILDING_PRODUCTION"; }
 
-// XP2 pending 0x23cff20
-void AdjustDistrictBuildingProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cff20: ret
-    */
-    ::xp2::unimplemented(0x23cff20);
-}
+// Linux XP2 RVA 0x23cff20
+void AdjustDistrictBuildingProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437890
 void AdjustDistrictBuildingProduction::Destruct() {
@@ -2273,22 +2074,11 @@ void AdjustDistrictBuildingProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23d0050
-const char * AdjustDistrictPrereq::GetTypeName() {
-    /* XP2 assembly
-    0x23d0050: lea    rax,[rip+0xad25ea]        # 2ea2641 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcf11>
-    0x23d0057: ret
-    */
-    ::xp2::unimplemented(0x23d0050);
-}
+// Linux XP2 RVA 0x23d0050
+const char* AdjustDistrictPrereq::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_PREREQ"; }
 
-// XP2 pending 0x23d0060
-void AdjustDistrictPrereq::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d0060: ret
-    */
-    ::xp2::unimplemented(0x23d0060);
-}
+// Linux XP2 RVA 0x23d0060
+void AdjustDistrictPrereq::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24378b0
 void AdjustDistrictPrereq::Destruct() {
@@ -2322,22 +2112,11 @@ void AdjustDistrictPrereq::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x234a880
-const char * AdjustDistrictProduction::GetTypeName() {
-    /* XP2 assembly
-    0x234a880: lea    rax,[rip+0xac7b39]        # 2e123c0 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x910>
-    0x234a887: ret
-    */
-    ::xp2::unimplemented(0x234a880);
-}
+// Linux XP2 RVA 0x234a880
+const char* AdjustDistrictProduction::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_PRODUCTION"; }
 
-// XP2 pending 0x234a890
-void AdjustDistrictProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234a890: ret
-    */
-    ::xp2::unimplemented(0x234a890);
-}
+// Linux XP2 RVA 0x234a890
+void AdjustDistrictProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431960
 void AdjustDistrictProduction::Destruct() {
@@ -2371,22 +2150,11 @@ void AdjustDistrictProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x234b890
-const char * AdjustExtraUnitCopy::GetTypeName() {
-    /* XP2 assembly
-    0x234b890: lea    rax,[rip+0xac6d8a]        # 2e12621 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xb71>
-    0x234b897: ret
-    */
-    ::xp2::unimplemented(0x234b890);
-}
+// Linux XP2 RVA 0x234b890
+const char* AdjustExtraUnitCopy::GetTypeName() { return "EFFECT_ADJUST_EXTRA_UNIT_COPY"; }
 
-// XP2 pending 0x234b8a0
-void AdjustExtraUnitCopy::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234b8a0: ret
-    */
-    ::xp2::unimplemented(0x234b8a0);
-}
+// Linux XP2 RVA 0x234b8a0
+void AdjustExtraUnitCopy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x234baf0
 void AdjustExtraUnitCopy::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -2450,22 +2218,11 @@ void AdjustExtraUnitCopy::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x234bb20
-const char * AdjustExtraUnitCopyTag::GetTypeName() {
-    /* XP2 assembly
-    0x234bb20: lea    rax,[rip+0xb4bffc]        # 2e97b23 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x23f3>
-    0x234bb27: ret
-    */
-    ::xp2::unimplemented(0x234bb20);
-}
+// Linux XP2 RVA 0x234bb20
+const char* AdjustExtraUnitCopyTag::GetTypeName() { return "EFFECT_ADJUST_EXTRA_UNIT_COPY_TAG"; }
 
-// XP2 pending 0x234bb30
-void AdjustExtraUnitCopyTag::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234bb30: ret
-    */
-    ::xp2::unimplemented(0x234bb30);
-}
+// Linux XP2 RVA 0x234bb30
+void AdjustExtraUnitCopyTag::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x234bf40
 void AdjustExtraUnitCopyTag::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -2536,22 +2293,11 @@ void AdjustExtraUnitCopyTag::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23d2800
-const char * AdjustPlayerBanCityProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23d2800: lea    rax,[rip+0xa4003f]        # 2e12846 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xd96>
-    0x23d2807: ret
-    */
-    ::xp2::unimplemented(0x23d2800);
-}
+// Linux XP2 RVA 0x23d2800
+const char* AdjustPlayerBanCityProduction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_CITY_PRODUCTION"; }
 
-// XP2 pending 0x23d2810
-void AdjustPlayerBanCityProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d2810: ret
-    */
-    ::xp2::unimplemented(0x23d2810);
-}
+// Linux XP2 RVA 0x23d2810
+void AdjustPlayerBanCityProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437c80
 void AdjustPlayerBanCityProduction::Destruct() {
@@ -2585,52 +2331,21 @@ void AdjustPlayerBanCityProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23d2e10
-const char * AdjustPlayerBuffUnitProductionYield::GetTypeName() {
-    /* XP2 assembly
-    0x23d2e10: lea    rax,[rip+0xa3f72d]        # 2e12544 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xa94>
-    0x23d2e17: ret
-    */
-    ::xp2::unimplemented(0x23d2e10);
-}
+// Linux XP2 RVA 0x23d2e10
+const char* AdjustPlayerBuffUnitProductionYield::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BUFF_UNIT_PRODUCTION_YIELD"; }
 
-// XP2 pending 0x23d2e20
-void AdjustPlayerBuffUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d2e20: push   rbx
-    0x23d2e21: mov    rbx,rdi
-    0x23d2e24: lea    rsi,[rip+0xad016c]        # 2ea2f97 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd867>
-    0x23d2e2b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23d2e30: lea    rsi,[rip+0xad0184]        # 2ea2fbb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd88b>
-    0x23d2e37: mov    rdi,rbx
-    0x23d2e3a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23d2e3f: lea    rsi,[rip+0xac42ce]        # 2e97114 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x19e4>
-    0x23d2e46: mov    rdi,rbx
-    0x23d2e49: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d2e4e: lea    rsi,[rip+0xad00ce]        # 2ea2f23 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd7f3>
-    0x23d2e55: mov    rdi,rax
-    0x23d2e58: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d2e5d: lea    rsi,[rip+0xbacbf9]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23d2e64: mov    rdi,rax
-    0x23d2e67: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d2e6c: lea    rsi,[rip+0xad00f4]        # 2ea2f67 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd837>
-    0x23d2e73: mov    rdi,rax
-    0x23d2e76: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23d2e7b: lea    rsi,[rip+0xac5d34]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23d2e82: mov    rdi,rbx
-    0x23d2e85: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d2e8a: lea    rsi,[rip+0xad01a7]        # 2ea3038 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd908>
-    0x23d2e91: mov    rdi,rax
-    0x23d2e94: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d2e99: lea    rsi,[rip+0xbad64c]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23d2ea0: mov    rdi,rax
-    0x23d2ea3: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d2ea8: xor    esi,esi
-    0x23d2eaa: mov    rdi,rax
-    0x23d2ead: pop    rbx
-    0x23d2eae: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23d2e20);
+// Linux XP2 RVA 0x23d2e20
+void AdjustPlayerBuffUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustPlayerBuffUnitProductionYield");
+    info.Description("Game Effect for reducing the cost when producing units with the specified production yield type (Production, Gold, or Faith)");
+    info.Argument("YieldType")
+        .Description("A text value indicating the YieldType to be banned from player use.")
+        .ArgumentType("text")
+        .DefaultValue("NO_YIELD");
+    info.Argument("Amount")
+        .Description("An integer value indicating the cost discount for the specified yield type.")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
 }
 
 // XP2 pending 0x2437d20
@@ -2665,22 +2380,11 @@ void AdjustPlayerBuffUnitProductionYield::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23a82e0
-const char * AdjustPlayerUnitProjectPercent::GetTypeName() {
-    /* XP2 assembly
-    0x23a82e0: lea    rax,[rip+0xaf69f2]        # 2e9ecd9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x95a9>
-    0x23a82e7: ret
-    */
-    ::xp2::unimplemented(0x23a82e0);
-}
+// Linux XP2 RVA 0x23a82e0
+const char* AdjustPlayerUnitProjectPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_PROJECT_PERCENT"; }
 
-// XP2 pending 0x23a82f0
-void AdjustPlayerUnitProjectPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a82f0: ret
-    */
-    ::xp2::unimplemented(0x23a82f0);
-}
+// Linux XP2 RVA 0x23a82f0
+void AdjustPlayerUnitProjectPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436390
 void AdjustPlayerUnitProjectPercent::Destruct() {
@@ -2714,22 +2418,11 @@ void AdjustPlayerUnitProjectPercent::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2351f60
-const char * AdjustPlayerUnitWonderPercent::GetTypeName() {
-    /* XP2 assembly
-    0x2351f60: lea    rax,[rip+0xb46635]        # 2e9859c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2e6c>
-    0x2351f67: ret
-    */
-    ::xp2::unimplemented(0x2351f60);
-}
+// Linux XP2 RVA 0x2351f60
+const char* AdjustPlayerUnitWonderPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_WONDER_PERCENT"; }
 
-// XP2 pending 0x2351f70
-void AdjustPlayerUnitWonderPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351f70: ret
-    */
-    ::xp2::unimplemented(0x2351f70);
-}
+// Linux XP2 RVA 0x2351f70
+void AdjustPlayerUnitWonderPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24325f0
 void AdjustPlayerUnitWonderPercent::Destruct() {
@@ -2763,22 +2456,11 @@ void AdjustPlayerUnitWonderPercent::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23a84d0
-const char * AdjustProjectProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23a84d0: lea    rax,[rip+0xa6a978]        # 2e12e4f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x139f>
-    0x23a84d7: ret
-    */
-    ::xp2::unimplemented(0x23a84d0);
-}
+// Linux XP2 RVA 0x23a84d0
+const char* AdjustProjectProduction::GetTypeName() { return "EFFECT_ADJUST_PROJECT_PRODUCTION"; }
 
-// XP2 pending 0x23a84e0
-void AdjustProjectProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a84e0: ret
-    */
-    ::xp2::unimplemented(0x23a84e0);
-}
+// Linux XP2 RVA 0x23a84e0
+void AdjustProjectProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24363d0
 void AdjustProjectProduction::Destruct() {
@@ -2812,22 +2494,11 @@ void AdjustProjectProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2353ec0
-const char * AdjustRiverDistrictProduction::GetTypeName() {
-    /* XP2 assembly
-    0x2353ec0: lea    rax,[rip+0xabf064]        # 2e12f2b <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x147b>
-    0x2353ec7: ret
-    */
-    ::xp2::unimplemented(0x2353ec0);
-}
+// Linux XP2 RVA 0x2353ec0
+const char* AdjustRiverDistrictProduction::GetTypeName() { return "EFFECT_ADJUST_RIVER_DISTRICT_PRODUCTION"; }
 
-// XP2 pending 0x2353ed0
-void AdjustRiverDistrictProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2353ed0: ret
-    */
-    ::xp2::unimplemented(0x2353ed0);
-}
+// Linux XP2 RVA 0x2353ed0
+void AdjustRiverDistrictProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432960
 void AdjustRiverDistrictProduction::Destruct() {
@@ -2861,22 +2532,11 @@ void AdjustRiverDistrictProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2353fa0
-const char * AdjustRiverWonderProduction::GetTypeName() {
-    /* XP2 assembly
-    0x2353fa0: lea    rax,[rip+0xabefac]        # 2e12f53 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x14a3>
-    0x2353fa7: ret
-    */
-    ::xp2::unimplemented(0x2353fa0);
-}
+// Linux XP2 RVA 0x2353fa0
+const char* AdjustRiverWonderProduction::GetTypeName() { return "EFFECT_ADJUST_RIVER_WONDER_PRODUCTION"; }
 
-// XP2 pending 0x2353fb0
-void AdjustRiverWonderProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2353fb0: ret
-    */
-    ::xp2::unimplemented(0x2353fb0);
-}
+// Linux XP2 RVA 0x2353fb0
+void AdjustRiverWonderProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432980
 void AdjustRiverWonderProduction::Destruct() {
@@ -2910,22 +2570,11 @@ void AdjustRiverWonderProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2354080
-const char * AdjustSpaceRaceProjectsProduction::GetTypeName() {
-    /* XP2 assembly
-    0x2354080: lea    rax,[rip+0xabeef2]        # 2e12f79 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x14c9>
-    0x2354087: ret
-    */
-    ::xp2::unimplemented(0x2354080);
-}
+// Linux XP2 RVA 0x2354080
+const char* AdjustSpaceRaceProjectsProduction::GetTypeName() { return "EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION"; }
 
-// XP2 pending 0x2354090
-void AdjustSpaceRaceProjectsProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2354090: ret
-    */
-    ::xp2::unimplemented(0x2354090);
-}
+// Linux XP2 RVA 0x2354090
+void AdjustSpaceRaceProjectsProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24329a0
 void AdjustSpaceRaceProjectsProduction::Destruct() {
@@ -2959,22 +2608,11 @@ void AdjustSpaceRaceProjectsProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2356aa0
-const char * AdjustUnitDomainProduction::GetTypeName() {
-    /* XP2 assembly
-    0x2356aa0: lea    rax,[rip+0xabb27d]        # 2e11d24 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x274>
-    0x2356aa7: ret
-    */
-    ::xp2::unimplemented(0x2356aa0);
-}
+// Linux XP2 RVA 0x2356aa0
+const char* AdjustUnitDomainProduction::GetTypeName() { return "EFFECT_ADJUST_UNIT_DOMAIN_PRODUCTION"; }
 
-// XP2 pending 0x2356ab0
-void AdjustUnitDomainProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2356ab0: ret
-    */
-    ::xp2::unimplemented(0x2356ab0);
-}
+// Linux XP2 RVA 0x2356ab0
+void AdjustUnitDomainProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432db0
 // XP2 pending 0x2432de0
@@ -3024,22 +2662,11 @@ void AdjustUnitDomainProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x235a210
-const char * AdjustUnitProduction::GetTypeName() {
-    /* XP2 assembly
-    0x235a210: lea    rax,[rip+0xab9259]        # 2e13470 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x19c0>
-    0x235a217: ret
-    */
-    ::xp2::unimplemented(0x235a210);
-}
+// Linux XP2 RVA 0x235a210
+const char* AdjustUnitProduction::GetTypeName() { return "EFFECT_ADJUST_UNIT_PRODUCTION"; }
 
-// XP2 pending 0x235a220
-void AdjustUnitProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235a220: ret
-    */
-    ::xp2::unimplemented(0x235a220);
-}
+// Linux XP2 RVA 0x235a220
+void AdjustUnitProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x235a810
 void AdjustUnitProduction::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -3128,22 +2755,11 @@ void AdjustUnitProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x235b940
-const char * AdjustUnitTagEraProduction::GetTypeName() {
-    /* XP2 assembly
-    0x235b940: lea    rax,[rip+0xab7a76]        # 2e133bd <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x190d>
-    0x235b947: ret
-    */
-    ::xp2::unimplemented(0x235b940);
-}
+// Linux XP2 RVA 0x235b940
+const char* AdjustUnitTagEraProduction::GetTypeName() { return "EFFECT_ADJUST_UNIT_TAG_ERA_PRODUCTION"; }
 
-// XP2 pending 0x235b950
-void AdjustUnitTagEraProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235b950: ret
-    */
-    ::xp2::unimplemented(0x235b950);
-}
+// Linux XP2 RVA 0x235b950
+void AdjustUnitTagEraProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433770
 // XP2 pending 0x24337a0
@@ -3193,22 +2809,11 @@ void AdjustUnitTagEraProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x235c260
-const char * AdjustValidFeaturesDistricts::GetTypeName() {
-    /* XP2 assembly
-    0x235c260: lea    rax,[rip+0xab72f7]        # 2e1355e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1aae>
-    0x235c267: ret
-    */
-    ::xp2::unimplemented(0x235c260);
-}
+// Linux XP2 RVA 0x235c260
+const char* AdjustValidFeaturesDistricts::GetTypeName() { return "EFFECT_ADJUST_VALID_FEATURES_DISTRICTS"; }
 
-// XP2 pending 0x235c270
-void AdjustValidFeaturesDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235c270: ret
-    */
-    ::xp2::unimplemented(0x235c270);
-}
+// Linux XP2 RVA 0x235c270
+void AdjustValidFeaturesDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433840
 void AdjustValidFeaturesDistricts::Destruct() {
@@ -3242,22 +2847,11 @@ void AdjustValidFeaturesDistricts::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23d8860
-const char * AdjustWonderAdjacentNaturalWonderProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23d8860: lea    rax,[rip+0xacb676]        # 2ea3edd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe7ad>
-    0x23d8867: ret
-    */
-    ::xp2::unimplemented(0x23d8860);
-}
+// Linux XP2 RVA 0x23d8860
+const char* AdjustWonderAdjacentNaturalWonderProduction::GetTypeName() { return "EFFECT_ADJUST_WONDER_ADJACENT_NATURAL_WONDER_PRODUCTION"; }
 
-// XP2 pending 0x23d8870
-void AdjustWonderAdjacentNaturalWonderProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d8870: ret
-    */
-    ::xp2::unimplemented(0x23d8870);
-}
+// Linux XP2 RVA 0x23d8870
+void AdjustWonderAdjacentNaturalWonderProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24386e0
 void AdjustWonderAdjacentNaturalWonderProduction::Destruct() {
@@ -3291,22 +2885,11 @@ void AdjustWonderAdjacentNaturalWonderProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x235c700
-const char * AdjustWonderEraProduction::GetTypeName() {
-    /* XP2 assembly
-    0x235c700: lea    rax,[rip+0xb3cf9d]        # 2e996a4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3f74>
-    0x235c707: ret
-    */
-    ::xp2::unimplemented(0x235c700);
-}
+// Linux XP2 RVA 0x235c700
+const char* AdjustWonderEraProduction::GetTypeName() { return "EFFECT_ADJUST_WONDER_ERA_PRODUCTION"; }
 
-// XP2 pending 0x235c710
-void AdjustWonderEraProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235c710: ret
-    */
-    ::xp2::unimplemented(0x235c710);
-}
+// Linux XP2 RVA 0x235c710
+void AdjustWonderEraProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24338c0
 void AdjustWonderEraProduction::Destruct() {
@@ -3340,22 +2923,11 @@ void AdjustWonderEraProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x235cbb0
-const char * AdjustWonderProduction::GetTypeName() {
-    /* XP2 assembly
-    0x235cbb0: lea    rax,[rip+0xb3cb1a]        # 2e996d1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3fa1>
-    0x235cbb7: ret
-    */
-    ::xp2::unimplemented(0x235cbb0);
-}
+// Linux XP2 RVA 0x235cbb0
+const char* AdjustWonderProduction::GetTypeName() { return "EFFECT_ADJUST_WONDER_PRODUCTION"; }
 
-// XP2 pending 0x235cbc0
-void AdjustWonderProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235cbc0: ret
-    */
-    ::xp2::unimplemented(0x235cbc0);
-}
+// Linux XP2 RVA 0x235cbc0
+void AdjustWonderProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24338e0
 void AdjustWonderProduction::Destruct() {
@@ -3389,22 +2961,11 @@ void AdjustWonderProduction::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2369de0
-const char * GrantCityYieldBuildingCreated::GetTypeName() {
-    /* XP2 assembly
-    0x2369de0: lea    rax,[rip+0xb31042]        # 2e9ae29 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x56f9>
-    0x2369de7: ret
-    */
-    ::xp2::unimplemented(0x2369de0);
-}
+// Linux XP2 RVA 0x2369de0
+const char* GrantCityYieldBuildingCreated::GetTypeName() { return "EFFECT_GRANT_CITY_YIELD_PERCENT_BUILDING_CREATED_COST"; }
 
-// XP2 pending 0x2369df0
-void GrantCityYieldBuildingCreated::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2369df0: ret
-    */
-    ::xp2::unimplemented(0x2369df0);
-}
+// Linux XP2 RVA 0x2369df0
+void GrantCityYieldBuildingCreated::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24343f0
 void GrantCityYieldBuildingCreated::Destruct() {
@@ -3438,22 +2999,11 @@ void GrantCityYieldBuildingCreated::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2369f70
-const char * GrantCityYieldUnitCreated::GetTypeName() {
-    /* XP2 assembly
-    0x2369f70: lea    rax,[rip+0xaa99e0]        # 2e13957 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1ea7>
-    0x2369f77: ret
-    */
-    ::xp2::unimplemented(0x2369f70);
-}
+// Linux XP2 RVA 0x2369f70
+const char* GrantCityYieldUnitCreated::GetTypeName() { return "EFFECT_GRANT_CITY_YIELD_PERCENT_UNIT_CREATED_COST"; }
 
-// XP2 pending 0x2369f80
-void GrantCityYieldUnitCreated::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2369f80: ret
-    */
-    ::xp2::unimplemented(0x2369f80);
-}
+// Linux XP2 RVA 0x2369f80
+void GrantCityYieldUnitCreated::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434410
 void GrantCityYieldUnitCreated::Destruct() {
@@ -3487,22 +3037,11 @@ void GrantCityYieldUnitCreated::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x236a150
-const char * GrantFreeBuilding::GetTypeName() {
-    /* XP2 assembly
-    0x236a150: lea    rax,[rip+0xaa97b3]        # 2e1390a <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1e5a>
-    0x236a157: ret
-    */
-    ::xp2::unimplemented(0x236a150);
-}
+// Linux XP2 RVA 0x236a150
+const char* GrantFreeBuilding::GetTypeName() { return "EFFECT_GRANT_BUILDING_IN_CITY"; }
 
-// XP2 pending 0x236a160
-void GrantFreeBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236a160: ret
-    */
-    ::xp2::unimplemented(0x236a160);
-}
+// Linux XP2 RVA 0x236a160
+void GrantFreeBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434450
 void GrantFreeBuilding::Destruct() {
@@ -3536,22 +3075,11 @@ void GrantFreeBuilding::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x236a2d0
-const char * GrantFreeBuildingIgnore::GetTypeName() {
-    /* XP2 assembly
-    0x236a2d0: lea    rax,[rip+0xb30bbe]        # 2e9ae95 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5765>
-    0x236a2d7: ret
-    */
-    ::xp2::unimplemented(0x236a2d0);
-}
+// Linux XP2 RVA 0x236a2d0
+const char* GrantFreeBuildingIgnore::GetTypeName() { return "EFFECT_GRANT_BUILDING_IN_CITY_IGNORE"; }
 
-// XP2 pending 0x236a2e0
-void GrantFreeBuildingIgnore::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236a2e0: ret
-    */
-    ::xp2::unimplemented(0x236a2e0);
-}
+// Linux XP2 RVA 0x236a2e0
+void GrantFreeBuildingIgnore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434470
 void GrantFreeBuildingIgnore::Destruct() {
@@ -3585,22 +3113,11 @@ void GrantFreeBuildingIgnore::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x236a420
-const char * GrantFreeCheapestBuilding::GetTypeName() {
-    /* XP2 assembly
-    0x236a420: lea    rax,[rip+0xb30a93]        # 2e9aeba <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x578a>
-    0x236a427: ret
-    */
-    ::xp2::unimplemented(0x236a420);
-}
+// Linux XP2 RVA 0x236a420
+const char* GrantFreeCheapestBuilding::GetTypeName() { return "EFFECT_GRANT_CHEAPEST_BUILDING_IN_CITY"; }
 
-// XP2 pending 0x236a430
-void GrantFreeCheapestBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236a430: ret
-    */
-    ::xp2::unimplemented(0x236a430);
-}
+// Linux XP2 RVA 0x236a430
+void GrantFreeCheapestBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434490
 void GrantFreeCheapestBuilding::Destruct() {
@@ -3634,22 +3151,11 @@ void GrantFreeCheapestBuilding::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x236c620
-const char * GrantProductionInCity::GetTypeName() {
-    /* XP2 assembly
-    0x236c620: lea    rax,[rip+0xb2eb21]        # 2e9b148 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5a18>
-    0x236c627: ret
-    */
-    ::xp2::unimplemented(0x236c620);
-}
+// Linux XP2 RVA 0x236c620
+const char* GrantProductionInCity::GetTypeName() { return "EFFECT_GRANT_PRODUCTION_IN_CITY"; }
 
-// XP2 pending 0x236c630
-void GrantProductionInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236c630: ret
-    */
-    ::xp2::unimplemented(0x236c630);
-}
+// Linux XP2 RVA 0x236c630
+void GrantProductionInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434770
 void GrantProductionInCity::Destruct() {
@@ -3683,22 +3189,11 @@ void GrantProductionInCity::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x236fdb0
-const char * PlayerAdjustEnvoysNonSpecialty::GetTypeName() {
-    /* XP2 assembly
-    0x236fdb0: lea    rax,[rip+0xb2b76c]        # 2e9b523 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5df3>
-    0x236fdb7: ret
-    */
-    ::xp2::unimplemented(0x236fdb0);
-}
+// Linux XP2 RVA 0x236fdb0
+const char* PlayerAdjustEnvoysNonSpecialty::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ADJUST_ENVOYS_NON_SPECIALTY"; }
 
-// XP2 pending 0x236fdc0
-void PlayerAdjustEnvoysNonSpecialty::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236fdc0: ret
-    */
-    ::xp2::unimplemented(0x236fdc0);
-}
+// Linux XP2 RVA 0x236fdc0
+void PlayerAdjustEnvoysNonSpecialty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434b80
 void PlayerAdjustEnvoysNonSpecialty::Destruct() {
@@ -3732,22 +3227,11 @@ void PlayerAdjustEnvoysNonSpecialty::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x236ff90
-const char * PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::GetTypeName() {
-    /* XP2 assembly
-    0x236ff90: lea    rax,[rip+0xb2b5fa]        # 2e9b591 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5e61>
-    0x236ff97: ret
-    */
-    ::xp2::unimplemented(0x236ff90);
-}
+// Linux XP2 RVA 0x236ff90
+const char* PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_BUILDING_WHEN_SPECIALTY_DISTRICT_CONSTRUCTED"; }
 
-// XP2 pending 0x236ffa0
-void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236ffa0: ret
-    */
-    ::xp2::unimplemented(0x236ffa0);
-}
+// Linux XP2 RVA 0x236ffa0
+void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434bc0
 void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Destruct() {
@@ -3781,22 +3265,11 @@ void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2370010
-const char * PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeName() {
-    /* XP2 assembly
-    0x2370010: lea    rax,[rip+0xb2b5c1]        # 2e9b5d8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5ea8>
-    0x2370017: ret
-    */
-    ::xp2::unimplemented(0x2370010);
-}
+// Linux XP2 RVA 0x2370010
+const char* PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_BUILDING_WHEN_SPECIALTY_DISTRICT_CONSTRUCTED_EXCEPT"; }
 
-// XP2 pending 0x2370020
-void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2370020: ret
-    */
-    ::xp2::unimplemented(0x2370020);
-}
+// Linux XP2 RVA 0x2370020
+void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434be0
 void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Destruct() {
@@ -3830,22 +3303,11 @@ void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Construct()
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2370220
-const char * PlayerAdjustSpecificDistrictGrantEnvoys::GetTypeName() {
-    /* XP2 assembly
-    0x2370220: lea    rax,[rip+0xb2b448]        # 2e9b66f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5f3f>
-    0x2370227: ret
-    */
-    ::xp2::unimplemented(0x2370220);
-}
+// Linux XP2 RVA 0x2370220
+const char* PlayerAdjustSpecificDistrictGrantEnvoys::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SPECIFIC_DISTRICT_GRANT_ENVOYS"; }
 
-// XP2 pending 0x2370230
-void PlayerAdjustSpecificDistrictGrantEnvoys::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2370230: ret
-    */
-    ::xp2::unimplemented(0x2370230);
-}
+// Linux XP2 RVA 0x2370230
+void PlayerAdjustSpecificDistrictGrantEnvoys::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434c20
 void PlayerAdjustSpecificDistrictGrantEnvoys::Destruct() {
@@ -3879,35 +3341,16 @@ void PlayerAdjustSpecificDistrictGrantEnvoys::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23707f0
-const char * PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeName() {
-    /* XP2 assembly
-    0x23707f0: lea    rax,[rip+0xb2af6b]        # 2e9b762 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6032>
-    0x23707f7: ret
-    */
-    ::xp2::unimplemented(0x23707f0);
-}
+// Linux XP2 RVA 0x23707f0
+const char* PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeName() { return "EFFECT_ADJUST_PLAYER_DISTRICT_AND_BUILDINGS_CREATE_UNIT_WITH_ABILITY_BY_CLASS"; }
 
-// XP2 pending 0x2370800
-void PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2370800: push   rbx
-    0x2370801: mov    rbx,rdi
-    0x2370804: lea    rsi,[rip+0xbc037d]        # 2f30b88 <Serialization::CurrentVersion+0x80>
-    0x237080b: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2370810: mov    rdi,rax
-    0x2370813: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x2370818: lea    rsi,[rip+0xa9a7b7]        # 2e0afd6 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x236>
-    0x237081f: mov    rdi,rbx
-    0x2370822: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2370827: mov    rdi,rax
-    0x237082a: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x237082f: lea    rsi,[rip+0xb2af7a]        # 2e9b7b0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6080>
-    0x2370836: mov    rdi,rbx
-    0x2370839: pop    rbx
-    0x237083a: jmp    1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x2370800);
+// Linux XP2 RVA 0x2370800
+void PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("DistrictType")
+        .IsRequired();
+    info.Argument("UnitPromotionClass")
+        .IsRequired();
+    info.Argument("UnitAbilityType");
 }
 
 // XP2 pending 0x2434ca0
@@ -3942,49 +3385,19 @@ void PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2370990
-const char * PlayerDistrictCreateUnit::GetTypeName() {
-    /* XP2 assembly
-    0x2370990: lea    rax,[rip+0xb2ae29]        # 2e9b7c0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6090>
-    0x2370997: ret
-    */
-    ::xp2::unimplemented(0x2370990);
-}
+// Linux XP2 RVA 0x2370990
+const char* PlayerDistrictCreateUnit::GetTypeName() { return "EFFECT_ADJUST_PLAYER_DISTRICT_CREATE_UNIT"; }
 
-// XP2 pending 0x23709a0
-void PlayerDistrictCreateUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23709a0: push   r14
-    0x23709a2: push   rbx
-    0x23709a3: push   rax
-    0x23709a4: mov    rbx,rdi
-    0x23709a7: lea    rsi,[rip+0xbc01da]        # 2f30b88 <Serialization::CurrentVersion+0x80>
-    0x23709ae: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23709b3: lea    r14,[rip+0xb27d23]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x23709ba: mov    rdi,rax
-    0x23709bd: mov    rsi,r14
-    0x23709c0: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23709c5: lea    rsi,[rip+0xb2ae1e]        # 2e9b7ea <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x60ba>
-    0x23709cc: mov    rdi,rax
-    0x23709cf: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x23709d4: mov    rdi,rax
-    0x23709d7: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23709dc: lea    rsi,[rip+0xb99097]        # 2f09a7a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x21a>
-    0x23709e3: mov    rdi,rbx
-    0x23709e6: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23709eb: mov    rdi,rax
-    0x23709ee: mov    rsi,r14
-    0x23709f1: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23709f6: lea    rsi,[rip+0xb2a91c]        # 2e9b319 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5be9>
-    0x23709fd: mov    rdi,rax
-    0x2370a00: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x2370a05: mov    rdi,rax
-    0x2370a08: add    rsp,0x8
-    0x2370a0c: pop    rbx
-    0x2370a0d: pop    r14
-    0x2370a0f: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23709a0);
+// Linux XP2 RVA 0x23709a0
+void PlayerDistrictCreateUnit::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("DistrictType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_DISTRICT")
+        .IsRequired();
+    info.Argument("UnitType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_UNIT")
+        .IsRequired();
 }
 
 // XP2 pending 0x2434cc0
@@ -4019,44 +3432,19 @@ void PlayerDistrictCreateUnit::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x2370b40
-const char * PlayerDistrictCreateYield::GetTypeName() {
-    /* XP2 assembly
-    0x2370b40: lea    rax,[rip+0xaa1d94]        # 2e128db <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xe2b>
-    0x2370b47: ret
-    */
-    ::xp2::unimplemented(0x2370b40);
-}
+// Linux XP2 RVA 0x2370b40
+const char* PlayerDistrictCreateYield::GetTypeName() { return "EFFECT_ADJUST_PLAYER_DISTRICT_CREATE_YIELD"; }
 
-// XP2 pending 0x2370b50
-void PlayerDistrictCreateYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2370b50: push   rbx
-    0x2370b51: mov    rbx,rdi
-    0x2370b54: lea    rsi,[rip+0xb2805b]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x2370b5b: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2370b60: mov    rdi,rax
-    0x2370b63: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x2370b68: lea    rsi,[rip+0xb265a5]        # 2e97114 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x19e4>
-    0x2370b6f: mov    rdi,rbx
-    0x2370b72: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2370b77: mov    rdi,rax
-    0x2370b7a: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x2370b7f: lea    rsi,[rip+0xbc0002]        # 2f30b88 <Serialization::CurrentVersion+0x80>
-    0x2370b86: mov    rdi,rbx
-    0x2370b89: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2370b8e: lea    rsi,[rip+0xa9a34f]        # 2e0aee4 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x144>
-    0x2370b95: mov    rdi,rbx
-    0x2370b98: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2370b9d: lea    rsi,[rip+0xa9a353]        # 2e0aef7 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x157>
-    0x2370ba4: mov    rdi,rbx
-    0x2370ba7: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2370bac: lea    rsi,[rip+0xacbc65]        # 2e3c818 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6bf8>
-    0x2370bb3: mov    rdi,rbx
-    0x2370bb6: pop    rbx
-    0x2370bb7: jmp    1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x2370b50);
+// Linux XP2 RVA 0x2370b50
+void PlayerDistrictCreateYield::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .IsRequired();
+    info.Argument("YieldType")
+        .IsRequired();
+    info.Argument("DistrictType");
+    info.Argument("YieldBasedOnAppeal");
+    info.Argument("MustReplaceImprovement");
+    info.Argument("ImprovementType");
 }
 
 // XP2 pending 0x2434ce0
@@ -4091,32 +3479,15 @@ void PlayerDistrictCreateYield::Construct() {
 
 namespace c6::production_modifiers {
 
-// XP2 pending 0x23aec80
-const char * PlayerUnitBuildDisabled::GetTypeName() {
-    /* XP2 assembly
-    0x23aec80: lea    rax,[rip+0xaf08dd]        # 2e9f564 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9e34>
-    0x23aec87: ret
-    */
-    ::xp2::unimplemented(0x23aec80);
-}
+// Linux XP2 RVA 0x23aec80
+const char* PlayerUnitBuildDisabled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_BUILD_DISABLED"; }
 
-// XP2 pending 0x23aec90
-void PlayerUnitBuildDisabled::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23aec90: push   rax
-    0x23aec91: lea    rsi,[rip+0xb5ade2]        # 2f09a7a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x21a>
-    0x23aec98: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23aec9d: lea    rsi,[rip+0xae9a39]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x23aeca4: mov    rdi,rax
-    0x23aeca7: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23aecac: lea    rsi,[rip+0xaec666]        # 2e9b319 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5be9>
-    0x23aecb3: mov    rdi,rax
-    0x23aecb6: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x23aecbb: mov    rdi,rax
-    0x23aecbe: pop    rax
-    0x23aecbf: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23aec90);
+// Linux XP2 RVA 0x23aec90
+void PlayerUnitBuildDisabled::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("UnitType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_UNIT")
+        .IsRequired();
 }
 
 // XP2 pending 0x2436e10

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23669e0
-const char * DiplomacyConvertCity::GetTypeName() {
-    /* XP2 assembly
-    0x23669e0: lea    rax,[rip+0xb33ed8]        # 2e9a8bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x518f>
-    0x23669e7: ret
-    */
-    xp2::unimplemented(0x23669e0);
-}
+// Linux XP2 RVA 0x23669e0
+const char* DiplomacyConvertCity::GetTypeName() { return "EFFECT_DIPLOMACY_CONVERT_CITY"; }
 
-// XP2 pending 0x23669f0
-void DiplomacyConvertCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23669f0: ret
-    */
-    xp2::unimplemented(0x23669f0);
-}
+// Linux XP2 RVA 0x23669f0
+void DiplomacyConvertCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2366a00
 bool DiplomacyConvertCity::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

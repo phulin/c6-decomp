@@ -20,7 +20,6 @@ private:
     std::string m_Tag{};
 
 public:
-    // XP2 declaration 0x238d9f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238dc30
     // XP2 declaration 0x238dcc0

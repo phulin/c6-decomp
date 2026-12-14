@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
 
-// XP2 test 0x236b100 GrantFreeUnitByDomain::GetTypeName
-// XP2 test 0x236b110 GrantFreeUnitByDomain::GetTypeInfo
 // XP2 test 0x236b120 GrantFreeUnitByDomain::Initialize
 // XP2 test 0x236b210 GrantFreeUnitByDomain::Apply
 // XP2 test 0x236b360 GrantFreeUnitByDomain::Remove

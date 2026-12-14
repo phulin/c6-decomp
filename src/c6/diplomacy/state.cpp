@@ -912,22 +912,11 @@ void PlayerDiplomacy::SetBlockedEntry(Int unit, bool blocked) {
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23a0b40
-const char * AddDiploCombatModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a0b40: lea    rax,[rip+0xafcfaf]        # 2e9daf6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x83c6>
-    0x23a0b47: ret
-    */
-    ::xp2::unimplemented(0x23a0b40);
-}
+// Linux XP2 RVA 0x23a0b40
+const char* AddDiploCombatModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_COMBAT_MODIFIER"; }
 
-// XP2 pending 0x23a0b50
-void AddDiploCombatModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a0b50: ret
-    */
-    ::xp2::unimplemented(0x23a0b50);
-}
+// Linux XP2 RVA 0x23a0b50
+void AddDiploCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435770
 void AddDiploCombatModifier::Destruct() {
@@ -961,22 +950,11 @@ void AddDiploCombatModifier::Construct() {
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23a0e50
-const char * AddDiploMovementModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a0e50: lea    rax,[rip+0xafcd97]        # 2e9dbee <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x84be>
-    0x23a0e57: ret
-    */
-    ::xp2::unimplemented(0x23a0e50);
-}
+// Linux XP2 RVA 0x23a0e50
+const char* AddDiploMovementModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_MOVEMENT_MODIFIER"; }
 
-// XP2 pending 0x23a0e60
-void AddDiploMovementModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a0e60: ret
-    */
-    ::xp2::unimplemented(0x23a0e60);
-}
+// Linux XP2 RVA 0x23a0e60
+void AddDiploMovementModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435790
 void AddDiploMovementModifier::Destruct() {
@@ -1010,22 +988,11 @@ void AddDiploMovementModifier::Construct() {
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x2343bc0
-const char * AddDiploVisibility::GetTypeName() {
-    /* XP2 assembly
-    0x2343bc0: lea    rax,[rip+0xb534da]        # 2e970a1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1971>
-    0x2343bc7: ret
-    */
-    ::xp2::unimplemented(0x2343bc0);
-}
+// Linux XP2 RVA 0x2343bc0
+const char* AddDiploVisibility::GetTypeName() { return "EFFECT_ADD_DIPLO_VISIBILITY"; }
 
-// XP2 pending 0x2343bd0
-void AddDiploVisibility::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2343bd0: ret
-    */
-    ::xp2::unimplemented(0x2343bd0);
-}
+// Linux XP2 RVA 0x2343bd0
+void AddDiploVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430e70
 void AddDiploVisibility::Destruct() {
@@ -1059,22 +1026,11 @@ void AddDiploVisibility::Construct() {
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23a1130
-const char * AddDiploYieldModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a1130: lea    rax,[rip+0xafcadf]        # 2e9dc16 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x84e6>
-    0x23a1137: ret
-    */
-    ::xp2::unimplemented(0x23a1130);
-}
+// Linux XP2 RVA 0x23a1130
+const char* AddDiploYieldModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_YIELD_MODIFIER"; }
 
-// XP2 pending 0x23a1140
-void AddDiploYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a1140: ret
-    */
-    ::xp2::unimplemented(0x23a1140);
-}
+// Linux XP2 RVA 0x23a1140
+void AddDiploYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24357b0
 void AddDiploYieldModifier::Destruct() {

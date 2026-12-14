@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x234d540
-const char * AdjustHealCharges::GetTypeName() {
-    /* XP2 assembly
-    0x234d540: lea    rax,[rip+0xb4a84d]        # 2e97d94 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2664>
-    0x234d547: ret
-    */
-    xp2::unimplemented(0x234d540);
-}
+// Linux XP2 RVA 0x234d540
+const char* AdjustHealCharges::GetTypeName() { return "EFFECT_ADJUST_HEAL_CHARGES"; }
 
-// XP2 pending 0x234d550
-void AdjustHealCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234d550: ret
-    */
-    xp2::unimplemented(0x234d550);
-}
+// Linux XP2 RVA 0x234d550
+void AdjustHealCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x234d560
 bool AdjustHealCharges::Initialize(const GameEffects::EffectParameters & parameters) {

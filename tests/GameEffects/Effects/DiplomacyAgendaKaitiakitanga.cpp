@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaKaitiakitanga.hpp"
 
-// XP2 test 0x23daca0 DiplomacyAgendaKaitiakitanga::GetTypeName
-// XP2 test 0x23dacb0 DiplomacyAgendaKaitiakitanga::GetTypeInfo
 // XP2 test 0x23dacc0 DiplomacyAgendaKaitiakitanga::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23dae50 DiplomacyAgendaKaitiakitanga::Apply
 // XP2 test 0x23db3c0 DiplomacyAgendaKaitiakitanga::Remove

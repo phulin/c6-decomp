@@ -11,9 +11,7 @@ public:
     // XP2 declaration 0x233f110
     // XP2 declaration 0x233f170
     virtual ~AllUnitDeaths();
-    // XP2 declaration 0x233f190
     static const char * GetTypeName();
-    // XP2 declaration 0x233f1a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 protected:
     // XP2 declaration 0x233f1b0

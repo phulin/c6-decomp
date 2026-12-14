@@ -4882,22 +4882,11 @@ AutoVariableString GreatWorkObjectTourismModifier::toString() const {
 
 namespace c6::civics {
 
-// XP2 pending 0x23439e0
-const char * AddCultureBombTrigger::GetTypeName() {
-    /* XP2 assembly
-    0x23439e0: lea    rax,[rip+0xb53684]        # 2e9706b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x193b>
-    0x23439e7: ret
-    */
-    ::xp2::unimplemented(0x23439e0);
-}
+// Linux XP2 RVA 0x23439e0
+const char* AddCultureBombTrigger::GetTypeName() { return "EFFECT_ADD_CULTURE_BOMB_TRIGGER"; }
 
-// XP2 pending 0x23439f0
-void AddCultureBombTrigger::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23439f0: ret
-    */
-    ::xp2::unimplemented(0x23439f0);
-}
+// Linux XP2 RVA 0x23439f0
+void AddCultureBombTrigger::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430e50
 void AddCultureBombTrigger::Destruct() {
@@ -4931,22 +4920,11 @@ void AddCultureBombTrigger::Construct() {
 
 namespace c6::civics {
 
-// XP2 pending 0x23d8ac0
-const char * AllDistrictsCultureBomb::GetTypeName() {
-    /* XP2 assembly
-    0x23d8ac0: lea    rax,[rip+0xacb478]        # 2ea3f3f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe80f>
-    0x23d8ac7: ret
-    */
-    ::xp2::unimplemented(0x23d8ac0);
-}
+// Linux XP2 RVA 0x23d8ac0
+const char* AllDistrictsCultureBomb::GetTypeName() { return "EFFECT_ADJUST_ALL_DISTRICTS_CULTURE_BOMB"; }
 
-// XP2 pending 0x23d8ad0
-void AllDistrictsCultureBomb::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d8ad0: ret
-    */
-    ::xp2::unimplemented(0x23d8ad0);
-}
+// Linux XP2 RVA 0x23d8ad0
+void AllDistrictsCultureBomb::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438720
 void AllDistrictsCultureBomb::Destruct() {

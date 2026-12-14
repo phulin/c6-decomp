@@ -259,57 +259,35 @@ int main() {
     }
 }
 
-// XP2 test 0x2374b40 CityFollowsPantheon::GetTypeName
-// XP2 test 0x2374b50 CityFollowsPantheon::GetTypeInfo
 // XP2 test 0x2374c10 CityFollowsPantheon::~CityFollowsPantheon
 // XP2 test 0x2374c70 CityFollowsPantheon::~CityFollowsPantheon
 
-// XP2 test 0x2374d70 CityFollowsReligion::GetTypeName
-// XP2 test 0x2374d80 CityFollowsReligion::GetTypeInfo
 // XP2 test 0x2374e40 CityFollowsReligion::~CityFollowsReligion
 // XP2 test 0x2374ea0 CityFollowsReligion::~CityFollowsReligion
 
-// XP2 test 0x2379c10 FoundedNoReligion::GetTypeName
-// XP2 test 0x2379c20 FoundedNoReligion::GetTypeInfo
 // XP2 test 0x2379ce0 FoundedNoReligion::~FoundedNoReligion
 // XP2 test 0x2379d40 FoundedNoReligion::~FoundedNoReligion
 
-// XP2 test 0x23baef0 PlayerFoundedNoReligion::GetTypeName
-// XP2 test 0x23baf00 PlayerFoundedNoReligion::GetTypeInfo
 // XP2 test 0x23bafc0 PlayerFoundedNoReligion::~PlayerFoundedNoReligion
 // XP2 test 0x23bb020 PlayerFoundedNoReligion::~PlayerFoundedNoReligion
 
-// XP2 test 0x237ef10 PlayerFoundedOurReligion::GetTypeName
-// XP2 test 0x237ef20 PlayerFoundedOurReligion::GetTypeInfo
 // XP2 test 0x237efe0 PlayerFoundedOurReligion::~PlayerFoundedOurReligion
 // XP2 test 0x237f040 PlayerFoundedOurReligion::~PlayerFoundedOurReligion
 
-// XP2 test 0x237f1d0 PlayerFoundedReligionWithBelief::GetTypeName
-// XP2 test 0x237f1e0 PlayerFoundedReligionWithBelief::GetTypeInfo
 // XP2 test 0x237f300 PlayerFoundedReligionWithBelief::~PlayerFoundedReligionWithBelief
 // XP2 test 0x237f360 PlayerFoundedReligionWithBelief::~PlayerFoundedReligionWithBelief
 
-// XP2 test 0x2384c80 PlayerHasPantheon::GetTypeName
-// XP2 test 0x2384c90 PlayerHasPantheon::GetTypeInfo
 // XP2 test 0x2384d70 PlayerHasPantheon::~PlayerHasPantheon
 // XP2 test 0x2384dd0 PlayerHasPantheon::~PlayerHasPantheon
 
-// XP2 test 0x2386be0 PlayerIsReligionFounder::GetTypeName
-// XP2 test 0x2386bf0 PlayerIsReligionFounder::GetTypeInfo
 // XP2 test 0x24352c0 PlayerIsReligionFounder::~PlayerIsReligionFounder
 // XP2 test 0x2530550 PlayerIsReligionFounder::PlayerIsReligionFounder
 
-// XP2 test 0x23873e0 PlayerMajorityReligionIsOwner::GetTypeName
-// XP2 test 0x23873f0 PlayerMajorityReligionIsOwner::GetTypeInfo
 // XP2 test 0x23874b0 PlayerMajorityReligionIsOwner::~PlayerMajorityReligionIsOwner
 // XP2 test 0x2387510 PlayerMajorityReligionIsOwner::~PlayerMajorityReligionIsOwner
 
-// XP2 test 0x23887e0 PlayerReligionNotReceived::GetTypeName
-// XP2 test 0x23887f0 PlayerReligionNotReceived::GetTypeInfo
 // XP2 test 0x2388930 PlayerReligionNotReceived::~PlayerReligionNotReceived
 // XP2 test 0x2388990 PlayerReligionNotReceived::~PlayerReligionNotReceived
 
-// XP2 test 0x2388b50 PlayerReligionReceived::GetTypeName
-// XP2 test 0x2388b60 PlayerReligionReceived::GetTypeInfo
 // XP2 test 0x2388c20 PlayerReligionReceived::~PlayerReligionReceived
 // XP2 test 0x2388c80 PlayerReligionReceived::~PlayerReligionReceived

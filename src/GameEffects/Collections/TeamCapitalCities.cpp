@@ -49,22 +49,11 @@ TeamCapitalCities::~TeamCapitalCities() {
     xp2::unimplemented(0x23425a0);
 }
 
-// XP2 pending 0x2342630
-const char * TeamCapitalCities::GetTypeName() {
-    /* XP2 assembly
-    0x2342630: lea    rax,[rip+0xb54955]        # 2e96f8c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x185c>
-    0x2342637: ret
-    */
-    xp2::unimplemented(0x2342630);
-}
+// Linux XP2 RVA 0x2342630
+const char* TeamCapitalCities::GetTypeName() { return "COLLECTION_TEAM_CAPITAL_CITIES"; }
 
-// XP2 pending 0x2342640
-void TeamCapitalCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2342640: ret
-    */
-    xp2::unimplemented(0x2342640);
-}
+// Linux XP2 RVA 0x2342640
+void TeamCapitalCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2342650
 bool TeamCapitalCities::GetItems(GameEffects::ModifierObjectReferenceList & items) {

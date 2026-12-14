@@ -52,7 +52,6 @@ public:
     // XP2 declaration 0x2399200
     // XP2 declaration 0x2399270
     void Destruct();
-    // XP2 declaration 0x23992a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2561dc0
     static void Construct();
@@ -69,7 +68,6 @@ public:
     // XP2 declaration 0x2399a20
     // XP2 declaration 0x2399a90
     void Destruct();
-    // XP2 declaration 0x2399ac0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2563120
     static void Construct();
@@ -86,7 +84,6 @@ public:
     // XP2 declaration 0x2399eb0
     // XP2 declaration 0x2399f20
     void Destruct();
-    // XP2 declaration 0x2399f50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x25639f0
     static void Construct();
@@ -106,7 +103,6 @@ public:
     // XP2 declaration 0x239abd0
     // XP2 declaration 0x239ac30
     void Destruct();
-    // XP2 declaration 0x239ac60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2564e20
     static void Construct();
@@ -123,7 +119,6 @@ public:
     // XP2 declaration 0x239ade0
     // XP2 declaration 0x239ae50
     void Destruct();
-    // XP2 declaration 0x239ae80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x25657c0
     static void Construct();
@@ -141,7 +136,6 @@ public:
     // XP2 declaration 0x239b890
     // XP2 declaration 0x239b900
     void Destruct();
-    // XP2 declaration 0x239b930
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2567210
     static void Construct();
@@ -160,7 +154,6 @@ public:
     // XP2 declaration 0x239bc40
     // XP2 declaration 0x239bcb0
     void Destruct();
-    // XP2 declaration 0x239bce0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2567b00
     static void Construct();
@@ -179,7 +172,6 @@ public:
     // XP2 declaration 0x239c5b0
     // XP2 declaration 0x239c620
     void Destruct();
-    // XP2 declaration 0x239c650
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2568ca0
     static void Construct();
@@ -196,7 +188,6 @@ public:
     // XP2 declaration 0x239cbc0
     // XP2 declaration 0x239cc30
     void Destruct();
-    // XP2 declaration 0x239cc60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2569570
     static void Construct();
@@ -214,7 +205,6 @@ public:
     // XP2 declaration 0x239da40
     // XP2 declaration 0x239dab0
     void Destruct();
-    // XP2 declaration 0x239dae0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x256a790
     static void Construct();
@@ -230,7 +220,6 @@ public:
     // XP2 declaration 0x239e0d0
     // XP2 declaration 0x239e140
     void Destruct();
-    // XP2 declaration 0x239e170
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x256b060
     static void Construct();

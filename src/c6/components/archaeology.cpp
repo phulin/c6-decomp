@@ -792,22 +792,11 @@ ExtractArtifact::~ExtractArtifact() = default;
 
 namespace c6::archaeology {
 
-// XP2 pending 0x2357680
-const char * AdjustUnitExtractSeaArtifacts::GetTypeName() {
-    /* XP2 assembly
-    0x2357680: lea    rax,[rip+0xb41723]        # 2e98daa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x367a>
-    0x2357687: ret
-    */
-    ::xp2::unimplemented(0x2357680);
-}
+// Linux XP2 RVA 0x2357680
+const char* AdjustUnitExtractSeaArtifacts::GetTypeName() { return "EFFECT_ADJUST_UNIT_EXTRACT_SEA_ARTIFACTS"; }
 
-// XP2 pending 0x2357690
-void AdjustUnitExtractSeaArtifacts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357690: ret
-    */
-    ::xp2::unimplemented(0x2357690);
-}
+// Linux XP2 RVA 0x2357690
+void AdjustUnitExtractSeaArtifacts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432f70
 void AdjustUnitExtractSeaArtifacts::Destruct() {

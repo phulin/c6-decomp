@@ -20,7 +20,6 @@ private:
     std::int32_t m_iMaxDistance{};
 
 public:
-    // XP2 declaration 0x238e890
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238e930
     // XP2 declaration 0x238e990

@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AdjustHealCharges.hpp"
 
-// XP2 test 0x234d540 AdjustHealCharges::GetTypeName
-// XP2 test 0x234d550 AdjustHealCharges::GetTypeInfo
 // XP2 test 0x234d560 AdjustHealCharges::Initialize
 // XP2 test 0x234d5e0 AdjustHealCharges::Apply
 // XP2 test 0x234d600 AdjustHealCharges::Remove

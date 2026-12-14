@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.hpp"
 
-// XP2 test 0x2365140 DiplomacyAgendaWithShieldOrOnIt::GetTypeName
-// XP2 test 0x2365150 DiplomacyAgendaWithShieldOrOnIt::GetTypeInfo
 // XP2 test 0x2365160 DiplomacyAgendaWithShieldOrOnIt::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2365480 DiplomacyAgendaWithShieldOrOnIt::GetEffectNameTextKey
 // XP2 test 0x23654d0 DiplomacyAgendaWithShieldOrOnIt::CalculateScore

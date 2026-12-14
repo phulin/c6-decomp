@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaEnvironment.hpp"
 
-// XP2 test 0x2361b00 DiplomacyAgendaEnvironment::GetTypeName
-// XP2 test 0x2361b10 DiplomacyAgendaEnvironment::GetTypeInfo
 // XP2 test 0x2361b20 DiplomacyAgendaEnvironment::CalculateScore
 // XP2 test 0x2361c40 DiplomacyAgendaEnvironment::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2361eb0 DiplomacyAgendaEnvironment::Apply

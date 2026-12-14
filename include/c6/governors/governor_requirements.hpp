@@ -61,7 +61,6 @@ public:
     void OnGovernorRemoved(const Site&);
 
 public:
-    // XP2 declaration 0x23b1140
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b1360
     // XP2 declaration 0x23b1410
@@ -84,7 +83,6 @@ private:
     Int titles_ = 0;
 
 public:
-    // XP2 declaration 0x23b1650
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b18e0
     // XP2 declaration 0x23b1990
@@ -105,7 +103,6 @@ private:
     Int promotion_;
 
 public:
-    // XP2 declaration 0x23b1fb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b2190
     // XP2 declaration 0x23b2210

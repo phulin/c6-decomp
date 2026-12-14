@@ -55,7 +55,6 @@ private:
     std::uint32_t owner_ = UINT32_MAX, opponent_ = UINT32_MAX;
 
 public:
-    // XP2 declaration 0x2377b50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435020
     void Destruct();
@@ -71,7 +70,6 @@ private:
     GameConditions& data_;
 
 public:
-    // XP2 declaration 0x237ad30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24350e0
     void Destruct();
@@ -88,7 +86,6 @@ private:
     std::string trait_{};
 
 public:
-    // XP2 declaration 0x2380280
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2380320
     void Destruct();
@@ -107,7 +104,6 @@ private:
     Int target_ = -1;
 
 public:
-    // XP2 declaration 0x23b4de0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b4f30
     // XP2 declaration 0x23b4f90
@@ -125,7 +121,6 @@ private:
     Int target_ = -1;
 
 public:
-    // XP2 declaration 0x23b5060
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b51b0
     // XP2 declaration 0x23b5210
@@ -143,7 +138,6 @@ private:
     Int target_ = -1;
 
 public:
-    // XP2 declaration 0x23b52e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b5430
     // XP2 declaration 0x23b5490
@@ -159,7 +153,6 @@ private:
     std::string trait_{};
 
 public:
-    // XP2 declaration 0x23b5560
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b5570
     void PushTextArguments(GameEffects::LocalizedString & str) const;
@@ -176,7 +169,6 @@ struct PlayerIsSameSex final : GameRequirement {
     State Test() override;
 
 public:
-    // XP2 declaration 0x23bfd10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437170
     void Destruct();

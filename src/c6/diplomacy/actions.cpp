@@ -533,22 +533,11 @@ bool PlayerDiplomacy::IsDiplomaticActionValid(Id action, Int target, bool, bool 
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23a09f0
-const char * AddDiploActionOverride::GetTypeName() {
-    /* XP2 assembly
-    0x23a09f0: lea    rax,[rip+0xafd0c8]        # 2e9dabf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x838f>
-    0x23a09f7: ret
-    */
-    ::xp2::unimplemented(0x23a09f0);
-}
+// Linux XP2 RVA 0x23a09f0
+const char* AddDiploActionOverride::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_ACTION_OVERRIDE"; }
 
-// XP2 pending 0x23a0a00
-void AddDiploActionOverride::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a0a00: ret
-    */
-    ::xp2::unimplemented(0x23a0a00);
-}
+// Linux XP2 RVA 0x23a0a00
+void AddDiploActionOverride::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435750
 void AddDiploActionOverride::Destruct() {
@@ -582,22 +571,11 @@ void AddDiploActionOverride::Construct() {
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23cde30
-const char * AdjustBannedDiplomaticActions::GetTypeName() {
-    /* XP2 assembly
-    0x23cde30: lea    rax,[rip+0xad430a]        # 2ea2141 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xca11>
-    0x23cde37: ret
-    */
-    ::xp2::unimplemented(0x23cde30);
-}
+// Linux XP2 RVA 0x23cde30
+const char* AdjustBannedDiplomaticActions::GetTypeName() { return "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS"; }
 
-// XP2 pending 0x23cde40
-void AdjustBannedDiplomaticActions::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cde40: ret
-    */
-    ::xp2::unimplemented(0x23cde40);
-}
+// Linux XP2 RVA 0x23cde40
+void AdjustBannedDiplomaticActions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24374b0
 void AdjustBannedDiplomaticActions::Destruct() {
@@ -631,22 +609,11 @@ void AdjustBannedDiplomaticActions::Construct() {
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23cdf70
-const char * AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName() {
-    /* XP2 assembly
-    0x23cdf70: lea    rax,[rip+0xad41f2]        # 2ea2169 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xca39>
-    0x23cdf77: ret
-    */
-    ::xp2::unimplemented(0x23cdf70);
-}
+// Linux XP2 RVA 0x23cdf70
+const char* AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName() { return "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS_SPECIFIC_CIVILIZATION"; }
 
-// XP2 pending 0x23cdf80
-void AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cdf80: ret
-    */
-    ::xp2::unimplemented(0x23cdf80);
-}
+// Linux XP2 RVA 0x23cdf80
+void AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24374d0
 void AdjustBannedDiplomaticActionsSpecificCivilization::Destruct() {

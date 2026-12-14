@@ -638,18 +638,12 @@ int main() {
 // XP2 test 0x231c110 GameSpeed::GetTypeName
 // XP2 test 0x295bd70 GameSpeed::GetName
 
-// XP2 test 0x234cea0 AdjustGovernmentSlotType::GetTypeName
-// XP2 test 0x234ceb0 AdjustGovernmentSlotType::GetTypeInfo
 // XP2 test 0x2431dc0 AdjustGovernmentSlotType::~AdjustGovernmentSlotType
 // XP2 test 0x248dae0 AdjustGovernmentSlotType::AdjustGovernmentSlotType
 
-// XP2 test 0x23d0a30 AdjustGovernmentSlots::GetTypeName
-// XP2 test 0x23d0a40 AdjustGovernmentSlots::GetTypeInfo
 // XP2 test 0x2437990 AdjustGovernmentSlots::~AdjustGovernmentSlots
 // XP2 test 0x24379c0 AdjustGovernmentSlots::~AdjustGovernmentSlots
 // XP2 test 0x25f3b80 AdjustGovernmentSlots::AdjustGovernmentSlots
 
-// XP2 test 0x23aeda0 ReplaceGovernmentSlotType::GetTypeName
-// XP2 test 0x23aedb0 ReplaceGovernmentSlotType::GetTypeInfo
 // XP2 test 0x2436e30 ReplaceGovernmentSlotType::~ReplaceGovernmentSlotType
 // XP2 test 0x25a2a30 ReplaceGovernmentSlotType::ReplaceGovernmentSlotType

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x23bfa30
-const char * PlayerIsSameSecretSociety::GetTypeName() {
-    /* XP2 assembly
-    0x23bfa30: lea    rax,[rip+0xae09fd]        # 2ea0434 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xad04>
-    0x23bfa37: ret
-    */
-    xp2::unimplemented(0x23bfa30);
-}
+// Linux XP2 RVA 0x23bfa30
+const char* PlayerIsSameSecretSociety::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SAME_SECRET_SOCIETY"; }
 
-// XP2 pending 0x23bfa40
-void PlayerIsSameSecretSociety::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bfa40: ret
-    */
-    xp2::unimplemented(0x23bfa40);
-}
+// Linux XP2 RVA 0x23bfa40
+void PlayerIsSameSecretSociety::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bfa50
 bool PlayerIsSameSecretSociety::OnInitialize(const GameEffects::RequirementParameters & parameters) {

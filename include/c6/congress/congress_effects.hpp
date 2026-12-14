@@ -20,9 +20,7 @@ struct AddFavor {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23cc7e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cc7f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437270
     // XP2 declaration 0x24372a0
@@ -39,9 +37,7 @@ struct AdjustPlayerBuildingFavor {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d3010
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3020
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437d40
     void Destruct();
@@ -57,9 +53,7 @@ struct AdjustPlayerPolicyFavor {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d3fd0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3fe0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437f00
     void Destruct();
@@ -75,9 +69,7 @@ struct AdjustPlayerTourismFavor {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d5510
     static const char * GetTypeName();
-    // XP2 declaration 0x23d5520
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24380e0
     void Destruct();
@@ -92,9 +84,7 @@ struct AdjustGovernmentSlotTypeGrantFavor {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23d08f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d0900
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437970
     void Destruct();
@@ -111,9 +101,7 @@ struct PlayerSendOutGoldToEmergenciesOfType {
     bool Remove(const Player&) const;
 
 public:
-    // XP2 declaration 0x23dd6a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23dd6b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438c40
     void Destruct();
@@ -130,9 +118,7 @@ struct AdjustPlayerEmergencyFavorModifier {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d3410
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3420
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437dc0
     void Destruct();
@@ -148,9 +134,7 @@ struct AdjustPlayerFavorRefundForSuccessfulResolution {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d3820
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3830
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437e20
     void Destruct();
@@ -186,9 +170,7 @@ struct AdjustPlayerDiplomaticVP {
     bool Remove(stats::Stats&) const;
 
 public:
-    // XP2 declaration 0x23d32d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d32e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437d80
     // XP2 declaration 0x2437da0
@@ -205,9 +187,7 @@ struct AdjustPlayerExtraFavorPerTurn {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d3710
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3720
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437e00
     void Destruct();
@@ -223,9 +203,7 @@ struct AdjustPlayerSuzerainFavorMultiplier {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d52e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d52f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24380a0
     void Destruct();
@@ -241,9 +219,7 @@ struct AdjustPlayerAllianceFavorMultiplier {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d25a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d25b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437c20
     void Destruct();
@@ -259,9 +235,7 @@ struct AdjustPlayerBidCostModifier {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d2d00
     static const char * GetTypeName();
-    // XP2 declaration 0x23d2d10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437d00
     void Destruct();
@@ -277,9 +251,7 @@ struct AdjustPlayerSuzerainFavorByBonusType {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d5190
     static const char * GetTypeName();
-    // XP2 declaration 0x23d51a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438080
     void Destruct();
@@ -295,9 +267,7 @@ struct AdjustPlayerSendInfluenceTokenFavorByBonusType {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d4d90
     static const char * GetTypeName();
-    // XP2 declaration 0x23d4da0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438000
     void Destruct();
@@ -313,9 +283,7 @@ struct AdjustPlayerSendTradeRouteFavorByBonusType {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d4ee0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d4ef0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438020
     void Destruct();
@@ -331,9 +299,7 @@ struct AdjustPlayerTradeRouteByBonusTypeModifier {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d5650
     static const char * GetTypeName();
-    // XP2 declaration 0x23d5660
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438100
     void Destruct();

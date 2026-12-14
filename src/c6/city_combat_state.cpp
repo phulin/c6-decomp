@@ -379,22 +379,11 @@ bool AdjustCityFriendlyCombatBonus::Remove(Record& city) const {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23458e0
-const char * AdjustCitiesUrbanDefenses::GetTypeName() {
-    /* XP2 assembly
-    0x23458e0: lea    rax,[rip+0xb519d0]        # 2e972b7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1b87>
-    0x23458e7: ret
-    */
-    ::xp2::unimplemented(0x23458e0);
-}
+// Linux XP2 RVA 0x23458e0
+const char* AdjustCitiesUrbanDefenses::GetTypeName() { return "EFFECT_ADJUST_CITIES_HAS_URBAN_DEFENSES"; }
 
-// XP2 pending 0x23458f0
-void AdjustCitiesUrbanDefenses::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23458f0: ret
-    */
-    ::xp2::unimplemented(0x23458f0);
-}
+// Linux XP2 RVA 0x23458f0
+void AdjustCitiesUrbanDefenses::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431120
 void AdjustCitiesUrbanDefenses::Destruct() {
@@ -428,22 +417,11 @@ void AdjustCitiesUrbanDefenses::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23a24c0
-const char * AdjustCityAirDefenseBonus::GetTypeName() {
-    /* XP2 assembly
-    0x23a24c0: lea    rax,[rip+0xa6f807]        # 2e11cce <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x21e>
-    0x23a24c7: ret
-    */
-    ::xp2::unimplemented(0x23a24c0);
-}
+// Linux XP2 RVA 0x23a24c0
+const char* AdjustCityAirDefenseBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_AIR_DEFENSE_BONUS"; }
 
-// XP2 pending 0x23a24d0
-void AdjustCityAirDefenseBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a24d0: ret
-    */
-    ::xp2::unimplemented(0x23a24d0);
-}
+// Linux XP2 RVA 0x23a24d0
+void AdjustCityAirDefenseBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435970
 void AdjustCityAirDefenseBonus::Destruct() {
@@ -477,22 +455,11 @@ void AdjustCityAirDefenseBonus::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23a2a80
-const char * AdjustCityAttacksPerTurn::GetTypeName() {
-    /* XP2 assembly
-    0x23a2a80: lea    rax,[rip+0xa6f319]        # 2e11da0 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2f0>
-    0x23a2a87: ret
-    */
-    ::xp2::unimplemented(0x23a2a80);
-}
+// Linux XP2 RVA 0x23a2a80
+const char* AdjustCityAttacksPerTurn::GetTypeName() { return "EFFECT_ADJUST_CITY_ATTACKS_PER_TURN"; }
 
-// XP2 pending 0x23a2a90
-void AdjustCityAttacksPerTurn::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a2a90: ret
-    */
-    ::xp2::unimplemented(0x23a2a90);
-}
+// Linux XP2 RVA 0x23a2a90
+void AdjustCityAttacksPerTurn::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435a30
 void AdjustCityAttacksPerTurn::Destruct() {
@@ -526,22 +493,11 @@ void AdjustCityAttacksPerTurn::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23a2c70
-const char * AdjustCityCombatBonus::GetTypeName() {
-    /* XP2 assembly
-    0x23a2c70: lea    rax,[rip+0xa6f14d]        # 2e11dc4 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x314>
-    0x23a2c77: ret
-    */
-    ::xp2::unimplemented(0x23a2c70);
-}
+// Linux XP2 RVA 0x23a2c70
+const char* AdjustCityCombatBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_COMBAT_BONUS"; }
 
-// XP2 pending 0x23a2c80
-void AdjustCityCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a2c80: ret
-    */
-    ::xp2::unimplemented(0x23a2c80);
-}
+// Linux XP2 RVA 0x23a2c80
+void AdjustCityCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435a70
 void AdjustCityCombatBonus::Destruct() {
@@ -575,22 +531,11 @@ void AdjustCityCombatBonus::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23ced60
-const char * AdjustCityFriendlyCombatBonus::GetTypeName() {
-    /* XP2 assembly
-    0x23ced60: lea    rax,[rip+0xad353d]        # 2ea22a4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcb74>
-    0x23ced67: ret
-    */
-    ::xp2::unimplemented(0x23ced60);
-}
+// Linux XP2 RVA 0x23ced60
+const char* AdjustCityFriendlyCombatBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_FRIENDLY_COMBAT_BONUS"; }
 
-// XP2 pending 0x23ced70
-void AdjustCityFriendlyCombatBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ced70: ret
-    */
-    ::xp2::unimplemented(0x23ced70);
-}
+// Linux XP2 RVA 0x23ced70
+void AdjustCityFriendlyCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437650
 void AdjustCityFriendlyCombatBonus::Destruct() {
@@ -624,22 +569,11 @@ void AdjustCityFriendlyCombatBonus::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23437e0
-const char * AdjustCityHitPoints::GetTypeName() {
-    /* XP2 assembly
-    0x23437e0: lea    rax,[rip+0xb53812]        # 2e96ff9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x18c9>
-    0x23437e7: ret
-    */
-    ::xp2::unimplemented(0x23437e0);
-}
+// Linux XP2 RVA 0x23437e0
+const char* AdjustCityHitPoints::GetTypeName() { return "EFFECT_ADJUST_CITY_HIT_POINTS"; }
 
-// XP2 pending 0x23437f0
-void AdjustCityHitPoints::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23437f0: ret
-    */
-    ::xp2::unimplemented(0x23437f0);
-}
+// Linux XP2 RVA 0x23437f0
+void AdjustCityHitPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430e10
 void AdjustCityHitPoints::Destruct() {
@@ -673,22 +607,11 @@ void AdjustCityHitPoints::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x2347170
-const char * AdjustCityInnerDefense::GetTypeName() {
-    /* XP2 assembly
-    0x2347170: lea    rax,[rip+0xacae07]        # 2e11f7e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x4ce>
-    0x2347177: ret
-    */
-    ::xp2::unimplemented(0x2347170);
-}
+// Linux XP2 RVA 0x2347170
+const char* AdjustCityInnerDefense::GetTypeName() { return "EFFECT_ADJUST_CITY_INNER_DEFENSE"; }
 
-// XP2 pending 0x2347180
-void AdjustCityInnerDefense::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2347180: ret
-    */
-    ::xp2::unimplemented(0x2347180);
-}
+// Linux XP2 RVA 0x2347180
+void AdjustCityInnerDefense::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431360
 void AdjustCityInnerDefense::Destruct() {
@@ -722,22 +645,11 @@ void AdjustCityInnerDefense::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x2347250
-const char * AdjustCityOuterDefense::GetTypeName() {
-    /* XP2 assembly
-    0x2347250: lea    rax,[rip+0xacad48]        # 2e11f9f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x4ef>
-    0x2347257: ret
-    */
-    ::xp2::unimplemented(0x2347250);
-}
+// Linux XP2 RVA 0x2347250
+const char* AdjustCityOuterDefense::GetTypeName() { return "EFFECT_ADJUST_CITY_OUTER_DEFENSE"; }
 
-// XP2 pending 0x2347260
-void AdjustCityOuterDefense::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2347260: ret
-    */
-    ::xp2::unimplemented(0x2347260);
-}
+// Linux XP2 RVA 0x2347260
+void AdjustCityOuterDefense::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431380
 void AdjustCityOuterDefense::Destruct() {
@@ -771,22 +683,11 @@ void AdjustCityOuterDefense::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23cf200
-const char * AdjustCityPreventBypassOuterDefenses::GetTypeName() {
-    /* XP2 assembly
-    0x23cf200: lea    rax,[rip+0xad3142]        # 2ea2349 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcc19>
-    0x23cf207: ret
-    */
-    ::xp2::unimplemented(0x23cf200);
-}
+// Linux XP2 RVA 0x23cf200
+const char* AdjustCityPreventBypassOuterDefenses::GetTypeName() { return "EFFECT_ADJUST_CITY_PREVENT_BYPASS_OUTER_DEFENSES"; }
 
-// XP2 pending 0x23cf210
-void AdjustCityPreventBypassOuterDefenses::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cf210: ret
-    */
-    ::xp2::unimplemented(0x23cf210);
-}
+// Linux XP2 RVA 0x23cf210
+void AdjustCityPreventBypassOuterDefenses::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24376f0
 void AdjustCityPreventBypassOuterDefenses::Destruct() {
@@ -820,22 +721,11 @@ void AdjustCityPreventBypassOuterDefenses::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23cf250
-const char * AdjustCityPreventMeleeAttackOuterDefenses::GetTypeName() {
-    /* XP2 assembly
-    0x23cf250: lea    rax,[rip+0xad3123]        # 2ea237a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcc4a>
-    0x23cf257: ret
-    */
-    ::xp2::unimplemented(0x23cf250);
-}
+// Linux XP2 RVA 0x23cf250
+const char* AdjustCityPreventMeleeAttackOuterDefenses::GetTypeName() { return "EFFECT_ADJUST_CITY_PREVENT_MELEE_ATTACK_OUTER_DEFENSES"; }
 
-// XP2 pending 0x23cf260
-void AdjustCityPreventMeleeAttackOuterDefenses::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cf260: ret
-    */
-    ::xp2::unimplemented(0x23cf260);
-}
+// Linux XP2 RVA 0x23cf260
+void AdjustCityPreventMeleeAttackOuterDefenses::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437710
 void AdjustCityPreventMeleeAttackOuterDefenses::Destruct() {
@@ -869,22 +759,11 @@ void AdjustCityPreventMeleeAttackOuterDefenses::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23478a0
-const char * AdjustCityRangedStrike::GetTypeName() {
-    /* XP2 assembly
-    0x23478a0: lea    rax,[rip+0xaca7c4]        # 2e1206b <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x5bb>
-    0x23478a7: ret
-    */
-    ::xp2::unimplemented(0x23478a0);
-}
+// Linux XP2 RVA 0x23478a0
+const char* AdjustCityRangedStrike::GetTypeName() { return "EFFECT_ADJUST_CITY_RANGED_STRIKE"; }
 
-// XP2 pending 0x23478b0
-void AdjustCityRangedStrike::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23478b0: ret
-    */
-    ::xp2::unimplemented(0x23478b0);
-}
+// Linux XP2 RVA 0x23478b0
+void AdjustCityRangedStrike::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431440
 void AdjustCityRangedStrike::Destruct() {
@@ -918,22 +797,11 @@ void AdjustCityRangedStrike::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23a3b40
-const char * AdjustCitySiegeProtection::GetTypeName() {
-    /* XP2 assembly
-    0x23a3b40: lea    rax,[rip+0xa6e56a]        # 2e120b1 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x601>
-    0x23a3b47: ret
-    */
-    ::xp2::unimplemented(0x23a3b40);
-}
+// Linux XP2 RVA 0x23a3b40
+const char* AdjustCitySiegeProtection::GetTypeName() { return "EFFECT_ADJUST_CITY_SIEGE_PROTECTION"; }
 
-// XP2 pending 0x23a3b50
-void AdjustCitySiegeProtection::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a3b50: ret
-    */
-    ::xp2::unimplemented(0x23a3b50);
-}
+// Linux XP2 RVA 0x23a3b50
+void AdjustCitySiegeProtection::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435c70
 void AdjustCitySiegeProtection::Destruct() {
@@ -967,22 +835,11 @@ void AdjustCitySiegeProtection::Construct() {
 
 namespace c6::city_combat {
 
-// XP2 pending 0x23cfe00
-const char * AdjustDistrictAttackRange::GetTypeName() {
-    /* XP2 assembly
-    0x23cfe00: lea    rax,[rip+0xad27eb]        # 2ea25f2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcec2>
-    0x23cfe07: ret
-    */
-    ::xp2::unimplemented(0x23cfe00);
-}
+// Linux XP2 RVA 0x23cfe00
+const char* AdjustDistrictAttackRange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_ATTACK_RANGE"; }
 
-// XP2 pending 0x23cfe10
-void AdjustDistrictAttackRange::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cfe10: ret
-    */
-    ::xp2::unimplemented(0x23cfe10);
-}
+// Linux XP2 RVA 0x23cfe10
+void AdjustDistrictAttackRange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437870
 void AdjustDistrictAttackRange::Destruct() {

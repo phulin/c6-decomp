@@ -213,22 +213,11 @@ Retrain::~Retrain() = default;
 
 namespace c6::cleanup_orders {
 
-// XP2 pending 0x238d650
-const char * PlotHasFallout::GetTypeName() {
-    /* XP2 assembly
-    0x238d650: lea    rax,[rip+0xb0fa4e]        # 2e9d0a5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7975>
-    0x238d657: ret
-    */
-    ::xp2::unimplemented(0x238d650);
-}
+// Linux XP2 RVA 0x238d650
+const char* PlotHasFallout::GetTypeName() { return "REQUIREMENT_PLOT_HAS_FALLOUT"; }
 
-// XP2 pending 0x238d660
-void PlotHasFallout::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x238d660: ret
-    */
-    ::xp2::unimplemented(0x238d660);
-}
+// Linux XP2 RVA 0x238d660
+void PlotHasFallout::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x238d830
 void PlotHasFallout::Destruct() {

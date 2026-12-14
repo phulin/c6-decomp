@@ -150,22 +150,11 @@ void PlayerHasResourceImproved::OnPlayerResourcesChanged(const PlayerView* p, In
 
 namespace c6::requirements {
 
-// XP2 pending 0x23811b0
-const char * PlayerHasDesiredLuxury::GetTypeName() {
-    /* XP2 assembly
-    0x23811b0: lea    rax,[rip+0xb1b532]        # 2e9c6e9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6fb9>
-    0x23811b7: ret
-    */
-    ::xp2::unimplemented(0x23811b0);
-}
+// Linux XP2 RVA 0x23811b0
+const char* PlayerHasDesiredLuxury::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_DESIRED_LUXURY"; }
 
-// XP2 pending 0x23811c0
-void PlayerHasDesiredLuxury::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23811c0: ret
-    */
-    ::xp2::unimplemented(0x23811c0);
-}
+// Linux XP2 RVA 0x23811c0
+void PlayerHasDesiredLuxury::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2381640
 // XP2 pending 0x23817b0
@@ -268,22 +257,11 @@ void PlayerHasDesiredLuxury::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f3090
-const char * PlayerHasResourceImproved::GetTypeName() {
-    /* XP2 assembly
-    0x23f3090: lea    rax,[rip+0xab245d]        # 2ea54f4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfdc4>
-    0x23f3097: ret
-    */
-    ::xp2::unimplemented(0x23f3090);
-}
+// Linux XP2 RVA 0x23f3090
+const char* PlayerHasResourceImproved::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_RESOURCE_IMPROVED"; }
 
-// XP2 pending 0x23f30a0
-void PlayerHasResourceImproved::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f30a0: ret
-    */
-    ::xp2::unimplemented(0x23f30a0);
-}
+// Linux XP2 RVA 0x23f30a0
+void PlayerHasResourceImproved::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f31c0
 // XP2 pending 0x23f3220
@@ -329,22 +307,11 @@ void PlayerHasResourceImproved::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23be400
-const char * PlayerHasResourceOwned::GetTypeName() {
-    /* XP2 assembly
-    0x23be400: lea    rax,[rip+0xae1f37]        # 2ea033e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xac0e>
-    0x23be407: ret
-    */
-    ::xp2::unimplemented(0x23be400);
-}
+// Linux XP2 RVA 0x23be400
+const char* PlayerHasResourceOwned::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_RESOURCE_OWNED"; }
 
-// XP2 pending 0x23be410
-void PlayerHasResourceOwned::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23be410: ret
-    */
-    ::xp2::unimplemented(0x23be410);
-}
+// Linux XP2 RVA 0x23be410
+void PlayerHasResourceOwned::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23be530
 // XP2 pending 0x23be590
@@ -390,22 +357,11 @@ void PlayerHasResourceOwned::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2384ed0
-const char * PlayerHasResourceVisibility::GetTypeName() {
-    /* XP2 assembly
-    0x2384ed0: lea    rax,[rip+0xb17a96]        # 2e9c96d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x723d>
-    0x2384ed7: ret
-    */
-    ::xp2::unimplemented(0x2384ed0);
-}
+// Linux XP2 RVA 0x2384ed0
+const char* PlayerHasResourceVisibility::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_RESOURCE_VISIBILITY"; }
 
-// XP2 pending 0x2384ee0
-void PlayerHasResourceVisibility::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2384ee0: ret
-    */
-    ::xp2::unimplemented(0x2384ee0);
-}
+// Linux XP2 RVA 0x2384ee0
+void PlayerHasResourceVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2385000
 // XP2 pending 0x2385060

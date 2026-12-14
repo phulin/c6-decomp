@@ -44,7 +44,6 @@ private:
     Unsubscribe m_ImprovementRepairedEventHandle{};
 
 public:
-    // XP2 declaration 0x2383190
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23834f0
     void Destruct();

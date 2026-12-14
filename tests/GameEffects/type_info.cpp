@@ -1,4 +1,6 @@
 #include "GameEffects/type_info.hpp"
+#include "GameEffects/Effects/AddBelief.hpp"
+#include "c6/governors/governors.hpp"
 
 #include <stdexcept>
 #include <string_view>
@@ -11,7 +13,27 @@ static void Check(bool valid, const char* name) {
     if (!valid) throw std::runtime_error(name);
 }
 
+static void CheckProductMetadata() {
+    TypeInfo belief;
+    Effects::AddBelief::GetTypeInfo(belief);
+    Check(Effects::AddBelief::GetTypeName() == "EFFECT_ADD_BELIEF"sv &&
+          belief.GetCommonName() == "AddBelief"sv && belief.GetGameCapabilities() == "CAPABILITY_RELIGION"sv,
+          "belief effect metadata");
+
+    TypeInfo pressure;
+    pressure.Argument("Amount").DefaultValue("old");
+    Effects::AdjustGovernorIdentityPressure::GetTypeInfo(pressure);
+    const auto& args = pressure.GetArguments();
+    // XP2 writes ForeignCities twice. The second description ends at "per".
+    Check(args.size() == 3 && args[0].GetName() == "Amount"sv && !args[0].HasDefaultValue() &&
+          args[1].GetName() == "DomesticCities"sv && args[2].GetName() == "ForeignCities"sv &&
+          args[2].GetDefaultValue() == "false"sv &&
+          args[2].GetDescription() == "If true, the effect will apply only once per"sv,
+          "governor pressure argument order, reuse and null default");
+}
+
 int main() {
+    CheckProductMetadata();
     TypeInfo info;
     TypeInfoArgument arg(nullptr);
     Check(!arg.HasName() && arg.GetName() == ""sv, "initial Name");

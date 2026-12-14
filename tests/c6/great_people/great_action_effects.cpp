@@ -312,29 +312,19 @@ int main() {
     }
 }
 
-// XP2 test 0x235e720 BecomeCitySuzerain::GetTypeName
-// XP2 test 0x235e730 BecomeCitySuzerain::GetTypeInfo
 // XP2 test 0x2433b40 BecomeCitySuzerain::~BecomeCitySuzerain
 // XP2 test 0x24d14d0 BecomeCitySuzerain::BecomeCitySuzerain
 
-// XP2 test 0x236a990 GrantFreeEnvoysHere::GetTypeName
-// XP2 test 0x236a9a0 GrantFreeEnvoysHere::GetTypeInfo
 // XP2 test 0x24344b0 GrantFreeEnvoysHere::~GrantFreeEnvoysHere
 // XP2 test 0x24e5ad0 GrantFreeEnvoysHere::GrantFreeEnvoysHere
 
-// XP2 test 0x236d8e0 GrantUnitByClassAndApplyAbility::GetTypeName
-// XP2 test 0x236d8f0 GrantUnitByClassAndApplyAbility::GetTypeInfo
 // XP2 test 0x2434920 GrantUnitByClassAndApplyAbility::~GrantUnitByClassAndApplyAbility
 // XP2 test 0x2434950 GrantUnitByClassAndApplyAbility::~GrantUnitByClassAndApplyAbility
 // XP2 test 0x24effa0 GrantUnitByClassAndApplyAbility::GrantUnitByClassAndApplyAbility
 
-// XP2 test 0x236dfa0 GrantUnitInEachDistrict::GetTypeName
-// XP2 test 0x236dfb0 GrantUnitInEachDistrict::GetTypeInfo
 // XP2 test 0x2434990 GrantUnitInEachDistrict::~GrantUnitInEachDistrict
 // XP2 test 0x24f0a70 GrantUnitInEachDistrict::GrantUnitInEachDistrict
 
-// XP2 test 0x2372100 UnitTransferCityAsGiftAndApplyModifier::GetTypeName
-// XP2 test 0x2372110 UnitTransferCityAsGiftAndApplyModifier::GetTypeInfo
 // XP2 test 0x2434e60 UnitTransferCityAsGiftAndApplyModifier::~UnitTransferCityAsGiftAndApplyModifier
 // XP2 test 0x2434e90 UnitTransferCityAsGiftAndApplyModifier::~UnitTransferCityAsGiftAndApplyModifier
 // XP2 test 0x24fbfd0 UnitTransferCityAsGiftAndApplyModifier::UnitTransferCityAsGiftAndApplyModifier

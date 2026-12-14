@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2396fb0
-const char * UnitHasPromotion::GetTypeName() {
-    /* XP2 assembly
-    0x2396fb0: lea    rax,[rip+0xb0679b]        # 2e9d752 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8022>
-    0x2396fb7: ret
-    */
-    xp2::unimplemented(0x2396fb0);
-}
+// Linux XP2 RVA 0x2396fb0
+const char* UnitHasPromotion::GetTypeName() { return "REQUIREMENT_UNIT_HAS_PROMOTION"; }
 
-// XP2 pending 0x2396fc0
-void UnitHasPromotion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2396fc0: ret
-    */
-    xp2::unimplemented(0x2396fc0);
-}
+// Linux XP2 RVA 0x2396fc0
+void UnitHasPromotion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2396fd0
 bool UnitHasPromotion::OnInitialize(const GameEffects::RequirementParameters & parameters) {

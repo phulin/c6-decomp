@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class GrantYieldPerResourceTypeInCity : public GameEffects::Effects::CityEffect {
 public:
-    // XP2 declaration 0x236f4c0
     static const char * GetTypeName();
-    // XP2 declaration 0x236f4d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x236f4e0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

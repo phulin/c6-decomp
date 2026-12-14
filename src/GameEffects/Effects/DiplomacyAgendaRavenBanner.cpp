@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23dbc70
-const char * DiplomacyAgendaRavenBanner::GetTypeName() {
-    /* XP2 assembly
-    0x23dbc70: lea    rax,[rip+0xac8736]        # 2ea43ad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xec7d>
-    0x23dbc77: ret
-    */
-    xp2::unimplemented(0x23dbc70);
-}
+// Linux XP2 RVA 0x23dbc70
+const char* DiplomacyAgendaRavenBanner::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_RAVEN_BANNER"; }
 
-// XP2 pending 0x23dbc80
-void DiplomacyAgendaRavenBanner::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dbc80: ret
-    */
-    xp2::unimplemented(0x23dbc80);
-}
+// Linux XP2 RVA 0x23dbc80
+void DiplomacyAgendaRavenBanner::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23dbc90
 bool DiplomacyAgendaRavenBanner::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

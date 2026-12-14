@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2396cb0
-void UnitHasAbility::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2396cb0: ret
-    */
-    ::xp2::unimplemented(0x2396cb0);
-}
+// Linux XP2 RVA 0x2396cb0
+void UnitHasAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2396cc0
 bool UnitHasAbility::OnInitialize(const GameEffects::RequirementParameters & parameters) {

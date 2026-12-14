@@ -43,9 +43,7 @@ private:
     Int minimum_;
 
 public:
-    // XP2 declaration 0x23bd270
     static const char * GetTypeName();
-    // XP2 declaration 0x23bd280
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bd3c0
     // XP2 declaration 0x23bd420
@@ -63,9 +61,7 @@ public:
     void OnAllianceChanged(Int, Int);
 
 public:
-    // XP2 declaration 0x23c0610
     static const char * GetTypeName();
-    // XP2 declaration 0x23c0620
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c0870
     // XP2 declaration 0x23c0940
@@ -82,9 +78,7 @@ public:
     void OnPlayerSuzerainUniqueBonusDisableChanged(const PlayerView*, bool);
 
 public:
-    // XP2 declaration 0x23f3c50
     static const char * GetTypeName();
-    // XP2 declaration 0x23f3c60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f3d20
     // XP2 declaration 0x23f3d80
@@ -103,9 +97,7 @@ private:
     Int leader_, amount_;
 
 public:
-    // XP2 declaration 0x23c0b00
     static const char * GetTypeName();
-    // XP2 declaration 0x23c0b10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c0c90
     // XP2 declaration 0x23c0d00
@@ -129,9 +121,7 @@ private:
     WarCountBounds bounds_;
 
 public:
-    // XP2 declaration 0x237c360
     static const char * GetTypeName();
-    // XP2 declaration 0x237c370
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237c560
     // XP2 declaration 0x237c5c0
@@ -150,9 +140,7 @@ private:
     Int percent_;
 
 public:
-    // XP2 declaration 0x23b8c20
     static const char * GetTypeName();
-    // XP2 declaration 0x23b8c30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b8d70
     // XP2 declaration 0x23b8dd0
@@ -169,9 +157,7 @@ public:
     void OnPlayerGaveInfluenceToken(View, View, Int);
 
 public:
-    // XP2 declaration 0x23c1700
     static const char * GetTypeName();
-    // XP2 declaration 0x23c1710
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c17d0
     // XP2 declaration 0x23c1830
@@ -190,9 +176,7 @@ public:
     void OnPlayerGaveInfluenceToken(View, View, Int);
 
 public:
-    // XP2 declaration 0x23b8f60
     static const char * GetTypeName();
-    // XP2 declaration 0x23b8f70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b9150
     // XP2 declaration 0x23b9200
@@ -211,9 +195,7 @@ public:
     void OnPlayerGaveInfluenceToken(View, View, Int);
 
 public:
-    // XP2 declaration 0x23c19c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23c19d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c1bb0
     // XP2 declaration 0x23c1c60

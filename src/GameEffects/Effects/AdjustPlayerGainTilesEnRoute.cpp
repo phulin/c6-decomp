@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23a75e0
-const char * AdjustPlayerGainTilesEnRoute::GetTypeName() {
-    /* XP2 assembly
-    0x23a75e0: lea    rax,[rip+0xaf73aa]        # 2e9e991 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9261>
-    0x23a75e7: ret
-    */
-    xp2::unimplemented(0x23a75e0);
-}
+// Linux XP2 RVA 0x23a75e0
+const char* AdjustPlayerGainTilesEnRoute::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_GAIN_TILES_EN_ROUTE"; }
 
-// XP2 pending 0x23a75f0
-void AdjustPlayerGainTilesEnRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a75f0: ret
-    */
-    xp2::unimplemented(0x23a75f0);
-}
+// Linux XP2 RVA 0x23a75f0
+void AdjustPlayerGainTilesEnRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a7600
 bool AdjustPlayerGainTilesEnRoute::Initialize(const GameEffects::EffectParameters & parameters) {

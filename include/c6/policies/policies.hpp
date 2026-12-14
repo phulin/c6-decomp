@@ -279,9 +279,7 @@ struct AdjustGovernmentSlotType {
     bool Remove(const SlotTarget&) const;
 
 public:
-    // XP2 declaration 0x234cea0
     static const char * GetTypeName();
-    // XP2 declaration 0x234ceb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431dc0
     void Destruct();
@@ -296,9 +294,7 @@ struct ReplaceGovernmentSlotType {
     bool Remove(const SlotTarget&) const;
 
 public:
-    // XP2 declaration 0x23aeda0
     static const char * GetTypeName();
-    // XP2 declaration 0x23aedb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436e30
     void Destruct();
@@ -315,9 +311,7 @@ struct AdjustGovernmentSlots {
     bool Remove(const SlotTarget&) const;
 
 public:
-    // XP2 declaration 0x23d0a30
     static const char * GetTypeName();
-    // XP2 declaration 0x23d0a40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437990
     // XP2 declaration 0x24379c0

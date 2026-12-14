@@ -592,12 +592,8 @@ int main() {
 
 // XP2 test 0x2dc5e60 CoastalRaid::GetOperationType
 
-// XP2 test 0x23d75f0 AdjustUnitAdvancedCoastalRaid::GetTypeName
-// XP2 test 0x23d7600 AdjustUnitAdvancedCoastalRaid::GetTypeInfo
 // XP2 test 0x2438440 AdjustUnitAdvancedCoastalRaid::~AdjustUnitAdvancedCoastalRaid
 // XP2 test 0x260fd80 AdjustUnitAdvancedCoastalRaid::AdjustUnitAdvancedCoastalRaid
 
-// XP2 test 0x235ae40 AdjustUnitRaiding::GetTypeName
-// XP2 test 0x235ae50 AdjustUnitRaiding::GetTypeInfo
 // XP2 test 0x2433600 AdjustUnitRaiding::~AdjustUnitRaiding
 // XP2 test 0x24c7010 AdjustUnitRaiding::AdjustUnitRaiding

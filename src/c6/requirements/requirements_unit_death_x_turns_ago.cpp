@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2396530
-void UnitDeathXTurnsAgo::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2396530: ret
-    */
-    ::xp2::unimplemented(0x2396530);
-}
+// Linux XP2 RVA 0x2396530
+void UnitDeathXTurnsAgo::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2396540
 bool UnitDeathXTurnsAgo::OnInitialize(const GameEffects::RequirementParameters & parameters) {

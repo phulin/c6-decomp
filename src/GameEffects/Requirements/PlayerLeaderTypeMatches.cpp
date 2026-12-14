@@ -1,33 +1,17 @@
 #include "GameEffects/Requirements/PlayerLeaderTypeMatches.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2387250
-const char * PlayerLeaderTypeMatches::GetTypeName() {
-    /* XP2 assembly
-    0x2387250: lea    rax,[rip+0xb158cd]        # 2e9cb24 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x73f4>
-    0x2387257: ret
-    */
-    xp2::unimplemented(0x2387250);
-}
+// Linux XP2 RVA 0x2387250
+const char* PlayerLeaderTypeMatches::GetTypeName() { return "REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES"; }
 
-// XP2 pending 0x2387260
-void PlayerLeaderTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2387260: push   rbx
-    0x2387261: mov    rbx,rdi
-    0x2387264: lea    rsi,[rip+0xb15866]        # 2e9cad1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x73a1>
-    0x238726b: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2387270: lea    rsi,[rip+0xb158d4]        # 2e9cb4b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x741b>
-    0x2387277: mov    rdi,rax
-    0x238727a: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x238727f: mov    rdi,rax
-    0x2387282: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x2387287: mov    rdi,rbx
-    0x238728a: pop    rbx
-    0x238728b: jmp    1efed40 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>()@plt>
-    */
-    xp2::unimplemented(0x2387260);
+// Linux XP2 RVA 0x2387260
+void PlayerLeaderTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("LeaderType")
+        .DatabaseKind("KIND_LEADER")
+        .IsRequired();
+    info.SubjectInterface<GameEffects::IPlayerInterface>();
 }
 
 // XP2 pending 0x2387290

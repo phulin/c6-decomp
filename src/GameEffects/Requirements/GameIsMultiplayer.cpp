@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x237a320
-const char * GameIsMultiplayer::GetTypeName() {
-    /* XP2 assembly
-    0x237a320: lea    rax,[rip+0xb21bc3]        # 2e9beea <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x67ba>
-    0x237a327: ret
-    */
-    xp2::unimplemented(0x237a320);
-}
+// Linux XP2 RVA 0x237a320
+const char* GameIsMultiplayer::GetTypeName() { return "REQUIREMENT_GAME_IS_MULTIPLAYER"; }
 
-// XP2 pending 0x237a330
-void GameIsMultiplayer::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237a330: ret
-    */
-    xp2::unimplemented(0x237a330);
-}
+// Linux XP2 RVA 0x237a330
+void GameIsMultiplayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237a340
 bool GameIsMultiplayer::OnInitialize(const GameEffects::RequirementParameters & parameters) {

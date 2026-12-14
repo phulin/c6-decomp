@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2360bb0
-const char * DiplomacyAgendaBlackQueen::GetTypeName() {
-    /* XP2 assembly
-    0x2360bb0: lea    rax,[rip+0xb39113]        # 2e99cca <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x459a>
-    0x2360bb7: ret
-    */
-    xp2::unimplemented(0x2360bb0);
-}
+// Linux XP2 RVA 0x2360bb0
+const char* DiplomacyAgendaBlackQueen::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_BLACK_QUEEN"; }
 
-// XP2 pending 0x2360bc0
-void DiplomacyAgendaBlackQueen::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2360bc0: ret
-    */
-    xp2::unimplemented(0x2360bc0);
-}
+// Linux XP2 RVA 0x2360bc0
+void DiplomacyAgendaBlackQueen::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2360bd0
 bool DiplomacyAgendaBlackQueen::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

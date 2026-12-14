@@ -432,25 +432,15 @@ void Ally::Destruct() {
     ::xp2::unimplemented(0x2373f10);
 }
 
-// XP2 pending 0x2373fa0
-void Ally::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2373fa0: ret
-    */
-    ::xp2::unimplemented(0x2373fa0);
-}
+// Linux XP2 RVA 0x2373fa0
+void Ally::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
-// XP2 pending 0x23783d0
-void DeclaredFriend::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23783d0: ret
-    */
-    ::xp2::unimplemented(0x23783d0);
-}
+// Linux XP2 RVA 0x23783d0
+void DeclaredFriend::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2378520
 // XP2 pending 0x23785a0
@@ -503,13 +493,8 @@ void DeclaredFriend::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2378740
-void DefensivePact::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2378740: ret
-    */
-    ::xp2::unimplemented(0x2378740);
-}
+// Linux XP2 RVA 0x2378740
+void DefensivePact::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2378860
 // XP2 pending 0x23788e0
@@ -562,13 +547,8 @@ void DefensivePact::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2378a40
-void Delegation::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2378a40: ret
-    */
-    ::xp2::unimplemented(0x2378a40);
-}
+// Linux XP2 RVA 0x2378a40
+void Delegation::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2378b80
 // XP2 pending 0x2378c00
@@ -621,13 +601,8 @@ void Delegation::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2378d60
-void DemandReceived::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2378d60: ret
-    */
-    ::xp2::unimplemented(0x2378d60);
-}
+// Linux XP2 RVA 0x2378d60
+void DemandReceived::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2378e20
 // XP2 pending 0x2378e80
@@ -673,13 +648,8 @@ void DemandReceived::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2379020
-void Denounced::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2379020: ret
-    */
-    ::xp2::unimplemented(0x2379020);
-}
+// Linux XP2 RVA 0x2379020
+void Denounced::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2379160
 // XP2 pending 0x23791e0
@@ -732,13 +702,8 @@ void Denounced::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2379340
-void DenouncedFriend::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2379340: ret
-    */
-    ::xp2::unimplemented(0x2379340);
-}
+// Linux XP2 RVA 0x2379340
+void DenouncedFriend::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2379400
 // XP2 pending 0x2379460
@@ -784,13 +749,8 @@ void DenouncedFriend::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23799e0
-void EspionageIntrusionDetected::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23799e0: ret
-    */
-    ::xp2::unimplemented(0x23799e0);
-}
+// Linux XP2 RVA 0x23799e0
+void EspionageIntrusionDetected::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2379aa0
 // XP2 pending 0x2379b00
@@ -836,13 +796,8 @@ void EspionageIntrusionDetected::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237aad0
-void HadFriendlyMeeting::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237aad0: ret
-    */
-    ::xp2::unimplemented(0x237aad0);
-}
+// Linux XP2 RVA 0x237aad0
+void HadFriendlyMeeting::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237ab90
 // XP2 pending 0x237abf0
@@ -888,13 +843,8 @@ void HadFriendlyMeeting::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237ae70
-void OpenBorders::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237ae70: ret
-    */
-    ::xp2::unimplemented(0x237ae70);
-}
+// Linux XP2 RVA 0x237ae70
+void OpenBorders::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237b100
 // XP2 pending 0x237b1b0
@@ -958,13 +908,8 @@ void OpenBorders::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23914c0
-void ResidentEmbassy::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23914c0: ret
-    */
-    ::xp2::unimplemented(0x23914c0);
-}
+// Linux XP2 RVA 0x23914c0
+void ResidentEmbassy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23915e0
 // XP2 pending 0x2391660

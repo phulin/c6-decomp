@@ -1,4 +1,5 @@
 #include "GameCore/Utilities/queue.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/spy_operations.hpp"
 
 #include "c6/contact/contact.hpp"
@@ -5268,22 +5269,11 @@ SpyBreachDam::~SpyBreachDam() = default;
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x23ce190
-const char * AdjustBoostAllSpies::GetTypeName() {
-    /* XP2 assembly
-    0x23ce190: lea    rax,[rip+0xad4010]        # 2ea21a7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xca77>
-    0x23ce197: ret
-    */
-    ::xp2::unimplemented(0x23ce190);
-}
+// Linux XP2 RVA 0x23ce190
+const char* AdjustBoostAllSpies::GetTypeName() { return "EFFECT_ADJUST_UNIT_BOOST_ALL_SPIES"; }
 
-// XP2 pending 0x23ce1a0
-void AdjustBoostAllSpies::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ce1a0: ret
-    */
-    ::xp2::unimplemented(0x23ce1a0);
-}
+// Linux XP2 RVA 0x23ce1a0
+void AdjustBoostAllSpies::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437510
 void AdjustBoostAllSpies::Destruct() {
@@ -5317,22 +5307,11 @@ void AdjustBoostAllSpies::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x2347b30
-const char * AdjustCitySpyBonus::GetTypeName() {
-    /* XP2 assembly
-    0x2347b30: lea    rax,[rip+0xaca59e]        # 2e120d5 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x625>
-    0x2347b37: ret
-    */
-    ::xp2::unimplemented(0x2347b30);
-}
+// Linux XP2 RVA 0x2347b30
+const char* AdjustCitySpyBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_SPY_BONUS"; }
 
-// XP2 pending 0x2347b40
-void AdjustCitySpyBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2347b40: ret
-    */
-    ::xp2::unimplemented(0x2347b40);
-}
+// Linux XP2 RVA 0x2347b40
+void AdjustCitySpyBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24314a0
 void AdjustCitySpyBonus::Destruct() {
@@ -5366,22 +5345,11 @@ void AdjustCitySpyBonus::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x234add0
-const char * AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName() {
-    /* XP2 assembly
-    0x234add0: lea    rax,[rip+0xb4cc08]        # 2e979df <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x22af>
-    0x234add7: ret
-    */
-    ::xp2::unimplemented(0x234add0);
-}
+// Linux XP2 RVA 0x234add0
+const char* AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_WITHIN_ONE_HEX_ESPIONAGE_DEFENSE_BONUS"; }
 
-// XP2 pending 0x234ade0
-void AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234ade0: ret
-    */
-    ::xp2::unimplemented(0x234ade0);
-}
+// Linux XP2 RVA 0x234ade0
+void AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24319e0
 void AdjustDistrictWithinOneHexEspionageDefenseBonus::Destruct() {
@@ -5415,22 +5383,11 @@ void AdjustDistrictWithinOneHexEspionageDefenseBonus::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x234b5c0
-const char * AdjustEscapeBoost::GetTypeName() {
-    /* XP2 assembly
-    0x234b5c0: lea    rax,[rip+0xb4c517]        # 2e97ade <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x23ae>
-    0x234b5c7: ret
-    */
-    ::xp2::unimplemented(0x234b5c0);
-}
+// Linux XP2 RVA 0x234b5c0
+const char* AdjustEscapeBoost::GetTypeName() { return "EFFECT_ADJUST_UNIT_ESCAPE_BOOST"; }
 
-// XP2 pending 0x234b5d0
-void AdjustEscapeBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234b5d0: ret
-    */
-    ::xp2::unimplemented(0x234b5d0);
-}
+// Linux XP2 RVA 0x234b5d0
+void AdjustEscapeBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431ae0
 void AdjustEscapeBoost::Destruct() {
@@ -5464,22 +5421,11 @@ void AdjustEscapeBoost::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x234e360
-const char * AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeName() {
-    /* XP2 assembly
-    0x234e360: lea    rax,[rip+0xb49b68]        # 2e97ecf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x279f>
-    0x234e367: ret
-    */
-    ::xp2::unimplemented(0x234e360);
-}
+// Linux XP2 RVA 0x234e360
+const char* AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeName() { return "EFFECT_ADJUST_PLAYER_COUNTER_SPY_YIELD_AWARD_PER_LEVEL"; }
 
-// XP2 pending 0x234e370
-void AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234e370: ret
-    */
-    ::xp2::unimplemented(0x234e370);
-}
+// Linux XP2 RVA 0x234e370
+void AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432000
 void AdjustPlayerCounterSpyYieldAwardPerLevel::Destruct() {
@@ -5513,22 +5459,11 @@ void AdjustPlayerCounterSpyYieldAwardPerLevel::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x2350050
-const char * AdjustPlayerSpyBonus::GetTypeName() {
-    /* XP2 assembly
-    0x2350050: lea    rax,[rip+0xac2aeb]        # 2e12b42 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1092>
-    0x2350057: ret
-    */
-    ::xp2::unimplemented(0x2350050);
-}
+// Linux XP2 RVA 0x2350050
+const char* AdjustPlayerSpyBonus::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SPY_BONUS"; }
 
-// XP2 pending 0x2350060
-void AdjustPlayerSpyBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2350060: ret
-    */
-    ::xp2::unimplemented(0x2350060);
-}
+// Linux XP2 RVA 0x2350060
+void AdjustPlayerSpyBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432350
 void AdjustPlayerSpyBonus::Destruct() {
@@ -5562,22 +5497,11 @@ void AdjustPlayerSpyBonus::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x23501a0
-const char * AdjustPlayerStealTechBoosts::GetTypeName() {
-    /* XP2 assembly
-    0x23501a0: lea    rax,[rip+0xac29ba]        # 2e12b61 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x10b1>
-    0x23501a7: ret
-    */
-    ::xp2::unimplemented(0x23501a0);
-}
+// Linux XP2 RVA 0x23501a0
+const char* AdjustPlayerStealTechBoosts::GetTypeName() { return "EFFECT_ADJUST_PLAYER_STEAL_TECH_BOOSTS"; }
 
-// XP2 pending 0x23501b0
-void AdjustPlayerStealTechBoosts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23501b0: ret
-    */
-    ::xp2::unimplemented(0x23501b0);
-}
+// Linux XP2 RVA 0x23501b0
+void AdjustPlayerStealTechBoosts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432370
 void AdjustPlayerStealTechBoosts::Destruct() {
@@ -5611,22 +5535,11 @@ void AdjustPlayerStealTechBoosts::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x2350990
-const char * AdjustPlayerTargetCitySpyYieldPercent::GetTypeName() {
-    /* XP2 assembly
-    0x2350990: lea    rax,[rip+0xac2218]        # 2e12baf <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x10ff>
-    0x2350997: ret
-    */
-    ::xp2::unimplemented(0x2350990);
-}
+// Linux XP2 RVA 0x2350990
+const char* AdjustPlayerTargetCitySpyYieldPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TARGET_CITY_SPY_YIELD_PERCENT"; }
 
-// XP2 pending 0x23509a0
-void AdjustPlayerTargetCitySpyYieldPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23509a0: ret
-    */
-    ::xp2::unimplemented(0x23509a0);
-}
+// Linux XP2 RVA 0x23509a0
+void AdjustPlayerTargetCitySpyYieldPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24323f0
 void AdjustPlayerTargetCitySpyYieldPercent::Destruct() {
@@ -5660,22 +5573,11 @@ void AdjustPlayerTargetCitySpyYieldPercent::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x23d6c20
-const char * AdjustSpyCounterspyAdjacentLevelBoost::GetTypeName() {
-    /* XP2 assembly
-    0x23d6c20: lea    rax,[rip+0xaccd99]        # 2ea39c0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe290>
-    0x23d6c27: ret
-    */
-    ::xp2::unimplemented(0x23d6c20);
-}
+// Linux XP2 RVA 0x23d6c20
+const char* AdjustSpyCounterspyAdjacentLevelBoost::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_COUNTERSPY_ADJACENT_LEVEL_BOOST"; }
 
-// XP2 pending 0x23d6c30
-void AdjustSpyCounterspyAdjacentLevelBoost::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6c30: ret
-    */
-    ::xp2::unimplemented(0x23d6c30);
-}
+// Linux XP2 RVA 0x23d6c30
+void AdjustSpyCounterspyAdjacentLevelBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438320
 void AdjustSpyCounterspyAdjacentLevelBoost::Destruct() {
@@ -5709,22 +5611,11 @@ void AdjustSpyCounterspyAdjacentLevelBoost::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x23d6d20
-const char * AdjustSpyCounterspyEntireCity::GetTypeName() {
-    /* XP2 assembly
-    0x23d6d20: lea    rax,[rip+0xacccd0]        # 2ea39f7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe2c7>
-    0x23d6d27: ret
-    */
-    ::xp2::unimplemented(0x23d6d20);
-}
+// Linux XP2 RVA 0x23d6d20
+const char* AdjustSpyCounterspyEntireCity::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_COUNTERSPY_ENTIRE_CITY"; }
 
-// XP2 pending 0x23d6d30
-void AdjustSpyCounterspyEntireCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d6d30: ret
-    */
-    ::xp2::unimplemented(0x23d6d30);
-}
+// Linux XP2 RVA 0x23d6d30
+void AdjustSpyCounterspyEntireCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438340
 void AdjustSpyCounterspyEntireCity::Destruct() {
@@ -5758,22 +5649,11 @@ void AdjustSpyCounterspyEntireCity::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x2354250
-const char * AdjustSpyEstablishTime::GetTypeName() {
-    /* XP2 assembly
-    0x2354250: lea    rax,[rip+0xb4465a]        # 2e988b1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3181>
-    0x2354257: ret
-    */
-    ::xp2::unimplemented(0x2354250);
-}
+// Linux XP2 RVA 0x2354250
+const char* AdjustSpyEstablishTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_ESTABLISH_TIME"; }
 
-// XP2 pending 0x2354260
-void AdjustSpyEstablishTime::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2354260: ret
-    */
-    ::xp2::unimplemented(0x2354260);
-}
+// Linux XP2 RVA 0x2354260
+void AdjustSpyEstablishTime::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24329c0
 void AdjustSpyEstablishTime::Destruct() {
@@ -5807,22 +5687,11 @@ void AdjustSpyEstablishTime::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x23a8720
-const char * AdjustSpyOffensiveOperationTime::GetTypeName() {
-    /* XP2 assembly
-    0x23a8720: lea    rax,[rip+0xaf663d]        # 2e9ed64 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9634>
-    0x23a8727: ret
-    */
-    ::xp2::unimplemented(0x23a8720);
-}
+// Linux XP2 RVA 0x23a8720
+const char* AdjustSpyOffensiveOperationTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_OFFENSIVE_OPERATION_TIME"; }
 
-// XP2 pending 0x23a8730
-void AdjustSpyOffensiveOperationTime::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a8730: ret
-    */
-    ::xp2::unimplemented(0x23a8730);
-}
+// Linux XP2 RVA 0x23a8730
+void AdjustSpyOffensiveOperationTime::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436410
 void AdjustSpyOffensiveOperationTime::Destruct() {
@@ -5856,22 +5725,11 @@ void AdjustSpyOffensiveOperationTime::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x2354350
-const char * AdjustSpyOperationChance::GetTypeName() {
-    /* XP2 assembly
-    0x2354350: lea    rax,[rip+0xb44580]        # 2e988d7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x31a7>
-    0x2354357: ret
-    */
-    ::xp2::unimplemented(0x2354350);
-}
+// Linux XP2 RVA 0x2354350
+const char* AdjustSpyOperationChance::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_OPERATION_CHANCE"; }
 
-// XP2 pending 0x2354360
-void AdjustSpyOperationChance::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2354360: ret
-    */
-    ::xp2::unimplemented(0x2354360);
-}
+// Linux XP2 RVA 0x2354360
+void AdjustSpyOperationChance::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24329e0
 void AdjustSpyOperationChance::Destruct() {
@@ -5905,22 +5763,11 @@ void AdjustSpyOperationChance::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x23544c0
-const char * AdjustSpyOperationTime::GetTypeName() {
-    /* XP2 assembly
-    0x23544c0: lea    rax,[rip+0xabee96]        # 2e1335d <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x18ad>
-    0x23544c7: ret
-    */
-    ::xp2::unimplemented(0x23544c0);
-}
+// Linux XP2 RVA 0x23544c0
+const char* AdjustSpyOperationTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_OPERATION_TIME"; }
 
-// XP2 pending 0x23544d0
-void AdjustSpyOperationTime::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23544d0: ret
-    */
-    ::xp2::unimplemented(0x23544d0);
-}
+// Linux XP2 RVA 0x23544d0
+void AdjustSpyOperationTime::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432a00
 void AdjustSpyOperationTime::Destruct() {
@@ -5954,29 +5801,14 @@ void AdjustSpyOperationTime::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x236d170
-const char * GrantSpy::GetTypeName() {
-    /* XP2 assembly
-    0x236d170: lea    rax,[rip+0xaa6968]        # 2e13adf <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x202f>
-    0x236d177: ret
-    */
-    ::xp2::unimplemented(0x236d170);
-}
+// Linux XP2 RVA 0x236d170
+const char* GrantSpy::GetTypeName() { return "EFFECT_GRANT_SPY"; }
 
-// XP2 pending 0x236d180
-void GrantSpy::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236d180: push   rax
-    0x236d181: lea    rsi,[rip+0xb2ba2e]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x236d188: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236d18d: lea    rsi,[rip+0xc13358]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x236d194: mov    rdi,rax
-    0x236d197: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236d19c: mov    rdi,rax
-    0x236d19f: pop    rax
-    0x236d1a0: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x236d180);
+// Linux XP2 RVA 0x236d180
+void GrantSpy::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2434880
@@ -6011,22 +5843,11 @@ void GrantSpy::Construct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x23aea40
-const char * KillEmergencyTargetSpyInCity::GetTypeName() {
-    /* XP2 assembly
-    0x23aea40: lea    rax,[rip+0xaf0af2]        # 2e9f539 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9e09>
-    0x23aea47: ret
-    */
-    ::xp2::unimplemented(0x23aea40);
-}
+// Linux XP2 RVA 0x23aea40
+const char* KillEmergencyTargetSpyInCity::GetTypeName() { return "EFFECT_KILL_EMERGENCY_TARGET_SPIES_IN_CITY"; }
 
-// XP2 pending 0x23aea50
-void KillEmergencyTargetSpyInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23aea50: ret
-    */
-    ::xp2::unimplemented(0x23aea50);
-}
+// Linux XP2 RVA 0x23aea50
+void KillEmergencyTargetSpyInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436dc0
 // XP2 pending 0x2436df0

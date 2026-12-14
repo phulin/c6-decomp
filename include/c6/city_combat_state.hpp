@@ -38,9 +38,7 @@ struct AdjustCitiesUrbanDefenses {
     bool Remove(city_transfer::CityRules&, const found_city::Player&) const;
 
 public:
-    // XP2 declaration 0x23458e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23458f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431120
     void Destruct();
@@ -55,9 +53,7 @@ struct AdjustCityAttacksPerTurn {
     bool Remove(city_range_attack::District& center) const;
 
 public:
-    // XP2 declaration 0x23a2a80
     static const char * GetTypeName();
-    // XP2 declaration 0x23a2a90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435a30
     void Destruct();
@@ -72,9 +68,7 @@ struct AdjustCitySiegeProtection {
     bool Remove(Record&, unit_lifetime::Manager&) const;
 
 public:
-    // XP2 declaration 0x23a3b40
     static const char * GetTypeName();
-    // XP2 declaration 0x23a3b50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435c70
     void Destruct();
@@ -88,9 +82,7 @@ struct AdjustCityPreventBypassOuterDefenses {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23cf200
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf210
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24376f0
     void Destruct();
@@ -104,9 +96,7 @@ struct AdjustCityPreventMeleeAttackOuterDefenses {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23cf250
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf260
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437710
     void Destruct();
@@ -122,9 +112,7 @@ struct AdjustDistrictAttackRange {
     bool Remove(Record* city) const;
 
 public:
-    // XP2 declaration 0x23cfe00
     static const char * GetTypeName();
-    // XP2 declaration 0x23cfe10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437870
     void Destruct();
@@ -139,9 +127,7 @@ struct AdjustCityHitPoints {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23437e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23437f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430e10
     void Destruct();
@@ -156,9 +142,7 @@ struct AdjustCityInnerDefense {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x2347170
     static const char * GetTypeName();
-    // XP2 declaration 0x2347180
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431360
     void Destruct();
@@ -173,9 +157,7 @@ struct AdjustCityOuterDefense {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x2347250
     static const char * GetTypeName();
-    // XP2 declaration 0x2347260
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431380
     void Destruct();
@@ -190,9 +172,7 @@ struct AdjustCityRangedStrike {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23478a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23478b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431440
     void Destruct();
@@ -207,9 +187,7 @@ struct AdjustCityAirDefenseBonus {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23a24c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a24d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435970
     void Destruct();
@@ -224,9 +202,7 @@ struct AdjustCityCombatBonus {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23a2c70
     static const char * GetTypeName();
-    // XP2 declaration 0x23a2c80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435a70
     void Destruct();
@@ -241,9 +217,7 @@ struct AdjustCityFriendlyCombatBonus {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23ced60
     static const char * GetTypeName();
-    // XP2 declaration 0x23ced70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437650
     void Destruct();

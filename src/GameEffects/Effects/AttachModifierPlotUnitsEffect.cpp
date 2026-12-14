@@ -1,37 +1,18 @@
 #include "GameEffects/Effects/AttachModifierPlotUnitsEffect.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23ab240
-const char * AttachModifierPlotUnitsEffect::GetTypeName() {
-    /* XP2 assembly
-    0x23ab240: lea    rax,[rip+0xaf3ecf]        # 2e9f116 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x99e6>
-    0x23ab247: ret
-    */
-    xp2::unimplemented(0x23ab240);
-}
+// Linux XP2 RVA 0x23ab240
+const char* AttachModifierPlotUnitsEffect::GetTypeName() { return "EFFECT_ATTACH_PERMANENT_MODIFIER_TO_PLOT_UNITS"; }
 
-// XP2 pending 0x23ab250
-void AttachModifierPlotUnitsEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ab250: push   rbx
-    0x23ab251: mov    rbx,rdi
-    0x23ab254: lea    rsi,[rip+0xaee50d]        # 2e99768 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4038>
-    0x23ab25b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23ab260: lea    rsi,[rip+0xaf3ede]        # 2e9f145 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9a15>
-    0x23ab267: mov    rdi,rbx
-    0x23ab26a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23ab26f: lea    rsi,[rip+0xaf60cc]        # 2ea1342 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xbc12>
-    0x23ab276: mov    rdi,rbx
-    0x23ab279: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23ab27e: lea    rsi,[rip+0xbd47d8]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23ab285: mov    rdi,rax
-    0x23ab288: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23ab28d: mov    rdi,rax
-    0x23ab290: pop    rbx
-    0x23ab291: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    xp2::unimplemented(0x23ab250);
+// Linux XP2 RVA 0x23ab250
+void AttachModifierPlotUnitsEffect::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Attach Modifier");
+    info.Description("Attach a modifier of the specified ID to units in the supplied plot.");
+    info.Argument("ModifierId")
+        .ArgumentType("text")
+        .IsRequired();
 }
 
 // XP2 pending 0x23ab2a0

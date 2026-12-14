@@ -21,9 +21,7 @@ struct AdjustNumUnitsSupported {
     bool Remove(found_city::Record&, const city_transfer::World&);
 
 public:
-    // XP2 declaration 0x234de10
     static const char * GetTypeName();
-    // XP2 declaration 0x234de20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431f60
     void Destruct();
@@ -38,9 +36,7 @@ struct AdjustUnitAttackRange {
     bool Remove(initialization::StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x23554d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23554e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432bd0
     void Destruct();
@@ -55,9 +51,7 @@ struct AdjustUnitBypassWallsPromotionClass {
     bool Remove(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
 
 public:
-    // XP2 declaration 0x23d7890
     static const char * GetTypeName();
-    // XP2 declaration 0x23d78a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24384a0
     void Destruct();
@@ -72,9 +66,7 @@ struct AdjustUnitEnableWallAttackPromotionClass {
     bool Remove(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
 
 public:
-    // XP2 declaration 0x23d7af0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d7b00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438510
     void Destruct();
@@ -89,9 +81,7 @@ struct AdjustUnitEnableWallAttackWholeGamePromotionClass {
     bool Remove(initialization::GrantPlayer&) const;
 
 public:
-    // XP2 declaration 0x23d7ca0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d7cb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438550
     void Destruct();
@@ -143,7 +133,6 @@ private:
     Id total_ = 0;
 
 public:
-    // XP2 declaration 0x2350290
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2350940
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
@@ -171,7 +160,6 @@ private:
     Id amount_ = 0;
 
 public:
-    // XP2 declaration 0x23a1a50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435870
     // XP2 declaration 0x24358a0
@@ -192,7 +180,6 @@ private:
     Id amount_ = 0, stack_percent_ = 100;
 
 public:
-    // XP2 declaration 0x23a1c50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24358c0
     // XP2 declaration 0x24358f0
@@ -213,7 +200,6 @@ private:
     Id amount_ = 0, stack_percent_ = 100;
 
 public:
-    // XP2 declaration 0x23a4350
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435d10
     // XP2 declaration 0x2435d40
@@ -234,7 +220,6 @@ private:
     Id type_ = -1;
 
 public:
-    // XP2 declaration 0x23a9020
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24364b0
     // XP2 declaration 0x24364e0
@@ -260,7 +245,6 @@ private:
     bool earlier_ = false, religious_ = false;
 
 public:
-    // XP2 declaration 0x23d83f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23d8630
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;

@@ -279,22 +279,11 @@ LaunchInquisition::~LaunchInquisition() = default;
 
 namespace c6::apostle_operations {
 
-// XP2 pending 0x23a5500
-const char * AdjustInquisitionStartCharges::GetTypeName() {
-    /* XP2 assembly
-    0x23a5500: lea    rax,[rip+0xaf8ea6]        # 2e9e3ad <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8c7d>
-    0x23a5507: ret
-    */
-    ::xp2::unimplemented(0x23a5500);
-}
+// Linux XP2 RVA 0x23a5500
+const char* AdjustInquisitionStartCharges::GetTypeName() { return "EFFECT_ADJUST_INQUISITION_START_CHARGES"; }
 
-// XP2 pending 0x23a5510
-void AdjustInquisitionStartCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a5510: ret
-    */
-    ::xp2::unimplemented(0x23a5510);
-}
+// Linux XP2 RVA 0x23a5510
+void AdjustInquisitionStartCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435ed0
 void AdjustInquisitionStartCharges::Destruct() {
@@ -328,22 +317,11 @@ void AdjustInquisitionStartCharges::Construct() {
 
 namespace c6::apostle_operations {
 
-// XP2 pending 0x23568b0
-const char * AdjustUnitConvertsBarbarians::GetTypeName() {
-    /* XP2 assembly
-    0x23568b0: lea    rax,[rip+0xb4232b]        # 2e98be2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x34b2>
-    0x23568b7: ret
-    */
-    ::xp2::unimplemented(0x23568b0);
-}
+// Linux XP2 RVA 0x23568b0
+const char* AdjustUnitConvertsBarbarians::GetTypeName() { return "EFFECT_ADJUST_UNIT_CONVERTS_BARBARIANS"; }
 
-// XP2 pending 0x23568c0
-void AdjustUnitConvertsBarbarians::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23568c0: ret
-    */
-    ::xp2::unimplemented(0x23568c0);
-}
+// Linux XP2 RVA 0x23568c0
+void AdjustUnitConvertsBarbarians::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432d40
 // XP2 pending 0x2432d70

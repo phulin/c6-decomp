@@ -69,22 +69,11 @@ void CombatProposals::Destruct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x2357750
-const char * AdjustUnitFlankingBonusModifier::GetTypeName() {
-    /* XP2 assembly
-    0x2357750: lea    rax,[rip+0xb41684]        # 2e98ddb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x36ab>
-    0x2357757: ret
-    */
-    ::xp2::unimplemented(0x2357750);
-}
+// Linux XP2 RVA 0x2357750
+const char* AdjustUnitFlankingBonusModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_FLANKING_BONUS_MODIFIER"; }
 
-// XP2 pending 0x2357760
-void AdjustUnitFlankingBonusModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357760: ret
-    */
-    ::xp2::unimplemented(0x2357760);
-}
+// Linux XP2 RVA 0x2357760
+void AdjustUnitFlankingBonusModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432f90
 void AdjustUnitFlankingBonusModifier::Destruct() {
@@ -118,22 +107,11 @@ void AdjustUnitFlankingBonusModifier::Construct() {
 
 namespace c6::combat {
 
-// XP2 pending 0x235b850
-const char * AdjustUnitSupportBonusModifier::GetTypeName() {
-    /* XP2 assembly
-    0x235b850: lea    rax,[rip+0xb3dc34]        # 2e9948b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3d5b>
-    0x235b857: ret
-    */
-    ::xp2::unimplemented(0x235b850);
-}
+// Linux XP2 RVA 0x235b850
+const char* AdjustUnitSupportBonusModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_SUPPORT_BONUS_MODIFIER"; }
 
-// XP2 pending 0x235b860
-void AdjustUnitSupportBonusModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235b860: ret
-    */
-    ::xp2::unimplemented(0x235b860);
-}
+// Linux XP2 RVA 0x235b860
+void AdjustUnitSupportBonusModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433750
 void AdjustUnitSupportBonusModifier::Destruct() {

@@ -169,33 +169,21 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2344080 AddPlayerProjectAvailability::GetTypeName
-// XP2 test 0x2344090 AddPlayerProjectAvailability::GetTypeInfo
 // XP2 test 0x2430ed0 AddPlayerProjectAvailability::~AddPlayerProjectAvailability
 // XP2 test 0x246a560 AddPlayerProjectAvailability::AddPlayerProjectAvailability
 
-// XP2 test 0x23cccc0 AdjustAdditionalPillaging::GetTypeName
-// XP2 test 0x23cccd0 AdjustAdditionalPillaging::GetTypeInfo
 // XP2 test 0x2437300 AdjustAdditionalPillaging::~AdjustAdditionalPillaging
 // XP2 test 0x25e2900 AdjustAdditionalPillaging::AdjustAdditionalPillaging
 
-// XP2 test 0x234d620 AdjustImprovementGoodyHut::GetTypeName
-// XP2 test 0x234d630 AdjustImprovementGoodyHut::GetTypeInfo
 // XP2 test 0x2431ea0 AdjustImprovementGoodyHut::~AdjustImprovementGoodyHut
 // XP2 test 0x24900c0 AdjustImprovementGoodyHut::AdjustImprovementGoodyHut
 
-// XP2 test 0x23d2440 AdjustPlayerAddChopYield::GetTypeName
-// XP2 test 0x23d2450 AdjustPlayerAddChopYield::GetTypeInfo
 // XP2 test 0x2437c00 AdjustPlayerAddChopYield::~AdjustPlayerAddChopYield
 // XP2 test 0x25f9ed0 AdjustPlayerAddChopYield::AdjustPlayerAddChopYield
 
-// XP2 test 0x23d2720 AdjustPlayerBanChop::GetTypeName
-// XP2 test 0x23d2730 AdjustPlayerBanChop::GetTypeInfo
 // XP2 test 0x2437c60 AdjustPlayerBanChop::~AdjustPlayerBanChop
 // XP2 test 0x25faed0 AdjustPlayerBanChop::AdjustPlayerBanChop
 
-// XP2 test 0x2352150 AdjustPlayerValidImprovement::GetTypeName
-// XP2 test 0x2352160 AdjustPlayerValidImprovement::GetTypeInfo
 // XP2 test 0x2432630 AdjustPlayerValidImprovement::~AdjustPlayerValidImprovement
 // XP2 test 0x2432660 AdjustPlayerValidImprovement::~AdjustPlayerValidImprovement
 // XP2 test 0x24a37e0 AdjustPlayerValidImprovement::AdjustPlayerValidImprovement

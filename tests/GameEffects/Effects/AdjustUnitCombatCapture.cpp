@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AdjustUnitCombatCapture.hpp"
 
-// XP2 test 0x2355cc0 AdjustUnitCombatCapture::GetTypeName
-// XP2 test 0x2355cd0 AdjustUnitCombatCapture::GetTypeInfo
 // XP2 test 0x2355ce0 AdjustUnitCombatCapture::Initialize
 // XP2 test 0x2355d80 AdjustUnitCombatCapture::Apply
 // XP2 test 0x2355df0 AdjustUnitCombatCapture::Remove

@@ -26,7 +26,6 @@ private:
     bool m_AdjustForGameSpeed{};
 
 public:
-    // XP2 declaration 0x237a3d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237a3e0
     void PushTextArguments(GameEffects::LocalizedString & str) const;

@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaAmbiorixArmy.hpp"
 
-// XP2 test 0x235fe10 DiplomacyAgendaAmbiorixArmy::GetTypeName
-// XP2 test 0x235fe20 DiplomacyAgendaAmbiorixArmy::GetTypeInfo
 // XP2 test 0x235fe30 DiplomacyAgendaAmbiorixArmy::DiplomacySimpleEffect_Initialize
 // XP2 test 0x235ffb0 DiplomacyAgendaAmbiorixArmy::Apply
 // XP2 test 0x2360050 DiplomacyAgendaAmbiorixArmy::Remove

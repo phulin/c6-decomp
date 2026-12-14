@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustUnitEraStrengthModifier : public GameEffects::Effects::UnitEffect {
 public:
-    // XP2 declaration 0x2357110
     static const char * GetTypeName();
-    // XP2 declaration 0x2357120
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2357130
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

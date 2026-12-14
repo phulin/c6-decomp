@@ -38,9 +38,7 @@ struct AdjustFeaturePrereq {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x234c170
     static const char * GetTypeName();
-    // XP2 declaration 0x234c180
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431c30
     void Destruct();
@@ -55,9 +53,7 @@ struct PlayerAdjustFeatureRequiredForSpecialtyDistricts {
     bool Remove(PlayerDistrictProduction&) const;
 
 public:
-    // XP2 declaration 0x236fe90
     static const char * GetTypeName();
-    // XP2 declaration 0x236fea0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434ba0
     void Destruct();
@@ -71,9 +67,7 @@ struct PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity {
     bool Remove(PlayerDistrictProduction&) const;
 
 public:
-    // XP2 declaration 0x23700e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23700f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434c00
     void Destruct();
@@ -88,9 +82,7 @@ struct AdjustPlayerEmbarkUnitPass {
     bool Remove(movement::PlacementPlayer&) const;
 
 public:
-    // XP2 declaration 0x234e4e0
     static const char * GetTypeName();
-    // XP2 declaration 0x234e4f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432020
     void Destruct();
@@ -105,9 +97,7 @@ struct AdjustDistrictAirSlots {
     bool Remove(DistrictWork&) const;
 
 public:
-    // XP2 declaration 0x234a0c0
     static const char * GetTypeName();
-    // XP2 declaration 0x234a0d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431860
     void Destruct();
@@ -122,9 +112,7 @@ struct GrantAirSlots {
     bool Remove(RebaseMember&) const;
 
 public:
-    // XP2 declaration 0x23699e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23699f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434350
     void Destruct();
@@ -138,9 +126,7 @@ struct CityRecommissionReactor {
     bool Remove(const found_city::Record&) const;
 
 public:
-    // XP2 declaration 0x23d98e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d98f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438850
     void Destruct();
@@ -155,9 +141,7 @@ struct AdjustPlayerRandomEventsAvoided {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23d4220
     static const char * GetTypeName();
-    // XP2 declaration 0x23d4230
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437f40
     void Destruct();
@@ -173,9 +157,7 @@ struct AdjustPlayerTerrainWorkImpassableModifier {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23d53f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d5400
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24380c0
     void Destruct();
@@ -191,9 +173,7 @@ struct AdjustRandomEventNoUnitDamage {
     bool Remove(Player&, const Player::EventIndex& = {}) const;
 
 public:
-    // XP2 declaration 0x23d63d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d63e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438220
     void Destruct();
@@ -208,9 +188,7 @@ struct AdjustRandomEventModifiedDamageOpposingPlayer {
     bool Remove(Player&, const Player::EventIndex& = {}) const;
 
 public:
-    // XP2 declaration 0x23d62b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d62c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438200
     void Destruct();
@@ -225,9 +203,7 @@ struct AdjustCO2GenerationReduction {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23ce2f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce300
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437530
     void Destruct();

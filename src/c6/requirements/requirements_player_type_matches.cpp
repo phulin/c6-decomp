@@ -2,22 +2,11 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2389470
-const char * PlayerTypeMatches::GetTypeName() {
-    /* XP2 assembly
-    0x2389470: lea    rax,[rip+0xb138e4]        # 2e9cd5b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x762b>
-    0x2389477: ret
-    */
-    ::xp2::unimplemented(0x2389470);
-}
+// Linux XP2 RVA 0x2389470
+const char* PlayerTypeMatches::GetTypeName() { return "REQUIREMENT_PLAYER_TYPE_MATCHES"; }
 
-// XP2 pending 0x2389480
-void PlayerTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2389480: ret
-    */
-    ::xp2::unimplemented(0x2389480);
-}
+// Linux XP2 RVA 0x2389480
+void PlayerTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435360
 void PlayerTypeMatches::Destruct() {

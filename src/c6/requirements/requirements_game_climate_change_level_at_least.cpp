@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f2530
-void GameClimateLevelAtLeast::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f2530: ret
-    */
-    ::xp2::unimplemented(0x23f2530);
-}
+// Linux XP2 RVA 0x23f2530
+void GameClimateLevelAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f2680
 // XP2 pending 0x23f26e0

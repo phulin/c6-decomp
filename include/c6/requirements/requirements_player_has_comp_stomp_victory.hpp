@@ -17,7 +17,6 @@ private:
     Unsubscribe m_OnCityConqueredEventHandle{};
 
 public:
-    // XP2 declaration 0x2380460
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2380470
     void PushTextArguments(GameEffects::LocalizedString & str) const;

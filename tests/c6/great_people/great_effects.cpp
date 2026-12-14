@@ -117,77 +117,47 @@ int main() {
     }
 }
 
-// XP2 test 0x23a2e30 AdjustCityGreatPersonPointsModifier::GetTypeName
-// XP2 test 0x23a2e40 AdjustCityGreatPersonPointsModifier::GetTypeInfo
 // XP2 test 0x2435ab0 AdjustCityGreatPersonPointsModifier::~AdjustCityGreatPersonPointsModifier
 // XP2 test 0x2579cf0 AdjustCityGreatPersonPointsModifier::AdjustCityGreatPersonPointsModifier
 
-// XP2 test 0x2346cd0 AdjustCityHappinessGreatPerson::GetTypeName
-// XP2 test 0x2346ce0 AdjustCityHappinessGreatPerson::GetTypeInfo
 // XP2 test 0x24312e0 AdjustCityHappinessGreatPerson::~AdjustCityHappinessGreatPerson
 // XP2 test 0x2473d10 AdjustCityHappinessGreatPerson::AdjustCityHappinessGreatPerson
 
-// XP2 test 0x23a4a10 AdjustDistrictGreatPersonPoints::GetTypeName
-// XP2 test 0x23a4a20 AdjustDistrictGreatPersonPoints::GetTypeInfo
 // XP2 test 0x2435de0 AdjustDistrictGreatPersonPoints::~AdjustDistrictGreatPersonPoints
 // XP2 test 0x2581ed0 AdjustDistrictGreatPersonPoints::AdjustDistrictGreatPersonPoints
 
-// XP2 test 0x234cf70 AdjustGreatPersonGuarantee::GetTypeName
-// XP2 test 0x234cf80 AdjustGreatPersonGuarantee::GetTypeInfo
 // XP2 test 0x2431de0 AdjustGreatPersonGuarantee::~AdjustGreatPersonGuarantee
 // XP2 test 0x248e040 AdjustGreatPersonGuarantee::AdjustGreatPersonGuarantee
 
-// XP2 test 0x234d0a0 AdjustGreatPersonPatronageDiscountPercent::GetTypeName
-// XP2 test 0x234d0b0 AdjustGreatPersonPatronageDiscountPercent::GetTypeInfo
 // XP2 test 0x2431e00 AdjustGreatPersonPatronageDiscountPercent::~AdjustGreatPersonPatronageDiscountPercent
 // XP2 test 0x248e5a0 AdjustGreatPersonPatronageDiscountPercent::AdjustGreatPersonPatronageDiscountPercent
 
-// XP2 test 0x234d1c0 AdjustGreatPersonPointPercent::GetTypeName
-// XP2 test 0x234d1d0 AdjustGreatPersonPointPercent::GetTypeInfo
 // XP2 test 0x2431e20 AdjustGreatPersonPointPercent::~AdjustGreatPersonPointPercent
 // XP2 test 0x248eb00 AdjustGreatPersonPointPercent::AdjustGreatPersonPointPercent
 
-// XP2 test 0x234d2e0 AdjustGreatPersonPoints::GetTypeName
-// XP2 test 0x234d2f0 AdjustGreatPersonPoints::GetTypeInfo
 // XP2 test 0x2431e40 AdjustGreatPersonPoints::~AdjustGreatPersonPoints
 // XP2 test 0x248f090 AdjustGreatPersonPoints::AdjustGreatPersonPoints
 
-// XP2 test 0x234d460 AdjustGreatPersonPointsRefundPercent::GetTypeName
-// XP2 test 0x234d470 AdjustGreatPersonPointsRefundPercent::GetTypeInfo
 // XP2 test 0x2431e60 AdjustGreatPersonPointsRefundPercent::~AdjustGreatPersonPointsRefundPercent
 // XP2 test 0x248f600 AdjustGreatPersonPointsRefundPercent::AdjustGreatPersonPointsRefundPercent
 
-// XP2 test 0x23d2290 AdjustNoGreatPersonPoints::GetTypeName
-// XP2 test 0x23d22a0 AdjustNoGreatPersonPoints::GetTypeInfo
 // XP2 test 0x2437bc0 AdjustNoGreatPersonPoints::~AdjustNoGreatPersonPoints
 // XP2 test 0x25f9410 AdjustNoGreatPersonPoints::AdjustNoGreatPersonPoints
 
-// XP2 test 0x234e770 AdjustPlayerFreeGreatPersonPoints::GetTypeName
-// XP2 test 0x234e780 AdjustPlayerFreeGreatPersonPoints::GetTypeInfo
 // XP2 test 0x2432080 AdjustPlayerFreeGreatPersonPoints::~AdjustPlayerFreeGreatPersonPoints
 // XP2 test 0x24951a0 AdjustPlayerFreeGreatPersonPoints::AdjustPlayerFreeGreatPersonPoints
 
-// XP2 test 0x2352af0 AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeName
-// XP2 test 0x2352b00 AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeInfo
 // XP2 test 0x2432740 AdjustPlayerYieldModifierPerEarnedGreatPerson::~AdjustPlayerYieldModifierPerEarnedGreatPerson
 // XP2 test 0x24a60d0 AdjustPlayerYieldModifierPerEarnedGreatPerson::AdjustPlayerYieldModifierPerEarnedGreatPerson
 
-// XP2 test 0x2357cf0 AdjustUnitGreatPeoplePointsPerKill::GetTypeName
-// XP2 test 0x2357d00 AdjustUnitGreatPeoplePointsPerKill::GetTypeInfo
 // XP2 test 0x2433080 AdjustUnitGreatPeoplePointsPerKill::~AdjustUnitGreatPeoplePointsPerKill
 // XP2 test 0x24bb2b0 AdjustUnitGreatPeoplePointsPerKill::AdjustUnitGreatPeoplePointsPerKill
 
-// XP2 test 0x2357e60 AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeName
-// XP2 test 0x2357e70 AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeInfo
 // XP2 test 0x24330a0 AdjustUnitGreatPeoplePointsPerKillStrength::~AdjustUnitGreatPeoplePointsPerKillStrength
 // XP2 test 0x24bb810 AdjustUnitGreatPeoplePointsPerKillStrength::AdjustUnitGreatPeoplePointsPerKillStrength
 
-// XP2 test 0x2357f80 AdjustUnitGreatPersonCharges::GetTypeName
-// XP2 test 0x2357f90 AdjustUnitGreatPersonCharges::GetTypeInfo
 // XP2 test 0x24330c0 AdjustUnitGreatPersonCharges::~AdjustUnitGreatPersonCharges
 // XP2 test 0x24bbd70 AdjustUnitGreatPersonCharges::AdjustUnitGreatPersonCharges
 
-// XP2 test 0x236ab40 GrantFreeGreatPersonClassInCity::GetTypeName
-// XP2 test 0x236ab50 GrantFreeGreatPersonClassInCity::GetTypeInfo
 // XP2 test 0x24344d0 GrantFreeGreatPersonClassInCity::~GrantFreeGreatPersonClassInCity
 // XP2 test 0x24e6030 GrantFreeGreatPersonClassInCity::GrantFreeGreatPersonClassInCity

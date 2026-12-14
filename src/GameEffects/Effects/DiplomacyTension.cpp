@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23dc350
-const char * DiplomacyTension::GetTypeName() {
-    /* XP2 assembly
-    0x23dc350: lea    rax,[rip+0xac80d9]        # 2ea4430 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xed00>
-    0x23dc357: ret
-    */
-    xp2::unimplemented(0x23dc350);
-}
+// Linux XP2 RVA 0x23dc350
+const char* DiplomacyTension::GetTypeName() { return "EFFECT_DIPLOMACY_TENSION"; }
 
-// XP2 pending 0x23dc360
-void DiplomacyTension::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dc360: ret
-    */
-    xp2::unimplemented(0x23dc360);
-}
+// Linux XP2 RVA 0x23dc360
+void DiplomacyTension::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23dc370
 bool DiplomacyTension::Apply(const GameEffects::PlayerReference & object, int modifierId) {

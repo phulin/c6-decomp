@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/CombatResults.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Collections {
 
@@ -42,32 +43,15 @@ CombatResults::~CombatResults() {
     xp2::unimplemented(0x233fa50);
 }
 
-// XP2 pending 0x233fad0
-const char * CombatResults::GetTypeName() {
-    /* XP2 assembly
-    0x233fad0: lea    rax,[rip+0xb5719b]        # 2e96c72 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1542>
-    0x233fad7: ret
-    */
-    xp2::unimplemented(0x233fad0);
-}
+// Linux XP2 RVA 0x233fad0
+const char* CombatResults::GetTypeName() { return "COLLECTION_COMBAT_RESULTS"; }
 
-// XP2 pending 0x233fae0
-void CombatResults::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233fae0: push   rbx
-    0x233fae1: mov    rbx,rdi
-    0x233fae4: lea    rsi,[rip+0xc3bc83]        # 2f7b76e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0x10e>
-    0x233faeb: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x233faf0: lea    rsi,[rip+0xb57195]        # 2e96c8c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x155c>
-    0x233faf7: mov    rdi,rbx
-    0x233fafa: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x233faff: mov    rdi,rbx
-    0x233fb02: call   1f4c530 <GameEffects::TypeInfo& GameEffects::TypeInfo::ContextInterface<GameEffects::IGameInterface>()@plt>
-    0x233fb07: mov    rdi,rbx
-    0x233fb0a: pop    rbx
-    0x233fb0b: jmp    1f63770 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ICombatResultsInterface>()@plt>
-    */
-    xp2::unimplemented(0x233fae0);
+// Linux XP2 RVA 0x233fae0
+void CombatResults::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("CombatResults");
+    info.Description("A collection of all combat results.");
+    info.ContextInterface<GameEffects::IGameInterface>();
+    info.SubjectInterface<GameEffects::ICombatResultsInterface>();
 }
 
 // XP2 pending 0x233fb10

@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustDisablePatronage : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23a4810
     static const char * GetTypeName();
-    // XP2 declaration 0x23a4820
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23a4830
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

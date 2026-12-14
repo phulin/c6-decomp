@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AssignCityProperty.hpp"
 
-// XP2 test 0x235cfa0 AssignCityProperty::GetTypeName
-// XP2 test 0x235cfb0 AssignCityProperty::GetTypeInfo
 // XP2 test 0x235cfc0 AssignCityProperty::Initialize
 // XP2 test 0x235d1d0 AssignCityProperty::Apply
 // XP2 test 0x235d2a0 AssignCityProperty::Remove

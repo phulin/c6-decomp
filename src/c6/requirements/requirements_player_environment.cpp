@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x237db30
-void PlayerEnvironment::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237db30: ret
-    */
-    ::xp2::unimplemented(0x237db30);
-}
+// Linux XP2 RVA 0x237db30
+void PlayerEnvironment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237db40
 bool PlayerEnvironment::OnInitialize(const GameEffects::RequirementParameters & parameters) {

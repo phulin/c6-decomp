@@ -19,7 +19,6 @@ private:
     Int m_EraChronologyIndex{};
 
 public:
-    // XP2 declaration 0x237dfa0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237e0f0
     // XP2 declaration 0x237e150

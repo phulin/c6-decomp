@@ -11,9 +11,7 @@ public:
     // XP2 declaration 0x2342f40
     // XP2 declaration 0x2342fb0
     virtual ~TeamUnits();
-    // XP2 declaration 0x2342fd0
     static const char * GetTypeName();
-    // XP2 declaration 0x2342fe0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 protected:
     // XP2 declaration 0x2342ff0

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x235db70
-const char * AssignPlayerProperty::GetTypeName() {
-    /* XP2 assembly
-    0x235db70: lea    rax,[rip+0xab5b9d]        # 2e13714 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1c64>
-    0x235db77: ret
-    */
-    xp2::unimplemented(0x235db70);
-}
+// Linux XP2 RVA 0x235db70
+const char* AssignPlayerProperty::GetTypeName() { return "EFFECT_ASSIGN_PLAYER_PROPERTY"; }
 
-// XP2 pending 0x235db80
-void AssignPlayerProperty::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235db80: ret
-    */
-    xp2::unimplemented(0x235db80);
-}
+// Linux XP2 RVA 0x235db80
+void AssignPlayerProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x235db90
 bool AssignPlayerProperty::Initialize(const GameEffects::EffectParameters & parameters) {

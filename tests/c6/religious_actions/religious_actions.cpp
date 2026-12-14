@@ -520,37 +520,23 @@ int main() {
 
 
 
-// XP2 test 0x23cd9a0 AdjustAnyoneCondemnsFavor::GetTypeName
-// XP2 test 0x23cd9b0 AdjustAnyoneCondemnsFavor::GetTypeInfo
 // XP2 test 0x2437430 AdjustAnyoneCondemnsFavor::~AdjustAnyoneCondemnsFavor
 // XP2 test 0x25e5430 AdjustAnyoneCondemnsFavor::AdjustAnyoneCondemnsFavor
 
-// XP2 test 0x23a3560 AdjustCityReligionIgnoreCombat::GetTypeName
-// XP2 test 0x23a3570 AdjustCityReligionIgnoreCombat::GetTypeInfo
 // XP2 test 0x2435b90 AdjustCityReligionIgnoreCombat::~AdjustCityReligionIgnoreCombat
 // XP2 test 0x257c2d0 AdjustCityReligionIgnoreCombat::AdjustCityReligionIgnoreCombat
 
-// XP2 test 0x23a37e0 AdjustCityReligiousCombatBonus::GetTypeName
-// XP2 test 0x23a37f0 AdjustCityReligiousCombatBonus::GetTypeInfo
 // XP2 test 0x2435bf0 AdjustCityReligiousCombatBonus::~AdjustCityReligiousCombatBonus
 // XP2 test 0x257d2f0 AdjustCityReligiousCombatBonus::AdjustCityReligiousCombatBonus
 
-// XP2 test 0x23cfa80 AdjustCondemnProhibited::GetTypeName
-// XP2 test 0x23cfa90 AdjustCondemnProhibited::GetTypeInfo
 // XP2 test 0x2437810 AdjustCondemnProhibited::~AdjustCondemnProhibited
 // XP2 test 0x25efaa0 AdjustCondemnProhibited::AdjustCondemnProhibited
 
-// XP2 test 0x2353980 AdjustReligiousCombatLoss::GetTypeName
-// XP2 test 0x2353990 AdjustReligiousCombatLoss::GetTypeInfo
 // XP2 test 0x24328e0 AdjustReligiousCombatLoss::~AdjustReligiousCombatLoss
 // XP2 test 0x24a99a0 AdjustReligiousCombatLoss::AdjustReligiousCombatLoss
 
-// XP2 test 0x23a9350 AdjustUnitDirectLoyaltyDamage::GetTypeName
-// XP2 test 0x23a9360 AdjustUnitDirectLoyaltyDamage::GetTypeInfo
 // XP2 test 0x2436520 AdjustUnitDirectLoyaltyDamage::~AdjustUnitDirectLoyaltyDamage
 // XP2 test 0x2594880 AdjustUnitDirectLoyaltyDamage::AdjustUnitDirectLoyaltyDamage
 
-// XP2 test 0x23d8740 AdjustUnitsReligiousStrengthByRelionType::GetTypeName
-// XP2 test 0x23d8750 AdjustUnitsReligiousStrengthByRelionType::GetTypeInfo
 // XP2 test 0x24386c0 AdjustUnitsReligiousStrengthByRelionType::~AdjustUnitsReligiousStrengthByRelionType
 // XP2 test 0x2615900 AdjustUnitsReligiousStrengthByRelionType::AdjustUnitsReligiousStrengthByRelionType

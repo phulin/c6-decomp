@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaLordMines.hpp"
 
-// XP2 test 0x23632e0 DiplomacyAgendaLordMines::GetTypeName
-// XP2 test 0x23632f0 DiplomacyAgendaLordMines::GetTypeInfo
 // XP2 test 0x2363300 DiplomacyAgendaLordMines::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2363490 DiplomacyAgendaLordMines::Apply
 // XP2 test 0x2363650 DiplomacyAgendaLordMines::Remove

@@ -274,13 +274,8 @@ void AllianceTradeRoutes::Destruct() {
     ::xp2::unimplemented(0x239a210);
 }
 
-// XP2 pending 0x239a330
-void AllianceTradeRoutes::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239a330: ret
-    */
-    ::xp2::unimplemented(0x239a330);
-}
+// Linux XP2 RVA 0x239a330
+void AllianceTradeRoutes::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x25642e0
 void AllianceTradeRoutes::Construct() {
@@ -424,13 +419,8 @@ void EmergencyTradeRoutes::Destruct() {
     ::xp2::unimplemented(0x239cf90);
 }
 
-// XP2 pending 0x239d0b0
-void EmergencyTradeRoutes::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x239d0b0: ret
-    */
-    ::xp2::unimplemented(0x239d0b0);
-}
+// Linux XP2 RVA 0x239d0b0
+void EmergencyTradeRoutes::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2569e60
 void EmergencyTradeRoutes::Construct() {

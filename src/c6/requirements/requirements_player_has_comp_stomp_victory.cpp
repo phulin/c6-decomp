@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2380460
-void PlayerHasCompStompVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2380460: ret
-    */
-    ::xp2::unimplemented(0x2380460);
-}
+// Linux XP2 RVA 0x2380460
+void PlayerHasCompStompVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2380470
 void PlayerHasCompStompVictory::PushTextArguments(GameEffects::LocalizedString & str) const {

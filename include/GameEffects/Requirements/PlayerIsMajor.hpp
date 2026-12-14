@@ -7,9 +7,7 @@ namespace GameEffects::Requirements {
 
 class PlayerIsMajor : public GameEffects::Requirements::ConstRequirement {
 public:
-    // XP2 declaration 0x2386400
     static const char * GetTypeName();
-    // XP2 declaration 0x2386410
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x2386420

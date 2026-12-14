@@ -7,9 +7,7 @@ namespace GameEffects::Requirements {
 
 class GameIsMultiplayer : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x237a320
     static const char * GetTypeName();
-    // XP2 declaration 0x237a330
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x237a340

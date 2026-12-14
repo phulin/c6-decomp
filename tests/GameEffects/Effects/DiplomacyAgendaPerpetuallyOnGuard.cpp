@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaPerpetuallyOnGuard.hpp"
 
-// XP2 test 0x23646e0 DiplomacyAgendaPerpetuallyOnGuard::GetTypeName
-// XP2 test 0x23646f0 DiplomacyAgendaPerpetuallyOnGuard::GetTypeInfo
 // XP2 test 0x2364700 DiplomacyAgendaPerpetuallyOnGuard::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2364790 DiplomacyAgendaPerpetuallyOnGuard::Apply
 // XP2 test 0x2364900 DiplomacyAgendaPerpetuallyOnGuard::Remove

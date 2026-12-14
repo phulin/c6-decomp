@@ -894,22 +894,11 @@ bool DiplomacyThirdPartyWarmonger::SupportsRemove() const { return false; }
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x2365be0
-const char * DiplomacyArchaeology::GetTypeName() {
-    /* XP2 assembly
-    0x2365be0: lea    rax,[rip+0xb34bb7]        # 2e9a79e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x506e>
-    0x2365be7: ret
-    */
-    ::xp2::unimplemented(0x2365be0);
-}
+// Linux XP2 RVA 0x2365be0
+const char* DiplomacyArchaeology::GetTypeName() { return "EFFECT_DIPLOMACY_ARCHAEOLOGY"; }
 
-// XP2 pending 0x2365bf0
-void DiplomacyArchaeology::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2365bf0: ret
-    */
-    ::xp2::unimplemented(0x2365bf0);
-}
+// Linux XP2 RVA 0x2365bf0
+void DiplomacyArchaeology::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2365e40
 void DiplomacyArchaeology::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1097,22 +1086,11 @@ void DiplomacyBaseEffect::Destruct() {
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23ac770
-const char * DiplomacyBrokenPledge::GetTypeName() {
-    /* XP2 assembly
-    0x23ac770: lea    rax,[rip+0xaf2bbf]        # 2e9f336 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9c06>
-    0x23ac777: ret
-    */
-    ::xp2::unimplemented(0x23ac770);
-}
+// Linux XP2 RVA 0x23ac770
+const char* DiplomacyBrokenPledge::GetTypeName() { return "EFFECT_DIPLOMACY_BROKEN_PLEDGE"; }
 
-// XP2 pending 0x23ac780
-void DiplomacyBrokenPledge::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ac780: ret
-    */
-    ::xp2::unimplemented(0x23ac780);
-}
+// Linux XP2 RVA 0x23ac780
+void DiplomacyBrokenPledge::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23ac900
 void DiplomacyBrokenPledge::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1168,22 +1146,11 @@ const char * DiplomacyBrokenPledge::GetEffectNameTextKey(GameCore::PlayerTypes o
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x2366800
-const char * DiplomacyBrokenPromise::GetTypeName() {
-    /* XP2 assembly
-    0x2366800: lea    rax,[rip+0xb34098]        # 2e9a89f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x516f>
-    0x2366807: ret
-    */
-    ::xp2::unimplemented(0x2366800);
-}
+// Linux XP2 RVA 0x2366800
+const char* DiplomacyBrokenPromise::GetTypeName() { return "EFFECT_DIPLOMACY_BROKEN_PROMISE"; }
 
-// XP2 pending 0x2366810
-void DiplomacyBrokenPromise::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2366810: ret
-    */
-    ::xp2::unimplemented(0x2366810);
-}
+// Linux XP2 RVA 0x2366810
+void DiplomacyBrokenPromise::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2366990
 void DiplomacyBrokenPromise::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1239,22 +1206,11 @@ const char * DiplomacyBrokenPromise::GetEffectNameTextKey(GameCore::PlayerTypes 
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x2366bf0
-const char * DiplomacyEspionage::GetTypeName() {
-    /* XP2 assembly
-    0x2366bf0: lea    rax,[rip+0xb33cf8]        # 2e9a8ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x51bf>
-    0x2366bf7: ret
-    */
-    ::xp2::unimplemented(0x2366bf0);
-}
+// Linux XP2 RVA 0x2366bf0
+const char* DiplomacyEspionage::GetTypeName() { return "EFFECT_DIPLOMACY_ESPIONAGE"; }
 
-// XP2 pending 0x2366c00
-void DiplomacyEspionage::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2366c00: ret
-    */
-    ::xp2::unimplemented(0x2366c00);
-}
+// Linux XP2 RVA 0x2366c00
+void DiplomacyEspionage::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2366e60
 void DiplomacyEspionage::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1310,22 +1266,11 @@ const char * DiplomacyEspionage::GetEffectNameTextKey(GameCore::PlayerTypes othe
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x2366eb0
-const char * DiplomacyForceIncursion::GetTypeName() {
-    /* XP2 assembly
-    0x2366eb0: lea    rax,[rip+0xb33a53]        # 2e9a90a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x51da>
-    0x2366eb7: ret
-    */
-    ::xp2::unimplemented(0x2366eb0);
-}
+// Linux XP2 RVA 0x2366eb0
+const char* DiplomacyForceIncursion::GetTypeName() { return "EFFECT_DIPLOMACY_FORCE_INCURSION"; }
 
-// XP2 pending 0x2366ec0
-void DiplomacyForceIncursion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2366ec0: ret
-    */
-    ::xp2::unimplemented(0x2366ec0);
-}
+// Linux XP2 RVA 0x2366ec0
+void DiplomacyForceIncursion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2367050
 void DiplomacyForceIncursion::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1381,22 +1326,11 @@ const char * DiplomacyForceIncursion::GetEffectNameTextKey(GameCore::PlayerTypes
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23670a0
-const char * DiplomacyGovernments::GetTypeName() {
-    /* XP2 assembly
-    0x23670a0: lea    rax,[rip+0xb33884]        # 2e9a92b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x51fb>
-    0x23670a7: ret
-    */
-    ::xp2::unimplemented(0x23670a0);
-}
+// Linux XP2 RVA 0x23670a0
+const char* DiplomacyGovernments::GetTypeName() { return "EFFECT_DIPLOMACY_GOVERNMENTS"; }
 
-// XP2 pending 0x23670b0
-void DiplomacyGovernments::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23670b0: ret
-    */
-    ::xp2::unimplemented(0x23670b0);
-}
+// Linux XP2 RVA 0x23670b0
+void DiplomacyGovernments::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2367300
 void DiplomacyGovernments::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1443,22 +1377,11 @@ void DiplomacyGovernments::Destruct() {
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23ac950
-const char * DiplomacyKeptPledge::GetTypeName() {
-    /* XP2 assembly
-    0x23ac950: lea    rax,[rip+0xaf29fe]        # 2e9f355 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9c25>
-    0x23ac957: ret
-    */
-    ::xp2::unimplemented(0x23ac950);
-}
+// Linux XP2 RVA 0x23ac950
+const char* DiplomacyKeptPledge::GetTypeName() { return "EFFECT_DIPLOMACY_KEPT_PLEDGE"; }
 
-// XP2 pending 0x23ac960
-void DiplomacyKeptPledge::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ac960: ret
-    */
-    ::xp2::unimplemented(0x23ac960);
-}
+// Linux XP2 RVA 0x23ac960
+void DiplomacyKeptPledge::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23acae0
 void DiplomacyKeptPledge::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1514,22 +1437,11 @@ const char * DiplomacyKeptPledge::GetEffectNameTextKey(GameCore::PlayerTypes oth
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x2367350
-const char * DiplomacyKeptPromise::GetTypeName() {
-    /* XP2 assembly
-    0x2367350: lea    rax,[rip+0xb335f1]        # 2e9a948 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5218>
-    0x2367357: ret
-    */
-    ::xp2::unimplemented(0x2367350);
-}
+// Linux XP2 RVA 0x2367350
+const char* DiplomacyKeptPromise::GetTypeName() { return "EFFECT_DIPLOMACY_KEPT_PROMISE"; }
 
-// XP2 pending 0x2367360
-void DiplomacyKeptPromise::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2367360: ret
-    */
-    ::xp2::unimplemented(0x2367360);
-}
+// Linux XP2 RVA 0x2367360
+void DiplomacyKeptPromise::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23674e0
 void DiplomacyKeptPromise::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1585,22 +1497,11 @@ const char * DiplomacyKeptPromise::GetEffectNameTextKey(GameCore::PlayerTypes ot
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23dc170
-const char * DiplomacyNewWarmonger::GetTypeName() {
-    /* XP2 assembly
-    0x23dc170: lea    rax,[rip+0xac827b]        # 2ea43f2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xecc2>
-    0x23dc177: ret
-    */
-    ::xp2::unimplemented(0x23dc170);
-}
+// Linux XP2 RVA 0x23dc170
+const char* DiplomacyNewWarmonger::GetTypeName() { return "EFFECT_DIPLOMACY_NEW_WARMONGER"; }
 
-// XP2 pending 0x23dc180
-void DiplomacyNewWarmonger::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dc180: ret
-    */
-    ::xp2::unimplemented(0x23dc180);
-}
+// Linux XP2 RVA 0x23dc180
+void DiplomacyNewWarmonger::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23dc300
 void DiplomacyNewWarmonger::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1656,22 +1557,11 @@ const char * DiplomacyNewWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes o
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23acb30
-const char * DiplomacyNoPledge::GetTypeName() {
-    /* XP2 assembly
-    0x23acb30: lea    rax,[rip+0xaf2851]        # 2e9f388 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9c58>
-    0x23acb37: ret
-    */
-    ::xp2::unimplemented(0x23acb30);
-}
+// Linux XP2 RVA 0x23acb30
+const char* DiplomacyNoPledge::GetTypeName() { return "EFFECT_DIPLOMACY_NO_PLEDGE"; }
 
-// XP2 pending 0x23acb40
-void DiplomacyNoPledge::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23acb40: ret
-    */
-    ::xp2::unimplemented(0x23acb40);
-}
+// Linux XP2 RVA 0x23acb40
+void DiplomacyNoPledge::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23accc0
 void DiplomacyNoPledge::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1727,22 +1617,11 @@ const char * DiplomacyNoPledge::GetEffectNameTextKey(GameCore::PlayerTypes other
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x2367530
-const char * DiplomacyNoPromise::GetTypeName() {
-    /* XP2 assembly
-    0x2367530: lea    rax,[rip+0xb33446]        # 2e9a97d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x524d>
-    0x2367537: ret
-    */
-    ::xp2::unimplemented(0x2367530);
-}
+// Linux XP2 RVA 0x2367530
+const char* DiplomacyNoPromise::GetTypeName() { return "EFFECT_DIPLOMACY_NO_PROMISE"; }
 
-// XP2 pending 0x2367540
-void DiplomacyNoPromise::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2367540: ret
-    */
-    ::xp2::unimplemented(0x2367540);
-}
+// Linux XP2 RVA 0x2367540
+void DiplomacyNoPromise::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23676c0
 void DiplomacyNoPromise::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1798,22 +1677,11 @@ const char * DiplomacyNoPromise::GetEffectNameTextKey(GameCore::PlayerTypes othe
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x2367710
-const char * DiplomacyOneSidedTrades::GetTypeName() {
-    /* XP2 assembly
-    0x2367710: lea    rax,[rip+0xb33282]        # 2e9a999 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5269>
-    0x2367717: ret
-    */
-    ::xp2::unimplemented(0x2367710);
-}
+// Linux XP2 RVA 0x2367710
+const char* DiplomacyOneSidedTrades::GetTypeName() { return "EFFECT_DIPLOMACY_ONE_SIDED_TRADES"; }
 
-// XP2 pending 0x2367720
-void DiplomacyOneSidedTrades::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2367720: ret
-    */
-    ::xp2::unimplemented(0x2367720);
-}
+// Linux XP2 RVA 0x2367720
+void DiplomacyOneSidedTrades::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23678d0
 void DiplomacyOneSidedTrades::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1869,22 +1737,11 @@ const char * DiplomacyOneSidedTrades::GetEffectNameTextKey(GameCore::PlayerTypes
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23acd10
-const char * DiplomacyRandomEffect::GetTypeName() {
-    /* XP2 assembly
-    0x23acd10: lea    rax,[rip+0xaf269d]        # 2e9f3b4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9c84>
-    0x23acd17: ret
-    */
-    ::xp2::unimplemented(0x23acd10);
-}
+// Linux XP2 RVA 0x23acd10
+const char* DiplomacyRandomEffect::GetTypeName() { return "EFFECT_DIPLOMACY_RANDOM"; }
 
-// XP2 pending 0x23acd20
-void DiplomacyRandomEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23acd20: ret
-    */
-    ::xp2::unimplemented(0x23acd20);
-}
+// Linux XP2 RVA 0x23acd20
+void DiplomacyRandomEffect::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23acf50
 void DiplomacyRandomEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1940,22 +1797,11 @@ const char * DiplomacyRandomEffect::GetEffectNameTextKey(GameCore::PlayerTypes o
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x2367920
-const char * DiplomacySettledCities::GetTypeName() {
-    /* XP2 assembly
-    0x2367920: lea    rax,[rip+0xb330af]        # 2e9a9d6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x52a6>
-    0x2367927: ret
-    */
-    ::xp2::unimplemented(0x2367920);
-}
+// Linux XP2 RVA 0x2367920
+const char* DiplomacySettledCities::GetTypeName() { return "EFFECT_DIPLOMACY_SETTLED_CITIES"; }
 
-// XP2 pending 0x2367930
-void DiplomacySettledCities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2367930: ret
-    */
-    ::xp2::unimplemented(0x2367930);
-}
+// Linux XP2 RVA 0x2367930
+void DiplomacySettledCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2367c20
 void DiplomacySettledCities::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -2081,22 +1927,11 @@ void DiplomacySimpleEffect::PushTextArguments(GameEffects::LocalizedString & str
     ::xp2::unimplemented(0x235f870);
 }
 
-// XP2 pending 0x2367d70
-const char * DiplomacySimpleEffect::GetTypeName() {
-    /* XP2 assembly
-    0x2367d70: lea    rax,[rip+0xb32cb0]        # 2e9aa27 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x52f7>
-    0x2367d77: ret
-    */
-    ::xp2::unimplemented(0x2367d70);
-}
+// Linux XP2 RVA 0x2367d70
+const char* DiplomacySimpleEffect::GetTypeName() { return "EFFECT_DIPLOMACY_SIMPLE_EFFECT"; }
 
-// XP2 pending 0x2367d80
-void DiplomacySimpleEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2367d80: ret
-    */
-    ::xp2::unimplemented(0x2367d80);
-}
+// Linux XP2 RVA 0x2367d80
+void DiplomacySimpleEffect::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433e90
 // XP2 pending 0x2434220
@@ -2158,22 +1993,11 @@ const char * DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTy
     ::xp2::unimplemented(0x2368240);
 }
 
-// XP2 pending 0x2368260
-const char * DiplomacyThirdPartyEffects::GetTypeName() {
-    /* XP2 assembly
-    0x2368260: lea    rax,[rip+0xb32aa6]        # 2e9ad0d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x55dd>
-    0x2368267: ret
-    */
-    ::xp2::unimplemented(0x2368260);
-}
+// Linux XP2 RVA 0x2368260
+const char* DiplomacyThirdPartyEffects::GetTypeName() { return "EFFECT_DIPLOMACY_THIRD_PARTY_EFFECTS"; }
 
-// XP2 pending 0x2368270
-void DiplomacyThirdPartyEffects::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2368270: ret
-    */
-    ::xp2::unimplemented(0x2368270);
-}
+// Linux XP2 RVA 0x2368270
+void DiplomacyThirdPartyEffects::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2369410
 void DiplomacyThirdPartyEffects::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -2220,22 +2044,11 @@ void DiplomacyThirdPartyEffects::Destruct() {
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23dc460
-const char * DiplomacyThirdPartyWarmonger::GetTypeName() {
-    /* XP2 assembly
-    0x23dc460: lea    rax,[rip+0xac7fe2]        # 2ea4449 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xed19>
-    0x23dc467: ret
-    */
-    ::xp2::unimplemented(0x23dc460);
-}
+// Linux XP2 RVA 0x23dc460
+const char* DiplomacyThirdPartyWarmonger::GetTypeName() { return "EFFECT_DIPLOMACY_THIRD_PARTY_WARMONGER"; }
 
-// XP2 pending 0x23dc470
-void DiplomacyThirdPartyWarmonger::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dc470: ret
-    */
-    ::xp2::unimplemented(0x23dc470);
-}
+// Linux XP2 RVA 0x23dc470
+void DiplomacyThirdPartyWarmonger::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23dc6c0
 void DiplomacyThirdPartyWarmonger::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -2291,22 +2104,11 @@ const char * DiplomacyThirdPartyWarmonger::GetEffectNameTextKey(GameCore::Player
 
 namespace c6::diplomacy {
 
-// XP2 pending 0x23acfa0
-const char * DiplomacyTradeRelations::GetTypeName() {
-    /* XP2 assembly
-    0x23acfa0: lea    rax,[rip+0xaf2442]        # 2e9f3e9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9cb9>
-    0x23acfa7: ret
-    */
-    ::xp2::unimplemented(0x23acfa0);
-}
+// Linux XP2 RVA 0x23acfa0
+const char* DiplomacyTradeRelations::GetTypeName() { return "EFFECT_DIPLOMACY_TRADE_RELATIONS"; }
 
-// XP2 pending 0x23acfb0
-void DiplomacyTradeRelations::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23acfb0: ret
-    */
-    ::xp2::unimplemented(0x23acfb0);
-}
+// Linux XP2 RVA 0x23acfb0
+void DiplomacyTradeRelations::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436bb0
 void DiplomacyTradeRelations::Destruct() {

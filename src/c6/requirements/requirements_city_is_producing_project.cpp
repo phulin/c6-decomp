@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23774e0
-void CityIsProducingProject::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23774e0: ret
-    */
-    ::xp2::unimplemented(0x23774e0);
-}
+// Linux XP2 RVA 0x23774e0
+void CityIsProducingProject::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23774f0
 bool CityIsProducingProject::OnInitialize(const GameEffects::RequirementParameters & parameters) {

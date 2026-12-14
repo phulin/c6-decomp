@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x23771c0
-const char * CityIsOriginalCapital::GetTypeName() {
-    /* XP2 assembly
-    0x23771c0: lea    rax,[rip+0xb249c9]        # 2e9bb90 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6460>
-    0x23771c7: ret
-    */
-    xp2::unimplemented(0x23771c0);
-}
+// Linux XP2 RVA 0x23771c0
+const char* CityIsOriginalCapital::GetTypeName() { return "REQUIREMENT_CITY_IS_ORIGINAL_CAPITAL"; }
 
-// XP2 pending 0x23771d0
-void CityIsOriginalCapital::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23771d0: ret
-    */
-    xp2::unimplemented(0x23771d0);
-}
+// Linux XP2 RVA 0x23771d0
+void CityIsOriginalCapital::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23771e0
 bool CityIsOriginalCapital::OnInitialize(const GameEffects::RequirementParameters & parameters) {

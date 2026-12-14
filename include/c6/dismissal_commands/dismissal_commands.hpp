@@ -80,9 +80,7 @@ struct CityLevyUnitsInTerritory {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x235eec0
     static const char * GetTypeName();
-    // XP2 declaration 0x235eed0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433be0
     void Destruct();

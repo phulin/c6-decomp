@@ -1,4 +1,5 @@
 #include "c6/requirements/collection.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/player_effects/player_effects.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -328,19 +329,10 @@ bool CollectionRules::Register(std::uint32_t type, std::string_view name) {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2338ca0
-void AlwaysMetRequirement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2338ca0: push   rbx
-    0x2338ca1: mov    rbx,rdi
-    0x2338ca4: lea    rsi,[rip+0xb5d710]        # 2e963bb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc8b>
-    0x2338cab: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x2338cb0: lea    rsi,[rip+0xb5d70f]        # 2e963c6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc96>
-    0x2338cb7: mov    rdi,rbx
-    0x2338cba: pop    rbx
-    0x2338cbb: jmp    1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x2338ca0);
+// Linux XP2 RVA 0x2338ca0
+void AlwaysMetRequirement::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Always Met");
+    info.Description("This requirement is always going to be marked as 'always met'.  It's useful for debugging.");
 }
 
 // XP2 pending 0x2430ae0
@@ -375,13 +367,8 @@ void AlwaysMetRequirement::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2338d10
-void CollectionAllMet::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2338d10: ret
-    */
-    ::xp2::unimplemented(0x2338d10);
-}
+// Linux XP2 RVA 0x2338d10
+void CollectionAllMet::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430b00
 void CollectionAllMet::Destruct() {
@@ -415,13 +402,8 @@ void CollectionAllMet::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2338f60
-void CollectionAnyMet::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2338f60: ret
-    */
-    ::xp2::unimplemented(0x2338f60);
-}
+// Linux XP2 RVA 0x2338f60
+void CollectionAnyMet::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430b20
 void CollectionAnyMet::Destruct() {
@@ -455,13 +437,8 @@ void CollectionAnyMet::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2339120
-void CollectionCountAtLeast::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2339120: ret
-    */
-    ::xp2::unimplemented(0x2339120);
-}
+// Linux XP2 RVA 0x2339120
+void CollectionCountAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430b40
 void CollectionCountAtLeast::Destruct() {
@@ -495,13 +472,8 @@ void CollectionCountAtLeast::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2339280
-void CollectionCountEquals::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2339280: ret
-    */
-    ::xp2::unimplemented(0x2339280);
-}
+// Linux XP2 RVA 0x2339280
+void CollectionCountEquals::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430b60
 void CollectionCountEquals::Destruct() {
@@ -535,13 +507,8 @@ void CollectionCountEquals::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23393f0
-void CollectionCountGreaterThan::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23393f0: ret
-    */
-    ::xp2::unimplemented(0x23393f0);
-}
+// Linux XP2 RVA 0x23393f0
+void CollectionCountGreaterThan::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430b80
 void CollectionCountGreaterThan::Destruct() {
@@ -669,19 +636,10 @@ void CollectionRequirement::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x233aa70
-void NeverMetRequirement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x233aa70: push   rbx
-    0x233aa71: mov    rbx,rdi
-    0x233aa74: lea    rsi,[rip+0xb5bac6]        # 2e96541 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe11>
-    0x233aa7b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x233aa80: lea    rsi,[rip+0xb5bac4]        # 2e9654b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe1b>
-    0x233aa87: mov    rdi,rbx
-    0x233aa8a: pop    rbx
-    0x233aa8b: jmp    1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x233aa70);
+// Linux XP2 RVA 0x233aa70
+void NeverMetRequirement::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Never Met");
+    info.Description("This requirement is always going to be marked as 'never met'.  It's useful for debugging.");
 }
 
 // XP2 pending 0x2430be0
@@ -716,13 +674,8 @@ void NeverMetRequirement::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23911e0
-void RequirementSetIsMet::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23911e0: ret
-    */
-    ::xp2::unimplemented(0x23911e0);
-}
+// Linux XP2 RVA 0x23911e0
+void RequirementSetIsMet::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23913a0
 // XP2 pending 0x2391430

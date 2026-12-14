@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2379700
-void EraIs::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2379700: ret
-    */
-    ::xp2::unimplemented(0x2379700);
-}
+// Linux XP2 RVA 0x2379700
+void EraIs::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2379710
 bool EraIs::OnInitialize(const GameEffects::RequirementParameters & parameters) {

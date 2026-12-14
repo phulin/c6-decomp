@@ -7,9 +7,7 @@ namespace GameEffects::Requirements {
 
 class RandomValueLessThan : public GameEffects::Requirements::ConstRequirement {
 public:
-    // XP2 declaration 0x2390e80
     static const char * GetTypeName();
-    // XP2 declaration 0x2390e90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x2390ea0

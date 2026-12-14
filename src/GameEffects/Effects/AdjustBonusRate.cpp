@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23a1ee0
-const char * AdjustBonusRate::GetTypeName() {
-    /* XP2 assembly
-    0x23a1ee0: lea    rax,[rip+0xafbe82]        # 2e9dd69 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8639>
-    0x23a1ee7: ret
-    */
-    xp2::unimplemented(0x23a1ee0);
-}
+// Linux XP2 RVA 0x23a1ee0
+const char* AdjustBonusRate::GetTypeName() { return "EFFECT_ADJUST_BONUS_RATE"; }
 
-// XP2 pending 0x23a1ef0
-void AdjustBonusRate::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a1ef0: ret
-    */
-    xp2::unimplemented(0x23a1ef0);
-}
+// Linux XP2 RVA 0x23a1ef0
+void AdjustBonusRate::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23a1f00
 bool AdjustBonusRate::Initialize(const GameEffects::EffectParameters & parameters) {

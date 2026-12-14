@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2362dd0
-const char * DiplomacyAgendaLastVikingKing::GetTypeName() {
-    /* XP2 assembly
-    0x2362dd0: lea    rax,[rip+0xb373b3]        # 2e9a18a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4a5a>
-    0x2362dd7: ret
-    */
-    xp2::unimplemented(0x2362dd0);
-}
+// Linux XP2 RVA 0x2362dd0
+const char* DiplomacyAgendaLastVikingKing::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_LAST_VIKING_KING"; }
 
-// XP2 pending 0x2362de0
-void DiplomacyAgendaLastVikingKing::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2362de0: ret
-    */
-    xp2::unimplemented(0x2362de0);
-}
+// Linux XP2 RVA 0x2362de0
+void DiplomacyAgendaLastVikingKing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2362df0
 bool DiplomacyAgendaLastVikingKing::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

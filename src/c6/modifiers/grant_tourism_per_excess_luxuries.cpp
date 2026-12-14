@@ -44,22 +44,11 @@ bool GrantTourismPerExcessLuxuries::SupportsRemove() const { return false; }
 
 namespace c6::modifiers {
 
-// XP2 pending 0x236d700
-const char * GrantTourismPerExcessLuxuries::GetTypeName() {
-    /* XP2 assembly
-    0x236d700: lea    rax,[rip+0xb2db5e]        # 2e9b265 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5b35>
-    0x236d707: ret
-    */
-    ::xp2::unimplemented(0x236d700);
-}
+// Linux XP2 RVA 0x236d700
+const char* GrantTourismPerExcessLuxuries::GetTypeName() { return "EFFECT_GRANT_TOURISM_PER_EXCESS_LUXURIES"; }
 
-// XP2 pending 0x236d710
-void GrantTourismPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236d710: ret
-    */
-    ::xp2::unimplemented(0x236d710);
-}
+// Linux XP2 RVA 0x236d710
+void GrantTourismPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434900
 void GrantTourismPerExcessLuxuries::Destruct() {

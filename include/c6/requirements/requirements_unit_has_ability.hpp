@@ -18,7 +18,6 @@ private:
     std::int32_t m_AbilityType{};
 
 public:
-    // XP2 declaration 0x2396cb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2396cc0
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

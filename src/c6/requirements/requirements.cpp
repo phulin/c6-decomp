@@ -1,4 +1,5 @@
 #include "c6/requirements/requirements.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include <limits>
 
@@ -730,28 +731,13 @@ void SimpleRequirementSet::PushTextArguments(GameEffects::LocalizedString & str)
 
 namespace c6::requirements {
 
-// XP2 pending 0x23376c0
-const char * TestAll::GetTypeName() {
-    /* XP2 assembly
-    0x23376c0: lea    rax,[rip+0xada43b]        # 2e11b02 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x52>
-    0x23376c7: ret
-    */
-    ::xp2::unimplemented(0x23376c0);
-}
+// Linux XP2 RVA 0x23376c0
+const char* TestAll::GetTypeName() { return "REQUIREMENTSET_TEST_ALL"; }
 
-// XP2 pending 0x23376d0
-void TestAll::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23376d0: push   rbx
-    0x23376d1: mov    rbx,rdi
-    0x23376d4: lea    rsi,[rip+0xb5ec3e]        # 2e96319 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xbe9>
-    0x23376db: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23376e0: lea    rsi,[rip+0xb5ec3b]        # 2e96322 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xbf2>
-    0x23376e7: mov    rdi,rbx
-    0x23376ea: pop    rbx
-    0x23376eb: jmp    1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23376d0);
+// Linux XP2 RVA 0x23376d0
+void TestAll::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Test All");
+    info.Description("This requirement set is met if *all* of the inner requirements are met.");
 }
 
 // XP2 pending 0x2430aa0
@@ -786,28 +772,13 @@ void TestAll::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23379f0
-const char * TestAny::GetTypeName() {
-    /* XP2 assembly
-    0x23379f0: lea    rax,[rip+0xada123]        # 2e11b1a <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x6a>
-    0x23379f7: ret
-    */
-    ::xp2::unimplemented(0x23379f0);
-}
+// Linux XP2 RVA 0x23379f0
+const char* TestAny::GetTypeName() { return "REQUIREMENTSET_TEST_ANY"; }
 
-// XP2 pending 0x2337a00
-void TestAny::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2337a00: push   rbx
-    0x2337a01: mov    rbx,rdi
-    0x2337a04: lea    rsi,[rip+0xb5e95f]        # 2e9636a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc3a>
-    0x2337a0b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x2337a10: lea    rsi,[rip+0xb5e95c]        # 2e96373 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc43>
-    0x2337a17: mov    rdi,rbx
-    0x2337a1a: pop    rbx
-    0x2337a1b: jmp    1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x2337a00);
+// Linux XP2 RVA 0x2337a00
+void TestAny::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("Test Any");
+    info.Description("This requirement set is met if *any* of the inner requirements are met.");
 }
 
 // XP2 pending 0x2430ac0

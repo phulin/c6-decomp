@@ -143,9 +143,7 @@ private:
     Id unit_type_ = none;
 
 public:
-    // XP2 declaration 0x237d2d0
     static const char * GetTypeName();
-    // XP2 declaration 0x237d2e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237d7f0
     void Destruct();
@@ -294,9 +292,7 @@ private:
     Unsubscribe unsubscribe_;
 
 public:
-    // XP2 declaration 0x237a720
     static const char * GetTypeName();
-    // XP2 declaration 0x237a730
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237a740
     void PushTextArguments(GameEffects::LocalizedString & str) const;
@@ -319,9 +315,7 @@ private:
     requirements::State result_ = requirements::NeverMet;
 
 public:
-    // XP2 declaration 0x237a9f0
     static const char * GetTypeName();
-    // XP2 declaration 0x237aa00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24350c0
     void Destruct();
@@ -356,9 +350,7 @@ private:
     std::optional<Id> LivingPlayerPoints(Id player) const;
 
 public:
-    // XP2 declaration 0x23f3e40
     static const char * GetTypeName();
-    // XP2 declaration 0x23f3e50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f40d0
     void Destruct();

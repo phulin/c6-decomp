@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustPlayerEraScore : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23a5c80
     static const char * GetTypeName();
-    // XP2 declaration 0x23a5c90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23a5ca0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

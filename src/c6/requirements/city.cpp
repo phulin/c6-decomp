@@ -1,4 +1,5 @@
 #include "c6/requirements/city.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/culture_operations/culture_operations.hpp"
@@ -780,22 +781,11 @@ bool DistrictRules::DistrictsMatch(const GameCore::District::Instance * district
 
 namespace c6::requirements {
 
-// XP2 pending 0x23753d0
-const char * CityHasBuilding::GetTypeName() {
-    /* XP2 assembly
-    0x23753d0: lea    rax,[rip+0xa9eb20]        # 2e13ef7 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2447>
-    0x23753d7: ret
-    */
-    ::xp2::unimplemented(0x23753d0);
-}
+// Linux XP2 RVA 0x23753d0
+const char* CityHasBuilding::GetTypeName() { return "REQUIREMENT_CITY_HAS_BUILDING"; }
 
-// XP2 pending 0x23753e0
-void CityHasBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23753e0: ret
-    */
-    ::xp2::unimplemented(0x23753e0);
-}
+// Linux XP2 RVA 0x23753e0
+void CityHasBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2375620
 // XP2 pending 0x23756d0
@@ -859,22 +849,11 @@ void CityHasBuilding::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f1d00
-const char * CityHasBuildingTier::GetTypeName() {
-    /* XP2 assembly
-    0x23f1d00: lea    rax,[rip+0xab3611]        # 2ea5318 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfbe8>
-    0x23f1d07: ret
-    */
-    ::xp2::unimplemented(0x23f1d00);
-}
+// Linux XP2 RVA 0x23f1d00
+const char* CityHasBuildingTier::GetTypeName() { return "REQUIREMENT_CITY_HAS_GOVERNMENT_BUILDING_TIER"; }
 
-// XP2 pending 0x23f1d10
-void CityHasBuildingTier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f1d10: ret
-    */
-    ::xp2::unimplemented(0x23f1d10);
-}
+// Linux XP2 RVA 0x23f1d10
+void CityHasBuildingTier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f1ef0
 // XP2 pending 0x23f1f70
@@ -927,70 +906,26 @@ void CityHasBuildingTier::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b0340
-const char * CityHasDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x23b0340: lea    rax,[rip+0xa63bce]        # 2e13f15 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2465>
-    0x23b0347: ret
-    */
-    ::xp2::unimplemented(0x23b0340);
-}
+// Linux XP2 RVA 0x23b0340
+const char* CityHasDistrict::GetTypeName() { return "REQUIREMENT_CITY_HAS_DISTRICT"; }
 
-// XP2 pending 0x23b0350
-void CityHasDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b0350: push   r14
-    0x23b0352: push   rbx
-    0x23b0353: push   rax
-    0x23b0354: mov    rbx,rdi
-    0x23b0357: lea    rsi,[rip+0xaef397]        # 2e9f6f5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9fc5>
-    0x23b035e: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23b0363: mov    rdi,rbx
-    0x23b0366: call   1e761a0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ICityInterface>()@plt>
-    0x23b036b: lea    rsi,[rip+0xb80816]        # 2f30b88 <Serialization::CurrentVersion+0x80>
-    0x23b0372: mov    rdi,rbx
-    0x23b0375: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23b037a: lea    rsi,[rip+0xaef3b1]        # 2e9f732 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa002>
-    0x23b0381: mov    rdi,rax
-    0x23b0384: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23b0389: lea    rsi,[rip+0xae834d]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x23b0390: mov    rdi,rax
-    0x23b0393: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23b0398: lea    rsi,[rip+0xaeb44b]        # 2e9b7ea <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x60ba>
-    0x23b039f: mov    rdi,rax
-    0x23b03a2: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x23b03a7: mov    rdi,rax
-    0x23b03aa: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    0x23b03af: lea    rsi,[rip+0xaef3a3]        # 2e9f759 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa029>
-    0x23b03b6: mov    rdi,rbx
-    0x23b03b9: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23b03be: lea    rsi,[rip+0xaef39f]        # 2e9f764 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa034>
-    0x23b03c5: mov    rdi,rax
-    0x23b03c8: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23b03cd: lea    r14,[rip+0xae7c0f]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23b03d4: mov    rdi,rax
-    0x23b03d7: mov    rsi,r14
-    0x23b03da: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23b03df: lea    rsi,[rip+0xae8d0a]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
-    0x23b03e6: mov    rdi,rax
-    0x23b03e9: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23b03ee: lea    rsi,[rip+0xaef3ca]        # 2e9f7bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa08f>
-    0x23b03f5: mov    rdi,rbx
-    0x23b03f8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23b03fd: lea    rsi,[rip+0xaef3cd]        # 2e9f7d1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa0a1>
-    0x23b0404: mov    rdi,rax
-    0x23b0407: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23b040c: mov    rdi,rax
-    0x23b040f: mov    rsi,r14
-    0x23b0412: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23b0417: lea    rsi,[rip+0xaecb1c]        # 2e9cf3a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x780a>
-    0x23b041e: mov    rdi,rax
-    0x23b0421: add    rsp,0x8
-    0x23b0425: pop    rbx
-    0x23b0426: pop    r14
-    0x23b0428: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23b0350);
+// Linux XP2 RVA 0x23b0350
+void CityHasDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Test if a city contains at least 1 instance of the District.");
+    info.SubjectInterface<GameEffects::ICityInterface>();
+    info.Argument("DistrictType")
+        .Description("The type of the district to check for.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_DISTRICT")
+        .IsRequired();
+    info.Argument("ExactMatch")
+        .Description("Whether or not the district must be an exact match or if it can be a replacement district.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("MustBeFunctioning")
+        .Description("Require the district to be functioning (not pillaged).")
+        .ArgumentType("bool")
+        .DefaultValue("true");
 }
 
 // XP2 pending 0x23b0720
@@ -1062,22 +997,11 @@ void CityHasDistrict::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2375e20
-const char * CityHasFeature::GetTypeName() {
-    /* XP2 assembly
-    0x2375e20: lea    rax,[rip+0xb25cfd]        # 2e9bb24 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x63f4>
-    0x2375e27: ret
-    */
-    ::xp2::unimplemented(0x2375e20);
-}
+// Linux XP2 RVA 0x2375e20
+const char* CityHasFeature::GetTypeName() { return "REQUIREMENT_CITY_HAS_FEATURE"; }
 
-// XP2 pending 0x2375e30
-void CityHasFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2375e30: ret
-    */
-    ::xp2::unimplemented(0x2375e30);
-}
+// Linux XP2 RVA 0x2375e30
+void CityHasFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2376190
 // XP2 pending 0x2376280
@@ -1159,22 +1083,11 @@ void CityHasFeature::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b0950
-const char * CityHasFullLoyalty::GetTypeName() {
-    /* XP2 assembly
-    0x23b0950: lea    rax,[rip+0xaeeeb1]        # 2e9f808 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa0d8>
-    0x23b0957: ret
-    */
-    ::xp2::unimplemented(0x23b0950);
-}
+// Linux XP2 RVA 0x23b0950
+const char* CityHasFullLoyalty::GetTypeName() { return "REQUIREMENT_CITY_HAS_FULL_LOYALTY"; }
 
-// XP2 pending 0x23b0960
-void CityHasFullLoyalty::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b0960: ret
-    */
-    ::xp2::unimplemented(0x23b0960);
-}
+// Linux XP2 RVA 0x23b0960
+void CityHasFullLoyalty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b0b40
 // XP2 pending 0x23b0ba0
@@ -1220,22 +1133,11 @@ void CityHasFullLoyalty::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b0cd0
-const char * CityHasGarrisonUnit::GetTypeName() {
-    /* XP2 assembly
-    0x23b0cd0: lea    rax,[rip+0xa63287]        # 2e13f5e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x24ae>
-    0x23b0cd7: ret
-    */
-    ::xp2::unimplemented(0x23b0cd0);
-}
+// Linux XP2 RVA 0x23b0cd0
+const char* CityHasGarrisonUnit::GetTypeName() { return "REQUIREMENT_CITY_HAS_GARRISON_UNIT"; }
 
-// XP2 pending 0x23b0ce0
-void CityHasGarrisonUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b0ce0: ret
-    */
-    ::xp2::unimplemented(0x23b0ce0);
-}
+// Linux XP2 RVA 0x23b0ce0
+void CityHasGarrisonUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b0e50
 // XP2 pending 0x23b0eb0
@@ -1281,22 +1183,11 @@ void CityHasGarrisonUnit::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b1b60
-const char * CityHasHighAdjacencyDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x23b1b60: lea    rax,[rip+0xa62438]        # 2e13f9f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x24ef>
-    0x23b1b67: ret
-    */
-    ::xp2::unimplemented(0x23b1b60);
-}
+// Linux XP2 RVA 0x23b1b60
+const char* CityHasHighAdjacencyDistrict::GetTypeName() { return "REQUIREMENT_CITY_HAS_HIGH_ADJACENCY_DISTRICT"; }
 
-// XP2 pending 0x23b1b70
-void CityHasHighAdjacencyDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b1b70: ret
-    */
-    ::xp2::unimplemented(0x23b1b70);
-}
+// Linux XP2 RVA 0x23b1b70
+void CityHasHighAdjacencyDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b1db0
 // XP2 pending 0x23b1e30
@@ -1349,22 +1240,11 @@ void CityHasHighAdjacencyDistrict::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2376590
-const char * CityHasNationalPark::GetTypeName() {
-    /* XP2 assembly
-    0x2376590: lea    rax,[rip+0xb255aa]        # 2e9bb41 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6411>
-    0x2376597: ret
-    */
-    ::xp2::unimplemented(0x2376590);
-}
+// Linux XP2 RVA 0x2376590
+const char* CityHasNationalPark::GetTypeName() { return "REQUIREMENT_CITY_HAS_NATIONAL_PARK"; }
 
-// XP2 pending 0x23765a0
-void CityHasNationalPark::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23765a0: ret
-    */
-    ::xp2::unimplemented(0x23765a0);
-}
+// Linux XP2 RVA 0x23765a0
+void CityHasNationalPark::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2376660
 // XP2 pending 0x23766c0
@@ -1410,22 +1290,11 @@ void CityHasNationalPark::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b23e0
-const char * CityHasXFeatureType::GetTypeName() {
-    /* XP2 assembly
-    0x23b23e0: lea    rax,[rip+0xaed4bb]        # 2e9f8a2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa172>
-    0x23b23e7: ret
-    */
-    ::xp2::unimplemented(0x23b23e0);
-}
+// Linux XP2 RVA 0x23b23e0
+const char* CityHasXFeatureType::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_FEATURE_TYPE"; }
 
-// XP2 pending 0x23b23f0
-void CityHasXFeatureType::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b23f0: ret
-    */
-    ::xp2::unimplemented(0x23b23f0);
-}
+// Linux XP2 RVA 0x23b23f0
+void CityHasXFeatureType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b2600
 // XP2 pending 0x23b2680
@@ -1478,22 +1347,11 @@ void CityHasXFeatureType::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b2830
-const char * CityHasXPopulation::GetTypeName() {
-    /* XP2 assembly
-    0x23b2830: lea    rax,[rip+0xa61795]        # 2e13fcc <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x251c>
-    0x23b2837: ret
-    */
-    ::xp2::unimplemented(0x23b2830);
-}
+// Linux XP2 RVA 0x23b2830
+const char* CityHasXPopulation::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_POPULATION"; }
 
-// XP2 pending 0x23b2840
-void CityHasXPopulation::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b2840: ret
-    */
-    ::xp2::unimplemented(0x23b2840);
-}
+// Linux XP2 RVA 0x23b2840
+void CityHasXPopulation::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b2980
 // XP2 pending 0x23b29e0
@@ -1539,49 +1397,20 @@ void CityHasXPopulation::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b2ac0
-const char * CityHasXSpecialtyDistricts::GetTypeName() {
-    /* XP2 assembly
-    0x23b2ac0: lea    rax,[rip+0xa6146c]        # 2e13f33 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x2483>
-    0x23b2ac7: ret
-    */
-    ::xp2::unimplemented(0x23b2ac0);
-}
+// Linux XP2 RVA 0x23b2ac0
+const char* CityHasXSpecialtyDistricts::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_SPECIALTY_DISTRICTS"; }
 
-// XP2 pending 0x23b2ad0
-void CityHasXSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b2ad0: push   rbx
-    0x23b2ad1: mov    rbx,rdi
-    0x23b2ad4: lea    rsi,[rip+0xaecdeb]        # 2e9f8c6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa196>
-    0x23b2adb: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23b2ae0: lea    rsi,[rip+0xae60cf]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23b2ae7: mov    rdi,rbx
-    0x23b2aea: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23b2aef: lea    rsi,[rip+0xaece52]        # 2e9f948 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa218>
-    0x23b2af6: mov    rdi,rax
-    0x23b2af9: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23b2afe: lea    rsi,[rip+0xbcd9e7]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23b2b05: mov    rdi,rax
-    0x23b2b08: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23b2b0d: lea    rsi,[rip+0xa826c3]        # 2e351d7 <typeinfo name for GameCore::Message::Slot<GameCore::AI::VictorySupportFunctions, bool, GameCore::Player::Instance const&, int, char const*>(GameCore::AI::VictorySupportFunctions*, bool (GameCore::AI::VictorySupportFunctions::*)(GameCore::Player::Instance const&, int, char const*))::{lambda(GameCore::Player::Instance const&, int, char const*)#1}+0x1b7>
-    0x23b2b14: mov    rdi,rax
-    0x23b2b17: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23b2b1c: lea    rsi,[rip+0xaecc9c]        # 2e9f7bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa08f>
-    0x23b2b23: mov    rdi,rbx
-    0x23b2b26: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23b2b2b: lea    rsi,[rip+0xaecc9f]        # 2e9f7d1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa0a1>
-    0x23b2b32: mov    rdi,rax
-    0x23b2b35: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23b2b3a: lea    rsi,[rip+0xae54a2]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23b2b41: mov    rdi,rax
-    0x23b2b44: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23b2b49: lea    rsi,[rip+0xaea3ea]        # 2e9cf3a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x780a>
-    0x23b2b50: mov    rdi,rax
-    0x23b2b53: pop    rbx
-    0x23b2b54: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23b2ad0);
+// Linux XP2 RVA 0x23b2ad0
+void CityHasXSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("Checks the number of functioning (not pillaged) specialty districts a city contains is greater than or equal the provided amount.");
+    info.Argument("Amount")
+        .Description("The provided amount.")
+        .ArgumentType("int")
+        .DefaultValue("0");
+    info.Argument("MustBeFunctioning")
+        .Description("Require the district to be functioning (not pillaged).")
+        .ArgumentType("bool")
+        .DefaultValue("true");
 }
 
 // XP2 pending 0x23b2e60
@@ -1653,22 +1482,11 @@ void CityHasXSpecialtyDistricts::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b3070
-const char * CityHasXTerrainType::GetTypeName() {
-    /* XP2 assembly
-    0x23b3070: lea    rax,[rip+0xaec8e6]        # 2e9f95d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa22d>
-    0x23b3077: ret
-    */
-    ::xp2::unimplemented(0x23b3070);
-}
+// Linux XP2 RVA 0x23b3070
+const char* CityHasXTerrainType::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_TERRAIN_TYPE"; }
 
-// XP2 pending 0x23b3080
-void CityHasXTerrainType::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b3080: ret
-    */
-    ::xp2::unimplemented(0x23b3080);
-}
+// Linux XP2 RVA 0x23b3080
+void CityHasXTerrainType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b32c0
 // XP2 pending 0x23b3340
@@ -1721,22 +1539,11 @@ void CityHasXTerrainType::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2377270
-const char * CityIsOwnerCapitalContinent::GetTypeName() {
-    /* XP2 assembly
-    0x2377270: lea    rax,[rip+0xa9cd77]        # 2e13fee <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x253e>
-    0x2377277: ret
-    */
-    ::xp2::unimplemented(0x2377270);
-}
+// Linux XP2 RVA 0x2377270
+const char* CityIsOwnerCapitalContinent::GetTypeName() { return "REQUIREMENT_CITY_IS_OWNER_CAPITAL_CONTINENT"; }
 
-// XP2 pending 0x2377280
-void CityIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2377280: ret
-    */
-    ::xp2::unimplemented(0x2377280);
-}
+// Linux XP2 RVA 0x2377280
+void CityIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2377360
 // XP2 pending 0x23773c0
@@ -1782,22 +1589,11 @@ void CityIsOwnerCapitalContinent::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f2100
-const char * CityIsPowered::GetTypeName() {
-    /* XP2 assembly
-    0x23f2100: lea    rax,[rip+0xab3256]        # 2ea535d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfc2d>
-    0x23f2107: ret
-    */
-    ::xp2::unimplemented(0x23f2100);
-}
+// Linux XP2 RVA 0x23f2100
+const char* CityIsPowered::GetTypeName() { return "REQUIREMENT_CITY_IS_POWERED"; }
 
-// XP2 pending 0x23f2110
-void CityIsPowered::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f2110: ret
-    */
-    ::xp2::unimplemented(0x23f2110);
-}
+// Linux XP2 RVA 0x23f2110
+void CityIsPowered::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f21d0
 // XP2 pending 0x23f2230

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23abc70
-const char * DiplomacyCulturalId::GetTypeName() {
-    /* XP2 assembly
-    0x23abc70: lea    rax,[rip+0xaf3544]        # 2e9f1bb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9a8b>
-    0x23abc77: ret
-    */
-    xp2::unimplemented(0x23abc70);
-}
+// Linux XP2 RVA 0x23abc70
+const char* DiplomacyCulturalId::GetTypeName() { return "EFFECT_DIPLOMACY_CULTURAL_ID"; }
 
-// XP2 pending 0x23abc80
-void DiplomacyCulturalId::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23abc80: ret
-    */
-    xp2::unimplemented(0x23abc80);
-}
+// Linux XP2 RVA 0x23abc80
+void DiplomacyCulturalId::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23abc90
 bool DiplomacyCulturalId::Apply(const GameEffects::PlayerReference & object, int modifierId) {

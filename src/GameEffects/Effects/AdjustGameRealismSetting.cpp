@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23d04a0
-const char * AdjustGameRealismSetting::GetTypeName() {
-    /* XP2 assembly
-    0x23d04a0: lea    rax,[rip+0xad2238]        # 2ea26df <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcfaf>
-    0x23d04a7: ret
-    */
-    xp2::unimplemented(0x23d04a0);
-}
+// Linux XP2 RVA 0x23d04a0
+const char* AdjustGameRealismSetting::GetTypeName() { return "EFFECT_ADJUST_GAME_REALISM_SETTING"; }
 
-// XP2 pending 0x23d04b0
-void AdjustGameRealismSetting::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d04b0: ret
-    */
-    xp2::unimplemented(0x23d04b0);
-}
+// Linux XP2 RVA 0x23d04b0
+void AdjustGameRealismSetting::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23d04c0
 bool AdjustGameRealismSetting::Initialize(const GameEffects::EffectParameters & parameters) {

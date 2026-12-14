@@ -122,9 +122,7 @@ private:
     std::array<Unsubscribe, 3> handles_{};
 
 public:
-    // XP2 declaration 0x23932b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23932c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2393520
     void Destruct();
@@ -147,9 +145,7 @@ private:
     std::array<Unsubscribe, 4> handles_{};
 
 public:
-    // XP2 declaration 0x23c9040
     static const char * GetTypeName();
-    // XP2 declaration 0x23c9050
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c95d0
     void Destruct();

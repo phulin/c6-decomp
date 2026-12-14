@@ -17,9 +17,7 @@ struct AdjustPlayerYieldModifierPerEarnedGreatPerson {
     bool Remove(GreatPeoplePoints&) const;
 
 public:
-    // XP2 declaration 0x2352af0
     static const char * GetTypeName();
-    // XP2 declaration 0x2352b00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432740
     void Destruct();
@@ -34,9 +32,7 @@ struct AdjustGreatPersonPatronageDiscountPercent {
     bool Remove(GreatPeoplePoints&) const;
 
 public:
-    // XP2 declaration 0x234d0a0
     static const char * GetTypeName();
-    // XP2 declaration 0x234d0b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431e00
     void Destruct();
@@ -51,9 +47,7 @@ struct AdjustGreatPersonPointPercent {
     bool Remove(GreatPeoplePoints&) const;
 
 public:
-    // XP2 declaration 0x234d1c0
     static const char * GetTypeName();
-    // XP2 declaration 0x234d1d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431e20
     void Destruct();
@@ -69,9 +63,7 @@ struct AdjustGreatPersonPoints {
     bool Remove(GreatPeoplePoints&) const;
 
 public:
-    // XP2 declaration 0x234d2e0
     static const char * GetTypeName();
-    // XP2 declaration 0x234d2f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431e40
     void Destruct();
@@ -86,9 +78,7 @@ struct AdjustGreatPersonPointsRefundPercent {
     bool Remove(GreatPeoplePoints&) const;
 
 public:
-    // XP2 declaration 0x234d460
     static const char * GetTypeName();
-    // XP2 declaration 0x234d470
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431e60
     void Destruct();
@@ -103,9 +93,7 @@ struct AdjustPlayerFreeGreatPersonPoints {
     bool Remove(GreatPeoplePoints&) const;
 
 public:
-    // XP2 declaration 0x234e770
     static const char * GetTypeName();
-    // XP2 declaration 0x234e780
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432080
     void Destruct();
@@ -120,9 +108,7 @@ struct AdjustNoGreatPersonPoints {
     bool Remove(GreatPeoplePoints&) const;
 
 public:
-    // XP2 declaration 0x23d2290
     static const char * GetTypeName();
-    // XP2 declaration 0x23d22a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437bc0
     void Destruct();
@@ -138,9 +124,7 @@ struct AdjustGreatPersonGuarantee {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x234cf70
     static const char * GetTypeName();
-    // XP2 declaration 0x234cf80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431de0
     void Destruct();
@@ -156,9 +140,7 @@ struct GrantFreeGreatPersonClassInCity {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236ab40
     static const char * GetTypeName();
-    // XP2 declaration 0x236ab50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24344d0
     void Destruct();
@@ -173,9 +155,7 @@ struct AdjustCityGreatPersonPointsModifier {
     bool Remove(CityView&) const;
 
 public:
-    // XP2 declaration 0x23a2e30
     static const char * GetTypeName();
-    // XP2 declaration 0x23a2e40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435ab0
     void Destruct();
@@ -191,9 +171,7 @@ struct AdjustCityHappinessGreatPerson {
     bool Remove(CityYields&) const;
 
 public:
-    // XP2 declaration 0x2346cd0
     static const char * GetTypeName();
-    // XP2 declaration 0x2346ce0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24312e0
     void Destruct();
@@ -210,9 +188,7 @@ struct AdjustDistrictGreatPersonPoints {
     bool Remove(District&) const;
 
 public:
-    // XP2 declaration 0x23a4a10
     static const char * GetTypeName();
-    // XP2 declaration 0x23a4a20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435de0
     void Destruct();
@@ -227,9 +203,7 @@ struct AdjustUnitGreatPersonCharges {
     bool Remove(const GreatGrants&, initialization::StartingUnit&) const;
 
 public:
-    // XP2 declaration 0x2357f80
     static const char * GetTypeName();
-    // XP2 declaration 0x2357f90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24330c0
     void Destruct();
@@ -244,9 +218,7 @@ struct AdjustUnitGreatPeoplePointsPerKill {
     bool Remove(ranged_operations::Actor*) const;
 
 public:
-    // XP2 declaration 0x2357cf0
     static const char * GetTypeName();
-    // XP2 declaration 0x2357d00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433080
     void Destruct();
@@ -261,9 +233,7 @@ struct AdjustUnitGreatPeoplePointsPerKillStrength {
     bool Remove(ranged_operations::Actor*) const;
 
 public:
-    // XP2 declaration 0x2357e60
     static const char * GetTypeName();
-    // XP2 declaration 0x2357e70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24330a0
     void Destruct();

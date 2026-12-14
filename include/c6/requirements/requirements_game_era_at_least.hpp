@@ -26,7 +26,6 @@ private:
     std::int32_t m_minGameEraChronIndex{};
 
 public:
-    // XP2 declaration 0x237a000
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237a010
     void PushTextArguments(GameEffects::LocalizedString & str) const;

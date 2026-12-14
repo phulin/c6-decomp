@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23dbff0
-const char * DiplomacyAgendaTurtler::GetTypeName() {
-    /* XP2 assembly
-    0x23dbff0: lea    rax,[rip+0xac83db]        # 2ea43d2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xeca2>
-    0x23dbff7: ret
-    */
-    xp2::unimplemented(0x23dbff0);
-}
+// Linux XP2 RVA 0x23dbff0
+const char* DiplomacyAgendaTurtler::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_TURTLER"; }
 
-// XP2 pending 0x23dc000
-void DiplomacyAgendaTurtler::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dc000: ret
-    */
-    xp2::unimplemented(0x23dc000);
-}
+// Linux XP2 RVA 0x23dc000
+void DiplomacyAgendaTurtler::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23dc010
 bool DiplomacyAgendaTurtler::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

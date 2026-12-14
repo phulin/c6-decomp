@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2396440
-const char * UnitDeathSpecificUnitType::GetTypeName() {
-    /* XP2 assembly
-    0x2396440: lea    rax,[rip+0xb07219]        # 2e9d660 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7f30>
-    0x2396447: ret
-    */
-    xp2::unimplemented(0x2396440);
-}
+// Linux XP2 RVA 0x2396440
+const char* UnitDeathSpecificUnitType::GetTypeName() { return "REQUIREMENT_UNITDEATH_SPECIFIC_UNIT_TYPE"; }
 
-// XP2 pending 0x2396450
-void UnitDeathSpecificUnitType::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2396450: ret
-    */
-    xp2::unimplemented(0x2396450);
-}
+// Linux XP2 RVA 0x2396450
+void UnitDeathSpecificUnitType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2396460
 bool UnitDeathSpecificUnitType::OnInitialize(const GameEffects::RequirementParameters & parameters) {

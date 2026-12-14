@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x237dfa0
-void PlayerEraAtLeast::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237dfa0: ret
-    */
-    ::xp2::unimplemented(0x237dfa0);
-}
+// Linux XP2 RVA 0x237dfa0
+void PlayerEraAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237e0f0
 // XP2 pending 0x237e150

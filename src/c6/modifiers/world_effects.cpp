@@ -1,4 +1,5 @@
 #include "c6/modifiers/world_effects.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/components/archaeology.hpp"
 #include "c6/components/culture_components.hpp"
@@ -277,13 +278,8 @@ bool MapRemoveCliffsInDirection::Remove(const Object&) { return false; }
 
 namespace c6::modifiers {
 
-// XP2 pending 0x23ccbe0
-void AddSequesteredCarbon::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ccbe0: ret
-    */
-    ::xp2::unimplemented(0x23ccbe0);
-}
+// Linux XP2 RVA 0x23ccbe0
+void AddSequesteredCarbon::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24372e0
 void AddSequesteredCarbon::Destruct() {
@@ -317,13 +313,8 @@ void AddSequesteredCarbon::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2351db0
-void AdjustPlayerUnitDistrictPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351db0: ret
-    */
-    ::xp2::unimplemented(0x2351db0);
-}
+// Linux XP2 RVA 0x2351db0
+void AdjustPlayerUnitDistrictPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24325b0
 void AdjustPlayerUnitDistrictPercent::Destruct() {
@@ -357,13 +348,8 @@ void AdjustPlayerUnitDistrictPercent::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2369820
-void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2369820: ret
-    */
-    ::xp2::unimplemented(0x2369820);
-}
+// Linux XP2 RVA 0x2369820
+void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434300
 void ExploreEntireMap::Destruct() {
@@ -424,13 +410,8 @@ void GameEffect::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x236f950
-void MapRemoveCliffsInDirection::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236f950: ret
-    */
-    ::xp2::unimplemented(0x236f950);
-}
+// Linux XP2 RVA 0x236f950
+void MapRemoveCliffsInDirection::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434b40
 void MapRemoveCliffsInDirection::Destruct() {
@@ -464,13 +445,8 @@ void MapRemoveCliffsInDirection::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2370350
-void PlayerAdjustYieldFromDelegations::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2370350: ret
-    */
-    ::xp2::unimplemented(0x2370350);
-}
+// Linux XP2 RVA 0x2370350
+void PlayerAdjustYieldFromDelegations::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434c40
 void PlayerAdjustYieldFromDelegations::Destruct() {
@@ -504,13 +480,8 @@ void PlayerAdjustYieldFromDelegations::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2370470
-void PlayerAdjustYieldFromEmbassies::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2370470: ret
-    */
-    ::xp2::unimplemented(0x2370470);
-}
+// Linux XP2 RVA 0x2370470
+void PlayerAdjustYieldFromEmbassies::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434c60
 void PlayerAdjustYieldFromEmbassies::Destruct() {
@@ -571,20 +542,11 @@ void PlayerEffect::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2371a70
-void TriggerGameMechanic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2371a70: push   rax
-    0x2371a71: lea    rsi,[rip+0xb29e5f]        # 2e9b8d7 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x61a7>
-    0x2371a78: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x2371a7d: lea    rsi,[rip+0xc0dfd9]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x2371a84: mov    rdi,rax
-    0x2371a87: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x2371a8c: mov    rdi,rax
-    0x2371a8f: pop    rax
-    0x2371a90: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x2371a70);
+// Linux XP2 RVA 0x2371a70
+void TriggerGameMechanic::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("MechanicName")
+        .ArgumentType("text")
+        .IsRequired();
 }
 
 // XP2 pending 0x2434de0

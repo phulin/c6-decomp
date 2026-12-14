@@ -8,9 +8,7 @@ namespace GameEffects::Requirements {
 
 class PlayerIsSameSecretSociety : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x23bfa30
     static const char * GetTypeName();
-    // XP2 declaration 0x23bfa40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x23bfa50

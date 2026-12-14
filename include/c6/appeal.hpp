@@ -21,9 +21,7 @@ struct AdjustCityAppeal {
     bool Remove(City&) const;
 
 public:
-    // XP2 declaration 0x23462c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23462d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24311f0
     void Destruct();
@@ -38,9 +36,7 @@ struct AdjustFeatureAppealModifier {
     bool Remove(City&) const;
 
 public:
-    // XP2 declaration 0x234c050
     static const char * GetTypeName();
-    // XP2 declaration 0x234c060
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431c10
     void Destruct();
@@ -140,9 +136,7 @@ public:
     // XP2 declaration 0x238e400
     // XP2 declaration 0x238e460
     void Destruct();
-    // XP2 declaration 0x238e480
     static const char * GetTypeName();
-    // XP2 declaration 0x238e490
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 } // namespace c6::appeal

@@ -1,6 +1,5 @@
 #include "c6/requirements/requirements_team_has_most_promotion_class.hpp"
 
-// XP2 test 0x2393b80 TeamHasMostPromotionClass::GetTypeInfo
 // XP2 test 0x2393b90 TeamHasMostPromotionClass::PushTextArguments
 // XP2 test 0x2393d50 TeamHasMostPromotionClass::CheckUnitCount
 // XP2 test 0x2393ec0 TeamHasMostPromotionClass::OnInitialize

@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2394bb0
-void TeamHasMostTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2394bb0: ret
-    */
-    ::xp2::unimplemented(0x2394bb0);
-}
+// Linux XP2 RVA 0x2394bb0
+void TeamHasMostTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2394bc0
 void TeamHasMostTerritory::PushTextArguments(GameEffects::LocalizedString & str) const {

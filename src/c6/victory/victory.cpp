@@ -1,4 +1,5 @@
 #include "c6/victory/victory.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/initialization/initialization.hpp"
 #include "c6/stats/stats.hpp"
 
@@ -804,22 +805,11 @@ VictoryManager::VictoryRequirement & VictoryManager::VictoryRequirement::Assign(
 
 namespace c6::victory {
 
-// XP2 pending 0x237a720
-const char * GameTurnMaxReached::GetTypeName() {
-    /* XP2 assembly
-    0x237a720: lea    rax,[rip+0xb2182d]        # 2e9bf54 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6824>
-    0x237a727: ret
-    */
-    ::xp2::unimplemented(0x237a720);
-}
+// Linux XP2 RVA 0x237a720
+const char* GameTurnMaxReached::GetTypeName() { return "REQUIREMENT_GAME_TURN_MAX_REACHED"; }
 
-// XP2 pending 0x237a730
-void GameTurnMaxReached::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237a730: ret
-    */
-    ::xp2::unimplemented(0x237a730);
-}
+// Linux XP2 RVA 0x237a730
+void GameTurnMaxReached::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237a740
 void GameTurnMaxReached::PushTextArguments(GameEffects::LocalizedString & str) const {
@@ -922,22 +912,11 @@ void GameTurnMaxReached::Destruct() {
 
 namespace c6::victory {
 
-// XP2 pending 0x237a9f0
-const char * GameVictoryEnabled::GetTypeName() {
-    /* XP2 assembly
-    0x237a9f0: lea    rax,[rip+0xb2158b]        # 2e9bf82 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6852>
-    0x237a9f7: ret
-    */
-    ::xp2::unimplemented(0x237a9f0);
-}
+// Linux XP2 RVA 0x237a9f0
+const char* GameVictoryEnabled::GetTypeName() { return "REQUIREMENT_GAME_VICTORY_ENABLED"; }
 
-// XP2 pending 0x237aa00
-void GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237aa00: ret
-    */
-    ::xp2::unimplemented(0x237aa00);
-}
+// Linux XP2 RVA 0x237aa00
+void GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24350c0
 void GameVictoryEnabled::Destruct() {
@@ -971,75 +950,27 @@ void GameVictoryEnabled::Construct() {
 
 namespace c6::victory {
 
-// XP2 pending 0x237d2d0
-const char * PlayerDefaultDefeat::GetTypeName() {
-    /* XP2 assembly
-    0x237d2d0: lea    rax,[rip+0xb1eefa]        # 2e9c1d1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6aa1>
-    0x237d2d7: ret
-    */
-    ::xp2::unimplemented(0x237d2d0);
-}
+// Linux XP2 RVA 0x237d2d0
+const char* PlayerDefaultDefeat::GetTypeName() { return "REQUIREMENT_PLAYER_DEFAULT_DEFEAT"; }
 
-// XP2 pending 0x237d2e0
-void PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237d2e0: push   r15
-    0x237d2e2: push   r14
-    0x237d2e4: push   rbx
-    0x237d2e5: mov    rbx,rdi
-    0x237d2e8: lea    rsi,[rip+0xb1ef04]        # 2e9c1f3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6ac3>
-    0x237d2ef: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x237d2f4: mov    rdi,rbx
-    0x237d2f7: call   1efed40 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>()@plt>
-    0x237d2fc: lea    rsi,[rip+0xb1ef04]        # 2e9c207 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6ad7>
-    0x237d303: mov    rdi,rbx
-    0x237d306: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x237d30b: lea    rsi,[rip+0xb1ef41]        # 2e9c253 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6b23>
-    0x237d312: mov    rdi,rbx
-    0x237d315: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x237d31a: lea    rsi,[rip+0xb1ef3f]        # 2e9c260 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6b30>
-    0x237d321: mov    rdi,rax
-    0x237d324: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x237d329: lea    r14,[rip+0xb1acb3]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x237d330: mov    rdi,rax
-    0x237d333: mov    rsi,r14
-    0x237d336: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x237d33b: lea    r15,[rip+0xb1bdae]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
-    0x237d342: mov    rdi,rax
-    0x237d345: mov    rsi,r15
-    0x237d348: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x237d34d: lea    rsi,[rip+0xb1ef4e]        # 2e9c2a2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6b72>
-    0x237d354: mov    rdi,rbx
-    0x237d357: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x237d35c: lea    rsi,[rip+0xb1ef4b]        # 2e9c2ae <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6b7e>
-    0x237d363: mov    rdi,rax
-    0x237d366: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x237d36b: mov    rdi,rax
-    0x237d36e: mov    rsi,r14
-    0x237d371: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x237d376: mov    rdi,rax
-    0x237d379: mov    rsi,r15
-    0x237d37c: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x237d381: lea    rsi,[rip+0xb8c6f2]        # 2f09a7a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x21a>
-    0x237d388: mov    rdi,rbx
-    0x237d38b: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x237d390: lea    rsi,[rip+0xb1ef58]        # 2e9c2ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6bbf>
-    0x237d397: mov    rdi,rax
-    0x237d39a: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x237d39f: lea    rsi,[rip+0xb1b337]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x237d3a6: mov    rdi,rax
-    0x237d3a9: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x237d3ae: lea    rsi,[rip+0xb1df64]        # 2e9b319 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5be9>
-    0x237d3b5: mov    rdi,rax
-    0x237d3b8: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x237d3bd: lea    rsi,[rip+0xa7cf61]        # 2dfa325 <_fini+0x351>
-    0x237d3c4: mov    rdi,rax
-    0x237d3c7: pop    rbx
-    0x237d3c8: pop    r14
-    0x237d3ca: pop    r15
-    0x237d3cc: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x237d2e0);
+// Linux XP2 RVA 0x237d2e0
+void PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("PlayerDefaultDefeat");
+    info.SubjectInterface<GameEffects::IPlayerInterface>();
+    info.Description("Requirement for handling the most common causes of a player being defeated.");
+    info.Argument("IgnoreCities")
+        .Description("If set, the requirement will ignore checking the player's cities.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("IgnoreUnits")
+        .Description("If set, the requirement will ignore checking the player's units.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("UnitType")
+        .Description("If defined, the player must possess at least 1 'UnitType' or (if IgnoreCities is false) the player must possess at least one city.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_UNIT")
+        .DefaultValue("UNIT_SETTLER");
 }
 
 // XP2 pending 0x237d7f0
@@ -1059,30 +990,14 @@ void PlayerDefaultDefeat::Destruct() {
 
 namespace c6::victory {
 
-// XP2 pending 0x23f3e40
-const char * TeamDiplomaticVictory::GetTypeName() {
-    /* XP2 assembly
-    0x23f3e40: lea    rax,[rip+0xab17b9]        # 2ea5600 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfed0>
-    0x23f3e47: ret
-    */
-    ::xp2::unimplemented(0x23f3e40);
-}
+// Linux XP2 RVA 0x23f3e40
+const char* TeamDiplomaticVictory::GetTypeName() { return "REQUIREMENT_TEAM_DIPLOMATIC_VICTORY"; }
 
-// XP2 pending 0x23f3e50
-void TeamDiplomaticVictory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f3e50: push   rbx
-    0x23f3e51: mov    rbx,rdi
-    0x23f3e54: lea    rsi,[rip+0xab17c9]        # 2ea5624 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfef4>
-    0x23f3e5b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23f3e60: lea    rsi,[rip+0xab17d3]        # 2ea563a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xff0a>
-    0x23f3e67: mov    rdi,rbx
-    0x23f3e6a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23f3e6f: mov    rdi,rbx
-    0x23f3e72: pop    rbx
-    0x23f3e73: jmp    1f26be0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::ITeamInterface>()@plt>
-    */
-    ::xp2::unimplemented(0x23f3e50);
+// Linux XP2 RVA 0x23f3e50
+void TeamDiplomaticVictory::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("TeamDiplomaticVictory");
+    info.Description("Diplomatic victory is determined if any player in the team has obtained 'DIPLOMATIC_VICTORY_POINTS_REQUIRED' points.");
+    info.SubjectInterface<GameEffects::ITeamInterface>();
 }
 
 // XP2 pending 0x23f40d0

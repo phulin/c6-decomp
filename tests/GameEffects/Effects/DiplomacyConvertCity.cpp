@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
 
-// XP2 test 0x23669e0 DiplomacyConvertCity::GetTypeName
-// XP2 test 0x23669f0 DiplomacyConvertCity::GetTypeInfo
 // XP2 test 0x2366a00 DiplomacyConvertCity::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2366a90 DiplomacyConvertCity::Apply
 // XP2 test 0x2366b40 DiplomacyConvertCity::Remove

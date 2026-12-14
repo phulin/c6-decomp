@@ -1126,22 +1126,11 @@ void Treasury::Destruct() {
 
 namespace c6 {
 
-// XP2 pending 0x234cd20
-const char * AdjustGoldDispersal::GetTypeName() {
-    /* XP2 assembly
-    0x234cd20: lea    rax,[rip+0xb4affa]        # 2e97d21 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x25f1>
-    0x234cd27: ret
-    */
-    ::xp2::unimplemented(0x234cd20);
-}
+// Linux XP2 RVA 0x234cd20
+const char* AdjustGoldDispersal::GetTypeName() { return "EFFECT_ADJUST_GOLD_DISPERSAL"; }
 
-// XP2 pending 0x234cd30
-void AdjustGoldDispersal::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234cd30: ret
-    */
-    ::xp2::unimplemented(0x234cd30);
-}
+// Linux XP2 RVA 0x234cd30
+void AdjustGoldDispersal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431da0
 void AdjustGoldDispersal::Destruct() {
@@ -1175,22 +1164,11 @@ void AdjustGoldDispersal::Construct() {
 
 namespace c6 {
 
-// XP2 pending 0x234dc20
-const char * AdjustMultiplyTreasury::GetTypeName() {
-    /* XP2 assembly
-    0x234dc20: lea    rax,[rip+0xb4a1c4]        # 2e97deb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x26bb>
-    0x234dc27: ret
-    */
-    ::xp2::unimplemented(0x234dc20);
-}
+// Linux XP2 RVA 0x234dc20
+const char* AdjustMultiplyTreasury::GetTypeName() { return "EFFECT_ADJUST_MULTIPLY_TREASURY"; }
 
-// XP2 pending 0x234dc30
-void AdjustMultiplyTreasury::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234dc30: ret
-    */
-    ::xp2::unimplemented(0x234dc30);
-}
+// Linux XP2 RVA 0x234dc30
+void AdjustMultiplyTreasury::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431f20
 void AdjustMultiplyTreasury::Destruct() {
@@ -1226,22 +1204,11 @@ void AdjustMultiplyTreasury::Construct() {
 
 namespace c6 {
 
-// XP2 pending 0x234ea80
-const char * AdjustPlayerGoldInterestPercent::GetTypeName() {
-    /* XP2 assembly
-    0x234ea80: lea    rax,[rip+0xb49561]        # 2e97fe8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b8>
-    0x234ea87: ret
-    */
-    ::xp2::unimplemented(0x234ea80);
-}
+// Linux XP2 RVA 0x234ea80
+const char* AdjustPlayerGoldInterestPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GOLD_INTEREST_PERCENT"; }
 
-// XP2 pending 0x234ea90
-void AdjustPlayerGoldInterestPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234ea90: ret
-    */
-    ::xp2::unimplemented(0x234ea90);
-}
+// Linux XP2 RVA 0x234ea90
+void AdjustPlayerGoldInterestPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24320e0
 void AdjustPlayerGoldInterestPercent::Destruct() {
@@ -1277,22 +1244,11 @@ void AdjustPlayerGoldInterestPercent::Construct() {
 
 namespace c6 {
 
-// XP2 pending 0x23d3d40
-const char * AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeName() {
-    /* XP2 assembly
-    0x23d3d40: lea    rax,[rip+0xacf492]        # 2ea31d9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdaa9>
-    0x23d3d47: ret
-    */
-    ::xp2::unimplemented(0x23d3d40);
-}
+// Linux XP2 RVA 0x23d3d40
+const char* AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_LEVIED_UNIT_UPGRADE_DISCOUNT_PERCENT"; }
 
-// XP2 pending 0x23d3d50
-void AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d3d50: ret
-    */
-    ::xp2::unimplemented(0x23d3d50);
-}
+// Linux XP2 RVA 0x23d3d50
+void AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437ea0
 void AdjustPlayerLeviedUnitUpgradeDiscountPercent::Destruct() {
@@ -1326,22 +1282,11 @@ void AdjustPlayerLeviedUnitUpgradeDiscountPercent::Construct() {
 
 namespace c6 {
 
-// XP2 pending 0x2351e80
-const char * AdjustPlayerUnitUpgradeDiscountPercent::GetTypeName() {
-    /* XP2 assembly
-    0x2351e80: lea    rax,[rip+0xac144b]        # 2e132d2 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1822>
-    0x2351e87: ret
-    */
-    ::xp2::unimplemented(0x2351e80);
-}
+// Linux XP2 RVA 0x2351e80
+const char* AdjustPlayerUnitUpgradeDiscountPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_UPGRADE_DISCOUNT_PERCENT"; }
 
-// XP2 pending 0x2351e90
-void AdjustPlayerUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2351e90: ret
-    */
-    ::xp2::unimplemented(0x2351e90);
-}
+// Linux XP2 RVA 0x2351e90
+void AdjustPlayerUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24325d0
 void AdjustPlayerUnitUpgradeDiscountPercent::Destruct() {
@@ -1375,22 +1320,11 @@ void AdjustPlayerUnitUpgradeDiscountPercent::Construct() {
 
 namespace c6 {
 
-// XP2 pending 0x2359520
-const char * AdjustUnitMaintenanceDiscount::GetTypeName() {
-    /* XP2 assembly
-    0x2359520: lea    rax,[rip+0xab9eda]        # 2e13401 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1951>
-    0x2359527: ret
-    */
-    ::xp2::unimplemented(0x2359520);
-}
+// Linux XP2 RVA 0x2359520
+const char* AdjustUnitMaintenanceDiscount::GetTypeName() { return "EFFECT_ADJUST_UNIT_MAINTENANCE_DISCOUNT"; }
 
-// XP2 pending 0x2359530
-void AdjustUnitMaintenanceDiscount::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359530: ret
-    */
-    ::xp2::unimplemented(0x2359530);
-}
+// Linux XP2 RVA 0x2359530
+void AdjustUnitMaintenanceDiscount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24332b0
 void AdjustUnitMaintenanceDiscount::Destruct() {
@@ -1424,22 +1358,11 @@ void AdjustUnitMaintenanceDiscount::Construct() {
 
 namespace c6 {
 
-// XP2 pending 0x23a9e70
-const char * AdjustWMDMaintenanceModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23a9e70: lea    rax,[rip+0xaf5131]        # 2e9efa8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9878>
-    0x23a9e77: ret
-    */
-    ::xp2::unimplemented(0x23a9e70);
-}
+// Linux XP2 RVA 0x23a9e70
+const char* AdjustWMDMaintenanceModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_WMD_MAINTENANCE_MODIFIER"; }
 
-// XP2 pending 0x23a9e80
-void AdjustWMDMaintenanceModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a9e80: ret
-    */
-    ::xp2::unimplemented(0x23a9e80);
-}
+// Linux XP2 RVA 0x23a9e80
+void AdjustWMDMaintenanceModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436680
 void AdjustWMDMaintenanceModifier::Destruct() {

@@ -1,4 +1,5 @@
 #include "c6/fixed_point.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/player_effects/player_effects.hpp"
 #include "c6/world/fallout.hpp"
 #include "c6/found_city/found_city.hpp"
@@ -342,22 +343,11 @@ bool AdjustCO2GenerationReduction::Remove(Player& player) const {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23ce2f0
-const char * AdjustCO2GenerationReduction::GetTypeName() {
-    /* XP2 assembly
-    0x23ce2f0: lea    rax,[rip+0xad3ed3]        # 2ea21ca <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xca9a>
-    0x23ce2f7: ret
-    */
-    ::xp2::unimplemented(0x23ce2f0);
-}
+// Linux XP2 RVA 0x23ce2f0
+const char* AdjustCO2GenerationReduction::GetTypeName() { return "EFFECT_ADJUST_CO2_GENERATION_REDUCTION"; }
 
-// XP2 pending 0x23ce300
-void AdjustCO2GenerationReduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ce300: ret
-    */
-    ::xp2::unimplemented(0x23ce300);
-}
+// Linux XP2 RVA 0x23ce300
+void AdjustCO2GenerationReduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437530
 void AdjustCO2GenerationReduction::Destruct() {
@@ -391,22 +381,11 @@ void AdjustCO2GenerationReduction::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x234a0c0
-const char * AdjustDistrictAirSlots::GetTypeName() {
-    /* XP2 assembly
-    0x234a0c0: lea    rax,[rip+0xb4d7db]        # 2e978a2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2172>
-    0x234a0c7: ret
-    */
-    ::xp2::unimplemented(0x234a0c0);
-}
+// Linux XP2 RVA 0x234a0c0
+const char* AdjustDistrictAirSlots::GetTypeName() { return "EFFECT_ADJUST_PLAYER_DISTRICT_AIR_SLOTS"; }
 
-// XP2 pending 0x234a0d0
-void AdjustDistrictAirSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234a0d0: ret
-    */
-    ::xp2::unimplemented(0x234a0d0);
-}
+// Linux XP2 RVA 0x234a0d0
+void AdjustDistrictAirSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431860
 void AdjustDistrictAirSlots::Destruct() {
@@ -440,22 +419,11 @@ void AdjustDistrictAirSlots::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x234c170
-const char * AdjustFeaturePrereq::GetTypeName() {
-    /* XP2 assembly
-    0x234c170: lea    rax,[rip+0xb4ba21]        # 2e97b98 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2468>
-    0x234c177: ret
-    */
-    ::xp2::unimplemented(0x234c170);
-}
+// Linux XP2 RVA 0x234c170
+const char* AdjustFeaturePrereq::GetTypeName() { return "EFFECT_ADJUST_FEATURE_PREREQ"; }
 
-// XP2 pending 0x234c180
-void AdjustFeaturePrereq::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234c180: ret
-    */
-    ::xp2::unimplemented(0x234c180);
-}
+// Linux XP2 RVA 0x234c180
+void AdjustFeaturePrereq::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431c30
 void AdjustFeaturePrereq::Destruct() {
@@ -489,22 +457,11 @@ void AdjustFeaturePrereq::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x234e4e0
-const char * AdjustPlayerEmbarkUnitPass::GetTypeName() {
-    /* XP2 assembly
-    0x234e4e0: lea    rax,[rip+0xb49a2a]        # 2e97f11 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x27e1>
-    0x234e4e7: ret
-    */
-    ::xp2::unimplemented(0x234e4e0);
-}
+// Linux XP2 RVA 0x234e4e0
+const char* AdjustPlayerEmbarkUnitPass::GetTypeName() { return "EFFECT_ADJUST_PLAYER_EMBARK_UNIT_PASS"; }
 
-// XP2 pending 0x234e4f0
-void AdjustPlayerEmbarkUnitPass::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234e4f0: ret
-    */
-    ::xp2::unimplemented(0x234e4f0);
-}
+// Linux XP2 RVA 0x234e4f0
+void AdjustPlayerEmbarkUnitPass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432020
 void AdjustPlayerEmbarkUnitPass::Destruct() {
@@ -538,22 +495,11 @@ void AdjustPlayerEmbarkUnitPass::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d4220
-const char * AdjustPlayerRandomEventsAvoided::GetTypeName() {
-    /* XP2 assembly
-    0x23d4220: lea    rax,[rip+0xacf06b]        # 2ea3292 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdb62>
-    0x23d4227: ret
-    */
-    ::xp2::unimplemented(0x23d4220);
-}
+// Linux XP2 RVA 0x23d4220
+const char* AdjustPlayerRandomEventsAvoided::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RANDOM_EVENT_AVOID"; }
 
-// XP2 pending 0x23d4230
-void AdjustPlayerRandomEventsAvoided::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d4230: ret
-    */
-    ::xp2::unimplemented(0x23d4230);
-}
+// Linux XP2 RVA 0x23d4230
+void AdjustPlayerRandomEventsAvoided::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437f40
 void AdjustPlayerRandomEventsAvoided::Destruct() {
@@ -587,22 +533,11 @@ void AdjustPlayerRandomEventsAvoided::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d53f0
-const char * AdjustPlayerTerrainWorkImpassableModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23d53f0: lea    rax,[rip+0xace15f]        # 2ea3556 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xde26>
-    0x23d53f7: ret
-    */
-    ::xp2::unimplemented(0x23d53f0);
-}
+// Linux XP2 RVA 0x23d53f0
+const char* AdjustPlayerTerrainWorkImpassableModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TERRAIN_WORK_IMPASSABLE_MODIFIER"; }
 
-// XP2 pending 0x23d5400
-void AdjustPlayerTerrainWorkImpassableModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d5400: ret
-    */
-    ::xp2::unimplemented(0x23d5400);
-}
+// Linux XP2 RVA 0x23d5400
+void AdjustPlayerTerrainWorkImpassableModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24380c0
 void AdjustPlayerTerrainWorkImpassableModifier::Destruct() {
@@ -636,22 +571,11 @@ void AdjustPlayerTerrainWorkImpassableModifier::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d62b0
-const char * AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeName() {
-    /* XP2 assembly
-    0x23d62b0: lea    rax,[rip+0xacd57a]        # 2ea3831 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe101>
-    0x23d62b7: ret
-    */
-    ::xp2::unimplemented(0x23d62b0);
-}
+// Linux XP2 RVA 0x23d62b0
+const char* AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeName() { return "EFFECT_ADJUST_RANDOM_EVENT_MODIFIED_DAMAGE_OPPOSING_PLAYER"; }
 
-// XP2 pending 0x23d62c0
-void AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d62c0: ret
-    */
-    ::xp2::unimplemented(0x23d62c0);
-}
+// Linux XP2 RVA 0x23d62c0
+void AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438200
 void AdjustRandomEventModifiedDamageOpposingPlayer::Destruct() {
@@ -685,22 +609,11 @@ void AdjustRandomEventModifiedDamageOpposingPlayer::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d63d0
-const char * AdjustRandomEventNoUnitDamage::GetTypeName() {
-    /* XP2 assembly
-    0x23d63d0: lea    rax,[rip+0xacd495]        # 2ea386c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe13c>
-    0x23d63d7: ret
-    */
-    ::xp2::unimplemented(0x23d63d0);
-}
+// Linux XP2 RVA 0x23d63d0
+const char* AdjustRandomEventNoUnitDamage::GetTypeName() { return "EFFECT_ADJUST_RANDOM_EVENT_NO_UNIT_DAMAGE"; }
 
-// XP2 pending 0x23d63e0
-void AdjustRandomEventNoUnitDamage::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d63e0: ret
-    */
-    ::xp2::unimplemented(0x23d63e0);
-}
+// Linux XP2 RVA 0x23d63e0
+void AdjustRandomEventNoUnitDamage::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438220
 void AdjustRandomEventNoUnitDamage::Destruct() {
@@ -734,22 +647,11 @@ void AdjustRandomEventNoUnitDamage::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d98e0
-const char * CityRecommissionReactor::GetTypeName() {
-    /* XP2 assembly
-    0x23d98e0: lea    rax,[rip+0xa39e7e]        # 2e13765 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1cb5>
-    0x23d98e7: ret
-    */
-    ::xp2::unimplemented(0x23d98e0);
-}
+// Linux XP2 RVA 0x23d98e0
+const char* CityRecommissionReactor::GetTypeName() { return "EFFECT_CITY_RECOMMISSION_REACTOR"; }
 
-// XP2 pending 0x23d98f0
-void CityRecommissionReactor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d98f0: ret
-    */
-    ::xp2::unimplemented(0x23d98f0);
-}
+// Linux XP2 RVA 0x23d98f0
+void CityRecommissionReactor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438850
 void CityRecommissionReactor::Destruct() {
@@ -783,22 +685,11 @@ void CityRecommissionReactor::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23699e0
-const char * GrantAirSlots::GetTypeName() {
-    /* XP2 assembly
-    0x23699e0: lea    rax,[rip+0xb313ea]        # 2e9add1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x56a1>
-    0x23699e7: ret
-    */
-    ::xp2::unimplemented(0x23699e0);
-}
+// Linux XP2 RVA 0x23699e0
+const char* GrantAirSlots::GetTypeName() { return "EFFECT_GRANT_AIR_SLOTS"; }
 
-// XP2 pending 0x23699f0
-void GrantAirSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23699f0: ret
-    */
-    ::xp2::unimplemented(0x23699f0);
-}
+// Linux XP2 RVA 0x23699f0
+void GrantAirSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434350
 void GrantAirSlots::Destruct() {
@@ -832,32 +723,15 @@ void GrantAirSlots::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x236fe90
-const char * PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeName() {
-    /* XP2 assembly
-    0x236fe90: lea    rax,[rip+0xb2b6bd]        # 2e9b554 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5e24>
-    0x236fe97: ret
-    */
-    ::xp2::unimplemented(0x236fe90);
-}
+// Linux XP2 RVA 0x236fe90
+const char* PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FEAUTE_REQUIRED_FOR_SPECIALTY_DISTRICTS"; }
 
-// XP2 pending 0x236fea0
-void PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236fea0: push   rax
-    0x236fea1: lea    rsi,[rip+0xc10e99]        # 2f80d41 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x581>
-    0x236fea8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236fead: lea    rsi,[rip+0xb28829]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
-    0x236feb4: mov    rdi,rax
-    0x236feb7: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236febc: lea    rsi,[rip+0xb2993f]        # 2e99802 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x40d2>
-    0x236fec3: mov    rdi,rax
-    0x236fec6: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
-    0x236fecb: mov    rdi,rax
-    0x236fece: pop    rax
-    0x236fecf: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x236fea0);
+// Linux XP2 RVA 0x236fea0
+void PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("FeatureType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_FEATURE")
+        .IsRequired();
 }
 
 // XP2 pending 0x2434ba0
@@ -892,22 +766,11 @@ void PlayerAdjustFeatureRequiredForSpecialtyDistricts::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23700e0
-const char * PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeName() {
-    /* XP2 assembly
-    0x23700e0: lea    rax,[rip+0xb2b53f]        # 2e9b626 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5ef6>
-    0x23700e7: ret
-    */
-    ::xp2::unimplemented(0x23700e0);
-}
+// Linux XP2 RVA 0x23700e0
+const char* PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SPECIALTY_DISTRICT_CANNOT_BE_BUILT_ADJACENT_TO_CITY"; }
 
-// XP2 pending 0x23700f0
-void PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23700f0: ret
-    */
-    ::xp2::unimplemented(0x23700f0);
-}
+// Linux XP2 RVA 0x23700f0
+void PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434c00
 void PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Destruct() {

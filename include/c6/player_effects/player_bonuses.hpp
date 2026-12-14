@@ -133,9 +133,7 @@ struct AdjustFlatBonus {
     bool Remove(Bonuses&) const;
 
 public:
-    // XP2 declaration 0x234c290
     static const char * GetTypeName();
-    // XP2 declaration 0x234c2a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431c50
     void Destruct();
@@ -150,9 +148,7 @@ struct AdjustPlayerCityTiles {
     bool Remove(Bonuses& target) const;
 
 public:
-    // XP2 declaration 0x234e280
     static const char * GetTypeName();
-    // XP2 declaration 0x234e290
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431fe0
     void Destruct();
@@ -168,9 +164,7 @@ struct AdjustUnitPillageDistrictModifier {
     bool Remove(Bonuses& target) const;
 
 public:
-    // XP2 declaration 0x23a96c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a96d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24365a0
     // XP2 declaration 0x24365d0
@@ -186,9 +180,7 @@ struct AdjustUnitPillageImprovementModifier {
     bool Remove(Bonuses& target) const;
 
 public:
-    // XP2 declaration 0x23a9800
     static const char * GetTypeName();
-    // XP2 declaration 0x23a9810
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24365f0
     void Destruct();
@@ -203,9 +195,7 @@ struct AdjustPlayerHealingFromDispersal {
     bool Remove(Bonuses& target) const;
 
 public:
-    // XP2 declaration 0x23d3c60
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3c70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437e80
     void Destruct();
@@ -221,9 +211,7 @@ struct FoundForeignContinentCityTradeRouteCapacity {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23dc820
     static const char * GetTypeName();
-    // XP2 declaration 0x23dc830
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438b00
     void Destruct();
@@ -239,9 +227,7 @@ struct GoldenAgeTradeRouteCapacity {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23dc930
     static const char * GetTypeName();
-    // XP2 declaration 0x23dc940
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438b20
     void Destruct();
@@ -257,9 +243,7 @@ struct GrantInfluenceTokenLevyMilitary {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23dcdf0
     static const char * GetTypeName();
-    // XP2 declaration 0x23dce00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438b80
     void Destruct();
@@ -275,9 +259,7 @@ struct AdjustPlayerGreatPersonFavorModifier {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d3b50
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3b60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437e60
     void Destruct();
@@ -293,9 +275,7 @@ struct GrantCombatAdjacency {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x236a090
     static const char * GetTypeName();
-    // XP2 declaration 0x236a0a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434430
     void Destruct();
@@ -311,9 +291,7 @@ struct AdjustDistrictAddNavalUnit {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23cfbe0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cfbf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437830
     void Destruct();
@@ -329,9 +307,7 @@ struct AdjustSettledForeignContinentUnitClass {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23d6b40
     static const char * GetTypeName();
-    // XP2 declaration 0x23d6b50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438300
     void Destruct();
@@ -346,9 +322,7 @@ struct AdjustPlayerCapital {
     bool Remove(Bonuses& target) const;
 
 public:
-    // XP2 declaration 0x23d3180
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3190
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437d60
     void Destruct();
@@ -363,9 +337,7 @@ struct AdjustUnitIgnoreStrategicResourceLevied {
     bool Remove(Bonuses& target) const;
 
 public:
-    // XP2 declaration 0x23d8010
     static const char * GetTypeName();
-    // XP2 declaration 0x23d8020
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24385d0
     void Destruct();

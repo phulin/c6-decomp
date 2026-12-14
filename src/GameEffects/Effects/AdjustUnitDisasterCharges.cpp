@@ -61,22 +61,11 @@ bool AdjustUnitDisasterCharges::Initialize(const GameEffects::EffectParameters &
     xp2::unimplemented(0x23d7960);
 }
 
-// XP2 pending 0x23d7a40
-const char * AdjustUnitDisasterCharges::GetTypeName() {
-    /* XP2 assembly
-    0x23d7a40: lea    rax,[rip+0xacc1eb]        # 2ea3c32 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe502>
-    0x23d7a47: ret
-    */
-    xp2::unimplemented(0x23d7a40);
-}
+// Linux XP2 RVA 0x23d7a40
+const char* AdjustUnitDisasterCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_DISASTER_CHARGES"; }
 
-// XP2 pending 0x23d7a50
-void AdjustUnitDisasterCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d7a50: ret
-    */
-    xp2::unimplemented(0x23d7a50);
-}
+// Linux XP2 RVA 0x23d7a50
+void AdjustUnitDisasterCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23d7a60
 bool AdjustUnitDisasterCharges::Apply(GameEffects::UnitReference object) {

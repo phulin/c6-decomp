@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class CityGrantHero : public GameEffects::Effects::CityEffect {
 public:
-    // XP2 declaration 0x235ebd0
     static const char * GetTypeName();
-    // XP2 declaration 0x235ebe0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x235ec80
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

@@ -3747,22 +3747,11 @@ RangeAttack::~RangeAttack() = default;
 
 namespace c6::ranged_operations {
 
-// XP2 pending 0x2355950
-const char * AdjustUnitBypassCombatUnit::GetTypeName() {
-    /* XP2 assembly
-    0x2355950: lea    rax,[rip+0xb43142]        # 2e98a99 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3369>
-    0x2355957: ret
-    */
-    ::xp2::unimplemented(0x2355950);
-}
+// Linux XP2 RVA 0x2355950
+const char* AdjustUnitBypassCombatUnit::GetTypeName() { return "EFFECT_ADJUST_UNIT_BYPASS_COMBAT_UNIT"; }
 
-// XP2 pending 0x2355960
-void AdjustUnitBypassCombatUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2355960: ret
-    */
-    ::xp2::unimplemented(0x2355960);
-}
+// Linux XP2 RVA 0x2355960
+void AdjustUnitBypassCombatUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432c60
 void AdjustUnitBypassCombatUnit::Destruct() {
@@ -3796,22 +3785,11 @@ void AdjustUnitBypassCombatUnit::Construct() {
 
 namespace c6::ranged_operations {
 
-// XP2 pending 0x23d7e50
-const char * AdjustUnitFightWhileEmbarked::GetTypeName() {
-    /* XP2 assembly
-    0x23d7e50: lea    rax,[rip+0xacbe98]        # 2ea3cef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe5bf>
-    0x23d7e57: ret
-    */
-    ::xp2::unimplemented(0x23d7e50);
-}
+// Linux XP2 RVA 0x23d7e50
+const char* AdjustUnitFightWhileEmbarked::GetTypeName() { return "EFFECT_ADJUST_UNIT_FIGHT_WHILE_EMBARKED"; }
 
-// XP2 pending 0x23d7e60
-void AdjustUnitFightWhileEmbarked::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d7e60: ret
-    */
-    ::xp2::unimplemented(0x23d7e60);
-}
+// Linux XP2 RVA 0x23d7e60
+void AdjustUnitFightWhileEmbarked::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438590
 void AdjustUnitFightWhileEmbarked::Destruct() {

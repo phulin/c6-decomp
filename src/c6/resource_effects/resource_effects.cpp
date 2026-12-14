@@ -1,4 +1,5 @@
 #include "c6/resource_effects/resource_effects.hpp"
+#include "GameEffects/type_info.hpp"
 
 #include "c6/builder/builder.hpp"
 #include "c6/resource_reveal/resource_reveal.hpp"
@@ -584,22 +585,11 @@ bool GrantFreeResourceExtracted::Remove(const Record& city, const Resolve& resol
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23ce6f0
-const char * AdjustCityExtraAccumulate::GetTypeName() {
-    /* XP2 assembly
-    0x23ce6f0: lea    rax,[rip+0xa43763]        # 2e11e5a <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x3aa>
-    0x23ce6f7: ret
-    */
-    ::xp2::unimplemented(0x23ce6f0);
-}
+// Linux XP2 RVA 0x23ce6f0
+const char* AdjustCityExtraAccumulate::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION"; }
 
-// XP2 pending 0x23ce700
-void AdjustCityExtraAccumulate::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ce700: ret
-    */
-    ::xp2::unimplemented(0x23ce700);
-}
+// Linux XP2 RVA 0x23ce700
+void AdjustCityExtraAccumulate::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24375b0
 void AdjustCityExtraAccumulate::Destruct() {
@@ -633,22 +623,11 @@ void AdjustCityExtraAccumulate::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23ce7d0
-const char * AdjustCityExtraAccumulateForStrategicDiversity::GetTypeName() {
-    /* XP2 assembly
-    0x23ce7d0: lea    rax,[rip+0xad3a57]        # 2ea222e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcafe>
-    0x23ce7d7: ret
-    */
-    ::xp2::unimplemented(0x23ce7d0);
-}
+// Linux XP2 RVA 0x23ce7d0
+const char* AdjustCityExtraAccumulateForStrategicDiversity::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION_FOR_STRATEGIC_DIVERSITY"; }
 
-// XP2 pending 0x23ce7e0
-void AdjustCityExtraAccumulateForStrategicDiversity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ce7e0: ret
-    */
-    ::xp2::unimplemented(0x23ce7e0);
-}
+// Linux XP2 RVA 0x23ce7e0
+void AdjustCityExtraAccumulateForStrategicDiversity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24375d0
 void AdjustCityExtraAccumulateForStrategicDiversity::Destruct() {
@@ -682,22 +661,11 @@ void AdjustCityExtraAccumulateForStrategicDiversity::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23ce8b0
-const char * AdjustCityExtraAccumulateSpecificResource::GetTypeName() {
-    /* XP2 assembly
-    0x23ce8b0: lea    rax,[rip+0xad39b5]        # 2ea226c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcb3c>
-    0x23ce8b7: ret
-    */
-    ::xp2::unimplemented(0x23ce8b0);
-}
+// Linux XP2 RVA 0x23ce8b0
+const char* AdjustCityExtraAccumulateSpecificResource::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION_SPECIFIC_RESOURCE"; }
 
-// XP2 pending 0x23ce8c0
-void AdjustCityExtraAccumulateSpecificResource::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ce8c0: ret
-    */
-    ::xp2::unimplemented(0x23ce8c0);
-}
+// Linux XP2 RVA 0x23ce8c0
+void AdjustCityExtraAccumulateSpecificResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24375f0
 void AdjustCityExtraAccumulateSpecificResource::Destruct() {
@@ -731,22 +699,11 @@ void AdjustCityExtraAccumulateSpecificResource::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23ce9d0
-const char * AdjustCityExtraAmenityForLuxuryDiversity::GetTypeName() {
-    /* XP2 assembly
-    0x23ce9d0: lea    rax,[rip+0xa434a9]        # 2e11e80 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x3d0>
-    0x23ce9d7: ret
-    */
-    ::xp2::unimplemented(0x23ce9d0);
-}
+// Linux XP2 RVA 0x23ce9d0
+const char* AdjustCityExtraAmenityForLuxuryDiversity::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_AMENITY_FOR_LUXURY_DIVERSITY"; }
 
-// XP2 pending 0x23ce9e0
-void AdjustCityExtraAmenityForLuxuryDiversity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ce9e0: ret
-    */
-    ::xp2::unimplemented(0x23ce9e0);
-}
+// Linux XP2 RVA 0x23ce9e0
+void AdjustCityExtraAmenityForLuxuryDiversity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437610
 void AdjustCityExtraAmenityForLuxuryDiversity::Destruct() {
@@ -780,22 +737,11 @@ void AdjustCityExtraAmenityForLuxuryDiversity::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23a39a0
-const char * AdjustCityResourceHarvestBonus::GetTypeName() {
-    /* XP2 assembly
-    0x23a39a0: lea    rax,[rip+0xafa643]        # 2e9dfea <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x88ba>
-    0x23a39a7: ret
-    */
-    ::xp2::unimplemented(0x23a39a0);
-}
+// Linux XP2 RVA 0x23a39a0
+const char* AdjustCityResourceHarvestBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_RESOURCE_HARVEST_BONUS"; }
 
-// XP2 pending 0x23a39b0
-void AdjustCityResourceHarvestBonus::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a39b0: ret
-    */
-    ::xp2::unimplemented(0x23a39b0);
-}
+// Linux XP2 RVA 0x23a39b0
+void AdjustCityResourceHarvestBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435c30
 void AdjustCityResourceHarvestBonus::Destruct() {
@@ -829,22 +775,11 @@ void AdjustCityResourceHarvestBonus::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23d01c0
-const char * AdjustExtraAccumaltionTerrainModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23d01c0: lea    rax,[rip+0xad2498]        # 2ea265f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xcf2f>
-    0x23d01c7: ret
-    */
-    ::xp2::unimplemented(0x23d01c0);
-}
+// Linux XP2 RVA 0x23d01c0
+const char* AdjustExtraAccumaltionTerrainModifier::GetTypeName() { return "EFFECT_ADJUST_EXTRA_ACCUMALATION_TERRAIN"; }
 
-// XP2 pending 0x23d01d0
-void AdjustExtraAccumaltionTerrainModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d01d0: ret
-    */
-    ::xp2::unimplemented(0x23d01d0);
-}
+// Linux XP2 RVA 0x23d01d0
+void AdjustExtraAccumaltionTerrainModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24378d0
 void AdjustExtraAccumaltionTerrainModifier::Destruct() {
@@ -878,22 +813,11 @@ void AdjustExtraAccumaltionTerrainModifier::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23d2b00
-const char * AdjustPlayerBanResource::GetTypeName() {
-    /* XP2 assembly
-    0x23d2b00: lea    rax,[rip+0xa3fd68]        # 2e1286f <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xdbf>
-    0x23d2b07: ret
-    */
-    ::xp2::unimplemented(0x23d2b00);
-}
+// Linux XP2 RVA 0x23d2b00
+const char* AdjustPlayerBanResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_RESOURCE"; }
 
-// XP2 pending 0x23d2b10
-void AdjustPlayerBanResource::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d2b10: ret
-    */
-    ::xp2::unimplemented(0x23d2b10);
-}
+// Linux XP2 RVA 0x23d2b10
+void AdjustPlayerBanResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437cc0
 void AdjustPlayerBanResource::Destruct() {
@@ -927,22 +851,11 @@ void AdjustPlayerBanResource::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x234e880
-const char * AdjustPlayerFreeResourceImport::GetTypeName() {
-    /* XP2 assembly
-    0x234e880: lea    rax,[rip+0xb49732]        # 2e97fb9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2889>
-    0x234e887: ret
-    */
-    ::xp2::unimplemented(0x234e880);
-}
+// Linux XP2 RVA 0x234e880
+const char* AdjustPlayerFreeResourceImport::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_RESOURCE_IMPORT"; }
 
-// XP2 pending 0x234e890
-void AdjustPlayerFreeResourceImport::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234e890: ret
-    */
-    ::xp2::unimplemented(0x234e890);
-}
+// Linux XP2 RVA 0x234e890
+void AdjustPlayerFreeResourceImport::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24320a0
 void AdjustPlayerFreeResourceImport::Destruct() {
@@ -976,22 +889,11 @@ void AdjustPlayerFreeResourceImport::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23d3a30
-const char * AdjustPlayerFreeResourceImportExtraction::GetTypeName() {
-    /* XP2 assembly
-    0x23d3a30: lea    rax,[rip+0xacf73d]        # 2ea3174 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xda44>
-    0x23d3a37: ret
-    */
-    ::xp2::unimplemented(0x23d3a30);
-}
+// Linux XP2 RVA 0x23d3a30
+const char* AdjustPlayerFreeResourceImportExtraction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_RESOURCE_IMPORT_EXTRACTION"; }
 
-// XP2 pending 0x23d3a40
-void AdjustPlayerFreeResourceImportExtraction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d3a40: ret
-    */
-    ::xp2::unimplemented(0x23d3a40);
-}
+// Linux XP2 RVA 0x23d3a40
+void AdjustPlayerFreeResourceImportExtraction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437e40
 void AdjustPlayerFreeResourceImportExtraction::Destruct() {
@@ -1025,27 +927,13 @@ void AdjustPlayerFreeResourceImportExtraction::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x234e9a0
-const char * AdjustPlayerFullAccessOneStrategic::GetTypeName() {
-    /* XP2 assembly
-    0x234e9a0: lea    rax,[rip+0xac3cb1]        # 2e12658 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xba8>
-    0x234e9a7: ret
-    */
-    ::xp2::unimplemented(0x234e9a0);
-}
+// Linux XP2 RVA 0x234e9a0
+const char* AdjustPlayerFullAccessOneStrategic::GetTypeName() { return "EFFECT_ADJUST_FULL_ACCESS_ONE_STRATEGIC"; }
 
-// XP2 pending 0x234e9b0
-void AdjustPlayerFullAccessOneStrategic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234e9b0: push   rax
-    0x234e9b1: lea    rsi,[rip+0xabc5f6]        # 2e0afae <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x20e>
-    0x234e9b8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x234e9bd: lea    rsi,[rip+0xb4961f]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x234e9c4: mov    rdi,rax
-    0x234e9c7: pop    rax
-    0x234e9c8: jmp    1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x234e9b0);
+// Linux XP2 RVA 0x234e9b0
+void AdjustPlayerFullAccessOneStrategic::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Access")
+        .ArgumentType("bool");
 }
 
 // XP2 pending 0x24320c0
@@ -1080,22 +968,11 @@ void AdjustPlayerFullAccessOneStrategic::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23d3e20
-const char * AdjustPlayerNoCapResource::GetTypeName() {
-    /* XP2 assembly
-    0x23d3e20: lea    rax,[rip+0xa3ec3e]        # 2e12a65 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xfb5>
-    0x23d3e27: ret
-    */
-    ::xp2::unimplemented(0x23d3e20);
-}
+// Linux XP2 RVA 0x23d3e20
+const char* AdjustPlayerNoCapResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_NO_CAP_RESOURCE"; }
 
-// XP2 pending 0x23d3e30
-void AdjustPlayerNoCapResource::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d3e30: ret
-    */
-    ::xp2::unimplemented(0x23d3e30);
-}
+// Linux XP2 RVA 0x23d3e30
+void AdjustPlayerNoCapResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437ec0
 void AdjustPlayerNoCapResource::Destruct() {
@@ -1129,22 +1006,11 @@ void AdjustPlayerNoCapResource::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x234f7e0
-const char * AdjustPlayerOwnedBonusResourceAmenities::GetTypeName() {
-    /* XP2 assembly
-    0x234f7e0: lea    rax,[rip+0xb48a1f]        # 2e98206 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2ad6>
-    0x234f7e7: ret
-    */
-    ::xp2::unimplemented(0x234f7e0);
-}
+// Linux XP2 RVA 0x234f7e0
+const char* AdjustPlayerOwnedBonusResourceAmenities::GetTypeName() { return "EFFECT_ADJUST_OWNED_BONUS_RESOURCE_EXTRA_AMENITIES"; }
 
-// XP2 pending 0x234f7f0
-void AdjustPlayerOwnedBonusResourceAmenities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234f7f0: ret
-    */
-    ::xp2::unimplemented(0x234f7f0);
-}
+// Linux XP2 RVA 0x234f7f0
+void AdjustPlayerOwnedBonusResourceAmenities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432270
 void AdjustPlayerOwnedBonusResourceAmenities::Destruct() {
@@ -1178,22 +1044,11 @@ void AdjustPlayerOwnedBonusResourceAmenities::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x234f8c0
-const char * AdjustPlayerOwnedLuxuryAmenities::GetTypeName() {
-    /* XP2 assembly
-    0x234f8c0: lea    rax,[rip+0xb48972]        # 2e98239 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2b09>
-    0x234f8c7: ret
-    */
-    ::xp2::unimplemented(0x234f8c0);
-}
+// Linux XP2 RVA 0x234f8c0
+const char* AdjustPlayerOwnedLuxuryAmenities::GetTypeName() { return "EFFECT_ADJUST_OWNED_LUXURY_EXTRA_AMENITIES"; }
 
-// XP2 pending 0x234f8d0
-void AdjustPlayerOwnedLuxuryAmenities::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234f8d0: ret
-    */
-    ::xp2::unimplemented(0x234f8d0);
-}
+// Linux XP2 RVA 0x234f8d0
+void AdjustPlayerOwnedLuxuryAmenities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432290
 void AdjustPlayerOwnedLuxuryAmenities::Destruct() {
@@ -1227,22 +1082,11 @@ void AdjustPlayerOwnedLuxuryAmenities::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23d4140
-const char * AdjustPlayerPreventHarvestResource::GetTypeName() {
-    /* XP2 assembly
-    0x23d4140: lea    rax,[rip+0xacf11d]        # 2ea3264 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdb34>
-    0x23d4147: ret
-    */
-    ::xp2::unimplemented(0x23d4140);
-}
+// Linux XP2 RVA 0x23d4140
+const char* AdjustPlayerPreventHarvestResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_PREVENT_HARVEST_RESOURCE"; }
 
-// XP2 pending 0x23d4150
-void AdjustPlayerPreventHarvestResource::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d4150: ret
-    */
-    ::xp2::unimplemented(0x23d4150);
-}
+// Linux XP2 RVA 0x23d4150
+void AdjustPlayerPreventHarvestResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437f20
 void AdjustPlayerPreventHarvestResource::Destruct() {
@@ -1276,54 +1120,22 @@ void AdjustPlayerPreventHarvestResource::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23d42f0
-const char * AdjustPlayerResourceAccumulationModifier::GetTypeName() {
-    /* XP2 assembly
-    0x23d42f0: lea    rax,[rip+0xa3e7e2]        # 2e12ad9 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1029>
-    0x23d42f7: ret
-    */
-    ::xp2::unimplemented(0x23d42f0);
-}
+// Linux XP2 RVA 0x23d42f0
+const char* AdjustPlayerResourceAccumulationModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RESOURCE_ACCUMULATION_MODIFIER"; }
 
-// XP2 pending 0x23d4300
-void AdjustPlayerResourceAccumulationModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d4300: push   rbx
-    0x23d4301: mov    rbx,rdi
-    0x23d4304: lea    rsi,[rip+0xacefbf]        # 2ea32ca <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdb9a>
-    0x23d430b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23d4310: mov    rdi,rbx
-    0x23d4313: call   1efed40 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>()@plt>
-    0x23d4318: lea    rsi,[rip+0xacefd4]        # 2ea32f3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdbc3>
-    0x23d431f: mov    rdi,rbx
-    0x23d4322: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23d4327: lea    rsi,[rip+0xbac9c5]        # 2f80cf3 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x533>
-    0x23d432e: mov    rdi,rbx
-    0x23d4331: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d4336: lea    rsi,[rip+0xace53e]        # 2ea287b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd14b>
-    0x23d433d: mov    rdi,rax
-    0x23d4340: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d4345: lea    rsi,[rip+0xbab711]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
-    0x23d434c: mov    rdi,rax
-    0x23d434f: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d4354: lea    rsi,[rip+0xacf047]        # 2ea33a2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdc72>
-    0x23d435b: mov    rdi,rax
-    0x23d435e: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    0x23d4363: lea    rsi,[rip+0xac484c]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23d436a: mov    rdi,rbx
-    0x23d436d: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23d4372: lea    rsi,[rip+0xacf02c]        # 2ea33a5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdc75>
-    0x23d4379: mov    rdi,rax
-    0x23d437c: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
-    0x23d4381: lea    rsi,[rip+0xbac164]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x23d4388: mov    rdi,rax
-    0x23d438b: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23d4390: xor    esi,esi
-    0x23d4392: mov    rdi,rax
-    0x23d4395: pop    rbx
-    0x23d4396: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
-    */
-    ::xp2::unimplemented(0x23d4300);
+// Linux XP2 RVA 0x23d4300
+void AdjustPlayerResourceAccumulationModifier::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AdjustPlayerResourceAccumulationModifier");
+    info.SubjectInterface<GameEffects::IPlayerInterface>();
+    info.Description("Game Effect for adjusting the number of extra resources extracted by a player each turn. If no resource type is specified, the modifier applies to all accumulative resources.");
+    info.Argument("ResourceType")
+        .Description("A boolean value indicating if the effect only pertains to the target player.")
+        .ArgumentType("text")
+        .DefaultValue("-1");
+    info.Argument("Amount")
+        .Description("Amount to adjust the extra accumulation modifier.")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
 }
 
 // XP2 pending 0x2437f60
@@ -1358,22 +1170,11 @@ void AdjustPlayerResourceAccumulationModifier::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23d4620
-const char * AdjustPlayerResourceStockpileCap::GetTypeName() {
-    /* XP2 assembly
-    0x23d4620: lea    rax,[rip+0xa3dfaa]        # 2e125d1 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xb21>
-    0x23d4627: ret
-    */
-    ::xp2::unimplemented(0x23d4620);
-}
+// Linux XP2 RVA 0x23d4620
+const char* AdjustPlayerResourceStockpileCap::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RESOURCE_STOCKPILE_CAP"; }
 
-// XP2 pending 0x23d4630
-void AdjustPlayerResourceStockpileCap::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d4630: ret
-    */
-    ::xp2::unimplemented(0x23d4630);
-}
+// Linux XP2 RVA 0x23d4630
+void AdjustPlayerResourceStockpileCap::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437f80
 void AdjustPlayerResourceStockpileCap::Destruct() {
@@ -1407,22 +1208,11 @@ void AdjustPlayerResourceStockpileCap::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23dcb50
-const char * GrantFreeResourceExtracted::GetTypeName() {
-    /* XP2 assembly
-    0x23dcb50: lea    rax,[rip+0xa36e78]        # 2e139cf <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1f1f>
-    0x23dcb57: ret
-    */
-    ::xp2::unimplemented(0x23dcb50);
-}
+// Linux XP2 RVA 0x23dcb50
+const char* GrantFreeResourceExtracted::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_EXTRACTED"; }
 
-// XP2 pending 0x23dcb60
-void GrantFreeResourceExtracted::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dcb60: ret
-    */
-    ::xp2::unimplemented(0x23dcb60);
-}
+// Linux XP2 RVA 0x23dcb60
+void GrantFreeResourceExtracted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438b60
 void GrantFreeResourceExtracted::Destruct() {
@@ -1456,22 +1246,11 @@ void GrantFreeResourceExtracted::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x236aca0
-const char * GrantFreeResourceFromUnitPlot::GetTypeName() {
-    /* XP2 assembly
-    0x236aca0: lea    rax,[rip+0xb30258]        # 2e9aeff <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x57cf>
-    0x236aca7: ret
-    */
-    ::xp2::unimplemented(0x236aca0);
-}
+// Linux XP2 RVA 0x236aca0
+const char* GrantFreeResourceFromUnitPlot::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_FROM_UNIT_PLOT"; }
 
-// XP2 pending 0x236acb0
-void GrantFreeResourceFromUnitPlot::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236acb0: ret
-    */
-    ::xp2::unimplemented(0x236acb0);
-}
+// Linux XP2 RVA 0x236acb0
+void GrantFreeResourceFromUnitPlot::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24344f0
 void GrantFreeResourceFromUnitPlot::Destruct() {
@@ -1505,22 +1284,11 @@ void GrantFreeResourceFromUnitPlot::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x236ade0
-const char * GrantFreeResourceInCity::GetTypeName() {
-    /* XP2 assembly
-    0x236ade0: lea    rax,[rip+0xb30142]        # 2e9af29 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x57f9>
-    0x236ade7: ret
-    */
-    ::xp2::unimplemented(0x236ade0);
-}
+// Linux XP2 RVA 0x236ade0
+const char* GrantFreeResourceInCity::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_IN_CITY"; }
 
-// XP2 pending 0x236adf0
-void GrantFreeResourceInCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236adf0: ret
-    */
-    ::xp2::unimplemented(0x236adf0);
-}
+// Linux XP2 RVA 0x236adf0
+void GrantFreeResourceInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434510
 void GrantFreeResourceInCity::Destruct() {
@@ -1554,22 +1322,11 @@ void GrantFreeResourceInCity::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x236af20
-const char * GrantFreeResourceVisibility::GetTypeName() {
-    /* XP2 assembly
-    0x236af20: lea    rax,[rip+0xaa8acd]        # 2e139f4 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1f44>
-    0x236af27: ret
-    */
-    ::xp2::unimplemented(0x236af20);
-}
+// Linux XP2 RVA 0x236af20
+const char* GrantFreeResourceVisibility::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_VISIBILITY"; }
 
-// XP2 pending 0x236af30
-void GrantFreeResourceVisibility::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236af30: ret
-    */
-    ::xp2::unimplemented(0x236af30);
-}
+// Linux XP2 RVA 0x236af30
+void GrantFreeResourceVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434530
 void GrantFreeResourceVisibility::Destruct() {
@@ -1603,22 +1360,11 @@ void GrantFreeResourceVisibility::Construct() {
 
 namespace c6::resource_effects {
 
-// XP2 pending 0x23dcef0
-const char * GrantPlayerFreeResourceExtracted::GetTypeName() {
-    /* XP2 assembly
-    0x23dcef0: lea    rax,[rip+0xac761f]        # 2ea4516 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xede6>
-    0x23dcef7: ret
-    */
-    ::xp2::unimplemented(0x23dcef0);
-}
+// Linux XP2 RVA 0x23dcef0
+const char* GrantPlayerFreeResourceExtracted::GetTypeName() { return "EFFECT_GRANT_PLAYER_FREE_RESOURCE_EXTRACTED"; }
 
-// XP2 pending 0x23dcf00
-void GrantPlayerFreeResourceExtracted::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23dcf00: ret
-    */
-    ::xp2::unimplemented(0x23dcf00);
-}
+// Linux XP2 RVA 0x23dcf00
+void GrantPlayerFreeResourceExtracted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438ba0
 void GrantPlayerFreeResourceExtracted::Destruct() {

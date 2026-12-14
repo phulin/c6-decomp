@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2386cc0
-void PlayerIsSuzerainOfX::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2386cc0: ret
-    */
-    ::xp2::unimplemented(0x2386cc0);
-}
+// Linux XP2 RVA 0x2386cc0
+void PlayerIsSuzerainOfX::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2386de0
 // XP2 pending 0x2386e50

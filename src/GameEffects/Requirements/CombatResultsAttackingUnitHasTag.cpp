@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2377eb0
-const char * CombatResultsAttackingUnitHasTag::GetTypeName() {
-    /* XP2 assembly
-    0x2377eb0: lea    rax,[rip+0xb23ec7]        # 2e9bd7e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x664e>
-    0x2377eb7: ret
-    */
-    xp2::unimplemented(0x2377eb0);
-}
+// Linux XP2 RVA 0x2377eb0
+const char* CombatResultsAttackingUnitHasTag::GetTypeName() { return "REQUIREMENT_COMBAT_RESULTS_ATTACKING_UNIT_HAS_TAG"; }
 
-// XP2 pending 0x2377ec0
-void CombatResultsAttackingUnitHasTag::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2377ec0: ret
-    */
-    xp2::unimplemented(0x2377ec0);
-}
+// Linux XP2 RVA 0x2377ec0
+void CombatResultsAttackingUnitHasTag::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2377ed0
 bool CombatResultsAttackingUnitHasTag::OnInitialize(const GameEffects::RequirementParameters & parameters) {

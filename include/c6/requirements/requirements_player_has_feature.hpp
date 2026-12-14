@@ -20,7 +20,6 @@ private:
     std::int32_t m_Feature{};
 
 public:
-    // XP2 declaration 0x2381a40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2381a50
     bool OnInitialize(const GameEffects::RequirementParameters & parameters);

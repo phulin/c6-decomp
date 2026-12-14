@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaBlackQueen.hpp"
 
-// XP2 test 0x2360bb0 DiplomacyAgendaBlackQueen::GetTypeName
-// XP2 test 0x2360bc0 DiplomacyAgendaBlackQueen::GetTypeInfo
 // XP2 test 0x2360bd0 DiplomacyAgendaBlackQueen::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2360d00 DiplomacyAgendaBlackQueen::Apply
 // XP2 test 0x2360ed0 DiplomacyAgendaBlackQueen::GetEspionageStrength

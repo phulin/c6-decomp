@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2377d10
-const char * CombatOtherPlayerIsHuman::GetTypeName() {
-    /* XP2 assembly
-    0x2377d10: lea    rax,[rip+0xb2403e]        # 2e9bd55 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6625>
-    0x2377d17: ret
-    */
-    xp2::unimplemented(0x2377d10);
-}
+// Linux XP2 RVA 0x2377d10
+const char* CombatOtherPlayerIsHuman::GetTypeName() { return "REQUIREMENT_COMBAT_OTHER_PLAYER_IS_HUMAN"; }
 
-// XP2 pending 0x2377d20
-void CombatOtherPlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2377d20: ret
-    */
-    xp2::unimplemented(0x2377d20);
-}
+// Linux XP2 RVA 0x2377d20
+void CombatOtherPlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2377d30
 bool CombatOtherPlayerIsHuman::OnInitialize(const GameEffects::RequirementParameters & parameters) {

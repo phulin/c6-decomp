@@ -27,9 +27,7 @@ struct AdjustAnyoneCondemnsFavor {
     bool Remove(religion::GameReligion&) const;
 
 public:
-    // XP2 declaration 0x23cd9a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cd9b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437430
     void Destruct();
@@ -45,9 +43,7 @@ struct AdjustCondemnProhibited {
     bool Remove(religion::GameReligion&) const;
 
 public:
-    // XP2 declaration 0x23cfa80
     static const char * GetTypeName();
-    // XP2 declaration 0x23cfa90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437810
     void Destruct();
@@ -63,9 +59,7 @@ struct AdjustReligiousCombatLoss {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x2353980
     static const char * GetTypeName();
-    // XP2 declaration 0x2353990
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24328e0
     void Destruct();
@@ -80,9 +74,7 @@ struct AdjustCityReligiousCombatBonus {
     bool Remove(religion::CityReligion&) const;
 
 public:
-    // XP2 declaration 0x23a37e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a37f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435bf0
     void Destruct();
@@ -97,9 +89,7 @@ struct AdjustUnitsReligiousStrengthByReligionType {
     bool Remove(religion::PlayerReligion&) const;
 
 public:
-    // XP2 declaration 0x23d8740
     static const char * GetTypeName();
-    // XP2 declaration 0x23d8750
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24386c0
     void Destruct();
@@ -114,9 +104,7 @@ struct AdjustCityReligionIgnoreCombat {
     bool Remove(religion::CityReligion&) const;
 
 public:
-    // XP2 declaration 0x23a3560
     static const char * GetTypeName();
-    // XP2 declaration 0x23a3570
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435b90
     void Destruct();
@@ -131,9 +119,7 @@ struct AdjustUnitDirectLoyaltyDamage {
     bool Remove(movement::Unit&, Id maximum = 30) const;
 
 public:
-    // XP2 declaration 0x23a9350
     static const char * GetTypeName();
-    // XP2 declaration 0x23a9360
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436520
     void Destruct();

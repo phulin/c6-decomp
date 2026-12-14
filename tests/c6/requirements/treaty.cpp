@@ -241,44 +241,33 @@ int main() try {
 
 // XP2 test 0x2373f10 Ally::~Ally
 // XP2 test 0x2373f70 Ally::~Ally
-// XP2 test 0x2373fa0 Ally::GetTypeInfo
 
-// XP2 test 0x23783d0 DeclaredFriend::GetTypeInfo
 // XP2 test 0x2378520 DeclaredFriend::~DeclaredFriend
 // XP2 test 0x23785a0 DeclaredFriend::~DeclaredFriend
 
-// XP2 test 0x2378740 DefensivePact::GetTypeInfo
 // XP2 test 0x2378860 DefensivePact::~DefensivePact
 // XP2 test 0x23788e0 DefensivePact::~DefensivePact
 
-// XP2 test 0x2378a40 Delegation::GetTypeInfo
 // XP2 test 0x2378b80 Delegation::~Delegation
 // XP2 test 0x2378c00 Delegation::~Delegation
 
-// XP2 test 0x2378d60 DemandReceived::GetTypeInfo
 // XP2 test 0x2378e20 DemandReceived::~DemandReceived
 // XP2 test 0x2378e80 DemandReceived::~DemandReceived
 
-// XP2 test 0x2379020 Denounced::GetTypeInfo
 // XP2 test 0x2379160 Denounced::~Denounced
 // XP2 test 0x23791e0 Denounced::~Denounced
 
-// XP2 test 0x2379340 DenouncedFriend::GetTypeInfo
 // XP2 test 0x2379400 DenouncedFriend::~DenouncedFriend
 // XP2 test 0x2379460 DenouncedFriend::~DenouncedFriend
 
-// XP2 test 0x23799e0 EspionageIntrusionDetected::GetTypeInfo
 // XP2 test 0x2379aa0 EspionageIntrusionDetected::~EspionageIntrusionDetected
 // XP2 test 0x2379b00 EspionageIntrusionDetected::~EspionageIntrusionDetected
 
-// XP2 test 0x237aad0 HadFriendlyMeeting::GetTypeInfo
 // XP2 test 0x237ab90 HadFriendlyMeeting::~HadFriendlyMeeting
 // XP2 test 0x237abf0 HadFriendlyMeeting::~HadFriendlyMeeting
 
-// XP2 test 0x237ae70 OpenBorders::GetTypeInfo
 // XP2 test 0x237b100 OpenBorders::~OpenBorders
 // XP2 test 0x237b1b0 OpenBorders::~OpenBorders
 
-// XP2 test 0x23914c0 ResidentEmbassy::GetTypeInfo
 // XP2 test 0x23915e0 ResidentEmbassy::~ResidentEmbassy
 // XP2 test 0x2391660 ResidentEmbassy::~ResidentEmbassy

@@ -7,9 +7,7 @@ namespace GameEffects::Collections {
 
 class OwnerUnit : public GameEffects::Collections::SimpleCollection {
 public:
-    // XP2 declaration 0x2340e40
     static const char * GetTypeName();
-    // XP2 declaration 0x2340e50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 protected:
     // XP2 declaration 0x2340e70

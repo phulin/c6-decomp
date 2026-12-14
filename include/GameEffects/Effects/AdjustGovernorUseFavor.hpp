@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustGovernorUseFavor : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23d0f80
     static const char * GetTypeName();
-    // XP2 declaration 0x23d0f90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23d1070
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

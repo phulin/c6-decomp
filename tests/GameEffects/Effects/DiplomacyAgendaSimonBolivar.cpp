@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaSimonBolivar.hpp"
 
-// XP2 test 0x23d9a00 DiplomacyAgendaSimonBolivar::GetTypeName
-// XP2 test 0x23d9a10 DiplomacyAgendaSimonBolivar::GetTypeInfo
 // XP2 test 0x23d9a20 DiplomacyAgendaSimonBolivar::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23d9ba0 DiplomacyAgendaSimonBolivar::Apply
 // XP2 test 0x23d9da0 DiplomacyAgendaSimonBolivar::Remove

@@ -1,34 +1,17 @@
 #include "GameEffects/Effects/AddBelief.hpp"
+#include "GameEffects/type_info.hpp"
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23438c0
-const char * AddBelief::GetTypeName() {
-    /* XP2 assembly
-    0x23438c0: lea    rax,[rip+0xb53750]        # 2e97017 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x18e7>
-    0x23438c7: ret
-    */
-    xp2::unimplemented(0x23438c0);
-}
+// Linux XP2 RVA 0x23438c0
+const char* AddBelief::GetTypeName() { return "EFFECT_ADD_BELIEF"; }
 
-// XP2 pending 0x23438d0
-void AddBelief::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23438d0: push   rbx
-    0x23438d1: mov    rbx,rdi
-    0x23438d4: lea    rsi,[rip+0xc3ca17]        # 2f802f2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager>+0x162>
-    0x23438db: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
-    0x23438e0: lea    rsi,[rip+0xb53742]        # 2e97029 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x18f9>
-    0x23438e7: mov    rdi,rbx
-    0x23438ea: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
-    0x23438ef: mov    rdi,rbx
-    0x23438f2: call   1efed40 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>()@plt>
-    0x23438f7: lea    rsi,[rip+0xb53759]        # 2e97057 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1927>
-    0x23438fe: mov    rdi,rbx
-    0x2343901: pop    rbx
-    0x2343902: jmp    1ef6180 <GameEffects::TypeInfo::GameCapability(char const*)@plt>
-    */
-    xp2::unimplemented(0x23438d0);
+// Linux XP2 RVA 0x23438d0
+void AddBelief::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("AddBelief");
+    info.Description("Awards an extra belief to a player's religion");
+    info.SubjectInterface<GameEffects::IPlayerInterface>();
+    info.GameCapability("CAPABILITY_RELIGION");
 }
 
 // XP2 pending 0x2343910

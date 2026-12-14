@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23cdbf0
-const char * AdjustAnyoneTradeToFavor::GetTypeName() {
-    /* XP2 assembly
-    0x23cdbf0: lea    rax,[rip+0xa44c24]        # 2e1281b <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xd6b>
-    0x23cdbf7: ret
-    */
-    xp2::unimplemented(0x23cdbf0);
-}
+// Linux XP2 RVA 0x23cdbf0
+const char* AdjustAnyoneTradeToFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ANYONE_TRADE_TO_FAVOR"; }
 
-// XP2 pending 0x23cdc00
-void AdjustAnyoneTradeToFavor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cdc00: ret
-    */
-    xp2::unimplemented(0x23cdc00);
-}
+// Linux XP2 RVA 0x23cdc00
+void AdjustAnyoneTradeToFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23cdc10
 bool AdjustAnyoneTradeToFavor::Initialize(const GameEffects::EffectParameters & parameters) {

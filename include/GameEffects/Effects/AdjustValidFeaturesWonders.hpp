@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustValidFeaturesWonders : public GameEffects::Effects::CityEffect {
 public:
-    // XP2 declaration 0x235c370
     static const char * GetTypeName();
-    // XP2 declaration 0x235c380
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x235c390
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

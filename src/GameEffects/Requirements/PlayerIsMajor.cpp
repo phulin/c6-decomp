@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2386400
-const char * PlayerIsMajor::GetTypeName() {
-    /* XP2 assembly
-    0x2386400: lea    rax,[rip+0xb16647]        # 2e9ca4e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x731e>
-    0x2386407: ret
-    */
-    xp2::unimplemented(0x2386400);
-}
+// Linux XP2 RVA 0x2386400
+const char* PlayerIsMajor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_MAJOR"; }
 
-// XP2 pending 0x2386410
-void PlayerIsMajor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2386410: ret
-    */
-    xp2::unimplemented(0x2386410);
-}
+// Linux XP2 RVA 0x2386410
+void PlayerIsMajor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2386420
 bool PlayerIsMajor::OnInitialize(const GameEffects::RequirementParameters & parameters) {

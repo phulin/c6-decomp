@@ -598,17 +598,11 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x23a09f0 AddDiploActionOverride::GetTypeName
-// XP2 test 0x23a0a00 AddDiploActionOverride::GetTypeInfo
 // XP2 test 0x2435750 AddDiploActionOverride::~AddDiploActionOverride
 // XP2 test 0x2571c00 AddDiploActionOverride::AddDiploActionOverride
 
-// XP2 test 0x23cde30 AdjustBannedDiplomaticActions::GetTypeName
-// XP2 test 0x23cde40 AdjustBannedDiplomaticActions::GetTypeInfo
 // XP2 test 0x24374b0 AdjustBannedDiplomaticActions::~AdjustBannedDiplomaticActions
 // XP2 test 0x25e69b0 AdjustBannedDiplomaticActions::AdjustBannedDiplomaticActions
 
-// XP2 test 0x23cdf70 AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName
-// XP2 test 0x23cdf80 AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeInfo
 // XP2 test 0x24374d0 AdjustBannedDiplomaticActionsSpecificCivilization::~AdjustBannedDiplomaticActionsSpecificCivilization
 // XP2 test 0x25e6f10 AdjustBannedDiplomaticActionsSpecificCivilization::AdjustBannedDiplomaticActionsSpecificCivilization

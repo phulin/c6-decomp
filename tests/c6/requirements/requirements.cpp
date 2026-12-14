@@ -449,13 +449,9 @@ int main() {
 // XP2 test 0x23372b0 SimpleRequirementSet::ToString
 // XP2 test 0x23374e0 SimpleRequirementSet::PushTextArguments
 
-// XP2 test 0x23376c0 TestAll::GetTypeName
-// XP2 test 0x23376d0 TestAll::GetTypeInfo
 // XP2 test 0x2430aa0 TestAll::~TestAll
 // XP2 test 0x244d4a0 TestAll::TestAll
 
-// XP2 test 0x23379f0 TestAny::GetTypeName
-// XP2 test 0x2337a00 TestAny::GetTypeInfo
 // XP2 test 0x2430ac0 TestAny::~TestAny
 // XP2 test 0x244dab0 TestAny::TestAny
 

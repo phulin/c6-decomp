@@ -350,178 +350,108 @@ int main() {
     }
 }
 
-// XP2 test 0x2344830 AdjustAddAmenityPerAdjacentLuxury::GetTypeName
-// XP2 test 0x2344840 AdjustAddAmenityPerAdjacentLuxury::GetTypeInfo
 // XP2 test 0x2430f90 AdjustAddAmenityPerAdjacentLuxury::~AdjustAddAmenityPerAdjacentLuxury
 // XP2 test 0x246c5b0 AdjustAddAmenityPerAdjacentLuxury::AdjustAddAmenityPerAdjacentLuxury
 
-// XP2 test 0x2344ea0 AdjustBuildingHousing::GetTypeName
-// XP2 test 0x2344eb0 AdjustBuildingHousing::GetTypeInfo
 // XP2 test 0x2431030 AdjustBuildingHousing::~AdjustBuildingHousing
 // XP2 test 0x246e090 AdjustBuildingHousing::AdjustBuildingHousing
 
-// XP2 test 0x2345810 AdjustCitiesFreshWaterBonus::GetTypeName
-// XP2 test 0x2345820 AdjustCitiesFreshWaterBonus::GetTypeInfo
 // XP2 test 0x2431100 AdjustCitiesFreshWaterBonus::~AdjustCitiesFreshWaterBonus
 // XP2 test 0x246fc40 AdjustCitiesFreshWaterBonus::AdjustCitiesFreshWaterBonus
 
-// XP2 test 0x2346020 AdjustCityAmenitiesFromCityStates::GetTypeName
-// XP2 test 0x2346030 AdjustCityAmenitiesFromCityStates::GetTypeInfo
 // XP2 test 0x2431190 AdjustCityAmenitiesFromCityStates::~AdjustCityAmenitiesFromCityStates
 // XP2 test 0x2470c80 AdjustCityAmenitiesFromCityStates::AdjustCityAmenitiesFromCityStates
 
-// XP2 test 0x2346100 AdjustCityAmenitiesFromGreatPeople::GetTypeName
-// XP2 test 0x2346110 AdjustCityAmenitiesFromGreatPeople::GetTypeInfo
 // XP2 test 0x24311b0 AdjustCityAmenitiesFromGreatPeople::~AdjustCityAmenitiesFromGreatPeople
 // XP2 test 0x24711e0 AdjustCityAmenitiesFromGreatPeople::AdjustCityAmenitiesFromGreatPeople
 
-// XP2 test 0x23461e0 AdjustCityAmenitiesFromReligion::GetTypeName
-// XP2 test 0x23461f0 AdjustCityAmenitiesFromReligion::GetTypeInfo
 // XP2 test 0x24311d0 AdjustCityAmenitiesFromReligion::~AdjustCityAmenitiesFromReligion
 // XP2 test 0x2471740 AdjustCityAmenitiesFromReligion::AdjustCityAmenitiesFromReligion
 
-// XP2 test 0x23ce600 AdjustCityEntertainment::GetTypeName
-// XP2 test 0x23ce610 AdjustCityEntertainment::GetTypeInfo
 // XP2 test 0x2437590 AdjustCityEntertainment::~AdjustCityEntertainment
 // XP2 test 0x25e8f60 AdjustCityEntertainment::AdjustCityEntertainment
 
-// XP2 test 0x2346700 AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeName
-// XP2 test 0x2346710 AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeInfo
 // XP2 test 0x2431260 AdjustCityEntertainmentFromWonderAdjacentNextToLake::~AdjustCityEntertainmentFromWonderAdjacentNextToLake
 // XP2 test 0x2472790 AdjustCityEntertainmentFromWonderAdjacentNextToLake::AdjustCityEntertainmentFromWonderAdjacentNextToLake
 
-// XP2 test 0x23ceab0 AdjustCityFreePower::GetTypeName
-// XP2 test 0x23ceac0 AdjustCityFreePower::GetTypeInfo
 // XP2 test 0x2437630 AdjustCityFreePower::~AdjustCityFreePower
 // XP2 test 0x25eaa40 AdjustCityFreePower::AdjustCityFreePower
 
-// XP2 test 0x2346bb0 AdjustCityGrowth::GetTypeName
-// XP2 test 0x2346bc0 AdjustCityGrowth::GetTypeInfo
 // XP2 test 0x24312c0 AdjustCityGrowth::~AdjustCityGrowth
 // XP2 test 0x24737b0 AdjustCityGrowth::AdjustCityGrowth
 
-// XP2 test 0x2346e40 AdjustCityHappinessYield::GetTypeName
-// XP2 test 0x2346e50 AdjustCityHappinessYield::GetTypeInfo
 // XP2 test 0x2431300 AdjustCityHappinessYield::~AdjustCityHappinessYield
 // XP2 test 0x24742a0 AdjustCityHappinessYield::AdjustCityHappinessYield
 
-// XP2 test 0x2346fb0 AdjustCityHousingFromGreatPeople::GetTypeName
-// XP2 test 0x2346fc0 AdjustCityHousingFromGreatPeople::GetTypeInfo
 // XP2 test 0x2431320 AdjustCityHousingFromGreatPeople::~AdjustCityHousingFromGreatPeople
 // XP2 test 0x2474800 AdjustCityHousingFromGreatPeople::AdjustCityHousingFromGreatPeople
 
-// XP2 test 0x2347090 AdjustCityHousingFromGreatWorks::GetTypeName
-// XP2 test 0x23470a0 AdjustCityHousingFromGreatWorks::GetTypeInfo
 // XP2 test 0x2431340 AdjustCityHousingFromGreatWorks::~AdjustCityHousingFromGreatWorks
 // XP2 test 0x2474d60 AdjustCityHousingFromGreatWorks::AdjustCityHousingFromGreatWorks
 
-// XP2 test 0x23a2f10 AdjustCityHousingPerDistrict::GetTypeName
-// XP2 test 0x23a2f20 AdjustCityHousingPerDistrict::GetTypeInfo
 // XP2 test 0x2435ad0 AdjustCityHousingPerDistrict::~AdjustCityHousingPerDistrict
 // XP2 test 0x257a250 AdjustCityHousingPerDistrict::AdjustCityHousingPerDistrict
 
-// XP2 test 0x23cf0e0 AdjustCityPopulationCreateUnit::GetTypeName
-// XP2 test 0x23cf0f0 AdjustCityPopulationCreateUnit::GetTypeInfo
 // XP2 test 0x24376d0 AdjustCityPopulationCreateUnit::~AdjustCityPopulationCreateUnit
 // XP2 test 0x25ec520 AdjustCityPopulationCreateUnit::AdjustCityPopulationCreateUnit
 
-// XP2 test 0x23cf2a0 AdjustCityRequiredPower::GetTypeName
-// XP2 test 0x23cf2b0 AdjustCityRequiredPower::GetTypeInfo
 // XP2 test 0x2437730 AdjustCityRequiredPower::~AdjustCityRequiredPower
 // XP2 test 0x25ed500 AdjustCityRequiredPower::AdjustCityRequiredPower
 
-// XP2 test 0x23a3a80 AdjustCitySettlerConsumePop::GetTypeName
-// XP2 test 0x23a3a90 AdjustCitySettlerConsumePop::GetTypeInfo
 // XP2 test 0x2435c50 AdjustCitySettlerConsumePop::~AdjustCitySettlerConsumePop
 // XP2 test 0x257e310 AdjustCitySettlerConsumePop::AdjustCitySettlerConsumePop
 
-// XP2 test 0x234a1a0 AdjustDistrictAmenity::GetTypeName
-// XP2 test 0x234a1b0 AdjustDistrictAmenity::GetTypeInfo
 // XP2 test 0x2431880 AdjustDistrictAmenity::~AdjustDistrictAmenity
 // XP2 test 0x24813b0 AdjustDistrictAmenity::AdjustDistrictAmenity
 
-// XP2 test 0x234a3c0 AdjustDistrictExtraEntertainment::GetTypeName
-// XP2 test 0x234a3d0 AdjustDistrictExtraEntertainment::GetTypeInfo
 // XP2 test 0x24318c0 AdjustDistrictExtraEntertainment::~AdjustDistrictExtraEntertainment
 // XP2 test 0x2481e70 AdjustDistrictExtraEntertainment::AdjustDistrictExtraEntertainment
 
-// XP2 test 0x234a4a0 AdjustDistrictExtraRegionalEntertainment::GetTypeName
-// XP2 test 0x234a4b0 AdjustDistrictExtraRegionalEntertainment::GetTypeInfo
 // XP2 test 0x24318e0 AdjustDistrictExtraRegionalEntertainment::~AdjustDistrictExtraRegionalEntertainment
 // XP2 test 0x24823d0 AdjustDistrictExtraRegionalEntertainment::AdjustDistrictExtraRegionalEntertainment
 
-// XP2 test 0x234a580 AdjustDistrictExtraRegionalRange::GetTypeName
-// XP2 test 0x234a590 AdjustDistrictExtraRegionalRange::GetTypeInfo
 // XP2 test 0x2431900 AdjustDistrictExtraRegionalRange::~AdjustDistrictExtraRegionalRange
 // XP2 test 0x2482930 AdjustDistrictExtraRegionalRange::AdjustDistrictExtraRegionalRange
 
-// XP2 test 0x234a780 AdjustDistrictHousing::GetTypeName
-// XP2 test 0x234a790 AdjustDistrictHousing::GetTypeInfo
 // XP2 test 0x2431940 AdjustDistrictHousing::~AdjustDistrictHousing
 // XP2 test 0x24833f0 AdjustDistrictHousing::AdjustDistrictHousing
 
-// XP2 test 0x23a5040 AdjustExtraStartingPopulationOffHomeContinent::GetTypeName
-// XP2 test 0x23a5050 AdjustExtraStartingPopulationOffHomeContinent::GetTypeInfo
 // XP2 test 0x2435e70 AdjustExtraStartingPopulationOffHomeContinent::~AdjustExtraStartingPopulationOffHomeContinent
 // XP2 test 0x2582f70 AdjustExtraStartingPopulationOffHomeContinent::AdjustExtraStartingPopulationOffHomeContinent
 
-// XP2 test 0x23a5420 AdjustImprovementAmenity::GetTypeName
-// XP2 test 0x23a5430 AdjustImprovementAmenity::GetTypeInfo
 // XP2 test 0x2435eb0 AdjustImprovementAmenity::~AdjustImprovementAmenity
 // XP2 test 0x2583a70 AdjustImprovementAmenity::AdjustImprovementAmenity
 
-// XP2 test 0x234d730 AdjustImprovementHousing::GetTypeName
-// XP2 test 0x234d740 AdjustImprovementHousing::GetTypeInfo
 // XP2 test 0x2431ec0 AdjustImprovementHousing::~AdjustImprovementHousing
 // XP2 test 0x2490620 AdjustImprovementHousing::AdjustImprovementHousing
 
-// XP2 test 0x23d1dc0 AdjustModifiedFreePowerInCity::GetTypeName
-// XP2 test 0x23d1dd0 AdjustModifiedFreePowerInCity::GetTypeInfo
 // XP2 test 0x2437b60 AdjustModifiedFreePowerInCity::~AdjustModifiedFreePowerInCity
 // XP2 test 0x25f83f0 AdjustModifiedFreePowerInCity::AdjustModifiedFreePowerInCity
 
-// XP2 test 0x23d21a0 AdjustNaturalWonderAmenity::GetTypeName
-// XP2 test 0x23d21b0 AdjustNaturalWonderAmenity::GetTypeInfo
 // XP2 test 0x2437ba0 AdjustNaturalWonderAmenity::~AdjustNaturalWonderAmenity
 // XP2 test 0x25f8eb0 AdjustNaturalWonderAmenity::AdjustNaturalWonderAmenity
 
-// XP2 test 0x234dd30 AdjustNoFreshWaterHousing::GetTypeName
-// XP2 test 0x234dd40 AdjustNoFreshWaterHousing::GetTypeInfo
 // XP2 test 0x2431f40 AdjustNoFreshWaterHousing::~AdjustNoFreshWaterHousing
 // XP2 test 0x2491be0 AdjustNoFreshWaterHousing::AdjustNoFreshWaterHousing
 
-// XP2 test 0x2353320 AdjustPolicyAmenity::GetTypeName
-// XP2 test 0x2353330 AdjustPolicyAmenity::GetTypeInfo
 // XP2 test 0x24327f0 AdjustPolicyAmenity::~AdjustPolicyAmenity
 // XP2 test 0x24a7960 AdjustPolicyAmenity::AdjustPolicyAmenity
 
-// XP2 test 0x2353400 AdjustPolicyHousing::GetTypeName
-// XP2 test 0x2353410 AdjustPolicyHousing::GetTypeInfo
 // XP2 test 0x2432810 AdjustPolicyHousing::~AdjustPolicyHousing
 // XP2 test 0x24a7ec0 AdjustPolicyHousing::AdjustPolicyHousing
 
-// XP2 test 0x23d60f0 AdjustPopulationAfterConquest::GetTypeName
-// XP2 test 0x23d6100 AdjustPopulationAfterConquest::GetTypeInfo
 // XP2 test 0x24381c0 AdjustPopulationAfterConquest::~AdjustPopulationAfterConquest
 // XP2 test 0x2609200 AdjustPopulationAfterConquest::AdjustPopulationAfterConquest
 
-// XP2 test 0x23534e0 AdjustPopulationFromPlot::GetTypeName
-// XP2 test 0x23534f0 AdjustPopulationFromPlot::GetTypeInfo
 // XP2 test 0x2432830 AdjustPopulationFromPlot::~AdjustPopulationFromPlot
 // XP2 test 0x2432860 AdjustPopulationFromPlot::~AdjustPopulationFromPlot
 // XP2 test 0x24a8420 AdjustPopulationFromPlot::AdjustPopulationFromPlot
 
-// XP2 test 0x23d64f0 AdjustReligionAmenitiesForMinimumFollowers::GetTypeName
-// XP2 test 0x23d6500 AdjustReligionAmenitiesForMinimumFollowers::GetTypeInfo
 // XP2 test 0x2438240 AdjustReligionAmenitiesForMinimumFollowers::~AdjustReligionAmenitiesForMinimumFollowers
 // XP2 test 0x260a780 AdjustReligionAmenitiesForMinimumFollowers::AdjustReligionAmenitiesForMinimumFollowers
 
-// XP2 test 0x23a8f30 AdjustTraitAmenity::GetTypeName
-// XP2 test 0x23a8f40 AdjustTraitAmenity::GetTypeInfo
 // XP2 test 0x2436490 AdjustTraitAmenity::~AdjustTraitAmenity
 // XP2 test 0x2593840 AdjustTraitAmenity::AdjustTraitAmenity
 
-// XP2 test 0x235c620 AdjustWaterHousing::GetTypeName
-// XP2 test 0x235c630 AdjustWaterHousing::GetTypeInfo
 // XP2 test 0x24338a0 AdjustWaterHousing::~AdjustWaterHousing
 // XP2 test 0x24cd100 AdjustWaterHousing::AdjustWaterHousing

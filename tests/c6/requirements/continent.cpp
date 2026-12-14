@@ -210,37 +210,23 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x23b7f10 PlayerAttackedContinent::GetTypeName
-// XP2 test 0x23b7f20 PlayerAttackedContinent::GetTypeInfo
 // XP2 test 0x23b7fe0 PlayerAttackedContinent::~PlayerAttackedContinent
 // XP2 test 0x23b8040 PlayerAttackedContinent::~PlayerAttackedContinent
 
-// XP2 test 0x23b8490 PlayerCoastalCities::GetTypeName
-// XP2 test 0x23b84a0 PlayerCoastalCities::GetTypeInfo
 // XP2 test 0x23b87f0 PlayerCoastalCities::~PlayerCoastalCities
 // XP2 test 0x23b88c0 PlayerCoastalCities::~PlayerCoastalCities
 
-// XP2 test 0x23bc7f0 PlayerHasCityOnEmergencyPlotContinent::GetTypeName
-// XP2 test 0x23bc800 PlayerHasCityOnEmergencyPlotContinent::GetTypeInfo
 // XP2 test 0x23bc8c0 PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent
 // XP2 test 0x23bc920 PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent
 
-// XP2 test 0x23c0e60 PlayerMountainCities::GetTypeName
-// XP2 test 0x23c0e70 PlayerMountainCities::GetTypeInfo
 // XP2 test 0x23c1220 PlayerMountainCities::~PlayerMountainCities
 // XP2 test 0x23c12f0 PlayerMountainCities::~PlayerMountainCities
 
-// XP2 test 0x23c1e70 PlayerOnNonHomeContinent::GetTypeName
-// XP2 test 0x23c1e80 PlayerOnNonHomeContinent::GetTypeInfo
 // XP2 test 0x23c20d0 PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent
 // XP2 test 0x23c21a0 PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent
 
-// XP2 test 0x23c24e0 PlayerPeacefulOnContinent::GetTypeName
-// XP2 test 0x23c24f0 PlayerPeacefulOnContinent::GetTypeInfo
 // XP2 test 0x23c25b0 PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent
 // XP2 test 0x23c2610 PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent
 
-// XP2 test 0x23c2ed0 PlayerSharesHomeContinent::GetTypeName
-// XP2 test 0x23c2ee0 PlayerSharesHomeContinent::GetTypeInfo
 // XP2 test 0x23c3130 PlayerSharesHomeContinent::~PlayerSharesHomeContinent
 // XP2 test 0x23c3200 PlayerSharesHomeContinent::~PlayerSharesHomeContinent

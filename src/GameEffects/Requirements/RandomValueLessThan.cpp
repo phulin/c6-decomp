@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2390e80
-const char * RandomValueLessThan::GetTypeName() {
-    /* XP2 assembly
-    0x2390e80: lea    rax,[rip+0xb0c4b2]        # 2e9d339 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7c09>
-    0x2390e87: ret
-    */
-    xp2::unimplemented(0x2390e80);
-}
+// Linux XP2 RVA 0x2390e80
+const char* RandomValueLessThan::GetTypeName() { return "REQUIREMENT_RANDOM_VALUE_LESS_THAN_OR_EQUAL_TO"; }
 
-// XP2 pending 0x2390e90
-void RandomValueLessThan::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2390e90: ret
-    */
-    xp2::unimplemented(0x2390e90);
-}
+// Linux XP2 RVA 0x2390e90
+void RandomValueLessThan::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2390ea0
 bool RandomValueLessThan::OnInitialize(const GameEffects::RequirementParameters & parameters) {

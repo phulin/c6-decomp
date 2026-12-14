@@ -79,3 +79,27 @@ The ten abstract deleting destructors consist of `ud2`. The verifier matches
 each two-byte D0 symbol against Clang 18 output for the reconstructed
 abstract base at -O2. Derived destruction exercises the ordinary base
 destructor. The unreachable D0 entry is checked by disassembly only.
+
+## Product metadata
+
+The [product records](../../functions/effect_metadata.tsv) cover 890 static
+name getters and 1,154 static metadata builders. Of the builders, 1,052
+return immediately. The other 102 use the existing TypeInfo and argument
+setters. The 151 Argument calls include a repeated ForeignCities lookup in
+AdjustGovernorIdentityPressure. The second description replaces the first.
+Names and descriptions retain XP2 spelling, including truncated literals.
+
+Run the [offline comparison](../../../tools/effect_metadata.py) after building
+the C++ library. It reads the configured EASTL flags and library from
+`C6_BUILD`, which defaults to `target/cpp`.
+
+```sh
+python3 tools/effect_metadata.py
+```
+
+The comparison checks DWARF declarations and ELF symbols, reads name and
+argument literals from the pinned image and follows the complete GNU
+objdump listings for these straight-line methods. It derives interface
+GUIDs from the native getters. It directly calls every recorded C++ method,
+checking each builder on fresh and prefilled state. This is offline evidence.
+The check does not run the engine or instantiate product lifetimes.

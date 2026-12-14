@@ -172,82 +172,50 @@ int main() {
     }
 }
 
-// XP2 test 0x23a28e0 AdjustCityAlwaysLoyal::GetTypeName
-// XP2 test 0x23a28f0 AdjustCityAlwaysLoyal::GetTypeInfo
 // XP2 test 0x24359f0 AdjustCityAlwaysLoyal::~AdjustCityAlwaysLoyal
 // XP2 test 0x2577cb0 AdjustCityAlwaysLoyal::AdjustCityAlwaysLoyal
 
-// XP2 test 0x23a2ff0 AdjustCityIdentityPerCitizen::GetTypeName
-// XP2 test 0x23a3000 AdjustCityIdentityPerCitizen::GetTypeInfo
 // XP2 test 0x2435af0 AdjustCityIdentityPerCitizen::~AdjustCityIdentityPerCitizen
 // XP2 test 0x257a7e0 AdjustCityIdentityPerCitizen::AdjustCityIdentityPerCitizen
 
-// XP2 test 0x23a3120 AdjustCityIdentityPerTurn::GetTypeName
-// XP2 test 0x23a3130 AdjustCityIdentityPerTurn::GetTypeInfo
 // XP2 test 0x2435b10 AdjustCityIdentityPerTurn::~AdjustCityIdentityPerTurn
 // XP2 test 0x257ad50 AdjustCityIdentityPerTurn::AdjustCityIdentityPerTurn
 
-// XP2 test 0x23a3250 AdjustCityIdentityPressure::GetTypeName
-// XP2 test 0x23a3260 AdjustCityIdentityPressure::GetTypeInfo
 // XP2 test 0x2435b30 AdjustCityIdentityPressure::~AdjustCityIdentityPressure
 // XP2 test 0x257b2b0 AdjustCityIdentityPressure::AdjustCityIdentityPressure
 
-// XP2 test 0x23a3370 AdjustCityIdentityPressureFromAges::GetTypeName
-// XP2 test 0x23a3380 AdjustCityIdentityPressureFromAges::GetTypeInfo
 // XP2 test 0x2435b50 AdjustCityIdentityPressureFromAges::~AdjustCityIdentityPressureFromAges
 // XP2 test 0x257b810 AdjustCityIdentityPressureFromAges::AdjustCityIdentityPressureFromAges
 
-// XP2 test 0x23d16f0 AdjustIdentityPerTurnFromNearbyGreatWorks::GetTypeName
-// XP2 test 0x23d1700 AdjustIdentityPerTurnFromNearbyGreatWorks::GetTypeInfo
 // XP2 test 0x2437ac0 AdjustIdentityPerTurnFromNearbyGreatWorks::~AdjustIdentityPerTurnFromNearbyGreatWorks
 // XP2 test 0x25f68c0 AdjustIdentityPerTurnFromNearbyGreatWorks::AdjustIdentityPerTurnFromNearbyGreatWorks
 
-// XP2 test 0x23d18f0 AdjustIdentityPerTurnFromNearbyWonders::GetTypeName
-// XP2 test 0x23d1900 AdjustIdentityPerTurnFromNearbyWonders::GetTypeInfo
 // XP2 test 0x2437ae0 AdjustIdentityPerTurnFromNearbyWonders::~AdjustIdentityPerTurnFromNearbyWonders
 // XP2 test 0x25f6e60 AdjustIdentityPerTurnFromNearbyWonders::AdjustIdentityPerTurnFromNearbyWonders
 
-// XP2 test 0x23d1ce0 AdjustLoyaltyFromGreatWorksCitizenModifier::GetTypeName
-// XP2 test 0x23d1cf0 AdjustLoyaltyFromGreatWorksCitizenModifier::GetTypeInfo
 // XP2 test 0x2437b40 AdjustLoyaltyFromGreatWorksCitizenModifier::~AdjustLoyaltyFromGreatWorksCitizenModifier
 // XP2 test 0x25f7e90 AdjustLoyaltyFromGreatWorksCitizenModifier::AdjustLoyaltyFromGreatWorksCitizenModifier
 
-// XP2 test 0x23d26b0 AdjustPlayerAlwaysLoyalCoastalHomeContinent::GetTypeName
-// XP2 test 0x23d26c0 AdjustPlayerAlwaysLoyalCoastalHomeContinent::GetTypeInfo
 // XP2 test 0x2437c40 AdjustPlayerAlwaysLoyalCoastalHomeContinent::~AdjustPlayerAlwaysLoyalCoastalHomeContinent
 // XP2 test 0x25fa970 AdjustPlayerAlwaysLoyalCoastalHomeContinent::AdjustPlayerAlwaysLoyalCoastalHomeContinent
 
-// XP2 test 0x23a5ba0 AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeName
-// XP2 test 0x23a5bb0 AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeInfo
 // XP2 test 0x2435fb0 AdjustPlayerCulturalIdentityPressureRadiusFromCapital::~AdjustPlayerCulturalIdentityPressureRadiusFromCapital
 // XP2 test 0x2586570 AdjustPlayerCulturalIdentityPressureRadiusFromCapital::AdjustPlayerCulturalIdentityPressureRadiusFromCapital
 
-// XP2 test 0x23a77a0 AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeName
-// XP2 test 0x23a77b0 AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeInfo
 // XP2 test 0x24362b0 AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::~AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin
 // XP2 test 0x258e6a0 AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin
 
-// XP2 test 0x23a79b0 AdjustPlayerLoyaltyMartialLawModifier::GetTypeName
-// XP2 test 0x23a79c0 AdjustPlayerLoyaltyMartialLawModifier::GetTypeInfo
 // XP2 test 0x24362f0 AdjustPlayerLoyaltyMartialLawModifier::~AdjustPlayerLoyaltyMartialLawModifier
 // XP2 test 0x258f170 AdjustPlayerLoyaltyMartialLawModifier::AdjustPlayerLoyaltyMartialLawModifier
 
-// XP2 test 0x23a7a90 AdjustPlayerPostCombatLoyalty::GetTypeName
-// XP2 test 0x23a7aa0 AdjustPlayerPostCombatLoyalty::GetTypeInfo
 // XP2 test 0x2436310 AdjustPlayerPostCombatLoyalty::~AdjustPlayerPostCombatLoyalty
 // XP2 test 0x258f6d0 AdjustPlayerPostCombatLoyalty::AdjustPlayerPostCombatLoyalty
 
-// XP2 test 0x23a7d20 AdjustPlayerPostPillageLoyalty::GetTypeName
-// XP2 test 0x23a7d30 AdjustPlayerPostPillageLoyalty::GetTypeInfo
 // XP2 test 0x2436330 AdjustPlayerPostPillageLoyalty::~AdjustPlayerPostPillageLoyalty
 // XP2 test 0x258fc30 AdjustPlayerPostPillageLoyalty::AdjustPlayerPostPillageLoyalty
 
-// XP2 test 0x23d5030 AdjustPlayerSkipFreeCityStepModifier::GetTypeName
-// XP2 test 0x23d5040 AdjustPlayerSkipFreeCityStepModifier::GetTypeInfo
 // XP2 test 0x2438040 AdjustPlayerSkipFreeCityStepModifier::~AdjustPlayerSkipFreeCityStepModifier
 // XP2 test 0x26051a0 AdjustPlayerSkipFreeCityStepModifier::AdjustPlayerSkipFreeCityStepModifier
 
-// XP2 test 0x23ae0e0 GrantCityLoyalty::GetTypeName
-// XP2 test 0x23ae0f0 GrantCityLoyalty::GetTypeInfo
 // XP2 test 0x2436d30 GrantCityLoyalty::~GrantCityLoyalty
 // XP2 test 0x25a0f40 GrantCityLoyalty::GrantCityLoyalty

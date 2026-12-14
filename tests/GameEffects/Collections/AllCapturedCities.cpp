@@ -2,8 +2,6 @@
 
 // XP2 test 0x233e560 AllCapturedCities::~AllCapturedCities
 // XP2 test 0x233e5c0 AllCapturedCities::~AllCapturedCities
-// XP2 test 0x233e5e0 AllCapturedCities::GetTypeName
-// XP2 test 0x233e5f0 AllCapturedCities::GetTypeInfo
 // XP2 test 0x233e600 AllCapturedCities::IsStreamingCollection
 // XP2 test 0x233e610 AllCapturedCities::GetItems
 // XP2 test 0x233e620 AllCapturedCities::OnInitialize

@@ -177,13 +177,8 @@ void CityHasSpecificGovernorPromotion::OnGovernorRemoved(const Site& site) { Che
 
 namespace c6::governors {
 
-// XP2 pending 0x23b1140
-void CityHasGovernor::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b1140: ret
-    */
-    ::xp2::unimplemented(0x23b1140);
-}
+// Linux XP2 RVA 0x23b1140
+void CityHasGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b1360
 // XP2 pending 0x23b1410
@@ -247,13 +242,8 @@ void CityHasGovernor::Destruct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23b1650
-void CityHasGovernorWithXTitles::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b1650: ret
-    */
-    ::xp2::unimplemented(0x23b1650);
-}
+// Linux XP2 RVA 0x23b1650
+void CityHasGovernorWithXTitles::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b18e0
 // XP2 pending 0x23b1990
@@ -317,13 +307,8 @@ void CityHasGovernorWithXTitles::Destruct() {
 
 namespace c6::governors {
 
-// XP2 pending 0x23b1fb0
-void CityHasSpecificGovernorPromotion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b1fb0: ret
-    */
-    ::xp2::unimplemented(0x23b1fb0);
-}
+// Linux XP2 RVA 0x23b1fb0
+void CityHasSpecificGovernorPromotion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b2190
 // XP2 pending 0x23b2210

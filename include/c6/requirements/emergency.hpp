@@ -33,7 +33,6 @@ struct CombatAttackerIsEmergencyMember final : EmergencyCondition {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b4580
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436fb0
     void Destruct();
@@ -47,7 +46,6 @@ struct CombatDefenderIsEmergencyMember final : EmergencyCondition {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23b4740
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436ff0
     void Destruct();
@@ -61,7 +59,6 @@ struct CombatAttackerIsEmergencyMemberWithScore final : EmergencyCondition {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23f2330
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438d20
     void Destruct();
@@ -75,7 +72,6 @@ struct CombatDefenderIsEmergencyMemberWithScore final : EmergencyCondition {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23f2430
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438d40
     void Destruct();
@@ -88,9 +84,7 @@ struct PlayerGotFirstPlaceInEmergency final : EmergencyCondition {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23f2e50
     static const char * GetTypeName();
-    // XP2 declaration 0x23f2e60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438d60
     void Destruct();
@@ -103,9 +97,7 @@ struct PlayerGotHighTierScoreInEmergency final : EmergencyCondition {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23f2f10
     static const char * GetTypeName();
-    // XP2 declaration 0x23f2f20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438d80
     void Destruct();
@@ -118,9 +110,7 @@ struct PlayerGotLowTierScoreInEmergency final : EmergencyCondition {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23f2fd0
     static const char * GetTypeName();
-    // XP2 declaration 0x23f2fe0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438da0
     void Destruct();
@@ -133,9 +123,7 @@ struct PlayerIsEmergencyMemberWithScore final : EmergencyCondition {
     bool OnInitialize(const Parameters&) override;
 
 public:
-    // XP2 declaration 0x23f3b40
     static const char * GetTypeName();
-    // XP2 declaration 0x23f3b50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438dc0
     void Destruct();
@@ -167,9 +155,7 @@ private:
     const congress::Emergency* current_ = nullptr;
 
 public:
-    // XP2 declaration 0x23f3710
     static const char * GetTypeName();
-    // XP2 declaration 0x23f3720
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f38a0
     // XP2 declaration 0x23f3920
@@ -189,9 +175,7 @@ public:
     // XP2 declaration 0x23b78c0
     // XP2 declaration 0x23b7920
     void Destruct();
-    // XP2 declaration 0x23b7940
     static const char * GetTypeName();
-    // XP2 declaration 0x23b7950
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
@@ -208,9 +192,7 @@ public:
     // XP2 declaration 0x23bcfc0
     // XP2 declaration 0x23bd020
     void Destruct();
-    // XP2 declaration 0x23bd040
     static const char * GetTypeName();
-    // XP2 declaration 0x23bd050
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 

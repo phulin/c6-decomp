@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AssignGameProperty.hpp"
 
-// XP2 test 0x235d780 AssignGameProperty::GetTypeName
-// XP2 test 0x235d790 AssignGameProperty::GetTypeInfo
 // XP2 test 0x235d7a0 AssignGameProperty::Initialize
 // XP2 test 0x235d9b0 AssignGameProperty::Apply
 // XP2 test 0x235da80 AssignGameProperty::Remove

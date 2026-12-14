@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c4c40
-void PlotAdjacentTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c4c40: ret
-    */
-    ::xp2::unimplemented(0x23c4c40);
-}
+// Linux XP2 RVA 0x23c4c40
+void PlotAdjacentTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c4e90
 // XP2 pending 0x23c4ef0

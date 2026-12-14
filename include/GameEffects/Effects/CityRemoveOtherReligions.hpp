@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class CityRemoveOtherReligions : public GameEffects::Effects::CityEffect {
 public:
-    // XP2 declaration 0x235f2a0
     static const char * GetTypeName();
-    // XP2 declaration 0x235f2b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x235f2c0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

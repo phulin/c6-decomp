@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x23afda0
-const char * AllianceSharesSecretSociety::GetTypeName() {
-    /* XP2 assembly
-    0x23afda0: lea    rax,[rip+0xaef908]        # 2e9f6af <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9f7f>
-    0x23afda7: ret
-    */
-    xp2::unimplemented(0x23afda0);
-}
+// Linux XP2 RVA 0x23afda0
+const char* AllianceSharesSecretSociety::GetTypeName() { return "REQUIREMENT_ALLIANCE_SHARES_SECRET_SOCIETY"; }
 
-// XP2 pending 0x23afdb0
-void AllianceSharesSecretSociety::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23afdb0: ret
-    */
-    xp2::unimplemented(0x23afdb0);
-}
+// Linux XP2 RVA 0x23afdb0
+void AllianceSharesSecretSociety::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23afdc0
 bool AllianceSharesSecretSociety::OnInitialize(const GameEffects::RequirementParameters & parameters) {

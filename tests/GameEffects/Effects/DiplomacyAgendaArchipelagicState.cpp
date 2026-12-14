@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaArchipelagicState.hpp"
 
-// XP2 test 0x2360100 DiplomacyAgendaArchipelagicState::GetTypeName
-// XP2 test 0x2360110 DiplomacyAgendaArchipelagicState::GetTypeInfo
 // XP2 test 0x2360120 DiplomacyAgendaArchipelagicState::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23603a0 DiplomacyAgendaArchipelagicState::Apply
 // XP2 test 0x23605b0 DiplomacyAgendaArchipelagicState::GetIslandPercentage

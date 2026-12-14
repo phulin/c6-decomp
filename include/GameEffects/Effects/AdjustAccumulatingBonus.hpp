@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustAccumulatingBonus : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23a1510
     static const char * GetTypeName();
-    // XP2 declaration 0x23a1520
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23a1530
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

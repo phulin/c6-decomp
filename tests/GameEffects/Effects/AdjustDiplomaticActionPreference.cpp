@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AdjustDiplomaticActionPreference.hpp"
 
-// XP2 test 0x2349e90 AdjustDiplomaticActionPreference::GetTypeName
-// XP2 test 0x2349ea0 AdjustDiplomaticActionPreference::GetTypeInfo
 // XP2 test 0x2349eb0 AdjustDiplomaticActionPreference::Initialize
 // XP2 test 0x2349fc0 AdjustDiplomaticActionPreference::Apply
 // XP2 test 0x234a050 AdjustDiplomaticActionPreference::Remove

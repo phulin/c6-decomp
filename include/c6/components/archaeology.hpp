@@ -33,9 +33,7 @@ struct AdjustUnitExtractSeaArtifacts {
     bool Remove(Unit&) const;
 
 public:
-    // XP2 declaration 0x2357680
     static const char * GetTypeName();
-    // XP2 declaration 0x2357690
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432f70
     void Destruct();

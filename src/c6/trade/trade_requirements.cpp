@@ -149,13 +149,8 @@ bool TradeRouteDestinationIsCityState::OnInitialize(const req::Parameters& param
 
 namespace c6::trade {
 
-// XP2 pending 0x23af9e0
-void AllianceCityHasRouteBetweenAllies::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23af9e0: ret
-    */
-    ::xp2::unimplemented(0x23af9e0);
-}
+// Linux XP2 RVA 0x23af9e0
+void AllianceCityHasRouteBetweenAllies::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23afb30
 // XP2 pending 0x23afbb0
@@ -208,13 +203,8 @@ void AllianceCityHasRouteBetweenAllies::Destruct() {
 
 namespace c6::trade {
 
-// XP2 pending 0x23c9880
-void TradeRouteBetweenAllianceMembers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c9880: ret
-    */
-    ::xp2::unimplemented(0x23c9880);
-}
+// Linux XP2 RVA 0x23c9880
+void TradeRouteBetweenAllianceMembers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24371d0
 void TradeRouteBetweenAllianceMembers::Destruct() {
@@ -248,13 +238,8 @@ void TradeRouteBetweenAllianceMembers::Construct() {
 
 namespace c6::trade {
 
-// XP2 pending 0x23c99b0
-void TradeRouteBetweenEmergencyMemberAndTarget::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c99b0: ret
-    */
-    ::xp2::unimplemented(0x23c99b0);
-}
+// Linux XP2 RVA 0x23c99b0
+void TradeRouteBetweenEmergencyMemberAndTarget::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24371f0
 void TradeRouteBetweenEmergencyMemberAndTarget::Destruct() {
@@ -288,13 +273,8 @@ void TradeRouteBetweenEmergencyMemberAndTarget::Construct() {
 
 namespace c6::trade {
 
-// XP2 pending 0x23c9ad0
-void TradeRouteBetweenEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c9ad0: ret
-    */
-    ::xp2::unimplemented(0x23c9ad0);
-}
+// Linux XP2 RVA 0x23c9ad0
+void TradeRouteBetweenEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437210
 void TradeRouteBetweenEmergencyMembers::Destruct() {
@@ -328,13 +308,8 @@ void TradeRouteBetweenEmergencyMembers::Construct() {
 
 namespace c6::trade {
 
-// XP2 pending 0x23c9bf0
-void TradeRouteDestinationIsCityState::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c9bf0: ret
-    */
-    ::xp2::unimplemented(0x23c9bf0);
-}
+// Linux XP2 RVA 0x23c9bf0
+void TradeRouteDestinationIsCityState::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437230
 void TradeRouteDestinationIsCityState::Destruct() {

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23d7bc0
-const char * AdjustUnitEnableWallAttackWholeGame::GetTypeName() {
-    /* XP2 assembly
-    0x23d7bc0: lea    rax,[rip+0xacc0c5]        # 2ea3c8c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe55c>
-    0x23d7bc7: ret
-    */
-    xp2::unimplemented(0x23d7bc0);
-}
+// Linux XP2 RVA 0x23d7bc0
+const char* AdjustUnitEnableWallAttackWholeGame::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME"; }
 
-// XP2 pending 0x23d7bd0
-void AdjustUnitEnableWallAttackWholeGame::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d7bd0: ret
-    */
-    xp2::unimplemented(0x23d7bd0);
-}
+// Linux XP2 RVA 0x23d7bd0
+void AdjustUnitEnableWallAttackWholeGame::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23d7be0
 bool AdjustUnitEnableWallAttackWholeGame::Initialize(const GameEffects::EffectParameters & parameters) {

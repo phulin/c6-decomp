@@ -2,13 +2,8 @@
 
 namespace c6::requirements {
 
-// XP2 pending 0x2388e10
-void PlayerStandingArmyLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2388e10: ret
-    */
-    ::xp2::unimplemented(0x2388e10);
-}
+// Linux XP2 RVA 0x2388e10
+void PlayerStandingArmyLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2388e20
 bool PlayerStandingArmyLead::OnInitialize(const GameEffects::RequirementParameters & parameters) {

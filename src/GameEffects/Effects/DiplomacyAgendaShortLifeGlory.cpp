@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23ac340
-const char * DiplomacyAgendaShortLifeGlory::GetTypeName() {
-    /* XP2 assembly
-    0x23ac340: lea    rax,[rip+0xaf2f10]        # 2e9f257 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9b27>
-    0x23ac347: ret
-    */
-    xp2::unimplemented(0x23ac340);
-}
+// Linux XP2 RVA 0x23ac340
+const char* DiplomacyAgendaShortLifeGlory::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_SHORT_LIFE_GLORY"; }
 
-// XP2 pending 0x23ac350
-void DiplomacyAgendaShortLifeGlory::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ac350: ret
-    */
-    xp2::unimplemented(0x23ac350);
-}
+// Linux XP2 RVA 0x23ac350
+void DiplomacyAgendaShortLifeGlory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23ac360
 const char * DiplomacyAgendaShortLifeGlory::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

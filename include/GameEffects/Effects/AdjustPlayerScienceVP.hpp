@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustPlayerScienceVP : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23d4b30
     static const char * GetTypeName();
-    // XP2 declaration 0x23d4b40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23d4b50
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

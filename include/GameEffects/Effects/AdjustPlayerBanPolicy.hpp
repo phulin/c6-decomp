@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustPlayerBanPolicy : public GameEffects::Effects::PlayerEffect {
 public:
-    // XP2 declaration 0x23d2a20
     static const char * GetTypeName();
-    // XP2 declaration 0x23d2a30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23d2a40
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

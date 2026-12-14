@@ -1,4 +1,5 @@
 #include "c6/religion_effects/religion_effects.hpp"
+#include "GameEffects/type_info.hpp"
 #include "c6/requirements/emergency.hpp"
 #include "c6/unit_lifetime/unit_lifetime.hpp"
 #include "c6/ranged_operations/ranged_operations.hpp"
@@ -815,22 +816,11 @@ bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Remove(Playe
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2343e50
-const char * AddPlayerBeliefYield::GetTypeName() {
-    /* XP2 assembly
-    0x2343e50: lea    rax,[rip+0xb53298]        # 2e970ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x19bf>
-    0x2343e57: ret
-    */
-    ::xp2::unimplemented(0x2343e50);
-}
+// Linux XP2 RVA 0x2343e50
+const char* AddPlayerBeliefYield::GetTypeName() { return "EFFECT_ADD_PLAYER_BELIEF_YIELD"; }
 
-// XP2 pending 0x2343e60
-void AddPlayerBeliefYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2343e60: ret
-    */
-    ::xp2::unimplemented(0x2343e60);
-}
+// Linux XP2 RVA 0x2343e60
+void AddPlayerBeliefYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430eb0
 void AddPlayerBeliefYield::Destruct() {
@@ -864,22 +854,11 @@ void AddPlayerBeliefYield::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2344160
-const char * AddReligiousBeliefYield::GetTypeName() {
-    /* XP2 assembly
-    0x2344160: lea    rax,[rip+0xb52fe8]        # 2e9714f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1a1f>
-    0x2344167: ret
-    */
-    ::xp2::unimplemented(0x2344160);
-}
+// Linux XP2 RVA 0x2344160
+const char* AddReligiousBeliefYield::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_BELIEF_YIELD"; }
 
-// XP2 pending 0x2344170
-void AddReligiousBeliefYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344170: ret
-    */
-    ::xp2::unimplemented(0x2344170);
-}
+// Linux XP2 RVA 0x2344170
+void AddReligiousBeliefYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430ef0
 void AddReligiousBeliefYield::Destruct() {
@@ -913,22 +892,11 @@ void AddReligiousBeliefYield::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2344390
-const char * AddReligiousBuilding::GetTypeName() {
-    /* XP2 assembly
-    0x2344390: lea    rax,[rip+0xacd817]        # 2e11bae <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xfe>
-    0x2344397: ret
-    */
-    ::xp2::unimplemented(0x2344390);
-}
+// Linux XP2 RVA 0x2344390
+const char* AddReligiousBuilding::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_BUILDING"; }
 
-// XP2 pending 0x23443a0
-void AddReligiousBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23443a0: ret
-    */
-    ::xp2::unimplemented(0x23443a0);
-}
+// Linux XP2 RVA 0x23443a0
+void AddReligiousBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430f10
 void AddReligiousBuilding::Destruct() {
@@ -962,22 +930,11 @@ void AddReligiousBuilding::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2344490
-const char * AddReligiousBuildingMultiplier::GetTypeName() {
-    /* XP2 assembly
-    0x2344490: lea    rax,[rip+0xacd735]        # 2e11bcc <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x11c>
-    0x2344497: ret
-    */
-    ::xp2::unimplemented(0x2344490);
-}
+// Linux XP2 RVA 0x2344490
+const char* AddReligiousBuildingMultiplier::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_BUILDING_MULTIPLIER"; }
 
-// XP2 pending 0x23444a0
-void AddReligiousBuildingMultiplier::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23444a0: ret
-    */
-    ::xp2::unimplemented(0x23444a0);
-}
+// Linux XP2 RVA 0x23444a0
+void AddReligiousBuildingMultiplier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430f30
 void AddReligiousBuildingMultiplier::Destruct() {
@@ -1011,22 +968,11 @@ void AddReligiousBuildingMultiplier::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23445f0
-const char * AddReligiousUnit::GetTypeName() {
-    /* XP2 assembly
-    0x23445f0: lea    rax,[rip+0xacd5fe]        # 2e11bf5 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x145>
-    0x23445f7: ret
-    */
-    ::xp2::unimplemented(0x23445f0);
-}
+// Linux XP2 RVA 0x23445f0
+const char* AddReligiousUnit::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_UNIT"; }
 
-// XP2 pending 0x2344600
-void AddReligiousUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344600: ret
-    */
-    ::xp2::unimplemented(0x2344600);
-}
+// Linux XP2 RVA 0x2344600
+void AddReligiousUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430f50
 void AddReligiousUnit::Destruct() {
@@ -1060,22 +1006,11 @@ void AddReligiousUnit::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23455b0
-const char * AdjustBuildingSpreadCharges::GetTypeName() {
-    /* XP2 assembly
-    0x23455b0: lea    rax,[rip+0xb51ca3]        # 2e9725a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1b2a>
-    0x23455b7: ret
-    */
-    ::xp2::unimplemented(0x23455b0);
-}
+// Linux XP2 RVA 0x23455b0
+const char* AdjustBuildingSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_BUILDING_SPREAD_CHARGES"; }
 
-// XP2 pending 0x23455c0
-void AdjustBuildingSpreadCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23455c0: ret
-    */
-    ::xp2::unimplemented(0x23455c0);
-}
+// Linux XP2 RVA 0x23455c0
+void AdjustBuildingSpreadCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24310c0
 void AdjustBuildingSpreadCharges::Destruct() {
@@ -1109,22 +1044,11 @@ void AdjustBuildingSpreadCharges::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2347980
-const char * AdjustCityReligionExtraPromotions::GetTypeName() {
-    /* XP2 assembly
-    0x2347980: lea    rax,[rip+0xb4fb14]        # 2e9749b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1d6b>
-    0x2347987: ret
-    */
-    ::xp2::unimplemented(0x2347980);
-}
+// Linux XP2 RVA 0x2347980
+const char* AdjustCityReligionExtraPromotions::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGION_EXTRA_PROMOTIONS"; }
 
-// XP2 pending 0x2347990
-void AdjustCityReligionExtraPromotions::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2347990: ret
-    */
-    ::xp2::unimplemented(0x2347990);
-}
+// Linux XP2 RVA 0x2347990
+void AdjustCityReligionExtraPromotions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431460
 void AdjustCityReligionExtraPromotions::Destruct() {
@@ -1158,22 +1082,11 @@ void AdjustCityReligionExtraPromotions::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23a3630
-const char * AdjustCityReligionIgnorePressure::GetTypeName() {
-    /* XP2 assembly
-    0x23a3630: lea    rax,[rip+0xafa93b]        # 2e9df72 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x8842>
-    0x23a3637: ret
-    */
-    ::xp2::unimplemented(0x23a3630);
-}
+// Linux XP2 RVA 0x23a3630
+const char* AdjustCityReligionIgnorePressure::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGION_IGNORE_PRESSURE"; }
 
-// XP2 pending 0x23a3640
-void AdjustCityReligionIgnorePressure::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a3640: ret
-    */
-    ::xp2::unimplemented(0x23a3640);
-}
+// Linux XP2 RVA 0x23a3640
+void AdjustCityReligionIgnorePressure::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435bb0
 void AdjustCityReligionIgnorePressure::Destruct() {
@@ -1207,22 +1120,11 @@ void AdjustCityReligionIgnorePressure::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23a3700
-const char * AdjustCityReligionPressure::GetTypeName() {
-    /* XP2 assembly
-    0x23a3700: lea    rax,[rip+0xa6e985]        # 2e1208c <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x5dc>
-    0x23a3707: ret
-    */
-    ::xp2::unimplemented(0x23a3700);
-}
+// Linux XP2 RVA 0x23a3700
+const char* AdjustCityReligionPressure::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGION_PRESSURE"; }
 
-// XP2 pending 0x23a3710
-void AdjustCityReligionPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a3710: ret
-    */
-    ::xp2::unimplemented(0x23a3710);
-}
+// Linux XP2 RVA 0x23a3710
+void AdjustCityReligionPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2435bd0
 void AdjustCityReligionPressure::Destruct() {
@@ -1256,22 +1158,11 @@ void AdjustCityReligionPressure::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x234bf70
-const char * AdjustFaithPeacefulReligionFounders::GetTypeName() {
-    /* XP2 assembly
-    0x234bf70: lea    rax,[rip+0xb4bbce]        # 2e97b45 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2415>
-    0x234bf77: ret
-    */
-    ::xp2::unimplemented(0x234bf70);
-}
+// Linux XP2 RVA 0x234bf70
+const char* AdjustFaithPeacefulReligionFounders::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FAITH_PEACEFUL_FOUNDERS"; }
 
-// XP2 pending 0x234bf80
-void AdjustFaithPeacefulReligionFounders::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234bf80: ret
-    */
-    ::xp2::unimplemented(0x234bf80);
-}
+// Linux XP2 RVA 0x234bf80
+void AdjustFaithPeacefulReligionFounders::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431bf0
 void AdjustFaithPeacefulReligionFounders::Destruct() {
@@ -1305,22 +1196,11 @@ void AdjustFaithPeacefulReligionFounders::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x234c9b0
-const char * AdjustGainsAllFollowerBeliefs::GetTypeName() {
-    /* XP2 assembly
-    0x234c9b0: lea    rax,[rip+0xb4b30c]        # 2e97cc3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2593>
-    0x234c9b7: ret
-    */
-    ::xp2::unimplemented(0x234c9b0);
-}
+// Linux XP2 RVA 0x234c9b0
+const char* AdjustGainsAllFollowerBeliefs::GetTypeName() { return "EFFECT_ADJUST_GAINS_ALL_FOLLOWER_BELIEFS"; }
 
-// XP2 pending 0x234c9c0
-void AdjustGainsAllFollowerBeliefs::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234c9c0: ret
-    */
-    ::xp2::unimplemented(0x234c9c0);
-}
+// Linux XP2 RVA 0x234c9c0
+void AdjustGainsAllFollowerBeliefs::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431d40
 void AdjustGainsAllFollowerBeliefs::Destruct() {
@@ -1354,22 +1234,11 @@ void AdjustGainsAllFollowerBeliefs::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x234caa0
-const char * AdjustGainsFounderBeliefMajorityReligion::GetTypeName() {
-    /* XP2 assembly
-    0x234caa0: lea    rax,[rip+0xb4b245]        # 2e97cec <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x25bc>
-    0x234caa7: ret
-    */
-    ::xp2::unimplemented(0x234caa0);
-}
+// Linux XP2 RVA 0x234caa0
+const char* AdjustGainsFounderBeliefMajorityReligion::GetTypeName() { return "EFFECT_ADJUST_GAINS_FOUNDER_BELIEF_MAJORITY_RELIGION"; }
 
-// XP2 pending 0x234cab0
-void AdjustGainsFounderBeliefMajorityReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234cab0: ret
-    */
-    ::xp2::unimplemented(0x234cab0);
-}
+// Linux XP2 RVA 0x234cab0
+void AdjustGainsFounderBeliefMajorityReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431d60
 void AdjustGainsFounderBeliefMajorityReligion::Destruct() {
@@ -1403,22 +1272,11 @@ void AdjustGainsFounderBeliefMajorityReligion::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x234e690
-const char * AdjustPlayerFaithFromDispersal::GetTypeName() {
-    /* XP2 assembly
-    0x234e690: lea    rax,[rip+0xac42e0]        # 2e12977 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0xec7>
-    0x234e697: ret
-    */
-    ::xp2::unimplemented(0x234e690);
-}
+// Linux XP2 RVA 0x234e690
+const char* AdjustPlayerFaithFromDispersal::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FAITH_FROM_DISPERSAL"; }
 
-// XP2 pending 0x234e6a0
-void AdjustPlayerFaithFromDispersal::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234e6a0: ret
-    */
-    ::xp2::unimplemented(0x234e6a0);
-}
+// Linux XP2 RVA 0x234e6a0
+void AdjustPlayerFaithFromDispersal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432060
 void AdjustPlayerFaithFromDispersal::Destruct() {
@@ -1452,22 +1310,11 @@ void AdjustPlayerFaithFromDispersal::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23d57a0
-const char * AdjustPlayerTradeRouteReligiousPressure::GetTypeName() {
-    /* XP2 assembly
-    0x23d57a0: lea    rax,[rip+0xacde4b]        # 2ea35f2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdec2>
-    0x23d57a7: ret
-    */
-    ::xp2::unimplemented(0x23d57a0);
-}
+// Linux XP2 RVA 0x23d57a0
+const char* AdjustPlayerTradeRouteReligiousPressure::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_RELIGIOUS_PRESSURE"; }
 
-// XP2 pending 0x23d57b0
-void AdjustPlayerTradeRouteReligiousPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d57b0: ret
-    */
-    ::xp2::unimplemented(0x23d57b0);
-}
+// Linux XP2 RVA 0x23d57b0
+void AdjustPlayerTradeRouteReligiousPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2438120
 void AdjustPlayerTradeRouteReligiousPressure::Destruct() {
@@ -1501,22 +1348,11 @@ void AdjustPlayerTradeRouteReligiousPressure::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23536a0
-const char * AdjustReligionAwardsEnvoy::GetTypeName() {
-    /* XP2 assembly
-    0x23536a0: lea    rax,[rip+0xb450ce]        # 2e98775 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3045>
-    0x23536a7: ret
-    */
-    ::xp2::unimplemented(0x23536a0);
-}
+// Linux XP2 RVA 0x23536a0
+const char* AdjustReligionAwardsEnvoy::GetTypeName() { return "EFFECT_ENABLE_RELIGION_AWARDS_ENVOY"; }
 
-// XP2 pending 0x23536b0
-void AdjustReligionAwardsEnvoy::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23536b0: ret
-    */
-    ::xp2::unimplemented(0x23536b0);
-}
+// Linux XP2 RVA 0x23536b0
+void AdjustReligionAwardsEnvoy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432880
 void AdjustReligionAwardsEnvoy::Destruct() {
@@ -1550,22 +1386,11 @@ void AdjustReligionAwardsEnvoy::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23a8610
-const char * AdjustReligionAwardsEnvoyReligiousPressure::GetTypeName() {
-    /* XP2 assembly
-    0x23a8610: lea    rax,[rip+0xaf6716]        # 2e9ed2d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x95fd>
-    0x23a8617: ret
-    */
-    ::xp2::unimplemented(0x23a8610);
-}
+// Linux XP2 RVA 0x23a8610
+const char* AdjustReligionAwardsEnvoyReligiousPressure::GetTypeName() { return "EFFECT_ENABLE_RELIGION_AWARDS_ENVOY_RELIGIOUS_PRESSURE"; }
 
-// XP2 pending 0x23a8620
-void AdjustReligionAwardsEnvoyReligiousPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a8620: ret
-    */
-    ::xp2::unimplemented(0x23a8620);
-}
+// Linux XP2 RVA 0x23a8620
+void AdjustReligionAwardsEnvoyReligiousPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24363f0
 void AdjustReligionAwardsEnvoyReligiousPressure::Destruct() {
@@ -1599,22 +1424,11 @@ void AdjustReligionAwardsEnvoyReligiousPressure::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23537a0
-const char * AdjustReligionBuildingDiscount::GetTypeName() {
-    /* XP2 assembly
-    0x23537a0: lea    rax,[rip+0xb44ff2]        # 2e98799 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3069>
-    0x23537a7: ret
-    */
-    ::xp2::unimplemented(0x23537a0);
-}
+// Linux XP2 RVA 0x23537a0
+const char* AdjustReligionBuildingDiscount::GetTypeName() { return "EFFECT_ADJUST_RELIGION_BUILDING_DISCOUNT"; }
 
-// XP2 pending 0x23537b0
-void AdjustReligionBuildingDiscount::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23537b0: ret
-    */
-    ::xp2::unimplemented(0x23537b0);
-}
+// Linux XP2 RVA 0x23537b0
+void AdjustReligionBuildingDiscount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24328a0
 void AdjustReligionBuildingDiscount::Destruct() {
@@ -1648,22 +1462,11 @@ void AdjustReligionBuildingDiscount::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2353880
-const char * AdjustReligionEnableAutoSpread::GetTypeName() {
-    /* XP2 assembly
-    0x2353880: lea    rax,[rip+0xb44f3b]        # 2e987c2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3092>
-    0x2353887: ret
-    */
-    ::xp2::unimplemented(0x2353880);
-}
+// Linux XP2 RVA 0x2353880
+const char* AdjustReligionEnableAutoSpread::GetTypeName() { return "EFFECT_ENABLE_RELIGION_AUTO_SPREAD"; }
 
-// XP2 pending 0x2353890
-void AdjustReligionEnableAutoSpread::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2353890: ret
-    */
-    ::xp2::unimplemented(0x2353890);
-}
+// Linux XP2 RVA 0x2353890
+void AdjustReligionEnableAutoSpread::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24328c0
 void AdjustReligionEnableAutoSpread::Destruct() {
@@ -1697,22 +1500,11 @@ void AdjustReligionEnableAutoSpread::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2353ab0
-const char * AdjustReligiousSpreadDistance::GetTypeName() {
-    /* XP2 assembly
-    0x2353ab0: lea    rax,[rip+0xb44d63]        # 2e9881a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x30ea>
-    0x2353ab7: ret
-    */
-    ::xp2::unimplemented(0x2353ab0);
-}
+// Linux XP2 RVA 0x2353ab0
+const char* AdjustReligiousSpreadDistance::GetTypeName() { return "EFFECT_ADJUST_RELIGIOUS_SPREAD_DISTANCE"; }
 
-// XP2 pending 0x2353ac0
-void AdjustReligiousSpreadDistance::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2353ac0: ret
-    */
-    ::xp2::unimplemented(0x2353ac0);
-}
+// Linux XP2 RVA 0x2353ac0
+void AdjustReligiousSpreadDistance::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432900
 void AdjustReligiousSpreadDistance::Destruct() {
@@ -1746,22 +1538,11 @@ void AdjustReligiousSpreadDistance::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2353be0
-const char * AdjustReligiousSpreadStrength::GetTypeName() {
-    /* XP2 assembly
-    0x2353be0: lea    rax,[rip+0xb44c6a]        # 2e98851 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3121>
-    0x2353be7: ret
-    */
-    ::xp2::unimplemented(0x2353be0);
-}
+// Linux XP2 RVA 0x2353be0
+const char* AdjustReligiousSpreadStrength::GetTypeName() { return "EFFECT_ADJUST_RELIGIOUS_SPREAD_STRENGTH"; }
 
-// XP2 pending 0x2353bf0
-void AdjustReligiousSpreadStrength::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2353bf0: ret
-    */
-    ::xp2::unimplemented(0x2353bf0);
-}
+// Linux XP2 RVA 0x2353bf0
+void AdjustReligiousSpreadStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432920
 void AdjustReligiousSpreadStrength::Destruct() {
@@ -1795,22 +1576,11 @@ void AdjustReligiousSpreadStrength::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2356ef0
-const char * AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeName() {
-    /* XP2 assembly
-    0x2356ef0: lea    rax,[rip+0xb41d35]        # 2e98c2c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x34fc>
-    0x2356ef7: ret
-    */
-    ::xp2::unimplemented(0x2356ef0);
-}
+// Linux XP2 RVA 0x2356ef0
+const char* AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_SAME_RELIGION"; }
 
-// XP2 pending 0x2356f00
-void AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2356f00: ret
-    */
-    ::xp2::unimplemented(0x2356f00);
-}
+// Linux XP2 RVA 0x2356f00
+void AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432e20
 void AdjustUnitEnableWallAttackWholeGameSameReligion::Destruct() {
@@ -1844,22 +1614,11 @@ void AdjustUnitEnableWallAttackWholeGameSameReligion::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2356f70
-const char * AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeName() {
-    /* XP2 assembly
-    0x2356f70: lea    rax,[rip+0xb41cf4]        # 2e98c6b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x353b>
-    0x2356f77: ret
-    */
-    ::xp2::unimplemented(0x2356f70);
-}
+// Linux XP2 RVA 0x2356f70
+const char* AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_SAME_RELIGION_PROMOTION_CLASS"; }
 
-// XP2 pending 0x2356f80
-void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2356f80: ret
-    */
-    ::xp2::unimplemented(0x2356f80);
-}
+// Linux XP2 RVA 0x2356f80
+void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432e40
 void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Destruct() {
@@ -1893,22 +1652,11 @@ void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Construct() 
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23572f0
-const char * AdjustUnitEvictPercent::GetTypeName() {
-    /* XP2 assembly
-    0x23572f0: lea    rax,[rip+0xb41a4b]        # 2e98d42 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3612>
-    0x23572f7: ret
-    */
-    ::xp2::unimplemented(0x23572f0);
-}
+// Linux XP2 RVA 0x23572f0
+const char* AdjustUnitEvictPercent::GetTypeName() { return "EFFECT_ADJUST_UNIT_EVICT_PERCENT"; }
 
-// XP2 pending 0x2357300
-void AdjustUnitEvictPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357300: ret
-    */
-    ::xp2::unimplemented(0x2357300);
-}
+// Linux XP2 RVA 0x2357300
+void AdjustUnitEvictPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432ec0
 // XP2 pending 0x2432ef0
@@ -1957,22 +1705,11 @@ void AdjustUnitEvictPercent::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23a9430
-const char * AdjustUnitFaithOnDistrictPlunder::GetTypeName() {
-    /* XP2 assembly
-    0x23a9430: lea    rax,[rip+0xaf5a2f]        # 2e9ee66 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9736>
-    0x23a9437: ret
-    */
-    ::xp2::unimplemented(0x23a9430);
-}
+// Linux XP2 RVA 0x23a9430
+const char* AdjustUnitFaithOnDistrictPlunder::GetTypeName() { return "EFFECT_ADJUST_UNIT_FAITH_ON_DISTRICT_PLUNDER"; }
 
-// XP2 pending 0x23a9440
-void AdjustUnitFaithOnDistrictPlunder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a9440: ret
-    */
-    ::xp2::unimplemented(0x23a9440);
-}
+// Linux XP2 RVA 0x23a9440
+void AdjustUnitFaithOnDistrictPlunder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436540
 void AdjustUnitFaithOnDistrictPlunder::Destruct() {
@@ -2006,22 +1743,11 @@ void AdjustUnitFaithOnDistrictPlunder::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23a9510
-const char * AdjustUnitFaithOnImprovementPlunder::GetTypeName() {
-    /* XP2 assembly
-    0x23a9510: lea    rax,[rip+0xaf597c]        # 2e9ee93 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9763>
-    0x23a9517: ret
-    */
-    ::xp2::unimplemented(0x23a9510);
-}
+// Linux XP2 RVA 0x23a9510
+const char* AdjustUnitFaithOnImprovementPlunder::GetTypeName() { return "EFFECT_ADJUST_UNIT_FAITH_ON_IMPROVEMENT_PLUNDER"; }
 
-// XP2 pending 0x23a9520
-void AdjustUnitFaithOnImprovementPlunder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23a9520: ret
-    */
-    ::xp2::unimplemented(0x23a9520);
-}
+// Linux XP2 RVA 0x23a9520
+void AdjustUnitFaithOnImprovementPlunder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436560
 void AdjustUnitFaithOnImprovementPlunder::Destruct() {
@@ -2055,22 +1781,11 @@ void AdjustUnitFaithOnImprovementPlunder::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2357910
-const char * AdjustUnitForeignSpread::GetTypeName() {
-    /* XP2 assembly
-    0x2357910: lea    rax,[rip+0xb4151d]        # 2e98e34 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3704>
-    0x2357917: ret
-    */
-    ::xp2::unimplemented(0x2357910);
-}
+// Linux XP2 RVA 0x2357910
+const char* AdjustUnitForeignSpread::GetTypeName() { return "EFFECT_ADJUST_UNIT_FOREIGN_SPREAD_MODIFIER"; }
 
-// XP2 pending 0x2357920
-void AdjustUnitForeignSpread::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2357920: ret
-    */
-    ::xp2::unimplemented(0x2357920);
-}
+// Linux XP2 RVA 0x2357920
+void AdjustUnitForeignSpread::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432fd0
 // XP2 pending 0x2433000
@@ -2119,22 +1834,11 @@ void AdjustUnitForeignSpread::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2359310
-const char * AdjustUnitInitiationYield::GetTypeName() {
-    /* XP2 assembly
-    0x2359310: lea    rax,[rip+0xb3fe21]        # 2e99138 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3a08>
-    0x2359317: ret
-    */
-    ::xp2::unimplemented(0x2359310);
-}
+// Linux XP2 RVA 0x2359310
+const char* AdjustUnitInitiationYield::GetTypeName() { return "EFFECT_ADJUST_UNIT_INITIATION_YIELD"; }
 
-// XP2 pending 0x2359320
-void AdjustUnitInitiationYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359320: ret
-    */
-    ::xp2::unimplemented(0x2359320);
-}
+// Linux XP2 RVA 0x2359320
+void AdjustUnitInitiationYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433240
 // XP2 pending 0x2433270
@@ -2183,22 +1887,11 @@ void AdjustUnitInitiationYield::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23d80f0
-const char * AdjustUnitInitiationYieldPopulation::GetTypeName() {
-    /* XP2 assembly
-    0x23d80f0: lea    rax,[rip+0xacbc92]        # 2ea3d89 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe659>
-    0x23d80f7: ret
-    */
-    ::xp2::unimplemented(0x23d80f0);
-}
+// Linux XP2 RVA 0x23d80f0
+const char* AdjustUnitInitiationYieldPopulation::GetTypeName() { return "EFFECT_ADJUST_UNIT_INITIATION_YIELD_POPULATION"; }
 
-// XP2 pending 0x23d8100
-void AdjustUnitInitiationYieldPopulation::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d8100: ret
-    */
-    ::xp2::unimplemented(0x23d8100);
-}
+// Linux XP2 RVA 0x23d8100
+void AdjustUnitInitiationYieldPopulation::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24385f0
 void AdjustUnitInitiationYieldPopulation::Destruct() {
@@ -2232,22 +1925,11 @@ void AdjustUnitInitiationYieldPopulation::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2359460
-const char * AdjustUnitLandVictorySpread::GetTypeName() {
-    /* XP2 assembly
-    0x2359460: lea    rax,[rip+0xb3fcf5]        # 2e9915c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3a2c>
-    0x2359467: ret
-    */
-    ::xp2::unimplemented(0x2359460);
-}
+// Linux XP2 RVA 0x2359460
+const char* AdjustUnitLandVictorySpread::GetTypeName() { return "EFFECT_ADJUST_UNIT_LAND_VICTORY_SPREAD"; }
 
-// XP2 pending 0x2359470
-void AdjustUnitLandVictorySpread::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359470: ret
-    */
-    ::xp2::unimplemented(0x2359470);
-}
+// Linux XP2 RVA 0x2359470
+void AdjustUnitLandVictorySpread::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433290
 void AdjustUnitLandVictorySpread::Destruct() {
@@ -2281,22 +1963,11 @@ void AdjustUnitLandVictorySpread::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2359c30
-const char * AdjustUnitNoForeignSpread::GetTypeName() {
-    /* XP2 assembly
-    0x2359c30: lea    rax,[rip+0xab9295]        # 2e12ecc <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x141c>
-    0x2359c37: ret
-    */
-    ::xp2::unimplemented(0x2359c30);
-}
+// Linux XP2 RVA 0x2359c30
+const char* AdjustUnitNoForeignSpread::GetTypeName() { return "EFFECT_ADJUST_UNIT_NO_FOREIGN_SPREAD"; }
 
-// XP2 pending 0x2359c40
-void AdjustUnitNoForeignSpread::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359c40: ret
-    */
-    ::xp2::unimplemented(0x2359c40);
-}
+// Linux XP2 RVA 0x2359c40
+void AdjustUnitNoForeignSpread::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24333e0
 // XP2 pending 0x2433410
@@ -2345,22 +2016,11 @@ void AdjustUnitNoForeignSpread::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x235b560
-const char * AdjustUnitSpreadCharges::GetTypeName() {
-    /* XP2 assembly
-    0x235b560: lea    rax,[rip+0xb3df02]        # 2e99469 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3d39>
-    0x235b567: ret
-    */
-    ::xp2::unimplemented(0x235b560);
-}
+// Linux XP2 RVA 0x235b560
+const char* AdjustUnitSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPREAD_CHARGES"; }
 
-// XP2 pending 0x235b570
-void AdjustUnitSpreadCharges::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235b570: ret
-    */
-    ::xp2::unimplemented(0x235b570);
-}
+// Linux XP2 RVA 0x235b570
+void AdjustUnitSpreadCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24336e0
 // XP2 pending 0x2433710
@@ -2409,22 +2069,11 @@ void AdjustUnitSpreadCharges::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x235ced0
-const char * AdoptAllyFoundedReligions::GetTypeName() {
-    /* XP2 assembly
-    0x235ced0: lea    rax,[rip+0xb3c867]        # 2e9973e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x400e>
-    0x235ced7: ret
-    */
-    ::xp2::unimplemented(0x235ced0);
-}
+// Linux XP2 RVA 0x235ced0
+const char* AdoptAllyFoundedReligions::GetTypeName() { return "EFFECT_ADOPT_ALLY_FOUNDED_RELIGIONS"; }
 
-// XP2 pending 0x235cee0
-void AdoptAllyFoundedReligions::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x235cee0: ret
-    */
-    ::xp2::unimplemented(0x235cee0);
-}
+// Linux XP2 RVA 0x235cee0
+void AdoptAllyFoundedReligions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2433940
 void AdoptAllyFoundedReligions::Destruct() {
@@ -2458,22 +2107,11 @@ void AdoptAllyFoundedReligions::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x236bb10
-const char * GrantPlayerFaithFromHarvest::GetTypeName() {
-    /* XP2 assembly
-    0x236bb10: lea    rax,[rip+0xaa7f20]        # 2e13a37 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1f87>
-    0x236bb17: ret
-    */
-    ::xp2::unimplemented(0x236bb10);
-}
+// Linux XP2 RVA 0x236bb10
+const char* GrantPlayerFaithFromHarvest::GetTypeName() { return "EFFECT_GRANT_PLAYER_FAITH_FROM_HARVEST"; }
 
-// XP2 pending 0x236bb20
-void GrantPlayerFaithFromHarvest::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236bb20: ret
-    */
-    ::xp2::unimplemented(0x236bb20);
-}
+// Linux XP2 RVA 0x236bb20
+void GrantPlayerFaithFromHarvest::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434670
 void GrantPlayerFaithFromHarvest::Destruct() {
@@ -2507,22 +2145,11 @@ void GrantPlayerFaithFromHarvest::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x236bbf0
-const char * GrantPlayerFaithFromRemoveFeature::GetTypeName() {
-    /* XP2 assembly
-    0x236bbf0: lea    rax,[rip+0xaa7e67]        # 2e13a5e <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1fae>
-    0x236bbf7: ret
-    */
-    ::xp2::unimplemented(0x236bbf0);
-}
+// Linux XP2 RVA 0x236bbf0
+const char* GrantPlayerFaithFromRemoveFeature::GetTypeName() { return "EFFECT_GRANT_PLAYER_FAITH_FROM_REMOVE_FEATURE"; }
 
-// XP2 pending 0x236bc00
-void GrantPlayerFaithFromRemoveFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236bc00: ret
-    */
-    ::xp2::unimplemented(0x236bc00);
-}
+// Linux XP2 RVA 0x236bc00
+void GrantPlayerFaithFromRemoveFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2434690
 void GrantPlayerFaithFromRemoveFeature::Destruct() {
@@ -2556,22 +2183,11 @@ void GrantPlayerFaithFromRemoveFeature::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x236beb0
-const char * GrantPlayerReligiousPressureGreatPersonActivated::GetTypeName() {
-    /* XP2 assembly
-    0x236beb0: lea    rax,[rip+0xb2f195]        # 2e9b04c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x591c>
-    0x236beb7: ret
-    */
-    ::xp2::unimplemented(0x236beb0);
-}
+// Linux XP2 RVA 0x236beb0
+const char* GrantPlayerReligiousPressureGreatPersonActivated::GetTypeName() { return "EFFECT_GRANT_PLAYER_RELIGIOUS_PRESSURE_GREAT_PERSON_ACTIVATED"; }
 
-// XP2 pending 0x236bec0
-void GrantPlayerReligiousPressureGreatPersonActivated::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236bec0: ret
-    */
-    ::xp2::unimplemented(0x236bec0);
-}
+// Linux XP2 RVA 0x236bec0
+void GrantPlayerReligiousPressureGreatPersonActivated::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x24346f0
 void GrantPlayerReligiousPressureGreatPersonActivated::Destruct() {
@@ -2605,22 +2221,11 @@ void GrantPlayerReligiousPressureGreatPersonActivated::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23ae5d0
-const char * GrantReligiousPressureVersusEmergencyMembers::GetTypeName() {
-    /* XP2 assembly
-    0x23ae5d0: lea    rax,[rip+0xaf0f3c]        # 2e9f513 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9de3>
-    0x23ae5d7: ret
-    */
-    ::xp2::unimplemented(0x23ae5d0);
-}
+// Linux XP2 RVA 0x23ae5d0
+const char* GrantReligiousPressureVersusEmergencyMembers::GetTypeName() { return "EFFECT_GRANT_RELIGIOUS_PRESSURE_BURST"; }
 
-// XP2 pending 0x23ae5e0
-void GrantReligiousPressureVersusEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23ae5e0: ret
-    */
-    ::xp2::unimplemented(0x23ae5e0);
-}
+// Linux XP2 RVA 0x23ae5e0
+void GrantReligiousPressureVersusEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2436d70
 // XP2 pending 0x2436da0
@@ -2669,29 +2274,14 @@ void GrantReligiousPressureVersusEmergencyMembers::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x236fca0
-const char * NaturalWonderRelic::GetTypeName() {
-    /* XP2 assembly
-    0x236fca0: lea    rax,[rip+0xb2b859]        # 2e9b500 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5dd0>
-    0x236fca7: ret
-    */
-    ::xp2::unimplemented(0x236fca0);
-}
+// Linux XP2 RVA 0x236fca0
+const char* NaturalWonderRelic::GetTypeName() { return "EFFECT_ADJUST_NATURAL_WONDER_RELIC"; }
 
-// XP2 pending 0x236fcb0
-void NaturalWonderRelic::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236fcb0: push   rax
-    0x236fcb1: lea    rsi,[rip+0xb28efe]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x236fcb8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x236fcbd: lea    rsi,[rip+0xc10828]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
-    0x236fcc4: mov    rdi,rax
-    0x236fcc7: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x236fccc: mov    rdi,rax
-    0x236fccf: pop    rax
-    0x236fcd0: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x236fcb0);
+// Linux XP2 RVA 0x236fcb0
+void NaturalWonderRelic::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Amount")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 // XP2 pending 0x2434b60
@@ -2726,29 +2316,14 @@ void NaturalWonderRelic::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x2371970
-const char * TreatCapitalAsHolyCity::GetTypeName() {
-    /* XP2 assembly
-    0x2371970: lea    rax,[rip+0xb29f21]        # 2e9b898 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6168>
-    0x2371977: ret
-    */
-    ::xp2::unimplemented(0x2371970);
-}
+// Linux XP2 RVA 0x2371970
+const char* TreatCapitalAsHolyCity::GetTypeName() { return "EFFECT_TREAT_CAPITAL_AS_HOLY_CITY"; }
 
-// XP2 pending 0x2371980
-void TreatCapitalAsHolyCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2371980: push   rax
-    0x2371981: lea    rsi,[rip+0xab9b4d]        # 2e2b4d5 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x315>
-    0x2371988: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x237198d: lea    rsi,[rip+0xb2664f]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x2371994: mov    rdi,rax
-    0x2371997: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x237199c: mov    rdi,rax
-    0x237199f: pop    rax
-    0x23719a0: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x2371980);
+// Linux XP2 RVA 0x2371980
+void TreatCapitalAsHolyCity::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Value")
+        .ArgumentType("bool")
+        .IsRequired();
 }
 
 // XP2 pending 0x2434dc0
@@ -2783,29 +2358,14 @@ void TreatCapitalAsHolyCity::Construct() {
 
 namespace c6::religion_effects {
 
-// XP2 pending 0x23af740
-const char * TreatHolySiteAsHolyCity::GetTypeName() {
-    /* XP2 assembly
-    0x23af740: lea    rax,[rip+0xaefee1]        # 2e9f628 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9ef8>
-    0x23af747: ret
-    */
-    ::xp2::unimplemented(0x23af740);
-}
+// Linux XP2 RVA 0x23af740
+const char* TreatHolySiteAsHolyCity::GetTypeName() { return "EFFECT_TREAT_HOLY_SITE_AS_HOLY_CITY"; }
 
-// XP2 pending 0x23af750
-void TreatHolySiteAsHolyCity::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23af750: push   rax
-    0x23af751: lea    rsi,[rip+0xa7bd7d]        # 2e2b4d5 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x315>
-    0x23af758: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
-    0x23af75d: lea    rsi,[rip+0xae887f]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
-    0x23af764: mov    rdi,rax
-    0x23af767: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
-    0x23af76c: mov    rdi,rax
-    0x23af76f: pop    rax
-    0x23af770: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
-    */
-    ::xp2::unimplemented(0x23af750);
+// Linux XP2 RVA 0x23af750
+void TreatHolySiteAsHolyCity::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Argument("Value")
+        .ArgumentType("bool")
+        .IsRequired();
 }
 
 // XP2 pending 0x2436f20

@@ -16,9 +16,7 @@ struct AddDiploActionOverride {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23a09f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a0a00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435750
     void Destruct();
@@ -34,9 +32,7 @@ struct AdjustBannedDiplomaticActions {
     bool Remove(WarPlayer&) const;
 
 public:
-    // XP2 declaration 0x23cde30
     static const char * GetTypeName();
-    // XP2 declaration 0x23cde40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24374b0
     void Destruct();
@@ -51,9 +47,7 @@ struct AdjustBannedDiplomaticActionsSpecificCivilization {
     bool Remove(WarPlayer&) const;
 
 public:
-    // XP2 declaration 0x23cdf70
     static const char * GetTypeName();
-    // XP2 declaration 0x23cdf80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24374d0
     void Destruct();

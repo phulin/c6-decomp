@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class AdjustUnitStrengthFromCulturalIdentity : public GameEffects::Effects::BaseEffect {
 public:
-    // XP2 declaration 0x23a98f0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a9900
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23a9910
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

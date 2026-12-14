@@ -7,9 +7,7 @@ namespace GameEffects::Requirements {
 
 class PlayerLeaderTypeMatches : public GameEffects::Requirements::ConstRequirement {
 public:
-    // XP2 declaration 0x2387250
     static const char * GetTypeName();
-    // XP2 declaration 0x2387260
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
     // XP2 declaration 0x2387290

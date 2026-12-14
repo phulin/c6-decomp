@@ -262,22 +262,11 @@ bool AdjustAdditionalPillaging::Remove(Grants& target) const {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x2344080
-const char * AddPlayerProjectAvailability::GetTypeName() {
-    /* XP2 assembly
-    0x2344080: lea    rax,[rip+0xb530a1]        # 2e97128 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x19f8>
-    0x2344087: ret
-    */
-    ::xp2::unimplemented(0x2344080);
-}
+// Linux XP2 RVA 0x2344080
+const char* AddPlayerProjectAvailability::GetTypeName() { return "EFFECT_ADD_PLAYER_PROJECT_AVAILABILITY"; }
 
-// XP2 pending 0x2344090
-void AddPlayerProjectAvailability::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344090: ret
-    */
-    ::xp2::unimplemented(0x2344090);
-}
+// Linux XP2 RVA 0x2344090
+void AddPlayerProjectAvailability::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2430ed0
 void AddPlayerProjectAvailability::Destruct() {
@@ -311,22 +300,11 @@ void AddPlayerProjectAvailability::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23cccc0
-const char * AdjustAdditionalPillaging::GetTypeName() {
-    /* XP2 assembly
-    0x23cccc0: lea    rax,[rip+0xad5285]        # 2ea1f4c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc81c>
-    0x23cccc7: ret
-    */
-    ::xp2::unimplemented(0x23cccc0);
-}
+// Linux XP2 RVA 0x23cccc0
+const char* AdjustAdditionalPillaging::GetTypeName() { return "EFFECT_ADJUST_ADDITIONAL_PILLAGING"; }
 
-// XP2 pending 0x23cccd0
-void AdjustAdditionalPillaging::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cccd0: ret
-    */
-    ::xp2::unimplemented(0x23cccd0);
-}
+// Linux XP2 RVA 0x23cccd0
+void AdjustAdditionalPillaging::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437300
 void AdjustAdditionalPillaging::Destruct() {
@@ -360,22 +338,11 @@ void AdjustAdditionalPillaging::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x234d620
-const char * AdjustImprovementGoodyHut::GetTypeName() {
-    /* XP2 assembly
-    0x234d620: lea    rax,[rip+0xb4a788]        # 2e97daf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x267f>
-    0x234d627: ret
-    */
-    ::xp2::unimplemented(0x234d620);
-}
+// Linux XP2 RVA 0x234d620
+const char* AdjustImprovementGoodyHut::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_GOODY_HUT"; }
 
-// XP2 pending 0x234d630
-void AdjustImprovementGoodyHut::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234d630: ret
-    */
-    ::xp2::unimplemented(0x234d630);
-}
+// Linux XP2 RVA 0x234d630
+void AdjustImprovementGoodyHut::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2431ea0
 void AdjustImprovementGoodyHut::Destruct() {
@@ -409,22 +376,11 @@ void AdjustImprovementGoodyHut::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d2440
-const char * AdjustPlayerAddChopYield::GetTypeName() {
-    /* XP2 assembly
-    0x23d2440: lea    rax,[rip+0xad0964]        # 2ea2dab <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd67b>
-    0x23d2447: ret
-    */
-    ::xp2::unimplemented(0x23d2440);
-}
+// Linux XP2 RVA 0x23d2440
+const char* AdjustPlayerAddChopYield::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ADD_CHOP_YIELD"; }
 
-// XP2 pending 0x23d2450
-void AdjustPlayerAddChopYield::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d2450: ret
-    */
-    ::xp2::unimplemented(0x23d2450);
-}
+// Linux XP2 RVA 0x23d2450
+void AdjustPlayerAddChopYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437c00
 void AdjustPlayerAddChopYield::Destruct() {
@@ -458,22 +414,11 @@ void AdjustPlayerAddChopYield::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x23d2720
-const char * AdjustPlayerBanChop::GetTypeName() {
-    /* XP2 assembly
-    0x23d2720: lea    rax,[rip+0xad0710]        # 2ea2e37 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd707>
-    0x23d2727: ret
-    */
-    ::xp2::unimplemented(0x23d2720);
-}
+// Linux XP2 RVA 0x23d2720
+const char* AdjustPlayerBanChop::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_CHOP"; }
 
-// XP2 pending 0x23d2730
-void AdjustPlayerBanChop::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23d2730: ret
-    */
-    ::xp2::unimplemented(0x23d2730);
-}
+// Linux XP2 RVA 0x23d2730
+void AdjustPlayerBanChop::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2437c60
 void AdjustPlayerBanChop::Destruct() {
@@ -507,22 +452,11 @@ void AdjustPlayerBanChop::Construct() {
 
 namespace c6::player_effects {
 
-// XP2 pending 0x2352150
-const char * AdjustPlayerValidImprovement::GetTypeName() {
-    /* XP2 assembly
-    0x2352150: lea    rax,[rip+0xb46484]        # 2e985db <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2eab>
-    0x2352157: ret
-    */
-    ::xp2::unimplemented(0x2352150);
-}
+// Linux XP2 RVA 0x2352150
+const char* AdjustPlayerValidImprovement::GetTypeName() { return "EFFECT_ADJUST_PLAYER_VALID_IMPROVEMENT"; }
 
-// XP2 pending 0x2352160
-void AdjustPlayerValidImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2352160: ret
-    */
-    ::xp2::unimplemented(0x2352160);
-}
+// Linux XP2 RVA 0x2352160
+void AdjustPlayerValidImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2432630
 // XP2 pending 0x2432660

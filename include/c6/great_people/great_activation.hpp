@@ -63,9 +63,7 @@ struct AddExpendedGreatPersonTiles {
     bool Remove(ActivationCity&) const;
 
 public:
-    // XP2 declaration 0x2343d70
     static const char * GetTypeName();
-    // XP2 declaration 0x2343d80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430e90
     void Destruct();

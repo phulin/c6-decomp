@@ -2,22 +2,11 @@
 
 namespace GameEffects::Requirements {
 
-// XP2 pending 0x2395250
-const char * TeamHasMostWMDCityHits::GetTypeName() {
-    /* XP2 assembly
-    0x2395250: lea    rax,[rip+0xb08304]        # 2e9d55b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7e2b>
-    0x2395257: ret
-    */
-    xp2::unimplemented(0x2395250);
-}
+// Linux XP2 RVA 0x2395250
+const char* TeamHasMostWMDCityHits::GetTypeName() { return "REQUIREMENT_TEAM_HAS_MOST_WMD_CITY_HITS"; }
 
-// XP2 pending 0x2395260
-void TeamHasMostWMDCityHits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2395260: ret
-    */
-    xp2::unimplemented(0x2395260);
-}
+// Linux XP2 RVA 0x2395260
+void TeamHasMostWMDCityHits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2395270
 void TeamHasMostWMDCityHits::PushTextArguments(GameEffects::LocalizedString & str) const {

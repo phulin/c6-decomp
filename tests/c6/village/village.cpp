@@ -905,62 +905,38 @@ int main() try {
 
 // XP2 test 0x2b06290 Goody_Hut::~Goody_Hut
 
-// XP2 test 0x2347330 AdjustCityPopulation::GetTypeName
-// XP2 test 0x2347340 AdjustCityPopulation::GetTypeInfo
 // XP2 test 0x24313a0 AdjustCityPopulation::~AdjustCityPopulation
 // XP2 test 0x2475d80 AdjustCityPopulation::AdjustCityPopulation
 
-// XP2 test 0x23d1eb0 AdjustMostAdvancedStrategicResourceCount::GetTypeName
-// XP2 test 0x23d1ec0 AdjustMostAdvancedStrategicResourceCount::GetTypeInfo
 // XP2 test 0x2437b80 AdjustMostAdvancedStrategicResourceCount::~AdjustMostAdvancedStrategicResourceCount
 // XP2 test 0x25f8950 AdjustMostAdvancedStrategicResourceCount::AdjustMostAdvancedStrategicResourceCount
 
-// XP2 test 0x234fc70 AdjustPlayerRandomCivicBoostGoodyHut::GetTypeName
-// XP2 test 0x234fc80 AdjustPlayerRandomCivicBoostGoodyHut::GetTypeInfo
 // XP2 test 0x24322f0 AdjustPlayerRandomCivicBoostGoodyHut::~AdjustPlayerRandomCivicBoostGoodyHut
 // XP2 test 0x249b4b0 AdjustPlayerRandomCivicBoostGoodyHut::AdjustPlayerRandomCivicBoostGoodyHut
 
-// XP2 test 0x234fdf0 AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeName
-// XP2 test 0x234fe00 AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeInfo
 // XP2 test 0x2432310 AdjustPlayerRandomTechnologyBoostGoodyHut::~AdjustPlayerRandomTechnologyBoostGoodyHut
 // XP2 test 0x249ba10 AdjustPlayerRandomTechnologyBoostGoodyHut::AdjustPlayerRandomTechnologyBoostGoodyHut
 
-// XP2 test 0x2357bb0 AdjustUnitGrantExperience::GetTypeName
-// XP2 test 0x2357bc0 AdjustUnitGrantExperience::GetTypeInfo
 // XP2 test 0x2433060 AdjustUnitGrantExperience::~AdjustUnitGrantExperience
 // XP2 test 0x24bad50 AdjustUnitGrantExperience::AdjustUnitGrantExperience
 
-// XP2 test 0x235be20 AdjustUnitUpgradeGoodyHut::GetTypeName
-// XP2 test 0x235be30 AdjustUnitUpgradeGoodyHut::GetTypeInfo
 // XP2 test 0x24337e0 AdjustUnitUpgradeGoodyHut::~AdjustUnitUpgradeGoodyHut
 // XP2 test 0x24cb0c0 AdjustUnitUpgradeGoodyHut::AdjustUnitUpgradeGoodyHut
 
-// XP2 test 0x236aff0 GrantFreeUnitByClass::GetTypeName
-// XP2 test 0x236b000 GrantFreeUnitByClass::GetTypeInfo
 // XP2 test 0x2434550 GrantFreeUnitByClass::~GrantFreeUnitByClass
 // XP2 test 0x24e75b0 GrantFreeUnitByClass::GrantFreeUnitByClass
 
-// XP2 test 0x236b380 GrantFreeUnitInCity::GetTypeName
-// XP2 test 0x236b390 GrantFreeUnitInCity::GetTypeInfo
 // XP2 test 0x24345c0 GrantFreeUnitInCity::~GrantFreeUnitInCity
 // XP2 test 0x24e81b0 GrantFreeUnitInCity::GrantFreeUnitInCity
 
-// XP2 test 0x236ba10 GrantInfluenceToken::GetTypeName
-// XP2 test 0x236ba20 GrantInfluenceToken::GetTypeInfo
 // XP2 test 0x2434650 GrantInfluenceToken::~GrantInfluenceToken
 // XP2 test 0x24e91b0 GrantInfluenceToken::GrantInfluenceToken
 
-// XP2 test 0x236cf20 GrantRelic::GetTypeName
-// XP2 test 0x236cf30 GrantRelic::GetTypeInfo
 // XP2 test 0x2434860 GrantRelic::~GrantRelic
 // XP2 test 0x24ee9e0 GrantRelic::GrantRelic
 
-// XP2 test 0x236ebd0 GrantYield::GetTypeName
-// XP2 test 0x236ebe0 GrantYield::GetTypeInfo
 // XP2 test 0x2434a30 GrantYield::~GrantYield
 // XP2 test 0x24f2550 GrantYield::GrantYield
 
-// XP2 test 0x236ed60 GrantYieldBasedOnCurrentYieldRate::GetTypeName
-// XP2 test 0x236ed70 GrantYieldBasedOnCurrentYieldRate::GetTypeInfo
 // XP2 test 0x2434a50 GrantYieldBasedOnCurrentYieldRate::~GrantYieldBasedOnCurrentYieldRate
 // XP2 test 0x24f2af0 GrantYieldBasedOnCurrentYieldRate::GrantYieldBasedOnCurrentYieldRate

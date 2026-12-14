@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x234aa20
-const char * AdjustDistrictProperty::GetTypeName() {
-    /* XP2 assembly
-    0x234aa20: lea    rax,[rip+0xac79bb]        # 2e123e2 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x932>
-    0x234aa27: ret
-    */
-    xp2::unimplemented(0x234aa20);
-}
+// Linux XP2 RVA 0x234aa20
+const char* AdjustDistrictProperty::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_PROPERTY"; }
 
-// XP2 pending 0x234aa30
-void AdjustDistrictProperty::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x234aa30: ret
-    */
-    xp2::unimplemented(0x234aa30);
-}
+// Linux XP2 RVA 0x234aa30
+void AdjustDistrictProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x234aa40
 bool AdjustDistrictProperty::Initialize(const GameEffects::EffectParameters & parameters) {

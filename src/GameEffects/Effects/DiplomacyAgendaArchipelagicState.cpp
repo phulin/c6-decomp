@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2360100
-const char * DiplomacyAgendaArchipelagicState::GetTypeName() {
-    /* XP2 assembly
-    0x2360100: lea    rax,[rip+0xb39aa8]        # 2e99baf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x447f>
-    0x2360107: ret
-    */
-    xp2::unimplemented(0x2360100);
-}
+// Linux XP2 RVA 0x2360100
+const char* DiplomacyAgendaArchipelagicState::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_ARCHIPELAGIC_STATE"; }
 
-// XP2 pending 0x2360110
-void DiplomacyAgendaArchipelagicState::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2360110: ret
-    */
-    xp2::unimplemented(0x2360110);
-}
+// Linux XP2 RVA 0x2360110
+void DiplomacyAgendaArchipelagicState::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2360120
 bool DiplomacyAgendaArchipelagicState::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

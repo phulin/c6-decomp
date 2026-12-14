@@ -59,9 +59,7 @@ struct AdjustCityYieldModifier {
     bool Remove(Governors&, Site&) const;
 
 public:
-    // XP2 declaration 0x23491d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23491e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24316b0
     // XP2 declaration 0x24316e0
@@ -77,9 +75,7 @@ struct AdjustCityYieldModifierPerGovernorTitle {
     bool Remove(Governors&, Site&) const;
 
 public:
-    // XP2 declaration 0x23a3ec0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a3ed0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435cb0
     void Destruct();
@@ -94,9 +90,7 @@ struct AdjustCityAmenitiesFromGovernors {
     bool Remove(Governors&, Site&) const;
 
 public:
-    // XP2 declaration 0x23a29a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a29b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435a10
     void Destruct();
@@ -113,9 +107,7 @@ struct AdjustGovernorIdentityPressure {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23a5120
     static const char * GetTypeName();
-    // XP2 declaration 0x23a5130
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435e90
     void Destruct();
@@ -130,9 +122,7 @@ struct GovernorAdjustIdentityPerTitle {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23ade20
     static const char * GetTypeName();
-    // XP2 declaration 0x23ade30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436ce0
     void Destruct();
@@ -147,9 +137,7 @@ struct AdjustIgnoreIdentityPressure {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23d1af0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d1b00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437b00
     void Destruct();
@@ -164,9 +152,7 @@ struct AdjustPlayerGovernorPoints {
     bool Remove(Governors&) const;
 
 public:
-    // XP2 declaration 0x23a76c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a76d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436290
     void Destruct();
@@ -181,9 +167,7 @@ struct AdjustChangeResourcePowerProvidedGovernor {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23ce520
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce530
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437570
     void Destruct();
@@ -198,9 +182,7 @@ struct AdjustCityCanPurchaseDistricts {
     bool Remove(Governors&, Site&) const;
 
 public:
-    // XP2 declaration 0x23a2ba0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a2bb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435a50
     void Destruct();
@@ -215,9 +197,7 @@ struct AdjustCanFaithPurchaseDistricts {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23ce440
     static const char * GetTypeName();
-    // XP2 declaration 0x23ce450
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437550
     void Destruct();
@@ -232,9 +212,7 @@ struct AdjustExtraHealGovernor {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23d02e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d02f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24378f0
     void Destruct();
@@ -249,9 +227,7 @@ struct AdjustFeatureNoImprovementAppealGovernor {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23d03c0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d03d0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437910
     void Destruct();
@@ -266,9 +242,7 @@ struct GovernorAdjustCityTokensGranted {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23adae0
     static const char * GetTypeName();
-    // XP2 declaration 0x23adaf0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436ca0
     void Destruct();
@@ -283,9 +257,7 @@ struct GovernorAdjustCityTokensGrantedModifier {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23adc80
     static const char * GetTypeName();
-    // XP2 declaration 0x23adc90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436cc0
     void Destruct();
@@ -299,9 +271,7 @@ struct GovernorAdjustCityCopyLuxuriesForImport {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23ad9d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23ad9e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436c80
     void Destruct();
@@ -315,9 +285,7 @@ struct GovernorAdjustCityCopyStrategicsForImport {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23dca40
     static const char * GetTypeName();
-    // XP2 declaration 0x23dca50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438b40
     void Destruct();
@@ -332,9 +300,7 @@ struct AdjustGovernorAlliancePoints {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23d0d70
     static const char * GetTypeName();
-    // XP2 declaration 0x23d0d80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24379e0
     void Destruct();
@@ -350,9 +316,7 @@ struct AdjustGovernorGrievenceScore {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23d0e50
     static const char * GetTypeName();
-    // XP2 declaration 0x23d0e60
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437a00
     void Destruct();
@@ -367,9 +331,7 @@ struct AdjustPreventStructuralDamage {
     bool Remove(Governors&, Instance&) const;
 
 public:
-    // XP2 declaration 0x23d61d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d61e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24381e0
     void Destruct();

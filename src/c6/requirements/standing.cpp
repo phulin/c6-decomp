@@ -562,13 +562,8 @@ void PlayerWallThreshold::OnBuildingPillageChanged(const WorkerCityID* city, Int
 
 namespace c6::requirements {
 
-// XP2 pending 0x237c060
-void PlayerBuiltWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237c060: ret
-    */
-    ::xp2::unimplemented(0x237c060);
-}
+// Linux XP2 RVA 0x237c060
+void PlayerBuiltWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237c1a0
 // XP2 pending 0x237c200
@@ -614,13 +609,8 @@ void PlayerBuiltWonder::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b8230
-void PlayerCanEverEarnGreatPersonClass::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23b8230: ret
-    */
-    ::xp2::unimplemented(0x23b8230);
-}
+// Linux XP2 RVA 0x23b8230
+void PlayerCanEverEarnGreatPersonClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23b8350
 // XP2 pending 0x23b83b0
@@ -666,22 +656,11 @@ void PlayerCanEverEarnGreatPersonClass::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f2760
-const char * PlayerDiploVPLead::GetTypeName() {
-    /* XP2 assembly
-    0x23f2760: lea    rax,[rip+0xab2cb7]        # 2ea541e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfcee>
-    0x23f2767: ret
-    */
-    ::xp2::unimplemented(0x23f2760);
-}
+// Linux XP2 RVA 0x23f2760
+const char* PlayerDiploVPLead::GetTypeName() { return "REQUIREMENT_PLAYER_DIPLO_VP_LEAD"; }
 
-// XP2 pending 0x23f2770
-void PlayerDiploVPLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f2770: ret
-    */
-    ::xp2::unimplemented(0x23f2770);
-}
+// Linux XP2 RVA 0x23f2770
+void PlayerDiploVPLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f2910
 // XP2 pending 0x23f2970
@@ -727,22 +706,11 @@ void PlayerDiploVPLead::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237e750
-const char * PlayerExplorationLead::GetTypeName() {
-    /* XP2 assembly
-    0x237e750: lea    rax,[rip+0xb1dd16]        # 2e9c46d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6d3d>
-    0x237e757: ret
-    */
-    ::xp2::unimplemented(0x237e750);
-}
+// Linux XP2 RVA 0x237e750
+const char* PlayerExplorationLead::GetTypeName() { return "REQUIREMENT_PLAYER_EXPLORATION_LEAD"; }
 
-// XP2 pending 0x237e760
-void PlayerExplorationLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237e760: ret
-    */
-    ::xp2::unimplemented(0x237e760);
-}
+// Linux XP2 RVA 0x237e760
+void PlayerExplorationLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237e900
 // XP2 pending 0x237e960
@@ -788,22 +756,11 @@ void PlayerExplorationLead::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23f2af0
-const char * PlayerFavorLead::GetTypeName() {
-    /* XP2 assembly
-    0x23f2af0: lea    rax,[rip+0xab2948]        # 2ea543f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfd0f>
-    0x23f2af7: ret
-    */
-    ::xp2::unimplemented(0x23f2af0);
-}
+// Linux XP2 RVA 0x23f2af0
+const char* PlayerFavorLead::GetTypeName() { return "REQUIREMENT_PLAYER_FAVOR_LEAD"; }
 
-// XP2 pending 0x23f2b00
-void PlayerFavorLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23f2b00: ret
-    */
-    ::xp2::unimplemented(0x23f2b00);
-}
+// Linux XP2 RVA 0x23f2b00
+void PlayerFavorLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23f2ca0
 // XP2 pending 0x23f2d00
@@ -849,13 +806,8 @@ void PlayerFavorLead::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bb0b0
-void PlayerGotGreatPerson::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bb0b0: ret
-    */
-    ::xp2::unimplemented(0x23bb0b0);
-}
+// Linux XP2 RVA 0x23bb0b0
+void PlayerGotGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bb240
 // XP2 pending 0x23bb2a0
@@ -901,22 +853,11 @@ void PlayerGotGreatPerson::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bb420
-const char * PlayerHappinessLead::GetTypeName() {
-    /* XP2 assembly
-    0x23bb420: lea    rax,[rip+0xae4d05]        # 2ea012c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa9fc>
-    0x23bb427: ret
-    */
-    ::xp2::unimplemented(0x23bb420);
-}
+// Linux XP2 RVA 0x23bb420
+const char* PlayerHappinessLead::GetTypeName() { return "REQUIREMENT_PLAYER_HAPPINESS_LEAD"; }
 
-// XP2 pending 0x23bb430
-void PlayerHappinessLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23bb430: ret
-    */
-    ::xp2::unimplemented(0x23bb430);
-}
+// Linux XP2 RVA 0x23bb430
+void PlayerHappinessLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23bb7f0
 // XP2 pending 0x23bb8e0
@@ -998,13 +939,8 @@ void PlayerHappinessLead::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x237f970
-void PlayerHasAtLeastNumMilitaryUnits::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x237f970: ret
-    */
-    ::xp2::unimplemented(0x237f970);
-}
+// Linux XP2 RVA 0x237f970
+void PlayerHasAtLeastNumMilitaryUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x237fb40
 // XP2 pending 0x237fbc0
@@ -1057,22 +993,11 @@ void PlayerHasAtLeastNumMilitaryUnits::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2385970
-const char * PlayerIncomeLead::GetTypeName() {
-    /* XP2 assembly
-    0x2385970: lea    rax,[rip+0xb1706a]        # 2e9c9e1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x72b1>
-    0x2385977: ret
-    */
-    ::xp2::unimplemented(0x2385970);
-}
+// Linux XP2 RVA 0x2385970
+const char* PlayerIncomeLead::GetTypeName() { return "REQUIREMENT_PLAYER_INCOME_LEAD"; }
 
-// XP2 pending 0x2385980
-void PlayerIncomeLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2385980: ret
-    */
-    ::xp2::unimplemented(0x2385980);
-}
+// Linux XP2 RVA 0x2385980
+void PlayerIncomeLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2385b20
 // XP2 pending 0x2385b80
@@ -1118,22 +1043,11 @@ void PlayerIncomeLead::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2387ed0
-const char * PlayerMilitaryStrengthLead::GetTypeName() {
-    /* XP2 assembly
-    0x2387ed0: lea    rax,[rip+0xb14d50]        # 2e9cc27 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x74f7>
-    0x2387ed7: ret
-    */
-    ::xp2::unimplemented(0x2387ed0);
-}
+// Linux XP2 RVA 0x2387ed0
+const char* PlayerMilitaryStrengthLead::GetTypeName() { return "REQUIREMENT_PLAYER_MILITARY_STRENGTH_LEAD"; }
 
-// XP2 pending 0x2387ee0
-void PlayerMilitaryStrengthLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2387ee0: ret
-    */
-    ::xp2::unimplemented(0x2387ee0);
-}
+// Linux XP2 RVA 0x2387ee0
+void PlayerMilitaryStrengthLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23880e0
 // XP2 pending 0x2388140
@@ -1179,22 +1093,11 @@ void PlayerMilitaryStrengthLead::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c27d0
-const char * PlayerPillageLead::GetTypeName() {
-    /* XP2 assembly
-    0x23c27d0: lea    rax,[rip+0xadddf5]        # 2ea05cc <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xae9c>
-    0x23c27d7: ret
-    */
-    ::xp2::unimplemented(0x23c27d0);
-}
+// Linux XP2 RVA 0x23c27d0
+const char* PlayerPillageLead::GetTypeName() { return "REQUIREMENT_PLAYER_PILLAGE_LEAD"; }
 
-// XP2 pending 0x23c27e0
-void PlayerPillageLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c27e0: ret
-    */
-    ::xp2::unimplemented(0x23c27e0);
-}
+// Linux XP2 RVA 0x23c27e0
+void PlayerPillageLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c2980
 // XP2 pending 0x23c29e0
@@ -1240,22 +1143,11 @@ void PlayerPillageLead::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c2b20
-const char * PlayerPopulationLead::GetTypeName() {
-    /* XP2 assembly
-    0x23c2b20: lea    rax,[rip+0xaddac5]        # 2ea05ec <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaebc>
-    0x23c2b27: ret
-    */
-    ::xp2::unimplemented(0x23c2b20);
-}
+// Linux XP2 RVA 0x23c2b20
+const char* PlayerPopulationLead::GetTypeName() { return "REQUIREMENT_PLAYER_POPULATION_LEAD"; }
 
-// XP2 pending 0x23c2b30
-void PlayerPopulationLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c2b30: ret
-    */
-    ::xp2::unimplemented(0x23c2b30);
-}
+// Linux XP2 RVA 0x23c2b30
+void PlayerPopulationLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c2d60
 // XP2 pending 0x23c2de0
@@ -1308,22 +1200,11 @@ void PlayerPopulationLead::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c34a0
-const char * PlayerTourismLead::GetTypeName() {
-    /* XP2 assembly
-    0x23c34a0: lea    rax,[rip+0xadd1a1]        # 2ea0648 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaf18>
-    0x23c34a7: ret
-    */
-    ::xp2::unimplemented(0x23c34a0);
-}
+// Linux XP2 RVA 0x23c34a0
+const char* PlayerTourismLead::GetTypeName() { return "REQUIREMENT_PLAYER_TOURISM_LEAD"; }
 
-// XP2 pending 0x23c34b0
-void PlayerTourismLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c34b0: ret
-    */
-    ::xp2::unimplemented(0x23c34b0);
-}
+// Linux XP2 RVA 0x23c34b0
+void PlayerTourismLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c3650
 // XP2 pending 0x23c36b0
@@ -1369,13 +1250,8 @@ void PlayerTourismLead::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23c3830
-void PlayerWallThreshold::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23c3830: ret
-    */
-    ::xp2::unimplemented(0x23c3830);
-}
+// Linux XP2 RVA 0x23c3830
+void PlayerWallThreshold::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23c4240
 // XP2 pending 0x23c4330
@@ -1457,22 +1333,11 @@ void PlayerWallThreshold::Destruct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x2389a30
-const char * PlayerYieldLead::GetTypeName() {
-    /* XP2 assembly
-    0x2389a30: lea    rax,[rip+0xb1338c]        # 2e9cdc3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7693>
-    0x2389a37: ret
-    */
-    ::xp2::unimplemented(0x2389a30);
-}
+// Linux XP2 RVA 0x2389a30
+const char* PlayerYieldLead::GetTypeName() { return "REQUIREMENT_PLAYER_YIELD_LEAD"; }
 
-// XP2 pending 0x2389a40
-void PlayerYieldLead::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2389a40: ret
-    */
-    ::xp2::unimplemented(0x2389a40);
-}
+// Linux XP2 RVA 0x2389a40
+void PlayerYieldLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2389c10
 // XP2 pending 0x2389c70

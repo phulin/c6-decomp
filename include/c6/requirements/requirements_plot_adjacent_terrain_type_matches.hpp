@@ -20,7 +20,6 @@ private:
     std::int32_t m_eTerrainType{};
 
 public:
-    // XP2 declaration 0x23c4c40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c4e90
     // XP2 declaration 0x23c4ef0

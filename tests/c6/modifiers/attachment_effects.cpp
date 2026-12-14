@@ -303,31 +303,25 @@ int main() {
     }
 }
 
-// XP2 test 0x23569b0 AdjustUnitDamage::GetTypeInfo
 // XP2 test 0x2432d90 AdjustUnitDamage::~AdjustUnitDamage
 
-// XP2 test 0x2358930 AdjustUnitIgnoreResourceMaintenance::GetTypeInfo
 // XP2 test 0x24331a0 AdjustUnitIgnoreResourceMaintenance::~AdjustUnitIgnoreResourceMaintenance
 
 // XP2 test 0x24366a0 AllianceEffect::~AllianceEffect
 // XP2 test 0x2597930 AllianceEffect::AllianceEffect
 
-// XP2 test 0x235e380 AttachModifierEffect::GetTypeInfo
 // XP2 test 0x2433af0 AttachModifierEffect::~AttachModifierEffect
 // XP2 test 0x2433b20 AttachModifierEffect::~AttachModifierEffect
 // XP2 test 0x24d0d00 AttachModifierEffect::AttachModifierEffect
 
-// XP2 test 0x23d8c10 AttachModifierIfPromotionClassMatches::GetTypeInfo
 // XP2 test 0x2438740 AttachModifierIfPromotionClassMatches::~AttachModifierIfPromotionClassMatches
 // XP2 test 0x2438770 AttachModifierIfPromotionClassMatches::~AttachModifierIfPromotionClassMatches
 // XP2 test 0x2616e80 AttachModifierIfPromotionClassMatches::AttachModifierIfPromotionClassMatches
 
-// XP2 test 0x23d8fe0 AttachModifierToMinorCivBonusType::GetTypeInfo
 // XP2 test 0x2438790 AttachModifierToMinorCivBonusType::~AttachModifierToMinorCivBonusType
 // XP2 test 0x24387c0 AttachModifierToMinorCivBonusType::~AttachModifierToMinorCivBonusType
 // XP2 test 0x2617400 AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType
 
-// XP2 test 0x23d9450 AttachModifierToPlayerType::GetTypeInfo
 // XP2 test 0x24387e0 AttachModifierToPlayerType::~AttachModifierToPlayerType
 // XP2 test 0x2438810 AttachModifierToPlayerType::~AttachModifierToPlayerType
 // XP2 test 0x2617980 AttachModifierToPlayerType::AttachModifierToPlayerType
@@ -348,7 +342,6 @@ int main() {
 // XP2 test 0x2434260 DistrictEffect::~DistrictEffect
 // XP2 test 0x2480e50 DistrictEffect::DistrictEffect
 
-// XP2 test 0x2327d80 DoNothing::GetTypeInfo
 // XP2 test 0x2430a40 DoNothing::~DoNothing
 // XP2 test 0x243fdf0 DoNothing::DoNothing
 
@@ -356,7 +349,6 @@ int main() {
 // XP2 test 0x2436d00 GovernorEffect::~GovernorEffect
 // XP2 test 0x25834f0 GovernorEffect::GovernorEffect
 
-// XP2 test 0x23710a0 RestoreUnitMovement::GetTypeInfo
 // XP2 test 0x2434d50 RestoreUnitMovement::~RestoreUnitMovement
 
 // XP2 test 0x23af6b0 TradeRouteEffect::Initialize

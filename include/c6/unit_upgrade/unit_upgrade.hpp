@@ -35,9 +35,7 @@ struct AdjustPlayerUnitUpgradeResourceCostDiscount {
     bool Remove(initialization::GrantPlayer&) const;
 
 public:
-    // XP2 declaration 0x23d5ea0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d5eb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438180
     void Destruct();

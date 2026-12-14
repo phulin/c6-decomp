@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class StealPopOnPlotToCreateUnit : public GameEffects::Effects::BaseEffect {
 public:
-    // XP2 declaration 0x2371170
     static const char * GetTypeName();
-    // XP2 declaration 0x2371180
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2371190
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

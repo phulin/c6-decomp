@@ -11,9 +11,7 @@ public:
     // XP2 declaration 0x2342990
     // XP2 declaration 0x23429f0
     virtual ~TeamCapturedCities();
-    // XP2 declaration 0x2342a10
     static const char * GetTypeName();
-    // XP2 declaration 0x2342a20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2342a30
     virtual bool IsStreamingCollection() const;

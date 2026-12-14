@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x2359600
-const char * AdjustUnitMaxLevel::GetTypeName() {
-    /* XP2 assembly
-    0x2359600: lea    rax,[rip+0xb3fb8e]        # 2e99195 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3a65>
-    0x2359607: ret
-    */
-    xp2::unimplemented(0x2359600);
-}
+// Linux XP2 RVA 0x2359600
+const char* AdjustUnitMaxLevel::GetTypeName() { return "EFFECT_ADJUST_CITY_UNIT_MAX_LEVEL"; }
 
-// XP2 pending 0x2359610
-void AdjustUnitMaxLevel::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2359610: ret
-    */
-    xp2::unimplemented(0x2359610);
-}
+// Linux XP2 RVA 0x2359610
+void AdjustUnitMaxLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2359620
 bool AdjustUnitMaxLevel::Initialize(const GameEffects::EffectParameters & parameters) {

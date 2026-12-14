@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
 
-// XP2 test 0x23d04a0 AdjustGameRealismSetting::GetTypeName
-// XP2 test 0x23d04b0 AdjustGameRealismSetting::GetTypeInfo
 // XP2 test 0x23d04c0 AdjustGameRealismSetting::Initialize
 // XP2 test 0x23d0530 AdjustGameRealismSetting::Apply
 // XP2 test 0x23d0550 AdjustGameRealismSetting::Remove

@@ -869,21 +869,13 @@ int main() {
 // XP2 test 0x2a34ae0 VictoryRequirement::~VictoryRequirement
 // XP2 test 0x2a35940 VictoryRequirement::operator=
 
-// XP2 test 0x237a720 GameTurnMaxReached::GetTypeName
-// XP2 test 0x237a730 GameTurnMaxReached::GetTypeInfo
 // XP2 test 0x237a740 GameTurnMaxReached::PushTextArguments
 // XP2 test 0x237a9b0 GameTurnMaxReached::~GameTurnMaxReached
 
-// XP2 test 0x237a9f0 GameVictoryEnabled::GetTypeName
-// XP2 test 0x237aa00 GameVictoryEnabled::GetTypeInfo
 // XP2 test 0x24350c0 GameVictoryEnabled::~GameVictoryEnabled
 // XP2 test 0x2510df0 GameVictoryEnabled::GameVictoryEnabled
 
-// XP2 test 0x237d2d0 PlayerDefaultDefeat::GetTypeName
-// XP2 test 0x237d2e0 PlayerDefaultDefeat::GetTypeInfo
 // XP2 test 0x237d7f0 PlayerDefaultDefeat::~PlayerDefaultDefeat
 
-// XP2 test 0x23f3e40 TeamDiplomaticVictory::GetTypeName
-// XP2 test 0x23f3e50 TeamDiplomaticVictory::GetTypeInfo
 // XP2 test 0x23f40d0 TeamDiplomaticVictory::~TeamDiplomaticVictory
 // XP2 test 0x23f4230 TeamDiplomaticVictory::PushTextArguments

@@ -33,9 +33,7 @@ struct AdjustForbidLandRoute {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x234c500
     static const char * GetTypeName();
-    // XP2 declaration 0x234c510
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431ca0
     void Destruct();
@@ -51,9 +49,7 @@ struct AdjustTradeRouteCapacityOnMeeting {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23548b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23548c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432a90
     void Destruct();
@@ -69,9 +65,7 @@ struct AdjustTradeRouteWaterRange {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x23549a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23549b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432ab0
     void Destruct();
@@ -87,9 +81,7 @@ struct AdjustFreeCivicBoostFirstTradingPostEachCiv {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x234c5f0
     static const char * GetTypeName();
-    // XP2 declaration 0x234c600
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431cc0
     void Destruct();
@@ -105,9 +97,7 @@ struct AdjustFreeTechBoostFirstTradingPostEachCiv {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x234c7d0
     static const char * GetTypeName();
-    // XP2 declaration 0x234c7e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431d00
     void Destruct();
@@ -122,9 +112,7 @@ struct AdjustTradeRouteCapacity {
     bool Remove(Player&, const trade::Manager&) const;
 
 public:
-    // XP2 declaration 0x23547d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23547e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432a70
     void Destruct();
@@ -139,9 +127,7 @@ struct TradeRouteDisable {
     bool Remove(Player&, trade::Manager&) const;
 
 public:
-    // XP2 declaration 0x23dd900
     static const char * GetTypeName();
-    // XP2 declaration 0x23dd910
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438c60
     void Destruct();
@@ -155,9 +141,7 @@ struct GrantCityRoadToCapital {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x2369cb0
     static const char * GetTypeName();
-    // XP2 declaration 0x2369cc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24343b0
     void Destruct();
@@ -171,9 +155,7 @@ struct GrantCityTradingPost {
     bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x2369d60
     static const char * GetTypeName();
-    // XP2 declaration 0x2369d70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24343d0
     void Destruct();
@@ -188,9 +170,7 @@ struct GrantRouteInRadius {
     bool Remove() const;
 
 public:
-    // XP2 declaration 0x23dd170
     static const char * GetTypeName();
-    // XP2 declaration 0x23dd180
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438bc0
     void Destruct();
@@ -205,9 +185,7 @@ struct AdjustCityTradeRouteYieldForDomestic {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x2348030
     static const char * GetTypeName();
-    // XP2 declaration 0x2348040
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431520
     void Destruct();
@@ -222,9 +200,7 @@ struct AdjustCityTradeRouteYieldForInternational {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x23481b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23481c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431540
     void Destruct();
@@ -239,9 +215,7 @@ struct AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x2348330
     static const char * GetTypeName();
-    // XP2 declaration 0x2348340
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431560
     void Destruct();
@@ -256,9 +230,7 @@ struct AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x23484b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23484c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431580
     void Destruct();
@@ -273,9 +245,7 @@ struct AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational 
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x2348630
     static const char * GetTypeName();
-    // XP2 declaration 0x2348640
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24315a0
     void Destruct();
@@ -290,9 +260,7 @@ struct AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x23487b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23487c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24315c0
     void Destruct();
@@ -307,9 +275,7 @@ struct AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x2348930
     static const char * GetTypeName();
-    // XP2 declaration 0x2348940
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24315e0
     void Destruct();
@@ -324,9 +290,7 @@ struct AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x2348ab0
     static const char * GetTypeName();
-    // XP2 declaration 0x2348ac0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431600
     void Destruct();
@@ -341,9 +305,7 @@ struct AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x2348c30
     static const char * GetTypeName();
-    // XP2 declaration 0x2348c40
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431620
     void Destruct();
@@ -358,9 +320,7 @@ struct AdjustCityYieldFromForeignTradeRoutesPassingThrough {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x2349050
     static const char * GetTypeName();
-    // XP2 declaration 0x2349060
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431690
     void Destruct();
@@ -375,9 +335,7 @@ struct AdjustCityYieldPerMajorTradePartner {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x23496b0
     static const char * GetTypeName();
-    // XP2 declaration 0x23496c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431740
     void Destruct();
@@ -392,9 +350,7 @@ struct AdjustTradeRouteYieldFromOthers {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x2354f60
     static const char * GetTypeName();
-    // XP2 declaration 0x2354f70
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432b30
     void Destruct();
@@ -410,9 +366,7 @@ struct AdjustTradeRouteYieldToOthers {
     bool Remove(CityTrade&) const;
 
 public:
-    // XP2 declaration 0x23a8d40
     static const char * GetTypeName();
-    // XP2 declaration 0x23a8d50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436470
     void Destruct();
@@ -428,9 +382,7 @@ struct AdjustTradeRouteYieldChange {
     bool Remove(Route&) const;
 
 public:
-    // XP2 declaration 0x23a88e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a88f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436430
     void Destruct();
@@ -445,9 +397,7 @@ struct AdjustCityStateTradeRouteDistrictYield {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2347c10
     static const char * GetTypeName();
-    // XP2 declaration 0x2347c20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24314c0
     void Destruct();
@@ -462,9 +412,7 @@ struct AdjustCityStateTradeRouteFlatYield {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2347d90
     static const char * GetTypeName();
-    // XP2 declaration 0x2347da0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24314e0
     void Destruct();
@@ -479,9 +427,7 @@ struct AdjustTradeRouteYield {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2354a80
     static const char * GetTypeName();
-    // XP2 declaration 0x2354a90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432ad0
     void Destruct();
@@ -497,9 +443,7 @@ struct AdjustTradeRouteYieldForDomestic {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2354c00
     static const char * GetTypeName();
-    // XP2 declaration 0x2354c10
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432af0
     void Destruct();
@@ -515,9 +459,7 @@ struct AdjustTradeRouteYieldForInternational {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2354db0
     static const char * GetTypeName();
-    // XP2 declaration 0x2354dc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432b10
     void Destruct();
@@ -532,9 +474,7 @@ struct AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23550e0
     static const char * GetTypeName();
-    // XP2 declaration 0x23550f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432b50
     void Destruct();
@@ -549,9 +489,7 @@ struct AdjustTradeRouteYieldPerSpecialtyDistrictForInternational {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23a8bc0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a8bd0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436450
     void Destruct();
@@ -566,9 +504,7 @@ struct AdjustPlayerTradeRouteDestinationYieldForAllyRoute {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2350df0
     static const char * GetTypeName();
-    // XP2 declaration 0x2350e00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432470
     void Destruct();
@@ -583,9 +519,7 @@ struct AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2350f70
     static const char * GetTypeName();
-    // XP2 declaration 0x2350f80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432490
     void Destruct();
@@ -600,9 +534,7 @@ struct AdjustPlayerTradeRouteOriginYieldForAllyRoute {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23510f0
     static const char * GetTypeName();
-    // XP2 declaration 0x2351100
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24324b0
     void Destruct();
@@ -617,9 +549,7 @@ struct AdjustPlayerTradeRouteOriginYieldForSuzerainRoute {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2351270
     static const char * GetTypeName();
-    // XP2 declaration 0x2351280
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24324d0
     void Destruct();
@@ -634,9 +564,7 @@ struct AdjustPlayerTradeRouteYieldPerFollower {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23514d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23514e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432510
     void Destruct();
@@ -651,9 +579,7 @@ struct AdjustPlayerTradeRouteYieldPerPathTile {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2351910
     static const char * GetTypeName();
-    // XP2 declaration 0x2351920
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432550
     void Destruct();
@@ -668,9 +594,7 @@ struct AdjustPlayerTradeRouteYieldPerPostInForeignCity {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2351aa0
     static const char * GetTypeName();
-    // XP2 declaration 0x2351ab0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432570
     void Destruct();
@@ -685,9 +609,7 @@ struct AdjustPlayerTradeRouteYieldPerPostInOwnCity {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2351c20
     static const char * GetTypeName();
-    // XP2 declaration 0x2351c30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432590
     void Destruct();
@@ -702,9 +624,7 @@ struct AdjustPlayerProgressDiffTradeBonus {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x234f9a0
     static const char * GetTypeName();
-    // XP2 declaration 0x234f9b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24322b0
     void Destruct();
@@ -719,9 +639,7 @@ struct AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x234efd0
     static const char * GetTypeName();
-    // XP2 declaration 0x234efe0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432170
     void Destruct();
@@ -737,9 +655,7 @@ struct AdjustPlayerTradeRouteYieldPerImprovementInTargetCity {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x2351660
     static const char * GetTypeName();
-    // XP2 declaration 0x2351670
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432530
     void Destruct();
@@ -755,9 +671,7 @@ struct AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23d5940
     static const char * GetTypeName();
-    // XP2 declaration 0x23d5950
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438140
     void Destruct();
@@ -773,9 +687,7 @@ struct AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23d5bf0
     static const char * GetTypeName();
-    // XP2 declaration 0x23d5c00
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2438160
     void Destruct();
@@ -791,9 +703,7 @@ struct AdjustPlayerTradeRouteYieldModifier {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x23a8000
     static const char * GetTypeName();
-    // XP2 declaration 0x23a8010
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436370
     void Destruct();
@@ -808,9 +718,7 @@ struct AdjustPlayerInternationalTradeRouteYieldModifier {
     bool Remove(Player&) const;
 
 public:
-    // XP2 declaration 0x234ecb0
     static const char * GetTypeName();
-    // XP2 declaration 0x234ecc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432120
     // XP2 declaration 0x2432150

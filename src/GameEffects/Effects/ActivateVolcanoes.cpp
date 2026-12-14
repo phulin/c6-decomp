@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23cc680
-const char * ActivateVolcanoes::GetTypeName() {
-    /* XP2 assembly
-    0x23cc680: lea    rax,[rip+0xad5875]        # 2ea1efc <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xc7cc>
-    0x23cc687: ret
-    */
-    xp2::unimplemented(0x23cc680);
-}
+// Linux XP2 RVA 0x23cc680
+const char* ActivateVolcanoes::GetTypeName() { return "EFFECT_ACTIVATE_VOLCANOES"; }
 
-// XP2 pending 0x23cc690
-void ActivateVolcanoes::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23cc690: ret
-    */
-    xp2::unimplemented(0x23cc690);
-}
+// Linux XP2 RVA 0x23cc690
+void ActivateVolcanoes::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x23cc6a0
 bool ActivateVolcanoes::Initialize(const GameEffects::EffectParameters & parameters) {

@@ -57,9 +57,7 @@ private:
     requirements::Unsubscribe stop_changed{}, stop_moved{};
 
 public:
-    // XP2 declaration 0x238d650
     static const char * GetTypeName();
-    // XP2 declaration 0x238d660
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x238d830
     void Destruct();

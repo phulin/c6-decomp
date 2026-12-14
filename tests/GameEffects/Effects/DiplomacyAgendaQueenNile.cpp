@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaQueenNile.hpp"
 
-// XP2 test 0x2364970 DiplomacyAgendaQueenNile::GetTypeName
-// XP2 test 0x2364980 DiplomacyAgendaQueenNile::GetTypeInfo
 // XP2 test 0x2364990 DiplomacyAgendaQueenNile::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2364b20 DiplomacyAgendaQueenNile::Apply
 // XP2 test 0x2364d10 DiplomacyAgendaQueenNile::Remove

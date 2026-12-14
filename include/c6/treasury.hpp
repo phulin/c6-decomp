@@ -299,9 +299,7 @@ struct AdjustMultiplyTreasury {
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
-    // XP2 declaration 0x234dc20
     static const char * GetTypeName();
-    // XP2 declaration 0x234dc30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431f20
     void Destruct();
@@ -316,9 +314,7 @@ struct AdjustPlayerGoldInterestPercent {
     bool Remove(Treasury&) const;
 
 public:
-    // XP2 declaration 0x234ea80
     static const char * GetTypeName();
-    // XP2 declaration 0x234ea90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24320e0
     void Destruct();
@@ -333,9 +329,7 @@ struct AdjustGoldDispersal {
     bool Remove(Treasury&) const;
 
 public:
-    // XP2 declaration 0x234cd20
     static const char * GetTypeName();
-    // XP2 declaration 0x234cd30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431da0
     void Destruct();
@@ -350,9 +344,7 @@ struct AdjustUnitMaintenanceDiscount {
     bool Remove(Treasury&) const;
 
 public:
-    // XP2 declaration 0x2359520
     static const char * GetTypeName();
-    // XP2 declaration 0x2359530
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24332b0
     void Destruct();
@@ -367,9 +359,7 @@ struct AdjustWMDMaintenanceModifier {
     bool Remove(Treasury&) const;
 
 public:
-    // XP2 declaration 0x23a9e70
     static const char * GetTypeName();
-    // XP2 declaration 0x23a9e80
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2436680
     void Destruct();
@@ -384,9 +374,7 @@ struct AdjustPlayerUnitUpgradeDiscountPercent {
     bool Remove(Treasury&) const;
 
 public:
-    // XP2 declaration 0x2351e80
     static const char * GetTypeName();
-    // XP2 declaration 0x2351e90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24325d0
     void Destruct();
@@ -401,9 +389,7 @@ struct AdjustPlayerLeviedUnitUpgradeDiscountPercent {
     bool Remove(Treasury&) const;
 
 public:
-    // XP2 declaration 0x23d3d40
     static const char * GetTypeName();
-    // XP2 declaration 0x23d3d50
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437ea0
     void Destruct();

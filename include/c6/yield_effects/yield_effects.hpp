@@ -25,9 +25,7 @@ struct AdjustBuildingYieldModifier {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x2345690
     static const char * GetTypeName();
-    // XP2 declaration 0x23456a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24310e0
     void Destruct();
@@ -42,9 +40,7 @@ struct AdjustCityYieldChange {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x2348db0
     static const char * GetTypeName();
-    // XP2 declaration 0x2348dc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431640
     // XP2 declaration 0x2431670
@@ -60,9 +56,7 @@ struct AdjustCityYieldModifierFromFaith {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x2349470
     static const char * GetTypeName();
-    // XP2 declaration 0x2349480
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431700
     void Destruct();
@@ -77,9 +71,7 @@ struct AdjustCityYieldPerDistrict {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x2349590
     static const char * GetTypeName();
-    // XP2 declaration 0x23495a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431720
     void Destruct();
@@ -94,9 +86,7 @@ struct AdjustCityYieldPerTerrainType {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x2349840
     static const char * GetTypeName();
-    // XP2 declaration 0x2349850
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431760
     void Destruct();
@@ -111,9 +101,7 @@ struct AdjustDistrictBaseYieldChange {
     bool Remove(DistrictYields&) const;
 
 public:
-    // XP2 declaration 0x234a2a0
     static const char * GetTypeName();
-    // XP2 declaration 0x234a2b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24318a0
     void Destruct();
@@ -128,9 +116,7 @@ struct AdjustDistrictExtraRegionalYield {
     bool Remove(DistrictWork&) const;
 
 public:
-    // XP2 declaration 0x234a660
     static const char * GetTypeName();
-    // XP2 declaration 0x234a670
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431920
     void Destruct();
@@ -145,9 +131,7 @@ struct AdjustDistrictYieldBasedOnAdjacencyBonus {
     bool Remove(DistrictYields&) const;
 
 public:
-    // XP2 declaration 0x234aeb0
     static const char * GetTypeName();
-    // XP2 declaration 0x234aec0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431a00
     void Destruct();
@@ -162,9 +146,7 @@ struct AdjustDistrictYieldChange {
     bool Remove(DistrictYields&) const;
 
 public:
-    // XP2 declaration 0x234afc0
     static const char * GetTypeName();
-    // XP2 declaration 0x234afd0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431a20
     void Destruct();
@@ -179,9 +161,7 @@ struct AdjustDistrictYieldModifier {
     bool Remove(DistrictYields&) const;
 
 public:
-    // XP2 declaration 0x234b0e0
     static const char * GetTypeName();
-    // XP2 declaration 0x234b0f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431a40
     void Destruct();
@@ -196,9 +176,7 @@ struct AdjustFollowerYieldModifier {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x234c3e0
     static const char * GetTypeName();
-    // XP2 declaration 0x234c3f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2431c80
     void Destruct();
@@ -213,9 +191,7 @@ struct AdjustPlayerYieldChange {
     bool Remove(initialization::Player&, const plot_yield::YieldTypes&) const;
 
 public:
-    // XP2 declaration 0x2352520
     static const char * GetTypeName();
-    // XP2 declaration 0x2352530
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24326c0
     void Destruct();
@@ -230,9 +206,7 @@ struct AdjustResourceYieldByCount {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x2353da0
     static const char * GetTypeName();
-    // XP2 declaration 0x2353db0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2432940
     void Destruct();
@@ -247,9 +221,7 @@ struct AdjustWonderYieldChange {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x235cc90
     static const char * GetTypeName();
-    // XP2 declaration 0x235cca0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433900
     void Destruct();
@@ -264,9 +236,7 @@ struct AdjustYieldByNumberOfResources {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x235cdb0
     static const char * GetTypeName();
-    // XP2 declaration 0x235cdc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433920
     void Destruct();
@@ -281,9 +251,7 @@ struct CityAdjustBuildingFeatureYieldChange {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x235e940
     static const char * GetTypeName();
-    // XP2 declaration 0x235e950
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2433b70
     void Destruct();
@@ -299,9 +267,7 @@ struct AdjustBuildingYieldChange {
     bool Remove(Record&);
 
 public:
-    // XP2 declaration 0x23a2010
     static const char * GetTypeName();
-    // XP2 declaration 0x23a2020
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435930
     void Destruct();
@@ -317,9 +283,7 @@ struct AdjustBuildingYieldModifiersForDistrict {
     bool Remove(Record&, std::span<const Id> indices = {}) const;
 
 public:
-    // XP2 declaration 0x23a2230
     static const char * GetTypeName();
-    // XP2 declaration 0x23a2240
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435950
     void Destruct();
@@ -335,9 +299,7 @@ struct AdjustCityAllYieldsChange {
     bool Remove(Record&, std::span<const Id> indices = {}) const;
 
 public:
-    // XP2 declaration 0x23a25a0
     static const char * GetTypeName();
-    // XP2 declaration 0x23a25b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435990
     void Destruct();
@@ -352,9 +314,7 @@ struct AdjustCityAllowedIncomingRegionalStacking {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23a2810
     static const char * GetTypeName();
-    // XP2 declaration 0x23a2820
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24359d0
     void Destruct();
@@ -370,9 +330,7 @@ struct AdjustCityYieldPerPopulation {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23a4030
     static const char * GetTypeName();
-    // XP2 declaration 0x23a4040
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435cd0
     void Destruct();
@@ -387,9 +345,7 @@ struct AdjustDistrictYieldBasedOnAppeal {
     bool Remove(plot_yield::CityState&) const;
 
 public:
-    // XP2 declaration 0x23a4c20
     static const char * GetTypeName();
-    // XP2 declaration 0x23a4c30
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2435e00
     // XP2 declaration 0x2435e30
@@ -405,9 +361,7 @@ struct AdjustCityYieldFromPoweredBuilding {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23cf5d0
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf5e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2437790
     void Destruct();
@@ -422,9 +376,7 @@ struct AdjustCityYieldPerTerrainClassCities {
     bool Remove(Record&) const;
 
 public:
-    // XP2 declaration 0x23cf810
     static const char * GetTypeName();
-    // XP2 declaration 0x23cf820
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24377d0
     void Destruct();

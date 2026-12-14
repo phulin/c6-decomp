@@ -19,9 +19,7 @@ struct GrantTourismPerExcessLuxuries final : CityEffect {
     bool SupportsRemove() const override;
 
 public:
-    // XP2 declaration 0x236d700
     static const char * GetTypeName();
-    // XP2 declaration 0x236d710
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2434900
     void Destruct();

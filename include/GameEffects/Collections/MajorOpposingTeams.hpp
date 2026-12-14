@@ -11,9 +11,7 @@ public:
     // XP2 declaration 0x2340060
     // XP2 declaration 0x2340100
     virtual ~MajorOpposingTeams();
-    // XP2 declaration 0x2340120
     static const char * GetTypeName();
-    // XP2 declaration 0x2340130
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 protected:
     // XP2 declaration 0x2340160

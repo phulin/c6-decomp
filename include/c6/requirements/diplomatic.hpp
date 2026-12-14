@@ -68,7 +68,6 @@ private:
     bool below_ = false;
 
 public:
-    // XP2 declaration 0x237c700
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237c980
     // XP2 declaration 0x237c9e0
@@ -85,7 +84,6 @@ public:
     void OnPlayerTurnStart(const PlayerView*);
 
 public:
-    // XP2 declaration 0x2386830
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2386a10
     // XP2 declaration 0x2386a70
@@ -104,7 +102,6 @@ private:
     Int distance_ = 2, units_ = 3, lookback_ = 10;
 
 public:
-    // XP2 declaration 0x23b5ac0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b5ca0
     // XP2 declaration 0x23b5d00
@@ -122,7 +119,6 @@ public:
     void OnCityConverted(View actor, View recipient);
 
 public:
-    // XP2 declaration 0x23bf740
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23bf800
     // XP2 declaration 0x23bf860
@@ -141,7 +137,6 @@ private:
     bool well_ = true;
 
 public:
-    // XP2 declaration 0x23bfe20
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23c0240
     // XP2 declaration 0x23c03b0

@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23632e0
-const char * DiplomacyAgendaLordMines::GetTypeName() {
-    /* XP2 assembly
-    0x23632e0: lea    rax,[rip+0xb36f28]        # 2e9a20f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4adf>
-    0x23632e7: ret
-    */
-    xp2::unimplemented(0x23632e0);
-}
+// Linux XP2 RVA 0x23632e0
+const char* DiplomacyAgendaLordMines::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_LORD_OF_MINES"; }
 
-// XP2 pending 0x23632f0
-void DiplomacyAgendaLordMines::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x23632f0: ret
-    */
-    xp2::unimplemented(0x23632f0);
-}
+// Linux XP2 RVA 0x23632f0
+void DiplomacyAgendaLordMines::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2363300
 bool DiplomacyAgendaLordMines::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {

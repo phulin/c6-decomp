@@ -2,22 +2,11 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x23446f0
-const char * AdjustActiveBuildingProduction::GetTypeName() {
-    /* XP2 assembly
-    0x23446f0: lea    rax,[rip+0xb52a7a]        # 2e97171 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1a41>
-    0x23446f7: ret
-    */
-    xp2::unimplemented(0x23446f0);
-}
+// Linux XP2 RVA 0x23446f0
+const char* AdjustActiveBuildingProduction::GetTypeName() { return "EFFECT_ADJUST_ACTIVE_BUILDING_PRODUCTION"; }
 
-// XP2 pending 0x2344700
-void AdjustActiveBuildingProduction::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x2344700: ret
-    */
-    xp2::unimplemented(0x2344700);
-}
+// Linux XP2 RVA 0x2344700
+void AdjustActiveBuildingProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // XP2 pending 0x2344710
 bool AdjustActiveBuildingProduction::Initialize(const GameEffects::EffectParameters & parameters) {
