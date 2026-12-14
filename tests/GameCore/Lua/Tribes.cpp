@@ -2,6 +2,9 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "ConstructionFixture.hpp"
 
 extern "C" {
@@ -97,11 +100,42 @@ int main() {
         assert(one(m:StartOperationWithCityTarget(0, 'order', '0', -2)) == false)
         assert(m:StartOperationWithCityTarget(0, 'order', 1, 42) == false)
         assert(m:StartOperationWithCityTarget(0, nil, 0, 42) == false)
-        local ok, message = pcall(m.StartOperationWithCityTarget, m, 0, 'order', 0, '42')
-        assert(not ok and message:find('operation services'))
+        assert(one(m:StartOperationWithCityTarget(0, 'order', 0, '42')) == false)
     )");
+
     const auto* record = player.units.at(0)->record;
     check(player.units.size() == 1 && record && record->GetBarbarianTribeIndex() == 0 &&
           record->GetLocation() == f.p->location && lifetime.EditUnit({2, record->id}) == record &&
-          f.gameplay.calls == 1 && !f.map_rng.calls, "camp fallback, affiliation and occupancy");
+          f.gameplay.calls == 1 && f.gameplay.seed == 1103527590u && !f.map_rng.calls,
+          "camp fallback, affiliation and occupancy");
+
+    auto& actor = f.game.players[2];
+    actor.id = 2;
+    actor.game = &f.game;
+    GameCore::AI::Control::Manager control;
+    control.initialized = true;
+    actor.ai_control = &control;
+    GameCore::AI::BehaviorTree::Manager trees;
+    actor.behavior_trees = &trees;
+    GameCore::AI::Operation::OperationDef order;
+    order.NameHash = int(GameCore::Utilities::MakeHash("order"));
+    GameCore::AI::Military military;
+    actor.military_ai = &military;
+    military.bind(actor);
+    military.addEvaluator(order);
+    run(L, R"(
+        assert(one(m:StartOperationWithCityTarget(0, 'order', 1, 42)) == false)
+        assert(one(m:StartOperationWithCityTarget(0, 'order', 0, -2)) == false)
+        assert(one(m:StartOperationWithCityTarget(0, 'order', 0, '42')) == true)
+    )");
+    const auto* op = military.GetOperation(0x10000);
+    check(military.GetAllOperations().size() == 1 && op && int(op->GetEnemyPlayer()) == 0 &&
+          op->GetTargetPoint() == f.city.GetLocation() && op->m_rallyPoint == f.p->location,
+          "Lua order targets the city and rallies at the camp");
+    check(f.gameplay.calls == 1 && f.gameplay.seed == 1103527590u && !f.map_rng.calls,
+          "city orders consume no RNG");
+    military.Uninitialize();
+    actor.military_ai = nullptr;
+    actor.behavior_trees = nullptr;
+    actor.ai_control = nullptr;
 }
