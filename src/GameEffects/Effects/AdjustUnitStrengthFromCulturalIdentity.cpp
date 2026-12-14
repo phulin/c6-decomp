@@ -16,7 +16,7 @@ void AdjustUnitStrengthFromCulturalIdentity::GetTypeInfo(GameEffects::TypeInfo&)
 
 // Linux XP2 RVA 0x23a9910
 bool AdjustUnitStrengthFromCulturalIdentity::Initialize(const Definition& def) {
-    c6::modifiers::ArgumentProcessor args{def, context};
+    c6::modifiers::ArgumentProcessor args{def, m_Owner};
     args.functions = data_.functions;
     m_ModifierId = def->GetId();
     m_iMaxAmount = args.GetNumericValue("Amount", 0) >> 8;
@@ -26,7 +26,7 @@ bool AdjustUnitStrengthFromCulturalIdentity::Initialize(const Definition& def) {
 }
 
 bool AdjustUnitStrengthFromCulturalIdentity::Adjust(const Object& subject, bool removing) const {
-    const auto* owner = dynamic_cast<const c6::modifiers::events::PlayerInterface*>(context.get());
+    const auto* owner = dynamic_cast<const c6::modifiers::events::PlayerInterface*>(m_Owner.get());
     auto* proposal = dynamic_cast<c6::combat::ProposalObject*>(subject.get());
     if (!owner || !proposal) return true;
     const auto* objects = proposal->Objects();

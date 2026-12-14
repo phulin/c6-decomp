@@ -117,7 +117,7 @@ bool DiplomacyBaseEffect::Apply(Int other, Int id) {
     if (start != GetCurrentValue(other))
         GetOwner().EditBlackboard().Activate(other, Id(id), Fixed(start), Fixed(limit), Fixed(increment_value),
                                              increment_turns, reduction_turns, Fixed(reduction_value),
-                                             description, score_visibility);
+                                             Description(), score_visibility);
     if (accumulates) Remove(other, id);
     override_value.reset();
     return true;

@@ -153,8 +153,7 @@ template<class T>
 modifiers::EffectFactory factory(const ProposalBindings& data, std::uint32_t type) {
     return {type,
         [&data](const modifiers::Definition& def, const Object& owner) -> std::optional<modifiers::Effect> {
-            auto effect = std::make_shared<T>(data);
-            effect->context = owner;
+            auto effect = std::make_shared<T>(data, owner);
             if (!effect->Initialize(def)) return {};
             return modifiers::BindEffect(effect);
         },
@@ -185,9 +184,9 @@ std::string_view AdjustPlayerStrengthModifier::GetTypeName() {
 
 // Linux XP2 RVA 0x23502a0
 bool AdjustPlayerStrengthModifier::Initialize(const Definition& def) {
-    modifiers::ArgumentProcessor args{def, context};
+    modifiers::ArgumentProcessor args{def, owner_};
     args.functions = data_.functions;
-    name_ = def->GetId();
+    modifier_id_ = def->GetId();
     amount_ = args.GetNumericValue("Amount", 0) >> 8;
     stack_percent_ = args.GetNumericValue("StackPercent", 100 * 256) >> 8;
     key_ = initialization::MakeHash(args.GetStringValue("Key", "").c_str());
@@ -215,7 +214,7 @@ void AdjustPlayerStrengthModifier::AfterUpdate(Id) {}
 // Linux XP2 RVA 0x23505f0
 bool AdjustPlayerStrengthModifier::Apply(const Object& subject) {
     total_ = 0;
-    const auto* player = data_.player ? data_.player(context) : nullptr;
+    const auto* player = data_.player ? data_.player(owner_) : nullptr;
     auto* combat = proposal(subject);
     if (!player || !combat) return true;
 
@@ -223,7 +222,7 @@ bool AdjustPlayerStrengthModifier::Apply(const Object& subject) {
         combat->AdjustPlayerStrengthModifier(player->GetID(), amount);
         total_ = add(total_, amount);
     };
-    adjust(stacked(subject, name_, amount_, stack_percent_));
+    adjust(stacked(subject, modifier_id_, amount_, stack_percent_));
     Id turn_bonus = 0;
     if (data_.game.GetGameEndTurn()) {
         const Id product = Id(std::int64_t(advanced_start_) * data_.game.GetGameStartTurn());
@@ -235,10 +234,10 @@ bool AdjustPlayerStrengthModifier::Apply(const Object& subject) {
     if (key_ == UINT32_MAX) return true;
 
     Id value = 0;
-    const auto* unit = data_.unit ? data_.unit(context) : nullptr;
+    const auto* unit = data_.unit ? data_.unit(owner_) : nullptr;
     if (unit) value = property(unit->GetDynamicProperties(), key_);
     if (!value) value = property(player->GetDynamicProperties(), key_);
-    const auto* game = data_.owner_game ? data_.owner_game(context) : nullptr;
+    const auto* game = data_.owner_game ? data_.owner_game(owner_) : nullptr;
     if (!value && game) value = property(game->GetDynamicProperties(), key_);
     if (!value) return true;
 
@@ -257,7 +256,7 @@ bool AdjustPlayerStrengthModifier::Apply(const Object& subject) {
 
 // Linux XP2 RVA 0x23508d0
 bool AdjustPlayerStrengthModifier::Remove(const Object& subject) {
-    const auto* player = data_.player ? data_.player(context) : nullptr;
+    const auto* player = data_.player ? data_.player(owner_) : nullptr;
     auto* combat = proposal(subject);
     if (player && combat) combat->AdjustPlayerStrengthModifier(player->GetID(), negate(total_));
     return true;
@@ -378,7 +377,7 @@ std::string_view AdjustUnitCombatUnitCapture::GetTypeName() {
 
 // Linux XP2 RVA 0x23a9030
 bool AdjustUnitCombatUnitCapture::Initialize(const Definition& def) {
-    modifiers::ArgumentProcessor args{def, context};
+    modifiers::ArgumentProcessor args{def, owner_};
     modifier_id_ = def->GetId();
     capture_ = args.GetBooleanValue("CanCapture", false);
     type_ = definition_index(args, "UnitType", data_.unit_type);
@@ -387,7 +386,7 @@ bool AdjustUnitCombatUnitCapture::Initialize(const Definition& def) {
 
 // Linux XP2 RVA 0x23a9140
 bool AdjustUnitCombatUnitCapture::Apply(const Object& subject) {
-    const auto* player = data_.player ? data_.player(context) : nullptr;
+    const auto* player = data_.player ? data_.player(owner_) : nullptr;
     if (auto* combat = proposal(subject)) {
         if (!player) throw std::invalid_argument("unit capture requires a player owner");
         combat->SetCaptureCombatUnits(capture_);
@@ -398,7 +397,7 @@ bool AdjustUnitCombatUnitCapture::Apply(const Object& subject) {
 
 // Linux XP2 RVA 0x23a91a0
 bool AdjustUnitCombatUnitCapture::Remove(const Object& subject) {
-    if (data_.player) data_.player(context);
+    if (data_.player) data_.player(owner_);
     if (auto* combat = proposal(subject)) {
         combat->SetCaptureCombatUnits(!capture_);
         combat->SetCaptureUnitType(type_);

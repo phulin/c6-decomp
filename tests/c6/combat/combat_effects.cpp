@@ -133,8 +133,7 @@ void identity_strength() {
     auto& combat = subject->EditCombat();
     auto& rows = f.city.identity.accumulated;
     rows = {{0, 1, false}, {1, 2, false}};
-    AdjustUnitStrengthFromCulturalIdentity effect{f.data};
-    effect.context = owner;
+    AdjustUnitStrengthFromCulturalIdentity effect{f.data, owner};
     check(effect.Initialize(definition({{"Amount", "10.75"}, {"ThresholdPercent", "40.9"}})) &&
           effect.Apply(subject) && combat.attack == 8 && !combat.defense, "whole identity before scaling");
     rows[0].amount_q8 = 2;
@@ -152,16 +151,32 @@ void identity_strength() {
     auto bound = factory->create(definition({{"Amount", "-5"}}), owner);
     check(bound && bound->apply(subject, 0) && combat.attack == -4 &&
           bound->remove(subject, 0) && combat.attack == -2, "default threshold and signed division");
-    effect.context = f.owner;
-    check(effect.Initialize(definition({{"Amount", "10"}})) && effect.Apply(subject) &&
-          effect.Remove(f.owner) && combat.attack == -2, "missing interfaces");
+    AdjustUnitStrengthFromCulturalIdentity invalid{f.data, f.owner};
+    check(invalid.Initialize(definition({{"Amount", "10"}})) && invalid.Apply(subject) &&
+          invalid.Remove(f.owner) && combat.attack == -2, "missing interfaces");
     f.unchanged_rng();
+}
+
+void proposal_owners() {
+    Fixture f;
+    for (auto name : {AdjustPlayerStrengthModifier::GetTypeName(), AdjustUnitCombatUnitCapture::GetTypeName(),
+                      std::string_view(GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity::GetTypeName())}) {
+        auto factory = f.data.Factory(8, name);
+        auto def = definition();
+        def->id = "long proposal modifier identifier";
+        auto owner = std::make_shared<ModifierObject>(5);
+        std::weak_ptr<ModifierObject> weak = owner;
+        auto bound = factory->create(def, owner);
+        owner.reset();
+        check(bound && weak.use_count() == 1, "effect retains one owner");
+        bound.reset();
+        check(weak.expired(), "last binding releases the owner");
+    }
 }
 
 void player_strength() {
     Fixture f;
-    AdjustPlayerStrengthModifier effect{f.data};
-    effect.context = f.owner;
+    AdjustPlayerStrengthModifier effect{f.data, f.owner};
     const auto key = init::MakeHash("battles");
     f.game.lists.ever_majors = {0, 1, 2};
     f.config.turn_limit = 0x026a0850;
@@ -194,9 +209,9 @@ void player_strength() {
           f.info.attack == 1 && dates == 9, "removal retains the latest total without re-evaluation");
     check(effect.Apply(f.owner) && effect.Remove(f.subject) && f.info.attack == 1,
           "non-proposal clears saved total");
-    effect.context.reset();
-    check(effect.Apply(f.subject) && effect.Remove(f.subject) && f.info.attack == 1, "no owner player");
-    effect.context = f.owner;
+    AdjustPlayerStrengthModifier unowned{f.data};
+    check(unowned.Initialize(def) && unowned.Apply(f.subject) && unowned.Remove(f.subject) &&
+          f.info.attack == 1, "no owner player");
     f.config.turn_limit = init::none;
     f.player.id = 1;
     f.player.EditDynamicProperties()[key].Set(3);
@@ -213,8 +228,7 @@ void player_strength() {
 
 void player_limits() {
     Fixture f;
-    AdjustPlayerStrengthModifier effect{f.data};
-    effect.context = f.owner;
+    AdjustPlayerStrengthModifier effect{f.data, f.owner};
     const auto key = init::MakeHash("score");
     f.config.turn_limit = 0x026a0850;
     f.config.turn_from_date = [](auto...) { return 1024; };
@@ -301,8 +315,7 @@ void alliances() {
 
 void capture() {
     Fixture f;
-    AdjustUnitCombatUnitCapture effect{f.data};
-    effect.context = f.owner;
+    AdjustUnitCombatUnitCapture effect{f.data, f.owner};
     check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_COMBAT_UNIT_CAPTURE" &&
           effect.Initialize(definition({{"CanCapture", "true"}, {"UnitType", "recruit"}})) &&
           effect.Apply(f.subject) && f.info.CanCaptureCombatUnits() && f.info.GetCaptureUnitType() == 23,
@@ -398,6 +411,7 @@ int main() try {
     support();
     proposal_interfaces();
     identity_strength();
+    proposal_owners();
     player_strength();
     player_limits();
     sides();

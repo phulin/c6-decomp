@@ -63,6 +63,10 @@ struct DiplomacyBaseEffect {
                     const modifiers::SimpleModifierDefinition&, const DiplomacyArguments&);
     virtual bool DiplomacyBaseEffect_Initialize(const modifiers::SimpleModifierDefinition&,
                                                const DiplomacyArguments&);
+    virtual void AttachModifier(Int id) = 0;
+    virtual void DetachModifier(Int id) = 0;
+    [[nodiscard]] virtual bool SupportsRemove() const = 0;
+    [[nodiscard]] virtual const std::string& Description() const = 0;
     void BeforeUpdate(Int id);
     void AfterUpdate(Int id);
     bool Apply(const modifiers::Object& subject, Int id);
@@ -88,7 +92,6 @@ struct DiplomacyBaseEffect {
     Int modifier = 0, initial_value = 0, max_value = 0, increment_value = 0, increment_turns = 0;
     bool accumulates = false, update_while_dead = true;
     std::optional<Int> override_value{};
-    std::string description{};
 
 public:
     // XP2 declaration 0x2366580
@@ -102,18 +105,19 @@ struct DiplomacySimpleEffect : DiplomacyBaseEffect {
     bool DiplomacyBaseEffect_Initialize(const modifiers::SimpleModifierDefinition&,
                                         const DiplomacyArguments&) override;
     virtual bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&);
-    void AttachModifier(Int id);
-    void DetachModifier(Int id);
+    void AttachModifier(Int id) override;
+    void DetachModifier(Int id) override;
     virtual bool CanSendStatement(Int other, Int id) const;
     [[nodiscard]] Int GetMessageThrottleTurns() const;
     using DiplomacyBaseEffect::Apply;
     using DiplomacyBaseEffect::Remove;
     bool Apply(Int other, Int id) override;
     bool Remove(Int other, Int id) override;
-    [[nodiscard]] virtual bool SupportsRemove() const;
+    [[nodiscard]] bool SupportsRemove() const override;
+    [[nodiscard]] const std::string& Description() const override { return description; }
     [[nodiscard]] modifiers::Effect Bind();
 
-    std::string diplomacy_key{}, statement_key{};
+    std::string diplomacy_key{}, statement_key{}, description{};
     Int throttle = 20, threshold = 0;
     Id reason = 0;
     bool hidden_agenda = false;

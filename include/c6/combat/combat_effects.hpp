@@ -102,7 +102,9 @@ struct ProposalBindings {
 
 class ProposalEffect : public modifiers::BaseEffect {
 public:
-    explicit ProposalEffect(const ProposalBindings& bindings) : data_(bindings) {}
+    explicit ProposalEffect(const ProposalBindings& bindings, const modifiers::Object& owner = {}) : data_(bindings) {
+        context = owner;
+    }
 protected:
     using Object = modifiers::Object;
     using Definition = modifiers::Definition;
@@ -113,7 +115,8 @@ protected:
 // Linux XP2 RVA 0x24323a0 0x24323d0
 class AdjustPlayerStrengthModifier final : public ProposalEffect {
 public:
-    using ProposalEffect::ProposalEffect;
+    explicit AdjustPlayerStrengthModifier(const ProposalBindings& bindings, const Object& owner = {})
+        : ProposalEffect(bindings), owner_(owner) {}
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;
     void AttachModifier(Id) override;
@@ -124,7 +127,8 @@ public:
     bool Remove(const Object&) override;
     bool SupportsRemove() const override;
 private:
-    std::string name_;
+    std::string modifier_id_;
+    Object owner_;
     Id amount_ = 0, stack_percent_ = 100, max_ = INT32_MAX;
     std::uint32_t key_ = UINT32_MAX;
     Id scalar_q8_ = 256, advanced_start_ = 0;
@@ -197,13 +201,15 @@ public:
 // Linux XP2 RVA 0x24364b0 0x24364e0
 class AdjustUnitCombatUnitCapture final : public ProposalEffect {
 public:
-    using ProposalEffect::ProposalEffect;
+    explicit AdjustUnitCombatUnitCapture(const ProposalBindings& bindings, const Object& owner = {})
+        : ProposalEffect(bindings), owner_(owner) {}
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;
     bool Apply(const Object&) override;
     bool Remove(const Object&) override;
 private:
     std::string modifier_id_;
+    Object owner_;
     bool capture_ = false;
     Id type_ = -1;
 

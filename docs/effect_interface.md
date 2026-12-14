@@ -102,13 +102,17 @@ delete expressions for every type. It checks the emitted member calls with
 inlining disabled, including string, vector, shared owner and callback
 cleanup. Typed delete can reduce to a null check and unsized deallocation
 when destruction is trivial. The simulator's virtual dispatch uses offsets
-0 and 8. Compiling the adapter key functions also verifies ten abstract
+0 and 8. Compiling the adapter key functions also verifies eleven abstract
 deleting traps and DoNothing's base call before delete.
 
-Five entries remain partial. Three combat effects store their shared owner
-in BaseEffect, which releases it after the derived modifier ID. XP2 releases
-the owner first. DiplomacySimpleEffect releases its description in the base
-after its keys, while XP2 releases the description first. DiplomacyBaseEffect
-is directly instantiated by the simulator and has no abstract deleting trap.
+The three combat proposal effects with an XP2 owner at 0x28 and modifier
+ID at 0x10 retain the owner in the derived effect. Their simulator base
+context stays empty. The combat factory checks also track the reference
+count through the last binding's release. DiplomacySimpleEffect owns the
+description and both keys. The probe compares each string destructor's
+argument with the emitted address of the corresponding field, in DWARF
+destruction order. The abstract diplomacy base reads the diagnostic label
+through a simulator accessor. Native localization overrides remain pending.
+
 These checks concern C++ lifetime behavior. They do not verify binary layout,
 allocator identity, gameplay dispatch or live engine parity.

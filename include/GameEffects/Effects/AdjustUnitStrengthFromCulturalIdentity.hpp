@@ -8,7 +8,9 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x2436610 0x2436640
 class AdjustUnitStrengthFromCulturalIdentity : public c6::combat::ProposalEffect {
 public:
-    using ProposalEffect::ProposalEffect;
+    explicit AdjustUnitStrengthFromCulturalIdentity(const c6::combat::ProposalBindings& bindings,
+                                                    const Object& owner = {})
+        : ProposalEffect(bindings), m_Owner(owner) {}
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     bool Initialize(const Definition&) override;
@@ -21,6 +23,7 @@ public:
 private:
     bool Adjust(const Object&, bool removing) const;
     std::string m_ModifierId;
+    Object m_Owner;
     Id m_iMaxAmount = 0, m_iThresholdPercent = 100, m_iCalculatedAmount = 0;
 };
 

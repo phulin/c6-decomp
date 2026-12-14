@@ -51,7 +51,8 @@ struct Game {
 
 void Base() {
     Game f;
-    DiplomacyBaseEffect effect;
+    DiplomacySimpleEffect simple;
+    DiplomacyBaseEffect& effect = simple;
     DiplomacyArguments args;
     Check(!effect.owner && !effect.GetGameEffects() && effect.update_while_dead && effect.reason_visibility == 1 &&
           !effect.override_value && !effect.GetMaxValue(), "constructor defaults");
@@ -67,7 +68,7 @@ void Base() {
     Check(effect.Initialize(f.game, f.owner, f.definition, args) &&
           &effect.GetOwner() == f.p && effect.initial_value == -1 && effect.GetMaxValue() == -4 &&
           effect.increment_value == -1 && effect.increment_turns == 3 && effect.reduction_value == 1 &&
-          effect.score_visibility == 2 && effect.DiplomacyBaseEffect_Initialize(f.definition, args),
+          effect.score_visibility == 2 && effect.DiplomacyBaseEffect::DiplomacyBaseEffect_Initialize(f.definition, args),
           "signed Q8 conversion and direction");
     effect.BeforeUpdate(7);
     Check(!effect.Apply(f.invalid, 7) && !effect.Remove(f.invalid, 7), "nonplayer subject");
@@ -119,7 +120,8 @@ void Base() {
 
 void Metadata() {
     Game f;
-    DiplomacyBaseEffect effect;
+    DiplomacySimpleEffect simple;
+    DiplomacyBaseEffect& effect = simple;
     effect.Initialize(f.game, f.owner, f.definition, {});
     f.board.Activate(1, 15, -257, -512, -1, 1, 1, 1, "negative", 1);
     Int n = 19;
@@ -143,7 +145,7 @@ void Simple() {
           effect.DiplomacySimpleEffect_Initialize(args), "simple defaults");
     args.statement_key = "enabled";
     args.hidden_agenda = true;
-    args.description = "test";
+    args.description = "Diplomatic modifier description";
     args.message_throttle = 3 * 256 + 128;
     args.message_threshold = 2 * 256;
     args.initial_value = 2 * 256;
@@ -151,6 +153,7 @@ void Simple() {
           effect.DiplomacyBaseEffect_Initialize(f.definition, args) &&
           effect.reason == 0x7a5c1020 && effect.threshold == 2 && effect.GetMessageThrottleTurns() == 3 &&
           effect.GetMaxValue() == 2, "simple arguments and default cap");
+    args.description.clear();
     effect.AttachModifier(3);
     effect.DetachModifier(4);
     Check(!effect.modifier, "attach and detach inert");
@@ -161,7 +164,7 @@ void Simple() {
     Check(effect.Apply(1, 7) && f.Stamp(7) == 10 && f.sessions.open.size() == 1, "kudo and stamp");
     const auto& kudo = f.sessions.open.front().pending.front();
     Check(kudo.type == 0x601660d6 && kudo.reason == 0x7a5c1020 && kudo.ai_state == 3 &&
-          f.board.trackers[1][7].GetName() == "test", "hidden message uses modifier id hash");
+          f.board.trackers[1][7].GetName() == "Diplomatic modifier description", "hidden message uses modifier id hash");
     f.game.turn = 13;
     Check(!effect.CanSendStatement(1, 7), "inclusive throttle");
     f.game.turn = 14;

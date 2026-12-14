@@ -24,6 +24,12 @@ SIMPLE = "DiplomacySimpleEffect"
 COMBAT = {"AdjustPlayerStrengthModifier", "AdjustUnitCombatUnitCapture", "AdjustUnitStrengthFromCulturalIdentity"}
 
 
+# Native and host field names in destruction order. All three strings have
+# the same destructor, so checking the callee alone cannot identify them.
+STRINGS = (("m_SimpleModifierDescription", "description"),
+           ("m_StatementKey", "statement_key"), ("m_DiplomacyKey", "diplomacy_key"))
+
+
 def fields(layout):
     for field in reversed(layout["members"]):
         if "offset" not in field:
@@ -49,6 +55,10 @@ def complete_body(native, address, layout, got):
     name = layout["short_name"]
     code = native.body(address)
     calls = list(fields(layout))
+    if name == SIMPLE or name in COMBAT:
+        names = {m["offset"]: m["name"] for m in layout["members"] if "offset" in m}
+        expected = [k for k, _ in STRINGS] if name == SIMPLE else ["m_Owner", "m_ModifierId"]
+        require([names[offset] for offset, _ in calls] == expected, name)
     bases = layout["bases"]
     if len(bases) == 2:
         require(bases[1]["name"] == NS + TRACKED and bases[1]["offset"] == 8, name)
@@ -173,6 +183,9 @@ def check():
 
 def emitted(headers, names):
     source = [f'#include "{h}"' for h in sorted(headers)]
+    if SIMPLE in names:
+        for _, field in STRINGS:
+            source.append(f'extern "C" const void* addr_{field}({NS}{SIMPLE}* p) {{ return &p->{field}; }}')
     for name in names:
         source.append(f"""using T_{name} = {NS}{name};
 extern "C" void drop_{name}(T_{name}* p) {{ delete p; }}
@@ -201,6 +214,18 @@ def host_cleanup(code, end):
     return [op.split()[1] for op in code[jump[4:]] if op.startswith(("jmp ", "call "))]
 
 
+def check_strings(code):
+    body = code[code["end_" + SIMPLE][0][4:]]
+    calls = [i for i, op in enumerate(body) if op.startswith("call ")]
+    require(len(calls) == len(STRINGS), SIMPLE)
+    for index, (i, (_, field)) in enumerate(zip(calls, STRINGS)):
+        address, ret = code["addr_" + field]
+        match = re.fullmatch(r"lea rax,\[rdi\+(0x[0-9a-f]+)\]", address)
+        require(match and ret == "ret", field)
+        setup = f"lea rdi,[rbx+{match[1]}]" if index else f"add rdi,{match[1]}"
+        require(body[i - 1] == setup, f"{SIMPLE}: expected cleanup of {field}")
+
+
 def verify_host(records, cleanup, abstract):
     headers = {r["header"] for r in records.values()}
     source = {h: (ROOT / "include" / h).read_text() for h in headers}
@@ -211,6 +236,7 @@ def verify_host(records, cleanup, abstract):
                    + (r"    virtual ~" + local if owner in (BASE, DIPLO) else r"(?:class|struct) " + local + r"\b"))
         require(re.search(pattern, source[record["header"]]), f"{address}: misplaced lifetime tag")
     code = emitted(headers, cleanup)
+    check_strings(code)
     # The simulator's typed adapters have the destructor first. For final classes
     # Clang resolves virtual deletion directly, including merged base cleanups.
     virtual = ("mov rax,QWORD PTR [rdi]", "jmp QWORD PTR [rax]")
@@ -239,15 +265,11 @@ def verify_host(records, cleanup, abstract):
             kinds.append("_Function_base")
         if name == "AdjustMostAdvancedStrategicResourceCount":
             kinds.append("ResourceEffects")
-        if name == DIPLO:
-            kinds = ["basic_string"]
-        elif name == SIMPLE or end == code["end_" + SIMPLE]:
-            kinds = ["basic_string", "basic_string", DIPLO]
+        if name == SIMPLE or end == code["end_" + SIMPLE]:
+            kinds = [library[k] for k in cleanup[SIMPLE]] + [DIPLO]
         elif name == BASE or end == code["end_" + BASE]:
             kinds = ["__shared_ptr"]
         elif calls and calls[-1] == symbol("c6::modifiers::BaseEffect", "D2"):
-            if name in COMBAT:
-                kinds = ["basic_string"]
             kinds.append(BASE)
         require(len(calls) == len(kinds) and all(k in c and c.endswith("D2Ev") for k, c in zip(kinds, calls)),
                 f"{name}: expected {kinds}, found {calls}")
@@ -255,12 +277,14 @@ def verify_host(records, cleanup, abstract):
     adapters = {}
     for module in ("attachment_effects", "world_effects"):
         adapters.update(emitted([ROOT / f"src/c6/modifiers/{module}.cpp"], []))
-    for name in abstract - {DIPLO}:
-        require(adapters[symbol("c6::modifiers::" + name, "D0")] == ("ud2",), name)
+    adapters.update(emitted([ROOT / "src/c6/diplomacy/effects.cpp"], []))
+    for name in abstract:
+        namespace = "c6::diplomacy::" if name == DIPLO else "c6::modifiers::"
+        require(adapters[symbol(namespace + name, "D0")] == ("ud2",), name)
     require(adapters[symbol("c6::modifiers::DoNothing", "D0")] ==
             SAVE + ("call " + symbol("c6::modifiers::BaseEffect", "D2"),) + RESTORE + ("jmp _ZdlPv",),
             "DoNothing must release its base before delete")
-    print(f"Verified {len(cleanup)} Clang complete, release and delete callers and ten abstract traps")
+    print(f"Verified {len(cleanup)} Clang complete, release and delete callers and {len(abstract)} abstract traps")
 
 
 if __name__ == "__main__":
