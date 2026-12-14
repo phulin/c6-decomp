@@ -699,7 +699,7 @@ void Targets::InitArchive() {
     xp2::unimplemented(0x21a8570);
 }
 
-// XP2 pending 0x21a8720
+// Linux XP2 RVA 0x21a8720
 Targets::Targets() {
     /* XP2 assembly
     0x21a8720: push   rbp
@@ -978,10 +978,10 @@ Targets::Targets() {
     0x21a8c70: mov    rdi,QWORD PTR [rsp+0x8]
     0x21a8c75: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21a8720);
+    m_syncArchive.Register("m_knowledgeBase", &m_knowledgeBase);
 }
 
-// XP2 pending 0x21a8d50
+// Linux XP2 RVA 0x21a8d50
 Targets::~Targets() {
     /* XP2 assembly
     0x21a8d50: push   rbx
@@ -1032,7 +1032,7 @@ Targets::~Targets() {
     0x21a8e53: pop    rbx
     0x21a8e54: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
     */
-    xp2::unimplemented(0x21a8d50);
+    m_syncArchive.Close();
 }
 
 // XP2 pending 0x21a8e60
@@ -2627,13 +2627,9 @@ void Targets::CollectTargets() {
     xp2::unimplemented(0x21a9160);
 }
 
-// XP2 pending 0x21aa8a0
+// Linux XP2 RVA 0x21aa8a0
 const GameCore::AI::CivKnowledge & Targets::GetKnowledgeBase() const {
-    /* XP2 assembly
-    0x21aa8a0: lea    rax,[rdi+0x280]
-    0x21aa8a7: ret
-    */
-    xp2::unimplemented(0x21aa8a0);
+    return m_knowledgeBase;
 }
 
 // XP2 pending 0x21aa8b0
@@ -3707,16 +3703,10 @@ void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, Game
     xp2::unimplemented(0x21ab6b0);
 }
 
-// XP2 pending 0x21ab6f0
+// Linux XP2 RVA 0x21ab6f0
 GameCore::AI::CivKnowledge & Targets::EditKnowledgeBase() {
-    /* XP2 assembly
-    0x21ab6f0: push   rax
-    0x21ab6f1: add    rdi,0x270
-    0x21ab6f8: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21ab6fd: pop    rcx
-    0x21ab6fe: ret
-    */
-    xp2::unimplemented(0x21ab6f0);
+    m_syncArchive.variables.front().dirty = true;
+    return m_knowledgeBase;
 }
 
 // XP2 pending 0x21ab700

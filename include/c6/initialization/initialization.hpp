@@ -692,7 +692,6 @@ public:
     GameCore::AI::Control::Manager & GetAiControlManager();
     GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager();
     GameCore::AI::Military & GetMilitaryAI();
-    // XP2 declaration 0x1fcd150
     const GameCore::AI::Targets & GetTargets() const;
     // XP2 declaration 0x1fceb10
     GameCore::AI::CultureAi & GetCultureAI();

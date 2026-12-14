@@ -2,3 +2,55 @@ rva	implementation	test	status	limits	assembly
 0x206dfc0	GameCore::AI::Operation::Operation::GetTargetPoint	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Read m_target.Location.	-
 0x214ee50	GameCore::AI::Operation::Operation::GetCombatStrength	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Read m_opStrength.	-
 0x214ef60	GameCore::AI::Operation::Operation::GetOpDef	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Read m_opDefinition.	-
+0x2168ba0	GameCore::AI::Operation::TeamDefinition::TeamDefinition	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Move the requirements vector and scalar limits.	-
+0x2169260	GameCore::AI::Operation::TeamDefinition::TeamDefinition	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Deep copy requirements and scalar limits.	-
+0x2169ab0	GameCore::AI::Operation::OperationDef::operator=	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Copy all five strings, teams and scalar fields through MustHaveMinUnits.	-
+0x216fdb0	GameCore::AI::Operation::OperationTarget::operator=	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Copy enemy, type, coordinates and component ID.	-
+0x2169d00	GameCore::AI::Operation::TeamRequirement::TeamRequirement	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Four sentinels, percentage interval and readiness flag.	-
+0x21674e0	GameCore::AI::Operation::OperationTeam::SetRallyPoint	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Rally occupies team position zero.	-
+0x208e9c0	GameCore::AI::Operation::Operation::GetEnemyPlayer	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Read m_target.Enemy.	-
+0x208e9d0	GameCore::AI::Operation::Operation::GetTargetType	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Read m_target.TargetType.	-
+0x2702cf0	GameCore::AI::Operation::Operation::GetTargetStrength	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Read m_targetStrength.	-
+0x2702ea0	GameCore::AI::Operation::Operation::GetOwner	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Read m_player.	-
+0x214f3a0	GameCore::AI::Operation::Operation::SetEnemyPlayer	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Edit just the enemy field.	-
+0x215c8c0	GameCore::AI::Operation::Operation::InitArchive	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Operation archive ID contains owner, kind 56 and full control ID.	-
+0x2167480	GameCore::AI::Operation::Operation::SetControlId	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Bind control ID before refreshing the archive key.	-
+0x2162610	GameCore::AI::Operation::Operation::SetTargetAndRallyPoints	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Separate rally point, then rally and target on each team in order.	-
+0x215dec0	GameCore::AI::Operation::Operation::InitializeTeamDefs	tests/GameCore/AI/Operation/Operation.cpp Startup	partial	Initialize unconditional teams against operation-owned definitions. MeetsCondition pending.	inline
+0x2162370	GameCore::AI::Operation::Operation::Initialize	tests/GameCore/AI/Operation/Operation.cpp Startup	partial	Human guard, copied definition, district resolution, team and tree setup, then enemy and unit refresh. Logging excluded. Conditional teams and team update children pending.	inline
+0x2163230	GameCore::AI::Operation::Operation::SwitchToBackupTarget	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Preserve the original enemy and separate operation rally. Update each team with a valid backup rally.	-
+0x2163380	GameCore::AI::Operation::Operation::SetBackupTarget	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Valid evaluations replace backup fields. Always check current target, including invalid evaluations.	-
+0x2163470	GameCore::AI::Operation::Operation::IsTargetValid	tests/GameCore/AI/Operation/Operation.cpp Startup	partial	Script supplied, disaster capable and default cases. Combat district, ally, settle and camp branches pending.	inline
+0x2162b20	GameCore::AI::Operation::Operation::UpdateUnits	tests/GameCore/AI/Operation/Operation.cpp Startup	partial	Naval value, controller roster, assignment to team zero, then two team passes. Team callee bodies pending.	inline
+0x2007160	GameCore::AI::UnitInfo::UnitInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Default location. Other fields must be supplied before use.	-
+0x20045b0	GameCore::AI::UnitInfo::UnitInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy unit ID, damage, formation, age, coordinates and area IDs.	-
+0x2005c20	GameCore::AI::UnitInfo::UnitInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Move copies the same fields as copy.	-
+0x2006820	GameCore::AI::DistrictDefenses::DistrictDefenses	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Invalid ID, location and three Q8 fields. Host initializes unused district type to -1.	-
+0x216fb20	GameCore::AI::DistrictDefenses::DistrictDefenses	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy component, type, location and three Q8 values.	-
+0x1ffec30	GameCore::AI::ArmyKnowledge::ArmyKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Empty vector of unit lists.	-
+0x1ffec40	GameCore::AI::ArmyKnowledge::~ArmyKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Release owned unit lists.	-
+0x20042e0	GameCore::AI::CityKnowledge::~CityKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Reverse member destruction. Logical resource index storage.	-
+0x216f8e0	GameCore::AI::CityKnowledge::CityKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy scalar observations, city ID and all seven lists.	-
+0x1ffec70	GameCore::AI::ArmyKnowledge::Uninitialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Deallocate the outer vector and nested lists.	-
+0x1fff030	GameCore::AI::ArmyKnowledge::UnitsAt	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Explicit map. Preserve output on missing type, disable age filter on signed-negative limit.	-
+0x1ffdeb0	GameCore::AI::CityKnowledge::CityKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	No observed population, loyalty or age. Definition-sized lists supplied externally and unused scalars value-initialized.	inline
+0x2003a00	GameCore::AI::CityKnowledge::GetId	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Return observed city ID by value.	-
+0x2004100	GameCore::AI::CityKnowledge::GetLocation	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow observed location.	-
+0x2004110	GameCore::AI::CityKnowledge::OwnedBy	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Compare stored player.	-
+0x1ffe960	GameCore::AI::CityKnowledge::GetDefense	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Maximum reduced garrison or outer strength. Full value sums Q8 before shifting.	-
+0x2000370	GameCore::AI::CivKnowledge::CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Construct city, 64 army and yield lists. Other knowledge categories and index setup pending.	inline
+0x20004f0	GameCore::AI::CivKnowledge::~CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release represented lists and armies. Trade, war, player and camp knowledge pending.	inline
+0x2000600	GameCore::AI::CivKnowledge::Uninitialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release observations and participant armies. Camp, player and war lists pending.	inline
+0x20008a0	GameCore::AI::CivKnowledge::GetKnownCity	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	First matching component ID, including owner. Predicate at 0x20023b0.	-
+0x1fe5710	GameCore::AI::CivKnowledge::NumKnownCities	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Observed city count.	-
+0x2167550	GameCore::AI::CivKnowledge::GetKnownCity	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Observed city by index.	-
+0x2004570	GameCore::AI::CivKnowledge::ArmyUnitInfo::ArmyUnitInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Type, count and invalid or copied location.	-
+0x20086c0	GameCore::AI::CivKnowledge::ArmyUnitInfo::ArmyUnitInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Type, count and invalid or copied location.	-
+0x216fc90	GameCore::AI::CivKnowledge::ArmyUnitInfo::ArmyUnitInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Type, count and invalid or copied location.	-
+0x2001540	GameCore::AI::CivKnowledge::GetArmyAt	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrowed starting grants definitions, game map and global parameters. Strength, damage, formation bonuses and optional city attacks from supplied observations.	-
+0x21a8720	GameCore::AI::Targets::Targets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Bind knowledge and own observations. Other target state, priority and network setup pending.	inline
+0x21a8d50	GameCore::AI::Targets::~Targets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release archive binding before host member destruction. Other target state pending.	inline
+0x21aa8a0	GameCore::AI::Targets::GetKnowledgeBase	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow target knowledge.	-
+0x21ab6f0	GameCore::AI::Targets::EditKnowledgeBase	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Mark local knowledge edit and return the same object.	-
+0x1fcd150	c6::initialization::Player::GetTargets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow player target component.	-
+0x21626b0	GameCore::AI::Operation::Operation::UpdateEnemyInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Supplied target observations and live diplomacy, roster and stats. Merge by type across alive opponents and apply the first defended city adjustment once.	-

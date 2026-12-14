@@ -2,6 +2,7 @@
 
 #include "GameCore/AI/AiTarget.hpp"
 #include <array>
+#include "c6/fixed_point.hpp"
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
@@ -38,7 +39,7 @@ public:
     // XP2 declaration 0x215e410
     bool IsFullStrengfth(const GameCore::Player::Instance * player, bool isEmergency) const;
     // XP2 declaration 0x215e420
-    int UpdateUnits(GameCore::IDType controllingTree, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits);
+    int UpdateUnits(unsigned controllingTree, c6::FixedPointT<8> enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits);
     // XP2 declaration 0x215ef50
     // DWARF: bool ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
     bool ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
@@ -70,8 +71,7 @@ public:
     const GameCore::PlotCoord & GetUnitListLocation(unsigned int list) const;
     // XP2 declaration 0x2161420
     void UpdateMovePoints();
-    // XP2 declaration 0x21674e0
-    void SetRallyPoint(const GameCore::PlotCoord & rally);
+    void SetRallyPoint(const c6::PlotCoord & rally);
     void SetTargetPoint(const c6::PlotCoord& target);
     bool MeetsMinimumRequirements() const;
     // XP2 declaration 0x26d7660

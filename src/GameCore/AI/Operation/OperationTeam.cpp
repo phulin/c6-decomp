@@ -521,7 +521,7 @@ bool OperationTeam::IsFullStrengfth(const GameCore::Player::Instance * player, b
 }
 
 // XP2 pending 0x215e420
-int OperationTeam::UpdateUnits(GameCore::IDType controllingTree, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits) {
+int OperationTeam::UpdateUnits(unsigned controllingTree, c6::FixedPointT<8> enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits) {
     /* XP2 assembly
     0x215e420: push   rbp
     0x215e421: push   r15
@@ -3730,14 +3730,9 @@ void OperationTeam::UpdateMovePoints() {
     xp2::unimplemented(0x2161420);
 }
 
-// XP2 pending 0x21674e0
-void OperationTeam::SetRallyPoint(const GameCore::PlotCoord & rally) {
-    /* XP2 assembly
-    0x21674e0: mov    rax,QWORD PTR [rsi]
-    0x21674e3: mov    QWORD PTR [rdi+0xe8],rax
-    0x21674ea: ret
-    */
-    xp2::unimplemented(0x21674e0);
+// Linux XP2 RVA 0x21674e0
+void OperationTeam::SetRallyPoint(const c6::PlotCoord & rally) {
+    m_opPositions[0] = rally;
 }
 
 // Linux XP2 RVA 0x21674f0

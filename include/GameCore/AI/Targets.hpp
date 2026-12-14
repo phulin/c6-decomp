@@ -1,5 +1,9 @@
 #pragma once
 
+#include "GameCore/AI/CivKnowledge.hpp"
+
+namespace c6::movement { struct Relations; }
+
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "GameCore/Message/Handle.hpp"
@@ -14,6 +18,8 @@ namespace GameCore::AI {
 
 class Targets {
 public:
+    const Definition::TargetTypeCollection* targetTypes{};
+    const c6::movement::Relations* relations{};
     // XP2 declaration 0x20def40
     const GameCore::AI::TargetList & GetTargetList() const;
     // XP2 declaration 0x213c9c0
@@ -39,9 +45,7 @@ private:
     // XP2 declaration 0x21a8570
     void InitArchive();
 public:
-    // XP2 declaration 0x21a8720
     Targets();
-    // XP2 declaration 0x21a8d50
     ~Targets();
     // XP2 declaration 0x21a8e60
     bool Initialize(GameCore::Player::Instance * player);
@@ -53,7 +57,6 @@ public:
     void InitializePostLoad();
     // XP2 declaration 0x21a9160
     void CollectTargets();
-    // XP2 declaration 0x21aa8a0
     const GameCore::AI::CivKnowledge & GetKnowledgeBase() const;
 private:
     // XP2 declaration 0x21aa8b0
@@ -81,7 +84,6 @@ private:
     // XP2 declaration 0x21ab6b0
     void PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
 public:
-    // XP2 declaration 0x21ab6f0
     GameCore::AI::CivKnowledge & EditKnowledgeBase();
     // XP2 declaration 0x21ab700
     float GetRegionPercentRevealed(GameCore::IDType regionId) const;
@@ -94,8 +96,8 @@ public:
 private:
     static const int ESTIMATE_NUMBER_TARGETS = 25;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::Targets> m_syncArchive{*this, "AI::Targets"};  // 0x0
-    bool m_Initialized;  // 0x98
-    GameCore::Player::Instance * m_player;  // 0xa0
+    bool m_Initialized{};  // 0x98
+    GameCore::Player::Instance * m_player{};  // 0xa0
     xp2::Type<"GameCore::AI::Targets::PrioritizeUnitsFcn"> m_prioritizeUnits;  // 0xa8
     xp2::Type<"GameCore::TargetTypeIndexList<bool>"> m_desiredTargets;  // 0xb8
     ::c6::FAutoVariable<int, GameCore::AI::Targets> m_releaseTurn;  // 0xd8
@@ -116,7 +118,7 @@ private:
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapVisibility;  // 0x1e0
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapAreaVisibility;  // 0x210
     xp2::Type<"FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>"> m_targets;  // 0x240
-    xp2::Type<"FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>"> m_knowledgeBase;  // 0x270
+    CivKnowledge m_knowledgeBase;  // 0x270
     c6::FAutoVariable<std::vector<c6::PlotCoord>, GameCore::AI::Targets> m_operationStartPoints;  // 0x9a0
 };
 

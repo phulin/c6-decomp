@@ -20,7 +20,6 @@ public:
     OperationDef(const char * opName, int nameHash, GameCore::AI::AiTargetType targetType, const char * treeName);
     // XP2 declaration 0x215d080
     OperationDef(const GameCore::AI::Operation::OperationDef & rhs);
-    // XP2 declaration 0x2169ab0
     GameCore::AI::Operation::OperationDef & operator=(const GameCore::AI::Operation::OperationDef &);
     std::string OpName;  // 0x0
     std::string EnemyType;  // 0x8
@@ -41,9 +40,9 @@ public:
     int MaxTargetDefense;  // 0x70
     float MinOddsOfSuccess;  // 0x74
     bool SelfStart;  // 0x78
-    bool MustBeAtWar;  // 0x79
-    bool MustHaveNukes;  // 0x7a
-    int MustHaveMinUnits;  // 0x7c
+    bool MustBeAtWar{};  // 0x79
+    bool MustHaveNukes{};  // 0x7a
+    int MustHaveMinUnits{};  // 0x7c
 };
 
 } // namespace GameCore::AI::Operation

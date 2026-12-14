@@ -16,7 +16,6 @@ public:
     OperationTarget();
     // XP2 declaration 0x216d740
     GameCore::AI::Operation::OperationTarget & operator=(GameCore::AI::Operation::OperationTarget &&);
-    // XP2 declaration 0x216fdb0
     GameCore::AI::Operation::OperationTarget & operator=(const GameCore::AI::Operation::OperationTarget &);
     GameCore::PlayerTypes Enemy;  // 0x0
     GameCore::AI::AiTargetType TargetType;  // 0x4

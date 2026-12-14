@@ -1,5 +1,8 @@
 #pragma once
 
+#include "GameCore/AI/UnitInfo.hpp"
+#include <vector>
+
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -10,13 +13,10 @@ public:
     // XP2 declaration 0x1ffd7c0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x1ffec30
     ArmyKnowledge();
-    // XP2 declaration 0x1ffec40
     ~ArmyKnowledge();
     // XP2 declaration 0x1ffec50
     void Initialize();
-    // XP2 declaration 0x1ffec70
     void Uninitialize();
     // XP2 declaration 0x1ffec80
     void IncrementTurn();
@@ -28,9 +28,8 @@ public:
     GameCore::IDType GetUnit(unsigned int unitType, unsigned int index) const;
     // XP2 declaration 0x1ffef80
     int At(unsigned int index, const GameCore::PlotCoord & loc, unsigned int range, unsigned int numTurns) const;
-    // XP2 declaration 0x1fff030
     // DWARF: int UnitsAt(uint index, const GameCore::PlotCoord & loc, uint range, GameCore::AI::ArmyKnowledge::UnitInfoList & info, uint numTurns) const;
-    int UnitsAt(unsigned int index, const GameCore::PlotCoord & loc, unsigned int range, xp2::Type<"GameCore::AI::ArmyKnowledge::UnitInfoList"> & info, unsigned int numTurns) const;
+    int UnitsAt(unsigned index, const c6::PlotCoord& loc, unsigned range, std::vector<UnitInfo>& info, unsigned numTurns, const c6::Map& map) const;
     // XP2 declaration 0x1fff100
     // DWARF: int UnitsIn(uint index, GameCore::IDType area, GameCore::IDType region, GameCore::AI::ArmyKnowledge::UnitInfoList & info) const;
     int UnitsIn(unsigned int index, GameCore::IDType area, GameCore::IDType region, xp2::Type<"GameCore::AI::ArmyKnowledge::UnitInfoList"> & info) const;
@@ -51,8 +50,7 @@ public:
     xp2::Type<"GameCore::AI::ArmyKnowledge::const_iterator"> end() const;
     // XP2 declaration 0x21b1010
     GameCore::AI::ArmyKnowledge & operator=(const GameCore::AI::ArmyKnowledge &);
-private:
-    xp2::Type<"GameCore::AI::ArmyKnowledge::ArmyInfoList"> m_armySize;  // 0x0
+    std::vector<std::vector<UnitInfo>> m_armySize;  // 0x0
 };
 
 } // namespace GameCore::AI

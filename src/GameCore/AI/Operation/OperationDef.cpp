@@ -204,47 +204,7 @@ OperationDef::OperationDef(const GameCore::AI::Operation::OperationDef & rhs) {
     xp2::unimplemented(0x215d080);
 }
 
-// XP2 pending 0x2169ab0
-GameCore::AI::Operation::OperationDef & OperationDef::operator=(const GameCore::AI::Operation::OperationDef &) {
-    /* XP2 assembly
-    0x2169ab0: push   r14
-    0x2169ab2: push   rbx
-    0x2169ab3: push   rax
-    0x2169ab4: mov    r14,rsi
-    0x2169ab7: mov    rbx,rdi
-    0x2169aba: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2169abf: lea    rdi,[rbx+0x8]
-    0x2169ac3: lea    rsi,[r14+0x8]
-    0x2169ac7: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2169acc: lea    rdi,[rbx+0x10]
-    0x2169ad0: lea    rsi,[r14+0x10]
-    0x2169ad4: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2169ad9: lea    rdi,[rbx+0x18]
-    0x2169add: lea    rsi,[r14+0x18]
-    0x2169ae1: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2169ae6: movups xmm0,XMMWORD PTR [r14+0x20]
-    0x2169aeb: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x2169aef: mov    al,BYTE PTR [r14+0x30]
-    0x2169af3: mov    BYTE PTR [rbx+0x30],al
-    0x2169af6: lea    rdi,[rbx+0x38]
-    0x2169afa: lea    rsi,[r14+0x38]
-    0x2169afe: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2169b03: mov    eax,DWORD PTR [r14+0x40]
-    0x2169b07: mov    DWORD PTR [rbx+0x40],eax
-    0x2169b0a: lea    rdi,[rbx+0x48]
-    0x2169b0e: lea    rsi,[r14+0x48]
-    0x2169b12: call   1f416a0 <Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2169b17: movups xmm0,XMMWORD PTR [r14+0x60]
-    0x2169b1c: movups xmm1,XMMWORD PTR [r14+0x70]
-    0x2169b21: movups XMMWORD PTR [rbx+0x60],xmm0
-    0x2169b25: movups XMMWORD PTR [rbx+0x70],xmm1
-    0x2169b29: mov    rax,rbx
-    0x2169b2c: add    rsp,0x8
-    0x2169b30: pop    rbx
-    0x2169b31: pop    r14
-    0x2169b33: ret
-    */
-    xp2::unimplemented(0x2169ab0);
-}
+// Linux XP2 RVA 0x2169ab0
+GameCore::AI::Operation::OperationDef & OperationDef::operator=(const GameCore::AI::Operation::OperationDef &) = default;
 
 } // namespace GameCore::AI::Operation

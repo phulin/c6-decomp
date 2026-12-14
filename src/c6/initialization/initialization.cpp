@@ -3052,13 +3052,9 @@ GameCore::AI::Military & Player::GetMilitaryAI() {
     return *military_ai;
 }
 
-// XP2 pending 0x1fcd150
+// Linux XP2 RVA 0x1fcd150
 const GameCore::AI::Targets & Player::GetTargets() const {
-    /* XP2 assembly
-    0x1fcd150: mov    rax,QWORD PTR [rdi+0x6a0]
-    0x1fcd157: ret
-    */
-    ::xp2::unimplemented(0x1fcd150);
+    return *external_targets;
 }
 
 // XP2 pending 0x1fceb10

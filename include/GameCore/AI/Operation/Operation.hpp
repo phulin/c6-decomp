@@ -18,9 +18,7 @@ public:
     unsigned GetTreeControlId() const;
     unsigned GetTreeManagerId() const;
     const c6::PlotCoord & GetTargetPoint() const;
-    // XP2 declaration 0x208e9c0
     const GameCore::PlayerTypes GetEnemyPlayer() const;
-    // XP2 declaration 0x208e9d0
     const GameCore::AI::AiTargetType GetTargetType() const;
     int GetCombatStrength() const;
     // XP2 declaration 0x214ee60
@@ -35,14 +33,12 @@ public:
     // XP2 declaration 0x214f350
     // DWARF: GameCore::AI::Operation::Operation::const_iterator end() const;
     xp2::Type<"GameCore::AI::Operation::Operation::const_iterator"> end() const;
-    // XP2 declaration 0x214f3a0
     void SetEnemyPlayer(GameCore::PlayerTypes player);
     // XP2 declaration 0x214f3c0
     void ForceReadiness();
     // DWARF: FAutoArchive & GetAutoArchive();
     ::c6::FAutoArchive & GetAutoArchive();
 private:
-    // XP2 declaration 0x215c8c0
     void InitArchive();
 public:
     // XP2 declaration 0x215c970
@@ -67,18 +63,13 @@ private:
     // DWARF: static void SyncTeamDefs(FAutoVariableBase * teams);
     static void SyncTeamDefs(::c6::FAutoVariableBase * teams);
 public:
-    // XP2 declaration 0x215dec0
     void InitializeTeamDefs();
     Operation();
     ~Operation();
     void Uninitialize();
-    // XP2 declaration 0x2162370
     bool Initialize(GameCore::Player::Instance * player, unsigned id, const GameCore::AI::Operation::OperationDef & def, GameCore::PlayerTypes enemy, const c6::PlotCoord & target, const c6::PlotCoord & rally);
-    // XP2 declaration 0x2162610
     void SetTargetAndRallyPoints(const c6::PlotCoord & target, const c6::PlotCoord & rally);
-    // XP2 declaration 0x21626b0
     void UpdateEnemyInfo();
-    // XP2 declaration 0x2162b20
     void UpdateUnits(bool lockTeamUnits, bool clearNewUnits);
     // XP2 declaration 0x2162f10
     bool IsActive() const;
@@ -89,11 +80,8 @@ public:
     bool IsFullStrength() const;
     // XP2 declaration 0x21630f0
     bool IsFinished() const;
-    // XP2 declaration 0x2163230
     void SwitchToBackupTarget();
-    // XP2 declaration 0x2163380
     void SetBackupTarget(const GameCore::AI::Operation::OperationEvaluator & eval);
-    // XP2 declaration 0x2163470
     bool IsTargetValid(bool checkForBlocked) const;
     // XP2 declaration 0x2163c80
     void ClearBackupTarget();
@@ -105,8 +93,7 @@ public:
     bool AssignToTeam(GameCore::Unit::Instance * unit, unsigned int teamNumber);
     // XP2 declaration 0x2164160
     void RemoveUnit(GameCore::Unit::Instance * unit);
-    // XP2 declaration 0x2167480
-    void SetControlId(GameCore::IDType id);
+    void SetControlId(unsigned id);
     // XP2 declaration 0x26d7620
     // DWARF: GameCore::AI::Operation::Operation::iterator begin();
     xp2::Type<"GameCore::AI::Operation::Operation::iterator"> begin();
@@ -119,9 +106,7 @@ public:
     bool IsEmergencyOperation() const;
     // XP2 declaration 0x2702c80
     bool HasBackupTarget() const;
-    // XP2 declaration 0x2702cf0
     int GetTargetStrength() const;
-    // XP2 declaration 0x2702ea0
     const GameCore::Player::Instance * GetOwner() const;
     // XP2 declaration 0x2702eb0
     void SetWarReady(bool ready);

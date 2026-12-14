@@ -1,14 +1,10 @@
 #include "GameCore/AI/Operation/Operation.hpp"
 
-// XP2 test 0x208e9c0 Operation::GetEnemyPlayer
-// XP2 test 0x208e9d0 Operation::GetTargetType
 // XP2 test 0x214ee60 Operation::SetIsEmergency
 // XP2 test 0x214f330 Operation::IsWarReady
 // XP2 test 0x214f340 Operation::begin
 // XP2 test 0x214f350 Operation::end
-// XP2 test 0x214f3a0 Operation::SetEnemyPlayer
 // XP2 test 0x214f3c0 Operation::ForceReadiness
-// XP2 test 0x215c8c0 Operation::InitArchive
 // XP2 test 0x215c970 Operation::toString
 // XP2 test 0x215d1a0 Operation::InitializeDefinitionList
 // XP2 test 0x215d1d0 Operation::FillInList
@@ -17,30 +13,19 @@
 // XP2 test 0x215d620 Operation::MatchUnitsForFormation
 // XP2 test 0x215dd70 Operation::DoesUnitNeedFormation
 // XP2 test 0x215de60 Operation::SyncTeamDefs
-// XP2 test 0x215dec0 Operation::InitializeTeamDefs
-// XP2 test 0x2162370 Operation::Initialize
-// XP2 test 0x2162610 Operation::SetTargetAndRallyPoints
-// XP2 test 0x21626b0 Operation::UpdateEnemyInfo
-// XP2 test 0x2162b20 Operation::UpdateUnits
 // XP2 test 0x2162f10 Operation::IsActive
 // XP2 test 0x2162f60 Operation::MeetsMinimumRequirements
 // XP2 test 0x2163060 Operation::IsFullStrength
 // XP2 test 0x21630f0 Operation::IsFinished
-// XP2 test 0x2163230 Operation::SwitchToBackupTarget
-// XP2 test 0x2163380 Operation::SetBackupTarget
-// XP2 test 0x2163470 Operation::IsTargetValid
 // XP2 test 0x2163c80 Operation::ClearBackupTarget
 // XP2 test 0x2163cf0 Operation::LogStatus
 // XP2 test 0x2163db0 Operation::ChooseForRecruiting
 // XP2 test 0x2164160 Operation::RemoveUnit
-// XP2 test 0x2167480 Operation::SetControlId
 // XP2 test 0x26d7620 Operation::begin
 // XP2 test 0x26d7640 Operation::end
 // XP2 test 0x26e6170 Operation::ForceTargetSwitch
 // XP2 test 0x2702c30 Operation::IsEmergencyOperation
 // XP2 test 0x2702c80 Operation::HasBackupTarget
-// XP2 test 0x2702cf0 Operation::GetTargetStrength
-// XP2 test 0x2702ea0 Operation::GetOwner
 // XP2 test 0x2702eb0 Operation::SetWarReady
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"

@@ -10,10 +10,9 @@ namespace GameCore::AI::Operation {
 class TeamDefinition {
 public:
     TeamDefinition();
-    // XP2 declaration 0x2168ba0
     TeamDefinition(GameCore::AI::Operation::TeamDefinition &&);
-    // XP2 declaration 0x2169260
     TeamDefinition(const GameCore::AI::Operation::TeamDefinition &);
+    TeamDefinition& operator=(const TeamDefinition&) = default;
     int MinUnits;  // 0x0
     int MaxUnits;  // 0x4
     float StrengthAdvantage;  // 0x8

@@ -10,14 +10,11 @@
 // XP2 test 0x21a7d80 Targets::PrioritizeUnitsNearMyCities
 // XP2 test 0x21a7f20 Targets::InitializeSignals
 // XP2 test 0x21a8570 Targets::InitArchive
-// XP2 test 0x21a8720 Targets::Targets
-// XP2 test 0x21a8d50 Targets::~Targets
 // XP2 test 0x21a8e60 Targets::Initialize
 // XP2 test 0x21a8f80 Targets::IsInitialized
 // XP2 test 0x21a8f90 Targets::Uninitialize
 // XP2 test 0x21a9150 Targets::InitializePostLoad
 // XP2 test 0x21a9160 Targets::CollectTargets
-// XP2 test 0x21aa8a0 Targets::GetKnowledgeBase
 // XP2 test 0x21aa8b0 Targets::PrioritizeCivilianEscorts
 // XP2 test 0x21aa9b0 Targets::UpdateKnowledgeBase
 // XP2 test 0x21aaeb0 Targets::DoTurnActivate
@@ -29,7 +26,6 @@
 // XP2 test 0x21ab5a0 Targets::WarStarted
 // XP2 test 0x21ab630 Targets::RevealedPlot
 // XP2 test 0x21ab6b0 Targets::PlayerIntroduced
-// XP2 test 0x21ab6f0 Targets::EditKnowledgeBase
 // XP2 test 0x21ab700 Targets::GetRegionPercentRevealed
 // XP2 test 0x21ab790 Targets::GetAreaPercentRevealed
 // XP2 test 0x21ab820 Targets::NumNotVisibleTiles

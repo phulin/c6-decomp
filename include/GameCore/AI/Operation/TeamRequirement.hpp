@@ -6,7 +6,6 @@ namespace GameCore::AI::Operation {
 
 class TeamRequirement {
 public:
-    // XP2 declaration 0x2169d00
     TeamRequirement();
 private:
     int UnitTagHash;  // 0x0

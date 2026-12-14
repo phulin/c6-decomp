@@ -77,23 +77,7 @@ GameCore::AI::Operation::OperationTarget & OperationTarget::operator=(GameCore::
     xp2::unimplemented(0x216d740);
 }
 
-// XP2 pending 0x216fdb0
-GameCore::AI::Operation::OperationTarget & OperationTarget::operator=(const GameCore::AI::Operation::OperationTarget &) {
-    /* XP2 assembly
-    0x216fdb0: push   rbx
-    0x216fdb1: mov    rbx,rdi
-    0x216fdb4: mov    rax,QWORD PTR [rsi+0x10]
-    0x216fdb8: mov    QWORD PTR [rbx+0x10],rax
-    0x216fdbc: movups xmm0,XMMWORD PTR [rsi]
-    0x216fdbf: movups XMMWORD PTR [rbx],xmm0
-    0x216fdc2: lea    rdi,[rbx+0x18]
-    0x216fdc6: add    rsi,0x18
-    0x216fdca: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x216fdcf: mov    rax,rbx
-    0x216fdd2: pop    rbx
-    0x216fdd3: ret
-    */
-    xp2::unimplemented(0x216fdb0);
-}
+// Linux XP2 RVA 0x216fdb0
+GameCore::AI::Operation::OperationTarget & OperationTarget::operator=(const GameCore::AI::Operation::OperationTarget &) = default;
 
 } // namespace GameCore::AI::Operation

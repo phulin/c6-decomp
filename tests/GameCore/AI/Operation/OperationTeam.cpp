@@ -21,7 +21,6 @@
 // XP2 test 0x21613c0 OperationTeam::GetUnitListLocation
 // XP2 test 0x21613f0 OperationTeam::GetUnitListLocation
 // XP2 test 0x2161420 OperationTeam::UpdateMovePoints
-// XP2 test 0x21674e0 OperationTeam::SetRallyPoint
 // XP2 test 0x26d7660 OperationTeam::begin
 // XP2 test 0x26d7670 OperationTeam::end
 // XP2 test 0x26d8160 OperationTeam::AddEndangeredUnit

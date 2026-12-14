@@ -90,21 +90,11 @@ AutoVariableString ArmyKnowledge::toString() const {
     xp2::unimplemented(0x1ffd7c0);
 }
 
-// XP2 pending 0x1ffec30
-ArmyKnowledge::ArmyKnowledge() {
-    /* XP2 assembly
-    0x1ffec30: jmp    1fadb20 <Types::Vector<Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x1ffec30);
-}
+// Linux XP2 RVA 0x1ffec30
+ArmyKnowledge::ArmyKnowledge() = default;
 
-// XP2 pending 0x1ffec40
-ArmyKnowledge::~ArmyKnowledge() {
-    /* XP2 assembly
-    0x1ffec40: jmp    1ebade0 <Types::Vector<Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x1ffec40);
-}
+// Linux XP2 RVA 0x1ffec40
+ArmyKnowledge::~ArmyKnowledge() = default;
 
 // XP2 pending 0x1ffec50
 void ArmyKnowledge::Initialize() {
@@ -122,12 +112,9 @@ void ArmyKnowledge::Initialize() {
     xp2::unimplemented(0x1ffec50);
 }
 
-// XP2 pending 0x1ffec70
+// Linux XP2 RVA 0x1ffec70
 void ArmyKnowledge::Uninitialize() {
-    /* XP2 assembly
-    0x1ffec70: jmp    1f01a30 <Types::Vector<Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::deallocate()@plt>
-    */
-    xp2::unimplemented(0x1ffec70);
+    decltype(m_armySize){}.swap(m_armySize);
 }
 
 // XP2 pending 0x1ffec80
@@ -451,79 +438,15 @@ int ArmyKnowledge::At(unsigned int index, const GameCore::PlotCoord & loc, unsig
     xp2::unimplemented(0x1ffef80);
 }
 
-// XP2 pending 0x1fff030
-int ArmyKnowledge::UnitsAt(unsigned int index, const GameCore::PlotCoord & loc, unsigned int range, xp2::Type<"GameCore::AI::ArmyKnowledge::UnitInfoList"> & info, unsigned int numTurns) const {
-    /* XP2 assembly
-    0x1fff030: push   rbp
-    0x1fff031: push   r15
-    0x1fff033: push   r14
-    0x1fff035: push   r13
-    0x1fff037: push   r12
-    0x1fff039: push   rbx
-    0x1fff03a: push   rax
-    0x1fff03b: mov    ebp,r9d
-    0x1fff03e: mov    r13,r8
-    0x1fff041: mov    r15d,ecx
-    0x1fff044: mov    r12,rdx
-    0x1fff047: mov    ebx,esi
-    0x1fff049: mov    r14,rdi
-    0x1fff04c: call   1f8aaa0 <Types::Vector<Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fff051: cmp    eax,ebx
-    0x1fff053: jbe    1fff0e9
-    0x1fff059: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fff05e: mov    rdi,r13
-    0x1fff061: mov    r13,rax
-    0x1fff064: mov    QWORD PTR [rsp],rdi
-    0x1fff068: call   1f478e0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x1fff06d: mov    esi,ebx
-    0x1fff06f: mov    rdi,r14
-    0x1fff072: call   1e1d9d0 <Types::Vector<Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fff077: mov    r14,rax
-    0x1fff07a: mov    rdi,r14
-    0x1fff07d: call   1e55300 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fff082: mov    rbx,rax
-    0x1fff085: mov    rdi,r14
-    0x1fff088: call   1e047d0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1fff08d: mov    r14,rax
-    0x1fff090: cmp    rbx,r14
-    0x1fff093: je     1fff0d2
-    0x1fff095: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fff0a0: test   ebp,ebp
-    0x1fff0a2: js     1fff0a9
-    0x1fff0a4: cmp    DWORD PTR [rbx+0xc],ebp
-    0x1fff0a7: ja     1fff0c9
-    0x1fff0a9: lea    rdx,[rbx+0x10]
-    0x1fff0ad: mov    rdi,r13
-    0x1fff0b0: mov    rsi,r12
-    0x1fff0b3: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x1fff0b8: cmp    eax,r15d
-    0x1fff0bb: ja     1fff0c9
-    0x1fff0bd: mov    rdi,QWORD PTR [rsp]
-    0x1fff0c1: mov    rsi,rbx
-    0x1fff0c4: call   1f53690 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::UnitInfo const&)@plt>
-    0x1fff0c9: add    rbx,0x20
-    0x1fff0cd: cmp    r14,rbx
-    0x1fff0d0: jne    1fff0a0
-    0x1fff0d2: mov    rdi,QWORD PTR [rsp]
-    0x1fff0d6: add    rsp,0x8
-    0x1fff0da: pop    rbx
-    0x1fff0db: pop    r12
-    0x1fff0dd: pop    r13
-    0x1fff0df: pop    r14
-    0x1fff0e1: pop    r15
-    0x1fff0e3: pop    rbp
-    0x1fff0e4: jmp    1f6db70 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fff0e9: xor    eax,eax
-    0x1fff0eb: add    rsp,0x8
-    0x1fff0ef: pop    rbx
-    0x1fff0f0: pop    r12
-    0x1fff0f2: pop    r13
-    0x1fff0f4: pop    r14
-    0x1fff0f6: pop    r15
-    0x1fff0f8: pop    rbp
-    0x1fff0f9: ret
-    */
-    xp2::unimplemented(0x1fff030);
+// Linux XP2 RVA 0x1fff030
+int ArmyKnowledge::UnitsAt(unsigned index, const c6::PlotCoord& loc, unsigned range, std::vector<UnitInfo>& info, unsigned numTurns, const c6::Map& map) const {
+    if (index >= m_armySize.size()) return 0;
+    info.clear();
+    for (const auto& unit : m_armySize[index]) {
+        if (int(numTurns) >= 0 && unit.TurnsSinceObservation > numTurns) continue;
+        if (unsigned(map.GetPlotDistance(loc, unit.Location)) <= range) info.push_back(unit);
+    }
+    return int(info.size());
 }
 
 // XP2 pending 0x1fff100
