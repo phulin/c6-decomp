@@ -11,10 +11,10 @@ namespace Simulation::Relics { struct Rules; }
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2437670
-class AdjustCityGreenEnergyTourism final : public CityEffect {
+class AdjustCityGreenEnergyTourism final : public Simulation::Modifiers::CityEffectAdapter {
 public:
-    using CityEffect::Apply;
-    using CityEffect::Remove;
+    using Simulation::Modifiers::CityEffectAdapter::Apply;
+    using Simulation::Modifiers::CityEffectAdapter::Remove;
     static std::string_view GetTypeName();
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(GameCore::City::Instance&) override;

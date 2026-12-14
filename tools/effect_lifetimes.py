@@ -19,6 +19,7 @@ RESTORE = ("mov rdi,rbx", "pop rbx")
 GRANT = "GrantPlayerSpecificTechBoostGreatPerson"
 TRACKED = "TooltippedTrackedValue"
 BASE = "BaseEffect"
+CITY_YIELDS = ("AdjustCityYieldChange", "AdjustCityYieldModifier")
 DIPLO = "DiplomacyBaseEffect"
 SIMPLE = "DiplomacySimpleEffect"
 COMBAT = {"AdjustPlayerStrengthModifier", "AdjustUnitCombatUnitCapture", "AdjustUnitStrengthFromCulturalIdentity"}
@@ -236,18 +237,22 @@ def verify_host(records, cleanup, abstract):
         require(re.search(pattern, source[record["header"]]), f"{address}: misplaced lifetime tag")
     code = emitted(headers, cleanup)
     check_strings(code)
-    # The simulator's typed adapters have the destructor first. For final classes
-    # Clang resolves virtual deletion directly, including merged base cleanups.
-    virtual = ("mov rax,QWORD PTR [rdi]", "jmp QWORD PTR [rax]")
+    # Diplomacy still has a separate host interface with the destructor first.
+    # The native effect hierarchy places it after the eleven interface methods.
+    contexts = {code["end_DoNothing"][0][4:], code["end_AdjustCityGreenEnergyTourism"][0][4:]}
+    require(len(contexts) == 2 and all("13EffectAdapter" in d for d in contexts), "effect adapters")
+    require(code[code["end_" + BASE][0][4:]] == ("ret",), "native base owns no context")
     library = {"shared_ptr": "__shared_ptr", "Vector": "vector", "__vector_base": "vector",
                "BasicT": "basic_string", "basic_string": "basic_string", TRACKED: TRACKED}
     for name, members in cleanup.items():
         end = code["end_" + name]
         release = code["release_" + name]
         drop = code["drop_" + name]
+        diplomacy = end in (code["end_" + DIPLO], code["end_" + SIMPLE])
+        virtual = ("mov rax,QWORD PTR [rdi]", "jmp QWORD PTR [rax]" if diplomacy else "jmp QWORD PTR [rax+0x58]")
         if release == virtual:
             expected = ("test rdi,rdi", f"je b <drop_{name}+0xb>", "mov rax,QWORD PTR [rdi]",
-                        "jmp QWORD PTR [rax+0x8]", "ret")
+                        "jmp QWORD PTR [rax+0x8]" if diplomacy else "jmp QWORD PTR [rax+0x60]", "ret")
         elif end == ("ret",):
             expected = ("test rdi,rdi", "jne _ZdlPv", "ret")
         else:
@@ -266,10 +271,20 @@ def verify_host(records, cleanup, abstract):
             kinds.append("ResourceEffects")
         if name == SIMPLE or end == code["end_" + SIMPLE]:
             kinds = [library[k] for k in cleanup[SIMPLE]] + [DIPLO]
-        elif name == BASE or end == code["end_" + BASE]:
-            kinds = ["__shared_ptr"]
-        elif calls and calls[-1] == symbol("GameEffects::Effects::BaseEffect", "D2"):
-            kinds.append(BASE)
+        elif name in CITY_YIELDS:
+            # Clang appends the requires-clause to the Vector destructor symbol.
+            require(release == virtual and members == ["Vector", "Vector"] and len(calls) == 3 and
+                    calls[0].startswith("_ZN5Types6VectorIiNS_11LinearAlloc7DefaultILj1ELj0EEEED2Ev") and
+                    calls[1].startswith("_ZN5Types6VectorIN8GameCore10YieldTypesENS_11LinearAlloc7DefaultILj1ELj0EEEED2Ev") and
+                    calls[2] == symbol(NS + BASE, "D2"), f"{name}: wrong vector lifetimes")
+            body = code[end[0][4:]]
+            require(body[5:9] == ("add rdi,0x20", "call " + calls[0], "lea rdi,[rbx+0x8]", "call " + calls[1])
+                    and body[9:] == RESTORE + ("jmp " + calls[2],), f"{name}: wrong member offsets")
+            continue
+        elif end[0][4:] in contexts:
+            kinds = ["__shared_ptr", BASE]
+        elif calls and calls[-1] in contexts:
+            kinds.append("EffectAdapter")
         require(len(calls) == len(kinds) and all(k in c and c.endswith("D2Ev") for k, c in zip(kinds, calls)),
                 f"{name}: expected {kinds}, found {calls}")
     # Compile the key functions to force generation of abstract deleting entries.
@@ -280,8 +295,8 @@ def verify_host(records, cleanup, abstract):
     for name in abstract:
         require(adapters[symbol(NS + name, "D0")] == ("ud2",), name)
     require(adapters[symbol("GameEffects::Effects::DoNothing", "D0")] ==
-            SAVE + ("call " + symbol("GameEffects::Effects::BaseEffect", "D2"),) + RESTORE + ("jmp _ZdlPv",),
-            "DoNothing must release its base before delete")
+            SAVE + ("call " + code["end_DoNothing"][0][4:],) + RESTORE + ("jmp _ZdlPv",),
+            "DoNothing must release its context before delete")
     print(f"Verified {len(cleanup)} Clang complete, release and delete callers and {len(abstract)} abstract traps")
 
 

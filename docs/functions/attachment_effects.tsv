@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x2325dd0	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x2325e60	GameEffects::ArgumentDefinition::operator==	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x2326130	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x2326160	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	-
+0x2326160	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	EffectParameters uses DefinitionRef for the immutable simulator definition and live modifier object for numeric functions.
 0x23262a0	GameEffects::ArgumentProcessor::GetArgumentDependencies	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
 0x2326350	GameEffects::ArgumentProcessor::FindArgument	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
 0x23263c0	GameEffects::ArgumentProcessor::TryGetValue (bool)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
@@ -32,6 +32,7 @@ rva	implementation	test	status	limits
 0x2327d10	GameEffects::Effects::BaseEffect::AfterUpdate	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
 0x2327d20	GameEffects::Effects::BaseEffect::Remove	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
 0x2327d30	GameEffects::Effects::BaseEffect::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327d40	GameEffects::Effects::BaseEffect::PushTextArguments	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	Return only. Leaves text arguments unchanged.
 0x2327d70	GameEffects::Effects::DoNothing::GetTypeName	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
 0x2327d90	GameEffects::Effects::DoNothing::Initialize	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
 0x2327da0	GameEffects::Effects::DoNothing::Apply	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
@@ -56,8 +57,8 @@ rva	implementation	test	status	limits
 0x235e5b0	GameEffects::Effects::AttachModifierEffect::Apply	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
 0x235e650	GameEffects::Effects::AttachModifierEffect::Remove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
 0x235e710	GameEffects::Effects::AttachModifierEffect::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
-0x235eb40	GameEffects::Effects::CityEffect::Apply	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Resolves CityInterface on each call. City and district objects implement it.
-0x235eb80	GameEffects::Effects::CityEffect::Remove (object)	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Rejects failed interface and city lookups before dispatch.
+0x235eb40	GameEffects::Effects::CityEffect::Apply	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Queries the live simulator CityInterface in place of native QueryInterface. Missing interfaces and stale city targets fail before dispatch.
+0x235eb80	GameEffects::Effects::CityEffect::Remove (object)	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Requeries the live simulator CityInterface before dispatching removal.
 0x235ebc0	GameEffects::Effects::CityEffect::Remove (city)	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Default removal returns false.
 0x2371090	GameEffects::Effects::RestoreUnitMovement::GetTypeName	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
 0x23710b0	GameEffects::Effects::RestoreUnitMovement::Initialize	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
@@ -87,6 +88,8 @@ rva	implementation	test	status	limits
 0x2419cd0	GameEffects::Effects::AttachModifierToMinorCivBonusType::Remove lambda	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
 0x2419d90	GameEffects::Effects::AttachModifierToPlayerType::Remove lambda	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
 0x20dd650	GameEffects::ArgumentProcessor::GetDefinitionIndex(Unit)	tests/GameEffects/ArgumentProcessor.cpp unit_index	implemented	Unit definitions supplied in collection index order.
+0x243bc60	GameEffects::Effects::BaseEffect::BaseEffect	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	DWARF size 8. Constructs IModifierEffect. The simulator adapter retains the owner separately.
+0x2468510	GameEffects::Effects::CityEffect::CityEffect	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	DWARF size 8. Constructs BaseEffect. City dispatch occupies slots 0x68 and 0x70.
 0x24b4c70	GameEffects::Effects::AdjustUnitDamage::AdjustUnitDamage	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Borrowed simulator bindings replace native dispatch tables.
 0x24be310	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Borrowed simulator bindings replace native dispatch tables.
 0x24fa170	GameEffects::Effects::RestoreUnitMovement::RestoreUnitMovement	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Borrowed simulator bindings replace native dispatch tables.

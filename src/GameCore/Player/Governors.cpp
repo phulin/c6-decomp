@@ -1046,8 +1046,9 @@ bool ApplyGovernorRow(GameCore::Player::Governors& m, GameCore::Governor::Instan
     const auto& effect = m.rules.modifiers.at(index).effect;
     return std::visit([&](const auto& row) {
         using Effect = std::decay_t<decltype(row)>;
-        if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifier> ||
-                      std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle> ||
+        if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifier>) {
+            return city && city->ApplyYieldModifier(m, row, remove);
+        } else if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle> ||
                       std::is_same_v<Effect, GameEffects::Effects::AdjustCityAmenitiesFromGovernors> ||
                       std::is_same_v<Effect, GameEffects::Effects::AdjustCityCanPurchaseDistricts>) {
             if (!city) return false;
@@ -1216,7 +1217,6 @@ bool AdjustPlayerGovernorPoints::Remove(GameCore::Player::Governors& m) const {
 
 namespace Simulation::Governors {
 
-// Linux XP2 RVA 0x28974c0
 void Site::ChangeYieldModifier(GameCore::Player::Governors& m, Int yield, Int delta) {
     if (!yields) throw std::logic_error("governor yield modifier needs CityYields");
     auto& percent = yields->effects.at(yield).modifier_percent;
@@ -1224,40 +1224,14 @@ void Site::ChangeYieldModifier(GameCore::Player::Governors& m, Int yield, Int de
     if (m.events.report) m.events.report(0xef1e2348, identity.owner, yield, -1, key());
 }
 
-}
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23491f0
-bool AdjustCityYieldModifier::Initialize(std::span<const Simulation::Governors::Int> yield_types, std::span<const Simulation::Governors::Int> amounts_q8) {
-    yields.clear();
-    amounts.clear();
-    yields.reserve(32);
-    amounts.reserve(32);
-    for (Simulation::Governors::Int yield : yield_types.first(std::min<std::size_t>(32, yield_types.size())))
-        yields.push_back(yield);
-    for (Simulation::Governors::Int value : amounts_q8.first(std::min<std::size_t>(32, amounts_q8.size())))
-        amounts.push_back(value >> 8);
+bool Site::ApplyYieldModifier(GameCore::Player::Governors& manager,
+                              const GameEffects::Effects::AdjustCityYieldModifier& row, bool remove) {
+    for (std::size_t i = 0; i < row.m_Yields.size() && i < row.m_Amounts.size(); ++i) {
+        const int amount = row.m_Amounts[i];
+        ChangeYieldModifier(manager, int(row.m_Yields[i]), remove ? negate(amount) : amount);
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x2349350
-bool AdjustCityYieldModifier::Apply(GameCore::Player::Governors& m, Simulation::Governors::Site& city) const {
-    for (std::size_t i = 0; i < yields.size() && i < amounts.size(); ++i)
-        city.ChangeYieldModifier(m, yields[i], amounts[i]);
-    return true;
-}
-
-// Linux XP2 RVA 0x23493e0
-bool AdjustCityYieldModifier::Remove(GameCore::Player::Governors& m, Simulation::Governors::Site& city) const {
-    for (std::size_t i = 0; i < yields.size() && i < amounts.size(); ++i)
-        city.ChangeYieldModifier(m, yields[i], Simulation::Governors::negate(amounts[i]));
-    return true;
-}
-
-} // namespace GameEffects::Effects
-
-namespace Simulation::Governors {
 
 // Linux XP2 RVA 0x2897650
 void Site::ChangeYieldModifierPerGovernorTitle(GameCore::Player::Governors& m, Int yield, Int delta_q8) {
@@ -2311,45 +2285,6 @@ void AdjustCityCanPurchaseDistricts::Construct() {
     0x2578ce8: ret
     */
     ::xp2::unimplemented(0x2578cd0);
-}
-
-// Linux XP2 RVA 0x23491d0
-const char* AdjustCityYieldModifier::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_MODIFIER"; }
-
-// Linux XP2 RVA 0x23491e0
-void AdjustCityYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x247dc90
-void AdjustCityYieldModifier::Construct() {
-    /* XP2 assembly
-    0x247dc90: push   r15
-    0x247dc92: push   r14
-    0x247dc94: push   rbx
-    0x247dc95: mov    rbx,rdi
-    0x247dc98: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x247dc9d: mov    rax,QWORD PTR [rip+0x16a1fac]        # 3b1fc50 <vtable for GameEffects::Effects::AdjustCityYieldModifier+0xe3c58>
-    0x247dca4: add    rax,0x10
-    0x247dca8: mov    QWORD PTR [rbx],rax
-    0x247dcab: lea    r14,[rbx+0x8]
-    0x247dcaf: mov    rdi,r14
-    0x247dcb2: call   1e41870 <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x247dcb7: lea    rdi,[rbx+0x20]
-    0x247dcbb: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x247dcc0: pop    rbx
-    0x247dcc1: pop    r14
-    0x247dcc3: pop    r15
-    0x247dcc5: ret
-    0x247dcc6: mov    r15,rax
-    0x247dcc9: mov    rdi,r14
-    0x247dccc: call   1fb8918 <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x247dcd1: jmp    247dcd6
-    0x247dcd3: mov    r15,rax
-    0x247dcd6: mov    rdi,rbx
-    0x247dcd9: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x247dcde: mov    rdi,r15
-    0x247dce1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x247dc90);
 }
 
 // Linux XP2 RVA 0x23a3ec0

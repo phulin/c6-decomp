@@ -118,7 +118,7 @@ void green_energy_effect() {
     }};
     const auto city = objects.MakeObject(&f.city);
     const auto wrong = std::make_shared<GameEffects::Objects::ModifierObject>(5);
-    GameEffects::Effects::CityEffect& base = effect;
+    Modifiers::CityEffectAdapter& base = effect;
     f.processor.players[0].valid = false;
     check(effect.Initialize(def) && !base.Apply(wrong) && !base.Remove(wrong) &&
           !base.Apply(city) && !base.Remove(city) && !culture.GetTourismFromGreenEnergyModifier(),
@@ -127,7 +127,7 @@ void green_energy_effect() {
     f.game.players[0].id = 0;
     const auto subject = objects.MakeObject(&district);
     check(base.Apply(city) && culture.GetTourismFromGreenEnergyModifier() == 150 &&
-          !base.CityEffect::Remove(f.city) && culture.GetTourismFromGreenEnergyModifier() == 150 &&
+          !base.CityEffect::Remove(&f.city) && culture.GetTourismFromGreenEnergyModifier() == 150 &&
           base.Remove(city) && !culture.GetTourismFromGreenEnergyModifier(),
           "dispatch forwards the city override, default removal returns false");
     check(base.Apply(subject) && culture.GetTourismFromGreenEnergyModifier() == 150,

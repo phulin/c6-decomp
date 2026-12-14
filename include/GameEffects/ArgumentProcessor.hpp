@@ -3,6 +3,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
 
 #include <EASTL/string_view.h>
 #include <map>
@@ -11,6 +12,13 @@
 
 namespace Simulation::Movement { struct UnitDefinition; }
 namespace Simulation::Modifiers {
+
+// Keep the simulator's immutable definition alive across a native factory call.
+struct DefinitionRef : GameEffects::IModifierDefinition {
+    explicit DefinitionRef(Definition value) : definition(std::move(value)) {}
+    const GameEffects::ModifierId& GetId() const override { return definition->GetId(); }
+    Definition definition;
+};
 
 struct LexicalConversion {
     enum Type : Id { Null, Integer, Decimal, Text };
@@ -42,6 +50,7 @@ public:
 
 class ArgumentProcessor {
 public:
+    explicit ArgumentProcessor(const EffectParameters&);
     ArgumentProcessor(const Simulation::Modifiers::ModifierArguments&, const Simulation::Modifiers::Object&);
     ArgumentProcessor(const GameEffects::ArgumentList&, const Simulation::Modifiers::Object&);
     ArgumentProcessor(const Simulation::Modifiers::Definition&, const Simulation::Modifiers::Object&);
@@ -129,7 +138,7 @@ private:
     }
     const Simulation::Modifiers::ModifierArguments* arguments_ = nullptr;
     const GameEffects::ArgumentList* requirement_arguments_ = nullptr;
-    Simulation::Modifiers::Object owner_;
+    ModifierObjectReference owner_;
 
 public:
     // XP2 declaration 0x20dd310

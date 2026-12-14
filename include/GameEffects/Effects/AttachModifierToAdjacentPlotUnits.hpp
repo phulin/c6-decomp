@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-class AttachModifierToAdjacentPlotUnits final : public GameEffects::Effects::BaseEffect {
+class AttachModifierToAdjacentPlotUnits final : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
     explicit AttachModifierToAdjacentPlotUnits(Simulation::Modifiers::AttachmentBindings& data);
     ~AttachModifierToAdjacentPlotUnits() override;

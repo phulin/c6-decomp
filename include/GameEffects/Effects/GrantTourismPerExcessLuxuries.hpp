@@ -7,10 +7,10 @@
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434900
-struct GrantTourismPerExcessLuxuries final : CityEffect {
+struct GrantTourismPerExcessLuxuries final : Simulation::Modifiers::CityEffectAdapter {
     explicit GrantTourismPerExcessLuxuries(Simulation::Modifiers::CityRewardBindings& data) : data(data) {}
-    using CityEffect::Apply;
-    using CityEffect::Remove;
+    using Simulation::Modifiers::CityEffectAdapter::Apply;
+    using Simulation::Modifiers::CityEffectAdapter::Remove;
     Simulation::Modifiers::CityRewardBindings& data;
     Simulation::Modifiers::Id amount = 0;
 

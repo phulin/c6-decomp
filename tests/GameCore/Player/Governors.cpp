@@ -43,8 +43,11 @@ Rules definitions() {
     r.governors[7].foreign_major = true;
     r.governors[educator].name = "Pingala";
     r.governors[educator].hash = 3212767829u;
-    r.modifiers = {{librarian, GameEffects::Effects::AdjustCityYieldModifier{{science}, {15}}},
-                   {librarian, GameEffects::Effects::AdjustCityYieldModifier{{culture}, {15}}}};
+    for (int type : {science, culture}) {
+        GameEffects::Effects::AdjustCityYieldModifier bonus;
+        Simulation::YieldEffects::SetResolvedArguments(bonus, std::array{type}, std::array{15 * 256});
+        r.modifiers.push_back({librarian, std::move(bonus)});
+    }
     return r;
 }
 
@@ -828,9 +831,11 @@ void TestCityEffects() {
           "signed Q8 and default arguments");
     GameEffects::Effects::AdjustCityYieldModifier pair;
     std::vector<Int> types(35,science), values{-257, 511};
-    check(pair.Initialize(types,values) && pair.yields.size() == 32 &&
-          pair.amounts == std::vector<Int>{-2,1} && pair.Initialize({},types) &&
-          pair.yields.empty() && pair.amounts.size() == 32, "separate 32-entry argument buffers");
+    Simulation::YieldEffects::SetResolvedArguments(pair, types, values);
+    check(pair.m_Yields.size() == 32 && pair.m_Amounts.size() == 2 &&
+          pair.m_Amounts[0] == -2 && pair.m_Amounts[1] == 1, "signed Q8 governor values");
+    Simulation::YieldEffects::SetResolvedArguments(pair, {}, types);
+    check(!pair.m_Yields.size() && pair.m_Amounts.size() == 32, "separate 32-entry argument buffers");
     GameEffects::Effects::AdjustCityAmenitiesFromGovernors amenities;
     check(amenities.Initialize({}) && !amenities.amount && amenities.Initialize(511) &&
           amenities.Apply(m,site) && growth.GetAmenitiesFromGovernors() == 1 &&
@@ -870,9 +875,10 @@ void TestModifiers() {
     f.r.modifiers.push_back({librarian + 1, GameEffects::Effects::AdjustGovernorIdentityPressure{4, true}});
     m.AssignGovernor(educator, home);
     city.ChangeYieldModifier(m, science, -2);
-    GameEffects::Effects::AdjustCityYieldModifier pair{{science, culture}, {3}};
-    check(pair.Apply(m, city) && f.yields.effects[science].modifier_percent == 1 &&
-        !f.yields.effects[culture].modifier_percent && pair.Remove(m, city), "short amount list");
+    GameEffects::Effects::AdjustCityYieldModifier pair;
+    Simulation::YieldEffects::SetResolvedArguments(pair, std::array{science, culture}, std::array{3 * 256});
+    check(city.ApplyYieldModifier(m, pair, false) && f.yields.effects[science].modifier_percent == 1 &&
+        !f.yields.effects[culture].modifier_percent && city.ApplyYieldModifier(m, pair, true), "short amount list");
     m.OnGovernorPromoted(g, librarian);
     check(g.attached.empty(), "promotion before establishment");
     g.established = true;
@@ -943,8 +949,6 @@ int main() {
 // XP2 test 0x2578210 AdjustCityAmenitiesFromGovernors::AdjustCityAmenitiesFromGovernors
 
 // XP2 test 0x2578cd0 AdjustCityCanPurchaseDistricts::AdjustCityCanPurchaseDistricts
-
-// XP2 test 0x247dc90 AdjustCityYieldModifier::AdjustCityYieldModifier
 
 // XP2 test 0x257f360 AdjustCityYieldModifierPerGovernorTitle::AdjustCityYieldModifierPerGovernorTitle
 

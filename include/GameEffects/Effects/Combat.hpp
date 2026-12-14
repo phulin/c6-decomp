@@ -104,7 +104,7 @@ struct ProposalBindings {
     [[nodiscard]] std::optional<Modifiers::EffectFactory> Factory(std::uint32_t type, std::string_view name) const;
 };
 
-class ProposalEffect : public GameEffects::Effects::BaseEffect {
+class ProposalEffect : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
     explicit ProposalEffect(const ProposalBindings& bindings, const Modifiers::Object& owner = {}) : data_(bindings) {
         context = owner;

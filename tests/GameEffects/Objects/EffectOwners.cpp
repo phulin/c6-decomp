@@ -24,7 +24,7 @@ void city_level() {
     city.max_unit_level = 2;
 
     auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
-    std::unique_ptr<GameEffects::Effects::CityEffect> level =
+    std::unique_ptr<Modifiers::CityEffectAdapter> level =
         std::make_unique<GameEffects::Effects::AdjustUnitMaxLevel>();
     auto& direct = *level;
     check(direct.Initialize(def) && direct.Apply(city) && city.max_unit_level == 2 &&

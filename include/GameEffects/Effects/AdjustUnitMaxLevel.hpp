@@ -5,14 +5,14 @@
 
 namespace GameEffects::Effects {
 
-class AdjustUnitMaxLevel : public GameEffects::Effects::CityEffect {
+class AdjustUnitMaxLevel : public Simulation::Modifiers::CityEffectAdapter {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     AdjustUnitMaxLevel();
     ~AdjustUnitMaxLevel() override;
-    using GameEffects::Effects::CityEffect::Apply;
-    using GameEffects::Effects::CityEffect::Remove;
+    using Simulation::Modifiers::CityEffectAdapter::Apply;
+    using Simulation::Modifiers::CityEffectAdapter::Remove;
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(GameCore::City::Instance&) override;
     bool Remove(GameCore::City::Instance&) override;

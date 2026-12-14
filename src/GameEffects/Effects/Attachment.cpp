@@ -97,22 +97,22 @@ void set_ignore(const AttachmentBindings& data, const GameEffects::Effects::Unit
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2327cd0
-bool BaseEffect::Initialize(const Simulation::Modifiers::Definition&) { return true; }
+bool BaseEffect::Initialize(const EffectParameters&) { return true; }
 
 // Linux XP2 RVA 0x2327ce0
-void BaseEffect::AttachModifier(Simulation::Modifiers::Id) {}
+void BaseEffect::AttachModifier(int) {}
 
 // Linux XP2 RVA 0x2327cf0
-void BaseEffect::DetachModifier(Simulation::Modifiers::Id) {}
+void BaseEffect::DetachModifier(int) {}
 
 // Linux XP2 RVA 0x2327d00
-void BaseEffect::BeforeUpdate(Simulation::Modifiers::Id) {}
+void BaseEffect::BeforeUpdate(int) {}
 
 // Linux XP2 RVA 0x2327d10
-void BaseEffect::AfterUpdate(Simulation::Modifiers::Id) {}
+void BaseEffect::AfterUpdate(int) {}
 
 // Linux XP2 RVA 0x2327d20
-bool BaseEffect::Remove(const Simulation::Modifiers::Object&) { return false; }
+bool BaseEffect::Remove(const ModifierObjectReference&, int) { return false; }
 
 // Linux XP2 RVA 0x2327d30
 bool BaseEffect::SupportsRemove() const { return true; }
@@ -121,14 +121,22 @@ bool BaseEffect::SupportsRemove() const { return true; }
 
 namespace Simulation::Modifiers {
 
-Effect BindEffect(const std::shared_ptr<GameEffects::Effects::BaseEffect>& effect) {
+bool ObjectEffectAdapter::Apply(const GameEffects::ModifierObjectReference& object, int) {
+    return Apply(std::dynamic_pointer_cast<GameEffects::Objects::ModifierObject>(object));
+}
+
+bool ObjectEffectAdapter::Remove(const GameEffects::ModifierObjectReference& object, int) {
+    return Remove(std::dynamic_pointer_cast<GameEffects::Objects::ModifierObject>(object));
+}
+
+Effect BindEffect(const GameEffects::ModifierEffectReference& effect) {
     return {
         [effect](Id id) { effect->AttachModifier(id); },
         [effect](Id id) { effect->DetachModifier(id); },
         [effect](Id id) { effect->BeforeUpdate(id); },
         [effect](Id id) { effect->AfterUpdate(id); },
-        [effect](const Object& subject, Id) { return effect->Apply(subject); },
-        [effect](const Object& subject, Id) { return effect->Remove(subject); }
+        [effect](const Object& subject, Id id) { return effect->Apply(subject, id); },
+        [effect](const Object& subject, Id id) { return effect->Remove(subject, id); }
     };
 }
 
@@ -141,7 +149,7 @@ GameCore::Unit::Instance* AttachmentBindings::EditSubject(const GameCore::Unit::
 }
 
 std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std::string_view name) {
-    std::function<std::shared_ptr<GameEffects::Effects::BaseEffect>()> make;
+    std::function<std::shared_ptr<ObjectEffectAdapter>()> make;
     if (name == GameEffects::Effects::AdjustHealCharges::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustHealCharges>(*this); });
     if (name == GameEffects::Effects::AdjustUnitDisasterCharges::GetTypeName())
@@ -176,13 +184,13 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
     else if (name == GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance>(*this); };
     else if (name == GameEffects::Effects::AdjustUnitMaxLevel::GetTypeName())
-        make = [] { return std::make_shared<GameEffects::Effects::AdjustUnitMaxLevel>(); };
+        return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::AdjustUnitMaxLevel>(); });
     else if (name == GameEffects::Effects::AssignUnitProperty::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AssignUnitProperty>(*this); };
     else if (name == GameEffects::Effects::AdjustCityIgnoreStrategicResourceRequirements::GetTypeName())
-        make = [] { return std::make_shared<GameEffects::Effects::AdjustCityIgnoreStrategicResourceRequirements>(); };
+        return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::AdjustCityIgnoreStrategicResourceRequirements>(); });
     else if (name == GameEffects::Effects::AssignCityProperty::GetTypeName())
-        make = [] { return std::make_shared<GameEffects::Effects::AssignCityProperty>(); };
+        return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::AssignCityProperty>(); });
     else if (name == GameEffects::Effects::AssignDistrictProperty::GetTypeName())
         make = [] { return std::make_shared<GameEffects::Effects::AssignDistrictProperty>(); };
     else if (name == GameEffects::Effects::AdjustUnitProperty::GetTypeName())
@@ -193,18 +201,7 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
     return MakeEffectFactory(type, std::move(make));
 }
 
-EffectFactory MakeEffectFactory(std::uint32_t type, std::function<std::shared_ptr<GameEffects::Effects::BaseEffect>()> make) {
-    return EffectFactory{type,
-        [make](const Definition& def, const Object& owner) -> std::optional<Effect> {
-            auto effect = make();
-            effect->context = owner;
-            if (!effect->Initialize(def)) return {};
-            return BindEffect(effect);
-        },
-        [make](const Definition& def) { return make()->Initialize(def) ? 0 : 2; }};
-}
-
-}
+} // namespace Simulation::Modifiers
 
 namespace GameEffects::Effects {
 
@@ -221,10 +218,10 @@ bool DoNothing::Apply(const Simulation::Modifiers::Object&) { return true; }
 bool DoNothing::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x235eb40
-bool CityEffect::Apply(const Simulation::Modifiers::Object& object) {
+bool CityEffect::Apply(const ModifierObjectReference& object, int) {
     const auto* subject = dynamic_cast<const Simulation::Modifiers::Events::CityInterface*>(object.get());
     auto* city = subject ? subject->GetCity() : nullptr;
-    return city && Apply(*city);
+    return city && Apply(city);
 }
 
 // Linux XP2 RVA 0x235e8b0
@@ -308,14 +305,14 @@ bool AllianceEffect::Remove(const Simulation::Modifiers::Object& object) {
 }
 
 // Linux XP2 RVA 0x235eb80
-bool CityEffect::Remove(const Simulation::Modifiers::Object& object) {
+bool CityEffect::Remove(const ModifierObjectReference& object, int) {
     const auto* subject = dynamic_cast<const Simulation::Modifiers::Events::CityInterface*>(object.get());
     auto* city = subject ? subject->GetCity() : nullptr;
-    return city && Remove(*city);
+    return city && Remove(city);
 }
 
 // Linux XP2 RVA 0x235ebc0
-bool CityEffect::Remove(GameCore::City::Instance&) { return false; }
+bool CityEffect::Remove(CityReference) { return false; }
 
 // Linux XP2 RVA 0x2371be0
 bool UnitEffect::Apply(const Simulation::Modifiers::Object& object) {
@@ -684,13 +681,8 @@ void AttachModifierToPlayerType::Construct() {
     ::xp2::unimplemented(0x2617980);
 }
 
-// XP2 pending 0x2327d40
-void BaseEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
-    /* XP2 assembly
-    0x2327d40: ret
-    */
-    ::xp2::unimplemented(0x2327d40);
-}
+// Linux XP2 RVA 0x2327d40
+void BaseEffect::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
 
 // Linux XP2 RVA 0x2327d50
 bool BaseEffect::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint &) const { return false; }
@@ -698,20 +690,8 @@ bool BaseEffect::GetMetaDataValue(const std::string &, GameEffects::ModifierObje
 // Linux XP2 RVA 0x2327d60
 bool BaseEffect::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
-// XP2 pending 0x243bc60
-void BaseEffect::Construct() {
-    /* XP2 assembly
-    0x243bc60: push   rbx
-    0x243bc61: mov    rbx,rdi
-    0x243bc64: call   1efb440 <GameEffects::IModifierEffect::IModifierEffect()@plt>
-    0x243bc69: mov    rax,QWORD PTR [rip+0x16d0fe8]        # 3b0cc58 <vtable for GameEffects::Effects::BaseEffect+0xd45d0>
-    0x243bc70: add    rax,0x10
-    0x243bc74: mov    QWORD PTR [rbx],rax
-    0x243bc77: pop    rbx
-    0x243bc78: ret
-    */
-    ::xp2::unimplemented(0x243bc60);
-}
+// Linux XP2 RVA 0x243bc60
+BaseEffect::BaseEffect() = default;
 
 // XP2 pending 0x246b030
 void BeliefEffect::Construct() {
@@ -728,20 +708,8 @@ void BeliefEffect::Construct() {
     ::xp2::unimplemented(0x246b030);
 }
 
-// XP2 pending 0x2468510
-void CityEffect::Construct() {
-    /* XP2 assembly
-    0x2468510: push   rbx
-    0x2468511: mov    rbx,rdi
-    0x2468514: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2468519: mov    rax,QWORD PTR [rip+0x16a39a8]        # 3b0bec8 <vtable for GameEffects::Effects::CityEffect+0xc6440>
-    0x2468520: add    rax,0x10
-    0x2468524: mov    QWORD PTR [rbx],rax
-    0x2468527: pop    rbx
-    0x2468528: ret
-    */
-    ::xp2::unimplemented(0x2468510);
-}
+// Linux XP2 RVA 0x2468510
+CityEffect::CityEffect() = default;
 
 // XP2 pending 0x2480e50
 void DistrictEffect::Construct() {

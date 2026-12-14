@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-class StealPopOnPlotToCreateUnit : public GameEffects::Effects::BaseEffect {
+class StealPopOnPlotToCreateUnit : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
     explicit StealPopOnPlotToCreateUnit(Simulation::Modifiers::Events::PlotEvents&);
     ~StealPopOnPlotToCreateUnit() override;

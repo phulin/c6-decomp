@@ -407,7 +407,8 @@ struct Instance : Simulation::FoundCity::CInstance {
     void SetYieldChange(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id value);
     Simulation::FoundCity::Id GetYieldModifier(Simulation::FoundCity::Id yield) const;
     void ChangeFollowerYieldModifier(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta);
-    void ChangeYieldChange(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta);
+    void ChangeYieldChange(GameCore::YieldTypes yield, int delta);
+    void ChangeYieldModifier(GameCore::YieldTypes yield, int delta);
     void GetCityYields(std::vector<Simulation::GameAttribute>&) const;
     void GetCityBuildingYields(std::vector<Simulation::FoundCity::BuildingYieldRow>&) const;
     void GetCityBuildingPotentialYields(std::vector<Simulation::FoundCity::BuildingYieldRow>&, bool powered) const;

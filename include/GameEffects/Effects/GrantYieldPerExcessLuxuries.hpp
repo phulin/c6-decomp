@@ -7,10 +7,10 @@
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434a70
-struct GrantYieldPerExcessLuxuries final : CityEffect {
+struct GrantYieldPerExcessLuxuries final : Simulation::Modifiers::CityEffectAdapter {
     explicit GrantYieldPerExcessLuxuries(Simulation::Modifiers::CityRewardBindings& data) : data(data) {}
-    using CityEffect::Apply;
-    using CityEffect::Remove;
+    using Simulation::Modifiers::CityEffectAdapter::Apply;
+    using Simulation::Modifiers::CityEffectAdapter::Remove;
     Simulation::Modifiers::CityRewardBindings& data;
     Simulation::Modifiers::Id yield = -1, amount = 0;
 

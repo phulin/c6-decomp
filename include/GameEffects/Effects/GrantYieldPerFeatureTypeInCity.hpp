@@ -7,10 +7,10 @@
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434a90
-struct GrantYieldPerFeatureTypeInCity final : CityEffect {
+struct GrantYieldPerFeatureTypeInCity final : Simulation::Modifiers::CityEffectAdapter {
     explicit GrantYieldPerFeatureTypeInCity(Simulation::Modifiers::CityRewardBindings& data) : data(data) {}
-    using CityEffect::Apply;
-    using CityEffect::Remove;
+    using Simulation::Modifiers::CityEffectAdapter::Apply;
+    using Simulation::Modifiers::CityEffectAdapter::Remove;
     Simulation::Modifiers::CityRewardBindings& data;
     Simulation::Modifiers::Id feature = -1, yield = -1, amount = 0;
 

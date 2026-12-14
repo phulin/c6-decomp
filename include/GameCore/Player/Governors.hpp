@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityYields.hpp"
 
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Game/Components.hpp"
@@ -62,6 +63,7 @@ struct Site {
 
     [[nodiscard]] CityID key() const { return {identity.owner, id}; }
     void ChangeYieldModifier(GameCore::Player::Governors&, Int yield, Int delta);
+    bool ApplyYieldModifier(GameCore::Player::Governors&, const GameEffects::Effects::AdjustCityYieldModifier&, bool remove);
     void ChangeYieldModifierPerGovernorTitle(GameCore::Player::Governors&, Int yield, Int delta_q8);
     Int GetYieldModifierPerGovernorTitle(Int yield) const;
 };
@@ -69,20 +71,6 @@ struct Site {
 }
 
 namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x24316b0 0x24316e0
-struct AdjustCityYieldModifier {
-    std::vector<Simulation::Governors::Int> yields{}, amounts{};
-    bool Initialize(std::span<const Simulation::Governors::Int> yield_types, std::span<const Simulation::Governors::Int> amounts_q8);
-    bool Apply(GameCore::Player::Governors&, Simulation::Governors::Site&) const;
-    bool Remove(GameCore::Player::Governors&, Simulation::Governors::Site&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x247dc90
-    static void Construct();
-};
 
 // Linux XP2 RVA 0x2435cb0
 struct AdjustCityYieldModifierPerGovernorTitle {

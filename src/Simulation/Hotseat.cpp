@@ -27,6 +27,7 @@
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
+#include <type_traits>
 
 namespace Simulation {
 namespace {
@@ -766,10 +767,16 @@ void GameSession::Hotseat::bind_policy_yields() {
         auto f = std::make_shared<m::EffectFactory>();
         f->type = type;
         f->create = [city, initialize](const m::Definition& def, const m::Object&) {
-            const auto effect = initialize(*def);
+            auto effect = initialize(*def);
             m::Effect result;
-            result.apply = [city, effect](const m::Object& target, Id) { return effect.Apply(city(target)); };
-            result.remove = [city, effect](const m::Object& target, Id) { return effect.Remove(city(target)); };
+            if constexpr (std::is_same_v<decltype(effect), GameEffects::Effects::AdjustCityYieldChange>) {
+                auto change = std::make_shared<decltype(effect)>(std::move(effect));
+                result.apply = [city, change](const m::Object& target, Id) { return change->Apply(&city(target)); };
+                result.remove = [city, change](const m::Object& target, Id) { return change->Remove(&city(target)); };
+            } else {
+                result.apply = [city, effect](const m::Object& target, Id) { return effect.Apply(city(target)); };
+                result.remove = [city, effect](const m::Object& target, Id) { return effect.Remove(city(target)); };
+            }
             return result;
         };
         library.effects.push_back(f);
@@ -777,7 +784,7 @@ void GameSession::Hotseat::bind_policy_yields() {
     factory(one, [this](const GameEffects::SimpleModifierDefinition& def) {
         GameEffects::Effects::AdjustCityYieldChange effect;
         const auto hash = GameCore::Utilities::MakeHash(def.GetArguments().at(0).value.c_str());
-        effect.Initialize(std::array{defs.types.NameToYieldType(hash)}, std::array{256});
+        YieldEffects::SetResolvedArguments(effect, std::array{defs.types.NameToYieldType(hash)}, std::array{256});
         return effect;
     });
     factory(all, [](const auto&) {

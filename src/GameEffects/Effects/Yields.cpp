@@ -1,5 +1,10 @@
 #include "GameEffects/Effects/Yields.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 #include <cmath>
 #include <stdexcept>
@@ -9,6 +14,25 @@ namespace {
 
 Id negate(Id value) {
     return static_cast<Id>(0u - static_cast<std::uint32_t>(value));
+}
+
+template<class Effect>
+bool initialize_city_yields(Effect& effect, const GameEffects::EffectParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    GameEffects::ArgumentProcessor::ArgumentIndexList types;
+    const auto end = args.GetDefinitionIndices("YieldType", GameCore::Definitions::GetYieldDefinitions(), types);
+    effect.m_Yields.clear();
+    effect.m_Yields.reserve(types.size());
+    for (auto it = types.begin(); it != end; ++it)
+        effect.m_Yields.push_back(GameCore::YieldTypes(*it));
+
+    std::array<int, 32> amounts;
+    const auto last = args.GetNumericValues("Amount", amounts);
+    effect.m_Amounts.clear();
+    effect.m_Amounts.reserve(amounts.size());
+    for (auto it = amounts.begin(); it != last; ++it)
+        effect.m_Amounts.push_back(GameCore::FixedPoint::AsInt(*it));
+    return true;
 }
 
 Id build_building(const GameCore::City::Instance& city, Id type) {
@@ -66,25 +90,47 @@ bool AdjustBuildingYieldModifier::Remove(GameCore::City::Instance& city) const {
     return true;
 }
 
+// Linux XP2 RVA 0x247d130
+AdjustCityYieldChange::AdjustCityYieldChange() = default;
+
 // Linux XP2 RVA 0x2348dd0
-bool AdjustCityYieldChange::Initialize(std::span<const Simulation::YieldEffects::Id> types, std::span<const Simulation::YieldEffects::Id> amounts_q8) {
-    yields.assign(types.begin(), types.end());
-    amounts.clear();
-    for (const auto value : amounts_q8) amounts.push_back(value >> 8);
-    return true;
+bool AdjustCityYieldChange::Initialize(const EffectParameters& parameters) {
+    return Simulation::YieldEffects::initialize_city_yields(*this, parameters);
 }
 
 // Linux XP2 RVA 0x2348f30
-bool AdjustCityYieldChange::Apply(GameCore::City::Instance& city) const {
-    for (std::size_t i = 0; i < yields.size(); ++i)
-        if (i < amounts.size()) city.ChangeYieldChange(yields[i], amounts[i]);
+bool AdjustCityYieldChange::Apply(CityReference city) {
+    for (std::size_t i = 0; i < m_Yields.size(); ++i)
+        if (i < m_Amounts.size()) city->ChangeYieldChange(m_Yields[i], m_Amounts[i]);
     return true;
 }
 
 // Linux XP2 RVA 0x2348fc0
-bool AdjustCityYieldChange::Remove(GameCore::City::Instance& city) const {
-    for (std::size_t i = 0; i < yields.size(); ++i)
-        if (i < amounts.size()) city.ChangeYieldChange(yields[i], Simulation::YieldEffects::negate(amounts[i]));
+bool AdjustCityYieldChange::Remove(CityReference city) {
+    for (std::size_t i = 0; i < m_Yields.size(); ++i)
+        if (i < m_Amounts.size()) city->ChangeYieldChange(m_Yields[i], Simulation::YieldEffects::negate(m_Amounts[i]));
+    return true;
+}
+
+// Linux XP2 RVA 0x247dc90
+AdjustCityYieldModifier::AdjustCityYieldModifier() = default;
+
+// Linux XP2 RVA 0x23491f0
+bool AdjustCityYieldModifier::Initialize(const EffectParameters& parameters) {
+    return Simulation::YieldEffects::initialize_city_yields(*this, parameters);
+}
+
+// Linux XP2 RVA 0x2349350
+bool AdjustCityYieldModifier::Apply(CityReference city) {
+    for (std::size_t i = 0; i < m_Yields.size(); ++i)
+        if (i < m_Amounts.size()) city->ChangeYieldModifier(m_Yields[i], m_Amounts[i]);
+    return true;
+}
+
+// Linux XP2 RVA 0x23493e0
+bool AdjustCityYieldModifier::Remove(CityReference city) {
+    for (std::size_t i = 0; i < m_Yields.size(); ++i)
+        if (i < m_Amounts.size()) city->ChangeYieldModifier(m_Yields[i], Simulation::YieldEffects::negate(m_Amounts[i]));
     return true;
 }
 
@@ -418,7 +464,7 @@ bool AdjustCityAllYieldsChange::Apply(GameCore::City::Instance& city, std::span<
     const auto count = indices.empty() ? std::ssize(city.yields.value().rules.defs.yields) : std::ssize(indices);
     for (Simulation::YieldEffects::Id i = 0; i < count; ++i) {
         const auto yield = indices.empty() ? i : indices[i];
-        if (yield != -1) city.ChangeYieldChange(yield, amount);
+        if (yield != -1) city.ChangeYieldChange(GameCore::YieldTypes(yield), amount);
     }
     return true;
 }
@@ -428,7 +474,7 @@ bool AdjustCityAllYieldsChange::Remove(GameCore::City::Instance& city, std::span
     const auto count = indices.empty() ? std::ssize(city.yields.value().rules.defs.yields) : std::ssize(indices);
     for (Simulation::YieldEffects::Id i = 0; i < count; ++i) {
         const auto yield = indices.empty() ? i : indices[i];
-        if (yield != -1) city.ChangeYieldChange(yield, Simulation::YieldEffects::negate(amount));
+        if (yield != -1) city.ChangeYieldChange(GameCore::YieldTypes(yield), Simulation::YieldEffects::negate(amount));
     }
     return true;
 }
@@ -644,38 +690,11 @@ const char* AdjustCityYieldChange::GetTypeName() { return "EFFECT_ADJUST_CITY_YI
 // Linux XP2 RVA 0x2348dc0
 void AdjustCityYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x247d130
-void AdjustCityYieldChange::Construct() {
-    /* XP2 assembly
-    0x247d130: push   r15
-    0x247d132: push   r14
-    0x247d134: push   rbx
-    0x247d135: mov    rbx,rdi
-    0x247d138: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x247d13d: mov    rax,QWORD PTR [rip+0x169b53c]        # 3b18680 <vtable for GameEffects::Effects::AdjustCityYieldChange+0xdc7c8>
-    0x247d144: add    rax,0x10
-    0x247d148: mov    QWORD PTR [rbx],rax
-    0x247d14b: lea    r14,[rbx+0x8]
-    0x247d14f: mov    rdi,r14
-    0x247d152: call   1e41870 <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x247d157: lea    rdi,[rbx+0x20]
-    0x247d15b: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x247d160: pop    rbx
-    0x247d161: pop    r14
-    0x247d163: pop    r15
-    0x247d165: ret
-    0x247d166: mov    r15,rax
-    0x247d169: mov    rdi,r14
-    0x247d16c: call   1fb8918 <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x247d171: jmp    247d176
-    0x247d173: mov    r15,rax
-    0x247d176: mov    rdi,rbx
-    0x247d179: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x247d17e: mov    rdi,r15
-    0x247d181: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x247d130);
-}
+// Linux XP2 RVA 0x23491d0
+const char* AdjustCityYieldModifier::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_MODIFIER"; }
+
+// Linux XP2 RVA 0x23491e0
+void AdjustCityYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23cf5d0
 const char* AdjustCityYieldFromPoweredBuilding::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_FROM_POWERED_BUILDING"; }

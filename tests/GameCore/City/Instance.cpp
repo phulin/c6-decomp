@@ -275,8 +275,8 @@ void city_yields() {
               "report follows mutation");
     };
     city.ChangeFollowerYieldModifier(2, 4);
-    city.ChangeYieldChange(0, 6);
-    city.ChangeYieldChange(0, 0);
+    city.ChangeYieldChange(GameCore::YieldTypes(0), 6);
+    city.ChangeYieldChange(GameCore::YieldTypes(0), 0);
     check(reported == std::vector<Id>{2, 0, 0}, "zero delta still reports");
     rates.locked = true;
     rates.cache[0] = 15;

@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-class GrantYieldPerResourceTypeInCity final : public GameEffects::Effects::CityEffect {
+class GrantYieldPerResourceTypeInCity final : public Simulation::Modifiers::CityEffectAdapter {
 public:
     explicit GrantYieldPerResourceTypeInCity(Simulation::Modifiers::WorldBindings& data);
     ~GrantYieldPerResourceTypeInCity() override;

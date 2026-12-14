@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-class GrantFreeUnitOnPlot : public GameEffects::Effects::BaseEffect {
+class GrantFreeUnitOnPlot : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
     explicit GrantFreeUnitOnPlot(Simulation::Modifiers::Events::PlotEvents&);
     ~GrantFreeUnitOnPlot() override;

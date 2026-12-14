@@ -43,7 +43,7 @@ private:
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2432610
-struct AdjustPlayerValidBuilding final : BaseEffect {
+struct AdjustPlayerValidBuilding final : Simulation::Modifiers::ObjectEffectAdapter {
     using Lookup = std::function<Simulation::CityTransfer::BuildingOverrides&(Simulation::CityTransfer::Int player)>;
     std::span<const std::string> types;
     Lookup lookup;

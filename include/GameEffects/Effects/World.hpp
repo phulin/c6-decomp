@@ -47,7 +47,7 @@ struct WorldBindings {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434320
-struct GameEffect : BaseEffect {
+struct GameEffect : Simulation::Modifiers::ObjectEffectAdapter {
     using Game = GameCore::Game::Archaeology;
     explicit GameEffect(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
     bool Apply(const Simulation::Modifiers::Object&) override;
@@ -83,7 +83,7 @@ public:
 };
 
 // Linux XP2 RVA 0x2434d00
-struct PlayerEffect : BaseEffect {
+struct PlayerEffect : Simulation::Modifiers::ObjectEffectAdapter {
     using Player = GameCore::Player::Instance;
     explicit PlayerEffect(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
     bool Apply(const Simulation::Modifiers::Object&) override;
@@ -199,7 +199,7 @@ PlotCoord GetAdjacentPlotAtDistance(PlotCoord origin, Id direction, Id distance,
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434b40
-class MapRemoveCliffsInDirection final : public BaseEffect {
+class MapRemoveCliffsInDirection final : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
     explicit MapRemoveCliffsInDirection(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
     static std::string_view GetTypeName();

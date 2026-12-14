@@ -2,9 +2,12 @@ rva	implementation	test	status	limits
 0x23456b0	GameEffects::Effects::AdjustBuildingYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
 0x23457b0	GameEffects::Effects::AdjustBuildingYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	-
 0x23457e0	GameEffects::Effects::AdjustBuildingYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	-
-0x2348dd0	GameEffects::Effects::AdjustCityYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp changes	implemented	Resolved argument ranges, each up to 32 entries.
+0x2348dd0	GameEffects::Effects::AdjustCityYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	YieldType uses the current definition collection. Amount uses signed Q8. Independent 32-entry buffers. Hotseat and governor adapters accept resolved arguments.
 0x2348f30	GameEffects::Effects::AdjustCityYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp changes	implemented	-
 0x2348fc0	GameEffects::Effects::AdjustCityYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp changes	implemented	-
+0x23491f0	GameEffects::Effects::AdjustCityYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	YieldType uses the current definition collection. Amount uses signed Q8. Independent 32-entry buffers. Hotseat and governor adapters accept resolved arguments.
+0x2349350	GameEffects::Effects::AdjustCityYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Applies each matched amount in yield order.
+0x23493e0	GameEffects::Effects::AdjustCityYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Negates each matched amount in yield order.
 0x2349490	GameEffects::Effects::AdjustCityYieldModifierFromFaith::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
 0x2349550	GameEffects::Effects::AdjustCityYieldModifierFromFaith::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
 0x2349570	GameEffects::Effects::AdjustCityYieldModifierFromFaith::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
@@ -77,6 +80,8 @@ rva	implementation	test	status	limits
 0x24222f0	GameCore::City::Resources::ChangeResourceYieldByCount	tests/GameEffects/Effects/Yields.cpp resources	implemented	Initialized city resource list.
 0x2423340	GameCore::City::Resources::ChangeYieldByNumberOfResources	tests/GameEffects/Effects/Yields.cpp resources	implemented	Initialized city resource list.
 0x242b590	GameCore::City::Instance::ChangeYieldPerTerrainClassCities	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Initialized counter list. No confirmed calculation reads this field.
+0x247d130	GameEffects::Effects::AdjustCityYieldChange::AdjustCityYieldChange	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	DWARF size 56. CityEffect followed by Types::Vector members at +8 and +32. Host allocator. Reverse cleanup checked by tools/effect_lifetimes.py.
+0x247dc90	GameEffects::Effects::AdjustCityYieldModifier::AdjustCityYieldModifier	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	DWARF size 56. CityEffect followed by Types::Vector members at +8 and +32. Host allocator. Reverse cleanup checked by tools/effect_lifetimes.py.
 0x2865a00	Simulation::CityYields::ChangeYieldChangeFromFeature	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Negative branch discards temporary vector. Allocation omitted.
 0x2898d10	Simulation::CityYields::AddYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	-
 0x2898d70	Simulation::CityYields::RemoveYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Stable removal of all matching entries.

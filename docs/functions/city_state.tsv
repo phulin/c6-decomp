@@ -50,6 +50,7 @@ rva	implementation	test	status	limits
 0x28949a0	GameCore::City::Instance::SetComponentID	tests/GameCore/City/Instance.cpp identifiers	implemented	Set before publication. Mirrors owner and key into local views. Marks ID and owner dirty and publishes the archive key.
 0x2894b50	GameCore::City::Placement::SetName	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Valid C string. Synchronous signal and report subscribers supplied.
 0x2894e30	GameCore::City::Placement::SetAsOriginalCapital	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Signal and report subscribers supplied.
+0x28974c0	GameCore::City::Instance::ChangeYieldModifier	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Initialized yield view and bound report subscriber. Governor sites with no city instance update their own view.
 0x2897580	GameCore::City::Instance::ChangeFollowerYieldModifier	tests/GameCore/City/Instance.cpp city_yields	implemented	Initialized yield view. Report subscriber supplied.
 0x2897720	GameCore::City::Instance::ChangeYieldChange	tests/GameCore/City/Instance.cpp city_yields	implemented	Initialized yield view. Report subscriber supplied.
 0x2897780	GameCore::City::Instance::GetCityYields	tests/GameCore/City/Instance.cpp city_yields	implemented	Initialized CityYields with live city inputs. Localized breakdown omitted.

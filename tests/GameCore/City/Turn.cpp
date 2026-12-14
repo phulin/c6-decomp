@@ -713,8 +713,11 @@ void test_granary() {
     appointments.base_turns = 2;
     appointments.governors = {{.hash = 3212767829u, .name = "Pingala", .promotions = {0}}};
     appointments.promotions = {{.base = true}};
-    appointments.modifiers = {{0, GameEffects::Effects::AdjustCityYieldModifier{{types.science}, {15}}},
-                              {0, GameEffects::Effects::AdjustCityYieldModifier{{types.culture}, {15}}}};
+    for (int type : {types.science, types.culture}) {
+        GameEffects::Effects::AdjustCityYieldModifier bonus;
+        Simulation::YieldEffects::SetResolvedArguments(bonus, std::array{type}, std::array{15 * 256});
+        appointments.modifiers.push_back({0, std::move(bonus)});
+    }
     GameCore::Player::Governors governors{players[0], context, appointments, {&site, 1}};
     auto science_bonus = std::make_shared<GameEffects::SimpleModifierDefinition>();
     auto culture_bonus = std::make_shared<GameEffects::SimpleModifierDefinition>();

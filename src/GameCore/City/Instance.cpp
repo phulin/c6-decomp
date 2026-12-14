@@ -450,8 +450,17 @@ void Instance::ChangeFollowerYieldModifier(Simulation::FoundCity::Id yield, Simu
     if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
 }
 
+// Linux XP2 RVA 0x28974c0
+void Instance::ChangeYieldModifier(GameCore::YieldTypes type, int delta) {
+    const int yield = int(type);
+    auto& amount = Simulation::FoundCity::effect(*this, yield).modifier_percent;
+    amount = Simulation::FoundCity::add(amount, delta);
+    if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
+}
+
 // Linux XP2 RVA 0x2897720
-void Instance::ChangeYieldChange(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+void Instance::ChangeYieldChange(GameCore::YieldTypes type, int delta) {
+    const int yield = int(type);
     auto& amount = Simulation::FoundCity::effect(*this, yield).change;
     amount = Simulation::FoundCity::add(amount, delta);
     if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);

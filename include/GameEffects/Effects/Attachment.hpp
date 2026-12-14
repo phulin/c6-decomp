@@ -2,6 +2,8 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 #include <string>
 
@@ -29,44 +31,58 @@ struct StartingGrants;
 
 namespace GameCore::Unit { struct Instance; }
 
-namespace GameEffects::Effects {
-
-struct BaseEffect {
-    Simulation::Modifiers::Object context{};
-    // Linux XP2 RVA 0x2430a30 0x2431c70
-    virtual ~BaseEffect() = default;
-    virtual bool Initialize(const Simulation::Modifiers::Definition&);
-    virtual void AttachModifier(Simulation::Modifiers::Id);
-    virtual void DetachModifier(Simulation::Modifiers::Id);
-    virtual void BeforeUpdate(Simulation::Modifiers::Id);
-    virtual void AfterUpdate(Simulation::Modifiers::Id);
-    virtual bool Apply(const Simulation::Modifiers::Object&) = 0;
-    virtual bool Remove(const Simulation::Modifiers::Object&);
-    [[nodiscard]] virtual bool SupportsRemove() const;
-
-public:
-    // XP2 declaration 0x2327d40
-    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x243bc60
-    static void Construct();
-};
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::Modifiers {
 
-Effect BindEffect(const std::shared_ptr<GameEffects::Effects::BaseEffect>& effect);
+// Effects that still consume simulator definitions keep their owner here.
+// The native interfaces and city yield effects have no bound context.
+template<class Native>
+struct EffectAdapter : Native {
+    Object context;
+    bool Initialize(const GameEffects::EffectParameters& parameters) override {
+        const auto* ref = dynamic_cast<const DefinitionRef*>(parameters.Definition.get());
+        if (!ref) return false;
+        context = std::dynamic_pointer_cast<GameEffects::Objects::ModifierObject>(parameters.Owner);
+        return Initialize(ref->definition);
+    }
+    virtual bool Initialize(const Definition&) { return true; }
+};
 
-EffectFactory MakeEffectFactory(std::uint32_t type, std::function<std::shared_ptr<GameEffects::Effects::BaseEffect>()> make);
+struct ObjectEffectAdapter : EffectAdapter<GameEffects::Effects::BaseEffect> {
+    bool Apply(const GameEffects::ModifierObjectReference&, int) override;
+    bool Remove(const GameEffects::ModifierObjectReference&, int) override;
+    virtual bool Apply(const Object&) = 0;
+    virtual bool Remove(const Object& object) { return BaseEffect::Remove(object, 0); }
+};
 
+struct CityEffectAdapter : EffectAdapter<GameEffects::Effects::CityEffect> {
+    bool Apply(const Object& object) { return CityEffect::Apply(object, 0); }
+    bool Remove(const Object& object) { return CityEffect::Remove(object, 0); }
+    bool Apply(GameEffects::CityReference city) override { return city && Apply(*city); }
+    bool Remove(GameEffects::CityReference city) override { return city && Remove(*city); }
+    virtual bool Apply(GameCore::City::Instance&) = 0;
+    virtual bool Remove(GameCore::City::Instance& city) { return CityEffect::Remove(&city); }
+};
+
+Effect BindEffect(const GameEffects::ModifierEffectReference& effect);
+
+template<class Make>
+EffectFactory MakeEffectFactory(std::uint32_t type, Make make) {
+    return EffectFactory{type,
+        [make](const Definition& def, const Object& owner) -> std::optional<Effect> {
+            auto effect = make();
+            effect->context = owner;
+            if (!effect->Initialize(def)) return {};
+            return BindEffect(effect);
+        },
+        [make](const Definition& def) { return make()->Initialize(def) ? 0 : 2; }};
 }
+
+} // namespace Simulation::Modifiers
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2430a40
-struct DoNothing final : BaseEffect {
+struct DoNothing final : Simulation::Modifiers::ObjectEffectAdapter {
     static std::string_view GetTypeName();
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Simulation::Modifiers::Object&) override;
@@ -108,7 +124,7 @@ struct AttachmentBindings {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433b60
-struct BeliefEffect : BaseEffect {
+struct BeliefEffect : Simulation::Modifiers::ObjectEffectAdapter {
     using Reference = std::pair<Simulation::Modifiers::Id, std::pair<Simulation::Modifiers::Id, Simulation::Modifiers::Id>>;
     bool Apply(const Simulation::Modifiers::Object&) override;
     bool Remove(const Simulation::Modifiers::Object&) override;
@@ -121,7 +137,7 @@ public:
 };
 
 // Linux XP2 RVA 0x2434260
-struct DistrictEffect : BaseEffect {
+struct DistrictEffect : Simulation::Modifiers::ObjectEffectAdapter {
     bool Apply(const Simulation::Modifiers::Object&) override;
     bool Remove(const Simulation::Modifiers::Object&) override;
     virtual bool Apply(Simulation::DistrictWork&) = 0;
@@ -133,7 +149,7 @@ public:
 };
 
 // Linux XP2 RVA 0x2436d00
-struct GovernorEffect : BaseEffect {
+struct GovernorEffect : Simulation::Modifiers::ObjectEffectAdapter {
     bool Apply(const Simulation::Modifiers::Object&) override;
     bool Remove(const Simulation::Modifiers::Object&) override;
     virtual bool Apply(GameCore::Governor::Instance&) = 0;
@@ -146,7 +162,7 @@ public:
 };
 
 // Linux XP2 RVA 0x2436f10
-struct TradeRouteEffect : BaseEffect {
+struct TradeRouteEffect : Simulation::Modifiers::ObjectEffectAdapter {
     bool Apply(const Simulation::Modifiers::Object&) override;
     bool Remove(const Simulation::Modifiers::Object&) override;
     virtual bool Apply(GameCore::Trade::Route&) = 0;
@@ -159,7 +175,7 @@ public:
 };
 
 // Linux XP2 RVA 0x24366a0
-struct AllianceEffect : BaseEffect {
+struct AllianceEffect : Simulation::Modifiers::ObjectEffectAdapter {
     explicit AllianceEffect(Simulation::Initialization::Initializer& game) : game(game) {}
     Simulation::Initialization::Initializer& game;
     bool Apply(const Simulation::Modifiers::Object&) override;
@@ -172,20 +188,8 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2433b90
-struct CityEffect : BaseEffect {
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-    virtual bool Apply(GameCore::City::Instance&) = 0;
-    virtual bool Remove(GameCore::City::Instance&);
-
-public:
-    // XP2 declaration 0x2468510
-    static void Construct();
-};
-
 // Linux XP2 RVA 0x2434e30
-struct UnitEffect : BaseEffect {
+struct UnitEffect : Simulation::Modifiers::ObjectEffectAdapter {
     using Unit = GameCore::Unit::Instance;
     explicit UnitEffect(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
     bool Apply(const Simulation::Modifiers::Object&) override;
@@ -252,7 +256,7 @@ public:
 };
 
 // Linux XP2 RVA 0x2433af0 0x2433b20
-class AttachModifierEffect final : public BaseEffect {
+class AttachModifierEffect final : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
     explicit AttachModifierEffect(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
     static std::string_view GetTypeName();
@@ -294,7 +298,7 @@ public:
 };
 
 // Linux XP2 RVA 0x2438790 0x24387c0
-class AttachModifierToMinorCivBonusType final : public BaseEffect {
+class AttachModifierToMinorCivBonusType final : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
     explicit AttachModifierToMinorCivBonusType(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
     static std::string_view GetTypeName();
@@ -314,7 +318,7 @@ public:
 };
 
 // Linux XP2 RVA 0x24387e0 0x2438810
-class AttachModifierToPlayerType final : public BaseEffect {
+class AttachModifierToPlayerType final : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
     explicit AttachModifierToPlayerType(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
     static std::string_view GetTypeName();

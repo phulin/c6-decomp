@@ -1,5 +1,11 @@
 #include "GameEffects/Effects/Yields.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "DefinitionContext.hpp"
 
 #include <array>
 #include <iostream>
@@ -37,6 +43,83 @@ struct Fixture {
     }
 };
 
+struct Subject final : GameEffects::Objects::ModifierObject, Modifiers::Events::CityInterface {
+    GameEffects::CityReference city = nullptr;
+    GameCore::Player::ComponentID GetCityComponentId() const override { return city->GetComponentID(); }
+    GameEffects::CityReference GetCity() const override { return city; }
+    GameEffects::CityReference EditCity() override { return city; }
+};
+
+void native_city_yields() {
+    using namespace GameEffects::Effects;
+    static_assert(sizeof(BaseEffect) == 8 && sizeof(CityEffect) == 8);
+    static_assert(sizeof(AdjustCityYieldChange) == 56 && sizeof(AdjustCityYieldModifier) == 56);
+    static_assert(std::is_abstract_v<BaseEffect> && std::is_abstract_v<CityEffect>);
+    static_assert(std::is_base_of_v<GameEffects::IModifierEffect, BaseEffect>);
+    static_assert(std::is_base_of_v<BaseEffect, CityEffect>);
+    static_assert(std::is_base_of_v<CityEffect, AdjustCityYieldChange>);
+    static_assert(std::is_base_of_v<CityEffect, AdjustCityYieldModifier>);
+    Test::DefinitionContext catalog;
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    auto row = std::make_unique<GameCore::Definition::Yield>();
+    row->SetYieldType("YIELD_GOLD");
+    row->SetCollectionIndex(gold);
+    rows.push_back(std::move(row));
+
+    Fixture f;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance game(pool);
+    auto subject = std::make_shared<Subject>();
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    definition->arguments = {{"YieldType", "YIELD_GOLD, unknown, YIELD_GOLD, YIELD_GOLD"},
+                             {"Amount", "2.75, invalid, -0.25"}};
+    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
+    auto ref = std::make_shared<Modifiers::DefinitionRef>(definition);
+    GameEffects::EffectParameters params(game, ref, owner);
+    {
+        GameEffects::ArgumentProcessor args(params);
+        check(owner.use_count() == 3 && ref.use_count() == 2 && args.FindArgument("Amount") == &definition->arguments[1],
+              "argument processor shares the owner and borrows the definition arguments");
+    }
+    GameEffects::Factories::EffectFactory<AdjustCityYieldChange> change_factory;
+    GameEffects::Factories::EffectFactory<AdjustCityYieldModifier> modifier_factory;
+    auto change = change_factory.Create(params);
+    auto modifier = modifier_factory.Create(params);
+    check(change && modifier && owner.use_count() == 2 && ref.use_count() == 2,
+          "native city effects do not retain argument owners");
+    auto& yields = f.city.yields->effects.at(gold);
+    std::vector<std::pair<int, int>> writes;
+    f.city.yield_report = [&](auto event, auto target, int type) {
+        check(event == 0xef1e2348 && target == f.city.GetComponentID() && type == gold, "yield event identity");
+        writes.emplace_back(yields.change, yields.modifier_percent);
+    };
+    check(!change->Apply(owner, 41) && !modifier->Remove(owner, 42) &&
+          !change->Apply(subject, 41) && !modifier->Remove(subject, 42) && writes.empty(),
+          "reject missing interface or unresolved city before virtual dispatch");
+    subject->city = &f.city;
+    check(change->Apply(subject, 41) && modifier->Apply(subject, 42), "apply through effect interface");
+    subject->city = nullptr;
+    check(!change->Remove(subject, 41) && !modifier->Remove(subject, 42) && writes.size() == 4,
+          "stale target is looked up again on removal");
+    subject->city = &f.city;
+    check(change->Remove(subject, 41) && modifier->Remove(subject, 42) &&
+          writes == std::vector<std::pair<int, int>>{{2,0}, {1,0}, {1,2}, {1,1}, {-1,1}, {0,1}, {0,-1}, {0,0}},
+          "native city effects independently resolve arguments and report in forward order");
+    auto& typed = dynamic_cast<AdjustCityYieldModifier&>(*modifier);
+    check(typed.m_Yields.size() == 3 && typed.m_Amounts.size() == 2 &&
+          typed.m_Yields.capacity() == 32 && typed.m_Amounts.capacity() == 32, "native argument vector bounds");
+    auto copy = typed;
+    definition->arguments.clear();
+    check(modifier->Initialize(params) && !typed.m_Yields.size() && !typed.m_Amounts.size() &&
+          copy.m_Yields.size() == 3 && copy.m_Amounts.size() == 2 && copy.Apply(&f.city) &&
+          yields.modifier_percent == 1 && copy.Remove(&f.city) && yields.modifier_percent == 0,
+          "reinitialization clears the original and preserves an independent copy");
+    std::weak_ptr<GameEffects::IModifierEffect> weak = modifier;
+    modifier.reset();
+    check(weak.expired(), "factory product released through interface");
+}
+
 void changes() {
     Fixture f;
     auto& c = f.city;
@@ -48,18 +131,23 @@ void changes() {
         values.push_back(type == -1 ? c.fallback.change : y.effects.at(type).change);
     };
     GameEffects::Effects::AdjustCityYieldChange selected;
-    check(selected.Initialize(std::array{food, food, -1, gold}, std::array{767, -1, 256})
-          && selected.amounts == std::vector<Id>{2, -1, 1}, "city amounts floor independently");
-    check(selected.Apply(c) && y.GetYield(food) == 256 && y.GetYield(gold) == 0
+    check(!selected.m_Yields.data() && !selected.m_Amounts.data() &&
+          !selected.m_Yields.size() && !selected.m_Amounts.size(), "constructor creates empty native vectors");
+    SetResolvedArguments(selected, std::array{food, food, -1, gold}, std::array{767, -1, 256});
+    check(selected.m_Amounts.size() == 3 && selected.m_Amounts[0] == 2 && selected.m_Amounts[1] == -1 &&
+          selected.m_Amounts[2] == 1, "city amounts floor independently");
+    check(selected.Apply(&c) && y.GetYield(food) == 256 && y.GetYield(gold) == 0
           && events == std::vector<Id>{food, food, -1} && values == std::vector<Id>{2, 1, 1},
           "ordered writes, fallback and unmatched yield");
-    check(selected.Remove(c) && values == std::vector<Id>{2, 1, 1, -1, 0, 0},
+    check(selected.Remove(&c) && values == std::vector<Id>{2, 1, 1, -1, 0, 0},
           "removal follows forward order");
-    check(selected.Initialize(std::array{gold}, std::array{0, 256}) && selected.Apply(c)
-          && selected.Remove(c) && events.size() == 8 && events.back() == gold,
+    SetResolvedArguments(selected, std::array{gold}, std::array{0, 256});
+    check(selected.Apply(&c)
+          && selected.Remove(&c) && events.size() == 8 && events.back() == gold,
           "zero reports and excess amounts are ignored");
-    check(selected.Initialize({}, {}) && selected.yields.empty() && selected.amounts.empty()
-          && selected.Apply(c) && selected.Remove(c) && events.size() == 8,
+    SetResolvedArguments(selected, {}, {});
+    check(!selected.m_Yields.size() && !selected.m_Amounts.size()
+          && selected.Apply(&c) && selected.Remove(&c) && events.size() == 8,
           "reinitialization clears both ranges and accepts empty arguments");
 
     GameEffects::Effects::AdjustCityAllYieldsChange all;
@@ -357,6 +445,7 @@ int main() {
         districts();
         regional();
         appeal_bonus();
+        native_city_yields();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
@@ -372,8 +461,6 @@ int main() {
 // XP2 test 0x2576c90 AdjustCityAllYieldsChange::AdjustCityAllYieldsChange
 
 // XP2 test 0x2577750 AdjustCityAllowedIncomingRegionalStacking::AdjustCityAllowedIncomingRegionalStacking
-
-// XP2 test 0x247d130 AdjustCityYieldChange::AdjustCityYieldChange
 
 // XP2 test 0x25ee520 AdjustCityYieldFromPoweredBuilding::AdjustCityYieldFromPoweredBuilding
 

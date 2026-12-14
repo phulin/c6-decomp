@@ -16,7 +16,7 @@
 namespace {
 using namespace Simulation::Modifiers;
 
-Modifiers::Definition arguments(ModifierArguments values) {
+Simulation::Modifiers::Definition arguments(ModifierArguments values) {
     auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->arguments = std::move(values);
     return def;
@@ -32,7 +32,7 @@ T number(const Data::TypedVariant& value) {
 }
 
 template<class Effect, class Target, class Bindings>
-void properties(Effect& effect, Target& target, Bindings& bindings, const Modifiers::Object& subject) {
+void properties(Effect& effect, Target& target, Bindings& bindings, const Simulation::Modifiers::Object& subject) {
     const auto key = GameCore::Utilities::MakeHash("example");
     const auto& map = target.GetDynamicProperties();
     check(&target.EditDynamicProperties() == &map, "live map identity");
@@ -145,13 +145,13 @@ struct Governor final : GameEffects::Effects::GovernorEffect {
     bool Remove(GameCore::Governor::Instance& governor) override { return &governor == expected; }
 };
 
-void dispatch(GameEffects::Effects::BaseEffect& effect, const Modifiers::Object& owner, bool removable = true) {
+void dispatch(Simulation::Modifiers::ObjectEffectAdapter& effect, const Simulation::Modifiers::Object& owner, bool removable = true) {
     check(effect.Apply(owner) && effect.Remove(owner) == removable, "dispatch to typed owner");
     auto wrong = std::make_shared<GameEffects::Objects::ModifierObject>(7);
     check(!effect.Apply(wrong) && !effect.Remove(wrong), "unsupported owner");
 }
 
-void missing(GameEffects::Effects::BaseEffect& effect, const Modifiers::Object& owner) {
+void missing(Simulation::Modifiers::ObjectEffectAdapter& effect, const Simulation::Modifiers::Object& owner) {
     check(!effect.Apply(owner) && !effect.Remove(owner), "owner no longer present");
 }
 }
@@ -185,7 +185,7 @@ int main() {
     Alliance alliance(f.game);
     f.processor.players[1].valid = true;
     f.game.player_to_index[1] = 1;
-    auto pair = std::make_shared<GameEffects::Objects::Alliance>(f.objects, Modifiers::Collections::AllianceReference{1, 0, 4});
+    auto pair = std::make_shared<GameEffects::Objects::Alliance>(f.objects, Simulation::Modifiers::Collections::AllianceReference{1, 0, 4});
     dispatch(alliance, pair);
     f.processor.players[1].valid = false;
     missing(alliance, pair);

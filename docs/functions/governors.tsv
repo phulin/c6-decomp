@@ -5,9 +5,6 @@ rva	implementation	test	status	limits
 0x21d5c80	GameCore::Definition::Governor::GetGovernorTypeHash	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x21d5c90	GameCore::Definition::GovernorCannotAssign::IsCannotAssign	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x21d71f0	GameCore::Governor::Instance::GetAssignedCityID	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
-0x23491f0	GameEffects::Effects::AdjustCityYieldModifier::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
-0x2349350	GameEffects::Effects::AdjustCityYieldModifier::Apply	tests/GameCore/Player/Governors.cpp TestModifiers	implemented	-
-0x23493e0	GameEffects::Effects::AdjustCityYieldModifier::Remove	tests/GameCore/Player/Governors.cpp TestModifiers	implemented	-
 0x23a29c0	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x23a2a40	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Apply	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
 0x23a2a60	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Remove	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
@@ -67,7 +64,6 @@ rva	implementation	test	status	limits
 0x2879480	GameCore::Governor::Instance::GetIdentityPressureForeignOncePerCity	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x2879490	GameCore::Governor::Instance::GetIdentityPressureDomestic	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x28794a0	GameCore::Governor::Instance::GetIdentityPressureForeign	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
-0x28974c0	Simulation::Governors::Site::ChangeYieldModifier	tests/GameCore/Player/Governors.cpp TestModifiers	implemented	Resolved yield ordinal, unlocked CityYields. Cache subscribers external
 0x2897650	Simulation::Governors::Site::ChangeYieldModifierPerGovernorTitle	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
 0x289c200	Simulation::Governors::Site::GetYieldModifierPerGovernorTitle	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
 0x29077a0	GameCore::Player::Governors::GetNumGovernors	tests/GameCore/Player/Governors.cpp TestManager	implemented	Active count

@@ -35,7 +35,7 @@ void records() {
     o->SetInstanceId(10);
     check(o->GetInstanceId() == 10 && o->GetPrimaryObject() == o, "primary identity");
     GameEffects::Modifiers::DynamicModifierComparator less;
-    check(less({}, o) && !less(Object{}, Object{}) && !less(o, {}) && less(o, object(11)) &&
+    check(less(Object{}, o) && !less(Object{}, Object{}) && !less(o, Object{}) && less(o, object(11)) &&
           !less(o, object(10)), "comparison");
     for (auto id : {8, 2, 3, 2}) o->MarkAsOwner(id);
     o->ClearOwner(5);
@@ -73,7 +73,8 @@ void city_stack() {
     gov::Site site{65536,identity,&yields};
     gov::Rules rules;
     GameCore::Player::Governors governors{player,world,rules};
-    GameEffects::Effects::AdjustCityYieldModifier bonus{{3},{15}};
+    GameEffects::Effects::AdjustCityYieldModifier bonus;
+    Simulation::YieldEffects::SetResolvedArguments(bonus, std::array{3}, std::array{15 * 256});
     auto owner = object(7);
     auto d = definition();
     d->subject_limit = 1;
@@ -82,11 +83,11 @@ void city_stack() {
     effect.apply = [&](const Object& obj, Id id) {
         check(obj == owner, "owner target");
         calls.push_back(id);
-        return bonus.Apply(governors, site);
+        return site.ApplyYieldModifier(governors, bonus, false);
     };
     effect.remove = [&](const Object&, Id id) {
         calls.push_back(-id);
-        return bonus.Remove(governors, site);
+        return site.ApplyYieldModifier(governors, bonus, true);
     };
     {
         GameEffects::Modifiers::DynamicModifier a(owner,d,effect), b(owner,d,effect);

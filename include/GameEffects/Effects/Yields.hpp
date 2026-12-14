@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityYields.hpp"
 
 #include <string>
 
@@ -35,20 +36,6 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x246f6e0
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2431640 0x2431670
-struct AdjustCityYieldChange {
-    std::vector<Simulation::YieldEffects::Id> yields{}, amounts{};
-    bool Initialize(std::span<const Simulation::YieldEffects::Id> types, std::span<const Simulation::YieldEffects::Id> amounts_q8);
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x247d130
     static void Construct();
 };
 

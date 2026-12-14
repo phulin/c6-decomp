@@ -7,10 +7,10 @@
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434d30
-struct PurchaseProductionInCity final : CityEffect {
+struct PurchaseProductionInCity final : Simulation::Modifiers::CityEffectAdapter {
     explicit PurchaseProductionInCity(Simulation::Modifiers::CityRewardBindings& data) : data(data) {}
-    using CityEffect::Apply;
-    using CityEffect::Remove;
+    using Simulation::Modifiers::CityEffectAdapter::Apply;
+    using Simulation::Modifiers::CityEffectAdapter::Remove;
     Simulation::Modifiers::CityRewardBindings& data;
 
     bool Initialize(const Simulation::Modifiers::Definition&) override;

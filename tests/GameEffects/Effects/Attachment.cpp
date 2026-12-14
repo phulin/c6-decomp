@@ -3,6 +3,7 @@
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameEffects/Instance.hpp"
+#include "Localization/String.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "ConstructionFixture.hpp"
@@ -81,8 +82,21 @@ void defaults() {
     check(GameEffects::Effects::DoNothing::GetTypeName() == "EFFECT_DO_NOTHING" && !f.bindings.Factory(3, "invalid"),
           "no-op name, unknown factory");
     auto effect = std::make_shared<GameEffects::Effects::DoNothing>();
-    check(effect->GameEffects::Effects::BaseEffect::Initialize(f.child) && effect->Initialize(f.child) &&
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance game(pool);
+    GameEffects::EffectParameters params(game, std::make_shared<DefinitionRef>(f.child), f.target);
+    GameEffects::IModifierEffect& native = *effect;
+    check(effect->GameEffects::Effects::BaseEffect::Initialize(params) && native.Initialize(params) &&
+          effect->context == f.target && effect->Initialize(f.child) &&
           effect->GameEffects::Effects::BaseEffect::SupportsRemove() && !effect->SupportsRemove(), "no-op defaults");
+    GameEffects::LocalizedString text;
+    text.arguments.resize(1);
+    native.PushTextArguments(text, 5, f.target);
+    GameCore::FixedPoint number(7);
+    std::string value = "unchanged";
+    check(text.arguments.size() == 1 && !native.GetMetaDataValue("missing", f.target, 5, number) &&
+          number.AsInt() == 7 && !native.GetMetaDataValue("missing", f.target, 5, value) &&
+          value == "unchanged", "default text and metadata leave outputs alone");
     auto hooks = BindEffect(effect);
     hooks.activate(8);
     hooks.before_update(8);
@@ -90,6 +104,13 @@ void defaults() {
     hooks.after_update(8);
     hooks.deactivate(8);
     check(f.system.GetAllModifiers().empty(), "base hooks leave state alone");
+    std::weak_ptr<GameEffects::Objects::ModifierObject> owner = f.target;
+    params.Owner.reset();
+    f.target.reset();
+    effect.reset();
+    check(!owner.expired(), "bound simulator effect keeps its context");
+    hooks = {};
+    check(owner.expired(), "last hook releases the simulator context");
 }
 
 void overrides() {
@@ -493,12 +514,7 @@ int main() {
 
 // XP2 test 0x2617980 AttachModifierToPlayerType::AttachModifierToPlayerType
 
-// XP2 test 0x2327d40 BaseEffect::PushTextArguments
-// XP2 test 0x243bc60 BaseEffect::BaseEffect
-
 // XP2 test 0x246b030 BeliefEffect::BeliefEffect
-
-// XP2 test 0x2468510 CityEffect::CityEffect
 
 // XP2 test 0x2480e50 DistrictEffect::DistrictEffect
 

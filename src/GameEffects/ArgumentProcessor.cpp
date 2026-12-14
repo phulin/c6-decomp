@@ -1,5 +1,6 @@
 #include "FixedPointT.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
 #include "GameCore/Unit/Movement.hpp"
 
 #include <cctype>
@@ -62,6 +63,10 @@ ArgumentProcessor::ArgumentProcessor(const GameEffects::ArgumentList& arguments,
     : requirement_arguments_(&arguments), owner_(owner) {}
 
 // Linux XP2 RVA 0x2326160
+ArgumentProcessor::ArgumentProcessor(const EffectParameters& parameters)
+    : arguments_(&dynamic_cast<const Simulation::Modifiers::DefinitionRef&>(*parameters.Definition).definition->GetArguments()),
+      owner_(parameters.Owner) {}
+
 ArgumentProcessor::ArgumentProcessor(const Simulation::Modifiers::Definition& definition, const Simulation::Modifiers::Object& owner)
     : arguments_(&definition->GetArguments()), owner_(owner) {}
 
@@ -165,7 +170,8 @@ Simulation::Modifiers::Id ArgumentProcessor::ProcessNumeric(const std::string& t
         // Linux XP2 RVA 0x23f9110
         [&type](const ArgumentFunction& fn) { return type == fn.name; });
     Simulation::Modifiers::Id output = 0;
-    if (fn && fn->evaluate(value, extra, second, output, owner_)) return output;
+    if (fn && fn->evaluate(value, extra, second, output,
+                           std::dynamic_pointer_cast<Objects::ModifierObject>(owner_))) return output;
     return value;
 }
 

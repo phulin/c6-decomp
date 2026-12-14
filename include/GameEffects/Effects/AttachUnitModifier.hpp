@@ -4,7 +4,7 @@
 
 namespace GameEffects::Effects {
 
-class AttachUnitModifier : public GameEffects::Effects::BaseEffect {
+class AttachUnitModifier : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
     explicit AttachUnitModifier(Simulation::Modifiers::AttachmentBindings&);
     ~AttachUnitModifier() override;
