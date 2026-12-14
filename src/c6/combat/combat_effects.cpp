@@ -574,23 +574,11 @@ void AdjustPlayerStrengthModifier::PushTextArguments(GameEffects::LocalizedStrin
     ::xp2::unimplemented(0x2350940);
 }
 
-// XP2 pending 0x2350970
-bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x2350970: xor    eax,eax
-    0x2350972: ret
-    */
-    ::xp2::unimplemented(0x2350970);
-}
+// Linux XP2 RVA 0x2350970
+bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint &) const { return false; }
 
-// XP2 pending 0x2350980
-bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
-    /* XP2 assembly
-    0x2350980: xor    eax,eax
-    0x2350982: ret
-    */
-    ::xp2::unimplemented(0x2350980);
-}
+// Linux XP2 RVA 0x2350980
+bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
 // XP2 pending 0x249cfe0
 void AdjustPlayerStrengthModifier::Construct() {
@@ -753,23 +741,11 @@ void AdjustUnitPostCombatYield::PushTextArguments(GameEffects::LocalizedString &
     ::xp2::unimplemented(0x23d8630);
 }
 
-// XP2 pending 0x23d8640
-bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x23d8640: xor    eax,eax
-    0x23d8642: ret
-    */
-    ::xp2::unimplemented(0x23d8640);
-}
+// Linux XP2 RVA 0x23d8640
+bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint &) const { return false; }
 
-// XP2 pending 0x23d8650
-bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
-    /* XP2 assembly
-    0x23d8650: xor    eax,eax
-    0x23d8652: ret
-    */
-    ::xp2::unimplemented(0x23d8650);
-}
+// Linux XP2 RVA 0x23d8650
+bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
 // XP2 pending 0x2614e40
 void AdjustUnitPostCombatYield::Construct() {

@@ -232,14 +232,8 @@ bool DiplomacyAgendaPatronArts::Apply(const GameEffects::PlayerReference & objec
     xp2::unimplemented(0x23dbaa0);
 }
 
-// XP2 pending 0x23dbc60
-bool DiplomacyAgendaPatronArts::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23dbc60: mov    al,0x1
-    0x23dbc62: ret
-    */
-    xp2::unimplemented(0x23dbc60);
-}
+// Linux XP2 RVA 0x23dbc60
+bool DiplomacyAgendaPatronArts::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x24389e0
 const char * DiplomacyAgendaPatronArts::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

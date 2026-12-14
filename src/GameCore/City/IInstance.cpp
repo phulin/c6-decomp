@@ -35,12 +35,7 @@ IInstance::~IInstance() {
     xp2::unimplemented(0x288cdc0);
 }
 
-// XP2 pending 0x288cf10
-void IInstance::InitializePostLoad() {
-    /* XP2 assembly
-    0x288cf10: ret
-    */
-    xp2::unimplemented(0x288cf10);
-}
+// Linux XP2 RVA 0x288cf10
+void IInstance::InitializePostLoad() {}
 
 } // namespace GameCore::City

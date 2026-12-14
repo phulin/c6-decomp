@@ -712,23 +712,11 @@ void BaseEffect::PushTextArguments(GameEffects::LocalizedString & str, int modif
     ::xp2::unimplemented(0x2327d40);
 }
 
-// XP2 pending 0x2327d50
-bool BaseEffect::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x2327d50: xor    eax,eax
-    0x2327d52: ret
-    */
-    ::xp2::unimplemented(0x2327d50);
-}
+// Linux XP2 RVA 0x2327d50
+bool BaseEffect::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint &) const { return false; }
 
-// XP2 pending 0x2327d60
-bool BaseEffect::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
-    /* XP2 assembly
-    0x2327d60: xor    eax,eax
-    0x2327d62: ret
-    */
-    ::xp2::unimplemented(0x2327d60);
-}
+// Linux XP2 RVA 0x2327d60
+bool BaseEffect::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
 // XP2 pending 0x243bc60
 void BaseEffect::Construct() {

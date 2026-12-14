@@ -121,14 +121,8 @@ GenericUnitMessage::~GenericUnitMessage() {
     xp2::unimplemented(0x2d238f0);
 }
 
-// XP2 pending 0x2d23900
-bool GenericUnitMessage::GetUnreadiesTurn() const {
-    /* XP2 assembly
-    0x2d23900: mov    al,0x1
-    0x2d23902: ret
-    */
-    xp2::unimplemented(0x2d23900);
-}
+// Linux XP2 RVA 0x2d23900
+bool GenericUnitMessage::GetUnreadiesTurn() const { return true; }
 
 // XP2 pending 0x2dcb3a0
 void GenericUnitMessage::Construct(unsigned int msgHash, const char * msgName) {

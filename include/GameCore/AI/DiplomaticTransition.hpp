@@ -18,13 +18,10 @@ public:
     void EvaluateTransition();
     // XP2 declaration 0x2095bc0
     bool RunTransitionScript();
-    // XP2 declaration 0x2096ee0
     bool MustTransition() const;
-    // XP2 declaration 0x2096ef0
     int GetStateIndex() const;
     // XP2 declaration 0x2096f00
     bool WantsTransition() const;
-    // XP2 declaration 0x2096f60
     int GetTransitionIndex() const;
     // XP2 declaration 0x2096f70
     GameCore::FixedPoint TransitionScore() const;

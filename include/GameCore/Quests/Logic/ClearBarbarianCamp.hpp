@@ -20,7 +20,6 @@ private:
     virtual void StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor);
     // XP2 declaration 0x2c96100
     virtual void CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData);
-    // XP2 declaration 0x2c96120
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
     virtual const char * GetTypeName() const;

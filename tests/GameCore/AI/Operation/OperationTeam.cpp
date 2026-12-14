@@ -29,12 +29,10 @@
 // XP2 test 0x2161420 OperationTeam::UpdateMovePoints
 // XP2 test 0x21674e0 OperationTeam::SetRallyPoint
 // XP2 test 0x21674f0 OperationTeam::SetTargetPoint
-// XP2 test 0x2167510 OperationTeam::MeetsMinimumRequirements
 // XP2 test 0x21676d0 OperationTeam::OperationTeam
 // XP2 test 0x26d7660 OperationTeam::begin
 // XP2 test 0x26d7670 OperationTeam::end
 // XP2 test 0x26d8160 OperationTeam::AddEndangeredUnit
-// XP2 test 0x26f4a60 OperationTeam::HasEnemiesInArea
 // XP2 test 0x26f4a70 OperationTeam::GetNewUnits
 // XP2 test 0x26f4a80 OperationTeam::size
 // XP2 test 0x26f4aa0 OperationTeam::GetEndangeredMembers

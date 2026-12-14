@@ -2,6 +2,5 @@
 
 // XP2 test 0x23dbc90 DiplomacyAgendaRavenBanner::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23dbe20 DiplomacyAgendaRavenBanner::Apply
-// XP2 test 0x23dbfe0 DiplomacyAgendaRavenBanner::Remove
 // XP2 test 0x2438a10 DiplomacyAgendaRavenBanner::GetEffectNameTextKey
 // XP2 test 0x261b890 DiplomacyAgendaRavenBanner::DiplomacyAgendaRavenBanner

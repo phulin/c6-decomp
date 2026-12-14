@@ -313,14 +313,8 @@ GameCore::AI::Control::Contract * Handle::get() {
     xp2::unimplemented(0x2018510);
 }
 
-// XP2 pending 0x2018550
-const GameCore::AI::Control::Contract * Handle::get() const {
-    /* XP2 assembly
-    0x2018550: mov    rax,QWORD PTR [rdi]
-    0x2018553: ret
-    */
-    xp2::unimplemented(0x2018550);
-}
+// Linux XP2 RVA 0x2018550
+const GameCore::AI::Control::Contract * Handle::get() const { return m_contract; }
 
 // XP2 pending 0x2018560
 AutoVariableString Handle::toString() const {

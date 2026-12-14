@@ -492,6 +492,10 @@ void CheckExtraUnitCopy() {
     Check(q.GetExtraUnitCopy(0) == std::numeric_limits<int>::min(), "player copies wrap");
     player.ChangeExtraUnitCopy(0, std::numeric_limits<int>::min());
     AdjustExtraUnitCopy copy;
+    std::string metadata = "untouched";
+    GameCore::FixedPoint numeric{};
+    Check(!copy.GetMetaDataValue("Amount", {}, 9, metadata) && metadata == "untouched" &&
+        !copy.GetMetaDataValue("Amount", {}, 9, numeric), "unit copy has no metadata values");
     Check(copy.Initialize({}) && copy.unit == -1 && copy.amount == 0 && copy.Apply(q) && copy.Remove(q),
         "missing UnitType is ignored by the bounded city mutation");
     Check(copy.Initialize({.amount_q8 = 511, .unit = 0}) && copy.amount == 1, "copy count uses whole Q8");
@@ -1136,13 +1140,9 @@ int main() {
 // XP2 test 0x2483950 AdjustDistrictProduction::AdjustDistrictProduction
 
 // XP2 test 0x234baf0 AdjustExtraUnitCopy::PushTextArguments
-// XP2 test 0x234bb00 AdjustExtraUnitCopy::GetMetaDataValue
-// XP2 test 0x234bb10 AdjustExtraUnitCopy::GetMetaDataValue
 // XP2 test 0x2488490 AdjustExtraUnitCopy::AdjustExtraUnitCopy
 
 // XP2 test 0x234bf40 AdjustExtraUnitCopyTag::PushTextArguments
-// XP2 test 0x234bf50 AdjustExtraUnitCopyTag::GetMetaDataValue
-// XP2 test 0x234bf60 AdjustExtraUnitCopyTag::GetMetaDataValue
 // XP2 test 0x2488a10 AdjustExtraUnitCopyTag::AdjustExtraUnitCopyTag
 
 // XP2 test 0x25fb430 AdjustPlayerBanCityProduction::AdjustPlayerBanCityProduction
@@ -1164,8 +1164,6 @@ int main() {
 // XP2 test 0x24b51f0 AdjustUnitDomainProduction::AdjustUnitDomainProduction
 
 // XP2 test 0x235a810 AdjustUnitProduction::PushTextArguments
-// XP2 test 0x235a820 AdjustUnitProduction::GetMetaDataValue
-// XP2 test 0x235a830 AdjustUnitProduction::GetMetaDataValue
 // XP2 test 0x24c59c0 AdjustUnitProduction::AdjustUnitProduction
 
 // XP2 test 0x24ca5f0 AdjustUnitTagEraProduction::AdjustUnitTagEraProduction

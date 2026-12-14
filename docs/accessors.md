@@ -116,3 +116,27 @@ game ran. Other cache lifetimes, synchronization and population remain
 pending. Layouts are logical, with unpacked flag fields and existing
 placeholder types outside the verified paths. No binary interchange is
 assumed. Reference getters through stored pointers require live pointees.
+
+## Production member functions
+
+[Leaf records](functions/leaf_methods.tsv) select existing single-RVA methods.
+Run `python3 -B tools/leaf_methods.py` with the pinned class and GNU assembly
+indexes and configured EASTL flags. The tool regenerates each definition in
+memory, checks the tagged source and compares Clang 18 output to the complete
+XP2 listing. Run `python3 -B tools/test_leaf_methods.py` for rejection cases.
+
+To extend the batch, review the runtime caller and owner first, then pass
+`--add` followed by pending method RVAs. On the pre-batch tree the same command
+accepts the first column of the records, excluding the header. Unsupported shapes
+stay pending. Ambiguous symbols, stale scaffolds and compiler mismatches abort
+before writing. Refresh both audits and the runtime worklist after generation.
+
+A direct load or store must match one DWARF field on the receiver, its type,
+registers and width. The emitted displacement must select that named field
+in the local class. Boolean loads may zero-extend into EAX since only AL carries
+the result. Empty methods and constants permit no memory access. In particular
+the metadata queries leave their output arguments alone and the quest hooks
+do no cancellation work themselves. These checks cover method bodies only.
+They do not establish virtual dispatch, object layout parity or a live engine
+comparison. The production modifiers check also calls both unit-copy metadata
+overloads and checks a sentinel string.

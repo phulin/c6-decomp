@@ -21,14 +21,8 @@ xp2::Type<"GameCore::AI::Planning::Instance::const_iterator"> Instance::end() co
     xp2::unimplemented(0x213ca20);
 }
 
-// XP2 pending 0x21a36f0
-bool Instance::HasPotentialKill() const {
-    /* XP2 assembly
-    0x21a36f0: mov    al,BYTE PTR [rdi+0x60]
-    0x21a36f3: ret
-    */
-    xp2::unimplemented(0x21a36f0);
-}
+// Linux XP2 RVA 0x21a36f0
+bool Instance::HasPotentialKill() const { return m_hasKill; }
 
 // XP2 pending 0x21a39d0
 const xp2::Type<"GameCore::AI::Planning::Instance::TargetPlanning"> & Instance::GetPotentialTargets() const {
@@ -1378,14 +1372,8 @@ const xp2::Type<"GameCore::AI::Planning::Instance::TargetInformation"> * Instanc
     xp2::unimplemented(0x21b8b00);
 }
 
-// XP2 pending 0x21b9d80
-const GameCore::Unit::Instance * Instance::GetUnit() const {
-    /* XP2 assembly
-    0x21b9d80: mov    rax,QWORD PTR [rdi]
-    0x21b9d83: ret
-    */
-    xp2::unimplemented(0x21b9d80);
-}
+// Linux XP2 RVA 0x21b9d80
+const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
 
 // XP2 pending 0x21b9d90
 size_t Instance::size() const {

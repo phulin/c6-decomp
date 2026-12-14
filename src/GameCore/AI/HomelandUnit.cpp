@@ -31,23 +31,11 @@ HomelandUnit::HomelandUnit() {
     xp2::unimplemented(0x2134b80);
 }
 
-// XP2 pending 0x213ca30
-void HomelandUnit::SetID(unsigned int id) {
-    /* XP2 assembly
-    0x213ca30: mov    DWORD PTR [rdi],esi
-    0x213ca32: ret
-    */
-    xp2::unimplemented(0x213ca30);
-}
+// Linux XP2 RVA 0x213ca30
+void HomelandUnit::SetID(unsigned int id) { this->m_id = id; }
 
-// XP2 pending 0x213ca40
-void HomelandUnit::SetMarkComplete(bool mark) {
-    /* XP2 assembly
-    0x213ca40: mov    BYTE PTR [rdi+0x8],sil
-    0x213ca44: ret
-    */
-    xp2::unimplemented(0x213ca40);
-}
+// Linux XP2 RVA 0x213ca40
+void HomelandUnit::SetMarkComplete(bool mark) { this->m_markComplete = mark; }
 
 // XP2 pending 0x213ca50
 void HomelandUnit::SetUnitOrder(const GameCore::Unit::Operations::Request & request) {
@@ -100,14 +88,8 @@ const GameCore::Unit::Operations::Request & HomelandUnit::GetUnitOrder() const {
     xp2::unimplemented(0x213d100);
 }
 
-// XP2 pending 0x213d110
-bool HomelandUnit::MarkComplete() const {
-    /* XP2 assembly
-    0x213d110: mov    al,BYTE PTR [rdi+0x8]
-    0x213d113: ret
-    */
-    xp2::unimplemented(0x213d110);
-}
+// Linux XP2 RVA 0x213d110
+bool HomelandUnit::MarkComplete() const { return m_markComplete; }
 
 // XP2 pending 0x213d1b0
 const GameCore::Unit::Commands::Request & HomelandUnit::GetUnitCommand() const {

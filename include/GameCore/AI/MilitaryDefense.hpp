@@ -24,7 +24,6 @@ public:
     void Initialize(const GameCore::Player::Instance * player, GameCore::IDType chokepointRegion);
     // XP2 declaration 0x21466c0
     virtual void Execute(const unsigned int threadId);
-    // XP2 declaration 0x214f290
     void SetNeededDefenders(int num);
     // XP2 declaration 0x2159a50
     // DWARF: bool IsType(GameCore::AI::MilitaryDefense::DefenseType defType) const;

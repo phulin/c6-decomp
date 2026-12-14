@@ -1,0 +1,119 @@
+rva	implementation	test	status	limits
+0x1fe7210	GameCore::AI::TechAnalyzer::IsUpdated	tools/leaf_methods.py verify	implemented	Direct m_isUpdated at XP2 +0x30. Local layout checked separately.
+0x1fe7220	GameCore::AI::PolicyAnalyzer::IsUpdated	tools/leaf_methods.py verify	implemented	Direct m_isUpdated at XP2 +0x30. Local layout checked separately.
+0x2003ff0	GameCore::AI::WarKnowledge::Opponent	tools/leaf_methods.py verify	implemented	Direct m_opponent at XP2 +0x0. Local layout checked separately.
+0x200b7f0	GameCore::AI::Control::UnitRequestContract::Update	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x200bd40	GameCore::AI::Control::UnitRequestContract::Update	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2018550	GameCore::AI::Control::Handle::get	tools/leaf_methods.py verify	implemented	Direct m_contract at XP2 +0x0. Local layout checked separately.
+0x2037920	GameCore::AI::CivicAnalysis::IsOwned	tools/leaf_methods.py verify	implemented	Direct m_isOwned at XP2 +0xc. Local layout checked separately.
+0x2037930	GameCore::AI::CivicAnalysis::TurnsNeeded	tools/leaf_methods.py verify	implemented	Direct m_turnsToUnlock at XP2 +0x18. Local layout checked separately.
+0x2037950	GameCore::AI::CivicAnalysis::NextCivicNeeded	tools/leaf_methods.py verify	implemented	Direct m_nextCivicNeeded at XP2 +0x1c. Local layout checked separately.
+0x2037960	GameCore::AI::CivicAnalysis::GoalCivic	tools/leaf_methods.py verify	implemented	Direct m_civic at XP2 +0x8. Local layout checked separately.
+0x203b700	GameCore::AI::CivicAnalysis::HasBoost	tools/leaf_methods.py verify	implemented	Direct m_hasBoost at XP2 +0xe. Local layout checked separately.
+0x203bbf0	GameCore::AI::PolicyAnalysis::Policy	tools/leaf_methods.py verify	implemented	Direct m_policy at XP2 +0x28. Local layout checked separately.
+0x203bd40	GameCore::AI::PolicyAnalysis::SlotType	tools/leaf_methods.py verify	implemented	Direct m_slotType at XP2 +0x2c. Local layout checked separately.
+0x206d8d0	GameCore::AI::DiplomaticState::IsValid	tools/leaf_methods.py verify	implemented	Direct m_isActive at XP2 +0x18. Local layout checked separately.
+0x206d8e0	GameCore::AI::DiplomaticState::GetOpponent	tools/leaf_methods.py verify	implemented	Direct m_opponent at XP2 +0x0. Local layout checked separately.
+0x206d8f0	GameCore::AI::DiplomaticState::Activate	tools/leaf_methods.py verify	implemented	Direct m_isActive at XP2 +0x18. Local layout checked separately.
+0x206d940	GameCore::AI::DiplomaticState::HasChangedState	tools/leaf_methods.py verify	implemented	Direct m_hasChangedState at XP2 +0x1a. Local layout checked separately.
+0x206de30	GameCore::AI::DiplomaticActionHandler::GetOpponent	tools/leaf_methods.py verify	implemented	Direct m_opponent at XP2 +0x14. Local layout checked separately.
+0x206df70	GameCore::AI::DiplomaticState::GetStateIndex	tools/leaf_methods.py verify	implemented	Direct m_stateIndex at XP2 +0x10. Local layout checked separately.
+0x206f300	GameCore::AI::CityKnowledge::IsOccupied	tools/leaf_methods.py verify	implemented	Direct m_isOccupied at XP2 +0x16. Local layout checked separately.
+0x2096ee0	GameCore::AI::DiplomaticTransition::MustTransition	tools/leaf_methods.py verify	implemented	Direct m_mustTransition at XP2 +0x44. Local layout checked separately.
+0x2096ef0	GameCore::AI::DiplomaticTransition::GetStateIndex	tools/leaf_methods.py verify	implemented	Direct m_nextStateIndex at XP2 +0x20. Local layout checked separately.
+0x2096f60	GameCore::AI::DiplomaticTransition::GetTransitionIndex	tools/leaf_methods.py verify	implemented	Direct m_transitionIndex at XP2 +0x10. Local layout checked separately.
+0x2127bd0	GameCore::AI::CityPlanner::GetExpansionScore	tools/leaf_methods.py verify	implemented	Direct m_expansionScore at XP2 +0x8. Local layout checked separately.
+0x213ca30	GameCore::AI::HomelandUnit::SetID	tools/leaf_methods.py verify	implemented	Direct m_id at XP2 +0x0. Local layout checked separately.
+0x213ca40	GameCore::AI::HomelandUnit::SetMarkComplete	tools/leaf_methods.py verify	implemented	Direct m_markComplete at XP2 +0x8. Local layout checked separately.
+0x213d110	GameCore::AI::HomelandUnit::MarkComplete	tools/leaf_methods.py verify	implemented	Direct m_markComplete at XP2 +0x8. Local layout checked separately.
+0x214ebb0	GameCore::AI::Operation::OperationEvaluator::GetOp	tools/leaf_methods.py verify	implemented	Direct m_operation at XP2 +0x28. Local layout checked separately.
+0x214ebc0	GameCore::AI::Operation::OperationEvaluator::IsValid	tools/leaf_methods.py verify	implemented	Direct m_isValid at XP2 +0x50. Local layout checked separately.
+0x214f0e0	GameCore::AI::Operation::OperationEvaluator::GetOdds	tools/leaf_methods.py verify	implemented	Direct m_successRate at XP2 +0x54. Local layout checked separately.
+0x214f290	GameCore::AI::MilitaryDefense::SetNeededDefenders	tools/leaf_methods.py verify	implemented	Direct m_desiredNumUnits at XP2 +0x38. Local layout checked separately.
+0x2167510	GameCore::AI::Operation::OperationTeam::MeetsMinimumRequirements	tools/leaf_methods.py verify	implemented	Direct m_isAtMinimums at XP2 +0x10. Local layout checked separately.
+0x2179f00	GameCore::AI::BeliefAnalysis::GetBelief	tools/leaf_methods.py verify	implemented	Direct m_belief at XP2 +0x8. Local layout checked separately.
+0x2179f10	GameCore::AI::BeliefAnalysis::IsTaken	tools/leaf_methods.py verify	implemented	Direct m_isTaken at XP2 +0x10. Local layout checked separately.
+0x2189d00	GameCore::AI::TechTreeAnalysis::GoalTech	tools/leaf_methods.py verify	implemented	Direct m_tech at XP2 +0x0. Local layout checked separately.
+0x2189d70	GameCore::AI::TechTreeAnalysis::NextTech	tools/leaf_methods.py verify	implemented	Direct m_nextTech at XP2 +0x4. Local layout checked separately.
+0x2189db0	GameCore::AI::TechTreeAnalysis::GetNumTurns	tools/leaf_methods.py verify	implemented	Direct m_turnsToResearch at XP2 +0x1c. Local layout checked separately.
+0x2189dc0	GameCore::AI::TechTreeAnalysis::HasBoost	tools/leaf_methods.py verify	implemented	Direct m_hasBoost at XP2 +0x19. Local layout checked separately.
+0x2189f60	GameCore::AI::TechTreeAnalysis::HasTech	tools/leaf_methods.py verify	implemented	Direct m_hasTech at XP2 +0x18. Local layout checked separately.
+0x218a5f0	GameCore::AI::TechTreeAnalysis::IsLeaf	tools/leaf_methods.py verify	implemented	Direct m_isLeaf at XP2 +0x1a. Local layout checked separately.
+0x21a3560	GameCore::AI::TacticalUnit::SetID	tools/leaf_methods.py verify	implemented	Direct m_iID at XP2 +0x0. Local layout checked separately.
+0x21a3570	GameCore::AI::TacticalUnit::SetUnitType	tools/leaf_methods.py verify	implemented	Direct m_unitType at XP2 +0x20. Local layout checked separately.
+0x21a3580	GameCore::AI::TacticalUnit::SetAuxIntData	tools/leaf_methods.py verify	implemented	Direct m_iAuxData at XP2 +0x4. Local layout checked separately.
+0x21a3600	GameCore::AI::TacticalUnit::SetTarget	tools/leaf_methods.py verify	implemented	Direct m_pTarget at XP2 +0x18. Local layout checked separately.
+0x21a3690	GameCore::AI::TacticalUnit::GetUnitType	tools/leaf_methods.py verify	implemented	Direct m_unitType at XP2 +0x20. Local layout checked separately.
+0x21a36f0	GameCore::AI::Planning::Instance::HasPotentialKill	tools/leaf_methods.py verify	implemented	Direct m_hasKill at XP2 +0x60. Local layout checked separately.
+0x21a3930	GameCore::AI::TacticalUnit::GetExpectedSelfDamage	tools/leaf_methods.py verify	implemented	Direct m_expectedSelfDamage at XP2 +0x28. Local layout checked separately.
+0x21a3940	GameCore::AI::TacticalUnit::GetExpectedTargetDamage	tools/leaf_methods.py verify	implemented	Direct m_expectedTargetDamage at XP2 +0x24. Local layout checked separately.
+0x21a3a20	GameCore::AI::TacticalUnit::GetTarget	tools/leaf_methods.py verify	implemented	Direct m_pTarget at XP2 +0x18. Local layout checked separately.
+0x21a3a60	GameCore::AI::TacticalUnit::GetAuxIntData	tools/leaf_methods.py verify	implemented	Direct m_iAuxData at XP2 +0x4. Local layout checked separately.
+0x21a3bb0	GameCore::AI::TacticalUnit::SetMovesToTarget	tools/leaf_methods.py verify	implemented	Direct m_iMovesToTarget at XP2 +0x8. Local layout checked separately.
+0x21a6d40	GameCore::AI::TacticalUnit::GetMovesToTarget	tools/leaf_methods.py verify	implemented	Direct m_iMovesToTarget at XP2 +0x8. Local layout checked separately.
+0x21b4a30	GameCore::AI::Trade::City::Initialize	tools/leaf_methods.py verify	implemented	Direct m_city at XP2 +0x0. Local layout checked separately.
+0x21b6ec0	GameCore::AI::CityKnowledge::GetPopulation	tools/leaf_methods.py verify	implemented	Direct m_population at XP2 +0x1c. Local layout checked separately.
+0x21b9d80	GameCore::AI::Planning::Instance::GetUnit	tools/leaf_methods.py verify	implemented	Direct m_unit at XP2 +0x0. Local layout checked separately.
+0x21d6600	GameCore::AI::CityPlanner::GetTurnsSinceLastCityFounding	tools/leaf_methods.py verify	implemented	Direct m_turnsSinceCityFounding at XP2 +0xc. Local layout checked separately.
+0x21d6670	GameCore::AI::CityKnowledge::IsOriginalCapitalCity	tools/leaf_methods.py verify	implemented	Direct m_isOriginalCapital at XP2 +0x14. Local layout checked separately.
+0x21d6680	GameCore::AI::CityKnowledge::IsCapitalCity	tools/leaf_methods.py verify	implemented	Direct m_isCapital at XP2 +0x15. Local layout checked separately.
+0x2327220	c6::modifiers::SimpleCollection::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2327230	c6::modifiers::SimpleCollection::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2327d50	c6::modifiers::BaseEffect::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2327d60	c6::modifiers::BaseEffect::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2333610	c6::modifiers::DynamicModifier::CheckIntegrity	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2349b90	c6::research_effects::AdjustCivicBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2349ba0	c6::research_effects::AdjustCivicBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x234bb00	c6::production_modifiers::AdjustExtraUnitCopy::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x234bb10	c6::production_modifiers::AdjustExtraUnitCopy::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x234bf50	c6::production_modifiers::AdjustExtraUnitCopyTag::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x234bf60	c6::production_modifiers::AdjustExtraUnitCopyTag::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2350970	c6::combat::AdjustPlayerStrengthModifier::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2350980	c6::combat::AdjustPlayerStrengthModifier::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23547b0	c6::research_effects::AdjustTechnologyBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23547c0	c6::research_effects::AdjustTechnologyBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x235a820	c6::production_modifiers::AdjustUnitProduction::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x235a830	c6::production_modifiers::AdjustUnitProduction::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2360ab0	GameEffects::Effects::DiplomacyAgendaAyyubidDynasty::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2360fc0	GameEffects::Effects::DiplomacyAgendaBlackQueen::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23614b0	GameEffects::Effects::DiplomacyAgendaBushido::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23631b0	GameEffects::Effects::DiplomacyAgendaLastVikingKing::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2363650	GameEffects::Effects::DiplomacyAgendaLordMines::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2364070	GameEffects::Effects::DiplomacyAgendaOptimusPrinceps::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23645b0	GameEffects::Effects::DiplomacyAgendaParanoid::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2364d10	GameEffects::Effects::DiplomacyAgendaQueenNile::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2365bd0	GameEffects::Effects::DiplomacyAgendaZealot::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x236c1d0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x236c1e0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23d8640	c6::combat::AdjustUnitPostCombatYield::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23d8650	c6::combat::AdjustUnitPostCombatYield::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23da260	GameEffects::Effects::DiplomacyAgendaAngevinEmpire::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23da5b0	GameEffects::Effects::DiplomacyAgendaCanadianExpeditionary::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23da8b0	GameEffects::Effects::DiplomacyAgendaFlatEarther::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23db3c0	GameEffects::Effects::DiplomacyAgendaKaitiakitanga::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23db8e0	GameEffects::Effects::DiplomacyAgendaLawgiver::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23dbc60	GameEffects::Effects::DiplomacyAgendaPatronArts::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23dbfe0	GameEffects::Effects::DiplomacyAgendaRavenBanner::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23dc160	GameEffects::Effects::DiplomacyAgendaTurtler::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x26d7500	GameCore::AI::BehaviorTree::NearestCityJob::GetNeededDistrict	tools/leaf_methods.py verify	implemented	Direct m_neededDistrict at XP2 +0x40. Local layout checked separately.
+0x26d7510	GameCore::AI::BehaviorTree::NearestCityJob::GetNeedsGreatWorkBuilding	tools/leaf_methods.py verify	implemented	Direct m_needsGreatWorkBuilding at XP2 +0x3c. Local layout checked separately.
+0x26f4a60	GameCore::AI::Operation::OperationTeam::HasEnemiesInArea	tools/leaf_methods.py verify	implemented	Direct m_hasEnemiesNear at XP2 +0x90. Local layout checked separately.
+0x288cf10	GameCore::City::IInstance::InitializePostLoad	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x28c2d40	c6::religion::CityReligion::DoFoundCity	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x294bbc0	c6::FreeCity::InitializeSignals	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2a47f30	c6::map::Instance::Setup	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2a4da90	GameCore::Map::Team::Attributes::Destroy	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2a4daa0	GameCore::Map::Team::Attributes::Initialize	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2bd3580	c6::appeal::Instance::InitializePostLoad	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2bd3e00	GameCore::Rules::IInstance::InitializePostLoad	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c28e00	c6::initialization::StartingUnit::GetNoDefensiveBonusCount	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c96120	GameCore::Quests::Logic::ClearBarbarianCamp::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c967c0	GameCore::Quests::Logic::ConvertCapitalToReligion::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c96f90	GameCore::Quests::Logic::RecruitGreatPersonClass::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c97a90	GameCore::Quests::Logic::SendTradeRoute::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c984a0	GameCore::Quests::Logic::TrainUnitType::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c993a0	GameCore::Quests::Logic::TriggerCivicBoost::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c99d00	GameCore::Quests::Logic::TriggerTechBoost::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c9a540	GameCore::Quests::Logic::ZoneDistrictType::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2d02890	c6::regions::Instance::Reset	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2d23900	GameCore::Messages::GenericUnitMessage::GetUnreadiesTurn	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.

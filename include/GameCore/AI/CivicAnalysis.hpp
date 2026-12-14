@@ -22,19 +22,14 @@ public:
     // XP2 declaration 0x202acd0
     // DWARF: void CalculateFullValue(const Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> > & civicAnalysis, bool isFavored);
     void CalculateFullValue(const std::vector<GameCore::AI::CivicAnalysis> & civicAnalysis, bool isFavored);
-    // XP2 declaration 0x2037920
     bool IsOwned() const;
-    // XP2 declaration 0x2037930
     int TurnsNeeded() const;
-    // XP2 declaration 0x2037950
     GameCore::CivicTypes NextCivicNeeded() const;
-    // XP2 declaration 0x2037960
     GameCore::CivicTypes GoalCivic() const;
     // XP2 declaration 0x2037970
     GameCore::FixedPoint Value() const;
     // XP2 declaration 0x20379b0
     void Increase(GameCore::FixedPoint value);
-    // XP2 declaration 0x203b700
     bool HasBoost() const;
     // XP2 declaration 0x203c850
     GameCore::AI::CivicAnalysis & operator=(const GameCore::AI::CivicAnalysis &);

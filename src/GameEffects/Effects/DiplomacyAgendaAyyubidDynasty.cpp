@@ -270,14 +270,8 @@ bool DiplomacyAgendaAyyubidDynasty::HasOurReligiousBuilding(GameCore::PlayerType
     xp2::unimplemented(0x2360a00);
 }
 
-// XP2 pending 0x2360ab0
-bool DiplomacyAgendaAyyubidDynasty::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x2360ab0: mov    al,0x1
-    0x2360ab2: ret
-    */
-    xp2::unimplemented(0x2360ab0);
-}
+// Linux XP2 RVA 0x2360ab0
+bool DiplomacyAgendaAyyubidDynasty::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x2360ac0
 bool DiplomacyAgendaAyyubidDynasty::SupportsRemove() const {

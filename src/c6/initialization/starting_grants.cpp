@@ -2266,14 +2266,8 @@ const char * StartingUnit::GetName() const {
     return veteran_name.empty() ? definition->GetName() : veteran_name.c_str();
 }
 
-// XP2 pending 0x2c28e00
-int StartingUnit::GetNoDefensiveBonusCount() const {
-    /* XP2 assembly
-    0x2c28e00: xor    eax,eax
-    0x2c28e02: ret
-    */
-    ::xp2::unimplemented(0x2c28e00);
-}
+// Linux XP2 RVA 0x2c28e00
+int StartingUnit::GetNoDefensiveBonusCount() const { return 0; }
 
 // Linux XP2 RVA 0x2c29040
 void StartingUnit::ChangeUpgradeDiscount(int iDiscount) {

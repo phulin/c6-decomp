@@ -9,15 +9,12 @@ class OperationEvaluator {
 public:
     // XP2 declaration 0x214eba0
     GameCore::IDType GetRunningOperation() const;
-    // XP2 declaration 0x214ebb0
     const GameCore::AI::Operation::OperationDef * GetOp() const;
-    // XP2 declaration 0x214ebc0
     bool IsValid() const;
     // XP2 declaration 0x214ed30
     const GameCore::PlotCoord & GetTarget() const;
     // XP2 declaration 0x214ed40
     const GameCore::PlotCoord & GetRally() const;
-    // XP2 declaration 0x214f0e0
     float GetOdds() const;
     // XP2 declaration 0x214f0f0
     GameCore::FixedPoint Value() const;

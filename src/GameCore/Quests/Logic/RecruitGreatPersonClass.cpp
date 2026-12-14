@@ -289,13 +289,8 @@ void RecruitGreatPersonClass::CompleteQuest_Impl(GameCore::Quests::QuestData & k
     xp2::unimplemented(0x2c96f70);
 }
 
-// XP2 pending 0x2c96f90
-void RecruitGreatPersonClass::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c96f90: ret
-    */
-    xp2::unimplemented(0x2c96f90);
-}
+// Linux XP2 RVA 0x2c96f90
+void RecruitGreatPersonClass::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 // Linux XP2 RVA 0x2c97060
 const char * RecruitGreatPersonClass::GetTypeName() const {

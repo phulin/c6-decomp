@@ -478,14 +478,8 @@ bool DiplomacyAgendaKaitiakitanga::Apply(const GameEffects::PlayerReference & ob
     xp2::unimplemented(0x23dae50);
 }
 
-// XP2 pending 0x23db3c0
-bool DiplomacyAgendaKaitiakitanga::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23db3c0: mov    al,0x1
-    0x23db3c2: ret
-    */
-    xp2::unimplemented(0x23db3c0);
-}
+// Linux XP2 RVA 0x23db3c0
+bool DiplomacyAgendaKaitiakitanga::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x2438980
 const char * DiplomacyAgendaKaitiakitanga::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

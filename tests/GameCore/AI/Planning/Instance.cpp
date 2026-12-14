@@ -2,7 +2,6 @@
 
 // XP2 test 0x213ca10 Instance::begin
 // XP2 test 0x213ca20 Instance::end
-// XP2 test 0x21a36f0 Instance::HasPotentialKill
 // XP2 test 0x21a39d0 Instance::GetPotentialTargets
 // XP2 test 0x21b7820 Instance::toString
 // XP2 test 0x21b79b0 Instance::Instance
@@ -18,7 +17,6 @@
 // XP2 test 0x21b8910 Instance::CanReach
 // XP2 test 0x21b8a70 Instance::TurnsTo
 // XP2 test 0x21b8b00 Instance::TargetInfo
-// XP2 test 0x21b9d80 Instance::GetUnit
 // XP2 test 0x21b9d90 Instance::size
 // XP2 test 0x21bbda0 Instance::Instance
 // XP2 test 0x294a970 Instance::GetsCombatInfo

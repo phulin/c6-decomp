@@ -238,14 +238,8 @@ bool DiplomacyAgendaOptimusPrinceps::Apply(const GameEffects::PlayerReference & 
     xp2::unimplemented(0x2363e90);
 }
 
-// XP2 pending 0x2364070
-bool DiplomacyAgendaOptimusPrinceps::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x2364070: mov    al,0x1
-    0x2364072: ret
-    */
-    xp2::unimplemented(0x2364070);
-}
+// Linux XP2 RVA 0x2364070
+bool DiplomacyAgendaOptimusPrinceps::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x2364080
 bool DiplomacyAgendaOptimusPrinceps::SupportsRemove() const {

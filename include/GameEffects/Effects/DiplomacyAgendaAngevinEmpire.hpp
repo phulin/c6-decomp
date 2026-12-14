@@ -16,7 +16,6 @@ private:
 public:
     // XP2 declaration 0x23d9fc0
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x23da260
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
 protected:
     // XP2 declaration 0x24388c0

@@ -1142,7 +1142,6 @@ int main() {
 
 // XP2 test 0x28af250 Religion::operator=
 // XP2 test 0x28c2c50 Religion::~Religion
-// XP2 test 0x28c2d40 Religion::DoFoundCity
 // XP2 test 0x28c4dc0 Religion::toString
 
 // XP2 test 0x2a15cf0 Religion::CreateComponent

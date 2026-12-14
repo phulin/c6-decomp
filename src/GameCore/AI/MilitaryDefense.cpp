@@ -362,14 +362,8 @@ void MilitaryDefense::Execute(const unsigned int threadId) {
     xp2::unimplemented(0x21466c0);
 }
 
-// XP2 pending 0x214f290
-void MilitaryDefense::SetNeededDefenders(int num) {
-    /* XP2 assembly
-    0x214f290: mov    DWORD PTR [rdi+0x38],esi
-    0x214f293: ret
-    */
-    xp2::unimplemented(0x214f290);
-}
+// Linux XP2 RVA 0x214f290
+void MilitaryDefense::SetNeededDefenders(int num) { this->m_desiredNumUnits = num; }
 
 // XP2 pending 0x2159a50
 bool MilitaryDefense::IsType(xp2::Type<"GameCore::AI::MilitaryDefense::DefenseType"> defType) const {

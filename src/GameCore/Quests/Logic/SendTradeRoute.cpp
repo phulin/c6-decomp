@@ -76,13 +76,8 @@ void SendTradeRoute::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, G
     xp2::unimplemented(0x2c97a60);
 }
 
-// XP2 pending 0x2c97a90
-void SendTradeRoute::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c97a90: ret
-    */
-    xp2::unimplemented(0x2c97a90);
-}
+// Linux XP2 RVA 0x2c97a90
+void SendTradeRoute::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 // Linux XP2 RVA 0x2c97ae0
 const char * SendTradeRoute::GetTypeName() const {

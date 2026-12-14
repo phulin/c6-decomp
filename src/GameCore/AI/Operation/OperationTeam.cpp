@@ -4009,14 +4009,8 @@ void OperationTeam::SetTargetPoint(const GameCore::PlotCoord & target) {
     xp2::unimplemented(0x21674f0);
 }
 
-// XP2 pending 0x2167510
-bool OperationTeam::MeetsMinimumRequirements() const {
-    /* XP2 assembly
-    0x2167510: mov    al,BYTE PTR [rdi+0x10]
-    0x2167513: ret
-    */
-    xp2::unimplemented(0x2167510);
-}
+// Linux XP2 RVA 0x2167510
+bool OperationTeam::MeetsMinimumRequirements() const { return m_isAtMinimums; }
 
 // XP2 pending 0x21676d0
 OperationTeam::OperationTeam(const GameCore::AI::Operation::OperationTeam &) {
@@ -4155,14 +4149,8 @@ void OperationTeam::AddEndangeredUnit(GameCore::IDType unitId) {
     xp2::unimplemented(0x26d8160);
 }
 
-// XP2 pending 0x26f4a60
-bool OperationTeam::HasEnemiesInArea() const {
-    /* XP2 assembly
-    0x26f4a60: mov    al,BYTE PTR [rdi+0x90]
-    0x26f4a66: ret
-    */
-    xp2::unimplemented(0x26f4a60);
-}
+// Linux XP2 RVA 0x26f4a60
+bool OperationTeam::HasEnemiesInArea() const { return m_hasEnemiesNear; }
 
 // XP2 pending 0x26f4a70
 const GameCore::IdList & OperationTeam::GetNewUnits() const {

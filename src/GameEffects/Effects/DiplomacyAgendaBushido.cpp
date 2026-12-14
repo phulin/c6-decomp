@@ -277,14 +277,8 @@ int DiplomacyAgendaBushido::GetFaithCultureStrength(GameCore::PlayerTypes ePlaye
     xp2::unimplemented(0x2361440);
 }
 
-// XP2 pending 0x23614b0
-bool DiplomacyAgendaBushido::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23614b0: mov    al,0x1
-    0x23614b2: ret
-    */
-    xp2::unimplemented(0x23614b0);
-}
+// Linux XP2 RVA 0x23614b0
+bool DiplomacyAgendaBushido::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x23614c0
 bool DiplomacyAgendaBushido::SupportsRemove() const {

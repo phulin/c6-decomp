@@ -1221,14 +1221,8 @@ void CityPlanner::SetBaseExpansionScore(int baseScore) {
     xp2::unimplemented(0x2127bc0);
 }
 
-// XP2 pending 0x2127bd0
-int CityPlanner::GetExpansionScore() const {
-    /* XP2 assembly
-    0x2127bd0: mov    eax,DWORD PTR [rdi+0x8]
-    0x2127bd3: ret
-    */
-    xp2::unimplemented(0x2127bd0);
-}
+// Linux XP2 RVA 0x2127bd0
+int CityPlanner::GetExpansionScore() const { return m_expansionScore; }
 
 // XP2 pending 0x2127d70
 void CityPlanner::ChangeExpansionScore(int delta) {
@@ -1271,13 +1265,7 @@ GameCore::AI::CityPlanner & CityPlanner::operator=(const GameCore::AI::CityPlann
     xp2::unimplemented(0x212e920);
 }
 
-// XP2 pending 0x21d6600
-int CityPlanner::GetTurnsSinceLastCityFounding() const {
-    /* XP2 assembly
-    0x21d6600: mov    eax,DWORD PTR [rdi+0xc]
-    0x21d6603: ret
-    */
-    xp2::unimplemented(0x21d6600);
-}
+// Linux XP2 RVA 0x21d6600
+int CityPlanner::GetTurnsSinceLastCityFounding() const { return m_turnsSinceCityFounding; }
 
 } // namespace GameCore::AI

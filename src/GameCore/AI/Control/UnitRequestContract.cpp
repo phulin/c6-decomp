@@ -2103,14 +2103,8 @@ bool UnitRequestContract::Execute(GameCore::AI::Economic & controller) {
     xp2::unimplemented(0x200b480);
 }
 
-// XP2 pending 0x200b7f0
-bool UnitRequestContract::Update(const GameCore::AI::Economic & controller) {
-    /* XP2 assembly
-    0x200b7f0: mov    al,0x1
-    0x200b7f2: ret
-    */
-    xp2::unimplemented(0x200b7f0);
-}
+// Linux XP2 RVA 0x200b7f0
+bool UnitRequestContract::Update(const GameCore::AI::Economic &) { return true; }
 
 // XP2 pending 0x200b800
 bool UnitRequestContract::Validate(const GameCore::AI::Economic & controller) const {
@@ -2451,14 +2445,8 @@ bool UnitRequestContract::Execute(GameCore::AI::Religious & controller) {
     xp2::unimplemented(0x200b8d0);
 }
 
-// XP2 pending 0x200bd40
-bool UnitRequestContract::Update(const GameCore::AI::Religious & controller) {
-    /* XP2 assembly
-    0x200bd40: mov    al,0x1
-    0x200bd42: ret
-    */
-    xp2::unimplemented(0x200bd40);
-}
+// Linux XP2 RVA 0x200bd40
+bool UnitRequestContract::Update(const GameCore::AI::Religious &) { return true; }
 
 // XP2 pending 0x200bd50
 bool UnitRequestContract::Validate(const GameCore::AI::Religious & controller) const {

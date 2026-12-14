@@ -278,7 +278,6 @@ public:
     void SetImmobile(bool bValue);
     void ChangeDisasterCharges(int change, skip_turn::Effects* reports = nullptr);
     const char * GetName() const;
-    // XP2 declaration 0x2c28e00
     int GetNoDefensiveBonusCount() const;
     void ChangeUpgradeDiscount(int iDiscount);
     [[nodiscard]] Id GetAbilityCount(const StartingGrants&, Id ability) const;

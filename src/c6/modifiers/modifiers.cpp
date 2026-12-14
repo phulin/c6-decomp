@@ -589,23 +589,11 @@ void SimpleCollection::PushTextArguments(GameEffects::LocalizedString & str) con
     ::xp2::unimplemented(0x2327210);
 }
 
-// XP2 pending 0x2327220
-bool SimpleCollection::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x2327220: xor    eax,eax
-    0x2327222: ret
-    */
-    ::xp2::unimplemented(0x2327220);
-}
+// Linux XP2 RVA 0x2327220
+bool SimpleCollection::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint &) const { return false; }
 
-// XP2 pending 0x2327230
-bool SimpleCollection::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
-    /* XP2 assembly
-    0x2327230: xor    eax,eax
-    0x2327232: ret
-    */
-    ::xp2::unimplemented(0x2327230);
-}
+// Linux XP2 RVA 0x2327230
+bool SimpleCollection::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
 // XP2 pending 0x24309e0
 // XP2 pending 0x2430a20
@@ -2009,13 +1997,8 @@ void DynamicModifier::Destruct() {
     ::xp2::unimplemented(0x23334d0);
 }
 
-// XP2 pending 0x2333610
-void DynamicModifier::CheckIntegrity() const {
-    /* XP2 assembly
-    0x2333610: ret
-    */
-    ::xp2::unimplemented(0x2333610);
-}
+// Linux XP2 RVA 0x2333610
+void DynamicModifier::CheckIntegrity() const {}
 
 // XP2 pending 0x2334270
 void DynamicModifier::PushTextArguments(GameEffects::LocalizedString & str, GameEffects::ModifierObjectReference subject) const {

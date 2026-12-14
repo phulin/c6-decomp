@@ -22,16 +22,12 @@
 // XP2 test 0x20042e0 CityKnowledge::~CityKnowledge
 // XP2 test 0x20079d0 CityKnowledge::CityKnowledge
 // XP2 test 0x2008390 CityKnowledge::operator=
-// XP2 test 0x206f300 CityKnowledge::IsOccupied
 // XP2 test 0x20b3e40 CityKnowledge::GetLoyaltyChange
 // XP2 test 0x20b3e60 CityKnowledge::GetNextHighestIdentity
 // XP2 test 0x20b3e70 CityKnowledge::GetLoyalty
 // XP2 test 0x20def20 CityKnowledge::TimeSinceSeen
 // XP2 test 0x20def30 CityKnowledge::GetReligion
 // XP2 test 0x216f8e0 CityKnowledge::CityKnowledge
-// XP2 test 0x21b6ec0 CityKnowledge::GetPopulation
-// XP2 test 0x21d6670 CityKnowledge::IsOriginalCapitalCity
-// XP2 test 0x21d6680 CityKnowledge::IsCapitalCity
 // XP2 test 0x21d6690 CityKnowledge::GetExpectedYield
 // XP2 test 0x21d66c0 CityKnowledge::GetCityGreatWorks
 // XP2 test 0x21d66d0 CityKnowledge::GetOwnedResources

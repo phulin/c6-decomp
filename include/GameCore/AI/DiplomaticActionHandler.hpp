@@ -13,7 +13,6 @@ public:
     class DesirabilityEvaluator;
     // XP2 declaration 0x206d990
     bool IsInitialized() const;
-    // XP2 declaration 0x206de30
     GameCore::PlayerTypes GetOpponent() const;
     // XP2 declaration 0x206f960
     void ClearAction(GameCore::AI::DiplomaticActions action);

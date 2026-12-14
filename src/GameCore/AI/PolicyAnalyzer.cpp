@@ -2,14 +2,8 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x1fe7220
-bool PolicyAnalyzer::IsUpdated() const {
-    /* XP2 assembly
-    0x1fe7220: mov    al,BYTE PTR [rdi+0x30]
-    0x1fe7223: ret
-    */
-    xp2::unimplemented(0x1fe7220);
-}
+// Linux XP2 RVA 0x1fe7220
+bool PolicyAnalyzer::IsUpdated() const { return m_isUpdated; }
 
 // XP2 pending 0x202b550
 PolicyAnalyzer::PolicyAnalyzer() {

@@ -16,14 +16,8 @@ bool DiplomaticActionHandler::IsInitialized() const {
     xp2::unimplemented(0x206d990);
 }
 
-// XP2 pending 0x206de30
-GameCore::PlayerTypes DiplomaticActionHandler::GetOpponent() const {
-    /* XP2 assembly
-    0x206de30: mov    eax,DWORD PTR [rdi+0x14]
-    0x206de33: ret
-    */
-    xp2::unimplemented(0x206de30);
-}
+// Linux XP2 RVA 0x206de30
+GameCore::PlayerTypes DiplomaticActionHandler::GetOpponent() const { return m_opponent; }
 
 // XP2 pending 0x206f960
 void DiplomaticActionHandler::ClearAction(GameCore::AI::DiplomaticActions action) {

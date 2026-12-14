@@ -115,14 +115,8 @@ bool DiplomacyAgendaTurtler::Apply(const GameEffects::PlayerReference & object, 
     xp2::unimplemented(0x23dc0e0);
 }
 
-// XP2 pending 0x23dc160
-bool DiplomacyAgendaTurtler::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23dc160: mov    al,0x1
-    0x23dc162: ret
-    */
-    xp2::unimplemented(0x23dc160);
-}
+// Linux XP2 RVA 0x23dc160
+bool DiplomacyAgendaTurtler::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x2438a40
 const char * DiplomacyAgendaTurtler::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

@@ -353,8 +353,6 @@ int main() try {
 }
 
 // XP2 test 0x2349b80 AdjustCivicBoost::PushTextArguments
-// XP2 test 0x2349b90 AdjustCivicBoost::GetMetaDataValue
-// XP2 test 0x2349ba0 AdjustCivicBoost::GetMetaDataValue
 // XP2 test 0x247f840 AdjustCivicBoost::AdjustCivicBoost
 
 // XP2 test 0x248b520 AdjustFreeCivicBoostWonderEra::AdjustFreeCivicBoostWonderEra
@@ -362,8 +360,6 @@ int main() try {
 // XP2 test 0x248bfe0 AdjustFreeTechBoostWonderEra::AdjustFreeTechBoostWonderEra
 
 // XP2 test 0x23547a0 AdjustTechnologyBoost::PushTextArguments
-// XP2 test 0x23547b0 AdjustTechnologyBoost::GetMetaDataValue
-// XP2 test 0x23547c0 AdjustTechnologyBoost::GetMetaDataValue
 // XP2 test 0x24acf60 AdjustTechnologyBoost::AdjustTechnologyBoost
 
 // XP2 test 0x24e2460 GrantAllTechnologyBoostByEra::GrantAllTechnologyBoostByEra
@@ -375,8 +371,6 @@ int main() try {
 // XP2 test 0x24ea730 GrantPlayerRandomTechnology::GrantPlayerRandomTechnology
 
 // XP2 test 0x236c1c0 GrantPlayerSpecificTechBoostGreatPerson::PushTextArguments
-// XP2 test 0x236c1d0 GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue
-// XP2 test 0x236c1e0 GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue
 // XP2 test 0x24eb1f0 GrantPlayerSpecificTechBoostGreatPerson::GrantPlayerSpecificTechBoostGreatPerson
 
 // XP2 test 0x24eb770 GrantPlayerSpecificTechnology::GrantPlayerSpecificTechnology

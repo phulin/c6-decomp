@@ -419,8 +419,6 @@ int main() {
 // XP2 test 0x243e8c0 Owner::Owner
 
 // XP2 test 0x2327210 SimpleCollection::PushTextArguments
-// XP2 test 0x2327220 SimpleCollection::GetMetaDataValue
-// XP2 test 0x2327230 SimpleCollection::GetMetaDataValue
 // XP2 test 0x24309e0 SimpleCollection::~SimpleCollection
 // XP2 test 0x2430a20 SimpleCollection::~SimpleCollection
 
@@ -439,7 +437,6 @@ int main() {
 // XP2 test 0x2331920 DynamicModifier::DynamicModifier
 // XP2 test 0x2333060 DynamicModifier::ToString
 // XP2 test 0x23334d0 DynamicModifier::~DynamicModifier
-// XP2 test 0x2333610 DynamicModifier::CheckIntegrity
 // XP2 test 0x2334270 DynamicModifier::PushTextArguments
 // XP2 test 0x23343d0 DynamicModifier::GetMetaDataValue
 // XP2 test 0x23344e0 DynamicModifier::GetMetaDataValue

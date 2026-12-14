@@ -44,7 +44,6 @@ public:
     // XP2 declaration 0x2127ea0
     // DWARF: GameCore::Map::Region::Instance::const_iterator end() const;
     ::xp2::Type<"GameCore::Map::Region::Instance::const_iterator"> end() const;
-    // XP2 declaration 0x2d02890
     void Reset();
     // XP2 declaration 0x2d029e0
     void Destruct();

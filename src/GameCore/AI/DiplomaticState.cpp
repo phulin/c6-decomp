@@ -2,41 +2,17 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x206d8d0
-bool DiplomaticState::IsValid() const {
-    /* XP2 assembly
-    0x206d8d0: mov    al,BYTE PTR [rdi+0x18]
-    0x206d8d3: ret
-    */
-    xp2::unimplemented(0x206d8d0);
-}
+// Linux XP2 RVA 0x206d8d0
+bool DiplomaticState::IsValid() const { return m_isActive; }
 
-// XP2 pending 0x206d8e0
-GameCore::PlayerTypes DiplomaticState::GetOpponent() const {
-    /* XP2 assembly
-    0x206d8e0: mov    eax,DWORD PTR [rdi]
-    0x206d8e2: ret
-    */
-    xp2::unimplemented(0x206d8e0);
-}
+// Linux XP2 RVA 0x206d8e0
+GameCore::PlayerTypes DiplomaticState::GetOpponent() const { return m_opponent; }
 
-// XP2 pending 0x206d8f0
-void DiplomaticState::Activate(bool active) {
-    /* XP2 assembly
-    0x206d8f0: mov    BYTE PTR [rdi+0x18],sil
-    0x206d8f4: ret
-    */
-    xp2::unimplemented(0x206d8f0);
-}
+// Linux XP2 RVA 0x206d8f0
+void DiplomaticState::Activate(bool active) { this->m_isActive = active; }
 
-// XP2 pending 0x206d940
-bool DiplomaticState::HasChangedState() const {
-    /* XP2 assembly
-    0x206d940: mov    al,BYTE PTR [rdi+0x1a]
-    0x206d943: ret
-    */
-    xp2::unimplemented(0x206d940);
-}
+// Linux XP2 RVA 0x206d940
+bool DiplomaticState::HasChangedState() const { return m_hasChangedState; }
 
 // XP2 pending 0x206d950
 const GameCore::AI::ActionList & DiplomaticState::GetAllowedActions() const {
@@ -56,14 +32,8 @@ const char * DiplomaticState::GetStateName() const {
     xp2::unimplemented(0x206df60);
 }
 
-// XP2 pending 0x206df70
-int DiplomaticState::GetStateIndex() const {
-    /* XP2 assembly
-    0x206df70: mov    eax,DWORD PTR [rdi+0x10]
-    0x206df73: ret
-    */
-    xp2::unimplemented(0x206df70);
-}
+// Linux XP2 RVA 0x206df70
+int DiplomaticState::GetStateIndex() const { return m_stateIndex; }
 
 // XP2 pending 0x206e000
 GameCore::FixedPoint DiplomaticState::GetDiplomaticBonus() const {

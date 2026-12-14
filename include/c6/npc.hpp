@@ -698,7 +698,6 @@ struct FreeCity {
     void OnTurnActivate(FreeCitiesManager&, Random&);
 
 public:
-    // XP2 declaration 0x294bbc0
     void InitializeSignals();
     // XP2 declaration 0x294bc20
     // DWARF: AutoVariableString toString() const;

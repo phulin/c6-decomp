@@ -270,14 +270,8 @@ bool DiplomacyAgendaParanoid::Apply(const GameEffects::PlayerReference & object,
     xp2::unimplemented(0x2364340);
 }
 
-// XP2 pending 0x23645b0
-bool DiplomacyAgendaParanoid::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23645b0: mov    al,0x1
-    0x23645b2: ret
-    */
-    xp2::unimplemented(0x23645b0);
-}
+// Linux XP2 RVA 0x23645b0
+bool DiplomacyAgendaParanoid::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x23645c0
 bool DiplomacyAgendaParanoid::SupportsRemove() const {

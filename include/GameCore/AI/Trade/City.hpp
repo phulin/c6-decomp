@@ -24,7 +24,6 @@ public:
     City();
     // XP2 declaration 0x21b4a10
     ~City();
-    // XP2 declaration 0x21b4a30
     void Initialize(GameCore::City::Instance * city);
     // XP2 declaration 0x21b4a40
     void Update();

@@ -1687,7 +1687,6 @@ int main() try {
 // XP2 test 0x28332c0 Manager::~Manager
 // XP2 test 0x28333e0 Manager::~Manager
 
-// XP2 test 0x294bbc0 Instance::InitializeSignals
 // XP2 test 0x294bc20 Instance::toString
 // XP2 test 0x294cbd0 Instance::StartRetaliationBehaviorTree
 // XP2 test 0x29507b0 Instance::~Instance

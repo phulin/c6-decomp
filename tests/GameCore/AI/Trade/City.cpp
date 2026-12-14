@@ -6,7 +6,6 @@
 // XP2 test 0x21b48e0 City::toString
 // XP2 test 0x21b49d0 City::City
 // XP2 test 0x21b4a10 City::~City
-// XP2 test 0x21b4a30 City::Initialize
 // XP2 test 0x21b4a40 City::Update
 // XP2 test 0x21b4f30 City::HasAvailableTradeRoute
 // XP2 test 0x21b4fa0 City::HasTradePathTo

@@ -206,14 +206,8 @@ bool DiplomacyAgendaFlatEarther::Apply(const GameEffects::PlayerReference & obje
     xp2::unimplemented(0x23da750);
 }
 
-// XP2 pending 0x23da8b0
-bool DiplomacyAgendaFlatEarther::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23da8b0: mov    al,0x1
-    0x23da8b2: ret
-    */
-    xp2::unimplemented(0x23da8b0);
-}
+// Linux XP2 RVA 0x23da8b0
+bool DiplomacyAgendaFlatEarther::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x2438920
 const char * DiplomacyAgendaFlatEarther::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

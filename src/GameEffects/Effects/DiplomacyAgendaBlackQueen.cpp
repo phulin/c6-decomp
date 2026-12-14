@@ -292,14 +292,8 @@ int DiplomacyAgendaBlackQueen::GetEspionageStrength(GameCore::PlayerTypes ePlaye
     xp2::unimplemented(0x2360ed0);
 }
 
-// XP2 pending 0x2360fc0
-bool DiplomacyAgendaBlackQueen::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x2360fc0: mov    al,0x1
-    0x2360fc2: ret
-    */
-    xp2::unimplemented(0x2360fc0);
-}
+// Linux XP2 RVA 0x2360fc0
+bool DiplomacyAgendaBlackQueen::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x2360fd0
 bool DiplomacyAgendaBlackQueen::SupportsRemove() const {

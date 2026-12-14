@@ -79,7 +79,6 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bd3560
     void Write(Serialization::OStream & stream);
-    // XP2 declaration 0x2bd3580
     void InitializePostLoad();
     // XP2 declaration 0x2bd3590
     void Uninitialize();

@@ -1,11 +1,8 @@
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 
 // XP2 test 0x214eba0 OperationEvaluator::GetRunningOperation
-// XP2 test 0x214ebb0 OperationEvaluator::GetOp
-// XP2 test 0x214ebc0 OperationEvaluator::IsValid
 // XP2 test 0x214ed30 OperationEvaluator::GetTarget
 // XP2 test 0x214ed40 OperationEvaluator::GetRally
-// XP2 test 0x214f0e0 OperationEvaluator::GetOdds
 // XP2 test 0x214f0f0 OperationEvaluator::Value
 // XP2 test 0x2159710 OperationEvaluator::OperationEvaluator
 // XP2 test 0x216fde0 OperationEvaluator::StartupGame

@@ -351,23 +351,11 @@ BeliefAnalysis::~BeliefAnalysis() {
     xp2::unimplemented(0x2179550);
 }
 
-// XP2 pending 0x2179f00
-GameCore::BeliefTypes BeliefAnalysis::GetBelief() const {
-    /* XP2 assembly
-    0x2179f00: mov    eax,DWORD PTR [rdi+0x8]
-    0x2179f03: ret
-    */
-    xp2::unimplemented(0x2179f00);
-}
+// Linux XP2 RVA 0x2179f00
+GameCore::BeliefTypes BeliefAnalysis::GetBelief() const { return m_belief; }
 
-// XP2 pending 0x2179f10
-bool BeliefAnalysis::IsTaken() const {
-    /* XP2 assembly
-    0x2179f10: mov    al,BYTE PTR [rdi+0x10]
-    0x2179f13: ret
-    */
-    xp2::unimplemented(0x2179f10);
-}
+// Linux XP2 RVA 0x2179f10
+bool BeliefAnalysis::IsTaken() const { return m_isTaken; }
 
 // XP2 pending 0x2179f20
 GameCore::FixedPoint BeliefAnalysis::GetBonus() const {

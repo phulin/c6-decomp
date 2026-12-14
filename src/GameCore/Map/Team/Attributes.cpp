@@ -8,20 +8,10 @@ Attributes::Attributes() = default;
 // Linux XP2 RVA 0x2a4da80
 Attributes::~Attributes() = default;
 
-// XP2 pending 0x2a4da90
-void Attributes::Destroy() {
-    /* XP2 assembly
-    0x2a4da90: ret
-    */
-    xp2::unimplemented(0x2a4da90);
-}
+// Linux XP2 RVA 0x2a4da90
+void Attributes::Destroy() {}
 
-// XP2 pending 0x2a4daa0
-void Attributes::Initialize(unsigned int iPlotCount) {
-    /* XP2 assembly
-    0x2a4daa0: ret
-    */
-    xp2::unimplemented(0x2a4daa0);
-}
+// Linux XP2 RVA 0x2a4daa0
+void Attributes::Initialize(unsigned int) {}
 
 } // namespace GameCore::Map::Team

@@ -11,23 +11,11 @@ GameCore::IDType OperationEvaluator::GetRunningOperation() const {
     xp2::unimplemented(0x214eba0);
 }
 
-// XP2 pending 0x214ebb0
-const GameCore::AI::Operation::OperationDef * OperationEvaluator::GetOp() const {
-    /* XP2 assembly
-    0x214ebb0: mov    rax,QWORD PTR [rdi+0x28]
-    0x214ebb4: ret
-    */
-    xp2::unimplemented(0x214ebb0);
-}
+// Linux XP2 RVA 0x214ebb0
+const GameCore::AI::Operation::OperationDef * OperationEvaluator::GetOp() const { return m_operation; }
 
-// XP2 pending 0x214ebc0
-bool OperationEvaluator::IsValid() const {
-    /* XP2 assembly
-    0x214ebc0: mov    al,BYTE PTR [rdi+0x50]
-    0x214ebc3: ret
-    */
-    xp2::unimplemented(0x214ebc0);
-}
+// Linux XP2 RVA 0x214ebc0
+bool OperationEvaluator::IsValid() const { return m_isValid; }
 
 // XP2 pending 0x214ed30
 const GameCore::PlotCoord & OperationEvaluator::GetTarget() const {
@@ -47,14 +35,8 @@ const GameCore::PlotCoord & OperationEvaluator::GetRally() const {
     xp2::unimplemented(0x214ed40);
 }
 
-// XP2 pending 0x214f0e0
-float OperationEvaluator::GetOdds() const {
-    /* XP2 assembly
-    0x214f0e0: movss  xmm0,DWORD PTR [rdi+0x54]
-    0x214f0e5: ret
-    */
-    xp2::unimplemented(0x214f0e0);
-}
+// Linux XP2 RVA 0x214f0e0
+float OperationEvaluator::GetOdds() const { return m_successRate; }
 
 // XP2 pending 0x214f0f0
 GameCore::FixedPoint OperationEvaluator::Value() const {

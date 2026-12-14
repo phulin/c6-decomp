@@ -883,13 +883,8 @@ namespace c6::regions {
     ::xp2::unimplemented(0x2127ea0);
 }
 
-// XP2 pending 0x2d02890
-void Instance::Reset() {
-    /* XP2 assembly
-    0x2d02890: ret
-    */
-    ::xp2::unimplemented(0x2d02890);
-}
+// Linux XP2 RVA 0x2d02890
+void Instance::Reset() {}
 
 // XP2 pending 0x2d029e0
 void Instance::Destruct() {

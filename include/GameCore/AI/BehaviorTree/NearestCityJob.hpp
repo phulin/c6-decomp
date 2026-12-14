@@ -15,9 +15,7 @@ public:
     GameCore::IDType GetUnit() const;
     // XP2 declaration 0x26d74d0
     GameCore::PlotCoord GetPlot() const;
-    // XP2 declaration 0x26d7500
     GameCore::DistrictTypes GetNeededDistrict() const;
-    // XP2 declaration 0x26d7510
     bool GetNeedsGreatWorkBuilding() const;
     // XP2 declaration 0x26d76e0
     virtual ~NearestCityJob();

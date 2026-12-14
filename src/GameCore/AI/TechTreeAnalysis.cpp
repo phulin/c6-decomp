@@ -682,14 +682,8 @@ void TechTreeAnalysis::CalculateFullValue(const std::vector<GameCore::AI::TechTr
     xp2::unimplemented(0x2184770);
 }
 
-// XP2 pending 0x2189d00
-GameCore::TechTypes TechTreeAnalysis::GoalTech() const {
-    /* XP2 assembly
-    0x2189d00: mov    eax,DWORD PTR [rdi]
-    0x2189d02: ret
-    */
-    xp2::unimplemented(0x2189d00);
-}
+// Linux XP2 RVA 0x2189d00
+GameCore::TechTypes TechTreeAnalysis::GoalTech() const { return m_tech; }
 
 // XP2 pending 0x2189d20
 GameCore::FixedPoint TechTreeAnalysis::Value() const {
@@ -705,41 +699,17 @@ GameCore::FixedPoint TechTreeAnalysis::Value() const {
     xp2::unimplemented(0x2189d20);
 }
 
-// XP2 pending 0x2189d70
-GameCore::TechTypes TechTreeAnalysis::NextTech() const {
-    /* XP2 assembly
-    0x2189d70: mov    eax,DWORD PTR [rdi+0x4]
-    0x2189d73: ret
-    */
-    xp2::unimplemented(0x2189d70);
-}
+// Linux XP2 RVA 0x2189d70
+GameCore::TechTypes TechTreeAnalysis::NextTech() const { return m_nextTech; }
 
-// XP2 pending 0x2189db0
-int TechTreeAnalysis::GetNumTurns() const {
-    /* XP2 assembly
-    0x2189db0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2189db3: ret
-    */
-    xp2::unimplemented(0x2189db0);
-}
+// Linux XP2 RVA 0x2189db0
+int TechTreeAnalysis::GetNumTurns() const { return m_turnsToResearch; }
 
-// XP2 pending 0x2189dc0
-bool TechTreeAnalysis::HasBoost() const {
-    /* XP2 assembly
-    0x2189dc0: mov    al,BYTE PTR [rdi+0x19]
-    0x2189dc3: ret
-    */
-    xp2::unimplemented(0x2189dc0);
-}
+// Linux XP2 RVA 0x2189dc0
+bool TechTreeAnalysis::HasBoost() const { return m_hasBoost; }
 
-// XP2 pending 0x2189f60
-bool TechTreeAnalysis::HasTech() const {
-    /* XP2 assembly
-    0x2189f60: mov    al,BYTE PTR [rdi+0x18]
-    0x2189f63: ret
-    */
-    xp2::unimplemented(0x2189f60);
-}
+// Linux XP2 RVA 0x2189f60
+bool TechTreeAnalysis::HasTech() const { return m_hasTech; }
 
 // XP2 pending 0x2189fb0
 int TechTreeAnalysis::GetNumUnits() const {
@@ -780,14 +750,8 @@ void TechTreeAnalysis::Increase(GameCore::FixedPoint amount) {
     xp2::unimplemented(0x218a000);
 }
 
-// XP2 pending 0x218a5f0
-bool TechTreeAnalysis::IsLeaf() const {
-    /* XP2 assembly
-    0x218a5f0: mov    al,BYTE PTR [rdi+0x1a]
-    0x218a5f3: ret
-    */
-    xp2::unimplemented(0x218a5f0);
-}
+// Linux XP2 RVA 0x218a5f0
+bool TechTreeAnalysis::IsLeaf() const { return m_isLeaf; }
 
 // XP2 pending 0x218d860
 TechTreeAnalysis::TechTreeAnalysis(const GameCore::AI::TechTreeAnalysis &) {

@@ -5371,13 +5371,8 @@ void CityReligion::Destruct() {
     ::xp2::unimplemented(0x28c2c50);
 }
 
-// XP2 pending 0x28c2d40
-void CityReligion::DoFoundCity() {
-    /* XP2 assembly
-    0x28c2d40: ret
-    */
-    ::xp2::unimplemented(0x28c2d40);
-}
+// Linux XP2 RVA 0x28c2d40
+void CityReligion::DoFoundCity() {}
 
 // Linux XP2 RVA 0x28c3ef0
 Q8 CityReligion::GetAdjacentCityReligiousPressure(Id type, const CityReligion& source, const GameReligion& game,

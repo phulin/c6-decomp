@@ -636,7 +636,6 @@ public:
     GameCore::City::Religion & Assign(const GameCore::City::Religion &);
     // XP2 declaration 0x28c2c50
     void Destruct();
-    // XP2 declaration 0x28c2d40
     void DoFoundCity();
 
     Q8 GetAdjacentCityReligiousPressure(Id type, const CityReligion& source, const GameReligion& game,

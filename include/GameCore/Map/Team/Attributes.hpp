@@ -8,9 +8,7 @@ class Attributes {
 public:
     Attributes();
     ~Attributes();
-    // XP2 declaration 0x2a4da90
     void Destroy();
-    // XP2 declaration 0x2a4daa0
     void Initialize(unsigned int iPlotCount);
 };
 

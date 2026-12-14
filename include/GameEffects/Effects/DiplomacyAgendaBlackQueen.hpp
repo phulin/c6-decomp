@@ -20,7 +20,6 @@ private:
     // XP2 declaration 0x2360ed0
     int GetEspionageStrength(GameCore::PlayerTypes ePlayer);
 public:
-    // XP2 declaration 0x2360fc0
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x2360fd0
     virtual bool SupportsRemove() const;

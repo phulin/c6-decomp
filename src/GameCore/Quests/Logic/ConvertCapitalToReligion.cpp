@@ -130,13 +130,8 @@ void ConvertCapitalToReligion::CompleteQuest_Impl(GameCore::Quests::QuestData & 
     xp2::unimplemented(0x2c967a0);
 }
 
-// XP2 pending 0x2c967c0
-void ConvertCapitalToReligion::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c967c0: ret
-    */
-    xp2::unimplemented(0x2c967c0);
-}
+// Linux XP2 RVA 0x2c967c0
+void ConvertCapitalToReligion::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 // Linux XP2 RVA 0x2c96810
 const char * ConvertCapitalToReligion::GetTypeName() const {

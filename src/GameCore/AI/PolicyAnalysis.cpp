@@ -308,14 +308,8 @@ GameCore::FixedPoint PolicyAnalysis::Value() const {
     xp2::unimplemented(0x20379e0);
 }
 
-// XP2 pending 0x203bbf0
-GameCore::PolicyTypes PolicyAnalysis::Policy() const {
-    /* XP2 assembly
-    0x203bbf0: mov    eax,DWORD PTR [rdi+0x28]
-    0x203bbf3: ret
-    */
-    xp2::unimplemented(0x203bbf0);
-}
+// Linux XP2 RVA 0x203bbf0
+GameCore::PolicyTypes PolicyAnalysis::Policy() const { return m_policy; }
 
 // XP2 pending 0x203bc00
 PolicyAnalysis::~PolicyAnalysis() {
@@ -330,14 +324,8 @@ PolicyAnalysis::~PolicyAnalysis() {
     xp2::unimplemented(0x203bc00);
 }
 
-// XP2 pending 0x203bd40
-GameCore::GovernmentSlotTypes PolicyAnalysis::SlotType() const {
-    /* XP2 assembly
-    0x203bd40: mov    eax,DWORD PTR [rdi+0x2c]
-    0x203bd43: ret
-    */
-    xp2::unimplemented(0x203bd40);
-}
+// Linux XP2 RVA 0x203bd40
+GameCore::GovernmentSlotTypes PolicyAnalysis::SlotType() const { return m_slotType; }
 
 // XP2 pending 0x203cf00
 GameCore::AI::PolicyAnalysis & PolicyAnalysis::operator=(const GameCore::AI::PolicyAnalysis &) {

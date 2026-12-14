@@ -350,14 +350,8 @@ int DiplomacyAgendaLawgiver::ComputeLawgiverStatus(const GameEffects::PlayerRefe
     xp2::unimplemented(0x23db790);
 }
 
-// XP2 pending 0x23db8e0
-bool DiplomacyAgendaLawgiver::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23db8e0: mov    al,0x1
-    0x23db8e2: ret
-    */
-    xp2::unimplemented(0x23db8e0);
-}
+// Linux XP2 RVA 0x23db8e0
+bool DiplomacyAgendaLawgiver::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x24389b0
 const char * DiplomacyAgendaLawgiver::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

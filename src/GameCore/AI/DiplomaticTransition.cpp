@@ -599,23 +599,11 @@ bool DiplomaticTransition::RunTransitionScript() {
     xp2::unimplemented(0x2095bc0);
 }
 
-// XP2 pending 0x2096ee0
-bool DiplomaticTransition::MustTransition() const {
-    /* XP2 assembly
-    0x2096ee0: mov    al,BYTE PTR [rdi+0x44]
-    0x2096ee3: ret
-    */
-    xp2::unimplemented(0x2096ee0);
-}
+// Linux XP2 RVA 0x2096ee0
+bool DiplomaticTransition::MustTransition() const { return m_mustTransition; }
 
-// XP2 pending 0x2096ef0
-int DiplomaticTransition::GetStateIndex() const {
-    /* XP2 assembly
-    0x2096ef0: mov    eax,DWORD PTR [rdi+0x20]
-    0x2096ef3: ret
-    */
-    xp2::unimplemented(0x2096ef0);
-}
+// Linux XP2 RVA 0x2096ef0
+int DiplomaticTransition::GetStateIndex() const { return m_nextStateIndex; }
 
 // XP2 pending 0x2096f00
 bool DiplomaticTransition::WantsTransition() const {
@@ -640,14 +628,8 @@ bool DiplomaticTransition::WantsTransition() const {
     xp2::unimplemented(0x2096f00);
 }
 
-// XP2 pending 0x2096f60
-int DiplomaticTransition::GetTransitionIndex() const {
-    /* XP2 assembly
-    0x2096f60: mov    eax,DWORD PTR [rdi+0x10]
-    0x2096f63: ret
-    */
-    xp2::unimplemented(0x2096f60);
-}
+// Linux XP2 RVA 0x2096f60
+int DiplomaticTransition::GetTransitionIndex() const { return m_transitionIndex; }
 
 // XP2 pending 0x2096f70
 GameCore::FixedPoint DiplomaticTransition::TransitionScore() const {

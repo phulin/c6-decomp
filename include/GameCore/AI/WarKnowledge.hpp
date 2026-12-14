@@ -36,7 +36,6 @@ public:
     void LoseCity(GameCore::Player::CityID city, const GameCore::AI::CityKnowledge & knowledge, bool isMyCity);
     // XP2 declaration 0x1fff9f0
     void LogWarKnowledge(int gameTurn, GameCore::PlayerTypes owner, GameCore::Interfaces::ILogFile1 * log) const;
-    // XP2 declaration 0x2003ff0
     GameCore::PlayerTypes Opponent() const;
     // XP2 declaration 0x2004700
     GameCore::FixedPoint CurrentWarScore() const;

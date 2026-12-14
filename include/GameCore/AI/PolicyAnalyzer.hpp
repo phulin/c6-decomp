@@ -9,7 +9,6 @@ namespace GameCore::AI {
 // Native base: public Platform::Job
 class PolicyAnalyzer {
 public:
-    // XP2 declaration 0x1fe7220
     bool IsUpdated() const;
     // XP2 declaration 0x202b550
     PolicyAnalyzer();

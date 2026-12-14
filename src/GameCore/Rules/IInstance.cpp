@@ -25,12 +25,7 @@ IInstance::~IInstance() {
     xp2::unimplemented(0x2bd3df0);
 }
 
-// XP2 pending 0x2bd3e00
-void IInstance::InitializePostLoad() {
-    /* XP2 assembly
-    0x2bd3e00: ret
-    */
-    xp2::unimplemented(0x2bd3e00);
-}
+// Linux XP2 RVA 0x2bd3e00
+void IInstance::InitializePostLoad() {}
 
 } // namespace GameCore::Rules

@@ -21,50 +21,20 @@ TacticalUnit::TacticalUnit() {
     xp2::unimplemented(0x21a3520);
 }
 
-// XP2 pending 0x21a3560
-void TacticalUnit::SetID(int iID) {
-    /* XP2 assembly
-    0x21a3560: mov    DWORD PTR [rdi],esi
-    0x21a3562: ret
-    */
-    xp2::unimplemented(0x21a3560);
-}
+// Linux XP2 RVA 0x21a3560
+void TacticalUnit::SetID(int iID) { this->m_iID = iID; }
 
-// XP2 pending 0x21a3570
-void TacticalUnit::SetUnitType(GameCore::UnitTypes type) {
-    /* XP2 assembly
-    0x21a3570: mov    DWORD PTR [rdi+0x20],esi
-    0x21a3573: ret
-    */
-    xp2::unimplemented(0x21a3570);
-}
+// Linux XP2 RVA 0x21a3570
+void TacticalUnit::SetUnitType(GameCore::UnitTypes type) { this->m_unitType = type; }
 
-// XP2 pending 0x21a3580
-void TacticalUnit::SetAuxIntData(int iAuxData) {
-    /* XP2 assembly
-    0x21a3580: mov    DWORD PTR [rdi+0x4],esi
-    0x21a3583: ret
-    */
-    xp2::unimplemented(0x21a3580);
-}
+// Linux XP2 RVA 0x21a3580
+void TacticalUnit::SetAuxIntData(int iAuxData) { this->m_iAuxData = iAuxData; }
 
-// XP2 pending 0x21a3600
-void TacticalUnit::SetTarget(const GameCore::Map::Plot::Instance * pPlot) {
-    /* XP2 assembly
-    0x21a3600: mov    QWORD PTR [rdi+0x18],rsi
-    0x21a3604: ret
-    */
-    xp2::unimplemented(0x21a3600);
-}
+// Linux XP2 RVA 0x21a3600
+void TacticalUnit::SetTarget(const GameCore::Map::Plot::Instance * pPlot) { this->m_pTarget = pPlot; }
 
-// XP2 pending 0x21a3690
-GameCore::UnitTypes TacticalUnit::GetUnitType() const {
-    /* XP2 assembly
-    0x21a3690: mov    eax,DWORD PTR [rdi+0x20]
-    0x21a3693: ret
-    */
-    xp2::unimplemented(0x21a3690);
-}
+// Linux XP2 RVA 0x21a3690
+GameCore::UnitTypes TacticalUnit::GetUnitType() const { return m_unitType; }
 
 // XP2 pending 0x21a36a0
 int TacticalUnit::GetID() const {
@@ -85,23 +55,11 @@ void TacticalUnit::SetIntermediateLocation(const GameCore::PlotCoord & loc) {
     xp2::unimplemented(0x21a36d0);
 }
 
-// XP2 pending 0x21a3930
-int TacticalUnit::GetExpectedSelfDamage() const {
-    /* XP2 assembly
-    0x21a3930: mov    eax,DWORD PTR [rdi+0x28]
-    0x21a3933: ret
-    */
-    xp2::unimplemented(0x21a3930);
-}
+// Linux XP2 RVA 0x21a3930
+int TacticalUnit::GetExpectedSelfDamage() const { return m_expectedSelfDamage; }
 
-// XP2 pending 0x21a3940
-int TacticalUnit::GetExpectedTargetDamage() const {
-    /* XP2 assembly
-    0x21a3940: mov    eax,DWORD PTR [rdi+0x24]
-    0x21a3943: ret
-    */
-    xp2::unimplemented(0x21a3940);
-}
+// Linux XP2 RVA 0x21a3940
+int TacticalUnit::GetExpectedTargetDamage() const { return m_expectedTargetDamage; }
 
 // XP2 pending 0x21a3990
 TacticalUnit::TacticalUnit(const GameCore::AI::TacticalUnit &) {
@@ -139,32 +97,14 @@ const GameCore::PlotCoord & TacticalUnit::GetIntermediateLocation() const {
     xp2::unimplemented(0x21a3a10);
 }
 
-// XP2 pending 0x21a3a20
-const GameCore::Map::Plot::Instance * TacticalUnit::GetTarget() const {
-    /* XP2 assembly
-    0x21a3a20: mov    rax,QWORD PTR [rdi+0x18]
-    0x21a3a24: ret
-    */
-    xp2::unimplemented(0x21a3a20);
-}
+// Linux XP2 RVA 0x21a3a20
+const GameCore::Map::Plot::Instance * TacticalUnit::GetTarget() const { return m_pTarget; }
 
-// XP2 pending 0x21a3a60
-int TacticalUnit::GetAuxIntData() const {
-    /* XP2 assembly
-    0x21a3a60: mov    eax,DWORD PTR [rdi+0x4]
-    0x21a3a63: ret
-    */
-    xp2::unimplemented(0x21a3a60);
-}
+// Linux XP2 RVA 0x21a3a60
+int TacticalUnit::GetAuxIntData() const { return m_iAuxData; }
 
-// XP2 pending 0x21a3bb0
-void TacticalUnit::SetMovesToTarget(int iMoves) {
-    /* XP2 assembly
-    0x21a3bb0: mov    DWORD PTR [rdi+0x8],esi
-    0x21a3bb3: ret
-    */
-    xp2::unimplemented(0x21a3bb0);
-}
+// Linux XP2 RVA 0x21a3bb0
+void TacticalUnit::SetMovesToTarget(int iMoves) { this->m_iMovesToTarget = iMoves; }
 
 // XP2 pending 0x21a3c10
 void TacticalUnit::SetExpectedTargetDamage(int damage) {
@@ -232,13 +172,7 @@ bool TacticalUnit::operator<(const GameCore::AI::TacticalUnit & unit) const {
     xp2::unimplemented(0x21a6d10);
 }
 
-// XP2 pending 0x21a6d40
-int TacticalUnit::GetMovesToTarget() const {
-    /* XP2 assembly
-    0x21a6d40: mov    eax,DWORD PTR [rdi+0x8]
-    0x21a6d43: ret
-    */
-    xp2::unimplemented(0x21a6d40);
-}
+// Linux XP2 RVA 0x21a6d40
+int TacticalUnit::GetMovesToTarget() const { return m_iMovesToTarget; }
 
 } // namespace GameCore::AI

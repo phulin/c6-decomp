@@ -284,13 +284,8 @@ void ZoneDistrictType::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestDa
     xp2::unimplemented(0x2c9a520);
 }
 
-// XP2 pending 0x2c9a540
-void ZoneDistrictType::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c9a540: ret
-    */
-    xp2::unimplemented(0x2c9a540);
-}
+// Linux XP2 RVA 0x2c9a540
+void ZoneDistrictType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 // Linux XP2 RVA 0x2c9a640
 const char * ZoneDistrictType::GetTypeName() const {

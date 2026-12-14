@@ -20,7 +20,6 @@ public:
 private:
     // XP2 declaration 0x2c967a0
     virtual void CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData);
-    // XP2 declaration 0x2c967c0
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
     virtual const char * GetTypeName() const;

@@ -11,19 +11,14 @@ namespace GameCore::AI {
 
 class DiplomaticState {
 public:
-    // XP2 declaration 0x206d8d0
     bool IsValid() const;
-    // XP2 declaration 0x206d8e0
     GameCore::PlayerTypes GetOpponent() const;
-    // XP2 declaration 0x206d8f0
     void Activate(bool active);
-    // XP2 declaration 0x206d940
     bool HasChangedState() const;
     // XP2 declaration 0x206d950
     const GameCore::AI::ActionList & GetAllowedActions() const;
     // XP2 declaration 0x206df60
     const char * GetStateName() const;
-    // XP2 declaration 0x206df70
     int GetStateIndex() const;
     // XP2 declaration 0x206e000
     GameCore::FixedPoint GetDiplomaticBonus() const;

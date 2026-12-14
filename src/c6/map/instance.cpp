@@ -1944,13 +1944,8 @@ void Instance::Destruct() {
     ::xp2::unimplemented(0x2a47950);
 }
 
-// XP2 pending 0x2a47f30
-void Instance::Setup() {
-    /* XP2 assembly
-    0x2a47f30: ret
-    */
-    ::xp2::unimplemented(0x2a47f30);
-}
+// Linux XP2 RVA 0x2a47f30
+void Instance::Setup() {}
 
 // XP2 pending 0x2a48490
 bool Instance::RestoreVisualState() {

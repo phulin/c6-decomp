@@ -680,41 +680,17 @@ void CivicAnalysis::CalculateFullValue(const std::vector<GameCore::AI::CivicAnal
     xp2::unimplemented(0x202acd0);
 }
 
-// XP2 pending 0x2037920
-bool CivicAnalysis::IsOwned() const {
-    /* XP2 assembly
-    0x2037920: mov    al,BYTE PTR [rdi+0xc]
-    0x2037923: ret
-    */
-    xp2::unimplemented(0x2037920);
-}
+// Linux XP2 RVA 0x2037920
+bool CivicAnalysis::IsOwned() const { return m_isOwned; }
 
-// XP2 pending 0x2037930
-int CivicAnalysis::TurnsNeeded() const {
-    /* XP2 assembly
-    0x2037930: mov    eax,DWORD PTR [rdi+0x18]
-    0x2037933: ret
-    */
-    xp2::unimplemented(0x2037930);
-}
+// Linux XP2 RVA 0x2037930
+int CivicAnalysis::TurnsNeeded() const { return m_turnsToUnlock; }
 
-// XP2 pending 0x2037950
-GameCore::CivicTypes CivicAnalysis::NextCivicNeeded() const {
-    /* XP2 assembly
-    0x2037950: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2037953: ret
-    */
-    xp2::unimplemented(0x2037950);
-}
+// Linux XP2 RVA 0x2037950
+GameCore::CivicTypes CivicAnalysis::NextCivicNeeded() const { return m_nextCivicNeeded; }
 
-// XP2 pending 0x2037960
-GameCore::CivicTypes CivicAnalysis::GoalCivic() const {
-    /* XP2 assembly
-    0x2037960: mov    eax,DWORD PTR [rdi+0x8]
-    0x2037963: ret
-    */
-    xp2::unimplemented(0x2037960);
-}
+// Linux XP2 RVA 0x2037960
+GameCore::CivicTypes CivicAnalysis::GoalCivic() const { return m_civic; }
 
 // XP2 pending 0x2037970
 GameCore::FixedPoint CivicAnalysis::Value() const {
@@ -739,14 +715,8 @@ void CivicAnalysis::Increase(GameCore::FixedPoint value) {
     xp2::unimplemented(0x20379b0);
 }
 
-// XP2 pending 0x203b700
-bool CivicAnalysis::HasBoost() const {
-    /* XP2 assembly
-    0x203b700: mov    al,BYTE PTR [rdi+0xe]
-    0x203b703: ret
-    */
-    xp2::unimplemented(0x203b700);
-}
+// Linux XP2 RVA 0x203b700
+bool CivicAnalysis::HasBoost() const { return m_hasBoost; }
 
 // XP2 pending 0x203c850
 GameCore::AI::CivicAnalysis & CivicAnalysis::operator=(const GameCore::AI::CivicAnalysis &) {

@@ -43,7 +43,6 @@ public:
     void Subscribe(GameCore::PlayerTypes player, GameCore::IDType id);
     // XP2 declaration 0x2018510
     GameCore::AI::Control::Contract * get();
-    // XP2 declaration 0x2018550
     const GameCore::AI::Control::Contract * get() const;
     // XP2 declaration 0x2018560
     // DWARF: AutoVariableString toString() const;

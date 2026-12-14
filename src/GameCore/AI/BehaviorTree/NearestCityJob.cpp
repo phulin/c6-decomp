@@ -81,23 +81,11 @@ GameCore::PlotCoord NearestCityJob::GetPlot() const {
     xp2::unimplemented(0x26d74d0);
 }
 
-// XP2 pending 0x26d7500
-GameCore::DistrictTypes NearestCityJob::GetNeededDistrict() const {
-    /* XP2 assembly
-    0x26d7500: mov    eax,DWORD PTR [rdi+0x40]
-    0x26d7503: ret
-    */
-    xp2::unimplemented(0x26d7500);
-}
+// Linux XP2 RVA 0x26d7500
+GameCore::DistrictTypes NearestCityJob::GetNeededDistrict() const { return m_neededDistrict; }
 
-// XP2 pending 0x26d7510
-bool NearestCityJob::GetNeedsGreatWorkBuilding() const {
-    /* XP2 assembly
-    0x26d7510: mov    al,BYTE PTR [rdi+0x3c]
-    0x26d7513: ret
-    */
-    xp2::unimplemented(0x26d7510);
-}
+// Linux XP2 RVA 0x26d7510
+bool NearestCityJob::GetNeedsGreatWorkBuilding() const { return m_needsGreatWorkBuilding; }
 
 // XP2 pending 0x26d76e0
 NearestCityJob::~NearestCityJob() {

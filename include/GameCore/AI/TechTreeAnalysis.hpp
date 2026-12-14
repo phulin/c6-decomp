@@ -24,17 +24,12 @@ public:
     // XP2 declaration 0x2184770
     // DWARF: void CalculateFullValue(const Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1, 0> > & techAnalysis, bool isFavored);
     void CalculateFullValue(const std::vector<GameCore::AI::TechTreeAnalysis> & techAnalysis, bool isFavored);
-    // XP2 declaration 0x2189d00
     GameCore::TechTypes GoalTech() const;
     // XP2 declaration 0x2189d20
     GameCore::FixedPoint Value() const;
-    // XP2 declaration 0x2189d70
     GameCore::TechTypes NextTech() const;
-    // XP2 declaration 0x2189db0
     int GetNumTurns() const;
-    // XP2 declaration 0x2189dc0
     bool HasBoost() const;
-    // XP2 declaration 0x2189f60
     bool HasTech() const;
     // XP2 declaration 0x2189fb0
     int GetNumUnits() const;
@@ -42,7 +37,6 @@ public:
     GameCore::UnitTypes GetUnit(int i) const;
     // XP2 declaration 0x218a000
     void Increase(GameCore::FixedPoint amount);
-    // XP2 declaration 0x218a5f0
     bool IsLeaf() const;
     // XP2 declaration 0x218d860
     TechTreeAnalysis(const GameCore::AI::TechTreeAnalysis &);

@@ -9,7 +9,6 @@ namespace GameCore::AI {
 // Native base: public Platform::Job
 class TechAnalyzer {
 public:
-    // XP2 declaration 0x1fe7210
     bool IsUpdated() const;
     // XP2 declaration 0x21849d0
     TechAnalyzer();

@@ -257,14 +257,8 @@ bool DiplomacyAgendaLastVikingKing::Apply(const GameEffects::PlayerReference & o
     xp2::unimplemented(0x2362f80);
 }
 
-// XP2 pending 0x23631b0
-bool DiplomacyAgendaLastVikingKing::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23631b0: mov    al,0x1
-    0x23631b2: ret
-    */
-    xp2::unimplemented(0x23631b0);
-}
+// Linux XP2 RVA 0x23631b0
+bool DiplomacyAgendaLastVikingKing::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x23631c0
 bool DiplomacyAgendaLastVikingKing::SupportsRemove() const {

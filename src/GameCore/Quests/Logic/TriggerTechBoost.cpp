@@ -265,13 +265,8 @@ void TriggerTechBoost::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestDa
     xp2::unimplemented(0x2c99ce0);
 }
 
-// XP2 pending 0x2c99d00
-void TriggerTechBoost::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c99d00: ret
-    */
-    xp2::unimplemented(0x2c99d00);
-}
+// Linux XP2 RVA 0x2c99d00
+void TriggerTechBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 // Linux XP2 RVA 0x2c99da0
 const char * TriggerTechBoost::GetTypeName() const {

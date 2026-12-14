@@ -76,7 +76,6 @@ public:
     void SetRallyPoint(const GameCore::PlotCoord & rally);
     // XP2 declaration 0x21674f0
     void SetTargetPoint(const GameCore::PlotCoord & target);
-    // XP2 declaration 0x2167510
     bool MeetsMinimumRequirements() const;
     // XP2 declaration 0x21676d0
     OperationTeam(const GameCore::AI::Operation::OperationTeam &);
@@ -88,7 +87,6 @@ public:
     xp2::Type<"GameCore::AI::Operation::OperationTeam::iterator"> end();
     // XP2 declaration 0x26d8160
     void AddEndangeredUnit(GameCore::IDType unitId);
-    // XP2 declaration 0x26f4a60
     bool HasEnemiesInArea() const;
     // XP2 declaration 0x26f4a70
     const GameCore::IdList & GetNewUnits() const;

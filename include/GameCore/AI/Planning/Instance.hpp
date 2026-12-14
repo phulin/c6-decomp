@@ -16,7 +16,6 @@ public:
     // XP2 declaration 0x213ca20
     // DWARF: GameCore::AI::Planning::Instance::const_iterator end() const;
     xp2::Type<"GameCore::AI::Planning::Instance::const_iterator"> end() const;
-    // XP2 declaration 0x21a36f0
     bool HasPotentialKill() const;
     // XP2 declaration 0x21a39d0
     // DWARF: const GameCore::AI::Planning::Instance::TargetPlanning & GetPotentialTargets() const;
@@ -55,7 +54,6 @@ public:
     // XP2 declaration 0x21b8b00
     // DWARF: const GameCore::AI::Planning::Instance::TargetInformation * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
     const xp2::Type<"GameCore::AI::Planning::Instance::TargetInformation"> * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
-    // XP2 declaration 0x21b9d80
     const GameCore::Unit::Instance * GetUnit() const;
     // XP2 declaration 0x21b9d90
     size_t size() const;

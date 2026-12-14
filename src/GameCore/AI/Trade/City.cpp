@@ -130,14 +130,8 @@ City::~City() {
     xp2::unimplemented(0x21b4a10);
 }
 
-// XP2 pending 0x21b4a30
-void City::Initialize(GameCore::City::Instance * city) {
-    /* XP2 assembly
-    0x21b4a30: mov    QWORD PTR [rdi],rsi
-    0x21b4a33: ret
-    */
-    xp2::unimplemented(0x21b4a30);
-}
+// Linux XP2 RVA 0x21b4a30
+void City::Initialize(GameCore::City::Instance * city) { this->m_city = city; }
 
 // XP2 pending 0x21b4a40
 void City::Update() {

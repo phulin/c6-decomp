@@ -20,7 +20,6 @@ private:
     // XP2 declaration 0x23db790
     int ComputeLawgiverStatus(const GameEffects::PlayerReference & object);
 public:
-    // XP2 declaration 0x23db8e0
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
 protected:
     // XP2 declaration 0x24389b0

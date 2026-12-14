@@ -8,7 +8,6 @@
 // XP2 test 0x2146660 MilitaryDefense::Initialize
 // XP2 test 0x21466a0 MilitaryDefense::Initialize
 // XP2 test 0x21466c0 MilitaryDefense::Execute
-// XP2 test 0x214f290 MilitaryDefense::SetNeededDefenders
 // XP2 test 0x2159a50 MilitaryDefense::IsType
 // XP2 test 0x2159a60 MilitaryDefense::GetId
 // XP2 test 0x214fd80 Assignment::Assignment

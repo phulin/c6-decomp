@@ -163,11 +163,7 @@ private:
 public:
     // XP2 declaration 0x2327210
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x2327220
-    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    // XP2 declaration 0x2327230
-    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
     // XP2 declaration 0x24309e0
     // XP2 declaration 0x2430a20
@@ -280,7 +276,6 @@ public:
     const std::string & ToString() const;
     // XP2 declaration 0x23334d0
     void Destruct();
-    // XP2 declaration 0x2333610
     void CheckIntegrity() const;
     // XP2 declaration 0x2334270
     void PushTextArguments(GameEffects::LocalizedString & str, GameEffects::ModifierObjectReference subject) const;

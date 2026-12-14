@@ -230,14 +230,8 @@ bool DiplomacyAgendaLordMines::Apply(const GameEffects::PlayerReference & object
     xp2::unimplemented(0x2363490);
 }
 
-// XP2 pending 0x2363650
-bool DiplomacyAgendaLordMines::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x2363650: mov    al,0x1
-    0x2363652: ret
-    */
-    xp2::unimplemented(0x2363650);
-}
+// Linux XP2 RVA 0x2363650
+bool DiplomacyAgendaLordMines::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x2433e60
 const char * DiplomacyAgendaLordMines::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

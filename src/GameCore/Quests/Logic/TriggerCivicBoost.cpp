@@ -265,13 +265,8 @@ void TriggerCivicBoost::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestD
     xp2::unimplemented(0x2c99380);
 }
 
-// XP2 pending 0x2c993a0
-void TriggerCivicBoost::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c993a0: ret
-    */
-    xp2::unimplemented(0x2c993a0);
-}
+// Linux XP2 RVA 0x2c993a0
+void TriggerCivicBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 // Linux XP2 RVA 0x2c99440
 const char * TriggerCivicBoost::GetTypeName() const {

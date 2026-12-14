@@ -21,7 +21,6 @@ protected:
 public:
     // XP2 declaration 0x2d238f0
     virtual ~GenericUnitMessage();
-    // XP2 declaration 0x2d23900
     virtual bool GetUnreadiesTurn() const;
     // XP2 declaration 0x2dcb3a0
     static void Construct(unsigned int msgHash, const char * msgName);

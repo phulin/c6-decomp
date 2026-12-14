@@ -19,11 +19,9 @@ public:
     virtual void Execute(const uint32_t threadId);
     // XP2 declaration 0x20379e0
     GameCore::FixedPoint Value() const;
-    // XP2 declaration 0x203bbf0
     GameCore::PolicyTypes Policy() const;
     // XP2 declaration 0x203bc00
     virtual ~PolicyAnalysis();
-    // XP2 declaration 0x203bd40
     GameCore::GovernmentSlotTypes SlotType() const;
     // XP2 declaration 0x203cf00
     GameCore::AI::PolicyAnalysis & operator=(const GameCore::AI::PolicyAnalysis &);

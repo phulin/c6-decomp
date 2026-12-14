@@ -500,13 +500,8 @@ void Instance::Write(Serialization::OStream & stream) {
     ::xp2::unimplemented(0x2bd3560);
 }
 
-// XP2 pending 0x2bd3580
-void Instance::InitializePostLoad() {
-    /* XP2 assembly
-    0x2bd3580: ret
-    */
-    ::xp2::unimplemented(0x2bd3580);
-}
+// Linux XP2 RVA 0x2bd3580
+void Instance::InitializePostLoad() {}
 
 // XP2 pending 0x2bd3590
 void Instance::Uninitialize() {

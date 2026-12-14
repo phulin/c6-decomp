@@ -409,7 +409,6 @@ public:
     // XP2 declaration 0x2a47950
     // XP2 declaration 0x2a47b20
     void Destruct();
-    // XP2 declaration 0x2a47f30
     void Setup();
     // XP2 declaration 0x2a48490
     bool RestoreVisualState();

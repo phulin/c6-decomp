@@ -220,14 +220,8 @@ bool DiplomacyAgendaCanadianExpeditionary::Apply(const GameEffects::PlayerRefere
     xp2::unimplemented(0x23da420);
 }
 
-// XP2 pending 0x23da5b0
-bool DiplomacyAgendaCanadianExpeditionary::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23da5b0: mov    al,0x1
-    0x23da5b2: ret
-    */
-    xp2::unimplemented(0x23da5b0);
-}
+// Linux XP2 RVA 0x23da5b0
+bool DiplomacyAgendaCanadianExpeditionary::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x24388f0
 const char * DiplomacyAgendaCanadianExpeditionary::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

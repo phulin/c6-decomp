@@ -276,13 +276,8 @@ void TrainUnitType::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData)
     xp2::unimplemented(0x2c98480);
 }
 
-// XP2 pending 0x2c984a0
-void TrainUnitType::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c984a0: ret
-    */
-    xp2::unimplemented(0x2c984a0);
-}
+// Linux XP2 RVA 0x2c984a0
+void TrainUnitType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 // Linux XP2 RVA 0x2c986e0
 const char * TrainUnitType::GetTypeName() const {

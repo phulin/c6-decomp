@@ -20,7 +20,6 @@ private:
     // XP2 declaration 0x2361440
     int GetFaithCultureStrength(GameCore::PlayerTypes ePlayer);
 public:
-    // XP2 declaration 0x23614b0
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x23614c0
     virtual bool SupportsRemove() const;

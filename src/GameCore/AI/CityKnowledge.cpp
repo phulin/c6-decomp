@@ -1663,14 +1663,8 @@ GameCore::AI::CityKnowledge & CityKnowledge::operator=(GameCore::AI::CityKnowled
     xp2::unimplemented(0x2008390);
 }
 
-// XP2 pending 0x206f300
-bool CityKnowledge::IsOccupied() const {
-    /* XP2 assembly
-    0x206f300: mov    al,BYTE PTR [rdi+0x16]
-    0x206f303: ret
-    */
-    xp2::unimplemented(0x206f300);
-}
+// Linux XP2 RVA 0x206f300
+bool CityKnowledge::IsOccupied() const { return m_isOccupied; }
 
 // XP2 pending 0x20b3e40
 GameCore::FixedPoint CityKnowledge::GetLoyaltyChange() const {
@@ -1820,32 +1814,14 @@ CityKnowledge::CityKnowledge(const GameCore::AI::CityKnowledge &) {
     xp2::unimplemented(0x216f8e0);
 }
 
-// XP2 pending 0x21b6ec0
-int CityKnowledge::GetPopulation() const {
-    /* XP2 assembly
-    0x21b6ec0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x21b6ec3: ret
-    */
-    xp2::unimplemented(0x21b6ec0);
-}
+// Linux XP2 RVA 0x21b6ec0
+int CityKnowledge::GetPopulation() const { return m_population; }
 
-// XP2 pending 0x21d6670
-bool CityKnowledge::IsOriginalCapitalCity() const {
-    /* XP2 assembly
-    0x21d6670: mov    al,BYTE PTR [rdi+0x14]
-    0x21d6673: ret
-    */
-    xp2::unimplemented(0x21d6670);
-}
+// Linux XP2 RVA 0x21d6670
+bool CityKnowledge::IsOriginalCapitalCity() const { return m_isOriginalCapital; }
 
-// XP2 pending 0x21d6680
-bool CityKnowledge::IsCapitalCity() const {
-    /* XP2 assembly
-    0x21d6680: mov    al,BYTE PTR [rdi+0x15]
-    0x21d6683: ret
-    */
-    xp2::unimplemented(0x21d6680);
-}
+// Linux XP2 RVA 0x21d6680
+bool CityKnowledge::IsCapitalCity() const { return m_isCapital; }
 
 // XP2 pending 0x21d6690
 int CityKnowledge::GetExpectedYield(GameCore::YieldTypes yieldType) const {

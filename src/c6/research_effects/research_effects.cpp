@@ -357,23 +357,11 @@ void AdjustCivicBoost::PushTextArguments(GameEffects::LocalizedString & str, int
     ::xp2::unimplemented(0x2349b80);
 }
 
-// XP2 pending 0x2349b90
-bool AdjustCivicBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x2349b90: xor    eax,eax
-    0x2349b92: ret
-    */
-    ::xp2::unimplemented(0x2349b90);
-}
+// Linux XP2 RVA 0x2349b90
+bool AdjustCivicBoost::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint &) const { return false; }
 
-// XP2 pending 0x2349ba0
-bool AdjustCivicBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
-    /* XP2 assembly
-    0x2349ba0: xor    eax,eax
-    0x2349ba2: ret
-    */
-    ::xp2::unimplemented(0x2349ba0);
-}
+// Linux XP2 RVA 0x2349ba0
+bool AdjustCivicBoost::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
 // XP2 pending 0x247f840
 void AdjustCivicBoost::Construct() {
@@ -460,23 +448,11 @@ void AdjustTechnologyBoost::PushTextArguments(GameEffects::LocalizedString & str
     ::xp2::unimplemented(0x23547a0);
 }
 
-// XP2 pending 0x23547b0
-bool AdjustTechnologyBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x23547b0: xor    eax,eax
-    0x23547b2: ret
-    */
-    ::xp2::unimplemented(0x23547b0);
-}
+// Linux XP2 RVA 0x23547b0
+bool AdjustTechnologyBoost::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint &) const { return false; }
 
-// XP2 pending 0x23547c0
-bool AdjustTechnologyBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
-    /* XP2 assembly
-    0x23547c0: xor    eax,eax
-    0x23547c2: ret
-    */
-    ::xp2::unimplemented(0x23547c0);
-}
+// Linux XP2 RVA 0x23547c0
+bool AdjustTechnologyBoost::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
 // XP2 pending 0x24acf60
 void AdjustTechnologyBoost::Construct() {
@@ -613,23 +589,11 @@ void GrantPlayerSpecificTechBoostGreatPerson::PushTextArguments(GameEffects::Loc
     ::xp2::unimplemented(0x236c1c0);
 }
 
-// XP2 pending 0x236c1d0
-bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x236c1d0: xor    eax,eax
-    0x236c1d2: ret
-    */
-    ::xp2::unimplemented(0x236c1d0);
-}
+// Linux XP2 RVA 0x236c1d0
+bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint &) const { return false; }
 
-// XP2 pending 0x236c1e0
-bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
-    /* XP2 assembly
-    0x236c1e0: xor    eax,eax
-    0x236c1e2: ret
-    */
-    ::xp2::unimplemented(0x236c1e0);
-}
+// Linux XP2 RVA 0x236c1e0
+bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
 // XP2 pending 0x24eb1f0
 void GrantPlayerSpecificTechBoostGreatPerson::Construct() {

@@ -14,7 +14,6 @@ public:
     // XP2 declaration 0x288ce30
     virtual ~IInstance();
 protected:
-    // XP2 declaration 0x288cf10
     virtual void InitializePostLoad();
 private:
     ::c6::FAutoArchiveClassContainer<GameCore::City::IInstance> m_syncArchive{*this, "City"};  // 0x8

@@ -14,7 +14,6 @@
 // XP2 test 0x1fff8b0 WarKnowledge::CityAttacked
 // XP2 test 0x1fff950 WarKnowledge::LoseCity
 // XP2 test 0x1fff9f0 WarKnowledge::LogWarKnowledge
-// XP2 test 0x2003ff0 WarKnowledge::Opponent
 // XP2 test 0x2004700 WarKnowledge::CurrentWarScore
 // XP2 test 0x2004720 WarKnowledge::Goal
 // XP2 test 0x2008350 WarKnowledge::WarKnowledge

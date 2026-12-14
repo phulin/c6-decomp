@@ -4882,13 +4882,8 @@ void BarbarianManager::Destruct() {
 
 namespace c6 {
 
-// XP2 pending 0x294bbc0
-void FreeCity::InitializeSignals() {
-    /* XP2 assembly
-    0x294bbc0: ret
-    */
-    ::xp2::unimplemented(0x294bbc0);
-}
+// Linux XP2 RVA 0x294bbc0
+void FreeCity::InitializeSignals() {}
 
 // XP2 pending 0x294bc20
 AutoVariableString FreeCity::toString() const {

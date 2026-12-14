@@ -46,13 +46,11 @@ public:
     virtual bool Validate(const GameCore::AI::CityBuild & controller) const;
     // XP2 declaration 0x200b480
     virtual bool Execute(GameCore::AI::Economic & controller);
-    // XP2 declaration 0x200b7f0
     virtual bool Update(const GameCore::AI::Economic & controller);
     // XP2 declaration 0x200b800
     virtual bool Validate(const GameCore::AI::Economic & controller) const;
     // XP2 declaration 0x200b8d0
     virtual bool Execute(GameCore::AI::Religious & controller);
-    // XP2 declaration 0x200bd40
     virtual bool Update(const GameCore::AI::Religious & controller);
     // XP2 declaration 0x200bd50
     virtual bool Validate(const GameCore::AI::Religious & controller) const;

@@ -17,7 +17,6 @@
 // XP2 test 0x20184a0 Handle::InitializePostLoad
 // XP2 test 0x20184c0 Handle::Subscribe
 // XP2 test 0x2018510 Handle::get
-// XP2 test 0x2018550 Handle::get
 // XP2 test 0x2018560 Handle::toString
 // XP2 test 0x26d1670 Handle::As
 // XP2 test 0x26d1690 Handle::As

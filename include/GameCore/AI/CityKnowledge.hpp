@@ -58,7 +58,6 @@ public:
     CityKnowledge(GameCore::AI::CityKnowledge &&);
     // XP2 declaration 0x2008390
     GameCore::AI::CityKnowledge & operator=(GameCore::AI::CityKnowledge &&);
-    // XP2 declaration 0x206f300
     bool IsOccupied() const;
     // XP2 declaration 0x20b3e40
     GameCore::FixedPoint GetLoyaltyChange() const;
@@ -72,11 +71,8 @@ public:
     GameCore::ReligionTypes GetReligion() const;
     // XP2 declaration 0x216f8e0
     CityKnowledge(const GameCore::AI::CityKnowledge &);
-    // XP2 declaration 0x21b6ec0
     int GetPopulation() const;
-    // XP2 declaration 0x21d6670
     bool IsOriginalCapitalCity() const;
-    // XP2 declaration 0x21d6680
     bool IsCapitalCity() const;
     // XP2 declaration 0x21d6690
     int GetExpectedYield(GameCore::YieldTypes yieldType) const;

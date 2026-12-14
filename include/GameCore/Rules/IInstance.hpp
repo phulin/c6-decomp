@@ -11,7 +11,6 @@ public:
     IInstance();
     // XP2 declaration 0x2bd3df0
     virtual ~IInstance();
-    // XP2 declaration 0x2bd3e00
     virtual void InitializePostLoad();
 };
 

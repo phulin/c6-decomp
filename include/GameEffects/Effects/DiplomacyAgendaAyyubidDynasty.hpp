@@ -22,7 +22,6 @@ private:
     // XP2 declaration 0x2360a00
     bool HasOurReligiousBuilding(GameCore::PlayerTypes ePlayer, GameCore::BuildingTypes eBuilding);
 public:
-    // XP2 declaration 0x2360ab0
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x2360ac0
     virtual bool SupportsRemove() const;

@@ -9,4 +9,3 @@
 // XP2 test 0x2c96b40 RecruitGreatPersonClass::GetDescription
 // XP2 test 0x2c96dc0 RecruitGreatPersonClass::IsValidToStartQuest_Impl
 // XP2 test 0x2c96f70 RecruitGreatPersonClass::CompleteQuest_Impl
-// XP2 test 0x2c96f90 RecruitGreatPersonClass::CancelQuest_Impl

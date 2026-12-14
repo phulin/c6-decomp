@@ -22,9 +22,7 @@ public:
     void Execute(const uint32_t threadId);
     // XP2 declaration 0x2179550
     ~BeliefAnalysis();
-    // XP2 declaration 0x2179f00
     GameCore::BeliefTypes GetBelief() const;
-    // XP2 declaration 0x2179f10
     bool IsTaken() const;
     // XP2 declaration 0x2179f20
     GameCore::FixedPoint GetBonus() const;

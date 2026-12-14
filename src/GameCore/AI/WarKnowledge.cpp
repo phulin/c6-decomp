@@ -526,14 +526,8 @@ void WarKnowledge::LogWarKnowledge(int gameTurn, GameCore::PlayerTypes owner, Ga
     xp2::unimplemented(0x1fff9f0);
 }
 
-// XP2 pending 0x2003ff0
-GameCore::PlayerTypes WarKnowledge::Opponent() const {
-    /* XP2 assembly
-    0x2003ff0: mov    eax,DWORD PTR [rdi]
-    0x2003ff2: ret
-    */
-    xp2::unimplemented(0x2003ff0);
-}
+// Linux XP2 RVA 0x2003ff0
+GameCore::PlayerTypes WarKnowledge::Opponent() const { return m_opponent; }
 
 // XP2 pending 0x2004700
 GameCore::FixedPoint WarKnowledge::CurrentWarScore() const {

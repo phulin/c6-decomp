@@ -244,14 +244,8 @@ bool DiplomacyAgendaQueenNile::Apply(const GameEffects::PlayerReference & object
     xp2::unimplemented(0x2364b20);
 }
 
-// XP2 pending 0x2364d10
-bool DiplomacyAgendaQueenNile::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x2364d10: mov    al,0x1
-    0x2364d12: ret
-    */
-    xp2::unimplemented(0x2364d10);
-}
+// Linux XP2 RVA 0x2364d10
+bool DiplomacyAgendaQueenNile::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
 // XP2 pending 0x2364d20
 bool DiplomacyAgendaQueenNile::SupportsRemove() const {

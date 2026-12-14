@@ -419,8 +419,6 @@ int main() try {
 // XP2 test 0x2492140 AdjustNumUnitsSupported::AdjustNumUnitsSupported
 
 // XP2 test 0x2350940 AdjustPlayerStrengthModifier::PushTextArguments
-// XP2 test 0x2350970 AdjustPlayerStrengthModifier::GetMetaDataValue
-// XP2 test 0x2350980 AdjustPlayerStrengthModifier::GetMetaDataValue
 // XP2 test 0x249cfe0 AdjustPlayerStrengthModifier::AdjustPlayerStrengthModifier
 
 // XP2 test 0x24b1140 AdjustUnitAttackRange::AdjustUnitAttackRange
@@ -434,6 +432,4 @@ int main() try {
 // XP2 test 0x2612320 AdjustUnitEnableWallAttackWholeGamePromotionClass::AdjustUnitEnableWallAttackWholeGamePromotionClass
 
 // XP2 test 0x23d8630 AdjustUnitPostCombatYield::PushTextArguments
-// XP2 test 0x23d8640 AdjustUnitPostCombatYield::GetMetaDataValue
-// XP2 test 0x23d8650 AdjustUnitPostCombatYield::GetMetaDataValue
 // XP2 test 0x2614e40 AdjustUnitPostCombatYield::AdjustUnitPostCombatYield

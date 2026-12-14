@@ -26,7 +26,6 @@ private:
     virtual bool IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const;
     // XP2 declaration 0x2c96f70
     virtual void CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData);
-    // XP2 declaration 0x2c96f90
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
     virtual const char * GetTypeName() const;

@@ -1,6 +1,5 @@
 #include "GameCore/AI/TechAnalyzer.hpp"
 
-// XP2 test 0x1fe7210 TechAnalyzer::IsUpdated
 // XP2 test 0x21849d0 TechAnalyzer::TechAnalyzer
 // XP2 test 0x2184a00 TechAnalyzer::Initialize
 // XP2 test 0x2184a10 TechAnalyzer::Execute

@@ -48,13 +48,11 @@ public:
     void ResetExpansionScore(int baseScore, int perCity);
     // XP2 declaration 0x2127bc0
     void SetBaseExpansionScore(int baseScore);
-    // XP2 declaration 0x2127bd0
     int GetExpansionScore() const;
     // XP2 declaration 0x2127d70
     void ChangeExpansionScore(int delta);
     // XP2 declaration 0x212e920
     GameCore::AI::CityPlanner & operator=(const GameCore::AI::CityPlanner &);
-    // XP2 declaration 0x21d6600
     int GetTurnsSinceLastCityFounding() const;
 private:
     GameCore::Player::Instance * m_player;  // 0x0
