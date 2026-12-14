@@ -20,6 +20,7 @@ namespace GameCore::AI {
 class Tactical {
     friend struct TacticalRecruitmentTest;
     friend struct TacticalCampTest;
+    friend struct TacticalTurnTest;
     friend struct TacticalAttackTest;
 public:
     using UnitList = ::Types::Vector<const GameCore::Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>;

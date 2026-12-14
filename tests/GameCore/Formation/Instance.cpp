@@ -4,6 +4,7 @@
 #include "Simulation/CampLocation.hpp"
 #include "CampAttackRules.hpp"
 #include "GameCore/AI/Tactical.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -88,6 +89,10 @@ int sqlite3_close(sqlite3*);
 #include <stdexcept>
 
 namespace GameCore::AI {
+struct TacticalTurnTest {
+    static void wander(Tactical& ai) { ai.PlotWanderNearCityMoves(); }
+    static void deactivate(Tactical& ai) { ai.OnTurnDeactivate(Control::ControlPriority{-1}); }
+};
 struct GrandStrategicTest {
     static auto& evaluators(GrandStrategic& ai) { return ai.settleEvaluators(); }
     static CitySettleSiteEvaluation site(PlotCoord location, int raw) {
@@ -2701,6 +2706,7 @@ struct TacticalScenario {
     void tacticalRaids();
     void tacticalCoastalRaids();
     void tacticalWander();
+    void tacticalCleanup();
 };
 
 void TacticalScenario::formationTurn() {
@@ -3169,6 +3175,77 @@ void TacticalScenario::tacticalRaids() {
     f.commands.Uninitialize();
 }
 
+void TacticalScenario::tacticalCleanup() {
+    using GameCore::AI::TacticalTurnTest;
+    using GameCore::Unit::Commands::Delete;
+    auto other = f.add(0, 3);
+    f.grants.Set(other.unit, origin, 0);
+    control.trackUpgrade(other.unit);
+    const auto first = unit.GetID(), second = other.unit.GetID();
+    MovementOrders orders{f, a, rules, influence};
+    // Both actors use the same live roster for the single-unit stack check.
+    other.operations.moves = &orders.movement;
+    UnitOwner::Manager owners{f.lifetime, f.live, f, f, f.military.experience};
+    DismissalCommands::State dismissal{owners, {}};
+    f.commands.worlds.dismissal = &dismissal;
+    f.commands.Initialize();
+    const auto request = Delete::MakeRequest(f.commands);
+    UnitCommands::Actor actor{a.operations, unit};
+    check(f.commands.CanStart(actor, request), "ordinary unit can be dismissed");
+    unit.health.damage = 1;
+    check(!f.commands.CanStart(actor, request), "damage rejects a validated Delete request");
+
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    f.game.visibility = &sight;
+    GameCore::Unit::Sight::Manager vision{f.grants, f.yields, sight};
+    f.grants.unit_sight = &vision;
+    const auto& view = sight.GetVisibility(0);
+    for (auto* member : {&unit, &other.unit}) {
+        member->sight = 1;
+        vision.UpdateMap(*member, origin, true);
+    }
+    check(view.GetVisibilityCount(origin) == 2 && f.grants.layer_zero_counts.at(f.p->index) == 2,
+          "both stacked units contribute sight and occupancy");
+
+    std::vector<Hash> searches, deaths;
+    f.grants.plot = [&](const Unit& subject, const auto&) {
+        if (searches.empty() || searches.back() != subject.GetID()) searches.push_back(subject.GetID());
+        return Initialization::PlacementPlot{.impassable = true, .revealed = true};
+    };
+    f.cities.dispatch = [&](FoundCity::Step step, auto*, auto* dying, Int) {
+        if (step != FoundCity::Step::delayed_death) return;
+        check(searches == std::vector<Hash>{first, second}, "all alternate searches precede the first Delete");
+        deaths.push_back(dying->GetID());
+    };
+    GameCore::AI::Tactical tactical;
+    tactical.bindTurn(player, {});
+    auto& slot = f.config.slots[0];
+    slot.status = 3;
+    TacticalTurnTest::deactivate(tactical);
+    slot.status = 1;
+    f.grants.types[0].spy = true;
+    TacticalTurnTest::deactivate(tactical);
+    f.grants.types[0].spy = false;
+    f.grants.types[0].trader = true;
+    TacticalTurnTest::deactivate(tactical);
+    f.grants.types[0].trader = false;
+    unit.operations.delayed_death = other.unit.operations.delayed_death = true;
+    TacticalTurnTest::deactivate(tactical);
+    unit.operations.delayed_death = other.unit.operations.delayed_death = false;
+    check(searches.empty() && deaths.empty(), "human, spy, trader and delayed-death units skip stack repair");
+    TacticalTurnTest::deactivate(tactical);
+    check(deaths == std::vector<Hash>{first, second} && f.player.GetCount() == 0 &&
+          f.roster.units.empty() && f.roster.formations.empty() && control.units.empty(),
+          "direct Delete removes both stranded units in slot order, including the injured one");
+    check(f.grants.occupants.GetUnits(origin).empty() && !f.grants.layer_zero_counts.at(f.p->index) &&
+          !view.GetVisibilityCount(origin) && !view.GetVisibilityCount(f.neighbor(0)->location) &&
+          view.IsRevealed(origin) && !f.gameplay.calls && f.gameplay.seed == 123,
+          "stack removal clears live occupancy and overlapping sight while preserving exploration and RNG");
+    f.grants.unit_sight = nullptr;
+    f.commands.Uninitialize();
+}
+
 void TacticalScenario::tacticalWander() {
     namespace AI = GameCore::AI;
     auto& cells = influence.bindMap(f.map);
@@ -3329,8 +3406,33 @@ void TacticalScenario::tacticalWander() {
     check(unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.GetLocation() == second &&
           unit.operations.queue.empty() && f.gameplay.calls == 4 && f.gameplay.seed == 864299351u,
           "permission rejection consumes the selected order and its draw");
-    units.clear();
+
+    // A stale serial still names the same live slot. Rejecting the fallback
+    // MoveTo must not cause a Fortify retry or a random draw.
     unit.SetAiPlanner(nullptr);
+    f.grants.plot = [&](const Unit&, const auto& plot) {
+        return Initialization::PlacementPlot{.revealed = plot.location == f.city.GetLocation()};
+    };
+    f.contexts.at(id).move_disabled = false;
+    run();
+    check(queued(f.city.GetLocation(), 0x1000) && f.gameplay.calls == 4,
+          "city fallback includes the center without a draw");
+    a.operations.Clear();
+    f.contexts.at(id).move_disabled = true;
+    roster.manager.SetProcessedTurn(id, false);
+    a.operations.unit.remaining_q8 = group.remaining_q8 = 512;
+    const GameCore::IdList ids{UINT32_MAX, id ^ 0x10000u};
+    tactical.bindTurn(player, ids);
+    agent->SetAIType(1);
+    AI::TacticalTurnTest::wander(tactical);
+    check(!unit.HasProcessedTurn() && a.operations.unit.CanMove(), "city wander skips missing and low-role units");
+    agent->SetAIType(2);
+    AI::TacticalTurnTest::wander(tactical);
+    check(unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.GetLocation() == second &&
+          unit.operations.queue.empty() && tactical.remainingUnits() == ids && tactical.usedUnits().empty() &&
+          f.gameplay.calls == 4 && f.gameplay.seed == 864299351u,
+          "rejected city-center fallback finishes the live slot without drawing or retrying");
+    units.clear();
     tactical.Uninitialize();
 }
 
@@ -3698,6 +3800,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
           control.controllers.size() == controllers && player.GetSignals().do_turn.size() == playerPolls &&
           player.GetSignals().turn_activate.Empty() && player.GetSignals().turn_end.Empty() &&
           control.update.size() == updates && control.finish.size() == finishes && poll(1), "shutdown disconnects every tactical receiver");
+    std::make_unique<TacticalScenario>(2)->tacticalCleanup();
     std::make_unique<TacticalScenario>(2)->tacticalWander();
     global.Uninitialize();
     moves.clear();
