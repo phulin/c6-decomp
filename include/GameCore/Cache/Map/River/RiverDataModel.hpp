@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "GameCore/Map/River/IRiverDataModel.hpp"
 
@@ -23,10 +25,10 @@ public:
     virtual GameCore::Cache::Map::River::RiverID GetRiverIDAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) const;
     // XP2 declaration 0x2815430
     // DWARF: virtual Localization::String GetRiverNameString(int iPlotIndex) const;
-    virtual xp2::Type<"Localization::String"> GetRiverNameString(int iPlotIndex) const;
+    virtual Localization::String GetRiverNameString(int iPlotIndex) const;
     // XP2 declaration 0x2815460
     // DWARF: virtual Localization::String GetRiverName(GameCore::NamedRiverTypes eRiver) const;
-    virtual xp2::Type<"Localization::String"> GetRiverName(GameCore::NamedRiverTypes eRiver) const;
+    virtual Localization::String GetRiverName(GameCore::NamedRiverTypes eRiver) const;
     // XP2 declaration 0x2815490
     virtual GameCore::Cache::Map::River::PlotIndexPairVectorPtr GetRiverEdges(GameCore::NamedRiverTypes eRiver) const;
     // XP2 declaration 0x28154b0

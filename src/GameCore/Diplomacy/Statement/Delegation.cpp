@@ -3,7 +3,7 @@
 namespace GameCore::Diplomacy::Statement {
 
 // XP2 pending 0x2919570
-bool Delegation::GetNotificationText(xp2::Type<"Localization::String"> & kMessage, xp2::Type<"Localization::String"> & kSummary) const {
+bool Delegation::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x2919570: mov    r8,rdx
     0x2919573: mov    rcx,rsi

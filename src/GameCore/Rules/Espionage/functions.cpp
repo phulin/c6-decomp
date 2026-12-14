@@ -43,7 +43,7 @@ GameCore::Rules::IInstance * Create() {
 }
 
 // XP2 pending 0x2be7fc0
-void AddCityName(xp2::Type<"Localization::String"> & szSummary, const GameCore::City::Instance * pkCity) {
+void AddCityName(Localization::String & szSummary, const GameCore::City::Instance * pkCity) {
     /* XP2 assembly
     0x2be7fc0: push   rbx
     0x2be7fc1: sub    rsp,0x100

@@ -234,7 +234,7 @@ xp2::Type<"GameCore::Interfaces::IMapFeatureManager1::NamedVolcanoTypesVector"> 
 }
 
 // XP2 pending 0x2c8b1b0
-xp2::Type<"Localization::String"> MapFeatureManager::GetVolcanoName(int iPlotIndex) const {
+Localization::String MapFeatureManager::GetVolcanoName(int iPlotIndex) const {
     /* XP2 assembly
     0x2c8b1b0: push   rbx
     0x2c8b1b1: mov    rax,rsi
@@ -263,7 +263,7 @@ xp2::Type<"Localization::String"> MapFeatureManager::GetVolcanoName(int iPlotInd
 }
 
 // XP2 pending 0x2c8b200
-xp2::Type<"Localization::String"> MapFeatureManager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
+Localization::String MapFeatureManager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
     /* XP2 assembly
     0x2c8b200: push   rbx
     0x2c8b201: mov    rax,rsi

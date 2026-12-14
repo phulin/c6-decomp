@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "c6/spy_operations.hpp"
 
@@ -29,10 +31,10 @@ public:
     virtual int GetTimeToComplete(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2db6940
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    virtual xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2db6a00
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    virtual xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
 protected:
     // XP2 declaration 0x2db6aa0
     virtual void ResolveOperation(GameCore::Unit::Instance * pkUnit);

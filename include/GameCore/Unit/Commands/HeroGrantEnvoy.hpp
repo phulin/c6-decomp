@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "GameCore/Unit/Commands/HeroBaseHandler.hpp"
 
@@ -22,7 +24,7 @@ public:
     virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kCommand);
     // XP2 declaration 0x2d86c00
     // DWARF: virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
-    virtual xp2::Type<"Localization::String"> GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
+    virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2d86c70
     static GameCore::Unit::Commands::Request MakeRequest();
     // XP2 declaration 0x2d86cc0

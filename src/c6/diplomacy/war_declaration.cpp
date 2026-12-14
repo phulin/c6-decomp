@@ -746,7 +746,7 @@ void DeclareWar::Construct(GameCore::Diplomacy::Statement::Types::Type eType) {
 }
 
 // XP2 pending 0x2919040
-bool DeclareWar::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool DeclareWar::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x2919040: mov    r8,rdx
     0x2919043: mov    rcx,rsi
@@ -778,7 +778,7 @@ void DeclareWar::Destruct() {
 namespace c6::diplomacy {
 
 // XP2 pending 0x291b510
-bool MakePeace::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool MakePeace::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291b510: mov    r8,rdx
     0x291b513: mov    rcx,rsi

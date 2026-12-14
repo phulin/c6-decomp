@@ -2888,7 +2888,7 @@ void StatementResult::Destruct() {
 namespace c6::diplomacy {
 
 // XP2 pending 0x2919330
-bool Defeat::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool Defeat::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x2919330: mov    r8,rdx
     0x2919333: mov    rcx,rsi
@@ -2920,7 +2920,7 @@ void Defeat::Destruct() {
 namespace c6::diplomacy {
 
 // XP2 pending 0x2919820
-bool Denounce::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool Denounce::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x2919820: mov    r8,rdx
     0x2919823: mov    rcx,rsi
@@ -2952,7 +2952,7 @@ void Denounce::Destruct() {
 namespace c6::diplomacy {
 
 // XP2 pending 0x291a180
-bool MeetingStatement::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool MeetingStatement::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291a180: push   r15
     0x291a182: push   r14
@@ -3027,7 +3027,7 @@ void MeetingStatement::Destruct() {
 namespace c6::diplomacy {
 
 // XP2 pending 0x291a5c0
-bool Greeting::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool Greeting::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291a5c0: xor    eax,eax
     0x291a5c2: ret
@@ -3053,7 +3053,7 @@ void Greeting::Destruct() {
 namespace c6::diplomacy {
 
 // XP2 pending 0x291c0a0
-bool GenericResponse::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool GenericResponse::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291c0a0: xor    eax,eax
     0x291c0a2: ret
@@ -3079,7 +3079,7 @@ void GenericResponse::Destruct() {
 namespace c6::diplomacy {
 
 // XP2 pending 0x291c7d0
-bool Warning::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool Warning::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291c7d0: push   r15
     0x291c7d2: push   r14

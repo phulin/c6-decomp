@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -331,7 +333,7 @@ public:
     void LogTopGlobalMoments(GameCore::EraTypes eEra, const GameCore::Game::History::MomentList & vMoments);
     // XP2 declaration 0x2998b70
     // DWARF: void SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, GameCore::Game::Eras::EraScoreTypes eScore);
-    void SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, ::xp2::Type<"Localization::String"> szEra, ::xp2::Type<"GameCore::Game::Eras::EraScoreTypes"> eScore);
+    void SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, ::xp2::Type<"GameCore::Game::Eras::EraScoreTypes"> eScore);
     // XP2 declaration 0x299a620
     // DWARF: void LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool, eastl::allocator> & vPreviousGoldenAges, const eastl::vector<bool, eastl::allocator> & vPreviousDarkAges);
     void LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool> & vPreviousGoldenAges, const eastl::vector<bool> & vPreviousDarkAges);

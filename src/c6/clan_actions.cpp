@@ -389,7 +389,7 @@ void RansomClan::Start() {
 namespace c6::player_operations {
 
 // XP2 pending 0x26a5620
-::xp2::Type<"Localization::String"> HireClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+Localization::String HireClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
     /* XP2 assembly
     0x26a5620: push   rbp
     0x26a5621: push   r15
@@ -535,7 +535,7 @@ void HireClan::Destruct() {
 namespace c6::player_operations {
 
 // XP2 pending 0x26a5fc0
-::xp2::Type<"Localization::String"> InciteClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const {
+Localization::String InciteClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const {
     /* XP2 assembly
     0x26a5fc0: push   rbp
     0x26a5fc1: push   r15
@@ -661,7 +661,7 @@ void InciteClan::Destruct() {
 namespace c6::player_operations {
 
 // XP2 pending 0x26a6950
-::xp2::Type<"Localization::String"> RansomClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+Localization::String RansomClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
     /* XP2 assembly
     0x26a6950: push   rbp
     0x26a6951: push   r15

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "GameCore/Interfaces/ICalendar1.hpp"
 
@@ -22,10 +24,10 @@ protected:
 public:
     // XP2 declaration 0x2c78820
     // DWARF: virtual void MakeYearStr(Localization::String & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave);
-    virtual void MakeYearStr(xp2::Type<"Localization::String"> & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave);
+    virtual void MakeYearStr(Localization::String & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave);
     // XP2 declaration 0x2c78840
     // DWARF: virtual void MakeDateStr(Localization::String & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave);
-    virtual void MakeDateStr(xp2::Type<"Localization::String"> & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave);
+    virtual void MakeDateStr(Localization::String & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave);
     // XP2 declaration 0x2c78860
     virtual int GetTurnYearForGame(int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra);
     // XP2 declaration 0x2c78870

@@ -969,7 +969,7 @@ bool Cache::ViewPendingDeal(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerT
 namespace c6::deal_messages {
 
 // XP2 pending 0x291afc0
-bool MakeDeal::GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool MakeDeal::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291afc0: push   r15
     0x291afc2: push   r14

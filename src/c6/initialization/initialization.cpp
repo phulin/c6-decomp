@@ -2383,7 +2383,7 @@ unsigned int Configuration::GetTeamPlayerCount(GameCore::TeamTypes eTeam) const 
 }
 
 // XP2 pending 0x28e52f0
-::xp2::Type<"Localization::String"> Configuration::GetTeamName(GameCore::TeamTypes eTeam) const {
+Localization::String Configuration::GetTeamName(GameCore::TeamTypes eTeam) const {
     /* XP2 assembly
     0x28e52f0: push   rbp
     0x28e52f1: push   rbx

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -375,10 +377,10 @@ public:
     GameCore::Notifications::Types GetType() const;
     // XP2 declaration 0x2cd0310
     // DWARF: Localization::String & GetMessageA() const;
-    ::xp2::Type<"Localization::String"> & GetMessageA() const;
+    Localization::String & GetMessageA() const;
     // XP2 declaration 0x2cd0320
     // DWARF: Localization::String & GetSummary() const;
-    ::xp2::Type<"Localization::String"> & GetSummary() const;
+    Localization::String & GetSummary() const;
     // XP2 declaration 0x2cd0490
     int GetExpireTurn() const;
     // XP2 declaration 0x2cd04f0

@@ -3,7 +3,7 @@
 namespace GameCore::Diplomacy::Statement {
 
 // XP2 pending 0x291be90
-bool RenewAlliance::GetNotificationText(xp2::Type<"Localization::String"> & kMessage, xp2::Type<"Localization::String"> & kSummary) const {
+bool RenewAlliance::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291be90: mov    r8,rdx
     0x291be93: mov    rcx,rsi

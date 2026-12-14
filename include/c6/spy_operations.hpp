@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -120,10 +122,10 @@ public:
     void Destruct();
     // XP2 declaration 0x2c16490
     // DWARF: Localization::String GetLootName() const;
-    ::xp2::Type<"Localization::String"> GetLootName() const;
+    Localization::String GetLootName() const;
     // XP2 declaration 0x2c16600
     // DWARF: Localization::String GetPursuingSpyName() const;
-    ::xp2::Type<"Localization::String"> GetPursuingSpyName() const;
+    Localization::String GetPursuingSpyName() const;
     // XP2 declaration 0x2c16680
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -541,10 +543,10 @@ struct SpyGainSources : SpyBaseHandler {
 public:
     // XP2 declaration 0x2dafb90
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2dafc50
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyGainSources() override;
 };
 
@@ -567,10 +569,10 @@ struct SpyListeningPost : SpyBaseHandler {
 public:
     // XP2 declaration 0x2db1a90
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2db1af0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyListeningPost() override;
 };
 
@@ -595,10 +597,10 @@ struct SpySabotageProduction : SpyBaseHandler {
 public:
     // XP2 declaration 0x2db2ac0
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2db2b80
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpySabotageProduction() override;
 };
 
@@ -621,10 +623,10 @@ struct SpyDisruptRocketry : SpyBaseHandler {
 public:
     // XP2 declaration 0x2daec10
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2daecd0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyDisruptRocketry() override;
 };
 
@@ -649,10 +651,10 @@ struct SpyGreatWorkHeist : SpyBaseHandler {
 public:
     // XP2 declaration 0x2db0730
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2db07f0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyGreatWorkHeist() override;
 };
 
@@ -677,10 +679,10 @@ struct SpyRecruitPartisans : SpyBaseHandler {
 public:
     // XP2 declaration 0x2db2210
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2db22d0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyRecruitPartisans() override;
 };
 
@@ -703,10 +705,10 @@ struct SpySiphonFunds : SpyBaseHandler {
 public:
     // XP2 declaration 0x2db3c60
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2db3d40
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpySiphonFunds() override;
 };
 
@@ -732,10 +734,10 @@ struct SpyStealTechBoost : SpyBaseHandler {
 public:
     // XP2 declaration 0x2db4c80
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2db4d40
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyStealTechBoost() override;
 };
 
@@ -820,10 +822,10 @@ struct SpyFabricateScandal final : SpyBaseHandler {
 public:
     // XP2 declaration 0x2dbb2e0
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2dbb3a0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyFabricateScandal() override;
 };
 
@@ -848,10 +850,10 @@ struct SpyFomentUnrest final : SpyBaseHandler {
 public:
     // XP2 declaration 0x2dbd2c0
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2dbd380
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyFomentUnrest() override;
 };
 
@@ -878,10 +880,10 @@ struct SpyNeutralizeGovernor final : SpyBaseHandler {
 public:
     // XP2 declaration 0x2dbed80
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2dbee40
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyNeutralizeGovernor() override;
 };
 
@@ -1043,10 +1045,10 @@ struct SpyBreachDam final : SpyBaseHandler {
 public:
     // XP2 declaration 0x2dc9290
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2dc9350
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ~SpyBreachDam() override;
 };
 

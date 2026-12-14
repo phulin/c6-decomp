@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 #include <EASTL/vector.h>
@@ -44,7 +46,7 @@ public:
     int GetTribeConversionPercent(int iIndex) const;
     // XP2 declaration 0x2708b90
     // DWARF: Localization::String GetTribeConversionDisabledHelp(int iIndex) const;
-    xp2::Type<"Localization::String"> GetTribeConversionDisabledHelp(int iIndex) const;
+    Localization::String GetTribeConversionDisabledHelp(int iIndex) const;
     // XP2 declaration 0x2708c30
     int GetTribeBribeTurnsRemaining(int iIndex, GameCore::PlayerTypes ePlayerType) const;
     // XP2 declaration 0x2708c70

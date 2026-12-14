@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Localization/String.hpp"
+#include "c6/fixed_point.hpp"
+
 #include "xp2/types.hpp"
 
 namespace GameCore::Cache::AI {
@@ -25,7 +28,7 @@ public:
     int GetDiplomaticScore(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x2706210
     // DWARF: std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > > GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
-    xp2::Type<"std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > >"> GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
+    std::vector<std::pair<c6::FixedPointT<8>, Localization::String>> GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x2706280
     GameCore::AI::DiplomaticThreat GetThreatFrom(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x27062a0

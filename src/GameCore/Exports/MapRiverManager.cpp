@@ -215,7 +215,7 @@ GameCore::Interfaces::NamedRiverTypesVector MapRiverManager::GetRiverTypes(int i
 }
 
 // XP2 pending 0x2c8b9f0
-xp2::Type<"Localization::String"> MapRiverManager::GetRiverNameString(int iPlotIndex) const {
+Localization::String MapRiverManager::GetRiverNameString(int iPlotIndex) const {
     /* XP2 assembly
     0x2c8b9f0: push   rbp
     0x2c8b9f1: push   rbx
@@ -253,7 +253,7 @@ xp2::Type<"Localization::String"> MapRiverManager::GetRiverNameString(int iPlotI
 }
 
 // XP2 pending 0x2c8ba50
-xp2::Type<"Localization::String"> MapRiverManager::GetRiverName(GameCore::NamedRiverTypes eRiver) const {
+Localization::String MapRiverManager::GetRiverName(GameCore::NamedRiverTypes eRiver) const {
     /* XP2 assembly
     0x2c8ba50: push   rbp
     0x2c8ba51: push   rbx

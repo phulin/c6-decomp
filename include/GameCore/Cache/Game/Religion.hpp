@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 namespace GameCore::Cache::Game {
@@ -31,7 +33,7 @@ public:
     void GetReligions(xp2::Type<"GameCore::Cache::Game::Religion::ReligionList"> & kReligions) const;
     // XP2 declaration 0x2766ea0
     // DWARF: Localization::String GetName(GameCore::ReligionTypes eReligion) const;
-    xp2::Type<"Localization::String"> GetName(GameCore::ReligionTypes eReligion) const;
+    Localization::String GetName(GameCore::ReligionTypes eReligion) const;
     // XP2 declaration 0x2766f60
     bool HasBeenFounded(GameCore::ReligionTypes eReligion) const;
     // XP2 declaration 0x2766f80

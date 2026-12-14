@@ -330,7 +330,7 @@ GameCore::Cache::Map::Feature::NamedVolcanoTypesVector Manager::GetVolcanosEffec
 }
 
 // XP2 pending 0x2814cf0
-xp2::Type<"Localization::String"> Manager::GetVolcanoName(int iPlotIndex) const {
+Localization::String Manager::GetVolcanoName(int iPlotIndex) const {
     /* XP2 assembly
     0x2814cf0: push   rbp
     0x2814cf1: push   rbx
@@ -353,7 +353,7 @@ xp2::Type<"Localization::String"> Manager::GetVolcanoName(int iPlotIndex) const 
 }
 
 // XP2 pending 0x2814d30
-xp2::Type<"Localization::String"> Manager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
+Localization::String Manager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
     /* XP2 assembly
     0x2814d30: push   rbp
     0x2814d31: push   rbx

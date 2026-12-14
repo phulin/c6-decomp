@@ -1798,7 +1798,7 @@ GameCore::Notifications::Types Notification::GetType() const {
 }
 
 // XP2 pending 0x2cd0310
-::xp2::Type<"Localization::String"> & Notification::GetMessageA() const {
+Localization::String & Notification::GetMessageA() const {
     /* XP2 assembly
     0x2cd0310: lea    rax,[rdi+0x20]
     0x2cd0314: ret
@@ -1807,7 +1807,7 @@ GameCore::Notifications::Types Notification::GetType() const {
 }
 
 // XP2 pending 0x2cd0320
-::xp2::Type<"Localization::String"> & Notification::GetSummary() const {
+Localization::String & Notification::GetSummary() const {
     /* XP2 assembly
     0x2cd0320: lea    rax,[rdi+0xa0]
     0x2cd0327: ret

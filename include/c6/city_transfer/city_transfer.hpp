@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Localization/String.hpp"
+#include "c6/fixed_point.hpp"
+
 #include "xp2/types.hpp"
 
 #include <EASTL/vector.h>
@@ -160,7 +163,7 @@ public:
     void ReinitializeStates(const GameCore::Player::Instance * revivedPlayer);
     // XP2 declaration 0x20617f0
     // DWARF: virtual std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > > GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
-    ::xp2::Type<"std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > >"> GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
+    std::vector<std::pair<c6::FixedPointT<8>, Localization::String>> GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x2061e30
     void GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar);
     // XP2 declaration 0x2061ef0

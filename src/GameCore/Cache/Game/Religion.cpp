@@ -183,7 +183,7 @@ void Religion::GetReligions(xp2::Type<"GameCore::Cache::Game::Religion::Religion
 }
 
 // XP2 pending 0x2766ea0
-xp2::Type<"Localization::String"> Religion::GetName(GameCore::ReligionTypes eReligion) const {
+Localization::String Religion::GetName(GameCore::ReligionTypes eReligion) const {
     /* XP2 assembly
     0x2766ea0: push   rbp
     0x2766ea1: push   r15

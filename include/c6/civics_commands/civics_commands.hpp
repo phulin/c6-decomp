@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/messages/messages.hpp"
@@ -155,7 +157,7 @@ public:
     int GetTouristsFrom(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x27ca630
     // DWARF: Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
-    ::xp2::Type<"Localization::String"> GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
+    Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x27ca670
     int GetTurnsUntilDominant(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x27ca6a0
@@ -212,7 +214,7 @@ public:
     int GetTouristsAt(int iPlotIndex) const;
     // XP2 declaration 0x27cb080
     // DWARF: Localization::String GetTourismTooltipAt(int iPlotIndex) const;
-    ::xp2::Type<"Localization::String"> GetTourismTooltipAt(int iPlotIndex) const;
+    Localization::String GetTourismTooltipAt(int iPlotIndex) const;
     // XP2 declaration 0x27cb0c0
     int GetTourismAt(int iPlotIndex) const;
     // XP2 declaration 0x27cb0f0

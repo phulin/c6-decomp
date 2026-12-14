@@ -505,7 +505,7 @@ void HeroGrantEnvoy::Start(GameCore::Unit::Instance * pkUnit, const GameCore::Un
 }
 
 // XP2 pending 0x2d86c00
-xp2::Type<"Localization::String"> HeroGrantEnvoy::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+Localization::String HeroGrantEnvoy::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2d86c00: push   rbp
     0x2d86c01: push   r15

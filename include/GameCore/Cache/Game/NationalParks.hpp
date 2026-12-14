@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 #include <EASTL/vector.h>
@@ -40,7 +42,7 @@ public:
     bool IsNationalPark(GameCore::PlotCoord kLocation) const;
     // XP2 declaration 0x2764480
     // DWARF: Localization::String GetNationalParkName(GameCore::PlotCoord kLocation) const;
-    xp2::Type<"Localization::String"> GetNationalParkName(GameCore::PlotCoord kLocation) const;
+    Localization::String GetNationalParkName(GameCore::PlotCoord kLocation) const;
     // XP2 declaration 0x27644e0
     unsigned int GetCount() const;
     // XP2 declaration 0x27644f0

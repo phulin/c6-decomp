@@ -3,7 +3,7 @@
 namespace GameCore::Diplomacy::Statement {
 
 // XP2 pending 0x291b750
-bool OpenBorders::GetNotificationText(xp2::Type<"Localization::String"> & kMessage, xp2::Type<"Localization::String"> & kSummary) const {
+bool OpenBorders::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291b750: mov    r8,rdx
     0x291b753: mov    rcx,rsi

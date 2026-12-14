@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "c6/initialization/configuration_map.hpp"
 #include "c6/player_signals.hpp"
@@ -423,7 +425,7 @@ public:
     unsigned int GetTeamPlayerCount(GameCore::TeamTypes eTeam) const;
     // XP2 declaration 0x28e52f0
     // DWARF: Localization::String GetTeamName(GameCore::TeamTypes eTeam) const;
-    ::xp2::Type<"Localization::String"> GetTeamName(GameCore::TeamTypes eTeam) const;
+    Localization::String GetTeamName(GameCore::TeamTypes eTeam) const;
     // XP2 declaration 0x28e5650
     // DWARF: std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > GetRequiredMods() const;
     std::vector<std::pair<const char *, const char *>> GetRequiredMods() const;

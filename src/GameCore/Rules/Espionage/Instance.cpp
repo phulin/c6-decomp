@@ -81,7 +81,7 @@ void Instance::Uninitialize() {
 }
 
 // XP2 pending 0x2be6a80
-xp2::Type<"Localization::String"> Instance::BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, xp2::Type<"Localization::String"> szRewardText) {
+Localization::String Instance::BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, Localization::String szRewardText) {
     /* XP2 assembly
     0x2be6a80: push   rbp
     0x2be6a81: push   r15

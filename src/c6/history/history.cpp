@@ -2669,7 +2669,7 @@ AutoVariableString Moment::toString() const {
 }
 
 // XP2 pending 0x29dfe70
-::xp2::Type<"Localization::String"> Moment::GenerateInstanceDescription() const {
+Localization::String Moment::GenerateInstanceDescription() const {
     /* XP2 assembly
     0x29dfe70: push   rbp
     0x29dfe71: push   r15

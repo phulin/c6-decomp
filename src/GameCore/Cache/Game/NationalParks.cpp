@@ -266,7 +266,7 @@ bool NationalParks::IsNationalPark(GameCore::PlotCoord kLocation) const {
 }
 
 // XP2 pending 0x2764480
-xp2::Type<"Localization::String"> NationalParks::GetNationalParkName(GameCore::PlotCoord kLocation) const {
+Localization::String NationalParks::GetNationalParkName(GameCore::PlotCoord kLocation) const {
     /* XP2 assembly
     0x2764480: push   r15
     0x2764482: push   r14

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "Data/typed_variant.hpp"
 
@@ -169,10 +171,10 @@ public:
     GameCore::HeroClassTypes GetHeroClassType() const;
     // XP2 declaration 0x28058e0
     // DWARF: Localization::String GetLootName() const;
-    xp2::Type<"Localization::String"> GetLootName() const;
+    Localization::String GetLootName() const;
     // XP2 declaration 0x2805930
     // DWARF: Localization::String GetPursuingSpyName() const;
-    xp2::Type<"Localization::String"> GetPursuingSpyName() const;
+    Localization::String GetPursuingSpyName() const;
     // XP2 declaration 0x2805980
     int GetBarbarianTribeIndex() const;
     // XP2 declaration 0x28059d0

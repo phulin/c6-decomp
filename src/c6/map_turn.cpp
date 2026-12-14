@@ -1393,7 +1393,7 @@ void FeatureManager::SendNotification(GameCore::NamedVolcanoTypes eVolcano, Game
 }
 
 // XP2 pending 0x2dd6060
-::xp2::Type<"Localization::String"> FeatureManager::GetVolcanoName(int iPlotIndex) const {
+Localization::String FeatureManager::GetVolcanoName(int iPlotIndex) const {
     /* XP2 assembly
     0x2dd6060: push   rbp
     0x2dd6061: push   r15
@@ -1489,7 +1489,7 @@ void FeatureManager::SendNotification(GameCore::NamedVolcanoTypes eVolcano, Game
 }
 
 // XP2 pending 0x2dd61b0
-::xp2::Type<"Localization::String"> FeatureManager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
+Localization::String FeatureManager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
     /* XP2 assembly
     0x2dd61b0: push   rbp
     0x2dd61b1: push   r15

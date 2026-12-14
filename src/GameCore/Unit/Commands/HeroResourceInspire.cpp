@@ -609,7 +609,7 @@ void HeroResourceInspire::Start(GameCore::Unit::Instance * pkUnit, const GameCor
 }
 
 // XP2 pending 0x2d892e0
-xp2::Type<"Localization::String"> HeroResourceInspire::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+Localization::String HeroResourceInspire::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2d892e0: push   rbp
     0x2d892e1: push   r15

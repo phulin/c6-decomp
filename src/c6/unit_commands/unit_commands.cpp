@@ -1088,7 +1088,7 @@ const GameCore::Cache::Unit::Instance * Cache::GetUnit(const GameCore::Player::C
 }
 
 // XP2 pending 0x2806470
-::xp2::Type<"Localization::String"> Cache::GetCommandHelpText(GameCore::Unit::Commands::Types::TypeHash eCommand, GameCore::PlayerTypes ePlayer, GameCore::Cache::Unit::Instance * pkUnit) {
+Localization::String Cache::GetCommandHelpText(GameCore::Unit::Commands::Types::TypeHash eCommand, GameCore::PlayerTypes ePlayer, GameCore::Cache::Unit::Instance * pkUnit) {
     /* XP2 assembly
     0x2806470: push   rbp
     0x2806471: push   r15
@@ -2331,7 +2331,7 @@ int Cache::GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::
 }
 
 // XP2 pending 0x2807760
-::xp2::Type<"Localization::String"> Cache::GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit) {
+Localization::String Cache::GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit) {
     /* XP2 assembly
     0x2807760: push   rbp
     0x2807761: push   r15
@@ -2373,7 +2373,7 @@ int Cache::GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::
 }
 
 // XP2 pending 0x28077d0
-::xp2::Type<"Localization::String"> Cache::GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::Cache::Map::Plot::Instance * pkPlot) {
+Localization::String Cache::GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::Cache::Map::Plot::Instance * pkPlot) {
     /* XP2 assembly
     0x28077d0: push   rbp
     0x28077d1: push   r15
@@ -2730,7 +2730,7 @@ void BaseHandler::Construct() {
 BaseHandler::~BaseHandler() = default;
 
 // XP2 pending 0x2d7e880
-::xp2::Type<"Localization::String"> BaseHandler::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+Localization::String BaseHandler::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2d7e880: push   r15
     0x2d7e882: push   r14
@@ -2898,7 +2898,7 @@ void Command::Construct(const GameCore::Unit::Commands::Command &) {
 namespace c6::unit_commands {
 
 // XP2 pending 0x2d80040
-::xp2::Type<"Localization::String"> DisperseClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+Localization::String DisperseClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2d80040: push   r14
     0x2d80042: push   rbx
@@ -3019,7 +3019,7 @@ void Promote::ClassParameters::Destruct() {
 namespace c6::unit_commands {
 
 // XP2 pending 0x2d90b00
-::xp2::Type<"Localization::String"> RaidClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+Localization::String RaidClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2d90b00: push   rbp
     0x2d90b01: push   r15

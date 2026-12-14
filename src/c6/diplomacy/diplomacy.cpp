@@ -1468,7 +1468,7 @@ bool Manager::FindReasonTextKey(char * pszOutputBuffer, unsigned int uiOutputLen
 }
 
 // XP2 pending 0x2914760
-::xp2::Type<"Localization::String"> Manager::FindReasonAgendaTextKey(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason) {
+Localization::String Manager::FindReasonAgendaTextKey(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason) {
     /* XP2 assembly
     0x2914760: push   rbp
     0x2914761: push   r15
@@ -1823,7 +1823,7 @@ void Statement::Destruct() {
 }
 
 // XP2 pending 0x29187a0
-bool Statement::GetDefaultNotificationText(const char * szKey, ::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool Statement::GetDefaultNotificationText(const char * szKey, Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x29187a0: push   rbp
     0x29187a1: push   r15
@@ -1941,7 +1941,7 @@ bool Statement::GetDefaultNotificationText(const char * szKey, ::xp2::Type<"Loca
 }
 
 // XP2 pending 0x2918960
-bool Statement::GetDefaultNotificationText(const char * szKey, const char * szSuffix, ::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const {
+bool Statement::GetDefaultNotificationText(const char * szKey, const char * szSuffix, Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x2918960: push   rbp
     0x2918961: push   r15

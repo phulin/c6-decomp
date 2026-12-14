@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
@@ -43,7 +45,7 @@ public:
     void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2bf18f0
     // DWARF: Localization::String GetWarmongerLevel(int iWarmongerPoints);
-    ::xp2::Type<"Localization::String"> GetWarmongerLevel(int iWarmongerPoints);
+    Localization::String GetWarmongerLevel(int iWarmongerPoints);
     // XP2 declaration 0x2bf2000
     void Destruct();
 };

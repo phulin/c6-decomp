@@ -3,7 +3,7 @@
 namespace GameCore::Game {
 
 // XP2 pending 0x2964350
-void Calendar::MakeYearStr(xp2::Type<"Localization::String"> & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+void Calendar::MakeYearStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
     /* XP2 assembly
     0x2964350: push   rbp
     0x2964351: push   r15
@@ -207,7 +207,7 @@ void Calendar::MakeYearStr(xp2::Type<"Localization::String"> & strString, int iG
 }
 
 // XP2 pending 0x29646c0
-void Calendar::MakeDateStr(xp2::Type<"Localization::String"> & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+void Calendar::MakeDateStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
     /* XP2 assembly
     0x29646c0: push   rbp
     0x29646c1: push   r15

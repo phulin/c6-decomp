@@ -3,7 +3,7 @@
 namespace GameCore::Diplomacy::Statement {
 
 // XP2 pending 0x291a780
-bool MakeAlliance::GetNotificationText(xp2::Type<"Localization::String"> & kMessage, xp2::Type<"Localization::String"> & kSummary) const {
+bool MakeAlliance::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291a780: mov    r8,rdx
     0x291a783: mov    rcx,rsi

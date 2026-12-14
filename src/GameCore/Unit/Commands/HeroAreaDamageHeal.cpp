@@ -558,7 +558,7 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance * pkUnit, const GameCore
 }
 
 // XP2 pending 0x2d840a0
-xp2::Type<"Localization::String"> HeroAreaDamageHeal::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+Localization::String HeroAreaDamageHeal::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2d840a0: push   r14
     0x2d840a2: push   rbx

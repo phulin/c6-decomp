@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 #include "c6/diplomacy/diplomacy.hpp"
@@ -125,7 +127,7 @@ public:
     static void Construct(GameCore::Diplomacy::Statement::Types::Type eType);
     // XP2 declaration 0x2919040
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x2919260
     void Destruct();
 };
@@ -161,7 +163,7 @@ struct MakePeace : ProposeAction {
 public:
     // XP2 declaration 0x291b510
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x291b6a0
     void Destruct();
 };

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 namespace GameCore::Cache::City {
@@ -60,7 +62,7 @@ public:
     int GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const;
     // XP2 declaration 0x270e410
     // DWARF: bool GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const;
-    bool GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, xp2::Type<"Localization::String"> & OutNameLocString) const;
+    bool GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const;
     // XP2 declaration 0x271b290
     ~Buildings();
 private:

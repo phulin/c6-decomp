@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 namespace GameCore::Rules::Espionage {
@@ -7,5 +9,5 @@ namespace GameCore::Rules::Espionage {
 // XP2 declaration 0x2be61f0
 GameCore::Rules::IInstance * Create();
 // XP2 declaration 0x2be7fc0
-void AddCityName(xp2::Type<"Localization::String"> & szSummary, const GameCore::City::Instance * pkCity);
+void AddCityName(Localization::String & szSummary, const GameCore::City::Instance * pkCity);
 } // namespace GameCore::Rules::Espionage

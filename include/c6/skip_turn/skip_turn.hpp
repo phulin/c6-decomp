@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -270,10 +272,10 @@ public:
     void Destruct();
     // XP2 declaration 0x2d96840
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2d96860
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
 };
 
 struct SkipTurn : BaseHandler {
@@ -422,10 +424,10 @@ public:
     const char * GetHandlerName(GameCore::UnitOperationTypes eOperation) const;
     // XP2 declaration 0x2da2d40
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit) const;
-    ::xp2::Type<"Localization::String"> GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2da2da0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     // XP2 declaration 0x2da3230
     // XP2 declaration 0x2da3260
     void Destruct();

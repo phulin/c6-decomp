@@ -619,7 +619,7 @@ void HeroTransformUnit::Start(GameCore::Unit::Instance * pkUnit, const GameCore:
 }
 
 // XP2 pending 0x2d8a650
-xp2::Type<"Localization::String"> HeroTransformUnit::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+Localization::String HeroTransformUnit::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2d8a650: push   r14
     0x2d8a652: push   rbx

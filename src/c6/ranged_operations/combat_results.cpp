@@ -451,7 +451,7 @@ void Member::Destruct() {
 }
 
 // XP2 pending 0x26acd50
-void Member::AddPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const ::xp2::Type<"Localization::String"> & str) {
+void Member::AddPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const Localization::String & str) {
     /* XP2 assembly
     0x26acd50: push   rbp
     0x26acd51: push   r15
@@ -1216,7 +1216,7 @@ void Results::Destruct() {
 }
 
 // XP2 pending 0x26acd10
-void Results::AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, ::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const ::xp2::Type<"Localization::String"> & str) {
+void Results::AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, ::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const Localization::String & str) {
     /* XP2 assembly
     0x26acd10: mov    eax,esi
     0x26acd12: lea    rax,[rax+rax*8]

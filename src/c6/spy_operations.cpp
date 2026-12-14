@@ -3677,7 +3677,7 @@ void UnitEspionage::Destruct() {
 }
 
 // XP2 pending 0x2c16490
-::xp2::Type<"Localization::String"> UnitEspionage::GetLootName() const {
+Localization::String UnitEspionage::GetLootName() const {
     /* XP2 assembly
     0x2c16490: push   r15
     0x2c16492: push   r14
@@ -3783,7 +3783,7 @@ void UnitEspionage::Destruct() {
 }
 
 // XP2 pending 0x2c16600
-::xp2::Type<"Localization::String"> UnitEspionage::GetPursuingSpyName() const {
+Localization::String UnitEspionage::GetPursuingSpyName() const {
     /* XP2 assembly
     0x2c16600: push   r15
     0x2c16602: push   r14
@@ -3947,7 +3947,7 @@ SpyCounterspy::~SpyCounterspy() = default;
 namespace c6::spy_operations {
 
 // XP2 pending 0x2daec10
-::xp2::Type<"Localization::String"> SpyDisruptRocketry::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyDisruptRocketry::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2daec10: push   rbp
     0x2daec11: push   r15
@@ -4000,7 +4000,7 @@ namespace c6::spy_operations {
 }
 
 // XP2 pending 0x2daecd0
-::xp2::Type<"Localization::String"> SpyDisruptRocketry::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyDisruptRocketry::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2daecd0: push   rbx
     0x2daecd1: mov    rbx,rdi
@@ -4021,7 +4021,7 @@ SpyDisruptRocketry::~SpyDisruptRocketry() = default;
 namespace c6::spy_operations {
 
 // XP2 pending 0x2dafb90
-::xp2::Type<"Localization::String"> SpyGainSources::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyGainSources::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2dafb90: push   rbp
     0x2dafb91: push   r15
@@ -4088,7 +4088,7 @@ namespace c6::spy_operations {
 }
 
 // XP2 pending 0x2dafc50
-::xp2::Type<"Localization::String"> SpyGainSources::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyGainSources::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2dafc50: push   rbp
     0x2dafc51: push   r15
@@ -4173,7 +4173,7 @@ SpyGainSources::~SpyGainSources() = default;
 namespace c6::spy_operations {
 
 // XP2 pending 0x2db0730
-::xp2::Type<"Localization::String"> SpyGreatWorkHeist::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyGreatWorkHeist::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2db0730: push   rbp
     0x2db0731: push   r15
@@ -4226,7 +4226,7 @@ namespace c6::spy_operations {
 }
 
 // XP2 pending 0x2db07f0
-::xp2::Type<"Localization::String"> SpyGreatWorkHeist::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyGreatWorkHeist::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2db07f0: push   r15
     0x2db07f2: push   r14
@@ -4298,7 +4298,7 @@ SpyGreatWorkHeist::~SpyGreatWorkHeist() = default;
 namespace c6::spy_operations {
 
 // XP2 pending 0x2db1a90
-::xp2::Type<"Localization::String"> SpyListeningPost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyListeningPost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2db1a90: push   rbp
     0x2db1a91: push   r14
@@ -4336,7 +4336,7 @@ namespace c6::spy_operations {
 }
 
 // XP2 pending 0x2db1af0
-::xp2::Type<"Localization::String"> SpyListeningPost::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyListeningPost::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2db1af0: push   rbx
     0x2db1af1: mov    rbx,rdi
@@ -4357,7 +4357,7 @@ SpyListeningPost::~SpyListeningPost() = default;
 namespace c6::spy_operations {
 
 // XP2 pending 0x2db2210
-::xp2::Type<"Localization::String"> SpyRecruitPartisans::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyRecruitPartisans::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2db2210: push   rbp
     0x2db2211: push   r15
@@ -4410,7 +4410,7 @@ namespace c6::spy_operations {
 }
 
 // XP2 pending 0x2db22d0
-::xp2::Type<"Localization::String"> SpyRecruitPartisans::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyRecruitPartisans::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2db22d0: push   rbx
     0x2db22d1: mov    rbx,rdi
@@ -4431,7 +4431,7 @@ SpyRecruitPartisans::~SpyRecruitPartisans() = default;
 namespace c6::spy_operations {
 
 // XP2 pending 0x2db2ac0
-::xp2::Type<"Localization::String"> SpySabotageProduction::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpySabotageProduction::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2db2ac0: push   rbp
     0x2db2ac1: push   r15
@@ -4484,7 +4484,7 @@ namespace c6::spy_operations {
 }
 
 // XP2 pending 0x2db2b80
-::xp2::Type<"Localization::String"> SpySabotageProduction::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpySabotageProduction::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2db2b80: push   rbx
     0x2db2b81: mov    rbx,rdi
@@ -4505,7 +4505,7 @@ SpySabotageProduction::~SpySabotageProduction() = default;
 namespace c6::spy_operations {
 
 // XP2 pending 0x2db3c60
-::xp2::Type<"Localization::String"> SpySiphonFunds::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpySiphonFunds::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2db3c60: push   r15
     0x2db3c62: push   r14
@@ -4570,7 +4570,7 @@ namespace c6::spy_operations {
 }
 
 // XP2 pending 0x2db3d40
-::xp2::Type<"Localization::String"> SpySiphonFunds::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpySiphonFunds::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2db3d40: push   rbp
     0x2db3d41: push   r15
@@ -4650,7 +4650,7 @@ SpySiphonFunds::~SpySiphonFunds() = default;
 namespace c6::spy_operations {
 
 // XP2 pending 0x2db4c80
-::xp2::Type<"Localization::String"> SpyStealTechBoost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyStealTechBoost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2db4c80: push   rbp
     0x2db4c81: push   r15
@@ -4703,7 +4703,7 @@ namespace c6::spy_operations {
 }
 
 // XP2 pending 0x2db4d40
-::xp2::Type<"Localization::String"> SpyStealTechBoost::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyStealTechBoost::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2db4d40: push   rbp
     0x2db4d41: push   r15
@@ -4834,7 +4834,7 @@ SpyDisruptRocketry::~SpyDisruptRocketry() = default;
 namespace c6::spy_operations::xp1 {
 
 // XP2 pending 0x2dbb2e0
-::xp2::Type<"Localization::String"> SpyFabricateScandal::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyFabricateScandal::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2dbb2e0: push   rbp
     0x2dbb2e1: push   r15
@@ -4887,7 +4887,7 @@ namespace c6::spy_operations::xp1 {
 }
 
 // XP2 pending 0x2dbb3a0
-::xp2::Type<"Localization::String"> SpyFabricateScandal::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyFabricateScandal::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2dbb3a0: push   r15
     0x2dbb3a2: push   r14
@@ -4936,7 +4936,7 @@ SpyFabricateScandal::~SpyFabricateScandal() = default;
 namespace c6::spy_operations::xp1 {
 
 // XP2 pending 0x2dbd2c0
-::xp2::Type<"Localization::String"> SpyFomentUnrest::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyFomentUnrest::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2dbd2c0: push   rbp
     0x2dbd2c1: push   r15
@@ -4989,7 +4989,7 @@ namespace c6::spy_operations::xp1 {
 }
 
 // XP2 pending 0x2dbd380
-::xp2::Type<"Localization::String"> SpyFomentUnrest::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyFomentUnrest::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2dbd380: push   rbp
     0x2dbd381: push   r15
@@ -5068,7 +5068,7 @@ SpyListeningPost::~SpyListeningPost() = default;
 namespace c6::spy_operations::xp1 {
 
 // XP2 pending 0x2dbed80
-::xp2::Type<"Localization::String"> SpyNeutralizeGovernor::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyNeutralizeGovernor::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2dbed80: push   rbp
     0x2dbed81: push   r15
@@ -5121,7 +5121,7 @@ namespace c6::spy_operations::xp1 {
 }
 
 // XP2 pending 0x2dbee40
-::xp2::Type<"Localization::String"> SpyNeutralizeGovernor::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyNeutralizeGovernor::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2dbee40: push   rbp
     0x2dbee41: push   rbx
@@ -5195,7 +5195,7 @@ SpyTravelNewCity::~SpyTravelNewCity() = default;
 namespace c6::spy_operations::xp2 {
 
 // XP2 pending 0x2dc9290
-::xp2::Type<"Localization::String"> SpyBreachDam::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyBreachDam::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2dc9290: push   rbp
     0x2dc9291: push   r15
@@ -5248,7 +5248,7 @@ namespace c6::spy_operations::xp2 {
 }
 
 // XP2 pending 0x2dc9350
-::xp2::Type<"Localization::String"> SpyBreachDam::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyBreachDam::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2dc9350: push   rbx
     0x2dc9351: mov    rbx,rdi

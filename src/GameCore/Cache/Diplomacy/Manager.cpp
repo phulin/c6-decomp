@@ -93,7 +93,7 @@ bool Manager::FindReasonTextKey(char * pszOutputBuffer, unsigned int uiOutputLen
 }
 
 // XP2 pending 0x2722f10
-xp2::Type<"Localization::String"> Manager::FindReasonAgendaTextKey(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason) {
+Localization::String Manager::FindReasonAgendaTextKey(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason) {
     /* XP2 assembly
     0x2722f10: push   rbx
     0x2722f11: mov    rbx,rdi

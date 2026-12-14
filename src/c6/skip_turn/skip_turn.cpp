@@ -1560,7 +1560,7 @@ void BaseHandler::Destruct() {
 }
 
 // XP2 pending 0x2d96840
-::xp2::Type<"Localization::String"> BaseHandler::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String BaseHandler::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2d96840: push   rbx
     0x2d96841: mov    rbx,rdi
@@ -1574,7 +1574,7 @@ void BaseHandler::Destruct() {
 }
 
 // XP2 pending 0x2d96860
-::xp2::Type<"Localization::String"> BaseHandler::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String BaseHandler::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2d96860: push   rbx
     0x2d96861: mov    rbx,rdi
@@ -1689,7 +1689,7 @@ const char * Manager::GetHandlerName(GameCore::UnitOperationTypes eOperation) co
 }
 
 // XP2 pending 0x2da2d40
-::xp2::Type<"Localization::String"> Manager::GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit) const {
+Localization::String Manager::GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2da2d40: push   rbp
     0x2da2d41: push   r15
@@ -1728,7 +1728,7 @@ const char * Manager::GetHandlerName(GameCore::UnitOperationTypes eOperation) co
 }
 
 // XP2 pending 0x2da2da0
-::xp2::Type<"Localization::String"> Manager::GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2da2da0: push   rbp
     0x2da2da1: push   r15

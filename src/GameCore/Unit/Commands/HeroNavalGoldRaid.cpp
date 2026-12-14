@@ -632,7 +632,7 @@ void HeroNavalGoldRaid::Start(GameCore::Unit::Instance * pkUnit, const GameCore:
 }
 
 // XP2 pending 0x2d887d0
-xp2::Type<"Localization::String"> HeroNavalGoldRaid::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+Localization::String HeroNavalGoldRaid::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2d887d0: push   rbp
     0x2d887d1: push   r15

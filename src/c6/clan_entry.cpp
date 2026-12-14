@@ -507,7 +507,7 @@ bool ClanDispersal::Start(Unit* unit) {
 namespace c6::player_operations {
 
 // XP2 pending 0x26a4c00
-::xp2::Type<"Localization::String"> BribeClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+Localization::String BribeClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
     /* XP2 assembly
     0x26a4c00: push   rbp
     0x26a4c01: push   r15

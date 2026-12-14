@@ -1355,7 +1355,7 @@ GameCore::HeroClassTypes Instance::GetHeroClassType() const {
 }
 
 // XP2 pending 0x28058e0
-xp2::Type<"Localization::String"> Instance::GetLootName() const {
+Localization::String Instance::GetLootName() const {
     /* XP2 assembly
     0x28058e0: push   r14
     0x28058e2: push   rbx
@@ -1387,7 +1387,7 @@ xp2::Type<"Localization::String"> Instance::GetLootName() const {
 }
 
 // XP2 pending 0x2805930
-xp2::Type<"Localization::String"> Instance::GetPursuingSpyName() const {
+Localization::String Instance::GetPursuingSpyName() const {
     /* XP2 assembly
     0x2805930: push   r14
     0x2805932: push   rbx

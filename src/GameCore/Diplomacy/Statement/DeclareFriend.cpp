@@ -3,7 +3,7 @@
 namespace GameCore::Diplomacy::Statement {
 
 // XP2 pending 0x2918ca0
-bool DeclareFriend::GetNotificationText(xp2::Type<"Localization::String"> & kMessage, xp2::Type<"Localization::String"> & kSummary) const {
+bool DeclareFriend::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x2918ca0: mov    r8,rdx
     0x2918ca3: mov    rcx,rsi

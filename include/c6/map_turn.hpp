@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -56,10 +58,10 @@ public:
     void SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
     // XP2 declaration 0x2dd6060
     // DWARF: virtual Localization::String GetVolcanoName(int iPlotIndex) const;
-    ::xp2::Type<"Localization::String"> GetVolcanoName(int iPlotIndex) const;
+    Localization::String GetVolcanoName(int iPlotIndex) const;
     // XP2 declaration 0x2dd61b0
     // DWARF: virtual Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
-    ::xp2::Type<"Localization::String"> GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
+    Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
     // XP2 declaration 0x2dd91a0
     const GameCore::XP2::Map::Instance & GetParent() const;
     // XP2 declaration 0x2dd9aa0

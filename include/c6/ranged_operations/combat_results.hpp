@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 #include "c6/blocking.hpp"
@@ -87,7 +89,7 @@ public:
     void Destruct();
     // XP2 declaration 0x26acd50
     // DWARF: void AddPreviewText(GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str);
-    void AddPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const ::xp2::Type<"Localization::String"> & str);
+    void AddPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const Localization::String & str);
     // XP2 declaration 0x26acdf0
     // DWARF: GameCore::Combat::Member::PreviewText * FindPreviewText(GameCore::Combat::Member::PreviewTextType eType);
     ::xp2::Type<"GameCore::Combat::Member::PreviewText"> * FindPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType);
@@ -190,7 +192,7 @@ public:
     void Destruct();
     // XP2 declaration 0x26acd10
     // DWARF: void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str);
-    void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, ::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const ::xp2::Type<"Localization::String"> & str);
+    void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, ::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const Localization::String & str);
     // XP2 declaration 0x28e0480
     void SetWMDType(GameCore::WMDTypes eWMD);
     // XP2 declaration 0x28e0510

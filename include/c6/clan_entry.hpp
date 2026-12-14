@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 #include "c6/npc.hpp"
@@ -124,7 +126,7 @@ private:
 public:
     // XP2 declaration 0x26a4c00
     // DWARF: virtual Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;
-    ::xp2::Type<"Localization::String"> GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;
+    Localization::String GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const;
     // XP2 declaration 0x26a4cc0
     bool Write(Serialization::OStream & saveTo) const;
     // XP2 declaration 0x26a4cd0

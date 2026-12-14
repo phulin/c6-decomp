@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "GameCore/Cache/Map/Component/IInstance.hpp"
 #include "GameCore/Map/Feature/IManager.hpp"
@@ -51,10 +53,10 @@ public:
     virtual GameCore::Cache::Map::Feature::NamedVolcanoTypesVector GetVolcanosEffecting(int iPlotIndex) const;
     // XP2 declaration 0x2814cf0
     // DWARF: virtual Localization::String GetVolcanoName(int iPlotIndex) const;
-    virtual xp2::Type<"Localization::String"> GetVolcanoName(int iPlotIndex) const;
+    virtual Localization::String GetVolcanoName(int iPlotIndex) const;
     // XP2 declaration 0x2814d30
     // DWARF: virtual Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
-    virtual xp2::Type<"Localization::String"> GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
+    virtual Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
     // XP2 declaration 0x2814d70
     virtual GameCore::PlotCoord GetVolcanoLocation(GameCore::NamedVolcanoTypes eVolcano) const;
     // XP2 declaration 0x2814db0

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "GameCore/Interfaces/IMapRiverManager1.hpp"
 
@@ -30,10 +32,10 @@ public:
     virtual GameCore::Interfaces::NamedRiverTypesVector GetRiverTypes(int iPlotIndex) const;
     // XP2 declaration 0x2c8b9f0
     // DWARF: virtual Localization::String GetRiverNameString(int iPlotIndex) const;
-    virtual xp2::Type<"Localization::String"> GetRiverNameString(int iPlotIndex) const;
+    virtual Localization::String GetRiverNameString(int iPlotIndex) const;
     // XP2 declaration 0x2c8ba50
     // DWARF: virtual Localization::String GetRiverName(GameCore::NamedRiverTypes eRiver) const;
-    virtual xp2::Type<"Localization::String"> GetRiverName(GameCore::NamedRiverTypes eRiver) const;
+    virtual Localization::String GetRiverName(GameCore::NamedRiverTypes eRiver) const;
     // XP2 declaration 0x2c8bab0
     virtual GameCore::PlotCoord GetFloodplainLocation(GameCore::NamedRiverTypes eRiver) const;
     // XP2 declaration 0x2c8bb10

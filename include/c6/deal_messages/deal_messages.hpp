@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 #include "c6/deals/deals.hpp"
@@ -66,7 +68,7 @@ struct MakeDeal : diplomacy::Statement {
 public:
     // XP2 declaration 0x291afc0
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x291b2b0
     // XP2 declaration 0x291b2e0
     void Destruct();

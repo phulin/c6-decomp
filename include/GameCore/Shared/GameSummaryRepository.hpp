@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Localization/String.hpp"
+#include "c6/fixed_point.hpp"
+
 #include "xp2/types.hpp"
 
 #include <string>
@@ -10,6 +13,21 @@ namespace GameCore::Shared {
 
 class GameSummaryRepository {
 public:
+    enum class CollectionType : unsigned int {
+        NO_COLLECTION = 0, DATA_TOTAL = 1, DATA_DELTA = 2
+    };
+    using DataSet = std::vector<std::tuple<unsigned int, unsigned int, c6::FixedPointT<8>>>;
+    enum class MomentType : unsigned int {
+        None = 0x00000000U,
+        CityFounded = 0xc1494d39U,
+        CityCaptured = 0x9f8ebbe3U,
+        CityDestroyed = 0xbef4d991U,
+        UnitKilled = 0x93bf60d4U,
+        WonderConstructed = 0x94563666U,
+        NaturalWonderDiscovered = 0xc9206025U,
+        ReligionFounded = 0x1c606622U,
+        PantheonFounded = 0xd66515b9U,
+    };
     class Moment;
     class PlotState;
     // XP2 declaration 0x2a25a20
@@ -19,16 +37,16 @@ public:
     virtual ~GameSummaryRepository();
     // XP2 declaration 0x2d3b5c0
     // DWARF: uint AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
-    unsigned int AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType);
+    unsigned int AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
     // XP2 declaration 0x2d3b780
     // DWARF: uint AddDataSet(std::__1::string name, std::__1::string locName, std::__1::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
-    unsigned int AddDataSet(std::string name, std::string locName, std::string locDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType);
+    unsigned int AddDataSet(std::string name, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
     // XP2 declaration 0x2d3b920
     // DWARF: bool UpdateDataSetDisplayInfo(uint index, std::__1::string locName);
     bool UpdateDataSetDisplayInfo(unsigned int index, std::string locName);
     // XP2 declaration 0x2d3ba40
     // DWARF: bool UpdateDataSetDisplayInfo(uint index, std::__1::string locName, std::__1::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
-    bool UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType);
+    bool UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
     // XP2 declaration 0x2d3bb20
     // DWARF: bool UpdateDataSetDisplayInfo(uint index, std::__1::string locName, std::__1::string locDescription);
     bool UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription);
@@ -50,12 +68,12 @@ public:
     bool GetDataSetVisible(unsigned int index) const;
     // XP2 declaration 0x2d3c050
     // DWARF: GameCore::Shared::GameSummaryRepository::DataSet GetDataSetValues(uint index) const;
-    xp2::Type<"GameCore::Shared::GameSummaryRepository::DataSet"> GetDataSetValues(unsigned int index) const;
+    GameCore::Shared::GameSummaryRepository::DataSet GetDataSetValues(unsigned int index) const;
     // XP2 declaration 0x2d3c0b0
     bool HasDataSetValues(unsigned int index) const;
     // XP2 declaration 0x2d3c0f0
     // DWARF: GameCore::Shared::GameSummaryRepository::DataSet CoalesceDataSet(uint index, uint initialTurn, uint finalTurn) const;
-    xp2::Type<"GameCore::Shared::GameSummaryRepository::DataSet"> CoalesceDataSet(unsigned int index, unsigned int initialTurn, unsigned int finalTurn) const;
+    GameCore::Shared::GameSummaryRepository::DataSet CoalesceDataSet(unsigned int index, unsigned int initialTurn, unsigned int finalTurn) const;
     // XP2 declaration 0x2d3c490
     bool GetDataSetValue(unsigned int index, unsigned int player, unsigned int turn, GameCore::FixedPoint & value) const;
     // XP2 declaration 0x2d3c550
@@ -66,26 +84,27 @@ public:
     GameCore::FixedPoint SumTurnDataForPlayer(unsigned int index, unsigned int player, unsigned int turn) const;
     // XP2 declaration 0x2d3c740
     // DWARF: bool AddMoment(GameCore::Shared::GameSummaryRepository::Moment kMoment);
-    bool AddMoment(xp2::Type<"GameCore::Shared::GameSummaryRepository::Moment"> kMoment);
+    bool AddMoment(GameCore::Shared::GameSummaryRepository::Moment kMoment);
     // XP2 declaration 0x2d3c770
     bool ClearMoments();
     // XP2 declaration 0x2d3c7d0
     unsigned int GetMomentCount() const;
     // XP2 declaration 0x2d3c7f0
     // DWARF: bool GetMoment(uint index, GameCore::Shared::GameSummaryRepository::Moment & message) const;
-    bool GetMoment(unsigned int index, xp2::Type<"GameCore::Shared::GameSummaryRepository::Moment"> & message) const;
+    bool GetMoment(unsigned int index, GameCore::Shared::GameSummaryRepository::Moment & message) const;
     // XP2 declaration 0x2d3c830
     // DWARF: bool GetPlotState(uint turn, uint plotIndex, GameCore::Shared::GameSummaryRepository::PlotState & state) const;
-    bool GetPlotState(unsigned int turn, unsigned int plotIndex, xp2::Type<"GameCore::Shared::GameSummaryRepository::PlotState"> & state) const;
+    bool GetPlotState(unsigned int turn, unsigned int plotIndex, GameCore::Shared::GameSummaryRepository::PlotState & state) const;
     // XP2 declaration 0x2d3c8b0
     // DWARF: bool SetPlotState(uint turn, uint plotIndex, GameCore::Shared::GameSummaryRepository::PlotState state);
-    bool SetPlotState(unsigned int turn, unsigned int plotIndex, xp2::Type<"GameCore::Shared::GameSummaryRepository::PlotState"> state);
+    bool SetPlotState(unsigned int turn, unsigned int plotIndex, GameCore::Shared::GameSummaryRepository::PlotState state);
 private:
     static const unsigned int InvalidDataSet = 4294967295U;
     static const unsigned short NoPlayer = 65535;
     static const unsigned int NoPlot = 4294967295U;
     static const unsigned int NoType = 0U;
-    xp2::Type<"std::__1::vector<std::__1::tuple<std::__1::basic_string<char>, std::__1::tuple<std::__1::basic_string<char>, std::__1::basic_string<char>, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8> > > > >, std::__1::allocator<std::__1::tuple<std::__1::basic_string<char>, std::__1::tuple<std::__1::basic_string<char>, std::__1::basic_string<char>, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8> > > > > > >"> m_DataSets;  // 0x8
+    using DisplayInfo = std::tuple<std::string, std::string, bool, CollectionType>;
+    std::vector<std::tuple<std::string, DisplayInfo, DataSet>> m_DataSets;  // 0x8
     std::vector<GameCore::Shared::GameSummaryRepository::Moment> m_Moments;  // 0x20
     std::vector<std::tuple<unsigned int, unsigned int, GameCore::Shared::GameSummaryRepository::PlotState>> m_PlotStates;  // 0x38
 };
@@ -109,8 +128,8 @@ public:
     Moment(GameSummaryRepository::Moment &&);
 private:
     unsigned int Turn;  // 0x0
-    xp2::Type<"GameCore::Shared::GameSummaryRepository::MomentType"> Type;  // 0x4
-    xp2::Type<"Localization::String"> Text;  // 0x8
+    MomentType Type;  // 0x4
+    Localization::String Text;  // 0x8
     unsigned short Player1;  // 0x88
     unsigned short Player2;  // 0x8a
     unsigned int PlotIndex;  // 0x8c

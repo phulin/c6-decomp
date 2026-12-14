@@ -33,80 +33,27 @@ AutoVariableString BuildingName::toString() const {
     xp2::unimplemented(0x28634a0);
 }
 
-// XP2 pending 0x2869ed0
-BuildingName::BuildingName(const GameCore::City::BuildingName &) {
-    /* XP2 assembly
-    0x2869ed0: mov    eax,DWORD PTR [rsi]
-    0x2869ed2: mov    DWORD PTR [rdi],eax
-    0x2869ed4: add    rdi,0x8
-    0x2869ed8: add    rsi,0x8
-    0x2869edc: jmp    1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    */
-    xp2::unimplemented(0x2869ed0);
+// Linux XP2 RVA 0x2869ed0
+BuildingName::BuildingName(const BuildingName&) = default;
+
+// Linux XP2 RVA 0x2869ef0
+BuildingName::~BuildingName() = default;
+
+// Linux XP2 RVA 0x286a000
+BuildingName::BuildingName() = default;
+
+// Linux XP2 RVA 0x286b5d0
+BuildingName::BuildingName(BuildingName&&) = default;
+
+// Linux XP2 RVA 0x286b740
+BuildingName& BuildingName::operator=(BuildingName&& other) {
+    m_eBuilding = other.m_eBuilding;
+    // XP2 calls the const-reference string assignment even on this path.
+    m_sNameLocString = other.m_sNameLocString;
+    return *this;
 }
 
-// XP2 pending 0x2869ef0
-BuildingName::~BuildingName() {
-    /* XP2 assembly
-    0x2869ef0: add    rdi,0x8
-    0x2869ef4: jmp    1e2f960 <Localization::String::~String()@plt>
-    */
-    xp2::unimplemented(0x2869ef0);
-}
-
-// XP2 pending 0x286a000
-BuildingName::BuildingName() {
-    /* XP2 assembly
-    0x286a000: add    rdi,0x8
-    0x286a004: jmp    1eeb740 <Localization::String::String()@plt>
-    */
-    xp2::unimplemented(0x286a000);
-}
-
-// XP2 pending 0x286b5d0
-BuildingName::BuildingName(GameCore::City::BuildingName &&) {
-    /* XP2 assembly
-    0x286b5d0: mov    eax,DWORD PTR [rsi]
-    0x286b5d2: mov    DWORD PTR [rdi],eax
-    0x286b5d4: add    rdi,0x8
-    0x286b5d8: add    rsi,0x8
-    0x286b5dc: jmp    1f16c20 <Localization::String::String(Localization::String&&)@plt>
-    */
-    xp2::unimplemented(0x286b5d0);
-}
-
-// XP2 pending 0x286b740
-GameCore::City::BuildingName & BuildingName::operator=(GameCore::City::BuildingName &&) {
-    /* XP2 assembly
-    0x286b740: push   rbx
-    0x286b741: mov    rbx,rdi
-    0x286b744: mov    eax,DWORD PTR [rsi]
-    0x286b746: mov    DWORD PTR [rbx],eax
-    0x286b748: lea    rdi,[rbx+0x8]
-    0x286b74c: add    rsi,0x8
-    0x286b750: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x286b755: mov    rax,rbx
-    0x286b758: pop    rbx
-    0x286b759: ret
-    */
-    xp2::unimplemented(0x286b740);
-}
-
-// XP2 pending 0x286bc60
-GameCore::City::BuildingName & BuildingName::operator=(const GameCore::City::BuildingName &) {
-    /* XP2 assembly
-    0x286bc60: push   rbx
-    0x286bc61: mov    rbx,rdi
-    0x286bc64: mov    eax,DWORD PTR [rsi]
-    0x286bc66: mov    DWORD PTR [rbx],eax
-    0x286bc68: lea    rdi,[rbx+0x8]
-    0x286bc6c: add    rsi,0x8
-    0x286bc70: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x286bc75: mov    rax,rbx
-    0x286bc78: pop    rbx
-    0x286bc79: ret
-    */
-    xp2::unimplemented(0x286bc60);
-}
+// Linux XP2 RVA 0x286bc60
+BuildingName& BuildingName::operator=(const BuildingName&) = default;
 
 } // namespace GameCore::City

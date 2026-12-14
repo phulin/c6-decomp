@@ -2889,7 +2889,7 @@ bool PlayerCulture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const 
 }
 
 // XP2 pending 0x2a79ed0
-::xp2::Type<"Localization::String"> PlayerCulture::GetTourismTooltipAt(int iPlotIndex) const {
+Localization::String PlayerCulture::GetTourismTooltipAt(int iPlotIndex) const {
     /* XP2 assembly
     0x2a79ed0: push   rbp
     0x2a79ed1: push   r14
@@ -2918,7 +2918,7 @@ bool PlayerCulture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const 
 }
 
 // XP2 pending 0x2a79f20
-int PlayerCulture::GetTourismAt(int iPlotIndex, ::xp2::Type<"Localization::String"> * pkDetailsString) const {
+int PlayerCulture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const {
     /* XP2 assembly
     0x2a79f20: push   rbp
     0x2a79f21: push   r15
@@ -4203,7 +4203,7 @@ int PlayerCulture::GetTourismAt(int iPlotIndex, ::xp2::Type<"Localization::Strin
 }
 
 // XP2 pending 0x2a7b700
-::xp2::Type<"Localization::String"> PlayerCulture::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {
+Localization::String PlayerCulture::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x2a7b700: push   rbp
     0x2a7b701: push   r15

@@ -236,7 +236,7 @@ int Manager::GetTribeConversionPercent(int iIndex) const {
 }
 
 // XP2 pending 0x2708b90
-xp2::Type<"Localization::String"> Manager::GetTribeConversionDisabledHelp(int iIndex) const {
+Localization::String Manager::GetTribeConversionDisabledHelp(int iIndex) const {
     /* XP2 assembly
     0x2708b90: push   rbp
     0x2708b91: push   r14

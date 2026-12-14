@@ -473,7 +473,7 @@ int SpyZombify::GetTimeToComplete(GameCore::Unit::Instance * pkUnit) const {
 }
 
 // XP2 pending 0x2db6940
-xp2::Type<"Localization::String"> SpyZombify::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+Localization::String SpyZombify::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
     0x2db6940: push   rbp
     0x2db6941: push   r15
@@ -526,7 +526,7 @@ xp2::Type<"Localization::String"> SpyZombify::GetOperationConfirmationText(GameC
 }
 
 // XP2 pending 0x2db6a00
-xp2::Type<"Localization::String"> SpyZombify::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+Localization::String SpyZombify::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2db6a00: push   r15
     0x2db6a02: push   r14

@@ -49,7 +49,7 @@ GameSummaryRepository::~GameSummaryRepository() {
 }
 
 // XP2 pending 0x2d3b5c0
-unsigned int GameSummaryRepository::AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType) {
+unsigned int GameSummaryRepository::AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
     /* XP2 assembly
     0x2d3b5c0: push   rbp
     0x2d3b5c1: push   r15
@@ -164,7 +164,7 @@ unsigned int GameSummaryRepository::AddDataSet(const char * szName, const char *
 }
 
 // XP2 pending 0x2d3b780
-unsigned int GameSummaryRepository::AddDataSet(std::string name, std::string locName, std::string locDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType) {
+unsigned int GameSummaryRepository::AddDataSet(std::string name, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
     /* XP2 assembly
     0x2d3b780: push   rbp
     0x2d3b781: push   r15
@@ -361,7 +361,7 @@ bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, std::st
 }
 
 // XP2 pending 0x2d3ba40
-bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType) {
+bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
     /* XP2 assembly
     0x2d3ba40: push   rbp
     0x2d3ba41: push   r15
@@ -825,7 +825,7 @@ bool GameSummaryRepository::GetDataSetVisible(unsigned int index) const {
 }
 
 // XP2 pending 0x2d3c050
-xp2::Type<"GameCore::Shared::GameSummaryRepository::DataSet"> GameSummaryRepository::GetDataSetValues(unsigned int index) const {
+GameCore::Shared::GameSummaryRepository::DataSet GameSummaryRepository::GetDataSetValues(unsigned int index) const {
     /* XP2 assembly
     0x2d3c050: push   rbx
     0x2d3c051: mov    rbx,rdi
@@ -878,7 +878,7 @@ bool GameSummaryRepository::HasDataSetValues(unsigned int index) const {
 }
 
 // XP2 pending 0x2d3c0f0
-xp2::Type<"GameCore::Shared::GameSummaryRepository::DataSet"> GameSummaryRepository::CoalesceDataSet(unsigned int index, unsigned int initialTurn, unsigned int finalTurn) const {
+GameCore::Shared::GameSummaryRepository::DataSet GameSummaryRepository::CoalesceDataSet(unsigned int index, unsigned int initialTurn, unsigned int finalTurn) const {
     /* XP2 assembly
     0x2d3c0f0: push   rbp
     0x2d3c0f1: push   r15
@@ -1353,7 +1353,7 @@ GameCore::FixedPoint GameSummaryRepository::SumTurnDataForPlayer(unsigned int in
 }
 
 // XP2 pending 0x2d3c740
-bool GameSummaryRepository::AddMoment(xp2::Type<"GameCore::Shared::GameSummaryRepository::Moment"> kMoment) {
+bool GameSummaryRepository::AddMoment(GameCore::Shared::GameSummaryRepository::Moment kMoment) {
     /* XP2 assembly
     0x2d3c740: push   rbx
     0x2d3c741: mov    rbx,rdi
@@ -1420,7 +1420,7 @@ unsigned int GameSummaryRepository::GetMomentCount() const {
 }
 
 // XP2 pending 0x2d3c7f0
-bool GameSummaryRepository::GetMoment(unsigned int index, xp2::Type<"GameCore::Shared::GameSummaryRepository::Moment"> & message) const {
+bool GameSummaryRepository::GetMoment(unsigned int index, GameCore::Shared::GameSummaryRepository::Moment & message) const {
     /* XP2 assembly
     0x2d3c7f0: push   rax
     0x2d3c7f1: mov    eax,esi
@@ -1445,7 +1445,7 @@ bool GameSummaryRepository::GetMoment(unsigned int index, xp2::Type<"GameCore::S
 }
 
 // XP2 pending 0x2d3c830
-bool GameSummaryRepository::GetPlotState(unsigned int turn, unsigned int plotIndex, xp2::Type<"GameCore::Shared::GameSummaryRepository::PlotState"> & state) const {
+bool GameSummaryRepository::GetPlotState(unsigned int turn, unsigned int plotIndex, GameCore::Shared::GameSummaryRepository::PlotState & state) const {
     /* XP2 assembly
     0x2d3c830: mov    r8,QWORD PTR [rdi+0x40]
     0x2d3c834: xor    r9d,r9d
@@ -1490,7 +1490,7 @@ bool GameSummaryRepository::GetPlotState(unsigned int turn, unsigned int plotInd
 }
 
 // XP2 pending 0x2d3c8b0
-bool GameSummaryRepository::SetPlotState(unsigned int turn, unsigned int plotIndex, xp2::Type<"GameCore::Shared::GameSummaryRepository::PlotState"> state) {
+bool GameSummaryRepository::SetPlotState(unsigned int turn, unsigned int plotIndex, GameCore::Shared::GameSummaryRepository::PlotState state) {
     /* XP2 assembly
     0x2d3c8b0: push   r15
     0x2d3c8b2: push   r14

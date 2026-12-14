@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 
 #include "c6/diplomacy/diplomacy.hpp"
@@ -97,7 +99,7 @@ struct Defeat : Statement {
 public:
     // XP2 declaration 0x2919330
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x29194c0
     void Destruct();
 };
@@ -116,7 +118,7 @@ struct Denounce : Statement {
 public:
     // XP2 declaration 0x2919820
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x29199c0
     void Destruct();
 };
@@ -139,7 +141,7 @@ struct Greeting : Statement {
 public:
     // XP2 declaration 0x291a5c0
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x291a6d0
     void Destruct();
 };
@@ -158,7 +160,7 @@ struct GenericResponse : Statement {
 public:
     // XP2 declaration 0x291c0a0
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x291c1e0
     void Destruct();
 };
@@ -176,7 +178,7 @@ struct MeetingStatement : Statement {
 public:
     // XP2 declaration 0x291a180
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x291a3a0
     void Destruct();
 };
@@ -195,7 +197,7 @@ struct Warning : Statement {
 public:
     // XP2 declaration 0x291c7d0
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(::xp2::Type<"Localization::String"> & kMessage, ::xp2::Type<"Localization::String"> & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x291cb10
     void Destruct();
 };

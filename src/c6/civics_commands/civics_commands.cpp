@@ -924,7 +924,7 @@ int Cache::GetTouristsFrom(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x27ca630
-::xp2::Type<"Localization::String"> Cache::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {
+Localization::String Cache::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x27ca630: push   rbp
     0x27ca631: push   rbx
@@ -1471,7 +1471,7 @@ int Cache::GetTouristsAt(int iPlotIndex) const {
 }
 
 // XP2 pending 0x27cb080
-::xp2::Type<"Localization::String"> Cache::GetTourismTooltipAt(int iPlotIndex) const {
+Localization::String Cache::GetTourismTooltipAt(int iPlotIndex) const {
     /* XP2 assembly
     0x27cb080: push   rbp
     0x27cb081: push   rbx

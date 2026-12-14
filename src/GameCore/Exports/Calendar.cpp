@@ -89,7 +89,7 @@ void Calendar::Destroy() {
 }
 
 // XP2 pending 0x2c78820
-void Calendar::MakeYearStr(xp2::Type<"Localization::String"> & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+void Calendar::MakeYearStr(Localization::String & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
     /* XP2 assembly
     0x2c78820: movzx  eax,BYTE PTR [rsp+0x8]
     0x2c78825: mov    rdi,rsi
@@ -104,7 +104,7 @@ void Calendar::MakeYearStr(xp2::Type<"Localization::String"> & szString, int iGa
 }
 
 // XP2 pending 0x2c78840
-void Calendar::MakeDateStr(xp2::Type<"Localization::String"> & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+void Calendar::MakeDateStr(Localization::String & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
     /* XP2 assembly
     0x2c78840: movzx  eax,BYTE PTR [rsp+0x8]
     0x2c78845: mov    rdi,rsi

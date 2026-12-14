@@ -1,0 +1,13 @@
+rva	implementation	test	status	limits
+0x2869ed0	BuildingName::BuildingName(const BuildingName&)	tests/GameCore/City/BuildingName.cpp	implemented	Host string storage uses simulator standard library types.
+0x2869ef0	BuildingName::~BuildingName()	tests/GameCore/City/BuildingName.cpp	implemented	Host string storage uses simulator standard library types.
+0x286a000	BuildingName::BuildingName()	tests/GameCore/City/BuildingName.cpp	implemented	Host string storage uses simulator standard library types.
+0x286b5d0	BuildingName::BuildingName(BuildingName&&)	tests/GameCore/City/BuildingName.cpp	implemented	Host string storage uses simulator standard library types.
+0x286b740	BuildingName& BuildingName::operator=(BuildingName&& other)	tests/GameCore/City/BuildingName.cpp	implemented	Host string storage uses simulator standard library types.
+0x286bc60	BuildingName& BuildingName::operator=(const BuildingName&)	tests/GameCore/City/BuildingName.cpp	implemented	Host string storage uses simulator standard library types.
+0x2757170	OccurenceString::OccurenceString()	tests/GameCore/Cache/Game/Gossip/OccurenceString.cpp	implemented	Host string storage uses simulator standard library types.
+0x2757180	OccurenceString::~OccurenceString()	tests/GameCore/Cache/Game/Gossip/OccurenceString.cpp	implemented	Host string storage uses simulator standard library types.
+0x2757b70	OccurenceString::OccurenceString(const OccurenceString&)	tests/GameCore/Cache/Game/Gossip/OccurenceString.cpp	implemented	Host string storage uses simulator standard library types.
+0x278efa0	unsigned int OccurenceString::GetTurn() const	tests/GameCore/Cache/Game/Gossip/OccurenceString.cpp	implemented	Host string storage uses simulator standard library types.
+0x278efb0	Localization::String& OccurenceString::GetShort()	tests/GameCore/Cache/Game/Gossip/OccurenceString.cpp	implemented	Host string storage uses simulator standard library types.
+0x278efc0	int32_t OccurenceString::GetType()	tests/GameCore/Cache/Game/Gossip/OccurenceString.cpp	implemented	Host string storage uses simulator standard library types.

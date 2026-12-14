@@ -128,7 +128,7 @@ GameCore::Cache::Map::River::RiverID RiverDataModel::GetRiverIDAtEdge(int iPlotI
 }
 
 // XP2 pending 0x2815430
-xp2::Type<"Localization::String"> RiverDataModel::GetRiverNameString(int iPlotIndex) const {
+Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
     /* XP2 assembly
     0x2815430: push   rbp
     0x2815431: push   rbx
@@ -152,7 +152,7 @@ xp2::Type<"Localization::String"> RiverDataModel::GetRiverNameString(int iPlotIn
 }
 
 // XP2 pending 0x2815460
-xp2::Type<"Localization::String"> RiverDataModel::GetRiverName(GameCore::NamedRiverTypes eRiver) const {
+Localization::String RiverDataModel::GetRiverName(GameCore::NamedRiverTypes eRiver) const {
     /* XP2 assembly
     0x2815460: push   rbp
     0x2815461: push   rbx

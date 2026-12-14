@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "xp2/types.hpp"
 #include "c6/spy_operations.hpp"
 #include "GameCore/Rules/IInstance.hpp"
@@ -22,7 +24,7 @@ public:
     virtual void Uninitialize();
     // XP2 declaration 0x2be6a80
     // DWARF: Localization::String BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, Localization::String szRewardText);
-    xp2::Type<"Localization::String"> BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, xp2::Type<"Localization::String"> szRewardText);
+    Localization::String BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, Localization::String szRewardText);
     // XP2 declaration 0x2bea4f0
     virtual ~Instance();
 private:

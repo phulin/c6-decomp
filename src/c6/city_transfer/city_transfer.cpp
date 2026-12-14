@@ -6675,7 +6675,7 @@ void Diplomacy::ReinitializeStates(const GameCore::Player::Instance * revivedPla
 }
 
 // XP2 pending 0x20617f0
-::xp2::Type<"std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > >"> Diplomacy::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
+std::vector<std::pair<c6::FixedPointT<8>, Localization::String>> Diplomacy::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
     /* XP2 assembly
     0x20617f0: push   rbp
     0x20617f1: push   r15

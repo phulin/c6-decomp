@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Localization/String.hpp"
+
 #include "GameCore/Definition/civic_prereq.hpp"
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
@@ -712,13 +714,13 @@ public:
     bool IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const;
     // XP2 declaration 0x2a79ed0
     // DWARF: Localization::String GetTourismTooltipAt(int iPlotIndex) const;
-    ::xp2::Type<"Localization::String"> GetTourismTooltipAt(int iPlotIndex) const;
+    Localization::String GetTourismTooltipAt(int iPlotIndex) const;
     // XP2 declaration 0x2a79f20
     // DWARF: int GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const;
-    int GetTourismAt(int iPlotIndex, ::xp2::Type<"Localization::String"> * pkDetailsString) const;
+    int GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const;
     // XP2 declaration 0x2a7b700
     // DWARF: Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
-    ::xp2::Type<"Localization::String"> GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
+    Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x2a7bee0
     bool HasGreatWork(GameCore::GreatWorkListIndex iIndex, GameCore::Player::CityID * pCityId, GameCore::BuildingTypes * pBuilding, int * pSlot) const;
 };

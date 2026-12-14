@@ -465,7 +465,7 @@ void PlayerRules::Uninitialize(::xp2::NativeCall) {
 }
 
 // XP2 pending 0x2bf18f0
-::xp2::Type<"Localization::String"> PlayerRules::GetWarmongerLevel(int iWarmongerPoints) {
+Localization::String PlayerRules::GetWarmongerLevel(int iWarmongerPoints) {
     /* XP2 assembly
     0x2bf18f0: push   rbp
     0x2bf18f1: push   r15

@@ -744,7 +744,7 @@ int Buildings::GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const {
 }
 
 // XP2 pending 0x270e410
-bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, xp2::Type<"Localization::String"> & OutNameLocString) const {
+bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const {
     /* XP2 assembly
     0x270e410: push   rbp
     0x270e411: push   r15

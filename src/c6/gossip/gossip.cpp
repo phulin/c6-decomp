@@ -1241,7 +1241,7 @@ void Manager::ReportGossip(GameCore::Game::Gossip::OccurrenceRef pkItem) {
 }
 
 // XP2 pending 0x29b2840
-bool Manager::FormatGossip(::xp2::Type<"Localization::String"> & result, const GameCore::Game::Gossip::OccurrenceRef pkItem, const GameCore::Game::Gossip::TurnVisibility & kVis) const {
+bool Manager::FormatGossip(Localization::String & result, const GameCore::Game::Gossip::OccurrenceRef pkItem, const GameCore::Game::Gossip::TurnVisibility & kVis) const {
     /* XP2 assembly
     0x29b2840: push   rbp
     0x29b2841: push   r15
