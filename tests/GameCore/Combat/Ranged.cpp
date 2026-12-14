@@ -1194,15 +1194,22 @@ void operation_siege() {
     a.unit.operations.location = a.group.location = origin;
     f.grants.occupants.AddUnit({0, archer}, origin, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
-    for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.grid.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
     const auto index = f.grid.GetPlotIndex(to);
     plots[index].district = f.site;
     plots[index].owner = barbarian;
+    f.placement.players[barbarian].blocked_entry = {false};
+    a.group.formation.domain = a.move.domain;
+    GameCore::Formation::Movement pool{{false, true}};
+    pool.Initialize(f.grid);
     AI::Planning::Instance planner;
     planner.bindPlacement(a.unit, f.grants, f.placement, plots);
+    planner.bindSearch(pool, f.vision.GetVisibility(0), {1, 2, 1, 2});
     planner.Initialize(&a.unit, targets, 2);
     planner.Execute();
-    planner.AddReachablePosition(approach, origin, 1, FixedPointT<8>{1}, false);
     a.unit.SetAiPlanner(&planner);
     f.cities.plots.resize(f.grid.GetPlotCount());
     auto& city = f.cities.players[barbarian].cities.try_emplace(
