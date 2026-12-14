@@ -515,7 +515,8 @@ void marks() {
     using S = RegionSplitter;
     S s(b);
     check(s.marks.size() == 15 && s.queue.size() == 15 && s.scratch == s.work &&
-          s.work == S::Grid(15, S::blank) && s.ToHexFromGrid({0, 2}) == PlotCoord{-1, 2},
+          s.work == S::Grid(15, S::blank) && s.ToHexFromGrid({0, 2}) == PlotCoord{-1, 2} &&
+          s.ToHexFromGrid({0, -3}) == PlotCoord{2, -3},
           "grid allocation and axial conversion");
     f.build.tiles[7].area = 44;
     f.yields.plots[7].impassable = true;

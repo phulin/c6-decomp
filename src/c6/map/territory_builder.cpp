@@ -224,7 +224,11 @@ OceanSplitter::FloodFillNode::FloodFillNode() : axial{} {}
 OceanSplitter::OceanSplitter(TerritoryBuilder& owner)
     : builder(owner), map(owner.EditParent()), terrain(map.grid.GetPlotCount()),
       temp_a(terrain.size()), temp_b(terrain.size()), stack(terrain.size()),
-      singular_points(terrain.size()) {}
+      singular_points(terrain.size()) {
+    const auto [width, height] = map.grid.GetGridDimensions();
+    grid_policy.m_i2Dims = {width, height};
+    grid_policy.SetWrapX(map.grid.IsWrapX());
+}
 
 // Linux XP2 RVA 0x2d1cca0
 OceanSplitter::~OceanSplitter() = default;
@@ -241,18 +245,14 @@ PlotCoord step(PlotCoord h, int d) {
 
 PlotCoord OceanSplitter::axial_at(int i) const {
     const auto p = map.grid.GetPlotXY(i);
-    return {Hexspace::PlotXToX(p), p.y};
+    const auto hex = grid_policy.ToHexFromGrid({p.x, p.y});
+    return {hex.i, hex.j};
 }
 
 int OceanSplitter::index_at(PlotCoord h) const {
     // The queue keeps the unwrapped hex. Only lookups normalize X.
-    int x = Hexspace::XToPlotX(h);
-    if (map.grid.IsWrapX()) {
-        const int width = map.grid.GetGridWidth();
-        x %= width;
-        if (x < 0) x += width;
-    }
-    return map.grid.IsPlot(x, h.y) ? map.grid.GetPlotIndex(x, h.y) : -1;
+    const auto pos = grid_policy.ToIndexFromHex({h.x, h.y});
+    return grid_policy.IsIndexValid(pos) ? map.grid.GetPlotIndex(pos.i, pos.j) : -1;
 }
 
 // Linux XP2 RVA 0x2d1d0a0

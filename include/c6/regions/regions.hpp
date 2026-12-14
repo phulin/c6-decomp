@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
 
 #include "c6/regions/map_analysis.hpp"
 #include "c6/movement/movement.hpp"
@@ -246,7 +247,7 @@ struct RegionSplitter {
     std::vector<PlotCoord> queue;
 
     explicit RegionSplitter(Builder&);
-    static PlotCoord ToHexFromGrid(PlotCoord);
+    PlotCoord ToHexFromGrid(PlotCoord) const;
     Id MarkPassableAreaTiles(Id area, Grid&, Mark);
     Id MarkPassableAreaTiles_Padded(Id area, Grid&, Mark);
     Id MarkContinentTiles(Int type, Grid&, Mark);
@@ -265,6 +266,7 @@ struct RegionSplitter {
     void FillRemainingLandTiles(Types);
 
 private:
+    Hex::SquareGridPolicyX_OptionalWrapX grid_policy;
     Int index(PlotCoord hex) const;
     bool borders(PlotCoord hex, const Grid&, Mark) const;
 

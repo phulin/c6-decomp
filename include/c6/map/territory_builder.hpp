@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
 
 #include "c6/terrain/terrain.hpp"
 #include "c6/movement/movement.hpp"
@@ -89,6 +90,7 @@ struct OceanSplitter {
     std::vector<FloodFillNode> stack, singular_points;
 
 private:
+    Hex::SquareGridPolicyX_OptionalWrapX grid_policy;
     PlotCoord axial_at(int index) const;
     int index_at(PlotCoord axial) const;
     unsigned flood(MarkGrid&, unsigned seeds, Mark old, int range, bool collect);

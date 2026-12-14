@@ -2,20 +2,35 @@
 
 #include "xp2/types.hpp"
 
+template<class T>
+struct TFGXInt2 {
+    T i, j;
+
+    // Linux XP2 RVA 0x2d07500
+    TFGXInt2() : i(0), j(0) {}
+    // Linux XP2 RVA 0x2d06b20
+    TFGXInt2(T ii, T jj) : i(ii), j(jj) {}
+};
+using FGXInt2 = TFGXInt2<int>;
+
+struct HEXVec_i {
+    int i, j, k;
+
+    // Linux XP2 RVA 0x20df9f0
+    HEXVec_i(int ii, int jj) : i(ii), j(jj), k(int(0u - unsigned(ii) - unsigned(jj))) {}
+    // Linux XP2 RVA 0x2d06b60
+    HEXVec_i(const HEXVec_i& other) : i(other.i), j(other.j), k(other.k) {}
+};
+
 namespace Hex {
 
 class GridPolicy_Base {
 public:
-    // XP2 declaration 0x2d074f0
     GridPolicy_Base();
-    // XP2 declaration 0x2d08470
-    // DWARF: FGXInt2 GetDims() const;
-    xp2::Type<"FGXInt2"> GetDims() const;
-    // XP2 declaration 0x2d08570
-    // DWARF: bool IsIndexValid(const FGXInt2 & i2Index) const;
-    bool IsIndexValid(const xp2::Type<"FGXInt2"> & i2Index) const;
-private:
-    xp2::Type<"FGXInt2"> m_i2Dims;  // 0x0
+    FGXInt2 GetDims() const;
+    bool IsIndexValid(const FGXInt2& i2Index) const;
+
+    FGXInt2 m_i2Dims;  // 0x0
 };
 
 } // namespace Hex

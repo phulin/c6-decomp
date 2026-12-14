@@ -416,18 +416,21 @@ Int type_at(std::span<const Int> types, Id i) {
 // Linux XP2 RVA 0x2d064e0
 RegionSplitter::RegionSplitter(Builder& b)
     : builder(b), map(b.map), marks(map.GetPlotCount(), blank), work(marks),
-      scratch(marks), queue(marks.size()) {}
+      scratch(marks), queue(marks.size()) {
+    const auto [width, height] = map.GetGridDimensions();
+    grid_policy.m_i2Dims = {width, height};
+    grid_policy.SetWrapX(map.IsWrapX());
+}
 
 // Linux XP2 RVA 0x2d06b00
-PlotCoord RegionSplitter::ToHexFromGrid(PlotCoord p) { return axial(p); }
+PlotCoord RegionSplitter::ToHexFromGrid(PlotCoord p) const {
+    const auto hex = grid_policy.ToHexFromGrid({p.x, p.y});
+    return {hex.i, hex.j};
+}
 
 Int RegionSplitter::index(PlotCoord hex) const {
-    Int x = Hexspace::XToPlotX(hex);
-    if (map.IsWrapX()) {
-        x %= map.GetGridWidth();
-        if (x < 0) x += map.GetGridWidth();
-    }
-    return map.IsPlot(x, hex.y) ? map.GetPlotIndex(x, hex.y) : -1;
+    const auto pos = grid_policy.ToIndexFromHex({hex.x, hex.y});
+    return grid_policy.IsIndexValid(pos) ? map.GetPlotIndex(pos.i, pos.j) : -1;
 }
 
 bool RegionSplitter::borders(PlotCoord hex, const Grid& grid, Mark mark) const {

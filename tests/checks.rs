@@ -28,7 +28,7 @@ macro_rules! cpp_checks {
 
 cpp_checks!(cache_containers);
 cpp_checks!(core_auto_register, core_optional, core_parent_ptr, core_static_registry);
-cpp_checks!(calendar, random, geometry, map_turn, terrain, rivers, visibility, contact, growth, combat, game);
+cpp_checks!(calendar, random, geometry, hex_grid, map_turn, terrain, rivers, visibility, contact, growth, combat, game);
 cpp_checks!(definition_scalars, definition_properties, definition_values);
 cpp_checks!(definition_collections);
 cpp_checks!(definition_builder_sql);

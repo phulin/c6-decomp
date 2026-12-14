@@ -1,0 +1,16 @@
+rva	implementation	test	status	limits
+0x20df9f0	HEXVec_i::HEXVec_i(int,int)	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	Three signed components, omits alternate union views.
+0x2d06b20	TFGXInt2<int>::TFGXInt2(int,int)	tests/Hex/GridPolicy_Base.cpp	implemented	-
+0x2d06b60	HEXVec_i::HEXVec_i(const HEXVec_i&)	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	-
+0x2d073c0	Hex::SquareGridPolicyX_OptionalWrapX::SetWrapX	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	One shared policy per splitter for its three equal-sized mark buffers.
+0x2d074d0	Hex::SquareGridPolicyX_OptionalWrapX::SquareGridPolicyX_OptionalWrapX	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	-
+0x2d074f0	Hex::GridPolicy_Base::GridPolicy_Base	tests/Hex/GridPolicy_Base.cpp	implemented	-
+0x2d07500	TFGXInt2<int>::TFGXInt2()	tests/Hex/GridPolicy_Base.cpp	implemented	-
+0x2d083a0	Hex::SquareGridPolicyX_OptionalWrapX::ToHexFromGrid	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	Splitters store the two independent components.
+0x2d08410	Hex::SquareGridPolicyX_OptionalWrapX::ToIndexFromGrid	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	For wrapped maps assumes positive width with 16*width fitting signed int. Normalizes negative remainders directly.
+0x2d08470	Hex::GridPolicy_Base::GetDims	tests/Hex/GridPolicy_Base.cpp	implemented	-
+0x2d08480	Hex::SquareGridPolicyX_OptionalWrapX::ToIndexFromHex	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	Same width domain as ToIndexFromGrid.
+0x2d084c0	Hex::SquareGridPolicyX_OptionalWrapX::IsPositionValid(const FGXInt2&)	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	Same width domain as ToIndexFromGrid.
+0x2d08540	Hex::SquareGridPolicyX_OptionalWrapX::ToGridFromHex	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	-
+0x2d08570	Hex::GridPolicy_Base::IsIndexValid	tests/Hex/GridPolicy_Base.cpp	implemented	-
+0x2d09260	Hex::SquareGridPolicyX_OptionalWrapX::IsPositionValid(const HEXVec_i&)	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	Same width domain as ToIndexFromGrid.
