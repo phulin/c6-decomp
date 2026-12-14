@@ -5,6 +5,8 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Unit/Operations/Movement.hpp"
@@ -9612,10 +9614,11 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
     if (!units.size()) return;
     orders.clear();
     orders.resize(units.size());
-    struct TargetInfo {
+    struct TargetDamageInfo {
+        Player::ComponentID id;
         PlotCoord location = PlotCoord::Default();
-        int threshold{}, damage{};
-        bool capture{}, religious{}, barbarian{}, plunder{};
+        int threshold{}, damage{}, garrisonHeal{};
+        bool outerDefense{}, capture{}, religious{}, barbarian{}, plunder{};
         std::vector<int> assigned;
         bool contains(int i) const { return std::find(assigned.begin(), assigned.end(), i) != assigned.end(); }
     };
@@ -9627,7 +9630,7 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
         std::vector<AttackInfo> attacks;
         int unit{-1}, target{-1};
     };
-    std::vector<TargetInfo> goals;
+    std::vector<TargetDamageInfo> goals;
     goals.reserve(targets.size());
     std::vector<Position> positions;
     auto& grants = *m_pPlayer->game->grants;
@@ -9640,6 +9643,7 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
     for (const auto& target : targets) {
         ++targetIndex;
         auto& goal = goals.emplace_back();
+        goal.id = target.TargetId;
         const bool priority = target.TargetType == definitions.resolve("TARGET_HIGH_PRIORITY_UNIT");
         if (target.TargetId.GetType() == 1) {
             // A vanished unit leaves the default goal in the planner lookup at 0x219ddd0.
@@ -9650,7 +9654,7 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
                 goal.plunder = target.TargetType == definitions.resolve("TARGET_TRADER");
                 goal.capture = goal.plunder || target.TargetType == definitions.resolve("TARGET_CIVILIAN");
                 goal.religious = target.TargetType == definitions.resolve("TARGET_RELIGIOUS_UNIT");
-                goal.barbarian = victim->health.barbarian;
+                goal.barbarian = victim->IsBarbarian(*m_pPlayer->game);
             }
         } else {
             if (target.TargetId.GetType() != 3 || !sites) continue;
@@ -9667,6 +9671,13 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
             goal.threshold = FixedPointT<8>::AsInt(int(unsigned(scale.raw) * unsigned(maximum))) -
                              combat.GetDamage(Simulation::Defense::garrison);
             goal.location = district->GetLocation(map);
+            // 0x219dd8d records both values. The assignment callbacks use only
+            // the garrison threshold and committed damage for this target.
+            const auto* parameters = definitions.GetKnowledgeBase().parameters;
+            if (!parameters) parameters = Context::Globals::GetParameters();
+            if (parameters) goal.garrisonHeal = parameters->COMBAT_HEAL_CITY_GARRISON();
+            goal.outerDefense = combat.GetMaxDamage(Simulation::Defense::outer, outer) >
+                                combat.GetDamage(Simulation::Defense::outer);
         }
         int index = 0;
         for (auto* unit : units) {
@@ -9677,7 +9688,7 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
             // The null-planner jump at 0x219de93 skips the index increment.
             if (!planner) continue;
             const int i = index++;
-            const auto* info = planner->TargetInfo(target.TargetId, AiTargetType{-1});
+            const auto* info = planner->TargetInfo(goal.id, AiTargetType{-1});
             if (!info) continue;
             const auto layer = unit->GetLocationLayer(grants.occupants);
             for (int k = 0; k < info->NumAttackPositions; ++k) {
@@ -9694,9 +9705,9 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
                     if (owner == grants.players.end()) continue;
                     auto* other = owner->second.FindByID(key.id);
                     if (!other || other->operations.IsDelayedDeath() ||
-                        Simulation::UnitLifetime::GetComponentID(*other) == target.TargetId) continue;
+                        Player::ComponentID{static_cast<std::int16_t>(key.owner), 1, key.id} == goal.id) continue;
                     if (key.owner == unit->GetOwner() && other->GetAiController() == unit->GetAiController() &&
-                        owner->second.movement.units.at(key.id).GetMovesRemaining() != 0) continue;
+                        owner->second.movement.units.at(other->GetID()).GetMovesRemaining() != 0) continue;
                     if (Simulation::Harvest::GetFormationClass(grants, *unit) ==
                         Simulation::Harvest::GetFormationClass(grants, *other)) {
                         blocked = true;
@@ -9788,7 +9799,7 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
         }
     }
     // 0x21a3010 prioritizes a unit vacating another unit's destination.
-    std::stable_sort(orders.begin(), orders.end(), [&](const CombatOrders& a, const CombatOrders& b) {
+    const auto before = [&](const CombatOrders& a, const CombatOrders& b) {
         if (a.MovePosition.IsValid() != b.MovePosition.IsValid()) return a.MovePosition.IsValid();
         if (a.CurrentPosition.IsValid() != b.CurrentPosition.IsValid()) return !a.CurrentPosition.IsValid();
         if (a.MovePosition.IsValid() && a.MovePosition == b.CurrentPosition) return false;
@@ -9798,7 +9809,26 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
         if (da != db) return da < db;
         if (a.MyDamage != b.MyDamage) return a.MyDamage < b.MyDamage;
         return a.SourceUnit.GetID() < b.SourceUnit.GetID();
-    });
+    };
+    // XP2 merge_sort_buffer (0x21a2da0) splits at floor(n/2) down to
+    // singletons. Vacating dependencies can cycle, so a host stable_sort
+    // with a different comparison sequence can produce different orders.
+    CombatOrderVector scratch;
+    scratch.resize(orders.size());
+    const auto sort = [&](auto& self, unsigned first, unsigned last) -> void {
+        if (last - first < 2) return;
+        const auto mid = first + (last - first) / 2;
+        self(self, first, mid);
+        self(self, mid, last);
+        auto left = first, right = mid;
+        for (auto i = first; i < last; ++i) {
+            // 0x21a2f90 compares right to left and keeps the left on a tie.
+            const bool takeRight = left == mid || (right < last && before(orders[right], orders[left]));
+            scratch[i] = orders[takeRight ? right++ : left++];
+        }
+        for (auto i = first; i < last; ++i) orders[i] = scratch[i];
+    };
+    sort(sort, 0, orders.size());
 }
 
 // Linux XP2 RVA 0x219e910
@@ -10315,19 +10345,27 @@ void Tactical::ExecuteAttack(const GameCore::AI::CombatOrderVector & orders) {
     auto& roster = *player.EditUnits();
     auto lookup = [&](const CombatOrders& order) -> Unit::Instance* {
         if (order.MoveIndex < 0) return nullptr;
-        auto* unit = roster.FindByID(order.SourceUnit.GetID());
-        return unit && !unit->operations.IsDelayedDeath() ? unit : nullptr;
+        return roster.FindByID(order.SourceUnit.GetID());
     };
     auto& game = *player.game;
     for (const auto& order : orders) {
         auto* unit = lookup(order);
         const auto p = order.MovePosition;
-        if (!unit || unit->GetLocation() == p) continue;
+        if (!unit || unit->operations.IsDelayedDeath() || unit->GetLocation() == p) continue;
         auto& manager = game.commands->worlds.formation->operations(*unit);
         manager.Add(Unit::Operations::SwapUnits::MakeRequest(*manager.context.registry, p.x, p.y, 0));
         if (unit->GetLocation() == p) continue;
         const auto& rules = *manager.moves->placement_rules;
-        const auto occupants = rules.occupants(p, unit->GetLocationLayer(game.grants->occupants));
+        // Read the live layer after the swap attempt, including any partial
+        // movement of a formation. A planner's occupancy snapshot can be stale.
+        const auto& container = game.grants->occupants;
+        std::vector<const Simulation::Movement::Unit*> occupants;
+        for (const auto key : container.GetUnits(p, unit->GetLocationLayer(container))) {
+            auto owner = game.grants->players.find(key.owner);
+            if (owner == game.grants->players.end()) continue;
+            if (const auto* member = owner->second.FindByID(key.id))
+                occupants.push_back(&owner->second.movement.units.at(member->GetID()));
+        }
         if (rules.HasVisibleEnemyUnit(player.id, occupants) ||
             rules.GetFriendlyUnitsOfTypeCount(occupants, false)) continue;
         manager.Add(Unit::Operations::MoveTo::MakeRequest(manager.context, p.x, p.y, 0));
@@ -10355,19 +10393,21 @@ void Tactical::ExecuteAttack(const GameCore::AI::CombatOrderVector & orders) {
                 const auto* planner = unit->GetAiPlanner();
                 if (planner && planner->CanReach(order.AttackPosition, 1, false, 0, nullptr)) continue;
             }
-            if (!moving.CanMove() || (bombard ? moving.bombard_combat : moving.ranged_combat) <= 0) continue;
+            if (unit->operations.IsDelayedDeath() || !moving.CanMove() ||
+                (bombard ? moving.bombard_combat : moving.ranged_combat) <= 0) continue;
             if (order.AttackPosition.IsValid()) {
                 auto& manager = game.commands->worlds.formation->operations(*unit);
                 Simulation::SkipTurn::Request request;
-                if (Unit::Operations::RangeAttack::MakeRequest(*manager.context.registry, order.AttackPosition, request))
-                    manager.Add(request);
+                // Both ranged passes call Add even if the request is empty.
+                (void)Unit::Operations::RangeAttack::MakeRequest(*manager.context.registry, order.AttackPosition, request);
+                manager.Add(request);
             }
             finish(*unit, order);
         }
     }
     for (const auto& order : orders) {
         auto* unit = lookup(order);
-        if (!unit) continue;
+        if (!unit || unit->operations.IsDelayedDeath()) continue;
         if (order.AttackPosition.IsValid()) {
             auto& manager = game.commands->worlds.formation->operations(*unit);
             Simulation::SkipTurn::Request request;

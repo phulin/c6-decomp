@@ -11,8 +11,7 @@ public:
     CombatOrders(GameCore::AI::CombatOrders &&) noexcept;
     CombatOrders(const GameCore::AI::CombatOrders &);
     GameCore::AI::CombatOrders & operator=(const GameCore::AI::CombatOrders &);
-private:
-    friend class Tactical;
+
     GameCore::Player::UnitID SourceUnit;  // 0x0
     GameCore::PlotCoord CurrentPosition;  // 0x8
     GameCore::PlotCoord MovePosition;  // 0x10

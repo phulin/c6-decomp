@@ -5,6 +5,8 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/Tactical.hpp"
+#include "GameCore/AI/CombatOrders.hpp"
+#include "GameCore/Unit/Operations/Movement.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -59,6 +61,7 @@ Orders definitions() {
     for (Hash i = 0; i < 26; ++i) rows.push_back({0x10000000 + i});
     rows.push_back({0x09d0292a});
     rows.push_back({0x1f633b1e});
+    rows.push_back({0x7fa205d1});
     return Orders{std::move(rows)};
 }
 
@@ -754,6 +757,194 @@ void district_modifiers() {
     check(r.attack.strength.modifier_q8 == -15 * 256 && r.defense.strength.base_q8 == 25 * 256 &&
           r.defense.strength.modifier_q8 == 0 && seen.size() == 3 && seen.back() == plot &&
           proposals.GetCollection().empty(), "one shared proposal and live district base, garrison and inner strength");
+}
+
+void tactical_assignment() {
+    namespace AI = GameCore::AI;
+    using Rules = GameCore::Rules::Players::Shared::Instance;
+    Fixture f;
+    auto& game = f.game;
+    game.operations = &f.registry;
+    game.grants = &f.grants;
+    game.players[barbarian].id = barbarian;
+    auto& owner = game.players[0];
+    owner.id = 0;
+    owner.game = &game;
+    f.config.slots[0].level = Religion::minor_level;
+    f.config.slots[barbarian].level = Initialization::barbarian;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player acting{transfers, 0};
+    CityTransfer::Roster roster{acting};
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto* name : {"TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT",
+                       "TARGET_LOW_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        types.push_back(std::move(row));
+    }
+    AI::Targets targets;
+    targets.targetTypes = &types;
+    owner.external_targets = &targets;
+    AI::AiTarget victim;
+    victim.TargetType = AI::AiTargetType{3};
+    victim.TargetId = UnitLifetime::GetComponentID(f.d.unit);
+    victim.Location = to;
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    list.push_back(victim);
+    AI::Tactical tactical;
+    owner.tactical_ai = &tactical;
+    constexpr Hash second = 0x10003, third = 0x10004;
+    constexpr PlotCoord flank{19, 12}, rear{19, 13};
+    auto& a = f.a;
+    Participant b{f.grants.State(0), 0, second, flank, f.promotions, f};
+    Participant c{f.grants.State(0), 0, third, rear, f.promotions, f};
+    Rules right{f.grid, b.group.formation, b.player.units, 0, 0};
+    Rules reserve{f.grid, c.group.formation, c.player.units, 0, 0};
+    f.combat_world.actor = [&](const auto& u) -> Actor& {
+        if (&u == &b.move) return b.actor;
+        if (&u == &c.move) return c.actor;
+        return &u == &a.move ? a.actor : f.d.actor;
+    };
+    f.combat_world.placement = [&](const Actor& actor) -> const Rules& {
+        if (&actor == &b.actor) return right;
+        if (&actor == &c.actor) return reserve;
+        return f.placement;
+    };
+    std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.grid.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    AI::Planning::Instance firstPlan, secondPlan, thirdPlan;
+    const auto bind = [&](Participant& actor, Rules& rules, AI::Planning::Instance& planner) {
+        rules.definitions[0].formation_class_hash = 99;
+        rules.players = f.placement.players;
+        rules.relations = f.placement.relations;
+        rules.visible = f.placement.visible;
+        rules.hidden_visible = f.placement.hidden_visible;
+        actor.context.map = &f.grid;
+        actor.context.player_human = actor.context.unit_human = false;
+        actor.context.visible_to_owner = [](auto&) { return true; };
+        actor.unit.attack_after_moving = true;
+        actor.group.formation.domain = 2;
+        actor.move.attacks_remaining = 1;
+        actor.unit.health.combat = actor.move.combat = 15;
+        actor.move.ranged_combat = 25;
+        if (&actor != &a) actor.unit.vision.plots.emplace_back(f.grid.GetPlotIndex(to), 1);
+        f.grants.occupants.AddUnit({0, actor.unit.id}, actor.unit.GetLocation(), 0, f.grid);
+        planner.bindPlacement(actor.unit, f.grants, rules, plots);
+        planner.Initialize(&actor.unit, targets, 0);
+        planner.Execute();
+        actor.unit.SetAiPlanner(&planner);
+    };
+    bind(a, f.placement, firstPlan);
+    bind(b, right, secondPlan);
+    bind(c, reserve, thirdPlan);
+    const auto preview = [&](Participant& actor, PlotCoord point) {
+        auto& planner = *actor.unit.ai_planner;
+        planner.Reinitialize(targets, 0);
+        planner.AddReachablePosition(point, actor.unit.GetLocation(), 1, FixedPointT<8>{1}, true);
+        planner.DoCombatSimulations();
+        const auto* info = planner.TargetInfo(victim.TargetId, victim.TargetType);
+        check(info && info->NumAttackPositions == 1 && info->AttackTurn[0] == 1 &&
+              info->ExpectedDamage[0] > 0, "one live attack preview per unit");
+        return info->ExpectedDamage[0];
+    };
+    tactical.bindTurn(owner, {archer, second, third});
+    AI::Tactical::UnitList units;
+    units.push_back(&a.unit);
+    units.push_back(&b.unit);
+    AI::CombatOrderVector orders;
+    const auto plan = [&] { tactical.PlanCombatMoves(units, list, orders, false, true); };
+    const auto damage = preview(a, from);
+    check(preview(b, from) == damage, "equal damage on a contested tile");
+    plan();
+    check(orders.size() == 2 && orders[0].SourceUnit.GetID() == archer && orders[0].MovePosition == from &&
+          orders[1].MoveIndex == -1, "equal profit keeps first candidate and leaves the loser unassigned");
+    preview(b, flank);
+    plan();
+    check(orders[0].SourceUnit.GetID() == second && orders[1].SourceUnit.GetID() == archer,
+          "stationary orders break equal damage by full unit ID");
+    units.push_back(&c.unit);
+    preview(a, flank);
+    preview(b, rear);
+    preview(c, from);
+    plan();
+    check(orders.size() == 3 && orders[0].SourceUnit.GetID() == archer &&
+          orders[1].SourceUnit.GetID() == third && orders[2].SourceUnit.GetID() == second,
+          "three-way dependency merges the right pair before comparing the first unit");
+    units.resize(2);
+    preview(b, from);
+    b.move.remaining_q8 = 0;
+    plan();
+    check(orders[0].MoveIndex == -1 && orders[1].MoveIndex == -1,
+          "exhausted friendly occupant prevents a swap");
+    b.move.remaining_q8 = 512;
+    plan();
+    check(orders[0].SourceUnit.GetID() == archer && orders[0].CurrentPosition == from &&
+          orders[0].MovePosition == flank && orders[1].SourceUnit.GetID() == second &&
+          orders[1].CurrentPosition == flank && orders[1].MovePosition == from &&
+          orders[0].AttackPosition == to && orders[1].AttackPosition == to && f.gameplay.calls == 601,
+          "reciprocal moves retain input order and planning consumes no draws");
+
+    std::vector<Hash> placements;
+    GameCore::Pathfinder::TwoLayer leftPath{{44, 26, true, false}, {false, true}};
+    GameCore::Pathfinder::TwoLayer rightPath{{44, 26, true, false}, {false, true}};
+    ops::MoveServices leftMoves{a.player, f.grants.reports}, rightMoves{b.player, f.grants.reports};
+    const auto movement = [&](Participant& actor, Rules& rules, ops::MoveServices& moves,
+                              GameCore::Pathfinder::TwoLayer& finder) {
+        actor.manager.moves = &moves;
+        moves.finder = &finder;
+        moves.BindPlacement(rules);
+        moves.edge = [&](PlotCoord x, PlotCoord y) {
+            return GameCore::Rules::Movement::Instance{{1, 2, 2, 2}, {44, 26, true, false},
+                rules.plot(x), rules.plot(y), {}, false, false, false, {}};
+        };
+        moves.children = [](auto&) { return std::vector<ops::Child>{}; };
+        auto& q = finder.path.queries;
+        q.edge = moves.edge;
+        q.is_automated = [](auto) { return false; };
+        q.canyon = q.hills = [](auto) { return false; };
+        q.revealed = [](auto) { return true; };
+        q.adjacent_nonrevealed = [](auto) { return 0; };
+        q.feature = [](auto) { return std::nullopt; };
+        auto& effects = moves.ordinary;
+        effects.remove = [&](auto& m, auto p) { f.grants.occupants.RemoveUnit({0, m.context.unit_id}, p, 0); };
+        effects.add = [&](auto& m, auto p) { f.grants.occupants.AddUnit({0, m.context.unit_id}, p, 0, f.grid); };
+        effects.report_move = [&](auto& m, auto) { placements.push_back(m.context.unit_id); };
+        effects.update_sight = effects.improvement_moved = [](auto&, auto) {};
+        effects.aftermath = [](auto&, auto, auto) {};
+        effects.fortification_grants = [](auto) { return std::vector<Id>{}; };
+    };
+    movement(a, f.placement, leftMoves, leftPath);
+    movement(b, right, rightMoves, rightPath);
+    MovementOperations::World world{{}, [&](const auto& manager) -> const Rules& {
+        return *manager.moves->placement_rules;
+    }, [&](const auto& unit) { return &f.combat_world.actor(unit).orders; }, 1};
+    check(GameCore::Unit::Operations::SwapUnits::Register(f.registry, world), "register swap");
+    f.registry.Bind(a.context);
+    f.registry.Bind(b.context);
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& u) -> auto& {
+        return f.combat_world.actor(a.player.units.at(u.GetID())).orders;
+    }, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.formation = &formations;
+    game.commands = &commands;
+    tactical.ExecuteAttack(orders);
+    check(placements == std::vector<Hash>{archer, second} && a.unit.GetLocation() == flank &&
+          b.unit.GetLocation() == from && a.unit.GetLocationLayer(f.grants.occupants) == 0 &&
+          b.unit.GetLocationLayer(f.grants.occupants) == 0, "one swap exchanges both live occupants");
+    check(!a.move.CanMove() && !b.move.CanMove() && !a.move.attacks_remaining && !b.move.attacks_remaining &&
+          a.unit.HasProcessedTurn() && b.unit.HasProcessedTurn() && !c.unit.HasProcessedTurn() &&
+          tactical.usedUnits() == GameCore::IdList{archer, second, archer, second} &&
+          f.d.unit.health.damage > 29 && f.gameplay.calls == 603, "both archers fire before the final pass");
+    game.commands = nullptr;
+    owner.tactical_ai = nullptr;
+    owner.external_targets = nullptr;
+    for (auto* actor : {&a, &b, &c}) actor->unit.SetAiPlanner(nullptr);
 }
 
 void operation_units(bool nearby) {
@@ -2587,6 +2778,7 @@ int main() {
             auto* previous = GameCore::Context::Globals::GetContext();
             Test::DefinitionContext definitions;
             definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+            tactical_assignment();
             operation_units(true);
             operation_units(false);
             operation_district();
