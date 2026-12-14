@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
@@ -225,7 +226,7 @@ bool World::CanHaveWonder(const Plot* p, Id building, Id player, Permissions fla
     }
     const auto* contamination = fallout ? fallout : builder.fallout;
     if ((contamination ? contamination->GetFalloutPreventsWork(p->index) : tile.fallout) ||
-        (climate ? climate->IsFlooded(p->index) : tile.flooded)) return false;
+        (climate ? climate->GetTerrain().IsFlooded(p->index) : tile.flooded)) return false;
     // Only the building's own matching feature bypasses terrain. XP2 IsCanyon always returns false.
     if (!on_feature) {
         if (!def.valid_terrains.empty()) {

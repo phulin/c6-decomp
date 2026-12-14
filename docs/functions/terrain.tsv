@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x21d5420	GameCore::Map::Terrain::Manager::GetCoastalLowlands	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Shares the lowland component stored by climate.
+0x21d5420	GameCore::Map::Terrain::Manager::GetCoastalLowlands	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Returns the terrain-owned archived handler.
 0x26b0f80	Simulation::Terrain::Edges::IsRiverCrossing	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Signed crossing mask.
-0x285fc60	GameCore::Map::Terrain::Manager::EditCoastalLowlands	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Shares the lowland component stored by climate.
+0x285fc60	GameCore::Map::Terrain::Manager::EditCoastalLowlands	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Returns the terrain-owned archived handler.
 0x293b3e0	Simulation::Harvest::FeaturePlot::SetDirection	tests/GameCore/Map/Terrain/Builder.cpp features	implemented	Optional direction property.
 0x2974540	GameCore::Map::Terrain::Manager::FloodCoast	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
 0x2974560	GameCore::Map::Terrain::Manager::SubmergeCoast	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
@@ -123,7 +123,7 @@ rva	implementation	test	status	limits
 0x2dedac0	GameCore::Map::Terrain::Manager::Edit(GameCore::Map::Instance& parent)	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
 0x2df0100	GameCore::Map::Terrain::Manager::Initialize	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
 0x2df0110	GameCore::Map::Terrain::Manager::Uninitialize	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df0120	GameCore::Map::Terrain::Manager::Reset	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df0120	GameCore::Map::Terrain::Manager::Reset	tests/GameCore/Map/Terrain/Builder.cpp territory_names, terrain_lifetime	implemented	Edits only the five named lists. Lowlands retain their contents and dirty state.
 0x2df0340	GameCore::Map::Terrain::Manager::DiscoverTerritory	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved map size, XP2 thresholds, terrain classes and localized names.
 0x2df0820	GameCore::Map::Terrain::Manager::ChooseMountainName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
 0x2df0a20	GameCore::Map::Terrain::Manager::ChooseDesertName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.

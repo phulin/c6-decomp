@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/City/Districts.hpp"
 
@@ -446,7 +447,7 @@ bool aqueduct(const World& world, const Plot& p, Id player) {
 } // namespace
 
 bool World::flooded(Id plot) const {
-    return terrain.climate ? terrain.climate->IsFlooded(plot) : terrain.builder.tiles.at(plot).flooded;
+    return terrain.climate ? terrain.climate->GetTerrain().IsFlooded(plot) : terrain.builder.tiles.at(plot).flooded;
 }
 
 // Linux XP2 RVA 0x2ae2530

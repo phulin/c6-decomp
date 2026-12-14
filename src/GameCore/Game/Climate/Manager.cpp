@@ -273,14 +273,29 @@ std::unique_ptr<Manager> Manager::CreateComponent(Simulation::Components::Game& 
 // Linux XP2 RVA 0x296afb0
 Manager::Manager(Simulation::ResourceClimate& fuel, GameCore::Map::Improvement::Yields* rules, std::span<Simulation::Movement::Plot> plots)
     : m_syncArchive(*this, "Game::Climate"), m_kValues(m_syncArchive, fuel),
-      terrain_archive(this, "Terrain::Manager"),
-      m_kCoastalLowlandData(rules ? const_cast<GameCore::Map::IInstance*>(&rules->map) : nullptr, terrain_archive),
       map(rules), movement_plots(plots) {
     m_syncArchive.SetID(GameCore::Player::ComponentID{-1, 0x4f, 0}.GetBits());
 }
 
 // Linux XP2 RVA 0x296b090
-Manager::~Manager() = default;
+Manager::~Manager() {
+    if (terrain) terrain->climate = nullptr;
+}
+
+// Either component can be recreated independently by the simulation host.
+void Manager::BindTerrain(GameCore::Map::Terrain::Manager& owner) {
+    if (map && owner.GetParent() != &map->map)
+        throw std::invalid_argument("climate and terrain must use the same map");
+    if (terrain) terrain->climate = nullptr;
+    if (owner.climate) owner.climate->terrain = nullptr;
+    terrain = &owner;
+    owner.climate = this;
+}
+
+GameCore::Map::Terrain::Manager& Manager::GetTerrain() const {
+    if (!terrain) throw std::logic_error("coastal operations require the map terrain component");
+    return *terrain;
+}
 
 // Linux XP2 RVA 0x296b0c0
 void Manager::operator delete(Manager* manager, std::destroying_delete_t) noexcept {
@@ -598,7 +613,7 @@ void ClimateDataHandler::ChangeTilesSubmerged(Simulation::Climate::Int delta) {
 void Manager::GetProtectedPlots(std::vector<Simulation::Climate::Int>& out, Simulation::WorkerCityID city, Simulation::Climate::Int type) const {
     out.clear();
     if (!HasFloodProtection(city) || !map) return;
-    for (const auto& row : GetList()) {
+    for (const auto& row : GetTerrain().GetCoastalLowlands().GetList()) {
         if (type != -1 && type != int(row.type)) continue;
         const auto& tile = map->plots.at(row.plot);
         if (Simulation::WorkerCityID{tile.owner, tile.city_id} == city) out.push_back(row.plot);
@@ -611,7 +626,7 @@ bool Manager::HasFloodProtection(Simulation::WorkerCityID id, Simulation::Climat
     if (!city) return false;
 
     Simulation::Climate::Int best = -1, amount = 0;
-    for (const auto building_type : m_kCoastalLowlandData.ProtectionBuildings()) {
+    for (const auto building_type : GetTerrain().GetCoastalLowlands().ProtectionBuildings()) {
         const int type = int(building_type);
         if (city->buildings.HasBuilding(type)) {
             if (building) *building = type;
@@ -640,11 +655,11 @@ void Manager::OnPlotCityOwnershipChanged(Simulation::PlotCoord location, Simulat
     if (!city) return;
     const Simulation::Climate::Int plot = map->map.GetPlotIndex(location);
     if (plot < 0) return;
-    if (IsProtected(plot) && effects.report_coastal)
+    if (GetTerrain().GetCoastalLowlands().IsProtected(plot) && effects.report_coastal)
         effects.report_coastal(Simulation::BuildingEvent::coastal_removed, previous, -1, location, location, 0);
 
     Simulation::Climate::Int building = -1;
-    if (IsSubmerged(plot) || !HasFloodProtectionAt(current, location, &building)) {
+    if (GetTerrain().GetCoastalLowlands().IsSubmerged(plot) || !HasFloodProtectionAt(current, location, &building)) {
         SetProtected(plot, false);
         return;
     }
@@ -658,7 +673,7 @@ void Manager::OnPlotCityOwnershipChanged(Simulation::PlotCoord location, Simulat
 // Linux XP2 RVA 0x2dee130
 bool Manager::HasFloodProtectionAt(Simulation::WorkerCityID id, Simulation::PlotCoord location, Simulation::Climate::Int* building, Simulation::Climate::Int* progress) const {
     if (!map) return false;
-    const auto* row = GetCoastalLowLand(map->map.GetPlotIndex(location));
+    const auto* row = GetTerrain().GetCoastalLowlands().GetCoastalLowLand(map->map.GetPlotIndex(location));
     if (!row || row->submerged || !HasFloodProtection(id, building, progress)) return false;
     const auto* plot = map->map.GetPlot(location);
     if (!plot) return false;
@@ -691,12 +706,12 @@ void Manager::AddCoastalLowland(Simulation::Climate::Int plot, Simulation::Clima
     const Simulation::Climate::Int type = GetCoastalLowlandIndex(key);
     Simulation::Climate::LowlandChange change;
     if (type == -1) {
-        auto& lowlands = EditList();
+        auto& lowlands = GetTerrain().EditCoastalLowlands().EditList();
         const auto row = std::ranges::find(lowlands, plot, &GameCore::Map::Terrain::CoastalLowland::plot);
         if (row == lowlands.end()) return;
         lowlands.erase(row);
         change = Simulation::Climate::LowlandChange::removed;
-    } else if (auto* row = EditCoastalLowLand(plot)) {
+    } else if (auto* row = GetTerrain().EditCoastalLowlands().EditCoastalLowLand(plot)) {
         if (int(row->type) == type) return;
         row->type = CoastalLowlandTypes(type);
         change = Simulation::Climate::LowlandChange::updated;
@@ -725,7 +740,7 @@ void Manager::AddCoastalLowland(Simulation::Climate::Int plot, Simulation::Clima
                 rivers.count = std::int8_t(rivers.count + 1);
             }
         }
-        EditList().push_back(fresh);
+        GetTerrain().EditCoastalLowlands().EditList().push_back(fresh);
         change = Simulation::Climate::LowlandChange::added;
     }
     if (!GetValues().resources.generating && effects.report_lowland) {
@@ -736,7 +751,7 @@ void Manager::AddCoastalLowland(Simulation::Climate::Int plot, Simulation::Clima
 
 // Linux XP2 RVA 0x2dee660
 void Manager::SetFlooded(Simulation::Climate::Int plot, bool value) {
-    auto* tile = EditCoastalLowLand(plot);
+    auto* tile = GetTerrain().EditCoastalLowlands().EditCoastalLowLand(plot);
     if (!tile || tile->flooded == value) return;
     tile->flooded = value;
     if (!GetValues().resources.generating && effects.report_change) effects.report_change(plot, false, value);
@@ -746,7 +761,7 @@ void Manager::SetFlooded(Simulation::Climate::Int plot, bool value) {
 
 // Linux XP2 RVA 0x2dee980
 void Manager::SetProtected(Simulation::Climate::Int plot, bool value) {
-    auto* tile = EditCoastalLowLand(plot);
+    auto* tile = GetTerrain().EditCoastalLowlands().EditCoastalLowLand(plot);
     if (!tile || tile->protected_from_flooding == value) return;
     tile->protected_from_flooding = value;
     if (!GetValues().resources.generating && effects.report_protection) effects.report_protection(plot, value);
@@ -754,7 +769,7 @@ void Manager::SetProtected(Simulation::Climate::Int plot, bool value) {
 
 // Linux XP2 RVA 0x2dee7f0
 void Manager::SetSubmerged(Simulation::Climate::Int plot, bool value) {
-    auto* tile = EditCoastalLowLand(plot);
+    auto* tile = GetTerrain().EditCoastalLowlands().EditCoastalLowLand(plot);
     if (!tile || tile->submerged == value) return;
     tile->submerged = value;
     if (!GetValues().resources.generating && effects.report_change) effects.report_change(plot, true, value);
@@ -965,7 +980,7 @@ void Manager::FloodCoast(Simulation::Climate::Int type, Simulation::Climate::Int
     std::vector<Simulation::Climate::BestPlotEntry> best(majors.size());
     // ComponentID compares its packed bits, with the instance ID in the high word.
     std::set<std::pair<std::uint32_t, Simulation::Climate::Int>> protected_cities;
-    for (const auto& row : GetList()) {
+    for (const auto& row : GetTerrain().GetCoastalLowlands().GetList()) {
         if (int(row.type) != type) continue;
         const auto& tile = Simulation::Climate::map_tile(*this, row.plot);
         if (tile.IsCity(map->defs)) continue;
@@ -1011,7 +1026,7 @@ void Manager::FloodCoast(Simulation::Climate::Int type, Simulation::Climate::Int
 
 // Linux XP2 RVA 0x2def3f0
 void Manager::SubmergeCoast(Simulation::Climate::Int type, Simulation::Climate::Int /*event*/) {
-    for (const auto& row : GetList()) {
+    for (const auto& row : GetTerrain().GetCoastalLowlands().GetList()) {
         if (int(row.type) != type) continue;
         const auto& tile = Simulation::Climate::map_tile(*this, row.plot);
         if (tile.IsCity(map->defs)) continue;
@@ -1030,13 +1045,9 @@ bool Manager::TriggerEvent(const Simulation::World::PossibleEvent& event) {
     auto& data = EditValues();
     const auto row = std::ranges::find(events, event.type, &Simulation::Climate::Event::type);
     if (row == events.end() || row->effect_operator != Simulation::Climate::sea_level) return false;
-    GameCore::Map::Terrain::Manager local{*this};
-    auto* game = effects.terrain ? &effects.terrain->world.build.game.grants.game : nullptr;
-    auto& terrain = game && game->GetMap() && game->GetMap()->terrain_manager
-        ? GameCore::Map::Terrain::Manager::Edit(*game) : local;
     for (const auto& coastal : coastal_types) {
-        if (row->hash == coastal.flood_event) terrain.FloodCoast(coastal.type, event.type);
-        if (row->hash == coastal.submerge_event) terrain.SubmergeCoast(coastal.type, event.type);
+        if (row->hash == coastal.flood_event) GetTerrain().FloodCoast(coastal.type, event.type);
+        if (row->hash == coastal.submerge_event) GetTerrain().SubmergeCoast(coastal.type, event.type);
     }
     SetClimateChangeForLastSeaLevelEvent(row->points);
     SetSeverityForLastSeaLevelEvent(row->severity);

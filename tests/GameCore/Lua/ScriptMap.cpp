@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Lua/IGameClimate.hpp"
 #include "GameCore/Lua/IMapTerrainManager.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"
@@ -68,7 +69,8 @@ void climate_queries() {
     resources.definitions = {{4, {1, 1000}}};
     resources.consumed.emplace_back(2, 4, 3 * 256 + 19, 256, 7 * 256, 2 * 256);
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
-    GameCore::Map::Terrain::Manager terrain{climate};
+    GameCore::Map::Terrain::Manager terrain{&f.map};
+    climate.BindTerrain(terrain);
     f.world.terrain_manager = &terrain;
     climate.effects.terrain = &f.terrain;
     climate.EditValues().ever_alive_majors = {2};
@@ -80,7 +82,7 @@ void climate_queries() {
     climate.EditValues().deforestation_type = 6;
     climate.EditValues().next_ice_loss_turns = 25;
     climate.EditValues().next_sea_level_turns = 31;
-    climate.EditList() = {{2, 6, true}, {4, 7, false, true, true}};
+    terrain.EditCoastalLowlands().EditList() = {{2, 6, true}, {4, 7, false, true, true}};
     climate.EditValues().tiles_flooded = 1;
     climate.EditValues().tiles_submerged = 2;
     const WorkerCityID key{0, 99};
@@ -151,7 +153,9 @@ void climate_queries() {
     )");
     ResourceClimate cachedResources;
     GameCore::Game::Climate::Manager cache{cachedResources, &f.yields};
-    cache.EditList() = {{1, 6}};
+    GameCore::Map::Terrain::Manager cachedTerrain{&f.map};
+    cache.BindTerrain(cachedTerrain);
+    cachedTerrain.EditCoastalLowlands().EditList() = {{1, 6}};
     host.cachedClimate = &cache;
     f.gameplay.Reset(137);
     f.map_rng.Reset(483);
@@ -368,7 +372,8 @@ void builders() {
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
     climate.coastal_types = {{0, 10, 20, 0x800u}, {1, 30, 40}};
     climate.effects.terrain = &f.terrain;
-    GameCore::Map::Terrain::Manager terrain{climate, &f.map};
+    GameCore::Map::Terrain::Manager terrain{&f.map};
+    climate.BindTerrain(terrain);
     Simulation::RandomEvents::Manager events{climate};
     events.rivers = &rivers;
     events.definitions = {{.type=1, .effect_operator=Simulation::RandomEvents::floodplain, .frequencies={{2, 5}}}};
@@ -422,7 +427,7 @@ void builders() {
     check(f.yields.plots[6].improvement == 1 && f.cities.plots[6].improvement_owner == 0 &&
           f.build.players.at(0).improved == std::vector<int>{6} && !f.build.tiles.at(6).directions,
           "owner and default direction survive invalid replacement");
-    check(climate.ice.empty() && climate.GetList().empty() && river->floodplains.empty() &&
+    check(climate.ice.empty() && terrain.GetCoastalLowlands().GetList().empty() && river->floodplains.empty() &&
           river->periods_q8.empty(), "invalid arguments precede component edits");
     run(L, R"(
         assert(select('#',T.SetWOfCliff(p,true)) == 0)
@@ -436,8 +441,8 @@ void builders() {
     check(f.terrain.edges.at(6).cliffs == 2 && f.yields.plots[6].improvement == -1 &&
           f.cities.plots[6].improvement_owner == -1 && f.build.players.at(0).improved.empty(),
           "west cliff and removal ignoring owner argument");
-    check(climate.GetList().size() == 1 && climate.GetList()[0].plot == 6 &&
-          int(climate.GetList()[0].type) == 0 && int(climate.GetList()[0].original_terrain) == 0,
+    check(terrain.GetCoastalLowlands().GetList().size() == 1 && terrain.GetCoastalLowlands().GetList()[0].plot == 6 &&
+          int(terrain.GetCoastalLowlands().GetList()[0].type) == 0 && int(terrain.GetCoastalLowlands().GetList()[0].original_terrain) == 0,
           "lowland resolved by hash");
     check(climate.ice.size() == 2 && climate.ice[0].plot == 8 && climate.ice[0].event == -1 &&
           climate.GetIceLossEvent(9) == 23 && climate.volatile_features == std::set<int>{9},
@@ -450,7 +455,7 @@ void builders() {
         T.AddCoastalLowland(6,-1)
         T.GenerateFloodplains(false,5,6)
     )");
-    check(!f.terrain.edges.at(6).cliffs && climate.GetList().empty() && river->floodplains.size() == 2,
+    check(!f.terrain.edges.at(6).cliffs && terrain.GetCoastalLowlands().GetList().empty() && river->floodplains.size() == 2,
           "clear cliff and lowland, skip short river");
     check(!f.map_rng.calls && !f.gameplay.calls, "map builder mutations consume no RNG");
 }

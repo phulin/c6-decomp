@@ -95,7 +95,7 @@ rva	implementation	test	status	limits
 0x2cb6bb0	GameCore::Lua::IGameClimate::lGetLocationsForPossibleTriggerableEvents	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Live damage manager. Empty results leave the stack unchanged and return one.
 0x2cb6ca0	GameCore::Lua::IGameClimate::lGetOneOffByID	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
 0x2cb6d10	GameCore::Lua::IGameClimate::lGetOneOffPlotsByID	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Zero-based lookup. Missing row returns zero results. Plot lists are one-based and preserve duplicates.
-0x2cb6e20	GameCore::Lua::climate::GetSharedData	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Live terrain and climate share the same manager. Non-core states borrow a host-supplied snapshot.
+0x2cb6e20	GameCore::Lua::climate::GetSharedData	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Live terrain owns the lowland model and borrows the climate manager. Non-core states borrow a host-supplied snapshot.
 0x2cb6e60	GameCore::Lua::PushStorm	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Field names and insertion order from XP2 rodata and table writes. Null pushes nothing.
 0x2cb6ff0	GameCore::Lua::PushDrought	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Field names and insertion order from XP2 rodata and table writes. Null pushes nothing.
 0x2cb7130	GameCore::Lua::PushOneOff	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Field names and insertion order from XP2 rodata and table writes. Null pushes nothing.
@@ -125,7 +125,7 @@ rva	implementation	test	status	limits
 0x2cce920	GameCore::Lua::IMapTerrainManager::lFloodCoast	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Game-core registration only. Forwards to the live terrain manager, returning no Lua results.
 0x2cce960	GameCore::Lua::IMapTerrainManager::lSubmergeCoast	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Game-core registration only. Forwards to the live terrain manager, returning no Lua results.
 0x2cce9a0	GameCore::Lua::IMapTerrainManager::lClearCoastalFlooding	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Game-core registration only. Forwards to the live terrain manager, returning no Lua results.
-0x2ccea00	GameCore::Lua::coastal_lowland::GetSharedData	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Live terrain and climate share the same manager. Non-core states borrow a host-supplied snapshot.
+0x2ccea00	GameCore::Lua::coastal_lowland::GetSharedData	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Live terrain owns the lowland model and borrows the climate manager. Non-core states borrow a host-supplied snapshot.
 0x2ccea80	GameCore::Map::Terrain::Manager::ClearCoastalFlooding	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Forwards the city key to the bound coastal handler.
 0x2ce80e0	GameCore::Lua::Utility::GetCityID	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Live or cached scoped city, typed component table or exactly two positional numbers. Uses the host component representation and existing cached owner and ID accessors.
 0x2defe80	GameCore::Game::Climate::Manager::ClearCoastalFlooding	tests/GameCore/Lua/ScriptMap.cpp climate_queries	implemented	Lookup in the terrain builder city roster. A missing city forwards null to the existing clearing pass.

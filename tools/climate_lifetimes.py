@@ -11,17 +11,25 @@ def verify(native):
     terrain = 'GameCore::Map::Terrain::'
     models = ['SeaLevelModel', 'AtmosphereModel', 'ResourceModel', 'StormModel', 'DroughtModel', 'OneOffModel']
     owners = {climate + name for name in models + ['ClimateDataModel', 'ClimateDataHandler']}
-    owners.update({terrain + 'CoastalLowlandDataModel', terrain + 'CoastalLowlandDataHandler'})
+    owners.update({terrain + 'CoastalLowlandDataModel', terrain + 'CoastalLowlandDataHandler',
+                   terrain + 'Manager'})
     classes = {}
     methods = {}
     with (native.folder / 'types.jsonl').open() as stream:
         for line in stream:
-            if 'Climate::' not in line and 'CoastalLowlandData' not in line:
+            if 'Climate::' not in line and 'Map::Terrain::' not in line:
                 continue
             row = json.loads(line)
             if row['name'] not in owners:
                 continue
             classes[row['name']] = [base['decl'] for base in row['bases']]
+            if row['name'] == terrain + 'Manager':
+                require(classes[row['name']] == ['public GameCore::Map::Component::IInstance'],
+                        'terrain component base changed')
+                require([(m['offset'], m['name']) for m in row['members'] if 'offset' in m] == [
+                    (0x18, 'm_syncArchive'), (0xb0, 'm_kCoastalLowlandData'), (0x108, 'm_aDeserts'),
+                    (0x138, 'm_aMountainRanges'), (0x168, 'm_aNamedLakes'), (0x198, 'm_aNamedOceans'),
+                    (0x1c8, 'm_aNamedSeas')], 'terrain archive field order changed')
             for member in row['members']:
                 if member['name'].lstrip('~') != row['short_name']:
                     continue
@@ -65,6 +73,11 @@ def verify(native):
         lifetime(address, terrain + 'CoastalLowlandDataModel', variant)
     lifetime('0x2df22f0', terrain + 'CoastalLowlandDataHandler', 'C2')
 
+    for address, variant in [('0x2defea0', 'C2'), ('0x2df3290', 'D2'), ('0x2df3300', 'D0')]:
+        lifetime(address, terrain + 'Manager', variant)
+    require('m_kCoastalLowlandData' not in source and 'terrain_archive' not in source,
+            'climate must borrow terrain')
+
     # Distinguish the cache default constructor from the archive overload in the game.
     expected = {
         '0x2730b30': ['0x2967940', *constructors, '0x2730d30'],
@@ -77,11 +90,23 @@ def verify(native):
         '0x2dedcd0': ['0x2a177e0', '0x1fe2b40', '0x2df1e70', '0x1fcc250', '0x2dedc20',
                       '0x2817920', '0x1fcc250', '0x2817980'],
         '0x2817900': ['0x2817920', '0x2817980'],
+        '0x2dedb50': ['0x2defea0'],
+        '0x2defea0': ['0x2a42660', '0x1fe2b40', '0x2824770', '0x2df22d0', '0x1fcc250', '0x2df22f0',
+                      '0x1fe2b40', '0x2df2300', '0x1fcc250', '0x1fe2b40', '0x2df2350', '0x1fcc250',
+                      *(['0x1fe2b40', '0x2df23a0', '0x1fcc250'] * 3),
+                      '0x1fcc250', '0x2df23f0', '0x1fcc250', '0x2df23f0', '0x1fcc250', '0x2df2450',
+                      '0x2df24b0', '0x2817900', '0x2a42680', '0x1fcc250', '0x1fcc250', '0x1fcc250'],
+        '0x2df0120': ['0x2df2510', '0x2df2550', '0x2df2570', '0x2df25b0',
+                      *(['0x2df25d0', '0x2df2610'] * 3)],
+        '0x2df3290': ['0x2df23f0', '0x2df23f0', '0x2df23f0', '0x2df2450', '0x2df24b0',
+                      '0x2817900', '_ZN12FAutoArchiveD2Ev', '0x2a42680'],
+        '0x2df3300': ['0x2df3290', '_ZdlPv'],
     }
     calls = {addr: [] for addr in expected}
     for row in read_tsv(native.folder.parent / 'graph/direct.tsv'):
-        if row['source'] in calls and row['target']:
-            calls[row['source']].append(row['target'])
+        address = row['source']
+        if address in calls and (row['target'] or address in ('0x2df3290', '0x2df3300')):
+            calls[address].append(row['target'] or row['external'])
     require(calls == expected, 'native construction, unwind or teardown order changed')
     print(f'{len(methods)} native lifetime addresses, {len(classes)} DWARF owners, {len(calls)} caller sequences verified.')
 

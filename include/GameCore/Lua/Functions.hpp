@@ -30,7 +30,7 @@ int GetCurrentGameTurn(lua_State * L);
 // XP2 declaration 0x2ccbd40
 int PushRiverInfo(lua_State * L, unsigned int nWantRiver);
 namespace coastal_lowland {
-const GameCore::Game::Climate::Manager& GetSharedData(lua_State* L);
+const GameCore::Map::Terrain::CoastalLowlandDataModel& GetSharedData(lua_State* L);
 }
 const GameCore::Map::Player::Visibility::Instance * GetVisibilityInstance(lua_State* L, GameCore::PlayerTypes ePlayer);
 bool GetOriginAndDestination(lua_State * L, int iFromIndex, GameCore::Player::CityID & kOrigin, GameCore::Player::CityID & kDestination);

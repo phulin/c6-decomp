@@ -38,7 +38,7 @@ static const GameCore::Game::Climate::Manager& sharedClimateManager(lua_State* L
     }
     auto* terrain = host.map.world.terrain_manager;
     if (!terrain) luaL_error(L, "No terrain manager bound to this map.");
-    return terrain->climate;
+    return terrain->GetClimate();
 }
 
 // Linux XP2 RVA 0x2cb6e20
@@ -767,8 +767,12 @@ int PushRiverInfo(lua_State * L, unsigned int nWantRiver) {
 }
 
 // Linux XP2 RVA 0x2ccea00
-const GameCore::Game::Climate::Manager& coastal_lowland::GetSharedData(lua_State* L) {
-    return sharedClimateManager(L);
+const GameCore::Map::Terrain::CoastalLowlandDataModel& coastal_lowland::GetSharedData(lua_State* L) {
+    if (!Scripting::Manager::IsGameCoreState(L))
+        return sharedClimateManager(L).GetTerrain().GetCoastalLowlands();
+    auto* terrain = ScriptMapBindings::Get(L).map.world.terrain_manager;
+    if (!terrain) luaL_error(L, "No terrain manager bound to this map.");
+    return terrain->GetCoastalLowlands();
 }
 
 // Linux XP2 RVA 0x2cdeee0

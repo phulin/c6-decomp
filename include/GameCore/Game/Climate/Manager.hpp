@@ -448,10 +448,13 @@ public:
 struct Manager final : Simulation::Components::Component {
     FAutoArchiveClassContainer<Manager> m_syncArchive;
     ClimateDataHandler m_kValues;
-    // The simulator can bind a terrain manager after coastal generation.
-    // Keep its archive and handler together across terrain reinitialization.
-    FAutoArchive terrain_archive;
-    GameCore::Map::Terrain::CoastalLowlandDataHandler m_kCoastalLowlandData;
+private:
+    friend struct GameCore::Map::Terrain::Manager;
+    GameCore::Map::Terrain::Manager* terrain = nullptr;
+
+public:
+    void BindTerrain(GameCore::Map::Terrain::Manager&);
+    GameCore::Map::Terrain::Manager& GetTerrain() const;
     GameCore::Map::Improvement::Yields* map;
     using Simulation::Components::Component::DoTurn;
     static const Manager* Get(const Simulation::Components::Game&);
@@ -584,19 +587,6 @@ struct Manager final : Simulation::Components::Component {
     void AddIce(Simulation::Climate::Int plot, Simulation::Climate::Int event);
     [[nodiscard]] Simulation::Climate::Int GetIceLossEvent(Simulation::Climate::Int plot) const;
     void MeltIce(Simulation::Climate::Int event);
-    [[nodiscard]] int GetCoastalLowlandType(int plot) const {
-        return int(m_kCoastalLowlandData.GetCoastalLowlandType(plot));
-    }
-    void InitializeCoastalLowlands(std::span<const Simulation::BuildingDefinition> buildings) {
-        m_kCoastalLowlandData.Initialize(buildings);
-    }
-    const auto& GetList() const { return m_kCoastalLowlandData.GetList(); }
-    auto& EditList() { return m_kCoastalLowlandData.EditList(); }
-    const auto* GetCoastalLowLand(int plot) const { return m_kCoastalLowlandData.GetCoastalLowLand(plot); }
-    auto* EditCoastalLowLand(int plot) { return m_kCoastalLowlandData.EditCoastalLowLand(plot); }
-    bool IsFlooded(int plot) const { return m_kCoastalLowlandData.IsFlooded(plot); }
-    bool IsSubmerged(int plot) const { return m_kCoastalLowlandData.IsSubmerged(plot); }
-    bool IsProtected(int plot) const { return m_kCoastalLowlandData.IsProtected(plot); }
     void OnPlotCityOwnershipChanged(Simulation::PlotCoord location, Simulation::WorkerCityID current, Simulation::WorkerCityID previous);
     void GetProtectedPlots(std::vector<Simulation::Climate::Int>& out, Simulation::WorkerCityID, Simulation::Climate::Int type = -1) const;
     [[nodiscard]] bool HasFloodProtection(Simulation::WorkerCityID, Simulation::Climate::Int* building = nullptr, Simulation::Climate::Int* progress = nullptr) const;

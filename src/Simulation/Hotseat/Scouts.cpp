@@ -192,7 +192,7 @@ struct HotseatScouts::World final : ops::Effects {
     GameCore::Game::Climate::Manager atmosphere{climate, &build.yields};
     RandomEvents::Manager events{atmosphere};
     Simulation::Weather::Context weather{events};
-    GameCore::Map::Terrain::Manager terrainManager{atmosphere, &grid};
+    GameCore::Map::Terrain::Manager terrainManager{&grid};
     GameCore::Game::DiplomaticRelations diplomacy;
     GameCore::Formation::Instance empty;
     Rules shared{grid, empty, roster.grants.movement.units, player.id, 0};
@@ -257,6 +257,7 @@ HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Expo
     : catalog(context, end.player), messages(messages), grid(grid), sites(sites), end(end), plots(grid.GetPlotCount()) {
     game.map_instance = &map;
     atmosphere.Initialize(&weather);
+    atmosphere.BindTerrain(terrainManager);
     map.terrain_manager = &terrainManager;
     auto* area = map.areas.Add();
     area->plots = grid.GetPlotCount();

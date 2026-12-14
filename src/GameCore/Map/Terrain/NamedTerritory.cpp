@@ -2,23 +2,11 @@
 
 namespace GameCore::Map::Terrain {
 
-// XP2 pending 0x2df2850
-NamedTerritory::NamedTerritory() {
-    /* XP2 assembly
-    0x2df2850: add    rdi,0x10
-    0x2df2854: jmp    1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    */
-    xp2::unimplemented(0x2df2850);
-}
+// Linux XP2 RVA 0x2df2850
+NamedTerritory::NamedTerritory() = default;
 
-// XP2 pending 0x2df2910
-NamedTerritory::~NamedTerritory() {
-    /* XP2 assembly
-    0x2df2910: add    rdi,0x10
-    0x2df2914: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    xp2::unimplemented(0x2df2910);
-}
+// Linux XP2 RVA 0x2df2910
+NamedTerritory::~NamedTerritory() = default;
 
 // XP2 pending 0x2df3210
 AutoVariableString NamedTerritory::toString() const {
@@ -65,70 +53,16 @@ AutoVariableString NamedTerritory::toString() const {
     xp2::unimplemented(0x2df3210);
 }
 
-// XP2 pending 0x2df73b0
-NamedTerritory::NamedTerritory(GameCore::Map::Terrain::NamedTerritory &&) {
-    /* XP2 assembly
-    0x2df73b0: mov    eax,DWORD PTR [rsi+0x8]
-    0x2df73b3: mov    DWORD PTR [rdi+0x8],eax
-    0x2df73b6: mov    rax,QWORD PTR [rsi]
-    0x2df73b9: mov    QWORD PTR [rdi],rax
-    0x2df73bc: add    rdi,0x10
-    0x2df73c0: add    rsi,0x10
-    0x2df73c4: jmp    1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    */
-    xp2::unimplemented(0x2df73b0);
-}
+// Linux XP2 RVA 0x2df73b0
+NamedTerritory::NamedTerritory(NamedTerritory&&) = default;
 
-// XP2 pending 0x2df7510
-GameCore::Map::Terrain::NamedTerritory & NamedTerritory::operator=(GameCore::Map::Terrain::NamedTerritory &&) {
-    /* XP2 assembly
-    0x2df7510: push   rbx
-    0x2df7511: mov    rbx,rdi
-    0x2df7514: mov    eax,DWORD PTR [rsi+0x8]
-    0x2df7517: mov    DWORD PTR [rbx+0x8],eax
-    0x2df751a: mov    rax,QWORD PTR [rsi]
-    0x2df751d: mov    QWORD PTR [rbx],rax
-    0x2df7520: lea    rdi,[rbx+0x10]
-    0x2df7524: add    rsi,0x10
-    0x2df7528: call   1f72b30 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2df752d: mov    rax,rbx
-    0x2df7530: pop    rbx
-    0x2df7531: ret
-    */
-    xp2::unimplemented(0x2df7510);
-}
+// Linux XP2 RVA 0x2df7510
+NamedTerritory& NamedTerritory::operator=(NamedTerritory&&) = default;
 
-// XP2 pending 0x2df8420
-GameCore::Map::Terrain::NamedTerritory & NamedTerritory::operator=(const GameCore::Map::Terrain::NamedTerritory &) {
-    /* XP2 assembly
-    0x2df8420: push   rbx
-    0x2df8421: mov    rbx,rdi
-    0x2df8424: mov    eax,DWORD PTR [rsi+0x8]
-    0x2df8427: mov    DWORD PTR [rbx+0x8],eax
-    0x2df842a: mov    rax,QWORD PTR [rsi]
-    0x2df842d: mov    QWORD PTR [rbx],rax
-    0x2df8430: lea    rdi,[rbx+0x10]
-    0x2df8434: add    rsi,0x10
-    0x2df8438: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2df843d: mov    rax,rbx
-    0x2df8440: pop    rbx
-    0x2df8441: ret
-    */
-    xp2::unimplemented(0x2df8420);
-}
+// Linux XP2 RVA 0x2df8420
+NamedTerritory& NamedTerritory::operator=(const NamedTerritory&) = default;
 
-// XP2 pending 0x2df84e0
-NamedTerritory::NamedTerritory(const GameCore::Map::Terrain::NamedTerritory &) {
-    /* XP2 assembly
-    0x2df84e0: mov    eax,DWORD PTR [rsi+0x8]
-    0x2df84e3: mov    DWORD PTR [rdi+0x8],eax
-    0x2df84e6: mov    rax,QWORD PTR [rsi]
-    0x2df84e9: mov    QWORD PTR [rdi],rax
-    0x2df84ec: add    rdi,0x10
-    0x2df84f0: add    rsi,0x10
-    0x2df84f4: jmp    1f8f2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    */
-    xp2::unimplemented(0x2df84e0);
-}
+// Linux XP2 RVA 0x2df84e0
+NamedTerritory::NamedTerritory(const NamedTerritory&) = default;
 
 } // namespace GameCore::Map::Terrain

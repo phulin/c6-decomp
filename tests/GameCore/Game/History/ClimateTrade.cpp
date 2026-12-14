@@ -36,6 +36,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
     Requirements::RelationQueries queries{relations, processor.turn, {},
         [this](Id id) { return processor.players.at(id).alive; }};
     ResourceClimate fuel;
+    GameCore::Map::Terrain::Manager coast{&map};
     GameCore::Game::Climate::Manager climate{fuel, &yields};
     UnitPillage::World roads{builder, *this};
     GameCore::Map::Route::Builder routes{roads, fuel};
@@ -52,6 +53,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
     void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
 
     Fixture() {
+        climate.BindTerrain(coast);
         config.eras = {{1001, 0}};
         config.start_era = 1001;
         game.allocation = {2, 1, 3, 0, 4};
@@ -121,19 +123,19 @@ void coastal() {
     dispatcher.OnSignal(f.city.key, -1);
     check(f.list.empty(), "invalid component, missing city or lowland");
 
-    f.climate.EditList() = {{1, f.p->index}};
+    f.coast.EditCoastalLowlands().EditList() = {{1, f.p->index}};
     GameCore::Map::Player::Visibility::Manager visibility{f.game};
     Harvest::World harvest{f.builder, visibility};
     GameCore::Map::Terrain::Builder terrain{harvest, f.world};
     f.climate.effects.terrain = &terrain;
     std::array<BuildingDefinition, 2> barriers{};
     barriers[0].blocks_coastal_flooding = true;
-    f.climate.InitializeCoastalLowlands(barriers);
+    f.coast.EditCoastalLowlands().Initialize(barriers);
     f.city.buildings.entries[0] = {3};
     f.climate.FloodCoast(1, 9);
     dispatcher.OnSignal(f.add(0, 60, {2, 3}, "South").key, 2);
     dispatcher.OnSignal(f.add(1, 61, {3, 4}, "North").key, 2);
-    check(!f.climate.IsFlooded(f.p->index) && f.list.size() == 2 &&
+    check(!f.coast.IsFlooded(f.p->index) && f.list.size() == 2 &&
           f.list[0].type == 0xa2307f6a && f.list[0].actor == 0 &&
           f.list[0].location == f.city.GetLocation() && f.list[0].city_name == "West" &&
           f.list[0].extra.empty() && f.list[1].actor == 1 && f.list[1].city_name == "North",
@@ -354,7 +356,7 @@ void connections() {
     f.define({0xa2307f6a, 0xb1d48314});
     f.climate.events = {{12, 500, 40, 0}};
     f.climate.coastal_types = {{1, 500, 501}};
-    f.climate.EditList() = {{1, f.p->index}};
+    f.coast.EditCoastalLowlands().EditList() = {{1, f.p->index}};
     f.climate.effects.has_flood_protection = [](WorkerCityID) { return true; };
     check(f.climate.TriggerEvent({12}) && f.list.size() == 4 && f.list[0].type == 0xa2307f6a &&
           f.list[1].type == 0xb1d48314 && f.list[3].actor == 0 && f.list[3].id == 3 &&

@@ -1,6 +1,11 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
+#include "GameCore/Map/Terrain/Desert.hpp"
+#include "GameCore/Map/Terrain/MountainRange.hpp"
+#include "GameCore/Map/Terrain/NamedTerritory.hpp"
 
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
@@ -152,12 +157,6 @@ public:
 
 namespace Simulation::Terrain {
 
-struct NamedTerritory {
-    Id type, territory;
-    Hash civilization;
-    std::string custom_name{};
-};
-
 struct NamePool {
     struct Link {
         std::optional<Hash> civilization;
@@ -176,7 +175,7 @@ struct LabelThresholds {
     Id mountain, desert, lake, sea, ocean;
 };
 
-[[nodiscard]] bool IsNamedTerritoryInList(std::span<const NamedTerritory>, Id type);
+[[nodiscard]] bool IsNamedTerritoryInList(std::span<const GameCore::Map::Terrain::NamedTerritory>, Id type);
 [[nodiscard]] bool IsNameUsable(std::span<const std::optional<Hash>> links,
                                 std::span<const Hash> ever_alive_majors, Hash civilization);
 
@@ -184,27 +183,51 @@ struct LabelThresholds {
 
 namespace GameCore::Map::Terrain {
 
-struct Manager {
+struct Manager final : GameCore::Map::Component::IInstance {
     static const Manager& Get(const Simulation::Initialization::Initializer&);
     static Manager& Edit(Simulation::Initialization::Initializer&);
-    // The existing climate component holds the live lowland model and handler.
-    explicit Manager(GameCore::Game::Climate::Manager&, const GameCore::Map::IInstance* map = nullptr);
-    GameCore::Game::Climate::Manager& climate;
+    explicit Manager(GameCore::Map::IInstance*);
+    ~Manager() override;
+    GameCore::Game::Climate::Manager& GetClimate() const;
     void ClearCoastalFlooding(const GameCore::City::Instance*);
     [[nodiscard]] const CoastalLowlandDataModel& GetCoastalLowlands() const;
     [[nodiscard]] CoastalLowlandDataHandler& EditCoastalLowlands();
+    bool IsFlooded(int plot) const;
+    bool IsSubmerged(int plot) const;
+    CoastalLowlandTypes GetCoastalLowlandType(int plot) const;
     void FloodCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event);
     void SubmergeCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event);
 
-    const GameCore::Map::IInstance* parent = nullptr;
+private:
+    friend struct GameCore::Game::Climate::Manager;
+    GameCore::Map::IInstance* parent;
+    GameCore::Game::Climate::Manager* climate = nullptr;
+
+public:
+    FAutoArchiveClassContainer<Manager> m_syncArchive;
+private:
+    CoastalLowlandDataHandler m_kCoastalLowlandData;
+    FAutoVariable<eastl::vector<Desert>, Manager> m_aDeserts;
+    FAutoVariable<eastl::vector<MountainRange>, Manager> m_aMountainRanges;
+    FAutoVariable<eastl::vector<NamedTerritory>, Manager> m_aNamedLakes;
+    FAutoVariable<eastl::vector<NamedTerritory>, Manager> m_aNamedOceans;
+    FAutoVariable<eastl::vector<NamedTerritory>, Manager> m_aNamedSeas;
+
+public:
+    const auto& Deserts() const { return m_aDeserts.m_value; }
+    auto& EditDeserts() { return m_aDeserts.edit(); }
+    const auto& MountainRanges() const { return m_aMountainRanges.m_value; }
+    const auto& NamedLakes() const { return m_aNamedLakes.m_value; }
+    const auto& NamedOceans() const { return m_aNamedOceans.m_value; }
+    const auto& NamedSeas() const { return m_aNamedSeas.m_value; }
+
     // The host resolves the map size and its XP2 thresholds. Missing joins skip discovery.
     std::optional<Simulation::Terrain::LabelThresholds> thresholds{};
     std::vector<Simulation::Terrain::Hash> ever_alive_major_civs{};
     Simulation::Terrain::NamePool desert_names{}, mountain_names{}, lake_names{}, ocean_names{}, sea_names{};
-    std::vector<Simulation::Terrain::NamedTerritory> deserts{}, mountains{}, lakes{}, oceans{}, seas{};
 
-    void Initialize(const GameCore::Map::IInstance*);
-    void Uninitialize();
+    void Initialize(GameCore::Map::IInstance*);
+    void Uninitialize() override;
     void Reset();
     [[nodiscard]] const GameCore::Map::IInstance* GetParent() const;
     [[nodiscard]] bool IsDesertInGame(Simulation::Terrain::Id type) const;
@@ -227,16 +250,12 @@ public:
     static Manager& Edit(GameCore::Map::Instance& parent);
     // XP2 declaration 0x2dedae0
     static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2dedb50
     static GameCore::Map::Terrain::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2df0190
     bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
     // XP2 declaration 0x2df02b0
     bool Write(Serialization::OStream & saveTo) const;
     [[nodiscard]] bool FillCache(Simulation::Terrain::Id plot, GameCore::Map::Reflection::CoastalLowLand1* out) const;
-    // XP2 declaration 0x2df3290
-    // XP2 declaration 0x2df3300
-    void Destruct();
 };
 
 } // namespace GameCore::Map::Terrain

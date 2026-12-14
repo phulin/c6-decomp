@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
@@ -725,11 +726,12 @@ void test_bound_sea_level() {
     coast.improvement = 1;
     ResourceClimate resources;
     resources.definitions[0] = {4, 500};
-    GameCore::Game::Climate::Manager atmosphere{resources};
-    atmosphere.map = &tiles;
+    GameCore::Map::Terrain::Manager terrainManager{&grid};
+    GameCore::Game::Climate::Manager atmosphere{resources, &tiles};
+    atmosphere.BindTerrain(terrainManager);
     atmosphere.EditValues().ever_alive_majors = w.majors;
     atmosphere.EditValues().co2_per_degree = 2000;
-    atmosphere.EditList() = {{1, 3}};
+    terrainManager.EditCoastalLowlands().EditList() = {{1, 3}};
     atmosphere.coastal_types = {{1, 99, 100}};
     atmosphere.events = {{5, 99, 2, 0, 2, 11, true}};
     Simulation::RandomEvents::Manager events{atmosphere};
@@ -741,7 +743,7 @@ void test_bound_sea_level() {
           "no event at the initial temperature");
     resources.ConsumeResource(0, 0, 2, 3, true);
     w.manager.DoBeginTurn(2);
-    check(atmosphere.IsFlooded(3) && coast.pillaged && atmosphere.EditValues().last_sea_level_points == 2 &&
+    check(terrainManager.IsFlooded(3) && coast.pillaged && atmosphere.EditValues().last_sea_level_points == 2 &&
           events.history.size() == 1 && events.history[0].type == 5 &&
           events.history[0].start_turn == 2 && events.history[0].end_turn == 2 &&
           w.manager.gameplay.calls == 1 && w.applied.empty(),

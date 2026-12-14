@@ -1405,26 +1405,11 @@ std::int32_t OuterDefenseRepair::GetLastTurnAnyDistrictDamaged() const {
     return latest;
 }
 
-// Linux XP2 RVA 0x2861e60
-std::int32_t BuildingTerrain::GetCoastalLowlandType(std::int32_t plot) const {
-    return climate.GetCoastalLowlandType(plot);
-}
-
-// Linux XP2 RVA 0x2861e80
-bool BuildingTerrain::IsSubmerged(std::int32_t plot) const {
-    return climate.IsSubmerged(plot);
-}
-
-// Linux XP2 RVA 0x285fb80
-bool BuildingTerrain::IsFlooded(std::int32_t plot) const {
-    return climate.IsFlooded(plot);
-}
-
 // Linux XP2 RVA 0x2dee1e0
 void BuildingTerrain::EnumerateCityCoastalLowlands(WorkerCityID city,
     const std::function<void(PlotCoord)>& visit) const {
     if (!world.FindCity(city.owner, city.id)) return;
-    for (const auto& lowland : climate.GetList()) {
+    for (const auto& lowland : manager.GetCoastalLowlands().GetList()) {
         const auto& plot = world.plots.at(lowland.plot);
         if (WorkerCityID{plot.owner, plot.city_id} == city) visit(world.map.GetPlotXY(lowland.plot));
     }
@@ -1436,7 +1421,7 @@ void CoastalBuildingSite::operator()(PlotCoord location) {
     if (!plot) return;
     const auto& tile = terrain.world.plots.at(plot->index);
     if (WorkerCityID{tile.owner, tile.city_id} == city &&
-        terrain.GetCoastalLowlandType(plot->index) != -1 && !terrain.IsSubmerged(plot->index)) found = true;
+        int(terrain.manager.GetCoastalLowlandType(plot->index)) != -1 && !terrain.manager.IsSubmerged(plot->index)) found = true;
 }
 
 namespace {
@@ -1501,7 +1486,7 @@ bool BuildQueue::CanConstruct(std::int32_t index, Simulation::ConstructionResult
         climate ? climate->map : nullptr;
     const auto flooded = [&](auto plot) {
         if (production.flooded) return production.flooded(plot);
-        if (world && climate) return Simulation::BuildingTerrain{*world, *climate}.IsFlooded(plot);
+        if (world && climate) return climate->GetTerrain().IsFlooded(plot);
         return districts && districts->flooded && districts->flooded(plot);
     };
     const auto resolve = [&](auto type) { return type == -1 ? -1 : Simulation::BuildBuilding(production, type); };
@@ -1686,7 +1671,7 @@ bool BuildQueue::CanConstruct(std::int32_t index, Simulation::ConstructionResult
     }
     if (def.blocks_coastal_flooding) {
         if (!world || !climate || !city) return block();
-        const Simulation::BuildingTerrain terrain{*world, *climate};
+        const Simulation::BuildingTerrain terrain{*world, climate->GetTerrain()};
         Simulation::CoastalBuildingSite site{terrain, city->key};
         terrain.EnumerateCityCoastalLowlands(city->key, std::ref(site));
         if (!site.found) return block();
@@ -4819,7 +4804,7 @@ void CoastalBuildingCost::operator()(PlotCoord location) const {
     const auto* plot = terrain.world.map.GetPlot(location);
     if (!plot) return;
     const auto& tile = terrain.world.plots.at(plot->index);
-    if (WorkerCityID{tile.owner, tile.city_id} == city && terrain.GetCoastalLowlandType(plot->index) != -1)
+    if (WorkerCityID{tile.owner, tile.city_id} == city && int(terrain.manager.GetCoastalLowlandType(plot->index)) != -1)
         count = Add(count, 1);
 }
 
@@ -4832,7 +4817,7 @@ std::int32_t Manager::GetFloodBarrierCostMultiplier(const GameCore::Map::Improve
     std::int32_t per_tile, std::int32_t per_sea_level) const {
     std::int32_t tiles = 0;
     if (per_tile > 0) {
-        const Simulation::BuildingTerrain terrain{world, *this};
+        const Simulation::BuildingTerrain terrain{world, GetTerrain()};
         const Simulation::CoastalBuildingCost visit{terrain, city, tiles};
         terrain.EnumerateCityCoastalLowlands(city, Simulation::CoastalBuildingCost{visit});
         tiles = Simulation::Product(tiles, per_tile);
@@ -5323,14 +5308,14 @@ std::int32_t BuildingCompletion::GetYieldPerBuildingComplete(std::int32_t yield)
 
 // Linux XP2 RVA 0x2bd7250
 void CoastalConstruction::Changed(std::int32_t lowland, std::int32_t percent, bool started) const {
-    if (climate.IsSubmerged(lowland)) return;
+    if (climate.GetTerrain().IsSubmerged(lowland)) return;
     if (production.report_coastal) production.report_coastal(
         started ? BuildingEvent::coastal_started : BuildingEvent::coastal_progress, building, plot, lowland, percent);
 }
 
 // Linux XP2 RVA 0x2bd7510
 void CoastalConstruction::Complete(std::int32_t lowland) const {
-    if (climate.IsSubmerged(lowland)) return;
+    if (climate.GetTerrain().IsSubmerged(lowland)) return;
     climate.SetProtected(lowland, true);
     if (production.report_coastal)
         production.report_coastal(BuildingEvent::coastal_started, building, plot, lowland, 100);
@@ -5338,7 +5323,7 @@ void CoastalConstruction::Complete(std::int32_t lowland) const {
 
 // Linux XP2 RVA 0x2bd77e0
 void CoastalConstruction::Removed(std::int32_t lowland) const {
-    const auto* tile = climate.GetCoastalLowLand(lowland);
+    const auto* tile = climate.GetTerrain().GetCoastalLowlands().GetCoastalLowLand(lowland);
     if (tile && tile->protected_from_flooding) climate.SetProtected(lowland, false);
     const auto* completion = production.definitions[building].completion;
     if (completion && completion->work && completion->work->shutting_down) return;
@@ -5353,7 +5338,7 @@ void BuildingProduction::OnBuildingRemoved(std::int32_t index, std::int32_t plot
     auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
     if (!record || !manager || !manager->map) return;
     const CoastalConstruction coast{*this, *manager, index, plot};
-    const BuildingTerrain terrain{*manager->map, *manager};
+    const BuildingTerrain terrain{*manager->map, manager->GetTerrain()};
     terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
         coast.Removed(terrain.world.map.GetPlotIndex(location));
     });
@@ -5367,7 +5352,7 @@ namespace GameCore::Game::Climate {
 void Manager::ClearFlood(Simulation::WorkerCityID city, std::int32_t lowland) {
     if (!map || !map->map.GetPlot(lowland)) return;
     const auto& tile = map->plots.at(lowland);
-    if (Simulation::WorkerCityID{tile.owner, tile.city_id} == city && IsFlooded(lowland))
+    if (Simulation::WorkerCityID{tile.owner, tile.city_id} == city && GetTerrain().IsFlooded(lowland))
         SetFlooded(lowland, false);
 }
 
@@ -5375,7 +5360,7 @@ void Manager::ClearFlood(Simulation::WorkerCityID city, std::int32_t lowland) {
 void Manager::ClearCoastalFlooding(const GameCore::City::Instance* record) {
     if (!record || !map) return;
     const auto city = record->key;
-    const Simulation::BuildingTerrain terrain{*map, *this};
+    const Simulation::BuildingTerrain terrain{*map, GetTerrain()};
     terrain.EnumerateCityCoastalLowlands(city, [&](Simulation::PlotCoord location) {
         ClearFlood(city, terrain.world.map.GetPlotIndex(location));
     });
@@ -5393,7 +5378,7 @@ void BuildingProduction::OnConstructionChanged(std::int32_t index, std::int32_t 
     auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
     if (!record || !manager || !manager->map) return;
     const CoastalConstruction coast{*this, *manager, index, plot};
-    const BuildingTerrain terrain{*manager->map, *manager};
+    const BuildingTerrain terrain{*manager->map, manager->GetTerrain()};
     terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
         coast.Changed(terrain.world.map.GetPlotIndex(location), percent, started);
     });
@@ -5419,12 +5404,8 @@ void BuildingProduction::OnConstructionComplete(GameCore::City::BuildQueue& queu
     auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
     if (def.blocks_coastal_flooding && record && manager && manager->map) {
         const CoastalConstruction coast{*this, *manager, index, plot};
-        GameCore::Map::Terrain::Manager local{*manager};
-        auto* map = manager->effects.terrain
-            ? manager->effects.terrain->world.build.game.grants.game.EditMap() : nullptr;
-        auto* owner = map && map->terrain_manager ? map->terrain_manager : &local;
-        owner->ClearCoastalFlooding(record);
-        const BuildingTerrain terrain{*manager->map, *manager};
+        manager->GetTerrain().ClearCoastalFlooding(record);
+        const BuildingTerrain terrain{*manager->map, manager->GetTerrain()};
         terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
             coast.Complete(terrain.world.map.GetPlotIndex(location));
         });

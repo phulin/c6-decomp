@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -634,8 +635,10 @@ void building_removal() {
     f.other(1).owner = 1;
     f.other(1).city_id = f.city.key.id;
     ResourceClimate resources;
+    GameCore::Map::Terrain::Manager coastManager{&f.map};
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
-    climate.EditList() = {{0, site, false, false, true}, {1, submerged, false, true}, {2, foreign, false, false, true}};
+    climate.BindTerrain(coastManager);
+    coastManager.EditCoastalLowlands().EditList() = {{0, site, false, false, true}, {1, submerged, false, true}, {2, foreign, false, false, true}};
     f.world.climate = &climate;
     GameCore::Game::Fallout::Manager fallout{f.map};
     f.world.fallout = &fallout;
@@ -666,7 +669,7 @@ void building_removal() {
     };
     f.production.report_coastal = [&](auto event, int i, int plot, int at, int) {
         check(event == BuildingEvent::coastal_removed && i == 0 && plot == site &&
-              !climate.GetCoastalLowLand(at)->protected_from_flooding, "report even unprotected submerged tile");
+              !coastManager.GetCoastalLowlands().GetCoastalLowLand(at)->protected_from_flooding, "report even unprotected submerged tile");
         log.push_back(at);
     };
     f.world.destroy_district = [&](auto&, int plot) {
@@ -682,7 +685,7 @@ void building_removal() {
     for (int i : {-1, 1, 0, 0}) buildings.RemoveBuilding(i, {}, &f.queue);
     disconnect();
     check(log == std::vector{0,1,2,site,submerged,3,4} && fallout.HasNuclearReactor(foreign) &&
-          climate.GetCoastalLowLand(foreign)->protected_from_flooding && buildings.GetNumUnitsSupported(0) == 4,
+          coastManager.GetCoastalLowlands().GetCoastalLowLand(foreign)->protected_from_flooding && buildings.GetNumUnitsSupported(0) == 4,
           "rejected and duplicate calls preserve unrelated state");
     log.clear();
     f.row.blocks_coastal_flooding = false;
@@ -694,7 +697,7 @@ void building_removal() {
     climate.SetProtected(site, true);
     f.work.shutting_down = true;
     CoastalConstruction{f.production, climate, 0, site}.Removed(site);
-    check(!climate.GetCoastalLowLand(site)->protected_from_flooding && log.empty(),
+    check(!coastManager.GetCoastalLowlands().GetCoastalLowLand(site)->protected_from_flooding && log.empty(),
           "shutdown suppresses only the coastal report");
     f.work.removing = {};
     f.work.report = [&](auto event, int, int plot, int) {
@@ -726,7 +729,9 @@ void coastal_sites() {
         return GameCore::Game::Climate::Manager::CreateComponent(game, resources);
     });
     game.CreateComponents();
+    GameCore::Map::Terrain::Manager coastManager{&f.map};
     auto& climate = *GameCore::Game::Climate::Manager::Edit(game);
+    climate.BindTerrain(coastManager);
     climate.Initialize();
     climate.map = &f.yields;
     f.world.climate = &climate;
@@ -735,10 +740,10 @@ void coastal_sites() {
     auto& other = f.other(0);
     other.owner = key.owner;
     other.city_id = key.id + 1;
-    climate.EditList() = {{0, adjacent->index}, {1, f.p->index, true, true}};
-    const BuildingTerrain terrain{f.yields, climate};
-    check(terrain.GetCoastalLowlandType(f.p->index) == 1 && terrain.GetCoastalLowlandType(-1) == -1 &&
-          terrain.IsFlooded(f.p->index) && terrain.IsSubmerged(f.p->index) && !terrain.IsFlooded(adjacent->index),
+    coastManager.EditCoastalLowlands().EditList() = {{0, adjacent->index}, {1, f.p->index, true, true}};
+    const BuildingTerrain terrain{f.yields, coastManager};
+    check(int(coastManager.GetCoastalLowlandType(f.p->index)) == 1 && int(coastManager.GetCoastalLowlandType(-1)) == -1 &&
+          coastManager.IsFlooded(f.p->index) && coastManager.IsSubmerged(f.p->index) && !coastManager.IsFlooded(adjacent->index),
           "terrain manager reads live lowlands");
     std::vector<PlotCoord> visits;
     const auto record = [&](PlotCoord p) { visits.push_back(p); };
@@ -805,11 +810,11 @@ void coastal_sites() {
     ConstructionResults result;
     check(!f.queue.CanConstruct(0, result) && result.blocked && !f.queue.CanConstruct(0, -1, true),
           "flood barrier requires an eligible lowland even on preview");
-    climate.EditList()[1].submerged = false;
+    coastManager.EditCoastalLowlands().EditList()[1].submerged = false;
     test(f.p->location);
     test(adjacent->location);
     check(test.found && f.queue.CanConstruct(0, -1), "flooded but unsubmerged coast qualifies");
-    climate.EditList()[1].type = GameCore::CoastalLowlandTypes(-1);
+    coastManager.EditCoastalLowlands().EditList()[1].type = GameCore::CoastalLowlandTypes(-1);
     check(!f.queue.CanConstruct(0, -1) && f.queue.GetBuildingProductionCost(0) == 0,
           "invalid coastal type does not qualify or add cost");
     check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "no coastal eligibility RNG");
@@ -1042,14 +1047,16 @@ void placement_flags() {
 void coastal_completion() {
     Site f;
     ResourceClimate resources;
+    GameCore::Map::Terrain::Manager coastManager{&f.map};
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    climate.BindTerrain(coastManager);
     f.world.climate = &climate;
     const int plot = f.p->index, submerged = f.neighbor(0)->index, foreign = f.neighbor(1)->index;
     f.other(0).owner = 0;
     f.other(0).city_id = f.city.key.id;
     f.other(1).owner = 1;
     f.other(1).city_id = f.city.key.id;
-    climate.EditList() = {{0, plot, true}, {1, submerged, false, true}, {2, foreign, true}};
+    coastManager.EditCoastalLowlands().EditList() = {{0, plot, true}, {1, submerged, false, true}, {2, foreign, true}};
     climate.EditValues().tiles_flooded = 2;
     f.row.rules.wonder = f.row.requires_placement = false;
     f.row.blocks_coastal_flooding = true;
@@ -1061,7 +1068,7 @@ void coastal_completion() {
         log.push_back(1);
     };
     climate.effects.report_protection = [&](int at, bool value) {
-        check(at == plot && value && climate.GetCoastalLowLand(at)->protected_from_flooding,
+        check(at == plot && value && coastManager.GetCoastalLowlands().GetCoastalLowLand(at)->protected_from_flooding,
               "protection flag precedes signal");
         log.push_back(2);
     };
@@ -1075,7 +1082,7 @@ void coastal_completion() {
     climate.ClearFlood(f.city.key, -1);
     coast.Complete(submerged);
     coast.Changed(submerged, 10, false);
-    check(log.empty() && climate.IsFlooded(foreign), "reject foreign flood and submerged reports");
+    check(log.empty() && coastManager.IsFlooded(foreign), "reject foreign flood and submerged reports");
     climate.ClearCoastalFlooding(&f.city);
     coast.Complete(plot);
     coast.Changed(plot, 25, false);
@@ -1086,7 +1093,7 @@ void coastal_completion() {
     climate.SetProtected(plot, false);
     climate.SetFlooded(plot, true);
     resources.generating = false;
-    check(log.size() == 4 && !climate.GetCoastalLowLand(plot)->protected_from_flooding,
+    check(log.size() == 4 && !coastManager.GetCoastalLowlands().GetCoastalLowLand(plot)->protected_from_flooding,
           "generation suppresses reports only");
     log.clear();
     f.production.OnConstructionChanged(-1, center, 25, false);
@@ -1096,7 +1103,7 @@ void coastal_completion() {
     check(!f.queue.CreateBuilding(0, -1, 25, false, false) && f.queue.GetProgress({ProductionKind::building, 0}) == 25 &&
           log == std::vector{0,25}, "creation emits coastal start and partial progress");
     check(f.queue.CreateBuilding(0, -1, 100, false, false) && log == std::vector{0,25,1,2,100} &&
-          climate.IsFlooded(foreign) && !climate.IsFlooded(plot) && !climate.GetCoastalLowLand(submerged)->protected_from_flooding,
+          coastManager.IsFlooded(foreign) && !coastManager.IsFlooded(plot) && !coastManager.GetCoastalLowlands().GetCoastalLowLand(submerged)->protected_from_flooding,
           "barrier clears flooding before protecting all unsubmerged sites");
     GameCore::Game::Fallout::Manager fallout{f.map};
     f.world.fallout = &fallout;

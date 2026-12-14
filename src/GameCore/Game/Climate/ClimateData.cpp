@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/OneOffID.hpp"
 #include "GameCore/StormID.hpp"
@@ -746,7 +747,7 @@ void damage_tile(Simulation::RandomEvents::Manager& events, const Definition& ro
         Id chance = rule.percentage;
         if (row.effect_operator != Simulation::RandomEvents::drought) {
             if (row.effect_operator == Simulation::RandomEvents::storm) chance = multiply(chance, scale) / 100;
-            if (rule.coastal_lowland_percentage && events.climate.GetCoastalLowlandType(plot) != -1)
+            if (rule.coastal_lowland_percentage && int(events.climate.GetTerrain().GetCoastalLowlandType(plot)) != -1)
                 chance = *rule.coastal_lowland_percentage;
         }
         roll_damage(events, rule.index, chance, plot, damage, gameplay);

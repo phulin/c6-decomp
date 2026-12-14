@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
@@ -312,9 +313,10 @@ void CheckLiveMaintenance() {
     using Source = Simulation::MaintenanceStep::Source;
     Simulation::Test::ConstructionFixture f;
     Simulation::ResourceClimate resources;
-    GameCore::Game::Climate::Manager climate{resources};
-    climate.map = &f.yields;
-    climate.EditList() = {{1, f.p->index}};
+    GameCore::Map::Terrain::Manager coastManager{&f.map};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    climate.BindTerrain(coastManager);
+    coastManager.EditCoastalLowlands().EditList() = {{1, f.p->index}};
     climate.EditValues().last_severity = 2;
     GameCore::Player::Treasury t{0};
     Simulation::MaintenanceSteps steps;

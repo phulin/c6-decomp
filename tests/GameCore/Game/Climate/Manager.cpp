@@ -26,10 +26,12 @@ struct Fixture {
     GameCore::Map::Improvement::Yields map{grid, definitions};
     std::array<Simulation::Movement::Plot, 12> roads{};
     ResourceClimate resources{};
+    GameCore::Map::Terrain::Manager coast{&grid};
     GameCore::Game::Climate::Manager climate{resources, &map, roads};
     PlotYield::DistrictState center{0}, district{1};
 
     Fixture() {
+        climate.BindTerrain(coast);
         definitions.districts = {{PlotYield::city_center}, {13}};
         climate.EditValues().ever_alive_majors = {2, 4, 7};
         climate.ever_alive = {2, 4, 7, 11};
@@ -255,7 +257,7 @@ void initialize() {
     Fixture f;
     auto& c = f.climate;
     auto& data = c.EditValues();
-    c.EditList().push_back({3, 1, true, true});
+    f.coast.EditCoastalLowlands().EditList().push_back({3, 1, true, true});
     c.AddIce(0, 2);
     data.this_co2.fill(7);
     data.last_co2.fill(1);
@@ -277,7 +279,7 @@ void initialize() {
           data.next_sea_level_turns == -1 && data.last_sea_level_points == -1 && !data.last_severity &&
           !data.halt_flood_fertility && !data.halt_storm_fertility && !data.fertility_removal_chance &&
           !data.tiles_flooded && !data.tiles_submerged, "fresh climate fields");
-    check(c.IsFlooded(1) && c.IsSubmerged(1) && c.GetIceLossEvent(0) == 2 &&
+    check(f.coast.IsFlooded(1) && f.coast.IsSubmerged(1) && c.GetIceLossEvent(0) == 2 &&
           f.resources.definitions.size() == 1 && data.ever_alive_majors.size() == 3,
           "map, rules and roster survive climate initialization");
     f.resources.co2_by_usage.fill(1);
@@ -294,7 +296,7 @@ void initialize() {
     c.PostUnserialize(6);
     check(data.active_storms == std::vector<GameCore::StormID>{0, 2} && data.active_one_offs.empty() &&
           f.resources.co2_by_usage == std::array<int, 4>{} && data.this_co2[2] == 1 &&
-          c.IsFlooded(1), "post-load rebuilds active lists without resetting loaded records");
+          f.coast.IsFlooded(1), "post-load rebuilds active lists without resetting loaded records");
 }
 
 void consumption() {
@@ -513,23 +515,24 @@ void ice_and_flags() {
     };
     c.MeltIce(7);
     check(melts == 1 && c.ice.size() == 4 && f.map.plots[3].feature == 4, "melt retains registry");
-    c.EditList() = {{2, 0}, {3, 1}, {7, 0}};
-    check(c.GetCoastalLowLand(0) == &c.GetList()[0] && c.EditCoastalLowLand(0) == &c.GetList()[0] &&
-          c.GetCoastalLowlandType(0) == 2 && c.GetCoastalLowlandType(4) == -1 &&
-          !c.GetCoastalLowLand(4) && !c.EditCoastalLowLand(4) && !c.IsFlooded(4) && !c.IsSubmerged(4),
+    auto& handler = f.coast.EditCoastalLowlands();
+    handler.EditList() = {{2, 0}, {3, 1}, {7, 0}};
+    check(handler.GetCoastalLowLand(0) == &handler.GetList()[0] && handler.EditCoastalLowLand(0) == &handler.GetList()[0] &&
+          int(f.coast.GetCoastalLowlandType(0)) == 2 && int(f.coast.GetCoastalLowlandType(4)) == -1 &&
+          !handler.GetCoastalLowLand(4) && !handler.EditCoastalLowLand(4) && !f.coast.IsFlooded(4) && !f.coast.IsSubmerged(4),
           "first lowland and absent lookups");
     c.ChangeTilesFlooded(2);
     c.ChangeTilesSubmerged(3);
     check(data.tiles_flooded == 2 && data.tiles_submerged == 3, "direct counter changes");
     std::string log;
     c.effects.report_change = [&](int plot, bool submerged, bool value) {
-        check(plot == 0 && value && (submerged ? c.IsSubmerged(0) : c.IsFlooded(0)) &&
+        check(plot == 0 && value && (submerged ? f.coast.IsSubmerged(0) : f.coast.IsFlooded(0)) &&
               (submerged ? data.tiles_submerged == 3 : data.tiles_flooded == 2), "flag precedes counter");
         log += submerged ? 's' : 'f';
     };
     c.effects.set_valid_domains = [&](int plot) {
-        check(plot == 0 && data.tiles_flooded == 2 + c.IsFlooded(plot) &&
-              data.tiles_submerged == 3 + c.IsSubmerged(plot), "domain refresh follows counter");
+        check(plot == 0 && data.tiles_flooded == 2 + f.coast.IsFlooded(plot) &&
+              data.tiles_submerged == 3 + f.coast.IsSubmerged(plot), "domain refresh follows counter");
         log += 'd';
     };
     c.SetFlooded(4, true);
@@ -556,33 +559,34 @@ void register_lowland() {
           c.GetCoastalLowlandIndex(0x8001) == -1, "lowland dense indices and hash threshold");
     std::vector<Climate::LowlandChange> changes;
     c.effects.report_lowland = [&](PlotCoord location, int type, Climate::LowlandChange change) {
-        check(location == f.grid.GetPlotXY(3) && c.GetCoastalLowlandType(3) == type,
+        check(location == f.grid.GetPlotXY(3) && int(f.coast.GetCoastalLowlandType(3)) == type,
               "lowland report follows map change");
         changes.push_back(change);
     };
+    const auto& lowlands = f.coast.GetCoastalLowlands().GetList();
     f.map.plots[3].terrain = 5;
     c.AddCoastalLowland(3, 0xff001122u);
-    check(c.GetList().size() == 1 && int(c.GetList()[0].type) == 1 && !c.GetList()[0].flooded &&
-          !c.GetList()[0].submerged && !c.GetList()[0].protected_from_flooding, "fresh lowland");
+    check(lowlands.size() == 1 && int(lowlands[0].type) == 1 && !lowlands[0].flooded &&
+          !lowlands[0].submerged && !lowlands[0].protected_from_flooding, "fresh lowland");
     c.SetFlooded(3, true);
     c.SetProtected(3, true);
     c.AddCoastalLowland(3, 1);
     f.map.plots[3].terrain = 2;
     c.AddCoastalLowland(3, 0);
-    check(c.GetList().size() == 1 && int(c.GetList()[0].original_terrain) == 5 &&
-          c.GetList()[0].protected_from_flooding && c.IsFlooded(3), "retyping retains flags and terrain");
+    check(lowlands.size() == 1 && int(lowlands[0].original_terrain) == 5 &&
+          lowlands[0].protected_from_flooding && f.coast.IsFlooded(3), "retyping retains flags and terrain");
     c.AddCoastalLowland(3, 2);
     c.AddCoastalLowland(3, -1);
     using enum Simulation::Climate::LowlandChange;
-    check(changes == std::vector{added, updated, removed} && c.GetList().empty() && c.EditValues().tiles_flooded == 1,
+    check(changes == std::vector{added, updated, removed} && lowlands.empty() && c.EditValues().tiles_flooded == 1,
           "unresolved type erases without adjusting counters and repeated erasure is silent");
     f.resources.generating = true;
     c.AddCoastalLowland(80, 0);
     c.AddCoastalLowland(3, 0);
-    c.EditList().push_back({1, 3});
+    f.coast.EditCoastalLowlands().EditList().push_back({1, 3});
     c.AddCoastalLowland(3, -1);
-    check(changes.size() == 3 && c.GetList().size() == 2 && int(c.GetList()[0].original_terrain) == -1 &&
-          int(c.GetList()[1].type) == 1, "generation skips reports, missing plot and first-match removal");
+    check(changes.size() == 3 && lowlands.size() == 2 && int(lowlands[0].original_terrain) == -1 &&
+          int(lowlands[1].type) == 1, "generation skips reports, missing plot and first-match removal");
 }
 
 void flood_entries() {
@@ -614,11 +618,11 @@ void flood_entries() {
 
 void terrain_lowlands() {
     Fixture f;
-    GameCore::Map::Terrain::Manager m{f.climate};
+    auto& m = f.coast;
     const auto& model = m.GetCoastalLowlands();
-    check(&model == &f.climate.m_kCoastalLowlandData && &m.EditCoastalLowlands() == &model &&
-          f.climate.terrain_archive.variables.size() == 1 &&
-          f.climate.terrain_archive.variables.front().value == &model.GetList(), "one archived lowland component");
+    check(&f.climate.GetTerrain() == &m && &m.EditCoastalLowlands() == &model &&
+          m.m_syncArchive.variables.size() == 6 &&
+          m.m_syncArchive.variables.front().value == &model.GetList(), "one archived lowland component");
     m.EditCoastalLowlands().EditList() = {{3, 0}, {2, 1}};
     m.FloodCoast(2, 7);
     check(model.IsFlooded(1) && !model.IsFlooded(0) && f.climate.GetSeaLevelModel().GetTilesFlooded() == 1, "flood by type");
@@ -632,7 +636,7 @@ void coastline() {
     auto& c = f.climate;
     auto& data = c.EditValues();
     auto& tiles = f.map.plots;
-    c.EditList() = {{0, 1}, {0, 2}, {0, 3}, {1, 4}, {0, 5}, {0, 6}, {0, 7}};
+    f.coast.EditCoastalLowlands().EditList() = {{0, 1}, {0, 2}, {0, 3}, {1, 4}, {0, 5}, {0, 6}, {0, 7}};
     for (int i : {1, 2, 3, 4, 5, 7}) {
         tiles[i].owner = 2;
         tiles[i].city_id = i == 2 ? 1 : 9;
@@ -644,7 +648,7 @@ void coastline() {
     tiles[7].improvement = 2;
     f.roads[6].route.emplace();
     c.FloodTile(6);
-    check(c.IsFlooded(6) && !tiles[6].pillaged && f.roads[6].route->pillaged,
+    check(f.coast.IsFlooded(6) && !tiles[6].pillaged && f.roads[6].route->pillaged,
           "unowned route pillaged independently");
     std::vector<int> protected_ids;
     int queries = 0;
@@ -653,7 +657,7 @@ void coastline() {
         return city.id != 4;
     };
     c.effects.protected_city = [&](WorkerCityID city, int type) {
-        check(type == 0 && city.owner == 2 && c.IsFlooded(7), "protection signal after all tiles");
+        check(type == 0 && city.owner == 2 && f.coast.IsFlooded(7), "protection signal after all tiles");
         protected_ids.push_back(city.id);
     };
     c.effects.pillage_district = [&](int plot) {
@@ -671,9 +675,9 @@ void coastline() {
     tiles[7].resource = 8;
     c.SubmergeCoast(0);
     check(queries == 7 && data.tiles_submerged == 2 && data.tiles_flooded == 0 &&
-          c.IsSubmerged(7) && !tiles[7].district && tiles[6].improvement == -1 &&
+          f.coast.IsSubmerged(7) && !tiles[7].district && tiles[6].improvement == -1 &&
           tiles[6].resource == -1 && tiles[7].resource == -1 && !f.roads[6].route &&
-          !c.IsSubmerged(4) && !c.IsSubmerged(5), "submerge rechecks every owned noncity tile");
+          !f.coast.IsSubmerged(4) && !f.coast.IsSubmerged(5), "submerge rechecks every owned noncity tile");
 }
 
 void sea_level() {
@@ -681,7 +685,7 @@ void sea_level() {
     auto& c = f.climate;
     auto& data = c.EditValues();
     auto& tile = f.map.plots[3];
-    c.EditList() = {{1, 3}};
+    f.coast.EditCoastalLowlands().EditList() = {{1, 3}};
     c.sea_resources = {7};
     tile.improvement = 1;
     tile.resource = 7;
@@ -691,7 +695,7 @@ void sea_level() {
     c.FloodTile(3);
     std::string log;
     c.effects.submerge_signal = [&](int plot, bool before) {
-        check(plot == 3 && c.IsFlooded(plot) == before && c.IsSubmerged(plot) != before,
+        check(plot == 3 && f.coast.IsFlooded(plot) == before && f.coast.IsSubmerged(plot) != before,
               "submergence signal boundaries");
         log += before ? '<' : '>';
     };
@@ -716,7 +720,7 @@ void sea_level() {
     check(log == "<SFP0123-+>" && tile.resource == 7 && f.roads[3].water &&
           f.roads[3].terrain == 15, "sea resource restored as singleton after four layers");
     c.effects = {};
-    c.EditList().push_back({2, 4});
+    f.coast.EditCoastalLowlands().EditList().push_back({2, 4});
     c.coastal_types = {{2, 71, 71}};
     c.events = {{6, 71, 4, 20, 3, 85, true, false}, {7, 72, 5, 40, 0, 0, false, false, 42}};
     c.AddIce(0, 6);
@@ -735,7 +739,7 @@ void sea_level() {
     c.effects.sea_level_signal = [&](int id) { check(id == 6, "event signal"); log += 'E'; };
     c.effects.report_event = [&](const auto& event) { check(event.hash == 71, "event hash"); log += 'R'; };
     check(!c.TriggerEvent({7}) && !c.TriggerEvent({8}) && log.empty(), "unhandled operators");
-    check(c.TriggerEvent({6}) && log == "FSCIER" && c.IsSubmerged(4) && !c.IsFlooded(4) &&
+    check(c.TriggerEvent({6}) && log == "FSCIER" && f.coast.IsSubmerged(4) && !f.coast.IsFlooded(4) &&
           f.map.plots[0].feature == -1, "independent flood and submerge matches then melt and signal");
 }
 

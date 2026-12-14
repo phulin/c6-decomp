@@ -6059,7 +6059,7 @@ bool Homeland::IsValidExplorerEndTurnPlot(const GameCore::Unit::Instance * unit,
     const auto& visibility = Context::Globals::GetPlayerVisibility(PlayerTypes(owner));
     const bool beforeRelease = map.game.GetCurrentGameTurn() < player.GetTargets().GetReleaseTurn();
     if (!map.terrain_manager) throw std::logic_error("explorer needs the live climate manager");
-    const auto& storms = map.terrain_manager->climate.GetStormModel();
+    const auto& storms = map.terrain_manager->GetClimate().GetStormModel();
     if (storms.GetActiveStormAtPlot(plot->plot.index)) return false;
     const auto location = plot->plot.GetLocation();
     if (unit->GetLocation() == location || !visibility.IsRevealed(location)) return false;

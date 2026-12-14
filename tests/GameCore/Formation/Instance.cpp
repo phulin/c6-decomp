@@ -1994,7 +1994,8 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     RandomEvents::Manager events{atmosphere};
     Simulation::Weather::Context weather{events};
     atmosphere.Initialize(&weather);
-    GameCore::Map::Terrain::Manager terrainManager{atmosphere, &f.map};
+    GameCore::Map::Terrain::Manager terrainManager{&f.map};
+    atmosphere.BindTerrain(terrainManager);
     map.terrain_manager = &terrainManager;
     GameCore::Unit::Sight::Manager unitSight{f.grants, f.yields, sight};
     f.grants.unit_sight = &unitSight;

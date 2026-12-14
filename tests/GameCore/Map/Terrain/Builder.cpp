@@ -15,11 +15,12 @@ void manager_access() {
     check(&GameCore::Map::Territory::Container::Get(f.game) == &world.EditTerritories(), "current map territory container");
     ResourceClimate resources;
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
-    GameCore::Map::Terrain::Manager manager{climate};
-    check(manager.GetParent() == &f.map && &manager.EditCoastalLowlands() == &climate.m_kCoastalLowlandData &&
+    GameCore::Map::Terrain::Manager manager{&f.map};
+    climate.BindTerrain(manager);
+    check(manager.GetParent() == &f.map && &manager == &climate.GetTerrain() &&
           &manager.GetCoastalLowlands().GetParent() == &f.map &&
-          manager.deserts.empty() && manager.mountains.empty() && manager.lakes.empty() &&
-          manager.oceans.empty() && manager.seas.empty(), "construct empty terrain on live map");
+          manager.Deserts().empty() && manager.MountainRanges().empty() && manager.NamedLakes().empty() &&
+          manager.NamedOceans().empty() && manager.NamedSeas().empty(), "construct empty terrain on live map");
     world.terrain_manager = &manager;
     check(&GameCore::Map::Terrain::Manager::Get(world) == &manager && &GameCore::Map::Terrain::Manager::Edit(&world) == &manager &&
           &GameCore::Map::Terrain::Manager::Get(&world) == &manager && &GameCore::Map::Terrain::Manager::Edit(world) == &manager,
@@ -29,10 +30,99 @@ void manager_access() {
           GameCore::Map::Terrain::Manager::Get(f.game).GetParent() == &f.map, "live terrain component");
 }
 
+void named_rows() {
+    using namespace GameCore::Map::Terrain;
+    auto exercise = []<class Row, class Key>(Key Row::*key) {
+        Row original;
+        check(!original.m_szCustomName.GetLength(), "empty custom name");
+        original.*key = Key(17);
+        original.m_iTerritory = -2;
+        original.m_uiDiscoveringCivHash = 0xfedcba98;
+        original.m_szCustomName = "Reef";
+        Row copy(original);
+        Row assigned;
+        assigned = original;
+        original.m_szCustomName = "Changed";
+        Row moved(std::move(copy));
+        Row replaced;
+        replaced.m_szCustomName = "Prior";
+        replaced = std::move(assigned);
+        for (const auto* row : {&moved, &replaced})
+            check(int(row->*key) == 17 && row->m_iTerritory == -2 &&
+                  row->m_uiDiscoveringCivHash == 0xfedcba98 && row->m_szCustomName == "Reef",
+                  "native name fields and independent string storage survive copy and move");
+        check(!copy.m_szCustomName.GetLength() && assigned.m_szCustomName == "Prior",
+              "move construction empties and move assignment exchanges the strings");
+    };
+    exercise(&Desert::m_eDesert);
+    exercise(&MountainRange::m_eMountainRange);
+    exercise(&NamedTerritory::m_eNamedTerritory);
+}
+
+void terrain_lifetime() {
+    using Terrain = GameCore::Map::Terrain::Manager;
+    using ClimateManager = GameCore::Game::Climate::Manager;
+    struct Trace final : ArchiveSync {
+        std::array<std::string_view, 6> released{};
+        unsigned count = 0;
+        bool detached = false;
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            if (count < released.size()) released[count] = field.name;
+            ++count;
+        }
+        void Detach(FAutoArchive& archive) noexcept override { detached = archive.variables.empty(); }
+    } trace;
+    Fixture f;
+    ResourceClimate fuel;
+    ClimateManager first{fuel, &f.yields};
+    std::unique_ptr<GameCore::Map::Component::IInstance> component{Terrain::CreateComponent(&f.map)};
+    auto& terrain = static_cast<Terrain&>(*component);
+    auto& archive = terrain.m_syncArchive;
+    auto& fields = archive.variables;
+    const auto& rows = terrain.GetCoastalLowlands().GetList();
+    const std::array<const void*, 6> addresses{&rows, &terrain.Deserts(), &terrain.MountainRanges(),
+                                              &terrain.NamedLakes(), &terrain.NamedOceans(), &terrain.NamedSeas()};
+    check(archive.owner == &terrain && &archive.m_classInstance == &terrain &&
+          archive.header.m_typeName == "Terrain::Manager" && fields.size() == addresses.size(),
+          "terrain owns the complete archive");
+    for (unsigned i = 0; i < fields.size(); ++i)
+        check(fields[i].value == addresses[i] && !fields[i].dirty, "registration order and initial state");
+    archive.sync = &trace;
+    terrain.Reset();
+    check(!fields.front().dirty && std::all_of(fields.begin() + 1, fields.end(),
+          [](const auto& field) { return field.dirty; }), "only names are edited during reset");
+    terrain.EditCoastalLowlands().EditList() = {{1, 7, true}};
+    first.BindTerrain(terrain);
+    first.Reset();
+    check(fields[0].dirty && first.GetTerrain().IsFlooded(7), "generated lowlands survive climate setup");
+    {
+        ResourceClimate other;
+        ClimateManager second{other, &f.yields};
+        second.BindTerrain(terrain);
+        terrain.Uninitialize();
+        terrain.Initialize(&f.map);
+        second.SetProtected(7, true);
+        check(&terrain.GetClimate() == &second && rows.size() == 1 && rows.front().flooded &&
+              rows.front().protected_from_flooding && fields[0].value == &rows,
+              "new climate uses the same archived rows across terrain reinitialization");
+    }
+    first.BindTerrain(terrain);
+    check(first.GetTerrain().GetCoastalLowlands().IsProtected(7), "restored binding sees previous edits");
+    component.reset();
+    check(trace.detached && trace.count == 6 && trace.released == std::array<std::string_view, 6>{
+          "m_aNamedSeas", "m_aNamedOceans", "m_aNamedLakes", "m_aMountainRanges", "m_aDeserts", "m_aCoastalLowlands"},
+          "deleting through the map component releases the named lists before lowlands and archive");
+    Terrain next{&f.map};
+    first.BindTerrain(next);
+    check(!next.IsFlooded(7) && next.GetCoastalLowlands().GetList().empty(), "a fresh map owner starts empty");
+}
+
 void flood_protection() {
     Fixture f;
     ResourceClimate resources;
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    GameCore::Map::Terrain::Manager owner{&f.map};
+    climate.BindTerrain(owner);
     climate.effects.terrain = &f.b;
     const WorkerCityID id{0, 65539};
     Id type = 17, progress = 18;
@@ -74,9 +164,9 @@ void flood_protection() {
     for (int i : {2, 1, 0}) {
         std::array<BuildingDefinition, 3> batch{};
         batch[i].blocks_coastal_flooding = true;
-        climate.InitializeCoastalLowlands(batch);
+        owner.EditCoastalLowlands().Initialize(batch);
     }
-    check(climate.m_kCoastalLowlandData.ProtectionBuildings() == Model::BuildingTypesArray{BuildingTypes(2), BuildingTypes(1), BuildingTypes(0)},
+    check(owner.GetCoastalLowlands().ProtectionBuildings() == Model::BuildingTypesArray{BuildingTypes(2), BuildingTypes(1), BuildingTypes(0)},
           "append protection definitions in scan order");
     city.buildings.entries.resize(3);
     city.queue.construction_plots = {-1, -1, 4};
@@ -91,21 +181,20 @@ void flood_protection() {
     city.queue.buildings_q8[2] = 127 * 256 + 255;
     check(climate.HasFloodProtection(id, &type, &progress) && type == 2 && progress == 127,
           "whole progress ties keep first definition");
-    climate.EditList() = {{0, f.p.index}};
+    owner.EditCoastalLowlands().EditList() = {{0, f.p.index}};
     f.tile.owner = id.owner;
     f.tile.city_id = id.id;
     climate.FloodCoast(0);
-    check(climate.IsFlooded(f.p.index), "unfinished barriers do not prevent flooding");
-    GameCore::Map::Terrain::Manager owner{climate, &f.map};
+    check(owner.IsFlooded(f.p.index), "unfinished barriers do not prevent flooding");
     owner.ClearCoastalFlooding(nullptr);
-    check(climate.IsFlooded(f.p.index), "missing city leaves flood intact");
+    check(owner.IsFlooded(f.p.index), "missing city leaves flood intact");
     owner.ClearCoastalFlooding(&city);
-    check(!climate.IsFlooded(f.p.index) && !climate.GetValues().GetTilesFlooded(),
-          "terrain forwards city identity and edits the climate lowland records");
+    check(!owner.IsFlooded(f.p.index) && !climate.GetValues().GetTilesFlooded(),
+          "terrain forwards city identity and drains its own lowland records");
     climate.SetFlooded(f.p.index, true);
     std::vector<Id> protected_plots{5};
     climate.GetProtectedPlots(protected_plots, id);
-    check(protected_plots.empty() && !climate.IsProtected(f.p.index) && !climate.IsProtected(999),
+    check(protected_plots.empty() && !owner.GetCoastalLowlands().IsProtected(f.p.index) && !owner.GetCoastalLowlands().IsProtected(999),
           "unfinished barrier clears output and leaves flags unset");
     city.buildings.entries[1] = {4, -1, true};
     city.buildings.entries[0] = {7};
@@ -117,7 +206,7 @@ void flood_protection() {
     check(!climate.HasFloodProtectionAt(id, f.p.location, &type) && type == 1,
           "building lookup precedes ownership check");
     f.tile.city_id = id.id;
-    climate.EditList().front().submerged = true;
+    owner.EditCoastalLowlands().EditList().front().submerged = true;
     type = 77;
     check(!climate.HasFloodProtectionAt(id, f.p.location, &type) && type == 77 &&
           !climate.HasFloodProtectionAt(id, {1, 2}, &type) && type == 77,
@@ -126,14 +215,14 @@ void flood_protection() {
     check(protected_plots == std::vector{f.p.index}, "city protection includes submerged lowlands");
     climate.GetProtectedPlots(protected_plots, id, 1);
     check(protected_plots.empty(), "protected plots filter exact lowland types");
-    climate.EditList().front().submerged = false;
+    owner.EditCoastalLowlands().EditList().front().submerged = false;
     definitions[1].blocks_coastal_flooding = true;
     BuildingProduction production{definitions};
     production.city = &city;
     production.climate = &climate;
     production.OnConstructionComplete(city.queue, 1, 4, false);
-    check(climate.IsProtected(f.p.index), "live building completion protects the plot");
-    check(!climate.IsFlooded(f.p.index), "live building completion drains the plot");
+    check(owner.GetCoastalLowlands().IsProtected(f.p.index), "live building completion protects the plot");
+    check(!owner.IsFlooded(f.p.index), "live building completion drains the plot");
     std::string events;
     climate.effects.protected_city = [&](WorkerCityID city, Id) {
         check(city == id, "live protected city");
@@ -142,7 +231,7 @@ void flood_protection() {
     climate.effects.report_protected = [&](WorkerCityID) { events += 'r'; };
     climate.FloodCoast(0);
     climate.SubmergeCoast(0);
-    check(events == "sr" && !climate.IsFlooded(f.p.index) && !climate.IsSubmerged(f.p.index),
+    check(events == "sr" && !owner.IsFlooded(f.p.index) && !owner.IsSubmerged(f.p.index),
           "completed barrier prevents both changes and flood signal precedes report");
 }
 
@@ -150,11 +239,13 @@ void ownership_protection() {
     Fixture f;
     ResourceClimate fuel;
     GameCore::Game::Climate::Manager lowlands{fuel, &f.yields};
+    GameCore::Map::Terrain::Manager owner{&f.map};
+    lowlands.BindTerrain(owner);
     lowlands.effects.terrain = &f.b;
-    lowlands.EditList() = {{0, f.p.index}};
+    owner.EditCoastalLowlands().EditList() = {{0, f.p.index}};
     std::array<BuildingDefinition, 2> barriers{};
     barriers[1].blocks_coastal_flooding = true;
-    lowlands.InitializeCoastalLowlands(barriers);
+    owner.EditCoastalLowlands().Initialize(barriers);
     lowlands.SetFlooded(f.p.index, true);
     lowlands.SetProtected(f.p.index, true);
     const WorkerCityID old{0, 14}, next{0, 15};
@@ -176,12 +267,12 @@ void ownership_protection() {
         check(tile == f.p.location, "ownership report tile");
         if (event == BuildingEvent::coastal_removed) {
             check(id == expected && building == -1 && site == tile && !percent &&
-                  lowlands.IsProtected(f.p.index), "prior protection reported before any changes");
+                  owner.GetCoastalLowlands().IsProtected(f.p.index), "prior protection reported before any changes");
             order += 'r';
         } else {
             check(event == BuildingEvent::coastal_started && id == next && building == 1 &&
-                  site == f.map.GetPlotXY(8) && percent == 100 && !lowlands.IsFlooded(f.p.index) &&
-                  lowlands.IsProtected(f.p.index), "new barrier and location reported after draining");
+                  site == f.map.GetPlotXY(8) && percent == 100 && !owner.IsFlooded(f.p.index) &&
+                  owner.GetCoastalLowlands().IsProtected(f.p.index), "new barrier and location reported after draining");
             order += 'b';
         }
     };
@@ -194,7 +285,7 @@ void ownership_protection() {
     lowlands.OnPlotCityOwnershipChanged(f.p.location, {0, UINT32_MAX}, old);
     lowlands.OnPlotCityOwnershipChanged(f.p.location, {0, 16}, old);
     lowlands.OnPlotCityOwnershipChanged({0, -1}, next, old);
-    check(order.empty() && lowlands.IsProtected(f.p.index), "invalid keys, missing city and negative plot");
+    check(order.empty() && owner.GetCoastalLowlands().IsProtected(f.p.index), "invalid keys, missing city and negative plot");
     f.cities.SetOwner(f.p, next.owner, next.id);
     check(f.tile.city_id == next.id && order == "rdb" && !lowlands.GetValues().GetTilesFlooded(),
           "owner and yield map updated before listener, existing protection retained");
@@ -203,25 +294,27 @@ void ownership_protection() {
     prior.queue.construction_plots = {-1, 5};
     prior.queue.buildings_q8 = {0, 75 * 256};
     f.cities.SetOwner(f.p, old.owner, old.id);
-    check(order == "r-" && !lowlands.IsProtected(f.p.index), "unfinished barrier cannot protect");
+    check(order == "r-" && !owner.GetCoastalLowlands().IsProtected(f.p.index), "unfinished barrier cannot protect");
     order.clear();
     f.cities.SetOwner(f.p, next.owner, next.id);
     check(order == "+b", "new coverage without previous protection");
     order.clear();
-    lowlands.EditList().front().submerged = true;
+    owner.EditCoastalLowlands().EditList().front().submerged = true;
     lowlands.OnPlotCityOwnershipChanged(f.p.location, next, next);
-    check(order == "r-" && !lowlands.IsProtected(f.p.index), "submerged tiles lose protection");
+    check(order == "r-" && !owner.GetCoastalLowlands().IsProtected(f.p.index), "submerged tiles lose protection");
     listener.UnsubscribeFromSignals();
-    lowlands.EditList().front().submerged = false;
+    owner.EditCoastalLowlands().EditList().front().submerged = false;
     f.cities.SetOwner(f.p, old.owner, old.id);
     f.cities.SetOwner(f.p, next.owner, next.id);
-    check(order == "r-" && !lowlands.IsProtected(f.p.index), "detached rules leave protection alone");
+    check(order == "r-" && !owner.GetCoastalLowlands().IsProtected(f.p.index), "detached rules leave protection alone");
 }
 
 void lowland_rivers() {
     Fixture f;
     ResourceClimate resources;
     GameCore::Game::Climate::Manager c{resources, &f.yields};
+    GameCore::Map::Terrain::Manager terrain{&f.map};
+    c.BindTerrain(terrain);
     c.effects.terrain = &f.b;
     c.coastal_types = {{0, 42, 43}, {1, 44, 45}};
     f.terrain_at(f.p.index, 1);
@@ -239,28 +332,27 @@ void lowland_rivers() {
     f.terrain_at(f.p.index, 0);
     f.b.edges.clear();
     c.AddCoastalLowland(f.p.index, 1);
-    const auto& row = c.GetList().front();
+    const auto& row = terrain.GetCoastalLowlands().GetList().front();
     const auto& r = row.original_rivers;
     check(int(row.original_terrain) == 1 && r.count == 6 && r.crossings == 0x37 &&
           r.edges == std::array{true, true, false, true, true, true} &&
           r.flow == std::array<std::int8_t, 6>{3, 4, -1, 1, 2, 3},
           "snapshot preserves local rivers and adds reverse edges including repeated crossing bits");
-    const GameCore::Map::Terrain::Manager terrain{c};
     GameCore::Map::Reflection::CoastalLowLand1 cached{};
-    c.EditList().front().flooded = true;
-    c.EditList().front().protected_from_flooding = true;
+    terrain.EditCoastalLowlands().EditList().front().flooded = true;
+    terrain.EditCoastalLowlands().EditList().front().protected_from_flooding = true;
     check(!terrain.FillCache(f.p.index, nullptr) && terrain.FillCache(f.p.index, &cached) &&
           int(cached.type) == 1 && cached.plot == f.p.index && int(cached.original_terrain) == 1 &&
           cached.original_rivers.flow == r.flow && cached.original_rivers.edges == r.edges &&
           cached.original_rivers.crossings == r.crossings && cached.original_rivers.count == r.count &&
           cached.flooded && !cached.submerged && cached.protected_from_flooding,
           "cache includes starting terrain, both river directions and current coastal flags");
-    c.EditList().front().submerged = true;
+    terrain.EditCoastalLowlands().EditList().front().submerged = true;
     check(!terrain.FillCache(-1, &cached) && cached.plot == f.p.index && !cached.submerged &&
           terrain.FillCache(f.p.index, &cached) && cached.submerged,
           "missing plots preserve the prior snapshot until a successful refresh");
     c.AddCoastalLowland(511, 0);
-    check(c.GetList().back().original_rivers.count == 0 && c.GetList().back().original_rivers.flow[5] == -1,
+    check(terrain.GetCoastalLowlands().GetList().back().original_rivers.count == 0 && terrain.GetCoastalLowlands().GetList().back().original_rivers.flow[5] == -1,
           "no opposite edges beyond the map");
 }
 
@@ -268,9 +360,11 @@ void flood_notices() {
     Fixture f;
     ResourceClimate resources;
     GameCore::Game::Climate::Manager c{resources, &f.yields};
+    GameCore::Map::Terrain::Manager terrain{&f.map};
+    c.BindTerrain(terrain);
     c.effects.terrain = &f.b;
     f.game.lists.majors = {0};
-    c.EditList() = {{0, 1}, {0, 2}, {0, 3}};
+    terrain.EditCoastalLowlands().EditList() = {{0, 1}, {0, 2}, {0, 3}};
     auto& sight = f.sight.EditVisibility(0);
     sight.SetGroupVisibilityCount(Visibility::combined, 2, 1);
     std::string events;
@@ -602,14 +696,19 @@ void territories() {
 
 void territory_names() {
     Fixture f;
-    ResourceClimate resources;
-    GameCore::Game::Climate::Manager climate{resources, &f.yields};
-    GameCore::Map::Terrain::Manager m{climate};
+    GameCore::Map::Terrain::Manager m{&f.map};
     auto& rng = f.gameplay;
-    climate.EditList() = {{0, 1}};
-    m.deserts.push_back({0, 15, 1});
+    m.EditCoastalLowlands().EditList() = {{0, 1}};
+    auto desert = [](int type, int site, unsigned civ) {
+        GameCore::Map::Terrain::Desert row;
+        row.m_eDesert = GameCore::NamedDesertTypes(type);
+        row.m_iTerritory = site;
+        row.m_uiDiscoveringCivHash = civ;
+        return row;
+    };
+    m.EditDeserts().push_back(desert(0, 15, 1));
     m.Initialize(&f.map);
-    check(m.GetParent() == &f.map && m.deserts.empty() && climate.GetList().size() == 1,
+    check(m.GetParent() == &f.map && m.Deserts().empty() && m.GetCoastalLowlands().GetList().size() == 1,
           "reset names on initialization without clearing lowlands");
     m.ever_alive_major_civs = {1, 2};
     m.desert_names.links = {{std::nullopt, 9}, {1, std::nullopt}, {2, 4}, {1, 3}, {1, 3}, {1, 4}};
@@ -620,11 +719,11 @@ void territory_names() {
           "only another ever-alive major reserves a name");
     rng.Initialize(2);
     check(m.ChooseDesertName(1, rng) == 3 && rng.calls == 1, "duplicate preferred names retain weight");
-    m.deserts = {{3, 9, 1}, {4, 7, 2}};
+    m.EditDeserts() = {desert(3, 9, 1), desert(4, 7, 2)};
     check(m.ChooseDesertName(1, rng) == 6 && rng.calls == 2, "fallback excludes used and reserved");
-    m.deserts.push_back({6, 8, 1});
+    m.EditDeserts().push_back(desert(6, 8, 1));
     check(m.ChooseDesertName(1, rng) == -1 && rng.calls == 2 &&
-          !IsNamedTerritoryInList(m.deserts, 8) && IsNamedTerritoryInList(m.deserts, 4),
+          !m.IsDesertInGame(8) && m.IsDesertInGame(4),
           "type lookup and no draw for exhaustion");
     m.mountain_names.definitions = {{3, "Range"}};
     m.lake_names.definitions = {{3, "Basin"}};
@@ -648,8 +747,8 @@ void territory_names() {
     site.Initialize(14, TerrainClass::desert, f.defs);
     site.ChangePlotCount(3);
     m.DiscoverTerritory(site, 1, 1, rng);
-    check(!site.GetName().empty() && m.deserts.size() == 1 && m.deserts[0].territory == 14 &&
-          m.deserts[0].civilization == 1 && m.deserts[0].custom_name.empty(), "name at threshold");
+    check(!site.GetName().empty() && m.Deserts().size() == 1 && m.Deserts()[0].m_iTerritory == 14 &&
+          m.Deserts()[0].m_uiDiscoveringCivHash == 1 && !m.Deserts()[0].m_szCustomName.GetLength(), "name at threshold");
     site.Initialize(15, TerrainClass::mountain, f.defs);
     site.ChangePlotCount(4);
     m.DiscoverTerritory(site, 1, 1, rng);
@@ -674,7 +773,7 @@ void territory_names() {
           rng.calls == 11 && !f.map_rng.calls, "ocean assignment, exhaustion and empty uninitialize");
     m.Reset();
     check(!m.IsOceanInGame(3) && !m.IsSeaInGame(3) && !m.IsLakeInGame(3) &&
-          !m.IsMountainInGame(3) && m.deserts.empty(), "all five cleared");
+          !m.IsMountainInGame(3) && m.Deserts().empty(), "all five cleared");
 }
 
 void discovery() {
@@ -685,9 +784,7 @@ void discovery() {
     f.grants.State(0);
     auto& scout = *f.grants.Create(0, 0x3000);
     const GameCore::Player::ComponentID source{0, 1, scout.id};
-    ResourceClimate resources;
-    GameCore::Game::Climate::Manager climate{resources, &f.yields};
-    GameCore::Map::Terrain::Manager m{climate};
+    GameCore::Map::Terrain::Manager m{&f.map};
     m.Initialize(&f.map);
     m.thresholds = LabelThresholds{1, 1, 1, 1, 1};
     m.ever_alive_major_civs = {1, 2};
@@ -740,7 +837,7 @@ void discovery() {
     f.defs.features[0].hash = GameCore::Utilities::MakeHash("FEATURE_GEOTHERMAL_FISSURE");
     listener.OnPlotVisibilityChanged(f.p, 0, {0, 0, scout.id}, 0, true);
     check(volcano.discovering_civ == 1 && order.size() == 5 && order.back() == 0x8bed8ec4 &&
-          f.gameplay.calls == 3 && m.mountains.size() == 1, "repeat reports without renaming");
+          f.gameplay.calls == 3 && m.MountainRanges().size() == 1, "repeat reports without renaming");
     f.b.AddVolcano(6);
     listener.volcano_names = {};
     listener.DiscoverVolcano(6, 1);
@@ -1457,6 +1554,8 @@ void volcano_sites() {
 int main() {
     discovery();
     manager_access();
+    named_rows();
+    terrain_lifetime();
     flood_protection();
     ownership_protection();
     lowland_rivers();
@@ -1499,11 +1598,8 @@ int main() {
 // XP2 test 0x2d19bb0 IgnoreExistingFeature::operator bool
 
 // XP2 test 0x2dedae0 Manager::RegisterComponent
-// XP2 test 0x2dedb50 Manager::CreateComponent
 // XP2 test 0x2df0190 Manager::Read
 // XP2 test 0x2df02b0 Manager::Write
-// XP2 test 0x2df3290 Manager::~Manager
-// XP2 test 0x2df3300 Manager::~Manager
 
 // XP2 test 0x2d1e290 Container::RegisterComponent
 // XP2 test 0x2d1e300 Container::CreateComponent

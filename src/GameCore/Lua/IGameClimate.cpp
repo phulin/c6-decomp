@@ -73,9 +73,9 @@ const GameCore::Game::Climate::ClimateDataModel& sharedWeather(lua_State* L) {
 
 const Simulation::RandomEvents::Manager& liveEvents(lua_State* L) {
     const auto* terrain = ScriptMapBindings::Get(L).map.world.terrain_manager;
-    if (!terrain || !terrain->climate.weather)
+    if (!terrain || !terrain->GetClimate().weather)
         luaL_error(L, "No random events bound to this map.");
-    return terrain->climate.weather->events;
+    return terrain->GetClimate().weather->events;
 }
 
 void pushClimatePlots(lua_State* L, const std::vector<int>& plots) {

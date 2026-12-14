@@ -2,23 +2,11 @@
 
 namespace GameCore::Map::Terrain {
 
-// XP2 pending 0x2df27f0
-Desert::Desert() {
-    /* XP2 assembly
-    0x2df27f0: add    rdi,0x10
-    0x2df27f4: jmp    1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    */
-    xp2::unimplemented(0x2df27f0);
-}
+// Linux XP2 RVA 0x2df27f0
+Desert::Desert() = default;
 
-// XP2 pending 0x2df2830
-Desert::~Desert() {
-    /* XP2 assembly
-    0x2df2830: add    rdi,0x10
-    0x2df2834: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    xp2::unimplemented(0x2df2830);
-}
+// Linux XP2 RVA 0x2df2830
+Desert::~Desert() = default;
 
 // XP2 pending 0x2df3110
 AutoVariableString Desert::toString() const {
@@ -65,70 +53,16 @@ AutoVariableString Desert::toString() const {
     xp2::unimplemented(0x2df3110);
 }
 
-// XP2 pending 0x2df4910
-Desert::Desert(GameCore::Map::Terrain::Desert &&) {
-    /* XP2 assembly
-    0x2df4910: mov    eax,DWORD PTR [rsi+0x8]
-    0x2df4913: mov    DWORD PTR [rdi+0x8],eax
-    0x2df4916: mov    rax,QWORD PTR [rsi]
-    0x2df4919: mov    QWORD PTR [rdi],rax
-    0x2df491c: add    rdi,0x10
-    0x2df4920: add    rsi,0x10
-    0x2df4924: jmp    1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    */
-    xp2::unimplemented(0x2df4910);
-}
+// Linux XP2 RVA 0x2df4910
+Desert::Desert(Desert&&) = default;
 
-// XP2 pending 0x2df4a70
-GameCore::Map::Terrain::Desert & Desert::operator=(GameCore::Map::Terrain::Desert &&) {
-    /* XP2 assembly
-    0x2df4a70: push   rbx
-    0x2df4a71: mov    rbx,rdi
-    0x2df4a74: mov    eax,DWORD PTR [rsi+0x8]
-    0x2df4a77: mov    DWORD PTR [rbx+0x8],eax
-    0x2df4a7a: mov    rax,QWORD PTR [rsi]
-    0x2df4a7d: mov    QWORD PTR [rbx],rax
-    0x2df4a80: lea    rdi,[rbx+0x10]
-    0x2df4a84: add    rsi,0x10
-    0x2df4a88: call   1f72b30 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2df4a8d: mov    rax,rbx
-    0x2df4a90: pop    rbx
-    0x2df4a91: ret
-    */
-    xp2::unimplemented(0x2df4a70);
-}
+// Linux XP2 RVA 0x2df4a70
+Desert& Desert::operator=(Desert&&) = default;
 
-// XP2 pending 0x2df7d00
-GameCore::Map::Terrain::Desert & Desert::operator=(const GameCore::Map::Terrain::Desert &) {
-    /* XP2 assembly
-    0x2df7d00: push   rbx
-    0x2df7d01: mov    rbx,rdi
-    0x2df7d04: mov    eax,DWORD PTR [rsi+0x8]
-    0x2df7d07: mov    DWORD PTR [rbx+0x8],eax
-    0x2df7d0a: mov    rax,QWORD PTR [rsi]
-    0x2df7d0d: mov    QWORD PTR [rbx],rax
-    0x2df7d10: lea    rdi,[rbx+0x10]
-    0x2df7d14: add    rsi,0x10
-    0x2df7d18: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2df7d1d: mov    rax,rbx
-    0x2df7d20: pop    rbx
-    0x2df7d21: ret
-    */
-    xp2::unimplemented(0x2df7d00);
-}
+// Linux XP2 RVA 0x2df7d00
+Desert& Desert::operator=(const Desert&) = default;
 
-// XP2 pending 0x2df7dc0
-Desert::Desert(const GameCore::Map::Terrain::Desert &) {
-    /* XP2 assembly
-    0x2df7dc0: mov    eax,DWORD PTR [rsi+0x8]
-    0x2df7dc3: mov    DWORD PTR [rdi+0x8],eax
-    0x2df7dc6: mov    rax,QWORD PTR [rsi]
-    0x2df7dc9: mov    QWORD PTR [rdi],rax
-    0x2df7dcc: add    rdi,0x10
-    0x2df7dd0: add    rsi,0x10
-    0x2df7dd4: jmp    1f8f2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    */
-    xp2::unimplemented(0x2df7dc0);
-}
+// Linux XP2 RVA 0x2df7dc0
+Desert::Desert(const Desert&) = default;
 
 } // namespace GameCore::Map::Terrain

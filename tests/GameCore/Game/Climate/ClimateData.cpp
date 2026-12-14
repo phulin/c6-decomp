@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/Exports/GameClimateManager.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
@@ -28,6 +29,7 @@ struct Fixture {
     GameCore::AI::ValueManager defs{};
     GameCore::Map::Improvement::Yields map{grid, defs};
     ResourceClimate resources{};
+    GameCore::Map::Terrain::Manager coast{&grid};
     GameCore::Game::Climate::Manager atmosphere{resources, &map};
     re::Manager events{atmosphere};
     Simulation::Weather::Context w{events};
@@ -37,6 +39,7 @@ struct Fixture {
     std::vector<Hash> reported{};
 
     Fixture() {
+        atmosphere.BindTerrain(coast);
         defs.yields = {{1}, {2}, {3}};
         defs.features = {{1}, {2}};
         for (auto& tile : map.plots) tile.terrain = 0;
@@ -515,7 +518,7 @@ void storm_effects() {
     f.map.plots[12].owner = 2;
     f.map.plots[17].terrain = 15;
     f.map.plots[16].impassable = true;
-    f.atmosphere.EditList() = {{1, 12}};
+    f.coast.EditCoastalLowlands().EditList() = {{1, 12}};
     GameCore::Game::Climate::Storm site{0, 1, 12, 12, 0, 1};
     Id fertility = 2;
     Damage damage{1, 2, 3};
@@ -633,7 +636,7 @@ void droughts() {
     f.events.effects.deal_damage = [&](Id, Id, GameCore::Game::PlayerRandomDamageArray& players, GameCore::Random&) {
         ++players[4].tiles;
     };
-    f.atmosphere.EditList() = {{1, 12}};
+    f.coast.EditCoastalLowlands().EditList() = {{1, 12}};
     f.map.features.changes[12] = {4, 0, 0};
     f.atmosphere.EditValues().fertility_removal_chance = 100;
     w.alive_majors = {2, 4};
@@ -675,7 +678,7 @@ void one_offs() {
     row.yields = {{0, 1, 0, true, 3, 0}, {1, -1, 100, false, 2, 1}};
     row.damage = {{1, 0, 0, 0, {}, 100}};
     row.improvements = {-1, 3, 4};
-    f.atmosphere.EditList() = {{2, 12}};
+    f.coast.EditCoastalLowlands().EditList() = {{2, 12}};
     f.events.effects.deal_damage = [&](Id, Id plot, GameCore::Game::PlayerRandomDamageArray& players, GameCore::Random&) {
         check(f.map.plots[plot].feature == 1, "feature before damage");
         ++players[4].units;

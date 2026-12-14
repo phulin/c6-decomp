@@ -836,10 +836,7 @@ struct PlayerBuildingProduction {
 
 struct BuildingTerrain {
     const GameCore::Map::Improvement::Yields& world;
-    const GameCore::Game::Climate::Manager& climate;
-    [[nodiscard]] bool IsFlooded(std::int32_t plot) const;
-    [[nodiscard]] bool IsSubmerged(std::int32_t plot) const;
-    [[nodiscard]] std::int32_t GetCoastalLowlandType(std::int32_t plot) const;
+    const GameCore::Map::Terrain::Manager& manager;
     void EnumerateCityCoastalLowlands(WorkerCityID, const std::function<void(PlotCoord)>&) const;
 };
 

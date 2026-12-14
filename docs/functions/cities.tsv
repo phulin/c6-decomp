@@ -245,13 +245,13 @@ rva	implementation	test	status	limits
 0x285f940	GameCore::City::BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier	tests/GameCore/City/BuildQueue.cpp CheckDistrictProgress	implemented	-
 0x285fa00	Simulation::PlayerUnitProduction::IsBuildDisabled	tests/GameCore/City/BuildQueue.cpp CheckTrainableUnits	implemented	Per-unit flag, negative indices return false.
 0x285fb30	GameCore::City::BuildQueue::GetCorpsArmiesProductionDiscount	tests/GameCore/City/BuildQueue.cpp CheckFormationRules	implemented	Q8 discount indexed by unit.
-0x285fb80	Simulation::BuildingTerrain::IsFlooded	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
+0x285fb80	GameCore::Map::Terrain::Manager::IsFlooded	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Reads the live terrain lowland list.
 0x28606e0	GameCore::City::BuildQueueNode::GetOrderType	tests/GameEffects/Effects/Production.cpp CheckOrderCopy	implemented	Signed 32-bit production subtype.
 0x28606f0	Simulation::DistrictWork::SetCost	tests/GameCore/City/BuildQueue.cpp CheckProductionCosts	implemented	-
 0x2861a80	Simulation::BuildParameters::operator=	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	BuildQueueNode carries all type slots, modifiers and coordinates. Move retains source scalars.
 0x2861b50	Simulation::BuildParameters::operator=	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	BuildQueueNode carries all type slots, modifiers and coordinates. Move retains source scalars.
-0x2861e60	Simulation::BuildingTerrain::GetCoastalLowlandType	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
-0x2861e80	Simulation::BuildingTerrain::IsSubmerged	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
+0x2861e60	GameCore::Map::Terrain::Manager::GetCoastalLowlandType	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Reads the live terrain lowland list.
+0x2861e80	GameCore::Map::Terrain::Manager::IsSubmerged	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Reads the live terrain lowland list.
 0x28642c0	GameCore::City::Buildings::RemoveBuilding	tests/GameCore/City/BuildQueue/Wonders.cpp building_removal, tests/GameCore/City/BuildQueue.cpp CheckProjectCompletion	implemented	Live city dispatches building destruction. Bind the queue for Great Works, reactors, coastal protection, wonder district and reports.
 0x2868500	GameCore::City::Gold::GetBuildingMaintenance	tests/GameCore/Player/Treasury.cpp CheckLiveMaintenance	implemented	Bind the city record and climate for coastal costs.
 0x286ebc0	GameCore::City::Citizens::DoFoundCity	tests/GameCore/City/Growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
@@ -402,4 +402,4 @@ rva	implementation	test	status	limits
 0x2bf5480	GameCore::Player::Treasury::GetLeviedUnitUpgradeDiscountPercent	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	-
 0x2d4c7f0	Simulation::ProductionDiagnostics::AddString	tests/GameCore/City/BuildQueue.cpp CheckDiagnosticStrings, CheckCanProduce, CheckProductionDiagnostics	implemented	Creates and appends message vectors, skipping wrong types. UTF-8 conversion supplied, keys and numeric arguments retained.
 0x2d57b70	GameCore::City::Operations::Manager::FindVariant	tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	Decoded integer map, local alias table in registration order.
-0x2dee1e0	Simulation::BuildingTerrain::EnumerateCityCoastalLowlands	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
+0x2dee1e0	Simulation::BuildingTerrain::EnumerateCityCoastalLowlands	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Reads the live terrain lowland list.

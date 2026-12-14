@@ -48,7 +48,7 @@ int32_t IMapTerrainManager::lIsProtected(lua_State* L) {
 int32_t IMapTerrainManager::lGetCoastalLowlandType(lua_State* L) {
     int plot;
     const bool valid = Utility::GetPlotIndex(L, &plot, 1, 0, nullptr);
-    lua_pushinteger(L, valid ? coastal_lowland::GetSharedData(L).GetCoastalLowlandType(plot) : -1);
+    lua_pushinteger(L, valid ? int(coastal_lowland::GetSharedData(L).GetCoastalLowlandType(plot)) : -1);
     return 1;
 }
 

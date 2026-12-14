@@ -3,7 +3,7 @@ rva	implementation	test	status	limits
 0x2cce1e0	GameCore::Lua::IMapTerrainBuilder::lSetWOfCliff	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Lua 5.1 conversions on the bound map. Existing simulation subscribers apply.
 0x2cce230	GameCore::Lua::IMapTerrainBuilder::lSetNWOfCliff	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Lua 5.1 conversions on the bound map. Existing simulation subscribers apply.
 0x2cce280	GameCore::Lua::IMapTerrainBuilder::lSetContinentType	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Lua 5.1 conversions on the bound map. Existing simulation subscribers apply.
-0x2cce3f0	GameCore::Lua::IMapTerrainBuilder::lAddCoastalLowland	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	The bound terrain manager shares the climate component for ice and lowlands. Missing component raises a Lua error.
-0x2cce440	GameCore::Lua::IMapTerrainBuilder::lAddIce	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	The bound terrain manager shares the climate component for ice and lowlands. Missing component raises a Lua error.
+0x2cce3f0	GameCore::Lua::IMapTerrainBuilder::lAddCoastalLowland	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	The bound climate manager edits ice and the terrain manager’s lowland rows. Missing component raises a Lua error.
+0x2cce440	GameCore::Lua::IMapTerrainBuilder::lAddIce	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	The bound climate manager edits ice and the terrain manager’s lowland rows. Missing component raises a Lua error.
 0x2cce480	GameCore::Lua::IMapTerrainBuilder::lGenerateFloodplains	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Uses the bound river manager and borrowed flood settings. Missing settings raise a Lua error.
 0x2cc6a60	GameCore::Lua::IMapImprovementBuilder::lSetImprovementType	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Lua 5.1 conversions on the bound map. Existing simulation subscribers apply.

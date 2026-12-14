@@ -24,12 +24,32 @@ void Simulation::Harvest::FeaturePlot::SetDirection(Id value) {
 namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2defea0
-Manager::Manager(GameCore::Game::Climate::Manager& handler, const GameCore::Map::IInstance* map)
-    : climate(handler), parent(map ? map : handler.map ? &handler.map->map : nullptr) {}
+Manager::Manager(GameCore::Map::IInstance* map)
+    : parent(map), m_syncArchive(*this, "Terrain::Manager"),
+      m_kCoastalLowlandData(map, m_syncArchive),
+      m_aDeserts("m_aDeserts", m_syncArchive),
+      m_aMountainRanges("m_aMountainRanges", m_syncArchive),
+      m_aNamedLakes("m_aNamedLakes", m_syncArchive),
+      m_aNamedOceans("m_aNamedOceans", m_syncArchive),
+      m_aNamedSeas("m_aNamedSeas", m_syncArchive) {}
+
+// Linux XP2 RVA 0x2df3290
+// Linux XP2 RVA 0x2df3300
+Manager::~Manager() {
+    if (climate) climate->terrain = nullptr;
+    // The host archive borrows each field until its release. Leave the
+    // first registration for the lowland model's own destructor.
+    while (m_syncArchive.variables.size() > 1) m_syncArchive.ReleaseLast();
+}
+
+GameCore::Game::Climate::Manager& Manager::GetClimate() const {
+    if (!climate) throw std::logic_error("terrain requires a live climate component");
+    return *climate;
+}
 
 // Linux XP2 RVA 0x2bd7ac0
 void Manager::ClearCoastalFlooding(const GameCore::City::Instance* city) {
-    climate.ClearCoastalFlooding(city);
+    GetClimate().ClearCoastalFlooding(city);
 }
 
 // Linux XP2 RVA 0x2deda20
@@ -75,22 +95,37 @@ namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x21d5420
 const CoastalLowlandDataModel& Manager::GetCoastalLowlands() const {
-    return climate.m_kCoastalLowlandData;
+    return m_kCoastalLowlandData;
 }
 
 // Linux XP2 RVA 0x285fc60
 CoastalLowlandDataHandler& Manager::EditCoastalLowlands() {
-    return climate.m_kCoastalLowlandData;
+    return m_kCoastalLowlandData;
+}
+
+// Linux XP2 RVA 0x2861e60
+CoastalLowlandTypes Manager::GetCoastalLowlandType(int plot) const {
+    return GetCoastalLowlands().GetCoastalLowlandType(plot);
+}
+
+// Linux XP2 RVA 0x2861e80
+bool Manager::IsSubmerged(int plot) const {
+    return GetCoastalLowlands().IsSubmerged(plot);
+}
+
+// Linux XP2 RVA 0x285fb80
+bool Manager::IsFlooded(int plot) const {
+    return GetCoastalLowlands().IsFlooded(plot);
 }
 
 // Linux XP2 RVA 0x2974540
 void Manager::FloodCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event) {
-    climate.FloodCoast(type, event);
+    GetClimate().FloodCoast(type, event);
 }
 
 // Linux XP2 RVA 0x2974560
 void Manager::SubmergeCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event) {
-    climate.SubmergeCoast(type, event);
+    GetClimate().SubmergeCoast(type, event);
 }
 
 } // namespace GameCore::Map::Terrain
@@ -551,7 +586,7 @@ void Container::SetAtPlot(Simulation::PlotCoord location, const Simulation::Terr
 namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2df0100
-void Manager::Initialize(const GameCore::Map::IInstance* map) {
+void Manager::Initialize(GameCore::Map::IInstance* map) {
     parent = map;
     Reset();
 }
@@ -564,11 +599,11 @@ const GameCore::Map::IInstance* Manager::GetParent() const { return parent; }
 
 // Linux XP2 RVA 0x2df0120
 void Manager::Reset() {
-    deserts.clear();
-    mountains.clear();
-    lakes.clear();
-    oceans.clear();
-    seas.clear();
+    m_aDeserts.edit().clear();
+    m_aMountainRanges.edit().clear();
+    m_aNamedLakes.edit().clear();
+    m_aNamedOceans.edit().clear();
+    m_aNamedSeas.edit().clear();
 }
 
 } // namespace GameCore::Map::Terrain
@@ -576,8 +611,8 @@ void Manager::Reset() {
 namespace Simulation::Terrain {
 
 // Linux XP2 RVA 0x2df1410
-bool IsNamedTerritoryInList(std::span<const NamedTerritory> list, Id type) {
-    return std::ranges::find(list, type, &NamedTerritory::type) != list.end();
+bool IsNamedTerritoryInList(std::span<const GameCore::Map::Terrain::NamedTerritory> list, Id type) {
+    return std::ranges::find(list, type, &GameCore::Map::Terrain::NamedTerritory::m_eNamedTerritory) != list.end();
 }
 
 }
@@ -586,27 +621,27 @@ namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2df1220
 bool Manager::IsDesertInGame(Simulation::Terrain::Id type) const {
-    return Simulation::Terrain::IsNamedTerritoryInList(deserts, type);
+    return std::ranges::find(Deserts(), NamedDesertTypes(type), &Desert::m_eDesert) != Deserts().end();
 }
 
 // Linux XP2 RVA 0x2df1380
 bool Manager::IsMountainInGame(Simulation::Terrain::Id type) const {
-    return Simulation::Terrain::IsNamedTerritoryInList(mountains, type);
+    return std::ranges::find(MountainRanges(), NamedMountainTypes(type), &MountainRange::m_eMountainRange) != MountainRanges().end();
 }
 
 // Linux XP2 RVA 0x2df13e0
 bool Manager::IsLakeInGame(Simulation::Terrain::Id type) const {
-    return Simulation::Terrain::IsNamedTerritoryInList(lakes, type);
+    return Simulation::Terrain::IsNamedTerritoryInList(NamedLakes(), type);
 }
 
 // Linux XP2 RVA 0x2df13f0
 bool Manager::IsOceanInGame(Simulation::Terrain::Id type) const {
-    return Simulation::Terrain::IsNamedTerritoryInList(oceans, type);
+    return Simulation::Terrain::IsNamedTerritoryInList(NamedOceans(), type);
 }
 
 // Linux XP2 RVA 0x2df1400
 bool Manager::IsSeaInGame(Simulation::Terrain::Id type) const {
-    return Simulation::Terrain::IsNamedTerritoryInList(seas, type);
+    return Simulation::Terrain::IsNamedTerritoryInList(NamedSeas(), type);
 }
 
 } // namespace GameCore::Map::Terrain
@@ -682,21 +717,26 @@ void Manager::DiscoverTerritory(Simulation::Terrain::Territory& territory, Simul
         if (territory.GetPlotCount() < minimum) return;
         const Simulation::Terrain::Id type = (this->*choose)(civ, gameplay);
         if (type == -1) return;
-        used.push_back({type, territory.GetID(), civ});
+        auto& entry = used.edit().emplace_back();
+        if constexpr (requires { entry.m_eDesert; }) entry.m_eDesert = NamedDesertTypes(type);
+        else if constexpr (requires { entry.m_eMountainRange; }) entry.m_eMountainRange = NamedMountainTypes(type);
+        else entry.m_eNamedTerritory = type;
+        entry.m_iTerritory = territory.GetID();
+        entry.m_uiDiscoveringCivHash = civ;
         const auto row = std::ranges::find(names.definitions, type, &Simulation::Terrain::NamePool::Definition::type);
         if (row != names.definitions.end()) territory.SetName(row->name);
     };
     switch (territory.GetPrimaryTerrainClass()) {
     case Simulation::Terrain::TerrainClass::mountain:
-        discover(thresholds->mountain, &Manager::ChooseMountainName, mountains, mountain_names);
+        discover(thresholds->mountain, &Manager::ChooseMountainName, m_aMountainRanges, mountain_names);
         break;
     case Simulation::Terrain::TerrainClass::desert:
-        discover(thresholds->desert, &Manager::ChooseDesertName, deserts, desert_names);
+        discover(thresholds->desert, &Manager::ChooseDesertName, m_aDeserts, desert_names);
         break;
     case Simulation::Terrain::TerrainClass::water:
-        if (territory.IsLake()) discover(thresholds->lake, &Manager::ChooseLakeName, lakes, lake_names);
-        else if (territory.IsSea()) discover(thresholds->sea, &Manager::ChooseSeaName, seas, sea_names);
-        else discover(thresholds->ocean, &Manager::ChooseOceanName, oceans, ocean_names);
+        if (territory.IsLake()) discover(thresholds->lake, &Manager::ChooseLakeName, m_aNamedLakes, lake_names);
+        else if (territory.IsSea()) discover(thresholds->sea, &Manager::ChooseSeaName, m_aNamedSeas, sea_names);
+        else discover(thresholds->ocean, &Manager::ChooseOceanName, m_aNamedOceans, ocean_names);
         break;
     case Simulation::Terrain::TerrainClass::none:
     case Simulation::Terrain::TerrainClass::other: break;
@@ -1945,7 +1985,7 @@ namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2ccea80
 void Manager::ClearCoastalFlooding(Simulation::WorkerCityID city) {
-    climate.ClearCoastalFlooding(city);
+    GetClimate().ClearCoastalFlooding(city);
 }
 
 // Linux XP2 RVA 0x2deda40
@@ -2007,43 +2047,9 @@ void Manager::RegisterComponent(const char * pszComponentID, GameCore::Map::Crea
     ::xp2::unimplemented(0x2dedae0);
 }
 
-// XP2 pending 0x2dedb50
-GameCore::Map::Terrain::Manager * Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2dedb50: push   rbp
-    0x2dedb51: push   r14
-    0x2dedb53: push   rbx
-    0x2dedb54: mov    rbp,rdi
-    0x2dedb57: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2dedb5c: mov    r14d,eax
-    0x2dedb5f: lea    rdx,[rip+0x1af72d]        # 2f9d293 <typeinfo name for GameCore::Map::Terrain::CoastalLowlandDataHandler::ClearCoastalFlooding(GameCore::City::Instance const*)::$_0+0x63>
-    0x2dedb66: mov    edi,0x1f8
-    0x2dedb6b: mov    ecx,0x118
-    0x2dedb70: mov    r8d,0x33
-    0x2dedb76: xor    r9d,r9d
-    0x2dedb79: mov    esi,r14d
-    0x2dedb7c: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2dedb81: mov    rbx,rax
-    0x2dedb84: mov    rdi,rbx
-    0x2dedb87: mov    rsi,rbp
-    0x2dedb8a: call   1e8cfa0 <GameCore::Map::Terrain::Manager::Manager(GameCore::Map::IInstance*)@plt>
-    0x2dedb8f: mov    rax,rbx
-    0x2dedb92: pop    rbx
-    0x2dedb93: pop    r14
-    0x2dedb95: pop    rbp
-    0x2dedb96: ret
-    0x2dedb97: mov    rbp,rax
-    0x2dedb9a: lea    rdx,[rip+0x1af6f2]        # 2f9d293 <typeinfo name for GameCore::Map::Terrain::CoastalLowlandDataHandler::ClearCoastalFlooding(GameCore::City::Instance const*)::$_0+0x63>
-    0x2dedba1: mov    ecx,0x118
-    0x2dedba6: mov    r8d,0x33
-    0x2dedbac: xor    r9d,r9d
-    0x2dedbaf: mov    rdi,rbx
-    0x2dedbb2: mov    esi,r14d
-    0x2dedbb5: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2dedbba: mov    rdi,rbp
-    0x2dedbbd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2dedb50);
+// Linux XP2 RVA 0x2dedb50
+Manager* Manager::CreateComponent(GameCore::Map::IInstance* parent) {
+    return new Manager(parent);
 }
 
 // XP2 pending 0x2df0190
@@ -2169,44 +2175,6 @@ bool Manager::FillCache(Simulation::Terrain::Id plot, GameCore::Map::Reflection:
     if (!tile) return false;
     *out = *tile;
     return true;
-}
-
-// XP2 pending 0x2df3290
-// XP2 pending 0x2df3300
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2df3290: push   rbx
-    0x2df3291: mov    rbx,rdi
-    0x2df3294: mov    rax,QWORD PTR [rip+0xd2ec65]        # 3b21f00 <vtable for GameCore::Map::Terrain::Manager+0x1c8c0>
-    0x2df329b: add    rax,0x10
-    0x2df329f: mov    QWORD PTR [rbx],rax
-    0x2df32a2: lea    rdi,[rbx+0x1c8]
-    0x2df32a9: call   1ef2870 <FAutoVariable<eastl::vector<GameCore::Map::Terrain::NamedTerritory, eastl::allocator>, GameCore::Map::Terrain::Manager>::~FAutoVariable()@plt>
-    0x2df32ae: lea    rdi,[rbx+0x198]
-    0x2df32b5: call   1ef2870 <FAutoVariable<eastl::vector<GameCore::Map::Terrain::NamedTerritory, eastl::allocator>, GameCore::Map::Terrain::Manager>::~FAutoVariable()@plt>
-    0x2df32ba: lea    rdi,[rbx+0x168]
-    0x2df32c1: call   1ef2870 <FAutoVariable<eastl::vector<GameCore::Map::Terrain::NamedTerritory, eastl::allocator>, GameCore::Map::Terrain::Manager>::~FAutoVariable()@plt>
-    0x2df32c6: lea    rdi,[rbx+0x138]
-    0x2df32cd: call   1f88090 <FAutoVariable<eastl::vector<GameCore::Map::Terrain::MountainRange, eastl::allocator>, GameCore::Map::Terrain::Manager>::~FAutoVariable()@plt>
-    0x2df32d2: lea    rdi,[rbx+0x108]
-    0x2df32d9: call   1eb4a60 <FAutoVariable<eastl::vector<GameCore::Map::Terrain::Desert, eastl::allocator>, GameCore::Map::Terrain::Manager>::~FAutoVariable()@plt>
-    0x2df32de: lea    rdi,[rbx+0xb0]
-    0x2df32e5: call   1ecc910 <GameCore::Map::Terrain::CoastalLowlandDataModel::~CoastalLowlandDataModel()@plt>
-    0x2df32ea: lea    rdi,[rbx+0x18]
-    0x2df32ee: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2df32f3: mov    rdi,rbx
-    0x2df32f6: pop    rbx
-    0x2df32f7: jmp    1ed5570 <GameCore::Map::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2df3300: push   rbx
-    0x2df3301: mov    rbx,rdi
-    0x2df3304: call   1eeaa20 <GameCore::Map::Terrain::Manager::~Manager()@plt>
-    0x2df3309: mov    rdi,rbx
-    0x2df330c: pop    rbx
-    0x2df330d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2df3290);
 }
 
 } // namespace GameCore::Map::Terrain

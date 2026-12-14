@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -431,11 +432,13 @@ void repair() {
     check(!f.allowed({.potential = true}), "repair checks full city identity");
     f.plot.owner = 0;
     ResourceClimate resources{};
+    GameCore::Map::Terrain::Manager coastManager{&f.map};
     GameCore::Game::Climate::Manager climate{resources};
+    climate.BindTerrain(coastManager);
     f.world.climate = &climate;
-    climate.EditList().push_back({0, f.p->index, true});
+    coastManager.EditCoastalLowlands().EditList().push_back({0, f.p->index, true});
     check(!f.allowed() && !f.queue.CanZoneFront(1, f.p->index), "live flood blocks repair");
-    climate.EditList().clear();
+    coastManager.EditCoastalLowlands().EditList().clear();
     GameCore::Game::Fallout::Manager fallout{f.map};
     fallout.OnMapInitialized();
     f.world.fallout = &fallout;

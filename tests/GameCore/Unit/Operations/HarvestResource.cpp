@@ -441,9 +441,11 @@ void submerge_units() {
     Wonders::World land{f.build};
     GameCore::Map::Terrain::Builder terrain{f.w, land};
     ResourceClimate carbon;
+    GameCore::Map::Terrain::Manager coastManager{&f.map};
     GameCore::Game::Climate::Manager climate{carbon, &f.yields};
+    climate.BindTerrain(coastManager);
     climate.effects.terrain = &terrain;
-    climate.EditList() = {{0, plot}};
+    coastManager.EditCoastalLowlands().EditList() = {{0, plot}};
     climate.sea_resources = {copper};
     auto& roster = f.roster();
     auto& occupants = f.grants.occupants;
@@ -455,7 +457,7 @@ void submerge_units() {
     GameCore::City::Districts districts{player, f.yields, {&district}};
     f.city().queue.effects.districts = &districts;
     f.w.remove_district = [&](GameCore::City::Instance& city, DistrictWork& d) {
-        check(&city == &f.city() && &d == &district && climate.IsSubmerged(plot), "resolved submerged district");
+        check(&city == &f.city() && &d == &district && coastManager.IsSubmerged(plot), "resolved submerged district");
         f.plot.district = nullptr;
         log += 'D';
     };

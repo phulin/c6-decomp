@@ -10,6 +10,7 @@
 #include "GameCore/YieldMonitor/Instance.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Player/Elimination.hpp"
@@ -958,6 +959,70 @@ void context() {
     }
 }
 
+void terrain_climate_roundtrip() {
+    using ClimateManager = GameCore::Game::Climate::Manager;
+    Fixture f;
+    ResourceClimate fuel;
+    GameCore::Map::Terrain::Manager terrain{&f.map};
+    Components::Context context;
+    Components::Game registry{context, {}};
+    ClimateManager::RegisterComponent(registry, "GameClimate", [&] {
+        return ClimateManager::CreateComponent(registry, fuel);
+    });
+    auto& entry = registry.factories.front();
+    registry.live.push_back({entry.hash, entry.name, {}, entry.create()});
+    f.game.components = &registry;
+    f.start();
+    auto& climate = *ClimateManager::Edit(registry);
+    climate.map = &f.yields;
+    climate.BindTerrain(terrain);
+    auto& rows = terrain.EditCoastalLowlands().EditList();
+    rows = {{3, 7}};
+    climate.SetFlooded(7, true);
+
+    // GameStream delegates both record bodies. Exercise one plot and the
+    // independent climate counter across those boundaries with fixture data.
+    auto write = f.stream.write;
+    f.stream.write = [&](R record, std::ostream& out) {
+        write(record, out);
+        if (record == R::map) {
+            Write(out, rows.front().type);
+            Write(out, rows.front().plot);
+            Write(out, rows.front().flooded);
+        }
+        if (record == R::climate) Write(out, climate.GetValues().GetTilesFlooded());
+    };
+    auto read = f.stream.read;
+    f.stream.read = [&](R record, std::istream& in) {
+        read(record, in);
+        if (record == R::map) {
+            terrain.Initialize(&f.map);
+            auto& plot = terrain.EditCoastalLowlands().EditList().emplace_back();
+            MessageStream::Read(in, plot.type);
+            MessageStream::Read(in, plot.plot);
+            MessageStream::Read(in, plot.flooded);
+        }
+        if (record == R::climate) {
+            check(terrain.IsFlooded(7), "map rows arrive before climate");
+            MessageStream::Read(in, climate.EditValues().tiles_flooded);
+            climate.EditValues().active_droughts = {99};
+        }
+    };
+    const auto before = rng(f.gameplay);
+    std::stringstream bytes;
+    bytes << f.stream;
+    bytes.put('!');
+    rows.clear();
+    climate.Reset();
+    bytes >> f.stream;
+    check(bytes.get() == '!' && rng(f.gameplay) == before && rows.size() == 1 && int(rows.front().type) == 3 &&
+          climate.GetTerrain().IsFlooded(7) && climate.GetValues().GetTilesFlooded() == 1 &&
+          climate.GetValues().active_droughts.empty() && terrain.m_syncArchive.variables.front().value == &rows,
+          "post-load rebuilt climate lists and preserved the live terrain archive");
+    climate.SetFlooded(7, false);
+    check(!rows.front().flooded && !climate.GetValues().GetTilesFlooded(), "post-load mutations reach both owners");
+}
+
 void manager_history() {
     Fixture f;
     GameCore::Game::GreatPeople people;
@@ -1270,6 +1335,7 @@ int main(int argc, char** argv) try {
     context();
     version_history();
     manager_history();
+    terrain_climate_roundtrip();
     post_load();
     graph_rng();
 } catch (const std::exception& e) {

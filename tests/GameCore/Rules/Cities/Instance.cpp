@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -100,9 +101,11 @@ void submergence() {
     const auto calls = f.gameplay.GetCallCount();
     ResourceClimate resources;
     resources.roster = &f.game;
+    GameCore::Map::Terrain::Manager coastManager{&f.map};
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    climate.BindTerrain(coastManager);
     f.world.climate = &climate;
-    climate.EditList() = {{0, f.p->index}};
+    coastManager.EditCoastalLowlands().EditList() = {{0, f.p->index}};
     std::array<BuildingDefinition, 5> definitions{};
     for (int i : {0, 1, 3, 4}) definitions[i].blocks_coastal_flooding = true;
     f.game.GetSignals().buildings = definitions;
@@ -142,7 +145,7 @@ void submergence() {
               "city callback runs only at post-submergence");
     };
     climate.SubmergeTile(f.p->index);
-    check(climate.IsSubmerged(f.p->index) && f.plot.terrain == 15 && reported == std::vector{1, 4} &&
+    check(coastManager.IsSubmerged(f.p->index) && f.plot.terrain == 15 && reported == std::vector{1, 4} &&
           f.queue.GetConstructionPlot(1) == 15 && f.queue.GetConstructionPlot(4) == 18,
           "live post-submergence report leaves construction sites intact");
     stop();
