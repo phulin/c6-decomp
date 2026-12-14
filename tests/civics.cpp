@@ -360,6 +360,11 @@ void CheckCultureBombEffects() {
 void CheckCultureModifiers() {
     auto game = Example();
     PlayerCulture player{game};
+    player.SetFeatureModifiedUnlock(4, 7);
+    player.SetFeatureModifiedUnlock(4, 6);
+    player.SetFeatureModifiedUnlock(-1, -1);
+    Check(player.feature_unlocks == decltype(player.feature_unlocks){{4, 7}, {4, 6}, {-1, -1}},
+          "feature unlocks append in order without filtering or replacing");
     player.ChangeFreeCivicBoostWonderEra(INT32_MAX);
     player.ChangeFreeCivicBoostWonderEra(1);
     player.ChangeReligiousTourismReduction(50);
@@ -1633,11 +1638,6 @@ void test_0x2a78250() {
 void test_0x2a783c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a783c0";
-}
-// XP2 test 0x2a78410
-void test_0x2a78410() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a78410";
 }
 // XP2 test 0x2a7b700
 void test_0x2a7b700() {

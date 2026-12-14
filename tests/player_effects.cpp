@@ -17,6 +17,54 @@ void check(bool condition, const char* why) {
     if (!condition) throw std::runtime_error(why);
 }
 
+void district_traits() {
+    const std::string features[]{"FEATURE_MARSH", "FEATURE_FOREST", "FEATURE_JUNGLE"};
+    const std::string civics[]{"CIVIC_MEDIEVAL_FAIRES"};
+    c6::modifiers::ModifierArguments values{{"FeatureType", "FEATURE_FOREST"}};
+    c6::modifiers::ArgumentProcessor args(values, {});
+    c6::civics::PlayerCulture culture{nullptr};
+    AdjustFeaturePrereq unlock;
+    check(unlock.Initialize(args, features, civics) && unlock.civic == -1 && unlock.Apply(culture) &&
+          culture.feature_unlocks.empty(), "missing civic succeeds without changing unlocks");
+    values.emplace_back("CivicType", "CIVIC_MEDIEVAL_FAIRES");
+    check(unlock.Initialize(args, features, civics) && unlock.Apply(culture) && !unlock.SupportsRemove() &&
+          !unlock.Remove() && culture.feature_unlocks == decltype(culture.feature_unlocks){{1, 0}},
+          "Vietnam woods unlock is permanent");
+    values.front().value = "UNKNOWN";
+    check(unlock.Initialize(args, features, civics) && unlock.Apply(culture) &&
+          culture.feature_unlocks == decltype(culture.feature_unlocks){{1, 0}, {-1, 0}},
+          "only the civic sentinel suppresses the append");
+
+    c6::PlayerDistrictProduction districts{};
+    c6::ZoningDefinition definitions[4]{};
+    for (Id id : {0, 2, 3}) definitions[id].requires_population = true;
+    definitions[2].present = false;
+    districts.definitions = definitions;
+    districts.required_features.resize(3);
+    PlayerAdjustFeatureRequiredForSpecialtyDistricts restriction;
+    check(restriction.Initialize(args, features) && restriction.feature == -1, "unresolved feature sentinel");
+    for (const auto& feature : features) {
+        values.front().value = feature;
+        check(restriction.Initialize(args, features) && restriction.Apply(districts), "Vietnam feature allowance");
+    }
+    check(districts.required_features == std::vector<Id>{1, 1, 1} && restriction.Apply(districts) &&
+          restriction.Remove(districts) && districts.HasThisRequiredFeatureForSpecialtyDistrict(2, 0) &&
+          !districts.HasThisRequiredFeatureForSpecialtyDistrict(2, 1) && restriction.Remove(districts) &&
+          districts.required_features == std::vector<Id>{1, 1, 0}, "independent feature counts and specialty gate");
+
+    PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity gaul;
+    values.clear();
+    districts.no_adjacent_city.resize(4);
+    check(gaul.Initialize(args) && gaul.Apply(districts) && gaul.Apply(districts) &&
+          districts.no_adjacent_city == std::vector<Id>{2, 0, 0, 2}, "Gaul skips absent and ordinary districts");
+    definitions[2].present = true;
+    check(gaul.Remove(districts) && districts.no_adjacent_city == std::vector<Id>{1, 0, -1, 1},
+          "removal visits the live definitions again");
+    districts.definitions = {};
+    check(gaul.Apply(districts) && gaul.Remove(districts) &&
+          districts.no_adjacent_city == std::vector<Id>{1, 0, -1, 1}, "empty definition collection succeeds");
+}
+
 void embark_pass() {
     c6::Map map{8, 1, false, false};
     c6::movement::Player owner, other;
@@ -203,6 +251,7 @@ void carbon() {
 } // namespace
 
 int main() try {
+    district_traits();
     embark_pass();
     validity();
     air_slots();

@@ -17,16 +17,4 @@ const char * GameEffects::Effects::PlayerAdjustFeatureRequiredForSpecialtyDistri
 void GameEffects::Effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x236fea0";
 }
-// XP2 pending 0x236fee0
-bool GameEffects::Effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Initialize(const GameEffects::EffectParameters & parameters) {
-    throw "TODO: reconstruct 0x236fee0";
-}
-// XP2 pending 0x236ff50
-bool GameEffects::Effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Apply(GameEffects::PlayerReference object) {
-    throw "TODO: reconstruct 0x236ff50";
-}
-// XP2 pending 0x236ff70
-bool GameEffects::Effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Remove(GameEffects::PlayerReference object) {
-    throw "TODO: reconstruct 0x236ff70";
-}
 #endif // XP2 scaffold

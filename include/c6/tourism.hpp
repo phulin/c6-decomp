@@ -63,6 +63,7 @@ struct District {
     bool allows_holy_city = false;
     void ChangeTourismChange(Int delta);
     [[nodiscard]] Int GetTourismChange() const;
+    void ChangeTourismAdjacencyYieldModifier(Int yield, Int delta);
     [[nodiscard]] Int GetTourismAdjacencyYieldModifier(Int yield) const;
     [[nodiscard]] Int CalculateTourismAdjacencyYieldModifier(Int yield) const;
 };

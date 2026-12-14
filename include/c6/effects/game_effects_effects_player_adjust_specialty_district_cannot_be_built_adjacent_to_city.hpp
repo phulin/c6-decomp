@@ -13,12 +13,6 @@ public:
     static const char * GetTypeName();
     // XP2 declaration 0x23700f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2370100
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);  // virtual slot 0
-    // XP2 declaration 0x2370120
-    virtual bool Apply(GameEffects::PlayerReference object);  // virtual slot 13
-    // XP2 declaration 0x23701a0
-    virtual bool Remove(GameEffects::PlayerReference object);  // virtual slot 14
 };
 }
 #endif // XP2 scaffold

@@ -280,6 +280,11 @@ Int GameCulture::GetBoostValue(const Boost& boost) const {
     return Scale(Q8(cost), Q8(boost.percent)) >> 8;
 }
 
+// Linux XP2 RVA 0x2a78410
+void PlayerCulture::SetFeatureModifiedUnlock(Int feature, CivicId civic) {
+    feature_unlocks.emplace_back(feature, civic);
+}
+
 // Linux XP2 RVA 0x2a81170
 Int PlayerCulture::GetModifiedBoost() const {
     return modified_boost;
@@ -1906,10 +1911,6 @@ bool c6::civics::PlayerCulture::HasCivicsFor(GameCore::DistrictTypes district) c
 // XP2 pending 0x2a783c0
 GameCore::CivicTypes c6::civics::PlayerCulture::FindFeatureModifiedUnlock(GameCore::FeatureTypes eFeature) const {
     throw "TODO: reconstruct 0x2a783c0";
-}
-// XP2 pending 0x2a78410
-void c6::civics::PlayerCulture::SetFeatureModifiedUnlock(GameCore::FeatureTypes eFeature, GameCore::CivicTypes eCivic) {
-    throw "TODO: reconstruct 0x2a78410";
 }
 // XP2 pending 0x2a7b700
 Localization::String c6::civics::PlayerCulture::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {

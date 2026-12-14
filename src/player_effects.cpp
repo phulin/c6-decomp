@@ -2,6 +2,7 @@
 #include "c6/fallout.hpp"
 #include "c6/found_city.hpp"
 #include "c6/rebase.hpp"
+#include "c6/score.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/modifier_arguments.hpp"
 #include "c6/movement.hpp"
@@ -86,6 +87,74 @@ Id Player::GetRandomEventModifiedDamageOpposingPlayer(Id event, const EventIndex
 } // namespace c6::initialization
 
 namespace c6::player_effects {
+
+// Linux XP2 RVA 0x234c190
+bool AdjustFeaturePrereq::Initialize(const modifiers::ArgumentProcessor& args,
+                                     std::span<const std::string> features,
+                                     std::span<const std::string> civics) {
+    feature = args.GetFeatureIndex("FeatureType", features, -1);
+    civic = args.GetCivicIndex("CivicType", civics, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c240
+bool AdjustFeaturePrereq::Apply(civics::PlayerCulture& culture) const {
+    if (civic != -1) culture.SetFeatureModifiedUnlock(feature, civic);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c270
+bool AdjustFeaturePrereq::Remove() const { return false; }
+
+// Linux XP2 RVA 0x234c280
+bool AdjustFeaturePrereq::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x236fee0
+bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Initialize(
+        const modifiers::ArgumentProcessor& args, std::span<const std::string> features) {
+    feature = args.GetFeatureIndex("FeatureType", features, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x236ff50
+bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Apply(PlayerDistrictProduction& districts) const {
+    districts.AddFeatureRequiredForSpecialtyDistricts(feature);
+    return true;
+}
+
+// Linux XP2 RVA 0x236ff70
+bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Remove(PlayerDistrictProduction& districts) const {
+    districts.RemoveFeatureRequiredForSpecialtyDistricts(feature);
+    return true;
+}
+
+namespace {
+template<class Visit>
+void visit_specialty_districts(const PlayerDistrictProduction& districts, Visit visit) {
+    score::Player rules;
+    rules.zoning = &districts;
+    for (Id i = 0; i < std::ssize(districts.definitions); ++i) {
+        if (districts.definitions[i].present && rules.IsSpecialtyDistrict(i)) visit(i);
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x2370100
+bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Initialize(const modifiers::ArgumentProcessor&) {
+    return true;
+}
+
+// Linux XP2 RVA 0x2370120
+bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Apply(PlayerDistrictProduction& districts) const {
+    visit_specialty_districts(districts, [&](Id id) { districts.AddDistrictCannotBeBuiltAdjacentToCity(id); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23701a0
+bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Remove(PlayerDistrictProduction& districts) const {
+    visit_specialty_districts(districts, [&](Id id) { districts.RemoveDistrictCannotBeBuiltAdjacentToCity(id); });
+    return true;
+}
 
 // Linux XP2 RVA 0x234e500
 bool AdjustPlayerEmbarkUnitPass::Initialize(const modifiers::ArgumentProcessor& args,

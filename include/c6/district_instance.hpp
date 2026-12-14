@@ -55,8 +55,6 @@ public:
     void SetExtraRegionalEntertainment(int);
     // No separate body
     void SetExtraEntertainment(int);
-    // XP2 declaration 0x291f470
-    void ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes eYield, int iDelta);
     // XP2 declaration 0x291f4e0
     int GetAllCalculatedTourismAdjacencyYieldModifier() const;
     // No separate body

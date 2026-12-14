@@ -17,16 +17,4 @@ const char * GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::
 void GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x234abe0";
 }
-// XP2 pending 0x234abf0
-bool GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::Initialize(const GameEffects::EffectParameters & parameters) {
-    throw "TODO: reconstruct 0x234abf0";
-}
-// XP2 pending 0x234acb0
-bool GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::Apply(GameEffects::DistrictReference object) {
-    throw "TODO: reconstruct 0x234acb0";
-}
-// XP2 pending 0x234acd0
-bool GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::Remove(GameEffects::DistrictReference object) {
-    throw "TODO: reconstruct 0x234acd0";
-}
 #endif // XP2 scaffold

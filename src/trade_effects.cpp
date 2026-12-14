@@ -44,6 +44,27 @@ bool AdjustForbidLandRoute::SupportsRemove() const {
     return true;
 }
 
+// Linux XP2 RVA 0x23548d0
+bool AdjustTradeRouteCapacityOnMeeting::Initialize(const modifiers::ArgumentProcessor& args) {
+    amount = AsInt(args.GetNumericValue("Amount", 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x2354950
+bool AdjustTradeRouteCapacityOnMeeting::Apply(Player& player) const {
+    player.ChangeTradeRouteCapacityIncreaseOnMeeting(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354970
+bool AdjustTradeRouteCapacityOnMeeting::Remove(Player& player) const {
+    player.ChangeTradeRouteCapacityIncreaseOnMeeting(negative(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2354990
+bool AdjustTradeRouteCapacityOnMeeting::SupportsRemove() const { return true; }
+
 // Linux XP2 RVA 0x23549c0
 bool AdjustTradeRouteWaterRange::Initialize(const modifiers::ArgumentProcessor& args) {
     amount = AsInt(args.GetNumericValue("Amount", 0));

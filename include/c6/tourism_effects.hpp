@@ -44,6 +44,13 @@ struct Arguments {
     bool boosts_wonders = false, religious = false, no_tourism = false, enable = false, is_wonder = false;
 };
 
+struct AdjustDistrictTourismAdjacencyYieldModifier {
+    Int amount = 0, yield = -1;
+    bool Initialize(const modifiers::ArgumentProcessor&, std::span<const std::string> yields);
+    bool Apply(District&) const;
+    bool Remove(District&) const;
+};
+
 struct AdjustCityGreatWorkYield {
     Int change = 0, scaling = 0, object = -1, yield = -1;
     bool Initialize(const Arguments&);

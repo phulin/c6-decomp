@@ -310,10 +310,6 @@ bool GameCore::District::Instance::IsBarbarian() const {
 void GameCore::District::Instance::SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue) {
     throw "TODO: reconstruct 0x291f2d0";
 }
-// XP2 pending 0x291f470
-void GameCore::District::Instance::ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
-    throw "TODO: reconstruct 0x291f470";
-}
 // XP2 pending 0x291f4e0
 int GameCore::District::Instance::GetAllCalculatedTourismAdjacencyYieldModifier() const {
     throw "TODO: reconstruct 0x291f4e0";

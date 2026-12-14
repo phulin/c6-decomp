@@ -122,6 +122,12 @@ void District::ChangeTourismChange(Int delta) { change = add(change, delta); }
 // Linux XP2 RVA 0x2883210
 Int District::GetTourismChange() const { return change; }
 
+// Linux XP2 RVA 0x291f470
+void District::ChangeTourismAdjacencyYieldModifier(Int yield, Int delta) {
+    if (std::size_t(yield) < adjacency_percent.size())
+        adjacency_percent[yield] = add(adjacency_percent[yield], delta);
+}
+
 // Linux XP2 RVA 0x291f4b0
 Int District::GetTourismAdjacencyYieldModifier(Int yield) const {
     return std::size_t(yield) < adjacency_percent.size() ? adjacency_percent[yield] : 0;

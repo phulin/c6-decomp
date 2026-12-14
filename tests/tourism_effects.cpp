@@ -17,6 +17,29 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
+void thanh_tourism() {
+    test::ConstructionFixture f;
+    plot_yield::DistrictState state{1, true};
+    DistrictYields yields{f.yields, state, *f.p};
+    yields.ChangeBaseYieldChange(3, 5);
+    t::District district{yields};
+    const std::string names[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_CULTURE"};
+    modifiers::ModifierArguments values{{"Amount", "100"}, {"YieldType", "YIELD_CULTURE"}};
+    modifiers::ArgumentProcessor args(values, {});
+    t::AdjustDistrictTourismAdjacencyYieldModifier effect;
+    check(effect.Initialize(args, names) && effect.Apply(district) && effect.Apply(district) &&
+          district.CalculateTourismAdjacencyYieldModifier(3) == 10 && effect.Remove(district) &&
+          district.CalculateTourismAdjacencyYieldModifier(3) == 5, "Thanh culture adjacency converts to tourism");
+    values.front().value = "-1.25";
+    check(effect.Initialize(args, names) && effect.Apply(district) &&
+          district.GetTourismAdjacencyYieldModifier(3) == 98 && effect.Remove(district) &&
+          district.GetTourismAdjacencyYieldModifier(3) == 100, "signed Q8 floors before removal negates");
+    values.clear();
+    check(effect.Initialize(args, names) && effect.amount == 0 && effect.yield == -1 &&
+          effect.Apply(district) && effect.Remove(district) && district.GetTourismAdjacencyYieldModifier(3) == 100 &&
+          !f.gameplay.GetCallCount() && !f.map_rng.calls, "missing tourism arguments and no RNG calls");
+}
+
 void city_rules() {
     test::ConstructionFixture f;
     t::Rules rules{f.cities};
@@ -279,6 +302,7 @@ void work_rules() {
 } // namespace
 
 int main() try {
+    thanh_tourism();
     city_rules();
     green_energy_effect();
     green_energy_dispatch();

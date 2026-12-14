@@ -44,6 +44,14 @@ public:
 #endif // XP2 scaffold
 };
 
+struct AdjustTradeRouteCapacityOnMeeting {
+    Int amount = 0;
+    bool Initialize(const modifiers::ArgumentProcessor&);
+    bool Apply(Player&) const;
+    bool Remove(Player&) const;
+    bool SupportsRemove() const;
+};
+
 struct AdjustTradeRouteWaterRange {
     Int amount = 0;
     bool Initialize(const modifiers::ArgumentProcessor&);

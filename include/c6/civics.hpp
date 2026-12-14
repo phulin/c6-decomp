@@ -753,6 +753,7 @@ struct PlayerCulture {
     [[nodiscard]] bool CanTriggerBoost(const GameCulture& game, CivicId id,
         const research::GameTechs& techs, const research::PlayerTechs& player_techs,
         std::int32_t unique_districts_available) const;
+    void SetFeatureModifiedUnlock(std::int32_t feature, CivicId civic);
     [[nodiscard]] std::int32_t GetModifiedBoost() const;
     void ChangeModifiedBoost(std::int32_t change);
     [[nodiscard]] bool CanTriggerThisBoost(const GameCulture& game, const Boost& boost,
@@ -808,8 +809,6 @@ public:
     bool HasCivicsFor(GameCore::DistrictTypes district) const;
     // XP2 declaration 0x2a783c0
     GameCore::CivicTypes FindFeatureModifiedUnlock(GameCore::FeatureTypes eFeature) const;
-    // XP2 declaration 0x2a78410
-    void SetFeatureModifiedUnlock(GameCore::FeatureTypes eFeature, GameCore::CivicTypes eCivic);
     // XP2 declaration 0x2a7b700
     Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x2a79b40

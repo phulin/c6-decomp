@@ -43,6 +43,26 @@ std::optional<modifiers::EffectFactory> TourismEffectFactory(
     });
 }
 
+// Linux XP2 RVA 0x234abf0
+bool AdjustDistrictTourismAdjacencyYieldModifier::Initialize(
+        const modifiers::ArgumentProcessor& args, std::span<const std::string> yields) {
+    amount = args.GetNumericValue("Amount", 0) >> 8;
+    yield = args.GetYieldIndex("YieldType", yields, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x234acb0
+bool AdjustDistrictTourismAdjacencyYieldModifier::Apply(District& district) const {
+    district.ChangeTourismAdjacencyYieldModifier(yield, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234acd0
+bool AdjustDistrictTourismAdjacencyYieldModifier::Remove(District& district) const {
+    district.ChangeTourismAdjacencyYieldModifier(yield, negate(amount));
+    return true;
+}
+
 // Linux XP2 RVA 0x23469a0
 bool AdjustCityGreatWorkYield::Initialize(const Arguments& args) {
     change = args.change_q8 >> 8;

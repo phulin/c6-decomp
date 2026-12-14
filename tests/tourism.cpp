@@ -414,6 +414,12 @@ void power_and_districts() {
     t::District district{yields}, second{yields};
     district.ChangeTourismChange(5);
     district.ChangeTourismChange(-2);
+    district.ChangeTourismAdjacencyYieldModifier(-1, 7);
+    district.ChangeTourismAdjacencyYieldModifier(6, 7);
+    check(district.adjacency_percent == std::vector<Int>(6), "invalid tourism yield has no effect");
+    district.ChangeTourismAdjacencyYieldModifier(5, INT32_MAX);
+    district.ChangeTourismAdjacencyYieldModifier(5, 1);
+    check(district.GetTourismAdjacencyYieldModifier(5) == INT32_MIN, "last yield wraps on addition");
     district.adjacency_percent[3] = 50;
     district.adjacency_percent[2] = -100;
     check(district.GetTourismChange() == 3 && !district.GetTourismAdjacencyYieldModifier(-1)

@@ -32,6 +32,32 @@ void verify(Effect effect, Target& target, Int Row::*field, Int expected, bool r
     value = 0;
 }
 
+void meeting_capacity() {
+    c6::Map map{8, 1, false, false};
+    Manager game{map};
+    auto& player = game.players[0];
+    auto& other = game.players[1];
+    player.Initialize(0, true, {});
+    other.Initialize(1, true, {});
+    player.major = other.major = true;
+    c6::modifiers::ModifierArguments values{{"Amount", "1"}};
+    c6::modifiers::ArgumentProcessor args(values, {});
+    AdjustTradeRouteCapacityOnMeeting effect;
+    check(effect.Initialize(args) && effect.SupportsRemove() && effect.Apply(player) && effect.Apply(player) &&
+          player.GetTradeRouteCapacityIncreaseOnMeeting() == 2 && player.capacity == 0, "stack future meeting bonuses");
+    player.OnPlayersMet(game, &other, &player);
+    check(player.capacity == 2 && effect.Remove(player) && player.capacity == 2, "keep capacity already earned");
+    player.OnPlayersMet(game, &player, &other);
+    check(player.capacity == 3 && effect.Remove(player) && player.GetTradeRouteCapacityIncreaseOnMeeting() == 0,
+          "one remaining Joao bonus");
+    values.front().value = "-1.25";
+    check(effect.Initialize(args) && effect.Apply(player) && player.meeting_capacity == -2 &&
+          effect.Remove(player) && player.meeting_capacity == 0, "negative fractions floor before negation");
+    values.clear();
+    check(effect.Initialize(args) && effect.amount == 0 && effect.Apply(player) && player.meeting_capacity == 0,
+          "missing Amount resets the effect");
+}
+
 void route_limits() {
     c6::Map map{8, 1, false, false};
     Manager game{map};
@@ -315,6 +341,7 @@ void live_yields() {
 
 int main() {
     try {
+        meeting_capacity();
         route_limits();
         restrictions();
         route_state();

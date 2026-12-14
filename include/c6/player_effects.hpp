@@ -2,6 +2,8 @@
 
 #include "c6/initialization.hpp"
 
+namespace c6 { struct PlayerDistrictProduction; }
+namespace c6::civics { struct PlayerCulture; }
 namespace c6 { struct DistrictWork; struct RebaseMember; }
 namespace c6::found_city { struct Record; }
 namespace c6::modifiers { class ArgumentProcessor; }
@@ -24,6 +26,28 @@ struct Arguments {
 
 [[nodiscard]] Id NameToResourceUsageType(Hash hash);
 [[nodiscard]] Id AsInt(Id amount_q8);
+
+struct AdjustFeaturePrereq {
+    Id civic = -1, feature = -1;
+    bool Initialize(const modifiers::ArgumentProcessor&, std::span<const std::string> features,
+                    std::span<const std::string> civics);
+    bool Apply(civics::PlayerCulture&) const;
+    bool Remove() const;
+    bool SupportsRemove() const;
+};
+
+struct PlayerAdjustFeatureRequiredForSpecialtyDistricts {
+    Id feature = -1;
+    bool Initialize(const modifiers::ArgumentProcessor&, std::span<const std::string> features);
+    bool Apply(PlayerDistrictProduction&) const;
+    bool Remove(PlayerDistrictProduction&) const;
+};
+
+struct PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity {
+    bool Initialize(const modifiers::ArgumentProcessor&);
+    bool Apply(PlayerDistrictProduction&) const;
+    bool Remove(PlayerDistrictProduction&) const;
+};
 
 struct AdjustPlayerEmbarkUnitPass {
     Id unit = -1;

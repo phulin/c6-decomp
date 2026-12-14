@@ -17,16 +17,4 @@ const char * GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdj
 void GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x23700f0";
 }
-// XP2 pending 0x2370100
-bool GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Initialize(const GameEffects::EffectParameters & parameters) {
-    throw "TODO: reconstruct 0x2370100";
-}
-// XP2 pending 0x2370120
-bool GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Apply(GameEffects::PlayerReference object) {
-    throw "TODO: reconstruct 0x2370120";
-}
-// XP2 pending 0x23701a0
-bool GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Remove(GameEffects::PlayerReference object) {
-    throw "TODO: reconstruct 0x23701a0";
-}
 #endif // XP2 scaffold
