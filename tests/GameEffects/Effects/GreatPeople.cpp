@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/GreatPeople.hpp"
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "ConstructionFixture.hpp"
 
 #include <iostream>
@@ -69,9 +70,12 @@ void cities() {
     auto& record = f.city;
     record.yields.emplace(record.city, record.citizens, record.queue, f.yields, record.plot_state);
     auto& yields = *record.yields;
-    PlotYield::DistrictState state{1, true};
-    DistrictWork work{state, f.p->index};
-    work.person_points_q8.resize(2);
+    DistrictConstruction::Placed site{f.yields, *f.p, 2};
+    auto& state = site.state;
+    auto& work = site.work;
+    work.SetLocation(f.map, f.p->location.x, f.p->location.y);
+    work.SetType(1);
+    work.SetComplete(true, false, nullptr);
     District district{.type = none, .instance = &work};
     CityView view{.districts = {&district, 1}, .happiness = Happiness::Happy, .record = &record};
     GameCore::Game::GreatPeople game;
@@ -92,9 +96,12 @@ void cities() {
           yields.happiness_modifiers.size() == 1 && mood.Remove(yields) && yields.happiness_modifiers.empty() &&
           percent.Remove(view) && !record.great_person_bonus_percent, "negative removal reaches the city list");
 
+    site.instance.SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(1), GameCore::FixedPoint::FromRaw(-17));
+    check(p.CalculatePointsPerTurn(1) == 1007, "district setter reaches player scoring without rounding");
+    site.instance.SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(1), GameCore::FixedPoint{});
     GameEffects::Effects::AdjustDistrictGreatPersonPoints effect;
-    check(effect.Initialize(1, 129, true) && effect.Apply(district) && work.person_points_q8[1] == 129 &&
-          p.CalculatePointsPerTurn(1) == 1153 && effect.Remove(district) && !work.person_points_q8[1],
+    check(effect.Initialize(1, 129, true) && effect.Apply(district) && site.instance.PointChanges()[1].GetRaw() == 129 &&
+          p.CalculatePointsPerTurn(1) == 1153 && effect.Remove(district) && !site.instance.PointChanges()[1].GetRaw(),
           "class-specific fractional change takes priority");
     check(effect.Initialize(none, 25 * 256, true) && effect.Apply(district) && work.person_multiplier == 25 &&
           p.CalculatePointsPerTurn(1) == 1280 && effect.Remove(district) && !work.person_multiplier,

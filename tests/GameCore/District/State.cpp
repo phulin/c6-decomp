@@ -1,4 +1,6 @@
 #include "ConstructionFixture.hpp"
+#include "GameCore/Unit/Functions.hpp"
+#include "GameCore/Unit/Rebase.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -99,7 +101,7 @@ void player_creation() {
     auto* first = roster.Create(f.sites, -10, 6, 1, f.city);
     check(first && first->GetLocation(f.map) == PlotCoord{-10, 6} && first->GetID() == 0x10000 &&
           first->GetCityID() == 42 && first->GetType() == 1 && first->combat->id == first->GetID() &&
-          first->archive_id == GameCore::Player::ComponentID{0, 3, 0x10000}.GetBits() && !f.plot.district &&
+          first->native->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 3, 0x10000}.GetBits() && !f.plot.district &&
           f.districts.districts.empty() && roster.GetList().at(0x10000) == first,
           "player creation restores combat and archive before city registration");
     roster.Destroy(nullptr);
@@ -121,7 +123,7 @@ void district_identity() {
     check(blank.state.instance == &work && work.yields == &blank.yields && work.combat == &blank.damage &&
           work.GetCombat() == &blank.defenses && blank.defenses.parent == &work && !work.marked_for_delete &&
           work.GetID() == UINT32_MAX && work.GetCityID() == UINT32_MAX && work.GetLastTurnDamaged() == -100 &&
-          !work.GetLocation(f.map).IsValid() && work.person_points_q8 == std::vector<int>(3) &&
+          !work.GetLocation(f.map).IsValid() && blank.instance.PointChanges() == eastl::vector<GameCore::FixedPoint>(3) &&
           work.regional_yields.size() == blank.yields.changes.values.size(), "constructed district owns initialized state");
     bool registered = false, removed = false;
     f.owner.max_ranged = 10;
@@ -175,6 +177,108 @@ void district_identity() {
           f.districts.districts.empty(), "detach all borrowed district references");
 }
 
+void district_archive() {
+    Fixture f;
+    auto& d = f.make();
+    auto& instance = *d.native;
+    auto& archive = instance.GetAutoArchive();
+    check(&instance == &f.sites.placed.at(f.p->index).instance && archive.owner == &instance &&
+          archive.GetID() == d.GetComponentID(f.yields).GetBits(), "district archive ownership");
+    auto& points = instance.PointChanges();
+    auto& field = archive.variables.at(0);
+    check(field.name == "m_aGreatPersonPointChanges" && field.value == &points && !field.dirty,
+          "registered class array");
+    using Class = GameCore::GreatPersonClassTypes;
+    const auto fractional = GameCore::FixedPoint::FromRaw(-513);
+    instance.SetGreatPersonPointChange(Class(-1), fractional);
+    instance.SetGreatPersonPointChange(Class(3), fractional);
+    check(!field.dirty && points.size() == 3 && !points[0].GetRaw() && !points[2].GetRaw(),
+          "invalid classes do not edit the archive");
+    instance.SetGreatPersonPointChange(Class(2), GameCore::FixedPoint(7));
+    instance.SetGreatPersonPointChange(Class(2), fractional);
+    check(field.dirty && points[2] == fractional && !points[1].GetRaw(), "replace signed Q8 points");
+    field.dirty = false;
+    instance.SetGreatPersonPointChange(Class(2), fractional);
+    check(field.dirty && &instance.GetAutoArchive() == &archive, "same value still requests an edit");
+
+    f.processor.players[0].valid = f.processor.players[1].valid = true;
+    f.config.slots[1].level = Initialization::barbarian;
+    check(!instance.IsBarbarian(), "original district owner");
+    f.plot.owner = 1;
+    check(instance.IsBarbarian(), "plot owner takes precedence over city owner");
+    f.config.slots[1].level = f.config.slots[0].level;
+    check(!instance.IsBarbarian(), "read current civilization level");
+}
+
+void aircraft() {
+    using Key = GameCore::Player::ComponentID;
+    Fixture f;
+    GameCore::ObjectPairing::Manager pairs;
+    f.sites.pairing = &pairs;
+    auto& d = f.make();
+    auto& instance = *d.native;
+    const auto parent = d.GetComponentID(f.yields);
+    GameCore::District::Instance::ComponentIDArray list;
+    check(!instance.GetAirUnits(list) && !instance.GetAirUnitCount(), "empty air base");
+    const Key prefix{7, 1, 2};
+    list.push_back(prefix);
+    check(instance.GetAirUnits(list) && list.size() == 1 && list[0] == prefix, "test final list size");
+
+    auto& roster = f.owner;
+    const auto add = [&](Hash id, int domain) {
+        auto* unit = roster.AddUnitSlotAt(id);
+        unit->type = 0;
+        roster.movement.units.at(id).domain = domain;
+        return unit;
+    };
+    auto* air = add(0x40001, 1);
+    auto* ground = add(0x50002, 2);
+    auto* incoming = add(0x60003, 1);
+    const Key child{0, 1, incoming->id};
+    pairs.AddChild(parent, {0, 3, air->id});
+    pairs.AddChild(parent, {0, 1, 0x70004});
+    pairs.AddChild(parent, {0, 1, ground->id});
+    pairs.AddChild(parent, {1, 1, 0x20001});
+    check(instance.GetAirUnitCount() == 1 && instance.GetAirUnits(list) && list.size() == 2 &&
+          list[0] == prefix && list[1] == Key{0, 1, air->id}, "owner slot lookup and current generation");
+
+    ImprovementCapture sites{0, true, f.map, pairs};
+    sites.districts.push_back({parent, d.plot, 1, false, true, true, false, false, 0, &d});
+    Rebase bases{sites, f.grants.occupants, f.grants.layer_zero_counts};
+    const auto adjust = [&](GameCore::Unit::Instance* unit) {
+        GameCore::Unit::AdjustParent(unit, f.p->location, f.sites, bases);
+    };
+    d.ChangeAirSlotsModifier(1);
+    adjust(incoming);
+    check(pairs.GetParent(child) == pairs.invalid, "other formation class rejected");
+    f.grants.types[0].formation_class = 0x31b700cb;
+    pairs.RemoveChild(parent, {0, 1, ground->id});
+    adjust(ground);
+    check(pairs.GetParent({0, 1, ground->id}) == pairs.invalid, "land unit rejected");
+    adjust(incoming);
+    check(pairs.GetParent(child) == parent && instance.GetAirUnitCount() == 2 &&
+          instance.GetAirUnits(list) && list.size() == 4 && list[2] == list[1] && list[3] == child,
+          "district counts aircraft only and appends in pairing order");
+
+    auto& site = sites.plots[d.plot];
+    site.type = 0;
+    site.improvement_owner = 0;
+    sites.definitions[0].air_slots = 1;
+    auto* extra = add(0x70005, 1);
+    adjust(extra);
+    check(pairs.GetParent({0, 1, extra->id}) == site.GetImprovementID(d.plot),
+          "full district falls through to improvement");
+    TurnUnit first{roster.movement.units.at(ground->id), ground->health, ground->operations};
+    TurnUnit last{roster.movement.units.at(air->id), air->health, air->operations};
+    bases.units.push_back({first, nullptr, 1});
+    bases.units.push_back({last, nullptr, 1});
+    f.grants.occupants.AddUnit({0, 1, ground->id}, f.p->location, 0, f.map);
+    f.grants.occupants.AddUnit({0, 1, air->id}, f.p->location, 0, f.map);
+    adjust(incoming);
+    check(pairs.GetParent(child) == Key{0, 1, air->id} && instance.GetAirUnitCount() == 1,
+          "all eligible layer-zero carriers visited after full bases");
+}
+
 void reset() {
     Fixture f;
     auto& d = f.make();
@@ -203,7 +307,8 @@ void reset() {
     y.AddAppealYieldChange(2, 1, 3);
     d.ChangeExtraRegionalYield(1, -10);
     d.tourism = d.extra_range = d.regional_entertainment = d.entertainment = 3;
-    d.person_multiplier = d.person_adjuster = d.person_points_q8.at(0) = 12;
+    d.person_multiplier = d.person_adjuster = 12;
+    d.native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(0), GameCore::FixedPoint::FromRaw(12));
     d.Initialize(4, 2);
     check(d.GetID() == UINT32_MAX && d.GetCityID() == UINT32_MAX && d.GetType() == -1 &&
           d.GetLocation(f.map) == PlotCoord::Default() && !d.GetPlot(f.map) && !d.GetCost(), "reset identity");
@@ -215,7 +320,7 @@ void reset() {
           y.changes.values == std::vector<int>(4) && y.base_changes.values == y.changes.values &&
           y.adjacency_percent.values == y.changes.values && d.regional_yields == y.changes.values &&
           d.tourism_modifiers == y.changes.values, "selective reset");
-    check(d.person_points_q8 == std::vector<int>(2) && !d.person_adjuster && !d.person_multiplier &&
+    check(d.native->PointChanges() == eastl::vector<GameCore::FixedPoint>(2) && !d.person_adjuster && !d.person_multiplier &&
           !d.air_slots_modifier && !d.espionage_defense && !d.extra_range && !d.entertainment &&
           !d.regional_entertainment && !d.tourism, "reset modifier state");
 }
@@ -525,6 +630,8 @@ int main() try {
     district_slots();
     player_creation();
     district_identity();
+    district_archive();
+    aircraft();
     reset();
     district_costs();
     completion();

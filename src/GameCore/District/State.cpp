@@ -51,8 +51,9 @@ void grant_unit(DistrictConstruction::World& world, GameCore::City::Instance& ci
 } // namespace
 
 // Linux XP2 RVA 0x291d4b0
-DistrictConstruction::Placed::Placed(const GameCore::Map::Improvement::Yields& rules, const Plot& p, std::size_t classes)
-    : state{-1}, work{state, -1}, yields{rules, state, p} {
+DistrictConstruction::Placed::Placed(const GameCore::Map::Improvement::Yields& rules, const Plot& p, std::size_t classes, World* world)
+    : state{-1}, work{state, -1}, yields{rules, state, p}, instance(work, world) {
+    work.native = &instance;
     state.instance = &work;
     work.yields = &yields;
     work.defenses = &defenses;
@@ -105,7 +106,7 @@ void DistrictWork::Initialize(std::size_t yield_count, std::size_t person_classe
     }
     regional_yields.assign(yield_count, 0);
     tourism_modifiers.assign(yield_count, 0);
-    person_points_q8.assign(person_classes, 0);
+    if (native) native->ResetPointChanges(person_classes);
     person_multiplier = person_adjuster = 0;
     air_slots_modifier = espionage_defense = 0;
     if (combat) {

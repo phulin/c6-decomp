@@ -14,24 +14,24 @@
 #include "XP2/Types.hpp"
 #include "Data/TypedVariant.hpp"
 
+namespace Simulation::DistrictConstruction { struct Placed; struct World; }
+
 namespace GameCore::District {
 
 class Instance {
 public:
     using ComponentIDArray = ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>>;
 
-    // XP2 declaration 0x28bcfc0
-    // DWARF: FAutoArchive & GetAutoArchive();
+    Instance(Simulation::DistrictWork& work, Simulation::DistrictConstruction::World* world)
+        : work(work), world(world) {}
+    const auto& PointChanges() const { return m_aGreatPersonPointChanges.m_value; }
+    void ResetPointChanges(unsigned count) { m_aGreatPersonPointChanges.m_value.assign(count, FixedPoint{}); }
+
     ::FAutoArchive & GetAutoArchive();
-    // XP2 declaration 0x291e300
     ~Instance();
-    // XP2 declaration 0x291e680
     bool IsBarbarian() const;
-    // XP2 declaration 0x291f2d0
     void SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue);
-    // XP2 declaration 0x29207a0
     int GetAirUnitCount() const;
-    // XP2 declaration 0x2920880
     // DWARF: bool GetAirUnits(GameCore::District::Instance::ComponentIDArray & kUnitList) const;
     bool GetAirUnits(ComponentIDArray & kUnitList) const;
     // XP2 declaration 0x2920990
@@ -52,7 +52,7 @@ private:
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aYieldAdjacencyModifiers;  // 0x160
     ::FAutoVariable<eastl::vector<GameCore::District::AdjacencyBonusMirror>, GameCore::District::Instance> m_aYieldAdjacencyMirrors;  // 0x190
     ::FAutoVariable<eastl::vector<GameCore::District::AppealYieldChange>, GameCore::District::Instance> m_aAppealYieldChanges;  // 0x1c0
-    ::FAutoVariable<eastl::vector<::FixedPointT<8>>, GameCore::District::Instance> m_aGreatPersonPointChanges;  // 0x1f0
+    ::FAutoVariable<eastl::vector<::FixedPointT<8>>, GameCore::District::Instance> m_aGreatPersonPointChanges{"m_aGreatPersonPointChanges", m_syncArchive};  // 0x1f0
     ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointMultiplier;  // 0x220
     ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointAdder;  // 0x238
     ::FAutoVariable<int, GameCore::District::Instance> m_iTourismChange;  // 0x250
@@ -74,6 +74,11 @@ private:
     ::FAutoVariable<bool, GameCore::District::Instance> m_bPillaged;  // 0x450
     // XP2 Combat stores only ParentPtr<Instance>. The simulator also stores defense state.
     GameCore::District::Combat m_kCombat;  // 0x468
+
+    friend struct Simulation::DistrictConstruction::Placed;
+    Simulation::DistrictWork& work;
+    Simulation::DistrictConstruction::World* world;
+    int CollectAirUnits(ComponentIDArray*) const;
 };
 
 } // namespace GameCore::District

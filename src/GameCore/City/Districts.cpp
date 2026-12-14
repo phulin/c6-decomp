@@ -998,7 +998,7 @@ Simulation::DistrictWork* Districts::Create(Simulation::DistrictConstruction::Wo
     const auto* p = rules.map.GetPlot(x, y);
     if (!p || !Simulation::valid(world.definitions, district)) return nullptr;
     if (world.allocate && !world.allocate(city.key.owner, district, p->index)) return nullptr;
-    const auto [it, inserted] = world.placed.try_emplace(p->index, rules, *p, world.person_unit_hashes.size());
+    const auto [it, inserted] = world.placed.try_emplace(p->index, rules, *p, world.person_unit_hashes.size(), &world);
     if (!inserted) return nullptr;
     auto& entry = it->second;
     if (world.register_district) world.register_district(city.key.owner, entry.work);
@@ -1022,7 +1022,7 @@ Simulation::DistrictWork* Districts::Create(Simulation::DistrictConstruction::Wo
     const auto outer_hp = local.GetOuterDefenseHitPoints(defense, city.buildings);
     entry.damage.outer_max = combat.GetMaxDamage(Simulation::Defense::outer, outer_hp);
     combat.Restore(outer_hp, builder.game.grants.State(city.key.owner).max_ranged, local);
-    entry.work.archive_id = entry.work.GetComponentID(rules).GetBits();
+    entry.instance.GetAutoArchive().SetID(entry.work.GetComponentID(rules).GetBits());
     return &entry.work;
 }
 

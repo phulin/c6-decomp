@@ -118,7 +118,13 @@ Out& DistrictStream::WriteInstance(Out& out, const DistrictConstruction::Placed&
     write_array(out, yields, d.tourism_modifiers);
     Write(out, d.tourism);
     write_list(out, site.yields.mirrors, [&](const auto& row) { WriteMirror(out, row); });
-    write_array(out, person_classes, d.person_points_q8);
+    const auto& points = site.instance.PointChanges();
+    if (person_classes.size() != points.size()) throw std::invalid_argument("district class count mismatch");
+    Write(out, Hash(points.size()));
+    for (unsigned i = 0; i < points.size(); ++i) {
+        Write(out, person_classes[i]);
+        Write(out, points[i].GetRaw());
+    }
     Write(out, d.person_multiplier);
     Write(out, d.person_adjuster);
     Write(out, d.air_slots_modifier);
@@ -131,7 +137,7 @@ namespace {
 void set_position(DistrictWork& d, const GameCore::Map::Improvement::Yields& rules, DistrictStream::Position pos) {
     d.id = d.combat->id = pos.id;
     d.SetLocation(rules.map, pos.location.x, pos.location.y);
-    d.archive_id = d.GetComponentID(rules).GetBits();
+    d.native->GetAutoArchive().SetID(d.GetComponentID(rules).GetBits());
     auto* y = d.yields;
     if (y->plot.index == pos.plot) return;
     // DistrictYields borrows a plot by reference. Rebind that reference at
@@ -162,7 +168,7 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
             throw std::invalid_argument("mismatched district placement storage");
     } else {
         if (it != storage.end()) throw std::invalid_argument("duplicate district plot");
-        it = storage.try_emplace(plot->index, rules, *plot, person_classes.size()).first;
+        it = storage.try_emplace(plot->index, rules, *plot, person_classes.size(), &world).first;
     }
     auto& site = it->second;
     auto& d = site.work;
@@ -190,7 +196,13 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     if (version >= 14) read_array(in, yields, d.tourism_modifiers);
     if (version >= 3) Read(in, d.tourism);
     if (version >= 4) read_list(in, site.yields.mirrors, [&](auto& row) { ReadMirror(in, row); });
-    if (version >= 5) read_array(in, person_classes, d.person_points_q8);
+    if (version >= 5) {
+        for (auto n = take<Hash>(in); n; --n) {
+            const auto type = index(person_classes, take<Hash>(in));
+            site.instance.SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(type),
+                                                    GameCore::FixedPoint::FromRaw(take(in)));
+        }
+    }
     if (version >= 11) Read(in, d.person_multiplier);
     if (version >= 12) Read(in, d.person_adjuster);
     if (version >= 6) Read(in, d.air_slots_modifier);

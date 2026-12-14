@@ -8,6 +8,7 @@
 #include "GameCore/Unit/GreatPerson/Activation.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/District/Pillage.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 
 #include <algorithm>
@@ -119,14 +120,20 @@ GameCore::Player::GreatPeoplePoints* best_claimant(const GameCore::Game::GreatPe
 
 // Linux XP2 RVA 0x291f370
 Q8 District::GetGreatPersonPointChange(Int type) const {
-    const auto& points = instance ? instance->person_points_q8 : changes;
-    return valid(points, type) ? points[type] : 0;
+    if (!instance) return valid(changes, type) ? changes[type] : 0;
+    if (!instance->native) return 0;
+    const auto& points = instance->native->PointChanges();
+    return static_cast<unsigned>(type) < points.size() ? points[type].GetRaw() : 0;
 }
 
 // Linux XP2 RVA 0x291f320
 void District::ChangeGreatPersonPointChange(Int type, Q8 delta) {
-    auto& points = instance ? instance->person_points_q8 : changes;
-    if (valid(points, type)) points[type] = add(points[type], delta);
+    if (!instance) {
+        if (valid(changes, type)) changes[type] = add(changes[type], delta);
+    } else if (instance->native) {
+        instance->native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(type),
+            GameCore::FixedPoint::FromRaw(add(GetGreatPersonPointChange(type), delta)));
+    }
 }
 
 // Linux XP2 RVA 0x2b14620

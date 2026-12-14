@@ -1146,10 +1146,10 @@ struct DistrictWork {
     DistrictYields* yields = nullptr;
     GameCore::District::Combat* defenses = nullptr;
     std::int32_t tourism = 0, extra_range = 0, regional_entertainment = 0, entertainment = 0;
-    std::vector<std::int32_t> regional_yields{}, tourism_modifiers{}, person_points_q8{};
+    std::vector<std::int32_t> regional_yields{}, tourism_modifiers{};
     std::int32_t person_multiplier = 0, person_adjuster = 0;
     std::int32_t air_slots_modifier = 0, espionage_defense = 0;
-    std::uint64_t archive_id = UINT64_MAX;
+    GameCore::District::Instance* native = nullptr; // Owned by the stable placement.
 
     ::Data::TypedVariantMap properties{};
     [[nodiscard]] const ::Data::TypedVariantMap& GetDynamicProperties() const;

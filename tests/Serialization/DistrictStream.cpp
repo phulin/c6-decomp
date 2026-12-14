@@ -87,7 +87,8 @@ struct Fixture : Test::ConstructionFixture {
         d->extra_range = 3;
         d->regional_entertainment = -2;
         d->entertainment = 9;
-        d->person_points_q8 = {257, -1};
+        d->native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(0), GameCore::FixedPoint::FromRaw(257));
+        d->native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(1), GameCore::FixedPoint::FromRaw(-1));
         d->person_multiplier = 11;
         d->person_adjuster = -4;
         d->air_slots_modifier = 2;
@@ -156,7 +157,7 @@ void instance() {
     DistrictStream::Storage loaded;
     const auto& work = f.stream.ReadInstance(wire, loaded);
     check(work.id == 0x10000 && work.city_id == 42 && work.GetType() == 1 && work.cost == 78 &&
-          work.archive_id == GameCore::Player::ComponentID{0, 3, 0x10000}.GetBits() &&
+          work.native->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 3, 0x10000}.GetBits() &&
           work.combat->id == work.id && work.defenses->parent == &work &&
           work.defenses->damage == 17 && work.defenses->outer_damage == 23 &&
           work.defenses->attacks_remaining == 4 && work.combat->last_turn_damaged == -12 &&
@@ -166,7 +167,8 @@ void instance() {
           work.yields->adjacency_percent.values.at(3) == 11 && work.regional_yields.at(4) == -8 &&
           work.tourism_modifiers.at(5) == 39 && work.yields->mirrors.at(0).count == 3 &&
           work.tourism == -20 && work.extra_range == 3 && work.regional_entertainment == -2 &&
-          work.entertainment == 9 && work.person_points_q8 == Ids{257, -1} && work.person_multiplier == 11 &&
+          work.entertainment == 9 && work.native->PointChanges()[0].GetRaw() == 257 &&
+          work.native->PointChanges()[1].GetRaw() == -1 && work.person_multiplier == 11 &&
           work.person_adjuster == -4 && work.air_slots_modifier == 2 && work.espionage_defense == 3,
           "yield, person and district modifiers");
     check(work.GetDynamicProperties().at(505).AsInt() == -17 && !work.marked_for_delete &&
@@ -209,7 +211,7 @@ void instance_versions() {
               d.regional_entertainment == (v >= 2 ? 4 : 0) && d.entertainment == (v >= 10 ? 10 : 0) &&
               d.regional_yields.at(0) == (v >= 2 ? 12 : 0) && d.tourism_modifiers.at(0) == (v >= 14 ? 14 : 0) &&
               d.tourism == (v >= 3 ? -3 : 0) && d.yields->mirrors.size() == std::size_t(v >= 4) &&
-              d.person_points_q8.at(1) == (v >= 5 ? -515 : 0) && d.person_multiplier == (v >= 11 ? 11 : 0) &&
+              d.native->PointChanges()[1].GetRaw() == (v >= 5 ? -515 : 0) && d.person_multiplier == (v >= 11 ? 11 : 0) &&
               d.person_adjuster == (v >= 12 ? -12 : 0) && d.air_slots_modifier == (v >= 6 ? -6 : 0) &&
               d.espionage_defense == (v >= 15 ? 15 : 0) && d.combat->besieged == (v >= 7) &&
               d.IsPillaged() == (v >= 13), "district instance version gates");
@@ -412,7 +414,7 @@ void reload_districts() {
     dest.stream.ReadContainer(wire, m, storage);
     check(m.GetCount() == 2 && m.districts.at(0x60000) == existing && !m.districts.contains(0x10000) &&
           m.peak_slot == 7 && m.district_serial == 0x60000 && existing->combat->id == 0x60000 &&
-          existing->archive_id == GameCore::Player::ComponentID{0, 3, 0x60000}.GetBits() &&
+          existing->native->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 3, 0x60000}.GetBits() &&
           dest.cities.plots[dest.p->index].district_id == 0x60000 && dest.production.districts[1] == existing &&
           dest.city.plot_state.districts[1] == &existing->state && dest.sites.EditDistrict(0, 1),
           "rekey live district, add center and rebuild ordered references");

@@ -1,7 +1,10 @@
 #pragma once
 
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
+
+namespace GameCore::ObjectPairing { struct Manager; }
 
 namespace Simulation::Harvest { struct World; }
 namespace GameCore::Map::Route { struct Builder; }
@@ -26,9 +29,10 @@ struct Placed {
     PlotYield::DistrictState state;
     DistrictWork work;
     DistrictYields yields;
-    GameCore::District::Combat defenses{};
+    GameCore::District::Instance instance;
+    GameCore::District::Combat& defenses = instance.m_kCombat;
     TurnDistrict damage{UINT32_MAX, defenses.damage, defenses.outer_damage};
-    Placed(const GameCore::Map::Improvement::Yields&, const Plot&, std::size_t person_classes);
+    Placed(const GameCore::Map::Improvement::Yields&, const Plot&, std::size_t person_classes, World* world = nullptr);
     Placed(const Placed&) = delete;
     Placed& operator=(const Placed&) = delete;
 };
@@ -61,6 +65,7 @@ struct World {
     std::function<void(CityRecord&, Id type, PlotCoord)> create_unit{};
     // Optional per-owner, per-district EASTL hash traversal order for multiple awards.
     std::function<std::span<const Hash>(Id owner, Hash district)> grant_order{};
+    GameCore::ObjectPairing::Manager* pairing = nullptr;
     [[nodiscard]] Id GreatPersonClassTypeForUnitHash(Hash unit) const;
     void SetComplete(DistrictWork*, bool complete, bool notify);
     [[nodiscard]] bool IsAdjacentToCanalWonder(PlotCoord, bool complete) const;

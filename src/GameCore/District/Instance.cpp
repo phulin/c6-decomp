@@ -1,17 +1,16 @@
 #include "GameCore/District/Instance.hpp"
 
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Unit/Manager.hpp"
+
 namespace GameCore::District {
 
-// XP2 pending 0x28bcfc0
+// Linux XP2 RVA 0x28bcfc0
 ::FAutoArchive & Instance::GetAutoArchive() {
-    /* XP2 assembly
-    0x28bcfc0: mov    rax,rdi
-    0x28bcfc3: ret
-    */
-    xp2::unimplemented(0x28bcfc0);
+    return m_syncArchive;
 }
 
-// XP2 pending 0x291e300
+// Linux XP2 RVA 0x291e300
 Instance::~Instance() {
     /* XP2 assembly
     0x291e300: push   r14
@@ -168,207 +167,50 @@ Instance::~Instance() {
     0x291e631: mov    rdi,r14
     0x291e634: call   1fcd1f0 <__clang_call_terminate>
     */
-    xp2::unimplemented(0x291e300);
+    // Member destruction releases the registered fields before the archive.
+    // GameEffects::Validation::Check_NoDistrictReferences is still pending.
 }
 
-// XP2 pending 0x291e680
+// Linux XP2 RVA 0x291e680
 bool Instance::IsBarbarian() const {
-    /* XP2 assembly
-    0x291e680: push   rax
-    0x291e681: call   1fb8bc8 <GameCore::District::Instance::GetOwner() const@plt>
-    0x291e686: mov    edi,eax
-    0x291e688: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x291e68d: mov    rdi,rax
-    0x291e690: pop    rax
-    0x291e691: jmp    1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    */
-    xp2::unimplemented(0x291e680);
+    if (!world) throw std::logic_error("district has no player context");
+    const auto& builder = world->terrain.builder;
+    return builder.game.grants.game.IsBarbarian(work.GetOwner(builder.yields));
 }
 
-// XP2 pending 0x291f2d0
+// Linux XP2 RVA 0x291f2d0
 void Instance::SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue) {
-    /* XP2 assembly
-    0x291f2d0: push   rbp
-    0x291f2d1: push   r14
-    0x291f2d3: push   rbx
-    0x291f2d4: mov    r14,rdx
-    0x291f2d7: mov    ebp,esi
-    0x291f2d9: mov    rbx,rdi
-    0x291f2dc: test   ebp,ebp
-    0x291f2de: js     291f314
-    0x291f2e0: lea    rdi,[rbx+0x200]
-    0x291f2e7: call   1f9c750 <eastl::vector<FixedPointT<8u>, eastl::allocator>::size() const@plt>
-    0x291f2ec: cmp    eax,ebp
-    0x291f2ee: jle    291f314
-    0x291f2f0: add    rbx,0x1f0
-    0x291f2f7: mov    rdi,rbx
-    0x291f2fa: call   1dfec00 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::District::Instance>::edit()@plt>
-    0x291f2ff: mov    rdi,rax
-    0x291f302: mov    esi,ebp
-    0x291f304: call   1ef5f30 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator[](unsigned int)@plt>
-    0x291f309: mov    rdi,rax
-    0x291f30c: mov    rsi,r14
-    0x291f30f: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x291f314: pop    rbx
-    0x291f315: pop    r14
-    0x291f317: pop    rbp
-    0x291f318: ret
-    */
-    xp2::unimplemented(0x291f2d0);
+    const int index = static_cast<int>(eClass);
+    if (index < 0 || index >= static_cast<int>(PointChanges().size())) return;
+    m_aGreatPersonPointChanges.edit()[index] = xValue;
 }
 
-// XP2 pending 0x29207a0
+int Instance::CollectAirUnits(ComponentIDArray* out) const {
+    if (!world || !world->pairing) throw std::logic_error("district requires object pairing");
+    auto& builder = world->terrain.builder;
+    const auto key = work.GetComponentID(builder.yields);
+    int count = 0;
+    for (const auto& child : world->pairing->GetChildren(key)) {
+        if (child.GetType() != 1) continue;
+        // XP2 looks up the child's slot on the district owner, even for a foreign key.
+        auto& roster = builder.game.grants.players.at(work.GetOwner(builder.yields));
+        const auto* unit = roster.FindByID(child.GetID());
+        if (!unit || roster.movement.units.at(unit->id).GetDomain() != 1) continue;
+        if (out) out->push_back(Simulation::UnitLifetime::GetComponentID(*unit));
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x29207a0
 int Instance::GetAirUnitCount() const {
-    /* XP2 assembly
-    0x29207a0: push   rbp
-    0x29207a1: push   r15
-    0x29207a3: push   r14
-    0x29207a5: push   r12
-    0x29207a7: push   rbx
-    0x29207a8: sub    rsp,0x10
-    0x29207ac: mov    r14,rdi
-    0x29207af: call   1f1d1a0 <GameCore::ObjectPairing::Manager::GetInstance()@plt>
-    0x29207b4: mov    rbx,rax
-    0x29207b7: lea    rbp,[rsp+0x8]
-    0x29207bc: mov    rdi,rbp
-    0x29207bf: mov    rsi,r14
-    0x29207c2: call   1eb1070 <GameCore::District::Instance::GetComponentID() const@plt>
-    0x29207c7: mov    rdi,rbx
-    0x29207ca: mov    rsi,rbp
-    0x29207cd: call   1ef8d50 <GameCore::ObjectPairing::Manager::GetChildren(GameCore::Player::ComponentID const&) const@plt>
-    0x29207d2: mov    r15,rax
-    0x29207d5: mov    rdi,r15
-    0x29207d8: call   1e28ea0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::begin() const@plt>
-    0x29207dd: mov    rbx,rax
-    0x29207e0: mov    rdi,r15
-    0x29207e3: call   1fa32c0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::end() const@plt>
-    0x29207e8: xor    r12d,r12d
-    0x29207eb: cmp    rbx,rax
-    0x29207ee: jne    2920811
-    0x29207f0: jmp    2920864
-    0x29207f2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2920800: add    rbx,0x8
-    0x2920804: mov    rdi,r15
-    0x2920807: call   1fa32c0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::end() const@plt>
-    0x292080c: cmp    rbx,rax
-    0x292080f: je     2920864
-    0x2920811: mov    rdi,rbx
-    0x2920814: call   1f53740 <GameCore::Player::ComponentID::GetType() const@plt>
-    0x2920819: cmp    eax,0x1
-    0x292081c: jne    2920800
-    0x292081e: mov    rdi,r14
-    0x2920821: call   1fb8bc8 <GameCore::District::Instance::GetOwner() const@plt>
-    0x2920826: mov    edi,eax
-    0x2920828: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x292082d: mov    rdi,rax
-    0x2920830: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x2920835: mov    rbp,rax
-    0x2920838: mov    rdi,rbx
-    0x292083b: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x2920840: mov    rdi,rbp
-    0x2920843: mov    esi,eax
-    0x2920845: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x292084a: test   rax,rax
-    0x292084d: je     2920800
-    0x292084f: mov    rdi,rax
-    0x2920852: call   1f59500 <GameCore::Unit::CInstance::GetDomain() const@plt>
-    0x2920857: xor    ecx,ecx
-    0x2920859: cmp    eax,0x1
-    0x292085c: sete   cl
-    0x292085f: add    r12d,ecx
-    0x2920862: jmp    2920800
-    0x2920864: mov    eax,r12d
-    0x2920867: add    rsp,0x10
-    0x292086b: pop    rbx
-    0x292086c: pop    r12
-    0x292086e: pop    r14
-    0x2920870: pop    r15
-    0x2920872: pop    rbp
-    0x2920873: ret
-    */
-    xp2::unimplemented(0x29207a0);
+    return CollectAirUnits(nullptr);
 }
 
-// XP2 pending 0x2920880
+// Linux XP2 RVA 0x2920880
 bool Instance::GetAirUnits(ComponentIDArray & kUnitList) const {
-    /* XP2 assembly
-    0x2920880: push   rbp
-    0x2920881: push   r15
-    0x2920883: push   r14
-    0x2920885: push   r13
-    0x2920887: push   r12
-    0x2920889: push   rbx
-    0x292088a: push   rax
-    0x292088b: mov    r14,rsi
-    0x292088e: mov    r15,rdi
-    0x2920891: call   1f1d1a0 <GameCore::ObjectPairing::Manager::GetInstance()@plt>
-    0x2920896: mov    rbx,rax
-    0x2920899: mov    rbp,rsp
-    0x292089c: mov    rdi,rbp
-    0x292089f: mov    rsi,r15
-    0x29208a2: call   1eb1070 <GameCore::District::Instance::GetComponentID() const@plt>
-    0x29208a7: mov    rdi,rbx
-    0x29208aa: mov    rsi,rbp
-    0x29208ad: call   1ef8d50 <GameCore::ObjectPairing::Manager::GetChildren(GameCore::Player::ComponentID const&) const@plt>
-    0x29208b2: mov    r12,rax
-    0x29208b5: mov    rdi,r12
-    0x29208b8: call   1e28ea0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::begin() const@plt>
-    0x29208bd: mov    rbx,rax
-    0x29208c0: mov    rdi,r12
-    0x29208c3: call   1fa32c0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::end() const@plt>
-    0x29208c8: cmp    rbx,rax
-    0x29208cb: je     2920965
-    0x29208d1: mov    r13,rsp
-    0x29208d4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x29208e0: mov    rdi,rbx
-    0x29208e3: call   1f53740 <GameCore::Player::ComponentID::GetType() const@plt>
-    0x29208e8: cmp    eax,0x1
-    0x29208eb: jne    2920950
-    0x29208ed: mov    rdi,r15
-    0x29208f0: call   1fb8bc8 <GameCore::District::Instance::GetOwner() const@plt>
-    0x29208f5: mov    edi,eax
-    0x29208f7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29208fc: mov    rdi,rax
-    0x29208ff: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x2920904: mov    rbp,rax
-    0x2920907: mov    rdi,rbx
-    0x292090a: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x292090f: mov    rdi,rbp
-    0x2920912: mov    esi,eax
-    0x2920914: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x2920919: mov    rbp,rax
-    0x292091c: test   rbp,rbp
-    0x292091f: je     2920950
-    0x2920921: mov    rdi,rbp
-    0x2920924: call   1f59500 <GameCore::Unit::CInstance::GetDomain() const@plt>
-    0x2920929: cmp    eax,0x1
-    0x292092c: jne    2920950
-    0x292092e: mov    rdi,r13
-    0x2920931: mov    rsi,rbp
-    0x2920934: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x2920939: mov    rdi,r14
-    0x292093c: mov    rsi,r13
-    0x292093f: call   1e419d0 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::Player::ComponentID&&)@plt>
-    0x2920944: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2920950: add    rbx,0x8
-    0x2920954: mov    rdi,r12
-    0x2920957: call   1fa32c0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::end() const@plt>
-    0x292095c: cmp    rbx,rax
-    0x292095f: jne    29208e0
-    0x2920965: mov    rdi,r14
-    0x2920968: call   1ea3d70 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x292096d: test   eax,eax
-    0x292096f: setne  al
-    0x2920972: add    rsp,0x8
-    0x2920976: pop    rbx
-    0x2920977: pop    r12
-    0x2920979: pop    r13
-    0x292097b: pop    r14
-    0x292097d: pop    r15
-    0x292097f: pop    rbp
-    0x2920980: ret
-    */
-    xp2::unimplemented(0x2920880);
+    CollectAirUnits(&kUnitList);
+    return kUnitList.size() != 0;
 }
 
 // XP2 pending 0x2920990

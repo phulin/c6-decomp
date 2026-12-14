@@ -2,8 +2,11 @@
 
 #include "XP2/Types.hpp"
 
+namespace Simulation { struct Rebase; }
+namespace Simulation::DistrictConstruction { struct World; }
+
 namespace GameCore::Unit {
 
-// XP2 declaration 0x2c41200
-void AdjustParent(GameCore::Unit::Instance * pkInstance, const GameCore::PlotCoord & kLocation);
+void AdjustParent(Instance* unit, const PlotCoord& location,
+                  Simulation::DistrictConstruction::World& districts, Simulation::Rebase& bases);
 } // namespace GameCore::Unit
