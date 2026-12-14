@@ -279,22 +279,14 @@ bool AttachModifierPlotUnitsEffect::Apply(const GameEffects::ModifierObjectRefer
     xp2::unimplemented(0x23ab480);
 }
 
-// XP2 pending 0x23ab6d0
-bool AttachModifierPlotUnitsEffect::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23ab6d0: xor    eax,eax
-    0x23ab6d2: ret
-    */
-    xp2::unimplemented(0x23ab6d0);
+// Linux XP2 RVA 0x23ab6d0
+bool AttachModifierPlotUnitsEffect::Remove(const GameEffects::ModifierObjectReference &, int) {
+    return false;
 }
 
-// XP2 pending 0x23ab6e0
+// Linux XP2 RVA 0x23ab6e0
 bool AttachModifierPlotUnitsEffect::SupportsRemove() const {
-    /* XP2 assembly
-    0x23ab6e0: xor    eax,eax
-    0x23ab6e2: ret
-    */
-    xp2::unimplemented(0x23ab6e0);
+    return false;
 }
 
 // XP2 pending 0x24369d0

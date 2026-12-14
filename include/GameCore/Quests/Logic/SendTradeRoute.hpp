@@ -19,7 +19,6 @@ private:
     // XP2 declaration 0x2c97a90
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
-    // XP2 declaration 0x2c97ae0
     virtual const char * GetTypeName() const;
     // XP2 declaration 0x2c97af0
     virtual void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data);

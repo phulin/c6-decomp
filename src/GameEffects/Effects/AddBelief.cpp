@@ -79,13 +79,9 @@ bool AddBelief::Remove(GameEffects::PlayerReference object) {
     xp2::unimplemented(0x23439c0);
 }
 
-// XP2 pending 0x23439d0
+// Linux XP2 RVA 0x23439d0
 bool AddBelief::SupportsRemove() const {
-    /* XP2 assembly
-    0x23439d0: xor    eax,eax
-    0x23439d2: ret
-    */
-    xp2::unimplemented(0x23439d0);
+    return false;
 }
 
 // XP2 pending 0x2430e30

@@ -33,7 +33,6 @@ public:
     static bool MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest);
     // XP2 declaration 0x2d98690
     virtual std::shared_ptr<c6::skip_turn::Parameters> MakeParameters() const;
-    // XP2 declaration 0x2d98720
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     ~BuildImprovement() override;
     // XP2 declaration 0x2d98940

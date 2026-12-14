@@ -302,22 +302,14 @@ bool AttachModifierToAdjacentPlotUnits::Apply(const GameEffects::ModifierObjectR
     xp2::unimplemented(0x23aaf50);
 }
 
-// XP2 pending 0x23ab220
-bool AttachModifierToAdjacentPlotUnits::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23ab220: xor    eax,eax
-    0x23ab222: ret
-    */
-    xp2::unimplemented(0x23ab220);
+// Linux XP2 RVA 0x23ab220
+bool AttachModifierToAdjacentPlotUnits::Remove(const GameEffects::ModifierObjectReference &, int) {
+    return false;
 }
 
-// XP2 pending 0x23ab230
+// Linux XP2 RVA 0x23ab230
 bool AttachModifierToAdjacentPlotUnits::SupportsRemove() const {
-    /* XP2 assembly
-    0x23ab230: xor    eax,eax
-    0x23ab232: ret
-    */
-    xp2::unimplemented(0x23ab230);
+    return false;
 }
 
 // XP2 pending 0x2436980

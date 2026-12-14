@@ -199,13 +199,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x27cf6e0);
 }
 
-// XP2 pending 0x27cf6f0
+// Linux XP2 RVA 0x27cf6f0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27cf6f0: lea    rax,[rip+0x7457ed]        # 2f14ee4 <typeinfo name for GameCore::Cache::PlayerCulture::EventStream::Manager+0xa4>
-    0x27cf6f7: ret
-    */
-    xp2::unimplemented(0x27cf6f0);
+    return "PlayerDiplomacy";
 }
 
 // XP2 pending 0x27cf700

@@ -10,4 +10,3 @@
 // XP2 test 0x2c9a380 ZoneDistrictType::IsValidToStartQuest_Impl
 // XP2 test 0x2c9a520 ZoneDistrictType::CompleteQuest_Impl
 // XP2 test 0x2c9a540 ZoneDistrictType::CancelQuest_Impl
-// XP2 test 0x2c9a640 ZoneDistrictType::GetTypeName

@@ -69,13 +69,9 @@ bool DiplomacyCulturalId::Remove(const GameEffects::PlayerReference & object, in
     xp2::unimplemented(0x23abd10);
 }
 
-// XP2 pending 0x23abd20
+// Linux XP2 RVA 0x23abd20
 bool DiplomacyCulturalId::SupportsRemove() const {
-    /* XP2 assembly
-    0x23abd20: xor    eax,eax
-    0x23abd22: ret
-    */
-    xp2::unimplemented(0x23abd20);
+    return false;
 }
 
 // XP2 pending 0x23abd30

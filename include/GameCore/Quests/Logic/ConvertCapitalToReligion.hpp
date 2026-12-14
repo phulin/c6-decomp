@@ -23,7 +23,6 @@ private:
     // XP2 declaration 0x2c967c0
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
-    // XP2 declaration 0x2c96810
     virtual const char * GetTypeName() const;
 private:
     GameCore::Message::Handle m_OnCityChangesReligionHandle;  // 0x28

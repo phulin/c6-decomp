@@ -8,7 +8,6 @@
 // XP2 test 0x2db96a0 WMDStrike::CanStart
 // XP2 test 0x2db9ad0 WMDStrike::MakeRequest
 // XP2 test 0x2db9bc0 WMDStrike::MakeParameters
-// XP2 test 0x2db9e00 WMDStrike::GetOperationHash
 // XP2 test 0x2db9f90 WMDStrike::EditParameters
 // XP2 test 0x2db9fa0 WMDStrike::GetParameters
 // XP2 test 0x2db9450 ClassParameters::Write

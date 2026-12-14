@@ -13,7 +13,6 @@ public:
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x23abd10
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x23abd20
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x23abd30
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;

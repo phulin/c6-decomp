@@ -109,13 +109,9 @@ bool CityGrantHero::Remove(GameEffects::CityReference object) {
     xp2::unimplemented(0x235ed80);
 }
 
-// XP2 pending 0x235ed90
+// Linux XP2 RVA 0x235ed90
 bool CityGrantHero::SupportsRemove() const {
-    /* XP2 assembly
-    0x235ed90: xor    eax,eax
-    0x235ed92: ret
-    */
-    xp2::unimplemented(0x235ed90);
+    return false;
 }
 
 // XP2 pending 0x2433ba0

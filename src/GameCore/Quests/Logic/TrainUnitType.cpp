@@ -284,13 +284,9 @@ void TrainUnitType::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
     xp2::unimplemented(0x2c984a0);
 }
 
-// XP2 pending 0x2c986e0
+// Linux XP2 RVA 0x2c986e0
 const char * TrainUnitType::GetTypeName() const {
-    /* XP2 assembly
-    0x2c986e0: lea    rax,[rip+0x26ace6]        # 2f033cd <typeinfo name for GameCore::Quests::Manager+0x10d>
-    0x2c986e7: ret
-    */
-    xp2::unimplemented(0x2c986e0);
+    return "QUEST_TRAIN_UNIT_TYPE";
 }
 
 } // namespace GameCore::Quests::Logic

@@ -145,13 +145,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x2725ed0);
 }
 
-// XP2 pending 0x2725ee0
+// Linux XP2 RVA 0x2725ee0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x2725ee0: lea    rax,[rip+0x6d4a33]        # 2dfa91a <_fini+0x946>
-    0x2725ee7: ret
-    */
-    xp2::unimplemented(0x2725ee0);
+    return "District";
 }
 
 // XP2 pending 0x2725ef0

@@ -27,7 +27,6 @@ public:
     static void SetAsRequestDistrictType(GameCore::SharedParameters::InstanceRef pkOperationRequest, GameCore::DistrictTypes eDistrictType);
     // XP2 declaration 0x2d96ef0
     virtual std::shared_ptr<c6::skip_turn::Parameters> MakeParameters() const;
-    // XP2 declaration 0x2d96f80
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     ~BuildDistrict() override;
     // XP2 declaration 0x2d97060

@@ -29,7 +29,6 @@ private:
     // XP2 declaration 0x2c96f90
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
-    // XP2 declaration 0x2c97060
     virtual const char * GetTypeName() const;
 private:
     GameCore::Message::Handle m_OnGreatPersonCreated;  // 0x28

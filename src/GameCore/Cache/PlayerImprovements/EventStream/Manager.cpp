@@ -85,13 +85,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x27dcbe0);
 }
 
-// XP2 pending 0x27dcbf0
+// Linux XP2 RVA 0x27dcbf0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27dcbf0: lea    rax,[rip+0x733711]        # 2f10308 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x348>
-    0x27dcbf7: ret
-    */
-    xp2::unimplemented(0x27dcbf0);
+    return "PlayerImprovements";
 }
 
 // XP2 pending 0x27dcc00

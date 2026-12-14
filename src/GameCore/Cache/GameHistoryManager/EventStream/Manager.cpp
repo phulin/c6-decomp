@@ -76,13 +76,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x275fa80);
 }
 
-// XP2 pending 0x275fa90
+// Linux XP2 RVA 0x275fa90
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x275fa90: lea    rax,[rip+0x7af0f7]        # 2f0eb8e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x29e>
-    0x275fa97: ret
-    */
-    xp2::unimplemented(0x275fa90);
+    return "GameHistoryManager";
 }
 
 // XP2 pending 0x275faa0

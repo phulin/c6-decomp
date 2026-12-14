@@ -4,7 +4,6 @@
 // XP2 test 0x275fa10 Manager::RegisterEvents
 // XP2 test 0x275fa60 Manager::Uninitialize
 // XP2 test 0x275fa80 Manager::UnregisterEvents
-// XP2 test 0x275fa90 Manager::GetName
 // XP2 test 0x275faa0 Manager::GetStatus
 // XP2 test 0x275fbc0 Manager::Add
 // XP2 test 0x275fc50 Manager::Process

@@ -124,13 +124,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x2748910);
 }
 
-// XP2 pending 0x2748920
+// Linux XP2 RVA 0x2748920
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x2748920: lea    rax,[rip+0x7c4a0f]        # 2f0d336 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x4e6>
-    0x2748927: ret
-    */
-    xp2::unimplemented(0x2748920);
+    return "EconomicManager";
 }
 
 // XP2 pending 0x2748930

@@ -124,13 +124,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x276b380);
 }
 
-// XP2 pending 0x276b390
+// Linux XP2 RVA 0x276b390
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x276b390: lea    rax,[rip+0x79ddd3]        # 2f0916a <typeinfo name for GameCore::Cache::GameReligion::EventStream::Manager+0xaa>
-    0x276b397: ret
-    */
-    xp2::unimplemented(0x276b390);
+    return "GameVictory";
 }
 
 // XP2 pending 0x276b3a0

@@ -273,13 +273,9 @@ void TriggerTechBoost::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData
     xp2::unimplemented(0x2c99d00);
 }
 
-// XP2 pending 0x2c99da0
+// Linux XP2 RVA 0x2c99da0
 const char * TriggerTechBoost::GetTypeName() const {
-    /* XP2 assembly
-    0x2c99da0: lea    rax,[rip+0x269655]        # 2f033fc <typeinfo name for GameCore::Quests::Manager+0x13c>
-    0x2c99da7: ret
-    */
-    xp2::unimplemented(0x2c99da0);
+    return "QUEST_TRIGGER_TECH_BOOST";
 }
 
 } // namespace GameCore::Quests::Logic

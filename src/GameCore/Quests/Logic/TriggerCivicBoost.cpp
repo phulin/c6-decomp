@@ -273,13 +273,9 @@ void TriggerCivicBoost::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestDat
     xp2::unimplemented(0x2c993a0);
 }
 
-// XP2 pending 0x2c99440
+// Linux XP2 RVA 0x2c99440
 const char * TriggerCivicBoost::GetTypeName() const {
-    /* XP2 assembly
-    0x2c99440: lea    rax,[rip+0x269fce]        # 2f03415 <typeinfo name for GameCore::Quests::Manager+0x155>
-    0x2c99447: ret
-    */
-    xp2::unimplemented(0x2c99440);
+    return "QUEST_TRIGGER_CIVIC_BOOST";
 }
 
 } // namespace GameCore::Quests::Logic

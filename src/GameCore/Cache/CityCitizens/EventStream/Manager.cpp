@@ -88,13 +88,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x2710860);
 }
 
-// XP2 pending 0x2710870
+// Linux XP2 RVA 0x2710870
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x2710870: lea    rax,[rip+0x7f9753]        # 2f09fca <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x2ba>
-    0x2710877: ret
-    */
-    xp2::unimplemented(0x2710870);
+    return "CityCitizens";
 }
 
 // XP2 pending 0x2710880

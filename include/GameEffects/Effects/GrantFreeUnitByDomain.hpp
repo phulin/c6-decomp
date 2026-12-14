@@ -17,7 +17,6 @@ public:
     virtual bool Apply(GameEffects::UnitReference object);
     // XP2 declaration 0x236b360
     virtual bool Remove(GameEffects::UnitReference object);
-    // XP2 declaration 0x236b370
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2434570
     // XP2 declaration 0x24345a0

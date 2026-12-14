@@ -112,13 +112,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x270c2c0);
 }
 
-// XP2 pending 0x270c2d0
+// Linux XP2 RVA 0x270c2d0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x270c2d0: lea    rax,[rip+0x7fdcdf]        # 2f09fb6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x2a6>
-    0x270c2d7: ret
-    */
-    xp2::unimplemented(0x270c2d0);
+    return "CityBuildQueue";
 }
 
 // XP2 pending 0x270c2e0

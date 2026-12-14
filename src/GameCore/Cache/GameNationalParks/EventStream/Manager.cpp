@@ -88,13 +88,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x2765410);
 }
 
-// XP2 pending 0x2765420
+// Linux XP2 RVA 0x2765420
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x2765420: lea    rax,[rip+0x7a7f24]        # 2f0d34b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x4fb>
-    0x2765427: ret
-    */
-    xp2::unimplemented(0x2765420);
+    return "GameNationalParks";
 }
 
 // XP2 pending 0x2765430

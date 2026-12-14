@@ -161,13 +161,9 @@ bool PlayerDiscoverHero::Remove(GameEffects::PlayerReference object) {
     xp2::unimplemented(0x23707d0);
 }
 
-// XP2 pending 0x23707e0
+// Linux XP2 RVA 0x23707e0
 bool PlayerDiscoverHero::SupportsRemove() const {
-    /* XP2 assembly
-    0x23707e0: xor    eax,eax
-    0x23707e2: ret
-    */
-    xp2::unimplemented(0x23707e0);
+    return false;
 }
 
 // XP2 pending 0x2434c80

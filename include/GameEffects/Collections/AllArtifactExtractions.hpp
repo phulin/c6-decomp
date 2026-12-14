@@ -14,7 +14,6 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 protected:
-    // XP2 declaration 0x233e060
     virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
 private:
     // XP2 declaration 0x233e070

@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 
@@ -709,13 +710,9 @@ std::shared_ptr<c6::skip_turn::Parameters> SacrificeUnit::MakeParameters() const
     xp2::unimplemented(0x2dac010);
 }
 
-// XP2 pending 0x2dac1d0
+// Linux XP2 RVA 0x2dac1d0
 GameCore::Unit::Operations::Types::TypeHash SacrificeUnit::GetOperationHash() {
-    /* XP2 assembly
-    0x2dac1d0: mov    eax,0x6e290af6
-    0x2dac1d5: ret
-    */
-    xp2::unimplemented(0x2dac1d0);
+    return Types::TypeHash::SOOTHSAYER_SACRIFICE;
 }
 
 // Linux XP2 RVA 0x2dac380

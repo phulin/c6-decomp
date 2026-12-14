@@ -43,7 +43,6 @@ protected:
 public:
     // XP2 declaration 0x2db7620
     virtual bool Deactivate(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode);
-    // XP2 declaration 0x2db76a0
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     // XP2 declaration 0x2db76b0
     virtual ~SpyZombify();

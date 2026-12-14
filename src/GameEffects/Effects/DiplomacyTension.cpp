@@ -66,13 +66,9 @@ bool DiplomacyTension::Remove(const GameEffects::PlayerReference & object, int m
     xp2::unimplemented(0x23dc3f0);
 }
 
-// XP2 pending 0x23dc400
+// Linux XP2 RVA 0x23dc400
 bool DiplomacyTension::SupportsRemove() const {
-    /* XP2 assembly
-    0x23dc400: xor    eax,eax
-    0x23dc402: ret
-    */
-    xp2::unimplemented(0x23dc400);
+    return false;
 }
 
 // XP2 pending 0x23dc410

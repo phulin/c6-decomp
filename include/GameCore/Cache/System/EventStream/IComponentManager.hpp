@@ -7,7 +7,6 @@ namespace GameCore::Cache::System::EventStream {
 // Linux XP2 RVA 0x2707100 (implicit default constructor)
 class IComponentManager {
 public:
-    // XP2 declaration 0x27f8e50
     virtual const char * GetName() const;
     // XP2 declaration 0x27f9000
     virtual GameCore::Interfaces::ILogFile1 * GetLogFile() const;

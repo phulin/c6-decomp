@@ -11,7 +11,6 @@
 // XP2 test 0x2d98540 BuildImprovement::SetAsRequestImprovementType
 // XP2 test 0x2d985d0 BuildImprovement::MakeRequest
 // XP2 test 0x2d98690 BuildImprovement::MakeParameters
-// XP2 test 0x2d98720 BuildImprovement::GetOperationHash
 // XP2 test 0x2d98940 BuildImprovement::EditParameters
 // XP2 test 0x2d98950 BuildImprovement::GetParameters
 // XP2 test 0x2d97180 ClassParameters::Write

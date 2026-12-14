@@ -609,13 +609,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x27ff210);
 }
 
-// XP2 pending 0x27ff220
+// Linux XP2 RVA 0x27ff220
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27ff220: lea    rax,[rip+0x771b50]        # 2f70d77 <typeinfo name for FAutoVariable<bool, GameCore::Unit::CInstance>+0x47>
-    0x27ff227: ret
-    */
-    xp2::unimplemented(0x27ff220);
+    return "Unit";
 }
 
 // XP2 pending 0x27ff230

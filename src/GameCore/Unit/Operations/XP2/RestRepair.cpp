@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/XP2/RestRepair.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -469,13 +470,9 @@ bool RestRepair::CanStart(const GameCore::Unit::Instance * pkUnit, const GameCor
     xp2::unimplemented(0x2dc8000);
 }
 
-// XP2 pending 0x2dc8520
+// Linux XP2 RVA 0x2dc8520
 GameCore::Unit::Operations::Types::TypeHash RestRepair::GetOperationHash() {
-    /* XP2 assembly
-    0x2dc8520: mov    eax,0x7d63187b
-    0x2dc8525: ret
-    */
-    xp2::unimplemented(0x2dc8520);
+    return Types::TypeHash::REST_REPAIR;
 }
 
 // Linux XP2 RVA 0x2dc8530

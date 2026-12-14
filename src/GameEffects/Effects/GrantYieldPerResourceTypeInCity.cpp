@@ -131,13 +131,9 @@ bool GrantYieldPerResourceTypeInCity::Remove(GameEffects::CityReference object) 
     xp2::unimplemented(0x236f670);
 }
 
-// XP2 pending 0x236f680
+// Linux XP2 RVA 0x236f680
 bool GrantYieldPerResourceTypeInCity::SupportsRemove() const {
-    /* XP2 assembly
-    0x236f680: xor    eax,eax
-    0x236f682: ret
-    */
-    xp2::unimplemented(0x236f680);
+    return false;
 }
 
 // XP2 pending 0x2434ad0

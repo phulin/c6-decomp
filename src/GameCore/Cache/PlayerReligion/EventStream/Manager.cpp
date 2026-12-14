@@ -379,13 +379,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x27e6130);
 }
 
-// XP2 pending 0x27e6140
+// Linux XP2 RVA 0x27e6140
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27e6140: lea    rax,[rip+0x72a10e]        # 2f10255 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x295>
-    0x27e6147: ret
-    */
-    xp2::unimplemented(0x27e6140);
+    return "PlayerReligion";
 }
 
 // XP2 pending 0x27e6150

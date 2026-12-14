@@ -136,13 +136,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x274d2a0);
 }
 
-// XP2 pending 0x274d2b0
+// Linux XP2 RVA 0x274d2b0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x274d2b0: lea    rax,[rip+0x7c10d4]        # 2f0e38b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xb6b>
-    0x274d2b7: ret
-    */
-    xp2::unimplemented(0x274d2b0);
+    return "GameEras";
 }
 
 // XP2 pending 0x274d2c0

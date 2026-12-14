@@ -26,7 +26,6 @@ public:
     static bool MakeRequest(GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kTargetLocation, GameCore::Unit::Operations::Request * pkRequest);
     // XP2 declaration 0x2db9bc0
     virtual std::shared_ptr<c6::skip_turn::Parameters> MakeParameters() const;
-    // XP2 declaration 0x2db9e00
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     ~WMDStrike() override;
     // XP2 declaration 0x2db9f90

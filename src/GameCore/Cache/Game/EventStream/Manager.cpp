@@ -168,13 +168,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x274efc0);
 }
 
-// XP2 pending 0x274efd0
+// Linux XP2 RVA 0x274efd0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x274efd0: lea    rax,[rip+0x81afa9]        # 2f69f80 <RecycledIDContainerVersion_Current+0x36c>
-    0x274efd7: ret
-    */
-    xp2::unimplemented(0x274efd0);
+    return "Game";
 }
 
 // XP2 pending 0x274efe0

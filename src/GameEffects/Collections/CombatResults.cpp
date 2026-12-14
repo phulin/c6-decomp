@@ -54,13 +54,9 @@ void CombatResults::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::ICombatResultsInterface>();
 }
 
-// XP2 pending 0x233fb10
+// Linux XP2 RVA 0x233fb10
 bool CombatResults::IsStreamingCollection() const {
-    /* XP2 assembly
-    0x233fb10: mov    al,0x1
-    0x233fb12: ret
-    */
-    xp2::unimplemented(0x233fb10);
+    return true;
 }
 
 // XP2 pending 0x233fb20
@@ -108,13 +104,9 @@ bool CombatResults::OnInitialize(const GameEffects::CollectionParameters & param
     xp2::unimplemented(0x233fb20);
 }
 
-// XP2 pending 0x233fbd0
-bool CombatResults::GetItems(GameEffects::ModifierObjectReferenceList & items) {
-    /* XP2 assembly
-    0x233fbd0: xor    eax,eax
-    0x233fbd2: ret
-    */
-    xp2::unimplemented(0x233fbd0);
+// Linux XP2 RVA 0x233fbd0
+bool CombatResults::GetItems(GameEffects::ModifierObjectReferenceList &) {
+    return false;
 }
 
 // XP2 pending 0x233fbe0

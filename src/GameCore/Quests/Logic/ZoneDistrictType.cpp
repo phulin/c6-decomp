@@ -292,13 +292,9 @@ void ZoneDistrictType::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData
     xp2::unimplemented(0x2c9a540);
 }
 
-// XP2 pending 0x2c9a640
+// Linux XP2 RVA 0x2c9a640
 const char * ZoneDistrictType::GetTypeName() const {
-    /* XP2 assembly
-    0x2c9a640: lea    rax,[rip+0x268d9c]        # 2f033e3 <typeinfo name for GameCore::Quests::Manager+0x123>
-    0x2c9a647: ret
-    */
-    xp2::unimplemented(0x2c9a640);
+    return "QUEST_ZONE_DISTRICT_TYPE";
 }
 
 } // namespace GameCore::Quests::Logic

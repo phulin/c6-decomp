@@ -15,7 +15,6 @@ public:
     virtual bool Apply(GameEffects::PlayerReference object);
     // XP2 declaration 0x23a48f0
     virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23a4920
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2435da0
     virtual ~AdjustDisablePatronage();

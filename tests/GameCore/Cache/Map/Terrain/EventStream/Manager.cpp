@@ -4,7 +4,6 @@
 // XP2 test 0x28157c0 Manager::RegisterEvents
 // XP2 test 0x2815840 Manager::Uninitialize
 // XP2 test 0x2815850 Manager::UnregisterEvents
-// XP2 test 0x2815860 Manager::GetName
 // XP2 test 0x2815870 Manager::GetStatus
 // XP2 test 0x2815910 Manager::Add
 // XP2 test 0x2815990 Manager::Process

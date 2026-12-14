@@ -133,13 +133,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x27d9040);
 }
 
-// XP2 pending 0x27d9050
+// Linux XP2 RVA 0x27d9050
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27d9050: lea    rax,[rip+0x738364]        # 2f113bb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x22b>
-    0x27d9057: ret
-    */
-    xp2::unimplemented(0x27d9050);
+    return "PlayerGovernors";
 }
 
 // XP2 pending 0x27d9060

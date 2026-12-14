@@ -31,7 +31,6 @@ public:
     static bool MakeRequest(const GameCore::PlotCoord & kWhere, GameCore::Unit::Operations::Request * pkRequest);
     // XP2 declaration 0x2dac010
     virtual std::shared_ptr<c6::skip_turn::Parameters> MakeParameters() const;
-    // XP2 declaration 0x2dac1d0
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     ~SacrificeUnit() override;
     // XP2 declaration 0x2dac3a0

@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/BuildDistrict.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -468,13 +469,9 @@ std::shared_ptr<c6::skip_turn::Parameters> BuildDistrict::MakeParameters() const
     xp2::unimplemented(0x2d96ef0);
 }
 
-// XP2 pending 0x2d96f80
+// Linux XP2 RVA 0x2d96f80
 GameCore::Unit::Operations::Types::TypeHash BuildDistrict::GetOperationHash() {
-    /* XP2 assembly
-    0x2d96f80: xor    eax,eax
-    0x2d96f82: ret
-    */
-    xp2::unimplemented(0x2d96f80);
+    return Types::TypeHash::INVALID;
 }
 
 // Linux XP2 RVA 0x2d97040

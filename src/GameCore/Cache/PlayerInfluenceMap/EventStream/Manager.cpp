@@ -70,13 +70,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x27dea90);
 }
 
-// XP2 pending 0x27deaa0
+// Linux XP2 RVA 0x27deaa0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27deaa0: lea    rax,[rip+0x7367a9]        # 2f15250 <typeinfo name for GameCore::Cache::PlayerImprovements::EventStream::Manager+0xb0>
-    0x27deaa7: ret
-    */
-    xp2::unimplemented(0x27deaa0);
+    return "PlayerInfluenceMap";
 }
 
 // XP2 pending 0x27deab0

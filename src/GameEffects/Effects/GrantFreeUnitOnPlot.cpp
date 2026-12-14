@@ -299,22 +299,14 @@ bool GrantFreeUnitOnPlot::Apply(const GameEffects::ModifierObjectReference & obj
     xp2::unimplemented(0x236b670);
 }
 
-// XP2 pending 0x236b980
-bool GrantFreeUnitOnPlot::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    /* XP2 assembly
-    0x236b980: xor    eax,eax
-    0x236b982: ret
-    */
-    xp2::unimplemented(0x236b980);
+// Linux XP2 RVA 0x236b980
+bool GrantFreeUnitOnPlot::Remove(const GameEffects::ModifierObjectReference &, int) {
+    return false;
 }
 
-// XP2 pending 0x236b990
+// Linux XP2 RVA 0x236b990
 bool GrantFreeUnitOnPlot::SupportsRemove() const {
-    /* XP2 assembly
-    0x236b990: xor    eax,eax
-    0x236b992: ret
-    */
-    xp2::unimplemented(0x236b990);
+    return false;
 }
 
 // XP2 pending 0x24345e0

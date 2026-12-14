@@ -2,13 +2,9 @@
 
 namespace GameCore::Cache::System::EventStream {
 
-// XP2 pending 0x27f8e50
+// Linux XP2 RVA 0x27f8e50
 const char * IComponentManager::GetName() const {
-    /* XP2 assembly
-    0x27f8e50: lea    rax,[rip+0x71cafd]        # 2f15954 <typeinfo name for GameCore::Cache::Map::Plot::Instance+0x24>
-    0x27f8e57: ret
-    */
-    xp2::unimplemented(0x27f8e50);
+    return "Undefined";
 }
 
 // XP2 pending 0x27f8e60

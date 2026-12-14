@@ -27,7 +27,6 @@ private:
     // XP2 declaration 0x2c99d00
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
-    // XP2 declaration 0x2c99da0
     virtual const char * GetTypeName() const;
 private:
     GameCore::Message::Handle m_OnTechnologyResearched;  // 0x28

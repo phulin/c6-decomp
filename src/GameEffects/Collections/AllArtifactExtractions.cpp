@@ -48,13 +48,9 @@ const char* AllArtifactExtractions::GetTypeName() { return "COLLECTION_ALL_ARTIF
 // Linux XP2 RVA 0x233e050
 void AllArtifactExtractions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x233e060
-bool AllArtifactExtractions::GetItems(GameEffects::ModifierObjectReferenceList & items) {
-    /* XP2 assembly
-    0x233e060: mov    al,0x1
-    0x233e062: ret
-    */
-    xp2::unimplemented(0x233e060);
+// Linux XP2 RVA 0x233e060
+bool AllArtifactExtractions::GetItems(GameEffects::ModifierObjectReferenceList &) {
+    return true;
 }
 
 // XP2 pending 0x233e070

@@ -205,13 +205,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x2728b80);
 }
 
-// XP2 pending 0x2728b90
+// Linux XP2 RVA 0x2728b90
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x2728b90: lea    rax,[rip+0x77c54a]        # 2ea50e1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf9b1>
-    0x2728b97: ret
-    */
-    xp2::unimplemented(0x2728b90);
+    return "Emergency";
 }
 
 // XP2 pending 0x2728ba0

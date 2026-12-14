@@ -1649,52 +1649,28 @@ void Item::Destruct() {
     ::xp2::unimplemented(0x2c71d80);
 }
 
-// XP2 pending 0x2c72520
-const char * Item::GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const {
-    /* XP2 assembly
-    0x2c72520: test   rsi,rsi
-    0x2c72523: je     2c72528
-    0x2c72525: mov    BYTE PTR [rsi],0x0
-    0x2c72528: mov    rax,rsi
-    0x2c7252b: ret
-    */
-    ::xp2::unimplemented(0x2c72520);
+// Linux XP2 RVA 0x2c72520
+const char * Item::GetSubTypeID(char * pszBuffer, size_t) const {
+    if (pszBuffer) pszBuffer[0] = '\0';
+    return pszBuffer;
 }
 
-// XP2 pending 0x2c72530
-const char * Item::GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const {
-    /* XP2 assembly
-    0x2c72530: test   rsi,rsi
-    0x2c72533: je     2c72538
-    0x2c72535: mov    BYTE PTR [rsi],0x0
-    0x2c72538: mov    rax,rsi
-    0x2c7253b: ret
-    */
-    ::xp2::unimplemented(0x2c72530);
+// Linux XP2 RVA 0x2c72530
+const char * Item::GetSubTypeNameID(char * pszBuffer, size_t) const {
+    if (pszBuffer) pszBuffer[0] = '\0';
+    return pszBuffer;
 }
 
-// XP2 pending 0x2c72540
-const char * Item::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
-    /* XP2 assembly
-    0x2c72540: test   rsi,rsi
-    0x2c72543: je     2c72548
-    0x2c72545: mov    BYTE PTR [rsi],0x0
-    0x2c72548: mov    rax,rsi
-    0x2c7254b: ret
-    */
-    ::xp2::unimplemented(0x2c72540);
+// Linux XP2 RVA 0x2c72540
+const char * Item::GetValueTypeID(char * pszBuffer, size_t) {
+    if (pszBuffer) pszBuffer[0] = '\0';
+    return pszBuffer;
 }
 
-// XP2 pending 0x2c72550
-const char * Item::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
-    /* XP2 assembly
-    0x2c72550: test   rsi,rsi
-    0x2c72553: je     2c72558
-    0x2c72555: mov    BYTE PTR [rsi],0x0
-    0x2c72558: mov    rax,rsi
-    0x2c7255b: ret
-    */
-    ::xp2::unimplemented(0x2c72550);
+// Linux XP2 RVA 0x2c72550
+const char * Item::GetValueTypeNameID(char * pszBuffer, size_t) {
+    if (pszBuffer) pszBuffer[0] = '\0';
+    return pszBuffer;
 }
 
 // XP2 pending 0x2c726a0

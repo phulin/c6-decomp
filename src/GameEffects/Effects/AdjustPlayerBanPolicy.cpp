@@ -78,13 +78,9 @@ bool AdjustPlayerBanPolicy::Remove(GameEffects::PlayerReference object) {
     xp2::unimplemented(0x23d2ad0);
 }
 
-// XP2 pending 0x23d2af0
+// Linux XP2 RVA 0x23d2af0
 bool AdjustPlayerBanPolicy::SupportsRemove() const {
-    /* XP2 assembly
-    0x23d2af0: mov    al,0x1
-    0x23d2af2: ret
-    */
-    xp2::unimplemented(0x23d2af0);
+    return true;
 }
 
 // XP2 pending 0x2437ca0

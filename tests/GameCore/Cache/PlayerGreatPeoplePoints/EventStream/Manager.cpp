@@ -5,7 +5,6 @@
 // XP2 test 0x27db0d0 Manager::Uninitialize
 // XP2 test 0x27db0e0 Manager::UnregisterEvents
 // XP2 test 0x27db0f0 Manager::Add
-// XP2 test 0x27db150 Manager::GetName
 // XP2 test 0x27db160 Manager::GetStatus
 // XP2 test 0x27db200 Manager::Process
 // XP2 test 0x27db260 Manager::Destroy

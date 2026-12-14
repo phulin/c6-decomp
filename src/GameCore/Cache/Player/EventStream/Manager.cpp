@@ -290,13 +290,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x27d2360);
 }
 
-// XP2 pending 0x27d2370
+// Linux XP2 RVA 0x27d2370
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27d2370: lea    rax,[rip+0x71d8b4]        # 2eefc2b <typeinfo name for GameCore::Game::Economic::Manager+0x10b>
-    0x27d2377: ret
-    */
-    xp2::unimplemented(0x27d2370);
+    return "Player";
 }
 
 // XP2 pending 0x27d2380

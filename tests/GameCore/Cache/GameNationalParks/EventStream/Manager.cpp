@@ -4,7 +4,6 @@
 // XP2 test 0x2765370 Manager::RegisterEvents
 // XP2 test 0x2765400 Manager::Uninitialize
 // XP2 test 0x2765410 Manager::UnregisterEvents
-// XP2 test 0x2765420 Manager::GetName
 // XP2 test 0x2765430 Manager::GetStatus
 // XP2 test 0x27654d0 Manager::Add
 // XP2 test 0x2765510 Manager::Process

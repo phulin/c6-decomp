@@ -145,13 +145,9 @@ unsigned int Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChi
     xp2::unimplemented(0x27ef150);
 }
 
-// XP2 pending 0x27ef1f0
+// Linux XP2 RVA 0x27ef1f0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27ef1f0: lea    rax,[rip+0x721072]        # 2f10269 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2a9>
-    0x27ef1f7: ret
-    */
-    xp2::unimplemented(0x27ef1f0);
+    return "PlayerTrade";
 }
 
 // XP2 pending 0x27ef200

@@ -15,7 +15,6 @@ public:
     virtual bool Apply(GameEffects::UnitReference object);
     // XP2 declaration 0x23571e0
     virtual bool Remove(GameEffects::UnitReference object);
-    // XP2 declaration 0x2357210
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2432e80
     virtual ~AdjustUnitEraStrengthModifier();

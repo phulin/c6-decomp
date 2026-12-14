@@ -104,6 +104,10 @@ rva	implementation	test	status	limits
 0x2c72460	c6::deals::Item::GetValueType	tests/c6/deals/deal_terms.cpp Factory	implemented	Scalar adapter with live resource index and missing value sentinel
 0x2c724f0	c6::deals::Item::SetValueType	tests/c6/deals/deals.cpp TestDealFields	implemented	Inline 32-bit signed and unsigned variants.
 0x2c72510	c6::deals::Item::GetValueCategory	tests/c6/deals/deals.cpp TestDealFields	implemented	-
+0x2c72520	c6::deals::Item::GetSubTypeID	tests/c6/deals/deals.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
+0x2c72530	c6::deals::Item::GetSubTypeNameID	tests/c6/deals/deals.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
+0x2c72540	c6::deals::Item::GetValueTypeID	tests/c6/deals/deals.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
+0x2c72550	c6::deals::Item::GetValueTypeNameID	tests/c6/deals/deals.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
 0x2c72560	c6::deals::Item::IsEquivalent	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Class, stored type, subtype, enactment, duration and parties
 0x2c725c0	c6::deals::Item::IsMutuallyExclusiveWith	tests/c6/deals/deals.cpp TestDealFields	implemented	-
 0x2c725d0	c6::deals::Item::MakeAssociated	tests/c6/deals/deals.cpp TestDealFields	implemented	-

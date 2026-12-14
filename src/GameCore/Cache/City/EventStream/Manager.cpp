@@ -707,13 +707,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x27169a0);
 }
 
-// XP2 pending 0x27169b0
+// Linux XP2 RVA 0x27169b0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27169b0: lea    rax,[rip+0x83c4ca]        # 2f52e81 <typeinfo name for GameCore::Game::Religion+0x1d1>
-    0x27169b7: ret
-    */
-    xp2::unimplemented(0x27169b0);
+    return "City";
 }
 
 // XP2 pending 0x27169c0

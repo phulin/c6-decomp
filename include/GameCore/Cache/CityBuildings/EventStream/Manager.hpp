@@ -20,7 +20,6 @@ protected:
     // XP2 declaration 0x270e740
     static void UnregisterEvents();
 public:
-    // XP2 declaration 0x270e750
     virtual const char * GetName() const;
     // XP2 declaration 0x270e760
     virtual void GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const;

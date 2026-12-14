@@ -100,13 +100,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x2801800);
 }
 
-// XP2 pending 0x2801810
+// Linux XP2 RVA 0x2801810
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x2801810: lea    rax,[rip+0x7121f4]        # 2f13a0b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x45b>
-    0x2801817: ret
-    */
-    xp2::unimplemented(0x2801810);
+    return "UnitExperience";
 }
 
 // XP2 pending 0x2801820

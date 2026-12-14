@@ -98,13 +98,9 @@ bool AdjustUnitEraStrengthModifier::Remove(GameEffects::UnitReference object) {
     xp2::unimplemented(0x23571e0);
 }
 
-// XP2 pending 0x2357210
+// Linux XP2 RVA 0x2357210
 bool AdjustUnitEraStrengthModifier::SupportsRemove() const {
-    /* XP2 assembly
-    0x2357210: mov    al,0x1
-    0x2357212: ret
-    */
-    xp2::unimplemented(0x2357210);
+    return true;
 }
 
 // XP2 pending 0x2432e80

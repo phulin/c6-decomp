@@ -100,13 +100,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x28082e0);
 }
 
-// XP2 pending 0x28082f0
+// Linux XP2 RVA 0x28082f0
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x28082f0: lea    rax,[rip+0x70c25b]        # 2f14552 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x92>
-    0x28082f7: ret
-    */
-    xp2::unimplemented(0x28082f0);
+    return "UnitRockBand";
 }
 
 // XP2 pending 0x2808300

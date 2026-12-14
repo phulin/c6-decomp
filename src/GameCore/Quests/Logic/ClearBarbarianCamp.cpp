@@ -109,13 +109,9 @@ void ClearBarbarianCamp::CancelQuest_Impl(GameCore::Quests::QuestData & kQuestDa
     xp2::unimplemented(0x2c96120);
 }
 
-// XP2 pending 0x2c96350
+// Linux XP2 RVA 0x2c96350
 const char * ClearBarbarianCamp::GetTypeName() const {
-    /* XP2 assembly
-    0x2c96350: lea    rax,[rip+0x26d05b]        # 2f033b2 <typeinfo name for GameCore::Quests::Manager+0xf2>
-    0x2c96357: ret
-    */
-    xp2::unimplemented(0x2c96350);
+    return "QUEST_CLEAR_BARBARIAN_CAMP";
 }
 
 // XP2 pending 0x2c96360

@@ -70,13 +70,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x27c4c70);
 }
 
-// XP2 pending 0x27c4c80
+// Linux XP2 RVA 0x27c4c80
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27c4c80: lea    rax,[rip+0x750038]        # 2f14cbf <typeinfo name for GameCore::Cache::Map::Instance+0x8f>
-    0x27c4c87: ret
-    */
-    xp2::unimplemented(0x27c4c80);
+    return "ObjectPairing";
 }
 
 // XP2 pending 0x27c4c90

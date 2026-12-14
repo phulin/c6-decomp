@@ -343,22 +343,14 @@ bool StealPopOnPlotToCreateUnit::Apply(const GameEffects::ModifierObjectReferenc
     xp2::unimplemented(0x23712f0);
 }
 
-// XP2 pending 0x2371670
-bool StealPopOnPlotToCreateUnit::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    /* XP2 assembly
-    0x2371670: xor    eax,eax
-    0x2371672: ret
-    */
-    xp2::unimplemented(0x2371670);
+// Linux XP2 RVA 0x2371670
+bool StealPopOnPlotToCreateUnit::Remove(const GameEffects::ModifierObjectReference &, int) {
+    return false;
 }
 
-// XP2 pending 0x2371680
+// Linux XP2 RVA 0x2371680
 bool StealPopOnPlotToCreateUnit::SupportsRemove() const {
-    /* XP2 assembly
-    0x2371680: xor    eax,eax
-    0x2371682: ret
-    */
-    xp2::unimplemented(0x2371680);
+    return false;
 }
 
 // XP2 pending 0x2434d70

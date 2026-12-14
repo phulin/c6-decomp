@@ -13,9 +13,7 @@ public:
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);
     // XP2 declaration 0x23712f0
     virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);
-    // XP2 declaration 0x2371670
     virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);
-    // XP2 declaration 0x2371680
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2434d70
     // XP2 declaration 0x2434da0

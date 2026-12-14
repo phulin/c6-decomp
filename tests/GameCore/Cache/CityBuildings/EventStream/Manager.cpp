@@ -4,7 +4,6 @@
 // XP2 test 0x270e5c0 Manager::RegisterEvents
 // XP2 test 0x270e730 Manager::Uninitialize
 // XP2 test 0x270e740 Manager::UnregisterEvents
-// XP2 test 0x270e750 Manager::GetName
 // XP2 test 0x270e760 Manager::GetStatus
 // XP2 test 0x270e800 Manager::Add
 // XP2 test 0x270e870 Manager::Process

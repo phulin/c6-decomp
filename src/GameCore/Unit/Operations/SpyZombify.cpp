@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -1356,13 +1357,9 @@ bool SpyZombify::Deactivate(GameCore::Unit::Instance * pkUnit, const GameCore::U
     xp2::unimplemented(0x2db7620);
 }
 
-// XP2 pending 0x2db76a0
+// Linux XP2 RVA 0x2db76a0
 GameCore::Unit::Operations::Types::TypeHash SpyZombify::GetOperationHash() {
-    /* XP2 assembly
-    0x2db76a0: mov    eax,0x8c676517
-    0x2db76a5: ret
-    */
-    xp2::unimplemented(0x2db76a0);
+    return Types::TypeHash::SPY_ZOMBIFY;
 }
 
 // XP2 pending 0x2db76b0

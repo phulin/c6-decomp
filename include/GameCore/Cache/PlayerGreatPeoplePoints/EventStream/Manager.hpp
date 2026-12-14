@@ -22,7 +22,6 @@ protected:
 public:
     // XP2 declaration 0x27db0f0
     static unsigned int Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects);
-    // XP2 declaration 0x27db150
     virtual const char * GetName() const;
     // XP2 declaration 0x27db160
     virtual void GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const;

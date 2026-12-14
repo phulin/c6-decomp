@@ -15,5 +15,4 @@
 // XP2 test 0x2db6aa0 SpyZombify::ResolveOperation
 // XP2 test 0x2db7340 SpyZombify::SpawnSomeZombies
 // XP2 test 0x2db7620 SpyZombify::Deactivate
-// XP2 test 0x2db76a0 SpyZombify::GetOperationHash
 // XP2 test 0x2db76b0 SpyZombify::~SpyZombify

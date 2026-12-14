@@ -2,7 +2,6 @@
 
 // XP2 test 0x23abc90 DiplomacyCulturalId::Apply
 // XP2 test 0x23abd10 DiplomacyCulturalId::Remove
-// XP2 test 0x23abd20 DiplomacyCulturalId::SupportsRemove
 // XP2 test 0x23abd30 DiplomacyCulturalId::PushTextArguments
 // XP2 test 0x23abd80 DiplomacyCulturalId::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2436a70 DiplomacyCulturalId::~DiplomacyCulturalId

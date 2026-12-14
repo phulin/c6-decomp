@@ -8,4 +8,3 @@
 // XP2 test 0x2d996b0 CauseDisaster::Start
 // XP2 test 0x2d998d0 CauseDisaster::ChooseEvent
 // XP2 test 0x2d99910 CauseDisaster::MakeRequest
-// XP2 test 0x2d999b0 CauseDisaster::GetOperationHash

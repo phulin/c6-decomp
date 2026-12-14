@@ -15,7 +15,6 @@ public:
     virtual bool Apply(GameEffects::CityReference object);
     // XP2 declaration 0x236f670
     virtual bool Remove(GameEffects::CityReference object);
-    // XP2 declaration 0x236f680
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2434ad0
     virtual ~GrantYieldPerResourceTypeInCity();

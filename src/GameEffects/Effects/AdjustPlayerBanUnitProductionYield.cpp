@@ -83,13 +83,9 @@ bool AdjustPlayerBanUnitProductionYield::Remove(GameEffects::PlayerReference obj
     xp2::unimplemented(0x23d2cd0);
 }
 
-// XP2 pending 0x23d2cf0
+// Linux XP2 RVA 0x23d2cf0
 bool AdjustPlayerBanUnitProductionYield::SupportsRemove() const {
-    /* XP2 assembly
-    0x23d2cf0: mov    al,0x1
-    0x23d2cf2: ret
-    */
-    xp2::unimplemented(0x23d2cf0);
+    return true;
 }
 
 // XP2 pending 0x2437ce0

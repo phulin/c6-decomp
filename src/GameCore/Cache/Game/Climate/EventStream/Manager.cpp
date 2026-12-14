@@ -177,13 +177,9 @@ void Manager::UnregisterEvents() {
     xp2::unimplemented(0x273ce70);
 }
 
-// XP2 pending 0x273ce80
+// Linux XP2 RVA 0x273ce80
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x273ce80: lea    rax,[rip+0x7cba4a]        # 2f088d1 <typeinfo name for FAutoVariable<eastl::vector<GameCore::Game::Climate::ResourceConsumed, eastl::allocator>, GameCore::Game::Climate::ClimateData>+0x141>
-    0x273ce87: ret
-    */
-    xp2::unimplemented(0x273ce80);
+    return "GameClimate";
 }
 
 // XP2 pending 0x273ce90

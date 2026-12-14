@@ -15,7 +15,6 @@ public:
     virtual bool Apply(GameEffects::CityReference object);
     // XP2 declaration 0x235ed80
     virtual bool Remove(GameEffects::CityReference object);
-    // XP2 declaration 0x235ed90
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2433ba0
     virtual ~CityGrantHero();

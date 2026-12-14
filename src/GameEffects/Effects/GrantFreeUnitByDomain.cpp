@@ -182,13 +182,9 @@ bool GrantFreeUnitByDomain::Remove(GameEffects::UnitReference object) {
     xp2::unimplemented(0x236b360);
 }
 
-// XP2 pending 0x236b370
+// Linux XP2 RVA 0x236b370
 bool GrantFreeUnitByDomain::SupportsRemove() const {
-    /* XP2 assembly
-    0x236b370: xor    eax,eax
-    0x236b372: ret
-    */
-    xp2::unimplemented(0x236b370);
+    return false;
 }
 
 // XP2 pending 0x2434570

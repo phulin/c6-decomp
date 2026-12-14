@@ -297,13 +297,9 @@ void RecruitGreatPersonClass::CancelQuest_Impl(GameCore::Quests::QuestData & kQu
     xp2::unimplemented(0x2c96f90);
 }
 
-// XP2 pending 0x2c97060
+// Linux XP2 RVA 0x2c97060
 const char * RecruitGreatPersonClass::GetTypeName() const {
-    /* XP2 assembly
-    0x2c97060: lea    rax,[rip+0x26c3c8]        # 2f0342f <typeinfo name for GameCore::Quests::Manager+0x16f>
-    0x2c97067: ret
-    */
-    xp2::unimplemented(0x2c97060);
+    return "QUEST_RECRUIT_GREAT_PERSON_CLASS";
 }
 
 } // namespace GameCore::Quests::Logic

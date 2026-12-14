@@ -25,7 +25,6 @@ protected:
 public:
     // XP2 declaration 0x2d99910
     static bool MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit::Operations::Request * pkRequest);
-    // XP2 declaration 0x2d999b0
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     ~CauseDisaster() override;
 };

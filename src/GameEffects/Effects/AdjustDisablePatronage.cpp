@@ -89,13 +89,9 @@ bool AdjustDisablePatronage::Remove(GameEffects::PlayerReference object) {
     xp2::unimplemented(0x23a48f0);
 }
 
-// XP2 pending 0x23a4920
+// Linux XP2 RVA 0x23a4920
 bool AdjustDisablePatronage::SupportsRemove() const {
-    /* XP2 assembly
-    0x23a4920: mov    al,0x1
-    0x23a4922: ret
-    */
-    xp2::unimplemented(0x23a4920);
+    return true;
 }
 
 // XP2 pending 0x2435da0

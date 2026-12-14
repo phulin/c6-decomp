@@ -235,13 +235,9 @@ public:
     // XP2 declaration 0x2c71d80
     // XP2 declaration 0x2c71da0
     void Destruct();
-    // XP2 declaration 0x2c72520
     const char * GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const;
-    // XP2 declaration 0x2c72530
     const char * GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const;
-    // XP2 declaration 0x2c72540
     const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
-    // XP2 declaration 0x2c72550
     const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
     // XP2 declaration 0x2c726a0
     void MakeLoggingDescription(char * pszBuffer, unsigned int uiBufferSize);

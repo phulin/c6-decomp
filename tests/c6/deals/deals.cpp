@@ -733,6 +733,28 @@ struct Probe final : Item {
     }
 };
 
+void TestBaseItemIDs() {
+    Context context;
+    struct Term : Item {
+        using Item::Item;
+        void DoTurn(Id) override {}
+    } item(context, 0, 1, 4, 9);
+    item.SetSubType(0xff000007);
+    item.SetValueType({44, 3});
+    auto check_empty_id = [&item](auto method) {
+        Check((item.*method)(nullptr, 1) == nullptr, "null ID destination");
+        for (size_t size : {0u, 1u, 2u}) {
+            char buffer[] = {'X', 'Y'};
+            Check((item.*method)(buffer, size) == buffer && !buffer[0] && buffer[1] == 'Y',
+                  "base item clears just the first byte regardless of size");
+        }
+    };
+    check_empty_id(&Item::GetSubTypeID);
+    check_empty_id(&Item::GetSubTypeNameID);
+    check_empty_id(&Item::GetValueTypeID);
+    check_empty_id(&Item::GetValueTypeNameID);
+}
+
 void TestDealFields() {
     Game g;
     auto& c = g.context;
@@ -1120,6 +1142,7 @@ int main() {
         TestImports();
         TestResourceQuotes();
         TestResources();
+        TestBaseItemIDs();
         TestDealFields();
         TestSpecificTerms();
         TestInstance();
@@ -1142,10 +1165,6 @@ int main() {
 
 // XP2 test 0x2c71d80 Instance::~Instance
 // XP2 test 0x2c71da0 Instance::~Instance
-// XP2 test 0x2c72520 Instance::GetSubTypeID
-// XP2 test 0x2c72530 Instance::GetSubTypeNameID
-// XP2 test 0x2c72540 Instance::GetValueTypeID
-// XP2 test 0x2c72550 Instance::GetValueTypeNameID
 // XP2 test 0x2c726a0 Instance::MakeLoggingDescription
 
 // XP2 test 0x2c72d70 Resources::~Resources

@@ -13,12 +13,10 @@ public:
     virtual ~CombatResults();
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x233fb10
     virtual bool IsStreamingCollection() const;
 protected:
     // XP2 declaration 0x233fb20
     virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-    // XP2 declaration 0x233fbd0
     virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
     // XP2 declaration 0x233fbe0
     void OnCombatOccurred(const GameCore::Combat::Results & results);

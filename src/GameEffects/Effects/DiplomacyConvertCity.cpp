@@ -119,13 +119,9 @@ bool DiplomacyConvertCity::Remove(const GameEffects::PlayerReference & object, i
     xp2::unimplemented(0x2366b40);
 }
 
-// XP2 pending 0x2366b50
+// Linux XP2 RVA 0x2366b50
 bool DiplomacyConvertCity::SupportsRemove() const {
-    /* XP2 assembly
-    0x2366b50: xor    eax,eax
-    0x2366b52: ret
-    */
-    xp2::unimplemented(0x2366b50);
+    return false;
 }
 
 // XP2 pending 0x2366b60

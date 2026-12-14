@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/WMDStrike.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -507,13 +508,9 @@ std::shared_ptr<c6::skip_turn::Parameters> WMDStrike::MakeParameters() const {
     xp2::unimplemented(0x2db9bc0);
 }
 
-// XP2 pending 0x2db9e00
+// Linux XP2 RVA 0x2db9e00
 GameCore::Unit::Operations::Types::TypeHash WMDStrike::GetOperationHash() {
-    /* XP2 assembly
-    0x2db9e00: mov    eax,0x98eca9ea
-    0x2db9e05: ret
-    */
-    xp2::unimplemented(0x2db9e00);
+    return Types::TypeHash::WMD_STRIKE;
 }
 
 // Linux XP2 RVA 0x2db9f70

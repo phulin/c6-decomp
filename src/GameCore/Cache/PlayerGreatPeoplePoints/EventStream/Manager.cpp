@@ -107,13 +107,9 @@ unsigned int Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChi
     xp2::unimplemented(0x27db0f0);
 }
 
-// XP2 pending 0x27db150
+// Linux XP2 RVA 0x27db150
 const char * Manager::GetName() const {
-    /* XP2 assembly
-    0x27db150: lea    rax,[rip+0x73515e]        # 2f102b5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2f5>
-    0x27db157: ret
-    */
-    xp2::unimplemented(0x27db150);
+    return "PlayerGreatPeoplePoints";
 }
 
 // XP2 pending 0x27db160

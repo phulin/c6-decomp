@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 #include "GameCore/Player/UnitID.hpp"
 
 namespace GameCore::Unit::Operations::XP3 {
@@ -464,13 +465,9 @@ bool CauseDisaster::MakeRequest(const GameCore::Player::UnitID kWho, GameCore::U
     xp2::unimplemented(0x2d99910);
 }
 
-// XP2 pending 0x2d999b0
+// Linux XP2 RVA 0x2d999b0
 GameCore::Unit::Operations::Types::TypeHash CauseDisaster::GetOperationHash() {
-    /* XP2 assembly
-    0x2d999b0: mov    eax,0xa92585ad
-    0x2d999b5: ret
-    */
-    xp2::unimplemented(0x2d999b0);
+    return Types::TypeHash::CAUSE_DISASTER;
 }
 
 // Linux XP2 RVA 0x2d99a40

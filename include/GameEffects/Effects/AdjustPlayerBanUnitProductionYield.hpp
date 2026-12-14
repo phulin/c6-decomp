@@ -15,7 +15,6 @@ public:
     virtual bool Apply(GameEffects::PlayerReference object);
     // XP2 declaration 0x23d2cd0
     virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23d2cf0
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2437ce0
     virtual ~AdjustPlayerBanUnitProductionYield();

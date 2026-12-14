@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -1495,13 +1496,9 @@ std::shared_ptr<c6::skip_turn::Parameters> BuildImprovement::MakeParameters() co
     xp2::unimplemented(0x2d98690);
 }
 
-// XP2 pending 0x2d98720
+// Linux XP2 RVA 0x2d98720
 GameCore::Unit::Operations::Types::TypeHash BuildImprovement::GetOperationHash() {
-    /* XP2 assembly
-    0x2d98720: mov    eax,0x1d60e778
-    0x2d98725: ret
-    */
-    xp2::unimplemented(0x2d98720);
+    return Types::TypeHash::BUILD_IMPROVEMENT;
 }
 
 // Linux XP2 RVA 0x2d98920

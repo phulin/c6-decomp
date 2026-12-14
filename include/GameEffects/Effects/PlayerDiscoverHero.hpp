@@ -15,7 +15,6 @@ public:
     virtual bool Apply(GameEffects::PlayerReference object);
     // XP2 declaration 0x23707d0
     virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23707e0
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2434c80
     virtual ~PlayerDiscoverHero();

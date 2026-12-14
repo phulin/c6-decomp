@@ -9,4 +9,3 @@
 // XP2 test 0x2c99b40 TriggerTechBoost::IsValidToStartQuest_Impl
 // XP2 test 0x2c99ce0 TriggerTechBoost::CompleteQuest_Impl
 // XP2 test 0x2c99d00 TriggerTechBoost::CancelQuest_Impl
-// XP2 test 0x2c99da0 TriggerTechBoost::GetTypeName
