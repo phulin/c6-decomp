@@ -566,8 +566,7 @@ public:
     static GameCore::FixedPoint Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21c3030
     static GameCore::FixedPoint ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ModList & mods, GameCore::AI::AiMapChanges & changes);
-    // XP2 declaration 0x21c31b0
-    static GameCore::FixedPoint Value(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes);
+    static FixedPointT<8> Value(GameCore::BuildingTypes building, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes);
     [[nodiscard]] Simulation::PlotYield::Index PseudoYieldIndex(std::string_view name) const;
     [[nodiscard]] FixedPointT<8> NormalizePseudoYields(FixedPointT<8> initial, Simulation::PlotYield::Index yield, const GameCore::Player::Instance* player, Simulation::PlotYield::Index opponent, FixedPointT<8> diplomatic = {}) const;
     [[nodiscard]] static FixedPointT<8> DiscountIncomeStream(FixedPointT<8> initial, FixedPointT<8> discount, int time);
@@ -577,13 +576,11 @@ public:
     static GameCore::FixedPoint PowerValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int powerChange, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
     // XP2 declaration 0x21c5840
     static GameCore::FixedPoint Value(GameCore::UnitTypes unit, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city);
-    // XP2 declaration 0x21c6b00
-    static GameCore::FixedPoint HousingModifierValue(const GameCore::AI::CityBuild & cityAi, const GameCore::City::Growth & cityGrowth, GameCore::FixedPoint discountRate, int currentPopulation, int housingIncrease, int startTurn, int endTurn);
+    static FixedPointT<8> HousingModifierValue(const GameCore::AI::CityBuild & cityAi, const GameCore::City::Growth & cityGrowth, FixedPointT<8> discountRate, int currentPopulation, int housingIncrease, int startTurn, int endTurn);
     // XP2 declaration 0x21c7040
     static GameCore::FixedPoint CultureBombValue(GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
     static FixedPointT<8> AdjacenciesWithChanges(const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city);
-    // XP2 declaration 0x21c7290
-    static GameCore::FixedPoint NetValue(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot);
+    static FixedPointT<8> NetValue(GameCore::BuildingTypes building, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot);
     // XP2 declaration 0x21c77d0
     static GameCore::FixedPoint HarvestFeatureValue(GameCore::FeatureTypes feature, GameCore::FixedPoint discountRate, const GameCore::Map::Plot::Instance * plot, int startTurn, int endTurn, const GameCore::Player::Instance & player);
     // XP2 declaration 0x21c7c50

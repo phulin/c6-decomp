@@ -7052,13 +7052,9 @@ bool GlobalAi::IsInitialized() const {
     ::xp2::unimplemented(0x21c14b0);
 }
 
-// XP2 pending 0x21d5230
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetBuildingModifierAnalyzers() const {
-    /* XP2 assembly
-    0x21d5230: lea    rax,[rdi+0x2cc0]
-    0x21d5237: ret
-    */
-    ::xp2::unimplemented(0x21d5230);
+// Linux XP2 RVA 0x21d5230
+const GlobalAi::BuildingModifiers& GlobalAi::GetBuildingModifierAnalyzers() const {
+    return *m_buildingModifiers;
 }
 
 // Linux XP2 RVA 0x21d5700

@@ -189,6 +189,81 @@ void evaluateProjects(CityPlotInfo& info, const City::Instance& city, const City
     }
 }
 
+void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const City::Placement& world,
+                       const Simulation::CityYields& yields) {
+    const auto& queue = city.queue;
+    const auto* work = queue.effects.buildings;
+    const auto* game = Context::Globals::GetGame();
+    const auto& owner = world.grants.game.players.at(city.GetOwner());
+    if (!work || !work->player || !owner.grand_strategic_ai || !game || !game->global_ai ||
+        !game->global_ai->m_buildingModifiers || game->global_ai->m_valueHorizons.size() < 2) return;
+    const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
+    const int horizon = game->global_ai->GetHorizon(ValueHorizon::STANDARD);
+    const auto available = [&](const Definition::Building& row) {
+        const auto i = row.GetCollectionIndex();
+        if (i >= work->definitions.size() || i >= queue.buildings_q8.size() ||
+            (!queue.building_multipliers_q8.empty() && i >= queue.building_multipliers_q8.size())) return false;
+        const auto& def = work->definitions[i];
+        const int tech = row.GetPrereqTechReference() ?
+            static_cast<int>(row.GetPrereqTechReference()->GetCollectionIndex()) : def.technology;
+        const int civic = row.GetPrereqCivicReference() ?
+            static_cast<int>(row.GetPrereqCivicReference()->GetCollectionIndex()) : def.civic;
+        return (tech == -1 || (owner.GetTechs() && world.grants.techs.GetTechNode(tech) &&
+                               owner.GetTechs()->HasTech(world.grants.techs, tech))) &&
+               (civic == -1 || (owner.GetCulture() && world.grants.civics.GetCivicNode(civic) &&
+                                owner.GetCulture()->HasCivic(world.grants.civics, civic)));
+    };
+    const auto duration = [&](int type) {
+        return queue.GetTurnsLeft({Simulation::ProductionKind::building, type}, work->definitions[type].rules,
+                                  yields.GetProductionYield(0xd8a30267u));
+    };
+    for (const auto& row : Definitions::GetBuildingDefinitions()) {
+        const int type = row->GetCollectionIndex();
+        if (row->IsRequiresPlacement() || row->IsIsWonder() || !work->player->CanEverConstruct(type) ||
+            !available(*row)) continue;
+        const auto& def = work->definitions[type];
+        if (def.requires_placement || def.rules.wonder || !def.completion || !def.completion->work ||
+            &def.completion->buildings != &city.buildings || def.rules.type_hash != row->GetBuildingTypeHash()) continue;
+        const auto& construction = *def.completion->work;
+        if (!construction.resources && std::ranges::any_of(construction.costs, [type](const auto& cost) {
+                return cost.building == type && cost.resource >= 0;
+            })) continue;
+        // XP2 reads FullFailure (+1). Shortage and occupation can leave a
+        // forecast even though GetBestBuilding will reject an immediate order.
+        Simulation::ConstructionResults requirements;
+        (void)queue.CanConstruct(type, requirements);
+        if (requirements.blocked) continue;
+        int turns = 0;
+        const int district = row->GetPrereqDistrictReference() ?
+            static_cast<int>(row->GetPrereqDistrictReference()->GetCollectionIndex()) : def.rules.prerequisite_district;
+        if (district != -1) {
+            const auto* zoning = queue.effects.districts;
+            if (!zoning) continue;
+            if (!zoning->GetNumDistrictsOfType(district, true, true)) {
+                const auto i = static_cast<unsigned>(district);
+                if (i >= queue.districts_q8.size() || i >= queue.district_multipliers_q8.size() ||
+                    i >= zoning->player.costs.size()) continue;
+                turns = queue.GetTurnsLeft({Simulation::ProductionKind::district, district}, {},
+                                           yields.GetProductionYield(0x080d3734u));
+                if (queue.GetCurrentProduction(Simulation::ProductionKind::district) != district) turns += 10;
+            }
+        }
+        turns += duration(type);
+        if (!queue.IsEmpty() && queue.GetCurrentProductionBuilding() != type) turns += 10;
+        for (const auto* required : row->GetPrereqBuildingCollection()) {
+            if (!required || city.buildings.HasBuilding(required->GetCollectionIndex())) continue;
+            if (!available(*required)) {
+                turns = -1;
+                break;
+            }
+            turns += duration(required->GetCollectionIndex());
+        }
+        if (turns < 0) continue;
+        info.BuildingAdjacencyBonuses[type] = ValueManager::NetValue(BuildingTypes{type}, discount, turns,
+                                                                    horizon, owner, city, PlotCoord::Default());
+    }
+}
+
 } // namespace
 
 // Linux XP2 RVA 0x1fd3c40
@@ -2205,14 +2280,12 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         if (rates) evaluateProjects(info, *city, *world, *rates);
     }
     info.CanPlaceBuilding = false;
-    if ((center || !district) && tile.GetWonderType() == -1 && !tile.IsCanyon()) {
-        for (const auto& row : buildings) {
-            if ((row->IsIsWonder() && !m_evaluateWonders) ||
-                (!row->IsRequiresPlacement() && city->GetLocation() != m_plot))
-                info.BuildingAdjacencyBonuses[row->GetCollectionIndex()] = invalid;
-            // Remaining placement and city-center valuation paths are pending.
-        }
+    if ((center || !district) && tile.GetWonderType() == -1 && !tile.IsCanyon() && city->GetLocation() == m_plot) {
+        const auto* rates = build ? build->yields : nullptr;
+        if (!rates && city->yields) rates = &*city->yields;
+        if (rates) evaluateBuildings(info, *city, *world, *rates);
     }
+    // Placed buildings and wonders use the separate LONG horizon branch.
     Publish();
 }
 

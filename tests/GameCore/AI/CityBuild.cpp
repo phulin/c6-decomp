@@ -1,5 +1,6 @@
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_YieldChange.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
@@ -459,6 +460,162 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     f.roster.grants.unit_manager = nullptr;
     owner.grand_strategic_ai = nullptr;
     f.cities.terrain_builder = nullptr;
+}
+
+void buildingValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    struct Restore {
+        decltype(GameCore::Context::Globals::ms_pkCurrentContext) context = GameCore::Context::Globals::ms_pkCurrentContext;
+        GameCore::Game::Instance* game = GameCore::Context::Globals::GetGame();
+        ~Restore() {
+            GameCore::Context::Globals::ms_pkCurrentContext = context;
+            GameCore::Context::Globals::ms_pkCurrentGame = game;
+        }
+    } restore;
+    Test::DefinitionContext catalog;
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Game::Instance active;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    auto& global = catalog.global_ai;
+    active.global_ai = &global;
+    global.m_valueHorizons = {5, 12, 50};
+    GlobalAi::BuildingModifiers modifiers;
+    modifiers.emplace_back();
+    global.m_buildingModifiers = &modifiers;
+    auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) -> T& {
+        auto row = std::make_unique<T>();
+        auto& ref = *row;
+        row->SetCollectionIndex(rows.GetCount());
+        const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
+        return ref;
+    };
+    append(GetCivilizationLevelDefinitions()).m_CivilizationLevelTypeHash = Religion::minor_level;
+    auto& district = append(GetDistrictDefinitions());
+    district.SetIsInternalOnly(true);
+    auto& food = append(GetYieldDefinitions());
+    food.SetDefaultValue(1.0f);
+    append(GetYieldDefinitions()).SetDefaultValue(1.0f);
+    append(GetYieldDefinitions()).SetDefaultValue(0.5f);
+    GameCore::Definition::Building_YieldChange change;
+    change.SetYieldReference(&food);
+    change.SetYieldChange(1);
+    auto& granary = append(GetBuildingDefinitions());
+    granary.SetPrereqDistrictReference(&district);
+    granary.m_YieldChanges.push_back(&change);
+    granary.SetHousing(2);
+
+    Fixture f;
+    f.manager.buildings.resize(1);
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    f.game.allocation = {0};
+    f.game.grants = &f.grants;
+    GrandStrategic strategy;
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.era = 0;
+    owner.grand_strategic_ai = &strategy;
+    f.record.citizens.parent = &f.record;
+    f.defs.districts = {{py::city_center}};
+    f.zone_player.owner = &owner;
+    f.zoning.center = f.local.center;
+    py::DistrictState state{0, true};
+    DistrictWork cityCenter{state, f.local.center};
+    f.zoning.districts.push_back(&cityCenter);
+    auto& tile = f.rules.plots.at(f.local.center);
+    tile.owner = 0;
+    tile.city_id = first;
+    tile.district = &state;
+    GameCore::Map::Player::Visibility::Manager visibility(f.game);
+    visibility.Initialize(44, 26, true, false);
+    visibility.InitializePlayer(0);
+    f.game.visibility = &visibility;
+    visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, f.local.center, true);
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    f.game.GetSignals().build = &builder;
+    PlayerBuildingProduction production;
+    production.build_buildings = {0};
+    f.buildings.player = &production;
+    auto& def = f.building_defs[0];
+    def.rules.prerequisite_district = 0;
+    def.rules.cost = 10;
+    f.record.growth.amenities.civics = 1;
+    f.record.growth.housing.coastal_land = true;
+    f.rates.effects[0].change = 9;
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    ai.CalculateFoodCurve();
+    auto& evaluator = ai.evaluators.front();
+    const GameCore::BuildingTypes type{0};
+    const auto noPlot = PlotCoord::Default();
+    AiMapChanges changes;
+    // At populations two and three the forecast loses 3.5 and 3.75 food.
+    // Two housing restores both, with double weight from turns 3 and 9.
+    constexpr int housing = 2 * (6 * 896 + 3 * 960);
+    constexpr int score = housing + 10 * 256;
+    check(&global.GetBuildingModifierAnalyzers() == &modifiers &&
+          ValueManager::HousingModifierValue(ai, f.record.GetGrowth(), {}, 1, 2, 2, 12).GetRaw() == housing &&
+          ValueManager::HousingModifierValue(ai, f.record.GetGrowth(), {}, 1, 2, 10, 12).GetRaw() == 4 * 960,
+          "housing intervals use forecast loss and clip at production completion");
+    check(ValueManager::Value(type, {}, 2, 12, owner, f.record, noPlot, changes).GetRaw() == score &&
+          !changes.size() && ValueManager::NetValue(type, {}, 12, 12, owner, f.record, noPlot).GetRaw() == invalid_value &&
+          ValueManager::NetValue(type, {}, 2, 12, owner, f.record, center).GetRaw() == invalid_value,
+          "ordinary building leaves the map unchanged, placement and expired horizon are unsupported");
+    evaluator.Execute(0);
+    int best = 0;
+    check(ai.GetBestBuilding(best, true, false) == 0 && best == score && ai.BuildingValue(0, nullptr) == score &&
+          !evaluator.GetEvaluation().CanPlaceBuilding, "five production per turn yields a selectable center building");
+    f.queue.entries.push_back({unit});
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == invalid_value, "ten-turn production switch reaches the exclusive horizon");
+    f.queue.entries.front().item = building;
+    f.queue.buildings_q8[0] = 4 * 256;
+    f.queue.overflow_q8 = 256;
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == score + 256 && ai.GetBestBuilding(best, true, false) == -1,
+          "progress and overflow shorten production without paying the switch penalty or duplicating an order");
+    f.queue.entries.clear();
+    f.queue.buildings_q8[0] = f.queue.overflow_q8 = 0;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {std::nullopt}};
+    auto& stock = resources.Stock()[0];
+    const BuildingStartCost costs[]{{0, 0, 3}};
+    f.work.costs = costs;
+    f.work.resources = &resources;
+    stock.amounts[0] = 4;
+    stock.reserved = 2;
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == score && ai.GetBestBuilding(best, true, false) == -1,
+          "shortage retains the forecast but blocks construction");
+    stock.reserved = 1;
+    check(ai.GetBestBuilding(best, true, false) == 0 && best == score && stock.amounts[0] == 4 && stock.reserved == 1,
+          "unreserved stock permits selection without spending resources");
+    production.build_buildings[0] = -1;
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == invalid_value, "player replacement table rejects unavailable buildings");
+    production.build_buildings[0] = 0;
+    auto& existing = f.record.buildings.entries[0];
+    existing.location = f.local.center;
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == invalid_value, "intact building blocks a duplicate");
+    existing.pillaged = true;
+    check(ValueManager::NetValue(type, {}, 2, 12, owner, f.record, noPlot).GetRaw() == 2 * score,
+          "repair doubles the entire value including housing");
+    existing.location = -1;
+    existing.pillaged = false;
+    granary.SetHousing(0);
+    granary.SetMaintenance(1);
+    f.rates.effects[0].modifier_percent = 25;
+    f.rates.ChangeYieldModifier(0, 0, 50);
+    f.rates.ChangeYieldChange(0, 1, 1);
+    owner.era = 1;
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == 10 * (480 + 256 + 256 - 128),
+          "combined city and building percentages precede extra yields, player era and normalized maintenance");
+    granary.SetEntertainment(1);
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == invalid_value && !f.gameplay.calls && f.queue.IsEmpty(),
+          "unresolved amenity clears the bid without gameplay RNG or construction");
 }
 
 void districtValues() {
@@ -2704,6 +2861,7 @@ int main() {
     registration();
     jobs();
     plotEvaluations();
+    buildingValues();
     districtValues();
     decodeTrigger();
     focus();
