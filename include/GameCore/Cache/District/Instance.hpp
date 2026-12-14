@@ -7,7 +7,7 @@ namespace GameCore::Cache::District {
 
 class Instance {
 public:
-    using ComponentIDArray = Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1, 0>>;
+    using ComponentIDArray = ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>>;
 
     // XP2 declaration 0x2715cc0
     GameCore::DistrictTypes GetType() const;

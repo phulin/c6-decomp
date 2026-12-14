@@ -9,9 +9,9 @@ namespace GameCore::Cache::City {
 
 class Buildings {
 public:
-    using BoolArray = Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>;
-    using BuildingLocationArray = Types::Vector<short, Types::LinearAlloc::Default<1, 0>>;
-    using BuildingTypeArray = Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0>>;
+    using BoolArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
+    using BuildingLocationArray = ::Types::Vector<short, ::Types::LinearAlloc::Default<1, 0>>;
+    using BuildingTypeArray = ::Types::Vector<GameCore::BuildingTypes, ::Types::LinearAlloc::Default<1, 0>>;
 
     class Values {
     public:

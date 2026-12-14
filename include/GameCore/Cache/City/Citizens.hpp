@@ -7,8 +7,8 @@ namespace GameCore::Cache::City {
 
 class Citizens {
 public:
-    using BoolArray = Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>;
-    using IntArray = Types::Vector<int, Types::LinearAlloc::Default<1, 0>>;
+    using BoolArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
+    using IntArray = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
 
     class Values {
     public:

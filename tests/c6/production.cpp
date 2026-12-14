@@ -1,3 +1,7 @@
+#include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "definition_context.hpp"
 #include "c6/project_definitions.hpp"
 #include "c6/production.hpp"
 #include "c6/city_operation_requests.hpp"
@@ -1543,6 +1547,141 @@ void CheckProductionLists() {
         Check(untouched == 17, "null, zero capacity and empty lists skip per-index queries");
         detached.Reset({1, 1, 1, 1, 0});
     }
+}
+
+void CheckCacheQueue() {
+    using namespace GameCore;
+    using CacheQueue = Cache::City::BuildQueue;
+    using Formation = MilitaryFormationTypes;
+    auto* previous = Context::Globals::ms_pkCurrentContext;
+    auto context = std::make_unique<c6::test::DefinitionContext>();
+    context->context.m_pkDefinitions = std::make_unique<Definition::Repository>();
+    auto add = []<class T>(const Definition::DefinitionCollectionWithTypeIndex<T>& rows,
+                           std::uint32_t T::*field, unsigned hash) {
+        auto row = std::make_unique<T>();
+        row.get()->*field = hash;
+        const_cast<Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
+    };
+    add(Definitions::GetBuildingDefinitions(), &Definition::Building::m_BuildingTypeHash, 0x800);
+    add(Definitions::GetUnitDefinitions(), &Definition::Unit::m_UnitTypeHash, 0x801);
+    add(Definitions::GetDistrictDefinitions(), &Definition::District::m_DistrictTypeHash, 0x802);
+    add(Definitions::GetProjectDefinitions(), &Definition::Project::hash, 0x803);
+    QueryFixture rules;
+    c6::test::ConstructionFixture live;
+    c6::city_transfer::World transfers{live.cities};
+    c6::city_transfer::Player owner{transfers, 0};
+    c6::city_transfer::Roster roster{owner};
+    live.city.districts.world = &live.cities;
+    live.processor.players[0].valid = true;
+    auto& queue = live.queue;
+    queue.Initialize(live.city, c6::PurchaseYield::production, {1, 1, 3, 1, 0});
+    auto& yields = live.city.yields.emplace(live.city.city, live.city.GetCitizens(), queue, live.yields,
+                                           live.city.plot_state);
+    yields.effects[1].change = 2;
+    queue.effects = rules.q.effects;
+    queue.entries = rules.q.entries;
+    queue.previous_type_hash = 0xabc;
+    queue.units_q8 = {257};
+    queue.buildings_q8 = {511};
+    queue.districts_q8 = {-1, 129, 0};
+    queue.projects_q8 = {512};
+    queue.construction_plots = {9, -1, 9, INT16_MIN};
+    rules.unit_row.strategic_resource = 0;
+    rules.unit_row.resource_cost = 6;
+    rules.owner.RecomputeResourceCost(0, rules.unit_row, c6::Economic{100});
+    rules.instance.SetCost(37);
+    CacheQueue snapshot(nullptr);
+    snapshot.Initialize(&queue, true);
+    const UnitTypes u{0};
+    const BuildingTypes b{0};
+    const DistrictTypes d{0};
+    const ProjectTypes p{0};
+    Check(!snapshot.GetCity() && snapshot.GetProductionYield() == 2 &&
+          snapshot.GetPreviousProductionTypeHash() == 0xabc && snapshot.GetSize() == 5 &&
+          !snapshot.GetAt(5) && !snapshot.GetAt(UINT32_MAX) && *snapshot.GetAt(1) == queue.entries[1] &&
+          snapshot.GetAt(1) != &queue.entries[1], "cache borrows city identity and owns its orders");
+    Check(snapshot.NumEntries(u) == 2 && snapshot.NumEntries(b) == 1 && snapshot.NumEntries(d) == 1 &&
+          snapshot.NumEntries(p) == 1 && snapshot.NumEntries(UnitTypes(0x801)) == 2 &&
+          snapshot.NumEntries(HashID(0)) == 0 && snapshot.NumEntries(HashID(0x800)) == 1 &&
+          snapshot.NumEntries(HashID(0x801)) == 2 && snapshot.NumEntries(HashID(0x802)) == 1 &&
+          snapshot.NumEntries(HashID(0x803)) == 1 && !snapshot.NumEntries(HashID(0x804)),
+          "cached entry counts use type lookup and reject raw indices on the hash overload");
+    Check(snapshot.GetUnitProgress(u) == 1 && snapshot.GetBuildingProgress(b) == 1 &&
+          snapshot.GetDistrictProgress(d) == -1 && snapshot.GetProjectProgress(p) == 2 &&
+          snapshot.HasProductionProgress(u) && snapshot.HasProductionProgress(b) &&
+          !snapshot.HasProductionProgress(d) && !snapshot.HasProductionProgress(DistrictTypes(1)) &&
+          snapshot.HasProductionProgress(p), "cache tests positive whole production only");
+    Check(snapshot.GetBuildingCost(b) == 20 && snapshot.GetDistrictCost(d) == 37 &&
+          snapshot.GetProjectCost(p) == 18 && snapshot.GetUnitCost(u) == 12 &&
+          snapshot.GetUnitCorpsCost(u) == 24 && snapshot.GetUnitArmyCost(u) == 36 &&
+          snapshot.GetUnitResourceCost(u, Formation(-1)) == 6 &&
+          snapshot.GetUnitResourceCost(u, Formation(1)) == snapshot.GetUnitCorpsResourceCost(u) &&
+          snapshot.GetUnitResourceCost(u, Formation(2)) == snapshot.GetUnitArmyResourceCost(u),
+          "cached costs use the owner's formation and district rules");
+    Check(snapshot.GetUnitListSize() == 1 && snapshot.GetBuildingListSize() == 1 &&
+          snapshot.GetDistrictListSize() == 3 && snapshot.GetProjectListSize() == 1,
+          "cache lengths follow independent owner lists");
+    auto list = [&](auto query, int first) {
+        int values[]{77, 88};
+        (snapshot.*query)(nullptr, UINT32_MAX);
+        (snapshot.*query)(values, 0);
+        Check(values[0] == 77, "zero-sized cache query");
+        (snapshot.*query)(values, 1);
+        Check(values[0] == first && values[1] == 88, "bounded cache copy");
+    };
+    list(&CacheQueue::GetUnitsProgress, 1);
+    list(&CacheQueue::GetUnitsCost, 12);
+    list(&CacheQueue::GetUnitsCorpsCost, 24);
+    list(&CacheQueue::GetUnitsArmyCost, 36);
+    list(&CacheQueue::GetUnitsResourceCost, 6);
+    list(&CacheQueue::GetUnitsCorpsResourceCost, 12);
+    list(&CacheQueue::GetUnitsArmyResourceCost, 18);
+    list(&CacheQueue::GetBuildingsProgress, 1);
+    list(&CacheQueue::GetBuildingsCost, 20);
+    list(&CacheQueue::GetDistrictsProgress, -1);
+    list(&CacheQueue::GetDistrictsCost, 37);
+    list(&CacheQueue::GetProjectsProgress, 2);
+    list(&CacheQueue::GetProjectsCost, 18);
+    CacheQueue::BuildingTypeArray matches;
+    snapshot.GetConstructionsAtLocation(-1, matches);
+    snapshot.GetConstructionsAtLocation(9, matches);
+    short plots[]{2, 2, 2};
+    Check(snapshot.GetConstructionLocationListSize() == 4 &&
+          snapshot.GetConstructionLocationList(nullptr, 0) == 4 &&
+          snapshot.GetConstructionLocationList(plots, 2) == 2 && plots[0] == 9 && plots[1] == -1 && plots[2] == 2 &&
+          snapshot.GetConstructionPlot(b) == 9 && snapshot.HasBeenPlaced(BuildingTypes(0x800)) &&
+          !snapshot.HasBeenPlaced(BuildingTypes(-1)) && snapshot.GetConstructionPlot(BuildingTypes(-1)) == -1 &&
+          snapshot.GetNumConstructionsAtLocation(9) == 2 && snapshot.GetNumConstructionsAtLocation(INT16_MIN) == 1 &&
+          matches.size() == 3 && matches[0] == BuildingTypes(1) && matches[1] == b && matches[2] == BuildingTypes(2),
+          "location scans sign extend, preserve duplicates and append in catalog order");
+
+    struct Access : CacheQueue { using CacheQueue::Fill; using CacheQueue::Check; };
+    Cache::CityBuildQueue::EventStream::Entry event;
+    Access::Fill(&queue, event.m_kValues);
+    auto& values = event.m_kValues;
+    Check(values.m_uiCurrentProductionTypeHash == 0x800 && values.m_eCurrentProductionBuilding == b &&
+          values.m_iCurrentProductionTurnsLeft == 10 &&
+          values.m_iCurrentProductionPercentComplete == queue.GetPercentComplete(0x800),
+          "building front projects turns and percent from live yields and rules");
+    queue.entries.erase(queue.entries.begin());
+    queue.units_q8[0] = 3 * 256;
+    Access::Check(&queue, values);
+    Check(values.m_aiUnitProgress[0] == 1 && snapshot.GetUnitProgress(u) == 1, "sync pass leaves both snapshots alone");
+    Access::Fill(&queue, values);
+    Check(values.m_uiCurrentProductionTypeHash == 0x801 && values.m_eCurrentProductionUnit == u &&
+          values.m_iCurrentProductionTurnsLeft == 5, "corps front estimates with ordinary unit cost");
+    snapshot.Update(event, true);
+    queue.entries.clear();
+    queue.construction_plots.clear();
+    Access::Fill(&queue, values);
+    Check(values.m_iCurrentProductionTurnsLeft == -1 && values.m_iCurrentProductionPercentComplete == 100 &&
+          !values.m_uiCurrentProductionTypeHash && snapshot.GetSize() == 4 &&
+          snapshot.GetUnitProgress(u) == 3 && snapshot.GetCurrentProductionTypeModifier() == 1 &&
+          snapshot.GetConstructionLocationListSize() == 4, "event assignment deep copies nodes and vectors");
+    snapshot.Update(&queue, true, true);
+    Check(!snapshot.GetSize() && !snapshot.GetAt(0) && !snapshot.GetConstructionLocationListSize() &&
+          !live.gameplay.calls && !live.map_rng.calls, "sync refresh clears stale orders without RNG");
+    Context::Globals::ms_pkCurrentContext = previous;
 }
 
 void CheckResourceLists() {
@@ -3511,6 +3650,7 @@ int main() {
         CheckQueries();
         CheckProductionLists();
         CheckResourceLists();
+        CheckCacheQueue();
         CheckRequiredProgress();
         CheckPercentSetters();
         CheckDistrictModifiers();

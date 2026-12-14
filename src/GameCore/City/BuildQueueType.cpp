@@ -2,26 +2,11 @@
 
 namespace GameCore::City {
 
-// XP2 pending 0x270bae0
-GameCore::City::BuildQueueType & BuildQueueType::operator=(const GameCore::City::BuildQueueType &) {
-    /* XP2 assembly
-    0x270bae0: push   rbx
-    0x270bae1: mov    rbx,rdi
-    0x270bae4: call   1e54c60 <GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>::operator=(GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8> const&)@plt>
-    0x270bae9: mov    rax,rbx
-    0x270baec: pop    rbx
-    0x270baed: ret
-    */
-    xp2::unimplemented(0x270bae0);
-}
+// Linux XP2 RVA 0x270bae0
+GameCore::City::BuildQueueType & BuildQueueType::operator=(const GameCore::City::BuildQueueType &) = default;
 
-// XP2 pending 0x270bbc0
-BuildQueueType::BuildQueueType() {
-    /* XP2 assembly
-    0x270bbc0: jmp    1f3b0c0 <GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>::Queue()@plt>
-    */
-    xp2::unimplemented(0x270bbc0);
-}
+// Linux XP2 RVA 0x270bbc0
+BuildQueueType::BuildQueueType() = default;
 
 // XP2 pending 0x285f3c0
 GameCore::City::BuildQueueType & BuildQueueType::operator=(GameCore::City::BuildQueueType &&) {

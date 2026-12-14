@@ -130,6 +130,28 @@ public:
             std::allocator<T>{}.deallocate(data, m_kBlock.nElements);
         }
     }
+    T* data() { return m_kBlock.pBlock; }
+    const T* data() const { return m_kBlock.pBlock; }
+    void resize(std::size_t count)
+        requires (std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> &&
+                  std::is_trivial_v<T>) {
+        if (count > UINT32_MAX) throw std::length_error("cache array overflow");
+        if (count > m_kBlock.nElements) {
+            auto* next = std::allocator<T>{}.allocate(count);
+            if (T* previous = data()) {
+                std::uninitialized_copy_n(previous, m_nCurrSize, next);
+                std::destroy_n(previous, m_nCurrSize);
+                std::allocator<T>{}.deallocate(previous, m_kBlock.nElements);
+            }
+            m_kBlock.pBlock = next;
+            m_kBlock.nElements = static_cast<unsigned>(count);
+        }
+        if (count > m_nCurrSize)
+            std::uninitialized_value_construct_n(data() + m_nCurrSize, count - m_nCurrSize);
+        else if (count < m_nCurrSize)
+            std::destroy_n(data() + count, m_nCurrSize - count);
+        m_nCurrSize = static_cast<unsigned>(count);
+    }
     unsigned int size() const { return m_nCurrSize; }
     const T& operator[](std::size_t i) const { return m_kBlock.pBlock[i]; }
 };

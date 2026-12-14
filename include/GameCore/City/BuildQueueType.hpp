@@ -9,9 +9,7 @@ namespace GameCore::City {
 
 class BuildQueueType : public GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8> {
 public:
-    // XP2 declaration 0x270bae0
     GameCore::City::BuildQueueType & operator=(const GameCore::City::BuildQueueType &);
-    // XP2 declaration 0x270bbc0
     BuildQueueType();
     // XP2 declaration 0x285f3c0
     GameCore::City::BuildQueueType & operator=(GameCore::City::BuildQueueType &&);

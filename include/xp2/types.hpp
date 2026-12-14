@@ -2964,7 +2964,6 @@ class Power;
 class Religion;
 class Trade;
 using BuildQueueNode = c6::BuildQueueNode;
-struct BuildQueueType {};
 }
 
 namespace GameCore::Cache::City::EventStream {

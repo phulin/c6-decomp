@@ -8,7 +8,7 @@ namespace GameCore::Cache::City {
 
 class Districts {
 public:
-    using DistrictIDList = Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>>;
+    using DistrictIDList = ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>;
 
     struct Values {
         GameCore::CityDistricts::Reflection::Variants1 m_kVariants;
