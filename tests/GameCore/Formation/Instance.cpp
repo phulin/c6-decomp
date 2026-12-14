@@ -2297,7 +2297,9 @@ struct TacticalScenario {
 void TacticalScenario::tacticalRaids() {
     namespace AI = GameCore::AI;
     GameCore::Definition::TargetTypeCollection types;
-    for (auto name : {"TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_TRADER", "TARGET_ENEMY_IMPROVEMENT", "TARGET_BARBARIAN_CAMP"}) {
+    for (auto name : {"TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_TRADER", "TARGET_ENEMY_IMPROVEMENT",
+                      "TARGET_BARBARIAN_CAMP", "TARGET_CIVILIAN", "TARGET_LOW_PRIORITY_UNIT",
+                      "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
         row->SetCollectionIndex(types.GetCount());
@@ -2331,8 +2333,9 @@ void TacticalScenario::tacticalRaids() {
     check(tactical.Initialize(&player), "barbarian tactical raid controller");
     const auto seed = f.gameplay.GetSeed();
     const auto calls = f.gameplay.GetCallCount();
-    const auto target = [&](int type, PlotCoord location) {
+    const auto target = [&](int type, PlotCoord location, const Unit* victim = nullptr) {
         AI::AiTarget entry;
+        if (victim) entry.TargetId = UnitLifetime::GetComponentID(*victim);
         entry.TargetType = AI::AiTargetType(type);
         entry.Location = location;
         list.push_back(entry);
@@ -2399,6 +2402,63 @@ void TacticalScenario::tacticalRaids() {
           !routes.CountOutgoingRoutes(1) && trader.operations.IsDelayedDeath() &&
           !f.grants.occupants.GetUnitCount(destination, 1) && f.player.treasury.GetGoldBalance() == 50 * 256,
           "plunder on the current tile removes the route and trader and awards gold");
+
+    // Chase uses the last reachable low-priority target. The first would keep us at destination.
+    list.clear();
+    f.processor.players[1].valid = true;
+    rules.players[1].player = &foreign.roster->movement;
+    rules.players[1].valid = rules.players[1].alive = true;
+    rules.relations.player_count = 2;
+    rules.relations.war_types = {0};
+    rules.relations.alliance_types = {-1};
+    rules.relations.permanent = {false};
+    const auto near = f.map.GetAdjacentPlot(destination, 0)->location;
+    const auto far = f.neighbor(3)->location;
+    auto& first = *f.grants.InitUnit(1, 0, near);
+    auto& last = *f.grants.InitUnit(1, 0, far);
+    target(5, near, &first);
+    target(5, far, &last);
+    view->SetAIType(4); // Deferred by Attack Low Priority, still eligible for Chase Target.
+    planner.Reinitialize(targets, 2);
+    planner.AddReachablePosition(destination, destination, 1, Q8{2}, false);
+    planner.AddReachablePosition(origin, destination, 1, Q8{1}, false);
+    planner.AddReachablePosition(near, destination, 2, Q8{}, false);
+    planner.AddReachablePosition(far, origin, 2, Q8{}, false);
+    auto& blocker = *f.grants.InitUnit(0, 0, origin);
+    roster.manager.SetProcessedTurn(blocker.GetID(), true);
+    check(run().empty() && !unit.HasProcessedTurn() && unit.GetLocation() == destination &&
+          tactical.remainingUnits() == GameCore::IdList{unit.GetID()}, "same-layer friendly blocks the chase");
+    f.grants.Set(blocker, f.neighbor(4)->location, 0);
+    check(run() == std::vector<Hash>{ops::move_to_hash} && unit.GetLocation() == origin &&
+          unit.HasProcessedTurn() && !moving.CanMove() && tactical.remainingUnits().empty(),
+          "chase the second two-turn target via the first empty one-turn plot");
+
+    // A moved civilian still has a stale target record. Reachability tests its live position.
+    list.clear();
+    view->SetAIType(3);
+    const auto current = f.neighbor(2)->location;
+    auto& civilian = *f.grants.InitUnit(1, 1, current);
+    target(4, destination, &civilian);
+    planner.Reinitialize(targets, 2);
+    planner.AddReachablePosition(current, origin, 2, Q8{}, false);
+    civilian.operations.delayed_death = true;
+    check(run().empty() && !unit.HasProcessedTurn(), "delayed-death civilian is skipped");
+    civilian.operations.delayed_death = false;
+    auto& context = f.contexts.at(unit.GetID());
+    context.tactical_commands = false;
+    check(run() == std::vector<Hash>{ops::move_to_hash} && unit.GetLocation() == origin &&
+          unit.HasProcessedTurn() && !moving.CanMove() && tactical.remainingUnits().empty(),
+          "operation permission rejection still exhausts the melee attacker");
+    context.tactical_commands = true;
+    unit.operations.timer = 1;
+    check(run() == std::vector<Hash>{ops::move_to_hash} && unit.HasProcessedTurn() &&
+          unit.operations.queue.size() == 1 && unit.operations.queue.front().parameters->modifiers == 0x10 &&
+          unit.operations.queue.front().parameters->target == destination && unit.GetLocation() == origin,
+          "busy attacker retains the recorded location and attack modifier");
+    check(run() == std::vector<Hash>{ops::move_to_hash} && unit.GetLocation() == destination &&
+          unit.HasProcessedTurn() && !moving.CanMove() && tactical.remainingUnits().empty() &&
+          civilian.GetLocation() == current && !civilian.operations.IsDelayedDeath(),
+          "move to the recorded target without capturing the relocated civilian");
     tactical.Uninitialize();
     unit.SetAiPlanner(nullptr);
     f.commands.Uninitialize();
@@ -2576,7 +2636,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     auto& moves = const_cast<AllowedMoveCollection&>(GameCore::Definitions::GetAllowedMoveDefinitions());
     auto& leaders = const_cast<LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions());
     global.Initialize();
-    std::make_unique<TacticalScenario>(1)->tacticalRaids();
+    std::make_unique<TacticalScenario>(2)->tacticalRaids();
     auto& player = f.game.players[0];
     auto& control = player.GetAiControlManager();
     control.owner = &player;

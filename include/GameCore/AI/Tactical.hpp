@@ -56,10 +56,8 @@ private:
     void AssignMoves();
     // XP2 declaration 0x2196920
     void PlotBarbarianCampMoves();
-    // XP2 declaration 0x2196b40
     void PlotCivilianAttackMoves();
     void PlotAttackUnitMoves(GameCore::AI::AiTargetType targetType, bool allowPoorOdds);
-    // XP2 declaration 0x2197260
     void PlotChaseTargetMoves();
     // XP2 declaration 0x2197290
     void PlotCoastalRaids();
@@ -100,7 +98,6 @@ private:
     void ExecuteMoveToPlot(GameCore::PlotCoord kLocation, bool bSaveMoves);
     // XP2 declaration 0x219ca30
     void ExecuteAttack(const GameCore::AI::AiTarget & target, const GameCore::Map::Plot::Instance * plot, bool mustBeEqualAttack, bool mustSurvive);
-    // XP2 declaration 0x219d260
     bool MoveToEmptySpaceNearTarget(GameCore::Unit::Instance * pUnit, GameCore::PlotCoord kTarget, bool bLand);
     void ExecuteCampDefense(const GameCore::PlotCoord & campLocation);
 public:
@@ -108,9 +105,7 @@ public:
     void PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival);
     void ExecuteAttack(const GameCore::AI::CombatOrderVector & orders);
 private:
-    // XP2 declaration 0x219f0f0
     void ExecuteChaseTargetMoves();
-    // XP2 declaration 0x219f320
     void ExecuteCivilianAttack(const GameCore::AI::AiTarget & target);
     // XP2 declaration 0x219f5d0
     void ExecuteCoastalRaids();
@@ -125,7 +120,6 @@ private:
     void ExecutePromotions();
     void RemoveUnitFromTurnList(GameCore::IDType unit);
     void ExecuteMoveToPlot(GameCore::IDType id, GameCore::PlotCoord kLocation, bool bSaveMoves);
-    // XP2 declaration 0x21a0b40
     GameCore::PlotCoord FindNearbyTarget(GameCore::Unit::Instance * pUnit, int iRange, GameCore::AI::AiTargetType eType);
     // XP2 declaration 0x21a1020
     int EstimateDamageToTarget(const GameCore::AI::AiTarget & target, const GameCore::Map::Plot::Instance * plot);
