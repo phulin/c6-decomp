@@ -653,6 +653,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;
     GameCore::AI::InfluenceMap* influence_map = nullptr;
     GameCore::AI::Military* military_ai = nullptr;
+    GameCore::AI::Tactical* tactical_ai = nullptr;
     GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
     GameCore::AI::CultureAi* culture_ai = nullptr;
     GameCore::AI::Research* research_ai = nullptr;
@@ -791,7 +792,6 @@ public:
     GameCore::AI::Diplomatic & GetDiplomaticAI();
     // XP2 declaration 0x20204a0
     GameCore::AI::Homeland & GetHomelandAI();
-    // XP2 declaration 0x2020570
     GameCore::AI::Tactical & GetTacticalAI();
     // XP2 declaration 0x208ea40
     const GameCore::Player::WMDs & GetWMDs() const;

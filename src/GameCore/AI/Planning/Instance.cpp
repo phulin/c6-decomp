@@ -1,4 +1,5 @@
 #include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "RecycledIDContainer.hpp"
@@ -164,7 +165,7 @@ void Instance::Execute() {
     if (formation()) Formation::Movement::BreadthFirstSearch(formation(), *this, true, m_turnsToSearch, 0x115);
 }
 
-// XP2 pending 0x21b7d20
+// Linux XP2 RVA 0x21b7d20
 void Instance::DoCombatSimulations() {
     /* XP2 assembly
     0x21b7d20: push   rbp
@@ -475,7 +476,64 @@ void Instance::DoCombatSimulations() {
     0x21b81ed: mov    rdi,rbx
     0x21b81f0: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21b7d20);
+    using Simulation::RangedOperations::Slot;
+    for (auto& target : m_availableTargets) {
+        const int count = target.NumAttackPositions;
+        if (!count || target.TargetType != combatDistrict_) continue;
+        for (int i = 0; i < count; ++i) {
+            target.ExpectedDamage[i] = target.ExpectedSelfDamage[i] = 0;
+            target.ExpectedReturnDamage[i] = target.ExpectedTargetReturnDamage[i] = 0;
+            target.IsKillAttack[i] = false;
+        }
+        auto* district = districts_->EditDistrict(target.TargetId);
+        if (!district || !district->GetCombat()) continue;
+        const auto* registry = grants_->game.operations;
+        if (!registry && grants_->game.components)
+            registry = Simulation::UnitOperations::Registry::Get(*grants_->game.components);
+        using Unit::Operations::RangeAttack;
+        const auto* handler = registry ? dynamic_cast<const RangeAttack*>(
+            registry->GetHandlerFromHash(RangeAttack::GetOperationHash())) : nullptr;
+        if (!handler) throw std::logic_error("district previews require a registered combat manager");
+        auto& combat = handler->world;
+        auto& attacker = combat.actor(movementUnit());
+        const auto& site = combat.placement(attacker).plot(district->GetLocation(placement_->map)).district;
+        if (!site) continue;
+        auto& defender = combat.district(*site);
+        auto& hitPoints = *district->GetCombat();
+        const auto garrison = Simulation::Defense::garrison;
+        const int left = hitPoints.GetMaxDamage(garrison, defender.damage.outer_max) - hitPoints.GetDamage(garrison);
+        const auto preview = [&](Combat::Results& results, PlotCoord location) {
+            results.SetLocation(location);
+            Combat::Manager::SetCombatTypeFromMembers(&results);
+            combat.AddSupportMembers(&results, 0x40);
+            combat.GenerateCombatResults(results, nullptr, true);
+        };
+        Combat::Results results;
+        results.SetUnit(Slot::attacker, &attacker);
+        results.SetDistrict(Slot::defender, &defender);
+        preview(results, target.TargetLocation);
+        const int damage = std::max(results.GetDamageTo(Slot::defender), results.GetDefenseDamageTo(Slot::defender));
+        const int self = results.GetDamageTo(Slot::attacker);
+        if (damage > left) m_hasKill = true;
+        for (int i = 0; i < count; ++i) {
+            target.ExpectedDamage[i] = damage;
+            target.ExpectedSelfDamage[i] = self;
+            target.IsKillAttack[i] = damage >= left;
+        }
+        const auto* city = district->GetCity(*districts_);
+        if (!city) continue;
+        const auto defenses = districts_->city_defenses ? districts_->city_defenses(*city) : Simulation::CityDefenses{};
+        const int outer = city->turn.combat.GetOuterDefenseHitPoints(defenses, city->buildings);
+        if (!hitPoints.GetAttackStrength(false, outer, defenses.max_ranged_strength_trained, city->turn.combat)) continue;
+        for (int i = 0; i < count; ++i) {
+            Combat::Results reply;
+            reply.SetDistrict(Slot::attacker, &defender);
+            reply.SetUnit(Slot::defender, &attacker);
+            preview(reply, target.AttackPositions[i]);
+            target.ExpectedReturnDamage[i] = reply.GetDamageTo(Slot::defender);
+            target.ExpectedTargetReturnDamage[i] = reply.GetDamageTo(Slot::attacker);
+        }
+    }
 }
 
 void Instance::bindCombat(const Game::DiplomaticRelations& diplomacy, const Simulation::DistrictConstruction::World& districts) {
@@ -748,53 +806,12 @@ bool Instance::TurnsTo(const PlotCoord& location, unsigned& numTurns, FixedPoint
     return false;
 }
 
-// XP2 pending 0x21b8b00
+// Linux XP2 RVA 0x21b8b00
 const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const {
-    /* XP2 assembly
-    0x21b8b00: push   rbp
-    0x21b8b01: push   r15
-    0x21b8b03: push   r14
-    0x21b8b05: push   r12
-    0x21b8b07: push   rbx
-    0x21b8b08: sub    rsp,0x10
-    0x21b8b0c: mov    r12d,edx
-    0x21b8b0f: mov    rbp,rsi
-    0x21b8b12: mov    r14,rdi
-    0x21b8b15: add    r14,0x48
-    0x21b8b19: mov    rdi,r14
-    0x21b8b1c: call   1e06d60 <Types::Vector<GameCore::AI::Planning::Instance::TargetInformation, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21b8b21: mov    rbx,rax
-    0x21b8b24: mov    rdi,r14
-    0x21b8b27: call   1e0aba0 <Types::Vector<GameCore::AI::Planning::Instance::TargetInformation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21b8b2c: mov    QWORD PTR [rsp],rbp
-    0x21b8b30: mov    r15,rax
-    0x21b8b33: mov    DWORD PTR [rsp+0x8],r12d
-    0x21b8b38: cmp    rbx,r15
-    0x21b8b3b: je     21b8b5b
-    0x21b8b3d: mov    r12,rsp
-    0x21b8b40: mov    rdi,r12
-    0x21b8b43: mov    rsi,rbx
-    0x21b8b46: call   21b9690 <GameCore::AI::Planning::Instance::TargetInfo(GameCore::Player::ComponentID, GameCore::AI::AiTargetType) const::$_3::operator()(GameCore::AI::Planning::Instance::TargetInformation const&) const>
-    0x21b8b4b: test   al,al
-    0x21b8b4d: jne    21b8b5b
-    0x21b8b4f: add    rbx,0xd0
-    0x21b8b56: cmp    r15,rbx
-    0x21b8b59: jne    21b8b40
-    0x21b8b5b: mov    rdi,r14
-    0x21b8b5e: call   1e0aba0 <Types::Vector<GameCore::AI::Planning::Instance::TargetInformation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21b8b63: xor    ecx,ecx
-    0x21b8b65: cmp    rbx,rax
-    0x21b8b68: cmovne rcx,rbx
-    0x21b8b6c: mov    rax,rcx
-    0x21b8b6f: add    rsp,0x10
-    0x21b8b73: pop    rbx
-    0x21b8b74: pop    r12
-    0x21b8b76: pop    r14
-    0x21b8b78: pop    r15
-    0x21b8b7a: pop    rbp
-    0x21b8b7b: ret
-    */
-    xp2::unimplemented(0x21b8b00);
+    for (const auto& target : m_availableTargets)
+        if (target.TargetId == id && (targetType == AiTargetType{-1} || targetType == target.TargetType))
+            return &target;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x21b9d80

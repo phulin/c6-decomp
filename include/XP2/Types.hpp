@@ -727,7 +727,7 @@ using AiMapChanges = ::Types::Vector<AiMapChange, ::Types::LinearAlloc::Default<
 using AiTargetList = ::Types::Vector<AiTarget, ::Types::LinearAlloc::Default<1, 0>>;
 struct AvailableUnitsVector;
 struct BoostFunction;
-struct CombatOrderVector;
+using CombatOrderVector = ::Types::Vector<CombatOrders, ::Types::LinearAlloc::Default<1, 0>>;
 using EfficiencyInfoList = ::Types::Vector<UnitEfficiencyInfo, ::Types::LinearAlloc::Default<1, 0>>;
 class GameCollectionAnalysis;
 struct InfluenceVector;

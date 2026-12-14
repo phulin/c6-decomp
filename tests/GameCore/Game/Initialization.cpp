@@ -3245,7 +3245,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2020230 Instance::EditUnitPlanning
 // XP2 test 0x2020280 Instance::GetDiplomaticAI
 // XP2 test 0x20204a0 Instance::GetHomelandAI
-// XP2 test 0x2020570 Instance::GetTacticalAI
 // XP2 test 0x208ea40 Instance::GetWMDs
 // XP2 test 0x208ea90 Instance::GetEconomicAI
 // XP2 test 0x2421ef0 Instance::EditWMDs

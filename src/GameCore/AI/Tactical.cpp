@@ -1,6 +1,22 @@
 #include "GameCore/AI/Tactical.hpp"
+#include "GameCore/AI/CombatOrders.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
+#include "GameCore/Unit/Operations/Movement.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
 
 namespace GameCore::AI {
+
+void Tactical::bindTurn(Player::Instance& player, const IdList& units) {
+    m_pPlayer = &player;
+    m_CurrentTurnUnits = units;
+    m_usedUnits.clear();
+}
 
 // XP2 pending 0x2195480
 void Tactical::Write(Serialization::OStream & stream) const {
@@ -218,7 +234,7 @@ void Tactical::Read(Serialization::IStream & stream) {
     xp2::unimplemented(0x2195510);
 }
 
-// XP2 pending 0x2195820
+// Linux XP2 RVA 0x2195820
 Tactical::Tactical() {
     /* XP2 assembly
     0x2195820: push   rbp
@@ -371,40 +387,14 @@ Tactical::Tactical() {
     0x2195aa6: mov    rdi,QWORD PTR [rsp+0x8]
     0x2195aab: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2195820);
+    m_Initialized = false;
+    m_pPlayer = nullptr;
+    m_controlId.m_value = UINT32_MAX;
+    m_controlPriority.m_value = Control::ControlPriority{1};
 }
 
-// XP2 pending 0x2195ab0
-Tactical::~Tactical() {
-    /* XP2 assembly
-    0x2195ab0: push   rbx
-    0x2195ab1: mov    rbx,rdi
-    0x2195ab4: lea    rdi,[rbx+0x198]
-    0x2195abb: call   1e59ea0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2195ac0: lea    rdi,[rbx+0x180]
-    0x2195ac7: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2195acc: lea    rdi,[rbx+0x168]
-    0x2195ad3: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2195ad8: lea    rdi,[rbx+0x158]
-    0x2195adf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2195ae4: lea    rdi,[rbx+0x148]
-    0x2195aeb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2195af0: lea    rdi,[rbx+0x138]
-    0x2195af7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2195afc: lea    rdi,[rbx+0x128]
-    0x2195b03: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2195b08: lea    rdi,[rbx+0x110]
-    0x2195b0f: call   1ea4900 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical>::~FAutoVariable()@plt>
-    0x2195b14: lea    rdi,[rbx+0xe8]
-    0x2195b1b: call   1e9f880 <FAutoVariable<unsigned int, GameCore::AI::Tactical>::~FAutoVariable()@plt>
-    0x2195b20: lea    rdi,[rbx+0xa8]
-    0x2195b27: call   1e4f1a0 <FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>::~FAutoVariable()@plt>
-    0x2195b2c: mov    rdi,rbx
-    0x2195b2f: pop    rbx
-    0x2195b30: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    xp2::unimplemented(0x2195ab0);
-}
+// Linux XP2 RVA 0x2195ab0
+Tactical::~Tactical() = default;
 
 // XP2 pending 0x2195b70
 bool Tactical::Initialize(GameCore::Player::Instance * pPlayer) {
@@ -8816,7 +8806,7 @@ void Tactical::ExecuteCampDefense(const GameCore::PlotCoord & campLocation) {
     xp2::unimplemented(0x219d470);
 }
 
-// XP2 pending 0x219db00
+// Linux XP2 RVA 0x219db00
 void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival) {
     /* XP2 assembly
     0x219db00: push   rbp
@@ -9616,10 +9606,179 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
     0x219e855: mov    rdi,rbx
     0x219e858: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x219db00);
+    using namespace GENERALIZEDASSIGNMENT_ALGORITHM;
+    if (!units.size()) return;
+    orders.clear();
+    orders.resize(units.size());
+    struct TargetInfo {
+        PlotCoord location;
+        int threshold{}, damage{};
+        std::vector<int> assigned;
+        bool contains(int i) const { return std::find(assigned.begin(), assigned.end(), i) != assigned.end(); }
+    };
+    struct AttackInfo {
+        int unit, target, damage, turn, profit{};
+    };
+    struct Position {
+        PlotCoord location;
+        std::vector<AttackInfo> attacks;
+        int unit{-1}, target{-1};
+    };
+    std::vector<TargetInfo> goals;
+    goals.reserve(targets.size());
+    std::vector<Position> positions;
+    auto& grants = *m_pPlayer->game->grants;
+    const auto* sites = m_pPlayer->GetTargets().sites_;
+    const auto& map = *m_pPlayer->game->map;
+    const auto& movers = m_pPlayer->GetUnits()->movement.units;
+    const auto scale = FixedPointT<8>(1.1f);
+    int targetIndex = -1;
+    for (const auto& target : targets) {
+        ++targetIndex;
+        auto& goal = goals.emplace_back();
+        if (target.TargetId.GetType() != 3 || !sites) continue;
+        auto* district = sites->EditDistrict(target.TargetId);
+        if (!district || !district->GetCombat()) continue;
+        auto* city = district->GetCity(*sites);
+        if (!city) continue;
+        const auto defenses = sites->city_defenses ? sites->city_defenses(*city) : Simulation::CityDefenses{};
+        auto& combat = *district->GetCombat();
+        const int outer = city->turn.combat.GetOuterDefenseHitPoints(defenses, city->buildings);
+        if (!combat.CanAttack(outer, defenses.max_ranged_strength_trained, city->turn.combat) &&
+            !district->IsCityCenter(*sites)) continue;
+        const int maximum = combat.GetMaxDamage(Simulation::Defense::garrison, outer);
+        goal.threshold = FixedPointT<8>::AsInt(int(unsigned(scale.raw) * unsigned(maximum))) -
+                         combat.GetDamage(Simulation::Defense::garrison);
+        goal.location = district->GetLocation(map);
+        int index = 0;
+        for (auto* unit : units) {
+            const auto& moving = movers.at(unit->GetID());
+            if (moving.GetMovesRemaining() <= 0) { ++index; continue; }
+            const bool moved = moving.HasMoved();
+            const auto* planner = unit->GetAiPlanner();
+            // The null-planner jump at 0x219de93 skips the index increment.
+            if (!planner) continue;
+            const int i = index++;
+            const auto* info = planner->TargetInfo(target.TargetId, AiTargetType{-1});
+            if (!info) continue;
+            const auto layer = unit->GetLocationLayer(grants.occupants);
+            for (int k = 0; k < info->NumAttackPositions; ++k) {
+                const int cost = info->ExpectedSelfDamage[k] + info->ExpectedReturnDamage[k];
+                if (!unit->health.max_melee_trained &&
+                    ((mustBeEqualAttack && cost > info->ExpectedDamage[k] + info->ExpectedTargetReturnDamage[k]) ||
+                     (maximizeSurvival && cost > unit->health.max_damage - unit->health.damage))) continue;
+                const int turn = info->AttackTurn[k];
+                const auto point = info->AttackPositions[k];
+                if ((unit->ai_type == 4 || (turn == 1 && moved)) && point != unit->GetLocation()) continue;
+                bool blocked = false;
+                for (auto key : grants.occupants.GetUnits(point, layer)) {
+                    const auto owner = grants.players.find(key.owner);
+                    if (owner == grants.players.end()) continue;
+                    auto* other = owner->second.FindByID(key.id);
+                    if (!other || other->operations.IsDelayedDeath() ||
+                        Simulation::UnitLifetime::GetComponentID(*other) == target.TargetId) continue;
+                    if (key.owner == unit->GetOwner() && other->GetAiController() == unit->GetAiController() &&
+                        owner->second.movement.units.at(key.id).GetMovesRemaining() != 0) continue;
+                    if (Simulation::Harvest::GetFormationClass(grants, *unit) ==
+                        Simulation::Harvest::GetFormationClass(grants, *other)) {
+                        blocked = true;
+                        break;
+                    }
+                }
+                if (blocked) continue;
+                auto pos = std::find_if(positions.begin(), positions.end(),
+                                        [&](const auto& p) { return p.location == point; });
+                if (pos == positions.end()) {
+                    positions.push_back({point, {}});
+                    pos = positions.end() - 1;
+                }
+                pos->attacks.push_back({i, targetIndex, info->ExpectedDamage[k], turn});
+            }
+        }
+    }
+
+    // 0x21a22c0 stores each attack's profit while evaluating its position.
+    const auto profit = [&](unsigned i, unsigned p, int) -> unsigned {
+        int best = 0;
+        for (auto& attack : positions[p].attacks) {
+            if (attack.unit != int(i)) continue;
+            auto& goal = goals[attack.target];
+            const bool enough = goal.damage >= goal.threshold;
+            if (goal.contains(i)) return attack.damage / attack.turn + (enough ? 100 : 0);
+            attack.profit = enough ? 100 - goal.damage + goal.threshold : attack.damage / attack.turn;
+            best = std::max(best, attack.profit);
+        }
+        return best;
+    };
+    const auto release = [&](int i, const AttackInfo& attack) {
+        auto& goal = goals[attack.target];
+        std::erase(goal.assigned, i);
+        if (attack.turn == 1) goal.damage -= attack.damage;
+    };
+    // 0x21a26d0 removes both a previous allocation and a displaced occupant.
+    const auto assign = [&](unsigned i, int p, int old, int) {
+        if (old >= 0) {
+            auto& previous = positions[old];
+            for (const auto& a : previous.attacks)
+                if (a.unit == int(i) && goals[a.target].contains(i)) release(i, a);
+            previous.unit = previous.target = -1;
+        }
+        auto& position = positions[p];
+        const int displaced = position.unit;
+        if (displaced >= 0) {
+            for (const auto& a : position.attacks)
+                if (a.unit == displaced && a.target == position.target) { release(displaced, a); break; }
+        }
+        const AttackInfo* best = nullptr;
+        for (const auto& a : position.attacks)
+            if (a.unit == int(i) && (!best || best->profit < a.profit)) best = &a;
+        if (best) {
+            auto& goal = goals[best->target];
+            goal.assigned.push_back(i);
+            if (best->turn == 1) goal.damage += best->damage;
+            position.unit = i;
+            position.target = best->target;
+        }
+        return displaced;
+    };
+    const auto select = [](IntVector weights, IntVector profits, unsigned capacity) {
+        IntVector chosen(weights.size(), 0);
+        const auto best = std::max_element(profits.begin(), profits.end());
+        if (capacity && best != profits.end() && *best > 0) chosen[best - profits.begin()] = 1;
+        return chosen;
+    };
+    const auto assignment = generalized_assignment(units.size(), positions.size(), [](IntVector&) {}, profit,
+        [](unsigned, unsigned) { return 1u; }, [](unsigned) { return 1u; }, assign, select, 1);
+    for (unsigned i = 0; i < units.size(); ++i) {
+        if (assignment[i] < 0) continue;
+        auto& order = orders[i];
+        const auto& position = positions[assignment[i]];
+        for (const auto& attack : position.attacks) {
+            if (attack.unit != int(i) || !goals[attack.target].contains(i)) continue;
+            order.SourceUnit.Set(Simulation::UnitLifetime::GetComponentID(*units[i]));
+            order.MovePosition = position.location;
+            order.CurrentPosition = units[i]->GetLocation();
+            order.AttackPosition = attack.turn == 1 ? goals[attack.target].location : PlotCoord::Default();
+            order.MoveIndex = 1;
+            order.MyDamage = units[i]->health.damage;
+            break;
+        }
+    }
+    // 0x21a3010 prioritizes a unit vacating another unit's destination.
+    std::stable_sort(orders.begin(), orders.end(), [&](const CombatOrders& a, const CombatOrders& b) {
+        if (a.MovePosition.IsValid() != b.MovePosition.IsValid()) return a.MovePosition.IsValid();
+        if (a.CurrentPosition.IsValid() != b.CurrentPosition.IsValid()) return !a.CurrentPosition.IsValid();
+        if (a.MovePosition.IsValid() && a.MovePosition == b.CurrentPosition) return false;
+        if (a.CurrentPosition.IsValid() && a.CurrentPosition == b.MovePosition) return true;
+        const auto da = map.GetPlotDistance(a.CurrentPosition, a.MovePosition);
+        const auto db = map.GetPlotDistance(b.CurrentPosition, b.MovePosition);
+        if (da != db) return da < db;
+        if (a.MyDamage != b.MyDamage) return a.MyDamage < b.MyDamage;
+        return a.SourceUnit.GetID() < b.SourceUnit.GetID();
+    });
 }
 
-// XP2 pending 0x219e910
+// Linux XP2 RVA 0x219e910
 void Tactical::ExecuteAttack(const GameCore::AI::CombatOrderVector & orders) {
     /* XP2 assembly
     0x219e910: push   rbp
@@ -10129,7 +10288,66 @@ void Tactical::ExecuteAttack(const GameCore::AI::CombatOrderVector & orders) {
     0x219f030: mov    rdi,rbx
     0x219f033: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x219e910);
+    auto& player = *m_pPlayer;
+    auto& roster = *player.EditUnits();
+    auto lookup = [&](const CombatOrders& order) -> Unit::Instance* {
+        if (order.MoveIndex < 0) return nullptr;
+        auto* unit = roster.FindByID(order.SourceUnit.GetID());
+        return unit && !unit->operations.IsDelayedDeath() ? unit : nullptr;
+    };
+    auto& game = *player.game;
+    for (const auto& order : orders) {
+        auto* unit = lookup(order);
+        const auto p = order.MovePosition;
+        if (!unit || unit->GetLocation() == p) continue;
+        auto& manager = game.commands->worlds.formation->operations(*unit);
+        manager.Add(Unit::Operations::SwapUnits::MakeRequest(*manager.context.registry, p.x, p.y, 0));
+        if (unit->GetLocation() == p) continue;
+        const auto& rules = *manager.moves->placement_rules;
+        const auto occupants = rules.occupants(p, unit->GetLocationLayer(game.grants->occupants));
+        if (rules.HasVisibleEnemyUnit(player.id, occupants) ||
+            rules.GetFriendlyUnitsOfTypeCount(occupants, false)) continue;
+        manager.Add(Unit::Operations::MoveTo::MakeRequest(manager.context, p.x, p.y, 0));
+    }
+    const auto finish = [&](Unit::Instance& unit) {
+        game.commands->worlds.formation->lifetime.FinishMoves(unit);
+        player.roster->manager.SetProcessedTurn(unit.GetID(), true);
+        RemoveUnitFromTurnList(unit.GetID());
+    };
+    // Each pass re-reads the roster. The last pass has no CanMove gate.
+    for (bool bombard : {true, false}) {
+        for (const auto& order : orders) {
+            if (order.TargetMustBeCaptured) continue;
+            auto* unit = lookup(order);
+            if (!unit) continue;
+            const auto& moving = roster.movement.units.at(unit->GetID());
+            if (!bombard && unit->health.GetCombat(false) > moving.ranged_combat) {
+                const auto* planner = unit->GetAiPlanner();
+                if (planner && planner->CanReach(order.AttackPosition, 1, false, 0, nullptr)) continue;
+            }
+            if (!moving.CanMove() || (bombard ? moving.bombard_combat : moving.ranged_combat) <= 0) continue;
+            if (order.AttackPosition.IsValid()) {
+                auto& manager = game.commands->worlds.formation->operations(*unit);
+                Simulation::SkipTurn::Request request;
+                if (Unit::Operations::RangeAttack::MakeRequest(*manager.context.registry, order.AttackPosition, request))
+                    manager.Add(request);
+            }
+            finish(*unit);
+        }
+    }
+    for (const auto& order : orders) {
+        auto* unit = lookup(order);
+        if (!unit) continue;
+        if (order.AttackPosition.IsValid()) {
+            auto& manager = game.commands->worlds.formation->operations(*unit);
+            Simulation::SkipTurn::Request request;
+            if (Unit::Operations::MoveTo::MakeRequest(*manager.context.registry, order.AttackPosition, request)) {
+                request.parameters->modifiers = 0x10;
+                manager.Add(request);
+            }
+        }
+        finish(*unit);
+    }
 }
 
 // XP2 pending 0x219f0f0
@@ -11788,45 +12006,10 @@ void Tactical::ExecutePromotions() {
     xp2::unimplemented(0x21a0590);
 }
 
-// XP2 pending 0x21a0970
+// Linux XP2 RVA 0x21a0970
 void Tactical::RemoveUnitFromTurnList(GameCore::IDType unit) {
-    /* XP2 assembly
-    0x21a0970: push   r15
-    0x21a0972: push   r14
-    0x21a0974: push   rbx
-    0x21a0975: sub    rsp,0x10
-    0x21a0979: mov    r14,rdi
-    0x21a097c: mov    DWORD PTR [rsp+0xc],esi
-    0x21a0980: lea    r15,[r14+0x168]
-    0x21a0987: mov    rdi,r15
-    0x21a098a: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21a098f: mov    rbx,rax
-    0x21a0992: mov    rdi,r15
-    0x21a0995: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21a099a: cmp    rbx,rax
-    0x21a099d: je     21a09bd
-    0x21a099f: mov    ecx,DWORD PTR [rsp+0xc]
-    0x21a09a3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21a09b0: cmp    DWORD PTR [rbx],ecx
-    0x21a09b2: je     21a09bd
-    0x21a09b4: add    rbx,0x4
-    0x21a09b8: cmp    rax,rbx
-    0x21a09bb: jne    21a09b0
-    0x21a09bd: mov    rdi,r15
-    0x21a09c0: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21a09c5: cmp    rbx,rax
-    0x21a09c8: je     21a09de
-    0x21a09ca: add    r14,0x180
-    0x21a09d1: lea    rsi,[rsp+0xc]
-    0x21a09d6: mov    rdi,r14
-    0x21a09d9: call   1edbc90 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::push_back(unsigned int const&)@plt>
-    0x21a09de: add    rsp,0x10
-    0x21a09e2: pop    rbx
-    0x21a09e3: pop    r14
-    0x21a09e5: pop    r15
-    0x21a09e7: ret
-    */
-    xp2::unimplemented(0x21a0970);
+    if (std::find(m_CurrentTurnUnits.begin(), m_CurrentTurnUnits.end(), unit) != m_CurrentTurnUnits.end())
+        m_usedUnits.push_back(unit);
 }
 
 // XP2 pending 0x21a09f0

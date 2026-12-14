@@ -37,7 +37,6 @@ private:
     void UpdateCachedValues();
 public:
     void Execute();
-    // XP2 declaration 0x21b7d20
     void DoCombatSimulations();
     void AddReachablePosition(const GameCore::PlotCoord & location, const GameCore::PlotCoord & parent, unsigned int numTurns, FixedPointT<8> movesRemaining, bool combatOnly);
     // XP2 declaration 0x21b88f0
@@ -50,7 +49,6 @@ public:
                     Simulation::Movement::Parameters parameters);
     bool CanReach(const GameCore::PlotCoord & location, unsigned int numTurns, bool movesRemain, unsigned int distance, GameCore::PlotCoord * goodLocation) const;
     bool TurnsTo(const GameCore::PlotCoord & location, unsigned int & numTurns, FixedPointT<8> & movesLeft) const;
-    // XP2 declaration 0x21b8b00
     // DWARF: const GameCore::AI::Planning::Instance::TargetInformation * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
     const GameCore::AI::Planning::Instance::TargetInformation * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
     const GameCore::Unit::Instance * GetUnit() const;

@@ -3,6 +3,5 @@
 // XP2 test 0x21a8680 TargetList::toString
 // XP2 test 0x21a8ce0 TargetList::TargetList
 // XP2 test 0x21a8d30 TargetList::operator=
-// XP2 test 0x21ac5f0 TargetList::reserve
 // XP2 test 0x21ad8c0 TargetList::operator=
 // XP2 test 0x26f4a90 TargetList::operator[]

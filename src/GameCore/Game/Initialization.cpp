@@ -3215,13 +3215,9 @@ GameCore::AI::Homeland & Instance::GetHomelandAI() {
     ::xp2::unimplemented(0x20204a0);
 }
 
-// XP2 pending 0x2020570
+// Linux XP2 RVA 0x2020570
 GameCore::AI::Tactical & Instance::GetTacticalAI() {
-    /* XP2 assembly
-    0x2020570: mov    rax,QWORD PTR [rdi+0x698]
-    0x2020577: ret
-    */
-    ::xp2::unimplemented(0x2020570);
+    return *tactical_ai;
 }
 
 // XP2 pending 0x208ea40

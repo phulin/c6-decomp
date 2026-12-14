@@ -7,15 +7,12 @@ namespace GameCore::AI {
 
 class CombatOrders {
 public:
-    // XP2 declaration 0x21a7330
-    CombatOrders();
-    // XP2 declaration 0x21a73f0
-    CombatOrders(GameCore::AI::CombatOrders &&);
-    // XP2 declaration 0x21a75e0
+    CombatOrders() noexcept;
+    CombatOrders(GameCore::AI::CombatOrders &&) noexcept;
     CombatOrders(const GameCore::AI::CombatOrders &);
-    // XP2 declaration 0x21a7640
     GameCore::AI::CombatOrders & operator=(const GameCore::AI::CombatOrders &);
 private:
+    friend class Tactical;
     GameCore::Player::UnitID SourceUnit;  // 0x0
     GameCore::PlotCoord CurrentPosition;  // 0x8
     GameCore::PlotCoord MovePosition;  // 0x10

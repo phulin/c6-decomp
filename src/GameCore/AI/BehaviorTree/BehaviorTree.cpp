@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/OperationChangeTarget.hpp"
+#include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationIsReadyNode.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
@@ -2108,7 +2109,9 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_PROTECT_UNIT).leaf = ProtectUnitNode::Update;
     slot(NT_PROTECT_UNIT).execute = ProtectUnitNode::Execute;
     slot(NT_OPERATION_MOVE).leaf = OperationMoveNode::Update;
+    slot(NT_OPERATION_CITY_ATTACK).leaf = OperationAttackCityNode::Update;
     slot(NT_OPERATION_MOVE).execute = OperationMoveNode::Execute;
+    slot(NT_OPERATION_CITY_ATTACK).execute = OperationAttackCityNode::Execute;
     slot(NT_MOVEUNIT).leaf = MoveUnitNode::Update;
     slot(NT_MOVEUNIT).execute = MoveUnitNode::Execute;
     slot(NT_UPGRADE_UNITS).leaf = UpgradeUnitsNode::Update;

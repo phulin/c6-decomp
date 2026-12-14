@@ -2,8 +2,6 @@
 
 // XP2 test 0x2195480 Tactical::Write
 // XP2 test 0x2195510 Tactical::Read
-// XP2 test 0x2195820 Tactical::Tactical
-// XP2 test 0x2195ab0 Tactical::~Tactical
 // XP2 test 0x2195b70 Tactical::Initialize
 // XP2 test 0x2195e90 Tactical::InitArchive
 // XP2 test 0x2195f40 Tactical::DoTurnActivate
@@ -47,8 +45,6 @@
 // XP2 test 0x219ca30 Tactical::ExecuteAttack
 // XP2 test 0x219d260 Tactical::MoveToEmptySpaceNearTarget
 // XP2 test 0x219d470 Tactical::ExecuteCampDefense
-// XP2 test 0x219db00 Tactical::PlanCombatMoves
-// XP2 test 0x219e910 Tactical::ExecuteAttack
 // XP2 test 0x219f0f0 Tactical::ExecuteChaseTargetMoves
 // XP2 test 0x219f320 Tactical::ExecuteCivilianAttack
 // XP2 test 0x219f5d0 Tactical::ExecuteCoastalRaids
@@ -59,7 +55,6 @@
 // XP2 test 0x219fff0 Tactical::ExecutePillage
 // XP2 test 0x21a0300 Tactical::ExecutePlunder
 // XP2 test 0x21a0590 Tactical::ExecutePromotions
-// XP2 test 0x21a0970 Tactical::RemoveUnitFromTurnList
 // XP2 test 0x21a09f0 Tactical::ExecuteMoveToPlot
 // XP2 test 0x21a0b40 Tactical::FindNearbyTarget
 // XP2 test 0x21a1020 Tactical::EstimateDamageToTarget

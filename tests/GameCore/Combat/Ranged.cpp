@@ -1,3 +1,11 @@
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/AI/Tactical.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -825,6 +833,117 @@ void operation_district() {
     f.a.move.bombard_combat = 30;
     check(op.IsTargetValid(false), "bombard damage exceeds healing");
     check(f.gameplay.calls == 601 && !f.wall && !f.hp, "average damage previews do not resolve attacks");
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    AI::Military military;
+    AI::Control::Manager control;
+    AI::Tactical tactical;
+    owner.military_ai = &military;
+    owner.ai_control = &control;
+    owner.tactical_ai = &tactical;
+    owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+    BT::Manager manager;
+    manager.Initialize(&owner);
+    owner.behavior_trees = &manager;
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_CITY_ATTACK, {}};
+    auto& assault = military.install(0x10003, owner);
+    tree.AssignOperation(&assault);
+    auto& members = assault.m_teams.emplace_back().m_teamMembers;
+    members = {UINT32_MAX, archer};
+    assault.m_target = op.m_target;
+    assault.m_target.Location = location;
+    auto& config = f.config.slots[0];
+    config.status = 1;
+    const auto update = [&] { return BT::OperationAttackCityNode::Update(node.Data, owner, tree); };
+    const auto execute = [&] { BT::OperationAttackCityNode::Execute(node.Data, tree, manager, owner); };
+    check(update() == BT_SUCCESS, "completed operation bypasses terrain and control checks");
+    observed.m_location = location;
+    check(update() == BT_FAILURE, "missing city or district");
+    f.plot.district = &state;
+    check(update() == BT_FAILURE, "team membership does not imply tree control");
+    NpcUnit controlled{.controller = tree.GetControlId(), .record = &f.a.unit};
+    control.units.push_back(&controlled);
+    f.a.unit.operations.delayed_death = true;
+    check(update() == BT_FAILURE, "delayed death excluded from controlled units");
+    f.a.unit.operations.delayed_death = false;
+    check(tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]) == BT_RUNNING, "city attack dispatch");
+    GameCore::District::Combat fort;
+    fort.hit_points = 200;
+    work.defenses = &fort;
+    work.combat = &f.damage;
+    const PlotCoord origin{location.x - 1, location.y};
+    f.a.unit.operations.location = f.a.group.location = origin;
+    f.a.unit.vision.plots.emplace_back(f.grid.GetPlotIndex(location), 1);
+    f.vision.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, f.grid.GetPlotIndex(location), 1);
+    f.a.context.player_human = f.a.context.unit_human = false;
+    f.a.move.attacks_remaining = 1;
+    f.a.move.bombard_combat = 0;
+    f.combat_world.joint_war_xp = {};
+    f.grants.occupants.AddUnit({0, archer}, origin, 0, f.grid);
+    std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
+    plots[f.grid.GetPlotIndex(location)].district = f.site;
+    GameCore::Game::DiplomaticRelations diplomacy(64);
+    AI::Planning::Instance planner;
+    planner.bindPlacement(f.a.unit, f.grants, f.placement, plots);
+    planner.bindCombat(diplomacy, sites);
+    AI::AiTarget candidate;
+    candidate.TargetId = assault.m_target.TargetId;
+    candidate.TargetType = assault.m_target.TargetType;
+    candidate.Location = location;
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    list.clear();
+    list.push_back(candidate);
+    planner.Initialize(&f.a.unit, targets, 0);
+    planner.Execute();
+    planner.AddReachablePosition(origin, origin, 1, FixedPointT<8>{2}, true);
+    planner.DoCombatSimulations();
+    const auto* preview = planner.TargetInfo(candidate.TargetId, AI::AiTargetType{-1});
+    check(preview && preview->NumAttackPositions == 1 && preview->ExpectedDamage[0] == 9 &&
+          !planner.TargetInfo(candidate.TargetId, AI::AiTargetType{1}) && f.gameplay.calls == 601,
+          "planner selects the larger wall preview without gameplay draws");
+    f.a.unit.SetAiPlanner(&planner);
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& u) -> auto& {
+        check(&u == &f.a.unit, "attack actor");
+        return f.a.manager;
+    }, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.formation = &formations;
+    game.commands = &commands;
+    owner.GetTacticalAI().bindTurn(owner, {archer});
+    config.level = Initialization::major;
+    check(update() == BT_FAILURE, "major city operations remain external");
+    execute();
+    config.level = Initialization::barbarian;
+    config.status = 3;
+    check(update() == BT_RUNNING, "human guard applies at execution");
+    execute();
+    config.status = 1;
+    list.begin()->Location.x += 4;
+    execute();
+    list.begin()->Location = location;
+    list.begin()->TargetType = AI::AiTargetType{-1};
+    execute();
+    check(f.a.move.CanMove() && !f.a.unit.HasProcessedTurn() && tactical.usedUnits().empty() &&
+          f.gameplay.calls == 601 && !f.hp && !f.wall, "rejected city orders leave combat untouched");
+    config.level = Religion::minor_level;
+    list.begin()->TargetType = candidate.TargetType;
+    tree.m_actionStates[0] = update();
+    tree.DoGameCoreActions(tree.m_requestPriority);
+    check(!f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && !f.a.move.attacks_remaining &&
+          tactical.usedUnits() == GameCore::IdList{archer, archer} && f.hp > 0 && f.wall > 0 &&
+          f.gameplay.calls == 603, "ranged hit then final pass consume the turn with two combat draws");
+    config.level = Initialization::barbarian;
+    execute();
+    check(tactical.usedUnits().size() == 2 && f.gameplay.calls == 603, "exhausted team is skipped");
+    f.a.unit.SetAiPlanner(nullptr);
+    game.commands = nullptr;
+    owner.tactical_ai = nullptr;
     owner.external_targets = nullptr;
 }
 

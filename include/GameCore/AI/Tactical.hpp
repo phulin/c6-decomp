@@ -13,15 +13,17 @@
 namespace GameCore::AI {
 
 class Tactical {
+public:
     using UnitList = ::Types::Vector<const GameCore::Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>;
+    void bindTurn(Player::Instance& player, const IdList& units);
+    const IdList& usedUnits() const { return m_usedUnits; }
+private:
     // XP2 declaration 0x2195480
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x2195510
     void Read(Serialization::IStream & stream);
 public:
-    // XP2 declaration 0x2195820
     Tactical();
-    // XP2 declaration 0x2195ab0
     ~Tactical();
     // XP2 declaration 0x2195b70
     bool Initialize(GameCore::Player::Instance * pPlayer);
@@ -115,10 +117,8 @@ private:
     // XP2 declaration 0x219d470
     void ExecuteCampDefense(const GameCore::PlotCoord & campLocation);
 public:
-    // XP2 declaration 0x219db00
     // DWARF: void PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival);
     void PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival);
-    // XP2 declaration 0x219e910
     void ExecuteAttack(const GameCore::AI::CombatOrderVector & orders);
 private:
     // XP2 declaration 0x219f0f0
@@ -141,7 +141,6 @@ private:
     void ExecutePlunder(const GameCore::AI::AiTarget & target);
     // XP2 declaration 0x21a0590
     void ExecutePromotions();
-    // XP2 declaration 0x21a0970
     void RemoveUnitFromTurnList(GameCore::IDType unit);
     // XP2 declaration 0x21a09f0
     void ExecuteMoveToPlot(GameCore::IDType id, GameCore::PlotCoord kLocation, bool bSaveMoves);

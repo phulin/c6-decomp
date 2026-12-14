@@ -103,14 +103,9 @@ GameCore::AI::TargetList & TargetList::operator=(GameCore::AI::TargetList && rhs
     xp2::unimplemented(0x21a8d30);
 }
 
-// XP2 pending 0x21ac5f0
+// Linux XP2 RVA 0x21ac5f0
 void TargetList::reserve(unsigned int elements) {
-    /* XP2 assembly
-    0x21ac5f0: add    rdi,0x8
-    0x21ac5f4: mov    esi,esi
-    0x21ac5f6: jmp    1f931c0 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::reserve(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x21ac5f0);
+    m_targets.reserve(elements);
 }
 
 // Linux XP2 RVA 0x21ac690

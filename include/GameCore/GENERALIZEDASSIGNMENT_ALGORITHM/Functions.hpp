@@ -15,7 +15,6 @@ using AssignFunction = std::function<int(unsigned int, int, int, int)>;
 using SetupFunction = std::function<void(IntVector&)>;
 using KnapsackFunction = std::function<IntVector(IntVector, IntVector, unsigned int)>;
 
-// XP2 declaration 0x2d48310
 IntVector generalized_assignment(unsigned int N, unsigned int M, SetupFunction setup,
     ProfitFunction profit, LookupFunction weight, CapacityFunction capacity,
     AssignFunction assign, KnapsackFunction singleKnapsack, unsigned int maxPasses);

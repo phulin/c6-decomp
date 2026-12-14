@@ -1,8 +1,19 @@
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
+#include "RecycledIDContainer.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/Tactical.hpp"
+#include "GameCore/AI/CombatOrders.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26f4ec0
+// Linux XP2 RVA 0x26f4ec0
 GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackCityNode::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
     /* XP2 assembly
     0x26f4ec0: push   rbp
@@ -90,7 +101,27 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackCityNode::Update(GameCor
     0x26f4fd1: mov    rdi,rbx
     0x26f4fd4: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26f4ec0);
+    using enum ACTION_STATE;
+    const auto& config = owner.game->GetConfiguration(owner.id);
+    if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return BT_FAILURE;
+    const auto* operation = currentTree.GetOperation();
+    if (!operation) return BT_FAILURE;
+    if (operation->IsFinished()) return BT_SUCCESS;
+    const auto* point = owner.game->map->GetPlot(operation->GetTargetPoint());
+    const auto* sites = owner.GetTargets().sites_;
+    if (!sites || !point) return BT_FAILURE;
+    const auto& yields = sites->terrain.builder.yields;
+    const auto& plot = yields.plots.at(yields.map.GetPlotIndex(point->location));
+    const int type = plot.GetDistrictType();
+    if (!plot.IsCity(yields.defs)) {
+        if (type == -1) return BT_FAILURE;
+        // Optional<bool>::operator! at 0x26f91c0 tests presence, including an explicit false.
+        const auto* district = Definitions::GetDistrictDefinitions().At(unsigned(type));
+        if (!district || !district->IsZOC().has_value()) return BT_FAILURE;
+    }
+    IdList units;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), units);
+    return units.empty() ? BT_FAILURE : BT_RUNNING;
 }
 
 // XP2 pending 0x26f4fe0
@@ -102,7 +133,7 @@ const char * OperationAttackCityNode::Log(const GameCore::AI::BehaviorTree::Node
     xp2::unimplemented(0x26f4fe0);
 }
 
-// XP2 pending 0x26f4ff0
+// Linux XP2 RVA 0x26f4ff0
 void OperationAttackCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
     /* XP2 assembly
     0x26f4ff0: push   rbp
@@ -377,7 +408,38 @@ void OperationAttackCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & dat
     0x26f5426: mov    rdi,rbx
     0x26f5429: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26f4ff0);
+    const auto* operation = currentTree.GetOperation();
+    const auto& config = player.game->GetConfiguration(player.id);
+    if (!operation || config.IsHuman() ||
+        (!config.IsMinor() && config.level != Simulation::Initialization::barbarian)) return;
+    const auto& map = *player.game->map;
+    for (const auto& team : *operation) {
+        Tactical::UnitList units;
+        units.reserve(team.size());
+        for (auto id : team) {
+            const auto* roster = player.GetUnits();
+            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->units, id);
+            if (unit && !unit->operations.IsDelayedDeath() && roster->movement.units.at(id).CanMove())
+                units.push_back(unit);
+        }
+        const auto center = operation->GetTargetPoint();
+        const auto& targets = player.GetTargets();
+        const auto& all = targets.GetTargetList();
+        // Filter 0x26f5430 copies before testing. The predicate at 0x26f8460
+        // uses plot distance, including the map's wrapping rules.
+        TargetList nearby;
+        nearby.reserve(all.size());
+        if (all.size()) {
+            const auto district = targets.resolve("TARGET_ENEMY_COMBAT_DISTRICT");
+            for (auto candidate : all)
+                if (candidate.TargetType == district && map.GetPlotDistance(candidate.Location, center) < 4)
+                    nearby.push_back(candidate);
+        }
+        CombatOrderVector orders;
+        player.GetTacticalAI().PlanCombatMoves(units, nearby, orders, false, true);
+        player.GetTacticalAI().ExecuteAttack(orders);
+        if (operation->begin() == operation->end()) break;
+    }
 }
 
 } // namespace GameCore::AI::BehaviorTree
