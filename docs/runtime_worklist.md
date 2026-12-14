@@ -2,12 +2,18 @@
 
 The current queue is [runtime_worklist.tsv](runtime_worklist.tsv), generated
 from the address audit, runtime and callback evidence, scripts, rules and
-current function markers. Source and test homes come from standard
-pending/test markers. The current behavior-tree rows marked scaffold=missing
-are partial C++ implementations with retained assembly, recorded in
-[tree execution](functions/tree_execution.tsv). Here, blank homes mean the
-standard markers are absent, not that the implementation is absent. A row is
-a lead to inspect, not a claim that its path runs for every player or ruleset. Check the
+current function markers. The `scaffold` column describes how the generator
+located each candidate.
+
+* `pending` pairs the source and test stub markers.
+* `partial` links a partial function record to a tagged C++ definition. The
+  test column points to the recorded C++ test file if present. These functions
+  remain pending in the [address audit](classification.md). See the
+  [tree execution records](functions/tree_execution.tsv) for examples.
+* `missing` means the generator found neither kind of source home. Search the
+  function records and source tree before adding a definition.
+
+A row is a lead to inspect. Check the
 live caller, actor type, mode, registration and existing implementation before
 extending the simulator.
 Keep major-civilization policy and orders external.

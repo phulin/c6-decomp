@@ -6,7 +6,7 @@ import re
 from effect_coverage import rule_names, xml_rules
 from graph import ROOT, read, require, table
 from graph_scope import RUNTIME
-from stitch_audit import MARKER
+from stitch_audit import collect
 
 OUTPUT = ROOT / "docs/runtime_worklist.tsv"
 FAMILIES = ("GameEffects::Requirements::", "GameEffects::Collections::", "GameEffects::Effects::")
@@ -49,17 +49,29 @@ def area(path):
     return path.split("/")[0]
 
 
-def homes(addresses):
+def homes(addresses, partials):
+    """Resolve pending marker pairs and documented partial definitions separately."""
+    problems = []
+    markers = collect(ROOT, problems)
+    require(not problems, "\n".join(problems))
     result = {}
-    for folder, kind in (("src", "pending"), ("tests", "test")):
-        for path in sorted((ROOT / folder).rglob("*.cpp")):
-            with path.open() as f:
-                for line in f:
-                    if (match := MARKER.match(line)) and match[2] == kind:
-                        a = match[3].split()[0].lower()
-                        if a in addresses:
-                            require((a, kind) not in result, f"duplicate scaffold {a} {kind}")
-                            result[a, kind] = str(path.relative_to(ROOT))
+    for a in addresses:
+        sites = markers[a]
+        pending, tests = sites["pending"], sites["test"]
+        if pending or tests:
+            require(len(pending) == len(tests) == 1, f"incomplete or duplicate scaffold {a}")
+            require(not sites["implementation"] and a not in partials, f"mixed scaffold {a}")
+            result[a] = (pending[0][1], tests[0][1], "pending")
+        elif a in partials and sites["implementation"]:
+            require(len(sites["implementation"]) == 1, f"ambiguous partial definition {a}")
+            paths = set()
+            for reference in partials[a]:
+                path = reference.partition(" ")[0]
+                if (path.startswith("tests/") and path.endswith(".cpp") and
+                        ".." not in path.split("/") and (ROOT / path).is_file()):
+                    paths.add(path)
+            require(len(paths) <= 1, f"ambiguous partial tests {a}")
+            result[a] = (sites["implementation"][0][1], next(iter(paths), ""), "partial")
     return result
 
 
@@ -220,9 +232,12 @@ def expand(work, scope, done):
 def main():
     scope = {r["rva"]: r for r in read("scope")}
     records = defaultdict(set)
+    partials = defaultdict(set)
     for path in (ROOT / "docs/functions").glob("*.tsv"):
         for row in read(path.stem, path.parent):
             records[row["rva"]].add(row["status"])
+            if row["status"] == "partial":
+                partials[row["rva"]].add(row["test"])
     done = {a for a, states in records.items() if states == {"implemented"}}
     stock = {r["owner_rva"] for r in read("implementation")
              if r["mode"] == "stock" and r["owner_status"] == "pending"} - done
@@ -296,15 +311,15 @@ def main():
 
     original = set(work)
     details = expand(work, scope, done)
-    paths = homes(work)
+    paths = homes(work, partials)
     rows = []
     for a, (group, batch, owner, method, evidence, token, key, path) in work.items():
         related = parents[a] if evidence == "direct-callee" else links[a]
-        source, test = paths.get((a, "pending"), ""), paths.get((a, "test"), "")
-        require(bool(source) == bool(test) and (source or a not in original), f"incomplete scaffold {a}")
+        source, test, scaffold = paths.get(a, ("", "", "missing"))
+        require(source or a not in original, f"incomplete scaffold {a}")
         rows.append((group, batch, a, owner, method, evidence, hits[a]["entry"], hits[a]["dispatch"],
                      scope[a]["bytes"], source, test, token, key, ",".join(sorted(related)), path,
-                     *details.get(a, ("",) * 11), "pending" if source else "missing"))
+                     *details.get(a, ("",) * 11), scaffold))
     rows.sort(key=lambda r: (ORDER.index(r[0]), not r[-2], r[1], r[5] != "direct-callee", r[3],
                              not r[4].endswith("Initialize"), r[2]))
     review = []

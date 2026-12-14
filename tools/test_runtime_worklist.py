@@ -141,8 +141,30 @@ class RuntimeWorklist(unittest.TestCase):
                 path = Path(d) / folder / "npc/tree.cpp"
                 path.parent.mkdir(parents=True)
                 path.write_text(f"  // XP2 {kind} 0xa\n")
-            self.assertEqual(homes({"0xa"}), {("0xa", "pending"): "src/npc/tree.cpp",
-                                             ("0xa", "test"): "tests/npc/tree.cpp"})
+            self.assertEqual(homes({"0xa"}, {}), {"0xa": ("src/npc/tree.cpp", "tests/npc/tree.cpp", "pending")})
+            with self.assertRaisesRegex(ValueError, "mixed scaffold"):
+                homes({"0xa"}, {"0xa": set()})
+            path.write_text("")
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                homes({"0xa"}, {})
+
+    def test_partial_homes(self):
+        with TemporaryDirectory() as d, patch("runtime_worklist.ROOT", Path(d)):
+            for folder in ("src", "include", "tests"):
+                (Path(d) / folder).mkdir()
+            (Path(d) / "src/control.cpp").write_text("// Linux XP2 RVA 0xA, 0xb\nvoid control() {}\n")
+            (Path(d) / "include/tree.hpp").write_text("// Linux XP2 RVA 0xc\ninline void update() {}\n")
+            (Path(d) / "tests/tree.cpp").write_text("void Control() {}\n")
+            partials = {"0xa": {"tests/tree.cpp Control"}, "0xc": {"tests/missing.cpp Update"},
+                        "0xd": {"tests/tree.cpp Control"}}
+            # The tag alone (b) and the record alone (d) cannot establish a partial home.
+            self.assertEqual(homes({"0xa", "0xb", "0xc", "0xd"}, partials), {
+                "0xa": ("src/control.cpp", "tests/tree.cpp", "partial"),
+                "0xc": ("include/tree.hpp", "", "partial"),
+            })
+            (Path(d) / "src/other.cpp").write_text("// Linux XP2 RVA 0xa\nvoid other() {}\n")
+            with self.assertRaisesRegex(ValueError, "ambiguous partial definition"):
+                homes({"0xa"}, partials)
 
     def test_usage_ranking(self):
         files = ["portugal/data/portugal_leaders.xml", "expansion1/data/x.xml",

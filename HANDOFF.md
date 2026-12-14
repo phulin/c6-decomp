@@ -26,10 +26,10 @@ connect native addresses to implementations, direct checks and known limits.
 The guides under `docs/templates` describe shared generic C++ families and
 their evidence.
 
-The behavior-tree rows currently marked `scaffold=missing` still have partial
-C++ implementations with inline assembly; see [tree execution records](docs/functions/tree_execution.tsv).
-The worklist marker means its usual pending/test homes were not found, not that
-the function is unimplemented.
+Rows marked `scaffold=partial` point to existing definitions and, when
+available, their recorded checks. Review the retained assembly and limits
+in the function records, such as [tree execution](docs/functions/tree_execution.tsv),
+before extending a partial.
 
 The sequential hotseat driver in `src/c6/hotseat.cpp` is a partial synthetic
 scenario, not a full match runner. It accepts external choices for research,
@@ -116,7 +116,7 @@ cargo nextest run --locked --run-ignored all --success-output immediate
 ## Scoped work and integration
 
 Root coordinates integration and publication. Use fresh
-`gpt-6.3-luna` agents at xhigh effort for mechanical tasks; use fresh
+`gpt-6-luna` agents at xhigh effort for mechanical tasks; use fresh
 `gpt-6.3-astra` agents at medium effort for other scoped work. Start with
 `fork_turns: "none"`.
 

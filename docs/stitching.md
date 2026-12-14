@@ -5,10 +5,9 @@ lives under paths such as GameCore, GameEffects and Hex; simulator components
 and integrations live under c6. The matching headers, sources and checks are
 under include, src and tests. The
 [runtime worklist](runtime_worklist.md) gives source and test homes from
-standard pending/test markers. Its current behavior-tree candidates marked
-scaffold=missing are partial C++ definitions with retained assembly; their
-limits are in [tree execution](functions/tree_execution.tsv). Blank homes
-mean the standard markers are absent, not that the implementation is absent.
+pending/test markers or tagged partial definitions and their recorded checks.
+For `scaffold=partial`, inspect the retained assembly and the limits listed in
+the function record, such as [tree execution](functions/tree_execution.tsv).
 Focused records live in [docs/functions](functions/README.md).
 
 ## Find and implement a function
