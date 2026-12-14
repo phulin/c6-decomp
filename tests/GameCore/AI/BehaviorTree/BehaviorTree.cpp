@@ -103,8 +103,9 @@ struct World : Simulation::Test::ConstructionFixture {
         *(game.players[0].player_signals = std::make_unique<GameCore::Player::Signals>());
     GameCore::Barbarian::Manager barbarians;
     GameCore::Player::Instance& player = game.players[0];
-    GameCore::AI::Military military;
     Manager trees;
+    // Operations remove their trees on teardown, including during unwinding.
+    GameCore::AI::Military military;
     World() {
         control.initialized = true;
         player.ai_control = &control;
@@ -935,6 +936,8 @@ void Recruitment(World& w, bool assigned) {
     tribe.OnTurnActivate(m, w.gameplay);
     check(tribe.turns_since_spawn == 0 && tribe.needed.empty());
     check(w.gameplay.GetCallCount() == 0 && w.gameplay.GetSeed() == 321);
+    w.military.Uninitialize();
+    check(!w.military.GetAllOperations().size() && tree.m_markForDestroy);
     w.trees.Uninitialize();
     w.control.units.clear();
     m.player = nullptr;
@@ -1457,6 +1460,8 @@ void AvailableUnits(World& w) {
     for (auto& view : views) view.controller = view.record->controller = UINT32_MAX;
     check(update() == BT_FAILURE && output.empty());
     check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
+    w.military.Uninitialize();
+    check(!w.military.GetAllOperations().size() && tree.m_markForDestroy);
     w.trees.Uninitialize();
     w.control.units.clear();
     w.game.components = nullptr;
