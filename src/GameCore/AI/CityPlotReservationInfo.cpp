@@ -2,21 +2,8 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x1fe3ee0
-CityPlotReservationInfo::CityPlotReservationInfo() {
-    /* XP2 assembly
-    0x1fe3ee0: push   rbx
-    0x1fe3ee1: mov    rbx,rdi
-    0x1fe3ee4: mov    DWORD PTR [rbx],0xffffffff
-    0x1fe3eea: lea    rdi,[rbx+0x4]
-    0x1fe3eee: xor    esi,esi
-    0x1fe3ef0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fe3ef5: mov    DWORD PTR [rbx+0x8],0x0
-    0x1fe3efc: pop    rbx
-    0x1fe3efd: ret
-    */
-    xp2::unimplemented(0x1fe3ee0);
-}
+// Linux XP2 RVA 0x1fe3ee0
+CityPlotReservationInfo::CityPlotReservationInfo() : Controller(UINT32_MAX), Value{}, Tag{} {}
 
 // XP2 pending 0x1fe59f0
 GameCore::AI::CityPlotReservationInfo & CityPlotReservationInfo::operator=(GameCore::AI::CityPlotReservationInfo &&) {

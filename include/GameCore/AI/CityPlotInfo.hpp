@@ -1,27 +1,26 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "FixedPointT.hpp"
 
 namespace GameCore::AI {
 
 class CityPlotInfo {
 public:
-    // XP2 declaration 0x1fd5890
     CityPlotInfo();
     // XP2 declaration 0x1ff8e20
     CityPlotInfo(GameCore::AI::CityPlotInfo &&);
     // XP2 declaration 0x1ffb730
     CityPlotInfo(const GameCore::AI::CityPlotInfo &);
-private:
     GameCore::ResourceTypes Resource;  // 0x0
     GameCore::FeatureTypes Feature;  // 0x4
     GameCore::PlotCoord Location;  // 0x8
     short Neighbors[6];  // 0x10
-    GameCore::FixedPoint * DistrictPresentValue;  // 0x20
-    GameCore::FixedPoint * BuildingAdjacencyBonuses;  // 0x28
-    GameCore::FixedPoint * ImprovementPresentValue;  // 0x30
-    GameCore::FixedPoint * ProjectPresentValue;  // 0x38
-    GameCore::FixedPoint * UnitPresentValue;  // 0x40
+    FixedPointT<8> * DistrictPresentValue;  // 0x20
+    FixedPointT<8> * BuildingAdjacencyBonuses;  // 0x28
+    FixedPointT<8> * ImprovementPresentValue;  // 0x30
+    FixedPointT<8> * ProjectPresentValue;  // 0x38
+    FixedPointT<8> * UnitPresentValue;  // 0x40
     GameCore::AI::CityPlotReservationInfo * Reservation;  // 0x48
     bool HasImprovement;  // 0x50
     bool HasDistrict;  // 0x51

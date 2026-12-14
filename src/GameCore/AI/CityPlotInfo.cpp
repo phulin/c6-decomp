@@ -2,28 +2,14 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x1fd5890
-CityPlotInfo::CityPlotInfo() {
-    /* XP2 assembly
-    0x1fd5890: push   rbx
-    0x1fd5891: mov    rbx,rdi
-    0x1fd5894: mov    QWORD PTR [rbx],0xffffffffffffffff
-    0x1fd589b: lea    rdi,[rbx+0x8]
-    0x1fd589f: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x1fd58a4: mov    DWORD PTR [rbx+0x18],0x0
-    0x1fd58ab: mov    QWORD PTR [rbx+0x10],0x0
-    0x1fd58b3: xorps  xmm0,xmm0
-    0x1fd58b6: movups XMMWORD PTR [rbx+0x40],xmm0
-    0x1fd58ba: movups XMMWORD PTR [rbx+0x30],xmm0
-    0x1fd58be: mov    BYTE PTR [rbx+0x50],0x0
-    0x1fd58c2: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x1fd58c6: mov    WORD PTR [rbx+0x5a],0x0
-    0x1fd58cc: mov    QWORD PTR [rbx+0x52],0x0
-    0x1fd58d4: pop    rbx
-    0x1fd58d5: ret
-    */
-    xp2::unimplemented(0x1fd5890);
-}
+// Linux XP2 RVA 0x1fd5890
+CityPlotInfo::CityPlotInfo()
+    : Resource{-1}, Feature{-1}, Location(PlotCoord::Default()), Neighbors{},
+      DistrictPresentValue{}, BuildingAdjacencyBonuses{}, ImprovementPresentValue{},
+      ProjectPresentValue{}, UnitPresentValue{}, Reservation{}, HasImprovement{},
+      HasDistrict{}, HasPillagedImprovement{}, FeatureRemovable{}, CanBuildImprovement{},
+      CanBuildDistrict{}, CanPlaceBuilding{}, CanPurchase{}, NeighborCanHaveDistrict{},
+      Revealed{}, Owned{}, Worked{} {}
 
 // XP2 pending 0x1ff8e20
 CityPlotInfo::CityPlotInfo(GameCore::AI::CityPlotInfo &&) {

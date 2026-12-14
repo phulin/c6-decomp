@@ -1,9 +1,80 @@
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x1fd3c40
-void CityPlotEvaluation::Execute(const uint32_t threadId) {
+// Linux XP2 RVA 0x1fd7bc0
+void CityBuild::InitializePlotAnalyzers() {
+    using Hex = Simulation::FoundCity::CityHexspace;
+    const auto& record = city();
+    auto& world = manager.roster.player.world.cities;
+    const auto level = world.grants.game.GetConfiguration(record.GetOwner()).level;
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions() ||
+        !Definitions::GetCivilizationLevelDefinitions().Find(level)) return;
+
+    // CityBuild::Initialize allocates zero-filled arrays before this pass (0x1fd769d).
+    const auto count = Hex::GetNumPlots();
+    evaluators = std::vector<CityPlotEvaluation>(count);
+    reservations = std::vector<CityPlotReservationInfo>(count);
+    district_values.assign(count * Definitions::GetDistrictDefinitions().GetCount(), {});
+    building_values.assign(count * Definitions::GetBuildingDefinitions().GetCount(), {});
+    improvement_values.assign(count * Definitions::GetImprovementDefinitions().GetCount(), {});
+    unit_values.assign(Definitions::GetUnitDefinitions().GetCount(), {});
+    project_values.assign(Definitions::GetProjectDefinitions().GetCount(), {});
+    int data = 0;
+    for (unsigned index = 0; index < count; ++index) {
+        if (!Hex::GetPlotFromCityIndex(*world.grants.game.map, record, index)) continue;
+        auto& evaluator = evaluators[data];
+        evaluator.build = this;
+        evaluator.Initialize(&record, index, data, district_values.data(), building_values.data(),
+            improvement_values.data(), unit_values.data(), project_values.data(), reservations.data());
+        ++data;
+    }
+    plots.clear();
+    plots.resize(data);
+    for (auto& evaluator : evaluators) {
+        evaluator.FindNeighbors(evaluators);
+        if (evaluator.GetEvaluation().Location.IsValid()) evaluator.Publish();
+    }
+    evaluation.Initialize(evaluators);
+}
+
+void CityPlotEvaluation::Publish() const {
+    if (!build) return;
+    const auto& info = m_evaluation;
+    auto& result = build->plots.at(data_index);
+    result.location = info.Location;
+    result.owned = info.Owned;
+    result.can_purchase = info.CanPurchase;
+    result.can_build_district = info.CanBuildDistrict;
+    result.can_improve = info.CanBuildImprovement;
+    result.can_place_building = info.CanPlaceBuilding;
+    result.resource = static_cast<int>(info.Resource);
+    result.feature = static_cast<int>(info.Feature);
+    result.reservation = {info.Reservation->Controller, info.Reservation->Value.GetRaw(), info.Reservation->Tag};
+    const auto copy = [](auto& target, const auto* source, unsigned count) {
+        target.resize(count);
+        for (unsigned i = 0; i < count; ++i) target[i] = source[i].GetRaw();
+    };
+    copy(result.districts_q8, info.DistrictPresentValue, Definitions::GetDistrictDefinitions().GetCount());
+    copy(result.improvements_q8, info.ImprovementPresentValue, Definitions::GetImprovementDefinitions().GetCount());
+    copy(result.buildings_q8, info.BuildingAdjacencyBonuses, Definitions::GetBuildingDefinitions().GetCount());
+}
+
+// Linux XP2 RVA 0x1fd3c40
+void CityPlotEvaluation::Execute(const uint32_t) {
     /* XP2 assembly
     0x1fd3c40: push   rbp
     0x1fd3c41: push   r15
@@ -1841,171 +1912,161 @@ void CityPlotEvaluation::Execute(const uint32_t threadId) {
     0x1fd587d: jne    1fd56f6
     0x1fd5883: jmp    1fd44fb
     */
-    xp2::unimplemented(0x1fd3c40);
+    if (!m_plot.IsValid()) return;
+    auto& info = m_evaluation;
+    info.Location = m_plot;
+    auto& game = world->grants.game;
+    const auto player = m_cityId.GetPlayer();
+    if (!info.Revealed) {
+        if (!game.visibility || !game.visibility->GetVisibility(player).IsRevealed(m_plot)) return;
+        info.Revealed = true;
+    }
+    const auto& map = *world->grants.game.map;
+    const auto* site = map.GetPlot(m_plot);
+    const auto* city = game.map_instance
+        ? City::CManager{*game.map_instance}.GetCity(City::CManager::Core::live, m_cityId)
+        : Simulation::TeleportOperations::FindCity(world->players.at(player), m_cityId.GetID());
+    if (!site || !city || city->GetComponentID() != m_cityId) return;
+    const auto* builder = game.map_instance ? &game.map_instance->build : game.GetSignals().build;
+    const auto* yields = builder ? &builder->yields : world->yield_rules;
+    if (!yields && build && build->yields) yields = &build->yields->rules;
+    if (!yields) throw std::logic_error("missing city plot yields");
+    const auto& tile = yields->plots.at(site->index);
+    info.Owned = tile.GetOwner() == player;
+    info.Worked = world->IsBeingWorked(*site);
+    info.Resource = ResourceTypes{yields->GetVisibleResource(player, tile.resource)};
+    info.Feature = FeatureTypes{tile.feature};
+    info.HasImprovement = tile.GetImprovementType() != -1;
+    if (info.HasImprovement) info.HasPillagedImprovement = tile.IsImprovementPillaged();
+
+    // With no owned neighbor XP2 leaves the previous purchase bit untouched.
+    if (info.Owned) info.CanPurchase = false;
+    else for (int direction = 0; direction < 6; ++direction) {
+        const auto* next = map.GetAdjacentPlot(m_plot, direction);
+        if (next && yields->plots.at(next->index).GetOwner() == player) {
+            info.CanPurchase = true;
+            break;
+        }
+    }
+    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    const auto& improvements = Definitions::GetImprovementDefinitions();
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    if (tile.GetOwner() != -1 && Simulation::TeleportOperations::GetOwningCity(tile) != city->GetComponentID()) {
+        info.CanPurchase = false;
+        info.CanBuildDistrict = false;
+        std::fill_n(info.DistrictPresentValue, districts.GetCount(), invalid);
+        info.CanBuildImprovement = false;
+        std::fill_n(info.ImprovementPresentValue, improvements.GetCount(), invalid);
+        info.CanPlaceBuilding = false;
+        std::fill_n(info.BuildingAdjacencyBonuses, buildings.GetCount(), invalid);
+        Publish();
+        return;
+    }
+
+    const bool district = tile.GetDistrictType() != -1;
+    const auto* zoning = city->queue.effects.districts;
+    const auto* placed = district && zoning ? zoning->GetDistrictAt(site->index) : nullptr;
+    info.HasDistrict = placed && placed->IsComplete() && !placed->IsPillaged();
+    if (info.HasDistrict || tile.impassable || tile.IsCanyon()) {
+        if (info.CanBuildDistrict) std::fill_n(info.DistrictPresentValue, districts.GetCount(), invalid);
+        info.CanBuildDistrict = false;
+    } else {
+        for (const auto& row : districts) {
+            const auto type = row->GetCollectionIndex();
+            const auto* existing = row->IsOnePerCity() && zoning ? zoning->GetDistrict(type, false) : nullptr;
+            if ((existing && existing->plot != site->index) || row->IsInternalOnly())
+                info.DistrictPresentValue[type] = invalid;
+            // Planner preference, zoning, placement and discounted value remain pending.
+        }
+        info.NeighborCanHaveDistrict = false;
+        for (int direction = 0; direction < 6; ++direction) {
+            const auto* next = map.GetAdjacentPlot(m_plot, direction);
+            if (!next || info.NeighborCanHaveDistrict) continue;
+            const auto& neighbor = yields->plots.at(next->index);
+            if (neighbor.GetDistrictType() != -1 || neighbor.IsCity(yields->defs) ||
+                neighbor.impassable || neighbor.IsCanyon()) continue;
+            if (neighbor.feature == -1 || Definitions::GetFeatureDefinitions().At(neighbor.feature)->IsRemovable())
+                info.NeighborCanHaveDistrict = true;
+        }
+    }
+
+    const bool center = tile.IsCity(yields->defs);
+    info.CanBuildImprovement = false;
+    if (!center && !district && tile.GetWonderType() == -1 && !tile.IsCanyon()) {
+        if (!builder && improvements.GetCount()) throw std::logic_error("missing city improvement builder");
+        for (const auto& row : improvements) {
+            const int type = row->GetCollectionIndex();
+            if (!builder->CanBuildImprovement(type, player, -1, true) ||
+                !builder->CanHaveImprovement(*site, type, player, true)) {
+                info.ImprovementPresentValue[type] = invalid;
+                continue;
+            }
+            info.CanBuildImprovement = true;
+            // Prerequisite estimates and ValueManager::NetValue remain pending.
+        }
+    }
+
+    // Unit and project scoring on the city tile are still pending. Do not
+    // publish zero-filled buffers in place of the host's previous scores.
+    info.CanPlaceBuilding = false;
+    if ((center || !district) && tile.GetWonderType() == -1 && !tile.IsCanyon()) {
+        for (const auto& row : buildings) {
+            if ((row->IsIsWonder() && !m_evaluateWonders) ||
+                (!row->IsRequiresPlacement() && city->GetLocation() != m_plot))
+                info.BuildingAdjacencyBonuses[row->GetCollectionIndex()] = invalid;
+            // Remaining placement and city-center valuation paths are pending.
+        }
+    }
+    Publish();
 }
 
-// XP2 pending 0x1fd58e0
-CityPlotEvaluation::CityPlotEvaluation() {
-    /* XP2 assembly
-    0x1fd58e0: push   rbx
-    0x1fd58e1: mov    rbx,rdi
-    0x1fd58e4: call   1e1b9e0 <GameCore::AI::CityPlotInfo::CityPlotInfo()@plt>
-    0x1fd58e9: mov    DWORD PTR [rbx+0x60],0xffffffff
-    0x1fd58f0: lea    rdi,[rbx+0x64]
-    0x1fd58f4: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x1fd58f9: add    rbx,0x70
-    0x1fd58fd: mov    rdi,rbx
-    0x1fd5900: pop    rbx
-    0x1fd5901: jmp    1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    */
-    xp2::unimplemented(0x1fd58e0);
+// Linux XP2 RVA 0x1fd58e0
+CityPlotEvaluation::CityPlotEvaluation() : m_index(-1), m_plot(PlotCoord::Default()) {}
+
+// Linux XP2 RVA 0x1fd5910
+void CityPlotEvaluation::Initialize(const City::Instance* city, int plotIndex, int dataIndex,
+    FixedPointT<8>* districtInfo, FixedPointT<8>* buildingInfo, FixedPointT<8>* improvementInfo,
+    FixedPointT<8>* unitInfo, FixedPointT<8>* projectInfo, CityPlotReservationInfo* reservationInfo) {
+    m_index = plotIndex;
+    m_cityId = city->GetComponentID();
+    data_index = dataIndex;
+    world = build ? &build->manager.roster.player.world.cities : city->districts.world;
+    if (!world) throw std::logic_error("missing city plot placement");
+    if (auto* plot = Simulation::FoundCity::CityHexspace::GetPlotFromCityIndex(*world->grants.game.map, *city, plotIndex))
+        m_evaluation.Location = m_plot = plot->GetLocation();
+    const auto row = [dataIndex](FixedPointT<8>* values, unsigned count) {
+        return count ? values + count * dataIndex : values;
+    };
+    m_evaluation.DistrictPresentValue = row(districtInfo, Definitions::GetDistrictDefinitions().GetCount());
+    m_evaluation.BuildingAdjacencyBonuses = row(buildingInfo, Definitions::GetBuildingDefinitions().GetCount());
+    m_evaluation.ImprovementPresentValue = row(improvementInfo, Definitions::GetImprovementDefinitions().GetCount());
+    if (!plotIndex) {
+        m_evaluation.UnitPresentValue = unitInfo;
+        m_evaluation.ProjectPresentValue = projectInfo;
+    }
+    m_evaluation.Reservation = reservationInfo + dataIndex;
+    const auto level = world->grants.game.GetConfiguration(city->GetOwner()).level;
+    m_evaluateWonders = Definitions::GetCivilizationLevelDefinitions().Find(level)->IsCanBuildWonders();
 }
 
-// XP2 pending 0x1fd5910
-void CityPlotEvaluation::Initialize(const GameCore::City::Instance * city, int plotIndex, int dataIndex, GameCore::FixedPoint * districtInfo, GameCore::FixedPoint * buildingInfo, GameCore::FixedPoint * improvementInfo, GameCore::FixedPoint * unitInfo, GameCore::FixedPoint * projectInfo, GameCore::AI::CityPlotReservationInfo * reservationInfo) {
-    /* XP2 assembly
-    0x1fd5910: push   rbp
-    0x1fd5911: push   r15
-    0x1fd5913: push   r14
-    0x1fd5915: push   r13
-    0x1fd5917: push   r12
-    0x1fd5919: push   rbx
-    0x1fd591a: sub    rsp,0x18
-    0x1fd591e: mov    QWORD PTR [rsp+0x10],r9
-    0x1fd5923: mov    r13,r8
-    0x1fd5926: mov    ebp,ecx
-    0x1fd5928: mov    r15d,edx
-    0x1fd592b: mov    r14,rsi
-    0x1fd592e: mov    rbx,rdi
-    0x1fd5931: mov    DWORD PTR [rbx+0x60],r15d
-    0x1fd5935: lea    r12,[rsp+0x8]
-    0x1fd593a: mov    rdi,r12
-    0x1fd593d: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x1fd5942: lea    rdi,[rbx+0x70]
-    0x1fd5946: mov    rsi,r12
-    0x1fd5949: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x1fd594e: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x1fd5953: mov    rdi,rax
-    0x1fd5956: call   1e4f730 <GameCore::Game::Instance::GetMap()@plt>
-    0x1fd595b: mov    rdi,r14
-    0x1fd595e: mov    esi,r15d
-    0x1fd5961: call   1f0bc30 <GameCore::City::CityHexspace::GetPlotFromCityIndex(GameCore::City::Instance const*, int)@plt>
-    0x1fd5966: test   rax,rax
-    0x1fd5969: je     1fd5985
-    0x1fd596b: lea    rdi,[rsp+0x8]
-    0x1fd5970: mov    rsi,rax
-    0x1fd5973: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x1fd5978: mov    rax,QWORD PTR [rsp+0x8]
-    0x1fd597d: mov    QWORD PTR [rbx+0x64],rax
-    0x1fd5981: mov    QWORD PTR [rbx+0x8],rax
-    0x1fd5985: mov    r12,QWORD PTR [rsp+0x68]
-    0x1fd598a: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x1fd598f: mov    rdi,rax
-    0x1fd5992: call   1ec7d80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::GetCount() const@plt>
-    0x1fd5997: imul   eax,ebp
-    0x1fd599a: lea    rax,[rax*4+0x0]
-    0x1fd59a2: add    rax,r13
-    0x1fd59a5: mov    QWORD PTR [rbx+0x20],rax
-    0x1fd59a9: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x1fd59ae: mov    rdi,rax
-    0x1fd59b1: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
-    0x1fd59b6: imul   eax,ebp
-    0x1fd59b9: mov    rcx,QWORD PTR [rsp+0x10]
-    0x1fd59be: lea    rax,[rcx+rax*4]
-    0x1fd59c2: mov    QWORD PTR [rbx+0x28],rax
-    0x1fd59c6: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x1fd59cb: mov    rdi,rax
-    0x1fd59ce: call   1eb3c30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::GetCount() const@plt>
-    0x1fd59d3: imul   eax,ebp
-    0x1fd59d6: mov    rcx,QWORD PTR [rsp+0x50]
-    0x1fd59db: lea    rax,[rcx+rax*4]
-    0x1fd59df: mov    QWORD PTR [rbx+0x30],rax
-    0x1fd59e3: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x1fd59e8: mov    rdi,rax
-    0x1fd59eb: call   1eb2df0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::GetCount() const@plt>
-    0x1fd59f0: test   r15d,r15d
-    0x1fd59f3: jne    1fd5a07
-    0x1fd59f5: mov    rax,QWORD PTR [rsp+0x60]
-    0x1fd59fa: mov    rcx,QWORD PTR [rsp+0x58]
-    0x1fd59ff: mov    QWORD PTR [rbx+0x40],rcx
-    0x1fd5a03: mov    QWORD PTR [rbx+0x38],rax
-    0x1fd5a07: movsxd rax,ebp
-    0x1fd5a0a: lea    rax,[rax+rax*2]
-    0x1fd5a0e: lea    rax,[r12+rax*4]
-    0x1fd5a12: mov    QWORD PTR [rbx+0x48],rax
-    0x1fd5a16: mov    rdi,r14
-    0x1fd5a19: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd5a1e: mov    edi,eax
-    0x1fd5a20: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd5a25: mov    rdi,rax
-    0x1fd5a28: call   1e763c0 <GameCore::Player::Instance::GetLevel() const@plt>
-    0x1fd5a2d: mov    ebp,eax
-    0x1fd5a2f: call   1fb79a0 <GameCore::Definitions::GetCivilizationLevelDefinitions()@plt>
-    0x1fd5a34: mov    rdi,rax
-    0x1fd5a37: mov    esi,ebp
-    0x1fd5a39: call   1f1faf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CivilizationLevel>::Find(unsigned int) const@plt>
-    0x1fd5a3e: mov    rdi,rax
-    0x1fd5a41: call   1f00250 <GameCore::Definition::CivilizationLevel::IsCanBuildWonders() const@plt>
-    0x1fd5a46: mov    BYTE PTR [rbx+0x6c],al
-    0x1fd5a49: add    rsp,0x18
-    0x1fd5a4d: pop    rbx
-    0x1fd5a4e: pop    r12
-    0x1fd5a50: pop    r13
-    0x1fd5a52: pop    r14
-    0x1fd5a54: pop    r15
-    0x1fd5a56: pop    rbp
-    0x1fd5a57: ret
-    */
-    xp2::unimplemented(0x1fd5910);
-}
-
-// XP2 pending 0x1fd5a60
-void CityPlotEvaluation::FindNeighbors(const std::vector<GameCore::AI::CityPlotEvaluation> & evaluators) {
-    /* XP2 assembly
-    0x1fd5a60: push   r15
-    0x1fd5a62: push   r14
-    0x1fd5a64: push   rbx
-    0x1fd5a65: sub    rsp,0x70
-    0x1fd5a69: mov    r14,rsi
-    0x1fd5a6c: mov    rbx,rdi
-    0x1fd5a6f: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fd5a74: mov    r15,rax
-    0x1fd5a77: mov    DWORD PTR [rsp+0x24],0x0
-    0x1fd5a7f: mov    QWORD PTR [rsp+0x28],rbx
-    0x1fd5a84: lea    rbx,[rbx+0x8]
-    0x1fd5a88: lea    rax,[rsp+0x24]
-    0x1fd5a8d: mov    QWORD PTR [rsp+0x30],rax
-    0x1fd5a92: mov    QWORD PTR [rsp+0x38],r14
-    0x1fd5a97: mov    rax,QWORD PTR [rsp+0x38]
-    0x1fd5a9c: mov    QWORD PTR [rsp+0x10],rax
-    0x1fd5aa1: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x1fd5aa6: movups XMMWORD PTR [rsp],xmm0
-    0x1fd5aaa: lea    r14,[rsp+0x40]
-    0x1fd5aaf: mov    rdi,r14
-    0x1fd5ab2: call   1fd5b00 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::function<GameCore::AI::CityPlotEvaluation::FindNeighbors(Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> > const&)::$_4, void>(GameCore::AI::CityPlotEvaluation::FindNeighbors(Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> > const&)::$_4)>
-    0x1fd5ab7: mov    edx,0x1
-    0x1fd5abc: mov    rdi,r15
-    0x1fd5abf: mov    rsi,rbx
-    0x1fd5ac2: mov    rcx,r14
-    0x1fd5ac5: call   1f5d740 <GameCore::Map::IInstance::IterateNeighbors(GameCore::PlotCoord const&, unsigned int, std::__1::function<void (GameCore::Map::Plot::Instance const*)>) const@plt>
-    0x1fd5aca: lea    rdi,[rsp+0x40]
-    0x1fd5acf: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x1fd5ad4: add    rsp,0x70
-    0x1fd5ad8: pop    rbx
-    0x1fd5ad9: pop    r14
-    0x1fd5adb: pop    r15
-    0x1fd5add: ret
-    0x1fd5ade: mov    rbx,rax
-    0x1fd5ae1: lea    rdi,[rsp+0x40]
-    0x1fd5ae6: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x1fd5aeb: mov    rdi,rbx
-    0x1fd5aee: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x1fd5a60);
+// Linux XP2 RVA 0x1fd5a60
+void CityPlotEvaluation::FindNeighbors(const std::vector<CityPlotEvaluation>& evaluators) {
+    if (!m_plot.IsValid()) return;
+    int index = 0;
+    world->grants.game.map->IterateNeighbors(m_evaluation.Location, 1,
+        // Linux XP2 RVA 0x1fe0e90
+        [&](const Map::IInstance::Plot* plot) {
+            if (plot->GetLocation() == m_plot) return;
+            const auto it = std::ranges::find_if(evaluators, [&](const auto& other) {
+                return other.GetEvaluation().Location == plot->GetLocation();
+            });
+            m_evaluation.Neighbors[index++] = it == evaluators.end() ? -1 : static_cast<short>(it - evaluators.begin());
+        });
 }
 
 // XP2 pending 0x1fd5b30
-GameCore::FixedPoint CityPlotEvaluation::BestNetPresentValue(int horizon, GameCore::ImprovementTypes & bestImprovement, bool & needsClearing) const {
+FixedPointT<8> CityPlotEvaluation::BestNetPresentValue(int horizon, GameCore::ImprovementTypes & bestImprovement, bool & needsClearing) const {
     /* XP2 assembly
     0x1fd5b30: push   rbp
     0x1fd5b31: push   r15
@@ -2101,23 +2162,11 @@ GameCore::FixedPoint CityPlotEvaluation::BestNetPresentValue(int horizon, GameCo
     xp2::unimplemented(0x1fd5b30);
 }
 
-// XP2 pending 0x1fe5020
-const GameCore::AI::CityPlotInfo & CityPlotEvaluation::GetEvaluation() const {
-    /* XP2 assembly
-    0x1fe5020: mov    rax,rdi
-    0x1fe5023: ret
-    */
-    xp2::unimplemented(0x1fe5020);
-}
+// Linux XP2 RVA 0x1fe5020
+const CityPlotInfo& CityPlotEvaluation::GetEvaluation() const { return m_evaluation; }
 
-// XP2 pending 0x1fe59a0
-GameCore::AI::CityPlotReservationInfo & CityPlotEvaluation::GetReservation() {
-    /* XP2 assembly
-    0x1fe59a0: mov    rax,QWORD PTR [rdi+0x48]
-    0x1fe59a4: ret
-    */
-    xp2::unimplemented(0x1fe59a0);
-}
+// Linux XP2 RVA 0x1fe59a0
+CityPlotReservationInfo& CityPlotEvaluation::GetReservation() { return *m_evaluation.Reservation; }
 
 // XP2 pending 0x1ff8dd0
 CityPlotEvaluation::CityPlotEvaluation(GameCore::AI::CityPlotEvaluation &&) {

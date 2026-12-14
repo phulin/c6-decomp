@@ -1,4 +1,6 @@
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -159,7 +161,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
             build.focus = focus;
             build.yields = &rates;
             build.purchase = &purchase;
-            build.evaluation.plots = &evaluations;
+            build.evaluation.Initialize(evaluations);
         };
         manager.calculate_threat = [](GameCore::AI::CityBuild&) { return -1; };
         manager.run = [&](Step step, GameCore::AI::CityBuild&) { steps.push_back(step); };
@@ -210,11 +212,14 @@ void jobs() {
     job.plots = nullptr;
     job.Execute(1);
     check(!job.IsUpdated(), "unbound evaluation");
-    job.plots = &f.evaluations;
-    std::vector<Int> visits;
-    f.evaluations = {[&] { visits.push_back(1); }, [&] { visits.push_back(2); }};
+    job.Initialize(f.evaluations);
     job.Execute(0);
-    check(job.IsUpdated() && visits == std::vector<Int>{1, 2}, "evaluate plots in order");
+    check(job.IsUpdated(), "bound empty vector completes");
+    f.evaluations = std::vector<GameCore::AI::CityPlotEvaluation>(2);
+    job.ResetTurn();
+    job.Execute(0);
+    check(job.IsUpdated() && !f.evaluations[0].GetEvaluation().Location.IsValid(),
+          "uninitialized plot evaluators return before accessing map services");
     a.done_off_turn = true;
     m.yields_calculated = true;
     check(a.HasAnalyzedSurroundings() && m.IsDoneOffTurn(), "submitted and updated");
@@ -248,6 +253,144 @@ void jobs() {
           a.cached_units_q8[0] == 777, "pending jobs are not resubmitted or recalculated");
     for (auto* pending : submitted) pending->Execute(0);
     check(m.IsDoneOffTurn() && m.DoOffTurn({}) == Status::idle, "all jobs finished");
+}
+
+void plotEvaluations() {
+    using namespace GameCore::Definitions;
+    using Hex = FoundCity::CityHexspace;
+    struct RestoreContext {
+        decltype(GameCore::Context::Globals::ms_pkCurrentContext) saved = GameCore::Context::Globals::ms_pkCurrentContext;
+        ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = saved; }
+    } restore;
+    Test::DefinitionContext catalog;
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows,
+                              auto configure) {
+        auto row = std::make_unique<T>();
+        row->SetCollectionIndex(rows.GetCount());
+        configure(*row);
+        const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
+    };
+    Fixture f;
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    f.game.allocation = {0};
+    f.game.grants = &f.grants;
+    f.game.players[0].id = 0;
+    f.record.citizens.parent = &f.record;
+    GameCore::Map::Player::Visibility::Manager visibility(f.game);
+    visibility.Initialize(44, 26, true, false);
+    visibility.InitializePlayer(0);
+    f.game.visibility = &visibility;
+    auto& view = visibility.EditVisibility(0);
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    f.game.GetSignals().build = &builder;
+    auto& ai = f.ai();
+    ai.evaluation.plots = nullptr;
+    ai.InitializePlotAnalyzers();
+    check(ai.evaluators.empty(), "unknown civilization level skips plot initialization");
+    append(GetCivilizationLevelDefinitions(), [](auto& row) {
+        row.m_CivilizationLevelTypeHash = Religion::minor_level;
+        row.SetIsCanBuildWonders(false);
+    });
+    append(GetDistrictDefinitions(), [](auto& row) { row.SetIsInternalOnly(true); });
+    append(GetDistrictDefinitions(), [](auto&) {});
+    append(GetImprovementDefinitions(), [](auto&) {});
+    append(GetBuildingDefinitions(), [](auto& row) { row.SetIsIsWonder(true); });
+    append(GetBuildingDefinitions(), [](auto&) {});
+    f.defs.districts = {{py::city_center}, {301}};
+    f.defs.resources = {{400, 500, "strategic"}};
+    f.defs.conditions.push_back(py::Condition{400, true});
+    f.plot_player.unlocked = {false};
+    f.defs.improvements.resize(1);
+    f.grants.types.resize(1);
+    builder.definitions.resize(1);
+    builder.definitions[0].units = {{0}};
+    builder.definitions[0].terrains = {{0}};
+    builder.players[0].allowed.insert(0);
+    builder.players[0].trainable.insert(0);
+    auto& central = f.rules.plots.at(f.local.center);
+    central.owner = 0;
+    central.city_id = first;
+    py::DistrictState state{0, true};
+    central.district = &state;
+    DistrictWork city_center{state, f.local.center};
+    f.zoning.districts.push_back(&city_center);
+    const auto* site = Hex::GetPlotFromCityIndex(f.map, f.record, 1);
+    auto& tile = f.rules.plots.at(site->index);
+    tile.resource = 0;
+    tile.improvement = 0;
+    tile.pillaged = true;
+    f.manager.tech_ready = f.manager.policy_ready = f.manager.diplomacy_ready = true;
+    view.SetGroupRevealed(Visibility::combined, f.local.center, true);
+    check(ai.DoOffTurn([] { return Status::idle; }) == Status::idle && ai.HasAnalyzedSurroundings() &&
+          ai.evaluators.size() == 37 && ai.plots.size() == 37, "minor off-turn runs all plot evaluators");
+    auto& evaluator = ai.evaluators.at(1);
+    const auto& info = evaluator.GetEvaluation();
+    const auto& origin = ai.evaluators.front().GetEvaluation();
+    check(origin.Owned && origin.HasDistrict && !origin.CanBuildImprovement && !origin.CanBuildDistrict &&
+          std::ranges::all_of(origin.Neighbors, [](short i) { return i > 0 && i <= 6; }) &&
+          std::ranges::find(ai.evaluators.back().GetEvaluation().Neighbors, -1) !=
+              std::end(ai.evaluators.back().GetEvaluation().Neighbors), "center and outer-ring neighbor indices");
+    check(!info.Revealed && !info.HasImprovement && info.Location == site->location &&
+          info.DistrictPresentValue == origin.DistrictPresentValue + 2 &&
+          info.ImprovementPresentValue == origin.ImprovementPresentValue + 1 &&
+          info.BuildingAdjacencyBonuses == origin.BuildingAdjacencyBonuses + 2 &&
+          !info.UnitPresentValue && !info.ProjectPresentValue &&
+          &evaluator.GetReservation() == ai.reservations.data() + 1 &&
+          evaluator.GetReservation().Controller == none && !evaluator.GetReservation().Value.raw &&
+          !evaluator.GetReservation().Tag, "hidden location, cache strides and reservation defaults");
+
+    view.SetGroupRevealed(Visibility::combined, site->index, true);
+    evaluator.Execute(7);
+    check(info.Revealed && !info.Owned && info.CanPurchase && info.HasImprovement && info.HasPillagedImprovement &&
+          info.NeighborCanHaveDistrict && info.Resource == GameCore::ResourceTypes{-1} &&
+          info.CanBuildImprovement && ai.plots[1].can_improve && ai.plots[1].can_purchase &&
+          ai.DistrictValue(0, site) == invalid_value && info.BuildingAdjacencyBonuses[0].raw == invalid_value &&
+          info.BuildingAdjacencyBonuses[1].raw == invalid_value, "revealed frontier, builder and definition gates");
+
+    view.SetGroupRevealed(Visibility::combined, site->index, false);
+    f.plot_player.unlocked[0] = true;
+    tile.owner = 0;
+    tile.city_id = first;
+    tile.improvement = -1;
+    auto& attributes = f.cities.EditCityAttributes(*site);
+    attributes.SetPlayer(0);
+    attributes.SetWorkingCity(f.record.key);
+    f.record.citizens.plots[1].ordinary = 1;
+    ai.evaluation.ResetTurn();
+    ai.evaluation.Execute(2);
+    check(info.Revealed && info.Owned && info.Worked && !info.CanPurchase && !info.HasImprovement &&
+          info.HasPillagedImprovement && info.Resource == GameCore::ResourceTypes{0} &&
+          !info.CanBuildImprovement && ai.ImprovementValue(0, site) == invalid_value &&
+          ai.plots[1].owned && ai.plots[1].resource == 0, "sticky reveal, live workers and resource unlock");
+
+    tile.city_id = first + 1;
+    info.ImprovementPresentValue[0].raw = 800;
+    info.BuildingAdjacencyBonuses[0].raw = 900;
+    info.DistrictPresentValue[1].raw = 1000;
+    evaluator.Execute(0);
+    check(info.Owned && !info.CanBuildDistrict && !info.CanPlaceBuilding && !info.CanBuildImprovement &&
+          ai.ImprovementValue(0, site) == invalid_value && ai.DistrictValue(1, site) == invalid_value &&
+          ai.plots[1].buildings_q8[0] == invalid_value && origin.DistrictPresentValue[1].raw == 0 &&
+          !f.gameplay.calls, "different city of same owner invalidates only the local rows without RNG");
+
+    f.record.identity.location = {12, 0};
+    ai.InitializePlotAnalyzers();
+    check(ai.plots.size() < ai.evaluators.size() && !ai.evaluators.back().GetEvaluation().Location.IsValid(),
+          "map edge leaves unused evaluators invalid");
+    unsigned data = 0;
+    for (unsigned index = 0; index < Hex::GetNumPlots(); ++index) {
+        if (auto* plot = Hex::GetPlotFromCityIndex(f.map, f.record, index)) {
+            check(ai.plots.at(data).location == plot->location &&
+                  ai.evaluators[data].GetEvaluation().DistrictPresentValue == ai.district_values.data() + 2 * data,
+                  "sparse city index maps to compact cache row");
+            ++data;
+        }
+    }
+    check(data == ai.plots.size(), "all valid edge plots visited");
+    f.game.GetSignals().build = nullptr;
+    f.game.visibility = nullptr;
 }
 
 void focus() {
@@ -1575,6 +1718,7 @@ struct StrategicLifetimeTest {
 int main() {
     registration();
     jobs();
+    plotEvaluations();
     focus();
     scoring();
     orders();
@@ -1602,7 +1746,6 @@ int main() {
 // XP2 test 0x1fd6e80 CityBuild::~CityBuild
 // XP2 test 0x1fd74c0 CityBuild::Initialize
 // XP2 test 0x1fd7b60 CityBuild::InitializeArchive
-// XP2 test 0x1fd7bc0 CityBuild::InitializePlotAnalyzers
 // XP2 test 0x1fd7ec0 CityBuild::ReconsiderDistrictConstruction
 // XP2 test 0x1fd7f60 CityBuild::ReconsiderWonderConstruction
 // XP2 test 0x1fd80b0 CityBuild::InitializeLists
@@ -1653,7 +1796,6 @@ int main() {
 // XP2 test 0x2b146c0 CityBuild::CacheCityPseudoYield
 
 // XP2 test 0x1fd3bb0 CityEvaluationJob::CityEvaluationJob
-// XP2 test 0x1fd3be0 CityEvaluationJob::Initialize
 // XP2 test 0x1fe6ae0 CityEvaluationJob::~CityEvaluationJob
 
 // XP2 test 0x1fcf530 CityManager::Write

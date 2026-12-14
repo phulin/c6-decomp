@@ -214,9 +214,9 @@ void CityEvaluationJob::MarkUpdated() { updated = true; }
 bool CityEvaluationJob::IsUpdated() const { return updated; }
 
 // Linux XP2 RVA 0x1fd3bf0
-void CityEvaluationJob::Execute(Simulation::AICities::Id) {
+void CityEvaluationJob::Execute(Simulation::AICities::Id worker) {
     if (!plots) return;
-    for (const auto& evaluate : *plots) evaluate();
+    for (auto& plot : *plots) plot.Execute(worker);
     MarkUpdated();
 }
 
@@ -260,6 +260,9 @@ Simulation::AICities::Status CityBuild::DoOffTurn(Simulation::AICities::CheckTim
     if (!manager.tech_ready || !manager.policy_ready || !manager.diplomacy_ready) return Simulation::AICities::Status::more;
     done_off_turn = true;
     Simulation::AICities::run(Simulation::AICities::Step::trade, *this);
+    auto& game = manager.roster.player.world.cities.grants.game;
+    if (!evaluation.plots && game.visibility && game.GetConfiguration(city().GetOwner()).IsMinor())
+        InitializePlotAnalyzers();
     if (manager.submit) manager.submit(evaluation);
     else evaluation.Execute(0);
     return check();
@@ -3263,138 +3266,6 @@ void CityBuild::InitializeArchive() {
     0x1fd7bb1: ret
     */
     ::xp2::unimplemented(0x1fd7b60);
-}
-
-// XP2 pending 0x1fd7bc0
-void CityBuild::InitializePlotAnalyzers() {
-    /* XP2 assembly
-    0x1fd7bc0: push   rbp
-    0x1fd7bc1: push   r15
-    0x1fd7bc3: push   r14
-    0x1fd7bc5: push   r13
-    0x1fd7bc7: push   r12
-    0x1fd7bc9: push   rbx
-    0x1fd7bca: sub    rsp,0x68
-    0x1fd7bce: mov    rbx,rdi
-    0x1fd7bd1: call   1f67cc0 <GameCore::City::CityHexspace::GetNumPlots()@plt>
-    0x1fd7bd6: mov    r12d,eax
-    0x1fd7bd9: mov    rdi,QWORD PTR [rbx+0x98]
-    0x1fd7be0: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd7be5: mov    edi,eax
-    0x1fd7be7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd7bec: mov    rdi,rax
-    0x1fd7bef: call   1e763c0 <GameCore::Player::Instance::GetLevel() const@plt>
-    0x1fd7bf4: mov    r14d,eax
-    0x1fd7bf7: call   1fb79a0 <GameCore::Definitions::GetCivilizationLevelDefinitions()@plt>
-    0x1fd7bfc: mov    rdi,rax
-    0x1fd7bff: mov    esi,r14d
-    0x1fd7c02: call   1f1faf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CivilizationLevel>::Find(unsigned int) const@plt>
-    0x1fd7c07: test   rax,rax
-    0x1fd7c0a: je     1fd7db4
-    0x1fd7c10: test   r12d,r12d
-    0x1fd7c13: jle    1fd7d77
-    0x1fd7c19: lea    rax,[rbx+0x4d0]
-    0x1fd7c20: mov    QWORD PTR [rsp+0x38],rax
-    0x1fd7c25: lea    rax,[rbx+0x510]
-    0x1fd7c2c: mov    QWORD PTR [rsp+0x30],rax
-    0x1fd7c31: lea    rax,[rbx+0x4e8]
-    0x1fd7c38: mov    QWORD PTR [rsp+0x28],rax
-    0x1fd7c3d: lea    rax,[rbx+0x538]
-    0x1fd7c44: mov    QWORD PTR [rsp+0x20],rax
-    0x1fd7c49: lea    rax,[rbx+0x560]
-    0x1fd7c50: mov    QWORD PTR [rsp+0x18],rax
-    0x1fd7c55: lea    rax,[rbx+0x588]
-    0x1fd7c5c: mov    QWORD PTR [rsp+0x10],rax
-    0x1fd7c61: lea    rax,[rbx+0x3d8]
-    0x1fd7c68: mov    QWORD PTR [rsp+0x8],rax
-    0x1fd7c6d: xor    r13d,r13d
-    0x1fd7c70: xor    r14d,r14d
-    0x1fd7c73: mov    QWORD PTR [rsp+0x40],rbx
-    0x1fd7c78: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fd7c80: mov    rdi,QWORD PTR [rbx+0x98]
-    0x1fd7c87: mov    esi,r14d
-    0x1fd7c8a: call   1f0bc30 <GameCore::City::CityHexspace::GetPlotFromCityIndex(GameCore::City::Instance const*, int)@plt>
-    0x1fd7c8f: test   rax,rax
-    0x1fd7c92: je     1fd7d6a
-    0x1fd7c98: movsxd r13,r13d
-    0x1fd7c9b: mov    rdi,QWORD PTR [rsp+0x38]
-    0x1fd7ca0: mov    rsi,r13
-    0x1fd7ca3: call   1f18330 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x1fd7ca8: mov    QWORD PTR [rsp+0x60],rax
-    0x1fd7cad: mov    rax,QWORD PTR [rbx+0x98]
-    0x1fd7cb4: mov    QWORD PTR [rsp+0x58],rax
-    0x1fd7cb9: mov    rdi,QWORD PTR [rsp+0x30]
-    0x1fd7cbe: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd7cc3: mov    rdi,rax
-    0x1fd7cc6: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd7ccb: mov    QWORD PTR [rsp+0x50],rax
-    0x1fd7cd0: mov    rdi,QWORD PTR [rsp+0x28]
-    0x1fd7cd5: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd7cda: mov    rdi,rax
-    0x1fd7cdd: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd7ce2: mov    rbx,rax
-    0x1fd7ce5: mov    rdi,QWORD PTR [rsp+0x20]
-    0x1fd7cea: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd7cef: mov    rdi,rax
-    0x1fd7cf2: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd7cf7: mov    QWORD PTR [rsp+0x48],rax
-    0x1fd7cfc: mov    rdi,QWORD PTR [rsp+0x18]
-    0x1fd7d01: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd7d06: mov    rdi,rax
-    0x1fd7d09: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd7d0e: mov    r15,rax
-    0x1fd7d11: mov    rdi,QWORD PTR [rsp+0x10]
-    0x1fd7d16: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd7d1b: mov    rdi,rax
-    0x1fd7d1e: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd7d23: mov    rbp,rax
-    0x1fd7d26: mov    rdi,QWORD PTR [rsp+0x8]
-    0x1fd7d2b: call   1f66cf0 <FAutoVariable<Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd7d30: mov    rdi,rax
-    0x1fd7d33: call   1f53be0 <Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd7d38: mov    rdi,QWORD PTR [rsp+0x60]
-    0x1fd7d3d: mov    rsi,QWORD PTR [rsp+0x58]
-    0x1fd7d42: mov    edx,r14d
-    0x1fd7d45: mov    ecx,r13d
-    0x1fd7d48: mov    r8,QWORD PTR [rsp+0x50]
-    0x1fd7d4d: mov    r9,rbx
-    0x1fd7d50: mov    rbx,QWORD PTR [rsp+0x40]
-    0x1fd7d55: push   rax
-    0x1fd7d56: push   rbp
-    0x1fd7d57: push   r15
-    0x1fd7d59: push   QWORD PTR [rsp+0x60]
-    0x1fd7d5d: call   1e0da40 <GameCore::AI::CityPlotEvaluation::Initialize(GameCore::City::Instance const*, int, int, FixedPointT<8u>*, FixedPointT<8u>*, FixedPointT<8u>*, FixedPointT<8u>*, FixedPointT<8u>*, GameCore::AI::CityPlotReservationInfo*)@plt>
-    0x1fd7d62: add    rsp,0x20
-    0x1fd7d66: add    r13d,0x1
-    0x1fd7d6a: add    r14d,0x1
-    0x1fd7d6e: cmp    r12d,r14d
-    0x1fd7d71: jne    1fd7c80
-    0x1fd7d77: add    rbx,0x4d0
-    0x1fd7d7e: mov    rdi,rbx
-    0x1fd7d81: call   1efd3c0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fd7d86: mov    rbp,rax
-    0x1fd7d89: mov    rdi,rbx
-    0x1fd7d8c: call   1f8db20 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fd7d91: mov    r14,rax
-    0x1fd7d94: cmp    rbp,r14
-    0x1fd7d97: je     1fd7db4
-    0x1fd7d99: nop    DWORD PTR [rax+0x0]
-    0x1fd7da0: mov    rdi,rbp
-    0x1fd7da3: mov    rsi,rbx
-    0x1fd7da6: call   1e15800 <GameCore::AI::CityPlotEvaluation::FindNeighbors(Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x1fd7dab: add    rbp,0x78
-    0x1fd7daf: cmp    r14,rbp
-    0x1fd7db2: jne    1fd7da0
-    0x1fd7db4: add    rsp,0x68
-    0x1fd7db8: pop    rbx
-    0x1fd7db9: pop    r12
-    0x1fd7dbb: pop    r13
-    0x1fd7dbd: pop    r14
-    0x1fd7dbf: pop    r15
-    0x1fd7dc1: pop    rbp
-    0x1fd7dc2: ret
-    */
-    ::xp2::unimplemented(0x1fd7bc0);
 }
 
 // XP2 pending 0x1fd7ec0
@@ -8497,14 +8368,8 @@ void CityEvaluationJob::Construct() {
     ::xp2::unimplemented(0x1fd3bb0);
 }
 
-// XP2 pending 0x1fd3be0
-void CityEvaluationJob::Initialize(std::vector<GameCore::AI::CityPlotEvaluation> & evaluations) {
-    /* XP2 assembly
-    0x1fd3be0: mov    QWORD PTR [rdi+0x28],rsi
-    0x1fd3be4: ret
-    */
-    ::xp2::unimplemented(0x1fd3be0);
-}
+// Linux XP2 RVA 0x1fd3be0
+void CityEvaluationJob::Initialize(Evaluators& evaluations) { plots = &evaluations; }
 
 // XP2 pending 0x1fe6ae0
 void CityEvaluationJob::Destruct() {

@@ -3,6 +3,8 @@
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
 #include "Types/Vector.hpp"
+#include "GameCore/AI/CityPlotEvaluation.hpp"
+#include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "FixedPointT.hpp"
 #include "XP2/Types.hpp"
@@ -33,8 +35,8 @@ struct CityBuild;
 // The native evaluation job borrows the city's plot evaluators. A missing
 // vector and a bound empty vector have different completion semantics.
 struct CityEvaluationJob {
-    using Evaluators = std::vector<std::function<void()>>;
-    const Evaluators* plots = nullptr;
+    using Evaluators = std::vector<CityPlotEvaluation>;
+    Evaluators* plots = nullptr;
     bool updated = false;
     void ResetTurn();
     void MarkUpdated();
@@ -44,7 +46,6 @@ struct CityEvaluationJob {
 public:
     // XP2 declaration 0x1fd3bb0
     static void Construct();
-    // XP2 declaration 0x1fd3be0
     // DWARF: void Initialize(Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> > & evaluations);
     void Initialize(std::vector<GameCore::AI::CityPlotEvaluation> & evaluations);
     // XP2 declaration 0x1fe6ae0
@@ -288,6 +289,10 @@ struct CityBuild {
     std::string improvement_event{}, wonder_event{};
     Simulation::AICities::Int best_improvement = -1;
     std::vector<Simulation::AICities::PlotEvaluation> plots{};
+    // Evaluators borrow contiguous rows for the lifetime of a city job.
+    std::vector<CityPlotEvaluation> evaluators{};
+    std::vector<CityPlotReservationInfo> reservations{};
+    std::vector<FixedPointT<8>> district_values{}, building_values{}, improvement_values{}, unit_values{}, project_values{};
     CityEvaluationJob evaluation{};
     std::vector<Simulation::AICities::Int> current_q8{}, base_q8{}, working_yields{}, all_yields{}, cached_units_q8{};
     // The first plot evaluation supplies these arrays. Empty means unavailable.
@@ -351,7 +356,6 @@ public:
     void Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserialize);
     // XP2 declaration 0x1fd7b60
     void InitializeArchive();
-    // XP2 declaration 0x1fd7bc0
     void InitializePlotAnalyzers();
     // XP2 declaration 0x1fd7ec0
     void ReconsiderDistrictConstruction(GameCore::DistrictTypes district);

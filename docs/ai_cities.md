@@ -18,6 +18,12 @@ Each pass resolves the player's current city IDs in roster order. The native gam
 - Turn polling retries empty queues. A threatened city selects a unit before checking the owner's human flag. The efficiency scan retains the first accepted row and consumes no tie draw. Successful AI gold purchases repeat selection against the changed state. Threatened purchases debit savings in vector order. Regular purchases use the second and then the first savings category. The AI balance and the player's treasury are distinct.
 - Eligible district scores tied with the current best each consume one gameplay draw with bound 2. An active reservation imposes a strict lower bound on that plot. The corresponding improvement and wonder scans exclude reserved sites outright.
 
+## City-state plot evaluation
+
+A city-state with live visibility and an unbound job initializes [plot evaluators](functions/city_plot_evaluation.tsv) at its first ready off-turn submission. Keep the active definitions repository, map, visibility and city roster stable until completion. Bind the map's improvement builder or the game signal's builder with the same definition indices as the repository. The city owns the score arrays. Valid coordinates use consecutive rows even where the map clips the radius-three rings. The job visits all 37 slots and skips invalid locations.
+
+The evaluator copies ownership, purchase eligibility, visible resources, features and the recovered Q8 rows into the existing city decision cache. A different owning city invalidates all three plot score rows, including when both cities belong to the same player. Eligible improvements still need prerequisite estimates and net values. Planner preferences, placement scoring, unit and project valuation remain incomplete. The direct checks use synthetic inputs and make no XP2 parity claim.
+
 ## Evidence and limits
 
 The local research in `c6-re/docs/native-arena-city-rich-score-frontier.md` and `c6-re/docs/native-arena-planning-whitelist.md` identifies the CityManager loop, priority listeners and the human purchase gate. The pinned XP2 ELF disassembly and DWARF supply the additional branches, field meanings and numeric types. The stock task bias of 80 comes from the supplied Base global parameters. The original gameplay process was not run for these checks.
