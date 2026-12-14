@@ -1,3 +1,10 @@
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/TargetType.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Transfer.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -736,6 +743,88 @@ void district_modifiers() {
     check(r.attack.strength.modifier_q8 == -15 * 256 && r.defense.strength.base_q8 == 25 * 256 &&
           r.defense.strength.modifier_q8 == 0 && seen.size() == 3 && seen.back() == plot &&
           proposals.GetCollection().empty(), "one shared proposal and live district base, garrison and inner strength");
+}
+
+void operation_district() {
+    Fixture f;
+    auto& game = f.game;
+    game.players[barbarian].id = barbarian;
+    game.operations = &f.registry;
+    game.grants = &f.grants;
+    auto& owner = game.players[0];
+    owner.id = 0;
+    owner.game = &game;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
+    Simulation::CityTransfer::World transfers{f.cities};
+    Simulation::CityTransfer::Player acting{transfers, 0};
+    Simulation::CityTransfer::Roster roster{acting};
+    GameCore::Definition::TargetTypeCollection types;
+    auto row = std::make_unique<GameCore::Definition::TargetType>();
+    row->SetTargetType("TARGET_ENEMY_COMBAT_DISTRICT");
+    row->SetCollectionIndex(0);
+    types.push_back(std::move(row));
+    GameCore::AI::Targets targets;
+    targets.targetTypes = &types;
+    owner.external_targets = &targets;
+    Simulation::DistrictConstruction::World sites{f.world, {}};
+    Simulation::CityRangeAttack::DistrictStrength strength{f.grants, f.placement};
+    f.vision.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, f.grid.GetPlotIndex(to), 0);
+    f.vision.EditVisibility(0).SetGroupRevealed(Visibility::combined, f.grid.GetPlotIndex(to), false);
+    targets.UpdateKnowledgeBase({}, owner, sites, strength);
+
+    const auto location = f.p->location;
+    f.empty.district = f.site;
+    f.district.location = location;
+    f.plot.owner = barbarian;
+    auto& city = f.cities.players[barbarian].cities.try_emplace(
+        7, WorkerCityID{barbarian, 7}, f.grants.State(barbarian).religion).first->second;
+    city.identity.location = location;
+    Simulation::PlotYield::DistrictState state{0, true};
+    Simulation::DistrictWork work{state, f.p->index};
+    work.location = location;
+    work.id = f.damage.id;
+    work.SetCity(city);
+    GameCore::Player::Districts districts{};
+    districts.districts.emplace(work.id, &work);
+    sites.players[barbarian] = &districts;
+    GameCore::Game::GlobalParameters rules;
+    auto& knowledge = targets.EditKnowledgeBase();
+    knowledge.parameters = &rules;
+    auto& observed = knowledge.m_knownCities.emplace_back();
+    observed.m_id = GameCore::Player::CityID{GameCore::PlayerTypes{barbarian}, city.GetID()};
+    auto& defense = observed.m_cityDefenses.emplace_back();
+    defense.GarrisonDefense = 20;
+    defense.OuterDefense = 10;
+    GameCore::AI::Operation::Operation op;
+    op.m_player = &owner;
+    op.m_target.TargetType = GameCore::AI::AiTargetType{0};
+    op.m_target.TargetId = work.GetComponentID(f.yields);
+    op.m_teams.emplace_back().m_teamMembers = {archer};
+    check(!op.IsTargetValid(false), "one ranged hit falls short of garrison healing");
+    // Team traversal counts every occurrence. The fixture deals nine wall
+    // damage per ranged preview against a healing threshold of twenty.
+    op.m_teams.emplace_back().m_teamMembers = {archer, archer, archer};
+    check(!op.IsTargetValid(false), "four weak hits do not exceed twice healing");
+    op.m_teams.back().m_teamMembers.push_back(archer);
+    check(op.IsTargetValid(false), "five weak hits accumulate across teams");
+    op.m_teams.pop_back();
+    f.a.move.ranged_combat = 30;
+    check(!op.IsTargetValid(false), "a single half-healing hit falls short");
+    op.m_teams.emplace_back().m_teamMembers = {archer};
+    check(op.IsTargetValid(false), "the second half-healing hit qualifies across teams");
+    op.m_teams.pop_back();
+    f.a.move.ranged_combat = 25;
+    f.a.actor.bypass_walls = true;
+    check(op.IsTargetValid(false), "bypass against ordinary walls");
+    PlayerBuildingProduction buildings;
+    buildings.urban_defenses = 400;
+    f.combat_world.wall_effects[barbarian].buildings = &buildings;
+    check(!op.IsTargetValid(false), "urban defenses disable the immediate bypass");
+    f.a.actor.bypass_walls = false;
+    f.a.move.bombard_combat = 30;
+    check(op.IsTargetValid(false), "bombard damage exceeds healing");
+    check(f.gameplay.calls == 601 && !f.wall && !f.hp, "average damage previews do not resolve attacks");
+    owner.external_targets = nullptr;
 }
 
 void districts() {
@@ -2048,6 +2137,7 @@ int main() {
         resolution();
         district_modifiers();
         districts();
+        operation_district();
         update();
         priority_eligibility();
         priority_targets();

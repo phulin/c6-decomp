@@ -2,8 +2,6 @@
 
 // XP2 test 0x214ee60 Operation::SetIsEmergency
 // XP2 test 0x214f330 Operation::IsWarReady
-// XP2 test 0x214f340 Operation::begin
-// XP2 test 0x214f350 Operation::end
 // XP2 test 0x214f3c0 Operation::ForceReadiness
 // XP2 test 0x215c970 Operation::toString
 // XP2 test 0x215d1a0 Operation::InitializeDefinitionList
@@ -14,8 +12,6 @@
 // XP2 test 0x2163c80 Operation::ClearBackupTarget
 // XP2 test 0x2163cf0 Operation::LogStatus
 // XP2 test 0x2163db0 Operation::ChooseForRecruiting
-// XP2 test 0x26d7620 Operation::begin
-// XP2 test 0x26d7640 Operation::end
 // XP2 test 0x26e6170 Operation::ForceTargetSwitch
 // XP2 test 0x2702c30 Operation::IsEmergencyOperation
 // XP2 test 0x2702eb0 Operation::SetWarReady
@@ -23,6 +19,7 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -174,7 +171,16 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
     op.m_player = &player;
     op.m_controlId = 0x80000005;
     check(op.IsReady() && op.IsFullStrength() && op.GetControlId() == 0x80000005);
+    const auto& read = op;
+    check(read.begin() == read.end() && !variables[2].dirty);
+    check(op.begin() == op.end() && variables[2].dirty);
     op.m_teams.resize(2);
+    variables[2].dirty = false;
+    check(read.begin() == op.m_teams.data() && read.end() == read.begin() + 2 && !variables[2].dirty);
+    check(op.begin() == read.begin() && variables[2].dirty);
+    variables[2].dirty = false;
+    check(op.end() == read.end() && variables[2].dirty);
+    variables[2].dirty = false;
     unit.controller = view.controller = 42;
     check(!op.AssignToTeam(&unit, 0) && !op.IsReady());
     op.m_treeControlId = tree.GetControlId();
@@ -391,6 +397,9 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     check(&knowledge.GetArmyKnowledge(Enemy{1}) == &army && &(copy = army) == &copy);
     army.IncrementTurn();
     check(army[0] == 1 && !army[1] && army.GetUnit(0, 0) == 0x10002 && !army.Units(1, found) && !found.size());
+    check(army.UnitsAt(0, target, 3, found, 1, world.map) == 1 && found[0].Location == west);
+    check(!army.UnitsAt(3, target, 3, found, 1, world.map) && found.size() == 1);
+    check(!army.UnitsAt(0, target, 2, found, 1, world.map) && !found.size());
     check(army.At(0, target, 3, 1) == 1 && !army.At(0, target, 2, 1) && !army.At(3, target, 3, 1));
     check(copy[0] == 4 && copy.GetUnit(0, 1) == 0x20001);
     copy = static_cast<const Army&>(copy);
@@ -471,10 +480,10 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     check(knowledge.GetKnownCity(city.GetId()) == &city && !knowledge.GetKnownCity({Enemy{2}, 5}));
     check(city.GetDefense(false) == 12 && city.GetDefense(true) == 22);
     check(knowledge.GetKnownCity(1u).GetDefense(true) == 24);
-    std::vector<GameCore::AI::CivKnowledge::ArmyUnitInfo> info;
+    GameCore::AI::CivKnowledge::ArmyInfo info;
     check(knowledge.GetArmyAt(Enemy{1}, target, 3, info, 20, 2, true) == 30);
     check(info.size() == 1 && info.front().Num == 1 && !info.front().Location.IsValid());
-    check(knowledge.GetArmyAt(Enemy{1}, target, 3, info, 21, UINT32_MAX, false) == 0 && info.empty());
+    check(knowledge.GetArmyAt(Enemy{1}, target, 3, info, 21, UINT32_MAX, false) == 0 && !info.size());
     Operation op;
     OperationDef def;
     check(op.Initialize(&player, 77, def, Enemy{1}, target, target));
@@ -484,7 +493,8 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         GameCore::Definition::TargetTypeCollection types;
         for (const auto* name : {"TARGET_BARBARIAN_CAMP", "TARGET_ENEMY_COMBAT_DISTRICT",
                                  "TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_MY_CITY",
-                                 "TARGET_SETTLE_LOCATION", "TARGET_SCRIPT_SUPPLIED"}) {
+                                 "TARGET_SETTLE_LOCATION", "TARGET_SCRIPT_SUPPLIED",
+                                 "TARGET_ALLY_SUPPORT", "TARGET_DISASTER_CAPABLE"}) {
             auto row = std::make_unique<GameCore::Definition::TargetType>();
             row->SetTargetType(name);
             row->SetCollectionIndex(types.GetCount());
@@ -498,11 +508,50 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
             goal.m_target.Location = location;
             return goal.IsFinished();
         };
-        check(!finished(0, west) && finished(0, far));
+        check(!finished(0, west) && goal.IsTargetValid(false));
+        check(finished(0, far) && !goal.IsTargetValid(true));
         for (int type : {1, 2}) {
             check(!finished(type, {4, 4}) && finished(type, far));
         }
-        check(!finished(3, far) && !finished(4, far) && finished(5, target));
+        check(!finished(3, far) && !goal.IsTargetValid(false));
+        check(!finished(4, far) && finished(5, target) && goal.IsTargetValid(true));
+        goal.m_target.TargetType = GameCore::AI::AiTargetType{7};
+        check(goal.IsTargetValid(false));
+
+        goal.m_target.TargetType = GameCore::AI::AiTargetType{6};
+        goal.m_target.Enemy = Enemy{1};
+        goal.m_target.Location.SetInvalid();
+        check(!goal.IsTargetValid(false));
+        goal.m_target.Location = target;
+        GameCore::Game::DiplomaticRelations live{3};
+        GameCore::Diplomacy::Manager sessions;
+        Simulation::Contact::Manager contacts{game, live, sessions, 0};
+        Simulation::Deals::Context context;
+        Simulation::Diplomacy::WarContext wars{context};
+        Simulation::Diplomacy::ProposalEffects proposals{wars};
+        Simulation::Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+        game.player_lifecycle.diplomacy = &diplomacy;
+        check(!goal.IsTargetValid(false));
+        live.SetJointWarTarget(0, 1, 2, 1);
+        check(goal.IsTargetValid(false));
+        live.alliance_types[live.index(0, 1)] = 0;
+        live.war_types[live.index(0, 2)] = 0;
+        check(!goal.IsTargetValid(true));
+        game.lists.majors = {0, 2};
+        check(goal.IsTargetValid(true));
+        live.war_types[live.index(0, 2)] = -1;
+        check(!goal.IsTargetValid(true));
+        live.alliance_types[live.index(0, 1)] = -1;
+        // West is six tiles away, the fresher sighting at far is seven away.
+        goal.m_target.Location = {3, 4};
+        auto& age = army.m_armySize[0][1].TurnsSinceObservation;
+        const auto savedAge = age;
+        age = 3;
+        check(!goal.IsTargetValid(false));
+        age = savedAge;
+        check(goal.IsTargetValid(false));
+        game.lists.majors.clear();
+        game.player_lifecycle.diplomacy = nullptr;
         targets.targetTypes = nullptr;
     }
     world.config.slots[1].level = Simulation::Initialization::barbarian;
@@ -616,13 +665,37 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     GameCore::Definition::TargetTypeCollection types;
     for (const auto* name : {"TARGET_LOW_PRIORITY_UNIT", "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT",
                              "TARGET_BARBARIAN_CAMP", "TARGET_MY_CITY", "TARGET_ALLY_SUPPORT", "TARGET_CIVILIAN",
-                             "TARGET_AIR_UNIT", "TARGET_NEUTRAL_CIVILIAN", "TARGET_ENEMY_IMPROVEMENT"}) {
+                             "TARGET_AIR_UNIT", "TARGET_NEUTRAL_CIVILIAN", "TARGET_ENEMY_IMPROVEMENT",
+                             "TARGET_SETTLE_LOCATION", "TARGET_ENEMY_COMBAT_DISTRICT"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
         row->SetCollectionIndex(types.GetCount());
         types.push_back(std::move(row));
     }
     targets.targetTypes = &types;
+    {
+        Operation settle;
+        settle.m_player = &player;
+        settle.m_target.TargetType = GameCore::AI::AiTargetType{10};
+        check(!settle.IsTargetValid(false));
+        settle.m_target.Location = {1, 24};
+        check(settle.IsTargetValid(true));
+        settle.m_target.Location = target;
+        auto& tile = world.cities.plots.at(visible);
+        tile.water = true;
+        check(!settle.IsTargetValid(false));
+        tile.water = false;
+        check(settle.IsTargetValid(true));
+        relations.war_types[2] = -1;
+        settle.m_blockedTurns = 2;
+        check(settle.IsTargetValid(false) && !settle.IsTargetValid(true));
+        settle.m_blockedTurns = 3;
+        check(!settle.IsTargetValid(false));
+        view.SetGroupVisibilityCount(Simulation::Visibility::combined, visible, 0);
+        check(settle.IsTargetValid(true));
+        view.SetGroupVisibilityCount(Simulation::Visibility::combined, visible, 1);
+        relations.war_types[2] = 0;
+    }
     auto* area = map.areas.Add();
     area->plots = 5;
     world.builder.tiles.at(visible).area = area->GetID();
@@ -829,6 +902,33 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     cityPlot.owner = 0;
     cityPlot.district = 0;
     cityPlot.SetDistrict(district.id);
+    {
+        Operation assault;
+        assault.m_player = &player;
+        assault.m_target.TargetType = Target{11};
+        check(!assault.IsTargetValid(false));
+        assault.m_target.TargetId = cityPlot.GetDistrict();
+        const auto oldOwner = world.yields.plots.at(center).owner;
+        world.yields.plots.at(center).owner = world.city.GetOwner();
+        check(!assault.IsTargetValid(false));
+        auto& observed = knowledge.m_knownCities.emplace_back();
+        observed.m_id = GameCore::Player::CityID{Enemy{0}, world.city.GetID()};
+        auto& defense = observed.m_cityDefenses.emplace_back();
+        defense.GarrisonDefense = 20;
+        check(assault.IsTargetValid(false));
+        defense.OuterDefense = 10;
+        check(!assault.IsTargetValid(false));
+        assault.m_opDefinition.TargetParameter = 1;
+        check(assault.IsTargetValid(true));
+        assault.m_opDefinition.TargetParameter = 0;
+        auto& member = player.EditUnits()->units.at(0x10003);
+        member.operations.delayed_death = true;
+        assault.m_teams.emplace_back().m_teamMembers = {9999, member.GetID()};
+        check(!assault.IsTargetValid(false));
+        member.operations.delayed_death = false;
+        knowledge.m_knownCities.erase(knowledge.m_knownCities.end() - 1);
+        world.yields.plots.at(center).owner = oldOwner;
+    }
     moving.base_moves = 4;
     strategy.CreateTertiaryRegions({});
     minor.CollectTargets();

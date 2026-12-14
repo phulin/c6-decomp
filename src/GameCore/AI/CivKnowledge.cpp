@@ -1335,13 +1335,13 @@ int CivKnowledge::GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitT
 }
 
 // Linux XP2 RVA 0x2001540
-int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const Simulation::PlotCoord& location, unsigned range, std::vector<CivKnowledge::ArmyUnitInfo>& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const {
+int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const Simulation::PlotCoord& location, unsigned range, ArmyInfo& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const {
     info.clear();
     if (!game || !game->grants || !game->map) throw std::logic_error("missing army knowledge services");
     const auto& definitions = game->grants->types;
     const auto& army = m_playerArmies.at(int(player));
     const auto* rules = parameters ? parameters : Context::Globals::GetParameters();
-    std::vector<UnitInfo> nearby;
+    ArmyKnowledge::UnitInfoList nearby;
     unsigned strength = 0;
     for (unsigned i = 0; i < definitions.size(); ++i) {
         const auto count = army.UnitsAt(i, location, range, nearby, turnsSinceSeen, *game->map);

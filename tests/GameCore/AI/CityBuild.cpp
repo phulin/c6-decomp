@@ -2250,7 +2250,7 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     check(known.GetNumWonders(f.building_defs) == 1 && known.m_cityDistricts.at(0) == 1 &&
           known.GetCityGreatWorks() == std::vector{GameCore::GreatWorkListIndex(8), GameCore::GreatWorkListIndex(4)} &&
           known.GetOwnedResources().get() == std::vector<int>({1, 0}), "district buildings, ordered works and improved resources");
-    std::vector<GameCore::AI::CivKnowledge::ArmyUnitInfo> units;
+    GameCore::AI::CivKnowledge::ArmyInfo units;
     check(known.GetNumDefenses() == 2 && known.GetNumDefensiveDistricts() == 1 && known.GetDefense(false) == 22 &&
           knowledge.GetArmyAt(GameCore::PlayerTypes(0), center, 0, units, 0, 0, true) == 17,
           "observed city contributes ranged attacks and walled defense");

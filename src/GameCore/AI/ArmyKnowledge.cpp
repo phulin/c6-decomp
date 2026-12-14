@@ -176,7 +176,7 @@ int ArmyKnowledge::At(unsigned int index, const GameCore::PlotCoord & loc, unsig
 }
 
 // Linux XP2 RVA 0x1fff030
-int ArmyKnowledge::UnitsAt(unsigned index, const Simulation::PlotCoord& loc, unsigned range, std::vector<UnitInfo>& info, unsigned numTurns, const GameCore::Map::IInstance& map) const {
+int ArmyKnowledge::UnitsAt(unsigned index, const Simulation::PlotCoord& loc, unsigned range, UnitInfoList& info, unsigned numTurns, const GameCore::Map::IInstance& map) const {
     if (index >= m_armySize.size()) return 0;
     info.clear();
     for (const auto& unit : m_armySize[index]) {

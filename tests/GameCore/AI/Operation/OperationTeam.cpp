@@ -926,9 +926,14 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     op.m_opStrength = 59;
     check(update() == BT_SUCCESS && state.SwapTarget && op.GetTargetPoint() == Simulation::PlotCoord{8, 5});
 
+    auto& teams = op.GetAutoArchive().variables[2];
+    teams.dirty = false;
+    op.m_targetStrength = 0;
+    check(update() == BT_SUCCESS && !teams.dirty);
+    op.m_targetStrength = 50;
     bind(state.RequiredAiTag, STRING_DATA, "UNITAI_UNKNOWN");
     op.m_teams[0].m_teamMembers = {9999, 4};
-    check(update() == BT_FAILURE && !state.SwapTarget);
+    check(update() == BT_FAILURE && !state.SwapTarget && teams.dirty);
     manager.EditBlackboard().GetList<std::string>(STRING_DATA)->at(state.RequiredAiTag.Index()) = "UNITAI_RANGED";
     check(update() == BT_FAILURE);
     auto& unit = player.EditUnits()->units.at(0x10003);

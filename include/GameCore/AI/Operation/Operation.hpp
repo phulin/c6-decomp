@@ -30,10 +30,8 @@ public:
     const GameCore::AI::Operation::OperationDef & GetOpDef() const;
     // XP2 declaration 0x214f330
     bool IsWarReady() const;
-    // XP2 declaration 0x214f340
     // DWARF: GameCore::AI::Operation::Operation::const_iterator begin() const;
     const_iterator begin() const;
-    // XP2 declaration 0x214f350
     // DWARF: GameCore::AI::Operation::Operation::const_iterator end() const;
     const_iterator end() const;
     void SetEnemyPlayer(GameCore::PlayerTypes player);
@@ -90,10 +88,8 @@ public:
     bool AssignToTeam(GameCore::Unit::Instance * unit, unsigned int teamNumber);
     void RemoveUnit(GameCore::Unit::Instance * unit);
     void SetControlId(unsigned id);
-    // XP2 declaration 0x26d7620
     // DWARF: GameCore::AI::Operation::Operation::iterator begin();
     iterator begin();
-    // XP2 declaration 0x26d7640
     // DWARF: GameCore::AI::Operation::Operation::iterator end();
     iterator end();
     // XP2 declaration 0x26e6170

@@ -73,7 +73,7 @@ public:
     bool IsAnyoneBuilding(GameCore::BuildingTypes building, bool onlyConsiderOthers) const;
     int GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitTypes unit) const;
     // DWARF: int GetArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, uint range, GameCore::AI::CivKnowledge::ArmyInfo & info, int referenceStrength, uint turnsSinceSeen, bool includeCityAttacks) const;
-    int GetArmyAt(GameCore::PlayerTypes player, const Simulation::PlotCoord& location, unsigned range, std::vector<CivKnowledge::ArmyUnitInfo>& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const;
+    int GetArmyAt(GameCore::PlayerTypes player, const Simulation::PlotCoord& location, unsigned range, ArmyInfo& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const;
     // XP2 declaration 0x2001890
     // DWARF: bool GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, uint range, GameCore::AI::CivKnowledge::ArmyInfo & info, uint turnsSinceSeen) const;
     bool GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, unsigned int range, ArmyInfo & info, unsigned int turnsSinceSeen) const;

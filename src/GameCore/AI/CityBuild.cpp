@@ -5443,7 +5443,7 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
     const auto* relations = state ? &state->contacts.relations : nullptr;
     const auto* diplomacy = player.GetDiplomacy();
     const auto* wars = relations ? relations : targets.relations;
-    std::vector<CivKnowledge::ArmyUnitInfo> army;
+    CivKnowledge::ArmyInfo army;
     for (int other : game.GetAliveIDs()) {
         if (other == owner || (relations && relations->HasDeclaredFriendship(owner, other))) continue;
         const bool barbarian = game.IsBarbarian(other);

@@ -27,7 +27,7 @@ public:
     unsigned int GetUnit(unsigned int unitType, unsigned int index) const;
     int At(unsigned int index, const GameCore::PlotCoord & loc, unsigned int range, unsigned int numTurns) const;
     // DWARF: int UnitsAt(uint index, const GameCore::PlotCoord & loc, uint range, GameCore::AI::ArmyKnowledge::UnitInfoList & info, uint numTurns) const;
-    int UnitsAt(unsigned index, const Simulation::PlotCoord& loc, unsigned range, std::vector<UnitInfo>& info, unsigned numTurns, const GameCore::Map::IInstance& map) const;
+    int UnitsAt(unsigned index, const Simulation::PlotCoord& loc, unsigned range, UnitInfoList& info, unsigned numTurns, const GameCore::Map::IInstance& map) const;
     // DWARF: int UnitsIn(uint index, GameCore::IDType area, GameCore::IDType region, GameCore::AI::ArmyKnowledge::UnitInfoList & info) const;
     int UnitsIn(unsigned int index, unsigned int area, unsigned int region, UnitInfoList & info) const;
     // DWARF: int Units(uint index, GameCore::AI::ArmyKnowledge::UnitInfoList & info) const;
