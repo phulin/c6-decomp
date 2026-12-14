@@ -477,7 +477,7 @@ void CivicAnalysis::CalculateFullValue(const Rows& civicAnalysis, bool isFavored
     if (m_turnsToUnlock < 0) return;
 
     m_fullValue = 0;
-    Types::Vector<CivicTypes, Types::LinearAlloc::Default<1, 0>> level, next;
+    ::Types::Vector<CivicTypes, ::Types::LinearAlloc::Default<1, 0>> level, next;
     level.push_back(m_civic);
     const auto* game = m_player->game;
     const auto* rules = game && game->components ? Game::Culture::Get(*game->components) : nullptr;

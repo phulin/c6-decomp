@@ -472,7 +472,7 @@ void TechTreeAnalysis::Evaluate() {
 void TechTreeAnalysis::CalculateFullValue(const Rows& techAnalysis, bool isFavored) {
     if (m_turnsToResearch < 0) return;
 
-    Types::Vector<TechTypes, Types::LinearAlloc::Default<1, 0>> level;
+    ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>> level;
     level.push_back(m_tech);
     const auto* game = m_player->game;
     const auto* rules = game && game->components ? Game::Techs::Get(*game->components) : nullptr;
