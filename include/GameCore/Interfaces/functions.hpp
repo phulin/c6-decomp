@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
 
 namespace GameCore::Interfaces {
 
@@ -18,6 +19,10 @@ public:
     virtual bool HasGameCoreLock() = 0;
     virtual void ReleaseGameCoreLock() = 0;
     virtual void GetGameCoreLock() = 0;
+    // Host operations at +0xb8, +0xe8 and +0xf0. The callers ignore the return values.
+    virtual void SendCacheEvent(unsigned, Events::CacheEventStreamID) = 0;
+    virtual void BeginEventBlock(unsigned) = 0;
+    virtual void EndEventBlock(unsigned) = 0;
     // XP2 declaration 0x290bbc0
     static ::Types::GUID GetInterfaceId();
 };

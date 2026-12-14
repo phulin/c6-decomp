@@ -1,55 +1,169 @@
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Player/Cities.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/functions.hpp"
+#include "GameCore/Reporting/Event/functions.hpp"
+#include "c6/city_operation_requests.hpp"
+#include "c6/map/fixture.hpp"
+#include <EASTL/list.h>
 
-// XP2 test 0x2715d30 Manager::Initialize
-// XP2 test 0x2715d80 Manager::RegisterEvents
-// XP2 test 0x2716990 Manager::Uninitialize
-// XP2 test 0x27169a0 Manager::UnregisterEvents
-// XP2 test 0x27169c0 Manager::GetStatus
-// XP2 test 0x2716a60 Manager::Add
-// XP2 test 0x2716c10 Manager::Process
-// XP2 test 0x2716c70 Manager::Destroy
-// XP2 test 0x2716c80 Manager::Clear
-// XP2 test 0x2716c90 Manager::OnBuildingChanged
-// XP2 test 0x2716ce0 Manager::OnCityCacheUpdate
-// XP2 test 0x2716d00 Manager::OnBuildingAddedToMap
-// XP2 test 0x2716d90 Manager::OnCityAddedToMap
-// XP2 test 0x2716dc0 Manager::OnCityFocusChanged
-// XP2 test 0x2716df0 Manager::OnCityRemovedFromMap
-// XP2 test 0x2716e00 Manager::OnCityWorkerChanged
-// XP2 test 0x2716e30 Manager::OnCityNameChanged
-// XP2 test 0x2716e60 Manager::OnCityPropertyChanged
-// XP2 test 0x2716e90 Manager::OnCityPopulationChanged
-// XP2 test 0x2716ec0 Manager::OnReligionChanged
-// XP2 test 0x2716ef0 Manager::OnReligionFollowersChanged
-// XP2 test 0x2716f20 Manager::OnCityMadePurchase
-// XP2 test 0x2716f50 Manager::OnCityYieldModifiersChanged
-// XP2 test 0x2716f80 Manager::OnImprovementChanged
-// XP2 test 0x2717020 Manager::OnDistrictChanged
-// XP2 test 0x2717090 Manager::OnCapitalCityChanged
-// XP2 test 0x27170c0 Manager::OnCityCommandStarted
-// XP2 test 0x27170f0 Manager::OnTradeRouteActivityChanged
-// XP2 test 0x2717140 Manager::OnWarDeclared
-// XP2 test 0x2717160 Manager::OnPeaceMade
-// XP2 test 0x2717180 Manager::OnResearchCompleted
-// XP2 test 0x2717190 Manager::OnPolicyChanged
-// XP2 test 0x27171d0 Manager::OnGreatPersonActivated
-// XP2 test 0x27171f0 Manager::OnAiAdvisorUpdated
-// XP2 test 0x2717200 Manager::OnGoodyHutReward
-// XP2 test 0x2717240 Manager::OnCityOccupationChanged
-// XP2 test 0x2717280 Manager::OnPlayerResourceChanged
-// XP2 test 0x27172c0 Manager::OnCityTransfered
-// XP2 test 0x2717320 Manager::OnGovernorAssigned
-// XP2 test 0x2717360 Manager::OnGovernorEstablished
-// XP2 test 0x27173a0 Manager::OnGovernorChanged
-// XP2 test 0x27173b0 Manager::OnGovernorPromoted
-// XP2 test 0x27173c0 Manager::OnCityLoyaltyChanged
-// XP2 test 0x2717400 Manager::OnCulturalIdentityConversionOutcomeChanged
-// XP2 test 0x2717440 Manager::OnCulturalIdentityPerturnFromModifiersChanged
-// XP2 test 0x2717480 Manager::OnPlayerAgeChanged
-// XP2 test 0x2717490 Manager::OnPlayerDarkAgeChanged
-// XP2 test 0x27174a0 Manager::OnEmergencyUpdate
-// XP2 test 0x27174b0 Manager::OnRandomEvent
-// XP2 test 0x27174d0 Manager::OnCityPowerChanged
-// XP2 test 0x2717500 Manager::OnGreatWorkChanged
-// XP2 test 0x2717580 Manager::OnPlayerTurnEnd
-// XP2 test 0x2717590 Manager::PublishDestroy
+namespace {
+namespace stream = GameCore::Cache::City::EventStream;
+namespace reporting = GameCore::Reporting::Event;
+using stream::Command;
+using stream::Manager;
+using stream::ms_aEventInstances;
+using GameCore::Cache::Dispatcher;
+using GameCore::PlayerTypes;
+constexpr unsigned cityType = 0xe431107f;
+constexpr unsigned cityID = 0x10009;
+constexpr PlayerTypes owner{2};
+
+void check(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+struct Services : GameCore::Context::Globals {
+    using Globals::ms_pkEngineUtility;
+};
+
+struct Engine final : GameCore::Interfaces::IEngineUtility1 {
+    std::vector<GameCore::Events::CacheEventData> sent;
+    std::vector<unsigned> blocks;
+    void SendCacheEvent(unsigned event, GameCore::Events::CacheEventStreamID key) override {
+        sent.push_back({event, 0, key});
+    }
+    void BeginEventBlock(unsigned event) override {
+        check(reporting::IsInBlock(event), "block pushed before host call");
+        blocks.push_back(event);
+    }
+    void EndEventBlock(unsigned event) override {
+        check(!reporting::IsInBlock(event), "block popped before host call");
+        blocks.push_back(event);
+    }
+    bool HasGameCoreLock() override { throw std::logic_error("unexpected lock query"); }
+    void ReleaseGameCoreLock() override { throw std::logic_error("unexpected lock release"); }
+    void GetGameCoreLock() override { throw std::logic_error("unexpected lock acquisition"); }
+};
+
+unsigned enqueue(Command command, int population) {
+    const unsigned id = ms_aEventInstances.Alloc();
+    auto& event = ms_aEventInstances[id].data;
+    event.m_kCommon.m_eCommand = command;
+    auto& values = event.m_kCommon.m_kValues;
+    values.m_kConstants = {cityID, {1, 2}, owner, true};
+    values.m_kVariants = {owner, owner, population, "Persepolis", false, false, false, false};
+    event.m_kProperties.SetVariant(17, population);
+    event.m_kDistricts.m_eCommand = Command::UPDATE;
+    event.m_kDistricts.m_kValues.m_kVariants = {population, 12};
+    return id;
+}
+
+void city_events() {
+    Fixture f;
+    GameCore::Cache::Map::Instance map(nullptr);
+    map.Initialize(&f.world, false);
+    map.EditCityPlots().Initialize();
+    c6::CachedTurn player(owner);
+    c6::CachedTurn* players[] = {nullptr, nullptr, &player};
+    const PlayerTypes alive[] = {owner};
+    c6::PowerRules power;
+    Engine engine;
+    Services::ms_pkEngineUtility = &engine;
+    Manager::Initialize({f.world, map, players, alive, owner, power});
+    auto& cities = player.EditCities();
+    check(Manager::Add(Command::CREATE, nullptr, false) == UINT32_MAX, "null city sentinel");
+    char name[] = "First";
+    Dispatcher::RegisterEntryType(81, name);
+    name[0] = 'W';
+    Dispatcher::RegisterEntryType(81, "Replaced");
+    Dispatcher::RegisterEntryType(82, nullptr);
+    Dispatcher::RegisterEntryType(82, "");
+    Dispatcher::RegisterEntryType(nullptr);
+    Dispatcher::RegisterEntryType("");
+    check(std::string_view(Dispatcher::GetEntryTypeName(81)) == "First" &&
+          std::string_view(Dispatcher::GetEntryTypeName(82)).empty() &&
+          std::string_view(Dispatcher::GetEntryTypeName(cityType)) == "CITY", "owned names and first binding");
+
+    const auto create = enqueue(Command::CREATE, 5);
+    const auto update = enqueue(Command::UPDATE, 6);
+    Manager manager;
+    GameCore::Cache::System::EventStream::EntryStatusList status;
+    manager.GetStatus(status);
+    const auto& first = status.back();
+    check(first.m_hType == cityType && first.m_uiAllocated == 2 && first.m_uiReserved == 16 &&
+          first.m_uiMaxAllocated == 2 && first.m_uiMaxReserved == 0 && first.m_uiNodeSize == 1344,
+          "keyed stream status and native reserve accounting");
+    Dispatcher::Receive({0, 0, {cityType, create}});
+    Dispatcher::Receive({0xfa5b1159, 0, {1, create}});
+    Dispatcher::Receive({0xfa5b1159, 0, {cityType, 90}});
+    check(ms_aEventInstances.size() == 2 && !cities.Find(cityID), "event, stream and key rejection");
+    Dispatcher::EnableUpdates(false);
+    Dispatcher::Receive({0xfa5b1159, 3, {cityType, create}});
+    Dispatcher::EnableUpdates(true);
+    auto* city = cities.Find(cityID);
+    const auto& attributes = map.GetPlot(1, 2)->GetCityAttributes();
+    check(city && city->GetPopulation() == 5 && city->GetOwner() == owner &&
+          city->GetProperties().at(17).AsInt() == 5 && attributes.GetPlayer() == 2 &&
+          attributes.purchased && attributes.purchased->id == cityID &&
+          !ms_aEventInstances.is_element_valid(create), "create delivers while send is disabled");
+    Dispatcher::Receive({0x10419f1f, 0, {cityType, update}});
+    check(city == cities.Find(cityID) && city->GetPopulation() == 6 &&
+          city->GetProperties().at(17).AsInt() == 6, "in-place update survives entry destruction");
+    Manager::Process(update);
+    Manager::Destroy(update);
+    manager.GetStatus(status);
+    check(status.size() == 2 && !status.back().m_uiAllocated && status.back().m_uiMaxAllocated == 2,
+          "duplicate process and release do nothing");
+
+    // Every registered hash dispatches the cache half, including alternate event IDs.
+    constexpr unsigned events[] = {
+        0xe66012a7, 0x7c83dae, 0xe074eef4, 0xfa5b1159, 0x2b1ba0f8, 0x53f22816, 0xe808a01e,
+        0xc2f385c0, 0xd4820ab3, 0x30fbf8d2, 0x10419f1f, 0x51c84cba, 0x99e85ec6, 0x418bc436,
+        0xef1e2348, 0xe5b20b82, 0x30ae2a3d, 0xb1a27578, 0xc3183902, 0x7bbbe6e0, 0x1d103404,
+        0x5d706996, 0x14deda5a, 0x7dddaff1, 0x41d2c9c0, 0xf621c5ac, 0x44855c91, 0xd127ff37,
+        0xd559f80d, 0x379681d, 0xa235ddf7, 0xc08fc0f9, 0xde2d2813, 0x1153df52, 0xe05ec908,
+        0xcf9c73f1, 0xdb0807b6, 0xcb6c9e05, 0x8c6b2399, 0x89de2474, 0x242e68c, 0x312df0f6,
+        0x2c333ac8, 0xa7e78c7a, 0x5a1081ff, 0xe0e14d36, 0x697de853, 0xe869c8ff, 0xd210fbfb,
+        0x1a71e9f0, 0x9648f000, 0x6e63a083, 0xf16721cf,
+    };
+    for (unsigned event : events) {
+        const auto key = enqueue(Command::UPDATE, 7);
+        Dispatcher::Receive({event, 0, {cityType, key}});
+        check(!ms_aEventInstances.is_element_valid(key), "registered cache receiver");
+        if (event != 0xfa5b1159) Dispatcher::Send(event, nullptr);
+    }
+    check(engine.sent.size() == 1 && engine.sent.front().hType == 0x53f22816 &&
+          engine.sent.front().kStreamID.hType == cityType && engine.sent.front().kStreamID.uiID == UINT32_MAX,
+          "missing destroy publishes the sentinel, missing updates do not");
+    reporting::BeginBlock(0xe05ec908);
+    reporting::BeginBlock(0xd559f80d);
+    Dispatcher::Send(0x44855c91, nullptr);
+    Dispatcher::Send(0xe66012a7, nullptr);
+    reporting::EndBlock(0xd559f80d);
+    check(reporting::IsInBlock(0xe05ec908), "outer block retained");
+    reporting::EndBlock(0xe05ec908);
+    reporting::EndBlock(0);
+    check(engine.blocks == std::vector<unsigned>{0xe05ec908, 0xd559f80d, 0xd559f80d, 0xe05ec908},
+          "nested block dispatch and empty end");
+    Dispatcher::Receive({0x53f22816, 0, {cityType, enqueue(Command::DESTROY, 0)}});
+    Manager::Process(enqueue(Command::UPDATE, 9));
+    Manager::Process(enqueue(Command::INVALID, 10));
+    check(!cities.Find(cityID) && !ms_aEventInstances.size(), "destroy, missing update and invalid command");
+    enqueue(Command::CREATE, 4);
+    Manager::Clear();
+    check(!ms_aEventInstances.capacity() && !enqueue(Command::UPDATE, 2), "clear resets storage and keys");
+    Manager::Uninitialize();
+    Services::ms_pkEngineUtility = nullptr;
+    check(!ms_aEventInstances.capacity() && !f.gameplay.calls && !f.map_rng.calls, "teardown without RNG");
+}
+} // namespace
+
+int main() {
+    city_events();
+}

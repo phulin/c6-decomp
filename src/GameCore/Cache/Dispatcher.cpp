@@ -1,9 +1,24 @@
 #include "GameCore/Cache/Entry.hpp"
 #include <EASTL/hash_map.h>
+#include "GameCore/Cache/System/EventStream/IComponentManager.hpp"
+#include "c6/initialization/make_hash.hpp"
 #include <cstring>
+#include <list>
+#include <memory>
+#include <new>
 
 namespace GameCore::Cache {
 
+// All registered managers have a single base at offset zero and a trivial
+// destructor. XP2 releases the allocation directly, without a virtual slot.
+struct ReleaseComponentManager {
+    void operator()(System::EventStream::IComponentManager* manager) const noexcept {
+        ::operator delete(manager);
+    }
+};
+using ComponentManagerPtr = std::unique_ptr<System::EventStream::IComponentManager, ReleaseComponentManager>;
+static std::list<ComponentManagerPtr> ms_kComponentManagers;
+static eastl::hash_map<unsigned, std::unique_ptr<char[]>> ms_mKeyToName;
 static bool ms_bEventStreamCacheUpdatesEnabled = true;
 static eastl::hash_map<unsigned int, eastl::vector<Entry>> ms_mHandlers;
 
@@ -213,156 +228,29 @@ void Dispatcher::Uninitialize() {
     xp2::unimplemented(0x27230d0);
 }
 
-// XP2 pending 0x27231f0
+// Linux XP2 RVA 0x27231f0
 void Dispatcher::RegisterEntryType(unsigned int hType, const char * pszName) {
-    /* XP2 assembly
-    0x27231f0: push   r15
-    0x27231f2: push   r14
-    0x27231f4: push   r12
-    0x27231f6: push   rbx
-    0x27231f7: sub    rsp,0x18
-    0x27231fb: mov    rbx,rsi
-    0x27231fe: mov    DWORD PTR [rsp+0x4],edi
-    0x2723202: test   rbx,rbx
-    0x2723205: je     27232aa
-    0x272320b: cmp    BYTE PTR [rbx],0x0
-    0x272320e: je     27232aa
-    0x2723214: mov    r14,QWORD PTR [rip+0x13e65bd]        # 3b097d8 <GameCore::Cache::ms_mKeyToName-0xf8568>
-    0x272321b: lea    r15,[rsp+0x8]
-    0x2723220: lea    rdx,[rsp+0x4]
-    0x2723225: mov    rdi,r15
-    0x2723228: mov    rsi,r14
-    0x272322b: call   1ee9510 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, char const*>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, char const*> >, true, true>::find(unsigned int const&)@plt>
-    0x2723230: lea    r12,[rsp+0x10]
-    0x2723235: mov    rdi,r12
-    0x2723238: mov    rsi,r14
-    0x272323b: call   1f2d230 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, char const*>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, char const*> >, true, true>::end()@plt>
-    0x2723240: mov    rdi,r15
-    0x2723243: mov    rsi,r12
-    0x2723246: call   1e3e9c0 <bool eastl::operator==<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*>*, eastl::pair<unsigned int const, char const*>&, eastl::pair<unsigned int const, char const*>*, eastl::pair<unsigned int const, char const*>&>(eastl::rbtree_iterator<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*>*, eastl::pair<unsigned int const, char const*>&> const&, eastl::rbtree_iterator<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*>*, eastl::pair<unsigned int const, char const*>&> const&)@plt>
-    0x272324b: test   al,al
-    0x272324d: je     2723294
-    0x272324f: mov    rdi,rbx
-    0x2723252: call   27232c0 <String::Length(char const*)>
-    0x2723257: lea    esi,[rax+0x1]
-    0x272325a: mov    rdi,QWORD PTR [rip+0x13ed57f]        # 3b107e0 <GameCore::Cache::ms_kNameBufferAllocator-0xf1590>
-    0x2723261: mov    edx,0x1
-    0x2723266: call   1ecfe60 <String::PaletteAllocator<1024u, Platform::StaticHeapAllocator<5, 0> >::Alloc(unsigned int, unsigned int)@plt>
-    0x272326b: mov    r14,rax
-    0x272326e: test   r14,r14
-    0x2723271: je     27232aa
-    0x2723273: mov    rdi,r14
-    0x2723276: mov    rsi,rbx
-    0x2723279: call   27232d0 <String::Copy(char*, char const*)>
-    0x272327e: mov    rdi,QWORD PTR [rip+0x13e6553]        # 3b097d8 <GameCore::Cache::ms_mKeyToName-0xf8568>
-    0x2723285: lea    rsi,[rsp+0x4]
-    0x272328a: call   1ed3d20 <eastl::map<unsigned int, char const*, eastl::less<unsigned int>, eastl::allocator>::operator[](unsigned int const&)@plt>
-    0x272328f: mov    QWORD PTR [rax],r14
-    0x2723292: jmp    27232aa
-    0x2723294: lea    rdi,[rsp+0x8]
-    0x2723299: call   1ef3c40 <eastl::rbtree_iterator<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*>*, eastl::pair<unsigned int const, char const*>&>::operator*() const@plt>
-    0x272329e: mov    rsi,QWORD PTR [rax+0x8]
-    0x27232a2: mov    rdi,rbx
-    0x27232a5: call   27232e0 <String::Compare(char const*, char const*)>
-    0x27232aa: add    rsp,0x18
-    0x27232ae: pop    rbx
-    0x27232af: pop    r12
-    0x27232b1: pop    r14
-    0x27232b3: pop    r15
-    0x27232b5: ret
-    */
-    xp2::unimplemented(0x27231f0);
+    if (!pszName || !*pszName || ms_mKeyToName.find(hType) != ms_mKeyToName.end()) return;
+    auto name = std::unique_ptr<char[]>(new (std::nothrow) char[std::strlen(pszName) + 1]);
+    if (!name) return;
+    std::strcpy(name.get(), pszName);
+    ms_mKeyToName[hType] = std::move(name);
 }
 
-// XP2 pending 0x27232f0
+// Linux XP2 RVA 0x27232f0
 void Dispatcher::RegisterEntryType(const char * pszName) {
-    /* XP2 assembly
-    0x27232f0: push   rbx
-    0x27232f1: mov    rbx,rdi
-    0x27232f4: test   rbx,rbx
-    0x27232f7: je     2723311
-    0x27232f9: cmp    BYTE PTR [rbx],0x0
-    0x27232fc: je     2723311
-    0x27232fe: mov    rdi,rbx
-    0x2723301: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2723306: mov    edi,eax
-    0x2723308: mov    rsi,rbx
-    0x272330b: pop    rbx
-    0x272330c: jmp    1ec58a0 <GameCore::Cache::Dispatcher::RegisterEntryType(unsigned int, char const*)@plt>
-    0x2723311: pop    rbx
-    0x2723312: ret
-    */
-    xp2::unimplemented(0x27232f0);
+    if (pszName && *pszName) RegisterEntryType(c6::initialization::MakeHash(pszName), pszName);
 }
 
-// XP2 pending 0x2723320
+// Linux XP2 RVA 0x2723320
 const char * Dispatcher::GetEntryTypeName(unsigned int uiType) {
-    /* XP2 assembly
-    0x2723320: push   r15
-    0x2723322: push   r14
-    0x2723324: push   rbx
-    0x2723325: sub    rsp,0x20
-    0x2723329: mov    DWORD PTR [rsp+0xc],edi
-    0x272332d: mov    r14,QWORD PTR [rip+0x13e64a4]        # 3b097d8 <GameCore::Cache::ms_mKeyToName-0xf8568>
-    0x2723334: lea    rbx,[rsp+0x10]
-    0x2723339: lea    rdx,[rsp+0xc]
-    0x272333e: mov    rdi,rbx
-    0x2723341: mov    rsi,r14
-    0x2723344: call   1ee9510 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, char const*>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, char const*> >, true, true>::find(unsigned int const&)@plt>
-    0x2723349: lea    r15,[rsp+0x18]
-    0x272334e: mov    rdi,r15
-    0x2723351: mov    rsi,rbx
-    0x2723354: call   1e2f510 <eastl::rbtree_iterator<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*> const*, eastl::pair<unsigned int const, char const*> const&>::rbtree_iterator(eastl::rbtree_iterator<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*>*, eastl::pair<unsigned int const, char const*>&> const&)@plt>
-    0x2723359: lea    rbx,[rsp+0x10]
-    0x272335e: mov    rdi,rbx
-    0x2723361: mov    rsi,r14
-    0x2723364: call   1f2d230 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, char const*>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, char const*> >, true, true>::end()@plt>
-    0x2723369: mov    rdi,r15
-    0x272336c: mov    rsi,rbx
-    0x272336f: call   1e94390 <bool eastl::operator!=<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*> const*, eastl::pair<unsigned int const, char const*> const&, eastl::pair<unsigned int const, char const*>*, eastl::pair<unsigned int const, char const*>&>(eastl::rbtree_iterator<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*> const*, eastl::pair<unsigned int const, char const*> const&> const&, eastl::rbtree_iterator<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*>*, eastl::pair<unsigned int const, char const*>&> const&)@plt>
-    0x2723374: test   al,al
-    0x2723376: je     2723388
-    0x2723378: lea    rdi,[rsp+0x18]
-    0x272337d: call   1f8bc30 <eastl::rbtree_iterator<eastl::pair<unsigned int const, char const*>, eastl::pair<unsigned int const, char const*> const*, eastl::pair<unsigned int const, char const*> const&>::operator*() const@plt>
-    0x2723382: mov    rax,QWORD PTR [rax+0x8]
-    0x2723386: jmp    272338f
-    0x2723388: lea    rax,[rip+0x6d99c3]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x272338f: add    rsp,0x20
-    0x2723393: pop    rbx
-    0x2723394: pop    r14
-    0x2723396: pop    r15
-    0x2723398: ret
-    */
-    xp2::unimplemented(0x2723320);
+    const auto found = ms_mKeyToName.find(uiType);
+    return found == ms_mKeyToName.end() ? "" : found->second.get();
 }
 
-// XP2 pending 0x27233a0
+// Linux XP2 RVA 0x27233a0
 void Dispatcher::Register(GameCore::Cache::System::EventStream::IComponentManager * pkComponentManager) {
-    /* XP2 assembly
-    0x27233a0: push   rbx
-    0x27233a1: sub    rsp,0x10
-    0x27233a5: mov    QWORD PTR [rsp+0x8],rdi
-    0x27233aa: lea    rdi,[rip+0x14de977]        # 3c01d28 <GameCore::Cache::ms_kComponentManagers>
-    0x27233b1: lea    rsi,[rsp+0x8]
-    0x27233b6: call   1f6a3c0 <std::__1::list<std::__1::unique_ptr<GameCore::Cache::System::EventStream::IComponentManager, std::__1::default_delete<GameCore::Cache::System::EventStream::IComponentManager> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Cache::System::EventStream::IComponentManager, std::__1::default_delete<GameCore::Cache::System::EventStream::IComponentManager> > > >::push_back(std::__1::unique_ptr<GameCore::Cache::System::EventStream::IComponentManager, std::__1::default_delete<GameCore::Cache::System::EventStream::IComponentManager> >&&)@plt>
-    0x27233bb: mov    rdi,QWORD PTR [rsp+0x8]
-    0x27233c0: mov    QWORD PTR [rsp+0x8],0x0
-    0x27233c9: test   rdi,rdi
-    0x27233cc: je     27233d3
-    0x27233ce: call   1e79f60 <operator delete(void*)@plt>
-    0x27233d3: add    rsp,0x10
-    0x27233d7: pop    rbx
-    0x27233d8: ret
-    0x27233d9: mov    rbx,rax
-    0x27233dc: mov    rdi,QWORD PTR [rsp+0x8]
-    0x27233e1: mov    QWORD PTR [rsp+0x8],0x0
-    0x27233ea: test   rdi,rdi
-    0x27233ed: je     27233f4
-    0x27233ef: call   1e79f60 <operator delete(void*)@plt>
-    0x27233f4: mov    rdi,rbx
-    0x27233f7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27233a0);
+    ms_kComponentManagers.push_back(ComponentManagerPtr(pkComponentManager));
 }
 
 // Linux XP2 RVA 0x2723400
@@ -387,61 +275,13 @@ bool Dispatcher::AreUpdatesEnabled() {
     return ms_bEventStreamCacheUpdatesEnabled;
 }
 
-// XP2 pending 0x2723e40
+// Linux XP2 RVA 0x2723e40
 void Dispatcher::Receive(const GameCore::Events::CacheEventData & kEvent) {
-    /* XP2 assembly
-    0x2723e40: push   r15
-    0x2723e42: push   r14
-    0x2723e44: push   r12
-    0x2723e46: push   rbx
-    0x2723e47: sub    rsp,0x28
-    0x2723e4b: mov    r14,rdi
-    0x2723e4e: lea    r12,[rip+0x14ddeab]        # 3c01d00 <GameCore::Cache::ms_mHandlers>
-    0x2723e55: lea    r15,[rsp+0x8]
-    0x2723e5a: mov    rdi,r15
-    0x2723e5d: mov    rsi,r12
-    0x2723e60: mov    rdx,r14
-    0x2723e63: call   1f1ae60 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, eastl::vector<GameCore::Cache::Entry, eastl::allocator> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, eastl::vector<GameCore::Cache::Entry, eastl::allocator> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::find(unsigned int const&)@plt>
-    0x2723e68: lea    rbx,[rsp+0x18]
-    0x2723e6d: mov    rdi,rbx
-    0x2723e70: mov    rsi,r12
-    0x2723e73: call   1f325c0 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, eastl::vector<GameCore::Cache::Entry, eastl::allocator> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, eastl::vector<GameCore::Cache::Entry, eastl::allocator> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::end()@plt>
-    0x2723e78: mov    rdi,r15
-    0x2723e7b: mov    rsi,rbx
-    0x2723e7e: call   1fac5f0 <bool eastl::operator!=<eastl::pair<unsigned int const, eastl::vector<GameCore::Cache::Entry, eastl::allocator> >, false>(eastl::hashtable_iterator_base<eastl::pair<unsigned int const, eastl::vector<GameCore::Cache::Entry, eastl::allocator> >, false> const&, eastl::hashtable_iterator_base<eastl::pair<unsigned int const, eastl::vector<GameCore::Cache::Entry, eastl::allocator> >, false> const&)@plt>
-    0x2723e83: test   al,al
-    0x2723e85: je     2723ede
-    0x2723e87: lea    rdi,[rsp+0x8]
-    0x2723e8c: call   1e4e7e0 <eastl::hashtable_iterator<eastl::pair<unsigned int const, eastl::vector<GameCore::Cache::Entry, eastl::allocator> >, false, false>::operator*() const@plt>
-    0x2723e91: mov    r15,rax
-    0x2723e94: add    r15,0x8
-    0x2723e98: mov    rdi,r15
-    0x2723e9b: call   1fa8540 <eastl::vector<GameCore::Cache::Entry, eastl::allocator>::begin()@plt>
-    0x2723ea0: mov    rbx,rax
-    0x2723ea3: jmp    2723eb4
-    0x2723ea5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2723eb0: add    rbx,0x30
-    0x2723eb4: mov    rdi,r15
-    0x2723eb7: call   1e3e620 <eastl::vector<GameCore::Cache::Entry, eastl::allocator>::end()@plt>
-    0x2723ebc: cmp    rbx,rax
-    0x2723ebf: je     2723ede
-    0x2723ec1: lea    r12,[rbx+0x18]
-    0x2723ec5: mov    rdi,r12
-    0x2723ec8: call   1e4d090 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::empty() const@plt>
-    0x2723ecd: test   al,al
-    0x2723ecf: jne    2723eb0
-    0x2723ed1: mov    rdi,r12
-    0x2723ed4: mov    rsi,r14
-    0x2723ed7: call   1f94590 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::operator()(GameCore::Events::CacheEventData const&) const@plt>
-    0x2723edc: jmp    2723eb0
-    0x2723ede: add    rsp,0x28
-    0x2723ee2: pop    rbx
-    0x2723ee3: pop    r12
-    0x2723ee5: pop    r14
-    0x2723ee7: pop    r15
-    0x2723ee9: ret
-    */
-    xp2::unimplemented(0x2723e40);
+    const auto found = ms_mHandlers.find(kEvent.hType);
+    if (found == ms_mHandlers.end()) return;
+    for (const Entry& entry : found->second) {
+        if (entry.m_kCacheHandler) entry.m_kCacheHandler(kEvent);
+    }
 }
 
 // Linux XP2 RVA 0x2723ef0

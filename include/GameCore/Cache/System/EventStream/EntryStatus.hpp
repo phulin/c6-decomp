@@ -6,9 +6,7 @@ namespace GameCore::Cache::System::EventStream {
 
 class EntryStatus {
 public:
-    // XP2 declaration 0x2706dc0
     EntryStatus();
-private:
     unsigned int m_hType;  // 0x0
     unsigned int m_uiAllocated;  // 0x4
     unsigned int m_uiReserved;  // 0x8

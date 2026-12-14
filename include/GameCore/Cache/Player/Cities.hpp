@@ -22,8 +22,7 @@ public:
     void Uninitialize();
     // XP2 declaration 0x27c90b0
     void Update(const GameCore::Player::Cities * pkPlayerCities, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27c91c0
-    void Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects);
+    void Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects, GameCore::Cache::Map::Instance& map);
     // XP2 declaration 0x27c9240
     void Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEventEntry, bool bUpdateChildObjects);
     // XP2 declaration 0x27c9280

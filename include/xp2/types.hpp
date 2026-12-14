@@ -13,6 +13,7 @@
 namespace eastl {
 class allocator;
 template<class, class> class vector;
+template<class, class> class list;
 }
 
 namespace Types { struct guid_t; }
@@ -3547,7 +3548,7 @@ class Manager;
 namespace GameCore::Cache::System::EventStream {
 class EntryStatus;
 class IComponentManager;
-struct EntryStatusList;
+using EntryStatusList = eastl::list<EntryStatus, eastl::allocator>;
 }
 
 namespace GameCore::Cache::Trade {

@@ -8,11 +8,6 @@
 #include <cstring>
 #include <stdexcept>
 
-// Test-only payload for exercising the borrowed event reference.
-struct GameCore::Events::CacheEventData {
-    int increment;
-};
-
 namespace {
 using GameCore::Cache::Dispatcher;
 using GameCore::Cache::Entry;
@@ -29,6 +24,9 @@ struct Services : GameCore::Context::Globals {
 };
 
 struct Engine : GameCore::Interfaces::IEngineUtility1 {
+    void SendCacheEvent(unsigned, GameCore::Events::CacheEventStreamID) override { throw std::logic_error("unexpected cache event"); }
+    void BeginEventBlock(unsigned) override { throw std::logic_error("unexpected block"); }
+    void EndEventBlock(unsigned) override { throw std::logic_error("unexpected block"); }
     bool HasGameCoreLock() override { return false; }
     void GetGameCoreLock() override {}
     void ReleaseGameCoreLock() override {}
@@ -125,13 +123,13 @@ void decoding() {
 void listeners() {
     int seen = 0;
     Entry original([&](unsigned, const EventData1*, const Data::TypedVariantMap*) { ++seen; },
-                   [&](const GameCore::Events::CacheEventData& event) { seen += event.increment; });
+                   [&](const GameCore::Events::CacheEventData& event) { seen += event.kStreamID.uiID; });
     Entry copy(original), moved(std::move(copy));
     Entry assigned({}, {});
     assigned = std::move(moved);
     for (Entry* e : {&original, &copy, &moved, &assigned}) {
         e->m_kSendHandler(1, nullptr, nullptr);
-        e->m_kCacheHandler({10});
+        e->m_kCacheHandler({1, 2, {3, 10}});
     }
     check(seen == 44, "both move operations retain the source delegates");
     Dispatcher::Register(8, [&](unsigned event, const EventData1* data, const Data::TypedVariantMap* map) {

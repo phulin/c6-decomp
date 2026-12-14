@@ -1,5 +1,6 @@
 #include "GameCore/Cache/Player/Cities.hpp"
-#include "GameCore/Cache/City/Instance.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
 
 namespace GameCore::Cache::Player {
 
@@ -177,51 +178,26 @@ void Cities::Update(const GameCore::Player::Cities * pkPlayerCities, bool bUpdat
     xp2::unimplemented(0x27c90b0);
 }
 
-// XP2 pending 0x27c91c0
-void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27c91c0: push   rbp
-    0x27c91c1: push   rbx
-    0x27c91c2: push   rax
-    0x27c91c3: mov    ebp,edx
-    0x27c91c5: mov    rbx,rsi
-    0x27c91c8: mov    eax,DWORD PTR [rbx]
-    0x27c91ca: cmp    eax,0x3
-    0x27c91cd: je     27c91e7
-    0x27c91cf: cmp    eax,0x2
-    0x27c91d2: je     27c9209
-    0x27c91d4: cmp    eax,0x1
-    0x27c91d7: jne    27c922b
-    0x27c91d9: add    rdi,0x8
-    0x27c91dd: mov    esi,DWORD PTR [rbx+0x8]
-    0x27c91e0: call   1e05d20 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::AddAt(unsigned int)@plt>
-    0x27c91e5: jmp    27c91f8
-    0x27c91e7: add    rdi,0x8
-    0x27c91eb: mov    esi,DWORD PTR [rbx+0x8]
-    0x27c91ee: call   1ec1fc0 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    0x27c91f3: test   rax,rax
-    0x27c91f6: je     27c9215
-    0x27c91f8: movzx  edx,bpl
-    0x27c91fc: mov    rdi,rax
-    0x27c91ff: mov    rsi,rbx
-    0x27c9202: call   1f3fce0 <GameCore::Cache::City::Instance::Update(GameCore::Cache::City::EventStream::Entry const&, bool)@plt>
-    0x27c9207: jmp    27c9215
-    0x27c9209: add    rdi,0x8
-    0x27c920d: mov    esi,DWORD PTR [rbx+0x8]
-    0x27c9210: call   1e2c400 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::Remove(unsigned int)@plt>
-    0x27c9215: call   1e95ed0 <GameCore::Cache::Context::EditMap()@plt>
-    0x27c921a: mov    rdi,rax
-    0x27c921d: mov    rsi,rbx
-    0x27c9220: add    rsp,0x8
-    0x27c9224: pop    rbx
-    0x27c9225: pop    rbp
-    0x27c9226: jmp    1e96580 <GameCore::Cache::Map::Instance::Update(GameCore::Cache::City::EventStream::Entry const&)@plt>
-    0x27c922b: add    rsp,0x8
-    0x27c922f: pop    rbx
-    0x27c9230: pop    rbp
-    0x27c9231: ret
-    */
-    xp2::unimplemented(0x27c91c0);
+// Linux XP2 RVA 0x27c91c0
+void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects, GameCore::Cache::Map::Instance& map) {
+    using City::EventStream::Command;
+    const auto& common = kEventEntry.m_kCommon;
+    if (common.m_eCommand == Command::INVALID) return;
+    const unsigned id = common.m_kValues.m_kConstants.m_id;
+    switch (common.m_eCommand) {
+    case Command::CREATE:
+        m_kCities.AddAt(id)->Update(kEventEntry, bUpdateChildObjects);
+        break;
+    case Command::UPDATE:
+        if (auto* city = m_kCities.Find(id)) city->Update(kEventEntry, bUpdateChildObjects);
+        break;
+    case Command::DESTROY:
+        m_kCities.Remove(id);
+        break;
+    default:
+        return;
+    }
+    map.Update(kEventEntry);
 }
 
 // XP2 pending 0x27c9240

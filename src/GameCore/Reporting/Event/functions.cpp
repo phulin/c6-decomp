@@ -3,10 +3,31 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/functions.hpp"
 #include "Localization/String.hpp"
+#include <EASTL/algorithm.h>
+#include <EASTL/vector.h>
 
 namespace GameCore::Reporting::Event {
 
 static bool ms_bEnabled = true;
+static eastl::vector<unsigned> ms_kInBlock;
+
+// Linux XP2 RVA 0x2d4b1c0
+void BeginBlock(unsigned event) {
+    ms_kInBlock.push_back(event);
+    Context::Globals::GetEngineUtility()->BeginEventBlock(event);
+}
+
+// Linux XP2 RVA 0x2d4b1f0
+void EndBlock(unsigned event) {
+    if (ms_kInBlock.empty()) return;
+    ms_kInBlock.pop_back();
+    Context::Globals::GetEngineUtility()->EndEventBlock(event);
+}
+
+// Linux XP2 RVA 0x2d4b230
+bool IsInBlock(unsigned event) {
+    return eastl::find(ms_kInBlock.begin(), ms_kInBlock.end(), event) != ms_kInBlock.end();
+}
 
 // Linux XP2 RVA 0x2d49170
 bool Enable(bool enabled) {

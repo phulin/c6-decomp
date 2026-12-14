@@ -10,7 +10,7 @@ from class_assembly import read_tsv
 from handler_assembly import SLOTS, check_plt, symbol
 from inventory import ROOT, digest, require
 from row_lifetimes import TYPES
-from special_members import Native, compile_probe, objdump, relocated_body
+from special_members import Native, compile_probe, eastl_flags, objdump, relocated_body
 
 BASE = "GameCore::Cache::System::EventStream::IComponentManager"
 PLT = 0x1e81950
@@ -116,6 +116,7 @@ def check_objects(native, owners):
     source = "".join(f'#include "src/{owner.replace("::", "/")}.cpp"\n' for owner in owners)
     source += """
 #include "src/xp2/unimplemented.cpp"
+#include "src/GameCore/Cache/System/EventStream/EntryStatus.cpp"
 #include <cassert>
 #include <cstring>
 #include <dlfcn.h>
@@ -141,6 +142,7 @@ void check(std::initializer_list<std::string_view> expected) {
 }
 int main() {
 """
+    exports = set()
     for owner in owners:
         rows = slots[owner]
         require(len(rows) == len(METHODS) and len({r["table"] for r in rows}) == 1, owner)
@@ -148,17 +150,19 @@ int main() {
         for i, (row, method) in enumerate(zip(rows, METHODS)):
             target = owner if method in ("GetName", "GetStatus") else BASE
             prefix = "_ZNK" + symbol(target, "C2")[3:-4] + str(len(method)) + method + "E"
-            # EntryStatusList is a local stand-in for the native EASTL list reference.
+            # The status slot takes an EASTL list reference.
             if method != "GetStatus":
                 prefix += "v"
             (name, _), = native.raw[row["target"]]
             require(row["slot"] == hex(i * 8) and row["subobject"] == "0" and row["rtti"] == owner
                     and name.startswith(prefix), f"{owner}: wrong {method} slot")
+            exports.add(f"-Wl,--export-dynamic-symbol={prefix}*")
             targets.append(prefix)
         source += f'    check<{owner}>({{{", ".join(map(json.dumps, targets))}}});\n'
     with TemporaryDirectory(dir=ROOT / "target") as tmp:
         binary = Path(tmp) / "objects"
-        subprocess.run(["clang++-18", "-std=c++20", "-rdynamic", "-I", ROOT / "include",
+        subprocess.run(["clang++-18", "-std=c++20", *eastl_flags(), "-ffunction-sections",
+                        "-Wl,--gc-sections", *sorted(exports), "-I", ROOT / "include",
                         "-I", ROOT, "-x", "c++", "-", "-ldl", "-o", binary],
                        input=source + "}\n", text=True, check=True)
         subprocess.run([binary], check=True)

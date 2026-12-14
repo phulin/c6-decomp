@@ -2,15 +2,9 @@
 
 namespace GameCore::Cache::System::EventStream {
 
-// XP2 pending 0x2706dc0
+// Linux XP2 RVA 0x2706dc0
 EntryStatus::EntryStatus() {
-    /* XP2 assembly
-    0x2706dc0: xorps  xmm0,xmm0
-    0x2706dc3: movups XMMWORD PTR [rdi],xmm0
-    0x2706dc6: mov    QWORD PTR [rdi+0x10],0x0
-    0x2706dce: ret
-    */
-    xp2::unimplemented(0x2706dc0);
+    m_hType = m_uiAllocated = m_uiReserved = m_uiMaxAllocated = m_uiMaxReserved = m_uiNodeSize = 0;
 }
 
 } // namespace GameCore::Cache::System::EventStream

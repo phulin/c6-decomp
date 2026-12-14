@@ -8,6 +8,9 @@ namespace Localization { class String; }
 
 namespace GameCore::Reporting::Event {
 
+void BeginBlock(unsigned event);
+void EndBlock(unsigned event);
+bool IsInBlock(unsigned event);
 bool Enable(bool enabled);
 bool IsEnabled();
 bool IsSuspended();

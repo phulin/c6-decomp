@@ -40,6 +40,9 @@ struct OperationScript : GameCore::Unit::Operations::ExecuteScript {
 };
 
 struct Host : lua::Host, api::IEngineUtility1, api::IScriptSystem1, api::IScriptSystemArgs1 {
+    void SendCacheEvent(unsigned, GameCore::Events::CacheEventStreamID) override { throw std::logic_error("unexpected cache event"); }
+    void BeginEventBlock(unsigned) override { throw std::logic_error("unexpected block"); }
+    void EndEventBlock(unsigned) override { throw std::logic_error("unexpected block"); }
     int queries = 0;
     api::IScriptSystem1& GetScriptSystem() override { return *this; }
     api::IEngineUtility1& GetEngineUtility() override { ++queries; return *this; }
