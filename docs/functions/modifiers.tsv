@@ -13,6 +13,10 @@ rva	implementation	test	status	limits
 0x2327300	GameEffects::Collections::SimpleCollection::RemoveItem	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
 0x2327360	GameEffects::Collections::SimpleCollection::Invalidate	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
 0x23273b0	GameEffects::Collections::SimpleCollection::OnInitialize	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x232ec40	GameEffects::ModifierLibrary::ModifierLibrary	tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime, archive_lifetime	implemented	Borrows the instance. Existing simulator map backs the factory repository.
+0x232ec60	GameEffects::ModifierLibrary::~ModifierLibrary	tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime	implemented	Default destruction releases the factory map.
+0x232ec80	GameEffects::ModifierLibrary::~ModifierLibrary	tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime	implemented	Generated virtual deleting entry.
+0x232f040	GameEffects::ModifierSystem::~ModifierSystem	tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime	implemented	Default reverse member order releases definition indexes, live modifiers, then the library. Host containers and lifetime token.
 0x2330410	GameEffects::Modifiers::DynamicModifier::GetOwner	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	-
 0x2330420	GameEffects::Modifiers::DynamicModifier::GetDefinition	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	-
 0x2330430	GameEffects::Modifiers::DynamicModifier::GetSubjects	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
@@ -21,17 +25,20 @@ rva	implementation	test	status	limits
 0x2330670	GameEffects::Modifiers::DynamicModifier::IsActivated	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
 0x2330680	GameEffects::Modifiers::DynamicModifier::WasActivated	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
 0x2330690	GameEffects::Modifiers::DynamicModifier::GetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	-
+0x23306a0	GameEffects::ModifierSystem::DestroyDynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	Current game and effects required. Disable before erasure. Retained references defer destruction.
 0x2331500	GameEffects::ModifierSystem::GetModifierAffectedByCount	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
 0x23315c0	Simulation::Modifiers::TrackedSubject::TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
 0x2331780	Simulation::Modifiers::TrackedSubject::~TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
 0x2331890	GameEffects::Modifiers::DynamicModifierComparator::operator()	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	Concrete object order supplied by Less
-0x2331e30	GameEffects::Modifiers::DynamicModifier::DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	Initialized owner, definition and effect. Host supplies requirement resolver and modifier removal callback. Desync archive excluded.
+0x2331920	GameEffects::Modifiers::DynamicModifier::DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	Disabled load temporary in 0x232ffd0. Same seven archive fields as gameplay. Local archive substitutes for global sync manager, using simulation reference types. Stream loading remains pending.
+0x2331e30	GameEffects::Modifiers::DynamicModifier::DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp collections, archive_lifetime	implemented	Gameplay constructor binds the same archive as the dummy with disabled false. Host supplies concrete object, definition, collection, effect, resolver and removal callback.
 0x2332b90	GameEffects::Modifiers::DynamicModifier::OnOwnerRequirementSetStateChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
 0x2332c30	GameEffects::Modifiers::DynamicModifier::OnCollectionChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
 0x2332cc0	GameEffects::Modifiers::DynamicModifier::OnCollectionItemAddedOrRemoved	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2332d70	GameEffects::Modifiers::DynamicModifier::~DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	Initialized effects only
+0x2332d70	GameEffects::Modifiers::DynamicModifier::~DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	Unsubscribe four handles in native order. Only effect-bearing instances deactivate, clear tracking and release owner ID. Diagnostic logging omitted.
 0x23332b0	GameEffects::Modifiers::DynamicModifier::Deactivate	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x23334f0	GameEffects::Modifiers::DynamicModifier::SetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	Gameplay ID and ownership only. Desync archive metadata excluded
+0x23334d0	GameEffects::Modifiers::DynamicModifier::~DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	Deleting entry calls 0x2332d70 then operator delete, generated by virtual C++ destruction.
+0x23334f0	GameEffects::Modifiers::DynamicModifier::SetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime, city_stack	implemented	Owner -1, component type 0x45, priority 7 and debug full payload delta union before owner marking.
 0x2333590	GameEffects::Modifiers::DynamicModifier::References	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
 0x2333b20	GameEffects::Modifiers::DynamicModifier::OwnerRequirementsMet	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
 0x2333b50	GameEffects::Modifiers::DynamicModifier::Activate	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
@@ -70,4 +77,13 @@ rva	implementation	test	status	limits
 0x233b5b0	GameEffects::SimpleModifierDefinition::GetSubjectRequirementSetId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
 0x23f9300	Simulation::Modifiers::TrackedSubject::TrackedSubject destruction callback	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
 0x23f93e0	GameEffects::Modifiers::DynamicModifier::DynamicModifier owner callback	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	Caller supplies removal by ID
+0x241b720	GameEffects::IModifierFactory::IModifierFactory	tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime	implemented	Default C++ base construction. Interface exposes the virtual operations used here.
+0x241bd40	GameEffects::Modifiers::DynamicModifier::GetAutoArchive	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	Virtual reference to the embedded archive at native +0x48.
+0x241bd50	GameEffects::AttachModifierResult::~AttachModifierResult	tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime	implemented	Implicit destruction releases the shared concrete modifier reference.
+0x241c000	GameEffects::IModifier::IModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	Default C++ base construction. Interface exposes the virtual operations used here.
+0x2430a60	GameEffects::IModifierFactory::~IModifierFactory	tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime	implemented	Default base destruction.
+0x2430a70	GameEffects::Factories::DynamicModifierFactory::~DynamicModifierFactory	tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime	implemented	Generated virtual deleting entry. Simulator owns shared factory adapters where XP2 borrows concrete factories.
 0x2430a90	GameEffects::Objects::ModifierObject::GetOnDestroyed	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2438fb0	GameEffects::IModifierFactory::~IModifierFactory	tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime	implemented	XP2 unreachable abstract deleting slot is ud2. Checked abstract type, no host machine code comparison.
+0x2439c60	GameEffects::IModifier::~IModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	Default base destruction.
+0x2439c70	GameEffects::IModifier::~IModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	XP2 unreachable abstract deleting slot is ud2. Checked abstract type, no host machine code comparison.

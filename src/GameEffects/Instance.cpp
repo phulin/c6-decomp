@@ -54,7 +54,7 @@ void DatabaseUtility::Initialize() {
 
 // Linux XP2 RVA 0x23282d0
 Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindings)
-    : pool_(pool), bindings_(std::move(bindings)), requirements_(std::move(bindings_.requirements)),
+    : pool_(pool), bindings_(std::move(bindings)), modifiers_(*this), requirements_(std::move(bindings_.requirements)),
       database_(modifiers_, requirements_), metadata_(*this), text_(*this),
       combat_(&modifiers_), plots_(&modifiers_) {
     if (bindings_.bind_events) bindings_.bind_events(events_);

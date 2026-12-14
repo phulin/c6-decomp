@@ -85,8 +85,8 @@ namespace GameEffects::Factories {
 
 // Linux XP2 RVA 0x2327dc0
 DynamicModifierFactory::DynamicModifierFactory(Simulation::Modifiers::Resolve resolve, std::shared_ptr<Simulation::Modifiers::CollectionFactory> collection,
-                                               std::shared_ptr<Simulation::Modifiers::EffectFactory> effect)
-    : resolve(std::move(resolve)), collection(std::move(collection)), effect(std::move(effect)) {}
+                                               std::shared_ptr<Simulation::Modifiers::EffectFactory> effect, GameEffects::Instance* gameEffects)
+    : m_GameEffects(gameEffects), resolve(std::move(resolve)), collection(std::move(collection)), effect(std::move(effect)) {}
 
 // Linux XP2 RVA 0x2327e00
 Simulation::Modifiers::Modifier DynamicModifierFactory::Create(const Simulation::Modifiers::Object& object, const Simulation::Modifiers::Definition& definition,
@@ -100,8 +100,9 @@ Simulation::Modifiers::Modifier DynamicModifierFactory::Create(const Simulation:
     if (!effect) return {};
     auto instance = effect->create(definition, primary);
     if (!instance) return {};
-    return std::make_shared<GameEffects::Modifiers::DynamicModifier>(object, definition, std::move(*instance), Simulation::Modifiers::Set{},
-                                             resolve, std::move(items), std::move(clear));
+    using Modifier = GameEffects::Modifiers::DynamicModifier;
+    return std::allocate_shared<Modifier>(GameEffects::Memory::Allocator<Modifier>{}, object, definition,
+        std::move(*instance), Simulation::Modifiers::Set{}, resolve, std::move(items), std::move(clear), m_GameEffects);
 }
 
 // Linux XP2 RVA 0x2328270
@@ -149,7 +150,7 @@ void ModifierLibrary::Initialize(const Simulation::Modifiers::ModifierRegistry& 
             // Linux XP2 RVA 0x23f9210
             [&row](const auto& item) { return item->type == row.effect; });
         if (effect == registry.effects.end()) continue;
-        Register(row.type, std::make_shared<GameEffects::Factories::DynamicModifierFactory>(registry.resolve, collection, *effect));
+        Register(row.type, std::make_shared<GameEffects::Factories::DynamicModifierFactory>(registry.resolve, collection, *effect, m_GameEffects));
     }
 }
 
@@ -211,7 +212,7 @@ std::vector<Simulation::Modifiers::Definition> ModifierSystem::GetModifierDefini
 }
 
 // Linux XP2 RVA 0x232efd0
-ModifierSystem::ModifierSystem() = default;
+ModifierSystem::ModifierSystem(Instance& gameEffects) : m_GameEffects(&gameEffects), library_(gameEffects) {}
 
 // Linux XP2 RVA 0x232f070
 Simulation::Modifiers::Id ModifierSystem::GetNextModifierId() const { return next_; }

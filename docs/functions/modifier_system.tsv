@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x2327dc0	GameEffects::Factories::DynamicModifierFactory::DynamicModifierFactory	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x2327e00	GameEffects::Factories::DynamicModifierFactory::Create	tests/GameEffects/ModifierSystem.cpp factories	implemented	Concrete collection and effect factories supplied
+0x2327dc0	GameEffects::Factories::DynamicModifierFactory::DynamicModifierFactory	tests/GameEffects/ModifierSystem.cpp factories	implemented	Borrowed instance for registry factories. Shared collection and effect adapters plus resolver supplied.
+0x2327e00	GameEffects::Factories::DynamicModifierFactory::Create	tests/GameEffects/ModifierSystem.cpp factories	implemented	Forwards the bound instance and uses GameEffects allocator. Concrete collection and effect adapters supplied.
 0x2328270	GameEffects::Factories::DynamicModifierFactory::ValidateDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
 0x2328290	GameEffects::Factories::DynamicModifierFactory::GetCollectionTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
 0x23282b0	GameEffects::Factories::DynamicModifierFactory::GetEffectTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
 0x23286b0	GameEffects::ModifierSystem::DisableAllModifiers	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	-
 0x2328980	GameEffects::ModifierSystem::ClearAllModifiers	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	Order of release within the detached map is implementation dependent
 0x23289b0	GameEffects::ModifierSystem::ClearAllModifierDefinitions	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x232efd0	GameEffects::ModifierSystem::ModifierSystem	tests/GameEffects/ModifierSystem.cpp attachment	implemented	Factory library populated by caller
+0x232efd0	GameEffects::ModifierSystem::ModifierSystem	tests/GameEffects/ModifierSystem.cpp attachment and tests/GameEffects/Modifiers/DynamicModifier.cpp system_lifetime	implemented	Instance-bound library, empty instance and definition tables and next ID 1. Standalone tests may omit the instance.
 0x232f070	GameEffects::ModifierSystem::GetNextModifierId	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
 0x232f080	GameEffects::ModifierSystem::SetNextModifierId	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
 0x232f090	GameEffects::ModifierSystem::GetLibrary	tests/GameEffects/ModifierSystem.cpp factories	implemented	-

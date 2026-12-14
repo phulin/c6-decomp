@@ -1,5 +1,9 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/Utilities.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/Player/Governors.hpp"
 
@@ -387,19 +391,163 @@ void owner_defaults() {
               target.subject->GetInstanceId() == 42 && !detached, "move subject and both subscriptions");
     }
     check(detached == 3, "detach moved subscriptions once");
-    using Field = GameEffects::Modifiers::DynamicModifier::ArchiveField;
-    static std::vector<Field> reports;
-    GameEffects::Modifiers::DynamicModifier live(object(1), definition(), {});
-    live.SubscribeToDesyncCallbacks([](const GameEffects::Modifiers::DynamicModifier&, Field field) { reports.push_back(field); });
-    for (auto field : {Field::owner, Field::definition, Field::subjects}) live.ReportDesync(field);
-    live.SubscribeToDesyncCallbacks(nullptr);
-    live.ReportDesync(Field::owner);
-    check(reports == std::vector<Field>{Field::owner, Field::definition, Field::subjects}, "archive subscriptions");
 }
+
+namespace {
+
+using GameEffects::Modifiers::DynamicModifier;
+static_assert(std::is_abstract_v<GameEffects::IModifier>);
+static_assert(std::has_virtual_destructor_v<GameEffects::IModifier>);
+
+void check_archive(DynamicModifier& modifier, bool disabled) {
+    GameEffects::IModifier& base = modifier;
+    auto& archive = base.GetAutoArchive();
+    constexpr std::array names{"m_id", "m_IsActivated", "m_WasActivated", "m_IsDisabled",
+                               "m_Owner", "m_Definition", "m_Subjects"};
+    const auto& fields = archive.variables;
+    check(archive.owner == &modifier && &archive == &modifier.GetAutoArchive() &&
+          archive.header.m_typeName == "DynamicModifier" && fields.size() == names.size(),
+          "modifier owns its archive");
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        check(fields[i].name == names[i] && fields[i].value, "field registration order");
+        check(fields[i].onDeltaDesync == (i < 4 ? nullptr : &GameEffects::ModifierSystem::DynamicModifierDesynced),
+              "only object, definition and subjects have desync callbacks");
+    }
+    check(*static_cast<const int*>(fields[0].value) == modifier.GetInstanceId() &&
+          *static_cast<const bool*>(fields[1].value) == modifier.IsActivated() &&
+          *static_cast<const bool*>(fields[2].value) == modifier.WasActivated() &&
+          *static_cast<const bool*>(fields[3].value) == disabled &&
+          fields[4].value == &modifier.GetOwner() && fields[5].value == &modifier.GetDefinition() &&
+          *static_cast<const Objects*>(fields[6].value) == modifier.GetSubjects(), "live archive fields");
+}
+
+void archive_lifetime() {
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects(pool);
+    {
+        DynamicModifier dummy(effects, GameEffects::Modifiers::DynamicModifierDummy_t{});
+        dummy.Activate();
+        check(!dummy.GetOwner() && !dummy.GetDefinition() && !dummy.GetOwnerRequirementSet() &&
+              !dummy.IsActivated() && !dummy.WasActivated() && dummy.GetInstanceId() == 0 &&
+              dummy.GetSubjects().empty() && dummy.GetTrackedObjects().empty() &&
+              dummy.GetIgnoredObjects().empty() && dummy.weak_from_this().expired(),
+              "load temporary stays disabled and detached");
+        check_archive(dummy, true);
+        for (const auto& field : dummy.GetAutoArchive().variables)
+            check(!field.dirty, "dummy initialization leaves fields clean");
+    }
+
+    Fixture f;
+    auto gate = make_set(f.owner, f.owner);
+    gate->SetState(GameEffects::RequirementState::Met, false);
+    bool detached = false;
+    f.effect.deactivate = [&](Id id) {
+        detached = f.owner->GetOnDestroyed().Empty() && f.collection->GetOnChanged().Empty() &&
+                   f.collection->GetOnItemsAddedOrRemoved().Empty() && gate->GetOnStateChanged().Empty() &&
+                   f.owner->GetOwnedModifiers() == std::vector<Id>{id};
+    };
+    auto live = std::make_unique<DynamicModifier>(f.owner, f.d, f.effect, gate, Resolve{}, f.collection, [](Id){});
+    check_archive(*live, false);
+    auto& archive = live->GetAutoArchive();
+    live->SetInstanceId(-2);
+    check(archive.GetID() == 0xfffffffe0045ffffULL && archive.header.m_priority == 7 &&
+          archive.debug_full_payload_delta_union && archive.variables[0].dirty && archive.variables[4].dirty,
+          "component ID preserves signed bits and installs modifier archive policy");
+    live->Activate();
+    check(live->GetSubjects() == Objects{f.a, f.b} && live->WasActivated() && live->IsActivated(),
+          "active subjects bound");
+    check_archive(*live, false);
+    f.log.clear();
+    std::unique_ptr<GameEffects::IModifier> base = std::move(live);
+    base.reset();
+    check(detached && f.log == std::vector<Id>{-2, -3} && f.owner->GetOwnedModifiers().empty(),
+          "virtual deletion disconnects signals before removing effects and clearing ownership");
+
+    GameCore::Game::Instance game;
+    game.effects = &effects;
+    auto& system = effects.GetModifierSystem();
+    auto factory = std::make_shared<EffectFactory>();
+    factory->type = 23;
+    factory->create = [&](const Definition&, const Object&) { return f.effect; };
+    const auto ownerType = system.GetLibrary().owner_type;
+    system.Initialize({{}, {}, {factory}, {{ownerType, factory->type, f.d->type}}});
+    const auto registered = system.GetLibrary().GetModifierFactoryByType(f.d->type);
+    check(registered && registered->m_GameEffects == &effects && system.GetLibrary().m_GameEffects == &effects,
+          "instance binds its own modifier library and factories");
+    auto held = system.AttachModifier(f.owner, f.d, true).modifier;
+    check(held && held->shared_from_this() == held && held->IsActivated(), "factory establishes shared ownership");
+    auto header = held->GetAutoArchive().getHeader();
+    auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &game);
+    const bool removed = GameEffects::ModifierSystem::DestroyDynamicModifier(header);
+    const bool again = GameEffects::ModifierSystem::DestroyDynamicModifier(header);
+    GameCore::Context::Globals::ms_pkCurrentGame = previous;
+    check(removed && !again && !system.GetModifier(held->GetInstanceId()) && held->IsActivated() &&
+          !f.owner->GetOwnedModifiers().empty(), "archive removal disables and unlinks a retained modifier");
+    check_archive(*held, true);
+    std::weak_ptr<GameEffects::IModifier> weak = held;
+    f.log.clear();
+    held.reset();
+    check(weak.expired() && f.log.empty() && f.owner->GetOwnedModifiers().empty() &&
+          f.owner->GetOnDestroyed().Empty(), "disabled destruction skips removal callbacks and releases ownership");
+}
+
+void system_lifetime() {
+    static_assert(std::is_abstract_v<GameEffects::IModifierFactory>);
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects(pool);
+    Fixture f;
+    auto factory = std::make_shared<EffectFactory>();
+    factory->type = 23;
+    bool released_in_order = false;
+    std::weak_ptr<GameEffects::SimpleModifierDefinition> unused;
+    std::weak_ptr<GameEffects::IModifier> owned;
+    std::weak_ptr<GameEffects::IModifierFactory> registered;
+    f.effect.deactivate = [&](Id) { released_in_order = unused.expired() && !registered.expired(); };
+    factory->create = [&](const Definition&, const Object&) { return f.effect; };
+    {
+        auto library = std::make_unique<GameEffects::ModifierLibrary>(effects);
+        auto entry = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(Resolve{}, nullptr, factory);
+        registered = entry;
+        library->Register(42, entry);
+        entry.reset();
+        check(!registered.expired(), "library holds factory");
+        library.reset();
+        check(registered.expired(), "deleting a library releases its factory");
+    }
+    {
+        GameEffects::ModifierSystem system(effects);
+        system.Initialize({{}, {}, {factory}, {{GameCore::Utilities::MakeHash("COLLECTION_OWNER"),
+                                               factory->type, f.d->type}}});
+        registered = system.GetLibrary().GetModifierFactoryByType(f.d->type);
+        auto other = definition();
+        other->id = "unused";
+        unused = other;
+        system.AddModifierDefinition(other);
+        other.reset();
+        {
+            auto result = system.AttachModifier(f.owner, f.d, true);
+            owned = result.modifier;
+            check(result.code == 0 && owned.use_count() == 2, "result shares system ownership");
+        }
+        check(owned.use_count() == 1 && !unused.expired(), "result releases only its reference");
+    }
+    check(released_in_order && owned.expired() && registered.expired() && f.owner->GetOwnedModifiers().empty(),
+          "system releases definitions before instances, then the factory library");
+    std::unique_ptr<GameEffects::IModifierFactory> base =
+        std::make_unique<GameEffects::Factories::DynamicModifierFactory>(Resolve{}, nullptr, factory);
+    std::weak_ptr<EffectFactory> effect = factory;
+    factory.reset();
+    check(!effect.expired() && base->GetEffectTypeId() == 23, "factory owns its effect binding");
+    base.reset();
+    check(effect.expired(), "virtual factory deletion releases its binding");
+}
+} // namespace
 
 int main() {
     owner_defaults();
     try {
+        archive_lifetime();
+        system_lifetime();
         records();
         city_stack();
         reconcile_saved_state();
@@ -414,8 +562,6 @@ int main() {
     }
 }
 
-// XP2 test 0x241bd50 AttachModifierResult::~AttachModifierResult
-
 // XP2 test 0x24309c0 Owner::~Owner
 // XP2 test 0x243e8c0 Owner::Owner
 
@@ -424,24 +570,14 @@ int main() {
 // XP2 test 0x2430a20 SimpleCollection::~SimpleCollection
 
 // XP2 test 0x23280c0 DynamicModifierFactory::ExtendArguments
-// XP2 test 0x2430a70 DynamicModifierFactory::~DynamicModifierFactory
 
-// XP2 test 0x232ec40 ModifierLibrary::ModifierLibrary
-// XP2 test 0x232ec60 ModifierLibrary::~ModifierLibrary
-// XP2 test 0x232ec80 ModifierLibrary::~ModifierLibrary
-
-// XP2 test 0x232f040 ModifierSystem::~ModifierSystem
 // XP2 test 0x232ffd0 ModifierSystem::CreateDynamicModifier
-// XP2 test 0x23306a0 ModifierSystem::DestroyDynamicModifier
 // XP2 test 0x23307d0 ModifierSystem::DynamicModifierDesynced
 
-// XP2 test 0x2331920 DynamicModifier::DynamicModifier
 // XP2 test 0x2333060 DynamicModifier::ToString
-// XP2 test 0x23334d0 DynamicModifier::~DynamicModifier
 // XP2 test 0x2334270 DynamicModifier::PushTextArguments
 // XP2 test 0x23343d0 DynamicModifier::GetMetaDataValue
 // XP2 test 0x23344e0 DynamicModifier::GetMetaDataValue
-// XP2 test 0x241bd40 DynamicModifier::GetAutoArchive
 
 // XP2 test 0x23318c0 DynamicModifierComparator::operator()
 // XP2 test 0x23318d0 DynamicModifierComparator::operator()

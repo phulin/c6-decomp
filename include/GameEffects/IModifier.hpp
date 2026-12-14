@@ -2,16 +2,22 @@
 
 #include "XP2/Types.hpp"
 
+struct FAutoArchive;
+
 namespace GameEffects {
 
-// Native base: public std::__1::enable_shared_from_this<GameEffects::IModifier>
-class IModifier {
+class IModifier : public std::enable_shared_from_this<IModifier> {
 public:
-    // XP2 declaration 0x241c000
     IModifier();
-    // XP2 declaration 0x2439c60
-    // XP2 declaration 0x2439c70
     virtual ~IModifier();
+    virtual int GetInstanceId() const = 0;
+    virtual void SetInstanceId(int) = 0;
+    virtual void Activate() = 0;
+    virtual void Deactivate() = 0;
+    virtual bool IsActivated() const = 0;
+    virtual bool WasActivated() const = 0;
+    virtual void Disable() = 0;
+    virtual FAutoArchive& GetAutoArchive() = 0;
 };
 
 } // namespace GameEffects

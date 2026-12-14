@@ -1,6 +1,8 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/IModifierFactory.hpp"
 #include "FAutoVariable.hpp"
 #include "XP2/Types.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
@@ -241,26 +243,22 @@ struct TrackedSubject {
 
 namespace GameEffects::Modifiers {
 
-class DynamicModifier {
+class DynamicModifier : public GameEffects::IModifier {
 public:
+    DynamicModifier(GameEffects::Instance& gameEffects, DynamicModifierDummy_t dummy);
     DynamicModifier(Simulation::Modifiers::Object owner, Simulation::Modifiers::Definition definition, Simulation::Modifiers::Effect effect, Simulation::Modifiers::Set owner_set = {},
                     Simulation::Modifiers::Resolve resolve = {}, std::shared_ptr<GameEffects::Collections::SimpleCollection> collection = {},
-                    std::function<void(Simulation::Modifiers::Id)> clear_modifier = {});
-    ~DynamicModifier();
-    enum class ArchiveField : std::size_t { owner, definition, subjects };
-    using DesyncHandler = void (*)(const DynamicModifier&, ArchiveField);
-    void SubscribeToDesyncCallbacks(DesyncHandler);
-    void ReportDesync(ArchiveField field) const {
-        if (auto handler = desync_.at(static_cast<std::size_t>(field))) handler(*this, field);
-    }
+                    std::function<void(Simulation::Modifiers::Id)> clear_modifier = {}, GameEffects::Instance* gameEffects = nullptr);
+    ~DynamicModifier() override;
+    FAutoArchive& GetAutoArchive() override;
     DynamicModifier(const DynamicModifier&) = delete;
     DynamicModifier& operator=(const DynamicModifier&) = delete;
     const Simulation::Modifiers::Object& GetOwner() const;
     const Simulation::Modifiers::Definition& GetDefinition() const;
-    Simulation::Modifiers::Id GetInstanceId() const;
-    void SetInstanceId(Simulation::Modifiers::Id id);
-    bool IsActivated() const;
-    bool WasActivated() const;
+    Simulation::Modifiers::Id GetInstanceId() const override;
+    void SetInstanceId(Simulation::Modifiers::Id id) override;
+    bool IsActivated() const override;
+    bool WasActivated() const override;
     Simulation::Modifiers::Objects GetSubjects() const;
     Simulation::Modifiers::Objects GetTrackedObjects() const;
     Simulation::Modifiers::Objects GetIgnoredObjects() const;
@@ -268,9 +266,9 @@ public:
     Simulation::Modifiers::Set GetTrackedObjectRequirementSet(const Simulation::Modifiers::Object& object) const;
     bool References(const Simulation::Modifiers::Object& object) const;
     bool OwnerRequirementsMet() const;
-    void Activate();
-    void Deactivate();
-    void Disable();
+    void Activate() override;
+    void Deactivate() override;
+    void Disable() override;
     void OnOwnerRequirementSetStateChanged();
     void OnCollectionChanged();
     void OnCollectionItemAddedOrRemoved(const Simulation::Modifiers::Object& object, bool added);
@@ -288,31 +286,35 @@ public:
     void RemoveAllEffects();
 
 private:
-    std::array<DesyncHandler, 3> desync_{};
+    void SubscribeToDesyncCallbacks();
     void Refresh();
     Simulation::Modifiers::TrackedSubject& Track(const Simulation::Modifiers::Object& object, bool ignore);
     void DrainSubjects();
-    Simulation::Modifiers::Id id_ = 0;
-    bool active_ = false, was_active_ = false, disabled_ = false;
-    Simulation::Modifiers::Object owner_;
-    Simulation::Modifiers::Definition definition_;
-    Simulation::Modifiers::Effect effect_;
-    Simulation::Modifiers::Set owner_set_;
-    Simulation::Modifiers::Unsubscribe owner_changed_, collection_changed_, item_changed_, owner_destroyed_;
-    Simulation::Modifiers::Resolve resolve_;
+    GameCore::Message::Handle collection_changed_, item_changed_, owner_changed_;
+    FAutoArchiveClassContainer<DynamicModifier> m_syncArchive{*this, "DynamicModifier"};
+    FAutoVariable<int, DynamicModifier> m_id{"m_id", m_syncArchive, 0};
+    FAutoVariable<bool, DynamicModifier> m_IsActivated{"m_IsActivated", m_syncArchive, false};
+    FAutoVariable<bool, DynamicModifier> m_WasActivated{"m_WasActivated", m_syncArchive, false};
+    FAutoVariable<bool, DynamicModifier> m_IsDisabled{"m_IsDisabled", m_syncArchive, false};
+    FAutoVariable<Simulation::Modifiers::Object, DynamicModifier> m_Owner{"m_Owner", m_syncArchive};
+    FAutoVariable<Simulation::Modifiers::Definition, DynamicModifier> m_Definition{"m_Definition", m_syncArchive};
+    FAutoVariable<Simulation::Modifiers::Objects, DynamicModifier> m_Subjects{"m_Subjects", m_syncArchive};
+
+    // Standalone gameplay modifiers receive the resolver and removal callback directly.
+    GameEffects::Instance* m_GameEffects = nullptr;
     std::shared_ptr<GameEffects::Collections::SimpleCollection> collection_;
+    std::optional<Simulation::Modifiers::Effect> effect_;
+    Simulation::Modifiers::Set owner_set_;
     Simulation::Modifiers::Id pending_ = 0;
+    std::string m_String;
+    Simulation::Modifiers::Resolve resolve_;
     std::map<Simulation::Modifiers::Object, Simulation::Modifiers::TrackedSubject, DynamicModifierComparator> tracked_;
-    Simulation::Modifiers::Objects subjects_;
+    GameCore::Message::Handle owner_destroyed_;
 
 public:
-    // XP2 declaration 0x2331920
-    static void Construct(GameEffects::Instance & gameEffects, GameEffects::Modifiers::DynamicModifierDummy_t dummy);
     // XP2 declaration 0x2333060
     // DWARF: virtual const std::__1::string & ToString() const;
     const std::string & ToString() const;
-    // XP2 declaration 0x23334d0
-    void Destruct();
     void CheckIntegrity() const;
     // XP2 declaration 0x2334270
     void PushTextArguments(GameEffects::LocalizedString & str, GameEffects::ModifierObjectReference subject) const;
@@ -322,9 +324,6 @@ public:
     // XP2 declaration 0x23344e0
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, std::__1::string & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, std::string & value) const;
-    // XP2 declaration 0x241bd40
-    // DWARF: virtual FAutoArchive & GetAutoArchive();
-    FAutoArchive & GetAutoArchive();
 };
 
 } // namespace GameEffects::Modifiers
@@ -338,15 +337,12 @@ using Modifiers = std::vector<Modifier>;
 
 namespace GameEffects {
 
+// Linux XP2 RVA 0x241bd50
 struct AttachModifierResult {
     Simulation::Modifiers::Id code;
     Simulation::Modifiers::Modifier modifier;
     explicit AttachModifierResult(Simulation::Modifiers::Id code);
     AttachModifierResult(Simulation::Modifiers::Id code, Simulation::Modifiers::Modifier modifier);
-
-public:
-    // XP2 declaration 0x241bd50
-    void Destruct();
 };
 
 } // namespace GameEffects
@@ -367,13 +363,16 @@ struct EffectFactory {
 
 namespace GameEffects::Factories {
 
-struct DynamicModifierFactory {
+struct DynamicModifierFactory : GameEffects::IModifierFactory {
     DynamicModifierFactory(Simulation::Modifiers::Resolve resolve, std::shared_ptr<Simulation::Modifiers::CollectionFactory> collection,
-                           std::shared_ptr<Simulation::Modifiers::EffectFactory> effect);
+                           std::shared_ptr<Simulation::Modifiers::EffectFactory> effect, GameEffects::Instance* gameEffects = nullptr);
+    ~DynamicModifierFactory() override;
     Simulation::Modifiers::Modifier Create(const Simulation::Modifiers::Object& object, const Simulation::Modifiers::Definition& definition, std::function<void(Simulation::Modifiers::Id)> clear) const;
     Simulation::Modifiers::Id ValidateDefinition(const Simulation::Modifiers::Definition& definition) const;
-    std::uint32_t GetCollectionTypeId() const;
-    std::uint32_t GetEffectTypeId() const;
+    GameEffects::CollectionTypeId GetCollectionTypeId() const override;
+    GameEffects::EffectTypeId GetEffectTypeId() const override;
+
+    GameEffects::Instance* m_GameEffects;
 
     Simulation::Modifiers::Resolve resolve;
     std::shared_ptr<Simulation::Modifiers::CollectionFactory> collection;
@@ -383,8 +382,6 @@ struct DynamicModifierFactory {
 public:
     // XP2 declaration 0x23280c0
     bool ExtendArguments(GameEffects::ModifierDefinitionReference & definition) const;
-    // XP2 declaration 0x2430a70
-    void Destruct();
 };
 
 } // namespace GameEffects::Factories
@@ -408,18 +405,15 @@ struct ModifierRegistry {
 namespace GameEffects {
 
 struct ModifierLibrary {
+    ModifierLibrary() = default;
+    explicit ModifierLibrary(Instance& gameEffects);
+    virtual ~ModifierLibrary();
+    Instance* m_GameEffects = nullptr;
     void Initialize(const Simulation::Modifiers::ModifierRegistry&);
     bool Register(std::uint32_t type, const std::shared_ptr<GameEffects::Factories::DynamicModifierFactory>&);
     std::map<std::uint32_t, std::shared_ptr<GameEffects::Factories::DynamicModifierFactory>> factories;
     std::uint32_t owner_type = 0;
     std::shared_ptr<GameEffects::Factories::DynamicModifierFactory> GetModifierFactoryByType(std::uint32_t type) const;
-
-public:
-    // XP2 declaration 0x232ec40
-    static void Construct(GameEffects::Instance & gameEffects);
-    // XP2 declaration 0x232ec60
-    // XP2 declaration 0x232ec80
-    void Destruct();
 };
 
 } // namespace GameEffects
@@ -434,7 +428,9 @@ namespace GameEffects {
 
 class ModifierSystem {
 public:
-    ModifierSystem();
+    ModifierSystem() = default;
+    explicit ModifierSystem(Instance& gameEffects);
+    ~ModifierSystem();
     void Initialize(const Simulation::Modifiers::ModifierRegistry&);
     std::vector<Simulation::Modifiers::Definition> GetModifierDefinitions() const;
     ModifierSystem(const ModifierSystem&) = delete;
@@ -469,22 +465,19 @@ public:
     void ObjectDestroyed(const Simulation::Modifiers::Object& object);
 
 private:
+    Instance* m_GameEffects = nullptr;
     ModifierLibrary library_;
-    std::map<std::string, Simulation::Modifiers::Definition> definitions_;
-    std::vector<Simulation::Modifiers::Definition> definition_insertion_;
-    Simulation::Modifiers::Id next_ = 1;
     // Instances returned by AttachModifier can outlive this manager.
     std::shared_ptr<int> lifetime_ = std::make_shared<int>();
     std::map<Simulation::Modifiers::Id, Simulation::Modifiers::Modifier> instances_;
+    std::map<std::string, Simulation::Modifiers::Definition> definitions_;
+    std::vector<Simulation::Modifiers::Definition> definition_insertion_;
+    Simulation::Modifiers::Id next_ = 1;
 
 public:
-    // XP2 declaration 0x232f040
-    void Destruct();
     // XP2 declaration 0x232ffd0
     // DWARF: static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    // XP2 declaration 0x23306a0
-    // DWARF: static bool DestroyDynamicModifier(FAutoArchiveHeader & destroyArchive);
     static bool DestroyDynamicModifier(FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x23307d0
     // DWARF: static void DynamicModifierDesynced(FAutoVariableBase * desyncedVariable);

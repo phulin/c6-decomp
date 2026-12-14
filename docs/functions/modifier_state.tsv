@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
 0x23316e0	Simulation::Modifiers::TrackedSubject::TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
-0x2331da0	GameEffects::Modifiers::DynamicModifier::SubscribeToDesyncCallbacks	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	Host reports archive mismatches and supplies the desync logger.
+0x2331da0	GameEffects::Modifiers::DynamicModifier::SubscribeToDesyncCallbacks	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	Installs DynamicModifierDesynced on owner, definition and subjects. Handler body remains pending.
 0x23357f0	GameEffects::Objects::ModifierObject::ModifierObject	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
 0x2335960	GameEffects::Objects::ModifierObject::Equals	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
 0x233d560	GameEffects::StringOrEmpty	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
 0x244c060	GameEffects::MakeHash	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
 0x232fa90	GameEffects::ModifierSystem::AttachModifierWithState	tests/GameEffects/ModifierSystem.cpp restore	implemented	Diagnostic logging omitted.
-0x2333620	GameEffects::Modifiers::DynamicModifier::LoadState	tests/GameEffects/ModifierSystem.cpp restore	implemented	Diagnostic logging and archive dirty flags omitted.
+0x2333620	GameEffects::Modifiers::DynamicModifier::LoadState	tests/GameEffects/ModifierSystem.cpp restore	implemented	Diagnostic logging omitted. Logical edit flags only, no delta serialization.
