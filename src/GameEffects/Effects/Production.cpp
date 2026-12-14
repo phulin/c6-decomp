@@ -4,6 +4,9 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
@@ -19,12 +22,6 @@
 
 namespace Simulation::ProductionModifiers {
 namespace {
-
-std::vector<Index> CopyArguments(std::span<const Index> source) {
-    // Each native argument processor call fills a separate 32-element array.
-    source = source.first(std::min<std::size_t>(source.size(), 32));
-    return {source.begin(), source.end()};
-}
 
 template<class T>
 T& Bound(T* value) {
@@ -126,19 +123,33 @@ void ChangePromotion(GameCore::City::BuildQueue& queue, const GameCore::Configur
     }
 }
 
+PlayerUnitProduction& UnitProduction(GameCore::Player::Instance& player) {
+    const auto& units = Bound(player.EditUnits());
+    return Initialization::UnitManager::ForPlayer(Bound(units.grants), player.GetID()).training.player;
+}
+
 template<class Target>
-bool ChangeUnits(Target& target, const UnitTraining& training, const GameEffects::Effects::AdjustUnitProduction& effect, bool remove) {
-    for (std::size_t i = 0; i < effect.units.size(); ++i) {
-        const auto type = effect.units[i];
-        const auto* live = training.creation;
-        const auto index = live ? live->grants.players.at(live->owner).GetBuildUnit(type)
-            : training.build_unit ? training.build_unit(type)
-            : type < 0 ? -1 : training.player.build_units.at(type);
+bool ChangeUnits(Target& target, const GameCore::Player::Instance& player,
+                 std::span<const GameCore::UnitTypes> units, std::span<const int> amounts, bool remove) {
+    for (std::size_t i = 0; i < units.size(); ++i) {
+        const auto index = Bound(player.GetUnits()).GetBuildUnit(static_cast<int>(units[i]));
         if (index == -1) continue;
-        const auto amount = effect.amounts[i < effect.amounts.size() ? i : 0];
-        target.ChangeProductionModifier(index, remove ? -amount : amount);
+        const auto amount = amounts[i < amounts.size() ? i : 0];
+        target.ChangeProductionModifier(index, remove ? static_cast<int>(0u - static_cast<unsigned>(amount)) : amount);
     }
     return true;
+}
+
+template<class Action>
+bool DispatchUnitProduction(const GameEffects::ModifierObjectReference& object, Action action) {
+    auto* city = dynamic_cast<Modifiers::Events::CityInterface*>(object.get());
+    auto* player = dynamic_cast<Modifiers::Events::PlayerInterface*>(object.get());
+    if (city) {
+        auto* instance = city->EditCity();
+        return instance && action(instance);
+    }
+    auto* instance = player ? player->EditPlayer() : nullptr;
+    return instance && action(instance);
 }
 
 } // namespace
@@ -683,63 +694,81 @@ bool AdjustUnitTagEraProduction::Remove(GameCore::City::BuildQueue& queue, const
     return true;
 }
 
+// Linux XP2 RVA 0x24c59c0
+AdjustUnitProduction::AdjustUnitProduction() = default;
+
 // Linux XP2 RVA 0x235a230
-bool AdjustUnitProduction::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    units = Simulation::ProductionModifiers::CopyArguments(args.units);
-    amounts = Simulation::ProductionModifiers::CopyArguments(args.amounts_q8);
-    for (auto& value : amounts) value >>= 8;
+bool AdjustUnitProduction::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    ArgumentProcessor::ArgumentIndexList units;
+    const auto end = args.GetDefinitionIndices("UnitType", GameCore::Definitions::GetUnitDefinitions(), units);
+    m_Units.clear();
+    m_Units.reserve(units.size());
+    for (auto it = units.begin(); it != end; ++it)
+        m_Units.push_back(GameCore::UnitTypes(*it));
+
+    std::array<int, 32> amounts;
+    const auto last = args.GetNumericValues("Amount", amounts);
+    m_ProductionModifiers.clear();
+    m_ProductionModifiers.reserve(amounts.size());
+    for (auto it = amounts.begin(); it != last; ++it)
+        m_ProductionModifiers.push_back(GameCore::FixedPoint::AsInt(*it));
     return true;
 }
 
 // Linux XP2 RVA 0x235a390
-void AdjustUnitProduction::AttachModifier(Simulation::ProductionModifiers::Index) {}
+void AdjustUnitProduction::AttachModifier(int) {}
 
 // Linux XP2 RVA 0x235a3a0
-void AdjustUnitProduction::DetachModifier(Simulation::ProductionModifiers::Index) {}
+void AdjustUnitProduction::DetachModifier(int) {}
 
 // Linux XP2 RVA 0x24334f0
-void AdjustUnitProduction::BeforeUpdate(Simulation::ProductionModifiers::Index) {}
+void AdjustUnitProduction::BeforeUpdate(int) {}
 
 // Linux XP2 RVA 0x2433500
-void AdjustUnitProduction::AfterUpdate(Simulation::ProductionModifiers::Index) {}
+void AdjustUnitProduction::AfterUpdate(int) {}
 
 // Linux XP2 RVA 0x2433510
 bool AdjustUnitProduction::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x235a3b0
-bool AdjustUnitProduction::Apply(Simulation::ProductionModifiers::UnitTarget target) const {
-    if (target.city) return *target.city && Apply(**target.city);
-    return target.player && Apply(*target.player);
+bool AdjustUnitProduction::Apply(const ModifierObjectReference& object, int) {
+    return Simulation::ProductionModifiers::DispatchUnitProduction(object, [this](auto* target) { return Apply(target); });
 }
 
 // Linux XP2 RVA 0x235a420
-bool AdjustUnitProduction::Apply(GameCore::City::BuildQueue& queue) const {
-    if (amounts.empty()) return false;
-    return Simulation::ProductionModifiers::ChangeUnits(queue, Simulation::ProductionModifiers::Bound(queue.effects.units), *this, false);
+bool AdjustUnitProduction::Apply(CityReference city) {
+    if (!m_ProductionModifiers.size()) return false;
+    auto& queue = city->EditBuildQueue();
+    const auto& player = Simulation::Modifiers::CityEffectOwner(city->GetOwner());
+    return Simulation::ProductionModifiers::ChangeUnits(queue, player, m_Units, m_ProductionModifiers, false);
 }
 
 // Linux XP2 RVA 0x235a500
-bool AdjustUnitProduction::Apply(const Simulation::UnitTraining& training) const {
-    if (amounts.empty()) return false;
-    return Simulation::ProductionModifiers::ChangeUnits(training.player, training, *this, false);
+bool AdjustUnitProduction::Apply(PlayerReference player) {
+    if (!m_ProductionModifiers.size()) return false;
+    auto& production = Simulation::ProductionModifiers::UnitProduction(*player);
+    return Simulation::ProductionModifiers::ChangeUnits(production, *player, m_Units, m_ProductionModifiers, false);
 }
 
 // Linux XP2 RVA 0x235a5d0
-bool AdjustUnitProduction::Remove(Simulation::ProductionModifiers::UnitTarget target) const {
-    if (target.city) return *target.city && Remove(**target.city);
-    return target.player && Remove(*target.player);
+bool AdjustUnitProduction::Remove(const ModifierObjectReference& object, int) {
+    return Simulation::ProductionModifiers::DispatchUnitProduction(object, [this](auto* target) { return Remove(target); });
 }
 
 // Linux XP2 RVA 0x235a640
-bool AdjustUnitProduction::Remove(GameCore::City::BuildQueue& queue) const {
-    if (amounts.empty()) return false;
-    return Simulation::ProductionModifiers::ChangeUnits(queue, Simulation::ProductionModifiers::Bound(queue.effects.units), *this, true);
+bool AdjustUnitProduction::Remove(CityReference city) {
+    if (!m_ProductionModifiers.size()) return false;
+    auto& queue = city->EditBuildQueue();
+    const auto& player = Simulation::Modifiers::CityEffectOwner(city->GetOwner());
+    return Simulation::ProductionModifiers::ChangeUnits(queue, player, m_Units, m_ProductionModifiers, true);
 }
 
 // Linux XP2 RVA 0x235a730
-bool AdjustUnitProduction::Remove(const Simulation::UnitTraining& training) const {
-    if (amounts.empty()) return false;
-    return Simulation::ProductionModifiers::ChangeUnits(training.player, training, *this, true);
+bool AdjustUnitProduction::Remove(PlayerReference player) {
+    if (!m_ProductionModifiers.size()) return false;
+    auto& production = Simulation::ProductionModifiers::UnitProduction(*player);
+    return Simulation::ProductionModifiers::ChangeUnits(production, *player, m_Units, m_ProductionModifiers, true);
 }
 
 // Linux XP2 RVA 0x234b8b0
@@ -2080,49 +2109,14 @@ const char* AdjustUnitProduction::GetTypeName() { return "EFFECT_ADJUST_UNIT_PRO
 // Linux XP2 RVA 0x235a220
 void AdjustUnitProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x235a810
-void AdjustUnitProduction::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
-    /* XP2 assembly
-    0x235a810: ret
-    */
-    ::xp2::unimplemented(0x235a810);
-}
+// Linux XP2 RVA 0x235a810
+void AdjustUnitProduction::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
 
 // Linux XP2 RVA 0x235a820
 bool AdjustUnitProduction::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint &) const { return false; }
 
 // Linux XP2 RVA 0x235a830
 bool AdjustUnitProduction::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
-
-// XP2 pending 0x24c59c0
-void AdjustUnitProduction::Construct() {
-    /* XP2 assembly
-    0x24c59c0: push   r14
-    0x24c59c2: push   rbx
-    0x24c59c3: push   rax
-    0x24c59c4: mov    rbx,rdi
-    0x24c59c7: call   1efb440 <GameEffects::IModifierEffect::IModifierEffect()@plt>
-    0x24c59cc: mov    rax,QWORD PTR [rip+0x16468d5]        # 3b0c2a8 <vtable for GameEffects::Effects::AdjustUnitProduction+0xc7f10>
-    0x24c59d3: add    rax,0x10
-    0x24c59d7: mov    QWORD PTR [rbx],rax
-    0x24c59da: lea    r14,[rbx+0x8]
-    0x24c59de: mov    rdi,r14
-    0x24c59e1: call   1e66a70 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x24c59e6: add    rbx,0x20
-    0x24c59ea: mov    rdi,rbx
-    0x24c59ed: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x24c59f2: add    rsp,0x8
-    0x24c59f6: pop    rbx
-    0x24c59f7: pop    r14
-    0x24c59f9: ret
-    0x24c59fa: mov    rbx,rax
-    0x24c59fd: mov    rdi,r14
-    0x24c5a00: call   1f66f10 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x24c5a05: mov    rdi,rbx
-    0x24c5a08: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x24c59c0);
-}
 
 // Linux XP2 RVA 0x235b940
 const char* AdjustUnitTagEraProduction::GetTypeName() { return "EFFECT_ADJUST_UNIT_TAG_ERA_PRODUCTION"; }

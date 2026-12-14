@@ -285,7 +285,7 @@ rva	implementation	test	status	limits	header
 0x24334b0	GameEffects::Effects::AdjustUnitPlunderYields::~AdjustUnitPlunderYields	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameCore/Unit/CombatModifiers.hpp
 0x24334d0	GameEffects::Effects::AdjustUnitPostCombatHeal::~AdjustUnitPostCombatHeal	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameCore/Unit/HealthModifiers.hpp
 0x2433520	GameEffects::Effects::AdjustUnitProduction::~AdjustUnitProduction	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/Production.hpp
-0x2433550	GameEffects::Effects::AdjustUnitProduction::~AdjustUnitProduction	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Production.hpp
+0x2433550	GameEffects::Effects::AdjustUnitProduction::~AdjustUnitProduction	tools/effect_lifetimes.py	implemented	Virtual delete at +0x60 after eleven interface slots and complete destruction at +0x58.	GameEffects/Effects/Production.hpp
 0x2433570	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::~AdjustUnitPromoteNoFinishMoves	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameCore/Unit/Commands/Handlers.hpp
 0x24335b0	GameEffects::Effects::AdjustUnitPurchaseCost::~AdjustUnitPurchaseCost	tools/effect_lifetimes.py	implemented	Amounts, then unit types, then BaseEffect.	GameEffects/Effects/Purchase.hpp
 0x24335e0	GameEffects::Effects::AdjustUnitPurchaseCost::~AdjustUnitPurchaseCost	tools/effect_lifetimes.py	implemented	Virtual deletion at slot 0x60.	GameEffects/Effects/Purchase.hpp

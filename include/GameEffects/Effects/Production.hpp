@@ -15,13 +15,13 @@ namespace Simulation::ProductionModifiers {
 
 using Index = std::int32_t;
 
-// Resolved argument processor results. Scalar Amount and the Amount list are raw Q8.
+// Resolved argument processor results. Scalar Amount is raw Q8.
 struct Arguments {
     Index amount_q8 = 0;
     bool not_specialty = false;
     std::optional<bool> is_wonder{};
     Index district = -1, project = -1, feature = -1;
-    std::span<const Index> buildings{}, districts{}, units{}, amounts_q8{};
+    std::span<const Index> buildings{}, districts{};
     Index start_era = -1, end_era = -1, era = -1;
     std::string promotion_class = "XXX_NO_PROMOTION_CLASS_GIVEN_XXX";
     std::string domain{}, unit_domain{}, unit_promotion_class{};
@@ -424,31 +424,32 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2433520 0x2433550
-struct AdjustUnitProduction {
-    std::vector<Simulation::ProductionModifiers::Index> units{}, amounts{};
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    void AttachModifier(Simulation::ProductionModifiers::Index);
-    void DetachModifier(Simulation::ProductionModifiers::Index);
-    void BeforeUpdate(Simulation::ProductionModifiers::Index);
-    void AfterUpdate(Simulation::ProductionModifiers::Index);
-    [[nodiscard]] bool SupportsRemove() const;
-    bool Apply(Simulation::ProductionModifiers::UnitTarget target) const;
-    bool Apply(GameCore::City::BuildQueue& queue) const;
-    bool Apply(const Simulation::UnitTraining& training) const;
-    bool Remove(Simulation::ProductionModifiers::UnitTarget target) const;
-    bool Remove(GameCore::City::BuildQueue& queue) const;
-    bool Remove(const Simulation::UnitTraining& training) const;
+struct AdjustUnitProduction : IModifierEffect {
+    AdjustUnitProduction();
+    // Linux XP2 RVA 0x2433520 0x2433550
+    virtual ~AdjustUnitProduction() = default;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x235a810
-    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x24c59c0
-    static void Construct();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    void AttachModifier(int) override;
+    void DetachModifier(int) override;
+    void BeforeUpdate(int) override;
+    void AfterUpdate(int) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+    bool Apply(CityReference);
+    bool Remove(CityReference);
+    bool Apply(PlayerReference);
+    bool Remove(PlayerReference);
+    [[nodiscard]] bool SupportsRemove() const override;
+    void PushTextArguments(LocalizedString&, int, ModifierObjectReference) const override;
+    bool GetMetaDataValue(const std::string&, ModifierObjectReference, int, GameCore::FixedPoint&) const override;
+    bool GetMetaDataValue(const std::string&, ModifierObjectReference, int, std::string&) const override;
+
+private:
+    Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1, 0>> m_Units;
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0>> m_ProductionModifiers;
 };
 
 // Linux XP2 RVA 0x2431b50 0x2431b60

@@ -20,7 +20,9 @@ GRANT = "GrantPlayerSpecificTechBoostGreatPerson"
 TRACKED = "TooltippedTrackedValue"
 BASE = "BaseEffect"
 # First and second element type, then second vector offset in the XP2 layout.
-CITY_VECTORS = {
+UNIT_PRODUCTION = "AdjustUnitProduction"
+EFFECT_VECTORS = {
+    UNIT_PRODUCTION: ("UnitTypes", "int", 32),
     "AdjustCityYieldChange": ("YieldTypes", "int", 32),
     "AdjustCityYieldModifier": ("YieldTypes", "int", 32),
     "AdjustBuildingProduction": ("BuildingTypes", "DistrictTypes", 40),
@@ -144,14 +146,15 @@ def verify_native(native, records):
     abstract = set()
     for name, entries in owners.items():
         layout = layouts[name]
-        if name in CITY_VECTORS:
-            first, second, offset = CITY_VECTORS[name]
+        if name in EFFECT_VECTORS:
+            first, second, offset = EFFECT_VECTORS[name]
             def vector_type(t):
                 value = "int" if t == "int" else "GameCore::" + t
                 return f"Types::Vector<{value}, Types::LinearAlloc::Default<1, 0> >"
             members = [(m["offset"], m["type"]) for m in layout["members"] if "offset" in m]
             scalar = [(32, "int")] if name == "AdjustBuildingProduction" else []
-            require(layout["bases"][0]["name"] == NS + "CityEffect" and layout["size"] == offset + 24 and
+            base = "GameEffects::IModifierEffect" if name == UNIT_PRODUCTION else NS + "CityEffect"
+            require(len(layout["bases"]) == 1 and layout["bases"][0]["name"] == base and layout["size"] == offset + 24 and
                     members == [(8, vector_type(first)), *scalar, (offset, vector_type(second))], name)
         cleanup[name] = complete_body(native, entries["D2"], layout, got) if "D2" in entries else []
         if name == TRACKED:
@@ -248,7 +251,7 @@ def verify_host(records, cleanup, abstract):
     for address, record in records.items():
         owner = record["implementation"].split("::~")[1]
         pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
-                   + (r"    virtual ~" + owner if owner in (BASE, DIPLO) else r"(?:class|struct) " + owner + r"\b"))
+                   + (r"    virtual ~" + owner if owner in (BASE, DIPLO, UNIT_PRODUCTION) else r"(?:class|struct) " + owner + r"\b"))
         require(re.search(pattern, source[record["header"]]), f"{address}: misplaced lifetime tag")
     code = emitted(headers, cleanup)
     check_strings(code)
@@ -286,16 +289,23 @@ def verify_host(records, cleanup, abstract):
             kinds.append("ResourceEffects")
         if name == SIMPLE or end == code["end_" + SIMPLE]:
             kinds = [library[k] for k in cleanup[SIMPLE]] + [DIPLO]
-        elif name in CITY_VECTORS:
-            first, second, offset = CITY_VECTORS[name]
+        elif name in EFFECT_VECTORS:
+            first, second, offset = EFFECT_VECTORS[name]
             # Clang appends the requires-clause to the Vector destructor symbol.
             def vector_destructor(t):
                 element = "i" if t == "int" else f"N8GameCore{len(t)}{t}E"
                 return f"_ZN5Types6VectorI{element}NS_11LinearAlloc7DefaultILj1ELj0EEEED2Ev"
-            require(release == virtual and members == ["Vector", "Vector"] and len(calls) == 3 and
-                    calls[0].startswith(vector_destructor(second)) and calls[1].startswith(vector_destructor(first)) and
-                    calls[2] == symbol(NS + BASE, "D2"), f"{name}: wrong vector lifetimes")
+            require(release == virtual and members == ["Vector", "Vector"] and
+                    len(calls) == (2 if name == UNIT_PRODUCTION else 3) and
+                    calls[0].startswith(vector_destructor(second)) and calls[1].startswith(vector_destructor(first)),
+                    f"{name}: wrong vector lifetimes")
             body = code[end[0][4:]]
+            if name == UNIT_PRODUCTION:
+                # The direct IModifierEffect base has no destructor call.
+                require(body[5:] == (f"add rdi,{offset:#x}", "call " + calls[0], "add rbx,0x8",
+                                     *RESTORE, "jmp " + calls[1]), f"{name}: wrong member offsets")
+                continue
+            require(calls[2] == symbol(NS + BASE, "D2"), f"{name}: wrong base cleanup")
             require(body[5:9] == (f"add rdi,{offset:#x}", "call " + calls[0], "lea rdi,[rbx+0x8]", "call " + calls[1])
                     and body[9:] == RESTORE + ("jmp " + calls[2],), f"{name}: wrong member offsets")
             continue

@@ -7,6 +7,8 @@
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "CityProductionFixture.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Definition/District.hpp"
 
 #include <iostream>
@@ -469,38 +471,86 @@ void CheckUnitFilters() {
 }
 
 void CheckUnitTargets() {
-    Fixture f;
+    using Effect = GameEffects::Effects::AdjustUnitProduction;
+    static_assert(sizeof(Effect) == 56 && std::is_base_of_v<GameEffects::IModifierEffect, Effect>);
+    static_assert(std::has_virtual_destructor_v<Effect> && !std::is_base_of_v<GameEffects::Effects::BaseEffect, Effect>);
+    Effect fresh;
+    GameEffects::CityReference no_city = nullptr;
+    GameEffects::PlayerReference no_player = nullptr;
+    Check(!fresh.Apply(no_city) && !fresh.Remove(no_city) && !fresh.Apply(no_player) && !fresh.Remove(no_player),
+          "empty modifiers fail before accessing either target");
+
+    PlayerUnitProduction production;
+    production.entries.resize(4);
+    UnitTraining training{{}, production, nullptr};
+    Test::CityProductionFixture f;
     auto& q = f.queue;
-    GameEffects::Effects::AdjustUnitProduction effect;
-    const std::array types{0, 1, 2, 3};
-    const std::array amounts{25 * 256 + 255, -49 * 256 - 1};
-    Check(effect.Initialize({.units = types}) && !effect.Apply(q) && !effect.Remove(q) &&
-        !effect.Apply(f.training) && !effect.Remove(f.training), "an empty amounts list fails for either target");
-    Check(effect.Initialize({.units = types, .amounts_q8 = amounts}) &&
-        effect.amounts == std::vector{25, -50} && effect.Apply(q) &&
-        q.GetUnitProductionMultiplier(1) == 192 && q.GetUnitProductionMultiplier(2) == 256 &&
-        q.GetUnitProductionMultiplier(3) == 320 && effect.Remove(q) && q.GetUnitProductionMultiplier(1) == 256,
-        "city uses replacements and first amount after the end of the amount list");
-    Check(effect.Apply(f.training) && f.unit_player.GetUnitProductionMultiplier(1) == 192 &&
-        q.GetUnitProductionMultiplier(3) == 320 && effect.Remove(f.training) &&
-        f.unit_player.GetUnitProductionMultiplier(3) == 256, "player path affects the shared multiplier");
-    UnitTarget both{&q, &f.training};
-    UnitTarget invalid{nullptr, &f.training};
-    UnitTarget player{std::nullopt, &f.training};
-    Check(!effect.Apply(UnitTarget{}) && !effect.Remove(UnitTarget{}) &&
-        !effect.Apply(invalid) && !effect.Remove(invalid), "present null city prevents player fallback");
-    Check(effect.Apply(both) && q.unit_modifiers[1].production_q8 == -64 &&
-        f.unit_player.GetUnitProductionMultiplier(1) == 256 && effect.Remove(both) &&
-        effect.Apply(player) && f.unit_player.GetUnitProductionMultiplier(1) == 192 && effect.Remove(player),
-        "interface dispatch checks city first");
-    effect.AttachModifier(5);
-    effect.BeforeUpdate(6);
-    effect.AfterUpdate(7);
-    effect.DetachModifier(8);
-    Check(effect.SupportsRemove() && effect.units == std::vector{0, 1, 2, 3} &&
-          effect.amounts == std::vector{25, -50}, "lifecycle calls preserve targeting and amounts");
-    Check(effect.Initialize({.amounts_q8 = amounts}) && effect.Apply(q) && effect.Remove(f.training),
-        "no unit types is a successful no-op");
+    q.unit_modifiers.resize(4);
+    q.effects.units = &training;
+    f.game.players[0].id = 0;
+    PlayerPromotions promotions{f.gameplay, 5, {}, {}};
+    Initialization::UnitManager manager{f.roster.grants, training, promotions};
+    f.roster.grants.unit_manager = &manager;
+    f.roster.grants.build_units = {1, 1, -1, 3};
+    auto& rows = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    for (int index : {2, 0, 3, 1}) {
+        auto row = std::make_unique<GameCore::Definition::Unit>();
+        row->SetUnitType(("U" + std::to_string(index)).c_str());
+        row->SetCollectionIndex(index);
+        rows.push_back(std::move(row));
+    }
+    auto player = std::make_shared<GameEffects::Objects::Player>(f.objects, f.game.GetPlayer(0), 0, 0);
+    auto missing = std::make_shared<GameEffects::Objects::City>(f.objects, &f.city, 0, 0);
+    missing->key.id = 43;
+    f.definition->arguments = {{"UnitType", "U0, unknown, U1, U2, U3"}, {"Amount", "25.75, -49.25"}};
+    GameEffects::Factories::EffectFactory<Effect> factory;
+    auto effect = factory.Create(f.params);
+    Check(effect && f.owner.use_count() == 2 && f.ref.use_count() == 2 &&
+          !effect->Apply(f.owner, 0) && !effect->Remove(f.owner, 0) &&
+          missing->EditPlayer() && !effect->Apply(missing, 0) && !effect->Remove(missing, 0),
+          "an unresolved city prevents player fallback");
+    effect->AttachModifier(5);
+    effect->BeforeUpdate(6);
+    effect->AfterUpdate(7);
+    effect->DetachModifier(8);
+    GameEffects::LocalizedString text;
+    text.arguments.resize(1);
+    effect->PushTextArguments(text, 9, player);
+    GameCore::FixedPoint number(7);
+    std::string value = "unchanged";
+    Check(effect->SupportsRemove() && text.arguments.size() == 1 &&
+          !effect->GetMetaDataValue("Amount", player, 0, number) && number.AsInt() == 7 &&
+          !effect->GetMetaDataValue("Amount", player, 0, value) && value == "unchanged",
+          "text and metadata leave outputs intact");
+    Check(effect->Apply(f.subject, 0) && q.GetUnitProductionMultiplier(1) == 192 &&
+          q.GetUnitProductionMultiplier(3) == 320 && production.GetUnitProductionMultiplier(1) == 256 &&
+          effect->Remove(f.subject, 0) && q.GetUnitProductionMultiplier(1) == 256,
+          "city priority, duplicate replacements, signed Q8 and first amount fallback");
+    Check(effect->Apply(player, 0) && production.GetUnitProductionMultiplier(1) == 192 &&
+          q.GetUnitProductionMultiplier(3) == 320, "player changes reach city training");
+    f.roster.grants.build_units[3] = 0;
+    Check(effect->Remove(player, 0) && production.GetUnitProductionMultiplier(0) == 192 &&
+          production.GetUnitProductionMultiplier(1) == 256 && production.GetUnitProductionMultiplier(3) == 320,
+          "removal resolves current player replacements");
+
+    auto copy = dynamic_cast<const Effect&>(*effect);
+    f.definition->arguments = {{"Amount", "25"}};
+    Check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) && effect->Remove(player, 0) &&
+          q.unit_modifiers[1].production_q8 == 0, "empty unit list succeeds without changing modifiers");
+    std::string many = "U1";
+    for (int i = 1; i < 35; ++i) many += ",U1";
+    f.definition->arguments = {{"UnitType", many}, {"Amount", "25"}};
+    Check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) && q.unit_modifiers[1].production_q8 == 2048 &&
+          effect->Remove(f.subject, 0), "repeated unit list is capped at 32");
+    f.definition->arguments = {{"UnitType", "U1"}};
+    Check(effect->Initialize(f.params) && !effect->Apply(f.subject, 0) && !effect->Remove(player, 0),
+          "reinitialization clears amounts");
+    std::weak_ptr<GameEffects::IModifierEffect> weak = effect;
+    effect.reset();
+    Check(weak.expired() && copy.Apply(&f.city) && q.unit_modifiers[1].production_q8 == -64 &&
+          q.unit_modifiers[0].production_q8 == 64 && copy.Remove(&f.city) && q.unit_modifiers[0].production_q8 == 0,
+          "copied vectors remain independent after reinitialization and factory release");
+    f.roster.grants.unit_manager = nullptr;
 }
 
 void CheckTagRepository() {
@@ -1210,8 +1260,6 @@ int main() {
 
 // XP2 test 0x24b51f0 AdjustUnitDomainProduction::AdjustUnitDomainProduction
 
-// XP2 test 0x235a810 AdjustUnitProduction::PushTextArguments
-// XP2 test 0x24c59c0 AdjustUnitProduction::AdjustUnitProduction
 
 // XP2 test 0x24ca5f0 AdjustUnitTagEraProduction::AdjustUnitTagEraProduction
 
