@@ -10,7 +10,6 @@
 // XP2 test 0x2ccfe70 INotificationInstance::lActivate
 // XP2 test 0x2ccfed0 INotificationInstance::lGetValue
 // XP2 test 0x2ccff90 INotificationInstance::lGetIconName
-// XP2 test 0x2cd00c0 INotificationInstance::HandleMissingInstance
 // XP2 test 0x2cd00d0 INotificationInstance::lAutoExpires
 // XP2 test 0x2cd00e0 INotificationInstance::lCanUserDismiss
 // XP2 test 0x2cd00f0 INotificationInstance::lGetAddedTurn
@@ -30,4 +29,3 @@
 // XP2 test 0x2cd01d0 INotificationInstance::lIsValidForPhase
 // XP2 test 0x2cd01e0 INotificationInstance::lIsVisibleInUI
 // XP2 test 0x2cd01f0 INotificationInstance::lIsIconDisplayable
-// XP2 test 0x2cd0670 INotificationInstance::GetTypeName

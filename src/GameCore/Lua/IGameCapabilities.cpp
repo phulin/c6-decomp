@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ce9ad0
-const char * IGameCapabilities::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9ad0: lea    rax,[rip+0x24c445]        # 2f35f1c <typeinfo name for FAutoVariable<bool, GameCore::Game::Archaeology>+0xac>
-    0x2ce9ad7: ret
-    */
-    xp2::unimplemented(0x2ce9ad0);
-}
-
 // XP2 pending 0x2d3e7e0
 GameCore::Game::Capabilities::Manager * IGameCapabilities::GetInstance(lua_State *, int) {
     /* XP2 assembly
@@ -33,7 +24,7 @@ void IGameCapabilities::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2d3e810
-int32_t IGameCapabilities::lHasCapability(xp2::Type<"lua_State"> * L) {
+int32_t IGameCapabilities::lHasCapability(lua_State * L) {
     /* XP2 assembly
     0x2d3e810: push   rbp
     0x2d3e811: push   r14

@@ -39,14 +39,6 @@ void IGameHistoryManager::Register(lua_State * L) {
     xp2::unimplemented(0x2790050);
 }
 
-// XP2 pending 0x27900c0
-void IGameHistoryManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27900c0: jmp    1e28f90 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameHistoryManager, GameCore::Cache::Game::History::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27900c0);
-}
-
 // XP2 pending 0x27900d0
 void IGameHistoryManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -123,7 +115,7 @@ void IGameHistoryManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27901f0
-int32_t IGameHistoryManager::lGetMomentData(xp2::Type<"lua_State"> * L) {
+int32_t IGameHistoryManager::lGetMomentData(lua_State * L) {
     /* XP2 assembly
     0x27901f0: push   r14
     0x27901f2: push   rbx
@@ -163,7 +155,7 @@ int32_t IGameHistoryManager::lGetMomentData(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2790270
-int32_t IGameHistoryManager::lGetAllMomentsData(xp2::Type<"lua_State"> * L) {
+int32_t IGameHistoryManager::lGetAllMomentsData(lua_State * L) {
     /* XP2 assembly
     0x2790270: push   rbp
     0x2790271: push   r15
@@ -296,7 +288,7 @@ int32_t IGameHistoryManager::lGetAllMomentsData(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2790450
-int32_t IGameHistoryManager::lHasPrideMoments(xp2::Type<"lua_State"> * L) {
+int32_t IGameHistoryManager::lHasPrideMoments(lua_State * L) {
     /* XP2 assembly
     0x2790450: push   rbp
     0x2790451: push   r15
@@ -371,7 +363,7 @@ int32_t IGameHistoryManager::lHasPrideMoments(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2790530
-int32_t IGameHistoryManager::lWritePrideMomentInfo(xp2::Type<"lua_State"> * L) {
+int32_t IGameHistoryManager::lWritePrideMomentInfo(lua_State * L) {
     /* XP2 assembly
     0x2790530: push   rbp
     0x2790531: push   r15
@@ -1537,7 +1529,7 @@ int32_t IGameHistoryManager::lWritePrideMomentInfo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27919e0
-xp2::Type<"Lua::Table"> IGameHistoryManager::ExposeMomentData(xp2::Type<"lua_State"> * L, const xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> * pkMoment) {
+xp2::Type<"Lua::Table"> IGameHistoryManager::ExposeMomentData(lua_State * L, const xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> * pkMoment) {
     /* XP2 assembly
     0x27919e0: push   rbp
     0x27919e1: push   r15
@@ -1856,7 +1848,7 @@ IGameHistoryManager::IGameHistoryManager() {
 }
 
 // XP2 pending 0x2792000
-int32_t IGameHistoryManager::lGetMomentType(xp2::Type<"lua_State"> * L) {
+int32_t IGameHistoryManager::lGetMomentType(lua_State * L) {
     /* XP2 assembly
     0x2792000: mov    rsi,QWORD PTR [rip+0x138f5b1]        # 3b215b8 <GameCore::Cache::Game::History::Manager::GetMomentType(int) const+0x13c3708>
     0x2792007: xor    edx,edx
@@ -1866,22 +1858,13 @@ int32_t IGameHistoryManager::lGetMomentType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2792010
-int32_t IGameHistoryManager::lGetMomentCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameHistoryManager::lGetMomentCount(lua_State * L) {
     /* XP2 assembly
     0x2792010: mov    rsi,QWORD PTR [rip+0x1379761]        # 3b0b778 <GameCore::Cache::Game::History::Manager::GetMomentCount() const+0x13ad778>
     0x2792017: xor    edx,edx
     0x2792019: jmp    1e067a0 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHistoryManager, GameCore::Cache::Game::History::Manager>::BasicLuaMethod<int>(lua_State*, int (GameCore::Cache::Game::History::Manager::*)() const)@plt>
     */
     xp2::unimplemented(0x2792010);
-}
-
-// XP2 pending 0x2792c60
-const char * IGameHistoryManager::GetTypeName() {
-    /* XP2 assembly
-    0x2792c60: lea    rax,[rip+0x77bf22]        # 2f0eb89 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x299>
-    0x2792c67: ret
-    */
-    xp2::unimplemented(0x2792c60);
 }
 
 } // namespace GameCore::Cache::Lua

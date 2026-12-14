@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd6220
-const char * IPlayerTechs::GetTypeName() {
-    /* XP2 assembly
-    0x2cd6220: lea    rax,[rip+0x239fe2]        # 2f10209 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x249>
-    0x2cd6227: ret
-    */
-    xp2::unimplemented(0x2cd6220);
-}
-
 // XP2 pending 0x2cdcc30
 void IPlayerTechs::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -206,7 +197,7 @@ void IPlayerTechs::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cdcf60
-int32_t IPlayerTechs::lResearchQueue(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lResearchQueue(lua_State * L) {
     /* XP2 assembly
     0x2cdcf60: push   rbx
     0x2cdcf61: mov    rbx,rdi
@@ -230,7 +221,7 @@ int32_t IPlayerTechs::lResearchQueue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdcfb0
-int32_t IPlayerTechs::lResearchQueueAux(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lResearchQueueAux(lua_State * L) {
     /* XP2 assembly
     0x2cdcfb0: push   rbp
     0x2cdcfb1: push   r15
@@ -298,7 +289,7 @@ int32_t IPlayerTechs::lResearchQueueAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd080
-int32_t IPlayerTechs::lGetTurnsLeft(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetTurnsLeft(lua_State * L) {
     /* XP2 assembly
     0x2cdd080: push   rbx
     0x2cdd081: mov    rbx,rdi
@@ -318,7 +309,7 @@ int32_t IPlayerTechs::lGetTurnsLeft(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd0b0
-int32_t IPlayerTechs::lGetTurnsToResearch(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetTurnsToResearch(lua_State * L) {
     /* XP2 assembly
     0x2cdd0b0: push   r14
     0x2cdd0b2: push   rbx
@@ -347,7 +338,7 @@ int32_t IPlayerTechs::lGetTurnsToResearch(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd100
-int32_t IPlayerTechs::lSetResearchingTech(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lSetResearchingTech(lua_State * L) {
     /* XP2 assembly
     0x2cdd100: push   rbp
     0x2cdd101: push   r15
@@ -443,16 +434,8 @@ int32_t IPlayerTechs::lSetResearchingTech(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2cdd100);
 }
 
-// XP2 pending 0x2cdd240
-void IPlayerTechs::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cdd240: jmp    1f98c20 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerTechs, GameCore::Player::Techs>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cdd240);
-}
-
 // XP2 pending 0x2cdd250
-int32_t IPlayerTechs::lGetScienceYield(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetScienceYield(lua_State * L) {
     /* XP2 assembly
     0x2cdd250: mov    rsi,QWORD PTR [rip+0xe37c91]        # 3b14ee8 <GameCore::Player::Techs::GetScienceYield() const+0xf8a4e8>
     0x2cdd257: xor    edx,edx
@@ -462,7 +445,7 @@ int32_t IPlayerTechs::lGetScienceYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd260
-int32_t IPlayerTechs::lIsResearchingTech(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lIsResearchingTech(lua_State * L) {
     /* XP2 assembly
     0x2cdd260: mov    rsi,QWORD PTR [rip+0xe35aa9]        # 3b12d10 <GameCore::Player::Techs::IsResearchingTech(GameCore::TechTypes)+0xf87480>
     0x2cdd267: xor    edx,edx
@@ -472,7 +455,7 @@ int32_t IPlayerTechs::lIsResearchingTech(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd270
-int32_t IPlayerTechs::lGetResearchingTech(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetResearchingTech(lua_State * L) {
     /* XP2 assembly
     0x2cdd270: mov    rsi,QWORD PTR [rip+0xe3cc09]        # 3b19e80 <GameCore::Player::Techs::GetResearchingTech() const+0xf8f430>
     0x2cdd277: xor    edx,edx
@@ -482,7 +465,7 @@ int32_t IPlayerTechs::lGetResearchingTech(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd280
-int32_t IPlayerTechs::lGetResearchCost(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetResearchCost(lua_State * L) {
     /* XP2 assembly
     0x2cdd280: mov    rsi,QWORD PTR [rip+0xe39b59]        # 3b16de0 <GameCore::Player::Techs::GetResearchCost(GameCore::TechTypes) const+0xf8c130>
     0x2cdd287: xor    edx,edx
@@ -492,7 +475,7 @@ int32_t IPlayerTechs::lGetResearchCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd290
-int32_t IPlayerTechs::lGetResearchProgress(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetResearchProgress(lua_State * L) {
     /* XP2 assembly
     0x2cdd290: mov    rsi,QWORD PTR [rip+0xe33051]        # 3b102e8 <GameCore::Player::Techs::GetResearchProgress(GameCore::TechTypes) const+0xf85268>
     0x2cdd297: xor    edx,edx
@@ -502,7 +485,7 @@ int32_t IPlayerTechs::lGetResearchProgress(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd2a0
-int32_t IPlayerTechs::lCanResearch(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lCanResearch(lua_State * L) {
     /* XP2 assembly
     0x2cdd2a0: mov    rsi,QWORD PTR [rip+0xe358b1]        # 3b12b58 <GameCore::Player::Techs::CanResearch(GameCore::TechTypes) const+0xf86ba8>
     0x2cdd2a7: xor    edx,edx
@@ -512,7 +495,7 @@ int32_t IPlayerTechs::lCanResearch(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd2b0
-int32_t IPlayerTechs::lHasTech(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lHasTech(lua_State * L) {
     /* XP2 assembly
     0x2cdd2b0: mov    rsi,QWORD PTR [rip+0xe2ae71]        # 3b08128 <GameCore::Player::Techs::HasTech(GameCore::TechTypes) const+0xf7d4c8>
     0x2cdd2b7: xor    edx,edx
@@ -522,7 +505,7 @@ int32_t IPlayerTechs::lHasTech(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd2c0
-int32_t IPlayerTechs::lSetTech(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lSetTech(lua_State * L) {
     /* XP2 assembly
     0x2cdd2c0: mov    rsi,QWORD PTR [rip+0xe2ab01]        # 3b07dc8 <GameCore::Player::Techs::SetTech(GameCore::TechTypes, bool)+0xf7ccd8>
     0x2cdd2c7: xor    edx,edx
@@ -532,7 +515,7 @@ int32_t IPlayerTechs::lSetTech(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd2d0
-int32_t IPlayerTechs::lHasBoostBeenTriggered(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lHasBoostBeenTriggered(lua_State * L) {
     /* XP2 assembly
     0x2cdd2d0: mov    rsi,QWORD PTR [rip+0xe2b741]        # 3b08a18 <GameCore::Player::Techs::HasBoostBeenTriggered(GameCore::TechTypes) const+0xf7c8a8>
     0x2cdd2d7: xor    edx,edx
@@ -542,7 +525,7 @@ int32_t IPlayerTechs::lHasBoostBeenTriggered(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd2e0
-int32_t IPlayerTechs::lTriggerBoost(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lTriggerBoost(lua_State * L) {
     /* XP2 assembly
     0x2cdd2e0: mov    rsi,QWORD PTR [rip+0xe29e91]        # 3b07178 <GameCore::Player::Techs::TriggerBoost(GameCore::TechTypes, GameCore::BoostSource)+0xf7afb8>
     0x2cdd2e7: xor    edx,edx
@@ -552,7 +535,7 @@ int32_t IPlayerTechs::lTriggerBoost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd2f0
-int32_t IPlayerTechs::lReverseBoost(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lReverseBoost(lua_State * L) {
     /* XP2 assembly
     0x2cdd2f0: mov    rsi,QWORD PTR [rip+0xe32be1]        # 3b0fed8 <GameCore::Player::Techs::ReverseBoost(GameCore::TechTypes)+0xf831c8>
     0x2cdd2f7: xor    edx,edx
@@ -562,7 +545,7 @@ int32_t IPlayerTechs::lReverseBoost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd300
-int32_t IPlayerTechs::lSetResearchProgress(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lSetResearchProgress(lua_State * L) {
     /* XP2 assembly
     0x2cdd300: mov    rsi,QWORD PTR [rip+0xe2f461]        # 3b0c768 <GameCore::Player::Techs::SetResearchProgress(GameCore::TechTypes, FixedPointT<8u>)+0xf81a98>
     0x2cdd307: xor    edx,edx
@@ -572,7 +555,7 @@ int32_t IPlayerTechs::lSetResearchProgress(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdd310
-int32_t IPlayerTechs::lChangeCurrentResearchProgress(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lChangeCurrentResearchProgress(lua_State * L) {
     /* XP2 assembly
     0x2cdd310: mov    rsi,QWORD PTR [rip+0xe3d921]        # 3b1ac38 <GameCore::Player::Techs::ChangeCurrentResearchProgress(FixedPointT<8u>)+0xf90018>
     0x2cdd317: xor    edx,edx

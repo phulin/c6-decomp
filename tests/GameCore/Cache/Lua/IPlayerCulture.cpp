@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IPlayerCulture.hpp"
 
-// XP2 test 0x279e930 IPlayerCulture::GetTypeName
 // XP2 test 0x279f370 IPlayerCulture::Register
-// XP2 test 0x279f3e0 IPlayerCulture::HandleMissingInstance
 // XP2 test 0x279f3f0 IPlayerCulture::PushMethods
 // XP2 test 0x279fe50 IPlayerCulture::lGetTouristsFromTooltip
 // XP2 test 0x279ff10 IPlayerCulture::lGetSlotType

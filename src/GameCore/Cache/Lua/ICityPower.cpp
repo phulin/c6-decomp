@@ -137,7 +137,7 @@ void ICityPower::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x277cbc0
-int32_t ICityPower::lGetFreePowerSources(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetFreePowerSources(lua_State * L) {
     /* XP2 assembly
     0x277cbc0: push   rbp
     0x277cbc1: push   r14
@@ -715,7 +715,7 @@ int32_t ICityPower::lGetFreePowerSources(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277d650
-int32_t ICityPower::lGetTemporaryPowerSources(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetTemporaryPowerSources(lua_State * L) {
     /* XP2 assembly
     0x277d650: push   rbp
     0x277d651: push   r15
@@ -906,7 +906,7 @@ int32_t ICityPower::lGetTemporaryPowerSources(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277d930
-int32_t ICityPower::lGetRequiredPowerSources(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetRequiredPowerSources(lua_State * L) {
     /* XP2 assembly
     0x277d930: push   rbp
     0x277d931: push   r15
@@ -1121,7 +1121,7 @@ int32_t ICityPower::lGetRequiredPowerSources(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277dc60
-int32_t ICityPower::lGetGeneratedPowerSources(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetGeneratedPowerSources(lua_State * L) {
     /* XP2 assembly
     0x277dc60: push   rbp
     0x277dc61: push   r15
@@ -1312,7 +1312,7 @@ int32_t ICityPower::lGetGeneratedPowerSources(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277df40
-int32_t ICityPower::lGetPlotsProvidingPower(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetPlotsProvidingPower(lua_State * L) {
     /* XP2 assembly
     0x277df40: push   rbp
     0x277df41: push   r15
@@ -1652,7 +1652,7 @@ int32_t ICityPower::lGetPlotsProvidingPower(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277e480
-int32_t ICityPower::lGetPlotsCoveredByRegionalPower(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetPlotsCoveredByRegionalPower(lua_State * L) {
     /* XP2 assembly
     0x277e480: push   rbp
     0x277e481: push   r15
@@ -1812,16 +1812,8 @@ int32_t ICityPower::lGetPlotsCoveredByRegionalPower(xp2::Type<"lua_State"> * L) 
     xp2::unimplemented(0x277e480);
 }
 
-// XP2 pending 0x277e6b0
-void ICityPower::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x277e6b0: jmp    1eeee30 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::ICityPower, GameCore::Cache::City::Power>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x277e6b0);
-}
-
 // XP2 pending 0x277e820
-int32_t ICityPower::lGetFreePower(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetFreePower(lua_State * L) {
     /* XP2 assembly
     0x277e820: mov    rsi,QWORD PTR [rip+0x1393d59]        # 3b12580 <GameCore::Cache::City::Power::GetFreePower() const+0x1393930>
     0x277e827: xor    edx,edx
@@ -1831,7 +1823,7 @@ int32_t ICityPower::lGetFreePower(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277e830
-int32_t ICityPower::lGetTemporaryPower(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetTemporaryPower(lua_State * L) {
     /* XP2 assembly
     0x277e830: mov    rsi,QWORD PTR [rip+0x1395299]        # 3b13ad0 <GameCore::Cache::City::Power::GetTemporaryPower() const+0x1394e60>
     0x277e837: xor    edx,edx
@@ -1841,7 +1833,7 @@ int32_t ICityPower::lGetTemporaryPower(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277e840
-int32_t ICityPower::lGetRequiredPower(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetRequiredPower(lua_State * L) {
     /* XP2 assembly
     0x277e840: mov    rsi,QWORD PTR [rip+0x139e3c1]        # 3b1cc08 <GameCore::Cache::City::Power::GetRequiredPower() const+0x139e288>
     0x277e847: xor    edx,edx
@@ -1851,7 +1843,7 @@ int32_t ICityPower::lGetRequiredPower(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277e850
-int32_t ICityPower::lGetMissingPower(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lGetMissingPower(lua_State * L) {
     /* XP2 assembly
     0x277e850: mov    rsi,QWORD PTR [rip+0x1387dc1]        # 3b06618 <GameCore::Cache::City::Power::GetMissingPower() const+0x1387988>
     0x277e857: xor    edx,edx
@@ -1861,7 +1853,7 @@ int32_t ICityPower::lGetMissingPower(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277e860
-int32_t ICityPower::lIsFullyPowered(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lIsFullyPowered(lua_State * L) {
     /* XP2 assembly
     0x277e860: mov    rsi,QWORD PTR [rip+0x1399999]        # 3b18200 <GameCore::Cache::City::Power::IsFullyPowered() const+0x13994b0>
     0x277e867: xor    edx,edx
@@ -1871,22 +1863,13 @@ int32_t ICityPower::lIsFullyPowered(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277e870
-int32_t ICityPower::lIsFullyPoweredByActiveProject(xp2::Type<"lua_State"> * L) {
+int32_t ICityPower::lIsFullyPoweredByActiveProject(lua_State * L) {
     /* XP2 assembly
     0x277e870: mov    rsi,QWORD PTR [rip+0x139ba31]        # 3b1a2a8 <GameCore::Cache::City::Power::IsFullyPoweredByActiveProject() const+0x139b938>
     0x277e877: xor    edx,edx
     0x277e879: jmp    1fb3fe0 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityPower, GameCore::Cache::City::Power>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Cache::City::Power::*)() const)@plt>
     */
     xp2::unimplemented(0x277e870);
-}
-
-// XP2 pending 0x277edc0
-const char * ICityPower::GetTypeName() {
-    /* XP2 assembly
-    0x277edc0: lea    rax,[rip+0x78d0fe]        # 2f0bec5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>+0x2d5>
-    0x277edc7: ret
-    */
-    xp2::unimplemented(0x277edc0);
 }
 
 } // namespace GameCore::Cache::Lua

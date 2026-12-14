@@ -7,4 +7,3 @@
 // XP2 test 0x2cbe290 IGameRandomEvents::lGetCurrentAffectedCities
 // XP2 test 0x2cbe3d0 IGameRandomEvents::lGetCurrentTurnEventAtPlot
 // XP2 test 0x2cbe430 IGameRandomEvents::lApplyEvent
-// XP2 test 0x2ce9b50 IGameRandomEvents::GetInstanceName

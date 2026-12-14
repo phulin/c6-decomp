@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b220
-const char * IGameHeroesManager::GetTypeName() {
-    /* XP2 assembly
-    0x278b220: lea    rax,[rip+0x7820ef]        # 2f0d316 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x4c6>
-    0x278b227: ret
-    */
-    xp2::unimplemented(0x278b220);
-}
-
 // XP2 pending 0x278fae0
 void IGameHeroesManager::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IGameHeroesManager::Register(lua_State * L) {
     0x278fb43: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x278fae0);
-}
-
-// XP2 pending 0x278fb50
-void IGameHeroesManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x278fb50: jmp    1e874f0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x278fb50);
 }
 
 // XP2 pending 0x278fb60
@@ -132,7 +115,7 @@ void IGameHeroesManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x278fc80
-int32_t IGameHeroesManager::lGetHeroOriginCityID(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lGetHeroOriginCityID(lua_State * L) {
     /* XP2 assembly
     0x278fc80: push   rbp
     0x278fc81: push   r15
@@ -177,7 +160,7 @@ int32_t IGameHeroesManager::lGetHeroOriginCityID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278fd00
-int32_t IGameHeroesManager::lGetPlayerHeroOriginBuildingType(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lGetPlayerHeroOriginBuildingType(lua_State * L) {
     /* XP2 assembly
     0x278fd00: push   r14
     0x278fd02: push   rbx
@@ -206,7 +189,7 @@ int32_t IGameHeroesManager::lGetPlayerHeroOriginBuildingType(xp2::Type<"lua_Stat
 }
 
 // XP2 pending 0x278fd50
-int32_t IGameHeroesManager::lGetHeroClassBaseCharges(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lGetHeroClassBaseCharges(lua_State * L) {
     /* XP2 assembly
     0x278fd50: push   rbx
     0x278fd51: mov    rbx,rdi
@@ -240,7 +223,7 @@ IGameHeroesManager::IGameHeroesManager() {
 }
 
 // XP2 pending 0x278fdb0
-int32_t IGameHeroesManager::lGetUnitHeroClass(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lGetUnitHeroClass(lua_State * L) {
     /* XP2 assembly
     0x278fdb0: mov    rsi,QWORD PTR [rip+0x138bec1]        # 3b1bc78 <GameCore::Cache::Game::HeroesManager::GetUnitHeroClass(GameCore::UnitTypes) const+0x13c0eb8>
     0x278fdb7: xor    edx,edx
@@ -250,7 +233,7 @@ int32_t IGameHeroesManager::lGetUnitHeroClass(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278fdc0
-int32_t IGameHeroesManager::lIsHeroDiscovered(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lIsHeroDiscovered(lua_State * L) {
     /* XP2 assembly
     0x278fdc0: mov    rsi,QWORD PTR [rip+0x137d0f9]        # 3b0cec0 <GameCore::Cache::Game::HeroesManager::IsHeroDiscovered(GameCore::PlayerTypes, GameCore::HeroClassTypes)+0x13b2090>
     0x278fdc7: xor    edx,edx
@@ -260,7 +243,7 @@ int32_t IGameHeroesManager::lIsHeroDiscovered(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278fdd0
-int32_t IGameHeroesManager::lGetHeroClaimPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lGetHeroClaimPlayer(lua_State * L) {
     /* XP2 assembly
     0x278fdd0: mov    rsi,QWORD PTR [rip+0x1377d69]        # 3b07b40 <GameCore::Cache::Game::HeroesManager::GetHeroClaimPlayer(GameCore::HeroClassTypes)+0x13accb0>
     0x278fdd7: xor    edx,edx

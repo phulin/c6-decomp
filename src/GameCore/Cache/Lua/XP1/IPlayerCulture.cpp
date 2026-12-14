@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280f170
-void IPlayerCulture::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerCulture::Register(lua_State * L) {
     /* XP2 assembly
     0x280f170: push   r14
     0x280f172: push   rbx
@@ -40,7 +40,7 @@ void IPlayerCulture::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280f1e0
-void IPlayerCulture::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerCulture::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280f1e0: push   rbp
     0x280f1e1: push   rbx
@@ -81,7 +81,7 @@ IPlayerCulture::IPlayerCulture() {
 }
 
 // XP2 pending 0x280f240
-int32_t IPlayerCulture::lGetPolicyToUnlock(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetPolicyToUnlock(lua_State * L) {
     /* XP2 assembly
     0x280f240: mov    rsi,QWORD PTR [rip+0x1301bb9]        # 3b10e00 <GameCore::Cache::Player::Culture::GetPolicyToUnlock(GameCore::BuildingTypes) const+0x13461b0>
     0x280f247: xor    edx,edx

@@ -7,4 +7,3 @@
 // XP2 test 0x2ca0e50 ICities::lGetPlotPurchaseCity
 // XP2 test 0x2ca0ee0 ICities::lGetPlotWorkingCity
 // XP2 test 0x2ca0f70 ICities::lDestroyCity
-// XP2 test 0x2ce94e0 ICities::GetInstanceName

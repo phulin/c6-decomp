@@ -2,7 +2,6 @@
 
 // XP2 test 0x2cd1aa0 IPlayer::Register
 // XP2 test 0x2cd1b20 IPlayer::pRegister
-// XP2 test 0x2cd1cf0 IPlayer::HandleMissingInstance
 // XP2 test 0x2cd1d00 IPlayer::PushMethods
 // XP2 test 0x2cd2530 IPlayer::lGetID
 // XP2 test 0x2cd2560 IPlayer::lGetComponentID
@@ -54,4 +53,3 @@
 // XP2 test 0x2cd3220 IPlayer::GetPlayerID
 // XP2 test 0x2cd3280 IPlayer::GetPlayerReference
 // XP2 test 0x2cd32b0 IPlayer::IPlayer
-// XP2 test 0x2cd33b0 IPlayer::GetTypeName

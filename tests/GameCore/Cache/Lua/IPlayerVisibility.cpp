@@ -8,6 +8,4 @@
 // XP2 test 0x27aa2f0 IPlayerVisibility::lIsUnitVisible
 // XP2 test 0x27aa350 IPlayerVisibility::lGetState
 // XP2 test 0x27aa3e0 IPlayerVisibility::lGetLayerValue
-// XP2 test 0x27aa470 IPlayerVisibility::HandleMissingInstance
 // XP2 test 0x27aa4c0 IPlayerVisibility::IPlayerVisibility
-// XP2 test 0x27aa910 IPlayerVisibility::GetTypeName

@@ -10,5 +10,3 @@
 // XP2 test 0x27b8b60 IWorldCongress::lGetReview
 // XP2 test 0x27b9ec0 IWorldCongress::lGetTurnsUntilSpecialSessionAllowed
 // XP2 test 0x27b9f00 IWorldCongress::lGetPreviousVotesOnResolution
-// XP2 test 0x27ba6a0 IWorldCongress::HandleMissingInstance
-// XP2 test 0x27ba9d0 IWorldCongress::GetTypeName

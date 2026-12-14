@@ -13,4 +13,3 @@
 // XP2 test 0x2cb7800 IGameConfiguration::lIsNetworkMultiplayer
 // XP2 test 0x2cb7830 IGameConfiguration::lIsHotseat
 // XP2 test 0x2cb7860 IGameConfiguration::lIsLAN
-// XP2 test 0x2ce96e0 IGameConfiguration::GetInstanceName

@@ -16,4 +16,3 @@
 // XP2 test 0x27b5a00 IUnits::lGetUnitCountInPlotLayerIndex
 // XP2 test 0x27b5b10 IUnits::lGetLayerCount
 // XP2 test 0x27b5bc0 IUnits::IUnits
-// XP2 test 0x27b5e10 IUnits::GetInstanceName

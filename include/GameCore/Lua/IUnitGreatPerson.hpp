@@ -7,29 +7,23 @@ namespace GameCore::Lua {
 
 class IUnitGreatPerson : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitGreatPerson, GameCore::Unit::GreatPerson> {
 public:
-    // XP2 declaration 0x2ce39e0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2ce39e0
+    static const char* GetTypeName() { return "Unit::GreatPerson"; }
     // XP2 declaration 0x2ce4660
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ce4720
-    // DWARF: static int32 lGetIndividualHash(lua_State * L);
-    static int32_t lGetIndividualHash(xp2::Type<"lua_State"> * L);
+    static int32_t lGetIndividualHash(lua_State * L);
 public:
-    // XP2 declaration 0x2ce4790
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2ce4790
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 protected:
     // XP2 declaration 0x2ce47a0
-    // DWARF: static int32 lGetIndividual(lua_State * L);
-    static int32_t lGetIndividual(xp2::Type<"lua_State"> * L);
+    static int32_t lGetIndividual(lua_State * L);
     // XP2 declaration 0x2ce47b0
-    // DWARF: static int32 lGetClass(lua_State * L);
-    static int32_t lGetClass(xp2::Type<"lua_State"> * L);
+    static int32_t lGetClass(lua_State * L);
     // XP2 declaration 0x2ce47c0
-    // DWARF: static int32 lGetActionCharges(lua_State * L);
-    static int32_t lGetActionCharges(xp2::Type<"lua_State"> * L);
+    static int32_t lGetActionCharges(lua_State * L);
 };
 
 } // namespace GameCore::Lua

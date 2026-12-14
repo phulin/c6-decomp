@@ -217,7 +217,7 @@ void IGameEffects::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cb7f10
-int32_t IGameEffects::lGetModifierCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierCount(lua_State * L) {
     /* XP2 assembly
     0x2cb7f10: push   rbx
     0x2cb7f11: sub    rsp,0x10
@@ -237,7 +237,7 @@ int32_t IGameEffects::lGetModifierCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb7f50
-int32_t IGameEffects::lGetModifiers(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifiers(lua_State * L) {
     /* XP2 assembly
     0x2cb7f50: push   rbp
     0x2cb7f51: push   r15
@@ -299,7 +299,7 @@ int32_t IGameEffects::lGetModifiers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8010
-int32_t IGameEffects::lGetModifierDefinition(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierDefinition(lua_State * L) {
     /* XP2 assembly
     0x2cb8010: push   rbp
     0x2cb8011: push   r15
@@ -585,7 +585,7 @@ int32_t IGameEffects::lGetModifierDefinition(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8420
-int32_t IGameEffects::lGetModifierActive(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierActive(lua_State * L) {
     /* XP2 assembly
     0x2cb8420: push   rbx
     0x2cb8421: sub    rsp,0x10
@@ -617,7 +617,7 @@ int32_t IGameEffects::lGetModifierActive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8480
-int32_t IGameEffects::lGetModifierArgumentString(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierArgumentString(lua_State * L) {
     /* XP2 assembly
     0x2cb8480: push   rbp
     0x2cb8481: push   rbx
@@ -691,7 +691,7 @@ int32_t IGameEffects::lGetModifierArgumentString(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8580
-int32_t IGameEffects::lGetModifierOwner(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierOwner(lua_State * L) {
     /* XP2 assembly
     0x2cb8580: push   rbp
     0x2cb8581: push   rbx
@@ -730,7 +730,7 @@ int32_t IGameEffects::lGetModifierOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb85f0
-int32_t IGameEffects::lGetModifierOwnerRequirementSet(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierOwnerRequirementSet(lua_State * L) {
     /* XP2 assembly
     0x2cb85f0: push   rbp
     0x2cb85f1: push   rbx
@@ -769,7 +769,7 @@ int32_t IGameEffects::lGetModifierOwnerRequirementSet(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2cb8660
-int32_t IGameEffects::lGetModifierReferenceCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierReferenceCount(lua_State * L) {
     /* XP2 assembly
     0x2cb8660: push   rbx
     0x2cb8661: sub    rsp,0x10
@@ -801,7 +801,7 @@ int32_t IGameEffects::lGetModifierReferenceCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb86d0
-int32_t IGameEffects::lGetModifierSubjectCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierSubjectCount(lua_State * L) {
     /* XP2 assembly
     0x2cb86d0: push   rbx
     0x2cb86d1: sub    rsp,0x10
@@ -833,7 +833,7 @@ int32_t IGameEffects::lGetModifierSubjectCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8740
-int32_t IGameEffects::lGetModifierSubjects(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierSubjects(lua_State * L) {
     /* XP2 assembly
     0x2cb8740: push   rbp
     0x2cb8741: push   r15
@@ -911,7 +911,7 @@ int32_t IGameEffects::lGetModifierSubjects(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8840
-int32_t IGameEffects::lGetModifierTrackedObjectCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierTrackedObjectCount(lua_State * L) {
     /* XP2 assembly
     0x2cb8840: push   rbx
     0x2cb8841: sub    rsp,0x10
@@ -943,7 +943,7 @@ int32_t IGameEffects::lGetModifierTrackedObjectCount(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cb88b0
-int32_t IGameEffects::lGetModifierTrackedObjects(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierTrackedObjects(lua_State * L) {
     /* XP2 assembly
     0x2cb88b0: push   rbp
     0x2cb88b1: push   r15
@@ -1021,7 +1021,7 @@ int32_t IGameEffects::lGetModifierTrackedObjects(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb89b0
-int32_t IGameEffects::lGetModifierTrackedOjectRequirementSet(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierTrackedOjectRequirementSet(lua_State * L) {
     /* XP2 assembly
     0x2cb89b0: push   rbp
     0x2cb89b1: push   rbx
@@ -1072,7 +1072,7 @@ int32_t IGameEffects::lGetModifierTrackedOjectRequirementSet(xp2::Type<"lua_Stat
 }
 
 // XP2 pending 0x2cb8a60
-int32_t IGameEffects::lGetModifierText(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierText(lua_State * L) {
     /* XP2 assembly
     0x2cb8a60: push   rbp
     0x2cb8a61: push   rbx
@@ -1177,7 +1177,7 @@ int32_t IGameEffects::lGetModifierText(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8bf0
-int32_t IGameEffects::lGetModifierTextKey(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetModifierTextKey(lua_State * L) {
     /* XP2 assembly
     0x2cb8bf0: push   rbp
     0x2cb8bf1: push   rbx
@@ -1273,7 +1273,7 @@ int32_t IGameEffects::lGetModifierTextKey(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8d50
-int32_t IGameEffects::lGetObjectName(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetObjectName(lua_State * L) {
     /* XP2 assembly
     0x2cb8d50: push   rbp
     0x2cb8d51: push   rbx
@@ -1334,7 +1334,7 @@ int32_t IGameEffects::lGetObjectName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8e10
-int32_t IGameEffects::lGetObjectReferenceCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetObjectReferenceCount(lua_State * L) {
     /* XP2 assembly
     0x2cb8e10: push   rbx
     0x2cb8e11: sub    rsp,0x10
@@ -1366,7 +1366,7 @@ int32_t IGameEffects::lGetObjectReferenceCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8e80
-int32_t IGameEffects::lGetObjectString(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetObjectString(lua_State * L) {
     /* XP2 assembly
     0x2cb8e80: push   rbp
     0x2cb8e81: push   rbx
@@ -1427,7 +1427,7 @@ int32_t IGameEffects::lGetObjectString(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb8f40
-int32_t IGameEffects::lGetObjectType(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetObjectType(lua_State * L) {
     /* XP2 assembly
     0x2cb8f40: push   rbp
     0x2cb8f41: push   rbx
@@ -1488,7 +1488,7 @@ int32_t IGameEffects::lGetObjectType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9000
-int32_t IGameEffects::lGetObjectsPlayerId(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetObjectsPlayerId(lua_State * L) {
     /* XP2 assembly
     0x2cb9000: push   rbp
     0x2cb9001: push   rbx
@@ -1527,7 +1527,7 @@ int32_t IGameEffects::lGetObjectsPlayerId(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9070
-int32_t IGameEffects::lGetRequirementCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementCount(lua_State * L) {
     /* XP2 assembly
     0x2cb9070: push   rbx
     0x2cb9071: sub    rsp,0x10
@@ -1547,7 +1547,7 @@ int32_t IGameEffects::lGetRequirementCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb90b0
-int32_t IGameEffects::lGetRequirements(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirements(lua_State * L) {
     /* XP2 assembly
     0x2cb90b0: push   rbp
     0x2cb90b1: push   r15
@@ -1613,7 +1613,7 @@ int32_t IGameEffects::lGetRequirements(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9170
-int32_t IGameEffects::lGetRequirementDefinition(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementDefinition(lua_State * L) {
     /* XP2 assembly
     0x2cb9170: push   rbp
     0x2cb9171: push   r15
@@ -1827,7 +1827,7 @@ int32_t IGameEffects::lGetRequirementDefinition(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9480
-int32_t IGameEffects::lGetRequirementContext(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementContext(lua_State * L) {
     /* XP2 assembly
     0x2cb9480: push   rbx
     0x2cb9481: sub    rsp,0x10
@@ -1859,7 +1859,7 @@ int32_t IGameEffects::lGetRequirementContext(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb94f0
-int32_t IGameEffects::lGetRequirementReferenceCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementReferenceCount(lua_State * L) {
     /* XP2 assembly
     0x2cb94f0: push   rbx
     0x2cb94f1: sub    rsp,0x10
@@ -1891,7 +1891,7 @@ int32_t IGameEffects::lGetRequirementReferenceCount(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cb9560
-int32_t IGameEffects::lGetRequirementSubject(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementSubject(lua_State * L) {
     /* XP2 assembly
     0x2cb9560: push   rbx
     0x2cb9561: sub    rsp,0x10
@@ -1923,7 +1923,7 @@ int32_t IGameEffects::lGetRequirementSubject(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb95d0
-int32_t IGameEffects::lGetRequirementState(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementState(lua_State * L) {
     /* XP2 assembly
     0x2cb95d0: push   rbp
     0x2cb95d1: push   rbx
@@ -1984,7 +1984,7 @@ int32_t IGameEffects::lGetRequirementState(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9690
-int32_t IGameEffects::lGetRequirementInnerRequirements(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementInnerRequirements(lua_State * L) {
     /* XP2 assembly
     0x2cb9690: push   rbp
     0x2cb9691: push   r15
@@ -2062,7 +2062,7 @@ int32_t IGameEffects::lGetRequirementInnerRequirements(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cb9790
-int32_t IGameEffects::lGetRequirementInnerRequirementSets(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementInnerRequirementSets(lua_State * L) {
     /* XP2 assembly
     0x2cb9790: push   rbp
     0x2cb9791: push   r15
@@ -2140,7 +2140,7 @@ int32_t IGameEffects::lGetRequirementInnerRequirementSets(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2cb9890
-int32_t IGameEffects::lGetRequirementText(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementText(lua_State * L) {
     /* XP2 assembly
     0x2cb9890: push   rbp
     0x2cb9891: push   rbx
@@ -2236,7 +2236,7 @@ int32_t IGameEffects::lGetRequirementText(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb99f0
-int32_t IGameEffects::lGetRequirementTextKey(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementTextKey(lua_State * L) {
     /* XP2 assembly
     0x2cb99f0: push   rbp
     0x2cb99f1: push   rbx
@@ -2332,7 +2332,7 @@ int32_t IGameEffects::lGetRequirementTextKey(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9b50
-int32_t IGameEffects::lGetRequirementSetCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementSetCount(lua_State * L) {
     /* XP2 assembly
     0x2cb9b50: push   rbx
     0x2cb9b51: sub    rsp,0x10
@@ -2352,7 +2352,7 @@ int32_t IGameEffects::lGetRequirementSetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9b90
-int32_t IGameEffects::lGetRequirementSets(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementSets(lua_State * L) {
     /* XP2 assembly
     0x2cb9b90: push   rbp
     0x2cb9b91: push   r15
@@ -2418,7 +2418,7 @@ int32_t IGameEffects::lGetRequirementSets(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9c50
-int32_t IGameEffects::lGetRequirementSetDefinition(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementSetDefinition(lua_State * L) {
     /* XP2 assembly
     0x2cb9c50: push   rbp
     0x2cb9c51: push   r15
@@ -2572,7 +2572,7 @@ int32_t IGameEffects::lGetRequirementSetDefinition(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9e60
-int32_t IGameEffects::lGetRequirementSetContext(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementSetContext(lua_State * L) {
     /* XP2 assembly
     0x2cb9e60: push   rbx
     0x2cb9e61: sub    rsp,0x10
@@ -2604,7 +2604,7 @@ int32_t IGameEffects::lGetRequirementSetContext(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9ed0
-int32_t IGameEffects::lGetRequirementSetReferenceCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementSetReferenceCount(lua_State * L) {
     /* XP2 assembly
     0x2cb9ed0: push   rbx
     0x2cb9ed1: sub    rsp,0x10
@@ -2636,7 +2636,7 @@ int32_t IGameEffects::lGetRequirementSetReferenceCount(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cb9f40
-int32_t IGameEffects::lGetRequirementSetSubject(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementSetSubject(lua_State * L) {
     /* XP2 assembly
     0x2cb9f40: push   rbx
     0x2cb9f41: sub    rsp,0x10
@@ -2668,7 +2668,7 @@ int32_t IGameEffects::lGetRequirementSetSubject(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb9fb0
-int32_t IGameEffects::lGetRequirementSetState(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementSetState(lua_State * L) {
     /* XP2 assembly
     0x2cb9fb0: push   rbp
     0x2cb9fb1: push   rbx
@@ -2729,7 +2729,7 @@ int32_t IGameEffects::lGetRequirementSetState(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cba070
-int32_t IGameEffects::lGetRequirementSetInnerRequirements(xp2::Type<"lua_State"> * L) {
+int32_t IGameEffects::lGetRequirementSetInnerRequirements(lua_State * L) {
     /* XP2 assembly
     0x2cba070: push   rbp
     0x2cba071: push   r15
@@ -2815,15 +2815,6 @@ IGameEffects::IGameEffects() {
     0x2cbceae: ret
     */
     xp2::unimplemented(0x2cbcea0);
-}
-
-// XP2 pending 0x2cbcfb0
-const char * IGameEffects::GetInstanceName() {
-    /* XP2 assembly
-    0x2cbcfb0: lea    rax,[rip+0x2c2e68]        # 2f7fe1f <typeinfo name for GameCore::Lua::IGameEffects+0x73f>
-    0x2cbcfb7: ret
-    */
-    xp2::unimplemented(0x2cbcfb0);
 }
 
 } // namespace GameCore::Lua

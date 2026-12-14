@@ -1,10 +1,8 @@
 #include "GameCore/Lua/IPlayerReligion.hpp"
 
-// XP2 test 0x2cd6280 IPlayerReligion::GetTypeName
 // XP2 test 0x2cdbca0 IPlayerReligion::PushMethods
 // XP2 test 0x2cdbe90 IPlayerReligion::lSetHolyCity
 // XP2 test 0x2cdbed0 IPlayerReligion::lChangeNumBeliefsEarned
-// XP2 test 0x2cdbf10 IPlayerReligion::HandleMissingInstance
 // XP2 test 0x2cdbf20 IPlayerReligion::lGetFaithYield
 // XP2 test 0x2cdbf30 IPlayerReligion::lGetFaithBalance
 // XP2 test 0x2cdbf40 IPlayerReligion::lSetFaithBalance

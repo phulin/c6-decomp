@@ -75,7 +75,7 @@ void ICities::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2770a00
-int32_t ICities::lGetCityInPlot(xp2::Type<"lua_State"> * L) {
+int32_t ICities::lGetCityInPlot(lua_State * L) {
     /* XP2 assembly
     0x2770a00: push   r15
     0x2770a02: push   r14
@@ -139,7 +139,7 @@ int32_t ICities::lGetCityInPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2770ac0
-int32_t ICities::lGetPlotPurchaseCity(xp2::Type<"lua_State"> * L) {
+int32_t ICities::lGetPlotPurchaseCity(lua_State * L) {
     /* XP2 assembly
     0x2770ac0: push   r14
     0x2770ac2: push   rbx
@@ -187,7 +187,7 @@ int32_t ICities::lGetPlotPurchaseCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2770b50
-int32_t ICities::lGetPlotWorkingCity(xp2::Type<"lua_State"> * L) {
+int32_t ICities::lGetPlotWorkingCity(lua_State * L) {
     /* XP2 assembly
     0x2770b50: push   r14
     0x2770b52: push   rbx
@@ -243,15 +243,6 @@ ICities::ICities() {
     0x2770bee: ret
     */
     xp2::unimplemented(0x2770be0);
-}
-
-// XP2 pending 0x2770fb0
-const char * ICities::GetInstanceName() {
-    /* XP2 assembly
-    0x2770fb0: lea    rax,[rip+0x6c2f89]        # 2e33f40 <typeinfo name for std::__1::__function::__base<int (int, GameCore::Definition::Project const* const&)>+0x160>
-    0x2770fb7: ret
-    */
-    xp2::unimplemented(0x2770fb0);
 }
 
 } // namespace GameCore::Cache::Lua

@@ -47,7 +47,7 @@ void IWorldBuilderConfigurationManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2d40430
-int32_t IWorldBuilderConfigurationManager::lGetMapValues(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderConfigurationManager::lGetMapValues(lua_State * L) {
     /* XP2 assembly
     0x2d40430: push   r15
     0x2d40432: push   r14
@@ -222,7 +222,7 @@ int32_t IWorldBuilderConfigurationManager::lGetMapValues(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2d40720
-int32_t IWorldBuilderConfigurationManager::lGetMapValue(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderConfigurationManager::lGetMapValue(lua_State * L) {
     /* XP2 assembly
     0x2d40720: push   rbp
     0x2d40721: push   r15
@@ -283,7 +283,7 @@ int32_t IWorldBuilderConfigurationManager::lGetMapValue(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2d407e0
-int32_t IWorldBuilderConfigurationManager::lSetMapValue(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderConfigurationManager::lSetMapValue(lua_State * L) {
     /* XP2 assembly
     0x2d407e0: push   rbp
     0x2d407e1: push   rbx
@@ -349,23 +349,6 @@ int32_t IWorldBuilderConfigurationManager::lSetMapValue(xp2::Type<"lua_State"> *
     0x2d408c9: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2d407e0);
-}
-
-// XP2 pending 0x2d408d0
-void IWorldBuilderConfigurationManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2d408d0: jmp    1e5c840 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderConfigurationManager, GameCore::WorldBuilder::Configuration::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2d408d0);
-}
-
-// XP2 pending 0x2d40a60
-const char * IWorldBuilderConfigurationManager::GetTypeName() {
-    /* XP2 assembly
-    0x2d40a60: lea    rax,[rip+0x247095]        # 2f87afc <GameSummaryRepository_CurrentVersion+0x48c>
-    0x2d40a67: ret
-    */
-    xp2::unimplemented(0x2d40a60);
 }
 
 } // namespace GameCore::Lua

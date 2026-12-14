@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IUnitExperience.hpp"
 
-// XP2 test 0x27af6a0 IUnitExperience::GetTypeName
 // XP2 test 0x27b04f0 IUnitExperience::Register
-// XP2 test 0x27b0560 IUnitExperience::HandleMissingInstance
 // XP2 test 0x27b0570 IUnitExperience::PushMethods
 // XP2 test 0x27b06c0 IUnitExperience::lGetUnit
 // XP2 test 0x27b06f0 IUnitExperience::lGetExperiencePoints

@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2773e90
-const char * ICityReligion::GetTypeName() {
-    /* XP2 assembly
-    0x2773e90: lea    rax,[rip+0x796182]        # 2f0a019 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x309>
-    0x2773e97: ret
-    */
-    xp2::unimplemented(0x2773e90);
-}
-
 // XP2 pending 0x277ef60
 void ICityReligion::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ICityReligion::Register(lua_State * L) {
     0x277efc3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x277ef60);
-}
-
-// XP2 pending 0x277efd0
-void ICityReligion::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x277efd0: jmp    1f738b0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x277efd0);
 }
 
 // XP2 pending 0x277efe0
@@ -162,7 +145,7 @@ void ICityReligion::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x277f180
-int32_t ICityReligion::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x277f180: push   rbx
     0x277f181: mov    rbx,rdi
@@ -182,7 +165,7 @@ int32_t ICityReligion::lGetCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277f1b0
-int32_t ICityReligion::lGetReligionsInCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetReligionsInCity(lua_State * L) {
     /* XP2 assembly
     0x277f1b0: push   rbp
     0x277f1b1: push   r15
@@ -278,7 +261,7 @@ int32_t ICityReligion::lGetReligionsInCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277f300
-int32_t ICityReligion::lGetReligiousPressureSources(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetReligiousPressureSources(lua_State * L) {
     /* XP2 assembly
     0x277f300: push   rbp
     0x277f301: push   r15
@@ -401,7 +384,7 @@ ICityReligion::ICityReligion() {
 }
 
 // XP2 pending 0x277f4c0
-int32_t ICityReligion::lGetMajorityReligion(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetMajorityReligion(lua_State * L) {
     /* XP2 assembly
     0x277f4c0: mov    rsi,QWORD PTR [rip+0x1390499]        # 3b0f960 <GameCore::Cache::City::Religion::GetMajorityReligion() const+0x13f0050>
     0x277f4c7: xor    edx,edx
@@ -411,7 +394,7 @@ int32_t ICityReligion::lGetMajorityReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277f4d0
-int32_t ICityReligion::lGetActivePantheon(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetActivePantheon(lua_State * L) {
     /* XP2 assembly
     0x277f4d0: mov    rsi,QWORD PTR [rip+0x13994b1]        # 3b18988 <GameCore::Cache::City::Religion::GetActivePantheon() const+0x13f9068>
     0x277f4d7: xor    edx,edx
@@ -421,7 +404,7 @@ int32_t ICityReligion::lGetActivePantheon(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277f4e0
-int32_t ICityReligion::lGetPressureFromCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetPressureFromCity(lua_State * L) {
     /* XP2 assembly
     0x277f4e0: mov    rsi,QWORD PTR [rip+0x139e2d1]        # 3b1d7b8 <GameCore::Cache::City::Religion::GetPressureFromCity() const+0x13fde78>
     0x277f4e7: xor    edx,edx
@@ -431,7 +414,7 @@ int32_t ICityReligion::lGetPressureFromCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277f4f0
-int32_t ICityReligion::lGetTotalPressureOnCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetTotalPressureOnCity(lua_State * L) {
     /* XP2 assembly
     0x277f4f0: mov    rsi,QWORD PTR [rip+0x13a2ac1]        # 3b21fb8 <GameCore::Cache::City::Religion::GetTotalPressureOnCity(GameCore::ReligionTypes) const+0x1402658>
     0x277f4f7: xor    edx,edx
@@ -441,7 +424,7 @@ int32_t ICityReligion::lGetTotalPressureOnCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277f500
-int32_t ICityReligion::lGetNextReligion(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetNextReligion(lua_State * L) {
     /* XP2 assembly
     0x277f500: mov    rsi,QWORD PTR [rip+0x13884c1]        # 3b079c8 <GameCore::Cache::City::Religion::GetNextReligion() const+0x13e7f78>
     0x277f507: xor    edx,edx
@@ -451,7 +434,7 @@ int32_t ICityReligion::lGetNextReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277f510
-int32_t ICityReligion::lGetTurnsToNextReligion(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetTurnsToNextReligion(lua_State * L) {
     /* XP2 assembly
     0x277f510: mov    rsi,QWORD PTR [rip+0x13978b1]        # 3b16dc8 <GameCore::Cache::City::Religion::GetTurnsToNextReligion() const+0x13f7368>
     0x277f517: xor    edx,edx

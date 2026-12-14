@@ -247,7 +247,7 @@ void IDeal::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ca85b0
-int32_t IDeal::lGetPlayer1ID(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lGetPlayer1ID(lua_State * L) {
     /* XP2 assembly
     0x2ca85b0: push   rbx
     0x2ca85b1: mov    rbx,rdi
@@ -267,7 +267,7 @@ int32_t IDeal::lGetPlayer1ID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca85e0
-int32_t IDeal::lGetPlayer2ID(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lGetPlayer2ID(lua_State * L) {
     /* XP2 assembly
     0x2ca85e0: push   rbx
     0x2ca85e1: mov    rbx,rdi
@@ -287,7 +287,7 @@ int32_t IDeal::lGetPlayer2ID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8610
-int32_t IDeal::lGetOtherPlayerID(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lGetOtherPlayerID(lua_State * L) {
     /* XP2 assembly
     0x2ca8610: push   r14
     0x2ca8612: push   rbx
@@ -316,7 +316,7 @@ int32_t IDeal::lGetOtherPlayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8660
-int32_t IDeal::lGetItemCount(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lGetItemCount(lua_State * L) {
     /* XP2 assembly
     0x2ca8660: push   rbp
     0x2ca8661: push   r15
@@ -407,7 +407,7 @@ int32_t IDeal::lGetItemCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8790
-int32_t IDeal::lClearItemsByValue(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lClearItemsByValue(lua_State * L) {
     /* XP2 assembly
     0x2ca8790: push   rbp
     0x2ca8791: push   r15
@@ -465,7 +465,7 @@ int32_t IDeal::lClearItemsByValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8840
-int32_t IDeal::lClearItemsByType(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lClearItemsByType(lua_State * L) {
     /* XP2 assembly
     0x2ca8840: push   rbp
     0x2ca8841: push   r15
@@ -552,7 +552,7 @@ int32_t IDeal::lClearItemsByType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8960
-int32_t IDeal::lIsValid(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lIsValid(lua_State * L) {
     /* XP2 assembly
     0x2ca8960: push   rbp
     0x2ca8961: push   r14
@@ -626,7 +626,7 @@ int32_t IDeal::lIsValid(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8a50
-int32_t IDeal::lValidate(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lValidate(lua_State * L) {
     /* XP2 assembly
     0x2ca8a50: push   rbx
     0x2ca8a51: mov    rbx,rdi
@@ -651,7 +651,7 @@ int32_t IDeal::lValidate(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8a90
-int32_t IDeal::lAddItemOfType(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lAddItemOfType(lua_State * L) {
     /* XP2 assembly
     0x2ca8a90: push   rbp
     0x2ca8a91: push   r15
@@ -782,7 +782,7 @@ int32_t IDeal::lAddItemOfType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8c60
-int32_t IDeal::lRemoveItem(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lRemoveItem(lua_State * L) {
     /* XP2 assembly
     0x2ca8c60: push   r14
     0x2ca8c62: push   rbx
@@ -824,7 +824,7 @@ int32_t IDeal::lRemoveItem(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8ce0
-int32_t IDeal::lFindItemsByValueType(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lFindItemsByValueType(lua_State * L) {
     /* XP2 assembly
     0x2ca8ce0: push   rbp
     0x2ca8ce1: push   r15
@@ -981,7 +981,7 @@ int32_t IDeal::lFindItemsByValueType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca8f00
-int32_t IDeal::lFindItemByValueType(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lFindItemByValueType(lua_State * L) {
     /* XP2 assembly
     0x2ca8f00: push   rbp
     0x2ca8f01: push   r15
@@ -1063,7 +1063,7 @@ int32_t IDeal::lFindItemByValueType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca9000
-int32_t IDeal::lFindItemsByType(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lFindItemsByType(lua_State * L) {
     /* XP2 assembly
     0x2ca9000: push   rbp
     0x2ca9001: push   r15
@@ -1211,7 +1211,7 @@ int32_t IDeal::lFindItemsByType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca9200
-int32_t IDeal::lFindItemByType(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lFindItemByType(lua_State * L) {
     /* XP2 assembly
     0x2ca9200: push   rbp
     0x2ca9201: push   r15
@@ -1291,7 +1291,7 @@ int32_t IDeal::lFindItemByType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca92f0
-int32_t IDeal::lFindItemByID(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lFindItemByID(lua_State * L) {
     /* XP2 assembly
     0x2ca92f0: push   rbp
     0x2ca92f1: push   r14
@@ -1329,7 +1329,7 @@ int32_t IDeal::lFindItemByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca9360
-int32_t IDeal::lGetItemParent(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lGetItemParent(lua_State * L) {
     /* XP2 assembly
     0x2ca9360: push   r14
     0x2ca9362: push   rbx
@@ -1380,7 +1380,7 @@ int32_t IDeal::lGetItemParent(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca93f0
-int32_t IDeal::lItems(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lItems(lua_State * L) {
     /* XP2 assembly
     0x2ca93f0: push   rbx
     0x2ca93f1: mov    rbx,rdi
@@ -1403,16 +1403,8 @@ int32_t IDeal::lItems(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2ca93f0);
 }
 
-// XP2 pending 0x2ca9440
-void IDeal::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ca9440: jmp    1ee4e70 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDeal, GameCore::Diplomacy::Deal::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ca9440);
-}
-
 // XP2 pending 0x2ca9450
-int32_t IDeal::lItemsAux(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lItemsAux(lua_State * L) {
     /* XP2 assembly
     0x2ca9450: push   rbp
     0x2ca9451: push   r15
@@ -1499,7 +1491,7 @@ int32_t IDeal::lItemsAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca9560
-int32_t IDeal::lRemoveItemByID(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lRemoveItemByID(lua_State * L) {
     /* XP2 assembly
     0x2ca9560: mov    rsi,QWORD PTR [rip+0xe67cb1]        # 3b11218 <GameCore::Diplomacy::Deal::Instance::RemoveItemByID(unsigned int)+0xea8d48>
     0x2ca9567: xor    edx,edx
@@ -1509,7 +1501,7 @@ int32_t IDeal::lRemoveItemByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca9570
-int32_t IDeal::lSetUnacceptableItem(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lSetUnacceptableItem(lua_State * L) {
     /* XP2 assembly
     0x2ca9570: mov    rsi,QWORD PTR [rip+0xe5f681]        # 3b08bf8 <GameCore::Diplomacy::Deal::Instance::SetUnacceptableItem(int)+0xe9f4e8>
     0x2ca9577: xor    edx,edx
@@ -1519,7 +1511,7 @@ int32_t IDeal::lSetUnacceptableItem(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca9580
-int32_t IDeal::lSetUnacceptableItemByID(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lSetUnacceptableItemByID(lua_State * L) {
     /* XP2 assembly
     0x2ca9580: mov    rsi,QWORD PTR [rip+0xe76841]        # 3b1fdc8 <GameCore::Diplomacy::Deal::Instance::SetUnacceptableItemByID(unsigned int)+0xeb6668>
     0x2ca9587: xor    edx,edx
@@ -1529,7 +1521,7 @@ int32_t IDeal::lSetUnacceptableItemByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca9590
-int32_t IDeal::lHasUnacceptableItems(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lHasUnacceptableItems(lua_State * L) {
     /* XP2 assembly
     0x2ca9590: mov    rsi,QWORD PTR [rip+0xe5cc41]        # 3b061d8 <GameCore::Diplomacy::Deal::Instance::HasUnacceptableItems() const+0xe9c998>
     0x2ca9597: xor    edx,edx
@@ -1539,7 +1531,7 @@ int32_t IDeal::lHasUnacceptableItems(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca95a0
-int32_t IDeal::lIsDemand(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lIsDemand(lua_State * L) {
     /* XP2 assembly
     0x2ca95a0: mov    rsi,QWORD PTR [rip+0xe70849]        # 3b19df0 <GameCore::Diplomacy::Deal::Instance::IsDemand() const+0x1aaa620>
     0x2ca95a7: xor    edx,edx
@@ -1549,22 +1541,13 @@ int32_t IDeal::lIsDemand(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca95b0
-int32_t IDeal::lIsGift(xp2::Type<"lua_State"> * L) {
+int32_t IDeal::lIsGift(lua_State * L) {
     /* XP2 assembly
     0x2ca95b0: mov    rsi,QWORD PTR [rip+0xe76a29]        # 3b1ffe0 <GameCore::Diplomacy::Deal::Instance::IsGift() const+0x1ab07c0>
     0x2ca95b7: xor    edx,edx
     0x2ca95b9: jmp    1f25440 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDeal, GameCore::Diplomacy::Deal::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Diplomacy::Deal::Instance::*)() const)@plt>
     */
     xp2::unimplemented(0x2ca95b0);
-}
-
-// XP2 pending 0x2ca9bc0
-const char * IDeal::GetTypeName() {
-    /* XP2 assembly
-    0x2ca9bc0: lea    rax,[rip+0x2d1e9e]        # 2f7ba65 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x1f5>
-    0x2ca9bc7: ret
-    */
-    xp2::unimplemented(0x2ca9bc0);
 }
 
 } // namespace GameCore::Lua

@@ -11,4 +11,3 @@
 // XP2 test 0x2ce6e40 IUnits::lGetUnitsInPlotLayerID
 // XP2 test 0x2ce70f0 IUnits::lGetPlayerUnitsInPlot
 // XP2 test 0x2ce7260 IUnits::lGetPlayerUnitsInPlotLayerID
-// XP2 test 0x2ce9460 IUnits::GetInstanceName

@@ -7,26 +7,21 @@ namespace GameCore::Lua {
 
 class IPlayerTrade : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade> {
 public:
-    // XP2 declaration 0x2cd6230
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2cd6230
+    static const char* GetTypeName() { return "PlayerTrade"; }
     // XP2 declaration 0x2cdd8f0
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x2cdd960
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2cdd960
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x2cdd970
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x2cdd9e0
     IPlayerTrade();
 protected:
     // XP2 declaration 0x2cdda00
-    // DWARF: static int32 lCountOutgoingRoutes(lua_State * L);
-    static int32_t lCountOutgoingRoutes(xp2::Type<"lua_State"> * L);
+    static int32_t lCountOutgoingRoutes(lua_State * L);
     // XP2 declaration 0x2cdda10
-    // DWARF: static int32 lGetOutgoingRouteCapacity(lua_State * L);
-    static int32_t lGetOutgoingRouteCapacity(xp2::Type<"lua_State"> * L);
+    static int32_t lGetOutgoingRouteCapacity(lua_State * L);
 };
 
 } // namespace GameCore::Lua

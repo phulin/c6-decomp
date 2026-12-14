@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IUnitArchaeology.hpp"
 
-// XP2 test 0x27af690 IUnitArchaeology::GetTypeName
 // XP2 test 0x27afd60 IUnitArchaeology::Register
-// XP2 test 0x27afdd0 IUnitArchaeology::HandleMissingInstance
 // XP2 test 0x27afde0 IUnitArchaeology::PushMethods
 // XP2 test 0x27aff30 IUnitArchaeology::lGetUnit
 // XP2 test 0x27aff60 IUnitArchaeology::lGetActivationHighlightPlots

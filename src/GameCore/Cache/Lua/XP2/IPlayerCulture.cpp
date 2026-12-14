@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x28134d0
-void IPlayerCulture::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerCulture::Register(lua_State * L) {
     /* XP2 assembly
     0x28134d0: push   r14
     0x28134d2: push   rbx
@@ -40,7 +40,7 @@ void IPlayerCulture::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2813540
-void IPlayerCulture::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerCulture::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2813540: push   rbp
     0x2813541: push   rbx
@@ -116,7 +116,7 @@ void IPlayerCulture::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2813660
-int32_t IPlayerCulture::lGetTurnsUntilDominant(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetTurnsUntilDominant(lua_State * L) {
     /* XP2 assembly
     0x2813660: push   r14
     0x2813662: push   rbx
@@ -145,7 +145,7 @@ int32_t IPlayerCulture::lGetTurnsUntilDominant(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x28136b0
-int32_t IPlayerCulture::lGetTurnsUntilVictory(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetTurnsUntilVictory(lua_State * L) {
     /* XP2 assembly
     0x28136b0: push   rbx
     0x28136b1: mov    rbx,rdi
@@ -165,7 +165,7 @@ int32_t IPlayerCulture::lGetTurnsUntilVictory(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x28136e0
-int32_t IPlayerCulture::lCanPolicyBeSlotted(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lCanPolicyBeSlotted(lua_State * L) {
     /* XP2 assembly
     0x28136e0: push   r14
     0x28136e2: push   rbx
@@ -197,7 +197,7 @@ int32_t IPlayerCulture::lCanPolicyBeSlotted(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2813740
-int32_t IPlayerCulture::lIsPolicyBanned(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lIsPolicyBanned(lua_State * L) {
     /* XP2 assembly
     0x2813740: push   r14
     0x2813742: push   rbx
@@ -229,7 +229,7 @@ int32_t IPlayerCulture::lIsPolicyBanned(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x28137a0
-int32_t IPlayerCulture::lIsAutoThemedEligible(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lIsAutoThemedEligible(lua_State * L) {
     /* XP2 assembly
     0x28137a0: push   r14
     0x28137a2: push   rbx
@@ -273,7 +273,7 @@ IPlayerCulture::IPlayerCulture() {
 }
 
 // XP2 pending 0x2813810
-int32_t IPlayerCulture::lIsEverAutoThemable(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lIsEverAutoThemable(lua_State * L) {
     /* XP2 assembly
     0x2813810: mov    rsi,QWORD PTR [rip+0x13040e9]        # 3b17900 <GameCore::Cache::Player::Culture::IsEverAutoThemable(GameCore::BuildingTypes) const+0x134c7b0>
     0x2813817: xor    edx,edx

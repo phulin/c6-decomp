@@ -1,6 +1,5 @@
 #include "GameCore/Lua/ICityBuildQueue.hpp"
 
-// XP2 test 0x2ca30a0 ICityBuildQueue::GetTypeName
 // XP2 test 0x2ca30c0 ICityBuildQueue::PushMethods
 // XP2 test 0x2ca3410 ICityBuildQueue::lGetTurnsLeft
 // XP2 test 0x2ca3430 ICityBuildQueue::lCanProduce
@@ -21,4 +20,3 @@
 // XP2 test 0x2ca3b50 ICityBuildQueue::lAddProgress
 // XP2 test 0x2ca3ba0 ICityBuildQueue::lFinishProgress
 // XP2 test 0x2ca3bd0 ICityBuildQueue::lCheckActiveProduction
-// XP2 test 0x2ca3c00 ICityBuildQueue::HandleMissingInstance

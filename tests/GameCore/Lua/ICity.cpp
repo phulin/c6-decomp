@@ -1,8 +1,6 @@
 #include "GameCore/Lua/ICity.hpp"
 
-// XP2 test 0x2ca12e0 ICity::GetTypeName
 // XP2 test 0x2ca13f0 ICity::Register
-// XP2 test 0x2ca1460 ICity::HandleMissingInstance
 // XP2 test 0x2ca1470 ICity::PushMethods
 // XP2 test 0x2ca1930 ICity::lGetID
 // XP2 test 0x2ca1970 ICity::lGetX

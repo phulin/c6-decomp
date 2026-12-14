@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ca3d00
-const char * IDistrict::GetTypeName() {
-    /* XP2 assembly
-    0x2ca3d00: lea    rax,[rip+0x156c13]        # 2dfa91a <_fini+0x946>
-    0x2ca3d07: ret
-    */
-    xp2::unimplemented(0x2ca3d00);
-}
-
 // XP2 pending 0x2caba10
 void IDistrict::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -206,7 +197,7 @@ void IDistrict::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cabd40
-int32_t IDistrict::lGetLocation(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetLocation(lua_State * L) {
     /* XP2 assembly
     0x2cabd40: push   r14
     0x2cabd42: push   rbx
@@ -236,7 +227,7 @@ int32_t IDistrict::lGetLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabd90
-int32_t IDistrict::lSetPillaged(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lSetPillaged(lua_State * L) {
     /* XP2 assembly
     0x2cabd90: push   r14
     0x2cabd92: push   rbx
@@ -274,7 +265,7 @@ int32_t IDistrict::lSetPillaged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabe00
-int32_t IDistrict::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x2cabe00: push   rbp
     0x2cabe01: push   rbx
@@ -303,7 +294,7 @@ int32_t IDistrict::lGetCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabe40
-int32_t IDistrict::lGetDefenseStrength(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetDefenseStrength(lua_State * L) {
     /* XP2 assembly
     0x2cabe40: push   r14
     0x2cabe42: push   rbx
@@ -330,7 +321,7 @@ int32_t IDistrict::lGetDefenseStrength(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabe80
-int32_t IDistrict::lGetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetProperty(lua_State * L) {
     /* XP2 assembly
     0x2cabe80: push   rbx
     0x2cabe81: mov    rbx,rdi
@@ -349,7 +340,7 @@ int32_t IDistrict::lGetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabeb0
-int32_t IDistrict::lSetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lSetProperty(lua_State * L) {
     /* XP2 assembly
     0x2cabeb0: push   r14
     0x2cabeb2: push   rbx
@@ -389,16 +380,8 @@ int32_t IDistrict::lSetProperty(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2cabeb0);
 }
 
-// XP2 pending 0x2cabf30
-void IDistrict::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cabf30: jmp    1e3e450 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cabf30);
-}
-
 // XP2 pending 0x2cabf40
-int32_t IDistrict::lGetX(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetX(lua_State * L) {
     /* XP2 assembly
     0x2cabf40: mov    rsi,QWORD PTR [rip+0xe605b9]        # 3b0c500 <GameCore::District::Instance::GetX() const+0xe6d2a0>
     0x2cabf47: xor    edx,edx
@@ -408,7 +391,7 @@ int32_t IDistrict::lGetX(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabf50
-int32_t IDistrict::lGetY(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetY(lua_State * L) {
     /* XP2 assembly
     0x2cabf50: mov    rsi,QWORD PTR [rip+0xe657d9]        # 3b11730 <GameCore::District::Instance::GetY() const+0xe724c0>
     0x2cabf57: xor    edx,edx
@@ -418,7 +401,7 @@ int32_t IDistrict::lGetY(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabf60
-int32_t IDistrict::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetID(lua_State * L) {
     /* XP2 assembly
     0x2cabf60: mov    rsi,QWORD PTR [rip+0xe742b9]        # 3b20220 <GameCore::District::Instance::GetID() const+0x197cb60>
     0x2cabf67: xor    edx,edx
@@ -428,7 +411,7 @@ int32_t IDistrict::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabf70
-int32_t IDistrict::lIsComplete(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lIsComplete(lua_State * L) {
     /* XP2 assembly
     0x2cabf70: mov    rsi,QWORD PTR [rip+0xe66ba9]        # 3b12b20 <GameCore::District::Instance::IsComplete() const+0x1b30670>
     0x2cabf77: xor    edx,edx
@@ -438,7 +421,7 @@ int32_t IDistrict::lIsComplete(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabf80
-int32_t IDistrict::lIsPillaged(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lIsPillaged(lua_State * L) {
     /* XP2 assembly
     0x2cabf80: mov    rsi,QWORD PTR [rip+0xe63c49]        # 3b0fbd0 <GameCore::District::Instance::IsPillaged() const+0x11f10b0>
     0x2cabf87: xor    edx,edx
@@ -448,7 +431,7 @@ int32_t IDistrict::lIsPillaged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabf90
-int32_t IDistrict::lGetOwner(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetOwner(lua_State * L) {
     /* XP2 assembly
     0x2cabf90: mov    rsi,QWORD PTR [rip+0xe60d81]        # 3b0cd18 <GameCore::District::Instance::GetOwner() const+0x11ee6a8>
     0x2cabf97: xor    edx,edx
@@ -458,7 +441,7 @@ int32_t IDistrict::lGetOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabfa0
-int32_t IDistrict::lGetType(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetType(lua_State * L) {
     /* XP2 assembly
     0x2cabfa0: mov    rsi,QWORD PTR [rip+0xe6cd51]        # 3b18cf8 <GameCore::District::Instance::GetType() const+0x1b33528>
     0x2cabfa7: xor    edx,edx
@@ -468,7 +451,7 @@ int32_t IDistrict::lGetType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabfb0
-int32_t IDistrict::lGetDamage(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetDamage(lua_State * L) {
     /* XP2 assembly
     0x2cabfb0: mov    rsi,QWORD PTR [rip+0xe70089]        # 3b1c040 <GameCore::District::Instance::GetDamage(GameCore::DefenseTypes) const+0x11fc8e0>
     0x2cabfb7: xor    edx,edx
@@ -478,7 +461,7 @@ int32_t IDistrict::lGetDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabfc0
-int32_t IDistrict::lSetDamage(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lSetDamage(lua_State * L) {
     /* XP2 assembly
     0x2cabfc0: mov    rsi,QWORD PTR [rip+0xe5a569]        # 3b06530 <GameCore::District::Instance::SetDamage(GameCore::DefenseTypes, int)+0x11e6da0>
     0x2cabfc7: xor    edx,edx
@@ -488,7 +471,7 @@ int32_t IDistrict::lSetDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabfd0
-int32_t IDistrict::lChangeDamage(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lChangeDamage(lua_State * L) {
     /* XP2 assembly
     0x2cabfd0: mov    rsi,QWORD PTR [rip+0xe70fa9]        # 3b1cf80 <GameCore::District::Instance::ChangeDamage(GameCore::DefenseTypes, int, GameCore::PlayerTypes)+0x11fd740>
     0x2cabfd7: xor    edx,edx
@@ -498,7 +481,7 @@ int32_t IDistrict::lChangeDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabfe0
-int32_t IDistrict::lGetMaxDamage(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetMaxDamage(lua_State * L) {
     /* XP2 assembly
     0x2cabfe0: mov    rsi,QWORD PTR [rip+0xe638f1]        # 3b0f8d8 <GameCore::District::Instance::GetMaxDamage(GameCore::DefenseTypes) const+0x11f0228>
     0x2cabfe7: xor    edx,edx
@@ -508,7 +491,7 @@ int32_t IDistrict::lGetMaxDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cabff0
-int32_t IDistrict::lGetYield(xp2::Type<"lua_State"> * L) {
+int32_t IDistrict::lGetYield(lua_State * L) {
     /* XP2 assembly
     0x2cabff0: mov    rsi,QWORD PTR [rip+0xe6de01]        # 3b19df8 <GameCore::District::Instance::GetYield(GameCore::YieldTypes) const+0x11fb258>
     0x2cabff7: xor    edx,edx

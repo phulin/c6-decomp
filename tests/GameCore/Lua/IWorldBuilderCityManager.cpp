@@ -16,6 +16,4 @@
 // XP2 test 0x2d3f820 IWorldBuilderCityManager::lSetCityValue
 // XP2 test 0x2d3f930 IWorldBuilderCityManager::lGetDistrictValue
 // XP2 test 0x2d3fa20 IWorldBuilderCityManager::lSetDistrictValue
-// XP2 test 0x2d3fb70 IWorldBuilderCityManager::HandleMissingInstance
 // XP2 test 0x2d3fb80 IWorldBuilderCityManager::PushRequirementsResults
-// XP2 test 0x2d40390 IWorldBuilderCityManager::GetTypeName

@@ -1,8 +1,6 @@
 #include "GameCore/Lua/IGameReligion.hpp"
 
-// XP2 test 0x2cb55f0 IGameReligion::GetTypeName
 // XP2 test 0x2cbec80 IGameReligion::Register
-// XP2 test 0x2cbecf0 IGameReligion::HandleMissingInstance
 // XP2 test 0x2cbed00 IGameReligion::PushMethods
 // XP2 test 0x2cbef50 IGameReligion::lGetReligions
 // XP2 test 0x2cbf0e0 IGameReligion::lFoundPantheonHash

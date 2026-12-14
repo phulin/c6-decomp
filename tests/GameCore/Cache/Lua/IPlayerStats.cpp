@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IPlayerStats.hpp"
 
-// XP2 test 0x279e9f0 IPlayerStats::GetTypeName
 // XP2 test 0x27a7c00 IPlayerStats::Register
-// XP2 test 0x27a7c70 IPlayerStats::HandleMissingInstance
 // XP2 test 0x27a7c80 IPlayerStats::PushMethods
 // XP2 test 0x27a7e20 IPlayerStats::IPlayerStats
 // XP2 test 0x27a7e40 IPlayerStats::lGetNumTechsResearched

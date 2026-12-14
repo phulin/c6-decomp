@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2773e70
-const char * ICityGrowth::GetTypeName() {
-    /* XP2 assembly
-    0x2773e70: lea    rax,[rip+0x796181]        # 2f09ff8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x2e8>
-    0x2773e77: ret
-    */
-    xp2::unimplemented(0x2773e70);
-}
-
 // XP2 pending 0x277b060
 void ICityGrowth::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ICityGrowth::Register(lua_State * L) {
     0x277b0c3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x277b060);
-}
-
-// XP2 pending 0x277b0d0
-void ICityGrowth::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x277b0d0: jmp    1f5fb90 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x277b0d0);
 }
 
 // XP2 pending 0x277b0e0
@@ -452,7 +435,7 @@ void ICityGrowth::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x277b780
-int32_t ICityGrowth::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x277b780: push   rbx
     0x277b781: mov    rbx,rdi
@@ -483,7 +466,7 @@ ICityGrowth::ICityGrowth() {
 }
 
 // XP2 pending 0x277b7d0
-int32_t ICityGrowth::lGetTurnsUntilGrowth(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetTurnsUntilGrowth(lua_State * L) {
     /* XP2 assembly
     0x277b7d0: mov    rsi,QWORD PTR [rip+0x13952c9]        # 3b10aa0 <GameCore::Cache::City::Growth::GetTurnsUntilGrowth() const+0x13f6ba0>
     0x277b7d7: xor    edx,edx
@@ -493,7 +476,7 @@ int32_t ICityGrowth::lGetTurnsUntilGrowth(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b7e0
-int32_t ICityGrowth::lGetTurnsUntilStarvation(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetTurnsUntilStarvation(lua_State * L) {
     /* XP2 assembly
     0x277b7e0: mov    rsi,QWORD PTR [rip+0x138f651]        # 3b0ae38 <GameCore::Cache::City::Growth::GetTurnsUntilStarvation() const+0x13f0f28>
     0x277b7e7: xor    edx,edx
@@ -503,7 +486,7 @@ int32_t ICityGrowth::lGetTurnsUntilStarvation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b7f0
-int32_t ICityGrowth::lGetFoodSurplus(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetFoodSurplus(lua_State * L) {
     /* XP2 assembly
     0x277b7f0: mov    rsi,QWORD PTR [rip+0x1393b81]        # 3b0f378 <GameCore::Cache::City::Growth::GetFoodSurplus() const+0x13f5458>
     0x277b7f7: xor    edx,edx
@@ -513,7 +496,7 @@ int32_t ICityGrowth::lGetFoodSurplus(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b800
-int32_t ICityGrowth::lGetHousingGrowthModifier(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousingGrowthModifier(lua_State * L) {
     /* XP2 assembly
     0x277b800: mov    rsi,QWORD PTR [rip+0x138d891]        # 3b09098 <GameCore::Cache::City::Growth::GetHousingGrowthModifier() const+0x13ef158>
     0x277b807: xor    edx,edx
@@ -523,7 +506,7 @@ int32_t ICityGrowth::lGetHousingGrowthModifier(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b810
-int32_t ICityGrowth::lGetHappinessGrowthModifier(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHappinessGrowthModifier(lua_State * L) {
     /* XP2 assembly
     0x277b810: mov    rsi,QWORD PTR [rip+0x13938a1]        # 3b0f0b8 <GameCore::Cache::City::Growth::GetHappinessGrowthModifier() const+0x13f5158>
     0x277b817: xor    edx,edx
@@ -533,7 +516,7 @@ int32_t ICityGrowth::lGetHappinessGrowthModifier(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b820
-int32_t ICityGrowth::lGetOtherGrowthModifier(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetOtherGrowthModifier(lua_State * L) {
     /* XP2 assembly
     0x277b820: mov    rsi,QWORD PTR [rip+0x1392ee9]        # 3b0e710 <GameCore::Cache::City::Growth::GetOtherGrowthModifier() const+0x13f4790>
     0x277b827: xor    edx,edx
@@ -543,7 +526,7 @@ int32_t ICityGrowth::lGetOtherGrowthModifier(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b830
-int32_t ICityGrowth::lGetOccupationGrowthModifier(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetOccupationGrowthModifier(lua_State * L) {
     /* XP2 assembly
     0x277b830: mov    rsi,QWORD PTR [rip+0x13a34e1]        # 3b1ed18 <GameCore::Cache::City::Growth::GetOccupationGrowthModifier() const+0x1404d78>
     0x277b837: xor    edx,edx
@@ -553,7 +536,7 @@ int32_t ICityGrowth::lGetOccupationGrowthModifier(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b840
-int32_t ICityGrowth::lGetOverallGrowthModifier(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetOverallGrowthModifier(lua_State * L) {
     /* XP2 assembly
     0x277b840: mov    rsi,QWORD PTR [rip+0x1395699]        # 3b10ee0 <GameCore::Cache::City::Growth::GetOverallGrowthModifier() const+0x13f6f00>
     0x277b847: xor    edx,edx
@@ -563,7 +546,7 @@ int32_t ICityGrowth::lGetOverallGrowthModifier(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b850
-int32_t ICityGrowth::lGetHousing(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousing(lua_State * L) {
     /* XP2 assembly
     0x277b850: mov    rsi,QWORD PTR [rip+0x13a5d91]        # 3b215e8 <GameCore::Cache::City::Growth::GetHousing() const+0x14075e8>
     0x277b857: xor    edx,edx
@@ -573,7 +556,7 @@ int32_t ICityGrowth::lGetHousing(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b860
-int32_t ICityGrowth::lGetHousingFromWater(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousingFromWater(lua_State * L) {
     /* XP2 assembly
     0x277b860: mov    rsi,QWORD PTR [rip+0x1394b81]        # 3b103e8 <GameCore::Cache::City::Growth::GetHousingFromWater() const+0x13f63d8>
     0x277b867: xor    edx,edx
@@ -583,7 +566,7 @@ int32_t ICityGrowth::lGetHousingFromWater(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b870
-int32_t ICityGrowth::lGetHousingFromBuildings(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousingFromBuildings(lua_State * L) {
     /* XP2 assembly
     0x277b870: mov    rsi,QWORD PTR [rip+0x139b799]        # 3b17010 <GameCore::Cache::City::Growth::GetHousingFromBuildings() const+0x13fcff0>
     0x277b877: xor    edx,edx
@@ -593,7 +576,7 @@ int32_t ICityGrowth::lGetHousingFromBuildings(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b880
-int32_t ICityGrowth::lGetHousingFromImprovements(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousingFromImprovements(lua_State * L) {
     /* XP2 assembly
     0x277b880: mov    rsi,QWORD PTR [rip+0x139e331]        # 3b19bb8 <GameCore::Cache::City::Growth::GetHousingFromImprovements() const+0x13ffb88>
     0x277b887: xor    edx,edx
@@ -603,7 +586,7 @@ int32_t ICityGrowth::lGetHousingFromImprovements(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b890
-int32_t ICityGrowth::lGetHousingFromDistricts(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousingFromDistricts(lua_State * L) {
     /* XP2 assembly
     0x277b890: mov    rsi,QWORD PTR [rip+0x13a2321]        # 3b1dbb8 <GameCore::Cache::City::Growth::GetHousingFromDistricts() const+0x1403b78>
     0x277b897: xor    edx,edx
@@ -613,7 +596,7 @@ int32_t ICityGrowth::lGetHousingFromDistricts(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b8a0
-int32_t ICityGrowth::lGetHousingFromCivics(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousingFromCivics(lua_State * L) {
     /* XP2 assembly
     0x277b8a0: mov    rsi,QWORD PTR [rip+0x139cbf1]        # 3b18498 <GameCore::Cache::City::Growth::GetHousingFromCivics() const+0x13fe448>
     0x277b8a7: xor    edx,edx
@@ -623,7 +606,7 @@ int32_t ICityGrowth::lGetHousingFromCivics(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b8b0
-int32_t ICityGrowth::lGetHousingFromGreatPeople(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousingFromGreatPeople(lua_State * L) {
     /* XP2 assembly
     0x277b8b0: mov    rsi,QWORD PTR [rip+0x139c7e1]        # 3b18098 <GameCore::Cache::City::Growth::GetHousingFromGreatPeople() const+0x13fe038>
     0x277b8b7: xor    edx,edx
@@ -633,7 +616,7 @@ int32_t ICityGrowth::lGetHousingFromGreatPeople(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b8c0
-int32_t ICityGrowth::lGetHousingFromStartingEra(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousingFromStartingEra(lua_State * L) {
     /* XP2 assembly
     0x277b8c0: mov    rsi,QWORD PTR [rip+0x139afd9]        # 3b168a0 <GameCore::Cache::City::Growth::GetHousingFromStartingEra() const+0x13fc830>
     0x277b8c7: xor    edx,edx
@@ -643,7 +626,7 @@ int32_t ICityGrowth::lGetHousingFromStartingEra(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b8d0
-int32_t ICityGrowth::lGetHousingFromGreatWorks(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHousingFromGreatWorks(lua_State * L) {
     /* XP2 assembly
     0x277b8d0: mov    rsi,QWORD PTR [rip+0x138db81]        # 3b09458 <GameCore::Cache::City::Growth::GetHousingFromGreatWorks() const+0x13ef3d8>
     0x277b8d7: xor    edx,edx
@@ -653,7 +636,7 @@ int32_t ICityGrowth::lGetHousingFromGreatWorks(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b8e0
-int32_t ICityGrowth::lGetFood(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetFood(lua_State * L) {
     /* XP2 assembly
     0x277b8e0: mov    rsi,QWORD PTR [rip+0x139d0d1]        # 3b189b8 <GameCore::Cache::City::Growth::GetFood() const+0x13fe7e8>
     0x277b8e7: xor    edx,edx
@@ -663,7 +646,7 @@ int32_t ICityGrowth::lGetFood(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b8f0
-int32_t ICityGrowth::lGetGrowthThreshold(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetGrowthThreshold(lua_State * L) {
     /* XP2 assembly
     0x277b8f0: mov    rsi,QWORD PTR [rip+0x13911d1]        # 3b0cac8 <GameCore::Cache::City::Growth::GetGrowthThreshold() const+0x13f28d8>
     0x277b8f7: xor    edx,edx
@@ -673,7 +656,7 @@ int32_t ICityGrowth::lGetGrowthThreshold(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b900
-int32_t ICityGrowth::lGetAmenitiesNeeded(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesNeeded(lua_State * L) {
     /* XP2 assembly
     0x277b900: mov    rsi,QWORD PTR [rip+0x138f7d1]        # 3b0b0d8 <GameCore::Cache::City::Growth::GetAmenitiesNeeded() const+0x13f1048>
     0x277b907: xor    edx,edx
@@ -683,7 +666,7 @@ int32_t ICityGrowth::lGetAmenitiesNeeded(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b910
-int32_t ICityGrowth::lGetAmenities(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenities(lua_State * L) {
     /* XP2 assembly
     0x277b910: mov    rsi,QWORD PTR [rip+0x13a5e29]        # 3b21740 <GameCore::Cache::City::Growth::GetAmenities() const+0x14076a0>
     0x277b917: xor    edx,edx
@@ -693,7 +676,7 @@ int32_t ICityGrowth::lGetAmenities(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b920
-int32_t ICityGrowth::lGetAmenitiesFromLuxuries(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromLuxuries(lua_State * L) {
     /* XP2 assembly
     0x277b920: mov    rsi,QWORD PTR [rip+0x1399231]        # 3b14b58 <GameCore::Cache::City::Growth::GetAmenitiesFromLuxuries() const+0x13faaa8>
     0x277b927: xor    edx,edx
@@ -703,7 +686,7 @@ int32_t ICityGrowth::lGetAmenitiesFromLuxuries(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b930
-int32_t ICityGrowth::lGetAmenitiesFromEntertainment(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromEntertainment(lua_State * L) {
     /* XP2 assembly
     0x277b930: mov    rsi,QWORD PTR [rip+0x13a3ce9]        # 3b1f620 <GameCore::Cache::City::Growth::GetAmenitiesFromEntertainment() const+0x1405560>
     0x277b937: xor    edx,edx
@@ -713,7 +696,7 @@ int32_t ICityGrowth::lGetAmenitiesFromEntertainment(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x277b940
-int32_t ICityGrowth::lGetAmenitiesFromCivics(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromCivics(lua_State * L) {
     /* XP2 assembly
     0x277b940: mov    rsi,QWORD PTR [rip+0x13a6431]        # 3b21d78 <GameCore::Cache::City::Growth::GetAmenitiesFromCivics() const+0x1407ca8>
     0x277b947: xor    edx,edx
@@ -723,7 +706,7 @@ int32_t ICityGrowth::lGetAmenitiesFromCivics(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b950
-int32_t ICityGrowth::lGetAmenitiesFromGreatPeople(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromGreatPeople(lua_State * L) {
     /* XP2 assembly
     0x277b950: mov    rsi,QWORD PTR [rip+0x139c099]        # 3b179f0 <GameCore::Cache::City::Growth::GetAmenitiesFromGreatPeople() const+0x13fd910>
     0x277b957: xor    edx,edx
@@ -733,7 +716,7 @@ int32_t ICityGrowth::lGetAmenitiesFromGreatPeople(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b960
-int32_t ICityGrowth::lGetAmenitiesFromCityStates(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromCityStates(lua_State * L) {
     /* XP2 assembly
     0x277b960: mov    rsi,QWORD PTR [rip+0x13a6571]        # 3b21ed8 <GameCore::Cache::City::Growth::GetAmenitiesFromCityStates() const+0x1407de8>
     0x277b967: xor    edx,edx
@@ -743,7 +726,7 @@ int32_t ICityGrowth::lGetAmenitiesFromCityStates(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b970
-int32_t ICityGrowth::lGetAmenitiesFromReligion(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromReligion(lua_State * L) {
     /* XP2 assembly
     0x277b970: mov    rsi,QWORD PTR [rip+0x13a4ed1]        # 3b20848 <GameCore::Cache::City::Growth::GetAmenitiesFromReligion() const+0x1406748>
     0x277b977: xor    edx,edx
@@ -753,7 +736,7 @@ int32_t ICityGrowth::lGetAmenitiesFromReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b980
-int32_t ICityGrowth::lGetAmenitiesFromNationalParks(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromNationalParks(lua_State * L) {
     /* XP2 assembly
     0x277b980: mov    rsi,QWORD PTR [rip+0x1396da9]        # 3b12730 <GameCore::Cache::City::Growth::GetAmenitiesFromNationalParks() const+0x13f8620>
     0x277b987: xor    edx,edx
@@ -763,7 +746,7 @@ int32_t ICityGrowth::lGetAmenitiesFromNationalParks(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x277b990
-int32_t ICityGrowth::lGetAmenitiesFromStartingEra(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromStartingEra(lua_State * L) {
     /* XP2 assembly
     0x277b990: mov    rsi,QWORD PTR [rip+0x13904d9]        # 3b0be70 <GameCore::Cache::City::Growth::GetAmenitiesFromStartingEra() const+0x13f1d50>
     0x277b997: xor    edx,edx
@@ -773,7 +756,7 @@ int32_t ICityGrowth::lGetAmenitiesFromStartingEra(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b9a0
-int32_t ICityGrowth::lGetAmenitiesFromImprovements(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromImprovements(lua_State * L) {
     /* XP2 assembly
     0x277b9a0: mov    rsi,QWORD PTR [rip+0x13a3b59]        # 3b1f500 <GameCore::Cache::City::Growth::GetAmenitiesFromImprovements() const+0x14053d0>
     0x277b9a7: xor    edx,edx
@@ -783,7 +766,7 @@ int32_t ICityGrowth::lGetAmenitiesFromImprovements(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b9b0
-int32_t ICityGrowth::lGetAmenitiesLostFromWarWeariness(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesLostFromWarWeariness(lua_State * L) {
     /* XP2 assembly
     0x277b9b0: mov    rsi,QWORD PTR [rip+0x13a3911]        # 3b1f2c8 <GameCore::Cache::City::Growth::GetAmenitiesLostFromWarWeariness() const+0x1405188>
     0x277b9b7: xor    edx,edx
@@ -793,7 +776,7 @@ int32_t ICityGrowth::lGetAmenitiesLostFromWarWeariness(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x277b9c0
-int32_t ICityGrowth::lGetAmenitiesLostFromBankruptcy(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesLostFromBankruptcy(lua_State * L) {
     /* XP2 assembly
     0x277b9c0: mov    rsi,QWORD PTR [rip+0x1398af9]        # 3b144c0 <GameCore::Cache::City::Growth::GetAmenitiesLostFromBankruptcy() const+0x13fa370>
     0x277b9c7: xor    edx,edx
@@ -803,7 +786,7 @@ int32_t ICityGrowth::lGetAmenitiesLostFromBankruptcy(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x277b9d0
-int32_t ICityGrowth::lGetAmenitiesFromDistricts(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromDistricts(lua_State * L) {
     /* XP2 assembly
     0x277b9d0: mov    rsi,QWORD PTR [rip+0x138ae39]        # 3b06810 <GameCore::Cache::City::Growth::GetAmenitiesFromDistricts() const+0x13ec6a0>
     0x277b9d7: xor    edx,edx
@@ -813,7 +796,7 @@ int32_t ICityGrowth::lGetAmenitiesFromDistricts(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277b9e0
-int32_t ICityGrowth::lGetAmenitiesFromNaturalWonders(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromNaturalWonders(lua_State * L) {
     /* XP2 assembly
     0x277b9e0: mov    rsi,QWORD PTR [rip+0x139ff99]        # 3b1b980 <GameCore::Cache::City::Growth::GetAmenitiesFromNaturalWonders() const+0x1401800>
     0x277b9e7: xor    edx,edx
@@ -823,7 +806,7 @@ int32_t ICityGrowth::lGetAmenitiesFromNaturalWonders(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x277b9f0
-int32_t ICityGrowth::lGetAmenitiesFromTraits(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromTraits(lua_State * L) {
     /* XP2 assembly
     0x277b9f0: mov    rsi,QWORD PTR [rip+0x138aeb9]        # 3b068b0 <GameCore::Cache::City::Growth::GetAmenitiesFromTraits() const+0x13ec720>
     0x277b9f7: xor    edx,edx
@@ -833,7 +816,7 @@ int32_t ICityGrowth::lGetAmenitiesFromTraits(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277ba00
-int32_t ICityGrowth::lGetHappiness(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHappiness(lua_State * L) {
     /* XP2 assembly
     0x277ba00: mov    rsi,QWORD PTR [rip+0x13958f1]        # 3b112f8 <GameCore::Cache::City::Growth::GetHappiness() const+0x13f7158>
     0x277ba07: xor    edx,edx
@@ -843,7 +826,7 @@ int32_t ICityGrowth::lGetHappiness(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277ba10
-int32_t ICityGrowth::lGetHappinessNonFoodYieldModifier(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetHappinessNonFoodYieldModifier(lua_State * L) {
     /* XP2 assembly
     0x277ba10: mov    rsi,QWORD PTR [rip+0x138ecc1]        # 3b0a6d8 <GameCore::Cache::City::Growth::GetHappinessNonFoodYieldModifier() const+0x13f0528>
     0x277ba17: xor    edx,edx

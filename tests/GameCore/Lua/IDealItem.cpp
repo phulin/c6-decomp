@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IDealItem.hpp"
 
-// XP2 test 0x2ca9940 IDealItem::GetTypeName
 // XP2 test 0x2ca9bd0 IDealItem::PushMethods
 // XP2 test 0x2caa240 IDealItem::lGetSubTypeID
 // XP2 test 0x2caa330 IDealItem::lGetSubTypeNameID
@@ -20,7 +19,6 @@
 // XP2 test 0x2caaa60 IDealItem::lGetPlayerIDs
 // XP2 test 0x2caaab0 IDealItem::lGetParameterValue
 // XP2 test 0x2caab30 IDealItem::lSetParameterValue
-// XP2 test 0x2caac00 IDealItem::HandleMissingInstance
 // XP2 test 0x2caac10 IDealItem::GetItemType
 // XP2 test 0x2caac20 IDealItem::GetItemValueType
 // XP2 test 0x2caac50 IDealItem::lGetType

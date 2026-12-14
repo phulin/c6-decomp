@@ -31,7 +31,7 @@ void IPlayerVisibilityManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cdf2b0
-int32_t IPlayerVisibilityManager::lGetPlayerVisibility(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibilityManager::lGetPlayerVisibility(lua_State * L) {
     /* XP2 assembly
     0x2cdf2b0: push   rbx
     0x2cdf2b1: mov    rbx,rdi
@@ -50,7 +50,7 @@ int32_t IPlayerVisibilityManager::lGetPlayerVisibility(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cdf2e0
-int32_t IPlayerVisibilityManager::lIsVisibleToNonOwner(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibilityManager::lIsVisibleToNonOwner(lua_State * L) {
     /* XP2 assembly
     0x2cdf2e0: push   rbp
     0x2cdf2e1: push   r14
@@ -78,15 +78,6 @@ int32_t IPlayerVisibilityManager::lIsVisibleToNonOwner(xp2::Type<"lua_State"> * 
     0x2cdf329: ret
     */
     xp2::unimplemented(0x2cdf2e0);
-}
-
-// XP2 pending 0x2ce9660
-const char * IPlayerVisibilityManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9660: lea    rax,[rip+0x22969e]        # 2f12d05 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference>+0xe5>
-    0x2ce9667: ret
-    */
-    xp2::unimplemented(0x2ce9660);
 }
 
 } // namespace GameCore::Lua

@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ca12e0
-const char * ICity::GetTypeName() {
-    /* XP2 assembly
-    0x2ca12e0: lea    rax,[rip+0x2b1b9a]        # 2f52e81 <typeinfo name for GameCore::Game::Religion+0x1d1>
-    0x2ca12e7: ret
-    */
-    xp2::unimplemented(0x2ca12e0);
-}
-
 // XP2 pending 0x2ca13f0
 void ICity::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ICity::Register(lua_State * L) {
     0x2ca1453: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2ca13f0);
-}
-
-// XP2 pending 0x2ca1460
-void ICity::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1460: jmp    1e7a630 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ca1460);
 }
 
 // XP2 pending 0x2ca1470
@@ -342,7 +325,7 @@ void ICity::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ca1930
-int32_t ICity::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetID(lua_State * L) {
     /* XP2 assembly
     0x2ca1930: push   rbp
     0x2ca1931: push   rbx
@@ -371,7 +354,7 @@ int32_t ICity::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1970
-int32_t ICity::lGetX(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetX(lua_State * L) {
     /* XP2 assembly
     0x2ca1970: push   rbp
     0x2ca1971: push   rbx
@@ -400,7 +383,7 @@ int32_t ICity::lGetX(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca19b0
-int32_t ICity::lGetY(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetY(lua_State * L) {
     /* XP2 assembly
     0x2ca19b0: push   rbp
     0x2ca19b1: push   rbx
@@ -429,7 +412,7 @@ int32_t ICity::lGetY(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca19f0
-int32_t ICity::lGetLocation(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetLocation(lua_State * L) {
     /* XP2 assembly
     0x2ca19f0: push   rbx
     0x2ca19f1: mov    rbx,rdi
@@ -449,7 +432,7 @@ int32_t ICity::lGetLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1a20
-int32_t ICity::lGetPlot(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetPlot(lua_State * L) {
     /* XP2 assembly
     0x2ca1a20: push   rbp
     0x2ca1a21: push   rbx
@@ -478,7 +461,7 @@ int32_t ICity::lGetPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1a60
-int32_t ICity::lGetOwner(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetOwner(lua_State * L) {
     /* XP2 assembly
     0x2ca1a60: push   rbp
     0x2ca1a61: push   rbx
@@ -507,7 +490,7 @@ int32_t ICity::lGetOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1aa0
-int32_t ICity::lGetOriginalOwner(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetOriginalOwner(lua_State * L) {
     /* XP2 assembly
     0x2ca1aa0: push   rbp
     0x2ca1aa1: push   rbx
@@ -536,7 +519,7 @@ int32_t ICity::lGetOriginalOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1ae0
-int32_t ICity::lGetName(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetName(lua_State * L) {
     /* XP2 assembly
     0x2ca1ae0: push   rbp
     0x2ca1ae1: push   rbx
@@ -567,7 +550,7 @@ int32_t ICity::lGetName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1b30
-int32_t ICity::lGetBuildings(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetBuildings(lua_State * L) {
     /* XP2 assembly
     0x2ca1b30: push   rbx
     0x2ca1b31: mov    rbx,rdi
@@ -587,7 +570,7 @@ int32_t ICity::lGetBuildings(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1b60
-int32_t ICity::lGetCitizens(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetCitizens(lua_State * L) {
     /* XP2 assembly
     0x2ca1b60: push   rbx
     0x2ca1b61: mov    rbx,rdi
@@ -607,7 +590,7 @@ int32_t ICity::lGetCitizens(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1b90
-int32_t ICity::lGetGrowth(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetGrowth(lua_State * L) {
     /* XP2 assembly
     0x2ca1b90: push   rbx
     0x2ca1b91: mov    rbx,rdi
@@ -627,7 +610,7 @@ int32_t ICity::lGetGrowth(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1bc0
-int32_t ICity::lGetBuildQueue(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetBuildQueue(lua_State * L) {
     /* XP2 assembly
     0x2ca1bc0: push   rbx
     0x2ca1bc1: mov    rbx,rdi
@@ -647,7 +630,7 @@ int32_t ICity::lGetBuildQueue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1bf0
-int32_t ICity::lGetDistricts(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetDistricts(lua_State * L) {
     /* XP2 assembly
     0x2ca1bf0: push   rbx
     0x2ca1bf1: mov    rbx,rdi
@@ -667,7 +650,7 @@ int32_t ICity::lGetDistricts(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1c20
-int32_t ICity::lGetReligion(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetReligion(lua_State * L) {
     /* XP2 assembly
     0x2ca1c20: push   rbx
     0x2ca1c21: mov    rbx,rdi
@@ -687,7 +670,7 @@ int32_t ICity::lGetReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1c50
-int32_t ICity::lGetOwnedPlots(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetOwnedPlots(lua_State * L) {
     /* XP2 assembly
     0x2ca1c50: push   rbp
     0x2ca1c51: push   r15
@@ -761,7 +744,7 @@ int32_t ICity::lGetOwnedPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1d30
-int32_t ICity::lGetBuildingFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetBuildingFaithPurchaseEnabled(lua_State * L) {
     /* XP2 assembly
     0x2ca1d30: push   rbp
     0x2ca1d31: push   r14
@@ -793,7 +776,7 @@ int32_t ICity::lGetBuildingFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1d80
-int32_t ICity::lSetBuildingFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lSetBuildingFaithPurchaseEnabled(lua_State * L) {
     /* XP2 assembly
     0x2ca1d80: push   rbp
     0x2ca1d81: push   r14
@@ -827,7 +810,7 @@ int32_t ICity::lSetBuildingFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1de0
-int32_t ICity::lGetUnitFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetUnitFaithPurchaseEnabled(lua_State * L) {
     /* XP2 assembly
     0x2ca1de0: push   rbp
     0x2ca1de1: push   r14
@@ -859,7 +842,7 @@ int32_t ICity::lGetUnitFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1e30
-int32_t ICity::lSetUnitFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lSetUnitFaithPurchaseEnabled(lua_State * L) {
     /* XP2 assembly
     0x2ca1e30: push   rbp
     0x2ca1e31: push   r14
@@ -893,7 +876,7 @@ int32_t ICity::lSetUnitFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1e90
-int32_t ICity::lGetYield(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetYield(lua_State * L) {
     /* XP2 assembly
     0x2ca1e90: push   r15
     0x2ca1e92: push   r14
@@ -928,7 +911,7 @@ int32_t ICity::lGetYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1ef0
-int32_t ICity::lGetProperty(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetProperty(lua_State * L) {
     /* XP2 assembly
     0x2ca1ef0: push   rbx
     0x2ca1ef1: mov    rbx,rdi
@@ -947,7 +930,7 @@ int32_t ICity::lGetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1f20
-int32_t ICity::lSetProperty(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lSetProperty(lua_State * L) {
     /* XP2 assembly
     0x2ca1f20: push   r14
     0x2ca1f22: push   rbx
@@ -988,7 +971,7 @@ int32_t ICity::lSetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1fa0
-int32_t ICity::lGetProperties(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetProperties(lua_State * L) {
     /* XP2 assembly
     0x2ca1fa0: push   r15
     0x2ca1fa2: push   r14
@@ -1017,7 +1000,7 @@ int32_t ICity::lGetProperties(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca1ff0
-int32_t ICity::lAttachModifierByID(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lAttachModifierByID(lua_State * L) {
     /* XP2 assembly
     0x2ca1ff0: push   r15
     0x2ca1ff2: push   r14
@@ -1116,7 +1099,7 @@ ICity::ICity() {
 }
 
 // XP2 pending 0x2ca2150
-int32_t ICity::lGetPopulation(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetPopulation(lua_State * L) {
     /* XP2 assembly
     0x2ca2150: mov    rsi,QWORD PTR [rip+0xe7b381]        # 3b1d4d8 <GameCore::City::Instance::GetPopulation() const+0x1b38918>
     0x2ca2157: xor    edx,edx
@@ -1126,7 +1109,7 @@ int32_t ICity::lGetPopulation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca2160
-int32_t ICity::lChangePopulation(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lChangePopulation(lua_State * L) {
     /* XP2 assembly
     0x2ca2160: mov    rsi,QWORD PTR [rip+0xe67599]        # 3b09700 <GameCore::City::Instance::ChangePopulation(int)+0x1274a10>
     0x2ca2167: xor    edx,edx
@@ -1136,7 +1119,7 @@ int32_t ICity::lChangePopulation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca2170
-int32_t ICity::lSetName(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lSetName(lua_State * L) {
     /* XP2 assembly
     0x2ca2170: mov    rsi,QWORD PTR [rip+0xe788e9]        # 3b1aa60 <GameCore::City::Instance::SetName(char const*)+0x1285f10>
     0x2ca2177: xor    edx,edx

@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2773e20
-const char * ICityBuildings::GetTypeName() {
-    /* XP2 assembly
-    0x2773e20: lea    rax,[rip+0x796177]        # 2f09f9e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x28e>
-    0x2773e27: ret
-    */
-    xp2::unimplemented(0x2773e20);
-}
-
 // XP2 pending 0x2775ab0
 void ICityBuildings::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ICityBuildings::Register(lua_State * L) {
     0x2775b13: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2775ab0);
-}
-
-// XP2 pending 0x2775b20
-void ICityBuildings::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2775b20: jmp    1e10130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityBuildings, GameCore::Cache::City::Buildings>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2775b20);
 }
 
 // XP2 pending 0x2775b30
@@ -232,7 +215,7 @@ void ICityBuildings::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2775e00
-int32_t ICityBuildings::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x2775e00: push   rbx
     0x2775e01: mov    rbx,rdi
@@ -252,7 +235,7 @@ int32_t ICityBuildings::lGetCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2775e30
-int32_t ICityBuildings::lGetBuildingsAtLocation(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetBuildingsAtLocation(lua_State * L) {
     /* XP2 assembly
     0x2775e30: push   rbp
     0x2775e31: push   r15
@@ -325,7 +308,7 @@ int32_t ICityBuildings::lGetBuildingsAtLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2775f20
-int32_t ICityBuildings::lIsPillaged(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lIsPillaged(lua_State * L) {
     /* XP2 assembly
     0x2775f20: push   r14
     0x2775f22: push   rbx
@@ -354,7 +337,7 @@ int32_t ICityBuildings::lIsPillaged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2775f70
-int32_t ICityBuildings::lGetBuildingMaintenance(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetBuildingMaintenance(lua_State * L) {
     /* XP2 assembly
     0x2775f70: push   r14
     0x2775f72: push   rbx
@@ -383,7 +366,7 @@ int32_t ICityBuildings::lGetBuildingMaintenance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2775fc0
-int32_t ICityBuildings::lGetBuildingNameOverride(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetBuildingNameOverride(lua_State * L) {
     /* XP2 assembly
     0x2775fc0: push   rbp
     0x2775fc1: push   r15
@@ -453,7 +436,7 @@ ICityBuildings::ICityBuildings() {
 }
 
 // XP2 pending 0x2776090
-int32_t ICityBuildings::lHasBuilding(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lHasBuilding(lua_State * L) {
     /* XP2 assembly
     0x2776090: mov    rsi,QWORD PTR [rip+0x13a2709]        # 3b187a0 <GameCore::Cache::City::Buildings::HasBuilding(GameCore::BuildingTypes) const+0x140a950>
     0x2776097: xor    edx,edx
@@ -463,7 +446,7 @@ int32_t ICityBuildings::lHasBuilding(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27760a0
-int32_t ICityBuildings::lGetNumGreatWorkSlots(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetNumGreatWorkSlots(lua_State * L) {
     /* XP2 assembly
     0x27760a0: mov    rsi,QWORD PTR [rip+0x13a3049]        # 3b190f0 <GameCore::Cache::City::Buildings::GetNumGreatWorkSlots(GameCore::BuildingTypes) const+0x140b110>
     0x27760a7: xor    edx,edx
@@ -473,7 +456,7 @@ int32_t ICityBuildings::lGetNumGreatWorkSlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27760b0
-int32_t ICityBuildings::lGetGreatWorkInSlot(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetGreatWorkInSlot(lua_State * L) {
     /* XP2 assembly
     0x27760b0: mov    rsi,QWORD PTR [rip+0x1397291]        # 3b0d348 <GameCore::Cache::City::Buildings::GetGreatWorkInSlot(GameCore::BuildingTypes, int) const+0x13ff2e8>
     0x27760b7: xor    edx,edx
@@ -483,7 +466,7 @@ int32_t ICityBuildings::lGetGreatWorkInSlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27760c0
-int32_t ICityBuildings::lGetGreatWorkSlotType(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetGreatWorkSlotType(lua_State * L) {
     /* XP2 assembly
     0x27760c0: mov    rsi,QWORD PTR [rip+0x1396741]        # 3b0c808 <GameCore::Cache::City::Buildings::GetGreatWorkSlotType(GameCore::BuildingTypes, int) const+0x13fe728>
     0x27760c7: xor    edx,edx
@@ -493,7 +476,7 @@ int32_t ICityBuildings::lGetGreatWorkSlotType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27760d0
-int32_t ICityBuildings::lGetGreatWorkTypeFromIndex(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetGreatWorkTypeFromIndex(lua_State * L) {
     /* XP2 assembly
     0x27760d0: mov    rsi,QWORD PTR [rip+0x13a9821]        # 3b1f8f8 <GameCore::Cache::City::Buildings::GetGreatWorkTypeFromIndex(GameCore::GreatWorkListIndex) const+0x1411798>
     0x27760d7: xor    edx,edx
@@ -503,7 +486,7 @@ int32_t ICityBuildings::lGetGreatWorkTypeFromIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27760e0
-int32_t ICityBuildings::lGetPlayerFromIndex(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetPlayerFromIndex(lua_State * L) {
     /* XP2 assembly
     0x27760e0: mov    rsi,QWORD PTR [rip+0x1390cc1]        # 3b06da8 <GameCore::Cache::City::Buildings::GetPlayerFromIndex(GameCore::GreatWorkListIndex) const+0x13f8c18>
     0x27760e7: xor    edx,edx
@@ -513,7 +496,7 @@ int32_t ICityBuildings::lGetPlayerFromIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27760f0
-int32_t ICityBuildings::lGetTurnFromIndex(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetTurnFromIndex(lua_State * L) {
     /* XP2 assembly
     0x27760f0: mov    rsi,QWORD PTR [rip+0x13a4479]        # 3b1a570 <GameCore::Cache::City::Buildings::GetTurnFromIndex(GameCore::GreatWorkListIndex) const+0x140c3c0>
     0x27760f7: xor    edx,edx
@@ -523,7 +506,7 @@ int32_t ICityBuildings::lGetTurnFromIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2776100
-int32_t ICityBuildings::lGetCreatorNameFromIndex(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetCreatorNameFromIndex(lua_State * L) {
     /* XP2 assembly
     0x2776100: mov    rsi,QWORD PTR [rip+0x1395de9]        # 3b0bef0 <GameCore::Cache::City::Buildings::GetCreatorNameFromIndex(GameCore::GreatWorkListIndex) const+0x13fdd20>
     0x2776107: xor    edx,edx
@@ -533,7 +516,7 @@ int32_t ICityBuildings::lGetCreatorNameFromIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2776110
-int32_t ICityBuildings::lIsBuildingThemedCorrectly(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lIsBuildingThemedCorrectly(lua_State * L) {
     /* XP2 assembly
     0x2776110: mov    rsi,QWORD PTR [rip+0x13a5b11]        # 3b1bc28 <GameCore::Cache::City::Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes) const+0x140d9a8>
     0x2776117: xor    edx,edx
@@ -543,7 +526,7 @@ int32_t ICityBuildings::lIsBuildingThemedCorrectly(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2776120
-int32_t ICityBuildings::lGetBuildingYieldFromGreatWorks(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetBuildingYieldFromGreatWorks(lua_State * L) {
     /* XP2 assembly
     0x2776120: mov    rsi,QWORD PTR [rip+0x1396361]        # 3b0c488 <GameCore::Cache::City::Buildings::GetBuildingYieldFromGreatWorks(GameCore::YieldTypes, GameCore::BuildingTypes) const+0x13fe188>
     0x2776127: xor    edx,edx
@@ -553,7 +536,7 @@ int32_t ICityBuildings::lGetBuildingYieldFromGreatWorks(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2776130
-int32_t ICityBuildings::lGetBuildingTourismFromGreatWorks(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetBuildingTourismFromGreatWorks(lua_State * L) {
     /* XP2 assembly
     0x2776130: mov    rsi,QWORD PTR [rip+0x139ed31]        # 3b14e68 <GameCore::Cache::City::Buildings::GetBuildingTourismFromGreatWorks(bool, GameCore::BuildingTypes) const+0x1406ae8>
     0x2776137: xor    edx,edx

@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IGameReligion.hpp"
 
-// XP2 test 0x278b250 IGameReligion::GetTypeName
 // XP2 test 0x27960e0 IGameReligion::Register
-// XP2 test 0x2796150 IGameReligion::HandleMissingInstance
 // XP2 test 0x2796160 IGameReligion::PushMethods
 // XP2 test 0x2796300 IGameReligion::lGetReligions
 // XP2 test 0x27964d0 IGameReligion::lGetName

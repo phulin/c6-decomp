@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IWorldBuilderManager.hpp"
 
-// XP2 test 0x2ce9a50 IWorldBuilderManager::GetInstanceName
 // XP2 test 0x2d40a80 IWorldBuilderManager::GetInstance
 // XP2 test 0x2d40a90 IWorldBuilderManager::RegisterMembers
 // XP2 test 0x2d40c80 IWorldBuilderManager::lGetID

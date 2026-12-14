@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP1 {
 
 // XP2 pending 0x2ce9f60
-void ICity::Register(xp2::Type<"lua_State"> * L) {
+void ICity::Register(lua_State * L) {
     /* XP2 assembly
     0x2ce9f60: push   r14
     0x2ce9f62: push   rbx
@@ -40,7 +40,7 @@ void ICity::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce9fd0
-void ICity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICity::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ce9fd0: push   rbp
     0x2ce9fd1: push   rbx
@@ -66,7 +66,7 @@ void ICity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2cea010
-int32_t ICity::lChangeLoyalty(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lChangeLoyalty(lua_State * L) {
     /* XP2 assembly
     0x2cea010: push   rbp
     0x2cea011: push   r14

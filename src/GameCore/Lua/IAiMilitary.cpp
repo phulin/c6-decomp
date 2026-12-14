@@ -126,16 +126,8 @@ void IAiMilitary::PushMethods(lua_State * L, int t) {
     xp2::unimplemented(0x2c9f9b0);
 }
 
-// XP2 pending 0x2c9fba0
-void IAiMilitary::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2c9fba0: jmp    1e14c20 <GameCore::Lua::ScopedInstance<GameCore::Lua::IAiMilitary, GameCore::AI::Military>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2c9fba0);
-}
-
 // XP2 pending 0x2c9fbb0
-int32_t IAiMilitary::lHasOperationAgainst(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lHasOperationAgainst(lua_State * L) {
     /* XP2 assembly
     0x2c9fbb0: mov    rsi,QWORD PTR [rip+0xe70581]        # 3b10138 <GameCore::AI::Military::HasOperationAgainst(GameCore::PlayerTypes, bool, int, GameCore::AI::Operation::OPERATION_POINTS) const+0x19c39b8>
     0x2c9fbb7: xor    edx,edx
@@ -145,7 +137,7 @@ int32_t IAiMilitary::lHasOperationAgainst(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9fbc0
-int32_t IAiMilitary::lPrepareForWarWith(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lPrepareForWarWith(lua_State * L) {
     /* XP2 assembly
     0x2c9fbc0: mov    rsi,QWORD PTR [rip+0xe7da01]        # 3b1d5c8 <GameCore::AI::Military::PrepareForWarWith(GameCore::PlayerTypes, bool)+0x19d0eb8>
     0x2c9fbc7: xor    edx,edx
@@ -155,7 +147,7 @@ int32_t IAiMilitary::lPrepareForWarWith(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9fbd0
-int32_t IAiMilitary::lAllowUnitConstruction(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lAllowUnitConstruction(lua_State * L) {
     /* XP2 assembly
     0x2c9fbd0: mov    rsi,QWORD PTR [rip+0xe66769]        # 3b06340 <GameCore::AI::Military::AllowUnitConstruction(bool)+0xe66440>
     0x2c9fbd7: xor    edx,edx
@@ -165,7 +157,7 @@ int32_t IAiMilitary::lAllowUnitConstruction(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9fbe0
-int32_t IAiMilitary::lCanConstructUnits(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lCanConstructUnits(lua_State * L) {
     /* XP2 assembly
     0x2c9fbe0: mov    rsi,QWORD PTR [rip+0xe81589]        # 3b21170 <GameCore::AI::Military::CanConstructUnits() const+0x1b3eb20>
     0x2c9fbe7: xor    edx,edx
@@ -175,7 +167,7 @@ int32_t IAiMilitary::lCanConstructUnits(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9fbf0
-int32_t IAiMilitary::lSetRival(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lSetRival(lua_State * L) {
     /* XP2 assembly
     0x2c9fbf0: mov    rsi,QWORD PTR [rip+0xe6f769]        # 3b0f360 <GameCore::AI::Military::SetRival(GameCore::PlayerTypes)+0x19c2a20>
     0x2c9fbf7: xor    edx,edx
@@ -185,7 +177,7 @@ int32_t IAiMilitary::lSetRival(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9fc00
-int32_t IAiMilitary::lStartScriptedOperationWithTargetAndRally(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lStartScriptedOperationWithTargetAndRally(lua_State * L) {
     /* XP2 assembly
     0x2c9fc00: mov    rsi,QWORD PTR [rip+0xe77fe1]        # 3b17be8 <GameCore::AI::Military::StartScriptedOperationWithTargetAndRally(char const*, GameCore::PlayerTypes, int, int)+0x19cb278>
     0x2c9fc07: xor    edx,edx
@@ -195,7 +187,7 @@ int32_t IAiMilitary::lStartScriptedOperationWithTargetAndRally(xp2::Type<"lua_St
 }
 
 // XP2 pending 0x2c9fc10
-int32_t IAiMilitary::lStartScriptedOperation(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lStartScriptedOperation(lua_State * L) {
     /* XP2 assembly
     0x2c9fc10: mov    rsi,QWORD PTR [rip+0xe80321]        # 3b1ff38 <GameCore::AI::Military::StartScriptedOperation(char const*, GameCore::PlayerTypes)+0x19d3228>
     0x2c9fc17: xor    edx,edx
@@ -205,7 +197,7 @@ int32_t IAiMilitary::lStartScriptedOperation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9fc20
-int32_t IAiMilitary::lSetScriptedTargetAndRally(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lSetScriptedTargetAndRally(lua_State * L) {
     /* XP2 assembly
     0x2c9fc20: mov    rsi,QWORD PTR [rip+0xe67589]        # 3b071b0 <GameCore::AI::Military::SetScriptedTargetAndRally(unsigned int, int, int)+0x19ba340>
     0x2c9fc27: xor    edx,edx
@@ -215,7 +207,7 @@ int32_t IAiMilitary::lSetScriptedTargetAndRally(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9fc30
-int32_t IAiMilitary::lSetScriptedOperationReady(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lSetScriptedOperationReady(lua_State * L) {
     /* XP2 assembly
     0x2c9fc30: mov    rsi,QWORD PTR [rip+0xe67281]        # 3b06eb8 <GameCore::AI::Military::SetScriptedOperationReady(unsigned int)+0x19b9dd8>
     0x2c9fc37: xor    edx,edx
@@ -225,7 +217,7 @@ int32_t IAiMilitary::lSetScriptedOperationReady(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9fc40
-int32_t IAiMilitary::lAddUnitToScriptedOperation(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lAddUnitToScriptedOperation(lua_State * L) {
     /* XP2 assembly
     0x2c9fc40: mov    rsi,QWORD PTR [rip+0xe68531]        # 3b08178 <GameCore::AI::Military::AddUnitToScriptedOperation(unsigned int, unsigned int)+0x19bb078>
     0x2c9fc47: xor    edx,edx
@@ -235,22 +227,13 @@ int32_t IAiMilitary::lAddUnitToScriptedOperation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2c9fc50
-int32_t IAiMilitary::lScriptForceUpdateTargets(xp2::Type<"lua_State"> * L) {
+int32_t IAiMilitary::lScriptForceUpdateTargets(lua_State * L) {
     /* XP2 assembly
     0x2c9fc50: mov    rsi,QWORD PTR [rip+0xe7ebf1]        # 3b1e848 <GameCore::AI::Military::ScriptForceUpdateTargets()+0x19d16f8>
     0x2c9fc57: xor    edx,edx
     0x2c9fc59: jmp    1e24860 <GameCore::Lua::MethodWrapper<GameCore::Lua::IAiMilitary, GameCore::AI::Military>::BasicLuaMethod(lua_State*, void (GameCore::AI::Military::*)())@plt>
     */
     xp2::unimplemented(0x2c9fc50);
-}
-
-// XP2 pending 0x2c9fe20
-const char * IAiMilitary::GetTypeName() {
-    /* XP2 assembly
-    0x2c9fe20: lea    rax,[rip+0x2db150]        # 2f7af77 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x1a7>
-    0x2c9fe27: ret
-    */
-    xp2::unimplemented(0x2c9fe20);
 }
 
 } // namespace GameCore::Lua

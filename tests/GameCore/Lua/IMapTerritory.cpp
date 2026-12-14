@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IMapTerritory.hpp"
 
-// XP2 test 0x2ccef80 IMapTerritory::GetTypeName
 // XP2 test 0x2ccef90 IMapTerritory::PushMethods
 // XP2 test 0x2ccf220 IMapTerritory::lIsNone
 // XP2 test 0x2ccf250 IMapTerritory::lGetID
@@ -16,4 +15,3 @@
 // XP2 test 0x2ccf490 IMapTerritory::lGetCentroid
 // XP2 test 0x2ccf4e0 IMapTerritory::lGetName
 // XP2 test 0x2ccf570 IMapTerritory::lSetName
-// XP2 test 0x2ccf5f0 IMapTerritory::HandleMissingInstance

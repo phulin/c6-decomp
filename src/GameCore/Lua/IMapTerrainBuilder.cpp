@@ -109,7 +109,7 @@ void IMapTerrainBuilder::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2ccde10
-int32_t IMapTerrainBuilder::lGetInlandCorner(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lGetInlandCorner(lua_State * L) {
     /* XP2 assembly
     0x2ccde10: push   r14
     0x2ccde12: push   rbx
@@ -138,7 +138,7 @@ int32_t IMapTerrainBuilder::lGetInlandCorner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce190
-int32_t IMapTerrainBuilder::lSetNEOfCliff(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lSetNEOfCliff(lua_State * L) {
     /* XP2 assembly
     0x2cce190: push   r14
     0x2cce192: push   rbx
@@ -169,7 +169,7 @@ int32_t IMapTerrainBuilder::lSetNEOfCliff(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce1e0
-int32_t IMapTerrainBuilder::lSetWOfCliff(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lSetWOfCliff(lua_State * L) {
     /* XP2 assembly
     0x2cce1e0: push   r14
     0x2cce1e2: push   rbx
@@ -200,7 +200,7 @@ int32_t IMapTerrainBuilder::lSetWOfCliff(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce230
-int32_t IMapTerrainBuilder::lSetNWOfCliff(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lSetNWOfCliff(lua_State * L) {
     /* XP2 assembly
     0x2cce230: push   r14
     0x2cce232: push   rbx
@@ -231,7 +231,7 @@ int32_t IMapTerrainBuilder::lSetNWOfCliff(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce280
-int32_t IMapTerrainBuilder::lSetContinentType(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lSetContinentType(lua_State * L) {
     /* XP2 assembly
     0x2cce280: push   r14
     0x2cce282: push   rbx
@@ -262,7 +262,7 @@ int32_t IMapTerrainBuilder::lSetContinentType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce320
-int32_t IMapTerrainBuilder::lGetFractalFlags(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lGetFractalFlags(lua_State * L) {
     /* XP2 assembly
     0x2cce320: push   rbp
     0x2cce321: push   rbx
@@ -306,7 +306,7 @@ int32_t IMapTerrainBuilder::lGetFractalFlags(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce3b0
-int32_t IMapTerrainBuilder::lAnalyzeChokepoints(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lAnalyzeChokepoints(lua_State * L) {
     /* XP2 assembly
     0x2cce3b0: push   rax
     0x2cce3b1: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
@@ -322,7 +322,7 @@ int32_t IMapTerrainBuilder::lAnalyzeChokepoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce3d0
-int32_t IMapTerrainBuilder::lStampContinents(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lStampContinents(lua_State * L) {
     /* XP2 assembly
     0x2cce3d0: push   rax
     0x2cce3d1: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
@@ -338,7 +338,7 @@ int32_t IMapTerrainBuilder::lStampContinents(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce3f0
-int32_t IMapTerrainBuilder::lAddCoastalLowland(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lAddCoastalLowland(lua_State * L) {
     /* XP2 assembly
     0x2cce3f0: push   rbp
     0x2cce3f1: push   rbx
@@ -368,7 +368,7 @@ int32_t IMapTerrainBuilder::lAddCoastalLowland(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce440
-int32_t IMapTerrainBuilder::lAddIce(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lAddIce(lua_State * L) {
     /* XP2 assembly
     0x2cce440: push   rbp
     0x2cce441: push   rbx
@@ -396,7 +396,7 @@ int32_t IMapTerrainBuilder::lAddIce(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce480
-int32_t IMapTerrainBuilder::lGenerateFloodplains(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainBuilder::lGenerateFloodplains(lua_State * L) {
     /* XP2 assembly
     0x2cce480: push   rbp
     0x2cce481: push   r14
@@ -427,15 +427,6 @@ int32_t IMapTerrainBuilder::lGenerateFloodplains(xp2::Type<"lua_State"> * L) {
     0x2cce4d1: ret
     */
     xp2::unimplemented(0x2cce480);
-}
-
-// XP2 pending 0x2ce92e0
-const char * IMapTerrainBuilder::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce92e0: lea    rax,[rip+0x299c9f]        # 2f82f86 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x686>
-    0x2ce92e7: ret
-    */
-    xp2::unimplemented(0x2ce92e0);
 }
 
 } // namespace GameCore::Lua

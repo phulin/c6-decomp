@@ -15,5 +15,3 @@
 // XP2 test 0x2cc5230 IMapArea::lGetTotalImprovements
 // XP2 test 0x2cc5260 IMapArea::lGetTotalNaturalWonders
 // XP2 test 0x2cc5290 IMapArea::lGetBoundaries
-// XP2 test 0x2cc5360 IMapArea::HandleMissingInstance
-// XP2 test 0x2cc5530 IMapArea::GetTypeName

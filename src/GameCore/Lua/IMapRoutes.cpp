@@ -31,7 +31,7 @@ void IMapRoutes::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2ccc710
-int32_t IMapRoutes::lGetPortalCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapRoutes::lGetPortalCount(lua_State * L) {
     /* XP2 assembly
     0x2ccc710: push   rbx
     0x2ccc711: mov    rbx,rdi
@@ -49,7 +49,7 @@ int32_t IMapRoutes::lGetPortalCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccc740
-int32_t IMapRoutes::lGetIndexedPortal(xp2::Type<"lua_State"> * L) {
+int32_t IMapRoutes::lGetIndexedPortal(lua_State * L) {
     /* XP2 assembly
     0x2ccc740: push   rbp
     0x2ccc741: push   r14
@@ -77,15 +77,6 @@ int32_t IMapRoutes::lGetIndexedPortal(xp2::Type<"lua_State"> * L) {
     0x2ccc784: ret
     */
     xp2::unimplemented(0x2ccc740);
-}
-
-// XP2 pending 0x2ce9ed0
-const char * IMapRoutes::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9ed0: lea    rax,[rip+0x29916a]        # 2f83041 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x741>
-    0x2ce9ed7: ret
-    */
-    xp2::unimplemented(0x2ce9ed0);
 }
 
 } // namespace GameCore::Lua

@@ -39,14 +39,6 @@ void IGameFalloutManager::Register(lua_State * L) {
     xp2::unimplemented(0x27866c0);
 }
 
-// XP2 pending 0x2786730
-void IGameFalloutManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2786730: jmp    1e662f0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2786730);
-}
-
 // XP2 pending 0x2786740
 void IGameFalloutManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -103,7 +95,7 @@ void IGameFalloutManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2786800
-int32_t IGameFalloutManager::lGetFalloutTurnsRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetFalloutTurnsRemaining(lua_State * L) {
     /* XP2 assembly
     0x2786800: push   r14
     0x2786802: push   rbx
@@ -142,7 +134,7 @@ int32_t IGameFalloutManager::lGetFalloutTurnsRemaining(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2786870
-int32_t IGameFalloutManager::lHasFallout(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lHasFallout(lua_State * L) {
     /* XP2 assembly
     0x2786870: push   r14
     0x2786872: push   rbx
@@ -180,7 +172,7 @@ int32_t IGameFalloutManager::lHasFallout(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27868d0
-int32_t IGameFalloutManager::lGetFalloutPreventsWork(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetFalloutPreventsWork(lua_State * L) {
     /* XP2 assembly
     0x27868d0: push   r14
     0x27868d2: push   rbx
@@ -229,22 +221,13 @@ IGameFalloutManager::IGameFalloutManager() {
 }
 
 // XP2 pending 0x2786950
-int32_t IGameFalloutManager::lGetFalloutDamageOverride(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetFalloutDamageOverride(lua_State * L) {
     /* XP2 assembly
     0x2786950: mov    rsi,QWORD PTR [rip+0x1390e81]        # 3b177d8 <GameCore::Cache::Game::Fallout::Manager::GetFalloutDamageOverride() const+0x1390d28>
     0x2786957: xor    edx,edx
     0x2786959: jmp    1f2e290 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>::BasicLuaMethod<int>(lua_State*, int (GameCore::Cache::Game::Fallout::Manager::*)() const)@plt>
     */
     xp2::unimplemented(0x2786950);
-}
-
-// XP2 pending 0x2786ac0
-const char * IGameFalloutManager::GetTypeName() {
-    /* XP2 assembly
-    0x2786ac0: lea    rax,[rip+0x7862c9]        # 2f0cd90 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x300>
-    0x2786ac7: ret
-    */
-    xp2::unimplemented(0x2786ac0);
 }
 
 } // namespace GameCore::Cache::Lua

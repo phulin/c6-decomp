@@ -297,7 +297,7 @@ void INotificationInstance::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ccfc70
-int32_t INotificationInstance::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetID(lua_State * L) {
     /* XP2 assembly
     0x2ccfc70: push   r14
     0x2ccfc72: push   rbx
@@ -325,7 +325,7 @@ int32_t INotificationInstance::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccfcc0
-int32_t INotificationInstance::lGetLocation(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetLocation(lua_State * L) {
     /* XP2 assembly
     0x2ccfcc0: push   r14
     0x2ccfcc2: push   rbx
@@ -353,7 +353,7 @@ int32_t INotificationInstance::lGetLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccfd10
-int32_t INotificationInstance::lGetMessage(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetMessage(lua_State * L) {
     /* XP2 assembly
     0x2ccfd10: push   rbx
     0x2ccfd11: mov    rbx,rdi
@@ -375,7 +375,7 @@ int32_t INotificationInstance::lGetMessage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccfd50
-int32_t INotificationInstance::lGetSummary(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetSummary(lua_State * L) {
     /* XP2 assembly
     0x2ccfd50: push   rbx
     0x2ccfd51: mov    rbx,rdi
@@ -397,7 +397,7 @@ int32_t INotificationInstance::lGetSummary(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccfd90
-int32_t INotificationInstance::lGetTarget(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetTarget(lua_State * L) {
     /* XP2 assembly
     0x2ccfd90: push   r14
     0x2ccfd92: push   rbx
@@ -440,7 +440,7 @@ int32_t INotificationInstance::lGetTarget(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccfe10
-int32_t INotificationInstance::lGetTypeName(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetTypeName(lua_State * L) {
     /* XP2 assembly
     0x2ccfe10: push   rbp
     0x2ccfe11: push   r14
@@ -477,7 +477,7 @@ int32_t INotificationInstance::lGetTypeName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccfe70
-int32_t INotificationInstance::lActivate(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lActivate(lua_State * L) {
     /* XP2 assembly
     0x2ccfe70: push   r14
     0x2ccfe72: push   rbx
@@ -512,7 +512,7 @@ int32_t INotificationInstance::lActivate(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccfed0
-int32_t INotificationInstance::lGetValue(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetValue(lua_State * L) {
     /* XP2 assembly
     0x2ccfed0: push   rbp
     0x2ccfed1: push   r15
@@ -575,7 +575,7 @@ int32_t INotificationInstance::lGetValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccff90
-int32_t INotificationInstance::lGetIconName(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetIconName(lua_State * L) {
     /* XP2 assembly
     0x2ccff90: push   rbp
     0x2ccff91: push   r15
@@ -663,16 +663,8 @@ int32_t INotificationInstance::lGetIconName(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2ccff90);
 }
 
-// XP2 pending 0x2cd00c0
-void INotificationInstance::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cd00c0: jmp    1f5bc20 <GameCore::Lua::ScopedInstance<GameCore::Lua::INotificationInstance, GameCore::Reporting::Notification::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cd00c0);
-}
-
 // XP2 pending 0x2cd00d0
-int32_t INotificationInstance::lAutoExpires(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lAutoExpires(lua_State * L) {
     /* XP2 assembly
     0x2cd00d0: mov    esi,0x41
     0x2cd00d5: xor    edx,edx
@@ -682,7 +674,7 @@ int32_t INotificationInstance::lAutoExpires(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd00e0
-int32_t INotificationInstance::lCanUserDismiss(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lCanUserDismiss(lua_State * L) {
     /* XP2 assembly
     0x2cd00e0: mov    esi,0x49
     0x2cd00e5: xor    edx,edx
@@ -692,7 +684,7 @@ int32_t INotificationInstance::lCanUserDismiss(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd00f0
-int32_t INotificationInstance::lGetAddedTurn(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetAddedTurn(lua_State * L) {
     /* XP2 assembly
     0x2cd00f0: mov    rsi,QWORD PTR [rip+0xe4fd19]        # 3b1fe10 <GameCore::Reporting::Notification::Instance::GetAddedTurn() const+0xe4fa00>
     0x2cd00f7: xor    edx,edx
@@ -702,7 +694,7 @@ int32_t INotificationInstance::lGetAddedTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0100
-int32_t INotificationInstance::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x2cd0100: mov    rsi,QWORD PTR [rip+0xe4b399]        # 3b1b4a0 <GameCore::Reporting::Notification::Instance::GetCount() const+0xe4b080>
     0x2cd0107: xor    edx,edx
@@ -712,7 +704,7 @@ int32_t INotificationInstance::lGetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0110
-int32_t INotificationInstance::lGetEndTurnBlocking(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetEndTurnBlocking(lua_State * L) {
     /* XP2 assembly
     0x2cd0110: mov    esi,0x51
     0x2cd0115: xor    edx,edx
@@ -722,7 +714,7 @@ int32_t INotificationInstance::lGetEndTurnBlocking(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0120
-int32_t INotificationInstance::lGetExpireTurn(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetExpireTurn(lua_State * L) {
     /* XP2 assembly
     0x2cd0120: mov    rsi,QWORD PTR [rip+0xe364d1]        # 3b065f8 <GameCore::Reporting::Notification::Instance::GetExpireTurn() const+0xe36168>
     0x2cd0127: xor    edx,edx
@@ -732,7 +724,7 @@ int32_t INotificationInstance::lGetExpireTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0130
-int32_t INotificationInstance::lGetGroup(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetGroup(lua_State * L) {
     /* XP2 assembly
     0x2cd0130: mov    rsi,QWORD PTR [rip+0xe44d21]        # 3b14e58 <GameCore::Reporting::Notification::Instance::GetGroup() const+0xe44968>
     0x2cd0137: xor    edx,edx
@@ -742,7 +734,7 @@ int32_t INotificationInstance::lGetGroup(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0140
-int32_t INotificationInstance::lGetPlayerID(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetPlayerID(lua_State * L) {
     /* XP2 assembly
     0x2cd0140: mov    rsi,QWORD PTR [rip+0xe44f49]        # 3b15090 <GameCore::Reporting::Notification::Instance::GetPlayerID() const+0xe44b30>
     0x2cd0147: xor    edx,edx
@@ -752,7 +744,7 @@ int32_t INotificationInstance::lGetPlayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0150
-int32_t INotificationInstance::lGetSeverity(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetSeverity(lua_State * L) {
     /* XP2 assembly
     0x2cd0150: mov    rsi,QWORD PTR [rip+0xe41359]        # 3b114b0 <GameCore::Reporting::Notification::Instance::GetSeverity() const+0xe40ef0>
     0x2cd0157: xor    edx,edx
@@ -762,7 +754,7 @@ int32_t INotificationInstance::lGetSeverity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0160
-int32_t INotificationInstance::lGetType(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lGetType(lua_State * L) {
     /* XP2 assembly
     0x2cd0160: mov    rsi,QWORD PTR [rip+0xe3a0d1]        # 3b0a238 <GameCore::Reporting::Notification::Instance::GetType() const+0x13e7478>
     0x2cd0167: xor    edx,edx
@@ -772,7 +764,7 @@ int32_t INotificationInstance::lGetType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0170
-int32_t INotificationInstance::lIsAutoNotify(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lIsAutoNotify(lua_State * L) {
     /* XP2 assembly
     0x2cd0170: mov    rsi,QWORD PTR [rip+0xe4b0a9]        # 3b1b220 <GameCore::Reporting::Notification::Instance::IsAutoNotify() const+0xe4abe0>
     0x2cd0177: xor    edx,edx
@@ -782,7 +774,7 @@ int32_t INotificationInstance::lIsAutoNotify(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0180
-int32_t INotificationInstance::lIsDismissed(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lIsDismissed(lua_State * L) {
     /* XP2 assembly
     0x2cd0180: mov    rsi,QWORD PTR [rip+0xe3f3f1]        # 3b0f578 <GameCore::Reporting::Notification::Instance::IsDismissed() const+0x13ec7a8>
     0x2cd0187: xor    edx,edx
@@ -792,7 +784,7 @@ int32_t INotificationInstance::lIsDismissed(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0190
-int32_t INotificationInstance::lIsExpired(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lIsExpired(lua_State * L) {
     /* XP2 assembly
     0x2cd0190: mov    esi,0x29
     0x2cd0195: xor    edx,edx
@@ -802,7 +794,7 @@ int32_t INotificationInstance::lIsExpired(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd01a0
-int32_t INotificationInstance::lIsLocationValid(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lIsLocationValid(lua_State * L) {
     /* XP2 assembly
     0x2cd01a0: mov    rsi,QWORD PTR [rip+0xe433b9]        # 3b13560 <GameCore::Reporting::Notification::Instance::IsLocationValid() const+0xe42f10>
     0x2cd01a7: xor    edx,edx
@@ -812,7 +804,7 @@ int32_t INotificationInstance::lIsLocationValid(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd01b0
-int32_t INotificationInstance::lIsNeeded(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lIsNeeded(lua_State * L) {
     /* XP2 assembly
     0x2cd01b0: mov    esi,0x39
     0x2cd01b5: xor    edx,edx
@@ -822,7 +814,7 @@ int32_t INotificationInstance::lIsNeeded(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd01c0
-int32_t INotificationInstance::lIsTargetValid(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lIsTargetValid(lua_State * L) {
     /* XP2 assembly
     0x2cd01c0: mov    rsi,QWORD PTR [rip+0xe50749]        # 3b20910 <GameCore::Reporting::Notification::Instance::IsTargetValid() const+0xe502b0>
     0x2cd01c7: xor    edx,edx
@@ -832,7 +824,7 @@ int32_t INotificationInstance::lIsTargetValid(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd01d0
-int32_t INotificationInstance::lIsValidForPhase(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lIsValidForPhase(lua_State * L) {
     /* XP2 assembly
     0x2cd01d0: mov    esi,0x31
     0x2cd01d5: xor    edx,edx
@@ -842,7 +834,7 @@ int32_t INotificationInstance::lIsValidForPhase(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd01e0
-int32_t INotificationInstance::lIsVisibleInUI(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lIsVisibleInUI(lua_State * L) {
     /* XP2 assembly
     0x2cd01e0: mov    rsi,QWORD PTR [rip+0xe42251]        # 3b12438 <GameCore::Reporting::Notification::Instance::IsVisibleInUI() const+0xde3f38>
     0x2cd01e7: xor    edx,edx
@@ -852,22 +844,13 @@ int32_t INotificationInstance::lIsVisibleInUI(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd01f0
-int32_t INotificationInstance::lIsIconDisplayable(xp2::Type<"lua_State"> * L) {
+int32_t INotificationInstance::lIsIconDisplayable(lua_State * L) {
     /* XP2 assembly
     0x2cd01f0: mov    rsi,QWORD PTR [rip+0xe42301]        # 3b124f8 <GameCore::Reporting::Notification::Instance::IsIconDisplayable() const+0xde3fa8>
     0x2cd01f7: xor    edx,edx
     0x2cd01f9: jmp    1ed4660 <int GameCore::Lua::MethodWrapper<GameCore::Lua::INotificationInstance, GameCore::Reporting::Notification::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Reporting::Notification::Instance::*)() const)@plt>
     */
     xp2::unimplemented(0x2cd01f0);
-}
-
-// XP2 pending 0x2cd0670
-const char * INotificationInstance::GetTypeName() {
-    /* XP2 assembly
-    0x2cd0670: lea    rax,[rip+0x2b103f]        # 2f816b6 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xef6>
-    0x2cd0677: ret
-    */
-    xp2::unimplemented(0x2cd0670);
 }
 
 } // namespace GameCore::Lua

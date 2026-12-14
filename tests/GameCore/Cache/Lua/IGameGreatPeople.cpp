@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IGameGreatPeople.hpp"
 
-// XP2 test 0x278b1f0 IGameGreatPeople::GetTypeName
 // XP2 test 0x278efd0 IGameGreatPeople::Register
-// XP2 test 0x278f040 IGameGreatPeople::HandleMissingInstance
 // XP2 test 0x278f050 IGameGreatPeople::PushMethods
 // XP2 test 0x278f220 IGameGreatPeople::lGetEarnConditionsText
 // XP2 test 0x278f2b0 IGameGreatPeople::lCountPeopleReceivedByPlayer

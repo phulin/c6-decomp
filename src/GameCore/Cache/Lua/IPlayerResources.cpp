@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x279e920
-const char * IPlayerResources::GetTypeName() {
-    /* XP2 assembly
-    0x279e920: lea    rax,[rip+0x7718ee]        # 2f10215 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x255>
-    0x279e927: ret
-    */
-    xp2::unimplemented(0x279e920);
-}
-
 // XP2 pending 0x27a6df0
 void IPlayerResources::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerResources::Register(lua_State * L) {
     0x27a6e53: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27a6df0);
-}
-
-// XP2 pending 0x27a6e60
-void IPlayerResources::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27a6e60: jmp    1f7f3e0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerResources, GameCore::Cache::Player::Resources>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27a6e60);
 }
 
 // XP2 pending 0x27a6e70
@@ -162,7 +145,7 @@ void IPlayerResources::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27a7010
-int32_t IPlayerResources::lGetResourceAmount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetResourceAmount(lua_State * L) {
     /* XP2 assembly
     0x27a7010: push   r14
     0x27a7012: push   rbx
@@ -196,7 +179,7 @@ int32_t IPlayerResources::lGetResourceAmount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a7070
-int32_t IPlayerResources::lHasResource(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lHasResource(lua_State * L) {
     /* XP2 assembly
     0x27a7070: push   r14
     0x27a7072: push   rbx
@@ -230,7 +213,7 @@ int32_t IPlayerResources::lHasResource(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a70d0
-int32_t IPlayerResources::lGetExportedResourceAmount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetExportedResourceAmount(lua_State * L) {
     /* XP2 assembly
     0x27a70d0: push   r14
     0x27a70d2: push   rbx
@@ -264,7 +247,7 @@ int32_t IPlayerResources::lGetExportedResourceAmount(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x27a7130
-int32_t IPlayerResources::lHasExportedResource(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lHasExportedResource(lua_State * L) {
     /* XP2 assembly
     0x27a7130: push   r14
     0x27a7132: push   rbx
@@ -298,7 +281,7 @@ int32_t IPlayerResources::lHasExportedResource(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a7190
-int32_t IPlayerResources::lGetResourceAllocationCities(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetResourceAllocationCities(lua_State * L) {
     /* XP2 assembly
     0x27a7190: push   rbp
     0x27a7191: push   r15
@@ -392,7 +375,7 @@ int32_t IPlayerResources::lGetResourceAllocationCities(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x27a72d0
-int32_t IPlayerResources::lGetCityResourceAllocations(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetCityResourceAllocations(lua_State * L) {
     /* XP2 assembly
     0x27a72d0: push   rbp
     0x27a72d1: push   r15
@@ -482,7 +465,7 @@ int32_t IPlayerResources::lGetCityResourceAllocations(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x27a7400
-int32_t IPlayerResources::lIsResourceExtractableAt(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lIsResourceExtractableAt(lua_State * L) {
     /* XP2 assembly
     0x27a7400: push   r14
     0x27a7402: push   rbx
@@ -512,7 +495,7 @@ int32_t IPlayerResources::lIsResourceExtractableAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a7450
-int32_t IPlayerResources::lGetResourcesExtractedByCity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetResourcesExtractedByCity(lua_State * L) {
     /* XP2 assembly
     0x27a7450: push   rbp
     0x27a7451: push   r15
@@ -715,7 +698,7 @@ IPlayerResources::IPlayerResources() {
 }
 
 // XP2 pending 0x27a7730
-int32_t IPlayerResources::lIsResourceVisible(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lIsResourceVisible(lua_State * L) {
     /* XP2 assembly
     0x27a7730: mov    rsi,QWORD PTR [rip+0x1375e59]        # 3b1d590 <GameCore::Cache::Player::Resources::IsResourceVisible(GameCore::ResourceTypes) const+0x1335460>
     0x27a7737: xor    edx,edx

@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b200
-const char * IQuestsManager::GetTypeName() {
-    /* XP2 assembly
-    0x278b200: lea    rax,[rip+0x7820e5]        # 2f0d2ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x49c>
-    0x278b207: ret
-    */
-    xp2::unimplemented(0x278b200);
-}
-
 // XP2 pending 0x27aae20
 void IQuestsManager::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IQuestsManager::Register(lua_State * L) {
     0x27aae83: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27aae20);
-}
-
-// XP2 pending 0x27aae90
-void IQuestsManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27aae90: jmp    1f96550 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27aae90);
 }
 
 // XP2 pending 0x27aaea0
@@ -112,7 +95,7 @@ void IQuestsManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27aaf60
-int32_t IQuestsManager::lGetActiveQuestName(xp2::Type<"lua_State"> * L) {
+int32_t IQuestsManager::lGetActiveQuestName(lua_State * L) {
     /* XP2 assembly
     0x27aaf60: push   rbp
     0x27aaf61: push   r15
@@ -168,7 +151,7 @@ int32_t IQuestsManager::lGetActiveQuestName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ab010
-int32_t IQuestsManager::lGetActiveQuestDescription(xp2::Type<"lua_State"> * L) {
+int32_t IQuestsManager::lGetActiveQuestDescription(lua_State * L) {
     /* XP2 assembly
     0x27ab010: push   rbp
     0x27ab011: push   r15
@@ -224,7 +207,7 @@ int32_t IQuestsManager::lGetActiveQuestDescription(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ab0c0
-int32_t IQuestsManager::lGetActiveQuestReward(xp2::Type<"lua_State"> * L) {
+int32_t IQuestsManager::lGetActiveQuestReward(lua_State * L) {
     /* XP2 assembly
     0x27ab0c0: push   rbp
     0x27ab0c1: push   r15
@@ -291,7 +274,7 @@ IQuestsManager::IQuestsManager() {
 }
 
 // XP2 pending 0x27ab190
-int32_t IQuestsManager::lHasActiveQuestFromPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IQuestsManager::lHasActiveQuestFromPlayer(lua_State * L) {
     /* XP2 assembly
     0x27ab190: mov    rsi,QWORD PTR [rip+0x136e4d1]        # 3b19668 <GameCore::Cache::Quests::Manager::HasActiveQuestFromPlayer(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::QuestTypes) const+0x1320938>
     0x27ab197: xor    edx,edx

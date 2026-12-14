@@ -39,14 +39,6 @@ void IInfluenceMap::Register(lua_State * L) {
     xp2::unimplemented(0x27976f0);
 }
 
-// XP2 pending 0x2797760
-void IInfluenceMap::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2797760: jmp    1e5f0c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2797760);
-}
-
 // XP2 pending 0x2797770
 void IInfluenceMap::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -73,7 +65,7 @@ void IInfluenceMap::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27977b0
-int32_t IInfluenceMap::lFind(xp2::Type<"lua_State"> * L) {
+int32_t IInfluenceMap::lFind(lua_State * L) {
     /* XP2 assembly
     0x27977b0: push   r14
     0x27977b2: push   rbx
@@ -110,15 +102,6 @@ IInfluenceMap::IInfluenceMap() {
     0x279780e: ret
     */
     xp2::unimplemented(0x2797800);
-}
-
-// XP2 pending 0x2797920
-const char * IInfluenceMap::GetTypeName() {
-    /* XP2 assembly
-    0x2797920: lea    rax,[rip+0x777f69]        # 2f0f890 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGovernor, GameCore::Cache::Governor::Instance>+0xb0>
-    0x2797927: ret
-    */
-    xp2::unimplemented(0x2797920);
 }
 
 } // namespace GameCore::Cache::Lua

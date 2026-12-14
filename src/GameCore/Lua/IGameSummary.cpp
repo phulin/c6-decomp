@@ -84,7 +84,7 @@ void IGameSummary::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cbf7d0
-int32_t IGameSummary::lGetDataSetCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameSummary::lGetDataSetCount(lua_State * L) {
     /* XP2 assembly
     0x2cbf7d0: push   rbx
     0x2cbf7d1: sub    rsp,0x10
@@ -104,7 +104,7 @@ int32_t IGameSummary::lGetDataSetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbf810
-int32_t IGameSummary::lGetDataSetName(xp2::Type<"lua_State"> * L) {
+int32_t IGameSummary::lGetDataSetName(lua_State * L) {
     /* XP2 assembly
     0x2cbf810: push   rbx
     0x2cbf811: sub    rsp,0x30
@@ -141,7 +141,7 @@ int32_t IGameSummary::lGetDataSetName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbf890
-int32_t IGameSummary::lGetDataSetDisplayName(xp2::Type<"lua_State"> * L) {
+int32_t IGameSummary::lGetDataSetDisplayName(lua_State * L) {
     /* XP2 assembly
     0x2cbf890: push   rbx
     0x2cbf891: sub    rsp,0x30
@@ -178,7 +178,7 @@ int32_t IGameSummary::lGetDataSetDisplayName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbf910
-int32_t IGameSummary::lGetDataSetDisplayDescription(xp2::Type<"lua_State"> * L) {
+int32_t IGameSummary::lGetDataSetDisplayDescription(lua_State * L) {
     /* XP2 assembly
     0x2cbf910: push   rbx
     0x2cbf911: sub    rsp,0x30
@@ -215,7 +215,7 @@ int32_t IGameSummary::lGetDataSetDisplayDescription(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cbf990
-int32_t IGameSummary::lGetDataSetVisible(xp2::Type<"lua_State"> * L) {
+int32_t IGameSummary::lGetDataSetVisible(lua_State * L) {
     /* XP2 assembly
     0x2cbf990: push   rbx
     0x2cbf991: sub    rsp,0x10
@@ -239,7 +239,7 @@ int32_t IGameSummary::lGetDataSetVisible(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbf9e0
-int32_t IGameSummary::lCoalesceDataSet(xp2::Type<"lua_State"> * L) {
+int32_t IGameSummary::lCoalesceDataSet(lua_State * L) {
     /* XP2 assembly
     0x2cbf9e0: push   rbp
     0x2cbf9e1: push   r15
@@ -365,7 +365,7 @@ int32_t IGameSummary::lCoalesceDataSet(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbfbb0
-int32_t IGameSummary::lGetDataSetValues(xp2::Type<"lua_State"> * L) {
+int32_t IGameSummary::lGetDataSetValues(lua_State * L) {
     /* XP2 assembly
     0x2cbfbb0: push   rbp
     0x2cbfbb1: push   r15
@@ -473,7 +473,7 @@ int32_t IGameSummary::lGetDataSetValues(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbfd30
-int32_t IGameSummary::lGetDataSetValue(xp2::Type<"lua_State"> * L) {
+int32_t IGameSummary::lGetDataSetValue(lua_State * L) {
     /* XP2 assembly
     0x2cbfd30: push   rbp
     0x2cbfd31: push   r14
@@ -532,7 +532,7 @@ int32_t IGameSummary::lGetDataSetValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbfe00
-int32_t IGameSummary::lHasDataSetValues(xp2::Type<"lua_State"> * L) {
+int32_t IGameSummary::lHasDataSetValues(lua_State * L) {
     /* XP2 assembly
     0x2cbfe00: push   rbx
     0x2cbfe01: sub    rsp,0x10
@@ -553,15 +553,6 @@ int32_t IGameSummary::lHasDataSetValues(xp2::Type<"lua_State"> * L) {
     0x2cbfe41: ret
     */
     xp2::unimplemented(0x2cbfe00);
-}
-
-// XP2 pending 0x2ce9560
-const char * IGameSummary::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9560: lea    rax,[rip+0x2255fe]        # 2f0eb65 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x275>
-    0x2ce9567: ret
-    */
-    xp2::unimplemented(0x2ce9560);
 }
 
 } // namespace GameCore::Lua

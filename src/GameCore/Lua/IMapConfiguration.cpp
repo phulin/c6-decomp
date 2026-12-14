@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cc5b40
-const char * IMapConfiguration::GetInstanceName() {
-    /* XP2 assembly
-    0x2cc5b40: lea    rax,[rip+0x2badf3]        # 2f8093a <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x17a>
-    0x2cc5b47: ret
-    */
-    xp2::unimplemented(0x2cc5b40);
-}
-
 // XP2 pending 0x2cc5b50
 const GameCore::Configuration::Map::Instance * IMapConfiguration::GetInstance(lua_State *, int) {
     /* XP2 assembly
@@ -37,7 +28,7 @@ void IMapConfiguration::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cc5b90
-int32_t IMapConfiguration::lGetValue(xp2::Type<"lua_State"> * L) {
+int32_t IMapConfiguration::lGetValue(lua_State * L) {
     /* XP2 assembly
     0x2cc5b90: push   rbp
     0x2cc5b91: push   r14

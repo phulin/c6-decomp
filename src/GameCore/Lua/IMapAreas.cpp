@@ -50,7 +50,7 @@ void IMapAreas::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cc56b0
-int32_t IMapAreas::lMembers(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreas::lMembers(lua_State * L) {
     /* XP2 assembly
     0x2cc56b0: push   rax
     0x2cc56b1: mov    rsi,QWORD PTR [rip+0xe40878]        # 3b05f30 <GameCore::Lua::IMapAreas::lMembersAux(lua_State*)+0xe40860>
@@ -66,7 +66,7 @@ int32_t IMapAreas::lMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc56d0
-int32_t IMapAreas::lMembersAux(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreas::lMembersAux(lua_State * L) {
     /* XP2 assembly
     0x2cc56d0: push   r14
     0x2cc56d2: push   rbx
@@ -119,7 +119,7 @@ int32_t IMapAreas::lMembersAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5770
-int32_t IMapAreas::lGetArea(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreas::lGetArea(lua_State * L) {
     /* XP2 assembly
     0x2cc5770: push   rbp
     0x2cc5771: push   r14
@@ -153,7 +153,7 @@ int32_t IMapAreas::lGetArea(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc57d0
-int32_t IMapAreas::lFindBiggestArea(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreas::lFindBiggestArea(lua_State * L) {
     /* XP2 assembly
     0x2cc57d0: push   rbp
     0x2cc57d1: push   r14
@@ -187,7 +187,7 @@ int32_t IMapAreas::lFindBiggestArea(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5830
-int32_t IMapAreas::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreas::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x2cc5830: push   rbx
     0x2cc5831: mov    rbx,rdi
@@ -208,7 +208,7 @@ int32_t IMapAreas::lGetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5860
-int32_t IMapAreas::lGetLandCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreas::lGetLandCount(lua_State * L) {
     /* XP2 assembly
     0x2cc5860: push   rbx
     0x2cc5861: mov    rbx,rdi
@@ -226,15 +226,6 @@ int32_t IMapAreas::lGetLandCount(xp2::Type<"lua_State"> * L) {
     0x2cc588d: ret
     */
     xp2::unimplemented(0x2cc5860);
-}
-
-// XP2 pending 0x2ce90e0
-const char * IMapAreas::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce90e0: lea    rax,[rip+0x299e69]        # 2f82f50 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x650>
-    0x2ce90e7: ret
-    */
-    xp2::unimplemented(0x2ce90e0);
 }
 
 } // namespace GameCore::Lua

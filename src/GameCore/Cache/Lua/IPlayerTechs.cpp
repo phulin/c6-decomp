@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x279e910
-const char * IPlayerTechs::GetTypeName() {
-    /* XP2 assembly
-    0x279e910: lea    rax,[rip+0x7718ed]        # 2f10204 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x244>
-    0x279e917: ret
-    */
-    xp2::unimplemented(0x279e910);
-}
-
 // XP2 pending 0x27a81e0
 void IPlayerTechs::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerTechs::Register(lua_State * L) {
     0x27a8243: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27a81e0);
-}
-
-// XP2 pending 0x27a8250
-void IPlayerTechs::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27a8250: jmp    1ee1ee0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerTechs, GameCore::Cache::Player::Techs>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27a8250);
 }
 
 // XP2 pending 0x27a8260
@@ -242,7 +225,7 @@ void IPlayerTechs::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27a8560
-int32_t IPlayerTechs::lResearchQueue(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lResearchQueue(lua_State * L) {
     /* XP2 assembly
     0x27a8560: push   rbx
     0x27a8561: mov    rbx,rdi
@@ -266,7 +249,7 @@ int32_t IPlayerTechs::lResearchQueue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a85b0
-int32_t IPlayerTechs::lResearchQueueAux(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lResearchQueueAux(lua_State * L) {
     /* XP2 assembly
     0x27a85b0: push   rbp
     0x27a85b1: push   r15
@@ -349,7 +332,7 @@ int32_t IPlayerTechs::lResearchQueueAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a86b0
-int32_t IPlayerTechs::lGetTurnsLeft(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetTurnsLeft(lua_State * L) {
     /* XP2 assembly
     0x27a86b0: push   rbx
     0x27a86b1: mov    rbx,rdi
@@ -369,7 +352,7 @@ int32_t IPlayerTechs::lGetTurnsLeft(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a86e0
-int32_t IPlayerTechs::lGetTurnsToResearch(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetTurnsToResearch(lua_State * L) {
     /* XP2 assembly
     0x27a86e0: push   r14
     0x27a86e2: push   rbx
@@ -398,7 +381,7 @@ int32_t IPlayerTechs::lGetTurnsToResearch(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a8730
-int32_t IPlayerTechs::lGetResearchPath(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetResearchPath(lua_State * L) {
     /* XP2 assembly
     0x27a8730: push   rbp
     0x27a8731: push   r15
@@ -515,7 +498,7 @@ int32_t IPlayerTechs::lGetResearchPath(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a88b0
-int32_t IPlayerTechs::lGetResearchQueue(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetResearchQueue(lua_State * L) {
     /* XP2 assembly
     0x27a88b0: push   rbp
     0x27a88b1: push   r15
@@ -580,7 +563,7 @@ IPlayerTechs::IPlayerTechs() {
 }
 
 // XP2 pending 0x27a8970
-int32_t IPlayerTechs::lGetScienceYield(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetScienceYield(lua_State * L) {
     /* XP2 assembly
     0x27a8970: mov    rsi,QWORD PTR [rip+0x1368be1]        # 3b11558 <GameCore::Cache::Player::Techs::GetScienceYield() const+0x1368978>
     0x27a8977: xor    edx,edx
@@ -590,7 +573,7 @@ int32_t IPlayerTechs::lGetScienceYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a8980
-int32_t IPlayerTechs::lGetScienceYieldToolTip(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetScienceYieldToolTip(lua_State * L) {
     /* XP2 assembly
     0x27a8980: mov    rsi,QWORD PTR [rip+0x135f029]        # 3b079b0 <GameCore::Cache::Player::Techs::GetScienceYieldToolTip() const+0x131af20>
     0x27a8987: xor    edx,edx
@@ -600,7 +583,7 @@ int32_t IPlayerTechs::lGetScienceYieldToolTip(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a8990
-int32_t IPlayerTechs::lIsResearchingTech(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lIsResearchingTech(lua_State * L) {
     /* XP2 assembly
     0x27a8990: mov    rsi,QWORD PTR [rip+0x1371751]        # 3b1a0e8 <GameCore::Cache::Player::Techs::IsResearchingTech(GameCore::TechTypes) const+0x132d608>
     0x27a8997: xor    edx,edx
@@ -610,7 +593,7 @@ int32_t IPlayerTechs::lIsResearchingTech(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a89a0
-int32_t IPlayerTechs::lGetResearchingTech(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetResearchingTech(lua_State * L) {
     /* XP2 assembly
     0x27a89a0: mov    rsi,QWORD PTR [rip+0x1369091]        # 3b11a38 <GameCore::Cache::Player::Techs::GetResearchingTech() const+0x1368ce8>
     0x27a89a7: xor    edx,edx
@@ -620,7 +603,7 @@ int32_t IPlayerTechs::lGetResearchingTech(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a89b0
-int32_t IPlayerTechs::lGetResearchCost(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetResearchCost(lua_State * L) {
     /* XP2 assembly
     0x27a89b0: mov    rsi,QWORD PTR [rip+0x135f299]        # 3b07c50 <GameCore::Cache::Player::Techs::GetResearchCost(GameCore::TechTypes) const+0x131b140>
     0x27a89b7: xor    edx,edx
@@ -630,7 +613,7 @@ int32_t IPlayerTechs::lGetResearchCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a89c0
-int32_t IPlayerTechs::lGetResearchProgress(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lGetResearchProgress(lua_State * L) {
     /* XP2 assembly
     0x27a89c0: mov    rsi,QWORD PTR [rip+0x1365d21]        # 3b0e6e8 <GameCore::Cache::Player::Techs::GetResearchProgress(GameCore::TechTypes) const+0x1365898>
     0x27a89c7: xor    edx,edx
@@ -640,7 +623,7 @@ int32_t IPlayerTechs::lGetResearchProgress(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a89d0
-int32_t IPlayerTechs::lCanResearch(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lCanResearch(lua_State * L) {
     /* XP2 assembly
     0x27a89d0: mov    rsi,QWORD PTR [rip+0x1362d01]        # 3b0b6d8 <GameCore::Cache::Player::Techs::CanResearch(GameCore::TechTypes) const+0x131eb68>
     0x27a89d7: xor    edx,edx
@@ -650,7 +633,7 @@ int32_t IPlayerTechs::lCanResearch(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a89e0
-int32_t IPlayerTechs::lHasTech(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lHasTech(lua_State * L) {
     /* XP2 assembly
     0x27a89e0: mov    rsi,QWORD PTR [rip+0x1374f29]        # 3b1d910 <GameCore::Cache::Player::Techs::HasTech(GameCore::TechTypes) const+0x1374dd0>
     0x27a89e7: xor    edx,edx
@@ -660,7 +643,7 @@ int32_t IPlayerTechs::lHasTech(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a89f0
-int32_t IPlayerTechs::lHasBoostBeenTriggered(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lHasBoostBeenTriggered(lua_State * L) {
     /* XP2 assembly
     0x27a89f0: mov    rsi,QWORD PTR [rip+0x1371669]        # 3b1a060 <GameCore::Cache::Player::Techs::HasBoostBeenTriggered(GameCore::TechTypes) const+0x13711c0>
     0x27a89f7: xor    edx,edx
@@ -670,7 +653,7 @@ int32_t IPlayerTechs::lHasBoostBeenTriggered(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a8a00
-int32_t IPlayerTechs::lCanTriggerBoost(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lCanTriggerBoost(lua_State * L) {
     /* XP2 assembly
     0x27a8a00: mov    rsi,QWORD PTR [rip+0x135dd19]        # 3b06720 <GameCore::Cache::Player::Techs::CanTriggerBoost(GameCore::TechTypes) const+0x135d840>
     0x27a8a07: xor    edx,edx
@@ -680,7 +663,7 @@ int32_t IPlayerTechs::lCanTriggerBoost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a8a10
-int32_t IPlayerTechs::lIsTechRevealed(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTechs::lIsTechRevealed(lua_State * L) {
     /* XP2 assembly
     0x27a8a10: mov    rsi,QWORD PTR [rip+0x13659b9]        # 3b0e3d0 <GameCore::Cache::Player::Techs::IsTechRevealed(GameCore::TechTypes) const+0x13654b0>
     0x27a8a17: xor    edx,edx

@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x2812670
-void IGame::Register(xp2::Type<"lua_State"> * L) {
+void IGame::Register(lua_State * L) {
     /* XP2 assembly
     0x2812670: push   r15
     0x2812672: push   r14
@@ -39,7 +39,7 @@ void IGame::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x28126e0
-void IGame::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGame::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x28126e0: push   rbx
     0x28126e1: mov    rbx,rsi
@@ -54,7 +54,7 @@ void IGame::RegisterMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2812700
-int32_t IGame::lGetWorldCongress(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetWorldCongress(lua_State * L) {
     /* XP2 assembly
     0x2812700: push   rbp
     0x2812701: push   rbx

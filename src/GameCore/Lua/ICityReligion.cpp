@@ -97,7 +97,7 @@ void ICityReligion::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ca60d0
-int32_t ICityReligion::lGetNumFollowers(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetNumFollowers(lua_State * L) {
     /* XP2 assembly
     0x2ca60d0: push   r14
     0x2ca60d2: push   rbx
@@ -126,7 +126,7 @@ int32_t ICityReligion::lGetNumFollowers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca6120
-int32_t ICityReligion::lAddOneFollower(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lAddOneFollower(lua_State * L) {
     /* XP2 assembly
     0x2ca6120: push   r14
     0x2ca6122: push   rbx
@@ -152,7 +152,7 @@ int32_t ICityReligion::lAddOneFollower(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca6160
-int32_t ICityReligion::lSetAllCityToReligion(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lSetAllCityToReligion(lua_State * L) {
     /* XP2 assembly
     0x2ca6160: push   r14
     0x2ca6162: push   rbx
@@ -178,7 +178,7 @@ int32_t ICityReligion::lSetAllCityToReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca61a0
-int32_t ICityReligion::lAddReligiousPressure(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lAddReligiousPressure(lua_State * L) {
     /* XP2 assembly
     0x2ca61a0: push   rbp
     0x2ca61a1: push   r15
@@ -232,7 +232,7 @@ int32_t ICityReligion::lAddReligiousPressure(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca6230
-int32_t ICityReligion::lRemoveOtherReligions(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lRemoveOtherReligions(lua_State * L) {
     /* XP2 assembly
     0x2ca6230: push   rbp
     0x2ca6231: push   r15
@@ -272,7 +272,7 @@ int32_t ICityReligion::lRemoveOtherReligions(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca62a0
-int32_t ICityReligion::lRemovePressureOneReligion(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lRemovePressureOneReligion(lua_State * L) {
     /* XP2 assembly
     0x2ca62a0: push   rbp
     0x2ca62a1: push   r15
@@ -318,25 +318,8 @@ int32_t ICityReligion::lRemovePressureOneReligion(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2ca62a0);
 }
 
-// XP2 pending 0x2ca6320
-void ICityReligion::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ca6320: jmp    1e83a00 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityReligion, GameCore::City::Religion>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ca6320);
-}
-
-// XP2 pending 0x2ca6330
-const char * ICityReligion::GetTypeName() {
-    /* XP2 assembly
-    0x2ca6330: lea    rax,[rip+0x263ce7]        # 2f0a01e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x30e>
-    0x2ca6337: ret
-    */
-    xp2::unimplemented(0x2ca6330);
-}
-
 // XP2 pending 0x2ca6340
-int32_t ICityReligion::lGetMajorityReligion(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetMajorityReligion(lua_State * L) {
     /* XP2 assembly
     0x2ca6340: mov    rsi,QWORD PTR [rip+0xe6cae9]        # 3b12e30 <GameCore::City::Religion::GetMajorityReligion() const+0x1b103b0>
     0x2ca6347: xor    edx,edx
@@ -346,7 +329,7 @@ int32_t ICityReligion::lGetMajorityReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca6350
-int32_t ICityReligion::lGetActivePantheon(xp2::Type<"lua_State"> * L) {
+int32_t ICityReligion::lGetActivePantheon(lua_State * L) {
     /* XP2 assembly
     0x2ca6350: mov    rsi,QWORD PTR [rip+0xe66599]        # 3b0c8f0 <GameCore::City::Religion::GetActivePantheon() const+0x12494d0>
     0x2ca6357: xor    edx,edx

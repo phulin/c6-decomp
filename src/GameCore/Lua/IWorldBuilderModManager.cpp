@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2d42230
-const char * IWorldBuilderModManager::GetTypeName() {
-    /* XP2 assembly
-    0x2d42230: lea    rax,[rip+0x2459ec]        # 2f87c23 <GameSummaryRepository_CurrentVersion+0x5b3>
-    0x2d42237: ret
-    */
-    xp2::unimplemented(0x2d42230);
-}
-
 // XP2 pending 0x2d45ef0
 void IWorldBuilderModManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -86,7 +77,7 @@ void IWorldBuilderModManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2d46010
-int32_t IWorldBuilderModManager::lGetLanguageByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderModManager::lGetLanguageByIndex(lua_State * L) {
     /* XP2 assembly
     0x2d46010: push   rbp
     0x2d46011: push   r15
@@ -143,7 +134,7 @@ int32_t IWorldBuilderModManager::lGetLanguageByIndex(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2d460b0
-int32_t IWorldBuilderModManager::lGetKeyStringPairByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderModManager::lGetKeyStringPairByIndex(lua_State * L) {
     /* XP2 assembly
     0x2d460b0: push   rbp
     0x2d460b1: push   r15
@@ -232,7 +223,7 @@ int32_t IWorldBuilderModManager::lGetKeyStringPairByIndex(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2d461d0
-int32_t IWorldBuilderModManager::lSetKeyStringPairByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderModManager::lSetKeyStringPairByIndex(lua_State * L) {
     /* XP2 assembly
     0x2d461d0: push   rbp
     0x2d461d1: push   r15
@@ -303,7 +294,7 @@ int32_t IWorldBuilderModManager::lSetKeyStringPairByIndex(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2d462a0
-int32_t IWorldBuilderModManager::lGetString(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderModManager::lGetString(lua_State * L) {
     /* XP2 assembly
     0x2d462a0: push   rbp
     0x2d462a1: push   r15
@@ -367,7 +358,7 @@ int32_t IWorldBuilderModManager::lGetString(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d46350
-int32_t IWorldBuilderModManager::lSetString(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderModManager::lSetString(lua_State * L) {
     /* XP2 assembly
     0x2d46350: push   rbp
     0x2d46351: push   r15
@@ -425,7 +416,7 @@ int32_t IWorldBuilderModManager::lSetString(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d46400
-int32_t IWorldBuilderModManager::lRemoveString(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderModManager::lRemoveString(lua_State * L) {
     /* XP2 assembly
     0x2d46400: push   rbp
     0x2d46401: push   r15
@@ -475,14 +466,6 @@ int32_t IWorldBuilderModManager::lRemoveString(xp2::Type<"lua_State"> * L) {
     0x2d46491: ret
     */
     xp2::unimplemented(0x2d46400);
-}
-
-// XP2 pending 0x2d464a0
-void IWorldBuilderModManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2d464a0: jmp    1f50450 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderModManager, GameCore::WorldBuilder::Mod::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2d464a0);
 }
 
 } // namespace GameCore::Lua

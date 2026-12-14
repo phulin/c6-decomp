@@ -14,4 +14,3 @@
 // XP2 test 0x2ca5d10 ICityManager::lGetDistrictAt
 // XP2 test 0x2ca5d70 ICityManager::lDestroyDistrict
 // XP2 test 0x2ca5e40 ICityManager::ICityManager
-// XP2 test 0x2ca5f50 ICityManager::GetInstanceName

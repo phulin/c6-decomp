@@ -41,7 +41,7 @@ void IPlayerVisibility::Register(lua_State * L) {
 }
 
 // XP2 pending 0x27aa020
-int IPlayerVisibility::pRegister(xp2::Type<"lua_State"> * L) {
+int IPlayerVisibility::pRegister(lua_State * L) {
     /* XP2 assembly
     0x27aa020: push   rbp
     0x27aa021: push   rbx
@@ -162,7 +162,7 @@ void IPlayerVisibility::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27aa1d0
-int32_t IPlayerVisibility::lIsRevealed(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lIsRevealed(lua_State * L) {
     /* XP2 assembly
     0x27aa1d0: push   r15
     0x27aa1d2: push   r14
@@ -216,7 +216,7 @@ int32_t IPlayerVisibility::lIsRevealed(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aa260
-int32_t IPlayerVisibility::lIsVisible(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lIsVisible(lua_State * L) {
     /* XP2 assembly
     0x27aa260: push   r15
     0x27aa262: push   r14
@@ -270,7 +270,7 @@ int32_t IPlayerVisibility::lIsVisible(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aa2f0
-int32_t IPlayerVisibility::lIsUnitVisible(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lIsUnitVisible(lua_State * L) {
     /* XP2 assembly
     0x27aa2f0: push   rbp
     0x27aa2f1: push   r14
@@ -308,7 +308,7 @@ int32_t IPlayerVisibility::lIsUnitVisible(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aa350
-int32_t IPlayerVisibility::lGetState(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lGetState(lua_State * L) {
     /* XP2 assembly
     0x27aa350: push   r15
     0x27aa352: push   r14
@@ -358,7 +358,7 @@ int32_t IPlayerVisibility::lGetState(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aa3e0
-int32_t IPlayerVisibility::lGetLayerValue(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lGetLayerValue(lua_State * L) {
     /* XP2 assembly
     0x27aa3e0: push   rbp
     0x27aa3e1: push   r15
@@ -412,14 +412,6 @@ int32_t IPlayerVisibility::lGetLayerValue(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x27aa3e0);
 }
 
-// XP2 pending 0x27aa470
-void IPlayerVisibility::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27aa470: jmp    1efeaa0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27aa470);
-}
-
 // XP2 pending 0x27aa4c0
 IPlayerVisibility::IPlayerVisibility() {
     /* XP2 assembly
@@ -429,15 +421,6 @@ IPlayerVisibility::IPlayerVisibility() {
     0x27aa4ce: ret
     */
     xp2::unimplemented(0x27aa4c0);
-}
-
-// XP2 pending 0x27aa910
-const char * IPlayerVisibility::GetTypeName() {
-    /* XP2 assembly
-    0x27aa910: lea    rax,[rip+0x768257]        # 2f12b6e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xfe>
-    0x27aa917: ret
-    */
-    xp2::unimplemented(0x27aa910);
 }
 
 } // namespace GameCore::Cache::Lua

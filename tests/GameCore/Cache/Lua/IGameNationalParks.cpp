@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IGameNationalParks.hpp"
 
-// XP2 test 0x278b240 IGameNationalParks::GetTypeName
 // XP2 test 0x2795470 IGameNationalParks::Register
-// XP2 test 0x27954e0 IGameNationalParks::HandleMissingInstance
 // XP2 test 0x27954f0 IGameNationalParks::PushMethods
 // XP2 test 0x2795640 IGameNationalParks::lIsNationalPark
 // XP2 test 0x27956d0 IGameNationalParks::lGetNationalParkName

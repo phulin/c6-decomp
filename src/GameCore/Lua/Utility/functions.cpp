@@ -6,7 +6,7 @@
 namespace GameCore::Lua::Utility {
 
 // XP2 pending 0x2c9b170
-int GetProperty(xp2::Type<"lua_State"> * L, int idx, const GameCore::Lua::Utility::PropertyMap & kPropertiesMap) {
+int GetProperty(lua_State * L, int idx, const GameCore::Lua::Utility::PropertyMap & kPropertiesMap) {
     /* XP2 assembly
     0x2c9b170: push   rbp
     0x2c9b171: push   r14
@@ -65,7 +65,7 @@ int GetProperty(xp2::Type<"lua_State"> * L, int idx, const GameCore::Lua::Utilit
 }
 
 // XP2 pending 0x2c9b200
-GameCore::Lua::Utility::PropertyResult SetProperty(xp2::Type<"lua_State"> * L, int idx, GameCore::Lua::Utility::PropertyMap & kPropertiesMap, unsigned int * puiKey) {
+GameCore::Lua::Utility::PropertyResult SetProperty(lua_State * L, int idx, GameCore::Lua::Utility::PropertyMap & kPropertiesMap, unsigned int * puiKey) {
     /* XP2 assembly
     0x2c9b200: push   rbp
     0x2c9b201: push   r15
@@ -159,7 +159,7 @@ GameCore::Lua::Utility::PropertyResult SetProperty(xp2::Type<"lua_State"> * L, i
 }
 
 // XP2 pending 0x2ce78a0
-void DumpCallStack(xp2::Type<"lua_State"> * L) {
+void DumpCallStack(lua_State * L) {
     /* XP2 assembly
     0x2ce78a0: ret
     */
@@ -479,7 +479,7 @@ bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, xp2::Ty
 }
 
 // XP2 pending 0x2ce7c20
-bool GetPlotIndex(xp2::Type<"lua_State"> * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     /* XP2 assembly
     0x2ce7c20: jmp    1ea7d50 <GameCore::Lua::IMapPlot::GetPlotIndex(lua_State*, int*, int, int, int*)@plt>
     */
@@ -487,7 +487,7 @@ bool GetPlotIndex(xp2::Type<"lua_State"> * L, int * piPlotIndex, int iParamIndex
 }
 
 // XP2 pending 0x2ce7c30
-bool GetPlotLocation(xp2::Type<"lua_State"> * L, GameCore::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+bool GetPlotLocation(lua_State * L, GameCore::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     /* XP2 assembly
     0x2ce7c30: jmp    1eb6b70 <GameCore::Lua::IMapPlot::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
     */
@@ -495,7 +495,7 @@ bool GetPlotLocation(xp2::Type<"lua_State"> * L, GameCore::PlotCoord * pPlotLoca
 }
 
 // XP2 pending 0x2ce7c40
-bool GetPlotInstance(xp2::Type<"lua_State"> * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+bool GetPlotInstance(lua_State * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     /* XP2 assembly
     0x2ce7c40: jmp    1e1f420 <GameCore::Lua::IMapPlot::GetPlotInstance(lua_State*, GameCore::Map::Plot::Instance const**, int, int, int*)@plt>
     */
@@ -503,7 +503,7 @@ bool GetPlotInstance(xp2::Type<"lua_State"> * L, const GameCore::Map::Plot::Inst
 }
 
 // XP2 pending 0x2ce7c50
-GameCore::Unit::Instance * GetUnitInstance(xp2::Type<"lua_State"> * L, int iParamIndex) {
+GameCore::Unit::Instance * GetUnitInstance(lua_State * L, int iParamIndex) {
     /* XP2 assembly
     0x2ce7c50: push   rbp
     0x2ce7c51: push   r14
@@ -568,7 +568,7 @@ GameCore::Unit::Instance * GetUnitInstance(xp2::Type<"lua_State"> * L, int iPara
 }
 
 // XP2 pending 0x2ce7d10
-GameCore::Player::UnitID GetUnitID(xp2::Type<"lua_State"> * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+GameCore::Player::UnitID GetUnitID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     /* XP2 assembly
     0x2ce7d10: push   rbp
     0x2ce7d11: push   r15
@@ -671,7 +671,7 @@ GameCore::Player::UnitID GetUnitID(xp2::Type<"lua_State"> * L, int iParamIndex, 
 }
 
 // XP2 pending 0x2ce7e30
-GameCore::District::Instance * GetDistrictInstance(xp2::Type<"lua_State"> * L, int iParamIndex) {
+GameCore::District::Instance * GetDistrictInstance(lua_State * L, int iParamIndex) {
     /* XP2 assembly
     0x2ce7e30: push   rbp
     0x2ce7e31: push   r14
@@ -736,7 +736,7 @@ GameCore::District::Instance * GetDistrictInstance(xp2::Type<"lua_State"> * L, i
 }
 
 // XP2 pending 0x2ce7ef0
-GameCore::Player::DistrictID GetDistrictID(xp2::Type<"lua_State"> * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+GameCore::Player::DistrictID GetDistrictID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     /* XP2 assembly
     0x2ce7ef0: push   rbp
     0x2ce7ef1: push   r15
@@ -846,7 +846,7 @@ GameCore::Player::DistrictID GetDistrictID(xp2::Type<"lua_State"> * L, int iPara
 }
 
 // XP2 pending 0x2ce8020
-GameCore::City::Instance * GetCityInstance(xp2::Type<"lua_State"> * L, int iParamIndex) {
+GameCore::City::Instance * GetCityInstance(lua_State * L, int iParamIndex) {
     /* XP2 assembly
     0x2ce8020: push   rbp
     0x2ce8021: push   r14
@@ -911,7 +911,7 @@ GameCore::City::Instance * GetCityInstance(xp2::Type<"lua_State"> * L, int iPara
 }
 
 // XP2 pending 0x2ce80e0
-GameCore::Player::CityID GetCityID(xp2::Type<"lua_State"> * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+GameCore::Player::CityID GetCityID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     /* XP2 assembly
     0x2ce80e0: push   rbp
     0x2ce80e1: push   r15
@@ -1021,7 +1021,7 @@ GameCore::Player::CityID GetCityID(xp2::Type<"lua_State"> * L, int iParamIndex, 
 }
 
 // XP2 pending 0x2ce8210
-GameCore::Player::Instance * GetPlayerInstance(xp2::Type<"lua_State"> * L, int iParamIndex) {
+GameCore::Player::Instance * GetPlayerInstance(lua_State * L, int iParamIndex) {
     /* XP2 assembly
     0x2ce8210: push   rbp
     0x2ce8211: push   rbx
@@ -1073,7 +1073,7 @@ GameCore::Player::Instance * GetPlayerInstance(xp2::Type<"lua_State"> * L, int i
 }
 
 // XP2 pending 0x2ce8290
-GameCore::PlayerTypes GetPlayerID(xp2::Type<"lua_State"> * L, int iParamIndex) {
+GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex) {
     /* XP2 assembly
     0x2ce8290: push   rbp
     0x2ce8291: push   rbx
@@ -1114,7 +1114,7 @@ GameCore::PlayerTypes GetPlayerID(xp2::Type<"lua_State"> * L, int iParamIndex) {
 }
 
 // XP2 pending 0x2ce82f0
-int GetNumberOrHash(xp2::Type<"lua_State"> * L, int iParamIndex) {
+int GetNumberOrHash(lua_State * L, int iParamIndex) {
     /* XP2 assembly
     0x2ce82f0: push   rbp
     0x2ce82f1: push   rbx
@@ -1189,7 +1189,7 @@ int GetNumberOrHash(xp2::Type<"Lua::Table::Field"> & kField) {
 }
 
 // XP2 pending 0x2ce83b0
-bool GetNumberOrHashArray(xp2::Type<"lua_State"> * L, int iParamIndex, GameCore::Lua::Utility::NumberOrHashArray & kArray) {
+bool GetNumberOrHashArray(lua_State * L, int iParamIndex, GameCore::Lua::Utility::NumberOrHashArray & kArray) {
     /* XP2 assembly
     0x2ce83b0: push   rbp
     0x2ce83b1: push   r15
@@ -1276,7 +1276,7 @@ bool GetNumberOrHashArray(xp2::Type<"lua_State"> * L, int iParamIndex, GameCore:
 }
 
 // XP2 pending 0x2ce84c0
-void TableToTypedVariantMap(xp2::Type<"lua_State"> * L, int iIndex, xp2::Type<"Data::TypedVariantMap"> * pkVariant) {
+void TableToTypedVariantMap(lua_State * L, int iIndex, xp2::Type<"Data::TypedVariantMap"> * pkVariant) {
     /* XP2 assembly
     0x2ce84c0: push   rbp
     0x2ce84c1: push   r14
@@ -1300,7 +1300,7 @@ void TableToTypedVariantMap(xp2::Type<"lua_State"> * L, int iIndex, xp2::Type<"D
 }
 
 // XP2 pending 0x2ce84f0
-void TableToTypedVariantMap(xp2::Type<"lua_State"> * L, int iIndex, xp2::Type<"Data::TypedVariantVectorMap"> * pkVariant) {
+void TableToTypedVariantMap(lua_State * L, int iIndex, xp2::Type<"Data::TypedVariantVectorMap"> * pkVariant) {
     /* XP2 assembly
     0x2ce84f0: push   rbp
     0x2ce84f1: push   r14
@@ -1324,7 +1324,7 @@ void TableToTypedVariantMap(xp2::Type<"lua_State"> * L, int iIndex, xp2::Type<"D
 }
 
 // XP2 pending 0x2ce8520
-bool PushObject(xp2::Type<"lua_State"> * L, const GameCore::Player::ComponentID & kID) {
+bool PushObject(lua_State * L, const GameCore::Player::ComponentID & kID) {
     /* XP2 assembly
     0x2ce8520: push   r15
     0x2ce8522: push   r14
@@ -1404,7 +1404,7 @@ bool PushObject(xp2::Type<"lua_State"> * L, const GameCore::Player::ComponentID 
 }
 
 // XP2 pending 0x2ce8600
-bool StringParamEquals(xp2::Type<"lua_State"> * L, int iParam, const char * pszString, bool bCaseSensitive) {
+bool StringParamEquals(lua_State * L, int iParam, const char * pszString, bool bCaseSensitive) {
     /* XP2 assembly
     0x2ce8600: push   rbp
     0x2ce8601: push   r15
@@ -1448,7 +1448,7 @@ bool StringParamEquals(xp2::Type<"lua_State"> * L, int iParam, const char * pszS
 }
 
 // XP2 pending 0x2ce8660
-bool AnyStringParamEquals(xp2::Type<"lua_State"> * L, int iFromParam, const char * pszString, bool bCaseSensitive) {
+bool AnyStringParamEquals(lua_State * L, int iFromParam, const char * pszString, bool bCaseSensitive) {
     /* XP2 assembly
     0x2ce8660: push   rbp
     0x2ce8661: push   r15
@@ -1490,7 +1490,7 @@ bool AnyStringParamEquals(xp2::Type<"lua_State"> * L, int iFromParam, const char
 }
 
 // XP2 pending 0x2ce86c0
-bool GetTableNumberOrHashValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszFieldName, int & iVal) {
+bool GetTableNumberOrHashValue(lua_State * L, int iParam, const char * pszFieldName, int & iVal) {
     /* XP2 assembly
     0x2ce86c0: push   rbp
     0x2ce86c1: push   r14
@@ -1541,7 +1541,7 @@ bool GetTableNumberOrHashValue(xp2::Type<"lua_State"> * L, int iParam, const cha
 }
 
 // XP2 pending 0x2ce8750
-bool GetTableValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszFieldName, int & iVal) {
+bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, int & iVal) {
     /* XP2 assembly
     0x2ce8750: push   rbp
     0x2ce8751: push   r14
@@ -1574,7 +1574,7 @@ bool GetTableValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszField
 }
 
 // XP2 pending 0x2ce87a0
-bool GetTableValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszFieldName, float & fVal) {
+bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, float & fVal) {
     /* XP2 assembly
     0x2ce87a0: push   rbp
     0x2ce87a1: push   r14
@@ -1608,7 +1608,7 @@ bool GetTableValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszField
 }
 
 // XP2 pending 0x2ce8800
-bool GetTableValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszFieldName, bool & bVal) {
+bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, bool & bVal) {
     /* XP2 assembly
     0x2ce8800: push   rbp
     0x2ce8801: push   r14
@@ -1641,7 +1641,7 @@ bool GetTableValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszField
 }
 
 // XP2 pending 0x2ce8ad0
-void RegisterScriptData(xp2::Type<"lua_State"> * L) {
+void RegisterScriptData(lua_State * L) {
     /* XP2 assembly
     0x2ce8ad0: push   rbx
     0x2ce8ad1: mov    rbx,rdi
@@ -1748,7 +1748,7 @@ void RegisterScriptData(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce8c60
-void RegisterScriptDataForUI(xp2::Type<"lua_State"> * pkMainState, xp2::Type<"lua_State"> * L) {
+void RegisterScriptDataForUI(lua_State * pkMainState, lua_State * L) {
     /* XP2 assembly
     0x2ce8c60: push   rbx
     0x2ce8c61: mov    rbx,rsi

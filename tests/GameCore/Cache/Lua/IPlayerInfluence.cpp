@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IPlayerInfluence.hpp"
 
-// XP2 test 0x279e9b0 IPlayerInfluence::GetTypeName
 // XP2 test 0x27a5110 IPlayerInfluence::Register
-// XP2 test 0x27a5180 IPlayerInfluence::HandleMissingInstance
 // XP2 test 0x27a5190 IPlayerInfluence::PushMethods
 // XP2 test 0x27a5490 IPlayerInfluence::IPlayerInfluence
 // XP2 test 0x27a54b0 IPlayerInfluence::lCanGiveInfluence

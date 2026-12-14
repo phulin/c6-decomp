@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb55b0
-const char * IGameDiplomacy::GetTypeName() {
-    /* XP2 assembly
-    0x2cb55b0: lea    rax,[rip+0x257dbd]        # 2f0d374 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x524>
-    0x2cb55b7: ret
-    */
-    xp2::unimplemented(0x2cb55b0);
-}
-
 // XP2 pending 0x2cb78d0
 void IGameDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IGameDiplomacy::Register(lua_State * L) {
     0x2cb7933: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2cb78d0);
-}
-
-// XP2 pending 0x2cb7940
-void IGameDiplomacy::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cb7940: jmp    1e32930 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameDiplomacy, GameCore::Game::DiplomaticRelations>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cb7940);
 }
 
 // XP2 pending 0x2cb7950
@@ -93,7 +76,7 @@ IGameDiplomacy::IGameDiplomacy() {
 }
 
 // XP2 pending 0x2cb79b0
-int32_t IGameDiplomacy::lSetAlliesShareVisFlag(xp2::Type<"lua_State"> * L) {
+int32_t IGameDiplomacy::lSetAlliesShareVisFlag(lua_State * L) {
     /* XP2 assembly
     0x2cb79b0: mov    rsi,QWORD PTR [rip+0xe54749]        # 3b0c100 <GameCore::Game::DiplomaticRelations::SetAlliesShareVisFlag(bool)+0xe546e0>
     0x2cb79b7: xor    edx,edx

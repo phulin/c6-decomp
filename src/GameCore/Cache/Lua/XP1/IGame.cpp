@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280def0
-void IGame::Register(xp2::Type<"lua_State"> * L) {
+void IGame::Register(lua_State * L) {
     /* XP2 assembly
     0x280def0: push   r15
     0x280def2: push   r14
@@ -39,7 +39,7 @@ void IGame::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280df60
-void IGame::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGame::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x280df60: push   rbx
     0x280df61: mov    rbx,rsi
@@ -62,7 +62,7 @@ void IGame::RegisterMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280dfb0
-int32_t IGame::lGetHistoryManager(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetHistoryManager(lua_State * L) {
     /* XP2 assembly
     0x280dfb0: push   rbp
     0x280dfb1: push   rbx
@@ -89,7 +89,7 @@ int32_t IGame::lGetHistoryManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280dff0
-int32_t IGame::lGetEras(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetEras(lua_State * L) {
     /* XP2 assembly
     0x280dff0: push   rbp
     0x280dff1: push   rbx
@@ -116,7 +116,7 @@ int32_t IGame::lGetEras(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280e030
-int32_t IGame::lGetEmergencyManager(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetEmergencyManager(lua_State * L) {
     /* XP2 assembly
     0x280e030: push   rbp
     0x280e031: push   rbx

@@ -8,30 +8,23 @@ namespace GameCore::Lua {
 class IGameRandomEvents : public GameCore::Lua::StaticInstance<GameCore::Lua::IGameRandomEvents, GameCore::Game::RandomEvents> {
 public:
     // XP2 declaration 0x2cbe0c0
-    // DWARF: static GameCore::Game::RandomEvents * GetInstance(lua_State *, int);
     static GameCore::Game::RandomEvents * GetInstance(lua_State *, int);
     // XP2 declaration 0x2cbe0d0
-    // DWARF: static void RegisterMembers(lua_State * L);
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cbe160
-    // DWARF: static int32 lGetCurrentTurnEvent(lua_State * L);
-    static int32_t lGetCurrentTurnEvent(xp2::Type<"lua_State"> * L);
+    static int32_t lGetCurrentTurnEvent(lua_State * L);
     // XP2 declaration 0x2cbe1a0
-    // DWARF: static int32 lGetEventsForTurn(lua_State * L);
-    static int32_t lGetEventsForTurn(xp2::Type<"lua_State"> * L);
+    static int32_t lGetEventsForTurn(lua_State * L);
     // XP2 declaration 0x2cbe290
-    // DWARF: static int32 lGetCurrentAffectedCities(lua_State * L);
-    static int32_t lGetCurrentAffectedCities(xp2::Type<"lua_State"> * L);
+    static int32_t lGetCurrentAffectedCities(lua_State * L);
     // XP2 declaration 0x2cbe3d0
-    // DWARF: static int32 lGetCurrentTurnEventAtPlot(lua_State * L);
-    static int32_t lGetCurrentTurnEventAtPlot(xp2::Type<"lua_State"> * L);
+    static int32_t lGetCurrentTurnEventAtPlot(lua_State * L);
     // XP2 declaration 0x2cbe430
-    // DWARF: static int32 lApplyEvent(lua_State * L);
-    static int32_t lApplyEvent(xp2::Type<"lua_State"> * L);
+    static int32_t lApplyEvent(lua_State * L);
 public:
-    // XP2 declaration 0x2ce9b50
-    static const char * GetInstanceName();
+    // Linux XP2 RVA 0x2ce9b50
+    static const char* GetInstanceName() { return "GameRandomEvents"; }
 };
 
 } // namespace GameCore::Lua

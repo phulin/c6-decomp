@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP2 {
 
 // XP2 pending 0x2ceb6e0
-void IPlayerDiplomacy::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
     0x2ceb6e0: push   r14
     0x2ceb6e2: push   rbx
@@ -40,7 +40,7 @@ void IPlayerDiplomacy::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceb750
-void IPlayerDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerDiplomacy::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ceb750: push   rbp
     0x2ceb751: push   rbx
@@ -96,7 +96,7 @@ void IPlayerDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2ceb820
-int32_t IPlayerDiplomacy::lGetFavor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetFavor(lua_State * L) {
     /* XP2 assembly
     0x2ceb820: push   rbx
     0x2ceb821: mov    rbx,rdi
@@ -126,7 +126,7 @@ int32_t IPlayerDiplomacy::lGetFavor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceb870
-int32_t IPlayerDiplomacy::lChangeFavor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lChangeFavor(lua_State * L) {
     /* XP2 assembly
     0x2ceb870: push   rbp
     0x2ceb871: push   r14
@@ -163,7 +163,7 @@ int32_t IPlayerDiplomacy::lChangeFavor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceb8d0
-int32_t IPlayerDiplomacy::lGetFavorPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetFavorPerTurn(lua_State * L) {
     /* XP2 assembly
     0x2ceb8d0: push   rbp
     0x2ceb8d1: push   rbx
@@ -228,7 +228,7 @@ IPlayerDiplomacy::IPlayerDiplomacy() {
 }
 
 // XP2 pending 0x2ceb990
-int32_t IPlayerDiplomacy::lCalcFavorPerTurnFromAlliances(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lCalcFavorPerTurnFromAlliances(lua_State * L) {
     /* XP2 assembly
     0x2ceb990: mov    rsi,QWORD PTR [rip+0xe31c21]        # 3b1d5b8 <GameCore::Player::Diplomacy::CalcFavorPerTurnFromAlliances() const+0x106dcd8>
     0x2ceb997: xor    edx,edx

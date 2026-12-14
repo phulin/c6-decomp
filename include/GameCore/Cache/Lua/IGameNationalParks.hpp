@@ -7,39 +7,29 @@ namespace GameCore::Cache::Lua {
 
 class IGameNationalParks : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks> {
 public:
-    // XP2 declaration 0x278b240
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x278b240
+    static const char* GetTypeName() { return "CacheGameNationalParks"; }
     // XP2 declaration 0x2795470
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x27954e0
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x27954e0
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x27954f0
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2795640
-    // DWARF: static int32 lIsNationalPark(lua_State * L);
-    static int32_t lIsNationalPark(xp2::Type<"lua_State"> * L);
+    static int32_t lIsNationalPark(lua_State * L);
     // XP2 declaration 0x27956d0
-    // DWARF: static int32 lGetNationalParkName(lua_State * L);
-    static int32_t lGetNationalParkName(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNationalParkName(lua_State * L);
     // XP2 declaration 0x27957a0
-    // DWARF: static int32 lGetCount(lua_State * L);
-    static int32_t lGetCount(xp2::Type<"lua_State"> * L);
+    static int32_t lGetCount(lua_State * L);
     // XP2 declaration 0x27957d0
-    // DWARF: static int32 lGetAtIndex(lua_State * L);
-    static int32_t lGetAtIndex(xp2::Type<"lua_State"> * L);
+    static int32_t lGetAtIndex(lua_State * L);
     // XP2 declaration 0x2795830
-    // DWARF: static int32 lGetAtLocation(lua_State * L);
-    static int32_t lGetAtLocation(xp2::Type<"lua_State"> * L);
+    static int32_t lGetAtLocation(lua_State * L);
     // XP2 declaration 0x27958c0
-    // DWARF: static int32 lGetPossibleParkTiles(lua_State * L);
-    static int32_t lGetPossibleParkTiles(xp2::Type<"lua_State"> * L);
+    static int32_t lGetPossibleParkTiles(lua_State * L);
     // XP2 declaration 0x2795ae0
-    // DWARF: static int32 lEnumerateNationalParks(lua_State * L);
-    static int32_t lEnumerateNationalParks(xp2::Type<"lua_State"> * L);
+    static int32_t lEnumerateNationalParks(lua_State * L);
 public:
     // XP2 declaration 0x2795f30
     IGameNationalParks();

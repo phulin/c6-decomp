@@ -39,14 +39,6 @@ void IAiGrandStrategic::Register(lua_State * L) {
     xp2::unimplemented(0x276e7e0);
 }
 
-// XP2 pending 0x276e850
-void IAiGrandStrategic::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x276e850: jmp    1e3de50 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x276e850);
-}
-
 // XP2 pending 0x276e860
 void IAiGrandStrategic::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -93,7 +85,7 @@ void IAiGrandStrategic::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x276e900
-int32_t IAiGrandStrategic::lGetSettlementRecommendations(xp2::Type<"lua_State"> * L) {
+int32_t IAiGrandStrategic::lGetSettlementRecommendations(lua_State * L) {
     /* XP2 assembly
     0x276e900: push   rbp
     0x276e901: push   r15
@@ -291,7 +283,7 @@ int32_t IAiGrandStrategic::lGetSettlementRecommendations(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x276ebd0
-int32_t IAiGrandStrategic::lGetCivicsRecommendations(xp2::Type<"lua_State"> * L) {
+int32_t IAiGrandStrategic::lGetCivicsRecommendations(lua_State * L) {
     /* XP2 assembly
     0x276ebd0: push   rbp
     0x276ebd1: push   r15
@@ -373,7 +365,7 @@ int32_t IAiGrandStrategic::lGetCivicsRecommendations(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x276ecd0
-int32_t IAiGrandStrategic::lGetTechRecommendations(xp2::Type<"lua_State"> * L) {
+int32_t IAiGrandStrategic::lGetTechRecommendations(lua_State * L) {
     /* XP2 assembly
     0x276ecd0: push   rbp
     0x276ecd1: push   r15
@@ -463,15 +455,6 @@ IAiGrandStrategic::IAiGrandStrategic() {
     0x276edde: ret
     */
     xp2::unimplemented(0x276edd0);
-}
-
-// XP2 pending 0x276efd0
-const char * IAiGrandStrategic::GetTypeName() {
-    /* XP2 assembly
-    0x276efd0: lea    rax,[rip+0x79a7cd]        # 2f097a4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>+0x184>
-    0x276efd7: ret
-    */
-    xp2::unimplemented(0x276efd0);
 }
 
 } // namespace GameCore::Cache::Lua

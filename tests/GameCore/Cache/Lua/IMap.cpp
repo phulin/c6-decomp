@@ -32,4 +32,3 @@
 // XP2 test 0x2798bc0 IMap::lGetUnitsAt
 // XP2 test 0x2798d60 IMap::IMap
 // XP2 test 0x2798dc0 IMap::lGetLandPlotCount
-// XP2 test 0x27997a0 IMap::GetInstanceName

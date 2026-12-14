@@ -51,7 +51,7 @@ void IGameRandomEvents::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cbe160
-int32_t IGameRandomEvents::lGetCurrentTurnEvent(xp2::Type<"lua_State"> * L) {
+int32_t IGameRandomEvents::lGetCurrentTurnEvent(lua_State * L) {
     /* XP2 assembly
     0x2cbe160: push   rbx
     0x2cbe161: mov    rbx,rdi
@@ -78,7 +78,7 @@ int32_t IGameRandomEvents::lGetCurrentTurnEvent(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbe1a0
-int32_t IGameRandomEvents::lGetEventsForTurn(xp2::Type<"lua_State"> * L) {
+int32_t IGameRandomEvents::lGetEventsForTurn(lua_State * L) {
     /* XP2 assembly
     0x2cbe1a0: push   rbp
     0x2cbe1a1: push   r15
@@ -156,7 +156,7 @@ int32_t IGameRandomEvents::lGetEventsForTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbe290
-int32_t IGameRandomEvents::lGetCurrentAffectedCities(xp2::Type<"lua_State"> * L) {
+int32_t IGameRandomEvents::lGetCurrentAffectedCities(lua_State * L) {
     /* XP2 assembly
     0x2cbe290: push   rbp
     0x2cbe291: push   r15
@@ -251,7 +251,7 @@ int32_t IGameRandomEvents::lGetCurrentAffectedCities(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cbe3d0
-int32_t IGameRandomEvents::lGetCurrentTurnEventAtPlot(xp2::Type<"lua_State"> * L) {
+int32_t IGameRandomEvents::lGetCurrentTurnEventAtPlot(lua_State * L) {
     /* XP2 assembly
     0x2cbe3d0: push   r14
     0x2cbe3d2: push   rbx
@@ -287,7 +287,7 @@ int32_t IGameRandomEvents::lGetCurrentTurnEventAtPlot(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2cbe430
-int32_t IGameRandomEvents::lApplyEvent(xp2::Type<"lua_State"> * L) {
+int32_t IGameRandomEvents::lApplyEvent(lua_State * L) {
     /* XP2 assembly
     0x2cbe430: push   r15
     0x2cbe432: push   r14
@@ -441,15 +441,6 @@ int32_t IGameRandomEvents::lApplyEvent(xp2::Type<"lua_State"> * L) {
     0x2cbe6b6: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2cbe430);
-}
-
-// XP2 pending 0x2ce9b50
-const char * IGameRandomEvents::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9b50: lea    rax,[rip+0x2994ab]        # 2f83002 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x702>
-    0x2ce9b57: ret
-    */
-    xp2::unimplemented(0x2ce9b50);
 }
 
 } // namespace GameCore::Lua

@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd62d0
-const char * IPlayerEras::GetTypeName() {
-    /* XP2 assembly
-    0x2cd62d0: lea    rax,[rip+0x287c05]        # 2f5dedc <Serialization::CurrentVersion+0x4>
-    0x2cd62d7: ret
-    */
-    xp2::unimplemented(0x2cd62d0);
-}
-
 // XP2 pending 0x2cd9b20
 void IPlayerEras::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -56,7 +47,7 @@ void IPlayerEras::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cd9bb0
-int32_t IPlayerEras::lSetEra(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerEras::lSetEra(lua_State * L) {
     /* XP2 assembly
     0x2cd9bb0: push   r14
     0x2cd9bb2: push   rbx
@@ -82,7 +73,7 @@ int32_t IPlayerEras::lSetEra(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9bf0
-int32_t IPlayerEras::lSetStartingEra(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerEras::lSetStartingEra(lua_State * L) {
     /* XP2 assembly
     0x2cd9bf0: push   r14
     0x2cd9bf2: push   rbx
@@ -107,16 +98,8 @@ int32_t IPlayerEras::lSetStartingEra(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2cd9bf0);
 }
 
-// XP2 pending 0x2cd9c30
-void IPlayerEras::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cd9c30: jmp    1e2d330 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerEras, GameCore::Player::Eras>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cd9c30);
-}
-
 // XP2 pending 0x2cd9c40
-int32_t IPlayerEras::lGetEra(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerEras::lGetEra(lua_State * L) {
     /* XP2 assembly
     0x2cd9c40: mov    rsi,QWORD PTR [rip+0xe361d9]        # 3b0fe20 <GameCore::Player::Eras::GetEra() const+0x16ec830>
     0x2cd9c47: xor    edx,edx

@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ce9a50
-const char * IWorldBuilderManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9a50: lea    rax,[rip+0x29959e]        # 2f82ff5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x6f5>
-    0x2ce9a57: ret
-    */
-    xp2::unimplemented(0x2ce9a50);
-}
-
 // XP2 pending 0x2d40a80
 GameCore::WorldBuilder::Manager * IWorldBuilderManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
@@ -120,7 +111,7 @@ void IWorldBuilderManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2d40c80
-int32_t IWorldBuilderManager::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lGetID(lua_State * L) {
     /* XP2 assembly
     0x2d40c80: push   r15
     0x2d40c82: push   r14
@@ -176,7 +167,7 @@ int32_t IWorldBuilderManager::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d40d50
-int32_t IWorldBuilderManager::lSetID(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lSetID(lua_State * L) {
     /* XP2 assembly
     0x2d40d50: push   r14
     0x2d40d52: push   rbx
@@ -236,7 +227,7 @@ int32_t IWorldBuilderManager::lSetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d40e10
-int32_t IWorldBuilderManager::lGenerateID(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lGenerateID(lua_State * L) {
     /* XP2 assembly
     0x2d40e10: push   r14
     0x2d40e12: push   rbx
@@ -288,7 +279,7 @@ int32_t IWorldBuilderManager::lGenerateID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d40ed0
-int32_t IWorldBuilderManager::lPlayerManager(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lPlayerManager(lua_State * L) {
     /* XP2 assembly
     0x2d40ed0: push   rbx
     0x2d40ed1: mov    rbx,rdi
@@ -306,7 +297,7 @@ int32_t IWorldBuilderManager::lPlayerManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d40f00
-int32_t IWorldBuilderManager::lUnitManager(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lUnitManager(lua_State * L) {
     /* XP2 assembly
     0x2d40f00: push   rbx
     0x2d40f01: mov    rbx,rdi
@@ -324,7 +315,7 @@ int32_t IWorldBuilderManager::lUnitManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d40f30
-int32_t IWorldBuilderManager::lCityManager(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lCityManager(lua_State * L) {
     /* XP2 assembly
     0x2d40f30: push   rbx
     0x2d40f31: mov    rbx,rdi
@@ -342,7 +333,7 @@ int32_t IWorldBuilderManager::lCityManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d40f60
-int32_t IWorldBuilderManager::lMapManager(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lMapManager(lua_State * L) {
     /* XP2 assembly
     0x2d40f60: push   rbx
     0x2d40f61: mov    rbx,rdi
@@ -360,7 +351,7 @@ int32_t IWorldBuilderManager::lMapManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d40f90
-int32_t IWorldBuilderManager::lModManager(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lModManager(lua_State * L) {
     /* XP2 assembly
     0x2d40f90: push   rbx
     0x2d40f91: mov    rbx,rdi
@@ -378,7 +369,7 @@ int32_t IWorldBuilderManager::lModManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d40fc0
-int32_t IWorldBuilderManager::lConfigurationManager(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lConfigurationManager(lua_State * L) {
     /* XP2 assembly
     0x2d40fc0: push   rbx
     0x2d40fc1: mov    rbx,rdi
@@ -396,7 +387,7 @@ int32_t IWorldBuilderManager::lConfigurationManager(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2d40ff0
-int32_t IWorldBuilderManager::lUndo(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lUndo(lua_State * L) {
     /* XP2 assembly
     0x2d40ff0: push   rbx
     0x2d40ff1: mov    rbx,rdi
@@ -416,7 +407,7 @@ int32_t IWorldBuilderManager::lUndo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d41020
-int32_t IWorldBuilderManager::lCanUndo(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lCanUndo(lua_State * L) {
     /* XP2 assembly
     0x2d41020: push   rbx
     0x2d41021: mov    rbx,rdi
@@ -436,7 +427,7 @@ int32_t IWorldBuilderManager::lCanUndo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d41050
-int32_t IWorldBuilderManager::lRedo(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lRedo(lua_State * L) {
     /* XP2 assembly
     0x2d41050: push   rbx
     0x2d41051: mov    rbx,rdi
@@ -456,7 +447,7 @@ int32_t IWorldBuilderManager::lRedo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d41080
-int32_t IWorldBuilderManager::lCanRedo(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lCanRedo(lua_State * L) {
     /* XP2 assembly
     0x2d41080: push   rbx
     0x2d41081: mov    rbx,rdi
@@ -476,7 +467,7 @@ int32_t IWorldBuilderManager::lCanRedo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d410b0
-int32_t IWorldBuilderManager::lStartUndoBlock(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lStartUndoBlock(lua_State * L) {
     /* XP2 assembly
     0x2d410b0: push   rax
     0x2d410b1: call   1e48e40 <GameCore::Lua::IWorldBuilderManager::GetInstance(lua_State*, int)@plt>
@@ -492,7 +483,7 @@ int32_t IWorldBuilderManager::lStartUndoBlock(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d410d0
-int32_t IWorldBuilderManager::lEndUndoBlock(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lEndUndoBlock(lua_State * L) {
     /* XP2 assembly
     0x2d410d0: push   rax
     0x2d410d1: call   1e48e40 <GameCore::Lua::IWorldBuilderManager::GetInstance(lua_State*, int)@plt>
@@ -508,7 +499,7 @@ int32_t IWorldBuilderManager::lEndUndoBlock(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d410f0
-int32_t IWorldBuilderManager::lSetVisibilityPreviewPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lSetVisibilityPreviewPlayer(lua_State * L) {
     /* XP2 assembly
     0x2d410f0: push   rbx
     0x2d410f1: mov    rbx,rdi
@@ -531,7 +522,7 @@ int32_t IWorldBuilderManager::lSetVisibilityPreviewPlayer(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2d41120
-int32_t IWorldBuilderManager::lClearVisibilityPreviewPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lClearVisibilityPreviewPlayer(lua_State * L) {
     /* XP2 assembly
     0x2d41120: push   rax
     0x2d41121: call   1e48e40 <GameCore::Lua::IWorldBuilderManager::GetInstance(lua_State*, int)@plt>
@@ -545,7 +536,7 @@ int32_t IWorldBuilderManager::lClearVisibilityPreviewPlayer(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x2d41140
-int32_t IWorldBuilderManager::lGetWBAdvancedMode(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lGetWBAdvancedMode(lua_State * L) {
     /* XP2 assembly
     0x2d41140: push   rbx
     0x2d41141: mov    rbx,rdi
@@ -563,7 +554,7 @@ int32_t IWorldBuilderManager::lGetWBAdvancedMode(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d41170
-int32_t IWorldBuilderManager::lSetWBAdvancedMode(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lSetWBAdvancedMode(lua_State * L) {
     /* XP2 assembly
     0x2d41170: push   rbx
     0x2d41171: mov    rbx,rdi
@@ -586,7 +577,7 @@ int32_t IWorldBuilderManager::lSetWBAdvancedMode(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d41230
-int32_t IWorldBuilderManager::lIsActive(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lIsActive(lua_State * L) {
     /* XP2 assembly
     0x2d41230: mov    rsi,QWORD PTR [rip+0xdd8961]        # 3b19b98 <GameCore::WorldBuilder::Manager::IsActive() const+0xdbb948>
     0x2d41237: xor    edx,edx
@@ -596,7 +587,7 @@ int32_t IWorldBuilderManager::lIsActive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d41240
-int32_t IWorldBuilderManager::lIsMod(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lIsMod(lua_State * L) {
     /* XP2 assembly
     0x2d41240: mov    rsi,QWORD PTR [rip+0xdd8a21]        # 3b19c68 <GameCore::WorldBuilder::Manager::IsMod() const+0xdbba68>
     0x2d41247: xor    edx,edx
@@ -606,7 +597,7 @@ int32_t IWorldBuilderManager::lIsMod(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d41250
-int32_t IWorldBuilderManager::lSetMod(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager::lSetMod(lua_State * L) {
     /* XP2 assembly
     0x2d41250: mov    rsi,QWORD PTR [rip+0xdde189]        # 3b1f3e0 <GameCore::WorldBuilder::Manager::SetMod(bool)+0xdc11d0>
     0x2d41257: xor    edx,edx

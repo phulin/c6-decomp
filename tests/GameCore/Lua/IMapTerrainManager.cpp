@@ -8,4 +8,3 @@
 // XP2 test 0x2cce920 IMapTerrainManager::lFloodCoast
 // XP2 test 0x2cce960 IMapTerrainManager::lSubmergeCoast
 // XP2 test 0x2cce9a0 IMapTerrainManager::lClearCoastalFlooding
-// XP2 test 0x2ce9bd0 IMapTerrainManager::GetInstanceName

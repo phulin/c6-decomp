@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ce39d0
-const char * IUnitExperience::GetTypeName() {
-    /* XP2 assembly
-    0x2ce39d0: lea    rax,[rip+0x29f17f]        # 2f82b56 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x256>
-    0x2ce39d7: ret
-    */
-    xp2::unimplemented(0x2ce39d0);
-}
-
 // XP2 pending 0x2ce3fc0
 void IUnitExperience::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -126,7 +117,7 @@ void IUnitExperience::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ce4190
-int32_t IUnitExperience::lGetVeteranName(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lGetVeteranName(lua_State * L) {
     /* XP2 assembly
     0x2ce4190: push   rbx
     0x2ce4191: mov    rbx,rdi
@@ -148,7 +139,7 @@ int32_t IUnitExperience::lGetVeteranName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce41d0
-int32_t IUnitExperience::lSetVeteranName(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lSetVeteranName(lua_State * L) {
     /* XP2 assembly
     0x2ce41d0: push   r14
     0x2ce41d2: push   rbx
@@ -197,16 +188,8 @@ int32_t IUnitExperience::lSetVeteranName(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2ce41d0);
 }
 
-// XP2 pending 0x2ce4280
-void IUnitExperience::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4280: jmp    1e8ca70 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ce4280);
-}
-
 // XP2 pending 0x2ce4290
-int32_t IUnitExperience::lGetExperiencePoints(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lGetExperiencePoints(lua_State * L) {
     /* XP2 assembly
     0x2ce4290: mov    rsi,QWORD PTR [rip+0xe3a209]        # 3b1e4a0 <GameCore::Unit::Experience::GetExperiencePoints() const+0xf05d70>
     0x2ce4297: xor    edx,edx
@@ -216,7 +199,7 @@ int32_t IUnitExperience::lGetExperiencePoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce42a0
-int32_t IUnitExperience::lGetExperienceForNextLevel(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lGetExperienceForNextLevel(lua_State * L) {
     /* XP2 assembly
     0x2ce42a0: mov    rsi,QWORD PTR [rip+0xe35ac1]        # 3b19d68 <GameCore::Unit::Experience::GetExperienceForNextLevel() const+0xf01678>
     0x2ce42a7: xor    edx,edx
@@ -226,7 +209,7 @@ int32_t IUnitExperience::lGetExperienceForNextLevel(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2ce42b0
-int32_t IUnitExperience::lChangeExperience(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lChangeExperience(lua_State * L) {
     /* XP2 assembly
     0x2ce42b0: mov    rsi,QWORD PTR [rip+0xe35439]        # 3b196f0 <GameCore::Unit::Experience::ChangeExperience(int)+0xf00fb0>
     0x2ce42b7: xor    edx,edx
@@ -236,7 +219,7 @@ int32_t IUnitExperience::lChangeExperience(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce42c0
-int32_t IUnitExperience::lSetExperienceLocked(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lSetExperienceLocked(lua_State * L) {
     /* XP2 assembly
     0x2ce42c0: mov    rsi,QWORD PTR [rip+0xe2e709]        # 3b129d0 <GameCore::Unit::Experience::SetExperienceLocked(bool)+0xe2e4b0>
     0x2ce42c7: xor    edx,edx
@@ -246,7 +229,7 @@ int32_t IUnitExperience::lSetExperienceLocked(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce42d0
-int32_t IUnitExperience::lHasPromotion(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lHasPromotion(lua_State * L) {
     /* XP2 assembly
     0x2ce42d0: mov    rsi,QWORD PTR [rip+0xe2eb31]        # 3b12e08 <GameCore::Unit::Experience::HasPromotion(GameCore::UnitPromotionTypes) const+0xefaad8>
     0x2ce42d7: xor    edx,edx
@@ -256,7 +239,7 @@ int32_t IUnitExperience::lHasPromotion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce42e0
-int32_t IUnitExperience::lSetPromotion(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lSetPromotion(lua_State * L) {
     /* XP2 assembly
     0x2ce42e0: mov    rsi,QWORD PTR [rip+0xe30c39]        # 3b14f20 <GameCore::Unit::Experience::SetPromotion(GameCore::UnitPromotionTypes)+0xefcb50>
     0x2ce42e7: xor    edx,edx
@@ -266,7 +249,7 @@ int32_t IUnitExperience::lSetPromotion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce42f0
-int32_t IUnitExperience::lChangeStoredPromotions(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lChangeStoredPromotions(lua_State * L) {
     /* XP2 assembly
     0x2ce42f0: mov    rsi,QWORD PTR [rip+0xe293a1]        # 3b0d698 <GameCore::Unit::Experience::ChangeStoredPromotions(int)+0x1250948>
     0x2ce42f7: xor    edx,edx
@@ -276,7 +259,7 @@ int32_t IUnitExperience::lChangeStoredPromotions(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce4300
-int32_t IUnitExperience::lCanPromote(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lCanPromote(lua_State * L) {
     /* XP2 assembly
     0x2ce4300: mov    rsi,QWORD PTR [rip+0xe3d011]        # 3b21318 <GameCore::Unit::Experience::CanPromote() const+0xf09158>
     0x2ce4307: xor    edx,edx

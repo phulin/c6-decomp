@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x279e9e0
-const char * IPlayerImprovements::GetTypeName() {
-    /* XP2 assembly
-    0x279e9e0: lea    rax,[rip+0x77191c]        # 2f10303 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x343>
-    0x279e9e7: ret
-    */
-    xp2::unimplemented(0x279e9e0);
-}
-
 // XP2 pending 0x27a4e70
 void IPlayerImprovements::Register(lua_State * L) {
     /* XP2 assembly
@@ -48,14 +39,6 @@ void IPlayerImprovements::Register(lua_State * L) {
     xp2::unimplemented(0x27a4e70);
 }
 
-// XP2 pending 0x27a4ee0
-void IPlayerImprovements::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27a4ee0: jmp    1e25780 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27a4ee0);
-}
-
 // XP2 pending 0x27a4ef0
 void IPlayerImprovements::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -82,7 +65,7 @@ void IPlayerImprovements::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27a4f30
-int32_t IPlayerImprovements::lGetImprovementPlots(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerImprovements::lGetImprovementPlots(lua_State * L) {
     /* XP2 assembly
     0x27a4f30: push   rbp
     0x27a4f31: push   r15

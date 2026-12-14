@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/ICityGold.hpp"
 
-// XP2 test 0x2773e60 ICityGold::GetTypeName
 // XP2 test 0x277abe0 ICityGold::Register
-// XP2 test 0x277ac50 ICityGold::HandleMissingInstance
 // XP2 test 0x277ac60 ICityGold::PushMethods
 // XP2 test 0x277ad50 ICityGold::lGetPurchaseCost
 // XP2 test 0x277ade0 ICityGold::lGetPlotPurchaseCost

@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd61f0
-const char * IPlayerCities::GetTypeName() {
-    /* XP2 assembly
-    0x2cd61f0: lea    rax,[rip+0x23a097]        # 2f1028e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2ce>
-    0x2cd61f7: ret
-    */
-    xp2::unimplemented(0x2cd61f0);
-}
-
 // XP2 pending 0x2cd62e0
 void IPlayerCities::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -122,7 +113,7 @@ void IPlayerCities::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cd64a0
-int32_t IPlayerCities::lMembersAux(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lMembersAux(lua_State * L) {
     /* XP2 assembly
     0x2cd64a0: push   rbp
     0x2cd64a1: push   r14
@@ -169,7 +160,7 @@ int32_t IPlayerCities::lMembersAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6530
-int32_t IPlayerCities::lMembers(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lMembers(lua_State * L) {
     /* XP2 assembly
     0x2cd6530: push   rbx
     0x2cd6531: mov    rbx,rdi
@@ -189,7 +180,7 @@ int32_t IPlayerCities::lMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6560
-int32_t IPlayerCities::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x2cd6560: push   rbx
     0x2cd6561: mov    rbx,rdi
@@ -211,7 +202,7 @@ int32_t IPlayerCities::lGetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd65a0
-int32_t IPlayerCities::lFindID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lFindID(lua_State * L) {
     /* XP2 assembly
     0x2cd65a0: push   r14
     0x2cd65a2: push   rbx
@@ -240,7 +231,7 @@ int32_t IPlayerCities::lFindID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd65f0
-int32_t IPlayerCities::lGetCapitalCity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lGetCapitalCity(lua_State * L) {
     /* XP2 assembly
     0x2cd65f0: push   rbx
     0x2cd65f1: mov    rbx,rdi
@@ -260,7 +251,7 @@ int32_t IPlayerCities::lGetCapitalCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6620
-int32_t IPlayerCities::lGetOriginalCapitalCity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lGetOriginalCapitalCity(lua_State * L) {
     /* XP2 assembly
     0x2cd6620: push   rbx
     0x2cd6621: mov    rbx,rdi
@@ -280,7 +271,7 @@ int32_t IPlayerCities::lGetOriginalCapitalCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6650
-int32_t IPlayerCities::lFindClosest(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lFindClosest(lua_State * L) {
     /* XP2 assembly
     0x2cd6650: push   rbp
     0x2cd6651: push   r15
@@ -342,7 +333,7 @@ int32_t IPlayerCities::lFindClosest(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6700
-int32_t IPlayerCities::lCreate(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lCreate(lua_State * L) {
     /* XP2 assembly
     0x2cd6700: push   rbp
     0x2cd6701: push   r15
@@ -419,7 +410,7 @@ int32_t IPlayerCities::lCreate(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd67f0
-int32_t IPlayerCities::lDestroy(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lDestroy(lua_State * L) {
     /* XP2 assembly
     0x2cd67f0: push   r14
     0x2cd67f2: push   rbx
@@ -449,7 +440,7 @@ int32_t IPlayerCities::lDestroy(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6840
-int32_t IPlayerCities::lIsValidFoundLocation(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lIsValidFoundLocation(lua_State * L) {
     /* XP2 assembly
     0x2cd6840: push   rbp
     0x2cd6841: push   r15
@@ -497,14 +488,6 @@ int32_t IPlayerCities::lIsValidFoundLocation(xp2::Type<"lua_State"> * L) {
     0x2cd68ca: ret
     */
     xp2::unimplemented(0x2cd6840);
-}
-
-// XP2 pending 0x2cd68d0
-void IPlayerCities::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cd68d0: jmp    1e88f80 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerCities, GameCore::Player::Cities>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cd68d0);
 }
 
 } // namespace GameCore::Lua

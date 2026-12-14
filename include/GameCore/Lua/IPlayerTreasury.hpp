@@ -7,47 +7,35 @@ namespace GameCore::Lua {
 
 class IPlayerTreasury : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerTreasury, GameCore::Player::Treasury> {
 public:
-    // XP2 declaration 0x2cd6250
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2cd6250
+    static const char* GetTypeName() { return "PlayerTreasury"; }
     // XP2 declaration 0x2cddb50
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cddd20
-    // DWARF: static int32 lChangeGoldBalanceByPercentage(lua_State * L);
-    static int32_t lChangeGoldBalanceByPercentage(xp2::Type<"lua_State"> * L);
+    static int32_t lChangeGoldBalanceByPercentage(lua_State * L);
 public:
-    // XP2 declaration 0x2cddd90
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2cddd90
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 protected:
     // XP2 declaration 0x2cddda0
-    // DWARF: static int32 lGetGoldYield(lua_State * L);
-    static int32_t lGetGoldYield(xp2::Type<"lua_State"> * L);
+    static int32_t lGetGoldYield(lua_State * L);
     // XP2 declaration 0x2cdddb0
-    // DWARF: static int32 lGetGoldBalance(lua_State * L);
-    static int32_t lGetGoldBalance(xp2::Type<"lua_State"> * L);
+    static int32_t lGetGoldBalance(lua_State * L);
     // XP2 declaration 0x2cdddc0
-    // DWARF: static int32 lSetGoldBalance(lua_State * L);
-    static int32_t lSetGoldBalance(xp2::Type<"lua_State"> * L);
+    static int32_t lSetGoldBalance(lua_State * L);
     // XP2 declaration 0x2cdddd0
-    // DWARF: static int32 lChangeGoldBalance(lua_State * L);
-    static int32_t lChangeGoldBalance(xp2::Type<"lua_State"> * L);
+    static int32_t lChangeGoldBalance(lua_State * L);
     // XP2 declaration 0x2cddde0
-    // DWARF: static int32 lGetTotalMaintenance(lua_State * L);
-    static int32_t lGetTotalMaintenance(xp2::Type<"lua_State"> * L);
+    static int32_t lGetTotalMaintenance(lua_State * L);
     // XP2 declaration 0x2cdddf0
-    // DWARF: static int32 lGetBuildingMaintenance(lua_State * L);
-    static int32_t lGetBuildingMaintenance(xp2::Type<"lua_State"> * L);
+    static int32_t lGetBuildingMaintenance(lua_State * L);
     // XP2 declaration 0x2cdde00
-    // DWARF: static int32 lGetDistrictMaintenance(lua_State * L);
-    static int32_t lGetDistrictMaintenance(xp2::Type<"lua_State"> * L);
+    static int32_t lGetDistrictMaintenance(lua_State * L);
     // XP2 declaration 0x2cdde10
-    // DWARF: static int32 lGetUnitMaintenance(lua_State * L);
-    static int32_t lGetUnitMaintenance(xp2::Type<"lua_State"> * L);
+    static int32_t lGetUnitMaintenance(lua_State * L);
     // XP2 declaration 0x2cdde20
-    // DWARF: static int32 lGetWMDMaintenance(lua_State * L);
-    static int32_t lGetWMDMaintenance(xp2::Type<"lua_State"> * L);
+    static int32_t lGetWMDMaintenance(lua_State * L);
 };
 
 } // namespace GameCore::Lua

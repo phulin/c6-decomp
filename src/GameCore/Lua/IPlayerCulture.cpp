@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd6260
-const char * IPlayerCulture::GetTypeName() {
-    /* XP2 assembly
-    0x2cd6260: lea    rax,[rip+0x239fc8]        # 2f1022f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x26f>
-    0x2cd6267: ret
-    */
-    xp2::unimplemented(0x2cd6260);
-}
-
 // XP2 pending 0x2cd75d0
 void IPlayerCulture::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerCulture::Register(lua_State * L) {
     0x2cd7633: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2cd75d0);
-}
-
-// XP2 pending 0x2cd7640
-void IPlayerCulture::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cd7640: jmp    1e12c00 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerCulture, GameCore::Player::Culture>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cd7640);
 }
 
 // XP2 pending 0x2cd7650
@@ -352,7 +335,7 @@ void IPlayerCulture::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cd7b30
-int32_t IPlayerCulture::lSetProgressingCivic(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lSetProgressingCivic(lua_State * L) {
     /* XP2 assembly
     0x2cd7b30: push   rbp
     0x2cd7b31: push   r15
@@ -460,7 +443,7 @@ IPlayerCulture::IPlayerCulture() {
 }
 
 // XP2 pending 0x2cd7c90
-int32_t IPlayerCulture::lGetCultureYield(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetCultureYield(lua_State * L) {
     /* XP2 assembly
     0x2cd7c90: mov    rsi,QWORD PTR [rip+0xe46f69]        # 3b1ec00 <GameCore::Player::Culture::GetCultureYield() const+0x10ac830>
     0x2cd7c97: xor    edx,edx
@@ -470,7 +453,7 @@ int32_t IPlayerCulture::lGetCultureYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7ca0
-int32_t IPlayerCulture::lChangeCurrentCulturalProgress(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lChangeCurrentCulturalProgress(lua_State * L) {
     /* XP2 assembly
     0x2cd7ca0: mov    rsi,QWORD PTR [rip+0xe416f1]        # 3b19398 <GameCore::Player::Culture::ChangeCurrentCulturalProgress(FixedPointT<8u>)+0x10a1ed8>
     0x2cd7ca7: xor    edx,edx
@@ -480,7 +463,7 @@ int32_t IPlayerCulture::lChangeCurrentCulturalProgress(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cd7cb0
-int32_t IPlayerCulture::lSetCulturalProgress(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lSetCulturalProgress(lua_State * L) {
     /* XP2 assembly
     0x2cd7cb0: mov    rsi,QWORD PTR [rip+0xe3b651]        # 3b13308 <GameCore::Player::Culture::SetCulturalProgress(GameCore::CivicTypes, FixedPointT<8u>)+0x109c578>
     0x2cd7cb7: xor    edx,edx
@@ -490,7 +473,7 @@ int32_t IPlayerCulture::lSetCulturalProgress(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7cc0
-int32_t IPlayerCulture::lGetCultureCost(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetCultureCost(lua_State * L) {
     /* XP2 assembly
     0x2cd7cc0: mov    rsi,QWORD PTR [rip+0xe3aac9]        # 3b12790 <GameCore::Player::Culture::GetCultureCost(GameCore::CivicTypes) const+0x109ea90>
     0x2cd7cc7: xor    edx,edx
@@ -500,7 +483,7 @@ int32_t IPlayerCulture::lGetCultureCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7cd0
-int32_t IPlayerCulture::lHasCivic(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lHasCivic(lua_State * L) {
     /* XP2 assembly
     0x2cd7cd0: mov    rsi,QWORD PTR [rip+0xe3ccb9]        # 3b14990 <GameCore::Player::Culture::HasCivic(GameCore::CivicTypes) const+0x10a0b20>
     0x2cd7cd7: xor    edx,edx
@@ -510,7 +493,7 @@ int32_t IPlayerCulture::lHasCivic(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7ce0
-int32_t IPlayerCulture::lHasBoostBeenTriggered(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lHasBoostBeenTriggered(lua_State * L) {
     /* XP2 assembly
     0x2cd7ce0: mov    rsi,QWORD PTR [rip+0xe326d9]        # 3b0a3c0 <GameCore::Player::Culture::HasBoostBeenTriggered(GameCore::CivicTypes) const+0x1093cb0>
     0x2cd7ce7: xor    edx,edx
@@ -520,7 +503,7 @@ int32_t IPlayerCulture::lHasBoostBeenTriggered(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7cf0
-int32_t IPlayerCulture::lTriggerBoost(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lTriggerBoost(lua_State * L) {
     /* XP2 assembly
     0x2cd7cf0: mov    rsi,QWORD PTR [rip+0xe44ed9]        # 3b1cbd0 <GameCore::Player::Culture::TriggerBoost(GameCore::CivicTypes, GameCore::BoostSource)+0x10a6460>
     0x2cd7cf7: xor    edx,edx
@@ -530,7 +513,7 @@ int32_t IPlayerCulture::lTriggerBoost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d00
-int32_t IPlayerCulture::lReverseBoost(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lReverseBoost(lua_State * L) {
     /* XP2 assembly
     0x2cd7d00: mov    rsi,QWORD PTR [rip+0xe39581]        # 3b11288 <GameCore::Player::Culture::ReverseBoost(GameCore::CivicTypes)+0x1099ba8>
     0x2cd7d07: xor    edx,edx
@@ -540,7 +523,7 @@ int32_t IPlayerCulture::lReverseBoost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d10
-int32_t IPlayerCulture::lIsPolicyUnlocked(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lIsPolicyUnlocked(lua_State * L) {
     /* XP2 assembly
     0x2cd7d10: mov    rsi,QWORD PTR [rip+0xe40a09]        # 3b18720 <GameCore::Player::Culture::IsPolicyUnlocked(GameCore::PolicyTypes) const+0x10a2d50>
     0x2cd7d17: xor    edx,edx
@@ -550,7 +533,7 @@ int32_t IPlayerCulture::lIsPolicyUnlocked(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d20
-int32_t IPlayerCulture::lIsPolicyActive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lIsPolicyActive(lua_State * L) {
     /* XP2 assembly
     0x2cd7d20: mov    rsi,QWORD PTR [rip+0xe34599]        # 3b0c2c0 <GameCore::Player::Culture::IsPolicyActive(GameCore::PolicyTypes) const+0x1098d90>
     0x2cd7d27: xor    edx,edx
@@ -560,7 +543,7 @@ int32_t IPlayerCulture::lIsPolicyActive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d30
-int32_t IPlayerCulture::lGetSlotPolicy(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetSlotPolicy(lua_State * L) {
     /* XP2 assembly
     0x2cd7d30: mov    rsi,QWORD PTR [rip+0xe333b1]        # 3b0b0e8 <GameCore::Player::Culture::GetSlotPolicy(int) const+0x10951c8>
     0x2cd7d37: xor    edx,edx
@@ -570,7 +553,7 @@ int32_t IPlayerCulture::lGetSlotPolicy(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d40
-int32_t IPlayerCulture::lClearPolicySlot(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lClearPolicySlot(lua_State * L) {
     /* XP2 assembly
     0x2cd7d40: mov    rsi,QWORD PTR [rip+0xe301f1]        # 3b07f38 <GameCore::Player::Culture::ClearPolicySlot(int)+0x1091d08>
     0x2cd7d47: xor    edx,edx
@@ -580,7 +563,7 @@ int32_t IPlayerCulture::lClearPolicySlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d50
-int32_t IPlayerCulture::lIsGovernmentUnlocked(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lIsGovernmentUnlocked(lua_State * L) {
     /* XP2 assembly
     0x2cd7d50: mov    rsi,QWORD PTR [rip+0xe3ce11]        # 3b14b68 <GameCore::Player::Culture::IsGovernmentUnlocked(GameCore::GovernmentTypes) const+0x10a0728>
     0x2cd7d57: xor    edx,edx
@@ -590,7 +573,7 @@ int32_t IPlayerCulture::lIsGovernmentUnlocked(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d60
-int32_t IPlayerCulture::lGetAnarchyTurns(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetAnarchyTurns(lua_State * L) {
     /* XP2 assembly
     0x2cd7d60: mov    rsi,QWORD PTR [rip+0xe357f1]        # 3b0d558 <GameCore::Player::Culture::GetAnarchyTurns(GameCore::GovernmentTypes) const+0x1098c88>
     0x2cd7d67: xor    edx,edx
@@ -600,7 +583,7 @@ int32_t IPlayerCulture::lGetAnarchyTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d70
-int32_t IPlayerCulture::lIsPolicyObsolete(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lIsPolicyObsolete(lua_State * L) {
     /* XP2 assembly
     0x2cd7d70: mov    rsi,QWORD PTR [rip+0xe44a21]        # 3b1c798 <GameCore::Player::Culture::IsPolicyObsolete(GameCore::PolicyTypes) const+0x10a9228>
     0x2cd7d77: xor    edx,edx
@@ -610,7 +593,7 @@ int32_t IPlayerCulture::lIsPolicyObsolete(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d80
-int32_t IPlayerCulture::lSetCivic(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lSetCivic(lua_State * L) {
     /* XP2 assembly
     0x2cd7d80: mov    rsi,QWORD PTR [rip+0xe479e9]        # 3b1f770 <GameCore::Player::Culture::SetCivic(GameCore::CivicTypes, bool)+0x10a92c0>
     0x2cd7d87: xor    edx,edx
@@ -620,7 +603,7 @@ int32_t IPlayerCulture::lSetCivic(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7d90
-int32_t IPlayerCulture::lUnlockGovernment(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lUnlockGovernment(lua_State * L) {
     /* XP2 assembly
     0x2cd7d90: mov    rsi,QWORD PTR [rip+0xe3b751]        # 3b134e8 <GameCore::Player::Culture::UnlockGovernment(GameCore::GovernmentTypes)+0x109d888>
     0x2cd7d97: xor    edx,edx
@@ -630,7 +613,7 @@ int32_t IPlayerCulture::lUnlockGovernment(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7da0
-int32_t IPlayerCulture::lUnlockPolicy(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lUnlockPolicy(lua_State * L) {
     /* XP2 assembly
     0x2cd7da0: mov    rsi,QWORD PTR [rip+0xe46871]        # 3b1e618 <GameCore::Player::Culture::UnlockPolicy(GameCore::PolicyTypes)+0x10a8a58>
     0x2cd7da7: xor    edx,edx
@@ -640,7 +623,7 @@ int32_t IPlayerCulture::lUnlockPolicy(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7db0
-int32_t IPlayerCulture::lGetProgressingCivic(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetProgressingCivic(lua_State * L) {
     /* XP2 assembly
     0x2cd7db0: mov    rsi,QWORD PTR [rip+0xe32999]        # 3b0a750 <GameCore::Player::Culture::GetProgressingCivic() const+0x1098330>
     0x2cd7db7: xor    edx,edx
@@ -650,7 +633,7 @@ int32_t IPlayerCulture::lGetProgressingCivic(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7dc0
-int32_t IPlayerCulture::lGetTurnsLeftOnCurrentCivic(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetTurnsLeftOnCurrentCivic(lua_State * L) {
     /* XP2 assembly
     0x2cd7dc0: mov    rsi,QWORD PTR [rip+0xe3dde9]        # 3b15bb0 <GameCore::Player::Culture::GetTurnsLeftOnCurrentCivic() const+0x10a1f70>
     0x2cd7dc7: xor    edx,edx
@@ -660,7 +643,7 @@ int32_t IPlayerCulture::lGetTurnsLeftOnCurrentCivic(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cd7dd0
-int32_t IPlayerCulture::lSetCurrentGovernment(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lSetCurrentGovernment(lua_State * L) {
     /* XP2 assembly
     0x2cd7dd0: mov    rsi,QWORD PTR [rip+0xe3d4c9]        # 3b152a0 <GameCore::Player::Culture::SetCurrentGovernment(GameCore::GovernmentTypes)+0x10a31a0>
     0x2cd7dd7: xor    edx,edx
@@ -670,7 +653,7 @@ int32_t IPlayerCulture::lSetCurrentGovernment(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7de0
-int32_t IPlayerCulture::lCivicCompletedThisTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lCivicCompletedThisTurn(lua_State * L) {
     /* XP2 assembly
     0x2cd7de0: mov    rsi,QWORD PTR [rip+0xe32f09]        # 3b0acf0 <GameCore::Player::Culture::CivicCompletedThisTurn() const+0x133f740>
     0x2cd7de7: xor    edx,edx
@@ -680,7 +663,7 @@ int32_t IPlayerCulture::lCivicCompletedThisTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7df0
-int32_t IPlayerCulture::lGetCivicCompletedThisTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetCivicCompletedThisTurn(lua_State * L) {
     /* XP2 assembly
     0x2cd7df0: mov    rsi,QWORD PTR [rip+0xe46461]        # 3b1e258 <GameCore::Player::Culture::GetCivicCompletedThisTurn() const+0x1352c98>
     0x2cd7df7: xor    edx,edx
@@ -690,7 +673,7 @@ int32_t IPlayerCulture::lGetCivicCompletedThisTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7e00
-int32_t IPlayerCulture::lSetCivicCompletedThisTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lSetCivicCompletedThisTurn(lua_State * L) {
     /* XP2 assembly
     0x2cd7e00: mov    rsi,QWORD PTR [rip+0xe3df91]        # 3b15d98 <GameCore::Player::Culture::SetCivicCompletedThisTurn(bool)+0x10a0b68>
     0x2cd7e07: xor    edx,edx
@@ -700,7 +683,7 @@ int32_t IPlayerCulture::lSetCivicCompletedThisTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7e10
-int32_t IPlayerCulture::lGetNumPolicySlots(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lGetNumPolicySlots(lua_State * L) {
     /* XP2 assembly
     0x2cd7e10: mov    rsi,QWORD PTR [rip+0xe314f1]        # 3b09308 <GameCore::Player::Culture::GetNumPolicySlots() const+0x10941e8>
     0x2cd7e17: xor    edx,edx
@@ -710,7 +693,7 @@ int32_t IPlayerCulture::lGetNumPolicySlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7e20
-int32_t IPlayerCulture::lIsDominantOver(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lIsDominantOver(lua_State * L) {
     /* XP2 assembly
     0x2cd7e20: mov    rsi,QWORD PTR [rip+0xe49181]        # 3b20fa8 <GameCore::Player::Culture::IsDominantOver(GameCore::PlayerTypes) const+0x1a42c68>
     0x2cd7e27: xor    edx,edx
@@ -720,7 +703,7 @@ int32_t IPlayerCulture::lIsDominantOver(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd7e30
-int32_t IPlayerCulture::lReset(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCulture::lReset(lua_State * L) {
     /* XP2 assembly
     0x2cd7e30: mov    rsi,QWORD PTR [rip+0xe3f4b9]        # 3b172f0 <GameCore::Player::Culture::Reset()+0x10a7d10>
     0x2cd7e37: xor    edx,edx

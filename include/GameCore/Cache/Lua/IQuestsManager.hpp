@@ -7,34 +7,27 @@ namespace GameCore::Cache::Lua {
 
 class IQuestsManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager> {
 public:
-    // XP2 declaration 0x278b200
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x278b200
+    static const char* GetTypeName() { return "CacheQuestsManager"; }
     // XP2 declaration 0x27aae20
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x27aae90
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x27aae90
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x27aaea0
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27aaf60
-    // DWARF: static int32 lGetActiveQuestName(lua_State * L);
-    static int32_t lGetActiveQuestName(xp2::Type<"lua_State"> * L);
+    static int32_t lGetActiveQuestName(lua_State * L);
     // XP2 declaration 0x27ab010
-    // DWARF: static int32 lGetActiveQuestDescription(lua_State * L);
-    static int32_t lGetActiveQuestDescription(xp2::Type<"lua_State"> * L);
+    static int32_t lGetActiveQuestDescription(lua_State * L);
     // XP2 declaration 0x27ab0c0
-    // DWARF: static int32 lGetActiveQuestReward(lua_State * L);
-    static int32_t lGetActiveQuestReward(xp2::Type<"lua_State"> * L);
+    static int32_t lGetActiveQuestReward(lua_State * L);
 public:
     // XP2 declaration 0x27ab170
     IQuestsManager();
 protected:
     // XP2 declaration 0x27ab190
-    // DWARF: static int32 lHasActiveQuestFromPlayer(lua_State * L);
-    static int32_t lHasActiveQuestFromPlayer(xp2::Type<"lua_State"> * L);
+    static int32_t lHasActiveQuestFromPlayer(lua_State * L);
 };
 
 } // namespace GameCore::Cache::Lua

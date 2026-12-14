@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/ICityGrowth.hpp"
 
-// XP2 test 0x2773e70 ICityGrowth::GetTypeName
 // XP2 test 0x277b060 ICityGrowth::Register
-// XP2 test 0x277b0d0 ICityGrowth::HandleMissingInstance
 // XP2 test 0x277b0e0 ICityGrowth::PushMethods
 // XP2 test 0x277b780 ICityGrowth::lGetCity
 // XP2 test 0x277b7b0 ICityGrowth::ICityGrowth

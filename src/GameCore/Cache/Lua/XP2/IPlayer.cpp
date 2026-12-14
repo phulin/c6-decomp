@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x2813060
-void IPlayer::Register(xp2::Type<"lua_State"> * L) {
+void IPlayer::Register(lua_State * L) {
     /* XP2 assembly
     0x2813060: push   r15
     0x2813062: push   r14
@@ -39,7 +39,7 @@ void IPlayer::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x28130d0
-void IPlayer::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayer::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x28130d0: push   rbp
     0x28130d1: push   rbx
@@ -105,7 +105,7 @@ void IPlayer::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x28131c0
-int32_t IPlayer::lGetAgendasAndVisibilities(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetAgendasAndVisibilities(lua_State * L) {
     /* XP2 assembly
     0x28131c0: push   rbp
     0x28131c1: push   r15
@@ -222,7 +222,7 @@ int32_t IPlayer::lGetAgendasAndVisibilities(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2813360
-int32_t IPlayer::lGetFavor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetFavor(lua_State * L) {
     /* XP2 assembly
     0x2813360: push   rbx
     0x2813361: mov    rbx,rdi
@@ -245,7 +245,7 @@ int32_t IPlayer::lGetFavor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2813390
-int32_t IPlayer::lGetFavorPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetFavorPerTurn(lua_State * L) {
     /* XP2 assembly
     0x2813390: push   r14
     0x2813392: push   rbx
@@ -275,7 +275,7 @@ int32_t IPlayer::lGetFavorPerTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x28133e0
-int32_t IPlayer::lGetFavorPerTurnToolTip(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetFavorPerTurnToolTip(lua_State * L) {
     /* XP2 assembly
     0x28133e0: push   rbx
     0x28133e1: sub    rsp,0x20
@@ -310,7 +310,7 @@ int32_t IPlayer::lGetFavorPerTurnToolTip(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2813450
-int32_t IPlayer::lGetFavorEnteringCongress(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetFavorEnteringCongress(lua_State * L) {
     /* XP2 assembly
     0x2813450: push   rbx
     0x2813451: mov    rbx,rdi

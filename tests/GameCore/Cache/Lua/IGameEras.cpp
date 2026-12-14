@@ -8,7 +8,6 @@
 // XP2 test 0x278d230 IGameEras::lGetPlayerActiveCommemorations
 // XP2 test 0x278d320 IGameEras::lGetPlayerGoldenAgeThresholdBreakdown
 // XP2 test 0x278d700 IGameEras::lGetPlayerDarkAgeThresholdBreakdown
-// XP2 test 0x278dae0 IGameEras::HandleMissingInstance
 // XP2 test 0x278daf0 IGameEras::GetTextForEraScoreType
 // XP2 test 0x278e3c0 IGameEras::GetTextForThresholdShiftType
 // XP2 test 0x278e770 IGameEras::lGetCurrentEra
@@ -31,4 +30,3 @@
 // XP2 test 0x278e880 IGameEras::lGetPlayerPreviousDarkAgeThreshold
 // XP2 test 0x278e890 IGameEras::lIsPlayerAlwaysAllowedCommemorationQuest
 // XP2 test 0x278e8a0 IGameEras::lGetFinalEra
-// XP2 test 0x278eb80 IGameEras::GetTypeName

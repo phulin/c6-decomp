@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x2814590
-void IUnit::Register(xp2::Type<"lua_State"> * L) {
+void IUnit::Register(lua_State * L) {
     /* XP2 assembly
     0x2814590: push   r14
     0x2814592: push   rbx
@@ -40,7 +40,7 @@ void IUnit::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2814600
-void IUnit::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IUnit::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2814600: push   rbp
     0x2814601: push   rbx
@@ -76,7 +76,7 @@ void IUnit::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2814670
-int32_t IUnit::lGetRockBand(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetRockBand(lua_State * L) {
     /* XP2 assembly
     0x2814670: push   rbx
     0x2814671: mov    rbx,rdi
@@ -96,7 +96,7 @@ int32_t IUnit::lGetRockBand(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x28146a0
-int32_t IUnit::lGetUpgradeResourceCost(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetUpgradeResourceCost(lua_State * L) {
     /* XP2 assembly
     0x28146a0: push   rbp
     0x28146a1: push   r14

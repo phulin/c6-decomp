@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x279e960
-const char * IPlayerTrade::GetTypeName() {
-    /* XP2 assembly
-    0x279e960: lea    rax,[rip+0x7718fd]        # 2f10264 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2a4>
-    0x279e967: ret
-    */
-    xp2::unimplemented(0x279e960);
-}
-
 // XP2 pending 0x27a8f60
 void IPlayerTrade::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerTrade::Register(lua_State * L) {
     0x27a8fc3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27a8f60);
-}
-
-// XP2 pending 0x27a8fd0
-void IPlayerTrade::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27a8fd0: jmp    1e22790 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerTrade, GameCore::Cache::Player::Trade>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27a8fd0);
 }
 
 // XP2 pending 0x27a8fe0
@@ -133,7 +116,7 @@ IPlayerTrade::IPlayerTrade() {
 }
 
 // XP2 pending 0x27a90f0
-int32_t IPlayerTrade::lGetNumOutgoingRoutes(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTrade::lGetNumOutgoingRoutes(lua_State * L) {
     /* XP2 assembly
     0x27a90f0: mov    rsi,QWORD PTR [rip+0x1361289]        # 3b0a380 <GameCore::Cache::Player::Trade::GetNumOutgoingRoutes() const+0x131b450>
     0x27a90f7: xor    edx,edx
@@ -143,7 +126,7 @@ int32_t IPlayerTrade::lGetNumOutgoingRoutes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a9100
-int32_t IPlayerTrade::lGetOutgoingRouteCapacity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTrade::lGetOutgoingRouteCapacity(lua_State * L) {
     /* XP2 assembly
     0x27a9100: mov    rsi,QWORD PTR [rip+0x13663d1]        # 3b0f4d8 <GameCore::Cache::Player::Trade::GetOutgoingRouteCapacity() const+0x1320598>
     0x27a9107: xor    edx,edx
@@ -153,7 +136,7 @@ int32_t IPlayerTrade::lGetOutgoingRouteCapacity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a9110
-int32_t IPlayerTrade::lGetLandRangeRefuel(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTrade::lGetLandRangeRefuel(lua_State * L) {
     /* XP2 assembly
     0x27a9110: mov    rsi,QWORD PTR [rip+0x1376599]        # 3b1f6b0 <GameCore::Cache::Player::Trade::GetLandRangeRefuel() const+0x1330750>
     0x27a9117: xor    edx,edx
@@ -163,7 +146,7 @@ int32_t IPlayerTrade::lGetLandRangeRefuel(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a9120
-int32_t IPlayerTrade::lGetWaterRangeRefuel(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTrade::lGetWaterRangeRefuel(lua_State * L) {
     /* XP2 assembly
     0x27a9120: mov    rsi,QWORD PTR [rip+0x136a6c1]        # 3b137e8 <GameCore::Cache::Player::Trade::GetWaterRangeRefuel() const+0x1324878>
     0x27a9127: xor    edx,edx
@@ -173,7 +156,7 @@ int32_t IPlayerTrade::lGetWaterRangeRefuel(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a9130
-int32_t IPlayerTrade::lGetInternationalYieldModifier(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTrade::lGetInternationalYieldModifier(lua_State * L) {
     /* XP2 assembly
     0x27a9130: mov    rsi,QWORD PTR [rip+0x135d579]        # 3b066b0 <GameCore::Cache::Player::Trade::GetInternationalYieldModifier(GameCore::YieldTypes) const+0x1317730>
     0x27a9137: xor    edx,edx

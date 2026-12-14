@@ -13,7 +13,7 @@ void IPlayerVisibility::Register(lua_State * L) {
 }
 
 // XP2 pending 0x2cde780
-int IPlayerVisibility::pRegister(xp2::Type<"lua_State"> * L) {
+int IPlayerVisibility::pRegister(lua_State * L) {
     /* XP2 assembly
     0x2cde780: push   rbp
     0x2cde781: push   rbx
@@ -167,7 +167,7 @@ void IPlayerVisibility::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cde9c0
-int32_t IPlayerVisibility::lIsRevealed(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lIsRevealed(lua_State * L) {
     /* XP2 assembly
     0x2cde9c0: push   rbp
     0x2cde9c1: push   r14
@@ -217,7 +217,7 @@ int32_t IPlayerVisibility::lIsRevealed(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdea50
-int32_t IPlayerVisibility::lIsVisible(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lIsVisible(lua_State * L) {
     /* XP2 assembly
     0x2cdea50: push   rbp
     0x2cdea51: push   r14
@@ -267,7 +267,7 @@ int32_t IPlayerVisibility::lIsVisible(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdeae0
-int32_t IPlayerVisibility::lGetState(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lGetState(lua_State * L) {
     /* XP2 assembly
     0x2cdeae0: push   r15
     0x2cdeae2: push   r14
@@ -322,7 +322,7 @@ int32_t IPlayerVisibility::lGetState(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdeb80
-int32_t IPlayerVisibility::lChangeVisibilityCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lChangeVisibilityCount(lua_State * L) {
     /* XP2 assembly
     0x2cdeb80: push   rbp
     0x2cdeb81: push   r15
@@ -385,7 +385,7 @@ int32_t IPlayerVisibility::lChangeVisibilityCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdec40
-int32_t IPlayerVisibility::lGetVisibilityCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lGetVisibilityCount(lua_State * L) {
     /* XP2 assembly
     0x2cdec40: push   rbp
     0x2cdec41: push   r14
@@ -435,7 +435,7 @@ int32_t IPlayerVisibility::lGetVisibilityCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdecd0
-int32_t IPlayerVisibility::lRevealAllPlots(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lRevealAllPlots(lua_State * L) {
     /* XP2 assembly
     0x2cdecd0: push   r14
     0x2cdecd2: push   rbx
@@ -469,7 +469,7 @@ int32_t IPlayerVisibility::lRevealAllPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cded30
-int32_t IPlayerVisibility::lAddOutgoingVisibility(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lAddOutgoingVisibility(lua_State * L) {
     /* XP2 assembly
     0x2cded30: push   rbp
     0x2cded31: push   r15
@@ -520,7 +520,7 @@ int32_t IPlayerVisibility::lAddOutgoingVisibility(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdedc0
-int32_t IPlayerVisibility::lRemoveOutgoingVisibility(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lRemoveOutgoingVisibility(lua_State * L) {
     /* XP2 assembly
     0x2cdedc0: push   rbp
     0x2cdedc1: push   r15
@@ -571,7 +571,7 @@ int32_t IPlayerVisibility::lRemoveOutgoingVisibility(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cdee50
-int32_t IPlayerVisibility::lGetNumRevealedHexes(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerVisibility::lGetNumRevealedHexes(lua_State * L) {
     /* XP2 assembly
     0x2cdee50: push   r15
     0x2cdee52: push   r14
@@ -612,23 +612,6 @@ int32_t IPlayerVisibility::lGetNumRevealedHexes(xp2::Type<"lua_State"> * L) {
     0x2cdeec7: ret
     */
     xp2::unimplemented(0x2cdee50);
-}
-
-// XP2 pending 0x2cdeed0
-void IPlayerVisibility::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cdeed0: jmp    1eef560 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cdeed0);
-}
-
-// XP2 pending 0x2cdf260
-const char * IPlayerVisibility::GetTypeName() {
-    /* XP2 assembly
-    0x2cdf260: lea    rax,[rip+0x23390c]        # 2f12b73 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0x103>
-    0x2cdf267: ret
-    */
-    xp2::unimplemented(0x2cdf260);
 }
 
 } // namespace GameCore::Lua

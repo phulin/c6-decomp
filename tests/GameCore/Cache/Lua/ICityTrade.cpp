@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/ICityTrade.hpp"
 
-// XP2 test 0x2773ea0 ICityTrade::GetTypeName
 // XP2 test 0x277f830 ICityTrade::Register
-// XP2 test 0x277f8a0 ICityTrade::HandleMissingInstance
 // XP2 test 0x277f8b0 ICityTrade::PushMethods
 // XP2 test 0x277f9d0 ICityTrade::lGetCity
 // XP2 test 0x277fa00 ICityTrade::lGetOutgoingRoutes

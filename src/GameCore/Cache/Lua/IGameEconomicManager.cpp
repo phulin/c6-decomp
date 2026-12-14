@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b230
-const char * IGameEconomicManager::GetTypeName() {
-    /* XP2 assembly
-    0x278b230: lea    rax,[rip+0x7820f6]        # 2f0d32d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x4dd>
-    0x278b237: ret
-    */
-    xp2::unimplemented(0x278b230);
-}
-
 // XP2 pending 0x278bc40
 void IGameEconomicManager::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IGameEconomicManager::Register(lua_State * L) {
     0x278bca3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x278bc40);
-}
-
-// XP2 pending 0x278bcb0
-void IGameEconomicManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x278bcb0: jmp    1e87070 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x278bcb0);
 }
 
 // XP2 pending 0x278bcc0
@@ -202,7 +185,7 @@ void IGameEconomicManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x278bf10
-int32_t IGameEconomicManager::lGetMapResources(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lGetMapResources(lua_State * L) {
     /* XP2 assembly
     0x278bf10: push   rbp
     0x278bf11: push   r14
@@ -266,7 +249,7 @@ int32_t IGameEconomicManager::lGetMapResources(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278bfd0
-int32_t IGameEconomicManager::lGetNumControlledResources(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lGetNumControlledResources(lua_State * L) {
     /* XP2 assembly
     0x278bfd0: push   rbp
     0x278bfd1: push   r14
@@ -300,7 +283,7 @@ int32_t IGameEconomicManager::lGetNumControlledResources(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x278c030
-int32_t IGameEconomicManager::lGetPlayerIndustries(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lGetPlayerIndustries(lua_State * L) {
     /* XP2 assembly
     0x278c030: push   rbp
     0x278c031: push   r15
@@ -365,7 +348,7 @@ int32_t IGameEconomicManager::lGetPlayerIndustries(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278c100
-int32_t IGameEconomicManager::lGetPlayerCorporations(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lGetPlayerCorporations(lua_State * L) {
     /* XP2 assembly
     0x278c100: push   rbp
     0x278c101: push   r15
@@ -430,7 +413,7 @@ int32_t IGameEconomicManager::lGetPlayerCorporations(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x278c1d0
-int32_t IGameEconomicManager::lGetResourceMonopolyPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lGetResourceMonopolyPlayer(lua_State * L) {
     /* XP2 assembly
     0x278c1d0: push   r14
     0x278c1d2: push   rbx
@@ -461,7 +444,7 @@ int32_t IGameEconomicManager::lGetResourceMonopolyPlayer(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x278c220
-int32_t IGameEconomicManager::lIsResourceMonopoly(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lIsResourceMonopoly(lua_State * L) {
     /* XP2 assembly
     0x278c220: push   r14
     0x278c222: push   rbx
@@ -492,7 +475,7 @@ int32_t IGameEconomicManager::lIsResourceMonopoly(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278c270
-int32_t IGameEconomicManager::lGetCorporationName(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lGetCorporationName(lua_State * L) {
     /* XP2 assembly
     0x278c270: push   rbp
     0x278c271: push   r15
@@ -556,7 +539,7 @@ IGameEconomicManager::IGameEconomicManager() {
 }
 
 // XP2 pending 0x278c330
-int32_t IGameEconomicManager::lCanHaveIndustry(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lCanHaveIndustry(lua_State * L) {
     /* XP2 assembly
     0x278c330: mov    rsi,QWORD PTR [rip+0x1391229]        # 3b1d560 <GameCore::Cache::Game::Economic::Manager::CanHaveIndustry(GameCore::PlayerTypes, GameCore::ResourceTypes) const+0x13d5220>
     0x278c337: xor    edx,edx
@@ -566,7 +549,7 @@ int32_t IGameEconomicManager::lCanHaveIndustry(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278c340
-int32_t IGameEconomicManager::lCanHaveCorporation(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lCanHaveCorporation(lua_State * L) {
     /* XP2 assembly
     0x278c340: mov    rsi,QWORD PTR [rip+0x1395179]        # 3b214c0 <GameCore::Cache::Game::Economic::Manager::CanHaveCorporation(GameCore::PlayerTypes, GameCore::ResourceTypes) const+0x13d9130>
     0x278c347: xor    edx,edx
@@ -576,7 +559,7 @@ int32_t IGameEconomicManager::lCanHaveCorporation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278c350
-int32_t IGameEconomicManager::lHasIndustry(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lHasIndustry(lua_State * L) {
     /* XP2 assembly
     0x278c350: mov    rsi,QWORD PTR [rip+0x137b5c1]        # 3b07918 <GameCore::Cache::Game::Economic::Manager::HasIndustry(GameCore::PlayerTypes) const+0x13bf798>
     0x278c357: xor    edx,edx
@@ -586,7 +569,7 @@ int32_t IGameEconomicManager::lHasIndustry(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278c360
-int32_t IGameEconomicManager::lHasCorporation(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lHasCorporation(lua_State * L) {
     /* XP2 assembly
     0x278c360: mov    rsi,QWORD PTR [rip+0x13826f9]        # 3b0ea60 <GameCore::Cache::Game::Economic::Manager::HasCorporation(GameCore::PlayerTypes) const+0x13c6890>
     0x278c367: xor    edx,edx
@@ -596,7 +579,7 @@ int32_t IGameEconomicManager::lHasCorporation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278c370
-int32_t IGameEconomicManager::lHasIndustryOf(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lHasIndustryOf(lua_State * L) {
     /* XP2 assembly
     0x278c370: mov    rsi,QWORD PTR [rip+0x137f1b1]        # 3b0b528 <GameCore::Cache::Game::Economic::Manager::HasIndustryOf(GameCore::PlayerTypes, GameCore::ResourceTypes) const+0x13c32d8>
     0x278c377: xor    edx,edx
@@ -606,7 +589,7 @@ int32_t IGameEconomicManager::lHasIndustryOf(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278c380
-int32_t IGameEconomicManager::lHasCorporationOf(xp2::Type<"lua_State"> * L) {
+int32_t IGameEconomicManager::lHasCorporationOf(lua_State * L) {
     /* XP2 assembly
     0x278c380: mov    rsi,QWORD PTR [rip+0x137f599]        # 3b0b920 <GameCore::Cache::Game::Economic::Manager::HasCorporationOf(GameCore::PlayerTypes, GameCore::ResourceTypes) const+0x13c3670>
     0x278c387: xor    edx,edx

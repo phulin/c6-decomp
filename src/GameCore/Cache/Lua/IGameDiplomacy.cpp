@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b260
-const char * IGameDiplomacy::GetTypeName() {
-    /* XP2 assembly
-    0x278b260: lea    rax,[rip+0x782108]        # 2f0d36f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x51f>
-    0x278b267: ret
-    */
-    xp2::unimplemented(0x278b260);
-}
-
 // XP2 pending 0x278b9f0
 void IGameDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IGameDiplomacy::Register(lua_State * L) {
     0x278ba53: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x278b9f0);
-}
-
-// XP2 pending 0x278ba60
-void IGameDiplomacy::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x278ba60: jmp    1f3c5e0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x278ba60);
 }
 
 // XP2 pending 0x278ba70
@@ -92,7 +75,7 @@ void IGameDiplomacy::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x278bae0
-int32_t IGameDiplomacy::lGetMinPeaceDuration(xp2::Type<"lua_State"> * L) {
+int32_t IGameDiplomacy::lGetMinPeaceDuration(lua_State * L) {
     /* XP2 assembly
     0x278bae0: push   rbx
     0x278bae1: mov    rbx,rdi
@@ -112,7 +95,7 @@ int32_t IGameDiplomacy::lGetMinPeaceDuration(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278bb10
-int32_t IGameDiplomacy::lGetDenounceTimeLimit(xp2::Type<"lua_State"> * L) {
+int32_t IGameDiplomacy::lGetDenounceTimeLimit(lua_State * L) {
     /* XP2 assembly
     0x278bb10: push   rbx
     0x278bb11: mov    rbx,rdi

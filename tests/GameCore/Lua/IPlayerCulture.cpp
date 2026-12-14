@@ -1,8 +1,6 @@
 #include "GameCore/Lua/IPlayerCulture.hpp"
 
-// XP2 test 0x2cd6260 IPlayerCulture::GetTypeName
 // XP2 test 0x2cd75d0 IPlayerCulture::Register
-// XP2 test 0x2cd7640 IPlayerCulture::HandleMissingInstance
 // XP2 test 0x2cd7650 IPlayerCulture::PushMethods
 // XP2 test 0x2cd7b30 IPlayerCulture::lSetProgressingCivic
 // XP2 test 0x2cd7c70 IPlayerCulture::IPlayerCulture

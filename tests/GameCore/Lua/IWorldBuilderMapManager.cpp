@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IWorldBuilderMapManager.hpp"
 
-// XP2 test 0x2d42220 IWorldBuilderMapManager::GetTypeName
 // XP2 test 0x2d42240 IWorldBuilderMapManager::PushMethods
 // XP2 test 0x2d42670 IWorldBuilderMapManager::lSetTerrainType
 // XP2 test 0x2d42790 IWorldBuilderMapManager::lSetContinentType
@@ -26,4 +25,3 @@
 // XP2 test 0x2d43bc0 IWorldBuilderMapManager::lLoadPlotsFromTiled
 // XP2 test 0x2d44f20 IWorldBuilderMapManager::lSetImprovementPillaged
 // XP2 test 0x2d45000 IWorldBuilderMapManager::lSetCoastalLowland
-// XP2 test 0x2d450d0 IWorldBuilderMapManager::HandleMissingInstance

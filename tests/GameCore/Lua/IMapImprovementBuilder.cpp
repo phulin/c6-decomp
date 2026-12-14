@@ -5,4 +5,3 @@
 // XP2 test 0x2cc6a60 IMapImprovementBuilder::lSetImprovementType
 // XP2 test 0x2cc6ad0 IMapImprovementBuilder::lSetImprovementPillaged
 // XP2 test 0x2cc6b30 IMapImprovementBuilder::lCanHaveImprovement
-// XP2 test 0x2ce9160 IMapImprovementBuilder::GetInstanceName

@@ -15,4 +15,3 @@
 // XP2 test 0x2ccd490 IMapStartPositioner::lGetTotalOceanStartCandidates
 // XP2 test 0x2ccd4e0 IMapStartPositioner::lPlaceOceanStartCivs
 // XP2 test 0x2ccd610 IMapStartPositioner::lGetOceanStartTile
-// XP2 test 0x2ce93e0 IMapStartPositioner::GetInstanceName

@@ -7,47 +7,35 @@ namespace GameCore::Cache::Lua {
 
 class IPlayerStats : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerStats, GameCore::Cache::Player::Stats> {
 public:
-    // XP2 declaration 0x279e9f0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x279e9f0
+    static const char* GetTypeName() { return "CachePlayerStats"; }
     // XP2 declaration 0x27a7c00
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x27a7c70
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x27a7c70
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x27a7c80
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x27a7e20
     IPlayerStats();
 protected:
     // XP2 declaration 0x27a7e40
-    // DWARF: static int32 lGetNumTechsResearched(lua_State * L);
-    static int32_t lGetNumTechsResearched(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumTechsResearched(lua_State * L);
     // XP2 declaration 0x27a7e50
-    // DWARF: static int32 lGetNumCivicsCompleted(lua_State * L);
-    static int32_t lGetNumCivicsCompleted(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumCivicsCompleted(lua_State * L);
     // XP2 declaration 0x27a7e60
-    // DWARF: static int32 lGetMilitaryStrength(lua_State * L);
-    static int32_t lGetMilitaryStrength(xp2::Type<"lua_State"> * L);
+    static int32_t lGetMilitaryStrength(lua_State * L);
     // XP2 declaration 0x27a7e70
-    // DWARF: static int32 lGetMilitaryStrengthWithoutTreasury(lua_State * L);
-    static int32_t lGetMilitaryStrengthWithoutTreasury(xp2::Type<"lua_State"> * L);
+    static int32_t lGetMilitaryStrengthWithoutTreasury(lua_State * L);
     // XP2 declaration 0x27a7e80
-    // DWARF: static int32 lGetNumProjectsAdvanced(lua_State * L);
-    static int32_t lGetNumProjectsAdvanced(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumProjectsAdvanced(lua_State * L);
     // XP2 declaration 0x27a7e90
-    // DWARF: static int32 lGetNumCitiesFollowingReligion(lua_State * L);
-    static int32_t lGetNumCitiesFollowingReligion(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumCitiesFollowingReligion(lua_State * L);
     // XP2 declaration 0x27a7ea0
-    // DWARF: static int32 lGetTourism(lua_State * L);
-    static int32_t lGetTourism(xp2::Type<"lua_State"> * L);
+    static int32_t lGetTourism(lua_State * L);
     // XP2 declaration 0x27a7eb0
-    // DWARF: static int32 lGetTourismToolTip(lua_State * L);
-    static int32_t lGetTourismToolTip(xp2::Type<"lua_State"> * L);
+    static int32_t lGetTourismToolTip(lua_State * L);
     // XP2 declaration 0x27a7ec0
-    // DWARF: static int32 lGetNumBuildingsOfType(lua_State * L);
-    static int32_t lGetNumBuildingsOfType(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumBuildingsOfType(lua_State * L);
 };
 
 } // namespace GameCore::Cache::Lua

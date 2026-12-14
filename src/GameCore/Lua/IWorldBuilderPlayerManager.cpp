@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2d42200
-const char * IWorldBuilderPlayerManager::GetTypeName() {
-    /* XP2 assembly
-    0x2d42200: lea    rax,[rip+0x2459d3]        # 2f87bda <GameSummaryRepository_CurrentVersion+0x56a>
-    0x2d42207: ret
-    */
-    xp2::unimplemented(0x2d42200);
-}
-
 // XP2 pending 0x2d46610
 void IWorldBuilderPlayerManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -276,7 +267,7 @@ void IWorldBuilderPlayerManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2d46a70
-int32_t IWorldBuilderPlayerManager::lInitializePlayer(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lInitializePlayer(lua_State * L) {
     /* XP2 assembly
     0x2d46a70: push   rbp
     0x2d46a71: push   rbx
@@ -312,7 +303,7 @@ int32_t IWorldBuilderPlayerManager::lInitializePlayer(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2d46ad0
-int32_t IWorldBuilderPlayerManager::lUninitializePlayer(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lUninitializePlayer(lua_State * L) {
     /* XP2 assembly
     0x2d46ad0: push   rbx
     0x2d46ad1: mov    rbx,rdi
@@ -339,7 +330,7 @@ int32_t IWorldBuilderPlayerManager::lUninitializePlayer(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2d46b20
-int32_t IWorldBuilderPlayerManager::lIsPlayerInitialized(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lIsPlayerInitialized(lua_State * L) {
     /* XP2 assembly
     0x2d46b20: push   rbp
     0x2d46b21: push   rbx
@@ -374,7 +365,7 @@ int32_t IWorldBuilderPlayerManager::lIsPlayerInitialized(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2d46b80
-int32_t IWorldBuilderPlayerManager::lSetPlayerLeader(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetPlayerLeader(lua_State * L) {
     /* XP2 assembly
     0x2d46b80: push   rbp
     0x2d46b81: push   r15
@@ -439,7 +430,7 @@ int32_t IWorldBuilderPlayerManager::lSetPlayerLeader(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2d46c50
-int32_t IWorldBuilderPlayerManager::lSetPlayerSlotStatus(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetPlayerSlotStatus(lua_State * L) {
     /* XP2 assembly
     0x2d46c50: push   rbp
     0x2d46c51: push   r14
@@ -480,7 +471,7 @@ int32_t IWorldBuilderPlayerManager::lSetPlayerSlotStatus(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2d46cc0
-int32_t IWorldBuilderPlayerManager::lSetPlayerStartingPosition(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetPlayerStartingPosition(lua_State * L) {
     /* XP2 assembly
     0x2d46cc0: push   rbp
     0x2d46cc1: push   r14
@@ -525,7 +516,7 @@ int32_t IWorldBuilderPlayerManager::lSetPlayerStartingPosition(xp2::Type<"lua_St
 }
 
 // XP2 pending 0x2d46d40
-int32_t IWorldBuilderPlayerManager::lSetLeaderStartingPosition(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetLeaderStartingPosition(lua_State * L) {
     /* XP2 assembly
     0x2d46d40: push   rbp
     0x2d46d41: push   r14
@@ -570,7 +561,7 @@ int32_t IWorldBuilderPlayerManager::lSetLeaderStartingPosition(xp2::Type<"lua_St
 }
 
 // XP2 pending 0x2d46dc0
-int32_t IWorldBuilderPlayerManager::lSetCivilizationStartingPosition(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetCivilizationStartingPosition(lua_State * L) {
     /* XP2 assembly
     0x2d46dc0: push   rbp
     0x2d46dc1: push   r14
@@ -615,7 +606,7 @@ int32_t IWorldBuilderPlayerManager::lSetCivilizationStartingPosition(xp2::Type<"
 }
 
 // XP2 pending 0x2d46e40
-int32_t IWorldBuilderPlayerManager::lSetRandomMajorStartingPosition(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetRandomMajorStartingPosition(lua_State * L) {
     /* XP2 assembly
     0x2d46e40: push   r14
     0x2d46e42: push   rbx
@@ -653,7 +644,7 @@ int32_t IWorldBuilderPlayerManager::lSetRandomMajorStartingPosition(xp2::Type<"l
 }
 
 // XP2 pending 0x2d46eb0
-int32_t IWorldBuilderPlayerManager::lSetRandomMinorStartingPosition(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetRandomMinorStartingPosition(lua_State * L) {
     /* XP2 assembly
     0x2d46eb0: push   r14
     0x2d46eb2: push   rbx
@@ -691,7 +682,7 @@ int32_t IWorldBuilderPlayerManager::lSetRandomMinorStartingPosition(xp2::Type<"l
 }
 
 // XP2 pending 0x2d46f20
-int32_t IWorldBuilderPlayerManager::lClearPlayerStartingPosition(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lClearPlayerStartingPosition(lua_State * L) {
     /* XP2 assembly
     0x2d46f20: push   rbx
     0x2d46f21: mov    rbx,rdi
@@ -718,7 +709,7 @@ int32_t IWorldBuilderPlayerManager::lClearPlayerStartingPosition(xp2::Type<"lua_
 }
 
 // XP2 pending 0x2d46f70
-int32_t IWorldBuilderPlayerManager::lClearStartingPosition(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lClearStartingPosition(lua_State * L) {
     /* XP2 assembly
     0x2d46f70: push   r14
     0x2d46f72: push   rbx
@@ -756,7 +747,7 @@ int32_t IWorldBuilderPlayerManager::lClearStartingPosition(xp2::Type<"lua_State"
 }
 
 // XP2 pending 0x2d46fe0
-int32_t IWorldBuilderPlayerManager::lSetPlayerEra(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetPlayerEra(lua_State * L) {
     /* XP2 assembly
     0x2d46fe0: push   rbp
     0x2d46fe1: push   rbx
@@ -792,7 +783,7 @@ int32_t IWorldBuilderPlayerManager::lSetPlayerEra(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d47040
-int32_t IWorldBuilderPlayerManager::lSetPlayerHasTech(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetPlayerHasTech(lua_State * L) {
     /* XP2 assembly
     0x2d47040: push   rbp
     0x2d47041: push   r14
@@ -833,7 +824,7 @@ int32_t IWorldBuilderPlayerManager::lSetPlayerHasTech(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2d470b0
-int32_t IWorldBuilderPlayerManager::lSetPlayerHasCivic(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetPlayerHasCivic(lua_State * L) {
     /* XP2 assembly
     0x2d470b0: push   rbp
     0x2d470b1: push   r14
@@ -874,7 +865,7 @@ int32_t IWorldBuilderPlayerManager::lSetPlayerHasCivic(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2d47120
-int32_t IWorldBuilderPlayerManager::lSetPlayerGold(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetPlayerGold(lua_State * L) {
     /* XP2 assembly
     0x2d47120: push   rbp
     0x2d47121: push   r15
@@ -919,7 +910,7 @@ int32_t IWorldBuilderPlayerManager::lSetPlayerGold(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d471a0
-int32_t IWorldBuilderPlayerManager::lSetPlayerFaith(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lSetPlayerFaith(lua_State * L) {
     /* XP2 assembly
     0x2d471a0: push   rbp
     0x2d471a1: push   r15
@@ -964,7 +955,7 @@ int32_t IWorldBuilderPlayerManager::lSetPlayerFaith(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2d47220
-int32_t IWorldBuilderPlayerManager::lAddPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lAddPlayer(lua_State * L) {
     /* XP2 assembly
     0x2d47220: push   rbp
     0x2d47221: push   rbx
@@ -997,7 +988,7 @@ int32_t IWorldBuilderPlayerManager::lAddPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d47270
-int32_t IWorldBuilderPlayerManager::lGetSlotStatus(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lGetSlotStatus(lua_State * L) {
     /* XP2 assembly
     0x2d47270: push   rbp
     0x2d47271: push   rbx
@@ -1043,7 +1034,7 @@ int32_t IWorldBuilderPlayerManager::lGetSlotStatus(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d472f0
-int32_t IWorldBuilderPlayerManager::lGetPlayerConfig(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lGetPlayerConfig(lua_State * L) {
     /* XP2 assembly
     0x2d472f0: push   rbp
     0x2d472f1: push   r15
@@ -1333,7 +1324,7 @@ int32_t IWorldBuilderPlayerManager::lGetPlayerConfig(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2d47740
-int32_t IWorldBuilderPlayerManager::lGetMaxPlayers(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lGetMaxPlayers(lua_State * L) {
     /* XP2 assembly
     0x2d47740: push   rax
     0x2d47741: mov    esi,0x40
@@ -1346,7 +1337,7 @@ int32_t IWorldBuilderPlayerManager::lGetMaxPlayers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d47760
-int32_t IWorldBuilderPlayerManager::lPlayerHasTech(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lPlayerHasTech(lua_State * L) {
     /* XP2 assembly
     0x2d47760: push   rbp
     0x2d47761: push   r14
@@ -1403,7 +1394,7 @@ int32_t IWorldBuilderPlayerManager::lPlayerHasTech(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d47800
-int32_t IWorldBuilderPlayerManager::lPlayerHasCivic(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lPlayerHasCivic(lua_State * L) {
     /* XP2 assembly
     0x2d47800: push   rbp
     0x2d47801: push   r14
@@ -1460,7 +1451,7 @@ int32_t IWorldBuilderPlayerManager::lPlayerHasCivic(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2d478a0
-int32_t IWorldBuilderPlayerManager::lGetStartPositionInfo(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lGetStartPositionInfo(lua_State * L) {
     /* XP2 assembly
     0x2d478a0: push   r15
     0x2d478a2: push   r14
@@ -1555,7 +1546,7 @@ int32_t IWorldBuilderPlayerManager::lGetStartPositionInfo(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2d479f0
-int32_t IWorldBuilderPlayerManager::lGetStartPositionPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderPlayerManager::lGetStartPositionPlayer(lua_State * L) {
     /* XP2 assembly
     0x2d479f0: push   rbp
     0x2d479f1: push   r14
@@ -1609,14 +1600,6 @@ int32_t IWorldBuilderPlayerManager::lGetStartPositionPlayer(xp2::Type<"lua_State
     0x2d47a90: ret
     */
     xp2::unimplemented(0x2d479f0);
-}
-
-// XP2 pending 0x2d47aa0
-void IWorldBuilderPlayerManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2d47aa0: jmp    1e102e0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderPlayerManager, GameCore::WorldBuilder::Player::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2d47aa0);
 }
 
 } // namespace GameCore::Lua

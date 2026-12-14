@@ -118,7 +118,7 @@ void IDiplomacyManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2780a60
-int32_t IDiplomacyManager::lGetKeyName(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lGetKeyName(lua_State * L) {
     /* XP2 assembly
     0x2780a60: push   rbx
     0x2780a61: mov    rbx,rdi
@@ -137,7 +137,7 @@ int32_t IDiplomacyManager::lGetKeyName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780a90
-int32_t IDiplomacyManager::lFindTextKey(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lFindTextKey(lua_State * L) {
     /* XP2 assembly
     0x2780a90: push   rbp
     0x2780a91: push   r15
@@ -212,7 +212,7 @@ int32_t IDiplomacyManager::lFindTextKey(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780b90
-int32_t IDiplomacyManager::lFindReasonTextKey(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lFindReasonTextKey(lua_State * L) {
     /* XP2 assembly
     0x2780b90: push   rbp
     0x2780b91: push   r15
@@ -294,7 +294,7 @@ int32_t IDiplomacyManager::lFindReasonTextKey(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780ca0
-int32_t IDiplomacyManager::lFindReasonAgendaTextKey(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lFindReasonAgendaTextKey(lua_State * L) {
     /* XP2 assembly
     0x2780ca0: push   rbp
     0x2780ca1: push   r15
@@ -370,7 +370,7 @@ int32_t IDiplomacyManager::lFindReasonAgendaTextKey(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2780db0
-int32_t IDiplomacyManager::lRequestSession(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lRequestSession(lua_State * L) {
     /* XP2 assembly
     0x2780db0: push   rbp
     0x2780db1: push   r14
@@ -420,7 +420,7 @@ int32_t IDiplomacyManager::lRequestSession(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780e40
-int32_t IDiplomacyManager::lAddCommand(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lAddCommand(lua_State * L) {
     /* XP2 assembly
     0x2780e40: push   rbp
     0x2780e41: push   r14
@@ -459,7 +459,7 @@ int32_t IDiplomacyManager::lAddCommand(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780eb0
-int32_t IDiplomacyManager::lAddResponse(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lAddResponse(lua_State * L) {
     /* XP2 assembly
     0x2780eb0: push   rbp
     0x2780eb1: push   r14
@@ -509,7 +509,7 @@ int32_t IDiplomacyManager::lAddResponse(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780f40
-int32_t IDiplomacyManager::lAddStatement(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lAddStatement(lua_State * L) {
     /* XP2 assembly
     0x2780f40: push   rbp
     0x2780f41: push   r14
@@ -559,7 +559,7 @@ int32_t IDiplomacyManager::lAddStatement(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780fd0
-int32_t IDiplomacyManager::lCloseSession(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lCloseSession(lua_State * L) {
     /* XP2 assembly
     0x2780fd0: push   rbx
     0x2780fd1: mov    rbx,rdi
@@ -578,7 +578,7 @@ int32_t IDiplomacyManager::lCloseSession(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2781000
-int32_t IDiplomacyManager::lSendAction(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lSendAction(lua_State * L) {
     /* XP2 assembly
     0x2781000: push   rbp
     0x2781001: push   r15
@@ -651,7 +651,7 @@ int32_t IDiplomacyManager::lSendAction(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27810e0
-int32_t IDiplomacyManager::lTestAction(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lTestAction(lua_State * L) {
     /* XP2 assembly
     0x27810e0: push   rbp
     0x27810e1: push   r15
@@ -741,7 +741,7 @@ int32_t IDiplomacyManager::lTestAction(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2781220
-int32_t IDiplomacyManager::lFindOpenSessionID(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lFindOpenSessionID(lua_State * L) {
     /* XP2 assembly
     0x2781220: push   rbp
     0x2781221: push   r14
@@ -777,7 +777,7 @@ int32_t IDiplomacyManager::lFindOpenSessionID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2781280
-int32_t IDiplomacyManager::lGetSessionInfo(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lGetSessionInfo(lua_State * L) {
     /* XP2 assembly
     0x2781280: push   rbp
     0x2781281: push   r15
@@ -853,7 +853,7 @@ int32_t IDiplomacyManager::lGetSessionInfo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2781380
-int32_t IDiplomacyManager::lHasQueuedSession(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lHasQueuedSession(lua_State * L) {
     /* XP2 assembly
     0x2781380: push   rbx
     0x2781381: mov    rbx,rdi
@@ -872,7 +872,7 @@ int32_t IDiplomacyManager::lHasQueuedSession(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27813b0
-int32_t IDiplomacyManager::lIsSessionIDOpen(xp2::Type<"lua_State"> * L) {
+int32_t IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {
     /* XP2 assembly
     0x27813b0: push   rbx
     0x27813b1: mov    rbx,rdi
@@ -901,15 +901,6 @@ IDiplomacyManager::IDiplomacyManager() {
     0x278140e: ret
     */
     xp2::unimplemented(0x2781400);
-}
-
-// XP2 pending 0x2781580
-const char * IDiplomacyManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2781580: lea    rax,[rip+0x78b213]        # 2f0c79a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x1aa>
-    0x2781587: ret
-    */
-    xp2::unimplemented(0x2781580);
 }
 
 } // namespace GameCore::Cache::Lua

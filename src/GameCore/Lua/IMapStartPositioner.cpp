@@ -77,7 +77,7 @@ void IMapStartPositioner::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cccb70
-int32_t IMapStartPositioner::lDivideMapIntoMajorRegions(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lDivideMapIntoMajorRegions(lua_State * L) {
     /* XP2 assembly
     0x2cccb70: push   rbp
     0x2cccb71: push   r15
@@ -121,7 +121,7 @@ int32_t IMapStartPositioner::lDivideMapIntoMajorRegions(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2cccbf0
-int32_t IMapStartPositioner::lDivideMapIntoMinorRegions(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lDivideMapIntoMinorRegions(lua_State * L) {
     /* XP2 assembly
     0x2cccbf0: push   rbx
     0x2cccbf1: mov    esi,0x1
@@ -141,7 +141,7 @@ int32_t IMapStartPositioner::lDivideMapIntoMinorRegions(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2cccc20
-int32_t IMapStartPositioner::lMarkMajorRegionUsed(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lMarkMajorRegionUsed(lua_State * L) {
     /* XP2 assembly
     0x2cccc20: push   rbx
     0x2cccc21: mov    esi,0x1
@@ -161,7 +161,7 @@ int32_t IMapStartPositioner::lMarkMajorRegionUsed(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cccc50
-int32_t IMapStartPositioner::lGetNumMajorCivStarts(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lGetNumMajorCivStarts(lua_State * L) {
     /* XP2 assembly
     0x2cccc50: push   rbx
     0x2cccc51: mov    rbx,rdi
@@ -183,7 +183,7 @@ int32_t IMapStartPositioner::lGetNumMajorCivStarts(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cccc90
-int32_t IMapStartPositioner::lGetNumMinorCivStarts(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lGetNumMinorCivStarts(lua_State * L) {
     /* XP2 assembly
     0x2cccc90: push   rbx
     0x2cccc91: mov    rbx,rdi
@@ -205,7 +205,7 @@ int32_t IMapStartPositioner::lGetNumMinorCivStarts(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccccd0
-int32_t IMapStartPositioner::lGetMajorCivStartInfo(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lGetMajorCivStartInfo(lua_State * L) {
     /* XP2 assembly
     0x2ccccd0: push   rbp
     0x2ccccd1: push   r15
@@ -347,7 +347,7 @@ int32_t IMapStartPositioner::lGetMajorCivStartInfo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cccee0
-int32_t IMapStartPositioner::lGetMinorCivStartInfo(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lGetMinorCivStartInfo(lua_State * L) {
     /* XP2 assembly
     0x2cccee0: push   rbp
     0x2cccee1: push   r15
@@ -489,7 +489,7 @@ int32_t IMapStartPositioner::lGetMinorCivStartInfo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccd0f0
-int32_t IMapStartPositioner::lGetMajorCivStartPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lGetMajorCivStartPlots(lua_State * L) {
     /* XP2 assembly
     0x2ccd0f0: push   rbp
     0x2ccd0f1: push   r15
@@ -606,7 +606,7 @@ int32_t IMapStartPositioner::lGetMajorCivStartPlots(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2ccd280
-int32_t IMapStartPositioner::lGetMinorCivStartPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lGetMinorCivStartPlots(lua_State * L) {
     /* XP2 assembly
     0x2ccd280: push   rbp
     0x2ccd281: push   r15
@@ -723,7 +723,7 @@ int32_t IMapStartPositioner::lGetMinorCivStartPlots(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2ccd410
-int32_t IMapStartPositioner::lGetPlotFertility(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lGetPlotFertility(lua_State * L) {
     /* XP2 assembly
     0x2ccd410: push   rbp
     0x2ccd411: push   r15
@@ -771,7 +771,7 @@ int32_t IMapStartPositioner::lGetPlotFertility(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccd490
-int32_t IMapStartPositioner::lGetTotalOceanStartCandidates(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lGetTotalOceanStartCandidates(lua_State * L) {
     /* XP2 assembly
     0x2ccd490: push   rbp
     0x2ccd491: push   rbx
@@ -799,7 +799,7 @@ int32_t IMapStartPositioner::lGetTotalOceanStartCandidates(xp2::Type<"lua_State"
 }
 
 // XP2 pending 0x2ccd4e0
-int32_t IMapStartPositioner::lPlaceOceanStartCivs(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lPlaceOceanStartCivs(lua_State * L) {
     /* XP2 assembly
     0x2ccd4e0: push   rbp
     0x2ccd4e1: push   r15
@@ -894,7 +894,7 @@ int32_t IMapStartPositioner::lPlaceOceanStartCivs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccd610
-int32_t IMapStartPositioner::lGetOceanStartTile(xp2::Type<"lua_State"> * L) {
+int32_t IMapStartPositioner::lGetOceanStartTile(lua_State * L) {
     /* XP2 assembly
     0x2ccd610: push   rbp
     0x2ccd611: push   rbx
@@ -919,15 +919,6 @@ int32_t IMapStartPositioner::lGetOceanStartTile(xp2::Type<"lua_State"> * L) {
     0x2ccd64e: ret
     */
     xp2::unimplemented(0x2ccd610);
-}
-
-// XP2 pending 0x2ce93e0
-const char * IMapStartPositioner::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce93e0: lea    rax,[rip+0x299bba]        # 2f82fa1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x6a1>
-    0x2ce93e7: ret
-    */
-    xp2::unimplemented(0x2ce93e0);
 }
 
 } // namespace GameCore::Lua

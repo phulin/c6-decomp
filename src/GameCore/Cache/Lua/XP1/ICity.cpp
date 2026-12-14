@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280d800
-void ICity::Register(xp2::Type<"lua_State"> * L) {
+void ICity::Register(lua_State * L) {
     /* XP2 assembly
     0x280d800: push   r14
     0x280d802: push   rbx
@@ -40,7 +40,7 @@ void ICity::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280d870
-void ICity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICity::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280d870: push   rbp
     0x280d871: push   rbx
@@ -96,7 +96,7 @@ void ICity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x280d940
-int32_t ICity::lGetCulturalIdentity(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetCulturalIdentity(lua_State * L) {
     /* XP2 assembly
     0x280d940: push   rbx
     0x280d941: mov    rbx,rdi
@@ -116,7 +116,7 @@ int32_t ICity::lGetCulturalIdentity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280d970
-int32_t ICity::lGetLoyaltyAdvice(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetLoyaltyAdvice(lua_State * L) {
     /* XP2 assembly
     0x280d970: push   rbx
     0x280d971: sub    rsp,0x20
@@ -148,7 +148,7 @@ int32_t ICity::lGetLoyaltyAdvice(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280d9e0
-int32_t ICity::lGetAssignedGovernor(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetAssignedGovernor(lua_State * L) {
     /* XP2 assembly
     0x280d9e0: push   rbp
     0x280d9e1: push   r15
@@ -192,7 +192,7 @@ int32_t ICity::lGetAssignedGovernor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280da60
-int32_t ICity::lGetAllAssignedGovernors(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetAllAssignedGovernors(lua_State * L) {
     /* XP2 assembly
     0x280da60: push   rbp
     0x280da61: push   r15

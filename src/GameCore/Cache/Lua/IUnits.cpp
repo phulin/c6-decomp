@@ -111,7 +111,7 @@ void IUnits::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x27b4d10
-int32_t IUnits::lAreUnitsInPlot(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lAreUnitsInPlot(lua_State * L) {
     /* XP2 assembly
     0x27b4d10: push   r14
     0x27b4d12: push   rbx
@@ -152,7 +152,7 @@ int32_t IUnits::lAreUnitsInPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b4d80
-int32_t IUnits::lAreUnitsInPlotLayerID(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lAreUnitsInPlotLayerID(lua_State * L) {
     /* XP2 assembly
     0x27b4d80: push   rbp
     0x27b4d81: push   r15
@@ -235,7 +235,7 @@ int32_t IUnits::lAreUnitsInPlotLayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b4e70
-int32_t IUnits::lGetUnitCountInPlot(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetUnitCountInPlot(lua_State * L) {
     /* XP2 assembly
     0x27b4e70: push   r14
     0x27b4e72: push   rbx
@@ -275,7 +275,7 @@ int32_t IUnits::lGetUnitCountInPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b4ee0
-int32_t IUnits::lGetUnitByIndexInPlot(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetUnitByIndexInPlot(lua_State * L) {
     /* XP2 assembly
     0x27b4ee0: push   rbp
     0x27b4ee1: push   r15
@@ -350,7 +350,7 @@ int32_t IUnits::lGetUnitByIndexInPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b4fd0
-int32_t IUnits::lGetUnitsInPlot(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetUnitsInPlot(lua_State * L) {
     /* XP2 assembly
     0x27b4fd0: push   rbp
     0x27b4fd1: push   r15
@@ -447,7 +447,7 @@ int32_t IUnits::lGetUnitsInPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b5110
-int32_t IUnits::lGetPlayerUnitsInPlot(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetPlayerUnitsInPlot(lua_State * L) {
     /* XP2 assembly
     0x27b5110: push   rbp
     0x27b5111: push   r15
@@ -553,7 +553,7 @@ int32_t IUnits::lGetPlayerUnitsInPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b5260
-int32_t IUnits::lGetPlayerUnitsInPlotLayerID(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetPlayerUnitsInPlotLayerID(lua_State * L) {
     /* XP2 assembly
     0x27b5260: push   rbp
     0x27b5261: push   r15
@@ -728,7 +728,7 @@ int32_t IUnits::lGetPlayerUnitsInPlotLayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b54b0
-int32_t IUnits::lGetUnitsInPlotLayerID(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetUnitsInPlotLayerID(lua_State * L) {
     /* XP2 assembly
     0x27b54b0: push   rbp
     0x27b54b1: push   r15
@@ -887,7 +887,7 @@ int32_t IUnits::lGetUnitsInPlotLayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b56e0
-int32_t IUnits::lGetUnitsInPlotLayerIndex(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetUnitsInPlotLayerIndex(lua_State * L) {
     /* XP2 assembly
     0x27b56e0: push   rbp
     0x27b56e1: push   r15
@@ -1053,7 +1053,7 @@ int32_t IUnits::lGetUnitsInPlotLayerIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b5920
-int32_t IUnits::lGetUnitCountInPlotLayerID(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetUnitCountInPlotLayerID(lua_State * L) {
     /* XP2 assembly
     0x27b5920: push   rbp
     0x27b5921: push   r15
@@ -1130,7 +1130,7 @@ int32_t IUnits::lGetUnitCountInPlotLayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b5a00
-int32_t IUnits::lGetUnitCountInPlotLayerIndex(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetUnitCountInPlotLayerIndex(lua_State * L) {
     /* XP2 assembly
     0x27b5a00: push   rbp
     0x27b5a01: push   r15
@@ -1221,7 +1221,7 @@ int32_t IUnits::lGetUnitCountInPlotLayerIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b5b10
-int32_t IUnits::lGetLayerCount(xp2::Type<"lua_State"> * L) {
+int32_t IUnits::lGetLayerCount(lua_State * L) {
     /* XP2 assembly
     0x27b5b10: push   rbx
     0x27b5b11: mov    rbx,rdi
@@ -1247,15 +1247,6 @@ IUnits::IUnits() {
     0x27b5bce: ret
     */
     xp2::unimplemented(0x27b5bc0);
-}
-
-// XP2 pending 0x27b5e10
-const char * IUnits::GetInstanceName() {
-    /* XP2 assembly
-    0x27b5e10: lea    rax,[rip+0x74e98f]        # 2f047a6 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x266>
-    0x27b5e17: ret
-    */
-    xp2::unimplemented(0x27b5e10);
 }
 
 } // namespace GameCore::Cache::Lua

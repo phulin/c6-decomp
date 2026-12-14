@@ -39,14 +39,6 @@ void IGameFalloutManager::Register(lua_State * L) {
     xp2::unimplemented(0x2cb15d0);
 }
 
-// XP2 pending 0x2cb1640
-void IGameFalloutManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cb1640: jmp    1e72f50 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cb1640);
-}
-
 // XP2 pending 0x2cb1650
 void IGameFalloutManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -153,7 +145,7 @@ void IGameFalloutManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cb17f0
-int32_t IGameFalloutManager::lAddFallout(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lAddFallout(lua_State * L) {
     /* XP2 assembly
     0x2cb17f0: push   rbp
     0x2cb17f1: push   r14
@@ -193,7 +185,7 @@ int32_t IGameFalloutManager::lAddFallout(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb1860
-int32_t IGameFalloutManager::lRemoveFallout(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lRemoveFallout(lua_State * L) {
     /* XP2 assembly
     0x2cb1860: push   r14
     0x2cb1862: push   rbx
@@ -226,7 +218,7 @@ int32_t IGameFalloutManager::lRemoveFallout(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb18b0
-int32_t IGameFalloutManager::lGetFalloutTurnsRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetFalloutTurnsRemaining(lua_State * L) {
     /* XP2 assembly
     0x2cb18b0: push   r14
     0x2cb18b2: push   rbx
@@ -265,7 +257,7 @@ int32_t IGameFalloutManager::lGetFalloutTurnsRemaining(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cb1920
-int32_t IGameFalloutManager::lSetFalloutTurnsRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lSetFalloutTurnsRemaining(lua_State * L) {
     /* XP2 assembly
     0x2cb1920: push   rbp
     0x2cb1921: push   r14
@@ -305,7 +297,7 @@ int32_t IGameFalloutManager::lSetFalloutTurnsRemaining(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cb1990
-int32_t IGameFalloutManager::lGetFalloutPreventsWork(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetFalloutPreventsWork(lua_State * L) {
     /* XP2 assembly
     0x2cb1990: push   r14
     0x2cb1992: push   rbx
@@ -343,7 +335,7 @@ int32_t IGameFalloutManager::lGetFalloutPreventsWork(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cb19f0
-int32_t IGameFalloutManager::lSetFalloutPreventsWork(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lSetFalloutPreventsWork(lua_State * L) {
     /* XP2 assembly
     0x2cb19f0: push   rbp
     0x2cb19f1: push   r14
@@ -383,7 +375,7 @@ int32_t IGameFalloutManager::lSetFalloutPreventsWork(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cb1a60
-int32_t IGameFalloutManager::lHasFallout(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lHasFallout(lua_State * L) {
     /* XP2 assembly
     0x2cb1a60: push   r14
     0x2cb1a62: push   rbx
@@ -421,7 +413,7 @@ int32_t IGameFalloutManager::lHasFallout(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb1ac0
-int32_t IGameFalloutManager::lGetFalloutDamageOverride(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetFalloutDamageOverride(lua_State * L) {
     /* XP2 assembly
     0x2cb1ac0: push   rbx
     0x2cb1ac1: mov    rbx,rdi
@@ -441,7 +433,7 @@ int32_t IGameFalloutManager::lGetFalloutDamageOverride(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cb1af0
-int32_t IGameFalloutManager::lSetFalloutDamageOverride(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lSetFalloutDamageOverride(lua_State * L) {
     /* XP2 assembly
     0x2cb1af0: push   r14
     0x2cb1af2: push   rbx
@@ -475,15 +467,6 @@ IGameFalloutManager::IGameFalloutManager() {
     0x2cb1b3e: ret
     */
     xp2::unimplemented(0x2cb1b30);
-}
-
-// XP2 pending 0x2cb1cc0
-const char * IGameFalloutManager::GetTypeName() {
-    /* XP2 assembly
-    0x2cb1cc0: lea    rax,[rip+0x25b0ce]        # 2f0cd95 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x305>
-    0x2cb1cc7: ret
-    */
-    xp2::unimplemented(0x2cb1cc0);
 }
 
 } // namespace GameCore::Lua

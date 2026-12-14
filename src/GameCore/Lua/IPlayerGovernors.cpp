@@ -39,14 +39,6 @@ void IPlayerGovernors::Register(lua_State * L) {
     xp2::unimplemented(0x2cd9d90);
 }
 
-// XP2 pending 0x2cd9e00
-void IPlayerGovernors::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cd9e00: jmp    1e8d690 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cd9e00);
-}
-
 // XP2 pending 0x2cd9e10
 void IPlayerGovernors::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -104,7 +96,7 @@ IPlayerGovernors::IPlayerGovernors() {
 }
 
 // XP2 pending 0x2cd9ed0
-int32_t IPlayerGovernors::lGetGovernorPoints(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetGovernorPoints(lua_State * L) {
     /* XP2 assembly
     0x2cd9ed0: mov    rsi,QWORD PTR [rip+0xe2dfa9]        # 3b07e80 <GameCore::Player::Governors::GetGovernorPoints() const+0x132fdb0>
     0x2cd9ed7: xor    edx,edx
@@ -114,7 +106,7 @@ int32_t IPlayerGovernors::lGetGovernorPoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9ee0
-int32_t IPlayerGovernors::lChangeGovernorPoints(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lChangeGovernorPoints(lua_State * L) {
     /* XP2 assembly
     0x2cd9ee0: mov    rsi,QWORD PTR [rip+0xe353b9]        # 3b0f2a0 <GameCore::Player::Governors::ChangeGovernorPoints(int)+0x1002bc0>
     0x2cd9ee7: xor    edx,edx
@@ -124,22 +116,13 @@ int32_t IPlayerGovernors::lChangeGovernorPoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9ef0
-int32_t IPlayerGovernors::lGetGovernorPointsSpent(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetGovernorPointsSpent(lua_State * L) {
     /* XP2 assembly
     0x2cd9ef0: mov    rsi,QWORD PTR [rip+0xe3fc01]        # 3b19af8 <GameCore::Player::Governors::GetGovernorPointsSpent() const+0x100f8b8>
     0x2cd9ef7: xor    edx,edx
     0x2cd9ef9: jmp    1faa400 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>::BasicLuaMethod<int const>(lua_State*, int const (GameCore::Player::Governors::*)() const)@plt>
     */
     xp2::unimplemented(0x2cd9ef0);
-}
-
-// XP2 pending 0x2cda050
-const char * IPlayerGovernors::GetTypeName() {
-    /* XP2 assembly
-    0x2cda050: lea    rax,[rip+0x237364]        # 2f113bb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x22b>
-    0x2cda057: ret
-    */
-    xp2::unimplemented(0x2cda050);
 }
 
 } // namespace GameCore::Lua

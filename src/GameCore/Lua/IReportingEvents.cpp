@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2d3e8e0
-void IReportingEvents::Register(xp2::Type<"lua_State"> * L) {
+void IReportingEvents::Register(lua_State * L) {
     /* XP2 assembly
     0x2d3e8e0: mov    rsi,QWORD PTR [rip+0xdc78e9]        # 3b061d0 <GameCore::Lua::IReportingEvents::pRegister(lua_State*)+0xdc78e0>
     0x2d3e8e7: xor    edx,edx
@@ -13,7 +13,7 @@ void IReportingEvents::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3e8f0
-int IReportingEvents::pRegister(xp2::Type<"lua_State"> * L) {
+int IReportingEvents::pRegister(lua_State * L) {
     /* XP2 assembly
     0x2d3e8f0: push   rbx
     0x2d3e8f1: mov    rbx,rdi
@@ -65,7 +65,7 @@ int IReportingEvents::pRegister(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3e9b0
-int32_t IReportingEvents::lSend(xp2::Type<"lua_State"> * L) {
+int32_t IReportingEvents::lSend(lua_State * L) {
     /* XP2 assembly
     0x2d3e9b0: push   rbp
     0x2d3e9b1: push   r15
@@ -194,7 +194,7 @@ int32_t IReportingEvents::lSend(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3eb60
-int32_t IReportingEvents::lSendLuaEvent(xp2::Type<"lua_State"> * L) {
+int32_t IReportingEvents::lSendLuaEvent(lua_State * L) {
     /* XP2 assembly
     0x2d3eb60: push   rbp
     0x2d3eb61: push   r14

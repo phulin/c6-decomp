@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IMapCityPlots.hpp"
 
-// XP2 test 0x27997b0 IMapCityPlots::GetTypeName
 // XP2 test 0x27997d0 IMapCityPlots::Register
-// XP2 test 0x2799840 IMapCityPlots::HandleMissingInstance
 // XP2 test 0x2799850 IMapCityPlots::PushMethods
 // XP2 test 0x2799970 IMapCityPlots::lGetWorkingCity
 // XP2 test 0x27999f0 IMapCityPlots::lGetWorkingCityID

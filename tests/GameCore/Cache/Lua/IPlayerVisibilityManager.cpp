@@ -6,4 +6,3 @@
 // XP2 test 0x27aa9e0 IPlayerVisibilityManager::lGetPlayerVisibility
 // XP2 test 0x27aaa10 IPlayerVisibilityManager::lIsVisibleToNonOwner
 // XP2 test 0x27aaa60 IPlayerVisibilityManager::IPlayerVisibilityManager
-// XP2 test 0x27aab70 IPlayerVisibilityManager::GetInstanceName

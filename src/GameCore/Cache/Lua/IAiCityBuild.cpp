@@ -39,14 +39,6 @@ void IAiCityBuild::Register(lua_State * L) {
     xp2::unimplemented(0x276d0b0);
 }
 
-// XP2 pending 0x276d120
-void IAiCityBuild::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x276d120: jmp    1f14680 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x276d120);
-}
-
 // XP2 pending 0x276d130
 void IAiCityBuild::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -93,7 +85,7 @@ void IAiCityBuild::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x276d1d0
-int32_t IAiCityBuild::lGetImprovementRecommendations(xp2::Type<"lua_State"> * L) {
+int32_t IAiCityBuild::lGetImprovementRecommendations(lua_State * L) {
     /* XP2 assembly
     0x276d1d0: push   rax
     0x276d1d1: mov    esi,0x1
@@ -107,7 +99,7 @@ int32_t IAiCityBuild::lGetImprovementRecommendations(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x276d1f0
-int32_t IAiCityBuild::lGetImprovementRecommendationsForBuilder(xp2::Type<"lua_State"> * L) {
+int32_t IAiCityBuild::lGetImprovementRecommendationsForBuilder(lua_State * L) {
     /* XP2 assembly
     0x276d1f0: push   rbp
     0x276d1f1: push   r15
@@ -265,7 +257,7 @@ int32_t IAiCityBuild::lGetImprovementRecommendationsForBuilder(xp2::Type<"lua_St
 }
 
 // XP2 pending 0x276d420
-int32_t IAiCityBuild::lGetBuildRecommendations(xp2::Type<"lua_State"> * L) {
+int32_t IAiCityBuild::lGetBuildRecommendations(lua_State * L) {
     /* XP2 assembly
     0x276d420: push   rbp
     0x276d421: push   r15
@@ -357,15 +349,6 @@ IAiCityBuild::IAiCityBuild() {
     0x276d53e: ret
     */
     xp2::unimplemented(0x276d530);
-}
-
-// XP2 pending 0x276dc50
-const char * IAiCityBuild::GetTypeName() {
-    /* XP2 assembly
-    0x276dc50: lea    rax,[rip+0x79b714]        # 2f0936b <typeinfo name for GameCore::Cache::GameVictory::EventStream::Manager+0x1eb>
-    0x276dc57: ret
-    */
-    xp2::unimplemented(0x276dc50);
 }
 
 } // namespace GameCore::Cache::Lua

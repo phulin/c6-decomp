@@ -47,7 +47,7 @@ void IEmergencyManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2782560
-int32_t IEmergencyManager::lGetEmergencyInfoTable(xp2::Type<"lua_State"> * L) {
+int32_t IEmergencyManager::lGetEmergencyInfoTable(lua_State * L) {
     /* XP2 assembly
     0x2782560: push   rbp
     0x2782561: push   r15
@@ -1580,7 +1580,7 @@ int32_t IEmergencyManager::lGetEmergencyInfoTable(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2784090
-int32_t IEmergencyManager::lGetNextBlockingEmergency(xp2::Type<"lua_State"> * L) {
+int32_t IEmergencyManager::lGetNextBlockingEmergency(lua_State * L) {
     /* XP2 assembly
     0x2784090: push   rbp
     0x2784091: push   rbx
@@ -1655,7 +1655,7 @@ int32_t IEmergencyManager::lGetNextBlockingEmergency(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x27841a0
-int32_t IEmergencyManager::lGetSingleEmergency(xp2::Type<"lua_State"> * L) {
+int32_t IEmergencyManager::lGetSingleEmergency(lua_State * L) {
     /* XP2 assembly
     0x27841a0: push   rbp
     0x27841a1: push   r15
@@ -3117,23 +3117,6 @@ int32_t IEmergencyManager::lGetSingleEmergency(xp2::Type<"lua_State"> * L) {
     0x2785d41: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x27841a0);
-}
-
-// XP2 pending 0x2785d50
-void IEmergencyManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2785d50: jmp    1f42e80 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IEmergencyManager, GameCore::Cache::Emergency::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2785d50);
-}
-
-// XP2 pending 0x27861e0
-const char * IEmergencyManager::GetTypeName() {
-    /* XP2 assembly
-    0x27861e0: lea    rax,[rip+0x786adf]        # 2f0ccc6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x236>
-    0x27861e7: ret
-    */
-    xp2::unimplemented(0x27861e0);
 }
 
 } // namespace GameCore::Cache::Lua

@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IPlayerDiplomacy.hpp"
 
-// XP2 test 0x279e940 IPlayerDiplomacy::GetTypeName
 // XP2 test 0x27a1c30 IPlayerDiplomacy::Register
-// XP2 test 0x27a1ca0 IPlayerDiplomacy::HandleMissingInstance
 // XP2 test 0x27a1cb0 IPlayerDiplomacy::PushMethods
 // XP2 test 0x27a2380 IPlayerDiplomacy::lGetPlayersMet
 // XP2 test 0x27a2440 IPlayerDiplomacy::lGetPlayersMetIDs

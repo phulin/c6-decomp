@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280ec10
-void IPlayer::Register(xp2::Type<"lua_State"> * L) {
+void IPlayer::Register(lua_State * L) {
     /* XP2 assembly
     0x280ec10: push   r15
     0x280ec12: push   r14
@@ -39,7 +39,7 @@ void IPlayer::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280ec80
-void IPlayer::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayer::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280ec80: push   rbp
     0x280ec81: push   rbx
@@ -85,7 +85,7 @@ void IPlayer::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x280ed20
-int32_t IPlayer::lIsFreeCities(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lIsFreeCities(lua_State * L) {
     /* XP2 assembly
     0x280ed20: push   rbx
     0x280ed21: mov    rbx,rdi
@@ -107,7 +107,7 @@ int32_t IPlayer::lIsFreeCities(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280ed50
-int32_t IPlayer::lGetCivilianLoyalty(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetCivilianLoyalty(lua_State * L) {
     /* XP2 assembly
     0x280ed50: push   r14
     0x280ed52: push   rbx
@@ -137,7 +137,7 @@ int32_t IPlayer::lGetCivilianLoyalty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280eda0
-int32_t IPlayer::lGetGovernors(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetGovernors(lua_State * L) {
     /* XP2 assembly
     0x280eda0: push   rbx
     0x280eda1: mov    rbx,rdi

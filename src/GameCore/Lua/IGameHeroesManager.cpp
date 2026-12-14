@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb55e0
-const char * IGameHeroesManager::GetTypeName() {
-    /* XP2 assembly
-    0x2cb55e0: lea    rax,[rip+0x257d34]        # 2f0d31b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x4cb>
-    0x2cb55e7: ret
-    */
-    xp2::unimplemented(0x2cb55e0);
-}
-
 // XP2 pending 0x2cbdcb0
 void IGameHeroesManager::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IGameHeroesManager::Register(lua_State * L) {
     0x2cbdd13: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2cbdcb0);
-}
-
-// XP2 pending 0x2cbdd20
-void IGameHeroesManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cbdd20: jmp    1ef7b50 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cbdd20);
 }
 
 // XP2 pending 0x2cbdd30
@@ -112,7 +95,7 @@ void IGameHeroesManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cbddf0
-int32_t IGameHeroesManager::lSetHeroDiscovered(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lSetHeroDiscovered(lua_State * L) {
     /* XP2 assembly
     0x2cbddf0: push   rbp
     0x2cbddf1: push   r15
@@ -173,7 +156,7 @@ int32_t IGameHeroesManager::lSetHeroDiscovered(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbdea0
-int32_t IGameHeroesManager::lIsHeroDiscovered(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lIsHeroDiscovered(lua_State * L) {
     /* XP2 assembly
     0x2cbdea0: push   rbp
     0x2cbdea1: push   r14
@@ -217,7 +200,7 @@ int32_t IGameHeroesManager::lIsHeroDiscovered(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbdf20
-int32_t IGameHeroesManager::lCreateHero(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lCreateHero(lua_State * L) {
     /* XP2 assembly
     0x2cbdf20: push   rbp
     0x2cbdf21: push   r15
@@ -266,7 +249,7 @@ int32_t IGameHeroesManager::lCreateHero(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbdfb0
-int32_t IGameHeroesManager::lPlayerDiscoverNextHero(xp2::Type<"lua_State"> * L) {
+int32_t IGameHeroesManager::lPlayerDiscoverNextHero(lua_State * L) {
     /* XP2 assembly
     0x2cbdfb0: push   rbp
     0x2cbdfb1: push   r15

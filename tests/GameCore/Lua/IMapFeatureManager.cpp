@@ -19,4 +19,3 @@
 // XP2 test 0x2cc67f0 IMapFeatureManager::lIsActiveVolcano
 // XP2 test 0x2cc6850 IMapFeatureManager::lIsVolcanoErupting
 // XP2 test 0x2cc68e0 IMapFeatureManager::lIsAffectedByEruption
-// XP2 test 0x2ce9cd0 IMapFeatureManager::GetInstanceName

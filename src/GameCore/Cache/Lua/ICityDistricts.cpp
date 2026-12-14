@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2773e50
-const char * ICityDistricts::GetTypeName() {
-    /* XP2 assembly
-    0x2773e50: lea    rax,[rip+0x796180]        # 2f09fd7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x2c7>
-    0x2773e57: ret
-    */
-    xp2::unimplemented(0x2773e50);
-}
-
 // XP2 pending 0x277a070
 void ICityDistricts::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ICityDistricts::Register(lua_State * L) {
     0x277a0d3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x277a070);
-}
-
-// XP2 pending 0x277a0e0
-void ICityDistricts::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x277a0e0: jmp    1f20340 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityDistricts, GameCore::Cache::City::Districts>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x277a0e0);
 }
 
 // XP2 pending 0x277a0f0
@@ -188,7 +171,7 @@ void ICityDistricts::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x277a300
-int32_t ICityDistricts::lMembersAux(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lMembersAux(lua_State * L) {
     /* XP2 assembly
     0x277a300: push   rbp
     0x277a301: push   r15
@@ -242,7 +225,7 @@ int32_t ICityDistricts::lMembersAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277a3a0
-int32_t ICityDistricts::lMembers(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lMembers(lua_State * L) {
     /* XP2 assembly
     0x277a3a0: push   rbx
     0x277a3a1: mov    rbx,rdi
@@ -262,7 +245,7 @@ int32_t ICityDistricts::lMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277a3d0
-int32_t ICityDistricts::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x277a3d0: push   rbx
     0x277a3d1: mov    rbx,rdi
@@ -284,7 +267,7 @@ int32_t ICityDistricts::lGetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277a410
-int32_t ICityDistricts::lFindID(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lFindID(lua_State * L) {
     /* XP2 assembly
     0x277a410: push   r14
     0x277a412: push   rbx
@@ -313,7 +296,7 @@ int32_t ICityDistricts::lFindID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277a460
-int32_t ICityDistricts::lGetDistrict(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lGetDistrict(lua_State * L) {
     /* XP2 assembly
     0x277a460: push   rbp
     0x277a461: push   r14
@@ -354,7 +337,7 @@ int32_t ICityDistricts::lGetDistrict(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277a4d0
-int32_t ICityDistricts::lIsComplete(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lIsComplete(lua_State * L) {
     /* XP2 assembly
     0x277a4d0: push   rbp
     0x277a4d1: push   r14
@@ -395,7 +378,7 @@ int32_t ICityDistricts::lIsComplete(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277a540
-int32_t ICityDistricts::lIsPillaged(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lIsPillaged(lua_State * L) {
     /* XP2 assembly
     0x277a540: push   rbp
     0x277a541: push   r14
@@ -447,7 +430,7 @@ ICityDistricts::ICityDistricts() {
 }
 
 // XP2 pending 0x277a5d0
-int32_t ICityDistricts::lHasDistrict(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lHasDistrict(lua_State * L) {
     /* XP2 assembly
     0x277a5d0: mov    rsi,QWORD PTR [rip+0x138c959]        # 3b06f30 <GameCore::Cache::City::Districts::HasDistrict(GameCore::DistrictTypes, bool, bool) const+0x13f16e0>
     0x277a5d7: xor    edx,edx
@@ -457,7 +440,7 @@ int32_t ICityDistricts::lHasDistrict(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277a5e0
-int32_t ICityDistricts::lGetNumZonedDistrictsRequiringPopulation(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lGetNumZonedDistrictsRequiringPopulation(lua_State * L) {
     /* XP2 assembly
     0x277a5e0: mov    rsi,QWORD PTR [rip+0x13a2561]        # 3b1cb48 <GameCore::Cache::City::Districts::GetNumZonedDistrictsRequiringPopulation() const+0x1406ee8>
     0x277a5e7: xor    edx,edx
@@ -467,7 +450,7 @@ int32_t ICityDistricts::lGetNumZonedDistrictsRequiringPopulation(xp2::Type<"lua_
 }
 
 // XP2 pending 0x277a5f0
-int32_t ICityDistricts::lGetNumAllowedDistrictsRequiringPopulation(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lGetNumAllowedDistrictsRequiringPopulation(lua_State * L) {
     /* XP2 assembly
     0x277a5f0: mov    rsi,QWORD PTR [rip+0x13a7471]        # 3b21a68 <GameCore::Cache::City::Districts::GetNumAllowedDistrictsRequiringPopulation() const+0x140bdf8>
     0x277a5f7: xor    edx,edx
@@ -477,7 +460,7 @@ int32_t ICityDistricts::lGetNumAllowedDistrictsRequiringPopulation(xp2::Type<"lu
 }
 
 // XP2 pending 0x277a600
-int32_t ICityDistricts::lIsContaminated(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lIsContaminated(lua_State * L) {
     /* XP2 assembly
     0x277a600: mov    rsi,QWORD PTR [rip+0x138ba99]        # 3b060a0 <GameCore::Cache::City::Districts::IsContaminated(GameCore::DistrictTypes) const+0x13f0490>
     0x277a607: xor    edx,edx
@@ -487,7 +470,7 @@ int32_t ICityDistricts::lIsContaminated(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277a610
-int32_t ICityDistricts::lGetNumDistricts(xp2::Type<"lua_State"> * L) {
+int32_t ICityDistricts::lGetNumDistricts(lua_State * L) {
     /* XP2 assembly
     0x277a610: mov    rsi,QWORD PTR [rip+0x1396a51]        # 3b11068 <GameCore::Cache::City::Districts::GetNumDistricts(bool, bool, bool, bool) const+0x13fb6b8>
     0x277a617: xor    edx,edx

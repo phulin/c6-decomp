@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IDistrict.hpp"
 
-// XP2 test 0x277abd0 IDistrict::GetTypeName
 // XP2 test 0x27815a0 IDistrict::Register
-// XP2 test 0x2781610 IDistrict::HandleMissingInstance
 // XP2 test 0x2781620 IDistrict::PushMethods
 // XP2 test 0x2781a80 IDistrict::lGetLocation
 // XP2 test 0x2781ac0 IDistrict::lGetCity

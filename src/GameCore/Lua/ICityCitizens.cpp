@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ca3090
-const char * ICityCitizens::GetTypeName() {
-    /* XP2 assembly
-    0x2ca3090: lea    rax,[rip+0x266f33]        # 2f09fca <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x2ba>
-    0x2ca3097: ret
-    */
-    xp2::unimplemented(0x2ca3090);
-}
-
 // XP2 pending 0x2ca4430
 void ICityCitizens::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -65,16 +56,8 @@ void ICityCitizens::PushMethods(lua_State * L, int t) {
     xp2::unimplemented(0x2ca4430);
 }
 
-// XP2 pending 0x2ca44f0
-void ICityCitizens::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ca44f0: jmp    1e05660 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityCitizens, GameCore::City::Citizens>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ca44f0);
-}
-
 // XP2 pending 0x2ca4500
-int32_t ICityCitizens::lIsYieldFavored(xp2::Type<"lua_State"> * L) {
+int32_t ICityCitizens::lIsYieldFavored(lua_State * L) {
     /* XP2 assembly
     0x2ca4500: mov    rsi,QWORD PTR [rip+0xe63929]        # 3b07e30 <GameCore::City::Citizens::IsYieldFavored(GameCore::YieldTypes) const+0x1298340>
     0x2ca4507: xor    edx,edx
@@ -84,7 +67,7 @@ int32_t ICityCitizens::lIsYieldFavored(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4510
-int32_t ICityCitizens::lIsYieldDisfavored(xp2::Type<"lua_State"> * L) {
+int32_t ICityCitizens::lIsYieldDisfavored(lua_State * L) {
     /* XP2 assembly
     0x2ca4510: mov    rsi,QWORD PTR [rip+0xe76d69]        # 3b1b280 <GameCore::City::Citizens::IsYieldDisfavored(GameCore::YieldTypes) const+0x12ab770>
     0x2ca4517: xor    edx,edx
@@ -94,7 +77,7 @@ int32_t ICityCitizens::lIsYieldDisfavored(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4520
-int32_t ICityCitizens::lSetFavoredYield(xp2::Type<"lua_State"> * L) {
+int32_t ICityCitizens::lSetFavoredYield(lua_State * L) {
     /* XP2 assembly
     0x2ca4520: mov    rsi,QWORD PTR [rip+0xe76219]        # 3b1a740 <GameCore::City::Citizens::SetFavoredYield(GameCore::YieldTypes, bool)+0x12aad10>
     0x2ca4527: xor    edx,edx
@@ -104,7 +87,7 @@ int32_t ICityCitizens::lSetFavoredYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4530
-int32_t ICityCitizens::lSetDisfavoredYield(xp2::Type<"lua_State"> * L) {
+int32_t ICityCitizens::lSetDisfavoredYield(lua_State * L) {
     /* XP2 assembly
     0x2ca4530: mov    rsi,QWORD PTR [rip+0xe6d761]        # 3b11c98 <GameCore::City::Citizens::SetDisfavoredYield(GameCore::YieldTypes, bool)+0x12a2208>
     0x2ca4537: xor    edx,edx

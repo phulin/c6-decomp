@@ -57,7 +57,7 @@ void INotificationManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cd0760
-int32_t INotificationManager::lFind(xp2::Type<"lua_State"> * L) {
+int32_t INotificationManager::lFind(lua_State * L) {
     /* XP2 assembly
     0x2cd0760: push   rbp
     0x2cd0761: push   r15
@@ -107,7 +107,7 @@ int32_t INotificationManager::lFind(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd07e0
-int32_t INotificationManager::lFindEndTurnBlocking(xp2::Type<"lua_State"> * L) {
+int32_t INotificationManager::lFindEndTurnBlocking(lua_State * L) {
     /* XP2 assembly
     0x2cd07e0: push   rbp
     0x2cd07e1: push   r15
@@ -148,7 +148,7 @@ int32_t INotificationManager::lFindEndTurnBlocking(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0850
-int32_t INotificationManager::lFindType(xp2::Type<"lua_State"> * L) {
+int32_t INotificationManager::lFindType(lua_State * L) {
     /* XP2 assembly
     0x2cd0850: push   rbp
     0x2cd0851: push   r15
@@ -189,7 +189,7 @@ int32_t INotificationManager::lFindType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd08c0
-int32_t INotificationManager::lDismiss(xp2::Type<"lua_State"> * L) {
+int32_t INotificationManager::lDismiss(lua_State * L) {
     /* XP2 assembly
     0x2cd08c0: push   rbp
     0x2cd08c1: push   r15
@@ -269,7 +269,7 @@ int32_t INotificationManager::lDismiss(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd09b0
-int32_t INotificationManager::lGetAllEndTurnBlocking(xp2::Type<"lua_State"> * L) {
+int32_t INotificationManager::lGetAllEndTurnBlocking(lua_State * L) {
     /* XP2 assembly
     0x2cd09b0: push   rbp
     0x2cd09b1: push   r15
@@ -378,7 +378,7 @@ int32_t INotificationManager::lGetAllEndTurnBlocking(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cd0b20
-int32_t INotificationManager::lGetFirstEndTurnBlocking(xp2::Type<"lua_State"> * L) {
+int32_t INotificationManager::lGetFirstEndTurnBlocking(lua_State * L) {
     /* XP2 assembly
     0x2cd0b20: push   rbp
     0x2cd0b21: push   rbx
@@ -405,7 +405,7 @@ int32_t INotificationManager::lGetFirstEndTurnBlocking(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cd0b60
-int32_t INotificationManager::lGetList(xp2::Type<"lua_State"> * L) {
+int32_t INotificationManager::lGetList(lua_State * L) {
     /* XP2 assembly
     0x2cd0b60: push   rbp
     0x2cd0b61: push   r15
@@ -496,7 +496,7 @@ int32_t INotificationManager::lGetList(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0c90
-int32_t INotificationManager::lRestoreVisualState(xp2::Type<"lua_State"> * L) {
+int32_t INotificationManager::lRestoreVisualState(lua_State * L) {
     /* XP2 assembly
     0x2cd0c90: push   rbx
     0x2cd0c91: mov    esi,0x1
@@ -515,7 +515,7 @@ int32_t INotificationManager::lRestoreVisualState(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd0cc0
-int32_t INotificationManager::lSendNotification(xp2::Type<"lua_State"> * L) {
+int32_t INotificationManager::lSendNotification(lua_State * L) {
     /* XP2 assembly
     0x2cd0cc0: push   rbp
     0x2cd0cc1: push   r15
@@ -668,15 +668,6 @@ int32_t INotificationManager::lSendNotification(xp2::Type<"lua_State"> * L) {
     0x2cd0ed5: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2cd0cc0);
-}
-
-// XP2 pending 0x2ce98d0
-const char * INotificationManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce98d0: lea    rax,[rip+0x2996fa]        # 2f82fd1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x6d1>
-    0x2ce98d7: ret
-    */
-    xp2::unimplemented(0x2ce98d0);
 }
 
 } // namespace GameCore::Lua

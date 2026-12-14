@@ -107,7 +107,7 @@ void IWorldCongress::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27b6260
-int32_t IWorldCongress::lGetResolutions(xp2::Type<"lua_State"> * L) {
+int32_t IWorldCongress::lGetResolutions(lua_State * L) {
     /* XP2 assembly
     0x27b6260: push   rbp
     0x27b6261: push   r15
@@ -770,7 +770,7 @@ int32_t IWorldCongress::lGetResolutions(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b6e20
-int32_t IWorldCongress::lGetVotesandFavorCost(xp2::Type<"lua_State"> * L) {
+int32_t IWorldCongress::lGetVotesandFavorCost(lua_State * L) {
     /* XP2 assembly
     0x27b6e20: push   rbp
     0x27b6e21: push   r15
@@ -881,7 +881,7 @@ int32_t IWorldCongress::lGetVotesandFavorCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b6fa0
-int32_t IWorldCongress::lGetMeetingStatus(xp2::Type<"lua_State"> * L) {
+int32_t IWorldCongress::lGetMeetingStatus(lua_State * L) {
     /* XP2 assembly
     0x27b6fa0: push   rbp
     0x27b6fa1: push   r15
@@ -959,7 +959,7 @@ int32_t IWorldCongress::lGetMeetingStatus(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b70b0
-int32_t IWorldCongress::lGetProposals(xp2::Type<"lua_State"> * L) {
+int32_t IWorldCongress::lGetProposals(lua_State * L) {
     /* XP2 assembly
     0x27b70b0: push   rbp
     0x27b70b1: push   r15
@@ -1925,7 +1925,7 @@ int32_t IWorldCongress::lGetProposals(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b8230
-int32_t IWorldCongress::lGetEmergencies(xp2::Type<"lua_State"> * L) {
+int32_t IWorldCongress::lGetEmergencies(lua_State * L) {
     /* XP2 assembly
     0x27b8230: push   rbp
     0x27b8231: push   r15
@@ -2428,7 +2428,7 @@ int32_t IWorldCongress::lGetEmergencies(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b8b20
-int32_t IWorldCongress::lIsInSession(xp2::Type<"lua_State"> * L) {
+int32_t IWorldCongress::lIsInSession(lua_State * L) {
     /* XP2 assembly
     0x27b8b20: push   rbp
     0x27b8b21: push   rbx
@@ -2457,7 +2457,7 @@ int32_t IWorldCongress::lIsInSession(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b8b60
-int32_t IWorldCongress::lGetReview(xp2::Type<"lua_State"> * L) {
+int32_t IWorldCongress::lGetReview(lua_State * L) {
     /* XP2 assembly
     0x27b8b60: push   rbp
     0x27b8b61: push   r15
@@ -3538,7 +3538,7 @@ int32_t IWorldCongress::lGetReview(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b9ec0
-int32_t IWorldCongress::lGetTurnsUntilSpecialSessionAllowed(xp2::Type<"lua_State"> * L) {
+int32_t IWorldCongress::lGetTurnsUntilSpecialSessionAllowed(lua_State * L) {
     /* XP2 assembly
     0x27b9ec0: push   rbp
     0x27b9ec1: push   rbx
@@ -3567,7 +3567,7 @@ int32_t IWorldCongress::lGetTurnsUntilSpecialSessionAllowed(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x27b9f00
-int32_t IWorldCongress::lGetPreviousVotesOnResolution(xp2::Type<"lua_State"> * L) {
+int32_t IWorldCongress::lGetPreviousVotesOnResolution(lua_State * L) {
     /* XP2 assembly
     0x27b9f00: push   rbp
     0x27b9f01: push   r15
@@ -3987,23 +3987,6 @@ int32_t IWorldCongress::lGetPreviousVotesOnResolution(xp2::Type<"lua_State"> * L
     0x27ba69b: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x27b9f00);
-}
-
-// XP2 pending 0x27ba6a0
-void IWorldCongress::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27ba6a0: jmp    1e6e250 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IWorldCongress, GameCore::Cache::Congress::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27ba6a0);
-}
-
-// XP2 pending 0x27ba9d0
-const char * IWorldCongress::GetTypeName() {
-    /* XP2 assembly
-    0x27ba9d0: lea    rax,[rip+0x75a11b]        # 2f14af2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x232>
-    0x27ba9d7: ret
-    */
-    xp2::unimplemented(0x27ba9d0);
 }
 
 } // namespace GameCore::Cache::Lua

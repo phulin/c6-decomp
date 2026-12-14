@@ -8,27 +8,21 @@ namespace GameCore::Lua {
 class IUnitRockBand : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitRockBand, GameCore::Unit::RockBand> {
 public:
     // XP2 declaration 0x2ce65a0
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
-    // XP2 declaration 0x2ce6660
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2ce6660
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 protected:
     // XP2 declaration 0x2ce6670
-    // DWARF: static int32 lGetLevel(lua_State * L);
-    static int32_t lGetLevel(xp2::Type<"lua_State"> * L);
+    static int32_t lGetLevel(lua_State * L);
     // XP2 declaration 0x2ce6680
-    // DWARF: static int32 lGetAlbumSales(lua_State * L);
-    static int32_t lGetAlbumSales(xp2::Type<"lua_State"> * L);
+    static int32_t lGetAlbumSales(lua_State * L);
     // XP2 declaration 0x2ce6690
-    // DWARF: static int32 lIsMaxLevel(lua_State * L);
-    static int32_t lIsMaxLevel(xp2::Type<"lua_State"> * L);
+    static int32_t lIsMaxLevel(lua_State * L);
     // XP2 declaration 0x2ce66a0
-    // DWARF: static int32 lIsMaxPromotions(lua_State * L);
-    static int32_t lIsMaxPromotions(xp2::Type<"lua_State"> * L);
+    static int32_t lIsMaxPromotions(lua_State * L);
 public:
-    // XP2 declaration 0x2ce67f0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2ce67f0
+    static const char* GetTypeName() { return "Unit::RockBand"; }
 };
 
 } // namespace GameCore::Lua

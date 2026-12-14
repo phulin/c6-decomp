@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP2 {
 
 // XP2 pending 0x2cead60
-void IGameFalloutManager::Register(xp2::Type<"lua_State"> * L) {
+void IGameFalloutManager::Register(lua_State * L) {
     /* XP2 assembly
     0x2cead60: push   r14
     0x2cead62: push   rbx
@@ -40,7 +40,7 @@ void IGameFalloutManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceadd0
-void IGameFalloutManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameFalloutManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ceadd0: push   rbp
     0x2ceadd1: push   rbx
@@ -76,7 +76,7 @@ void IGameFalloutManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2ceae40
-int32_t IGameFalloutManager::lGetReactorByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetReactorByIndex(lua_State * L) {
     /* XP2 assembly
     0x2ceae40: push   r15
     0x2ceae42: push   r14
@@ -237,7 +237,7 @@ IGameFalloutManager::IGameFalloutManager() {
 }
 
 // XP2 pending 0x2ceb0b0
-int32_t IGameFalloutManager::lGetReactorCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetReactorCount(lua_State * L) {
     /* XP2 assembly
     0x2ceb0b0: mov    rsi,QWORD PTR [rip+0xe258b9]        # 3b10970 <GameCore::Game::Fallout::Manager::GetReactorCount() const+0xe25860>
     0x2ceb0b7: xor    edx,edx

@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x27803b0
-void IDefinitions::Register(xp2::Type<"lua_State"> * L) {
+void IDefinitions::Register(lua_State * L) {
     /* XP2 assembly
     0x27803b0: mov    rsi,QWORD PTR [rip+0x1386b39]        # 3b06ef0 <GameCore::Cache::Lua::IDefinitions::pRegister(lua_State*)+0x1386b30>
     0x27803b7: xor    edx,edx
@@ -13,7 +13,7 @@ void IDefinitions::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27803c0
-int IDefinitions::pRegister(xp2::Type<"lua_State"> * L) {
+int IDefinitions::pRegister(lua_State * L) {
     /* XP2 assembly
     0x27803c0: push   rbx
     0x27803c1: mov    rbx,rdi
@@ -57,7 +57,7 @@ int IDefinitions::pRegister(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780460
-int32_t IDefinitions::lGetTypeHash(xp2::Type<"lua_State"> * L) {
+int32_t IDefinitions::lGetTypeHash(lua_State * L) {
     /* XP2 assembly
     0x2780460: push   rbp
     0x2780461: push   r15
@@ -112,7 +112,7 @@ int32_t IDefinitions::lGetTypeHash(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27804f0
-int32_t IDefinitions::lGetTypeName(xp2::Type<"lua_State"> * L) {
+int32_t IDefinitions::lGetTypeName(lua_State * L) {
     /* XP2 assembly
     0x27804f0: push   rbp
     0x27804f1: push   rbx

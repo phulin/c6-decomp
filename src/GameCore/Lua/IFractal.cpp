@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cb1cd0
-void IFractal::Register(xp2::Type<"lua_State"> * L) {
+void IFractal::Register(lua_State * L) {
     /* XP2 assembly
     0x2cb1cd0: mov    rsi,QWORD PTR [rip+0xe6dd31]        # 3b1fa08 <GameCore::Lua::IFractal::pRegister(lua_State*)+0xe6dd28>
     0x2cb1cd7: xor    edx,edx
@@ -13,7 +13,7 @@ void IFractal::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb1ce0
-int IFractal::pRegister(xp2::Type<"lua_State"> * L) {
+int IFractal::pRegister(lua_State * L) {
     /* XP2 assembly
     0x2cb1ce0: push   rbx
     0x2cb1ce1: mov    rbx,rdi
@@ -65,7 +65,7 @@ int IFractal::pRegister(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb1da0
-int32_t IFractal::lCreate(xp2::Type<"lua_State"> * L) {
+int32_t IFractal::lCreate(lua_State * L) {
     /* XP2 assembly
     0x2cb1da0: push   rbp
     0x2cb1da1: push   r15
@@ -145,7 +145,7 @@ int32_t IFractal::lCreate(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb1ea0
-int32_t IFractal::lCreateRifts(xp2::Type<"lua_State"> * L) {
+int32_t IFractal::lCreateRifts(lua_State * L) {
     /* XP2 assembly
     0x2cb1ea0: push   rbp
     0x2cb1ea1: push   r15
@@ -218,7 +218,7 @@ int32_t IFractal::lCreateRifts(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb1f90
-int32_t IFractal::lBuildRidges(xp2::Type<"lua_State"> * L) {
+int32_t IFractal::lBuildRidges(lua_State * L) {
     /* XP2 assembly
     0x2cb1f90: push   rbp
     0x2cb1f91: push   r15
@@ -277,7 +277,7 @@ int32_t IFractal::lBuildRidges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb2130
-GameCore::Fractal::Instance * IFractal::CreateFractal(xp2::Type<"lua_State"> * L) {
+GameCore::Fractal::Instance * IFractal::CreateFractal(lua_State * L) {
     /* XP2 assembly
     0x2cb2130: push   r14
     0x2cb2132: push   rbx
@@ -349,7 +349,7 @@ GameCore::Fractal::Instance * IFractal::CreateFractal(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2cb2240
-int32_t IFractal::lGetHeight(xp2::Type<"lua_State"> * L) {
+int32_t IFractal::lGetHeight(lua_State * L) {
     /* XP2 assembly
     0x2cb2240: push   rbp
     0x2cb2241: push   r14
@@ -404,7 +404,7 @@ int32_t IFractal::lGetHeight(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb22e0
-int32_t IFractal::lDestroy(xp2::Type<"lua_State"> * L) {
+int32_t IFractal::lDestroy(lua_State * L) {
     /* XP2 assembly
     0x2cb22e0: push   rbx
     0x2cb22e1: mov    rbx,rdi

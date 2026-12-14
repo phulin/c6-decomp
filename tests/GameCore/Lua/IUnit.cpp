@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IUnit.hpp"
 
-// XP2 test 0x2cb5600 IUnit::GetTypeName
 // XP2 test 0x2ce1050 IUnit::PushMethods
 // XP2 test 0x2ce1c70 IUnit::lGetID
 // XP2 test 0x2ce1ca0 IUnit::lGetX
@@ -68,7 +67,6 @@
 // XP2 test 0x2ce2c00 IUnit::lGetOperationParameter
 // XP2 test 0x2ce2d70 IUnit::lGetParentID
 // XP2 test 0x2ce2e00 IUnit::lGetChildIDs
-// XP2 test 0x2ce2ee0 IUnit::HandleMissingInstance
 // XP2 test 0x2ce2ef0 IUnit::lChangeMovesRemaining
 // XP2 test 0x2ce2f00 IUnit::lSetActionCharges
 // XP2 test 0x2ce2f10 IUnit::lChangeActionCharges

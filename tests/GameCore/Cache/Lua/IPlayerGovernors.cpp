@@ -1,7 +1,6 @@
 #include "GameCore/Cache/Lua/IPlayerGovernors.hpp"
 
 // XP2 test 0x27a39a0 IPlayerGovernors::Register
-// XP2 test 0x27a3a10 IPlayerGovernors::HandleMissingInstance
 // XP2 test 0x27a3a20 IPlayerGovernors::PushMethods
 // XP2 test 0x27a3dd0 IPlayerGovernors::lCanAppointGovernor
 // XP2 test 0x27a3e30 IPlayerGovernors::lCanEverAppointGovernor
@@ -25,4 +24,3 @@
 // XP2 test 0x27a4490 IPlayerGovernors::lSetTitleConsidered
 // XP2 test 0x27a44a0 IPlayerGovernors::lGetSecretSociety
 // XP2 test 0x27a44b0 IPlayerGovernors::lIsAwareOfSecretSociety
-// XP2 test 0x27a4b50 IPlayerGovernors::GetTypeName

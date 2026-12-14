@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x280fad0
-void ICityBuildQueue::Register(xp2::Type<"lua_State"> * L) {
+void ICityBuildQueue::Register(lua_State * L) {
     /* XP2 assembly
     0x280fad0: push   r14
     0x280fad2: push   rbx
@@ -40,7 +40,7 @@ void ICityBuildQueue::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280fb40
-void ICityBuildQueue::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityBuildQueue::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280fb40: push   rbp
     0x280fb41: push   rbx
@@ -66,7 +66,7 @@ void ICityBuildQueue::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x280fb80
-int32_t ICityBuildQueue::lGetUnitResourceCost(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetUnitResourceCost(lua_State * L) {
     /* XP2 assembly
     0x280fb80: push   rbp
     0x280fb81: push   r14

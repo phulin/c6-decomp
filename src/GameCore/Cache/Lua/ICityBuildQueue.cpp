@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2773e30
-const char * ICityBuildQueue::GetTypeName() {
-    /* XP2 assembly
-    0x2773e30: lea    rax,[rip+0x79617a]        # 2f09fb1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x2a1>
-    0x2773e37: ret
-    */
-    xp2::unimplemented(0x2773e30);
-}
-
 // XP2 pending 0x2773eb0
 void ICityBuildQueue::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ICityBuildQueue::Register(lua_State * L) {
     0x2773f13: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2773eb0);
-}
-
-// XP2 pending 0x2773f20
-void ICityBuildQueue::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2773f20: jmp    1e8cf90 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2773f20);
 }
 
 // XP2 pending 0x2773f30
@@ -312,7 +295,7 @@ void ICityBuildQueue::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2774360
-int32_t ICityBuildQueue::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x2774360: push   rbx
     0x2774361: mov    rbx,rdi
@@ -332,7 +315,7 @@ int32_t ICityBuildQueue::lGetCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774390
-int32_t ICityBuildQueue::lGetProductionYield(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetProductionYield(lua_State * L) {
     /* XP2 assembly
     0x2774390: push   rbx
     0x2774391: mov    rbx,rdi
@@ -352,7 +335,7 @@ int32_t ICityBuildQueue::lGetProductionYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27743c0
-int32_t ICityBuildQueue::lGetPreviousProductionTypeHash(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetPreviousProductionTypeHash(lua_State * L) {
     /* XP2 assembly
     0x27743c0: push   rbx
     0x27743c1: mov    rbx,rdi
@@ -372,7 +355,7 @@ int32_t ICityBuildQueue::lGetPreviousProductionTypeHash(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x27743f0
-int32_t ICityBuildQueue::lGetCurrentProductionTypeHash(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetCurrentProductionTypeHash(lua_State * L) {
     /* XP2 assembly
     0x27743f0: push   rbx
     0x27743f1: mov    rbx,rdi
@@ -392,7 +375,7 @@ int32_t ICityBuildQueue::lGetCurrentProductionTypeHash(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2774420
-int32_t ICityBuildQueue::lCanProduce(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lCanProduce(lua_State * L) {
     /* XP2 assembly
     0x2774420: push   rbp
     0x2774421: push   r15
@@ -709,7 +692,7 @@ int32_t ICityBuildQueue::lCanProduce(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27748d0
-int32_t ICityBuildQueue::lGetTurnsLeft(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetTurnsLeft(lua_State * L) {
     /* XP2 assembly
     0x27748d0: push   rbp
     0x27748d1: push   r14
@@ -770,7 +753,7 @@ int32_t ICityBuildQueue::lGetTurnsLeft(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774990
-int32_t ICityBuildQueue::lHasProductionProgress(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lHasProductionProgress(lua_State * L) {
     /* XP2 assembly
     0x2774990: push   r14
     0x2774992: push   rbx
@@ -802,7 +785,7 @@ int32_t ICityBuildQueue::lHasProductionProgress(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27749f0
-int32_t ICityBuildQueue::lHasBeenPlaced(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lHasBeenPlaced(lua_State * L) {
     /* XP2 assembly
     0x27749f0: push   r14
     0x27749f2: push   rbx
@@ -834,7 +817,7 @@ int32_t ICityBuildQueue::lHasBeenPlaced(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774a50
-int32_t ICityBuildQueue::lGetConstructionsAtLocation(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetConstructionsAtLocation(lua_State * L) {
     /* XP2 assembly
     0x2774a50: push   rbp
     0x2774a51: push   r15
@@ -907,7 +890,7 @@ int32_t ICityBuildQueue::lGetConstructionsAtLocation(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2774b40
-int32_t ICityBuildQueue::lGetConstructionPlot(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetConstructionPlot(lua_State * L) {
     /* XP2 assembly
     0x2774b40: push   r14
     0x2774b42: push   rbx
@@ -939,7 +922,7 @@ int32_t ICityBuildQueue::lGetConstructionPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774ba0
-int32_t ICityBuildQueue::lGetNumEntriesOfProductionTypeHash(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetNumEntriesOfProductionTypeHash(lua_State * L) {
     /* XP2 assembly
     0x2774ba0: push   r14
     0x2774ba2: push   rbx
@@ -971,7 +954,7 @@ int32_t ICityBuildQueue::lGetNumEntriesOfProductionTypeHash(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x2774c00
-int32_t ICityBuildQueue::lGetUnitProgress(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetUnitProgress(lua_State * L) {
     /* XP2 assembly
     0x2774c00: push   r14
     0x2774c02: push   rbx
@@ -1000,7 +983,7 @@ int32_t ICityBuildQueue::lGetUnitProgress(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774c50
-int32_t ICityBuildQueue::lGetBuildingProgress(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetBuildingProgress(lua_State * L) {
     /* XP2 assembly
     0x2774c50: push   r14
     0x2774c52: push   rbx
@@ -1029,7 +1012,7 @@ int32_t ICityBuildQueue::lGetBuildingProgress(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774ca0
-int32_t ICityBuildQueue::lGetDistrictProgress(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetDistrictProgress(lua_State * L) {
     /* XP2 assembly
     0x2774ca0: push   r14
     0x2774ca2: push   rbx
@@ -1058,7 +1041,7 @@ int32_t ICityBuildQueue::lGetDistrictProgress(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774cf0
-int32_t ICityBuildQueue::lGetProjectProgress(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetProjectProgress(lua_State * L) {
     /* XP2 assembly
     0x2774cf0: push   r14
     0x2774cf2: push   rbx
@@ -1087,7 +1070,7 @@ int32_t ICityBuildQueue::lGetProjectProgress(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774d40
-int32_t ICityBuildQueue::lGetUnitCost(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetUnitCost(lua_State * L) {
     /* XP2 assembly
     0x2774d40: push   r14
     0x2774d42: push   rbx
@@ -1116,7 +1099,7 @@ int32_t ICityBuildQueue::lGetUnitCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774d90
-int32_t ICityBuildQueue::lGetUnitCorpsCost(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetUnitCorpsCost(lua_State * L) {
     /* XP2 assembly
     0x2774d90: push   r14
     0x2774d92: push   rbx
@@ -1145,7 +1128,7 @@ int32_t ICityBuildQueue::lGetUnitCorpsCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774de0
-int32_t ICityBuildQueue::lGetUnitArmyCost(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetUnitArmyCost(lua_State * L) {
     /* XP2 assembly
     0x2774de0: push   r14
     0x2774de2: push   rbx
@@ -1174,7 +1157,7 @@ int32_t ICityBuildQueue::lGetUnitArmyCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774e30
-int32_t ICityBuildQueue::lGetBuildingCost(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetBuildingCost(lua_State * L) {
     /* XP2 assembly
     0x2774e30: push   r14
     0x2774e32: push   rbx
@@ -1203,7 +1186,7 @@ int32_t ICityBuildQueue::lGetBuildingCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774e80
-int32_t ICityBuildQueue::lGetDistrictCost(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetDistrictCost(lua_State * L) {
     /* XP2 assembly
     0x2774e80: push   r14
     0x2774e82: push   rbx
@@ -1232,7 +1215,7 @@ int32_t ICityBuildQueue::lGetDistrictCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774ed0
-int32_t ICityBuildQueue::lGetProjectCost(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetProjectCost(lua_State * L) {
     /* XP2 assembly
     0x2774ed0: push   r14
     0x2774ed2: push   rbx
@@ -1261,7 +1244,7 @@ int32_t ICityBuildQueue::lGetProjectCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774f20
-int32_t ICityBuildQueue::lGetCurrentProductionTypeModifier(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetCurrentProductionTypeModifier(lua_State * L) {
     /* XP2 assembly
     0x2774f20: push   rbx
     0x2774f21: mov    rbx,rdi
@@ -1281,7 +1264,7 @@ int32_t ICityBuildQueue::lGetCurrentProductionTypeModifier(xp2::Type<"lua_State"
 }
 
 // XP2 pending 0x2774f50
-int32_t ICityBuildQueue::lGetSize(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetSize(lua_State * L) {
     /* XP2 assembly
     0x2774f50: push   rbx
     0x2774f51: mov    rbx,rdi
@@ -1301,7 +1284,7 @@ int32_t ICityBuildQueue::lGetSize(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2774f80
-int32_t ICityBuildQueue::lGetAt(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildQueue::lGetAt(lua_State * L) {
     /* XP2 assembly
     0x2774f80: push   rbp
     0x2774f81: push   r15

@@ -287,7 +287,7 @@ void IGameEras::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x278ca30
-int32_t IGameEras::lGetPlayerCurrentEraScoreBreakdown(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerCurrentEraScoreBreakdown(lua_State * L) {
     /* XP2 assembly
     0x278ca30: push   rbp
     0x278ca31: push   r15
@@ -494,7 +494,7 @@ int32_t IGameEras::lGetPlayerCurrentEraScoreBreakdown(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x278cd40
-int32_t IGameEras::lGetPlayerPreviousEraScoreBreakdown(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerPreviousEraScoreBreakdown(lua_State * L) {
     /* XP2 assembly
     0x278cd40: push   rbp
     0x278cd41: push   r15
@@ -701,7 +701,7 @@ int32_t IGameEras::lGetPlayerPreviousEraScoreBreakdown(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x278d050
-int32_t IGameEras::lGetPlayerCommemorateChoices(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerCommemorateChoices(lua_State * L) {
     /* XP2 assembly
     0x278d050: push   rbp
     0x278d051: push   r15
@@ -776,7 +776,7 @@ int32_t IGameEras::lGetPlayerCommemorateChoices(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278d140
-int32_t IGameEras::lGetPlayerComplimentChoices(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerComplimentChoices(lua_State * L) {
     /* XP2 assembly
     0x278d140: push   rbp
     0x278d141: push   r15
@@ -851,7 +851,7 @@ int32_t IGameEras::lGetPlayerComplimentChoices(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278d230
-int32_t IGameEras::lGetPlayerActiveCommemorations(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerActiveCommemorations(lua_State * L) {
     /* XP2 assembly
     0x278d230: push   rbp
     0x278d231: push   r15
@@ -926,7 +926,7 @@ int32_t IGameEras::lGetPlayerActiveCommemorations(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278d320
-int32_t IGameEras::lGetPlayerGoldenAgeThresholdBreakdown(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerGoldenAgeThresholdBreakdown(lua_State * L) {
     /* XP2 assembly
     0x278d320: push   rbp
     0x278d321: push   r15
@@ -1169,7 +1169,7 @@ int32_t IGameEras::lGetPlayerGoldenAgeThresholdBreakdown(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x278d700
-int32_t IGameEras::lGetPlayerDarkAgeThresholdBreakdown(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerDarkAgeThresholdBreakdown(lua_State * L) {
     /* XP2 assembly
     0x278d700: push   rbp
     0x278d701: push   r15
@@ -1409,14 +1409,6 @@ int32_t IGameEras::lGetPlayerDarkAgeThresholdBreakdown(xp2::Type<"lua_State"> * 
     0x278dad8: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x278d700);
-}
-
-// XP2 pending 0x278dae0
-void IGameEras::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x278dae0: jmp    1e82f30 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameEras, GameCore::Cache::Game::Eras>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x278dae0);
 }
 
 // XP2 pending 0x278daf0
@@ -2165,7 +2157,7 @@ String::Basic IGameEras::GetTextForThresholdShiftType(GameCore::Cache::Game::Era
 }
 
 // XP2 pending 0x278e770
-int32_t IGameEras::lGetCurrentEra(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetCurrentEra(lua_State * L) {
     /* XP2 assembly
     0x278e770: mov    rsi,QWORD PTR [rip+0x137ef99]        # 3b0d710 <GameCore::Cache::Game::Eras::GetCurrentEra() const+0x13c2b90>
     0x278e777: xor    edx,edx
@@ -2175,7 +2167,7 @@ int32_t IGameEras::lGetCurrentEra(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e780
-int32_t IGameEras::lGetCurrentEraStartTurn(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetCurrentEraStartTurn(lua_State * L) {
     /* XP2 assembly
     0x278e780: mov    rsi,QWORD PTR [rip+0x138b631]        # 3b19db8 <GameCore::Cache::Game::Eras::GetCurrentEraStartTurn() const+0x13cf228>
     0x278e787: xor    edx,edx
@@ -2185,7 +2177,7 @@ int32_t IGameEras::lGetCurrentEraStartTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e790
-int32_t IGameEras::lGetCurrentEraMinimumEndTurn(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetCurrentEraMinimumEndTurn(lua_State * L) {
     /* XP2 assembly
     0x278e790: mov    rsi,QWORD PTR [rip+0x138a9c9]        # 3b19160 <GameCore::Cache::Game::Eras::GetCurrentEraMinimumEndTurn() const+0x13ce5c0>
     0x278e797: xor    edx,edx
@@ -2195,7 +2187,7 @@ int32_t IGameEras::lGetCurrentEraMinimumEndTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e7a0
-int32_t IGameEras::lGetCurrentEraMaximumEndTurn(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetCurrentEraMaximumEndTurn(lua_State * L) {
     /* XP2 assembly
     0x278e7a0: mov    rsi,QWORD PTR [rip+0x13921e1]        # 3b20988 <GameCore::Cache::Game::Eras::GetCurrentEraMaximumEndTurn() const+0x13d5dd8>
     0x278e7a7: xor    edx,edx
@@ -2205,7 +2197,7 @@ int32_t IGameEras::lGetCurrentEraMaximumEndTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e7b0
-int32_t IGameEras::lGetCurrentEraNumPlayersMoreAdvanced(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetCurrentEraNumPlayersMoreAdvanced(lua_State * L) {
     /* XP2 assembly
     0x278e7b0: mov    rsi,QWORD PTR [rip+0x1380cd1]        # 3b0f488 <GameCore::Cache::Game::Eras::GetCurrentEraNumPlayersMoreAdvanced() const+0x13c48c8>
     0x278e7b7: xor    edx,edx
@@ -2215,7 +2207,7 @@ int32_t IGameEras::lGetCurrentEraNumPlayersMoreAdvanced(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x278e7c0
-int32_t IGameEras::lGetCurrentEraNumPlayersAsOrLessAdvanced(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetCurrentEraNumPlayersAsOrLessAdvanced(lua_State * L) {
     /* XP2 assembly
     0x278e7c0: mov    rsi,QWORD PTR [rip+0x1387a81]        # 3b16248 <GameCore::Cache::Game::Eras::GetCurrentEraNumPlayersAsOrLessAdvanced() const+0x13cb678>
     0x278e7c7: xor    edx,edx
@@ -2225,7 +2217,7 @@ int32_t IGameEras::lGetCurrentEraNumPlayersAsOrLessAdvanced(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x278e7d0
-int32_t IGameEras::lGetNextEraCountdown(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetNextEraCountdown(lua_State * L) {
     /* XP2 assembly
     0x278e7d0: mov    rsi,QWORD PTR [rip+0x1393781]        # 3b21f58 <GameCore::Cache::Game::Eras::GetNextEraCountdown() const+0x13d7378>
     0x278e7d7: xor    edx,edx
@@ -2235,7 +2227,7 @@ int32_t IGameEras::lGetNextEraCountdown(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e7e0
-int32_t IGameEras::lHasGoldenAge(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lHasGoldenAge(lua_State * L) {
     /* XP2 assembly
     0x278e7e0: mov    rsi,QWORD PTR [rip+0x1377ca9]        # 3b06490 <GameCore::Cache::Game::Eras::HasGoldenAge(GameCore::PlayerTypes) const+0x13bb8a0>
     0x278e7e7: xor    edx,edx
@@ -2245,7 +2237,7 @@ int32_t IGameEras::lHasGoldenAge(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e7f0
-int32_t IGameEras::lHasHeroicGoldenAge(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lHasHeroicGoldenAge(lua_State * L) {
     /* XP2 assembly
     0x278e7f0: mov    rsi,QWORD PTR [rip+0x13880e9]        # 3b168e0 <GameCore::Cache::Game::Eras::HasHeroicGoldenAge(GameCore::PlayerTypes) const+0x13cbcb0>
     0x278e7f7: xor    edx,edx
@@ -2255,7 +2247,7 @@ int32_t IGameEras::lHasHeroicGoldenAge(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e800
-int32_t IGameEras::lHasDarkAge(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lHasDarkAge(lua_State * L) {
     /* XP2 assembly
     0x278e800: mov    rsi,QWORD PTR [rip+0x1388ed1]        # 3b176d8 <GameCore::Cache::Game::Eras::HasDarkAge(GameCore::PlayerTypes) const+0x13cca68>
     0x278e807: xor    edx,edx
@@ -2265,7 +2257,7 @@ int32_t IGameEras::lHasDarkAge(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e810
-int32_t IGameEras::lGetPlayerCurrentScore(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerCurrentScore(lua_State * L) {
     /* XP2 assembly
     0x278e810: mov    rsi,QWORD PTR [rip+0x138c111]        # 3b1a928 <GameCore::Cache::Game::Eras::GetPlayerCurrentScore(GameCore::PlayerTypes) const+0x13cfbd8>
     0x278e817: xor    edx,edx
@@ -2275,7 +2267,7 @@ int32_t IGameEras::lGetPlayerCurrentScore(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e820
-int32_t IGameEras::lGetPlayerPreviousScore(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerPreviousScore(lua_State * L) {
     /* XP2 assembly
     0x278e820: mov    rsi,QWORD PTR [rip+0x137c041]        # 3b0a868 <GameCore::Cache::Game::Eras::GetPlayerPreviousScore(GameCore::PlayerTypes) const+0x13bfaa8>
     0x278e827: xor    edx,edx
@@ -2285,7 +2277,7 @@ int32_t IGameEras::lGetPlayerPreviousScore(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e830
-int32_t IGameEras::lGetPlayerNumAllowedCommemorations(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerNumAllowedCommemorations(lua_State * L) {
     /* XP2 assembly
     0x278e830: mov    rsi,QWORD PTR [rip+0x1390d91]        # 3b1f5c8 <GameCore::Cache::Game::Eras::GetPlayerNumAllowedCommemorations(GameCore::PlayerTypes) const+0x13d3bd8>
     0x278e837: xor    edx,edx
@@ -2295,7 +2287,7 @@ int32_t IGameEras::lGetPlayerNumAllowedCommemorations(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x278e840
-int32_t IGameEras::lGetPlayerGoldenAgeThreshold(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerGoldenAgeThreshold(lua_State * L) {
     /* XP2 assembly
     0x278e840: mov    rsi,QWORD PTR [rip+0x1385cf1]        # 3b14538 <GameCore::Cache::Game::Eras::GetPlayerGoldenAgeThreshold(GameCore::PlayerTypes) const+0x13c8b08>
     0x278e847: xor    edx,edx
@@ -2305,7 +2297,7 @@ int32_t IGameEras::lGetPlayerGoldenAgeThreshold(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e850
-int32_t IGameEras::lGetPlayerDarkAgeThreshold(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerDarkAgeThreshold(lua_State * L) {
     /* XP2 assembly
     0x278e850: mov    rsi,QWORD PTR [rip+0x1389091]        # 3b178e8 <GameCore::Cache::Game::Eras::GetPlayerDarkAgeThreshold(GameCore::PlayerTypes) const+0x13cbe38>
     0x278e857: xor    edx,edx
@@ -2315,7 +2307,7 @@ int32_t IGameEras::lGetPlayerDarkAgeThreshold(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e860
-int32_t IGameEras::lGetPlayerThresholdBaseline(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerThresholdBaseline(lua_State * L) {
     /* XP2 assembly
     0x278e860: mov    rsi,QWORD PTR [rip+0x1393571]        # 3b21dd8 <GameCore::Cache::Game::Eras::GetPlayerThresholdBaseline(GameCore::PlayerTypes) const+0x13d62a8>
     0x278e867: xor    edx,edx
@@ -2325,7 +2317,7 @@ int32_t IGameEras::lGetPlayerThresholdBaseline(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x278e870
-int32_t IGameEras::lGetPlayerPreviousGoldenAgeThreshold(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerPreviousGoldenAgeThreshold(lua_State * L) {
     /* XP2 assembly
     0x278e870: mov    rsi,QWORD PTR [rip+0x137d899]        # 3b0c110 <GameCore::Cache::Game::Eras::GetPlayerPreviousGoldenAgeThreshold(GameCore::PlayerTypes) const+0x13c0550>
     0x278e877: xor    edx,edx
@@ -2335,7 +2327,7 @@ int32_t IGameEras::lGetPlayerPreviousGoldenAgeThreshold(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x278e880
-int32_t IGameEras::lGetPlayerPreviousDarkAgeThreshold(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetPlayerPreviousDarkAgeThreshold(lua_State * L) {
     /* XP2 assembly
     0x278e880: mov    rsi,QWORD PTR [rip+0x137fc59]        # 3b0e4e0 <GameCore::Cache::Game::Eras::GetPlayerPreviousDarkAgeThreshold(GameCore::PlayerTypes) const+0x13c28e0>
     0x278e887: xor    edx,edx
@@ -2345,7 +2337,7 @@ int32_t IGameEras::lGetPlayerPreviousDarkAgeThreshold(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x278e890
-int32_t IGameEras::lIsPlayerAlwaysAllowedCommemorationQuest(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lIsPlayerAlwaysAllowedCommemorationQuest(lua_State * L) {
     /* XP2 assembly
     0x278e890: mov    rsi,QWORD PTR [rip+0x1377da9]        # 3b06640 <GameCore::Cache::Game::Eras::IsPlayerAlwaysAllowedCommemorationQuest(GameCore::PlayerTypes) const+0x13baa00>
     0x278e897: xor    edx,edx
@@ -2355,22 +2347,13 @@ int32_t IGameEras::lIsPlayerAlwaysAllowedCommemorationQuest(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x278e8a0
-int32_t IGameEras::lGetFinalEra(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetFinalEra(lua_State * L) {
     /* XP2 assembly
     0x278e8a0: mov    rsi,QWORD PTR [rip+0x1387369]        # 3b15c10 <GameCore::Cache::Game::Eras::GetFinalEra() const+0x13c9f90>
     0x278e8a7: xor    edx,edx
     0x278e8a9: jmp    1f85280 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEras, GameCore::Cache::Game::Eras>::BasicLuaMethod<GameCore::EraTypes>(lua_State*, GameCore::EraTypes (GameCore::Cache::Game::Eras::*)() const)@plt>
     */
     xp2::unimplemented(0x278e8a0);
-}
-
-// XP2 pending 0x278eb80
-const char * IGameEras::GetTypeName() {
-    /* XP2 assembly
-    0x278eb80: lea    rax,[rip+0x77f7ff]        # 2f0e386 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xb66>
-    0x278eb87: ret
-    */
-    xp2::unimplemented(0x278eb80);
 }
 
 } // namespace GameCore::Cache::Lua

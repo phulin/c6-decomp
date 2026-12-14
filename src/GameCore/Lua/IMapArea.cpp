@@ -157,7 +157,7 @@ void IMapArea::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cc4fe0
-int32_t IMapArea::lIsNone(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lIsNone(lua_State * L) {
     /* XP2 assembly
     0x2cc4fe0: push   rbx
     0x2cc4fe1: mov    rbx,rdi
@@ -177,7 +177,7 @@ int32_t IMapArea::lIsNone(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5010
-int32_t IMapArea::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lGetID(lua_State * L) {
     /* XP2 assembly
     0x2cc5010: push   rbx
     0x2cc5011: mov    rbx,rdi
@@ -197,7 +197,7 @@ int32_t IMapArea::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5040
-int32_t IMapArea::lGetPlotCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lGetPlotCount(lua_State * L) {
     /* XP2 assembly
     0x2cc5040: push   rbx
     0x2cc5041: mov    rbx,rdi
@@ -217,7 +217,7 @@ int32_t IMapArea::lGetPlotCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5070
-int32_t IMapArea::lGetRiverEdgeCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lGetRiverEdgeCount(lua_State * L) {
     /* XP2 assembly
     0x2cc5070: push   rbx
     0x2cc5071: mov    rbx,rdi
@@ -237,7 +237,7 @@ int32_t IMapArea::lGetRiverEdgeCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc50a0
-int32_t IMapArea::lIsWater(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lIsWater(lua_State * L) {
     /* XP2 assembly
     0x2cc50a0: push   rbx
     0x2cc50a1: mov    rbx,rdi
@@ -257,7 +257,7 @@ int32_t IMapArea::lIsWater(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc50d0
-int32_t IMapArea::lIsMountains(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lIsMountains(lua_State * L) {
     /* XP2 assembly
     0x2cc50d0: push   rbx
     0x2cc50d1: mov    rbx,rdi
@@ -277,7 +277,7 @@ int32_t IMapArea::lIsMountains(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5100
-int32_t IMapArea::lIsCanyons(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lIsCanyons(lua_State * L) {
     /* XP2 assembly
     0x2cc5100: push   rbx
     0x2cc5101: mov    rbx,rdi
@@ -297,7 +297,7 @@ int32_t IMapArea::lIsCanyons(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5130
-int32_t IMapArea::lHasNoFlatCoast(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lHasNoFlatCoast(lua_State * L) {
     /* XP2 assembly
     0x2cc5130: push   rbx
     0x2cc5131: mov    rbx,rdi
@@ -317,7 +317,7 @@ int32_t IMapArea::lHasNoFlatCoast(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5160
-int32_t IMapArea::lGetResourceCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lGetResourceCount(lua_State * L) {
     /* XP2 assembly
     0x2cc5160: push   r14
     0x2cc5162: push   rbx
@@ -346,7 +346,7 @@ int32_t IMapArea::lGetResourceCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc51b0
-int32_t IMapArea::lGetTotalResources(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lGetTotalResources(lua_State * L) {
     /* XP2 assembly
     0x2cc51b0: push   rbx
     0x2cc51b1: mov    rbx,rdi
@@ -366,7 +366,7 @@ int32_t IMapArea::lGetTotalResources(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc51e0
-int32_t IMapArea::lGetImprovementCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lGetImprovementCount(lua_State * L) {
     /* XP2 assembly
     0x2cc51e0: push   r14
     0x2cc51e2: push   rbx
@@ -395,7 +395,7 @@ int32_t IMapArea::lGetImprovementCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5230
-int32_t IMapArea::lGetTotalImprovements(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lGetTotalImprovements(lua_State * L) {
     /* XP2 assembly
     0x2cc5230: push   rbx
     0x2cc5231: mov    rbx,rdi
@@ -415,7 +415,7 @@ int32_t IMapArea::lGetTotalImprovements(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5260
-int32_t IMapArea::lGetTotalNaturalWonders(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lGetTotalNaturalWonders(lua_State * L) {
     /* XP2 assembly
     0x2cc5260: push   rbx
     0x2cc5261: mov    rbx,rdi
@@ -435,7 +435,7 @@ int32_t IMapArea::lGetTotalNaturalWonders(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5290
-int32_t IMapArea::lGetBoundaries(xp2::Type<"lua_State"> * L) {
+int32_t IMapArea::lGetBoundaries(lua_State * L) {
     /* XP2 assembly
     0x2cc5290: push   rbp
     0x2cc5291: push   r15
@@ -493,23 +493,6 @@ int32_t IMapArea::lGetBoundaries(xp2::Type<"lua_State"> * L) {
     0x2cc5357: ret
     */
     xp2::unimplemented(0x2cc5290);
-}
-
-// XP2 pending 0x2cc5360
-void IMapArea::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5360: jmp    1f85740 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapArea, GameCore::Map::Area::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cc5360);
-}
-
-// XP2 pending 0x2cc5530
-const char * IMapArea::GetTypeName() {
-    /* XP2 assembly
-    0x2cc5530: lea    rax,[rip+0x2bb947]        # 2f80e7e <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x6be>
-    0x2cc5537: ret
-    */
-    xp2::unimplemented(0x2cc5530);
 }
 
 } // namespace GameCore::Lua

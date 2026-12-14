@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd6250
-const char * IPlayerTreasury::GetTypeName() {
-    /* XP2 assembly
-    0x2cd6250: lea    rax,[rip+0x23a023]        # 2f1027a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2ba>
-    0x2cd6257: ret
-    */
-    xp2::unimplemented(0x2cd6250);
-}
-
 // XP2 pending 0x2cddb50
 void IPlayerTreasury::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -126,7 +117,7 @@ void IPlayerTreasury::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cddd20
-int32_t IPlayerTreasury::lChangeGoldBalanceByPercentage(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lChangeGoldBalanceByPercentage(lua_State * L) {
     /* XP2 assembly
     0x2cddd20: push   r15
     0x2cddd22: push   r14
@@ -163,16 +154,8 @@ int32_t IPlayerTreasury::lChangeGoldBalanceByPercentage(xp2::Type<"lua_State"> *
     xp2::unimplemented(0x2cddd20);
 }
 
-// XP2 pending 0x2cddd90
-void IPlayerTreasury::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cddd90: jmp    1f14690 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerTreasury, GameCore::Player::Treasury>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cddd90);
-}
-
 // XP2 pending 0x2cddda0
-int32_t IPlayerTreasury::lGetGoldYield(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lGetGoldYield(lua_State * L) {
     /* XP2 assembly
     0x2cddda0: mov    rsi,QWORD PTR [rip+0xe40299]        # 3b1e040 <GameCore::Player::Treasury::GetGoldYield() const+0xf841b0>
     0x2cddda7: xor    edx,edx
@@ -182,7 +165,7 @@ int32_t IPlayerTreasury::lGetGoldYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdddb0
-int32_t IPlayerTreasury::lGetGoldBalance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lGetGoldBalance(lua_State * L) {
     /* XP2 assembly
     0x2cdddb0: mov    rsi,QWORD PTR [rip+0xe30d89]        # 3b0eb40 <GameCore::Player::Treasury::GetGoldBalance() const+0x1a9f440>
     0x2cdddb7: xor    edx,edx
@@ -192,7 +175,7 @@ int32_t IPlayerTreasury::lGetGoldBalance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdddc0
-int32_t IPlayerTreasury::lSetGoldBalance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lSetGoldBalance(lua_State * L) {
     /* XP2 assembly
     0x2cdddc0: mov    rsi,QWORD PTR [rip+0xe2a6f9]        # 3b084c0 <GameCore::Player::Treasury::SetGoldBalance(FixedPointT<8u>)+0xf6e120>
     0x2cdddc7: xor    edx,edx
@@ -202,7 +185,7 @@ int32_t IPlayerTreasury::lSetGoldBalance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdddd0
-int32_t IPlayerTreasury::lChangeGoldBalance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lChangeGoldBalance(lua_State * L) {
     /* XP2 assembly
     0x2cdddd0: mov    rsi,QWORD PTR [rip+0xe331c9]        # 3b10fa0 <GameCore::Player::Treasury::ChangeGoldBalance(FixedPointT<8u>)+0xf76d60>
     0x2cdddd7: xor    edx,edx
@@ -212,7 +195,7 @@ int32_t IPlayerTreasury::lChangeGoldBalance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cddde0
-int32_t IPlayerTreasury::lGetTotalMaintenance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lGetTotalMaintenance(lua_State * L) {
     /* XP2 assembly
     0x2cddde0: mov    rsi,QWORD PTR [rip+0xe31731]        # 3b0f518 <GameCore::Player::Treasury::GetTotalMaintenance() const+0xf754a8>
     0x2cddde7: xor    edx,edx
@@ -222,7 +205,7 @@ int32_t IPlayerTreasury::lGetTotalMaintenance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdddf0
-int32_t IPlayerTreasury::lGetBuildingMaintenance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lGetBuildingMaintenance(lua_State * L) {
     /* XP2 assembly
     0x2cdddf0: mov    rsi,QWORD PTR [rip+0xe3be81]        # 3b19c78 <GameCore::Player::Treasury::GetBuildingMaintenance() const+0xf7db58>
     0x2cdddf7: xor    edx,edx
@@ -232,7 +215,7 @@ int32_t IPlayerTreasury::lGetBuildingMaintenance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdde00
-int32_t IPlayerTreasury::lGetDistrictMaintenance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lGetDistrictMaintenance(lua_State * L) {
     /* XP2 assembly
     0x2cdde00: mov    rsi,QWORD PTR [rip+0xe2f719]        # 3b0d520 <GameCore::Player::Treasury::GetDistrictMaintenance() const+0xf71270>
     0x2cdde07: xor    edx,edx
@@ -242,7 +225,7 @@ int32_t IPlayerTreasury::lGetDistrictMaintenance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdde10
-int32_t IPlayerTreasury::lGetUnitMaintenance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lGetUnitMaintenance(lua_State * L) {
     /* XP2 assembly
     0x2cdde10: mov    rsi,QWORD PTR [rip+0xe2dd21]        # 3b0bb38 <GameCore::Player::Treasury::GetUnitMaintenance() const+0xf6f828>
     0x2cdde17: xor    edx,edx
@@ -252,7 +235,7 @@ int32_t IPlayerTreasury::lGetUnitMaintenance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdde20
-int32_t IPlayerTreasury::lGetWMDMaintenance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTreasury::lGetWMDMaintenance(lua_State * L) {
     /* XP2 assembly
     0x2cdde20: mov    rsi,QWORD PTR [rip+0xe2de11]        # 3b0bc38 <GameCore::Player::Treasury::GetWMDMaintenance() const+0xf6f8c8>
     0x2cdde27: xor    edx,edx

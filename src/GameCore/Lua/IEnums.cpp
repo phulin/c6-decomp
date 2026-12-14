@@ -3,7 +3,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cac3a0
-void IEnums::Register(xp2::Type<"lua_State"> * L) {
+void IEnums::Register(lua_State * L) {
     /* XP2 assembly
     0x2cac3a0: mov    rsi,QWORD PTR [rip+0xe64929]        # 3b10cd0 <GameCore::Lua::IEnums::pRegister(lua_State*)+0xe64920>
     0x2cac3a7: xor    edx,edx
@@ -13,7 +13,7 @@ void IEnums::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cac3b0
-int IEnums::pRegister(xp2::Type<"lua_State"> * L) {
+int IEnums::pRegister(lua_State * L) {
     /* XP2 assembly
     0x2cac3b0: push   rbp
     0x2cac3b1: push   r15
@@ -4287,7 +4287,7 @@ int IEnums::pRegister(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb14f0
-void IEnums::RegisterForUI(xp2::Type<"lua_State"> * L) {
+void IEnums::RegisterForUI(lua_State * L) {
     /* XP2 assembly
     0x2cb14f0: mov    rsi,QWORD PTR [rip+0xe5f7d9]        # 3b10cd0 <GameCore::Lua::IEnums::pRegister(lua_State*)+0xe64920>
     0x2cb14f7: xor    edx,edx
@@ -4297,7 +4297,7 @@ void IEnums::RegisterForUI(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb1500
-void IEnums::EnumStart(xp2::Type<"lua_State"> * L, const char * enumType) {
+void IEnums::EnumStart(lua_State * L, const char * enumType) {
     /* XP2 assembly
     0x2cb1500: push   r14
     0x2cb1502: push   rbx
@@ -4335,7 +4335,7 @@ void IEnums::EnumStart(xp2::Type<"lua_State"> * L, const char * enumType) {
 }
 
 // XP2 pending 0x2cb1560
-void IEnums::pRegisterEnum(xp2::Type<"lua_State"> * L, const char * enumName, const int enumVal) {
+void IEnums::pRegisterEnum(lua_State * L, const char * enumName, const int enumVal) {
     /* XP2 assembly
     0x2cb1560: push   r14
     0x2cb1562: push   rbx
@@ -4356,7 +4356,7 @@ void IEnums::pRegisterEnum(xp2::Type<"lua_State"> * L, const char * enumName, co
 }
 
 // XP2 pending 0x2cb1590
-void IEnums::EnumEnd(xp2::Type<"lua_State"> * L) {
+void IEnums::EnumEnd(lua_State * L) {
     /* XP2 assembly
     0x2cb1590: push   rbx
     0x2cb1591: mov    rbx,rdi

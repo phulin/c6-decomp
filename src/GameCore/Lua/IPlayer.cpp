@@ -41,7 +41,7 @@ void IPlayer::Register(lua_State * L) {
 }
 
 // XP2 pending 0x2cd1b20
-int IPlayer::pRegister(xp2::Type<"lua_State"> * L) {
+int IPlayer::pRegister(lua_State * L) {
     /* XP2 assembly
     0x2cd1b20: push   rbp
     0x2cd1b21: push   r15
@@ -169,14 +169,6 @@ int IPlayer::pRegister(xp2::Type<"lua_State"> * L) {
     0x2cd1ce4: ret
     */
     xp2::unimplemented(0x2cd1b20);
-}
-
-// XP2 pending 0x2cd1cf0
-void IPlayer::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cd1cf0: jmp    1ea6440 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cd1cf0);
 }
 
 // XP2 pending 0x2cd1d00
@@ -665,7 +657,7 @@ void IPlayer::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cd2530
-int32_t IPlayer::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetID(lua_State * L) {
     /* XP2 assembly
     0x2cd2530: push   rbx
     0x2cd2531: mov    rbx,rdi
@@ -687,7 +679,7 @@ int32_t IPlayer::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2560
-int32_t IPlayer::lGetComponentID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetComponentID(lua_State * L) {
     /* XP2 assembly
     0x2cd2560: push   r14
     0x2cd2562: push   rbx
@@ -711,7 +703,7 @@ int32_t IPlayer::lGetComponentID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd25a0
-int32_t IPlayer::lGetTeam(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetTeam(lua_State * L) {
     /* XP2 assembly
     0x2cd25a0: push   rbx
     0x2cd25a1: mov    rbx,rdi
@@ -733,7 +725,7 @@ int32_t IPlayer::lGetTeam(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd25d0
-int32_t IPlayer::lGetCities(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetCities(lua_State * L) {
     /* XP2 assembly
     0x2cd25d0: push   rbx
     0x2cd25d1: mov    rbx,rdi
@@ -756,7 +748,7 @@ int32_t IPlayer::lGetCities(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2600
-int32_t IPlayer::lGetDistricts(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetDistricts(lua_State * L) {
     /* XP2 assembly
     0x2cd2600: push   rbx
     0x2cd2601: mov    rbx,rdi
@@ -779,7 +771,7 @@ int32_t IPlayer::lGetDistricts(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2630
-int32_t IPlayer::lGetUnits(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetUnits(lua_State * L) {
     /* XP2 assembly
     0x2cd2630: push   rbx
     0x2cd2631: mov    rbx,rdi
@@ -802,7 +794,7 @@ int32_t IPlayer::lGetUnits(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2660
-int32_t IPlayer::lGetTechs(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetTechs(lua_State * L) {
     /* XP2 assembly
     0x2cd2660: push   rbx
     0x2cd2661: mov    rbx,rdi
@@ -825,7 +817,7 @@ int32_t IPlayer::lGetTechs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2690
-int32_t IPlayer::lGetTrade(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetTrade(lua_State * L) {
     /* XP2 assembly
     0x2cd2690: push   rbx
     0x2cd2691: mov    rbx,rdi
@@ -848,7 +840,7 @@ int32_t IPlayer::lGetTrade(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd26c0
-int32_t IPlayer::lGetStats(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetStats(lua_State * L) {
     /* XP2 assembly
     0x2cd26c0: push   rbx
     0x2cd26c1: mov    rbx,rdi
@@ -871,7 +863,7 @@ int32_t IPlayer::lGetStats(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd26f0
-int32_t IPlayer::lGetTreasury(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetTreasury(lua_State * L) {
     /* XP2 assembly
     0x2cd26f0: push   rbx
     0x2cd26f1: mov    rbx,rdi
@@ -894,7 +886,7 @@ int32_t IPlayer::lGetTreasury(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2720
-int32_t IPlayer::lGetCulture(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetCulture(lua_State * L) {
     /* XP2 assembly
     0x2cd2720: push   rbx
     0x2cd2721: mov    rbx,rdi
@@ -917,7 +909,7 @@ int32_t IPlayer::lGetCulture(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2750
-int32_t IPlayer::lGetDiplomacy(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetDiplomacy(lua_State * L) {
     /* XP2 assembly
     0x2cd2750: push   rbx
     0x2cd2751: mov    rbx,rdi
@@ -940,7 +932,7 @@ int32_t IPlayer::lGetDiplomacy(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2780
-int32_t IPlayer::lGetReligion(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetReligion(lua_State * L) {
     /* XP2 assembly
     0x2cd2780: push   rbx
     0x2cd2781: mov    rbx,rdi
@@ -963,7 +955,7 @@ int32_t IPlayer::lGetReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd27b0
-int32_t IPlayer::lGetResources(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetResources(lua_State * L) {
     /* XP2 assembly
     0x2cd27b0: push   rbx
     0x2cd27b1: mov    rbx,rdi
@@ -986,7 +978,7 @@ int32_t IPlayer::lGetResources(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd27e0
-int32_t IPlayer::lGetGreatPeoplePoints(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetGreatPeoplePoints(lua_State * L) {
     /* XP2 assembly
     0x2cd27e0: push   rbx
     0x2cd27e1: mov    rbx,rdi
@@ -1009,7 +1001,7 @@ int32_t IPlayer::lGetGreatPeoplePoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2810
-int32_t IPlayer::lGetInfluence(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetInfluence(lua_State * L) {
     /* XP2 assembly
     0x2cd2810: push   rbx
     0x2cd2811: mov    rbx,rdi
@@ -1032,7 +1024,7 @@ int32_t IPlayer::lGetInfluence(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2840
-int32_t IPlayer::lGetEras(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetEras(lua_State * L) {
     /* XP2 assembly
     0x2cd2840: push   rbx
     0x2cd2841: mov    rbx,rdi
@@ -1055,7 +1047,7 @@ int32_t IPlayer::lGetEras(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2870
-int32_t IPlayer::lGetAi_Diplomacy(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetAi_Diplomacy(lua_State * L) {
     /* XP2 assembly
     0x2cd2870: push   rbx
     0x2cd2871: mov    rbx,rdi
@@ -1078,7 +1070,7 @@ int32_t IPlayer::lGetAi_Diplomacy(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd28a0
-int32_t IPlayer::lGetAi_Military(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetAi_Military(lua_State * L) {
     /* XP2 assembly
     0x2cd28a0: push   rbx
     0x2cd28a1: mov    rbx,rdi
@@ -1101,7 +1093,7 @@ int32_t IPlayer::lGetAi_Military(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd28d0
-int32_t IPlayer::lGetAi_Religion(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetAi_Religion(lua_State * L) {
     /* XP2 assembly
     0x2cd28d0: push   rbx
     0x2cd28d1: mov    rbx,rdi
@@ -1124,7 +1116,7 @@ int32_t IPlayer::lGetAi_Religion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd29d0
-int32_t IPlayer::lIsInitialized(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lIsInitialized(lua_State * L) {
     /* XP2 assembly
     0x2cd29d0: push   rbx
     0x2cd29d1: mov    rbx,rdi
@@ -1146,7 +1138,7 @@ int32_t IPlayer::lIsInitialized(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2a00
-int32_t IPlayer::lIsHuman(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lIsHuman(lua_State * L) {
     /* XP2 assembly
     0x2cd2a00: push   rbx
     0x2cd2a01: mov    rbx,rdi
@@ -1168,7 +1160,7 @@ int32_t IPlayer::lIsHuman(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2a30
-int32_t IPlayer::lIsBarbarian(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lIsBarbarian(lua_State * L) {
     /* XP2 assembly
     0x2cd2a30: push   rbx
     0x2cd2a31: mov    rbx,rdi
@@ -1190,7 +1182,7 @@ int32_t IPlayer::lIsBarbarian(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2a60
-int32_t IPlayer::lIsTurnActive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lIsTurnActive(lua_State * L) {
     /* XP2 assembly
     0x2cd2a60: push   rbx
     0x2cd2a61: mov    rbx,rdi
@@ -1212,7 +1204,7 @@ int32_t IPlayer::lIsTurnActive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2a90
-int32_t IPlayer::lIsTurnActiveComplete(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lIsTurnActiveComplete(lua_State * L) {
     /* XP2 assembly
     0x2cd2a90: push   rbx
     0x2cd2a91: mov    rbx,rdi
@@ -1234,7 +1226,7 @@ int32_t IPlayer::lIsTurnActiveComplete(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2ac0
-int32_t IPlayer::lIsAlive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lIsAlive(lua_State * L) {
     /* XP2 assembly
     0x2cd2ac0: push   rbx
     0x2cd2ac1: mov    rbx,rdi
@@ -1256,7 +1248,7 @@ int32_t IPlayer::lIsAlive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2af0
-int32_t IPlayer::lWasEverAlive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lWasEverAlive(lua_State * L) {
     /* XP2 assembly
     0x2cd2af0: push   rbx
     0x2cd2af1: mov    rbx,rdi
@@ -1278,7 +1270,7 @@ int32_t IPlayer::lWasEverAlive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2b20
-int32_t IPlayer::lIsMajor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lIsMajor(lua_State * L) {
     /* XP2 assembly
     0x2cd2b20: push   rbx
     0x2cd2b21: mov    rbx,rdi
@@ -1300,7 +1292,7 @@ int32_t IPlayer::lIsMajor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2b50
-int32_t IPlayer::lGetScore(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetScore(lua_State * L) {
     /* XP2 assembly
     0x2cd2b50: push   rbx
     0x2cd2b51: mov    rbx,rdi
@@ -1322,7 +1314,7 @@ int32_t IPlayer::lGetScore(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2b80
-int32_t IPlayer::lGetEra(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetEra(lua_State * L) {
     /* XP2 assembly
     0x2cd2b80: push   rbx
     0x2cd2b81: mov    rbx,rdi
@@ -1344,7 +1336,7 @@ int32_t IPlayer::lGetEra(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2bb0
-int32_t IPlayer::lGrantYield(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGrantYield(lua_State * L) {
     /* XP2 assembly
     0x2cd2bb0: push   rbp
     0x2cd2bb1: push   r14
@@ -1381,7 +1373,7 @@ int32_t IPlayer::lGrantYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2c10
-int32_t IPlayer::lGrantWMDs(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGrantWMDs(lua_State * L) {
     /* XP2 assembly
     0x2cd2c10: push   rbp
     0x2cd2c11: push   r14
@@ -1415,7 +1407,7 @@ int32_t IPlayer::lGrantWMDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2c60
-int32_t IPlayer::lGetWMDs(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetWMDs(lua_State * L) {
     /* XP2 assembly
     0x2cd2c60: push   rbx
     0x2cd2c61: mov    rbx,rdi
@@ -1438,7 +1430,7 @@ int32_t IPlayer::lGetWMDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2c90
-int32_t IPlayer::lGetScoringScenario1(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetScoringScenario1(lua_State * L) {
     /* XP2 assembly
     0x2cd2c90: push   rbx
     0x2cd2c91: mov    rbx,rdi
@@ -1460,7 +1452,7 @@ int32_t IPlayer::lGetScoringScenario1(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2cc0
-int32_t IPlayer::lGetScoringScenario2(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetScoringScenario2(lua_State * L) {
     /* XP2 assembly
     0x2cd2cc0: push   rbx
     0x2cd2cc1: mov    rbx,rdi
@@ -1482,7 +1474,7 @@ int32_t IPlayer::lGetScoringScenario2(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2cf0
-int32_t IPlayer::lGetScoringScenario3(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetScoringScenario3(lua_State * L) {
     /* XP2 assembly
     0x2cd2cf0: push   rbx
     0x2cd2cf1: mov    rbx,rdi
@@ -1504,7 +1496,7 @@ int32_t IPlayer::lGetScoringScenario3(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2d20
-int32_t IPlayer::lChangeScoringScenario1(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lChangeScoringScenario1(lua_State * L) {
     /* XP2 assembly
     0x2cd2d20: push   r14
     0x2cd2d22: push   rbx
@@ -1529,7 +1521,7 @@ int32_t IPlayer::lChangeScoringScenario1(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2d60
-int32_t IPlayer::lChangeScoringScenario2(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lChangeScoringScenario2(lua_State * L) {
     /* XP2 assembly
     0x2cd2d60: push   r14
     0x2cd2d62: push   rbx
@@ -1554,7 +1546,7 @@ int32_t IPlayer::lChangeScoringScenario2(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2da0
-int32_t IPlayer::lChangeScoringScenario3(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lChangeScoringScenario3(lua_State * L) {
     /* XP2 assembly
     0x2cd2da0: push   r14
     0x2cd2da2: push   rbx
@@ -1579,7 +1571,7 @@ int32_t IPlayer::lChangeScoringScenario3(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2de0
-int32_t IPlayer::lSetScoringScenario1(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lSetScoringScenario1(lua_State * L) {
     /* XP2 assembly
     0x2cd2de0: push   rbp
     0x2cd2de1: push   r14
@@ -1610,7 +1602,7 @@ int32_t IPlayer::lSetScoringScenario1(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2e30
-int32_t IPlayer::lSetScoringScenario2(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lSetScoringScenario2(lua_State * L) {
     /* XP2 assembly
     0x2cd2e30: push   rbp
     0x2cd2e31: push   r14
@@ -1641,7 +1633,7 @@ int32_t IPlayer::lSetScoringScenario2(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2e80
-int32_t IPlayer::lSetScoringScenario3(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lSetScoringScenario3(lua_State * L) {
     /* XP2 assembly
     0x2cd2e80: push   rbp
     0x2cd2e81: push   r14
@@ -1672,7 +1664,7 @@ int32_t IPlayer::lSetScoringScenario3(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2ed0
-int32_t IPlayer::lGetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetProperty(lua_State * L) {
     /* XP2 assembly
     0x2cd2ed0: push   rbx
     0x2cd2ed1: mov    rbx,rdi
@@ -1689,7 +1681,7 @@ int32_t IPlayer::lGetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2f00
-int32_t IPlayer::lSetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lSetProperty(lua_State * L) {
     /* XP2 assembly
     0x2cd2f00: push   r14
     0x2cd2f02: push   rbx
@@ -1747,7 +1739,7 @@ int32_t IPlayer::lSetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd2fd0
-int32_t IPlayer::lAttachModifierByID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lAttachModifierByID(lua_State * L) {
     /* XP2 assembly
     0x2cd2fd0: push   r15
     0x2cd2fd2: push   r14
@@ -1837,7 +1829,7 @@ int32_t IPlayer::lAttachModifierByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd3110
-void IPlayer::PushPlayer(xp2::Type<"lua_State"> * L, GameCore::PlayerTypes ePlayer) {
+void IPlayer::PushPlayer(lua_State * L, GameCore::PlayerTypes ePlayer) {
     /* XP2 assembly
     0x2cd3110: push   rbx
     0x2cd3111: mov    rbx,rdi
@@ -1852,7 +1844,7 @@ void IPlayer::PushPlayer(xp2::Type<"lua_State"> * L, GameCore::PlayerTypes ePlay
 }
 
 // XP2 pending 0x2cd3190
-const GameCore::Player::Instance * IPlayer::GetPlayerInstance(xp2::Type<"lua_State"> * L, int iIndex) {
+const GameCore::Player::Instance * IPlayer::GetPlayerInstance(lua_State * L, int iIndex) {
     /* XP2 assembly
     0x2cd3190: push   rbp
     0x2cd3191: push   rbx
@@ -1909,7 +1901,7 @@ const GameCore::Player::Instance * IPlayer::GetPlayerInstance(xp2::Type<"lua_Sta
 }
 
 // XP2 pending 0x2cd3220
-GameCore::PlayerTypes IPlayer::GetPlayerID(xp2::Type<"lua_State"> * L, int iIndex) {
+GameCore::PlayerTypes IPlayer::GetPlayerID(lua_State * L, int iIndex) {
     /* XP2 assembly
     0x2cd3220: push   rbp
     0x2cd3221: push   rbx
@@ -1979,15 +1971,6 @@ IPlayer::IPlayer() {
     0x2cd32be: ret
     */
     xp2::unimplemented(0x2cd32b0);
-}
-
-// XP2 pending 0x2cd33b0
-const char * IPlayer::GetTypeName() {
-    /* XP2 assembly
-    0x2cd33b0: lea    rax,[rip+0x21c874]        # 2eefc2b <typeinfo name for GameCore::Game::Economic::Manager+0x10b>
-    0x2cd33b7: ret
-    */
-    xp2::unimplemented(0x2cd33b0);
 }
 
 } // namespace GameCore::Lua

@@ -98,7 +98,7 @@ void IDealManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x27801c0
-int32_t IDealManager::lGetWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lGetWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x27801c0: jmp    1fb8e18 <GameCore::Lua::IDealManager::lGetWorkingDeal(lua_State*)@plt>
     */
@@ -106,7 +106,7 @@ int32_t IDealManager::lGetWorkingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27801d0
-int32_t IDealManager::lEditWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lEditWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x27801d0: jmp    1fb8e18 <GameCore::Lua::IDealManager::lGetWorkingDeal(lua_State*)@plt>
     */
@@ -114,7 +114,7 @@ int32_t IDealManager::lEditWorkingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27801e0
-int32_t IDealManager::lClearWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lClearWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x27801e0: jmp    1fb9300 <GameCore::Lua::IDealManager::lClearWorkingDeal(lua_State*)@plt>
     */
@@ -122,7 +122,7 @@ int32_t IDealManager::lClearWorkingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27801f0
-int32_t IDealManager::lCopyIncomingToOutgoingWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lCopyIncomingToOutgoingWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x27801f0: jmp    1fb8938 <GameCore::Lua::IDealManager::lCopyIncomingToOutgoingWorkingDeal(lua_State*)@plt>
     */
@@ -130,7 +130,7 @@ int32_t IDealManager::lCopyIncomingToOutgoingWorkingDeal(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2780200
-int32_t IDealManager::lSendWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lSendWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x2780200: jmp    1fb8d50 <GameCore::Lua::IDealManager::lSendWorkingDeal(lua_State*)@plt>
     */
@@ -138,7 +138,7 @@ int32_t IDealManager::lSendWorkingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780210
-int32_t IDealManager::lHasPendingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lHasPendingDeal(lua_State * L) {
     /* XP2 assembly
     0x2780210: jmp    1fb8b68 <GameCore::Lua::IDealManager::lHasPendingDeal(lua_State*)@plt>
     */
@@ -146,7 +146,7 @@ int32_t IDealManager::lHasPendingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780220
-int32_t IDealManager::lAreWorkingDealsEqual(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lAreWorkingDealsEqual(lua_State * L) {
     /* XP2 assembly
     0x2780220: jmp    1fb9588 <GameCore::Lua::IDealManager::lAreWorkingDealsEqual(lua_State*)@plt>
     */
@@ -154,7 +154,7 @@ int32_t IDealManager::lAreWorkingDealsEqual(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780230
-int32_t IDealManager::lGetPossibleDealItems(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lGetPossibleDealItems(lua_State * L) {
     /* XP2 assembly
     0x2780230: jmp    1fb8e90 <GameCore::Lua::IDealManager::lGetPossibleDealItems(lua_State*)@plt>
     */
@@ -162,7 +162,7 @@ int32_t IDealManager::lGetPossibleDealItems(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780240
-int32_t IDealManager::lViewPendingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lViewPendingDeal(lua_State * L) {
     /* XP2 assembly
     0x2780240: push   rbp
     0x2780241: push   rbx
@@ -190,7 +190,7 @@ int32_t IDealManager::lViewPendingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2780280
-int32_t IDealManager::lGetPlayerDeals(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lGetPlayerDeals(lua_State * L) {
     /* XP2 assembly
     0x2780280: jmp    1fb8f00 <GameCore::Lua::IDealManager::lGetPlayerDeals(lua_State*)@plt>
     */
@@ -206,15 +206,6 @@ IDealManager::IDealManager() {
     0x278029e: ret
     */
     xp2::unimplemented(0x2780290);
-}
-
-// XP2 pending 0x27803a0
-const char * IDealManager::GetInstanceName() {
-    /* XP2 assembly
-    0x27803a0: lea    rax,[rip+0x78c197]        # 2f0c53e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0x15e>
-    0x27803a7: ret
-    */
-    xp2::unimplemented(0x27803a0);
 }
 
 } // namespace GameCore::Cache::Lua

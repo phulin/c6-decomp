@@ -34,4 +34,3 @@
 // XP2 test 0x27b3770 IUnitManager::lIsUnit
 // XP2 test 0x27b37b0 IUnitManager::lGetUnitTypeBaseLifespan
 // XP2 test 0x27b3a00 IUnitManager::IUnitManager
-// XP2 test 0x27b41b0 IUnitManager::GetInstanceName

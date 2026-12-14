@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IUnitGreatPerson.hpp"
 
-// XP2 test 0x27af6c0 IUnitGreatPerson::GetTypeName
 // XP2 test 0x27b0a40 IUnitGreatPerson::Register
-// XP2 test 0x27b0ab0 IUnitGreatPerson::HandleMissingInstance
 // XP2 test 0x27b0ac0 IUnitGreatPerson::PushMethods
 // XP2 test 0x27b0c90 IUnitGreatPerson::lGetPassiveNameText
 // XP2 test 0x27b0cf0 IUnitGreatPerson::lGetPassiveEffectText

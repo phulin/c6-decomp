@@ -32,4 +32,3 @@
 // XP2 test 0x2cdbb60 IPlayerManager::lGetWasEverAliveMajorsCount
 // XP2 test 0x2cdbb70 IPlayerManager::lGetAliveMinorsCount
 // XP2 test 0x2cdbb80 IPlayerManager::lGetAliveBarbariansCount
-// XP2 test 0x2cdbc90 IPlayerManager::GetInstanceName

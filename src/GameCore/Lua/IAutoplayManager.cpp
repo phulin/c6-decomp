@@ -61,7 +61,7 @@ void IAutoplayManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2ca05f0
-int32_t IAutoplayManager::lSetTurns(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lSetTurns(lua_State * L) {
     /* XP2 assembly
     0x2ca05f0: push   rax
     0x2ca05f1: mov    esi,0x1
@@ -76,7 +76,7 @@ int32_t IAutoplayManager::lSetTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca0610
-int32_t IAutoplayManager::lGetTurns(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lGetTurns(lua_State * L) {
     /* XP2 assembly
     0x2ca0610: push   rbx
     0x2ca0611: mov    rbx,rdi
@@ -92,7 +92,7 @@ int32_t IAutoplayManager::lGetTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca0630
-int32_t IAutoplayManager::lSetReturnAsPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lSetReturnAsPlayer(lua_State * L) {
     /* XP2 assembly
     0x2ca0630: push   rax
     0x2ca0631: mov    esi,0x1
@@ -113,7 +113,7 @@ int32_t IAutoplayManager::lSetReturnAsPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca0660
-int32_t IAutoplayManager::lGetReturnAsPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lGetReturnAsPlayer(lua_State * L) {
     /* XP2 assembly
     0x2ca0660: push   rbx
     0x2ca0661: mov    rbx,rdi
@@ -129,7 +129,7 @@ int32_t IAutoplayManager::lGetReturnAsPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca0680
-int32_t IAutoplayManager::lSetObserveAsPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lSetObserveAsPlayer(lua_State * L) {
     /* XP2 assembly
     0x2ca0680: push   rbx
     0x2ca0681: mov    rbx,rdi
@@ -158,7 +158,7 @@ int32_t IAutoplayManager::lSetObserveAsPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca06d0
-int32_t IAutoplayManager::lGetObserveAsPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lGetObserveAsPlayer(lua_State * L) {
     /* XP2 assembly
     0x2ca06d0: push   rbx
     0x2ca06d1: mov    rbx,rdi
@@ -174,7 +174,7 @@ int32_t IAutoplayManager::lGetObserveAsPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca06f0
-int32_t IAutoplayManager::lSetDisableAssertsForAutoplay(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lSetDisableAssertsForAutoplay(lua_State * L) {
     /* XP2 assembly
     0x2ca06f0: push   rax
     0x2ca06f1: mov    esi,0x1
@@ -189,7 +189,7 @@ int32_t IAutoplayManager::lSetDisableAssertsForAutoplay(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2ca0710
-int32_t IAutoplayManager::lGetDisableAssertsForAutoplay(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lGetDisableAssertsForAutoplay(lua_State * L) {
     /* XP2 assembly
     0x2ca0710: push   rbx
     0x2ca0711: mov    rbx,rdi
@@ -205,7 +205,7 @@ int32_t IAutoplayManager::lGetDisableAssertsForAutoplay(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2ca0730
-int32_t IAutoplayManager::lSetActive(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lSetActive(lua_State * L) {
     /* XP2 assembly
     0x2ca0730: push   rax
     0x2ca0731: mov    esi,0x1
@@ -220,7 +220,7 @@ int32_t IAutoplayManager::lSetActive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca0750
-int32_t IAutoplayManager::lIsActive(xp2::Type<"lua_State"> * L) {
+int32_t IAutoplayManager::lIsActive(lua_State * L) {
     /* XP2 assembly
     0x2ca0750: push   rbx
     0x2ca0751: mov    rbx,rdi
@@ -233,15 +233,6 @@ int32_t IAutoplayManager::lIsActive(xp2::Type<"lua_State"> * L) {
     0x2ca076a: ret
     */
     xp2::unimplemented(0x2ca0750);
-}
-
-// XP2 pending 0x2ce99d0
-const char * IAutoplayManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce99d0: lea    rax,[rip+0x29960e]        # 2f82fe5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x6e5>
-    0x2ce99d7: ret
-    */
-    xp2::unimplemented(0x2ce99d0);
 }
 
 } // namespace GameCore::Lua

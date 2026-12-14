@@ -1,8 +1,6 @@
 #include "GameCore/Lua/IGameHeroesManager.hpp"
 
-// XP2 test 0x2cb55e0 IGameHeroesManager::GetTypeName
 // XP2 test 0x2cbdcb0 IGameHeroesManager::Register
-// XP2 test 0x2cbdd20 IGameHeroesManager::HandleMissingInstance
 // XP2 test 0x2cbdd30 IGameHeroesManager::PushMethods
 // XP2 test 0x2cbddf0 IGameHeroesManager::lSetHeroDiscovered
 // XP2 test 0x2cbdea0 IGameHeroesManager::lIsHeroDiscovered

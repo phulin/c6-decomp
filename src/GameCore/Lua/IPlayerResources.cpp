@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd62a0
-const char * IPlayerResources::GetTypeName() {
-    /* XP2 assembly
-    0x2cd62a0: lea    rax,[rip+0x239f73]        # 2f1021a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x25a>
-    0x2cd62a7: ret
-    */
-    xp2::unimplemented(0x2cd62a0);
-}
-
 // XP2 pending 0x2cdc2e0
 void IPlayerResources::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerResources::Register(lua_State * L) {
     0x2cdc343: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2cdc2e0);
-}
-
-// XP2 pending 0x2cdc350
-void IPlayerResources::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cdc350: jmp    1f56270 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerResources, GameCore::Player::Resources>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cdc350);
 }
 
 // XP2 pending 0x2cdc360
@@ -92,7 +75,7 @@ void IPlayerResources::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cdc3d0
-int32_t IPlayerResources::lGetResourceAmount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetResourceAmount(lua_State * L) {
     /* XP2 assembly
     0x2cdc3d0: push   r14
     0x2cdc3d2: push   rbx
@@ -128,7 +111,7 @@ int32_t IPlayerResources::lGetResourceAmount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdc430
-int32_t IPlayerResources::lHasResource(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lHasResource(lua_State * L) {
     /* XP2 assembly
     0x2cdc430: push   r14
     0x2cdc432: push   rbx

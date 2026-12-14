@@ -37,7 +37,7 @@ void IMapRouteBuilder::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2ccc560
-int32_t IMapRouteBuilder::lSetRouteType(xp2::Type<"lua_State"> * L) {
+int32_t IMapRouteBuilder::lSetRouteType(lua_State * L) {
     /* XP2 assembly
     0x2ccc560: push   rbx
     0x2ccc561: sub    rsp,0x10
@@ -70,7 +70,7 @@ int32_t IMapRouteBuilder::lSetRouteType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccc5c0
-int32_t IMapRouteBuilder::lSetRoutePillaged(xp2::Type<"lua_State"> * L) {
+int32_t IMapRouteBuilder::lSetRoutePillaged(lua_State * L) {
     /* XP2 assembly
     0x2ccc5c0: push   rbx
     0x2ccc5c1: sub    rsp,0x10
@@ -102,7 +102,7 @@ int32_t IMapRouteBuilder::lSetRoutePillaged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccc620
-int32_t IMapRouteBuilder::lCanHaveRoute(xp2::Type<"lua_State"> * L) {
+int32_t IMapRouteBuilder::lCanHaveRoute(lua_State * L) {
     /* XP2 assembly
     0x2ccc620: push   rbp
     0x2ccc621: push   rbx
@@ -138,15 +138,6 @@ int32_t IMapRouteBuilder::lCanHaveRoute(xp2::Type<"lua_State"> * L) {
     0x2ccc68a: ret
     */
     xp2::unimplemented(0x2ccc620);
-}
-
-// XP2 pending 0x2ce9260
-const char * IMapRouteBuilder::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9260: lea    rax,[rip+0x299d12]        # 2f82f79 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x679>
-    0x2ce9267: ret
-    */
-    xp2::unimplemented(0x2ce9260);
 }
 
 } // namespace GameCore::Lua

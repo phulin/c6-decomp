@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP1 {
 
 // XP2 pending 0x2ceac20
-void IPlayerManager::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerManager::Register(lua_State * L) {
     /* XP2 assembly
     0x2ceac20: push   r15
     0x2ceac22: push   r14
@@ -39,7 +39,7 @@ void IPlayerManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceac90
-void IPlayerManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IPlayerManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2ceac90: push   rbx
     0x2ceac91: mov    rbx,rsi
@@ -58,7 +58,7 @@ void IPlayerManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceacd0
-int32_t IPlayerManager::lGetFreeCitiesPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetFreeCitiesPlayer(lua_State * L) {
     /* XP2 assembly
     0x2ceacd0: push   rbx
     0x2ceacd1: mov    rbx,rdi
@@ -78,7 +78,7 @@ int32_t IPlayerManager::lGetFreeCitiesPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cead00
-int32_t IPlayerManager::lGetFreeCitiesPlayerID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetFreeCitiesPlayerID(lua_State * L) {
     /* XP2 assembly
     0x2cead00: push   rbx
     0x2cead01: mov    rbx,rdi

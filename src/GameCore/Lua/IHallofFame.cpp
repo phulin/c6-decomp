@@ -128,7 +128,7 @@ void IHallofFame::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cc1760
-int32_t IHallofFame::lGetRulesetTypes(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetRulesetTypes(lua_State * L) {
     /* XP2 assembly
     0x2cc1760: push   rbp
     0x2cc1761: push   r15
@@ -265,7 +265,7 @@ int32_t IHallofFame::lGetRulesetTypes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc1960
-int32_t IHallofFame::lSetRulesetType(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lSetRulesetType(lua_State * L) {
     /* XP2 assembly
     0x2cc1960: push   r15
     0x2cc1962: push   r14
@@ -314,7 +314,7 @@ int32_t IHallofFame::lSetRulesetType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc19f0
-int32_t IHallofFame::lCreateObject(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lCreateObject(lua_State * L) {
     /* XP2 assembly
     0x2cc19f0: push   rbp
     0x2cc19f1: push   r15
@@ -390,7 +390,7 @@ int32_t IHallofFame::lCreateObject(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc1ae0
-int32_t IHallofFame::lGetObjects(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetObjects(lua_State * L) {
     /* XP2 assembly
     0x2cc1ae0: push   rbp
     0x2cc1ae1: push   r15
@@ -624,7 +624,7 @@ int32_t IHallofFame::lGetObjects(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc1e60
-int32_t IHallofFame::lGetCityObject(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetCityObject(lua_State * L) {
     /* XP2 assembly
     0x2cc1e60: push   rbp
     0x2cc1e61: push   r15
@@ -690,7 +690,7 @@ int32_t IHallofFame::lGetCityObject(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc1f20
-int32_t IHallofFame::lGetPlayerObject(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetPlayerObject(lua_State * L) {
     /* XP2 assembly
     0x2cc1f20: push   rbp
     0x2cc1f21: push   r14
@@ -722,7 +722,7 @@ int32_t IHallofFame::lGetPlayerObject(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc1f70
-int32_t IHallofFame::lFindDataPoint(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lFindDataPoint(lua_State * L) {
     /* XP2 assembly
     0x2cc1f70: push   r15
     0x2cc1f72: push   r14
@@ -814,7 +814,7 @@ int32_t IHallofFame::lFindDataPoint(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2090
-int32_t IHallofFame::lGetOrCreateDataPoint(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetOrCreateDataPoint(lua_State * L) {
     /* XP2 assembly
     0x2cc2090: push   r15
     0x2cc2092: push   r14
@@ -899,7 +899,7 @@ int32_t IHallofFame::lGetOrCreateDataPoint(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc21a0
-int32_t IHallofFame::lGetDataPoints(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetDataPoints(lua_State * L) {
     /* XP2 assembly
     0x2cc21a0: push   rbp
     0x2cc21a1: push   r15
@@ -1052,7 +1052,7 @@ int32_t IHallofFame::lGetDataPoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc23b0
-int32_t IHallofFame::lSetDataPoint(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lSetDataPoint(lua_State * L) {
     /* XP2 assembly
     0x2cc23b0: push   rbp
     0x2cc23b1: push   r15
@@ -1241,7 +1241,7 @@ int32_t IHallofFame::lSetDataPoint(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2640
-int32_t IHallofFame::lUpdateDataPoint(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lUpdateDataPoint(lua_State * L) {
     /* XP2 assembly
     0x2cc2640: push   rbp
     0x2cc2641: push   r15
@@ -1372,7 +1372,7 @@ int32_t IHallofFame::lUpdateDataPoint(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2810
-int32_t IHallofFame::lLookupDataPoint(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lLookupDataPoint(lua_State * L) {
     /* XP2 assembly
     0x2cc2810: push   r15
     0x2cc2812: push   r14
@@ -1481,7 +1481,7 @@ int32_t IHallofFame::lLookupDataPoint(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2990
-int32_t IHallofFame::lFindDataSet(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lFindDataSet(lua_State * L) {
     /* XP2 assembly
     0x2cc2990: push   r15
     0x2cc2992: push   r14
@@ -1573,7 +1573,7 @@ int32_t IHallofFame::lFindDataSet(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2ab0
-int32_t IHallofFame::lGetOrCreateDataSet(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetOrCreateDataSet(lua_State * L) {
     /* XP2 assembly
     0x2cc2ab0: push   r15
     0x2cc2ab2: push   r14
@@ -1658,7 +1658,7 @@ int32_t IHallofFame::lGetOrCreateDataSet(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2bc0
-int32_t IHallofFame::lGetDataSets(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetDataSets(lua_State * L) {
     /* XP2 assembly
     0x2cc2bc0: push   rbp
     0x2cc2bc1: push   r15
@@ -1811,7 +1811,7 @@ int32_t IHallofFame::lGetDataSets(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2dd0
-int32_t IHallofFame::lGetDataSetValue(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetDataSetValue(lua_State * L) {
     /* XP2 assembly
     0x2cc2dd0: push   rbp
     0x2cc2dd1: push   r14
@@ -1856,7 +1856,7 @@ int32_t IHallofFame::lGetDataSetValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2e50
-int32_t IHallofFame::lGetLastDataSetValue(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lGetLastDataSetValue(lua_State * L) {
     /* XP2 assembly
     0x2cc2e50: push   r15
     0x2cc2e52: push   r14
@@ -1907,7 +1907,7 @@ int32_t IHallofFame::lGetLastDataSetValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2ee0
-int32_t IHallofFame::lSetDataSetValue(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lSetDataSetValue(lua_State * L) {
     /* XP2 assembly
     0x2cc2ee0: push   rbp
     0x2cc2ee1: push   r14
@@ -1946,7 +1946,7 @@ int32_t IHallofFame::lSetDataSetValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2f50
-int32_t IHallofFame::lAdjustDataSetValue(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lAdjustDataSetValue(lua_State * L) {
     /* XP2 assembly
     0x2cc2f50: push   rbp
     0x2cc2f51: push   r15
@@ -1995,7 +1995,7 @@ int32_t IHallofFame::lAdjustDataSetValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc2fe0
-int32_t IHallofFame::lLookupDataSet(xp2::Type<"lua_State"> * L) {
+int32_t IHallofFame::lLookupDataSet(lua_State * L) {
     /* XP2 assembly
     0x2cc2fe0: push   rbp
     0x2cc2fe1: push   r15
@@ -2133,15 +2133,6 @@ int32_t IHallofFame::lLookupDataSet(xp2::Type<"lua_State"> * L) {
     0x2cc31d1: ret
     */
     xp2::unimplemented(0x2cc2fe0);
-}
-
-// XP2 pending 0x2ce95e0
-const char * IHallofFame::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce95e0: lea    rax,[rip+0x22557e]        # 2f0eb65 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x275>
-    0x2ce95e7: ret
-    */
-    xp2::unimplemented(0x2ce95e0);
 }
 
 } // namespace GameCore::Lua

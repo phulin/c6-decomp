@@ -946,7 +946,7 @@ void IMapPlot::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cc7bc0
-int32_t IMapPlot::lIsNone(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsNone(lua_State * L) {
     /* XP2 assembly
     0x2cc7bc0: push   rbx
     0x2cc7bc1: mov    rbx,rdi
@@ -966,7 +966,7 @@ int32_t IMapPlot::lIsNone(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7bf0
-int32_t IMapPlot::lGetComponentID(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetComponentID(lua_State * L) {
     /* XP2 assembly
     0x2cc7bf0: push   r14
     0x2cc7bf2: push   rbx
@@ -992,7 +992,7 @@ int32_t IMapPlot::lGetComponentID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7c30
-int32_t IMapPlot::lGetArea(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetArea(lua_State * L) {
     /* XP2 assembly
     0x2cc7c30: push   rbx
     0x2cc7c31: mov    rbx,rdi
@@ -1012,7 +1012,7 @@ int32_t IMapPlot::lGetArea(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7c60
-int32_t IMapPlot::lGetAreaID(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetAreaID(lua_State * L) {
     /* XP2 assembly
     0x2cc7c60: push   rbx
     0x2cc7c61: mov    rbx,rdi
@@ -1039,7 +1039,7 @@ int32_t IMapPlot::lGetAreaID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7cb0
-int32_t IMapPlot::lIsRiverCrossingToPlot(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRiverCrossingToPlot(lua_State * L) {
     /* XP2 assembly
     0x2cc7cb0: push   rbp
     0x2cc7cb1: push   r15
@@ -1097,7 +1097,7 @@ int32_t IMapPlot::lIsRiverCrossingToPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7d60
-int32_t IMapPlot::lIsRiverCrossingFlowClockwise(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRiverCrossingFlowClockwise(lua_State * L) {
     /* XP2 assembly
     0x2cc7d60: push   r14
     0x2cc7d62: push   rbx
@@ -1126,7 +1126,7 @@ int32_t IMapPlot::lIsRiverCrossingFlowClockwise(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7db0
-int32_t IMapPlot::lGetResourceType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetResourceType(lua_State * L) {
     /* XP2 assembly
     0x2cc7db0: push   rbx
     0x2cc7db1: mov    rbx,rdi
@@ -1150,7 +1150,7 @@ int32_t IMapPlot::lGetResourceType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7df0
-int32_t IMapPlot::lGetResourceTypeHash(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetResourceTypeHash(lua_State * L) {
     /* XP2 assembly
     0x2cc7df0: push   rbp
     0x2cc7df1: push   r14
@@ -1187,7 +1187,7 @@ int32_t IMapPlot::lGetResourceTypeHash(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7e50
-int32_t IMapPlot::lGetFeatureType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetFeatureType(lua_State * L) {
     /* XP2 assembly
     0x2cc7e50: push   rbx
     0x2cc7e51: mov    rbx,rdi
@@ -1211,7 +1211,7 @@ int32_t IMapPlot::lGetFeatureType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7e90
-int32_t IMapPlot::lGetFeature(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetFeature(lua_State * L) {
     /* XP2 assembly
     0x2cc7e90: push   rbp
     0x2cc7e91: push   rbx
@@ -1238,7 +1238,7 @@ int32_t IMapPlot::lGetFeature(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7ed0
-int32_t IMapPlot::lGetTerrainType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetTerrainType(lua_State * L) {
     /* XP2 assembly
     0x2cc7ed0: push   rbx
     0x2cc7ed1: mov    rbx,rdi
@@ -1262,7 +1262,7 @@ int32_t IMapPlot::lGetTerrainType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7f10
-int32_t IMapPlot::lGetTerrainClassType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetTerrainClassType(lua_State * L) {
     /* XP2 assembly
     0x2cc7f10: push   rbx
     0x2cc7f11: mov    rbx,rdi
@@ -1286,7 +1286,7 @@ int32_t IMapPlot::lGetTerrainClassType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7f50
-int32_t IMapPlot::lGetDistrictType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetDistrictType(lua_State * L) {
     /* XP2 assembly
     0x2cc7f50: push   rbx
     0x2cc7f51: mov    rbx,rdi
@@ -1313,7 +1313,7 @@ int32_t IMapPlot::lGetDistrictType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc7fa0
-int32_t IMapPlot::lGetDistrictID(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetDistrictID(lua_State * L) {
     /* XP2 assembly
     0x2cc7fa0: push   r14
     0x2cc7fa2: push   rbx
@@ -1352,7 +1352,7 @@ int32_t IMapPlot::lGetDistrictID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8020
-int32_t IMapPlot::lIsInternalOnlyDistrict(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsInternalOnlyDistrict(lua_State * L) {
     /* XP2 assembly
     0x2cc8020: push   rbp
     0x2cc8021: push   r14
@@ -1388,7 +1388,7 @@ int32_t IMapPlot::lIsInternalOnlyDistrict(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8080
-int32_t IMapPlot::lGetWonderType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetWonderType(lua_State * L) {
     /* XP2 assembly
     0x2cc8080: push   rbx
     0x2cc8081: mov    rbx,rdi
@@ -1415,7 +1415,7 @@ int32_t IMapPlot::lGetWonderType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc80d0
-int32_t IMapPlot::lIsWonderComplete(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsWonderComplete(lua_State * L) {
     /* XP2 assembly
     0x2cc80d0: push   rbx
     0x2cc80d1: mov    rbx,rdi
@@ -1442,7 +1442,7 @@ int32_t IMapPlot::lIsWonderComplete(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8110
-int32_t IMapPlot::lGetAirUnits(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetAirUnits(lua_State * L) {
     /* XP2 assembly
     0x2cc8110: push   rbp
     0x2cc8111: push   r15
@@ -1587,7 +1587,7 @@ int32_t IMapPlot::lGetAirUnits(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8300
-int32_t IMapPlot::lIsAdjacentToArea(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsAdjacentToArea(lua_State * L) {
     /* XP2 assembly
     0x2cc8300: push   r14
     0x2cc8302: push   rbx
@@ -1619,7 +1619,7 @@ int32_t IMapPlot::lIsAdjacentToArea(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8360
-int32_t IMapPlot::lSharesAdjacentArea(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lSharesAdjacentArea(lua_State * L) {
     /* XP2 assembly
     0x2cc8360: push   r14
     0x2cc8362: push   rbx
@@ -1649,7 +1649,7 @@ int32_t IMapPlot::lSharesAdjacentArea(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc83b0
-int32_t IMapPlot::lGetNearestLandArea(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetNearestLandArea(lua_State * L) {
     /* XP2 assembly
     0x2cc83b0: push   rbx
     0x2cc83b1: mov    rbx,rdi
@@ -1669,7 +1669,7 @@ int32_t IMapPlot::lGetNearestLandArea(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc83e0
-int32_t IMapPlot::lGetNearestLandPlot(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetNearestLandPlot(lua_State * L) {
     /* XP2 assembly
     0x2cc83e0: push   rbx
     0x2cc83e1: mov    rbx,rdi
@@ -1689,7 +1689,7 @@ int32_t IMapPlot::lGetNearestLandPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8410
-int32_t IMapPlot::lGetContinentType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetContinentType(lua_State * L) {
     /* XP2 assembly
     0x2cc8410: push   rbx
     0x2cc8411: mov    rbx,rdi
@@ -1714,7 +1714,7 @@ int32_t IMapPlot::lGetContinentType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8450
-int32_t IMapPlot::lGetYield(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetYield(lua_State * L) {
     /* XP2 assembly
     0x2cc8450: push   rbp
     0x2cc8451: push   r15
@@ -1796,7 +1796,7 @@ int32_t IMapPlot::lGetYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8540
-int32_t IMapPlot::lIsChokepoint(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsChokepoint(lua_State * L) {
     /* XP2 assembly
     0x2cc8540: push   rbp
     0x2cc8541: push   r14
@@ -1831,7 +1831,7 @@ int32_t IMapPlot::lIsChokepoint(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc85a0
-int32_t IMapPlot::lIsValidFoundLocation(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsValidFoundLocation(lua_State * L) {
     /* XP2 assembly
     0x2cc85a0: push   rbp
     0x2cc85a1: push   r14
@@ -1866,7 +1866,7 @@ int32_t IMapPlot::lIsValidFoundLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8600
-int32_t IMapPlot::lGetMovementCost(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetMovementCost(lua_State * L) {
     /* XP2 assembly
     0x2cc8600: push   rbx
     0x2cc8601: mov    rbx,rdi
@@ -1891,7 +1891,7 @@ int32_t IMapPlot::lGetMovementCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8640
-int32_t IMapPlot::lGetDefenseModifier(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetDefenseModifier(lua_State * L) {
     /* XP2 assembly
     0x2cc8640: push   rbx
     0x2cc8641: mov    rbx,rdi
@@ -1916,7 +1916,7 @@ int32_t IMapPlot::lGetDefenseModifier(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8680
-int32_t IMapPlot::lGetAdjacencyYield(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetAdjacencyYield(lua_State * L) {
     /* XP2 assembly
     0x2cc8680: push   rbp
     0x2cc8681: push   r15
@@ -1972,7 +1972,7 @@ int32_t IMapPlot::lGetAdjacencyYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8720
-int32_t IMapPlot::lCanHaveDistrict(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lCanHaveDistrict(lua_State * L) {
     /* XP2 assembly
     0x2cc8720: push   rbp
     0x2cc8721: push   r15
@@ -2027,7 +2027,7 @@ int32_t IMapPlot::lCanHaveDistrict(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc87c0
-int32_t IMapPlot::lCanHaveWonder(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lCanHaveWonder(lua_State * L) {
     /* XP2 assembly
     0x2cc87c0: push   rbp
     0x2cc87c1: push   r15
@@ -2082,7 +2082,7 @@ int32_t IMapPlot::lCanHaveWonder(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8860
-int32_t IMapPlot::lGetAdjacencyBonusType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetAdjacencyBonusType(lua_State * L) {
     /* XP2 assembly
     0x2cc8860: push   rbp
     0x2cc8861: push   r15
@@ -2161,7 +2161,7 @@ int32_t IMapPlot::lGetAdjacencyBonusType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8960
-int32_t IMapPlot::lGetAdjacencyBonusTooltip(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetAdjacencyBonusTooltip(lua_State * L) {
     /* XP2 assembly
     0x2cc8960: push   rbp
     0x2cc8961: push   r15
@@ -2454,7 +2454,7 @@ int32_t IMapPlot::lGetAdjacencyBonusTooltip(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8db0
-int32_t IMapPlot::lIsNationalPark(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsNationalPark(lua_State * L) {
     /* XP2 assembly
     0x2cc8db0: push   r15
     0x2cc8db2: push   r14
@@ -2512,7 +2512,7 @@ int32_t IMapPlot::lIsNationalPark(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8e60
-int32_t IMapPlot::lGetNationalParkName(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetNationalParkName(lua_State * L) {
     /* XP2 assembly
     0x2cc8e60: push   r15
     0x2cc8e62: push   r14
@@ -2592,7 +2592,7 @@ int32_t IMapPlot::lGetNationalParkName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8f90
-int32_t IMapPlot::lGetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetProperty(lua_State * L) {
     /* XP2 assembly
     0x2cc8f90: push   rbx
     0x2cc8f91: mov    rbx,rdi
@@ -2612,7 +2612,7 @@ int32_t IMapPlot::lGetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8fc0
-int32_t IMapPlot::lSetOwner(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lSetOwner(lua_State * L) {
     /* XP2 assembly
     0x2cc8fc0: mov    rsi,QWORD PTR [rip+0xe4a5a9]        # 3b13570 <GameCore::Map::Plot::Instance::SetOwner(GameCore::PlayerTypes, unsigned int)+0xf4a7c0>
     0x2cc8fc7: xor    edx,edx
@@ -2622,7 +2622,7 @@ int32_t IMapPlot::lSetOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc8fd0
-int32_t IMapPlot::lSetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lSetProperty(lua_State * L) {
     /* XP2 assembly
     0x2cc8fd0: push   r15
     0x2cc8fd2: push   r14
@@ -2681,25 +2681,8 @@ int32_t IMapPlot::lSetProperty(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2cc8fd0);
 }
 
-// XP2 pending 0x2cc9090
-void IMapPlot::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9090: jmp    1e715a0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cc9090);
-}
-
-// XP2 pending 0x2cc90a0
-const char * IMapPlot::GetTypeName() {
-    /* XP2 assembly
-    0x2cc90a0: lea    rax,[rip+0x23b659]        # 2f04700 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x1c0>
-    0x2cc90a7: ret
-    */
-    xp2::unimplemented(0x2cc90a0);
-}
-
 // XP2 pending 0x2cc90b0
-bool IMapPlot::GetPlotIndex(xp2::Type<"lua_State"> * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+bool IMapPlot::GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     /* XP2 assembly
     0x2cc90b0: push   rbp
     0x2cc90b1: push   r15
@@ -2791,7 +2774,7 @@ bool IMapPlot::GetPlotIndex(xp2::Type<"lua_State"> * L, int * piPlotIndex, int i
 }
 
 // XP2 pending 0x2cc92b0
-bool IMapPlot::GetPlotInstance(xp2::Type<"lua_State"> * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+bool IMapPlot::GetPlotInstance(lua_State * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     /* XP2 assembly
     0x2cc92b0: push   rbp
     0x2cc92b1: push   r15
@@ -2874,7 +2857,7 @@ bool IMapPlot::GetPlotInstance(xp2::Type<"lua_State"> * L, const GameCore::Map::
 }
 
 // XP2 pending 0x2cc9470
-bool IMapPlot::EditPlotInstance(xp2::Type<"lua_State"> * L, GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int * piNextParamIndex) {
+bool IMapPlot::EditPlotInstance(lua_State * L, GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int * piNextParamIndex) {
     /* XP2 assembly
     0x2cc9470: push   rbp
     0x2cc9471: push   r15
@@ -2945,7 +2928,7 @@ bool IMapPlot::EditPlotInstance(xp2::Type<"lua_State"> * L, GameCore::Map::Plot:
 }
 
 // XP2 pending 0x2cc9540
-int32_t IMapPlot::lGetX(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetX(lua_State * L) {
     /* XP2 assembly
     0x2cc9540: mov    rsi,QWORD PTR [rip+0xe40ef1]        # 3b0a438 <GameCore::Map::Plot::Instance::GetX() const+0x1a17288>
     0x2cc9547: xor    edx,edx
@@ -2955,7 +2938,7 @@ int32_t IMapPlot::lGetX(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9550
-int32_t IMapPlot::lGetY(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetY(lua_State * L) {
     /* XP2 assembly
     0x2cc9550: mov    rsi,QWORD PTR [rip+0xe3ec79]        # 3b081d0 <GameCore::Map::Plot::Instance::GetY() const+0x1a15010>
     0x2cc9557: xor    edx,edx
@@ -2965,7 +2948,7 @@ int32_t IMapPlot::lGetY(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9560
-int32_t IMapPlot::lIsAt(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsAt(lua_State * L) {
     /* XP2 assembly
     0x2cc9560: mov    rsi,QWORD PTR [rip+0xe431a1]        # 3b0c708 <GameCore::Map::Plot::Instance::IsAt(int, int) const+0xe429d8>
     0x2cc9567: xor    edx,edx
@@ -2975,7 +2958,7 @@ int32_t IMapPlot::lIsAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9570
-int32_t IMapPlot::lGetIndex(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetIndex(lua_State * L) {
     /* XP2 assembly
     0x2cc9570: mov    rsi,QWORD PTR [rip+0xe46159]        # 3b0f6d0 <GameCore::Map::Plot::Instance::GetIndex() const+0xf46940>
     0x2cc9577: xor    edx,edx
@@ -2985,7 +2968,7 @@ int32_t IMapPlot::lGetIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9580
-int32_t IMapPlot::lGetOwner(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetOwner(lua_State * L) {
     /* XP2 assembly
     0x2cc9580: mov    rsi,QWORD PTR [rip+0xe53f91]        # 3b1d518 <GameCore::Map::Plot::Instance::GetOwner() const+0x1b3b148>
     0x2cc9587: xor    edx,edx
@@ -2995,7 +2978,7 @@ int32_t IMapPlot::lGetOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9590
-int32_t IMapPlot::lIsOwned(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsOwned(lua_State * L) {
     /* XP2 assembly
     0x2cc9590: mov    rsi,QWORD PTR [rip+0xe58809]        # 3b21da0 <GameCore::Map::Plot::Instance::IsOwned() const+0x19e4bb0>
     0x2cc9597: xor    edx,edx
@@ -3005,7 +2988,7 @@ int32_t IMapPlot::lIsOwned(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc95a0
-int32_t IMapPlot::lIsFlatlands(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsFlatlands(lua_State * L) {
     /* XP2 assembly
     0x2cc95a0: mov    rsi,QWORD PTR [rip+0xe57119]        # 3b206c0 <GameCore::Map::Plot::Instance::IsFlatlands() const+0xe568c0>
     0x2cc95a7: xor    edx,edx
@@ -3015,7 +2998,7 @@ int32_t IMapPlot::lIsFlatlands(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc95b0
-int32_t IMapPlot::lIsHills(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsHills(lua_State * L) {
     /* XP2 assembly
     0x2cc95b0: mov    rsi,QWORD PTR [rip+0xe500b9]        # 3b19670 <GameCore::Map::Plot::Instance::IsHills() const+0xf4fc30>
     0x2cc95b7: xor    edx,edx
@@ -3025,7 +3008,7 @@ int32_t IMapPlot::lIsHills(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc95c0
-int32_t IMapPlot::lIsOpenGround(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsOpenGround(lua_State * L) {
     /* XP2 assembly
     0x2cc95c0: mov    rsi,QWORD PTR [rip+0xe4ec71]        # 3b18238 <GameCore::Map::Plot::Instance::IsOpenGround() const+0xe4e408>
     0x2cc95c7: xor    edx,edx
@@ -3035,7 +3018,7 @@ int32_t IMapPlot::lIsOpenGround(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc95d0
-int32_t IMapPlot::lIsRoughGround(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRoughGround(lua_State * L) {
     /* XP2 assembly
     0x2cc95d0: mov    rsi,QWORD PTR [rip+0xe54141]        # 3b1d718 <GameCore::Map::Plot::Instance::IsRoughGround() const+0xe538a8>
     0x2cc95d7: xor    edx,edx
@@ -3045,7 +3028,7 @@ int32_t IMapPlot::lIsRoughGround(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc95e0
-int32_t IMapPlot::lIsMountain(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsMountain(lua_State * L) {
     /* XP2 assembly
     0x2cc95e0: mov    rsi,QWORD PTR [rip+0xe49f59]        # 3b13540 <GameCore::Map::Plot::Instance::IsMountain() const+0x1a2ffc0>
     0x2cc95e7: xor    edx,edx
@@ -3055,7 +3038,7 @@ int32_t IMapPlot::lIsMountain(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc95f0
-int32_t IMapPlot::lIsCanyon(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsCanyon(lua_State * L) {
     /* XP2 assembly
     0x2cc95f0: mov    rsi,QWORD PTR [rip+0xe49009]        # 3b12600 <GameCore::Map::Plot::Instance::IsCanyon() const+0xf48a00>
     0x2cc95f7: xor    edx,edx
@@ -3065,7 +3048,7 @@ int32_t IMapPlot::lIsCanyon(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9600
-int32_t IMapPlot::lIsRiver(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRiver(lua_State * L) {
     /* XP2 assembly
     0x2cc9600: mov    rsi,QWORD PTR [rip+0xe47961]        # 3b10f68 <GameCore::Map::Plot::Instance::IsRiver() const+0x1a321d8>
     0x2cc9607: xor    edx,edx
@@ -3075,7 +3058,7 @@ int32_t IMapPlot::lIsRiver(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9610
-int32_t IMapPlot::lIsWater(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsWater(lua_State * L) {
     /* XP2 assembly
     0x2cc9610: mov    rsi,QWORD PTR [rip+0xe56111]        # 3b1f728 <GameCore::Map::Plot::Instance::IsWater() const+0xf55f58>
     0x2cc9617: xor    edx,edx
@@ -3085,7 +3068,7 @@ int32_t IMapPlot::lIsWater(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9620
-int32_t IMapPlot::lIsShallowWater(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsShallowWater(lua_State * L) {
     /* XP2 assembly
     0x2cc9620: mov    rsi,QWORD PTR [rip+0xe44e61]        # 3b0e488 <GameCore::Map::Plot::Instance::IsShallowWater() const+0xf44a98>
     0x2cc9627: xor    edx,edx
@@ -3095,7 +3078,7 @@ int32_t IMapPlot::lIsShallowWater(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9630
-int32_t IMapPlot::lIsLake(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsLake(lua_State * L) {
     /* XP2 assembly
     0x2cc9630: mov    rsi,QWORD PTR [rip+0xe3dd71]        # 3b073a8 <GameCore::Map::Plot::Instance::IsLake() const+0xf3d8c8>
     0x2cc9637: xor    edx,edx
@@ -3105,7 +3088,7 @@ int32_t IMapPlot::lIsLake(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9640
-int32_t IMapPlot::lIsFreshWater(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsFreshWater(lua_State * L) {
     /* XP2 assembly
     0x2cc9640: mov    rsi,QWORD PTR [rip+0xe4f331]        # 3b18978 <GameCore::Map::Plot::Instance::IsFreshWater() const+0xf4ee78>
     0x2cc9647: xor    edx,edx
@@ -3115,7 +3098,7 @@ int32_t IMapPlot::lIsFreshWater(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9650
-int32_t IMapPlot::lIsImpassable(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsImpassable(lua_State * L) {
     /* XP2 assembly
     0x2cc9650: mov    rsi,QWORD PTR [rip+0xe4d0e1]        # 3b16738 <GameCore::Map::Plot::Instance::IsImpassable() const+0x1b34278>
     0x2cc9657: xor    edx,edx
@@ -3125,7 +3108,7 @@ int32_t IMapPlot::lIsImpassable(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9660
-int32_t IMapPlot::lIsNaturalWonder(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsNaturalWonder(lua_State * L) {
     /* XP2 assembly
     0x2cc9660: mov    rsi,QWORD PTR [rip+0xe4e291]        # 3b178f8 <GameCore::Map::Plot::Instance::IsNaturalWonder() const+0xf4d2b8>
     0x2cc9667: xor    edx,edx
@@ -3135,7 +3118,7 @@ int32_t IMapPlot::lIsNaturalWonder(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9670
-int32_t IMapPlot::lIsStartingPlot(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsStartingPlot(lua_State * L) {
     /* XP2 assembly
     0x2cc9670: mov    rsi,QWORD PTR [rip+0xe55fd9]        # 3b1f650 <GameCore::Map::Plot::Instance::IsStartingPlot() const+0xe557a0>
     0x2cc9677: xor    edx,edx
@@ -3145,7 +3128,7 @@ int32_t IMapPlot::lIsStartingPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9680
-int32_t IMapPlot::lGetWorkerCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetWorkerCount(lua_State * L) {
     /* XP2 assembly
     0x2cc9680: mov    rsi,QWORD PTR [rip+0xe3c9d9]        # 3b06060 <GameCore::Map::Plot::Instance::GetWorkerCount() const+0xf3b970>
     0x2cc9687: xor    edx,edx
@@ -3155,7 +3138,7 @@ int32_t IMapPlot::lGetWorkerCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9690
-int32_t IMapPlot::lIsCity(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsCity(lua_State * L) {
     /* XP2 assembly
     0x2cc9690: mov    rsi,QWORD PTR [rip+0xe41471]        # 3b0ab08 <GameCore::Map::Plot::Instance::IsCity() const+0x1b28558>
     0x2cc9697: xor    edx,edx
@@ -3165,7 +3148,7 @@ int32_t IMapPlot::lIsCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc96a0
-int32_t IMapPlot::lIsUnit(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsUnit(lua_State * L) {
     /* XP2 assembly
     0x2cc96a0: mov    rsi,QWORD PTR [rip+0xe56789]        # 3b1fe30 <GameCore::Map::Plot::Instance::IsUnit() const+0x11d4ef0>
     0x2cc96a7: xor    edx,edx
@@ -3175,7 +3158,7 @@ int32_t IMapPlot::lIsUnit(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc96b0
-int32_t IMapPlot::lGetUnitCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetUnitCount(lua_State * L) {
     /* XP2 assembly
     0x2cc96b0: mov    rsi,QWORD PTR [rip+0xe548d9]        # 3b1df90 <GameCore::Map::Plot::Instance::GetUnitCount() const+0x19e0d70>
     0x2cc96b7: xor    edx,edx
@@ -3185,7 +3168,7 @@ int32_t IMapPlot::lGetUnitCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc96c0
-int32_t IMapPlot::lIsRiverAdjacent(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRiverAdjacent(lua_State * L) {
     /* XP2 assembly
     0x2cc96c0: mov    rsi,QWORD PTR [rip+0xe51459]        # 3b1ab20 <GameCore::Map::Plot::Instance::IsRiverAdjacent() const+0xf50c10>
     0x2cc96c7: xor    edx,edx
@@ -3195,7 +3178,7 @@ int32_t IMapPlot::lIsRiverAdjacent(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc96d0
-int32_t IMapPlot::lIsRiverSide(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRiverSide(lua_State * L) {
     /* XP2 assembly
     0x2cc96d0: mov    rsi,QWORD PTR [rip+0xe50ed9]        # 3b1a5b0 <GameCore::Map::Plot::Instance::IsRiverSide() const+0xf50730>
     0x2cc96d7: xor    edx,edx
@@ -3205,7 +3188,7 @@ int32_t IMapPlot::lIsRiverSide(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc96e0
-int32_t IMapPlot::lIsRiverConnection(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRiverConnection(lua_State * L) {
     /* XP2 assembly
     0x2cc96e0: mov    rsi,QWORD PTR [rip+0xe44b79]        # 3b0e260 <GameCore::Map::Plot::Instance::IsRiverConnection(GameCore::DirectionTypes) const+0xf442e0>
     0x2cc96e7: xor    edx,edx
@@ -3215,7 +3198,7 @@ int32_t IMapPlot::lIsRiverConnection(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc96f0
-int32_t IMapPlot::lIsNEOfRiver(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsNEOfRiver(lua_State * L) {
     /* XP2 assembly
     0x2cc96f0: mov    rsi,QWORD PTR [rip+0xe48279]        # 3b11970 <GameCore::Map::Plot::Instance::IsNEOfRiver() const+0xf46b80>
     0x2cc96f7: xor    edx,edx
@@ -3225,7 +3208,7 @@ int32_t IMapPlot::lIsNEOfRiver(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9700
-int32_t IMapPlot::lIsWOfRiver(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsWOfRiver(lua_State * L) {
     /* XP2 assembly
     0x2cc9700: mov    rsi,QWORD PTR [rip+0xe4d419]        # 3b16b20 <GameCore::Map::Plot::Instance::IsWOfRiver() const+0xf4bd20>
     0x2cc9707: xor    edx,edx
@@ -3235,7 +3218,7 @@ int32_t IMapPlot::lIsWOfRiver(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9710
-int32_t IMapPlot::lIsNWOfRiver(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsNWOfRiver(lua_State * L) {
     /* XP2 assembly
     0x2cc9710: mov    rsi,QWORD PTR [rip+0xe4a651]        # 3b13d68 <GameCore::Map::Plot::Instance::IsNWOfRiver() const+0xf48f58>
     0x2cc9717: xor    edx,edx
@@ -3245,7 +3228,7 @@ int32_t IMapPlot::lIsNWOfRiver(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9720
-int32_t IMapPlot::lGetRiverEFlowDirection(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetRiverEFlowDirection(lua_State * L) {
     /* XP2 assembly
     0x2cc9720: mov    rsi,QWORD PTR [rip+0xe4e639]        # 3b17d60 <GameCore::Map::Plot::Instance::GetRiverEFlowDirection() const+0xf4df00>
     0x2cc9727: xor    edx,edx
@@ -3255,7 +3238,7 @@ int32_t IMapPlot::lGetRiverEFlowDirection(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9730
-int32_t IMapPlot::lGetRiverSEFlowDirection(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetRiverSEFlowDirection(lua_State * L) {
     /* XP2 assembly
     0x2cc9730: mov    rsi,QWORD PTR [rip+0xe4b569]        # 3b14ca0 <GameCore::Map::Plot::Instance::GetRiverSEFlowDirection() const+0xf4ae30>
     0x2cc9737: xor    edx,edx
@@ -3265,7 +3248,7 @@ int32_t IMapPlot::lGetRiverSEFlowDirection(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9740
-int32_t IMapPlot::lGetRiverSWFlowDirection(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetRiverSWFlowDirection(lua_State * L) {
     /* XP2 assembly
     0x2cc9740: mov    rsi,QWORD PTR [rip+0xe4f731]        # 3b18e78 <GameCore::Map::Plot::Instance::GetRiverSWFlowDirection() const+0xf4f028>
     0x2cc9747: xor    edx,edx
@@ -3275,7 +3258,7 @@ int32_t IMapPlot::lGetRiverSWFlowDirection(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9750
-int32_t IMapPlot::lGetRiverCrossingCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetRiverCrossingCount(lua_State * L) {
     /* XP2 assembly
     0x2cc9750: mov    rsi,QWORD PTR [rip+0xe3f119]        # 3b08870 <GameCore::Map::Plot::Instance::GetRiverCrossingCount() const+0xe75e90>
     0x2cc9757: xor    edx,edx
@@ -3285,7 +3268,7 @@ int32_t IMapPlot::lGetRiverCrossingCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9760
-int32_t IMapPlot::lIsRiverCrossing(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRiverCrossing(lua_State * L) {
     /* XP2 assembly
     0x2cc9760: mov    rsi,QWORD PTR [rip+0xe57759]        # 3b20ec0 <GameCore::Map::Plot::Instance::IsRiverCrossing(GameCore::DirectionTypes) const+0x146ff40>
     0x2cc9767: xor    edx,edx
@@ -3295,7 +3278,7 @@ int32_t IMapPlot::lIsRiverCrossing(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9770
-int32_t IMapPlot::lIsNEOfCliff(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsNEOfCliff(lua_State * L) {
     /* XP2 assembly
     0x2cc9770: mov    rsi,QWORD PTR [rip+0xe46001]        # 3b0f778 <GameCore::Map::Plot::Instance::IsNEOfCliff() const+0xf44958>
     0x2cc9777: xor    edx,edx
@@ -3305,7 +3288,7 @@ int32_t IMapPlot::lIsNEOfCliff(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9780
-int32_t IMapPlot::lIsWOfCliff(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsWOfCliff(lua_State * L) {
     /* XP2 assembly
     0x2cc9780: mov    rsi,QWORD PTR [rip+0xe48da1]        # 3b12528 <GameCore::Map::Plot::Instance::IsWOfCliff() const+0xf476f8>
     0x2cc9787: xor    edx,edx
@@ -3315,7 +3298,7 @@ int32_t IMapPlot::lIsWOfCliff(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9790
-int32_t IMapPlot::lIsNWOfCliff(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsNWOfCliff(lua_State * L) {
     /* XP2 assembly
     0x2cc9790: mov    rsi,QWORD PTR [rip+0xe45fa1]        # 3b0f738 <GameCore::Map::Plot::Instance::IsNWOfCliff() const+0xf448f8>
     0x2cc9797: xor    edx,edx
@@ -3325,7 +3308,7 @@ int32_t IMapPlot::lIsNWOfCliff(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc97a0
-int32_t IMapPlot::lIsCoastalLand(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsCoastalLand(lua_State * L) {
     /* XP2 assembly
     0x2cc97a0: mov    rsi,QWORD PTR [rip+0xe48d41]        # 3b124e8 <GameCore::Map::Plot::Instance::IsCoastalLand(int) const+0xf48dd8>
     0x2cc97a7: xor    edx,edx
@@ -3335,7 +3318,7 @@ int32_t IMapPlot::lIsCoastalLand(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc97b0
-int32_t IMapPlot::lGetResourceCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetResourceCount(lua_State * L) {
     /* XP2 assembly
     0x2cc97b0: mov    rsi,QWORD PTR [rip+0xe4c221]        # 3b159d8 <GameCore::Map::Plot::Instance::GetResourceCount() const+0x19eb818>
     0x2cc97b7: xor    edx,edx
@@ -3345,7 +3328,7 @@ int32_t IMapPlot::lGetResourceCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc97c0
-int32_t IMapPlot::lGetRouteType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetRouteType(lua_State * L) {
     /* XP2 assembly
     0x2cc97c0: mov    rsi,QWORD PTR [rip+0xe52911]        # 3b1c0d8 <GameCore::Map::Plot::Instance::GetRouteType() const+0x16eea38>
     0x2cc97c7: xor    edx,edx
@@ -3355,7 +3338,7 @@ int32_t IMapPlot::lGetRouteType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc97d0
-int32_t IMapPlot::lIsRoute(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRoute(lua_State * L) {
     /* XP2 assembly
     0x2cc97d0: mov    rsi,QWORD PTR [rip+0xe57581]        # 3b20d58 <GameCore::Map::Plot::Instance::IsRoute() const+0x1a3d7e8>
     0x2cc97d7: xor    edx,edx
@@ -3365,7 +3348,7 @@ int32_t IMapPlot::lIsRoute(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc97e0
-int32_t IMapPlot::lIsRoutePillaged(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsRoutePillaged(lua_State * L) {
     /* XP2 assembly
     0x2cc97e0: mov    rsi,QWORD PTR [rip+0xe3e411]        # 3b07bf8 <GameCore::Map::Plot::Instance::IsRoutePillaged() const+0xf391e8>
     0x2cc97e7: xor    edx,edx
@@ -3375,7 +3358,7 @@ int32_t IMapPlot::lIsRoutePillaged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc97f0
-int32_t IMapPlot::lHasFeatureBeenAdded(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lHasFeatureBeenAdded(lua_State * L) {
     /* XP2 assembly
     0x2cc97f0: mov    rsi,QWORD PTR [rip+0xe3dde1]        # 3b075d8 <GameCore::Map::Plot::Instance::HasFeatureBeenAdded() const+0xf338c8>
     0x2cc97f7: xor    edx,edx
@@ -3385,7 +3368,7 @@ int32_t IMapPlot::lHasFeatureBeenAdded(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9800
-int32_t IMapPlot::lGetImprovementType(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetImprovementType(lua_State * L) {
     /* XP2 assembly
     0x2cc9800: mov    rsi,QWORD PTR [rip+0xe4ad39]        # 3b14540 <GameCore::Map::Plot::Instance::GetImprovementType() const+0x1b32110>
     0x2cc9807: xor    edx,edx
@@ -3395,7 +3378,7 @@ int32_t IMapPlot::lGetImprovementType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9810
-int32_t IMapPlot::lIsImprovementPillaged(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsImprovementPillaged(lua_State * L) {
     /* XP2 assembly
     0x2cc9810: mov    rsi,QWORD PTR [rip+0xe440e9]        # 3b0d900 <GameCore::Map::Plot::Instance::IsImprovementPillaged() const+0x1b2b4c0>
     0x2cc9817: xor    edx,edx
@@ -3405,7 +3388,7 @@ int32_t IMapPlot::lIsImprovementPillaged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9820
-int32_t IMapPlot::lGetImprovementOwner(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetImprovementOwner(lua_State * L) {
     /* XP2 assembly
     0x2cc9820: mov    rsi,QWORD PTR [rip+0xe50529]        # 3b19d50 <GameCore::Map::Plot::Instance::GetImprovementOwner() const+0x16eb680>
     0x2cc9827: xor    edx,edx
@@ -3415,7 +3398,7 @@ int32_t IMapPlot::lGetImprovementOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9830
-int32_t IMapPlot::lIsAdjacentToLand(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsAdjacentToLand(lua_State * L) {
     /* XP2 assembly
     0x2cc9830: mov    rsi,QWORD PTR [rip+0xe45a39]        # 3b0f270 <GameCore::Map::Plot::Instance::IsAdjacentToLand() const+0xf458e0>
     0x2cc9837: xor    edx,edx
@@ -3425,7 +3408,7 @@ int32_t IMapPlot::lIsAdjacentToLand(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9840
-int32_t IMapPlot::lIsAdjacentToShallowWater(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsAdjacentToShallowWater(lua_State * L) {
     /* XP2 assembly
     0x2cc9840: mov    rsi,QWORD PTR [rip+0xe495b1]        # 3b12df8 <GameCore::Map::Plot::Instance::IsAdjacentToShallowWater() const+0xf49388>
     0x2cc9847: xor    edx,edx
@@ -3435,7 +3418,7 @@ int32_t IMapPlot::lIsAdjacentToShallowWater(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9850
-int32_t IMapPlot::lIsAdjacentOwned(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsAdjacentOwned(lua_State * L) {
     /* XP2 assembly
     0x2cc9850: mov    rsi,QWORD PTR [rip+0xe42789]        # 3b0bfe0 <GameCore::Map::Plot::Instance::IsAdjacentOwned() const+0xf41c90>
     0x2cc9857: xor    edx,edx
@@ -3445,7 +3428,7 @@ int32_t IMapPlot::lIsAdjacentOwned(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9860
-int32_t IMapPlot::lIsAdjacentPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lIsAdjacentPlayer(lua_State * L) {
     /* XP2 assembly
     0x2cc9860: mov    rsi,QWORD PTR [rip+0xe52d71]        # 3b1c5d8 <GameCore::Map::Plot::Instance::IsAdjacentPlayer(GameCore::PlayerTypes, bool) const+0xf52228>
     0x2cc9867: xor    edx,edx
@@ -3455,7 +3438,7 @@ int32_t IMapPlot::lIsAdjacentPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc9870
-int32_t IMapPlot::lGetAppeal(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlot::lGetAppeal(lua_State * L) {
     /* XP2 assembly
     0x2cc9870: mov    esi,0x31
     0x2cc9875: xor    edx,edx

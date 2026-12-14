@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd62b0
-const char * IPlayerGreatPeoplePoints::GetTypeName() {
-    /* XP2 assembly
-    0x2cd62b0: lea    rax,[rip+0x239ffe]        # 2f102b5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2f5>
-    0x2cd62b7: ret
-    */
-    xp2::unimplemented(0x2cd62b0);
-}
-
 // XP2 pending 0x2cda0d0
 void IPlayerGreatPeoplePoints::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -66,7 +57,7 @@ void IPlayerGreatPeoplePoints::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cda190
-int32_t IPlayerGreatPeoplePoints::lSetPointsTotal(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGreatPeoplePoints::lSetPointsTotal(lua_State * L) {
     /* XP2 assembly
     0x2cda190: push   rbp
     0x2cda191: push   r15
@@ -118,7 +109,7 @@ int32_t IPlayerGreatPeoplePoints::lSetPointsTotal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda220
-int32_t IPlayerGreatPeoplePoints::lChangePointsTotal(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGreatPeoplePoints::lChangePointsTotal(lua_State * L) {
     /* XP2 assembly
     0x2cda220: push   rbp
     0x2cda221: push   r14
@@ -154,16 +145,8 @@ int32_t IPlayerGreatPeoplePoints::lChangePointsTotal(xp2::Type<"lua_State"> * L)
     xp2::unimplemented(0x2cda220);
 }
 
-// XP2 pending 0x2cda280
-void IPlayerGreatPeoplePoints::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cda280: jmp    1f194c0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerGreatPeoplePoints, GameCore::Player::GreatPeoplePoints>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cda280);
-}
-
 // XP2 pending 0x2cda290
-int32_t IPlayerGreatPeoplePoints::lGetPointsTotal(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGreatPeoplePoints::lGetPointsTotal(lua_State * L) {
     /* XP2 assembly
     0x2cda290: mov    rsi,QWORD PTR [rip+0xe447b1]        # 3b1ea48 <GameCore::Player::GreatPeoplePoints::GetPointsTotal(GameCore::GreatPersonClassTypes) const+0x100c658>
     0x2cda297: xor    edx,edx
@@ -173,7 +156,7 @@ int32_t IPlayerGreatPeoplePoints::lGetPointsTotal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda2a0
-int32_t IPlayerGreatPeoplePoints::lCalculatePointsPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGreatPeoplePoints::lCalculatePointsPerTurn(lua_State * L) {
     /* XP2 assembly
     0x2cda2a0: mov    rsi,QWORD PTR [rip+0xe418b1]        # 3b1bb58 <GameCore::Player::GreatPeoplePoints::CalculatePointsPerTurn(GameCore::GreatPersonClassTypes)+0x1009ea8>
     0x2cda2a7: xor    edx,edx

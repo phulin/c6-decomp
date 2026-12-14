@@ -77,7 +77,7 @@ void IFreeCities::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cb2450
-int32_t IFreeCities::lGetLocation(xp2::Type<"lua_State"> * L) {
+int32_t IFreeCities::lGetLocation(lua_State * L) {
     /* XP2 assembly
     0x2cb2450: push   rbx
     0x2cb2451: mov    rbx,rdi
@@ -97,7 +97,7 @@ int32_t IFreeCities::lGetLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb2480
-int32_t IFreeCities::lGetPlot(xp2::Type<"lua_State"> * L) {
+int32_t IFreeCities::lGetPlot(lua_State * L) {
     /* XP2 assembly
     0x2cb2480: push   rbp
     0x2cb2481: push   r15
@@ -137,16 +137,8 @@ int32_t IFreeCities::lGetPlot(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2cb2480);
 }
 
-// XP2 pending 0x2cb24f0
-void IFreeCities::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cb24f0: jmp    1eaeec0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IFreeCities, GameCore::FreeCities::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cb24f0);
-}
-
 // XP2 pending 0x2cb2500
-int32_t IFreeCities::lGetIndex(xp2::Type<"lua_State"> * L) {
+int32_t IFreeCities::lGetIndex(lua_State * L) {
     /* XP2 assembly
     0x2cb2500: mov    rsi,QWORD PTR [rip+0xe567c1]        # 3b08cc8 <GameCore::FreeCities::Instance::GetIndex() const+0xe56638>
     0x2cb2507: xor    edx,edx
@@ -156,7 +148,7 @@ int32_t IFreeCities::lGetIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb2510
-int32_t IFreeCities::lGetX(xp2::Type<"lua_State"> * L) {
+int32_t IFreeCities::lGetX(lua_State * L) {
     /* XP2 assembly
     0x2cb2510: mov    rsi,QWORD PTR [rip+0xe63011]        # 3b15528 <GameCore::FreeCities::Instance::GetX() const+0xe62e88>
     0x2cb2517: xor    edx,edx
@@ -166,7 +158,7 @@ int32_t IFreeCities::lGetX(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb2520
-int32_t IFreeCities::lGetY(xp2::Type<"lua_State"> * L) {
+int32_t IFreeCities::lGetY(lua_State * L) {
     /* XP2 assembly
     0x2cb2520: mov    rsi,QWORD PTR [rip+0xe57d61]        # 3b0a288 <GameCore::FreeCities::Instance::GetY() const+0xe57bd8>
     0x2cb2527: xor    edx,edx
@@ -176,22 +168,13 @@ int32_t IFreeCities::lGetY(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb2530
-int32_t IFreeCities::lGetUrbanDefenses(xp2::Type<"lua_State"> * L) {
+int32_t IFreeCities::lGetUrbanDefenses(lua_State * L) {
     /* XP2 assembly
     0x2cb2530: mov    rsi,QWORD PTR [rip+0xe5cf29]        # 3b0f460 <GameCore::FreeCities::Instance::GetUrbanDefenses() const+0x19a7c00>
     0x2cb2537: xor    edx,edx
     0x2cb2539: jmp    1eb4ee0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IFreeCities, GameCore::FreeCities::Instance>::BasicLuaMethod<int const>(lua_State*, int const (GameCore::FreeCities::Instance::*)() const)@plt>
     */
     xp2::unimplemented(0x2cb2530);
-}
-
-// XP2 pending 0x2cb2710
-const char * IFreeCities::GetTypeName() {
-    /* XP2 assembly
-    0x2cb2710: lea    rax,[rip+0x2a0a45]        # 2f5315c <typeinfo name for GameCore::Game::Stats+0xcc>
-    0x2cb2717: ret
-    */
-    xp2::unimplemented(0x2cb2710);
 }
 
 } // namespace GameCore::Lua

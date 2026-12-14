@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd62c0
-const char * IPlayerInfluence::GetTypeName() {
-    /* XP2 assembly
-    0x2cd62c0: lea    rax,[rip+0x23a00b]        # 2f102d2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x312>
-    0x2cd62c7: ret
-    */
-    xp2::unimplemented(0x2cd62c0);
-}
-
 // XP2 pending 0x2cda4b0
 void IPlayerInfluence::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -146,7 +137,7 @@ void IPlayerInfluence::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cda6d0
-int32_t IPlayerInfluence::lGiveFreeTokenToPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lGiveFreeTokenToPlayer(lua_State * L) {
     /* XP2 assembly
     0x2cda6d0: push   r14
     0x2cda6d2: push   rbx
@@ -171,16 +162,8 @@ int32_t IPlayerInfluence::lGiveFreeTokenToPlayer(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2cda6d0);
 }
 
-// XP2 pending 0x2cda710
-void IPlayerInfluence::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cda710: jmp    1f7f990 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerInfluence, GameCore::Player::Influence>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cda710);
-}
-
 // XP2 pending 0x2cda720
-int32_t IPlayerInfluence::lCanGiveInfluence(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lCanGiveInfluence(lua_State * L) {
     /* XP2 assembly
     0x2cda720: mov    rsi,QWORD PTR [rip+0xe3ffd1]        # 3b1a6f8 <GameCore::Player::Influence::CanGiveInfluence() const+0xff9d98>
     0x2cda727: xor    edx,edx
@@ -190,7 +173,7 @@ int32_t IPlayerInfluence::lCanGiveInfluence(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda730
-int32_t IPlayerInfluence::lGetPointsEarned(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lGetPointsEarned(lua_State * L) {
     /* XP2 assembly
     0x2cda730: mov    rsi,QWORD PTR [rip+0xe2f439]        # 3b09b70 <GameCore::Player::Influence::GetPointsEarned() const+0x132b1b0>
     0x2cda737: xor    edx,edx
@@ -200,7 +183,7 @@ int32_t IPlayerInfluence::lGetPointsEarned(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda740
-int32_t IPlayerInfluence::lGetPointsPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lGetPointsPerTurn(lua_State * L) {
     /* XP2 assembly
     0x2cda740: mov    rsi,QWORD PTR [rip+0xe3d921]        # 3b18068 <GameCore::Player::Influence::GetPointsPerTurn() const+0xff7668>
     0x2cda747: xor    edx,edx
@@ -210,7 +193,7 @@ int32_t IPlayerInfluence::lGetPointsPerTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda750
-int32_t IPlayerInfluence::lGetPointsThreshold(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lGetPointsThreshold(lua_State * L) {
     /* XP2 assembly
     0x2cda750: mov    rsi,QWORD PTR [rip+0xe31a21]        # 3b0c178 <GameCore::Player::Influence::GetPointsThreshold() const+0x1a2d528>
     0x2cda757: xor    edx,edx
@@ -220,7 +203,7 @@ int32_t IPlayerInfluence::lGetPointsThreshold(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda760
-int32_t IPlayerInfluence::lGetTokensPerThreshold(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lGetTokensPerThreshold(lua_State * L) {
     /* XP2 assembly
     0x2cda760: mov    rsi,QWORD PTR [rip+0xe42281]        # 3b1c9e8 <GameCore::Player::Influence::GetTokensPerThreshold() const+0x1a8dd98>
     0x2cda767: xor    edx,edx
@@ -230,7 +213,7 @@ int32_t IPlayerInfluence::lGetTokensPerThreshold(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda770
-int32_t IPlayerInfluence::lGetTokensToGive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lGetTokensToGive(lua_State * L) {
     /* XP2 assembly
     0x2cda770: mov    rsi,QWORD PTR [rip+0xe447a9]        # 3b1ef20 <GameCore::Player::Influence::GetTokensToGive() const+0x1a902e0>
     0x2cda777: xor    edx,edx
@@ -240,7 +223,7 @@ int32_t IPlayerInfluence::lGetTokensToGive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda780
-int32_t IPlayerInfluence::lChangeTokensToGive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lChangeTokensToGive(lua_State * L) {
     /* XP2 assembly
     0x2cda780: mov    rsi,QWORD PTR [rip+0xe3a7e9]        # 3b14f70 <GameCore::Player::Influence::ChangeTokensToGive(int)+0x16f10e0>
     0x2cda787: xor    edx,edx
@@ -250,7 +233,7 @@ int32_t IPlayerInfluence::lChangeTokensToGive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda790
-int32_t IPlayerInfluence::lCanReceiveInfluence(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lCanReceiveInfluence(lua_State * L) {
     /* XP2 assembly
     0x2cda790: mov    rsi,QWORD PTR [rip+0xe339a9]        # 3b0e140 <GameCore::Player::Influence::CanReceiveInfluence() const+0xfec280>
     0x2cda797: xor    edx,edx
@@ -260,7 +243,7 @@ int32_t IPlayerInfluence::lCanReceiveInfluence(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda7a0
-int32_t IPlayerInfluence::lGetSuzerain(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lGetSuzerain(lua_State * L) {
     /* XP2 assembly
     0x2cda7a0: mov    rsi,QWORD PTR [rip+0xe32e79]        # 3b0d620 <GameCore::Player::Influence::GetSuzerain() const+0xfeccd0>
     0x2cda7a7: xor    edx,edx
@@ -270,7 +253,7 @@ int32_t IPlayerInfluence::lGetSuzerain(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda7b0
-int32_t IPlayerInfluence::lGetTokensReceived(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lGetTokensReceived(lua_State * L) {
     /* XP2 assembly
     0x2cda7b0: mov    rsi,QWORD PTR [rip+0xe3a759]        # 3b14f10 <GameCore::Player::Influence::GetTokensReceived(GameCore::PlayerTypes) const+0xff3ac0>
     0x2cda7b7: xor    edx,edx
@@ -280,7 +263,7 @@ int32_t IPlayerInfluence::lGetTokensReceived(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cda7c0
-int32_t IPlayerInfluence::lGetMostTokensReceived(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lGetMostTokensReceived(lua_State * L) {
     /* XP2 assembly
     0x2cda7c0: mov    rsi,QWORD PTR [rip+0xe434b9]        # 3b1dc80 <GameCore::Player::Influence::GetMostTokensReceived() const+0xffb010>
     0x2cda7c7: xor    edx,edx

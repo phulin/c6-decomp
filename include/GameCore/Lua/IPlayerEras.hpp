@@ -7,26 +7,21 @@ namespace GameCore::Lua {
 
 class IPlayerEras : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerEras, GameCore::Player::Eras> {
 public:
-    // XP2 declaration 0x2cd62d0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2cd62d0
+    static const char* GetTypeName() { return "PlayerEras"; }
     // XP2 declaration 0x2cd9b20
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd9bb0
-    // DWARF: static int32 lSetEra(lua_State * L);
-    static int32_t lSetEra(xp2::Type<"lua_State"> * L);
+    static int32_t lSetEra(lua_State * L);
     // XP2 declaration 0x2cd9bf0
-    // DWARF: static int32 lSetStartingEra(lua_State * L);
-    static int32_t lSetStartingEra(xp2::Type<"lua_State"> * L);
+    static int32_t lSetStartingEra(lua_State * L);
 public:
-    // XP2 declaration 0x2cd9c30
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2cd9c30
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 protected:
     // XP2 declaration 0x2cd9c40
-    // DWARF: static int32 lGetEra(lua_State * L);
-    static int32_t lGetEra(xp2::Type<"lua_State"> * L);
+    static int32_t lGetEra(lua_State * L);
 };
 
 } // namespace GameCore::Lua

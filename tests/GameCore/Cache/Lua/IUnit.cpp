@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IUnit.hpp"
 
-// XP2 test 0x276ff50 IUnit::GetTypeName
 // XP2 test 0x27acd90 IUnit::Register
-// XP2 test 0x27ace00 IUnit::HandleMissingInstance
 // XP2 test 0x27ace10 IUnit::PushMethods
 // XP2 test 0x27ada00 IUnit::lGetLocation
 // XP2 test 0x27ada40 IUnit::lGetPlotId

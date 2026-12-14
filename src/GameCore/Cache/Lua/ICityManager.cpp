@@ -102,7 +102,7 @@ void ICityManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x277bd90
-int32_t ICityManager::lCanStartOperation(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lCanStartOperation(lua_State * L) {
     /* XP2 assembly
     0x277bd90: push   rbp
     0x277bd91: push   r15
@@ -224,7 +224,7 @@ int32_t ICityManager::lCanStartOperation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277bf40
-int32_t ICityManager::lRequestOperation(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lRequestOperation(lua_State * L) {
     /* XP2 assembly
     0x277bf40: push   rbp
     0x277bf41: push   rbx
@@ -272,7 +272,7 @@ int32_t ICityManager::lRequestOperation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277bfe0
-int32_t ICityManager::lGetOperationTargets(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetOperationTargets(lua_State * L) {
     /* XP2 assembly
     0x277bfe0: push   rbp
     0x277bfe1: push   rbx
@@ -346,7 +346,7 @@ int32_t ICityManager::lGetOperationTargets(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277c0e0
-int32_t ICityManager::lCanStartCommand(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lCanStartCommand(lua_State * L) {
     /* XP2 assembly
     0x277c0e0: push   rbp
     0x277c0e1: push   r15
@@ -473,7 +473,7 @@ int32_t ICityManager::lCanStartCommand(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277c290
-int32_t ICityManager::lRequestCommand(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lRequestCommand(lua_State * L) {
     /* XP2 assembly
     0x277c290: push   rbp
     0x277c291: push   rbx
@@ -521,7 +521,7 @@ int32_t ICityManager::lRequestCommand(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277c330
-int32_t ICityManager::lGetCommandTargets(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetCommandTargets(lua_State * L) {
     /* XP2 assembly
     0x277c330: push   rbp
     0x277c331: push   rbx
@@ -595,7 +595,7 @@ int32_t ICityManager::lGetCommandTargets(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277c430
-int32_t ICityManager::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x277c430: push   rbp
     0x277c431: push   r15
@@ -656,7 +656,7 @@ int32_t ICityManager::lGetCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277c4e0
-int32_t ICityManager::lGetCityAt(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetCityAt(lua_State * L) {
     /* XP2 assembly
     0x277c4e0: push   r15
     0x277c4e2: push   r14
@@ -694,7 +694,7 @@ int32_t ICityManager::lGetCityAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277c540
-int32_t ICityManager::lGetDistrictAt(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetDistrictAt(lua_State * L) {
     /* XP2 assembly
     0x277c540: push   r15
     0x277c542: push   r14
@@ -732,7 +732,7 @@ int32_t ICityManager::lGetDistrictAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277c5a0
-int32_t ICityManager::lIsCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lIsCity(lua_State * L) {
     /* XP2 assembly
     0x277c5a0: push   rbx
     0x277c5a1: mov    rbx,rdi
@@ -757,7 +757,7 @@ int32_t ICityManager::lIsCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277c5e0
-int32_t ICityManager::lIsDistrict(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lIsDistrict(lua_State * L) {
     /* XP2 assembly
     0x277c5e0: push   rbx
     0x277c5e1: mov    rbx,rdi
@@ -790,15 +790,6 @@ ICityManager::ICityManager() {
     0x277c79e: ret
     */
     xp2::unimplemented(0x277c790);
-}
-
-// XP2 pending 0x277c990
-const char * ICityManager::GetInstanceName() {
-    /* XP2 assembly
-    0x277c990: lea    rax,[rip+0x80b11f]        # 2f87ab6 <GameSummaryRepository_CurrentVersion+0x446>
-    0x277c997: ret
-    */
-    xp2::unimplemented(0x277c990);
 }
 
 } // namespace GameCore::Cache::Lua

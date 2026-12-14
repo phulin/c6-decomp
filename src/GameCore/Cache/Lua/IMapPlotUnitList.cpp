@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27997c0
-const char * IMapPlotUnitList::GetTypeName() {
-    /* XP2 assembly
-    0x27997c0: lea    rax,[rip+0x776394]        # 2f0fb5b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x21b>
-    0x27997c7: ret
-    */
-    xp2::unimplemented(0x27997c0);
-}
-
 // XP2 pending 0x2799f50
 void IMapPlotUnitList::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IMapPlotUnitList::Register(lua_State * L) {
     0x2799fb3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2799f50);
-}
-
-// XP2 pending 0x2799fc0
-void IMapPlotUnitList::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2799fc0: jmp    1f8de20 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2799fc0);
 }
 
 // XP2 pending 0x2799fd0
@@ -92,7 +75,7 @@ void IMapPlotUnitList::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x279a040
-int32_t IMapPlotUnitList::lUnits(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlotUnitList::lUnits(lua_State * L) {
     /* XP2 assembly
     0x279a040: push   rbx
     0x279a041: mov    rbx,rdi
@@ -116,7 +99,7 @@ int32_t IMapPlotUnitList::lUnits(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279a090
-int32_t IMapPlotUnitList::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlotUnitList::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x279a090: push   rbx
     0x279a091: mov    rbx,rdi
@@ -136,7 +119,7 @@ int32_t IMapPlotUnitList::lGetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279a0c0
-int32_t IMapPlotUnitList::lUnitsAux(xp2::Type<"lua_State"> * L) {
+int32_t IMapPlotUnitList::lUnitsAux(lua_State * L) {
     /* XP2 assembly
     0x279a0c0: push   rbp
     0x279a0c1: push   r15

@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd6270
-const char * IPlayerDiplomacy::GetTypeName() {
-    /* XP2 assembly
-    0x2cd6270: lea    rax,[rip+0x23ec6d]        # 2f14ee4 <typeinfo name for GameCore::Cache::PlayerCulture::EventStream::Manager+0xa4>
-    0x2cd6277: ret
-    */
-    xp2::unimplemented(0x2cd6270);
-}
-
 // XP2 pending 0x2cd8870
 void IPlayerDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerDiplomacy::Register(lua_State * L) {
     0x2cd88d3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2cd8870);
-}
-
-// XP2 pending 0x2cd88e0
-void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cd88e0: jmp    1f7f8c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerDiplomacy, GameCore::Player::Diplomacy>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cd88e0);
 }
 
 // XP2 pending 0x2cd88f0
@@ -332,7 +315,7 @@ void IPlayerDiplomacy::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cd8d80
-int32_t IPlayerDiplomacy::lCanDeclareWarOn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
     /* XP2 assembly
     0x2cd8d80: push   rbp
     0x2cd8d81: push   r15
@@ -414,7 +397,7 @@ int32_t IPlayerDiplomacy::lCanDeclareWarOn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd8e80
-int32_t IPlayerDiplomacy::lCanMakePeaceWith(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lCanMakePeaceWith(lua_State * L) {
     /* XP2 assembly
     0x2cd8e80: push   rbp
     0x2cd8e81: push   r14
@@ -463,7 +446,7 @@ int32_t IPlayerDiplomacy::lCanMakePeaceWith(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd8f10
-int32_t IPlayerDiplomacy::lSetHasMet(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lSetHasMet(lua_State * L) {
     /* XP2 assembly
     0x2cd8f10: push   rbp
     0x2cd8f11: push   r15
@@ -527,7 +510,7 @@ IPlayerDiplomacy::IPlayerDiplomacy() {
 }
 
 // XP2 pending 0x2cd8fc0
-int32_t IPlayerDiplomacy::lIsAtWarWith(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lIsAtWarWith(lua_State * L) {
     /* XP2 assembly
     0x2cd8fc0: mov    rsi,QWORD PTR [rip+0xe335e9]        # 3b0c5b0 <GameCore::Player::Diplomacy::IsAtWarWith(GameCore::PlayerTypes) const+0x1067a00>
     0x2cd8fc7: xor    edx,edx
@@ -537,7 +520,7 @@ int32_t IPlayerDiplomacy::lIsAtWarWith(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd8fd0
-int32_t IPlayerDiplomacy::lIsAtWarWithHumans(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lIsAtWarWithHumans(lua_State * L) {
     /* XP2 assembly
     0x2cd8fd0: mov    rsi,QWORD PTR [rip+0xe446d1]        # 3b1d6a8 <GameCore::Player::Diplomacy::IsAtWarWithHumans() const+0x1078a98>
     0x2cd8fd7: xor    edx,edx
@@ -547,7 +530,7 @@ int32_t IPlayerDiplomacy::lIsAtWarWithHumans(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd8fe0
-int32_t IPlayerDiplomacy::lDeclareWarOn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lDeclareWarOn(lua_State * L) {
     /* XP2 assembly
     0x2cd8fe0: mov    rsi,QWORD PTR [rip+0xe3b229]        # 3b14210 <GameCore::Player::Diplomacy::DeclareWarOn(GameCore::PlayerTypes, GameCore::WarTypes, bool, bool, bool)+0x106f430>
     0x2cd8fe7: xor    edx,edx
@@ -557,7 +540,7 @@ int32_t IPlayerDiplomacy::lDeclareWarOn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd8ff0
-int32_t IPlayerDiplomacy::lMakePeaceWith(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lMakePeaceWith(lua_State * L) {
     /* XP2 assembly
     0x2cd8ff0: mov    rsi,QWORD PTR [rip+0xe3fb01]        # 3b18af8 <GameCore::Player::Diplomacy::MakePeaceWith(GameCore::PlayerTypes, bool)+0x10724e8>
     0x2cd8ff7: xor    edx,edx
@@ -567,7 +550,7 @@ int32_t IPlayerDiplomacy::lMakePeaceWith(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9000
-int32_t IPlayerDiplomacy::lHasMet(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lHasMet(lua_State * L) {
     /* XP2 assembly
     0x2cd9000: mov    rsi,QWORD PTR [rip+0xe42681]        # 3b1b688 <GameCore::Player::Diplomacy::HasMet(GameCore::PlayerTypes) const+0x10750e8>
     0x2cd9007: xor    edx,edx
@@ -577,7 +560,7 @@ int32_t IPlayerDiplomacy::lHasMet(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9010
-int32_t IPlayerDiplomacy::lGetMetTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetMetTurn(lua_State * L) {
     /* XP2 assembly
     0x2cd9010: mov    rsi,QWORD PTR [rip+0xe398d9]        # 3b128f0 <GameCore::Player::Diplomacy::GetMetTurn(GameCore::PlayerTypes) const+0x10688b0>
     0x2cd9017: xor    edx,edx
@@ -587,7 +570,7 @@ int32_t IPlayerDiplomacy::lGetMetTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9020
-int32_t IPlayerDiplomacy::lHasAllied(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lHasAllied(lua_State * L) {
     /* XP2 assembly
     0x2cd9020: mov    rsi,QWORD PTR [rip+0xe3f2e1]        # 3b18308 <GameCore::Player::Diplomacy::HasAllied(GameCore::PlayerTypes) const+0x1070a68>
     0x2cd9027: xor    edx,edx
@@ -597,7 +580,7 @@ int32_t IPlayerDiplomacy::lHasAllied(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9030
-int32_t IPlayerDiplomacy::lSetHasAllied(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lSetHasAllied(lua_State * L) {
     /* XP2 assembly
     0x2cd9030: mov    rsi,QWORD PTR [rip+0xe48ec1]        # 3b21ef8 <GameCore::Player::Diplomacy::SetHasAllied(GameCore::PlayerTypes, GameCore::AllianceTypes)+0x1077078>
     0x2cd9037: xor    edx,edx
@@ -607,7 +590,7 @@ int32_t IPlayerDiplomacy::lSetHasAllied(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9040
-int32_t IPlayerDiplomacy::lHasDeclaredFriendship(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lHasDeclaredFriendship(lua_State * L) {
     /* XP2 assembly
     0x2cd9040: mov    rsi,QWORD PTR [rip+0xe473f9]        # 3b20440 <GameCore::Player::Diplomacy::HasDeclaredFriendship(GameCore::PlayerTypes) const+0x1078be0>
     0x2cd9047: xor    edx,edx
@@ -617,7 +600,7 @@ int32_t IPlayerDiplomacy::lHasDeclaredFriendship(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9050
-int32_t IPlayerDiplomacy::lSetHasDeclaredFriendship(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lSetHasDeclaredFriendship(lua_State * L) {
     /* XP2 assembly
     0x2cd9050: mov    rsi,QWORD PTR [rip+0xe32c89]        # 3b0bce0 <GameCore::Player::Diplomacy::SetHasDeclaredFriendship(GameCore::PlayerTypes, bool)+0x105ef20>
     0x2cd9057: xor    edx,edx
@@ -627,7 +610,7 @@ int32_t IPlayerDiplomacy::lSetHasDeclaredFriendship(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cd9060
-int32_t IPlayerDiplomacy::lSetPermanentAlliance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lSetPermanentAlliance(lua_State * L) {
     /* XP2 assembly
     0x2cd9060: mov    rsi,QWORD PTR [rip+0xe30401]        # 3b09468 <GameCore::Player::Diplomacy::SetPermanentAlliance(GameCore::PlayerTypes)+0x105e2e8>
     0x2cd9067: xor    edx,edx
@@ -637,7 +620,7 @@ int32_t IPlayerDiplomacy::lSetPermanentAlliance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9070
-int32_t IPlayerDiplomacy::lGetVisibilityOn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetVisibilityOn(lua_State * L) {
     /* XP2 assembly
     0x2cd9070: mov    rsi,QWORD PTR [rip+0xe30309]        # 3b09380 <GameCore::Player::Diplomacy::GetVisibilityOn(GameCore::PlayerTypes) const+0x1a9b4c0>
     0x2cd9077: xor    edx,edx
@@ -647,7 +630,7 @@ int32_t IPlayerDiplomacy::lGetVisibilityOn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9080
-int32_t IPlayerDiplomacy::lSetVisibilityOn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lSetVisibilityOn(lua_State * L) {
     /* XP2 assembly
     0x2cd9080: mov    rsi,QWORD PTR [rip+0xe42d11]        # 3b1bd98 <GameCore::Player::Diplomacy::SetVisibilityOn(GameCore::PlayerTypes, GameCore::DiplomaticVisibilityTypes)+0x106ea68>
     0x2cd9087: xor    edx,edx
@@ -657,7 +640,7 @@ int32_t IPlayerDiplomacy::lSetVisibilityOn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9090
-int32_t IPlayerDiplomacy::lIsVisibilitySourceActive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lIsVisibilitySourceActive(lua_State * L) {
     /* XP2 assembly
     0x2cd9090: mov    rsi,QWORD PTR [rip+0xe2f2c1]        # 3b08358 <GameCore::Player::Diplomacy::IsVisibilitySourceActive(GameCore::PlayerTypes, GameCore::DiplomaticVisibilitySources) const+0x105adf8>
     0x2cd9097: xor    edx,edx
@@ -667,7 +650,7 @@ int32_t IPlayerDiplomacy::lIsVisibilitySourceActive(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cd90a0
-int32_t IPlayerDiplomacy::lRecheckVisibilityOnAll(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lRecheckVisibilityOnAll(lua_State * L) {
     /* XP2 assembly
     0x2cd90a0: mov    rsi,QWORD PTR [rip+0xe32829]        # 3b0b8d0 <GameCore::Player::Diplomacy::RecheckVisibilityOnAll()+0x105e0b0>
     0x2cd90a7: xor    edx,edx
@@ -677,7 +660,7 @@ int32_t IPlayerDiplomacy::lRecheckVisibilityOnAll(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd90b0
-int32_t IPlayerDiplomacy::lRecheckVisibilityOn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lRecheckVisibilityOn(lua_State * L) {
     /* XP2 assembly
     0x2cd90b0: mov    rsi,QWORD PTR [rip+0xe31149]        # 3b0a200 <GameCore::Player::Diplomacy::RecheckVisibilityOn(GameCore::PlayerTypes)+0x1063e20>
     0x2cd90b7: xor    edx,edx
@@ -687,7 +670,7 @@ int32_t IPlayerDiplomacy::lRecheckVisibilityOn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd90c0
-int32_t IPlayerDiplomacy::lNeverMakePeaceWith(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lNeverMakePeaceWith(lua_State * L) {
     /* XP2 assembly
     0x2cd90c0: mov    rsi,QWORD PTR [rip+0xe47551]        # 3b20618 <GameCore::Player::Diplomacy::NeverMakePeaceWith(GameCore::PlayerTypes)+0x1078cf8>
     0x2cd90c7: xor    edx,edx
@@ -697,7 +680,7 @@ int32_t IPlayerDiplomacy::lNeverMakePeaceWith(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd90d0
-int32_t IPlayerDiplomacy::lSendKudoTo(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lSendKudoTo(lua_State * L) {
     /* XP2 assembly
     0x2cd90d0: mov    rsi,QWORD PTR [rip+0xe39ff1]        # 3b130c8 <GameCore::Player::Diplomacy::SendKudoTo(GameCore::PlayerTypes, unsigned int, bool)+0x106f6d8>
     0x2cd90d7: xor    edx,edx
@@ -707,7 +690,7 @@ int32_t IPlayerDiplomacy::lSendKudoTo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd90e0
-int32_t IPlayerDiplomacy::lSendWarningTo(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lSendWarningTo(lua_State * L) {
     /* XP2 assembly
     0x2cd90e0: mov    rsi,QWORD PTR [rip+0xe2eb99]        # 3b07c80 <GameCore::Player::Diplomacy::SendWarningTo(GameCore::PlayerTypes, unsigned int, bool)+0x10641a0>
     0x2cd90e7: xor    edx,edx
@@ -717,7 +700,7 @@ int32_t IPlayerDiplomacy::lSendWarningTo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd90f0
-int32_t IPlayerDiplomacy::lHasDelegationAt(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lHasDelegationAt(lua_State * L) {
     /* XP2 assembly
     0x2cd90f0: mov    rsi,QWORD PTR [rip+0xe2d2f9]        # 3b063f0 <GameCore::Player::Diplomacy::HasDelegationAt(GameCore::PlayerTypes) const+0x105dd00>
     0x2cd90f7: xor    edx,edx
@@ -727,7 +710,7 @@ int32_t IPlayerDiplomacy::lHasDelegationAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9100
-int32_t IPlayerDiplomacy::lSetHasDelegationAt(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lSetHasDelegationAt(lua_State * L) {
     /* XP2 assembly
     0x2cd9100: mov    rsi,QWORD PTR [rip+0xe38e69]        # 3b11f70 <GameCore::Player::Diplomacy::SetHasDelegationAt(GameCore::PlayerTypes, bool)+0x106bda0>
     0x2cd9107: xor    edx,edx
@@ -737,7 +720,7 @@ int32_t IPlayerDiplomacy::lSetHasDelegationAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9110
-int32_t IPlayerDiplomacy::lHasEmbassyAt(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lHasEmbassyAt(lua_State * L) {
     /* XP2 assembly
     0x2cd9110: mov    rsi,QWORD PTR [rip+0xe3dce9]        # 3b16e00 <GameCore::Player::Diplomacy::HasEmbassyAt(GameCore::PlayerTypes) const+0x106e6f0>
     0x2cd9117: xor    edx,edx
@@ -747,7 +730,7 @@ int32_t IPlayerDiplomacy::lHasEmbassyAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9120
-int32_t IPlayerDiplomacy::lSetHasEmbassyAt(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lSetHasEmbassyAt(lua_State * L) {
     /* XP2 assembly
     0x2cd9120: mov    rsi,QWORD PTR [rip+0xe2d3a1]        # 3b064c8 <GameCore::Player::Diplomacy::SetHasEmbassyAt(GameCore::PlayerTypes, bool)+0x1060258>
     0x2cd9127: xor    edx,edx

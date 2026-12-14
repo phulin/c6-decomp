@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/ICity.hpp"
 
-// XP2 test 0x2770fc0 ICity::GetTypeName
 // XP2 test 0x2770fd0 ICity::Register
-// XP2 test 0x2771040 ICity::HandleMissingInstance
 // XP2 test 0x2771050 ICity::PushMethods
 // XP2 test 0x2771670 ICity::lGetLocation
 // XP2 test 0x27716b0 ICity::lGetName

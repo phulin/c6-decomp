@@ -12,4 +12,3 @@
 // XP2 test 0x2cbfbb0 IGameSummary::lGetDataSetValues
 // XP2 test 0x2cbfd30 IGameSummary::lGetDataSetValue
 // XP2 test 0x2cbfe00 IGameSummary::lHasDataSetValues
-// XP2 test 0x2ce9560 IGameSummary::GetInstanceName

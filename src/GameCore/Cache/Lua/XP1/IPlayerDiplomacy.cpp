@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280f2c0
-void IPlayerDiplomacy::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
     0x280f2c0: push   r14
     0x280f2c2: push   rbx
@@ -40,7 +40,7 @@ void IPlayerDiplomacy::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280f330
-void IPlayerDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerDiplomacy::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280f330: push   rbp
     0x280f331: push   rbx
@@ -126,7 +126,7 @@ void IPlayerDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x280f480
-int32_t IPlayerDiplomacy::lGetAlliancePointsTooltip(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetAlliancePointsTooltip(lua_State * L) {
     /* XP2 assembly
     0x280f480: push   r15
     0x280f482: push   r14
@@ -183,7 +183,7 @@ IPlayerDiplomacy::IPlayerDiplomacy() {
 }
 
 // XP2 pending 0x280f520
-int32_t IPlayerDiplomacy::lGetAllianceLevel(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetAllianceLevel(lua_State * L) {
     /* XP2 assembly
     0x280f520: mov    rsi,QWORD PTR [rip+0x12fe259]        # 3b0d780 <GameCore::Cache::Player::Diplomacy::GetAllianceLevel(GameCore::PlayerTypes) const+0x133ec30>
     0x280f527: xor    edx,edx
@@ -193,7 +193,7 @@ int32_t IPlayerDiplomacy::lGetAllianceLevel(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280f530
-int32_t IPlayerDiplomacy::lGetAllianceType(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetAllianceType(lua_State * L) {
     /* XP2 assembly
     0x280f530: mov    rsi,QWORD PTR [rip+0x1312949]        # 3b21e80 <GameCore::Cache::Player::Diplomacy::GetAllianceType(GameCore::PlayerTypes) const+0x13532f0>
     0x280f537: xor    edx,edx
@@ -203,7 +203,7 @@ int32_t IPlayerDiplomacy::lGetAllianceType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280f540
-int32_t IPlayerDiplomacy::lGetAllianceTurnsThisLevel(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetAllianceTurnsThisLevel(lua_State * L) {
     /* XP2 assembly
     0x280f540: mov    rsi,QWORD PTR [rip+0x1312941]        # 3b21e88 <GameCore::Cache::Player::Diplomacy::GetAllianceTurnsThisLevel(GameCore::PlayerTypes) const+0x1353278>
     0x280f547: xor    edx,edx
@@ -213,7 +213,7 @@ int32_t IPlayerDiplomacy::lGetAllianceTurnsThisLevel(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x280f550
-int32_t IPlayerDiplomacy::lGetAllianceTurnsToNextLevel(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetAllianceTurnsToNextLevel(lua_State * L) {
     /* XP2 assembly
     0x280f550: mov    rsi,QWORD PTR [rip+0x12ff131]        # 3b0e688 <GameCore::Cache::Player::Diplomacy::GetAllianceTurnsToNextLevel(GameCore::PlayerTypes) const+0x133fab8>
     0x280f557: xor    edx,edx
@@ -223,7 +223,7 @@ int32_t IPlayerDiplomacy::lGetAllianceTurnsToNextLevel(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x280f560
-int32_t IPlayerDiplomacy::lGetAllianceTurnsUntilExpiration(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetAllianceTurnsUntilExpiration(lua_State * L) {
     /* XP2 assembly
     0x280f560: mov    rsi,QWORD PTR [rip+0x1301589]        # 3b10af0 <GameCore::Cache::Player::Diplomacy::GetAllianceTurnsUntilExpiration(GameCore::PlayerTypes) const+0x1341dc0>
     0x280f567: xor    edx,edx
@@ -233,7 +233,7 @@ int32_t IPlayerDiplomacy::lGetAllianceTurnsUntilExpiration(xp2::Type<"lua_State"
 }
 
 // XP2 pending 0x280f570
-int32_t IPlayerDiplomacy::lGetAlliancePointsPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDiplomacy::lGetAlliancePointsPerTurn(lua_State * L) {
     /* XP2 assembly
     0x280f570: mov    rsi,QWORD PTR [rip+0x12ffa89]        # 3b0f000 <GameCore::Cache::Player::Diplomacy::GetAlliancePointsPerTurn(GameCore::PlayerTypes) const+0x13403b0>
     0x280f577: xor    edx,edx

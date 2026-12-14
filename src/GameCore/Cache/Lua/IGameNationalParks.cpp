@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b240
-const char * IGameNationalParks::GetTypeName() {
-    /* XP2 assembly
-    0x278b240: lea    rax,[rip+0x7820ff]        # 2f0d346 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x4f6>
-    0x278b247: ret
-    */
-    xp2::unimplemented(0x278b240);
-}
-
 // XP2 pending 0x2795470
 void IGameNationalParks::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IGameNationalParks::Register(lua_State * L) {
     0x27954d3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2795470);
-}
-
-// XP2 pending 0x27954e0
-void IGameNationalParks::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27954e0: jmp    1ec2c90 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27954e0);
 }
 
 // XP2 pending 0x27954f0
@@ -142,7 +125,7 @@ void IGameNationalParks::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2795640
-int32_t IGameNationalParks::lIsNationalPark(xp2::Type<"lua_State"> * L) {
+int32_t IGameNationalParks::lIsNationalPark(lua_State * L) {
     /* XP2 assembly
     0x2795640: push   r15
     0x2795642: push   r14
@@ -189,7 +172,7 @@ int32_t IGameNationalParks::lIsNationalPark(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27956d0
-int32_t IGameNationalParks::lGetNationalParkName(xp2::Type<"lua_State"> * L) {
+int32_t IGameNationalParks::lGetNationalParkName(lua_State * L) {
     /* XP2 assembly
     0x27956d0: push   r15
     0x27956d2: push   r14
@@ -249,7 +232,7 @@ int32_t IGameNationalParks::lGetNationalParkName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27957a0
-int32_t IGameNationalParks::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameNationalParks::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x27957a0: push   rbx
     0x27957a1: mov    rbx,rdi
@@ -269,7 +252,7 @@ int32_t IGameNationalParks::lGetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27957d0
-int32_t IGameNationalParks::lGetAtIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGameNationalParks::lGetAtIndex(lua_State * L) {
     /* XP2 assembly
     0x27957d0: push   rbp
     0x27957d1: push   r14
@@ -303,7 +286,7 @@ int32_t IGameNationalParks::lGetAtIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2795830
-int32_t IGameNationalParks::lGetAtLocation(xp2::Type<"lua_State"> * L) {
+int32_t IGameNationalParks::lGetAtLocation(lua_State * L) {
     /* XP2 assembly
     0x2795830: push   r15
     0x2795832: push   r14
@@ -352,7 +335,7 @@ int32_t IGameNationalParks::lGetAtLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27958c0
-int32_t IGameNationalParks::lGetPossibleParkTiles(xp2::Type<"lua_State"> * L) {
+int32_t IGameNationalParks::lGetPossibleParkTiles(lua_State * L) {
     /* XP2 assembly
     0x27958c0: push   rbp
     0x27958c1: push   r15
@@ -510,7 +493,7 @@ int32_t IGameNationalParks::lGetPossibleParkTiles(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2795ae0
-int32_t IGameNationalParks::lEnumerateNationalParks(xp2::Type<"lua_State"> * L) {
+int32_t IGameNationalParks::lEnumerateNationalParks(lua_State * L) {
     /* XP2 assembly
     0x2795ae0: push   rbp
     0x2795ae1: push   r15

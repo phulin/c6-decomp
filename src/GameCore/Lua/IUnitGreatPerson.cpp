@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ce39e0
-const char * IUnitGreatPerson::GetTypeName() {
-    /* XP2 assembly
-    0x2ce39e0: lea    rax,[rip+0x29f180]        # 2f82b67 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x267>
-    0x2ce39e7: ret
-    */
-    xp2::unimplemented(0x2ce39e0);
-}
-
 // XP2 pending 0x2ce4660
 void IUnitGreatPerson::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -66,7 +57,7 @@ void IUnitGreatPerson::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ce4720
-int32_t IUnitGreatPerson::lGetIndividualHash(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetIndividualHash(lua_State * L) {
     /* XP2 assembly
     0x2ce4720: push   r15
     0x2ce4722: push   r14
@@ -104,16 +95,8 @@ int32_t IUnitGreatPerson::lGetIndividualHash(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2ce4720);
 }
 
-// XP2 pending 0x2ce4790
-void IUnitGreatPerson::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4790: jmp    1f7eb80 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitGreatPerson, GameCore::Unit::GreatPerson>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ce4790);
-}
-
 // XP2 pending 0x2ce47a0
-int32_t IUnitGreatPerson::lGetIndividual(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetIndividual(lua_State * L) {
     /* XP2 assembly
     0x2ce47a0: mov    rsi,QWORD PTR [rip+0xe35d99]        # 3b1a540 <GameCore::Unit::GreatPerson::GetIndividual() const+0x16f0250>
     0x2ce47a7: xor    edx,edx
@@ -123,7 +106,7 @@ int32_t IUnitGreatPerson::lGetIndividual(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce47b0
-int32_t IUnitGreatPerson::lGetClass(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetClass(lua_State * L) {
     /* XP2 assembly
     0x2ce47b0: mov    rsi,QWORD PTR [rip+0xe2b6a9]        # 3b0fe60 <GameCore::Unit::GreatPerson::GetClass() const+0x16e6110>
     0x2ce47b7: xor    edx,edx
@@ -133,7 +116,7 @@ int32_t IUnitGreatPerson::lGetClass(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce47c0
-int32_t IUnitGreatPerson::lGetActionCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetActionCharges(lua_State * L) {
     /* XP2 assembly
     0x2ce47c0: mov    rsi,QWORD PTR [rip+0xe36871]        # 3b1b038 <GameCore::Unit::GreatPerson::GetActionCharges() const+0x1317b08>
     0x2ce47c7: xor    edx,edx

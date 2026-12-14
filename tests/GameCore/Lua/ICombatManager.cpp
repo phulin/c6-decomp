@@ -11,4 +11,3 @@
 // XP2 test 0x2ca6ff0 ICombatManager::lIsAttackChangeWarState
 // XP2 test 0x2ca7a20 ICombatManager::lCanAttackTarget
 // XP2 test 0x2ca7b30 ICombatManager::SimulateAttackInto_Internal
-// XP2 test 0x2ce9850 ICombatManager::GetInstanceName

@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/ICityBuildQueue.hpp"
 
-// XP2 test 0x2773e30 ICityBuildQueue::GetTypeName
 // XP2 test 0x2773eb0 ICityBuildQueue::Register
-// XP2 test 0x2773f20 ICityBuildQueue::HandleMissingInstance
 // XP2 test 0x2773f30 ICityBuildQueue::PushMethods
 // XP2 test 0x2774360 ICityBuildQueue::lGetCity
 // XP2 test 0x2774390 ICityBuildQueue::lGetProductionYield

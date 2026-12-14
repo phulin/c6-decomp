@@ -1,8 +1,6 @@
 #include "GameCore/Lua/IPlayerStats.hpp"
 
-// XP2 test 0x2cd6240 IPlayerStats::GetTypeName
 // XP2 test 0x2cdc5a0 IPlayerStats::Register
-// XP2 test 0x2cdc610 IPlayerStats::HandleMissingInstance
 // XP2 test 0x2cdc620 IPlayerStats::PushMethods
 // XP2 test 0x2cdc820 IPlayerStats::lGetNumCitiesFollowingReligion
 // XP2 test 0x2cdc860 IPlayerStats::lGetNumFollowers

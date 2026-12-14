@@ -1,0 +1,292 @@
+rva	implementation	test	status	limits
+0x276d120	GameCore::Cache::Lua::IAiCityBuild::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x276dc50	GameCore::Cache::Lua::IAiCityBuild::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0936b
+0x276e040	GameCore::Cache::Lua::IAiDiplomacy::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x276e7d0	GameCore::Cache::Lua::IAiDiplomacy::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09573
+0x276e850	GameCore::Cache::Lua::IAiGrandStrategic::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x276efd0	GameCore::Cache::Lua::IAiGrandStrategic::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f097a4
+0x276f050	GameCore::Cache::Lua::IBarbarians::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x276ff30	GameCore::Cache::Lua::IBarbarians::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09a83
+0x276ff50	GameCore::Cache::Lua::IUnit::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09aae
+0x2770fb0	GameCore::Cache::Lua::ICities::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2e33f40
+0x2770fc0	GameCore::Cache::Lua::ICity::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09c7d
+0x2771040	GameCore::Cache::Lua::ICity::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2773e20	GameCore::Cache::Lua::ICityBuildings::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09f9e
+0x2773e30	GameCore::Cache::Lua::ICityBuildQueue::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09fb1
+0x2773e40	GameCore::Cache::Lua::ICityCitizens::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09fc5
+0x2773e50	GameCore::Cache::Lua::ICityDistricts::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09fd7
+0x2773e60	GameCore::Cache::Lua::ICityGold::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09fea
+0x2773e70	GameCore::Cache::Lua::ICityGrowth::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09ff8
+0x2773e80	GameCore::Cache::Lua::ICityCulture::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0a008
+0x2773e90	GameCore::Cache::Lua::ICityReligion::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0a019
+0x2773ea0	GameCore::Cache::Lua::ICityTrade::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0a02b
+0x2773f20	GameCore::Cache::Lua::ICityBuildQueue::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2775b20	GameCore::Cache::Lua::ICityBuildings::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27767b0	GameCore::Cache::Lua::ICityCitizens::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2776b00	GameCore::Cache::Lua::ICityCulturalIdentity::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2779b40	GameCore::Cache::Lua::ICityCulturalIdentity::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0af40
+0x2779cd0	GameCore::Cache::Lua::ICityCulture::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x277a0e0	GameCore::Cache::Lua::ICityDistricts::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x277abd0	GameCore::Cache::Lua::IDistrict::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0b320
+0x277ac50	GameCore::Cache::Lua::ICityGold::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x277b0d0	GameCore::Cache::Lua::ICityGrowth::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x277c990	GameCore::Cache::Lua::ICityManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87ab6
+0x277e6b0	GameCore::Cache::Lua::ICityPower::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x277edc0	GameCore::Cache::Lua::ICityPower::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0bec5
+0x277efd0	GameCore::Cache::Lua::ICityReligion::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x277f8a0	GameCore::Cache::Lua::ICityTrade::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27803a0	GameCore::Cache::Lua::IDealManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0c53e
+0x2781580	GameCore::Cache::Lua::IDiplomacyManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0c79a
+0x2781610	GameCore::Cache::Lua::IDistrict::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2785d50	GameCore::Cache::Lua::IEmergencyManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27861e0	GameCore::Cache::Lua::IEmergencyManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0ccc6
+0x2786730	GameCore::Cache::Lua::IGameFalloutManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2786ac0	GameCore::Cache::Lua::IGameFalloutManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0cd90
+0x278b1d0	GameCore::Cache::Lua::IGame::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f69f80
+0x278b1e0	GameCore::Cache::Lua::ITradeManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d2c5
+0x278b1f0	GameCore::Cache::Lua::IGameGreatPeople::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d2d7
+0x278b200	GameCore::Cache::Lua::IQuestsManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d2ec
+0x278b210	GameCore::Cache::Lua::IGameGossipManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d2ff
+0x278b220	GameCore::Cache::Lua::IGameHeroesManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d316
+0x278b230	GameCore::Cache::Lua::IGameEconomicManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d32d
+0x278b240	GameCore::Cache::Lua::IGameNationalParks::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d346
+0x278b250	GameCore::Cache::Lua::IGameReligion::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d35d
+0x278b260	GameCore::Cache::Lua::IGameDiplomacy::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d36f
+0x278b350	GameCore::Cache::Lua::IGameTechs::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d382
+0x278b360	GameCore::Cache::Lua::IGameCulture::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d391
+0x278b500	GameCore::Cache::Lua::IGameCulture::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x278ba60	GameCore::Cache::Lua::IGameDiplomacy::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x278bcb0	GameCore::Cache::Lua::IGameEconomicManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x278dae0	GameCore::Cache::Lua::IGameEras::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x278eb80	GameCore::Cache::Lua::IGameEras::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0e386
+0x278ec00	GameCore::Cache::Lua::IGameGossipManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x278f040	GameCore::Cache::Lua::IGameGreatPeople::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x278fb50	GameCore::Cache::Lua::IGameHeroesManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27900c0	GameCore::Cache::Lua::IGameHistoryManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2792c60	GameCore::Cache::Lua::IGameHistoryManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0eb89
+0x27954e0	GameCore::Cache::Lua::IGameNationalParks::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2796150	GameCore::Cache::Lua::IGameReligion::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2796af0	GameCore::Cache::Lua::IGameTechs::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2796f90	GameCore::Cache::Lua::IGovernor::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27976e0	GameCore::Cache::Lua::IGovernor::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0f74a
+0x2797760	GameCore::Cache::Lua::IInfluenceMap::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2797920	GameCore::Cache::Lua::IInfluenceMap::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0f890
+0x27997a0	GameCore::Cache::Lua::IMap::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2e2ad70
+0x27997b0	GameCore::Cache::Lua::IMapCityPlots::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0fadf
+0x27997c0	GameCore::Cache::Lua::IMapPlotUnitList::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0fb5b
+0x2799840	GameCore::Cache::Lua::IMapCityPlots::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2799fc0	GameCore::Cache::Lua::IMapPlotUnitList::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x279b3f0	GameCore::Cache::Lua::IPlayer::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x279b920	GameCore::Cache::Lua::IPlayer::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f101f8
+0x279e910	GameCore::Cache::Lua::IPlayerTechs::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10204
+0x279e920	GameCore::Cache::Lua::IPlayerResources::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10215
+0x279e930	GameCore::Cache::Lua::IPlayerCulture::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1022a
+0x279e940	GameCore::Cache::Lua::IPlayerDiplomacy::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1023d
+0x279e950	GameCore::Cache::Lua::IPlayerReligion::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10250
+0x279e960	GameCore::Cache::Lua::IPlayerTrade::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10264
+0x279e970	GameCore::Cache::Lua::IPlayerTreasury::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10275
+0x279e980	GameCore::Cache::Lua::IPlayerCities::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10289
+0x279e990	GameCore::Cache::Lua::IPlayerDistricts::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1029b
+0x279e9a0	GameCore::Cache::Lua::IPlayerGreatPeoplePoints::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f102b0
+0x279e9b0	GameCore::Cache::Lua::IPlayerInfluence::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f102cd
+0x279e9c0	GameCore::Cache::Lua::IPlayerUnits::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f102e2
+0x279e9d0	GameCore::Cache::Lua::IPlayerWMDs::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f102f3
+0x279e9e0	GameCore::Cache::Lua::IPlayerImprovements::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10303
+0x279e9f0	GameCore::Cache::Lua::IPlayerStats::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1031b
+0x279ecb0	GameCore::Cache::Lua::IPlayerCities::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x279f3e0	GameCore::Cache::Lua::IPlayerCulture::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a1ca0	GameCore::Cache::Lua::IPlayerDiplomacy::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a3590	GameCore::Cache::Lua::IPlayerDistricts::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a3a10	GameCore::Cache::Lua::IPlayerGovernors::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a4b50	GameCore::Cache::Lua::IPlayerGovernors::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f113b6
+0x27a4c30	GameCore::Cache::Lua::IPlayerGreatPeoplePoints::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a4ee0	GameCore::Cache::Lua::IPlayerImprovements::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a5180	GameCore::Cache::Lua::IPlayerInfluence::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a66b0	GameCore::Cache::Lua::IPlayerManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87be6
+0x27a6730	GameCore::Cache::Lua::IPlayerReligion::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a6e60	GameCore::Cache::Lua::IPlayerResources::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a7c70	GameCore::Cache::Lua::IPlayerStats::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a8250	GameCore::Cache::Lua::IPlayerTechs::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a8fd0	GameCore::Cache::Lua::IPlayerTrade::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a9370	GameCore::Cache::Lua::IPlayerTreasury::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27a9950	GameCore::Cache::Lua::IPlayerUnits::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27aa470	GameCore::Cache::Lua::IPlayerVisibility::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27aa910	GameCore::Cache::Lua::IPlayerVisibility::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f12b6e
+0x27aab70	GameCore::Cache::Lua::IPlayerVisibilityManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f12d05
+0x27aabf0	GameCore::Cache::Lua::IPlayerWMDs::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27aae90	GameCore::Cache::Lua::IQuestsManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27ab3b0	GameCore::Cache::Lua::ITradeManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27ace00	GameCore::Cache::Lua::IUnit::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27af690	GameCore::Cache::Lua::IUnitArchaeology::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f139f1
+0x27af6a0	GameCore::Cache::Lua::IUnitExperience::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f13a06
+0x27af6b0	GameCore::Cache::Lua::IUnitAbility::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f13a1a
+0x27af6c0	GameCore::Cache::Lua::IUnitGreatPerson::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f13a2b
+0x27af6d0	GameCore::Cache::Lua::IUnitTrade::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f13a40
+0x27af7b0	GameCore::Cache::Lua::IUnitAbility::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27afdd0	GameCore::Cache::Lua::IUnitArchaeology::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27b0560	GameCore::Cache::Lua::IUnitExperience::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27b0ab0	GameCore::Cache::Lua::IUnitGreatPerson::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27b41b0	GameCore::Cache::Lua::IUnitManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87c00
+0x27b4710	GameCore::Cache::Lua::IUnitRockBand::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27b48f0	GameCore::Cache::Lua::IUnitRockBand::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1454d
+0x27b4970	GameCore::Cache::Lua::IUnitTrade::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27b5e10	GameCore::Cache::Lua::IUnits::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f047a6
+0x27ba6a0	GameCore::Cache::Lua::IWorldCongress::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x27ba9d0	GameCore::Cache::Lua::IWorldCongress::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f14af2
+0x2c9f640	GameCore::Lua::IAiDiplomacy::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2c9f9a0	GameCore::Lua::IAiDiplomacy::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09578
+0x2c9fba0	GameCore::Lua::IAiMilitary::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2c9fe20	GameCore::Lua::IAiMilitary::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f7af77
+0x2ca0350	GameCore::Lua::IAiReligious::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca04f0	GameCore::Lua::IAiReligious::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f7af96
+0x2ca08b0	GameCore::Lua::IBarbarianTribes::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca0a90	GameCore::Lua::IBarbarianTribes::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f7b0a3
+0x2ca12e0	GameCore::Lua::ICity::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f52e81
+0x2ca1460	GameCore::Lua::ICity::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca3080	GameCore::Lua::ICityBuildings::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09fa3
+0x2ca3090	GameCore::Lua::ICityCitizens::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09fca
+0x2ca30a0	GameCore::Lua::ICityBuildQueue::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09fb6
+0x2ca30b0	GameCore::Lua::ICityDistricts::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09fdc
+0x2ca3c00	GameCore::Lua::ICityBuildQueue::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca3d00	GameCore::Lua::IDistrict::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2dfa91a
+0x2ca40e0	GameCore::Lua::ICityBuildings::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca44f0	GameCore::Lua::ICityCitizens::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca4c90	GameCore::Lua::ICityDistricts::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca5500	GameCore::Lua::ICityGrowth::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca5510	GameCore::Lua::ICityGrowth::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f09ffd
+0x2ca5f50	GameCore::Lua::ICityManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87ab6
+0x2ca6320	GameCore::Lua::ICityReligion::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca6330	GameCore::Lua::ICityReligion::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0a01e
+0x2ca9440	GameCore::Lua::IDeal::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ca9940	GameCore::Lua::IDealItem::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f7ba53
+0x2ca9bc0	GameCore::Lua::IDeal::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f7ba65
+0x2caac00	GameCore::Lua::IDealItem::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cabf30	GameCore::Lua::IDistrict::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cb1640	GameCore::Lua::IGameFalloutManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cb1cc0	GameCore::Lua::IGameFalloutManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0cd95
+0x2cb24f0	GameCore::Lua::IFreeCities::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cb2710	GameCore::Lua::IFreeCities::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f5315c
+0x2cb5590	GameCore::Lua::IGame::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f69f80
+0x2cb55a0	GameCore::Lua::ITradeManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d2ca
+0x2cb55b0	GameCore::Lua::IGameDiplomacy::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d374
+0x2cb55c0	GameCore::Lua::IGameGreatPeople::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d2dc
+0x2cb55d0	GameCore::Lua::IQuestsManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d2f1
+0x2cb55e0	GameCore::Lua::IGameHeroesManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d31b
+0x2cb55f0	GameCore::Lua::IGameReligion::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0d362
+0x2cb5600	GameCore::Lua::IUnit::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f70d77
+0x2cb7940	GameCore::Lua::IGameDiplomacy::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cbcfb0	GameCore::Lua::IGameEffects::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f7fe1f
+0x2cbd0f0	GameCore::Lua::IGameEras::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cbd340	GameCore::Lua::IGameEras::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0e38b
+0x2cbd880	GameCore::Lua::IGameGreatPeople::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cbdd20	GameCore::Lua::IGameHeroesManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cbecf0	GameCore::Lua::IGameReligion::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cc4d50	GameCore::Lua::IMapPlotUnitList::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0fb60
+0x2cc5360	GameCore::Lua::IMapArea::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cc5530	GameCore::Lua::IMapArea::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f80e7e
+0x2cc5b40	GameCore::Lua::IMapConfiguration::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f8093a
+0x2cc5ec0	GameCore::Lua::IMapFeature::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cc5fc0	GameCore::Lua::IMapFeature::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f80963
+0x2cc9090	GameCore::Lua::IMapPlot::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cc90a0	GameCore::Lua::IMapPlot::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f04700
+0x2cca480	GameCore::Lua::IMapPlotUnitList::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ccaa90	GameCore::Lua::IMapAreaPortal::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ccaba0	GameCore::Lua::IMapAreaPortal::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f81070
+0x2ccef80	GameCore::Lua::IMapTerritory::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2e97097
+0x2ccf5f0	GameCore::Lua::IMapTerritory::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cd00c0	GameCore::Lua::INotificationInstance::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cd0670	GameCore::Lua::INotificationInstance::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f816b6
+0x2cd1cf0	GameCore::Lua::IPlayer::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cd33b0	GameCore::Lua::IPlayer::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2eefc2b
+0x2cd61f0	GameCore::Lua::IPlayerCities::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1028e
+0x2cd6200	GameCore::Lua::IPlayerDistricts::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1029b
+0x2cd6210	GameCore::Lua::IPlayerUnits::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f102e7
+0x2cd6220	GameCore::Lua::IPlayerTechs::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10209
+0x2cd6230	GameCore::Lua::IPlayerTrade::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10269
+0x2cd6240	GameCore::Lua::IPlayerStats::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10320
+0x2cd6250	GameCore::Lua::IPlayerTreasury::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1027a
+0x2cd6260	GameCore::Lua::IPlayerCulture::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1022f
+0x2cd6270	GameCore::Lua::IPlayerDiplomacy::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f14ee4
+0x2cd6280	GameCore::Lua::IPlayerReligion::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f10255
+0x2cd6290	GameCore::Lua::IPlayerWMDs::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f102f8
+0x2cd62a0	GameCore::Lua::IPlayerResources::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f1021a
+0x2cd62b0	GameCore::Lua::IPlayerGreatPeoplePoints::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f102b5
+0x2cd62c0	GameCore::Lua::IPlayerInfluence::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f102d2
+0x2cd62d0	GameCore::Lua::IPlayerEras::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f5dedc
+0x2cd68d0	GameCore::Lua::IPlayerCities::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cd6e50	GameCore::Lua::IPlayerConfiguration::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cd75c0	GameCore::Lua::IPlayerConfiguration::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f81b15
+0x2cd7640	GameCore::Lua::IPlayerCulture::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cd88e0	GameCore::Lua::IPlayerDiplomacy::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cd9810	GameCore::Lua::IPlayerDistricts::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cd9c30	GameCore::Lua::IPlayerEras::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cd9e00	GameCore::Lua::IPlayerGovernors::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cda050	GameCore::Lua::IPlayerGovernors::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f113bb
+0x2cda280	GameCore::Lua::IPlayerGreatPeoplePoints::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cda710	GameCore::Lua::IPlayerInfluence::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cdbc90	GameCore::Lua::IPlayerManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87be6
+0x2cdbf10	GameCore::Lua::IPlayerReligion::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cdc350	GameCore::Lua::IPlayerResources::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cdc610	GameCore::Lua::IPlayerStats::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cdd240	GameCore::Lua::IPlayerTechs::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cdd960	GameCore::Lua::IPlayerTrade::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cddd90	GameCore::Lua::IPlayerTreasury::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cde490	GameCore::Lua::IPlayerUnits::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cdeed0	GameCore::Lua::IPlayerVisibility::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cdf260	GameCore::Lua::IPlayerVisibility::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f12b73
+0x2cdf500	GameCore::Lua::IPlayerWMDs::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2cdf640	GameCore::Lua::IQuestsManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ce0e30	GameCore::Lua::ITradeManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ce2ee0	GameCore::Lua::IUnit::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ce39d0	GameCore::Lua::IUnitExperience::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82b56
+0x2ce39e0	GameCore::Lua::IUnitGreatPerson::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82b67
+0x2ce39f0	GameCore::Lua::IUnitReligion::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82b79
+0x2ce3a00	GameCore::Lua::IUnitAbility::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f13a1f
+0x2ce3eb0	GameCore::Lua::IUnitAbility::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ce4280	GameCore::Lua::IUnitExperience::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ce4790	GameCore::Lua::IUnitGreatPerson::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ce5f50	GameCore::Lua::IUnitReligion::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ce6660	GameCore::Lua::IUnitRockBand::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2ce67f0	GameCore::Lua::IUnitRockBand::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82ef8
+0x2ce9060	GameCore::Lua::IMap::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2e2ad70
+0x2ce90e0	GameCore::Lua::IMapAreas::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82f50
+0x2ce9160	GameCore::Lua::IMapImprovementBuilder::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82f56
+0x2ce91e0	GameCore::Lua::IMapResourceBuilder::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82f69
+0x2ce9260	GameCore::Lua::IMapRouteBuilder::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82f79
+0x2ce92e0	GameCore::Lua::IMapTerrainBuilder::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82f86
+0x2ce9360	GameCore::Lua::IMapAreaBuilder::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82f95
+0x2ce93e0	GameCore::Lua::IMapStartPositioner::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82fa1
+0x2ce9460	GameCore::Lua::IUnits::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f047a6
+0x2ce94e0	GameCore::Lua::ICities::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2e33f40
+0x2ce9560	GameCore::Lua::IGameSummary::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0eb65
+0x2ce95e0	GameCore::Lua::IHallofFame::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0eb65
+0x2ce9660	GameCore::Lua::IPlayerVisibilityManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f12d05
+0x2ce96e0	GameCore::Lua::IGameConfiguration::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82fb1
+0x2ce97d0	GameCore::Lua::IUnitManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87c00
+0x2ce9850	GameCore::Lua::ICombatManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82fc3
+0x2ce98d0	GameCore::Lua::INotificationManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82fd1
+0x2ce9950	GameCore::Lua::IDealManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0c53e
+0x2ce99d0	GameCore::Lua::IAutoplayManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82fe5
+0x2ce9a50	GameCore::Lua::IWorldBuilderManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82ff5
+0x2ce9ad0	GameCore::Lua::IGameCapabilities::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f35f1c
+0x2ce9b50	GameCore::Lua::IGameRandomEvents::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f83002
+0x2ce9bd0	GameCore::Lua::IMapTerrainManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f83013
+0x2ce9c50	GameCore::Lua::IMapRiverManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f83022
+0x2ce9cd0	GameCore::Lua::IMapFeatureManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f8302f
+0x2ce9d50	GameCore::Lua::ITunerManager::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f0c53e
+0x2ce9dd0	GameCore::Lua::IGameClimate::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f088d1
+0x2ce9e50	GameCore::Lua::IMapTerritories::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2e3d8e6
+0x2ce9ed0	GameCore::Lua::IMapRoutes::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f83041
+0x2ce9f50	GameCore::Lua::IWorldBuilderManager_Inactive::GetInstanceName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f82ff5
+0x2d3fb70	GameCore::Lua::IWorldBuilderCityManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2d40390	GameCore::Lua::IWorldBuilderCityManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87aaa
+0x2d408d0	GameCore::Lua::IWorldBuilderConfigurationManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2d40a60	GameCore::Lua::IWorldBuilderConfigurationManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87afc
+0x2d42200	GameCore::Lua::IWorldBuilderPlayerManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87bda
+0x2d42210	GameCore::Lua::IWorldBuilderUnitManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87bf4
+0x2d42220	GameCore::Lua::IWorldBuilderMapManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87c0c
+0x2d42230	GameCore::Lua::IWorldBuilderModManager::GetTypeName	tests/c6/lua_templates.cpp nativeInterfaces	implemented	XP2 .rodata 0x2f87c23
+0x2d450d0	GameCore::Lua::IWorldBuilderMapManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2d464a0	GameCore::Lua::IWorldBuilderModManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2d47aa0	GameCore::Lua::IWorldBuilderPlayerManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.
+0x2d48140	GameCore::Lua::IWorldBuilderUnitManager::HandleMissingInstance	tests/c6/lua_templates.cpp nativeInterfaces	implemented	Delegates to the native wrapper template. Tested with Lua 5.1 ABI.

@@ -55,4 +55,3 @@
 // XP2 test 0x2788800 IGame::lGetCurrentTurnSegment
 // XP2 test 0x2788810 IGame::lGetCurrentTurnSegmentName
 // XP2 test 0x2788820 IGame::lGetGreatWorkTypeFromIndex
-// XP2 test 0x278b1d0 IGame::GetInstanceName

@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x279e9a0
-const char * IPlayerGreatPeoplePoints::GetTypeName() {
-    /* XP2 assembly
-    0x279e9a0: lea    rax,[rip+0x771909]        # 2f102b0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2f0>
-    0x279e9a7: ret
-    */
-    xp2::unimplemented(0x279e9a0);
-}
-
 // XP2 pending 0x27a4bc0
 void IPlayerGreatPeoplePoints::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerGreatPeoplePoints::Register(lua_State * L) {
     0x27a4c23: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27a4bc0);
-}
-
-// XP2 pending 0x27a4c30
-void IPlayerGreatPeoplePoints::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27a4c30: jmp    1f74800 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerGreatPeoplePoints, GameCore::Cache::Player::GreatPeoplePoints>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27a4c30);
 }
 
 // XP2 pending 0x27a4c40
@@ -103,7 +86,7 @@ IPlayerGreatPeoplePoints::IPlayerGreatPeoplePoints() {
 }
 
 // XP2 pending 0x27a4cd0
-int32_t IPlayerGreatPeoplePoints::lGetPointsTotal(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGreatPeoplePoints::lGetPointsTotal(lua_State * L) {
     /* XP2 assembly
     0x27a4cd0: mov    rsi,QWORD PTR [rip+0x136e791]        # 3b13468 <GameCore::Cache::Player::GreatPeoplePoints::GetPointsTotal(GameCore::GreatPersonClassTypes) const+0x1338528>
     0x27a4cd7: xor    edx,edx
@@ -113,7 +96,7 @@ int32_t IPlayerGreatPeoplePoints::lGetPointsTotal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4ce0
-int32_t IPlayerGreatPeoplePoints::lGetPointsPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGreatPeoplePoints::lGetPointsPerTurn(lua_State * L) {
     /* XP2 assembly
     0x27a4ce0: mov    rsi,QWORD PTR [rip+0x13612f9]        # 3b05fe0 <GameCore::Cache::Player::GreatPeoplePoints::GetPointsPerTurn(GameCore::GreatPersonClassTypes) const+0x132b080>
     0x27a4ce7: xor    edx,edx

@@ -11,4 +11,3 @@
 // XP2 test 0x2cab3c0 IDealManager::lHasPendingDeal
 // XP2 test 0x2cab420 IDealManager::lGetPossibleDealItems
 // XP2 test 0x2cab630 IDealManager::lGetPlayerDeals
-// XP2 test 0x2ce9950 IDealManager::GetInstanceName

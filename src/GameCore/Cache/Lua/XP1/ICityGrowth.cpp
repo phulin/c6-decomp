@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280ddd0
-void ICityGrowth::Register(xp2::Type<"lua_State"> * L) {
+void ICityGrowth::Register(lua_State * L) {
     /* XP2 assembly
     0x280ddd0: push   r14
     0x280ddd2: push   rbx
@@ -40,7 +40,7 @@ void ICityGrowth::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280de40
-void ICityGrowth::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityGrowth::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280de40: push   rbp
     0x280de41: push   rbx
@@ -91,7 +91,7 @@ ICityGrowth::ICityGrowth() {
 }
 
 // XP2 pending 0x280ded0
-int32_t ICityGrowth::lGetLoyaltyGrowthModifier(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetLoyaltyGrowthModifier(lua_State * L) {
     /* XP2 assembly
     0x280ded0: mov    rsi,QWORD PTR [rip+0x1305151]        # 3b13028 <GameCore::Cache::City::Growth::GetLoyaltyGrowthModifier() const+0x13f9068>
     0x280ded7: xor    edx,edx
@@ -101,7 +101,7 @@ int32_t ICityGrowth::lGetLoyaltyGrowthModifier(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280dee0
-int32_t ICityGrowth::lGetAmenitiesFromGovernors(xp2::Type<"lua_State"> * L) {
+int32_t ICityGrowth::lGetAmenitiesFromGovernors(lua_State * L) {
     /* XP2 assembly
     0x280dee0: mov    rsi,QWORD PTR [rip+0x1300e61]        # 3b0ed48 <GameCore::Cache::City::Growth::GetAmenitiesFromGovernors() const+0x13f4be8>
     0x280dee7: xor    edx,edx

@@ -39,14 +39,6 @@ void IPlayerGovernors::Register(lua_State * L) {
     xp2::unimplemented(0x27a39a0);
 }
 
-// XP2 pending 0x27a3a10
-void IPlayerGovernors::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27a3a10: jmp    1e8c950 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27a3a10);
-}
-
 // XP2 pending 0x27a3a20
 void IPlayerGovernors::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -273,7 +265,7 @@ void IPlayerGovernors::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27a3dd0
-int32_t IPlayerGovernors::lCanAppointGovernor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lCanAppointGovernor(lua_State * L) {
     /* XP2 assembly
     0x27a3dd0: push   r14
     0x27a3dd2: push   rbx
@@ -305,7 +297,7 @@ int32_t IPlayerGovernors::lCanAppointGovernor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a3e30
-int32_t IPlayerGovernors::lCanEverAppointGovernor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lCanEverAppointGovernor(lua_State * L) {
     /* XP2 assembly
     0x27a3e30: push   r14
     0x27a3e32: push   rbx
@@ -337,7 +329,7 @@ int32_t IPlayerGovernors::lCanEverAppointGovernor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a3e90
-int32_t IPlayerGovernors::lHasGovernor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lHasGovernor(lua_State * L) {
     /* XP2 assembly
     0x27a3e90: push   r14
     0x27a3e92: push   rbx
@@ -369,7 +361,7 @@ int32_t IPlayerGovernors::lHasGovernor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a3ef0
-int32_t IPlayerGovernors::lIsGovernorEstablished(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lIsGovernorEstablished(lua_State * L) {
     /* XP2 assembly
     0x27a3ef0: push   rbx
     0x27a3ef1: mov    rbx,rdi
@@ -397,7 +389,7 @@ int32_t IPlayerGovernors::lIsGovernorEstablished(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a3f40
-int32_t IPlayerGovernors::lGetAssignedGovernor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetAssignedGovernor(lua_State * L) {
     /* XP2 assembly
     0x27a3f40: push   r14
     0x27a3f42: push   rbx
@@ -431,7 +423,7 @@ int32_t IPlayerGovernors::lGetAssignedGovernor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a3fa0
-int32_t IPlayerGovernors::lGetAssignedCity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetAssignedCity(lua_State * L) {
     /* XP2 assembly
     0x27a3fa0: push   r14
     0x27a3fa2: push   rbx
@@ -465,7 +457,7 @@ int32_t IPlayerGovernors::lGetAssignedCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4000
-int32_t IPlayerGovernors::lGetGovernor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetGovernor(lua_State * L) {
     /* XP2 assembly
     0x27a4000: push   r14
     0x27a4002: push   rbx
@@ -497,7 +489,7 @@ int32_t IPlayerGovernors::lGetGovernor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4060
-int32_t IPlayerGovernors::lGetGovernorList(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetGovernorList(lua_State * L) {
     /* XP2 assembly
     0x27a4060: push   rbp
     0x27a4061: push   r15
@@ -568,7 +560,7 @@ int32_t IPlayerGovernors::lGetGovernorList(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4140
-int32_t IPlayerGovernors::lGetTurnsToEstablish(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetTurnsToEstablish(lua_State * L) {
     /* XP2 assembly
     0x27a4140: push   r14
     0x27a4142: push   rbx
@@ -604,7 +596,7 @@ int32_t IPlayerGovernors::lGetTurnsToEstablish(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a41a0
-int32_t IPlayerGovernors::lCanAssignGovernor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lCanAssignGovernor(lua_State * L) {
     /* XP2 assembly
     0x27a41a0: push   rbp
     0x27a41a1: push   r15
@@ -709,7 +701,7 @@ int32_t IPlayerGovernors::lCanAssignGovernor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4300
-int32_t IPlayerGovernors::lCanPromoteGovernor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lCanPromoteGovernor(lua_State * L) {
     /* XP2 assembly
     0x27a4300: push   r14
     0x27a4302: push   rbx
@@ -741,7 +733,7 @@ int32_t IPlayerGovernors::lCanPromoteGovernor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4360
-int32_t IPlayerGovernors::lCanEarnPromotion(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lCanEarnPromotion(lua_State * L) {
     /* XP2 assembly
     0x27a4360: push   rbp
     0x27a4361: push   r15
@@ -810,7 +802,7 @@ IPlayerGovernors::IPlayerGovernors() {
 }
 
 // XP2 pending 0x27a4430
-int32_t IPlayerGovernors::lGetGovernorPoints(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetGovernorPoints(lua_State * L) {
     /* XP2 assembly
     0x27a4430: mov    rsi,QWORD PTR [rip+0x1362151]        # 3b06588 <GameCore::Cache::Player::Governors::GetGovernorPoints() const+0x1361ca8>
     0x27a4437: xor    edx,edx
@@ -820,7 +812,7 @@ int32_t IPlayerGovernors::lGetGovernorPoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4440
-int32_t IPlayerGovernors::lCanAppoint(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lCanAppoint(lua_State * L) {
     /* XP2 assembly
     0x27a4440: mov    rsi,QWORD PTR [rip+0x137bf31]        # 3b20378 <GameCore::Cache::Player::Governors::CanAppoint() const+0x137ba38>
     0x27a4447: xor    edx,edx
@@ -830,7 +822,7 @@ int32_t IPlayerGovernors::lCanAppoint(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4450
-int32_t IPlayerGovernors::lCanPromote(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lCanPromote(lua_State * L) {
     /* XP2 assembly
     0x27a4450: mov    rsi,QWORD PTR [rip+0x1378c99]        # 3b1d0f0 <GameCore::Cache::Player::Governors::CanPromote() const+0x13787a0>
     0x27a4457: xor    edx,edx
@@ -840,7 +832,7 @@ int32_t IPlayerGovernors::lCanPromote(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4460
-int32_t IPlayerGovernors::lGetGovernorPointsSpent(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetGovernorPointsSpent(lua_State * L) {
     /* XP2 assembly
     0x27a4460: mov    rsi,QWORD PTR [rip+0x1372069]        # 3b164d0 <GameCore::Cache::Player::Governors::GetGovernorPointsSpent() const+0x1371b70>
     0x27a4467: xor    edx,edx
@@ -850,7 +842,7 @@ int32_t IPlayerGovernors::lGetGovernorPointsSpent(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4470
-int32_t IPlayerGovernors::lGetBaseTurnsUntilEstablished(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetBaseTurnsUntilEstablished(lua_State * L) {
     /* XP2 assembly
     0x27a4470: mov    rsi,QWORD PTR [rip+0x13748b9]        # 3b18d30 <GameCore::Cache::Player::Governors::GetBaseTurnsUntilEstablished() const+0x1374370>
     0x27a4477: xor    edx,edx
@@ -860,7 +852,7 @@ int32_t IPlayerGovernors::lGetBaseTurnsUntilEstablished(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x27a4480
-int32_t IPlayerGovernors::lHasTitleBeenConsidered(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lHasTitleBeenConsidered(lua_State * L) {
     /* XP2 assembly
     0x27a4480: mov    rsi,QWORD PTR [rip+0x13706a9]        # 3b14b30 <GameCore::Cache::Player::Governors::HasTitleBeenConsidered() const+0x133cc30>
     0x27a4487: xor    edx,edx
@@ -870,7 +862,7 @@ int32_t IPlayerGovernors::lHasTitleBeenConsidered(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a4490
-int32_t IPlayerGovernors::lSetTitleConsidered(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lSetTitleConsidered(lua_State * L) {
     /* XP2 assembly
     0x27a4490: mov    rsi,QWORD PTR [rip+0x136f6a9]        # 3b13b40 <GameCore::Cache::Player::Governors::SetTitleConsidered(bool)+0x133bc20>
     0x27a4497: xor    edx,edx
@@ -880,7 +872,7 @@ int32_t IPlayerGovernors::lSetTitleConsidered(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a44a0
-int32_t IPlayerGovernors::lGetSecretSociety(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lGetSecretSociety(lua_State * L) {
     /* XP2 assembly
     0x27a44a0: mov    rsi,QWORD PTR [rip+0x1371879]        # 3b15d20 <GameCore::Cache::Player::Governors::GetSecretSociety() const+0x133dde0>
     0x27a44a7: xor    edx,edx
@@ -890,22 +882,13 @@ int32_t IPlayerGovernors::lGetSecretSociety(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a44b0
-int32_t IPlayerGovernors::lIsAwareOfSecretSociety(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGovernors::lIsAwareOfSecretSociety(lua_State * L) {
     /* XP2 assembly
     0x27a44b0: mov    rsi,QWORD PTR [rip+0x1372639]        # 3b16af0 <GameCore::Cache::Player::Governors::IsAwareOfSecretSociety(GameCore::HashID) const+0x133eb40>
     0x27a44b7: xor    edx,edx
     0x27a44b9: jmp    1e91050 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors>::BasicLuaMethod<bool, GameCore::HashID>(lua_State*, bool (GameCore::Cache::Player::Governors::*)(GameCore::HashID) const)@plt>
     */
     xp2::unimplemented(0x27a44b0);
-}
-
-// XP2 pending 0x27a4b50
-const char * IPlayerGovernors::GetTypeName() {
-    /* XP2 assembly
-    0x27a4b50: lea    rax,[rip+0x76c85f]        # 2f113b6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x226>
-    0x27a4b57: ret
-    */
-    xp2::unimplemented(0x27a4b50);
 }
 
 } // namespace GameCore::Cache::Lua

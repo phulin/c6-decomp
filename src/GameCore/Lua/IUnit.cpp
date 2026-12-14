@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb5600
-const char * IUnit::GetTypeName() {
-    /* XP2 assembly
-    0x2cb5600: lea    rax,[rip+0x2bb770]        # 2f70d77 <typeinfo name for FAutoVariable<bool, GameCore::Unit::CInstance>+0x47>
-    0x2cb5607: ret
-    */
-    xp2::unimplemented(0x2cb5600);
-}
-
 // XP2 pending 0x2ce1050
 void IUnit::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -726,7 +717,7 @@ void IUnit::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ce1c70
-int32_t IUnit::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetID(lua_State * L) {
     /* XP2 assembly
     0x2ce1c70: push   rbx
     0x2ce1c71: mov    rbx,rdi
@@ -746,7 +737,7 @@ int32_t IUnit::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1ca0
-int32_t IUnit::lGetX(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetX(lua_State * L) {
     /* XP2 assembly
     0x2ce1ca0: push   rbx
     0x2ce1ca1: mov    rbx,rdi
@@ -766,7 +757,7 @@ int32_t IUnit::lGetX(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1cd0
-int32_t IUnit::lGetY(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetY(lua_State * L) {
     /* XP2 assembly
     0x2ce1cd0: push   rbx
     0x2ce1cd1: mov    rbx,rdi
@@ -786,7 +777,7 @@ int32_t IUnit::lGetY(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1d00
-int32_t IUnit::lGetType(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetType(lua_State * L) {
     /* XP2 assembly
     0x2ce1d00: push   rbx
     0x2ce1d01: mov    rbx,rdi
@@ -806,7 +797,7 @@ int32_t IUnit::lGetType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1d30
-int32_t IUnit::lGetTypeHash(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetTypeHash(lua_State * L) {
     /* XP2 assembly
     0x2ce1d30: push   r15
     0x2ce1d32: push   r14
@@ -838,7 +829,7 @@ int32_t IUnit::lGetTypeHash(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1d90
-int32_t IUnit::lGetLocation(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetLocation(lua_State * L) {
     /* XP2 assembly
     0x2ce1d90: push   rbx
     0x2ce1d91: mov    rbx,rdi
@@ -858,7 +849,7 @@ int32_t IUnit::lGetLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1dc0
-int32_t IUnit::lGetOwner(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetOwner(lua_State * L) {
     /* XP2 assembly
     0x2ce1dc0: push   rbx
     0x2ce1dc1: mov    rbx,rdi
@@ -878,7 +869,7 @@ int32_t IUnit::lGetOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1df0
-int32_t IUnit::lGetOriginalOwner(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetOriginalOwner(lua_State * L) {
     /* XP2 assembly
     0x2ce1df0: push   rbx
     0x2ce1df1: mov    rbx,rdi
@@ -898,7 +889,7 @@ int32_t IUnit::lGetOriginalOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1e20
-int32_t IUnit::lGetDamage(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetDamage(lua_State * L) {
     /* XP2 assembly
     0x2ce1e20: push   rbx
     0x2ce1e21: mov    rbx,rdi
@@ -918,7 +909,7 @@ int32_t IUnit::lGetDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1e50
-int32_t IUnit::lChangeDamage(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lChangeDamage(lua_State * L) {
     /* XP2 assembly
     0x2ce1e50: push   r14
     0x2ce1e52: push   rbx
@@ -944,7 +935,7 @@ int32_t IUnit::lChangeDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1e90
-int32_t IUnit::lSetDamage(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lSetDamage(lua_State * L) {
     /* XP2 assembly
     0x2ce1e90: push   r14
     0x2ce1e92: push   rbx
@@ -970,7 +961,7 @@ int32_t IUnit::lSetDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1ed0
-int32_t IUnit::lGetMaxDamage(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMaxDamage(lua_State * L) {
     /* XP2 assembly
     0x2ce1ed0: push   rbx
     0x2ce1ed1: mov    rbx,rdi
@@ -990,7 +981,7 @@ int32_t IUnit::lGetMaxDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1f00
-int32_t IUnit::lGetMaxMoves(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMaxMoves(lua_State * L) {
     /* XP2 assembly
     0x2ce1f00: push   rbx
     0x2ce1f01: mov    rbx,rdi
@@ -1010,7 +1001,7 @@ int32_t IUnit::lGetMaxMoves(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1f30
-int32_t IUnit::lGetComponentID(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetComponentID(lua_State * L) {
     /* XP2 assembly
     0x2ce1f30: push   r14
     0x2ce1f32: push   rbx
@@ -1036,7 +1027,7 @@ int32_t IUnit::lGetComponentID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1f70
-int32_t IUnit::lGetExtraMoves(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetExtraMoves(lua_State * L) {
     /* XP2 assembly
     0x2ce1f70: push   rbx
     0x2ce1f71: mov    rbx,rdi
@@ -1058,7 +1049,7 @@ int32_t IUnit::lGetExtraMoves(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce1fb0
-int32_t IUnit::lChangeExtraMoves(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lChangeExtraMoves(lua_State * L) {
     /* XP2 assembly
     0x2ce1fb0: push   r14
     0x2ce1fb2: push   rbx
@@ -1087,7 +1078,7 @@ int32_t IUnit::lChangeExtraMoves(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2000
-int32_t IUnit::lGetMovesRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMovesRemaining(lua_State * L) {
     /* XP2 assembly
     0x2ce2000: push   r14
     0x2ce2002: push   rbx
@@ -1115,7 +1106,7 @@ int32_t IUnit::lGetMovesRemaining(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2050
-int32_t IUnit::lGetName(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetName(lua_State * L) {
     /* XP2 assembly
     0x2ce2050: push   rbx
     0x2ce2051: mov    rbx,rdi
@@ -1136,7 +1127,7 @@ int32_t IUnit::lGetName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2080
-int32_t IUnit::lGetDomain(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetDomain(lua_State * L) {
     /* XP2 assembly
     0x2ce2080: push   rbx
     0x2ce2081: mov    rbx,rdi
@@ -1156,7 +1147,7 @@ int32_t IUnit::lGetDomain(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce20b0
-int32_t IUnit::lGetExperience(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetExperience(lua_State * L) {
     /* XP2 assembly
     0x2ce20b0: push   rbx
     0x2ce20b1: mov    rbx,rdi
@@ -1176,7 +1167,7 @@ int32_t IUnit::lGetExperience(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce20e0
-int32_t IUnit::lSetFortifyTurns(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lSetFortifyTurns(lua_State * L) {
     /* XP2 assembly
     0x2ce20e0: push   r14
     0x2ce20e2: push   rbx
@@ -1202,7 +1193,7 @@ int32_t IUnit::lSetFortifyTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2120
-int32_t IUnit::lGetFortifyTurns(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFortifyTurns(lua_State * L) {
     /* XP2 assembly
     0x2ce2120: push   rbx
     0x2ce2121: mov    rbx,rdi
@@ -1222,7 +1213,7 @@ int32_t IUnit::lGetFortifyTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2150
-int32_t IUnit::lGetUpgradeCost(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetUpgradeCost(lua_State * L) {
     /* XP2 assembly
     0x2ce2150: push   r14
     0x2ce2152: push   rbx
@@ -1249,7 +1240,7 @@ int32_t IUnit::lGetUpgradeCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2190
-int32_t IUnit::lIsGreatPerson(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsGreatPerson(lua_State * L) {
     /* XP2 assembly
     0x2ce2190: push   rbx
     0x2ce2191: mov    rbx,rdi
@@ -1269,7 +1260,7 @@ int32_t IUnit::lIsGreatPerson(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce21c0
-int32_t IUnit::lIsDelayedDeath(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsDelayedDeath(lua_State * L) {
     /* XP2 assembly
     0x2ce21c0: push   rbx
     0x2ce21c1: mov    rbx,rdi
@@ -1289,7 +1280,7 @@ int32_t IUnit::lIsDelayedDeath(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce21f0
-int32_t IUnit::lIsDead(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsDead(lua_State * L) {
     /* XP2 assembly
     0x2ce21f0: push   rbx
     0x2ce21f1: mov    rbx,rdi
@@ -1309,7 +1300,7 @@ int32_t IUnit::lIsDead(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2220
-int32_t IUnit::lIsReadyToAutomate(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsReadyToAutomate(lua_State * L) {
     /* XP2 assembly
     0x2ce2220: push   rbx
     0x2ce2221: mov    rbx,rdi
@@ -1329,7 +1320,7 @@ int32_t IUnit::lIsReadyToAutomate(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2250
-int32_t IUnit::lIsReadyToSelect(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsReadyToSelect(lua_State * L) {
     /* XP2 assembly
     0x2ce2250: push   rbx
     0x2ce2251: mov    rbx,rdi
@@ -1349,7 +1340,7 @@ int32_t IUnit::lIsReadyToSelect(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2280
-int32_t IUnit::lIsReadyToMove(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsReadyToMove(lua_State * L) {
     /* XP2 assembly
     0x2ce2280: push   rbx
     0x2ce2281: mov    rbx,rdi
@@ -1369,7 +1360,7 @@ int32_t IUnit::lIsReadyToMove(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce22b0
-int32_t IUnit::lIsEmbarked(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsEmbarked(lua_State * L) {
     /* XP2 assembly
     0x2ce22b0: push   rbx
     0x2ce22b1: mov    rbx,rdi
@@ -1389,7 +1380,7 @@ int32_t IUnit::lIsEmbarked(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce22e0
-int32_t IUnit::lIsHuman(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsHuman(lua_State * L) {
     /* XP2 assembly
     0x2ce22e0: push   rbx
     0x2ce22e1: mov    rbx,rdi
@@ -1409,7 +1400,7 @@ int32_t IUnit::lIsHuman(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2310
-int32_t IUnit::lHasPendingOperations(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lHasPendingOperations(lua_State * L) {
     /* XP2 assembly
     0x2ce2310: push   rbx
     0x2ce2311: mov    rbx,rdi
@@ -1429,7 +1420,7 @@ int32_t IUnit::lHasPendingOperations(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2340
-int32_t IUnit::lHasMovedIntoZOC(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lHasMovedIntoZOC(lua_State * L) {
     /* XP2 assembly
     0x2ce2340: push   rbx
     0x2ce2341: mov    rbx,rdi
@@ -1449,7 +1440,7 @@ int32_t IUnit::lHasMovedIntoZOC(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2370
-int32_t IUnit::lHasHiddenVisibility(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lHasHiddenVisibility(lua_State * L) {
     /* XP2 assembly
     0x2ce2370: push   rbx
     0x2ce2371: mov    rbx,rdi
@@ -1469,7 +1460,7 @@ int32_t IUnit::lHasHiddenVisibility(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce23a0
-int32_t IUnit::lIgnoresZOC(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIgnoresZOC(lua_State * L) {
     /* XP2 assembly
     0x2ce23a0: push   rbx
     0x2ce23a1: mov    rbx,rdi
@@ -1489,7 +1480,7 @@ int32_t IUnit::lIgnoresZOC(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce23d0
-int32_t IUnit::lGetCombat(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetCombat(lua_State * L) {
     /* XP2 assembly
     0x2ce23d0: push   r14
     0x2ce23d2: push   rbx
@@ -1524,7 +1515,7 @@ int32_t IUnit::lGetCombat(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2430
-int32_t IUnit::lGetRangedCombat(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetRangedCombat(lua_State * L) {
     /* XP2 assembly
     0x2ce2430: push   rbx
     0x2ce2431: mov    rbx,rdi
@@ -1544,7 +1535,7 @@ int32_t IUnit::lGetRangedCombat(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2460
-int32_t IUnit::lGetBombardCombat(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetBombardCombat(lua_State * L) {
     /* XP2 assembly
     0x2ce2460: push   rbx
     0x2ce2461: mov    rbx,rdi
@@ -1564,7 +1555,7 @@ int32_t IUnit::lGetBombardCombat(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2490
-int32_t IUnit::lGetAntiAirCombat(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetAntiAirCombat(lua_State * L) {
     /* XP2 assembly
     0x2ce2490: push   rbx
     0x2ce2491: mov    rbx,rdi
@@ -1584,7 +1575,7 @@ int32_t IUnit::lGetAntiAirCombat(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce24c0
-int32_t IUnit::lGetRange(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetRange(lua_State * L) {
     /* XP2 assembly
     0x2ce24c0: push   rbx
     0x2ce24c1: mov    rbx,rdi
@@ -1604,7 +1595,7 @@ int32_t IUnit::lGetRange(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce24f0
-int32_t IUnit::lGetMovementMovesRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMovementMovesRemaining(lua_State * L) {
     /* XP2 assembly
     0x2ce24f0: push   r14
     0x2ce24f2: push   rbx
@@ -1632,7 +1623,7 @@ int32_t IUnit::lGetMovementMovesRemaining(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2540
-int32_t IUnit::lGetFormationMovesRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationMovesRemaining(lua_State * L) {
     /* XP2 assembly
     0x2ce2540: push   r14
     0x2ce2542: push   rbx
@@ -1660,7 +1651,7 @@ int32_t IUnit::lGetFormationMovesRemaining(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2590
-int32_t IUnit::lGetAttacksRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetAttacksRemaining(lua_State * L) {
     /* XP2 assembly
     0x2ce2590: push   rbx
     0x2ce2591: mov    rbx,rdi
@@ -1680,7 +1671,7 @@ int32_t IUnit::lGetAttacksRemaining(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce25c0
-int32_t IUnit::lGetFormationMaxMoves(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationMaxMoves(lua_State * L) {
     /* XP2 assembly
     0x2ce25c0: push   rbx
     0x2ce25c1: mov    rbx,rdi
@@ -1700,7 +1691,7 @@ int32_t IUnit::lGetFormationMaxMoves(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce25f0
-int32_t IUnit::lGetBuildCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetBuildCharges(lua_State * L) {
     /* XP2 assembly
     0x2ce25f0: push   rbx
     0x2ce25f1: mov    rbx,rdi
@@ -1720,7 +1711,7 @@ int32_t IUnit::lGetBuildCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2620
-int32_t IUnit::lGetDisasterCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetDisasterCharges(lua_State * L) {
     /* XP2 assembly
     0x2ce2620: push   rbx
     0x2ce2621: mov    rbx,rdi
@@ -1740,7 +1731,7 @@ int32_t IUnit::lGetDisasterCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2650
-int32_t IUnit::lGetParkCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetParkCharges(lua_State * L) {
     /* XP2 assembly
     0x2ce2650: push   rbx
     0x2ce2651: mov    rbx,rdi
@@ -1760,7 +1751,7 @@ int32_t IUnit::lGetParkCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2680
-int32_t IUnit::lGetActionCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetActionCharges(lua_State * L) {
     /* XP2 assembly
     0x2ce2680: push   rbx
     0x2ce2681: mov    rbx,rdi
@@ -1780,7 +1771,7 @@ int32_t IUnit::lGetActionCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce26b0
-int32_t IUnit::lGetHeroClassType(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetHeroClassType(lua_State * L) {
     /* XP2 assembly
     0x2ce26b0: push   rbx
     0x2ce26b1: mov    rbx,rdi
@@ -1802,7 +1793,7 @@ int32_t IUnit::lGetHeroClassType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce26f0
-int32_t IUnit::lGetMilitaryFormation(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMilitaryFormation(lua_State * L) {
     /* XP2 assembly
     0x2ce26f0: push   rbx
     0x2ce26f1: mov    rbx,rdi
@@ -1822,7 +1813,7 @@ int32_t IUnit::lGetMilitaryFormation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2720
-int32_t IUnit::lSetMilitaryFormation(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lSetMilitaryFormation(lua_State * L) {
     /* XP2 assembly
     0x2ce2720: push   r14
     0x2ce2722: push   rbx
@@ -1848,7 +1839,7 @@ int32_t IUnit::lSetMilitaryFormation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2760
-int32_t IUnit::lGetFormationClass(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationClass(lua_State * L) {
     /* XP2 assembly
     0x2ce2760: push   rbx
     0x2ce2761: mov    rbx,rdi
@@ -1868,7 +1859,7 @@ int32_t IUnit::lGetFormationClass(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2790
-int32_t IUnit::lGetFormationUnitCount(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationUnitCount(lua_State * L) {
     /* XP2 assembly
     0x2ce2790: push   rbx
     0x2ce2791: mov    rbx,rdi
@@ -1888,7 +1879,7 @@ int32_t IUnit::lGetFormationUnitCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce27c0
-int32_t IUnit::lGetFormationID(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationID(lua_State * L) {
     /* XP2 assembly
     0x2ce27c0: push   rbx
     0x2ce27c1: mov    rbx,rdi
@@ -1908,7 +1899,7 @@ int32_t IUnit::lGetFormationID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce27f0
-int32_t IUnit::lGetFormationUnits(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationUnits(lua_State * L) {
     /* XP2 assembly
     0x2ce27f0: push   rbp
     0x2ce27f1: push   r15
@@ -1994,7 +1985,7 @@ int32_t IUnit::lGetFormationUnits(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2910
-int32_t IUnit::lGetFormationUnitIDs(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationUnitIDs(lua_State * L) {
     /* XP2 assembly
     0x2ce2910: push   rbp
     0x2ce2911: push   r15
@@ -2072,7 +2063,7 @@ int32_t IUnit::lGetFormationUnitIDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2a10
-int32_t IUnit::lGetReligion(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetReligion(lua_State * L) {
     /* XP2 assembly
     0x2ce2a10: push   rbx
     0x2ce2a11: mov    rbx,rdi
@@ -2092,7 +2083,7 @@ int32_t IUnit::lGetReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2a40
-int32_t IUnit::lGetAbility(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetAbility(lua_State * L) {
     /* XP2 assembly
     0x2ce2a40: push   rbx
     0x2ce2a41: mov    rbx,rdi
@@ -2110,7 +2101,7 @@ int32_t IUnit::lGetAbility(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2a70
-int32_t IUnit::lGetGreatPerson(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetGreatPerson(lua_State * L) {
     /* XP2 assembly
     0x2ce2a70: push   rbx
     0x2ce2a71: mov    rbx,rdi
@@ -2130,7 +2121,7 @@ int32_t IUnit::lGetGreatPerson(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2aa0
-int32_t IUnit::lGetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetProperty(lua_State * L) {
     /* XP2 assembly
     0x2ce2aa0: push   rbx
     0x2ce2aa1: mov    rbx,rdi
@@ -2149,7 +2140,7 @@ int32_t IUnit::lGetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2ad0
-int32_t IUnit::lGetProperties(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetProperties(lua_State * L) {
     /* XP2 assembly
     0x2ce2ad0: push   r15
     0x2ce2ad2: push   r14
@@ -2178,7 +2169,7 @@ int32_t IUnit::lGetProperties(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2b20
-int32_t IUnit::lSetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lSetProperty(lua_State * L) {
     /* XP2 assembly
     0x2ce2b20: push   r14
     0x2ce2b22: push   rbx
@@ -2219,7 +2210,7 @@ int32_t IUnit::lSetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2ba0
-int32_t IUnit::lGetOperationType(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetOperationType(lua_State * L) {
     /* XP2 assembly
     0x2ce2ba0: push   r14
     0x2ce2ba2: push   rbx
@@ -2255,7 +2246,7 @@ int32_t IUnit::lGetOperationType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2c00
-int32_t IUnit::lGetOperationParameter(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetOperationParameter(lua_State * L) {
     /* XP2 assembly
     0x2ce2c00: push   rbp
     0x2ce2c01: push   r15
@@ -2365,7 +2356,7 @@ int32_t IUnit::lGetOperationParameter(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2d70
-int32_t IUnit::lGetParentID(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetParentID(lua_State * L) {
     /* XP2 assembly
     0x2ce2d70: push   r15
     0x2ce2d72: push   r14
@@ -2411,7 +2402,7 @@ int32_t IUnit::lGetParentID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2e00
-int32_t IUnit::lGetChildIDs(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetChildIDs(lua_State * L) {
     /* XP2 assembly
     0x2ce2e00: push   rbp
     0x2ce2e01: push   r15
@@ -2483,16 +2474,8 @@ int32_t IUnit::lGetChildIDs(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2ce2e00);
 }
 
-// XP2 pending 0x2ce2ee0
-void IUnit::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2ee0: jmp    1e1fe00 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ce2ee0);
-}
-
 // XP2 pending 0x2ce2ef0
-int32_t IUnit::lChangeMovesRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lChangeMovesRemaining(lua_State * L) {
     /* XP2 assembly
     0x2ce2ef0: mov    rsi,QWORD PTR [rip+0xe31771]        # 3b14668 <GameCore::Unit::Instance::ChangeMovesRemaining(FixedPointT<8u>)+0xeece78>
     0x2ce2ef7: xor    edx,edx
@@ -2502,7 +2485,7 @@ int32_t IUnit::lChangeMovesRemaining(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2f00
-int32_t IUnit::lSetActionCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lSetActionCharges(lua_State * L) {
     /* XP2 assembly
     0x2ce2f00: mov    rsi,QWORD PTR [rip+0xe2b2c1]        # 3b0e1c8 <GameCore::Unit::Instance::SetActionCharges(int)+0x14b3008>
     0x2ce2f07: xor    edx,edx
@@ -2512,7 +2495,7 @@ int32_t IUnit::lSetActionCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2f10
-int32_t IUnit::lChangeActionCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lChangeActionCharges(lua_State * L) {
     /* XP2 assembly
     0x2ce2f10: mov    rsi,QWORD PTR [rip+0xe2dec1]        # 3b10dd8 <GameCore::Unit::Instance::ChangeActionCharges(int)+0xee81d8>
     0x2ce2f17: xor    edx,edx
@@ -2522,7 +2505,7 @@ int32_t IUnit::lChangeActionCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce2f20
-int32_t IUnit::lIsHero(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsHero(lua_State * L) {
     /* XP2 assembly
     0x2ce2f20: mov    rsi,QWORD PTR [rip+0xe31149]        # 3b14070 <GameCore::Unit::Instance::IsHero() const+0x14b9140>
     0x2ce2f27: xor    edx,edx

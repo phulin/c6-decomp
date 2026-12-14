@@ -7,24 +7,19 @@ namespace GameCore::Cache::Lua {
 
 class IPlayerWMDs : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs> {
 public:
-    // XP2 declaration 0x279e9d0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x279e9d0
+    static const char* GetTypeName() { return "CachePlayerWMDs"; }
     // XP2 declaration 0x27aab80
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x27aabf0
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x27aabf0
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x27aac00
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27aac70
-    // DWARF: static int32 lGetWeaponCount(lua_State * L);
-    static int32_t lGetWeaponCount(xp2::Type<"lua_State"> * L);
+    static int32_t lGetWeaponCount(lua_State * L);
     // XP2 declaration 0x27aacc0
-    // DWARF: static int32 lCanDeployWMD(lua_State * L);
-    static int32_t lCanDeployWMD(xp2::Type<"lua_State"> * L);
+    static int32_t lCanDeployWMD(lua_State * L);
 public:
     // XP2 declaration 0x27aad20
     IPlayerWMDs();

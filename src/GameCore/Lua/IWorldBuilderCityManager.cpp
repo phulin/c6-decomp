@@ -167,7 +167,7 @@ void IWorldBuilderCityManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2d3ef70
-int32_t IWorldBuilderCityManager::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x2d3ef70: push   rbp
     0x2d3ef71: push   r14
@@ -216,7 +216,7 @@ int32_t IWorldBuilderCityManager::lGetCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f000
-int32_t IWorldBuilderCityManager::lCreate(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lCreate(lua_State * L) {
     /* XP2 assembly
     0x2d3f000: push   rbp
     0x2d3f001: push   r15
@@ -283,7 +283,7 @@ int32_t IWorldBuilderCityManager::lCreate(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f0d0
-int32_t IWorldBuilderCityManager::lRemove(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lRemove(lua_State * L) {
     /* XP2 assembly
     0x2d3f0d0: push   r14
     0x2d3f0d2: push   rbx
@@ -321,7 +321,7 @@ int32_t IWorldBuilderCityManager::lRemove(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f140
-int32_t IWorldBuilderCityManager::lRemoveAt(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lRemoveAt(lua_State * L) {
     /* XP2 assembly
     0x2d3f140: push   r15
     0x2d3f142: push   r14
@@ -367,7 +367,7 @@ int32_t IWorldBuilderCityManager::lRemoveAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f1c0
-int32_t IWorldBuilderCityManager::lRemoveAll(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lRemoveAll(lua_State * L) {
     /* XP2 assembly
     0x2d3f1c0: push   rbx
     0x2d3f1c1: mov    rbx,rdi
@@ -394,7 +394,7 @@ int32_t IWorldBuilderCityManager::lRemoveAll(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f210
-int32_t IWorldBuilderCityManager::lSetPlotOwner(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lSetPlotOwner(lua_State * L) {
     /* XP2 assembly
     0x2d3f210: push   r14
     0x2d3f212: push   rbx
@@ -451,7 +451,7 @@ int32_t IWorldBuilderCityManager::lSetPlotOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f2d0
-int32_t IWorldBuilderCityManager::lGetPlotOwner(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lGetPlotOwner(lua_State * L) {
     /* XP2 assembly
     0x2d3f2d0: push   r14
     0x2d3f2d2: push   rbx
@@ -531,7 +531,7 @@ int32_t IWorldBuilderCityManager::lGetPlotOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f3f0
-int32_t IWorldBuilderCityManager::lCreateBuilding(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lCreateBuilding(lua_State * L) {
     /* XP2 assembly
     0x2d3f3f0: push   rbp
     0x2d3f3f1: push   r14
@@ -601,7 +601,7 @@ int32_t IWorldBuilderCityManager::lCreateBuilding(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f4e0
-int32_t IWorldBuilderCityManager::lRemoveBuilding(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lRemoveBuilding(lua_State * L) {
     /* XP2 assembly
     0x2d3f4e0: push   rbp
     0x2d3f4e1: push   r15
@@ -649,7 +649,7 @@ int32_t IWorldBuilderCityManager::lRemoveBuilding(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f570
-int32_t IWorldBuilderCityManager::lCreateDistrict(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lCreateDistrict(lua_State * L) {
     /* XP2 assembly
     0x2d3f570: push   rbp
     0x2d3f571: push   r14
@@ -719,7 +719,7 @@ int32_t IWorldBuilderCityManager::lCreateDistrict(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f660
-int32_t IWorldBuilderCityManager::lRemoveDistrict(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lRemoveDistrict(lua_State * L) {
     /* XP2 assembly
     0x2d3f660: push   rbp
     0x2d3f661: push   r14
@@ -781,7 +781,7 @@ int32_t IWorldBuilderCityManager::lRemoveDistrict(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f720
-int32_t IWorldBuilderCityManager::lGetCityValue(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lGetCityValue(lua_State * L) {
     /* XP2 assembly
     0x2d3f720: push   rbp
     0x2d3f721: push   r15
@@ -860,7 +860,7 @@ int32_t IWorldBuilderCityManager::lGetCityValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f820
-int32_t IWorldBuilderCityManager::lSetCityValue(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lSetCityValue(lua_State * L) {
     /* XP2 assembly
     0x2d3f820: push   rbp
     0x2d3f821: push   rbx
@@ -937,7 +937,7 @@ int32_t IWorldBuilderCityManager::lSetCityValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d3f930
-int32_t IWorldBuilderCityManager::lGetDistrictValue(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lGetDistrictValue(lua_State * L) {
     /* XP2 assembly
     0x2d3f930: push   rbp
     0x2d3f931: push   r15
@@ -1013,7 +1013,7 @@ int32_t IWorldBuilderCityManager::lGetDistrictValue(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2d3fa20
-int32_t IWorldBuilderCityManager::lSetDistrictValue(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderCityManager::lSetDistrictValue(lua_State * L) {
     /* XP2 assembly
     0x2d3fa20: push   rbp
     0x2d3fa21: push   rbx
@@ -1106,16 +1106,8 @@ int32_t IWorldBuilderCityManager::lSetDistrictValue(xp2::Type<"lua_State"> * L) 
     xp2::unimplemented(0x2d3fa20);
 }
 
-// XP2 pending 0x2d3fb70
-void IWorldBuilderCityManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2d3fb70: jmp    1f78ed0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderCityManager, GameCore::WorldBuilder::City::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2d3fb70);
-}
-
 // XP2 pending 0x2d3fb80
-void IWorldBuilderCityManager::PushRequirementsResults(xp2::Type<"lua_State"> * L, xp2::Type<"GameCore::Requirements::Results"> * pResults) {
+void IWorldBuilderCityManager::PushRequirementsResults(lua_State * L, xp2::Type<"GameCore::Requirements::Results"> * pResults) {
     /* XP2 assembly
     0x2d3fb80: push   r14
     0x2d3fb82: push   rbx
@@ -1454,15 +1446,6 @@ void IWorldBuilderCityManager::PushRequirementsResults(xp2::Type<"lua_State"> * 
     0x2d4017d: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
     */
     xp2::unimplemented(0x2d3fb80);
-}
-
-// XP2 pending 0x2d40390
-const char * IWorldBuilderCityManager::GetTypeName() {
-    /* XP2 assembly
-    0x2d40390: lea    rax,[rip+0x247713]        # 2f87aaa <GameSummaryRepository_CurrentVersion+0x43a>
-    0x2d40397: ret
-    */
-    xp2::unimplemented(0x2d40390);
 }
 
 } // namespace GameCore::Lua

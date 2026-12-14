@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ce3a00
-const char * IUnitAbility::GetTypeName() {
-    /* XP2 assembly
-    0x2ce3a00: lea    rax,[rip+0x230018]        # 2f13a1f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x46f>
-    0x2ce3a07: ret
-    */
-    xp2::unimplemented(0x2ce3a00);
-}
-
 // XP2 pending 0x2ce3a10
 void IUnitAbility::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -96,7 +87,7 @@ void IUnitAbility::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ce3b50
-int32_t IUnitAbility::lCanHaveAbility(xp2::Type<"lua_State"> * L) {
+int32_t IUnitAbility::lCanHaveAbility(lua_State * L) {
     /* XP2 assembly
     0x2ce3b50: push   rbp
     0x2ce3b51: push   r14
@@ -133,7 +124,7 @@ int32_t IUnitAbility::lCanHaveAbility(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce3bb0
-int32_t IUnitAbility::lGetAbilities(xp2::Type<"lua_State"> * L) {
+int32_t IUnitAbility::lGetAbilities(lua_State * L) {
     /* XP2 assembly
     0x2ce3bb0: push   rbp
     0x2ce3bb1: push   r15
@@ -224,7 +215,7 @@ int32_t IUnitAbility::lGetAbilities(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce3ce0
-int32_t IUnitAbility::lAddAbilityCount(xp2::Type<"lua_State"> * L) {
+int32_t IUnitAbility::lAddAbilityCount(lua_State * L) {
     /* XP2 assembly
     0x2ce3ce0: push   r14
     0x2ce3ce2: push   rbx
@@ -256,7 +247,7 @@ int32_t IUnitAbility::lAddAbilityCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce3d30
-int32_t IUnitAbility::lRemoveAbilityCount(xp2::Type<"lua_State"> * L) {
+int32_t IUnitAbility::lRemoveAbilityCount(lua_State * L) {
     /* XP2 assembly
     0x2ce3d30: push   r14
     0x2ce3d32: push   rbx
@@ -288,7 +279,7 @@ int32_t IUnitAbility::lRemoveAbilityCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce3d80
-int32_t IUnitAbility::lChangeAbilityCount(xp2::Type<"lua_State"> * L) {
+int32_t IUnitAbility::lChangeAbilityCount(lua_State * L) {
     /* XP2 assembly
     0x2ce3d80: push   rbp
     0x2ce3d81: push   r14
@@ -330,7 +321,7 @@ int32_t IUnitAbility::lChangeAbilityCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce3df0
-int32_t IUnitAbility::lHasAbility(xp2::Type<"lua_State"> * L) {
+int32_t IUnitAbility::lHasAbility(lua_State * L) {
     /* XP2 assembly
     0x2ce3df0: push   r14
     0x2ce3df2: push   rbx
@@ -367,7 +358,7 @@ int32_t IUnitAbility::lHasAbility(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ce3e50
-int32_t IUnitAbility::lGetAbilityCount(xp2::Type<"lua_State"> * L) {
+int32_t IUnitAbility::lGetAbilityCount(lua_State * L) {
     /* XP2 assembly
     0x2ce3e50: push   r14
     0x2ce3e52: push   rbx
@@ -402,14 +393,6 @@ int32_t IUnitAbility::lGetAbilityCount(xp2::Type<"lua_State"> * L) {
     0x2ce3eaf: ret
     */
     xp2::unimplemented(0x2ce3e50);
-}
-
-// XP2 pending 0x2ce3eb0
-void IUnitAbility::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ce3eb0: jmp    1ee1ff0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitAbility, GameCore::Unit::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ce3eb0);
 }
 
 } // namespace GameCore::Lua

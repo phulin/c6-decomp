@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ce9f50
-const char * IWorldBuilderManager_Inactive::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9f50: lea    rax,[rip+0x29909e]        # 2f82ff5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x6f5>
-    0x2ce9f57: ret
-    */
-    xp2::unimplemented(0x2ce9f50);
-}
-
 // XP2 pending 0x2d411b0
 GameCore::WorldBuilder::Manager * IWorldBuilderManager_Inactive::GetInstance(lua_State *, int) {
     /* XP2 assembly
@@ -33,7 +24,7 @@ void IWorldBuilderManager_Inactive::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2d42100
-int32_t IWorldBuilderManager_Inactive::lIsActive(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderManager_Inactive::lIsActive(lua_State * L) {
     /* XP2 assembly
     0x2d42100: mov    rsi,QWORD PTR [rip+0xdd7a91]        # 3b19b98 <GameCore::WorldBuilder::Manager::IsActive() const+0xdbb948>
     0x2d42107: xor    edx,edx

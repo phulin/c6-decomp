@@ -7,23 +7,20 @@ namespace GameCore::Cache::Lua {
 
 class IGameCulture : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameCulture, GameCore::Cache::Game::Culture> {
 public:
-    // XP2 declaration 0x278b360
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x278b360
+    static const char* GetTypeName() { return "CacheGameCulture"; }
     // XP2 declaration 0x278b370
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278b3b0
-    // DWARF: static int32 lGetActiveCivicNodes(lua_State * L);
-    static int32_t lGetActiveCivicNodes(xp2::Type<"lua_State"> * L);
+    static int32_t lGetActiveCivicNodes(lua_State * L);
 public:
-    // XP2 declaration 0x278b500
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x278b500
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 private:
     // XP2 declaration 0x278b510
     // DWARF: static Lua::Table ExposeCivicNode(lua_State * L, const GameCore::Cache::Game::Culture::CivicNode & kCivicNode);
-    static xp2::Type<"Lua::Table"> ExposeCivicNode(xp2::Type<"lua_State"> * L, const xp2::Type<"GameCore::Cache::Game::Culture::CivicNode"> & kCivicNode);
+    static xp2::Type<"Lua::Table"> ExposeCivicNode(lua_State * L, const xp2::Type<"GameCore::Cache::Game::Culture::CivicNode"> & kCivicNode);
 };
 
 } // namespace GameCore::Cache::Lua

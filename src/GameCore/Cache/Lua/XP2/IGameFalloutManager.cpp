@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x28121e0
-void IGameFalloutManager::Register(xp2::Type<"lua_State"> * L) {
+void IGameFalloutManager::Register(lua_State * L) {
     /* XP2 assembly
     0x28121e0: push   r14
     0x28121e2: push   rbx
@@ -40,7 +40,7 @@ void IGameFalloutManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2812250
-void IGameFalloutManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameFalloutManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2812250: push   rbp
     0x2812251: push   rbx
@@ -96,7 +96,7 @@ void IGameFalloutManager::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2812320
-int32_t IGameFalloutManager::lGetReactorAge(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetReactorAge(lua_State * L) {
     /* XP2 assembly
     0x2812320: push   r14
     0x2812322: push   rbx
@@ -131,7 +131,7 @@ int32_t IGameFalloutManager::lGetReactorAge(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2812380
-int32_t IGameFalloutManager::lGetReactorAccidentThreshold(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetReactorAccidentThreshold(lua_State * L) {
     /* XP2 assembly
     0x2812380: push   r14
     0x2812382: push   rbx
@@ -166,7 +166,7 @@ int32_t IGameFalloutManager::lGetReactorAccidentThreshold(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x28123e0
-int32_t IGameFalloutManager::lGetReactorByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetReactorByIndex(lua_State * L) {
     /* XP2 assembly
     0x28123e0: push   r15
     0x28123e2: push   r14
@@ -327,7 +327,7 @@ IGameFalloutManager::IGameFalloutManager() {
 }
 
 // XP2 pending 0x2812650
-int32_t IGameFalloutManager::lGetReactorCount(xp2::Type<"lua_State"> * L) {
+int32_t IGameFalloutManager::lGetReactorCount(lua_State * L) {
     /* XP2 assembly
     0x2812650: mov    rsi,QWORD PTR [rip+0x12f42b9]        # 3b06910 <GameCore::Cache::Game::Fallout::Manager::GetReactorCount() const+0x12f42b0>
     0x2812657: xor    edx,edx

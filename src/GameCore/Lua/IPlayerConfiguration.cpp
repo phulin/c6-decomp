@@ -13,7 +13,7 @@ void IPlayerConfiguration::Register(lua_State * L) {
 }
 
 // XP2 pending 0x2cd69e0
-int IPlayerConfiguration::pRegister(xp2::Type<"lua_State"> * L) {
+int IPlayerConfiguration::pRegister(lua_State * L) {
     /* XP2 assembly
     0x2cd69e0: push   rbp
     0x2cd69e1: push   r14
@@ -241,7 +241,7 @@ void IPlayerConfiguration::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cd6d60
-int32_t IPlayerConfiguration::lGetStartingPosition(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetStartingPosition(lua_State * L) {
     /* XP2 assembly
     0x2cd6d60: push   r14
     0x2cd6d62: push   rbx
@@ -305,16 +305,8 @@ int32_t IPlayerConfiguration::lGetStartingPosition(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2cd6d60);
 }
 
-// XP2 pending 0x2cd6e50
-void IPlayerConfiguration::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cd6e50: jmp    1e5f530 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerConfiguration, GameCore::Configuration::Player::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cd6e50);
-}
-
 // XP2 pending 0x2cd6e80
-int32_t IPlayerConfiguration::lGetCivilizationTypeID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetCivilizationTypeID(lua_State * L) {
     /* XP2 assembly
     0x2cd6e80: mov    rsi,QWORD PTR [rip+0xe3b091]        # 3b11f18 <GameCore::Configuration::Player::Instance::GetCivilizationTypeID() const+0x1226ed8>
     0x2cd6e87: xor    edx,edx
@@ -324,7 +316,7 @@ int32_t IPlayerConfiguration::lGetCivilizationTypeID(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cd6e90
-int32_t IPlayerConfiguration::lGetCivilizationTypeName(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetCivilizationTypeName(lua_State * L) {
     /* XP2 assembly
     0x2cd6e90: mov    rsi,QWORD PTR [rip+0xe3c079]        # 3b12f10 <GameCore::Configuration::Player::Instance::GetCivilizationTypeName(bool) const+0x1227ea0>
     0x2cd6e97: xor    edx,edx
@@ -334,7 +326,7 @@ int32_t IPlayerConfiguration::lGetCivilizationTypeName(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cd6ea0
-int32_t IPlayerConfiguration::lGetCivilizationDescription(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetCivilizationDescription(lua_State * L) {
     /* XP2 assembly
     0x2cd6ea0: mov    rsi,QWORD PTR [rip+0xe41bb9]        # 3b18a60 <GameCore::Configuration::Player::Instance::GetCivilizationDescription() const+0x122d890>
     0x2cd6ea7: xor    edx,edx
@@ -344,7 +336,7 @@ int32_t IPlayerConfiguration::lGetCivilizationDescription(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2cd6eb0
-int32_t IPlayerConfiguration::lGetCivilizationShortDescription(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetCivilizationShortDescription(lua_State * L) {
     /* XP2 assembly
     0x2cd6eb0: mov    rsi,QWORD PTR [rip+0xe3d0e9]        # 3b13fa0 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const+0x1228d80>
     0x2cd6eb7: xor    edx,edx
@@ -354,7 +346,7 @@ int32_t IPlayerConfiguration::lGetCivilizationShortDescription(xp2::Type<"lua_St
 }
 
 // XP2 pending 0x2cd6ec0
-int32_t IPlayerConfiguration::lGetCivilizationLevelTypeID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetCivilizationLevelTypeID(lua_State * L) {
     /* XP2 assembly
     0x2cd6ec0: mov    rsi,QWORD PTR [rip+0xe3fcf9]        # 3b16bc0 <GameCore::Configuration::Player::Instance::GetCivilizationLevelTypeID() const+0x122b900>
     0x2cd6ec7: xor    edx,edx
@@ -364,7 +356,7 @@ int32_t IPlayerConfiguration::lGetCivilizationLevelTypeID(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2cd6ed0
-int32_t IPlayerConfiguration::lGetCivilizationLevelTypeName(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetCivilizationLevelTypeName(lua_State * L) {
     /* XP2 assembly
     0x2cd6ed0: mov    rsi,QWORD PTR [rip+0xe323d9]        # 3b092b0 <GameCore::Configuration::Player::Instance::GetCivilizationLevelTypeName() const+0x121dfc0>
     0x2cd6ed7: xor    edx,edx
@@ -374,7 +366,7 @@ int32_t IPlayerConfiguration::lGetCivilizationLevelTypeName(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x2cd6ee0
-int32_t IPlayerConfiguration::lGetLeaderTypeID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetLeaderTypeID(lua_State * L) {
     /* XP2 assembly
     0x2cd6ee0: mov    rsi,QWORD PTR [rip+0xe33759]        # 3b0a640 <GameCore::Configuration::Player::Instance::GetLeaderTypeID() const+0x121ef30>
     0x2cd6ee7: xor    edx,edx
@@ -384,7 +376,7 @@ int32_t IPlayerConfiguration::lGetLeaderTypeID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6ef0
-int32_t IPlayerConfiguration::lGetLeaderTypeName(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetLeaderTypeName(lua_State * L) {
     /* XP2 assembly
     0x2cd6ef0: mov    rsi,QWORD PTR [rip+0xe456b9]        # 3b1c5b0 <GameCore::Configuration::Player::Instance::GetLeaderTypeName(bool) const+0x1230e70>
     0x2cd6ef7: xor    edx,edx
@@ -394,7 +386,7 @@ int32_t IPlayerConfiguration::lGetLeaderTypeName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6f00
-int32_t IPlayerConfiguration::lGetLeaderName(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetLeaderName(lua_State * L) {
     /* XP2 assembly
     0x2cd6f00: mov    rsi,QWORD PTR [rip+0xe348e9]        # 3b0b7f0 <GameCore::Configuration::Player::Instance::GetLeaderName() const+0x121fb80>
     0x2cd6f07: xor    edx,edx
@@ -404,7 +396,7 @@ int32_t IPlayerConfiguration::lGetLeaderName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6f10
-int32_t IPlayerConfiguration::lGetNickName(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetNickName(lua_State * L) {
     /* XP2 assembly
     0x2cd6f10: mov    rsi,QWORD PTR [rip+0xe2ef81]        # 3b05e98 <GameCore::Configuration::Player::Instance::GetNickName() const+0x121a148>
     0x2cd6f17: xor    edx,edx
@@ -414,7 +406,7 @@ int32_t IPlayerConfiguration::lGetNickName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6f20
-int32_t IPlayerConfiguration::lGetSlotName(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetSlotName(lua_State * L) {
     /* XP2 assembly
     0x2cd6f20: mov    rsi,QWORD PTR [rip+0xe46cf1]        # 3b1dc18 <GameCore::Configuration::Player::Instance::GetSlotName() const+0x1231e18>
     0x2cd6f27: xor    edx,edx
@@ -424,7 +416,7 @@ int32_t IPlayerConfiguration::lGetSlotName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6f30
-int32_t IPlayerConfiguration::lGetPlayerName(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetPlayerName(lua_State * L) {
     /* XP2 assembly
     0x2cd6f30: mov    rsi,QWORD PTR [rip+0xe45d49]        # 3b1cc80 <GameCore::Configuration::Player::Instance::GetPlayerName() const+0x1230dc0>
     0x2cd6f37: xor    edx,edx
@@ -434,7 +426,7 @@ int32_t IPlayerConfiguration::lGetPlayerName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6f40
-int32_t IPlayerConfiguration::lGetHandicapTypeID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetHandicapTypeID(lua_State * L) {
     /* XP2 assembly
     0x2cd6f40: mov    rsi,QWORD PTR [rip+0xe2f509]        # 3b06450 <GameCore::Configuration::Player::Instance::GetHandicapTypeID() const+0x121a460>
     0x2cd6f47: xor    edx,edx
@@ -444,7 +436,7 @@ int32_t IPlayerConfiguration::lGetHandicapTypeID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6f50
-int32_t IPlayerConfiguration::lGetColor(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetColor(lua_State * L) {
     /* XP2 assembly
     0x2cd6f50: mov    rsi,QWORD PTR [rip+0xe38a51]        # 3b0f9a8 <GameCore::Configuration::Player::Instance::GetColor() const+0x1223988>
     0x2cd6f57: xor    edx,edx
@@ -454,22 +446,13 @@ int32_t IPlayerConfiguration::lGetColor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd6f60
-int32_t IPlayerConfiguration::lGetSlotStatus(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerConfiguration::lGetSlotStatus(lua_State * L) {
     /* XP2 assembly
     0x2cd6f60: mov    rsi,QWORD PTR [rip+0xe3f289]        # 3b161f0 <GameCore::Configuration::Player::Instance::GetSlotStatus() const+0x122a380>
     0x2cd6f67: xor    edx,edx
     0x2cd6f69: jmp    1e78f30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerConfiguration, GameCore::Configuration::Player::Instance>::BasicLuaMethod<GameCore::SlotStatus>(lua_State*, GameCore::SlotStatus (GameCore::Configuration::Player::Instance::*)() const)@plt>
     */
     xp2::unimplemented(0x2cd6f60);
-}
-
-// XP2 pending 0x2cd75c0
-const char * IPlayerConfiguration::GetTypeName() {
-    /* XP2 assembly
-    0x2cd75c0: lea    rax,[rip+0x2aa54e]        # 2f81b15 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference>+0x1b5>
-    0x2cd75c7: ret
-    */
-    xp2::unimplemented(0x2cd75c0);
 }
 
 } // namespace GameCore::Lua

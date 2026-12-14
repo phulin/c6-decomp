@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/ICityDistricts.hpp"
 
-// XP2 test 0x2773e50 ICityDistricts::GetTypeName
 // XP2 test 0x277a070 ICityDistricts::Register
-// XP2 test 0x277a0e0 ICityDistricts::HandleMissingInstance
 // XP2 test 0x277a0f0 ICityDistricts::PushMethods
 // XP2 test 0x277a300 ICityDistricts::lMembersAux
 // XP2 test 0x277a3a0 ICityDistricts::lMembers

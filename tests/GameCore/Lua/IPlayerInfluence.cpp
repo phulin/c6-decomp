@@ -1,9 +1,7 @@
 #include "GameCore/Lua/IPlayerInfluence.hpp"
 
-// XP2 test 0x2cd62c0 IPlayerInfluence::GetTypeName
 // XP2 test 0x2cda4b0 IPlayerInfluence::PushMethods
 // XP2 test 0x2cda6d0 IPlayerInfluence::lGiveFreeTokenToPlayer
-// XP2 test 0x2cda710 IPlayerInfluence::HandleMissingInstance
 // XP2 test 0x2cda720 IPlayerInfluence::lCanGiveInfluence
 // XP2 test 0x2cda730 IPlayerInfluence::lGetPointsEarned
 // XP2 test 0x2cda740 IPlayerInfluence::lGetPointsPerTurn

@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP2 {
 
 // XP2 pending 0x2ceb9f0
-void IPlayerResources::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerResources::Register(lua_State * L) {
     /* XP2 assembly
     0x2ceb9f0: push   r14
     0x2ceb9f2: push   rbx
@@ -40,7 +40,7 @@ void IPlayerResources::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceba60
-void IPlayerResources::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerResources::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ceba60: push   rbp
     0x2ceba61: push   rbx
@@ -66,7 +66,7 @@ void IPlayerResources::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2cebaa0
-int32_t IPlayerResources::lChangeResourceAmount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lChangeResourceAmount(lua_State * L) {
     /* XP2 assembly
     0x2cebaa0: push   rbp
     0x2cebaa1: push   r14

@@ -7,55 +7,41 @@ namespace GameCore::Lua {
 
 class IPlayerStats : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerStats, GameCore::Player::Stats> {
 public:
-    // XP2 declaration 0x2cd6240
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2cd6240
+    static const char* GetTypeName() { return "PlayerStats"; }
     // XP2 declaration 0x2cdc5a0
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x2cdc610
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2cdc610
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x2cdc620
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdc820
-    // DWARF: static int32 lGetNumCitiesFollowingReligion(lua_State * L);
-    static int32_t lGetNumCitiesFollowingReligion(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumCitiesFollowingReligion(lua_State * L);
     // XP2 declaration 0x2cdc860
-    // DWARF: static int32 lGetNumFollowers(lua_State * L);
-    static int32_t lGetNumFollowers(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumFollowers(lua_State * L);
     // XP2 declaration 0x2cdc8a0
-    // DWARF: static int32 lGetNumForeignCitiesFollowingReligion(lua_State * L);
-    static int32_t lGetNumForeignCitiesFollowingReligion(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumForeignCitiesFollowingReligion(lua_State * L);
     // XP2 declaration 0x2cdc8e0
-    // DWARF: static int32 lGetNumForeignFollowers(lua_State * L);
-    static int32_t lGetNumForeignFollowers(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumForeignFollowers(lua_State * L);
     // XP2 declaration 0x2cdc920
-    // DWARF: static int32 lGetNumDistrictsFollowingReligion(lua_State * L);
-    static int32_t lGetNumDistrictsFollowingReligion(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumDistrictsFollowingReligion(lua_State * L);
     // XP2 declaration 0x2cdc970
-    // DWARF: static int32 lGetNumCitiesFollowingReligionWithWonder(lua_State * L);
-    static int32_t lGetNumCitiesFollowingReligionWithWonder(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumCitiesFollowingReligionWithWonder(lua_State * L);
 public:
     // XP2 declaration 0x2cdc9b0
     IPlayerStats();
 protected:
     // XP2 declaration 0x2cdc9d0
-    // DWARF: static int32 lGetNumMyCitiesFollowingSpecificReligion(lua_State * L);
-    static int32_t lGetNumMyCitiesFollowingSpecificReligion(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumMyCitiesFollowingSpecificReligion(lua_State * L);
     // XP2 declaration 0x2cdc9e0
-    // DWARF: static int32 lGetNumBeliefsInReligion(lua_State * L);
-    static int32_t lGetNumBeliefsInReligion(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumBeliefsInReligion(lua_State * L);
     // XP2 declaration 0x2cdc9f0
-    // DWARF: static int32 lUpdateMaxMeleeStrengthTrained(lua_State * L);
-    static int32_t lUpdateMaxMeleeStrengthTrained(xp2::Type<"lua_State"> * L);
+    static int32_t lUpdateMaxMeleeStrengthTrained(lua_State * L);
     // XP2 declaration 0x2cdca00
-    // DWARF: static int32 lUpdateMaxRangedStrengthTrained(lua_State * L);
-    static int32_t lUpdateMaxRangedStrengthTrained(xp2::Type<"lua_State"> * L);
+    static int32_t lUpdateMaxRangedStrengthTrained(lua_State * L);
     // XP2 declaration 0x2cdca10
-    // DWARF: static int32 lUpdateMaxBombardStrengthTrained(lua_State * L);
-    static int32_t lUpdateMaxBombardStrengthTrained(xp2::Type<"lua_State"> * L);
+    static int32_t lUpdateMaxBombardStrengthTrained(lua_State * L);
 };
 
 } // namespace GameCore::Lua

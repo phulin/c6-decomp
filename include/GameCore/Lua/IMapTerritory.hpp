@@ -7,58 +7,42 @@ namespace GameCore::Lua {
 
 class IMapTerritory : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapTerritory, GameCore::Map::Territory::Instance> {
 public:
-    // XP2 declaration 0x2ccef80
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2ccef80
+    static const char* GetTypeName() { return "Territory"; }
     // XP2 declaration 0x2ccef90
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ccf220
-    // DWARF: static int32 lIsNone(lua_State * L);
-    static int32_t lIsNone(xp2::Type<"lua_State"> * L);
+    static int32_t lIsNone(lua_State * L);
     // XP2 declaration 0x2ccf250
-    // DWARF: static int32 lGetID(lua_State * L);
-    static int32_t lGetID(xp2::Type<"lua_State"> * L);
+    static int32_t lGetID(lua_State * L);
     // XP2 declaration 0x2ccf280
-    // DWARF: static int32 lGetTerrainClass(lua_State * L);
-    static int32_t lGetTerrainClass(xp2::Type<"lua_State"> * L);
+    static int32_t lGetTerrainClass(lua_State * L);
     // XP2 declaration 0x2ccf2b0
-    // DWARF: static int32 lGetPlotCount(lua_State * L);
-    static int32_t lGetPlotCount(xp2::Type<"lua_State"> * L);
+    static int32_t lGetPlotCount(lua_State * L);
     // XP2 declaration 0x2ccf2e0
-    // DWARF: static int32 lGetFeatureCount(lua_State * L);
-    static int32_t lGetFeatureCount(xp2::Type<"lua_State"> * L);
+    static int32_t lGetFeatureCount(lua_State * L);
     // XP2 declaration 0x2ccf330
-    // DWARF: static int32 lGetTotalFeatures(lua_State * L);
-    static int32_t lGetTotalFeatures(xp2::Type<"lua_State"> * L);
+    static int32_t lGetTotalFeatures(lua_State * L);
     // XP2 declaration 0x2ccf360
-    // DWARF: static int32 lGetRiverEdgeCount(lua_State * L);
-    static int32_t lGetRiverEdgeCount(xp2::Type<"lua_State"> * L);
+    static int32_t lGetRiverEdgeCount(lua_State * L);
     // XP2 declaration 0x2ccf390
-    // DWARF: static int32 lGetTotalNaturalWonders(lua_State * L);
-    static int32_t lGetTotalNaturalWonders(xp2::Type<"lua_State"> * L);
+    static int32_t lGetTotalNaturalWonders(lua_State * L);
     // XP2 declaration 0x2ccf3c0
-    // DWARF: static int32 lIsLake(lua_State * L);
-    static int32_t lIsLake(xp2::Type<"lua_State"> * L);
+    static int32_t lIsLake(lua_State * L);
     // XP2 declaration 0x2ccf3f0
-    // DWARF: static int32 lIsSea(lua_State * L);
-    static int32_t lIsSea(xp2::Type<"lua_State"> * L);
+    static int32_t lIsSea(lua_State * L);
     // XP2 declaration 0x2ccf420
-    // DWARF: static int32 lGetBoundaries(lua_State * L);
-    static int32_t lGetBoundaries(xp2::Type<"lua_State"> * L);
+    static int32_t lGetBoundaries(lua_State * L);
     // XP2 declaration 0x2ccf490
-    // DWARF: static int32 lGetCentroid(lua_State * L);
-    static int32_t lGetCentroid(xp2::Type<"lua_State"> * L);
+    static int32_t lGetCentroid(lua_State * L);
     // XP2 declaration 0x2ccf4e0
-    // DWARF: static int32 lGetName(lua_State * L);
-    static int32_t lGetName(xp2::Type<"lua_State"> * L);
+    static int32_t lGetName(lua_State * L);
     // XP2 declaration 0x2ccf570
-    // DWARF: static int32 lSetName(lua_State * L);
-    static int32_t lSetName(xp2::Type<"lua_State"> * L);
+    static int32_t lSetName(lua_State * L);
 public:
-    // XP2 declaration 0x2ccf5f0
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2ccf5f0
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 };
 
 } // namespace GameCore::Lua

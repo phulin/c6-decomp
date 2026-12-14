@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27af6a0
-const char * IUnitExperience::GetTypeName() {
-    /* XP2 assembly
-    0x27af6a0: lea    rax,[rip+0x76435f]        # 2f13a06 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x456>
-    0x27af6a7: ret
-    */
-    xp2::unimplemented(0x27af6a0);
-}
-
 // XP2 pending 0x27b04f0
 void IUnitExperience::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IUnitExperience::Register(lua_State * L) {
     0x27b0553: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27b04f0);
-}
-
-// XP2 pending 0x27b0560
-void IUnitExperience::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27b0560: jmp    1edcf20 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27b0560);
 }
 
 // XP2 pending 0x27b0570
@@ -142,7 +125,7 @@ void IUnitExperience::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27b06c0
-int32_t IUnitExperience::lGetUnit(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lGetUnit(lua_State * L) {
     /* XP2 assembly
     0x27b06c0: push   rbx
     0x27b06c1: mov    rbx,rdi
@@ -162,7 +145,7 @@ int32_t IUnitExperience::lGetUnit(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b06f0
-int32_t IUnitExperience::lGetExperiencePoints(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lGetExperiencePoints(lua_State * L) {
     /* XP2 assembly
     0x27b06f0: push   rbx
     0x27b06f1: mov    rbx,rdi
@@ -182,7 +165,7 @@ int32_t IUnitExperience::lGetExperiencePoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0720
-int32_t IUnitExperience::lGetExperienceForNextLevel(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lGetExperienceForNextLevel(lua_State * L) {
     /* XP2 assembly
     0x27b0720: push   rbx
     0x27b0721: mov    rbx,rdi
@@ -202,7 +185,7 @@ int32_t IUnitExperience::lGetExperienceForNextLevel(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x27b0750
-int32_t IUnitExperience::lGetLevel(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lGetLevel(lua_State * L) {
     /* XP2 assembly
     0x27b0750: push   rbx
     0x27b0751: mov    rbx,rdi
@@ -222,7 +205,7 @@ int32_t IUnitExperience::lGetLevel(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0780
-int32_t IUnitExperience::lHasPromotion(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lHasPromotion(lua_State * L) {
     /* XP2 assembly
     0x27b0780: push   r14
     0x27b0782: push   rbx
@@ -251,7 +234,7 @@ int32_t IUnitExperience::lHasPromotion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b07d0
-int32_t IUnitExperience::lGetPromotions(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lGetPromotions(lua_State * L) {
     /* XP2 assembly
     0x27b07d0: push   rbp
     0x27b07d1: push   r15
@@ -317,7 +300,7 @@ int32_t IUnitExperience::lGetPromotions(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b08a0
-int32_t IUnitExperience::lGetVeteranName(xp2::Type<"lua_State"> * L) {
+int32_t IUnitExperience::lGetVeteranName(lua_State * L) {
     /* XP2 assembly
     0x27b08a0: push   rbx
     0x27b08a1: mov    rbx,rdi

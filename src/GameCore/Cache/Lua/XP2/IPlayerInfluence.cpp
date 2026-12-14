@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x28139f0
-void IPlayerInfluence::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerInfluence::Register(lua_State * L) {
     /* XP2 assembly
     0x28139f0: push   r14
     0x28139f2: push   rbx
@@ -40,7 +40,7 @@ void IPlayerInfluence::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2813a60
-void IPlayerInfluence::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerInfluence::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2813a60: push   rbp
     0x2813a61: push   rbx
@@ -81,7 +81,7 @@ IPlayerInfluence::IPlayerInfluence() {
 }
 
 // XP2 pending 0x2813ac0
-int32_t IPlayerInfluence::lIsSuzerainUniqueBonusDisabled(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerInfluence::lIsSuzerainUniqueBonusDisabled(lua_State * L) {
     /* XP2 assembly
     0x2813ac0: mov    rsi,QWORD PTR [rip+0x1306119]        # 3b19be0 <GameCore::Cache::Player::Influence::IsSuzerainUniqueBonusDisabled() const+0x133b2f0>
     0x2813ac7: xor    edx,edx

@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x279e980
-const char * IPlayerCities::GetTypeName() {
-    /* XP2 assembly
-    0x279e980: lea    rax,[rip+0x771902]        # 2f10289 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2c9>
-    0x279e987: ret
-    */
-    xp2::unimplemented(0x279e980);
-}
-
 // XP2 pending 0x279ec40
 void IPlayerCities::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerCities::Register(lua_State * L) {
     0x279eca3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x279ec40);
-}
-
-// XP2 pending 0x279ecb0
-void IPlayerCities::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x279ecb0: jmp    1fb6730 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerCities, GameCore::Cache::Player::Cities>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x279ecb0);
 }
 
 // XP2 pending 0x279ecc0
@@ -158,7 +141,7 @@ void IPlayerCities::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x279ee50
-int32_t IPlayerCities::lMembersAux(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lMembersAux(lua_State * L) {
     /* XP2 assembly
     0x279ee50: push   rbp
     0x279ee51: push   r14
@@ -205,7 +188,7 @@ int32_t IPlayerCities::lMembersAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279eee0
-int32_t IPlayerCities::lMembers(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lMembers(lua_State * L) {
     /* XP2 assembly
     0x279eee0: push   rbx
     0x279eee1: mov    rbx,rdi
@@ -225,7 +208,7 @@ int32_t IPlayerCities::lMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279ef10
-int32_t IPlayerCities::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x279ef10: push   rbx
     0x279ef11: mov    rbx,rdi
@@ -247,7 +230,7 @@ int32_t IPlayerCities::lGetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279ef50
-int32_t IPlayerCities::lFindID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lFindID(lua_State * L) {
     /* XP2 assembly
     0x279ef50: push   r14
     0x279ef52: push   rbx
@@ -276,7 +259,7 @@ int32_t IPlayerCities::lFindID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279efa0
-int32_t IPlayerCities::lGetCapitalCity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lGetCapitalCity(lua_State * L) {
     /* XP2 assembly
     0x279efa0: push   rbx
     0x279efa1: mov    rbx,rdi
@@ -296,7 +279,7 @@ int32_t IPlayerCities::lGetCapitalCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279efd0
-int32_t IPlayerCities::lGetNextCapturedCity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lGetNextCapturedCity(lua_State * L) {
     /* XP2 assembly
     0x279efd0: push   rbx
     0x279efd1: mov    rbx,rdi
@@ -316,7 +299,7 @@ int32_t IPlayerCities::lGetNextCapturedCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279f000
-int32_t IPlayerCities::lGetFirstRangedAttackCity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lGetFirstRangedAttackCity(lua_State * L) {
     /* XP2 assembly
     0x279f000: push   rbx
     0x279f001: mov    rbx,rdi
@@ -336,7 +319,7 @@ int32_t IPlayerCities::lGetFirstRangedAttackCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279f030
-int32_t IPlayerCities::lFindClosest(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lFindClosest(lua_State * L) {
     /* XP2 assembly
     0x279f030: push   r15
     0x279f032: push   r14
@@ -387,7 +370,7 @@ int32_t IPlayerCities::lFindClosest(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x279f0d0
-int32_t IPlayerCities::lIsCityWithinRange(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lIsCityWithinRange(lua_State * L) {
     /* XP2 assembly
     0x279f0d0: push   rbp
     0x279f0d1: push   r15

@@ -43,4 +43,3 @@
 // XP2 test 0x2cb9fb0 IGameEffects::lGetRequirementSetState
 // XP2 test 0x2cba070 IGameEffects::lGetRequirementSetInnerRequirements
 // XP2 test 0x2cbcea0 IGameEffects::IGameEffects
-// XP2 test 0x2cbcfb0 IGameEffects::GetInstanceName

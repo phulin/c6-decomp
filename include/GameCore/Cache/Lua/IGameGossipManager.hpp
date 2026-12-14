@@ -7,21 +7,17 @@ namespace GameCore::Cache::Lua {
 
 class IGameGossipManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager> {
 public:
-    // XP2 declaration 0x278b210
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x278b210
+    static const char* GetTypeName() { return "CacheGameGossipManager"; }
     // XP2 declaration 0x278eb90
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x278ec00
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x278ec00
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x278ec10
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278ec50
-    // DWARF: static int32 lGetRecentVisibleGossipStrings(lua_State * L);
-    static int32_t lGetRecentVisibleGossipStrings(xp2::Type<"lua_State"> * L);
+    static int32_t lGetRecentVisibleGossipStrings(lua_State * L);
 public:
     // XP2 declaration 0x278ee70
     IGameGossipManager();

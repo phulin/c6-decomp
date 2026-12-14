@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd6290
-const char * IPlayerWMDs::GetTypeName() {
-    /* XP2 assembly
-    0x2cd6290: lea    rax,[rip+0x23a061]        # 2f102f8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x338>
-    0x2cd6297: ret
-    */
-    xp2::unimplemented(0x2cd6290);
-}
-
 // XP2 pending 0x2cdf370
 void IPlayerWMDs::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -56,7 +47,7 @@ void IPlayerWMDs::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cdf400
-int32_t IPlayerWMDs::lGetWeaponCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerWMDs::lGetWeaponCount(lua_State * L) {
     /* XP2 assembly
     0x2cdf400: push   r14
     0x2cdf402: push   rbx
@@ -85,7 +76,7 @@ int32_t IPlayerWMDs::lGetWeaponCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdf450
-int32_t IPlayerWMDs::lCanDeployWMD(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerWMDs::lCanDeployWMD(lua_State * L) {
     /* XP2 assembly
     0x2cdf450: push   rbp
     0x2cdf451: push   r14
@@ -121,7 +112,7 @@ int32_t IPlayerWMDs::lCanDeployWMD(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdf4b0
-int32_t IPlayerWMDs::lChangeWeaponCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerWMDs::lChangeWeaponCount(lua_State * L) {
     /* XP2 assembly
     0x2cdf4b0: push   rbp
     0x2cdf4b1: push   r14
@@ -149,14 +140,6 @@ int32_t IPlayerWMDs::lChangeWeaponCount(xp2::Type<"lua_State"> * L) {
     0x2cdf4f7: ret
     */
     xp2::unimplemented(0x2cdf4b0);
-}
-
-// XP2 pending 0x2cdf500
-void IPlayerWMDs::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cdf500: jmp    1f5ee60 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerWMDs, GameCore::Player::WMDs>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cdf500);
 }
 
 } // namespace GameCore::Lua

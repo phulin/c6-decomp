@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2773e60
-const char * ICityGold::GetTypeName() {
-    /* XP2 assembly
-    0x2773e60: lea    rax,[rip+0x796183]        # 2f09fea <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x2da>
-    0x2773e67: ret
-    */
-    xp2::unimplemented(0x2773e60);
-}
-
 // XP2 pending 0x277abe0
 void ICityGold::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ICityGold::Register(lua_State * L) {
     0x277ac43: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x277abe0);
-}
-
-// XP2 pending 0x277ac50
-void ICityGold::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x277ac50: jmp    1efd7b0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityGold, GameCore::Cache::City::Gold>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x277ac50);
 }
 
 // XP2 pending 0x277ac60
@@ -122,7 +105,7 @@ void ICityGold::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x277ad50
-int32_t ICityGold::lGetPurchaseCost(xp2::Type<"lua_State"> * L) {
+int32_t ICityGold::lGetPurchaseCost(lua_State * L) {
     /* XP2 assembly
     0x277ad50: push   rbp
     0x277ad51: push   r15
@@ -172,7 +155,7 @@ int32_t ICityGold::lGetPurchaseCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277ade0
-int32_t ICityGold::lGetPlotPurchaseCost(xp2::Type<"lua_State"> * L) {
+int32_t ICityGold::lGetPlotPurchaseCost(lua_State * L) {
     /* XP2 assembly
     0x277ade0: push   r15
     0x277ade2: push   r14
@@ -219,7 +202,7 @@ int32_t ICityGold::lGetPlotPurchaseCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277ae70
-int32_t ICityGold::lCanPlaceUnit(xp2::Type<"lua_State"> * L) {
+int32_t ICityGold::lCanPlaceUnit(lua_State * L) {
     /* XP2 assembly
     0x277ae70: push   r14
     0x277ae72: push   rbx
@@ -248,7 +231,7 @@ int32_t ICityGold::lCanPlaceUnit(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277aec0
-int32_t ICityGold::lIsBuildingFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
+int32_t ICityGold::lIsBuildingFaithPurchaseEnabled(lua_State * L) {
     /* XP2 assembly
     0x277aec0: push   r14
     0x277aec2: push   rbx
@@ -277,7 +260,7 @@ int32_t ICityGold::lIsBuildingFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277af10
-int32_t ICityGold::lIsUnitFaithPurchaseEnabled(xp2::Type<"lua_State"> * L) {
+int32_t ICityGold::lIsUnitFaithPurchaseEnabled(lua_State * L) {
     /* XP2 assembly
     0x277af10: push   r14
     0x277af12: push   rbx

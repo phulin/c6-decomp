@@ -23,4 +23,3 @@
 // XP2 test 0x2cc4430 IMap::lGetContinentPlotsAppeal
 // XP2 test 0x2cc4660 IMap::lGetUnitsAt
 // XP2 test 0x2cc4770 IMap::lGetVisibleContinentPlots
-// XP2 test 0x2ce9060 IMap::GetInstanceName

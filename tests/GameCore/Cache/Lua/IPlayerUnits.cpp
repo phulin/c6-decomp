@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IPlayerUnits.hpp"
 
-// XP2 test 0x279e9c0 IPlayerUnits::GetTypeName
 // XP2 test 0x27a98e0 IPlayerUnits::Register
-// XP2 test 0x27a9950 IPlayerUnits::HandleMissingInstance
 // XP2 test 0x27a9960 IPlayerUnits::PushMethods
 // XP2 test 0x27a9aa0 IPlayerUnits::lMembersAux
 // XP2 test 0x27a9b30 IPlayerUnits::lMembers

@@ -7,30 +7,23 @@ namespace GameCore::Lua {
 
 class IGameHeroesManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager> {
 public:
-    // XP2 declaration 0x2cb55e0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2cb55e0
+    static const char* GetTypeName() { return "GameHeroesManager"; }
     // XP2 declaration 0x2cbdcb0
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x2cbdd20
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2cbdd20
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x2cbdd30
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cbddf0
-    // DWARF: static int32 lSetHeroDiscovered(lua_State * L);
-    static int32_t lSetHeroDiscovered(xp2::Type<"lua_State"> * L);
+    static int32_t lSetHeroDiscovered(lua_State * L);
     // XP2 declaration 0x2cbdea0
-    // DWARF: static int32 lIsHeroDiscovered(lua_State * L);
-    static int32_t lIsHeroDiscovered(xp2::Type<"lua_State"> * L);
+    static int32_t lIsHeroDiscovered(lua_State * L);
     // XP2 declaration 0x2cbdf20
-    // DWARF: static int32 lCreateHero(lua_State * L);
-    static int32_t lCreateHero(xp2::Type<"lua_State"> * L);
+    static int32_t lCreateHero(lua_State * L);
     // XP2 declaration 0x2cbdfb0
-    // DWARF: static int32 lPlayerDiscoverNextHero(lua_State * L);
-    static int32_t lPlayerDiscoverNextHero(xp2::Type<"lua_State"> * L);
+    static int32_t lPlayerDiscoverNextHero(lua_State * L);
 public:
     // XP2 declaration 0x2cbe0a0
     IGameHeroesManager();

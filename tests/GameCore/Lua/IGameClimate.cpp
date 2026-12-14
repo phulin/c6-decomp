@@ -51,4 +51,3 @@
 // XP2 test 0x2cb6bb0 IGameClimate::lGetLocationsForPossibleTriggerableEvents
 // XP2 test 0x2cb6ca0 IGameClimate::lGetOneOffByID
 // XP2 test 0x2cb6d10 IGameClimate::lGetOneOffPlotsByID
-// XP2 test 0x2ce9dd0 IGameClimate::GetInstanceName

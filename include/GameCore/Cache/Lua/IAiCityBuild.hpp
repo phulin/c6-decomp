@@ -8,29 +8,23 @@ namespace GameCore::Cache::Lua {
 class IAiCityBuild : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild> {
 public:
     // XP2 declaration 0x276d0b0
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x276d120
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x276d120
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x276d130
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x276d1d0
-    // DWARF: static int32 lGetImprovementRecommendations(lua_State * L);
-    static int32_t lGetImprovementRecommendations(xp2::Type<"lua_State"> * L);
+    static int32_t lGetImprovementRecommendations(lua_State * L);
     // XP2 declaration 0x276d1f0
-    // DWARF: static int32 lGetImprovementRecommendationsForBuilder(lua_State * L);
-    static int32_t lGetImprovementRecommendationsForBuilder(xp2::Type<"lua_State"> * L);
+    static int32_t lGetImprovementRecommendationsForBuilder(lua_State * L);
     // XP2 declaration 0x276d420
-    // DWARF: static int32 lGetBuildRecommendations(lua_State * L);
-    static int32_t lGetBuildRecommendations(xp2::Type<"lua_State"> * L);
+    static int32_t lGetBuildRecommendations(lua_State * L);
 public:
     // XP2 declaration 0x276d530
     IAiCityBuild();
-    // XP2 declaration 0x276dc50
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x276dc50
+    static const char* GetTypeName() { return "CacheAiCityBuild"; }
 };
 
 } // namespace GameCore::Cache::Lua

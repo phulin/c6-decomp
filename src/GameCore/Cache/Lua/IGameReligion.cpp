@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b250
-const char * IGameReligion::GetTypeName() {
-    /* XP2 assembly
-    0x278b250: lea    rax,[rip+0x782106]        # 2f0d35d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x50d>
-    0x278b257: ret
-    */
-    xp2::unimplemented(0x278b250);
-}
-
 // XP2 pending 0x27960e0
 void IGameReligion::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IGameReligion::Register(lua_State * L) {
     0x2796143: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27960e0);
-}
-
-// XP2 pending 0x2796150
-void IGameReligion::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2796150: jmp    1ec5850 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2796150);
 }
 
 // XP2 pending 0x2796160
@@ -162,7 +145,7 @@ void IGameReligion::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2796300
-int32_t IGameReligion::lGetReligions(xp2::Type<"lua_State"> * L) {
+int32_t IGameReligion::lGetReligions(lua_State * L) {
     /* XP2 assembly
     0x2796300: push   rbp
     0x2796301: push   r15
@@ -291,7 +274,7 @@ int32_t IGameReligion::lGetReligions(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27964d0
-int32_t IGameReligion::lGetName(xp2::Type<"lua_State"> * L) {
+int32_t IGameReligion::lGetName(lua_State * L) {
     /* XP2 assembly
     0x27964d0: push   r15
     0x27964d2: push   r14
@@ -350,7 +333,7 @@ IGameReligion::IGameReligion() {
 }
 
 // XP2 pending 0x2796590
-int32_t IGameReligion::lHasBeenFounded(xp2::Type<"lua_State"> * L) {
+int32_t IGameReligion::lHasBeenFounded(lua_State * L) {
     /* XP2 assembly
     0x2796590: mov    rsi,QWORD PTR [rip+0x1375199]        # 3b0b730 <GameCore::Cache::Game::Religion::HasBeenFounded(GameCore::ReligionTypes) const+0x13a47d0>
     0x2796597: xor    edx,edx
@@ -360,7 +343,7 @@ int32_t IGameReligion::lHasBeenFounded(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27965a0
-int32_t IGameReligion::lHasBeliefEachType(xp2::Type<"lua_State"> * L) {
+int32_t IGameReligion::lHasBeliefEachType(lua_State * L) {
     /* XP2 assembly
     0x27965a0: mov    rsi,QWORD PTR [rip+0x137f789]        # 3b15d30 <GameCore::Cache::Game::Religion::HasBeliefEachType(GameCore::ReligionTypes, GameCore::PlayerTypes) const+0x13aedb0>
     0x27965a7: xor    edx,edx
@@ -370,7 +353,7 @@ int32_t IGameReligion::lHasBeliefEachType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27965b0
-int32_t IGameReligion::lIsInSomePantheon(xp2::Type<"lua_State"> * L) {
+int32_t IGameReligion::lIsInSomePantheon(lua_State * L) {
     /* XP2 assembly
     0x27965b0: mov    rsi,QWORD PTR [rip+0x1389281]        # 3b1f838 <GameCore::Cache::Game::Religion::IsInSomePantheon(GameCore::BeliefTypes) const+0x13b8898>
     0x27965b7: xor    edx,edx
@@ -380,7 +363,7 @@ int32_t IGameReligion::lIsInSomePantheon(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27965c0
-int32_t IGameReligion::lIsInSomeReligion(xp2::Type<"lua_State"> * L) {
+int32_t IGameReligion::lIsInSomeReligion(lua_State * L) {
     /* XP2 assembly
     0x27965c0: mov    rsi,QWORD PTR [rip+0x1380ab1]        # 3b17078 <GameCore::Cache::Game::Religion::IsInSomeReligion(GameCore::BeliefTypes) const+0x13b00b8>
     0x27965c7: xor    edx,edx
@@ -390,7 +373,7 @@ int32_t IGameReligion::lIsInSomeReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27965d0
-int32_t IGameReligion::lIsNewTypeForReligion(xp2::Type<"lua_State"> * L) {
+int32_t IGameReligion::lIsNewTypeForReligion(lua_State * L) {
     /* XP2 assembly
     0x27965d0: mov    rsi,QWORD PTR [rip+0x137e4d9]        # 3b14ab0 <GameCore::Cache::Game::Religion::IsNewTypeForReligion(GameCore::BeliefTypes, GameCore::ReligionTypes) const+0x13ada60>
     0x27965d7: xor    edx,edx
@@ -400,7 +383,7 @@ int32_t IGameReligion::lIsNewTypeForReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27965e0
-int32_t IGameReligion::lIsTooManyForReligion(xp2::Type<"lua_State"> * L) {
+int32_t IGameReligion::lIsTooManyForReligion(lua_State * L) {
     /* XP2 assembly
     0x27965e0: mov    rsi,QWORD PTR [rip+0x13782e1]        # 3b0e8c8 <GameCore::Cache::Game::Religion::IsTooManyForReligion(GameCore::BeliefTypes, GameCore::ReligionTypes) const+0x13a7858>
     0x27965e7: xor    edx,edx
@@ -410,7 +393,7 @@ int32_t IGameReligion::lIsTooManyForReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27965f0
-int32_t IGameReligion::lGetMinimumFaithNextPantheon(xp2::Type<"lua_State"> * L) {
+int32_t IGameReligion::lGetMinimumFaithNextPantheon(lua_State * L) {
     /* XP2 assembly
     0x27965f0: mov    rsi,QWORD PTR [rip+0x138b3a1]        # 3b21998 <GameCore::Cache::Game::Religion::GetMinimumFaithNextPantheon() const+0x13ba908>
     0x27965f7: xor    edx,edx

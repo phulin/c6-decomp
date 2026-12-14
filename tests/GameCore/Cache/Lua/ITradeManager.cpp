@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/ITradeManager.hpp"
 
-// XP2 test 0x278b1e0 ITradeManager::GetTypeName
 // XP2 test 0x27ab340 ITradeManager::Register
-// XP2 test 0x27ab3b0 ITradeManager::HandleMissingInstance
 // XP2 test 0x27ab3c0 ITradeManager::PushMethods
 // XP2 test 0x27ab7f0 ITradeManager::lCanStartRoute
 // XP2 test 0x27ab8a0 ITradeManager::lIsRouteAllowed

@@ -11,4 +11,3 @@
 // XP2 test 0x2cd0b60 INotificationManager::lGetList
 // XP2 test 0x2cd0c90 INotificationManager::lRestoreVisualState
 // XP2 test 0x2cd0cc0 INotificationManager::lSendNotification
-// XP2 test 0x2ce98d0 INotificationManager::GetInstanceName

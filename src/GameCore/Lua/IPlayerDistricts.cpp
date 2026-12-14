@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd6200
-const char * IPlayerDistricts::GetTypeName() {
-    /* XP2 assembly
-    0x2cd6200: lea    rax,[rip+0x23a094]        # 2f1029b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2db>
-    0x2cd6207: ret
-    */
-    xp2::unimplemented(0x2cd6200);
-}
-
 // XP2 pending 0x2cd97a0
 void IPlayerDistricts::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerDistricts::Register(lua_State * L) {
     0x2cd9803: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2cd97a0);
-}
-
-// XP2 pending 0x2cd9810
-void IPlayerDistricts::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cd9810: jmp    1ec1f50 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerDistricts, GameCore::Player::Districts>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cd9810);
 }
 
 // XP2 pending 0x2cd9820
@@ -108,7 +91,7 @@ void IPlayerDistricts::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cd98d0
-int32_t IPlayerDistricts::lMembersAux(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDistricts::lMembersAux(lua_State * L) {
     /* XP2 assembly
     0x2cd98d0: push   rbp
     0x2cd98d1: push   r14
@@ -155,7 +138,7 @@ int32_t IPlayerDistricts::lMembersAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9960
-int32_t IPlayerDistricts::lMembers(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDistricts::lMembers(lua_State * L) {
     /* XP2 assembly
     0x2cd9960: push   rbx
     0x2cd9961: mov    rbx,rdi
@@ -175,7 +158,7 @@ int32_t IPlayerDistricts::lMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd9990
-int32_t IPlayerDistricts::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDistricts::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x2cd9990: push   rbx
     0x2cd9991: mov    rbx,rdi
@@ -197,7 +180,7 @@ int32_t IPlayerDistricts::lGetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cd99d0
-int32_t IPlayerDistricts::lFindID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerDistricts::lFindID(lua_State * L) {
     /* XP2 assembly
     0x2cd99d0: push   r14
     0x2cd99d2: push   rbx

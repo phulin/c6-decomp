@@ -13,4 +13,3 @@
 // XP2 test 0x2cce3f0 IMapTerrainBuilder::lAddCoastalLowland
 // XP2 test 0x2cce440 IMapTerrainBuilder::lAddIce
 // XP2 test 0x2cce480 IMapTerrainBuilder::lGenerateFloodplains
-// XP2 test 0x2ce92e0 IMapTerrainBuilder::GetInstanceName

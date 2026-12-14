@@ -26,31 +26,14 @@ void IAiReligious::PushMethods(lua_State * L, int t) {
     xp2::unimplemented(0x2ca0310);
 }
 
-// XP2 pending 0x2ca0350
-void IAiReligious::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ca0350: jmp    1e68650 <GameCore::Lua::ScopedInstance<GameCore::Lua::IAiReligious, GameCore::AI::Religious>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ca0350);
-}
-
 // XP2 pending 0x2ca0360
-int32_t IAiReligious::lSetFavoredReligion(xp2::Type<"lua_State"> * L) {
+int32_t IAiReligious::lSetFavoredReligion(lua_State * L) {
     /* XP2 assembly
     0x2ca0360: mov    rsi,QWORD PTR [rip+0xe7d1b9]        # 3b1d520 <GameCore::AI::Religious::SetFavoredReligion(GameCore::ReligionTypes)+0xe7d140>
     0x2ca0367: xor    edx,edx
     0x2ca0369: jmp    1f0bf80 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IAiReligious, GameCore::AI::Religious>::BasicLuaMethod<GameCore::ReligionTypes>(lua_State*, void (GameCore::AI::Religious::*)(GameCore::ReligionTypes))@plt>
     */
     xp2::unimplemented(0x2ca0360);
-}
-
-// XP2 pending 0x2ca04f0
-const char * IAiReligious::GetTypeName() {
-    /* XP2 assembly
-    0x2ca04f0: lea    rax,[rip+0x2daa9f]        # 2f7af96 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x1c6>
-    0x2ca04f7: ret
-    */
-    xp2::unimplemented(0x2ca04f0);
 }
 
 } // namespace GameCore::Lua

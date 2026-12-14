@@ -44,4 +44,3 @@
 // XP2 test 0x2cb3d60 IGame::lGetCurrentTurnPhaseName
 // XP2 test 0x2cb3d70 IGame::lGetCurrentTurnSegment
 // XP2 test 0x2cb3d80 IGame::lGetCurrentTurnSegmentName
-// XP2 test 0x2cb5590 IGame::GetInstanceName

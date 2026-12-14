@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ce9d50
-const char * ITunerManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9d50: lea    rax,[rip+0x2227e7]        # 2f0c53e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0x15e>
-    0x2ce9d57: ret
-    */
-    xp2::unimplemented(0x2ce9d50);
-}
-
 // XP2 pending 0x2d3ec10
 GameCore::Tuner::Manager * ITunerManager::GetInstance(lua_State *, int) {
     /* XP2 assembly
@@ -31,7 +22,7 @@ void ITunerManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2d3ec40
-int32_t ITunerManager::lRequestUpdate(xp2::Type<"lua_State"> * L) {
+int32_t ITunerManager::lRequestUpdate(lua_State * L) {
     /* XP2 assembly
     0x2d3ec40: push   rbx
     0x2d3ec41: sub    rsp,0x10

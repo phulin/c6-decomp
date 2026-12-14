@@ -172,7 +172,7 @@ void IPlayerManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cdade0
-int32_t IPlayerManager::lIsValid(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lIsValid(lua_State * L) {
     /* XP2 assembly
     0x2cdade0: push   rbp
     0x2cdade1: push   r14
@@ -208,7 +208,7 @@ int32_t IPlayerManager::lIsValid(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdae40
-int32_t IPlayerManager::lIsValidID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lIsValidID(lua_State * L) {
     /* XP2 assembly
     0x2cdae40: push   rbp
     0x2cdae41: push   r14
@@ -244,7 +244,7 @@ int32_t IPlayerManager::lIsValidID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdaea0
-int32_t IPlayerManager::lIsAlive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lIsAlive(lua_State * L) {
     /* XP2 assembly
     0x2cdaea0: push   rbp
     0x2cdaea1: push   r14
@@ -280,7 +280,7 @@ int32_t IPlayerManager::lIsAlive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdaf00
-int32_t IPlayerManager::lWasEverAlive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lWasEverAlive(lua_State * L) {
     /* XP2 assembly
     0x2cdaf00: push   rbp
     0x2cdaf01: push   r14
@@ -316,7 +316,7 @@ int32_t IPlayerManager::lWasEverAlive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdaf60
-int32_t IPlayerManager::lGetPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetPlayer(lua_State * L) {
     /* XP2 assembly
     0x2cdaf60: push   rbp
     0x2cdaf61: push   r15
@@ -359,7 +359,7 @@ int32_t IPlayerManager::lGetPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdafd0
-int32_t IPlayerManager::lGetAlive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAlive(lua_State * L) {
     /* XP2 assembly
     0x2cdafd0: push   rbp
     0x2cdafd1: push   r15
@@ -416,7 +416,7 @@ int32_t IPlayerManager::lGetAlive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb080
-int32_t IPlayerManager::lGetAliveIDs(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveIDs(lua_State * L) {
     /* XP2 assembly
     0x2cdb080: push   rbp
     0x2cdb081: push   r15
@@ -471,7 +471,7 @@ int32_t IPlayerManager::lGetAliveIDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb120
-int32_t IPlayerManager::lGetWasEverAlive(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetWasEverAlive(lua_State * L) {
     /* XP2 assembly
     0x2cdb120: push   rbp
     0x2cdb121: push   r15
@@ -528,7 +528,7 @@ int32_t IPlayerManager::lGetWasEverAlive(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb1d0
-int32_t IPlayerManager::lGetWasEverAliveIDs(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetWasEverAliveIDs(lua_State * L) {
     /* XP2 assembly
     0x2cdb1d0: push   rbp
     0x2cdb1d1: push   r15
@@ -583,7 +583,7 @@ int32_t IPlayerManager::lGetWasEverAliveIDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb270
-int32_t IPlayerManager::lGetAliveMajors(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveMajors(lua_State * L) {
     /* XP2 assembly
     0x2cdb270: push   rbp
     0x2cdb271: push   r15
@@ -640,7 +640,7 @@ int32_t IPlayerManager::lGetAliveMajors(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb320
-int32_t IPlayerManager::lGetAliveMajorIDs(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveMajorIDs(lua_State * L) {
     /* XP2 assembly
     0x2cdb320: push   rbp
     0x2cdb321: push   r15
@@ -695,7 +695,7 @@ int32_t IPlayerManager::lGetAliveMajorIDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb3c0
-int32_t IPlayerManager::lGetWasEverAliveMajors(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetWasEverAliveMajors(lua_State * L) {
     /* XP2 assembly
     0x2cdb3c0: push   rbp
     0x2cdb3c1: push   r15
@@ -752,7 +752,7 @@ int32_t IPlayerManager::lGetWasEverAliveMajors(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb470
-int32_t IPlayerManager::lGetWasEverAliveMajorIDs(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetWasEverAliveMajorIDs(lua_State * L) {
     /* XP2 assembly
     0x2cdb470: push   rbp
     0x2cdb471: push   r15
@@ -807,7 +807,7 @@ int32_t IPlayerManager::lGetWasEverAliveMajorIDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb510
-int32_t IPlayerManager::lGetAliveMinors(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveMinors(lua_State * L) {
     /* XP2 assembly
     0x2cdb510: push   rbp
     0x2cdb511: push   r15
@@ -864,7 +864,7 @@ int32_t IPlayerManager::lGetAliveMinors(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb5c0
-int32_t IPlayerManager::lGetAliveMinorIDs(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveMinorIDs(lua_State * L) {
     /* XP2 assembly
     0x2cdb5c0: push   rbp
     0x2cdb5c1: push   r15
@@ -919,7 +919,7 @@ int32_t IPlayerManager::lGetAliveMinorIDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb660
-int32_t IPlayerManager::lGetAliveBarbarians(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveBarbarians(lua_State * L) {
     /* XP2 assembly
     0x2cdb660: push   rbp
     0x2cdb661: push   r15
@@ -976,7 +976,7 @@ int32_t IPlayerManager::lGetAliveBarbarians(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb710
-int32_t IPlayerManager::lGetAliveBarbarianIDs(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveBarbarianIDs(lua_State * L) {
     /* XP2 assembly
     0x2cdb710: push   rbp
     0x2cdb711: push   r15
@@ -1031,7 +1031,7 @@ int32_t IPlayerManager::lGetAliveBarbarianIDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb7b0
-int32_t IPlayerManager::lSetLocalObserverTo(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lSetLocalObserverTo(lua_State * L) {
     /* XP2 assembly
     0x2cdb7b0: push   r14
     0x2cdb7b2: push   rbx
@@ -1055,7 +1055,7 @@ int32_t IPlayerManager::lSetLocalObserverTo(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb7e0
-int32_t IPlayerManager::lSetLocalPlayerAndObserver(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lSetLocalPlayerAndObserver(lua_State * L) {
     /* XP2 assembly
     0x2cdb7e0: push   rbp
     0x2cdb7e1: push   r14
@@ -1085,7 +1085,7 @@ int32_t IPlayerManager::lSetLocalPlayerAndObserver(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb830
-int32_t IPlayerManager::lGetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetProperty(lua_State * L) {
     /* XP2 assembly
     0x2cdb830: push   rbp
     0x2cdb831: push   r15
@@ -1150,7 +1150,7 @@ int32_t IPlayerManager::lGetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb8f0
-int32_t IPlayerManager::lGetDefaultProperty(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetDefaultProperty(lua_State * L) {
     /* XP2 assembly
     0x2cdb8f0: push   rbp
     0x2cdb8f1: push   r15
@@ -1205,7 +1205,7 @@ int32_t IPlayerManager::lGetDefaultProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdb990
-int32_t IPlayerManager::lSetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lSetProperty(lua_State * L) {
     /* XP2 assembly
     0x2cdb990: push   rbp
     0x2cdb991: push   r14
@@ -1279,7 +1279,7 @@ int32_t IPlayerManager::lSetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdba90
-int32_t IPlayerManager::lSetDefaultProperty(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lSetDefaultProperty(lua_State * L) {
     /* XP2 assembly
     0x2cdba90: push   r14
     0x2cdba92: push   rbx
@@ -1320,7 +1320,7 @@ IPlayerManager::IPlayerManager() {
 }
 
 // XP2 pending 0x2cdbb40
-int32_t IPlayerManager::lGetWasEverAliveCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetWasEverAliveCount(lua_State * L) {
     /* XP2 assembly
     0x2cdbb40: mov    rsi,QWORD PTR [rip+0xe445e1]        # 3b20128 <GameCore::Player::Manager::GetWasEverAliveCount() const+0x1a66328>
     0x2cdbb47: xor    edx,edx
@@ -1330,7 +1330,7 @@ int32_t IPlayerManager::lGetWasEverAliveCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdbb50
-int32_t IPlayerManager::lGetAliveMajorsCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveMajorsCount(lua_State * L) {
     /* XP2 assembly
     0x2cdbb50: mov    rsi,QWORD PTR [rip+0xe46141]        # 3b21c98 <GameCore::Player::Manager::GetAliveMajorsCount() const+0x1ab3a98>
     0x2cdbb57: xor    edx,edx
@@ -1340,7 +1340,7 @@ int32_t IPlayerManager::lGetAliveMajorsCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdbb60
-int32_t IPlayerManager::lGetWasEverAliveMajorsCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetWasEverAliveMajorsCount(lua_State * L) {
     /* XP2 assembly
     0x2cdbb60: mov    rsi,QWORD PTR [rip+0xe42301]        # 3b1de68 <GameCore::Player::Manager::GetWasEverAliveMajorsCount() const+0x1a04f78>
     0x2cdbb67: xor    edx,edx
@@ -1350,7 +1350,7 @@ int32_t IPlayerManager::lGetWasEverAliveMajorsCount(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cdbb70
-int32_t IPlayerManager::lGetAliveMinorsCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveMinorsCount(lua_State * L) {
     /* XP2 assembly
     0x2cdbb70: mov    rsi,QWORD PTR [rip+0xe30891]        # 3b0c408 <GameCore::Player::Manager::GetAliveMinorsCount() const+0x1a2bd88>
     0x2cdbb77: xor    edx,edx
@@ -1360,22 +1360,13 @@ int32_t IPlayerManager::lGetAliveMinorsCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdbb80
-int32_t IPlayerManager::lGetAliveBarbariansCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerManager::lGetAliveBarbariansCount(lua_State * L) {
     /* XP2 assembly
     0x2cdbb80: mov    rsi,QWORD PTR [rip+0xe341f9]        # 3b0fd80 <GameCore::Player::Manager::GetAliveBarbariansCount() const+0xe34190>
     0x2cdbb87: xor    edx,edx
     0x2cdbb89: jmp    1e109f0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::BasicLuaMethod<int>(lua_State*, int (GameCore::Player::Manager::*)() const)@plt>
     */
     xp2::unimplemented(0x2cdbb80);
-}
-
-// XP2 pending 0x2cdbc90
-const char * IPlayerManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2cdbc90: lea    rax,[rip+0x2abf4f]        # 2f87be6 <GameSummaryRepository_CurrentVersion+0x576>
-    0x2cdbc97: ret
-    */
-    xp2::unimplemented(0x2cdbc90);
 }
 
 } // namespace GameCore::Lua

@@ -1,15 +1,16 @@
 #pragma once
 
 #include "GameCore/Interfaces/script_system.hpp"
+#include "GameCore/Lua/api.hpp"
 
 namespace GameCore::Lua::Utility {
 
 // XP2 declaration 0x2c9b170
-int GetProperty(xp2::Type<"lua_State"> * L, int idx, const GameCore::Lua::Utility::PropertyMap & kPropertiesMap);
+int GetProperty(lua_State * L, int idx, const GameCore::Lua::Utility::PropertyMap & kPropertiesMap);
 // XP2 declaration 0x2c9b200
-GameCore::Lua::Utility::PropertyResult SetProperty(xp2::Type<"lua_State"> * L, int idx, GameCore::Lua::Utility::PropertyMap & kPropertiesMap, unsigned int * puiKey);
+GameCore::Lua::Utility::PropertyResult SetProperty(lua_State * L, int idx, GameCore::Lua::Utility::PropertyMap & kPropertiesMap, unsigned int * puiKey);
 // XP2 declaration 0x2ce78a0
-void DumpCallStack(xp2::Type<"lua_State"> * L);
+void DumpCallStack(lua_State * L);
 bool CallHook(Host&, Interfaces::IScriptSystem1&, const char*, Interfaces::IScriptSystemArgs1*, bool&);
 // XP2 declaration 0x2ce7930
 bool CallProcessor(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, xp2::Type<"Data::TypedVariantMap"> & value);
@@ -24,53 +25,53 @@ bool CallAccumulator(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, cons
 // XP2 declaration 0x2ce7bb0
 bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, xp2::Type<"GameCore::Interfaces::IScriptSystem1::EventTarget"> eTarget, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args);
 // XP2 declaration 0x2ce7c20
-bool GetPlotIndex(xp2::Type<"lua_State"> * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
+bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7c30
-bool GetPlotLocation(xp2::Type<"lua_State"> * L, GameCore::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
+bool GetPlotLocation(lua_State * L, GameCore::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7c40
-bool GetPlotInstance(xp2::Type<"lua_State"> * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
+bool GetPlotInstance(lua_State * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7c50
-GameCore::Unit::Instance * GetUnitInstance(xp2::Type<"lua_State"> * L, int iParamIndex);
+GameCore::Unit::Instance * GetUnitInstance(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce7d10
-GameCore::Player::UnitID GetUnitID(xp2::Type<"lua_State"> * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
+GameCore::Player::UnitID GetUnitID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7e30
-GameCore::District::Instance * GetDistrictInstance(xp2::Type<"lua_State"> * L, int iParamIndex);
+GameCore::District::Instance * GetDistrictInstance(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce7ef0
-GameCore::Player::DistrictID GetDistrictID(xp2::Type<"lua_State"> * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
+GameCore::Player::DistrictID GetDistrictID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce8020
-GameCore::City::Instance * GetCityInstance(xp2::Type<"lua_State"> * L, int iParamIndex);
+GameCore::City::Instance * GetCityInstance(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce80e0
-GameCore::Player::CityID GetCityID(xp2::Type<"lua_State"> * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
+GameCore::Player::CityID GetCityID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce8210
-GameCore::Player::Instance * GetPlayerInstance(xp2::Type<"lua_State"> * L, int iParamIndex);
+GameCore::Player::Instance * GetPlayerInstance(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce8290
-GameCore::PlayerTypes GetPlayerID(xp2::Type<"lua_State"> * L, int iParamIndex);
+GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce82f0
-int GetNumberOrHash(xp2::Type<"lua_State"> * L, int iParamIndex);
+int GetNumberOrHash(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce8360
 int GetNumberOrHash(xp2::Type<"Lua::Table::Field"> & kField);
 // XP2 declaration 0x2ce83b0
-bool GetNumberOrHashArray(xp2::Type<"lua_State"> * L, int iParamIndex, GameCore::Lua::Utility::NumberOrHashArray & kArray);
+bool GetNumberOrHashArray(lua_State * L, int iParamIndex, GameCore::Lua::Utility::NumberOrHashArray & kArray);
 // XP2 declaration 0x2ce84c0
-void TableToTypedVariantMap(xp2::Type<"lua_State"> * L, int iIndex, xp2::Type<"Data::TypedVariantMap"> * pkVariant);
+void TableToTypedVariantMap(lua_State * L, int iIndex, xp2::Type<"Data::TypedVariantMap"> * pkVariant);
 // XP2 declaration 0x2ce84f0
-void TableToTypedVariantMap(xp2::Type<"lua_State"> * L, int iIndex, xp2::Type<"Data::TypedVariantVectorMap"> * pkVariant);
+void TableToTypedVariantMap(lua_State * L, int iIndex, xp2::Type<"Data::TypedVariantVectorMap"> * pkVariant);
 // XP2 declaration 0x2ce8520
-bool PushObject(xp2::Type<"lua_State"> * L, const GameCore::Player::ComponentID & kID);
+bool PushObject(lua_State * L, const GameCore::Player::ComponentID & kID);
 // XP2 declaration 0x2ce8600
-bool StringParamEquals(xp2::Type<"lua_State"> * L, int iParam, const char * pszString, bool bCaseSensitive);
+bool StringParamEquals(lua_State * L, int iParam, const char * pszString, bool bCaseSensitive);
 // XP2 declaration 0x2ce8660
-bool AnyStringParamEquals(xp2::Type<"lua_State"> * L, int iFromParam, const char * pszString, bool bCaseSensitive);
+bool AnyStringParamEquals(lua_State * L, int iFromParam, const char * pszString, bool bCaseSensitive);
 // XP2 declaration 0x2ce86c0
-bool GetTableNumberOrHashValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszFieldName, int & iVal);
+bool GetTableNumberOrHashValue(lua_State * L, int iParam, const char * pszFieldName, int & iVal);
 // XP2 declaration 0x2ce8750
-bool GetTableValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszFieldName, int & iVal);
+bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, int & iVal);
 // XP2 declaration 0x2ce87a0
-bool GetTableValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszFieldName, float & fVal);
+bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, float & fVal);
 // XP2 declaration 0x2ce8800
-bool GetTableValue(xp2::Type<"lua_State"> * L, int iParam, const char * pszFieldName, bool & bVal);
+bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, bool & bVal);
 // XP2 declaration 0x2ce8ad0
-void RegisterScriptData(xp2::Type<"lua_State"> * L);
+void RegisterScriptData(lua_State * L);
 // XP2 declaration 0x2ce8c60
-void RegisterScriptDataForUI(xp2::Type<"lua_State"> * pkMainState, xp2::Type<"lua_State"> * L);
+void RegisterScriptDataForUI(lua_State * pkMainState, lua_State * L);
 } // namespace GameCore::Lua::Utility

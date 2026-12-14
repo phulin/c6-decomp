@@ -87,7 +87,7 @@ void IUnitRockBand::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27b4500
-int32_t IUnitRockBand::lGetUnit(xp2::Type<"lua_State"> * L) {
+int32_t IUnitRockBand::lGetUnit(lua_State * L) {
     /* XP2 assembly
     0x27b4500: push   rbx
     0x27b4501: mov    rbx,rdi
@@ -107,7 +107,7 @@ int32_t IUnitRockBand::lGetUnit(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b4530
-int32_t IUnitRockBand::lGetActivationHighlightPlots(xp2::Type<"lua_State"> * L) {
+int32_t IUnitRockBand::lGetActivationHighlightPlots(lua_State * L) {
     /* XP2 assembly
     0x27b4530: push   rbp
     0x27b4531: push   r15
@@ -184,7 +184,7 @@ int32_t IUnitRockBand::lGetActivationHighlightPlots(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x27b4620
-int32_t IUnitRockBand::lGetAreaHighlightPlots(xp2::Type<"lua_State"> * L) {
+int32_t IUnitRockBand::lGetAreaHighlightPlots(lua_State * L) {
     /* XP2 assembly
     0x27b4620: push   r15
     0x27b4622: push   r14
@@ -252,16 +252,8 @@ int32_t IUnitRockBand::lGetAreaHighlightPlots(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x27b4620);
 }
 
-// XP2 pending 0x27b4710
-void IUnitRockBand::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27b4710: jmp    1ef9370 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IUnitRockBand, GameCore::Cache::Unit::RockBand>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27b4710);
-}
-
 // XP2 pending 0x27b4720
-int32_t IUnitRockBand::lGetRockBandLevel(xp2::Type<"lua_State"> * L) {
+int32_t IUnitRockBand::lGetRockBandLevel(lua_State * L) {
     /* XP2 assembly
     0x27b4720: mov    rsi,QWORD PTR [rip+0x13622e1]        # 3b16a08 <GameCore::Cache::Unit::RockBand::GetRockBandLevel() const+0x130ea28>
     0x27b4727: xor    edx,edx
@@ -271,7 +263,7 @@ int32_t IUnitRockBand::lGetRockBandLevel(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b4730
-int32_t IUnitRockBand::lIsMaxLevel(xp2::Type<"lua_State"> * L) {
+int32_t IUnitRockBand::lIsMaxLevel(lua_State * L) {
     /* XP2 assembly
     0x27b4730: mov    rsi,QWORD PTR [rip+0x1367601]        # 3b1bd38 <GameCore::Cache::Unit::RockBand::IsMaxLevel() const+0x1313d38>
     0x27b4737: xor    edx,edx
@@ -281,7 +273,7 @@ int32_t IUnitRockBand::lIsMaxLevel(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b4740
-int32_t IUnitRockBand::lIsMaxPromotions(xp2::Type<"lua_State"> * L) {
+int32_t IUnitRockBand::lIsMaxPromotions(lua_State * L) {
     /* XP2 assembly
     0x27b4740: mov    rsi,QWORD PTR [rip+0x1359021]        # 3b0d768 <GameCore::Cache::Unit::RockBand::IsMaxPromotions() const+0x1305758>
     0x27b4747: xor    edx,edx
@@ -291,22 +283,13 @@ int32_t IUnitRockBand::lIsMaxPromotions(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b4750
-int32_t IUnitRockBand::lGetAlbumSales(xp2::Type<"lua_State"> * L) {
+int32_t IUnitRockBand::lGetAlbumSales(lua_State * L) {
     /* XP2 assembly
     0x27b4750: mov    rsi,QWORD PTR [rip+0x1356189]        # 3b0a8e0 <GameCore::Cache::Unit::RockBand::GetAlbumSales() const+0x13028f0>
     0x27b4757: xor    edx,edx
     0x27b4759: jmp    1f3b050 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitRockBand, GameCore::Cache::Unit::RockBand>::BasicLuaMethod<int>(lua_State*, int (GameCore::Cache::Unit::RockBand::*)() const)@plt>
     */
     xp2::unimplemented(0x27b4750);
-}
-
-// XP2 pending 0x27b48f0
-const char * IUnitRockBand::GetTypeName() {
-    /* XP2 assembly
-    0x27b48f0: lea    rax,[rip+0x75fc56]        # 2f1454d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x8d>
-    0x27b48f7: ret
-    */
-    xp2::unimplemented(0x27b48f0);
 }
 
 } // namespace GameCore::Cache::Lua

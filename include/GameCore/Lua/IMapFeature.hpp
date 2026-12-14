@@ -8,24 +8,19 @@ namespace GameCore::Lua {
 class IMapFeature : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapFeature, GameCore::Map::Plot::Instance> {
 public:
     // XP2 declaration 0x2cc5c80
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cc5d10
-    // DWARF: static int32 lGetType(lua_State * L);
-    static int32_t lGetType(xp2::Type<"lua_State"> * L);
+    static int32_t lGetType(lua_State * L);
     // XP2 declaration 0x2cc5d60
-    // DWARF: static int32 lGetDirection(lua_State * L);
-    static int32_t lGetDirection(xp2::Type<"lua_State"> * L);
+    static int32_t lGetDirection(lua_State * L);
     // XP2 declaration 0x2cc5db0
-    // DWARF: static int32 lGetPlots(lua_State * L);
-    static int32_t lGetPlots(xp2::Type<"lua_State"> * L);
+    static int32_t lGetPlots(lua_State * L);
 public:
-    // XP2 declaration 0x2cc5ec0
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
-    // XP2 declaration 0x2cc5fc0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2cc5ec0
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    // Linux XP2 RVA 0x2cc5fc0
+    static const char* GetTypeName() { return "MapFeature"; }
 };
 
 } // namespace GameCore::Lua

@@ -12,5 +12,3 @@
 // XP2 test 0x2cded30 IPlayerVisibility::lAddOutgoingVisibility
 // XP2 test 0x2cdedc0 IPlayerVisibility::lRemoveOutgoingVisibility
 // XP2 test 0x2cdee50 IPlayerVisibility::lGetNumRevealedHexes
-// XP2 test 0x2cdeed0 IPlayerVisibility::HandleMissingInstance
-// XP2 test 0x2cdf260 IPlayerVisibility::GetTypeName

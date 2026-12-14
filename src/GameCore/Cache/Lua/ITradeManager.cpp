@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b1e0
-const char * ITradeManager::GetTypeName() {
-    /* XP2 assembly
-    0x278b1e0: lea    rax,[rip+0x7820de]        # 2f0d2c5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x475>
-    0x278b1e7: ret
-    */
-    xp2::unimplemented(0x278b1e0);
-}
-
 // XP2 pending 0x27ab340
 void ITradeManager::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ITradeManager::Register(lua_State * L) {
     0x27ab3a3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27ab340);
-}
-
-// XP2 pending 0x27ab3b0
-void ITradeManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27ab3b0: jmp    1ec9f10 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27ab3b0);
 }
 
 // XP2 pending 0x27ab3c0
@@ -312,7 +295,7 @@ void ITradeManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27ab7f0
-int32_t ITradeManager::lCanStartRoute(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCanStartRoute(lua_State * L) {
     /* XP2 assembly
     0x27ab7f0: push   rbp
     0x27ab7f1: push   r15
@@ -370,7 +353,7 @@ int32_t ITradeManager::lCanStartRoute(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ab8a0
-int32_t ITradeManager::lIsRouteAllowed(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lIsRouteAllowed(lua_State * L) {
     /* XP2 assembly
     0x27ab8a0: push   rbp
     0x27ab8a1: push   r15
@@ -428,7 +411,7 @@ int32_t ITradeManager::lIsRouteAllowed(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ab950
-int32_t ITradeManager::lCalculateOriginYieldsFromPotentialRoute(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateOriginYieldsFromPotentialRoute(lua_State * L) {
     /* XP2 assembly
     0x27ab950: push   rbp
     0x27ab951: mov    rbp,rsp
@@ -507,7 +490,7 @@ int32_t ITradeManager::lCalculateOriginYieldsFromPotentialRoute(xp2::Type<"lua_S
 }
 
 // XP2 pending 0x27aba50
-int32_t ITradeManager::lCalculateDestinationYieldsFromPotentialRoute(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateDestinationYieldsFromPotentialRoute(lua_State * L) {
     /* XP2 assembly
     0x27aba50: push   rbp
     0x27aba51: mov    rbp,rsp
@@ -586,7 +569,7 @@ int32_t ITradeManager::lCalculateDestinationYieldsFromPotentialRoute(xp2::Type<"
 }
 
 // XP2 pending 0x27abb50
-int32_t ITradeManager::lCalculateOriginYieldsFromAttachingResource(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateOriginYieldsFromAttachingResource(lua_State * L) {
     /* XP2 assembly
     0x27abb50: push   rbp
     0x27abb51: mov    rbp,rsp
@@ -680,7 +663,7 @@ int32_t ITradeManager::lCalculateOriginYieldsFromAttachingResource(xp2::Type<"lu
 }
 
 // XP2 pending 0x27abc90
-int32_t ITradeManager::lCalculateDestinationYieldsFromAttachingResource(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateDestinationYieldsFromAttachingResource(lua_State * L) {
     /* XP2 assembly
     0x27abc90: push   rbp
     0x27abc91: mov    rbp,rsp
@@ -774,7 +757,7 @@ int32_t ITradeManager::lCalculateDestinationYieldsFromAttachingResource(xp2::Typ
 }
 
 // XP2 pending 0x27abdd0
-int32_t ITradeManager::lCalculateOriginYieldsFromPath(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateOriginYieldsFromPath(lua_State * L) {
     /* XP2 assembly
     0x27abdd0: push   rbp
     0x27abdd1: mov    rbp,rsp
@@ -853,7 +836,7 @@ int32_t ITradeManager::lCalculateOriginYieldsFromPath(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x27abed0
-int32_t ITradeManager::lCalculateDestinationYieldsFromPath(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateDestinationYieldsFromPath(lua_State * L) {
     /* XP2 assembly
     0x27abed0: push   rbp
     0x27abed1: mov    rbp,rsp
@@ -932,7 +915,7 @@ int32_t ITradeManager::lCalculateDestinationYieldsFromPath(xp2::Type<"lua_State"
 }
 
 // XP2 pending 0x27abfd0
-int32_t ITradeManager::lCalculateOriginYieldsFromModifiers(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateOriginYieldsFromModifiers(lua_State * L) {
     /* XP2 assembly
     0x27abfd0: push   rbp
     0x27abfd1: mov    rbp,rsp
@@ -1028,7 +1011,7 @@ int32_t ITradeManager::lCalculateOriginYieldsFromModifiers(xp2::Type<"lua_State"
 }
 
 // XP2 pending 0x27ac110
-int32_t ITradeManager::lCalculateDestinationYieldsFromModifiers(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateDestinationYieldsFromModifiers(lua_State * L) {
     /* XP2 assembly
     0x27ac110: push   rbp
     0x27ac111: mov    rbp,rsp
@@ -1124,7 +1107,7 @@ int32_t ITradeManager::lCalculateDestinationYieldsFromModifiers(xp2::Type<"lua_S
 }
 
 // XP2 pending 0x27ac250
-int32_t ITradeManager::lGetTradeRoutePath(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lGetTradeRoutePath(lua_State * L) {
     /* XP2 assembly
     0x27ac250: push   rbp
     0x27ac251: push   r15
@@ -1294,7 +1277,7 @@ ITradeManager::ITradeManager() {
 }
 
 // XP2 pending 0x27ac5c0
-int32_t ITradeManager::lCanStartRouteWithResource(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCanStartRouteWithResource(lua_State * L) {
     /* XP2 assembly
     0x27ac5c0: mov    rsi,QWORD PTR [rip+0x1372891]        # 3b1ee58 <GameCore::Cache::Trade::Manager::CanStartRouteWithResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::ResourceTypes) const+0x1325a48>
     0x27ac5c7: xor    edx,edx
@@ -1304,7 +1287,7 @@ int32_t ITradeManager::lCanStartRouteWithResource(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ac5d0
-int32_t ITradeManager::lCalculateOriginYieldFromPotentialRoute(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateOriginYieldFromPotentialRoute(lua_State * L) {
     /* XP2 assembly
     0x27ac5d0: mov    rsi,QWORD PTR [rip+0x13737d1]        # 3b1fda8 <GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const+0x1326898>
     0x27ac5d7: xor    edx,edx
@@ -1314,7 +1297,7 @@ int32_t ITradeManager::lCalculateOriginYieldFromPotentialRoute(xp2::Type<"lua_St
 }
 
 // XP2 pending 0x27ac5e0
-int32_t ITradeManager::lCalculateDestinationYieldFromPotentialRoute(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateDestinationYieldFromPotentialRoute(lua_State * L) {
     /* XP2 assembly
     0x27ac5e0: mov    rsi,QWORD PTR [rip+0x1368ef1]        # 3b154d8 <GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const+0x131beb8>
     0x27ac5e7: xor    edx,edx
@@ -1324,7 +1307,7 @@ int32_t ITradeManager::lCalculateDestinationYieldFromPotentialRoute(xp2::Type<"l
 }
 
 // XP2 pending 0x27ac5f0
-int32_t ITradeManager::lCalculateOriginYieldFromAttachingResource(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateOriginYieldFromAttachingResource(lua_State * L) {
     /* XP2 assembly
     0x27ac5f0: mov    rsi,QWORD PTR [rip+0x1371f99]        # 3b1e590 <GameCore::Cache::Trade::Manager::CalculateOriginYieldFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const+0x1324e40>
     0x27ac5f7: xor    edx,edx
@@ -1334,7 +1317,7 @@ int32_t ITradeManager::lCalculateOriginYieldFromAttachingResource(xp2::Type<"lua
 }
 
 // XP2 pending 0x27ac600
-int32_t ITradeManager::lCalculateDestinationYieldFromAttachingResource(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateDestinationYieldFromAttachingResource(lua_State * L) {
     /* XP2 assembly
     0x27ac600: mov    rsi,QWORD PTR [rip+0x135a9c9]        # 3b06fd0 <GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromAttachingResource(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const+0x130d760>
     0x27ac607: xor    edx,edx
@@ -1344,7 +1327,7 @@ int32_t ITradeManager::lCalculateDestinationYieldFromAttachingResource(xp2::Type
 }
 
 // XP2 pending 0x27ac610
-int32_t ITradeManager::lCalculateOriginYieldFromPath(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateOriginYieldFromPath(lua_State * L) {
     /* XP2 assembly
     0x27ac610: mov    rsi,QWORD PTR [rip+0x136b679]        # 3b17c90 <GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const+0x131e300>
     0x27ac617: xor    edx,edx
@@ -1354,7 +1337,7 @@ int32_t ITradeManager::lCalculateOriginYieldFromPath(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x27ac620
-int32_t ITradeManager::lCalculateDestinationYieldFromPath(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateDestinationYieldFromPath(lua_State * L) {
     /* XP2 assembly
     0x27ac620: mov    rsi,QWORD PTR [rip+0x13753b9]        # 3b219e0 <GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPath(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes) const+0x1327f40>
     0x27ac627: xor    edx,edx
@@ -1364,7 +1347,7 @@ int32_t ITradeManager::lCalculateDestinationYieldFromPath(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x27ac630
-int32_t ITradeManager::lCalculateOriginYieldFromModifiers(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateOriginYieldFromModifiers(lua_State * L) {
     /* XP2 assembly
     0x27ac630: mov    rsi,QWORD PTR [rip+0x1371689]        # 3b1dcc0 <GameCore::Cache::Trade::Manager::CalculateOriginYieldFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const+0x1324110>
     0x27ac637: xor    edx,edx
@@ -1374,7 +1357,7 @@ int32_t ITradeManager::lCalculateOriginYieldFromModifiers(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x27ac640
-int32_t ITradeManager::lCalculateDestinationYieldFromModifiers(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateDestinationYieldFromModifiers(lua_State * L) {
     /* XP2 assembly
     0x27ac640: mov    rsi,QWORD PTR [rip+0x1374141]        # 3b20788 <GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromModifiers(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::YieldTypes, GameCore::ResourceTypes) const+0x1326a98>
     0x27ac647: xor    edx,edx
@@ -1384,7 +1367,7 @@ int32_t ITradeManager::lCalculateDestinationYieldFromModifiers(xp2::Type<"lua_St
 }
 
 // XP2 pending 0x27ac650
-int32_t ITradeManager::lCalculateOriginReligiousPressureFromPotentialRoute(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateOriginReligiousPressureFromPotentialRoute(lua_State * L) {
     /* XP2 assembly
     0x27ac650: mov    rsi,QWORD PTR [rip+0x1365871]        # 3b11ec8 <GameCore::Cache::Trade::Manager::CalculateOriginReligiousPressureFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::ReligionTypes) const+0x1318098>
     0x27ac657: xor    edx,edx
@@ -1394,7 +1377,7 @@ int32_t ITradeManager::lCalculateOriginReligiousPressureFromPotentialRoute(xp2::
 }
 
 // XP2 pending 0x27ac660
-int32_t ITradeManager::lCalculateDestinationReligiousPressureFromPotentialRoute(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateDestinationReligiousPressureFromPotentialRoute(lua_State * L) {
     /* XP2 assembly
     0x27ac660: mov    rsi,QWORD PTR [rip+0x13734e1]        # 3b1fb48 <GameCore::Cache::Trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute(GameCore::PlayerTypes, int, GameCore::PlayerTypes, int, GameCore::ReligionTypes) const+0x1325c78>
     0x27ac667: xor    edx,edx
@@ -1404,7 +1387,7 @@ int32_t ITradeManager::lCalculateDestinationReligiousPressureFromPotentialRoute(
 }
 
 // XP2 pending 0x27ac670
-int32_t ITradeManager::lCalculateYieldFromOutgoingRoutes(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateYieldFromOutgoingRoutes(lua_State * L) {
     /* XP2 assembly
     0x27ac670: mov    rsi,QWORD PTR [rip+0x136c0b9]        # 3b18730 <GameCore::Cache::Trade::Manager::CalculateYieldFromOutgoingRoutes(GameCore::PlayerTypes, int, GameCore::YieldTypes) const+0x131e7c0>
     0x27ac677: xor    edx,edx
@@ -1414,7 +1397,7 @@ int32_t ITradeManager::lCalculateYieldFromOutgoingRoutes(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x27ac680
-int32_t ITradeManager::lCalculateYieldFromIncomingRoutes(xp2::Type<"lua_State"> * L) {
+int32_t ITradeManager::lCalculateYieldFromIncomingRoutes(lua_State * L) {
     /* XP2 assembly
     0x27ac680: mov    rsi,QWORD PTR [rip+0x136f4f1]        # 3b1bb78 <GameCore::Cache::Trade::Manager::CalculateYieldFromIncomingRoutes(GameCore::PlayerTypes, int, GameCore::YieldTypes) const+0x1321b78>
     0x27ac687: xor    edx,edx

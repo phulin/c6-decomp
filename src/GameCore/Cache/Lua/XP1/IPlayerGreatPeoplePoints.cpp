@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280f580
-void IPlayerGreatPeoplePoints::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerGreatPeoplePoints::Register(lua_State * L) {
     /* XP2 assembly
     0x280f580: push   r14
     0x280f582: push   rbx
@@ -40,7 +40,7 @@ void IPlayerGreatPeoplePoints::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280f5f0
-void IPlayerGreatPeoplePoints::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerGreatPeoplePoints::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280f5f0: push   rbp
     0x280f5f1: push   rbx
@@ -81,7 +81,7 @@ IPlayerGreatPeoplePoints::IPlayerGreatPeoplePoints() {
 }
 
 // XP2 pending 0x280f650
-int32_t IPlayerGreatPeoplePoints::lIsNoPatronageWith(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerGreatPeoplePoints::lIsNoPatronageWith(lua_State * L) {
     /* XP2 assembly
     0x280f650: mov    rsi,QWORD PTR [rip+0x1302971]        # 3b11fc8 <GameCore::Cache::Player::GreatPeoplePoints::IsNoPatronageWith(GameCore::YieldTypes) const+0x1337048>
     0x280f657: xor    edx,edx

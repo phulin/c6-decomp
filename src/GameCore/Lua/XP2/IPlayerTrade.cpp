@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP2 {
 
 // XP2 pending 0x2cebc60
-void IPlayerTrade::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerTrade::Register(lua_State * L) {
     /* XP2 assembly
     0x2cebc60: push   r14
     0x2cebc62: push   rbx
@@ -40,7 +40,7 @@ void IPlayerTrade::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cebcd0
-void IPlayerTrade::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerTrade::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cebcd0: push   rbp
     0x2cebcd1: push   rbx
@@ -81,7 +81,7 @@ IPlayerTrade::IPlayerTrade() {
 }
 
 // XP2 pending 0x2cebd30
-int32_t IPlayerTrade::lCalcFavorPerTurnFromTradePartners(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State * L) {
     /* XP2 assembly
     0x2cebd30: mov    rsi,QWORD PTR [rip+0xe33539]        # 3b1f270 <GameCore::Player::Trade::CalcFavorPerTurnFromTradePartners() const+0xf890b0>
     0x2cebd37: xor    edx,edx

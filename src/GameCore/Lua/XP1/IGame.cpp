@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP1 {
 
 // XP2 pending 0x2cea400
-void IGame::Register(xp2::Type<"lua_State"> * L) {
+void IGame::Register(lua_State * L) {
     /* XP2 assembly
     0x2cea400: push   r15
     0x2cea402: push   r14
@@ -39,7 +39,7 @@ void IGame::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cea470
-void IGame::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IGame::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cea470: push   rbx
     0x2cea471: mov    rbx,rsi
@@ -54,7 +54,7 @@ void IGame::RegisterMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cea490
-int32_t IGame::lGetEras(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetEras(lua_State * L) {
     /* XP2 assembly
     0x2cea490: push   rbp
     0x2cea491: push   rbx

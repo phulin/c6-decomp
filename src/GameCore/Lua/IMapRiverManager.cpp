@@ -84,7 +84,7 @@ void IMapRiverManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2ccb040
-int32_t IMapRiverManager::lGetNumRivers(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetNumRivers(lua_State * L) {
     /* XP2 assembly
     0x2ccb040: push   rbx
     0x2ccb041: mov    rbx,rdi
@@ -103,7 +103,7 @@ int32_t IMapRiverManager::lGetNumRivers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb070
-int32_t IMapRiverManager::lGetRiverTypeAtIndex(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverTypeAtIndex(lua_State * L) {
     /* XP2 assembly
     0x2ccb070: push   rbp
     0x2ccb071: push   rbx
@@ -131,7 +131,7 @@ int32_t IMapRiverManager::lGetRiverTypeAtIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb0b0
-int32_t IMapRiverManager::lGetRiverIDAtIndex(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverIDAtIndex(lua_State * L) {
     /* XP2 assembly
     0x2ccb0b0: push   rbp
     0x2ccb0b1: push   rbx
@@ -159,7 +159,7 @@ int32_t IMapRiverManager::lGetRiverIDAtIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb0f0
-int32_t IMapRiverManager::lGetRiverIndexByID(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverIndexByID(lua_State * L) {
     /* XP2 assembly
     0x2ccb0f0: push   rbp
     0x2ccb0f1: push   rbx
@@ -187,7 +187,7 @@ int32_t IMapRiverManager::lGetRiverIndexByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb130
-int32_t IMapRiverManager::lIsFlooded(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lIsFlooded(lua_State * L) {
     /* XP2 assembly
     0x2ccb130: push   rbp
     0x2ccb131: push   rbx
@@ -242,7 +242,7 @@ int32_t IMapRiverManager::lIsFlooded(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb1e0
-int32_t IMapRiverManager::lGetRiverType(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverType(lua_State * L) {
     /* XP2 assembly
     0x2ccb1e0: push   r14
     0x2ccb1e2: push   rbx
@@ -295,7 +295,7 @@ int32_t IMapRiverManager::lGetRiverType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb290
-int32_t IMapRiverManager::lGetRiverTypes(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverTypes(lua_State * L) {
     /* XP2 assembly
     0x2ccb290: push   rbp
     0x2ccb291: push   r15
@@ -374,7 +374,7 @@ int32_t IMapRiverManager::lGetRiverTypes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb390
-int32_t IMapRiverManager::lGetRiverName(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverName(lua_State * L) {
     /* XP2 assembly
     0x2ccb390: push   r15
     0x2ccb392: push   r14
@@ -428,7 +428,7 @@ int32_t IMapRiverManager::lGetRiverName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb440
-int32_t IMapRiverManager::lGetRiverNameByType(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverNameByType(lua_State * L) {
     /* XP2 assembly
     0x2ccb440: push   rbp
     0x2ccb441: push   r14
@@ -475,7 +475,7 @@ int32_t IMapRiverManager::lGetRiverNameByType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb4d0
-int32_t IMapRiverManager::lGetFloodplainLocation(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetFloodplainLocation(lua_State * L) {
     /* XP2 assembly
     0x2ccb4d0: push   rbp
     0x2ccb4d1: push   r14
@@ -516,7 +516,7 @@ int32_t IMapRiverManager::lGetFloodplainLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb540
-int32_t IMapRiverManager::lGetFloodplainPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetFloodplainPlots(lua_State * L) {
     /* XP2 assembly
     0x2ccb540: push   rbp
     0x2ccb541: push   r15
@@ -591,7 +591,7 @@ int32_t IMapRiverManager::lGetFloodplainPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb620
-int32_t IMapRiverManager::lGetNumFloodableRivers(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetNumFloodableRivers(lua_State * L) {
     /* XP2 assembly
     0x2ccb620: push   rbx
     0x2ccb621: mov    rbx,rdi
@@ -610,7 +610,7 @@ int32_t IMapRiverManager::lGetNumFloodableRivers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb650
-int32_t IMapRiverManager::lGetNumFloods(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetNumFloods(lua_State * L) {
     /* XP2 assembly
     0x2ccb650: push   rbx
     0x2ccb651: mov    rbx,rdi
@@ -629,7 +629,7 @@ int32_t IMapRiverManager::lGetNumFloods(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb680
-int32_t IMapRiverManager::lGetRiverForFloodplain(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverForFloodplain(lua_State * L) {
     /* XP2 assembly
     0x2ccb680: push   r14
     0x2ccb682: push   rbx
@@ -663,7 +663,7 @@ int32_t IMapRiverManager::lGetRiverForFloodplain(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb6e0
-int32_t IMapRiverManager::lCanBeFlooded(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lCanBeFlooded(lua_State * L) {
     /* XP2 assembly
     0x2ccb6e0: push   r14
     0x2ccb6e2: push   rbx
@@ -697,7 +697,7 @@ int32_t IMapRiverManager::lCanBeFlooded(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb740
-int32_t IMapRiverManager::lEnumerateRivers(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lEnumerateRivers(lua_State * L) {
     /* XP2 assembly
     0x2ccb740: push   rbp
     0x2ccb741: push   r15
@@ -839,7 +839,7 @@ int32_t IMapRiverManager::lEnumerateRivers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb940
-int32_t IMapRiverManager::lGetRiverByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverByIndex(lua_State * L) {
     /* XP2 assembly
     0x2ccb940: push   rbx
     0x2ccb941: mov    rbx,rdi
@@ -856,7 +856,7 @@ int32_t IMapRiverManager::lGetRiverByIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccb970
-int32_t IMapRiverManager::lGetRiverByID(xp2::Type<"lua_State"> * L) {
+int32_t IMapRiverManager::lGetRiverByID(lua_State * L) {
     /* XP2 assembly
     0x2ccb970: push   rbp
     0x2ccb971: push   r14
@@ -890,15 +890,6 @@ int32_t IMapRiverManager::lGetRiverByID(xp2::Type<"lua_State"> * L) {
     0x2ccb9ba: ret
     */
     xp2::unimplemented(0x2ccb970);
-}
-
-// XP2 pending 0x2ce9c50
-const char * IMapRiverManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9c50: lea    rax,[rip+0x2993cb]        # 2f83022 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x722>
-    0x2ce9c57: ret
-    */
-    xp2::unimplemented(0x2ce9c50);
 }
 
 } // namespace GameCore::Lua

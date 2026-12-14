@@ -43,7 +43,7 @@ void IMapTerritories::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cceb40
-int32_t IMapTerritories::lMembers(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritories::lMembers(lua_State * L) {
     /* XP2 assembly
     0x2cceb40: push   rax
     0x2cceb41: mov    rsi,QWORD PTR [rip+0xe3f9c8]        # 3b0e510 <GameCore::Lua::IMapTerritories::lMembersAux(lua_State*)+0xe3f9b0>
@@ -59,7 +59,7 @@ int32_t IMapTerritories::lMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cceb60
-int32_t IMapTerritories::lMembersAux(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritories::lMembersAux(lua_State * L) {
     /* XP2 assembly
     0x2cceb60: push   r14
     0x2cceb62: push   rbx
@@ -106,7 +106,7 @@ int32_t IMapTerritories::lMembersAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccebf0
-int32_t IMapTerritories::lGetTerritory(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritories::lGetTerritory(lua_State * L) {
     /* XP2 assembly
     0x2ccebf0: push   rbp
     0x2ccebf1: push   r14
@@ -137,7 +137,7 @@ int32_t IMapTerritories::lGetTerritory(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccec40
-int32_t IMapTerritories::lGetTerritoryAt(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritories::lGetTerritoryAt(lua_State * L) {
     /* XP2 assembly
     0x2ccec40: push   r14
     0x2ccec42: push   rbx
@@ -171,7 +171,7 @@ int32_t IMapTerritories::lGetTerritoryAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cceca0
-int32_t IMapTerritories::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritories::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x2cceca0: push   rbx
     0x2cceca1: mov    rbx,rdi
@@ -186,15 +186,6 @@ int32_t IMapTerritories::lGetCount(xp2::Type<"lua_State"> * L) {
     0x2ccecc1: ret
     */
     xp2::unimplemented(0x2cceca0);
-}
-
-// XP2 pending 0x2ce9e50
-const char * IMapTerritories::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9e50: lea    rax,[rip+0x153a8f]        # 2e3d8e6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7cc6>
-    0x2ce9e57: ret
-    */
-    xp2::unimplemented(0x2ce9e50);
 }
 
 } // namespace GameCore::Lua

@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ca9940
-const char * IDealItem::GetTypeName() {
-    /* XP2 assembly
-    0x2ca9940: lea    rax,[rip+0x2d210c]        # 2f7ba53 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x1e3>
-    0x2ca9947: ret
-    */
-    xp2::unimplemented(0x2ca9940);
-}
-
 // XP2 pending 0x2ca9bd0
 void IDealItem::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -396,7 +387,7 @@ void IDealItem::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2caa240
-int32_t IDealItem::lGetSubTypeID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetSubTypeID(lua_State * L) {
     /* XP2 assembly
     0x2caa240: push   r15
     0x2caa242: push   r14
@@ -464,7 +455,7 @@ int32_t IDealItem::lGetSubTypeID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa330
-int32_t IDealItem::lGetSubTypeNameID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetSubTypeNameID(lua_State * L) {
     /* XP2 assembly
     0x2caa330: push   r15
     0x2caa332: push   r14
@@ -532,7 +523,7 @@ int32_t IDealItem::lGetSubTypeNameID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa420
-int32_t IDealItem::lGetValueType(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetValueType(lua_State * L) {
     /* XP2 assembly
     0x2caa420: push   r15
     0x2caa422: push   r14
@@ -567,7 +558,7 @@ int32_t IDealItem::lGetValueType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa480
-int32_t IDealItem::lSetValueType(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lSetValueType(lua_State * L) {
     /* XP2 assembly
     0x2caa480: push   r15
     0x2caa482: push   r14
@@ -629,7 +620,7 @@ int32_t IDealItem::lSetValueType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa540
-int32_t IDealItem::lGetValueTypeID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetValueTypeID(lua_State * L) {
     /* XP2 assembly
     0x2caa540: push   r15
     0x2caa542: push   r14
@@ -697,7 +688,7 @@ int32_t IDealItem::lGetValueTypeID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa630
-int32_t IDealItem::lGetValueTypeNameID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetValueTypeNameID(lua_State * L) {
     /* XP2 assembly
     0x2caa630: push   r15
     0x2caa632: push   r14
@@ -765,7 +756,7 @@ int32_t IDealItem::lGetValueTypeNameID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa720
-int32_t IDealItem::lIsValid(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lIsValid(lua_State * L) {
     /* XP2 assembly
     0x2caa720: push   rbp
     0x2caa721: push   r15
@@ -866,7 +857,7 @@ int32_t IDealItem::lIsValid(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa860
-int32_t IDealItem::lHasPossibleValues(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lHasPossibleValues(lua_State * L) {
     /* XP2 assembly
     0x2caa860: push   rbx
     0x2caa861: mov    rbx,rdi
@@ -887,7 +878,7 @@ int32_t IDealItem::lHasPossibleValues(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa8a0
-int32_t IDealItem::lHasPossibleAmounts(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lHasPossibleAmounts(lua_State * L) {
     /* XP2 assembly
     0x2caa8a0: push   rbx
     0x2caa8a1: mov    rbx,rdi
@@ -908,7 +899,7 @@ int32_t IDealItem::lHasPossibleAmounts(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa8e0
-int32_t IDealItem::lHasPossibleDurations(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lHasPossibleDurations(lua_State * L) {
     /* XP2 assembly
     0x2caa8e0: push   rbx
     0x2caa8e1: mov    rbx,rdi
@@ -929,7 +920,7 @@ int32_t IDealItem::lHasPossibleDurations(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa920
-int32_t IDealItem::lGetFromPlayerID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetFromPlayerID(lua_State * L) {
     /* XP2 assembly
     0x2caa920: push   rbx
     0x2caa921: mov    rbx,rdi
@@ -949,7 +940,7 @@ int32_t IDealItem::lGetFromPlayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa950
-int32_t IDealItem::lSetFromPlayerID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lSetFromPlayerID(lua_State * L) {
     /* XP2 assembly
     0x2caa950: push   r14
     0x2caa952: push   rbx
@@ -975,7 +966,7 @@ int32_t IDealItem::lSetFromPlayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa990
-int32_t IDealItem::lGetToPlayerID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetToPlayerID(lua_State * L) {
     /* XP2 assembly
     0x2caa990: push   rbx
     0x2caa991: mov    rbx,rdi
@@ -995,7 +986,7 @@ int32_t IDealItem::lGetToPlayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caa9c0
-int32_t IDealItem::lSetToPlayerID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lSetToPlayerID(lua_State * L) {
     /* XP2 assembly
     0x2caa9c0: push   r14
     0x2caa9c2: push   rbx
@@ -1021,7 +1012,7 @@ int32_t IDealItem::lSetToPlayerID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caaa00
-int32_t IDealItem::lSetPlayerIDs(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lSetPlayerIDs(lua_State * L) {
     /* XP2 assembly
     0x2caaa00: push   r14
     0x2caaa02: push   rbx
@@ -1053,7 +1044,7 @@ int32_t IDealItem::lSetPlayerIDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caaa60
-int32_t IDealItem::lGetPlayerIDs(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetPlayerIDs(lua_State * L) {
     /* XP2 assembly
     0x2caaa60: push   r14
     0x2caaa62: push   rbx
@@ -1083,7 +1074,7 @@ int32_t IDealItem::lGetPlayerIDs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caaab0
-int32_t IDealItem::lGetParameterValue(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetParameterValue(lua_State * L) {
     /* XP2 assembly
     0x2caaab0: push   rbp
     0x2caaab1: push   r14
@@ -1130,7 +1121,7 @@ int32_t IDealItem::lGetParameterValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caab30
-int32_t IDealItem::lSetParameterValue(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lSetParameterValue(lua_State * L) {
     /* XP2 assembly
     0x2caab30: push   rbp
     0x2caab31: push   r15
@@ -1198,16 +1189,8 @@ int32_t IDealItem::lSetParameterValue(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2caab30);
 }
 
-// XP2 pending 0x2caac00
-void IDealItem::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2caac00: jmp    1f2ad80 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2caac00);
-}
-
 // XP2 pending 0x2caac10
-GameCore::Diplomacy::Deal::Item::Types IDealItem::GetItemType(xp2::Type<"lua_State"> * L, int indx) {
+GameCore::Diplomacy::Deal::Item::Types IDealItem::GetItemType(lua_State * L, int indx) {
     /* XP2 assembly
     0x2caac10: jmp    1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
     */
@@ -1215,7 +1198,7 @@ GameCore::Diplomacy::Deal::Item::Types IDealItem::GetItemType(xp2::Type<"lua_Sta
 }
 
 // XP2 pending 0x2caac20
-unsigned int IDealItem::GetItemValueType(xp2::Type<"lua_State"> * L, int indx, GameCore::Diplomacy::Deal::Item::Types eType, unsigned int uiSubType) {
+unsigned int IDealItem::GetItemValueType(lua_State * L, int indx, GameCore::Diplomacy::Deal::Item::Types eType, unsigned int uiSubType) {
     /* XP2 assembly
     0x2caac20: push   rbp
     0x2caac21: push   rbx
@@ -1235,7 +1218,7 @@ unsigned int IDealItem::GetItemValueType(xp2::Type<"lua_State"> * L, int indx, G
 }
 
 // XP2 pending 0x2caac50
-int32_t IDealItem::lGetType(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetType(lua_State * L) {
     /* XP2 assembly
     0x2caac50: mov    esi,0x11
     0x2caac55: xor    edx,edx
@@ -1245,7 +1228,7 @@ int32_t IDealItem::lGetType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caac60
-int32_t IDealItem::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetID(lua_State * L) {
     /* XP2 assembly
     0x2caac60: mov    rsi,QWORD PTR [rip+0xe72081]        # 3b1cce8 <GameCore::Diplomacy::Deal::Item::Instance::GetID() const+0xeb2c18>
     0x2caac67: xor    edx,edx
@@ -1255,7 +1238,7 @@ int32_t IDealItem::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caac70
-int32_t IDealItem::lGetParentID(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetParentID(lua_State * L) {
     /* XP2 assembly
     0x2caac70: mov    rsi,QWORD PTR [rip+0xe670d1]        # 3b11d48 <GameCore::Diplomacy::Deal::Item::Instance::GetParentID() const+0xea7b28>
     0x2caac77: xor    edx,edx
@@ -1265,7 +1248,7 @@ int32_t IDealItem::lGetParentID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caac80
-int32_t IDealItem::lIsChild(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lIsChild(lua_State * L) {
     /* XP2 assembly
     0x2caac80: mov    rsi,QWORD PTR [rip+0xe62db1]        # 3b0da38 <GameCore::Diplomacy::Deal::Item::Instance::IsChild() const+0xea3828>
     0x2caac87: xor    edx,edx
@@ -1275,7 +1258,7 @@ int32_t IDealItem::lIsChild(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caac90
-int32_t IDealItem::lGetSubType(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetSubType(lua_State * L) {
     /* XP2 assembly
     0x2caac90: mov    esi,0x19
     0x2caac95: xor    edx,edx
@@ -1285,7 +1268,7 @@ int32_t IDealItem::lGetSubType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caaca0
-int32_t IDealItem::lSetSubType(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lSetSubType(lua_State * L) {
     /* XP2 assembly
     0x2caaca0: mov    esi,0x21
     0x2caaca5: xor    edx,edx
@@ -1295,7 +1278,7 @@ int32_t IDealItem::lSetSubType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caacb0
-int32_t IDealItem::lGetValueCategory(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetValueCategory(lua_State * L) {
     /* XP2 assembly
     0x2caacb0: mov    esi,0x79
     0x2caacb5: xor    edx,edx
@@ -1305,7 +1288,7 @@ int32_t IDealItem::lGetValueCategory(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caacc0
-int32_t IDealItem::lGetEnactedTurn(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetEnactedTurn(lua_State * L) {
     /* XP2 assembly
     0x2caacc0: mov    rsi,QWORD PTR [rip+0xe6e011]        # 3b18cd8 <GameCore::Diplomacy::Deal::Item::Instance::GetEnactedTurn() const+0xf7c388>
     0x2caacc7: xor    edx,edx
@@ -1315,7 +1298,7 @@ int32_t IDealItem::lGetEnactedTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caacd0
-int32_t IDealItem::lGetEndTurn(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetEndTurn(lua_State * L) {
     /* XP2 assembly
     0x2caacd0: mov    rsi,QWORD PTR [rip+0xe5d869]        # 3b08540 <GameCore::Diplomacy::Deal::Item::Instance::GetEndTurn() const+0xe95bb0>
     0x2caacd7: xor    edx,edx
@@ -1325,7 +1308,7 @@ int32_t IDealItem::lGetEndTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caace0
-int32_t IDealItem::lGetDuration(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetDuration(lua_State * L) {
     /* XP2 assembly
     0x2caace0: mov    rsi,QWORD PTR [rip+0xe5b5a1]        # 3b06288 <GameCore::Diplomacy::Deal::Item::Instance::GetDuration() const+0x1a96f58>
     0x2caace7: xor    edx,edx
@@ -1335,7 +1318,7 @@ int32_t IDealItem::lGetDuration(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caacf0
-int32_t IDealItem::lSetDuration(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lSetDuration(lua_State * L) {
     /* XP2 assembly
     0x2caacf0: mov    rsi,QWORD PTR [rip+0xe65d21]        # 3b10a18 <GameCore::Diplomacy::Deal::Item::Instance::SetDuration(int)+0xe9ea28>
     0x2caacf7: xor    edx,edx
@@ -1345,7 +1328,7 @@ int32_t IDealItem::lSetDuration(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caad00
-int32_t IDealItem::lGetAmount(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetAmount(lua_State * L) {
     /* XP2 assembly
     0x2caad00: mov    esi,0x39
     0x2caad05: xor    edx,edx
@@ -1355,7 +1338,7 @@ int32_t IDealItem::lGetAmount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caad10
-int32_t IDealItem::lSetAmount(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lSetAmount(lua_State * L) {
     /* XP2 assembly
     0x2caad10: mov    esi,0x41
     0x2caad15: xor    edx,edx
@@ -1365,7 +1348,7 @@ int32_t IDealItem::lSetAmount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caad20
-int32_t IDealItem::lGetMaxAmount(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetMaxAmount(lua_State * L) {
     /* XP2 assembly
     0x2caad20: mov    esi,0x49
     0x2caad25: xor    edx,edx
@@ -1375,7 +1358,7 @@ int32_t IDealItem::lGetMaxAmount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caad30
-int32_t IDealItem::lGetMinAmount(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lGetMinAmount(lua_State * L) {
     /* XP2 assembly
     0x2caad30: mov    esi,0x51
     0x2caad35: xor    edx,edx
@@ -1385,7 +1368,7 @@ int32_t IDealItem::lGetMinAmount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caad40
-int32_t IDealItem::lIsExpired(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lIsExpired(lua_State * L) {
     /* XP2 assembly
     0x2caad40: mov    esi,0x89
     0x2caad45: xor    edx,edx
@@ -1395,7 +1378,7 @@ int32_t IDealItem::lIsExpired(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caad50
-int32_t IDealItem::lIsLocked(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lIsLocked(lua_State * L) {
     /* XP2 assembly
     0x2caad50: mov    esi,0xc1
     0x2caad55: xor    edx,edx
@@ -1405,7 +1388,7 @@ int32_t IDealItem::lIsLocked(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caad60
-int32_t IDealItem::lIsUnacceptable(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lIsUnacceptable(lua_State * L) {
     /* XP2 assembly
     0x2caad60: mov    esi,0xd9
     0x2caad65: xor    edx,edx
@@ -1415,7 +1398,7 @@ int32_t IDealItem::lIsUnacceptable(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2caad70
-int32_t IDealItem::lSetLocked(xp2::Type<"lua_State"> * L) {
+int32_t IDealItem::lSetLocked(lua_State * L) {
     /* XP2 assembly
     0x2caad70: mov    esi,0xc9
     0x2caad75: xor    edx,edx

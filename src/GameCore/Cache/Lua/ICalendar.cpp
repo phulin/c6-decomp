@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua {
 
 // XP2 pending 0x27703a0
-void ICalendar::Register(xp2::Type<"lua_State"> * L) {
+void ICalendar::Register(lua_State * L) {
     /* XP2 assembly
     0x27703a0: mov    rsi,QWORD PTR [rip+0x13a1411]        # 3b117b8 <GameCore::Cache::Lua::ICalendar::pRegister(lua_State*)+0x13a1408>
     0x27703a7: xor    edx,edx
@@ -13,7 +13,7 @@ void ICalendar::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27703b0
-int ICalendar::pRegister(xp2::Type<"lua_State"> * L) {
+int ICalendar::pRegister(lua_State * L) {
     /* XP2 assembly
     0x27703b0: push   rbx
     0x27703b1: mov    rbx,rdi
@@ -77,7 +77,7 @@ int ICalendar::pRegister(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27704b0
-int32_t ICalendar::lMakeYearStr(xp2::Type<"lua_State"> * L) {
+int32_t ICalendar::lMakeYearStr(lua_State * L) {
     /* XP2 assembly
     0x27704b0: push   rbp
     0x27704b1: push   r15
@@ -159,7 +159,7 @@ int32_t ICalendar::lMakeYearStr(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27705c0
-int32_t ICalendar::lMakeDateStr(xp2::Type<"lua_State"> * L) {
+int32_t ICalendar::lMakeDateStr(lua_State * L) {
     /* XP2 assembly
     0x27705c0: push   rbp
     0x27705c1: push   r15
@@ -241,7 +241,7 @@ int32_t ICalendar::lMakeDateStr(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27706d0
-int32_t ICalendar::lGetTurnYearForGame(xp2::Type<"lua_State"> * L) {
+int32_t ICalendar::lGetTurnYearForGame(lua_State * L) {
     /* XP2 assembly
     0x27706d0: push   rbp
     0x27706d1: push   r15
@@ -305,7 +305,7 @@ int32_t ICalendar::lGetTurnYearForGame(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2770790
-int32_t ICalendar::lGetTurnMonthForGame(xp2::Type<"lua_State"> * L) {
+int32_t ICalendar::lGetTurnMonthForGame(lua_State * L) {
     /* XP2 assembly
     0x2770790: push   rbp
     0x2770791: push   r15

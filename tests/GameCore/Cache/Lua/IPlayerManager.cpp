@@ -25,4 +25,3 @@
 // XP2 test 0x27a6440 IPlayerManager::lIsValid
 // XP2 test 0x27a6450 IPlayerManager::lIsMajor
 // XP2 test 0x27a6460 IPlayerManager::lIsBarbarian
-// XP2 test 0x27a66b0 IPlayerManager::GetInstanceName

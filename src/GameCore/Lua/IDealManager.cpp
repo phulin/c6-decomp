@@ -57,7 +57,7 @@ void IDealManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cab0f0
-int32_t IDealManager::lGetWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lGetWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x2cab0f0: push   rbp
     0x2cab0f1: push   r15
@@ -108,7 +108,7 @@ int32_t IDealManager::lGetWorkingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cab180
-int32_t IDealManager::lSendWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lSendWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x2cab180: push   rbp
     0x2cab181: push   r15
@@ -160,7 +160,7 @@ int32_t IDealManager::lSendWorkingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cab210
-int32_t IDealManager::lClearWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lClearWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x2cab210: push   rbp
     0x2cab211: push   r14
@@ -204,7 +204,7 @@ int32_t IDealManager::lClearWorkingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cab280
-int32_t IDealManager::lEnactWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lEnactWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x2cab280: push   r15
     0x2cab282: push   r14
@@ -246,7 +246,7 @@ int32_t IDealManager::lEnactWorkingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cab2f0
-int32_t IDealManager::lAreWorkingDealsEqual(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lAreWorkingDealsEqual(lua_State * L) {
     /* XP2 assembly
     0x2cab2f0: push   r15
     0x2cab2f2: push   r14
@@ -286,7 +286,7 @@ int32_t IDealManager::lAreWorkingDealsEqual(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cab360
-int32_t IDealManager::lCopyIncomingToOutgoingWorkingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lCopyIncomingToOutgoingWorkingDeal(lua_State * L) {
     /* XP2 assembly
     0x2cab360: push   r15
     0x2cab362: push   r14
@@ -321,7 +321,7 @@ int32_t IDealManager::lCopyIncomingToOutgoingWorkingDeal(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2cab3c0
-int32_t IDealManager::lHasPendingDeal(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lHasPendingDeal(lua_State * L) {
     /* XP2 assembly
     0x2cab3c0: push   rbp
     0x2cab3c1: push   rbx
@@ -354,7 +354,7 @@ int32_t IDealManager::lHasPendingDeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cab420
-int32_t IDealManager::lGetPossibleDealItems(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lGetPossibleDealItems(lua_State * L) {
     /* XP2 assembly
     0x2cab420: push   rbp
     0x2cab421: push   r15
@@ -512,7 +512,7 @@ int32_t IDealManager::lGetPossibleDealItems(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cab630
-int32_t IDealManager::lGetPlayerDeals(xp2::Type<"lua_State"> * L) {
+int32_t IDealManager::lGetPlayerDeals(lua_State * L) {
     /* XP2 assembly
     0x2cab630: push   rbp
     0x2cab631: push   r15
@@ -609,15 +609,6 @@ int32_t IDealManager::lGetPlayerDeals(xp2::Type<"lua_State"> * L) {
     0x2cab76f: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2cab630);
-}
-
-// XP2 pending 0x2ce9950
-const char * IDealManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9950: lea    rax,[rip+0x222be7]        # 2f0c53e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0x15e>
-    0x2ce9957: ret
-    */
-    xp2::unimplemented(0x2ce9950);
 }
 
 } // namespace GameCore::Lua

@@ -47,7 +47,7 @@ void IMapFeature::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cc5d10
-int32_t IMapFeature::lGetType(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeature::lGetType(lua_State * L) {
     /* XP2 assembly
     0x2cc5d10: push   rbx
     0x2cc5d11: sub    rsp,0x10
@@ -72,7 +72,7 @@ int32_t IMapFeature::lGetType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5d60
-int32_t IMapFeature::lGetDirection(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeature::lGetDirection(lua_State * L) {
     /* XP2 assembly
     0x2cc5d60: push   rbx
     0x2cc5d61: sub    rsp,0x10
@@ -97,7 +97,7 @@ int32_t IMapFeature::lGetDirection(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc5db0
-int32_t IMapFeature::lGetPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeature::lGetPlots(lua_State * L) {
     /* XP2 assembly
     0x2cc5db0: push   rbp
     0x2cc5db1: push   r15
@@ -175,23 +175,6 @@ int32_t IMapFeature::lGetPlots(xp2::Type<"lua_State"> * L) {
     0x2cc5eb2: ret
     */
     xp2::unimplemented(0x2cc5db0);
-}
-
-// XP2 pending 0x2cc5ec0
-void IMapFeature::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5ec0: jmp    1f5b4a0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapFeature, GameCore::Map::Plot::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cc5ec0);
-}
-
-// XP2 pending 0x2cc5fc0
-const char * IMapFeature::GetTypeName() {
-    /* XP2 assembly
-    0x2cc5fc0: lea    rax,[rip+0x2ba99c]        # 2f80963 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x1a3>
-    0x2cc5fc7: ret
-    */
-    xp2::unimplemented(0x2cc5fc0);
 }
 
 } // namespace GameCore::Lua

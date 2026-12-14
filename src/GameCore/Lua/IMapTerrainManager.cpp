@@ -48,7 +48,7 @@ void IMapTerrainManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cce7b0
-int32_t IMapTerrainManager::lIsFlooded(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainManager::lIsFlooded(lua_State * L) {
     /* XP2 assembly
     0x2cce7b0: push   r14
     0x2cce7b2: push   rbx
@@ -81,7 +81,7 @@ int32_t IMapTerrainManager::lIsFlooded(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce810
-int32_t IMapTerrainManager::lIsSubmerged(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainManager::lIsSubmerged(lua_State * L) {
     /* XP2 assembly
     0x2cce810: push   r14
     0x2cce812: push   rbx
@@ -114,7 +114,7 @@ int32_t IMapTerrainManager::lIsSubmerged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce870
-int32_t IMapTerrainManager::lIsProtected(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainManager::lIsProtected(lua_State * L) {
     /* XP2 assembly
     0x2cce870: push   r14
     0x2cce872: push   rbx
@@ -147,7 +147,7 @@ int32_t IMapTerrainManager::lIsProtected(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce8d0
-int32_t IMapTerrainManager::lGetCoastalLowlandType(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainManager::lGetCoastalLowlandType(lua_State * L) {
     /* XP2 assembly
     0x2cce8d0: push   rbx
     0x2cce8d1: sub    rsp,0x10
@@ -177,7 +177,7 @@ int32_t IMapTerrainManager::lGetCoastalLowlandType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce920
-int32_t IMapTerrainManager::lFloodCoast(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainManager::lFloodCoast(lua_State * L) {
     /* XP2 assembly
     0x2cce920: push   rbp
     0x2cce921: push   r14
@@ -206,7 +206,7 @@ int32_t IMapTerrainManager::lFloodCoast(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce960
-int32_t IMapTerrainManager::lSubmergeCoast(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainManager::lSubmergeCoast(lua_State * L) {
     /* XP2 assembly
     0x2cce960: push   rbp
     0x2cce961: push   r14
@@ -235,7 +235,7 @@ int32_t IMapTerrainManager::lSubmergeCoast(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cce9a0
-int32_t IMapTerrainManager::lClearCoastalFlooding(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerrainManager::lClearCoastalFlooding(lua_State * L) {
     /* XP2 assembly
     0x2cce9a0: push   r14
     0x2cce9a2: push   rbx
@@ -268,15 +268,6 @@ int32_t IMapTerrainManager::lClearCoastalFlooding(xp2::Type<"lua_State"> * L) {
     0x2cce9fe: ret
     */
     xp2::unimplemented(0x2cce9a0);
-}
-
-// XP2 pending 0x2ce9bd0
-const char * IMapTerrainManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9bd0: lea    rax,[rip+0x29943c]        # 2f83013 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x713>
-    0x2ce9bd7: ret
-    */
-    xp2::unimplemented(0x2ce9bd0);
 }
 
 } // namespace GameCore::Lua

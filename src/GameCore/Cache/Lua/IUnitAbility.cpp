@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27af6b0
-const char * IUnitAbility::GetTypeName() {
-    /* XP2 assembly
-    0x27af6b0: lea    rax,[rip+0x764363]        # 2f13a1a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x46a>
-    0x27af6b7: ret
-    */
-    xp2::unimplemented(0x27af6b0);
-}
-
 // XP2 pending 0x27af740
 void IUnitAbility::Register(lua_State * L) {
     /* XP2 assembly
@@ -48,14 +39,6 @@ void IUnitAbility::Register(lua_State * L) {
     xp2::unimplemented(0x27af740);
 }
 
-// XP2 pending 0x27af7b0
-void IUnitAbility::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27af7b0: jmp    1f10590 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27af7b0);
-}
-
 // XP2 pending 0x27af7c0
 void IUnitAbility::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -82,7 +65,7 @@ void IUnitAbility::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27af800
-int32_t IUnitAbility::lGetAbilities(xp2::Type<"lua_State"> * L) {
+int32_t IUnitAbility::lGetAbilities(lua_State * L) {
     /* XP2 assembly
     0x27af800: push   rbp
     0x27af801: push   r15

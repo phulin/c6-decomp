@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b350
-const char * IGameTechs::GetTypeName() {
-    /* XP2 assembly
-    0x278b350: lea    rax,[rip+0x78202b]        # 2f0d382 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x532>
-    0x278b357: ret
-    */
-    xp2::unimplemented(0x278b350);
-}
-
 // XP2 pending 0x2796960
 void IGameTechs::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -36,7 +27,7 @@ void IGameTechs::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27969a0
-int32_t IGameTechs::lGetActiveTechNodes(xp2::Type<"lua_State"> * L) {
+int32_t IGameTechs::lGetActiveTechNodes(lua_State * L) {
     /* XP2 assembly
     0x27969a0: push   rbp
     0x27969a1: push   r15
@@ -133,16 +124,8 @@ int32_t IGameTechs::lGetActiveTechNodes(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x27969a0);
 }
 
-// XP2 pending 0x2796af0
-void IGameTechs::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2796af0: jmp    1e9a120 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameTechs, GameCore::Cache::Game::Techs>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2796af0);
-}
-
 // XP2 pending 0x2796b00
-xp2::Type<"Lua::Table"> IGameTechs::ExposeTechNode(xp2::Type<"lua_State"> * L, const xp2::Type<"GameCore::Cache::Game::Techs::TechNode"> & kTechNode) {
+xp2::Type<"Lua::Table"> IGameTechs::ExposeTechNode(lua_State * L, const xp2::Type<"GameCore::Cache::Game::Techs::TechNode"> & kTechNode) {
     /* XP2 assembly
     0x2796b00: push   rbp
     0x2796b01: push   r15

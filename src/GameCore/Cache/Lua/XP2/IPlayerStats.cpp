@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x2813fe0
-void IPlayerStats::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerStats::Register(lua_State * L) {
     /* XP2 assembly
     0x2813fe0: push   r14
     0x2813fe2: push   rbx
@@ -40,7 +40,7 @@ void IPlayerStats::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2814050
-void IPlayerStats::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerStats::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2814050: push   rbp
     0x2814051: push   rbx
@@ -116,7 +116,7 @@ void IPlayerStats::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2814170
-int32_t IPlayerStats::lGetDiplomaticVictoryPoints(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetDiplomaticVictoryPoints(lua_State * L) {
     /* XP2 assembly
     0x2814170: push   r14
     0x2814172: push   rbx
@@ -146,7 +146,7 @@ int32_t IPlayerStats::lGetDiplomaticVictoryPoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x28141c0
-int32_t IPlayerStats::lGetDiplomaticVictoryPointsTooltip(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetDiplomaticVictoryPointsTooltip(lua_State * L) {
     /* XP2 assembly
     0x28141c0: push   rbx
     0x28141c1: sub    rsp,0x20
@@ -201,7 +201,7 @@ IPlayerStats::IPlayerStats() {
 }
 
 // XP2 pending 0x2814260
-int32_t IPlayerStats::lGetScienceVictoryPoints(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetScienceVictoryPoints(lua_State * L) {
     /* XP2 assembly
     0x2814260: mov    rsi,QWORD PTR [rip+0x12fab89]        # 3b0edf0 <GameCore::Cache::Player::Stats::GetScienceVictoryPoints() const+0x1324670>
     0x2814267: xor    edx,edx
@@ -211,7 +211,7 @@ int32_t IPlayerStats::lGetScienceVictoryPoints(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2814270
-int32_t IPlayerStats::lGetScienceVictoryPointsPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetScienceVictoryPointsPerTurn(lua_State * L) {
     /* XP2 assembly
     0x2814270: mov    rsi,QWORD PTR [rip+0x12ff429]        # 3b136a0 <GameCore::Cache::Player::Stats::GetScienceVictoryPointsPerTurn() const+0x1328ef0>
     0x2814277: xor    edx,edx
@@ -221,7 +221,7 @@ int32_t IPlayerStats::lGetScienceVictoryPointsPerTurn(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2814280
-int32_t IPlayerStats::lGetScienceVictoryPointsTotalNeeded(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetScienceVictoryPointsTotalNeeded(lua_State * L) {
     /* XP2 assembly
     0x2814280: mov    rsi,QWORD PTR [rip+0x12f4f39]        # 3b091c0 <GameCore::Cache::Player::Stats::GetScienceVictoryPointsTotalNeeded() const+0x131e9e0>
     0x2814287: xor    edx,edx
@@ -231,7 +231,7 @@ int32_t IPlayerStats::lGetScienceVictoryPointsTotalNeeded(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2814290
-int32_t IPlayerStats::lGetHasRevivedPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetHasRevivedPlayer(lua_State * L) {
     /* XP2 assembly
     0x2814290: mov    rsi,QWORD PTR [rip+0x13011c1]        # 3b15458 <GameCore::Cache::Player::Stats::GetHasRevivedPlayer(GameCore::PlayerTypes) const+0x132ade8>
     0x2814297: xor    edx,edx

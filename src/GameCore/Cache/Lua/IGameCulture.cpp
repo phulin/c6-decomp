@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b360
-const char * IGameCulture::GetTypeName() {
-    /* XP2 assembly
-    0x278b360: lea    rax,[rip+0x78202a]        # 2f0d391 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x541>
-    0x278b367: ret
-    */
-    xp2::unimplemented(0x278b360);
-}
-
 // XP2 pending 0x278b370
 void IGameCulture::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -36,7 +27,7 @@ void IGameCulture::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x278b3b0
-int32_t IGameCulture::lGetActiveCivicNodes(xp2::Type<"lua_State"> * L) {
+int32_t IGameCulture::lGetActiveCivicNodes(lua_State * L) {
     /* XP2 assembly
     0x278b3b0: push   rbp
     0x278b3b1: push   r15
@@ -133,16 +124,8 @@ int32_t IGameCulture::lGetActiveCivicNodes(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x278b3b0);
 }
 
-// XP2 pending 0x278b500
-void IGameCulture::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x278b500: jmp    1e6ba90 <GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameCulture, GameCore::Cache::Game::Culture>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x278b500);
-}
-
 // XP2 pending 0x278b510
-xp2::Type<"Lua::Table"> IGameCulture::ExposeCivicNode(xp2::Type<"lua_State"> * L, const xp2::Type<"GameCore::Cache::Game::Culture::CivicNode"> & kCivicNode) {
+xp2::Type<"Lua::Table"> IGameCulture::ExposeCivicNode(lua_State * L, const xp2::Type<"GameCore::Cache::Game::Culture::CivicNode"> & kCivicNode) {
     /* XP2 assembly
     0x278b510: push   rbp
     0x278b511: push   r15

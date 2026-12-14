@@ -8,18 +8,15 @@ namespace GameCore::Lua {
 class IAiReligious : public GameCore::Lua::ScopedInstance<GameCore::Lua::IAiReligious, GameCore::AI::Religious> {
 public:
     // XP2 declaration 0x2ca0310
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
-    // XP2 declaration 0x2ca0350
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2ca0350
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 protected:
     // XP2 declaration 0x2ca0360
-    // DWARF: static int32 lSetFavoredReligion(lua_State * L);
-    static int32_t lSetFavoredReligion(xp2::Type<"lua_State"> * L);
+    static int32_t lSetFavoredReligion(lua_State * L);
 public:
-    // XP2 declaration 0x2ca04f0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2ca04f0
+    static const char* GetTypeName() { return "AiReligious"; }
 };
 
 } // namespace GameCore::Lua

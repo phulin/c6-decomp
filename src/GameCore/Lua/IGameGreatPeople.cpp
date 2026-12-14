@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb55c0
-const char * IGameGreatPeople::GetTypeName() {
-    /* XP2 assembly
-    0x2cb55c0: lea    rax,[rip+0x257d15]        # 2f0d2dc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x48c>
-    0x2cb55c7: ret
-    */
-    xp2::unimplemented(0x2cb55c0);
-}
-
 // XP2 pending 0x2cbd350
 void IGameGreatPeople::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -136,7 +127,7 @@ void IGameGreatPeople::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cbd540
-int32_t IGameGreatPeople::lGetTimeline(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lGetTimeline(lua_State * L) {
     /* XP2 assembly
     0x2cbd540: push   rbp
     0x2cbd541: push   r15
@@ -230,7 +221,7 @@ int32_t IGameGreatPeople::lGetTimeline(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd690
-int32_t IGameGreatPeople::lRecruitPerson(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lRecruitPerson(lua_State * L) {
     /* XP2 assembly
     0x2cbd690: push   rbp
     0x2cbd691: push   r14
@@ -261,7 +252,7 @@ int32_t IGameGreatPeople::lRecruitPerson(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd6e0
-int32_t IGameGreatPeople::lCreatePerson(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lCreatePerson(lua_State * L) {
     /* XP2 assembly
     0x2cbd6e0: push   rbp
     0x2cbd6e1: push   r15
@@ -311,7 +302,7 @@ int32_t IGameGreatPeople::lCreatePerson(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd770
-int32_t IGameGreatPeople::lGrantPerson(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lGrantPerson(lua_State * L) {
     /* XP2 assembly
     0x2cbd770: push   rbp
     0x2cbd771: push   r15
@@ -396,16 +387,8 @@ int32_t IGameGreatPeople::lGrantPerson(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2cbd770);
 }
 
-// XP2 pending 0x2cbd880
-void IGameGreatPeople::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cbd880: jmp    1f1a500 <GameCore::Lua::ScopedInstance<GameCore::Lua::IGameGreatPeople, GameCore::Game::GreatPeople>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cbd880);
-}
-
 // XP2 pending 0x2cbd890
-int32_t IGameGreatPeople::lIsClassAvailable(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lIsClassAvailable(lua_State * L) {
     /* XP2 assembly
     0x2cbd890: mov    rsi,QWORD PTR [rip+0xe58b29]        # 3b163c0 <GameCore::Game::GreatPeople::IsClassAvailable(GameCore::GreatPersonClassTypes) const+0x1147840>
     0x2cbd897: xor    edx,edx
@@ -415,7 +398,7 @@ int32_t IGameGreatPeople::lIsClassAvailable(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd8a0
-int32_t IGameGreatPeople::lGetRecruitCost(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lGetRecruitCost(lua_State * L) {
     /* XP2 assembly
     0x2cbd8a0: mov    rsi,QWORD PTR [rip+0xe58631]        # 3b15ed8 <GameCore::Game::GreatPeople::GetRecruitCost(GameCore::PlayerTypes, GameCore::GreatPersonIndividualTypes) const+0x11470a8>
     0x2cbd8a7: xor    edx,edx
@@ -425,7 +408,7 @@ int32_t IGameGreatPeople::lGetRecruitCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd8b0
-int32_t IGameGreatPeople::lCanRecruitPerson(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lCanRecruitPerson(lua_State * L) {
     /* XP2 assembly
     0x2cbd8b0: mov    rsi,QWORD PTR [rip+0xe4cea1]        # 3b0a758 <GameCore::Game::GreatPeople::CanRecruitPerson(GameCore::PlayerTypes, GameCore::GreatPersonIndividualTypes) const+0x113b9a8>
     0x2cbd8b7: xor    edx,edx
@@ -435,7 +418,7 @@ int32_t IGameGreatPeople::lCanRecruitPerson(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd8c0
-int32_t IGameGreatPeople::lGetRejectCost(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lGetRejectCost(lua_State * L) {
     /* XP2 assembly
     0x2cbd8c0: mov    rsi,QWORD PTR [rip+0xe5a011]        # 3b178d8 <GameCore::Game::GreatPeople::GetRejectCost(GameCore::PlayerTypes, GameCore::GreatPersonIndividualTypes) const+0x1148858>
     0x2cbd8c7: xor    edx,edx
@@ -445,7 +428,7 @@ int32_t IGameGreatPeople::lGetRejectCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd8d0
-int32_t IGameGreatPeople::lCanRejectPerson(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lCanRejectPerson(lua_State * L) {
     /* XP2 assembly
     0x2cbd8d0: mov    rsi,QWORD PTR [rip+0xe5ae31]        # 3b18708 <GameCore::Game::GreatPeople::CanRejectPerson(GameCore::PlayerTypes, GameCore::GreatPersonIndividualTypes) const+0x1149628>
     0x2cbd8d7: xor    edx,edx
@@ -455,7 +438,7 @@ int32_t IGameGreatPeople::lCanRejectPerson(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd8e0
-int32_t IGameGreatPeople::lGetPatronizeCost(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lGetPatronizeCost(lua_State * L) {
     /* XP2 assembly
     0x2cbd8e0: mov    rsi,QWORD PTR [rip+0xe4da79]        # 3b0b360 <GameCore::Game::GreatPeople::GetPatronizeCost(GameCore::PlayerTypes, GameCore::GreatPersonIndividualTypes, GameCore::YieldTypes) const+0x113c1d0>
     0x2cbd8e7: xor    edx,edx
@@ -465,7 +448,7 @@ int32_t IGameGreatPeople::lGetPatronizeCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cbd8f0
-int32_t IGameGreatPeople::lCanPatronizePerson(xp2::Type<"lua_State"> * L) {
+int32_t IGameGreatPeople::lCanPatronizePerson(lua_State * L) {
     /* XP2 assembly
     0x2cbd8f0: mov    rsi,QWORD PTR [rip+0xe62609]        # 3b1ff00 <GameCore::Game::GreatPeople::CanPatronizePerson(GameCore::PlayerTypes, GameCore::GreatPersonIndividualTypes, GameCore::YieldTypes) const+0x1150bf0>
     0x2cbd8f7: xor    edx,edx

@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/ICityBuildings.hpp"
 
-// XP2 test 0x2773e20 ICityBuildings::GetTypeName
 // XP2 test 0x2775ab0 ICityBuildings::Register
-// XP2 test 0x2775b20 ICityBuildings::HandleMissingInstance
 // XP2 test 0x2775b30 ICityBuildings::PushMethods
 // XP2 test 0x2775e00 ICityBuildings::lGetCity
 // XP2 test 0x2775e30 ICityBuildings::lGetBuildingsAtLocation

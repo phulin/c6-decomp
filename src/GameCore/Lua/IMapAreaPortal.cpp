@@ -71,7 +71,7 @@ void IMapAreaPortal::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cca8d0
-int32_t IMapAreaPortal::lGetEntrancePlotIndex(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreaPortal::lGetEntrancePlotIndex(lua_State * L) {
     /* XP2 assembly
     0x2cca8d0: push   rbx
     0x2cca8d1: mov    rbx,rdi
@@ -96,7 +96,7 @@ int32_t IMapAreaPortal::lGetEntrancePlotIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cca910
-int32_t IMapAreaPortal::lHasEntranceAt(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreaPortal::lHasEntranceAt(lua_State * L) {
     /* XP2 assembly
     0x2cca910: push   r15
     0x2cca912: push   r14
@@ -136,7 +136,7 @@ int32_t IMapAreaPortal::lHasEntranceAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cca980
-int32_t IMapAreaPortal::lGetExitCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreaPortal::lGetExitCount(lua_State * L) {
     /* XP2 assembly
     0x2cca980: push   rbx
     0x2cca981: mov    rbx,rdi
@@ -160,7 +160,7 @@ int32_t IMapAreaPortal::lGetExitCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cca9c0
-int32_t IMapAreaPortal::lGetExitPlotIndex(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreaPortal::lGetExitPlotIndex(lua_State * L) {
     /* XP2 assembly
     0x2cca9c0: push   r14
     0x2cca9c2: push   rbx
@@ -194,7 +194,7 @@ int32_t IMapAreaPortal::lGetExitPlotIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccaa20
-int32_t IMapAreaPortal::lHasExitAt(xp2::Type<"lua_State"> * L) {
+int32_t IMapAreaPortal::lHasExitAt(lua_State * L) {
     /* XP2 assembly
     0x2ccaa20: push   r15
     0x2ccaa22: push   r14
@@ -231,23 +231,6 @@ int32_t IMapAreaPortal::lHasExitAt(xp2::Type<"lua_State"> * L) {
     0x2ccaa8a: ret
     */
     xp2::unimplemented(0x2ccaa20);
-}
-
-// XP2 pending 0x2ccaa90
-void IMapAreaPortal::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ccaa90: jmp    1e99050 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapAreaPortal, GameCore::Map::Route::Portal::AreaInstance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ccaa90);
-}
-
-// XP2 pending 0x2ccaba0
-const char * IMapAreaPortal::GetTypeName() {
-    /* XP2 assembly
-    0x2ccaba0: lea    rax,[rip+0x2b64c9]        # 2f81070 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x8b0>
-    0x2ccaba7: ret
-    */
-    xp2::unimplemented(0x2ccaba0);
 }
 
 } // namespace GameCore::Lua

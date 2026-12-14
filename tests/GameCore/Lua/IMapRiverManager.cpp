@@ -19,4 +19,3 @@
 // XP2 test 0x2ccb740 IMapRiverManager::lEnumerateRivers
 // XP2 test 0x2ccb940 IMapRiverManager::lGetRiverByIndex
 // XP2 test 0x2ccb970 IMapRiverManager::lGetRiverByID
-// XP2 test 0x2ce9c50 IMapRiverManager::GetInstanceName

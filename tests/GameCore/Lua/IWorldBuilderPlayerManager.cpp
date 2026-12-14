@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IWorldBuilderPlayerManager.hpp"
 
-// XP2 test 0x2d42200 IWorldBuilderPlayerManager::GetTypeName
 // XP2 test 0x2d46610 IWorldBuilderPlayerManager::PushMethods
 // XP2 test 0x2d46a70 IWorldBuilderPlayerManager::lInitializePlayer
 // XP2 test 0x2d46ad0 IWorldBuilderPlayerManager::lUninitializePlayer
@@ -27,4 +26,3 @@
 // XP2 test 0x2d47800 IWorldBuilderPlayerManager::lPlayerHasCivic
 // XP2 test 0x2d478a0 IWorldBuilderPlayerManager::lGetStartPositionInfo
 // XP2 test 0x2d479f0 IWorldBuilderPlayerManager::lGetStartPositionPlayer
-// XP2 test 0x2d47aa0 IWorldBuilderPlayerManager::HandleMissingInstance

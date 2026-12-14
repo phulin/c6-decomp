@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2773ea0
-const char * ICityTrade::GetTypeName() {
-    /* XP2 assembly
-    0x2773ea0: lea    rax,[rip+0x796184]        # 2f0a02b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x31b>
-    0x2773ea7: ret
-    */
-    xp2::unimplemented(0x2773ea0);
-}
-
 // XP2 pending 0x277f830
 void ICityTrade::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ICityTrade::Register(lua_State * L) {
     0x277f893: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x277f830);
-}
-
-// XP2 pending 0x277f8a0
-void ICityTrade::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x277f8a0: jmp    1f35ee0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x277f8a0);
 }
 
 // XP2 pending 0x277f8b0
@@ -132,7 +115,7 @@ void ICityTrade::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x277f9d0
-int32_t ICityTrade::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityTrade::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x277f9d0: push   rbx
     0x277f9d1: mov    rbx,rdi
@@ -152,7 +135,7 @@ int32_t ICityTrade::lGetCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277fa00
-int32_t ICityTrade::lGetOutgoingRoutes(xp2::Type<"lua_State"> * L) {
+int32_t ICityTrade::lGetOutgoingRoutes(lua_State * L) {
     /* XP2 assembly
     0x277fa00: push   r15
     0x277fa02: push   r14
@@ -190,7 +173,7 @@ int32_t ICityTrade::lGetOutgoingRoutes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277fa70
-int32_t ICityTrade::lGetIncomingRoutes(xp2::Type<"lua_State"> * L) {
+int32_t ICityTrade::lGetIncomingRoutes(lua_State * L) {
     /* XP2 assembly
     0x277fa70: push   r15
     0x277fa72: push   r14
@@ -228,7 +211,7 @@ int32_t ICityTrade::lGetIncomingRoutes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277fae0
-int32_t ICityTrade::lHasTradeRouteFrom(xp2::Type<"lua_State"> * L) {
+int32_t ICityTrade::lHasTradeRouteFrom(lua_State * L) {
     /* XP2 assembly
     0x277fae0: push   rbp
     0x277fae1: push   r15
@@ -303,7 +286,7 @@ int32_t ICityTrade::lHasTradeRouteFrom(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277fbc0
-int32_t ICityTrade::lRoutesHelper(xp2::Type<"lua_State"> * L, const xp2::Type<"GameCore::Cache::City::Trade::RoutesVector"> & routes) {
+int32_t ICityTrade::lRoutesHelper(lua_State * L, const xp2::Type<"GameCore::Cache::City::Trade::RoutesVector"> & routes) {
     /* XP2 assembly
     0x277fbc0: push   rbp
     0x277fbc1: push   r15
@@ -428,7 +411,7 @@ int32_t ICityTrade::lRoutesHelper(xp2::Type<"lua_State"> * L, const xp2::Type<"G
 }
 
 // XP2 pending 0x277fd90
-int32_t ICityTrade::lRouteYieldsHelper(xp2::Type<"lua_State"> * L, const xp2::Type<"eastl::vector<FixedPointT<8>, eastl::allocator>"> & yields) {
+int32_t ICityTrade::lRouteYieldsHelper(lua_State * L, const xp2::Type<"eastl::vector<FixedPointT<8>, eastl::allocator>"> & yields) {
     /* XP2 assembly
     0x277fd90: push   rbp
     0x277fd91: push   r15
@@ -511,7 +494,7 @@ ICityTrade::ICityTrade() {
 }
 
 // XP2 pending 0x277fe90
-int32_t ICityTrade::lHasActiveTradingPost(xp2::Type<"lua_State"> * L) {
+int32_t ICityTrade::lHasActiveTradingPost(lua_State * L) {
     /* XP2 assembly
     0x277fe90: mov    rsi,QWORD PTR [rip+0x138fe41]        # 3b0fcd8 <GameCore::Cache::City::Trade::HasActiveTradingPost(GameCore::PlayerTypes) const+0x13eed18>
     0x277fe97: xor    edx,edx
@@ -521,7 +504,7 @@ int32_t ICityTrade::lHasActiveTradingPost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x277fea0
-int32_t ICityTrade::lHasInactiveTradingPost(xp2::Type<"lua_State"> * L) {
+int32_t ICityTrade::lHasInactiveTradingPost(lua_State * L) {
     /* XP2 assembly
     0x277fea0: mov    rsi,QWORD PTR [rip+0x1390401]        # 3b102a8 <GameCore::Cache::City::Trade::HasInactiveTradingPost(GameCore::PlayerTypes) const+0x13ef2c8>
     0x277fea7: xor    edx,edx

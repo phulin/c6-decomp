@@ -56,16 +56,8 @@ void IBarbarianTribes::PushMethods(lua_State * L, int t) {
     xp2::unimplemented(0x2ca07f0);
 }
 
-// XP2 pending 0x2ca08b0
-void IBarbarianTribes::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ca08b0: jmp    1e7eda0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IBarbarianTribes, GameCore::Barbarian::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ca08b0);
-}
-
 // XP2 pending 0x2ca08c0
-int32_t IBarbarianTribes::lCreateTribeOfType(xp2::Type<"lua_State"> * L) {
+int32_t IBarbarianTribes::lCreateTribeOfType(lua_State * L) {
     /* XP2 assembly
     0x2ca08c0: mov    rsi,QWORD PTR [rip+0xe71a79]        # 3b12340 <GameCore::Barbarian::Manager::CreateTribeOfType(GameCore::BarbarianTribeTypes, int)+0x12e1e90>
     0x2ca08c7: xor    edx,edx
@@ -75,7 +67,7 @@ int32_t IBarbarianTribes::lCreateTribeOfType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca08d0
-int32_t IBarbarianTribes::lCreateSpecificTribe(xp2::Type<"lua_State"> * L) {
+int32_t IBarbarianTribes::lCreateSpecificTribe(lua_State * L) {
     /* XP2 assembly
     0x2ca08d0: mov    rsi,QWORD PTR [rip+0xe7e561]        # 3b1ee38 <GameCore::Barbarian::Manager::CreateSpecificTribe(GameCore::BarbarianNameTypes, int)+0x12ee4a8>
     0x2ca08d7: xor    edx,edx
@@ -85,7 +77,7 @@ int32_t IBarbarianTribes::lCreateSpecificTribe(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca08e0
-int32_t IBarbarianTribes::lCreateTribeUnits(xp2::Type<"lua_State"> * L) {
+int32_t IBarbarianTribes::lCreateTribeUnits(lua_State * L) {
     /* XP2 assembly
     0x2ca08e0: mov    rsi,QWORD PTR [rip+0xe77491]        # 3b17d78 <GameCore::Barbarian::Manager::CreateTribeUnits(int, char const*, int, int, int)+0x12e7278>
     0x2ca08e7: xor    edx,edx
@@ -95,22 +87,13 @@ int32_t IBarbarianTribes::lCreateTribeUnits(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca08f0
-int32_t IBarbarianTribes::lStartOperationWithCityTarget(xp2::Type<"lua_State"> * L) {
+int32_t IBarbarianTribes::lStartOperationWithCityTarget(lua_State * L) {
     /* XP2 assembly
     0x2ca08f0: mov    rsi,QWORD PTR [rip+0xe6bda1]        # 3b0c698 <GameCore::Barbarian::Manager::StartOperationWithCityTarget(int, char const*, GameCore::PlayerTypes, unsigned int)+0x12dba68>
     0x2ca08f7: xor    edx,edx
     0x2ca08f9: jmp    1eadb10 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IBarbarianTribes, GameCore::Barbarian::Manager>::BasicLuaMethod<bool, int, char const*, GameCore::PlayerTypes, unsigned int>(lua_State*, bool (GameCore::Barbarian::Manager::*)(int, char const*, GameCore::PlayerTypes, unsigned int))@plt>
     */
     xp2::unimplemented(0x2ca08f0);
-}
-
-// XP2 pending 0x2ca0a90
-const char * IBarbarianTribes::GetTypeName() {
-    /* XP2 assembly
-    0x2ca0a90: lea    rax,[rip+0x2da60c]        # 2f7b0a3 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x2d3>
-    0x2ca0a97: ret
-    */
-    xp2::unimplemented(0x2ca0a90);
 }
 
 } // namespace GameCore::Lua

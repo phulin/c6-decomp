@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280f070
-void IPlayerCities::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerCities::Register(lua_State * L) {
     /* XP2 assembly
     0x280f070: push   r14
     0x280f072: push   rbx
@@ -40,7 +40,7 @@ void IPlayerCities::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280f0e0
-void IPlayerCities::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerCities::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280f0e0: push   rbp
     0x280f0e1: push   rbx
@@ -66,7 +66,7 @@ void IPlayerCities::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x280f120
-int32_t IPlayerCities::lGetNextRebelledCity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerCities::lGetNextRebelledCity(lua_State * L) {
     /* XP2 assembly
     0x280f120: push   rbx
     0x280f121: mov    rbx,rdi

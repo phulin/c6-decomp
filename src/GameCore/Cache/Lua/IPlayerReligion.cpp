@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x279e950
-const char * IPlayerReligion::GetTypeName() {
-    /* XP2 assembly
-    0x279e950: lea    rax,[rip+0x7718f9]        # 2f10250 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x290>
-    0x279e957: ret
-    */
-    xp2::unimplemented(0x279e950);
-}
-
 // XP2 pending 0x27a66c0
 void IPlayerReligion::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerReligion::Register(lua_State * L) {
     0x27a6723: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27a66c0);
-}
-
-// XP2 pending 0x27a6730
-void IPlayerReligion::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27a6730: jmp    1f8ec40 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27a6730);
 }
 
 // XP2 pending 0x27a6740
@@ -192,7 +175,7 @@ void IPlayerReligion::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27a6960
-int32_t IPlayerReligion::lGetHolyCityID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lGetHolyCityID(lua_State * L) {
     /* XP2 assembly
     0x27a6960: push   r14
     0x27a6962: push   rbx
@@ -218,7 +201,7 @@ int32_t IPlayerReligion::lGetHolyCityID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a69a0
-int32_t IPlayerReligion::lCanAfford(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lCanAfford(lua_State * L) {
     /* XP2 assembly
     0x27a69a0: push   rbp
     0x27a69a1: push   r15
@@ -279,7 +262,7 @@ IPlayerReligion::IPlayerReligion() {
 }
 
 // XP2 pending 0x27a6a50
-int32_t IPlayerReligion::lGetFaithYield(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lGetFaithYield(lua_State * L) {
     /* XP2 assembly
     0x27a6a50: mov    rsi,QWORD PTR [rip+0x1367e59]        # 3b0e8b0 <GameCore::Cache::Player::Religion::GetFaithYield() const+0x1328ff0>
     0x27a6a57: xor    edx,edx
@@ -289,7 +272,7 @@ int32_t IPlayerReligion::lGetFaithYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6a60
-int32_t IPlayerReligion::lGetFaithYieldToolTip(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lGetFaithYieldToolTip(lua_State * L) {
     /* XP2 assembly
     0x27a6a60: mov    rsi,QWORD PTR [rip+0x136c4b1]        # 3b12f18 <GameCore::Cache::Player::Religion::GetFaithYieldToolTip() const+0x132d638>
     0x27a6a67: xor    edx,edx
@@ -299,7 +282,7 @@ int32_t IPlayerReligion::lGetFaithYieldToolTip(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6a70
-int32_t IPlayerReligion::lGetFaithBalance(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lGetFaithBalance(lua_State * L) {
     /* XP2 assembly
     0x27a6a70: mov    rsi,QWORD PTR [rip+0x136a341]        # 3b10db8 <GameCore::Cache::Player::Religion::GetFaithBalance() const+0x132b4b8>
     0x27a6a77: xor    edx,edx
@@ -309,7 +292,7 @@ int32_t IPlayerReligion::lGetFaithBalance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6a80
-int32_t IPlayerReligion::lGetReligionTypeCreated(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lGetReligionTypeCreated(lua_State * L) {
     /* XP2 assembly
     0x27a6a80: mov    rsi,QWORD PTR [rip+0x137a659]        # 3b210e0 <GameCore::Cache::Player::Religion::GetReligionTypeCreated() const+0x133b7c0>
     0x27a6a87: xor    edx,edx
@@ -319,7 +302,7 @@ int32_t IPlayerReligion::lGetReligionTypeCreated(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6a90
-int32_t IPlayerReligion::lGetPantheon(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lGetPantheon(lua_State * L) {
     /* XP2 assembly
     0x27a6a90: mov    rsi,QWORD PTR [rip+0x1378b99]        # 3b1f630 <GameCore::Cache::Player::Religion::GetPantheon() const+0x1339d00>
     0x27a6a97: xor    edx,edx
@@ -329,7 +312,7 @@ int32_t IPlayerReligion::lGetPantheon(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6aa0
-int32_t IPlayerReligion::lCanCreatePantheon(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lCanCreatePantheon(lua_State * L) {
     /* XP2 assembly
     0x27a6aa0: mov    rsi,QWORD PTR [rip+0x1364a51]        # 3b0b4f8 <GameCore::Cache::Player::Religion::CanCreatePantheon() const+0x1325bb8>
     0x27a6aa7: xor    edx,edx
@@ -339,7 +322,7 @@ int32_t IPlayerReligion::lCanCreatePantheon(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6ab0
-int32_t IPlayerReligion::lHasReligiousFoundingUnit(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lHasReligiousFoundingUnit(lua_State * L) {
     /* XP2 assembly
     0x27a6ab0: mov    rsi,QWORD PTR [rip+0x13627c9]        # 3b09280 <GameCore::Cache::Player::Religion::HasReligiousFoundingUnit() const+0x1323930>
     0x27a6ab7: xor    edx,edx
@@ -349,7 +332,7 @@ int32_t IPlayerReligion::lHasReligiousFoundingUnit(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6ac0
-int32_t IPlayerReligion::lHasLaunchedInquisition(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lHasLaunchedInquisition(lua_State * L) {
     /* XP2 assembly
     0x27a6ac0: mov    rsi,QWORD PTR [rip+0x1368611]        # 3b0f0d8 <GameCore::Cache::Player::Religion::HasLaunchedInquisition() const+0x1329778>
     0x27a6ac7: xor    edx,edx
@@ -359,7 +342,7 @@ int32_t IPlayerReligion::lHasLaunchedInquisition(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a6ad0
-int32_t IPlayerReligion::lGetReligionInMajorityOfCities(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lGetReligionInMajorityOfCities(lua_State * L) {
     /* XP2 assembly
     0x27a6ad0: mov    rsi,QWORD PTR [rip+0x1363891]        # 3b0a368 <GameCore::Cache::Player::Religion::GetReligionInMajorityOfCities() const+0x13249f8>
     0x27a6ad7: xor    edx,edx
@@ -369,7 +352,7 @@ int32_t IPlayerReligion::lGetReligionInMajorityOfCities(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x27a6ae0
-int32_t IPlayerReligion::lGetNumBeliefsEarned(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerReligion::lGetNumBeliefsEarned(lua_State * L) {
     /* XP2 assembly
     0x27a6ae0: mov    rsi,QWORD PTR [rip+0x13656a9]        # 3b0c190 <GameCore::Cache::Player::Religion::GetNumBeliefsEarned() const+0x1326810>
     0x27a6ae7: xor    edx,edx

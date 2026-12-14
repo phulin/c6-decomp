@@ -37,7 +37,7 @@ void IMapImprovementBuilder::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cc6a60
-int32_t IMapImprovementBuilder::lSetImprovementType(xp2::Type<"lua_State"> * L) {
+int32_t IMapImprovementBuilder::lSetImprovementType(lua_State * L) {
     /* XP2 assembly
     0x2cc6a60: push   rbp
     0x2cc6a61: push   r14
@@ -79,7 +79,7 @@ int32_t IMapImprovementBuilder::lSetImprovementType(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cc6ad0
-int32_t IMapImprovementBuilder::lSetImprovementPillaged(xp2::Type<"lua_State"> * L) {
+int32_t IMapImprovementBuilder::lSetImprovementPillaged(lua_State * L) {
     /* XP2 assembly
     0x2cc6ad0: push   r14
     0x2cc6ad2: push   rbx
@@ -111,7 +111,7 @@ int32_t IMapImprovementBuilder::lSetImprovementPillaged(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2cc6b30
-int32_t IMapImprovementBuilder::lCanHaveImprovement(xp2::Type<"lua_State"> * L) {
+int32_t IMapImprovementBuilder::lCanHaveImprovement(lua_State * L) {
     /* XP2 assembly
     0x2cc6b30: push   rbp
     0x2cc6b31: push   r15
@@ -152,15 +152,6 @@ int32_t IMapImprovementBuilder::lCanHaveImprovement(xp2::Type<"lua_State"> * L) 
     0x2cc6ba5: ret
     */
     xp2::unimplemented(0x2cc6b30);
-}
-
-// XP2 pending 0x2ce9160
-const char * IMapImprovementBuilder::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9160: lea    rax,[rip+0x299def]        # 2f82f56 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x656>
-    0x2ce9167: ret
-    */
-    xp2::unimplemented(0x2ce9160);
 }
 
 } // namespace GameCore::Lua

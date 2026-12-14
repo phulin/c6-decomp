@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2d42210
-const char * IWorldBuilderUnitManager::GetTypeName() {
-    /* XP2 assembly
-    0x2d42210: lea    rax,[rip+0x2459dd]        # 2f87bf4 <GameSummaryRepository_CurrentVersion+0x584>
-    0x2d42217: ret
-    */
-    xp2::unimplemented(0x2d42210);
-}
-
 // XP2 pending 0x2d47db0
 void IWorldBuilderUnitManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -66,7 +57,7 @@ void IWorldBuilderUnitManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2d47e70
-int32_t IWorldBuilderUnitManager::lCreate(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderUnitManager::lCreate(lua_State * L) {
     /* XP2 assembly
     0x2d47e70: push   rbp
     0x2d47e71: push   r15
@@ -140,7 +131,7 @@ int32_t IWorldBuilderUnitManager::lCreate(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d47f60
-int32_t IWorldBuilderUnitManager::lRemove(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderUnitManager::lRemove(lua_State * L) {
     /* XP2 assembly
     0x2d47f60: push   r14
     0x2d47f62: push   rbx
@@ -178,7 +169,7 @@ int32_t IWorldBuilderUnitManager::lRemove(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d47fd0
-int32_t IWorldBuilderUnitManager::lRemoveAt(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderUnitManager::lRemoveAt(lua_State * L) {
     /* XP2 assembly
     0x2d47fd0: push   rbp
     0x2d47fd1: push   r15
@@ -266,7 +257,7 @@ int32_t IWorldBuilderUnitManager::lRemoveAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d480f0
-int32_t IWorldBuilderUnitManager::lRemoveAll(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderUnitManager::lRemoveAll(lua_State * L) {
     /* XP2 assembly
     0x2d480f0: push   rbx
     0x2d480f1: mov    rbx,rdi
@@ -290,14 +281,6 @@ int32_t IWorldBuilderUnitManager::lRemoveAll(xp2::Type<"lua_State"> * L) {
     0x2d48131: ret
     */
     xp2::unimplemented(0x2d480f0);
-}
-
-// XP2 pending 0x2d48140
-void IWorldBuilderUnitManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2d48140: jmp    1e29920 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderUnitManager, GameCore::WorldBuilder::Unit::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2d48140);
 }
 
 } // namespace GameCore::Lua

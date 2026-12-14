@@ -98,7 +98,7 @@ void ICityManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2ca5950
-int32_t ICityManager::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x2ca5950: push   rbp
     0x2ca5951: push   r15
@@ -159,7 +159,7 @@ int32_t ICityManager::lGetCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca5a00
-int32_t ICityManager::lGetCityAt(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetCityAt(lua_State * L) {
     /* XP2 assembly
     0x2ca5a00: push   r15
     0x2ca5a02: push   r14
@@ -197,7 +197,7 @@ int32_t ICityManager::lGetCityAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca5a60
-int32_t ICityManager::lDestroyCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lDestroyCity(lua_State * L) {
     /* XP2 assembly
     0x2ca5a60: push   rbp
     0x2ca5a61: push   r14
@@ -261,7 +261,7 @@ int32_t ICityManager::lDestroyCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca5b30
-int32_t ICityManager::lTransferCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lTransferCity(lua_State * L) {
     /* XP2 assembly
     0x2ca5b30: push   rbp
     0x2ca5b31: push   r14
@@ -302,7 +302,7 @@ int32_t ICityManager::lTransferCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca5ba0
-int32_t ICityManager::lTransferCityToFreeCities(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lTransferCityToFreeCities(lua_State * L) {
     /* XP2 assembly
     0x2ca5ba0: push   r15
     0x2ca5ba2: push   r14
@@ -340,7 +340,7 @@ int32_t ICityManager::lTransferCityToFreeCities(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca5c00
-int32_t ICityManager::lSetAsCapital(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lSetAsCapital(lua_State * L) {
     /* XP2 assembly
     0x2ca5c00: push   rax
     0x2ca5c01: mov    esi,0x1
@@ -359,7 +359,7 @@ int32_t ICityManager::lSetAsCapital(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca5c30
-int32_t ICityManager::lSetAsOriginalCapital(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lSetAsOriginalCapital(lua_State * L) {
     /* XP2 assembly
     0x2ca5c30: push   rax
     0x2ca5c31: mov    esi,0x1
@@ -378,7 +378,7 @@ int32_t ICityManager::lSetAsOriginalCapital(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca5c60
-int32_t ICityManager::lGetDistrict(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetDistrict(lua_State * L) {
     /* XP2 assembly
     0x2ca5c60: push   rbp
     0x2ca5c61: push   r15
@@ -439,7 +439,7 @@ int32_t ICityManager::lGetDistrict(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca5d10
-int32_t ICityManager::lGetDistrictAt(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetDistrictAt(lua_State * L) {
     /* XP2 assembly
     0x2ca5d10: push   r15
     0x2ca5d12: push   r14
@@ -477,7 +477,7 @@ int32_t ICityManager::lGetDistrictAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca5d70
-int32_t ICityManager::lDestroyDistrict(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lDestroyDistrict(lua_State * L) {
     /* XP2 assembly
     0x2ca5d70: push   rbp
     0x2ca5d71: push   r14
@@ -549,15 +549,6 @@ ICityManager::ICityManager() {
     0x2ca5e4e: ret
     */
     xp2::unimplemented(0x2ca5e40);
-}
-
-// XP2 pending 0x2ca5f50
-const char * ICityManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ca5f50: lea    rax,[rip+0x2e1b5f]        # 2f87ab6 <GameSummaryRepository_CurrentVersion+0x446>
-    0x2ca5f57: ret
-    */
-    xp2::unimplemented(0x2ca5f50);
 }
 
 } // namespace GameCore::Lua

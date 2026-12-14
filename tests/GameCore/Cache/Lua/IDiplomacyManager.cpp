@@ -19,4 +19,3 @@
 // XP2 test 0x2781380 IDiplomacyManager::lHasQueuedSession
 // XP2 test 0x27813b0 IDiplomacyManager::lIsSessionIDOpen
 // XP2 test 0x2781400 IDiplomacyManager::IDiplomacyManager
-// XP2 test 0x2781580 IDiplomacyManager::GetInstanceName

@@ -40,11 +40,9 @@
 // XP2 test 0x279b2a0 IPlayer::lGetAgendaTypes
 // XP2 test 0x279b370 IPlayer::lGetProperty
 // XP2 test 0x279b3a0 IPlayer::lGetProperties
-// XP2 test 0x279b3f0 IPlayer::HandleMissingInstance
 // XP2 test 0x279b400 IPlayer::PushPlayer
 // XP2 test 0x279b420 IPlayer::GetPlayerReference
 // XP2 test 0x279b450 IPlayer::GetPlayerInstance
 // XP2 test 0x279b4a0 IPlayer::GetPlayerInstance
 // XP2 test 0x279b520 IPlayer::GetPlayerID
 // XP2 test 0x279b580 IPlayer::IPlayer
-// XP2 test 0x279b920 IPlayer::GetTypeName

@@ -95,7 +95,7 @@ void IMapFeatureManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cc6170
-int32_t IMapFeatureManager::lIsVolcano(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lIsVolcano(lua_State * L) {
     /* XP2 assembly
     0x2cc6170: push   r14
     0x2cc6172: push   rbx
@@ -129,7 +129,7 @@ int32_t IMapFeatureManager::lIsVolcano(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc61d0
-int32_t IMapFeatureManager::lGetNumVolcanoes(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetNumVolcanoes(lua_State * L) {
     /* XP2 assembly
     0x2cc61d0: push   rbx
     0x2cc61d1: mov    rbx,rdi
@@ -148,7 +148,7 @@ int32_t IMapFeatureManager::lGetNumVolcanoes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc6200
-int32_t IMapFeatureManager::lGetNumNaturalWonderVolcanoes(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetNumNaturalWonderVolcanoes(lua_State * L) {
     /* XP2 assembly
     0x2cc6200: push   rbx
     0x2cc6201: mov    rbx,rdi
@@ -167,7 +167,7 @@ int32_t IMapFeatureManager::lGetNumNaturalWonderVolcanoes(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2cc6230
-int32_t IMapFeatureManager::lGetNumActiveVolcanoes(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetNumActiveVolcanoes(lua_State * L) {
     /* XP2 assembly
     0x2cc6230: push   rbx
     0x2cc6231: mov    rbx,rdi
@@ -186,7 +186,7 @@ int32_t IMapFeatureManager::lGetNumActiveVolcanoes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc6260
-int32_t IMapFeatureManager::lGetVolcanoTypeAtIndex(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetVolcanoTypeAtIndex(lua_State * L) {
     /* XP2 assembly
     0x2cc6260: push   rbp
     0x2cc6261: push   rbx
@@ -214,7 +214,7 @@ int32_t IMapFeatureManager::lGetVolcanoTypeAtIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc62a0
-int32_t IMapFeatureManager::lGetVolcanoType(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetVolcanoType(lua_State * L) {
     /* XP2 assembly
     0x2cc62a0: push   rbx
     0x2cc62a1: sub    rsp,0x10
@@ -245,7 +245,7 @@ int32_t IMapFeatureManager::lGetVolcanoType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc62f0
-int32_t IMapFeatureManager::lGetVolcanoName(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetVolcanoName(lua_State * L) {
     /* XP2 assembly
     0x2cc62f0: push   r14
     0x2cc62f2: push   rbx
@@ -290,7 +290,7 @@ int32_t IMapFeatureManager::lGetVolcanoName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc6380
-int32_t IMapFeatureManager::lGetVolcanoNameByType(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetVolcanoNameByType(lua_State * L) {
     /* XP2 assembly
     0x2cc6380: push   rbp
     0x2cc6381: push   r14
@@ -337,7 +337,7 @@ int32_t IMapFeatureManager::lGetVolcanoNameByType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc6410
-int32_t IMapFeatureManager::lGetPercentVolcanoesActive(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetPercentVolcanoesActive(lua_State * L) {
     /* XP2 assembly
     0x2cc6410: push   rbx
     0x2cc6411: mov    rbx,rdi
@@ -356,7 +356,7 @@ int32_t IMapFeatureManager::lGetPercentVolcanoesActive(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cc6440
-int32_t IMapFeatureManager::lGetNumEruptions(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetNumEruptions(lua_State * L) {
     /* XP2 assembly
     0x2cc6440: push   rbx
     0x2cc6441: mov    rbx,rdi
@@ -375,7 +375,7 @@ int32_t IMapFeatureManager::lGetNumEruptions(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc6470
-int32_t IMapFeatureManager::lGetTotalVolcanoes(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetTotalVolcanoes(lua_State * L) {
     /* XP2 assembly
     0x2cc6470: push   rbx
     0x2cc6471: mov    rbx,rdi
@@ -394,7 +394,7 @@ int32_t IMapFeatureManager::lGetTotalVolcanoes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc64a0
-int32_t IMapFeatureManager::lGetNumNormalVolcanoes(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetNumNormalVolcanoes(lua_State * L) {
     /* XP2 assembly
     0x2cc64a0: push   rbp
     0x2cc64a1: push   rbx
@@ -423,7 +423,7 @@ int32_t IMapFeatureManager::lGetNumNormalVolcanoes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc64e0
-int32_t IMapFeatureManager::lGetNamedVolcanoes(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lGetNamedVolcanoes(lua_State * L) {
     /* XP2 assembly
     0x2cc64e0: push   rbp
     0x2cc64e1: push   r15
@@ -593,7 +593,7 @@ int32_t IMapFeatureManager::lGetNamedVolcanoes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc6790
-int32_t IMapFeatureManager::lCanSufferEruption(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lCanSufferEruption(lua_State * L) {
     /* XP2 assembly
     0x2cc6790: push   r14
     0x2cc6792: push   rbx
@@ -627,7 +627,7 @@ int32_t IMapFeatureManager::lCanSufferEruption(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc67f0
-int32_t IMapFeatureManager::lIsActiveVolcano(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lIsActiveVolcano(lua_State * L) {
     /* XP2 assembly
     0x2cc67f0: push   r14
     0x2cc67f2: push   rbx
@@ -661,7 +661,7 @@ int32_t IMapFeatureManager::lIsActiveVolcano(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc6850
-int32_t IMapFeatureManager::lIsVolcanoErupting(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lIsVolcanoErupting(lua_State * L) {
     /* XP2 assembly
     0x2cc6850: push   rbp
     0x2cc6851: push   rbx
@@ -709,7 +709,7 @@ int32_t IMapFeatureManager::lIsVolcanoErupting(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc68e0
-int32_t IMapFeatureManager::lIsAffectedByEruption(xp2::Type<"lua_State"> * L) {
+int32_t IMapFeatureManager::lIsAffectedByEruption(lua_State * L) {
     /* XP2 assembly
     0x2cc68e0: push   rbp
     0x2cc68e1: push   rbx
@@ -754,15 +754,6 @@ int32_t IMapFeatureManager::lIsAffectedByEruption(xp2::Type<"lua_State"> * L) {
     0x2cc6969: ret
     */
     xp2::unimplemented(0x2cc68e0);
-}
-
-// XP2 pending 0x2ce9cd0
-const char * IMapFeatureManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9cd0: lea    rax,[rip+0x299358]        # 2f8302f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x72f>
-    0x2ce9cd7: ret
-    */
-    xp2::unimplemented(0x2ce9cd0);
 }
 
 } // namespace GameCore::Lua

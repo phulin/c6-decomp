@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IPlayerCities.hpp"
 
-// XP2 test 0x279e980 IPlayerCities::GetTypeName
 // XP2 test 0x279ec40 IPlayerCities::Register
-// XP2 test 0x279ecb0 IPlayerCities::HandleMissingInstance
 // XP2 test 0x279ecc0 IPlayerCities::PushMethods
 // XP2 test 0x279ee50 IPlayerCities::lMembersAux
 // XP2 test 0x279eee0 IPlayerCities::lMembers

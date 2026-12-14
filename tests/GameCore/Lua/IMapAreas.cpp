@@ -8,4 +8,3 @@
 // XP2 test 0x2cc57d0 IMapAreas::lFindBiggestArea
 // XP2 test 0x2cc5830 IMapAreas::lGetCount
 // XP2 test 0x2cc5860 IMapAreas::lGetLandCount
-// XP2 test 0x2ce90e0 IMapAreas::GetInstanceName

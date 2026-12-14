@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x280f6d0
-void ICity::Register(xp2::Type<"lua_State"> * L) {
+void ICity::Register(lua_State * L) {
     /* XP2 assembly
     0x280f6d0: push   r14
     0x280f6d2: push   rbx
@@ -40,7 +40,7 @@ void ICity::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280f740
-void ICity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICity::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280f740: push   rbp
     0x280f741: push   rbx
@@ -76,7 +76,7 @@ void ICity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x280f7b0
-int32_t ICity::lGetPower(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetPower(lua_State * L) {
     /* XP2 assembly
     0x280f7b0: push   rbx
     0x280f7b1: mov    rbx,rdi
@@ -96,7 +96,7 @@ int32_t ICity::lGetPower(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280f7e0
-int32_t ICity::lGetPowerAdvice(xp2::Type<"lua_State"> * L) {
+int32_t ICity::lGetPowerAdvice(lua_State * L) {
     /* XP2 assembly
     0x280f7e0: push   rbx
     0x280f7e1: sub    rsp,0x20

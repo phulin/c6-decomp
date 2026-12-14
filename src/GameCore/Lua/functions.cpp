@@ -4,7 +4,7 @@
 namespace GameCore::Lua {
 
 // XP2 pending 0x2cb2040
-int GetFractalFlags(xp2::Type<"lua_State"> * L, int idx) {
+int GetFractalFlags(lua_State * L, int idx) {
     /* XP2 assembly
     0x2cb2040: push   rbp
     0x2cb2041: push   r15
@@ -79,7 +79,7 @@ int GetFractalFlags(xp2::Type<"lua_State"> * L, int idx) {
 }
 
 // XP2 pending 0x2cb2310
-bool HasFlag(xp2::Type<"lua_State"> * L, int idx, const char * flag) {
+bool HasFlag(lua_State * L, int idx, const char * flag) {
     /* XP2 assembly
     0x2cb2310: push   rbx
     0x2cb2311: mov    rbx,rdi
@@ -96,7 +96,7 @@ bool HasFlag(xp2::Type<"lua_State"> * L, int idx, const char * flag) {
 }
 
 // XP2 pending 0x2cb6e20
-const GameCore::Game::Climate::ClimateDataModel & climate::GetSharedData(xp2::Type<"lua_State"> * L) {
+const GameCore::Game::Climate::ClimateDataModel & climate::GetSharedData(lua_State * L) {
     /* XP2 assembly
     0x2cb6e20: push   rbx
     0x2cb6e21: mov    rbx,rdi
@@ -121,7 +121,7 @@ const GameCore::Game::Climate::ClimateDataModel & climate::GetSharedData(xp2::Ty
 }
 
 // XP2 pending 0x2cb6e60
-void PushStorm(xp2::Type<"lua_State"> * L, const GameCore::Game::Climate::Storm * pkStorm) {
+void PushStorm(lua_State * L, const GameCore::Game::Climate::Storm * pkStorm) {
     /* XP2 assembly
     0x2cb6e60: push   rbp
     0x2cb6e61: push   r14
@@ -222,7 +222,7 @@ void PushStorm(xp2::Type<"lua_State"> * L, const GameCore::Game::Climate::Storm 
 }
 
 // XP2 pending 0x2cb6ff0
-void PushDrought(xp2::Type<"lua_State"> * L, const GameCore::Game::Climate::Drought * pkDrought) {
+void PushDrought(lua_State * L, const GameCore::Game::Climate::Drought * pkDrought) {
     /* XP2 assembly
     0x2cb6ff0: push   rbp
     0x2cb6ff1: push   r14
@@ -310,7 +310,7 @@ void PushDrought(xp2::Type<"lua_State"> * L, const GameCore::Game::Climate::Drou
 }
 
 // XP2 pending 0x2cb7130
-void PushOneOff(xp2::Type<"lua_State"> * L, const GameCore::Game::Climate::OneOff * pkEvent) {
+void PushOneOff(lua_State * L, const GameCore::Game::Climate::OneOff * pkEvent) {
     /* XP2 assembly
     0x2cb7130: push   rbp
     0x2cb7131: push   r14
@@ -414,7 +414,7 @@ void PushOneOff(xp2::Type<"lua_State"> * L, const GameCore::Game::Climate::OneOf
 }
 
 // XP2 pending 0x2cbe6c0
-int PushEvent(xp2::Type<"lua_State"> * L, GameCore::Game::HistoricalEvent * pkEvent) {
+int PushEvent(lua_State * L, GameCore::Game::HistoricalEvent * pkEvent) {
     /* XP2 assembly
     0x2cbe6c0: push   rbp
     0x2cbe6c1: push   r14
@@ -637,7 +637,7 @@ int PushEvent(xp2::Type<"lua_State"> * L, GameCore::Game::HistoricalEvent * pkEv
 }
 
 // XP2 pending 0x2cc6970
-const GameCore::Map::Feature::IManager & GetSharedInterface(xp2::Type<"lua_State"> * L) {
+const GameCore::Map::Feature::IManager & GetSharedInterface(lua_State * L) {
     /* XP2 assembly
     0x2cc6970: push   rbx
     0x2cc6971: mov    rbx,rdi
@@ -658,7 +658,7 @@ const GameCore::Map::Feature::IManager & GetSharedInterface(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x2ccb9c0
-const GameCore::Map::River::IRiverDataModel & river::GetSharedData(xp2::Type<"lua_State"> * L) {
+const GameCore::Map::River::IRiverDataModel & river::GetSharedData(lua_State * L) {
     /* XP2 assembly
     0x2ccb9c0: push   rbx
     0x2ccb9c1: mov    rbx,rdi
@@ -683,7 +683,7 @@ const GameCore::Map::River::IRiverDataModel & river::GetSharedData(xp2::Type<"lu
 }
 
 // XP2 pending 0x2ccba00
-int GetCurrentGameTurn(xp2::Type<"lua_State"> * L) {
+int GetCurrentGameTurn(lua_State * L) {
     /* XP2 assembly
     0x2ccba00: push   rbx
     0x2ccba01: mov    rbx,rdi
@@ -706,7 +706,7 @@ int GetCurrentGameTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccbd40
-int PushRiverInfo(xp2::Type<"lua_State"> * L, unsigned int nWantRiver) {
+int PushRiverInfo(lua_State * L, unsigned int nWantRiver) {
     /* XP2 assembly
     0x2ccbd40: push   rbp
     0x2ccbd41: push   r15
@@ -1088,7 +1088,7 @@ int PushRiverInfo(xp2::Type<"lua_State"> * L, unsigned int nWantRiver) {
 }
 
 // XP2 pending 0x2ccea00
-const GameCore::Map::Terrain::CoastalLowlandDataModel & coastal_lowland::GetSharedData(xp2::Type<"lua_State"> * L) {
+const GameCore::Map::Terrain::CoastalLowlandDataModel & coastal_lowland::GetSharedData(lua_State * L) {
     /* XP2 assembly
     0x2ccea00: push   rbx
     0x2ccea01: mov    rbx,rdi
@@ -1139,7 +1139,7 @@ const GameCore::Map::Player::Visibility::Instance * GetVisibilityInstance(GameCo
 }
 
 // XP2 pending 0x2ce0e40
-bool GetOriginAndDestination(xp2::Type<"lua_State"> * L, int iFromIndex, GameCore::Player::CityID & kOrigin, GameCore::Player::CityID & kDestination) {
+bool GetOriginAndDestination(lua_State * L, int iFromIndex, GameCore::Player::CityID & kOrigin, GameCore::Player::CityID & kDestination) {
     /* XP2 assembly
     0x2ce0e40: push   rbp
     0x2ce0e41: push   r15
@@ -1188,7 +1188,7 @@ bool GetOriginAndDestination(xp2::Type<"lua_State"> * L, int iFromIndex, GameCor
 }
 
 // XP2 pending 0x2ce0ec0
-void PushVector(xp2::Type<"lua_State"> * L, const GameCore::FixedPointBufferVector & aVector) {
+void PushVector(lua_State * L, const GameCore::FixedPointBufferVector & aVector) {
     /* XP2 assembly
     0x2ce0ec0: push   rbp
     0x2ce0ec1: push   r15
@@ -1246,7 +1246,7 @@ void PushVector(xp2::Type<"lua_State"> * L, const GameCore::FixedPointBufferVect
 }
 
 // XP2 pending 0x2ce7070
-void Push(xp2::Type<"lua_State"> * L, GameCore::Lua::TempUnitArray & kTempArray) {
+void Push(lua_State * L, GameCore::Lua::TempUnitArray & kTempArray) {
     /* XP2 assembly
     0x2ce7070: push   rbp
     0x2ce7071: push   r15
@@ -1294,7 +1294,7 @@ void Push(xp2::Type<"lua_State"> * L, GameCore::Lua::TempUnitArray & kTempArray)
 }
 
 // XP2 pending 0x2d40190
-GameCore::Player::CityID GetCityIDFromDistrict(xp2::Type<"lua_State"> * L, int iParamIndex, GameCore::DistrictTypes * peDistrictType) {
+GameCore::Player::CityID GetCityIDFromDistrict(lua_State * L, int iParamIndex, GameCore::DistrictTypes * peDistrictType) {
     /* XP2 assembly
     0x2d40190: push   rbp
     0x2d40191: push   r15

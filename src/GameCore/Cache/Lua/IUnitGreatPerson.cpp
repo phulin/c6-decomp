@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27af6c0
-const char * IUnitGreatPerson::GetTypeName() {
-    /* XP2 assembly
-    0x27af6c0: lea    rax,[rip+0x764364]        # 2f13a2b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x47b>
-    0x27af6c7: ret
-    */
-    xp2::unimplemented(0x27af6c0);
-}
-
 // XP2 pending 0x27b0a40
 void IUnitGreatPerson::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IUnitGreatPerson::Register(lua_State * L) {
     0x27b0aa3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27b0a40);
-}
-
-// XP2 pending 0x27b0ab0
-void IUnitGreatPerson::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27b0ab0: jmp    1f08690 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnitGreatPerson, GameCore::Cache::Unit::GreatPerson>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27b0ab0);
 }
 
 // XP2 pending 0x27b0ac0
@@ -172,7 +155,7 @@ void IUnitGreatPerson::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27b0c90
-int32_t IUnitGreatPerson::lGetPassiveNameText(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetPassiveNameText(lua_State * L) {
     /* XP2 assembly
     0x27b0c90: push   r14
     0x27b0c92: push   rbx
@@ -207,7 +190,7 @@ int32_t IUnitGreatPerson::lGetPassiveNameText(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0cf0
-int32_t IUnitGreatPerson::lGetPassiveEffectText(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetPassiveEffectText(lua_State * L) {
     /* XP2 assembly
     0x27b0cf0: push   r14
     0x27b0cf2: push   rbx
@@ -242,7 +225,7 @@ int32_t IUnitGreatPerson::lGetPassiveEffectText(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0d50
-int32_t IUnitGreatPerson::lGetActivationHighlightPlots(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetActivationHighlightPlots(lua_State * L) {
     /* XP2 assembly
     0x27b0d50: push   rbp
     0x27b0d51: push   r15
@@ -319,7 +302,7 @@ int32_t IUnitGreatPerson::lGetActivationHighlightPlots(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x27b0e40
-int32_t IUnitGreatPerson::lGetAreaHighlightPlots(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetAreaHighlightPlots(lua_State * L) {
     /* XP2 assembly
     0x27b0e40: push   r15
     0x27b0e42: push   r14
@@ -388,7 +371,7 @@ int32_t IUnitGreatPerson::lGetAreaHighlightPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0f30
-int32_t IUnitGreatPerson::lGetUnit(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetUnit(lua_State * L) {
     /* XP2 assembly
     0x27b0f30: push   rbx
     0x27b0f31: mov    rbx,rdi
@@ -419,7 +402,7 @@ IUnitGreatPerson::IUnitGreatPerson() {
 }
 
 // XP2 pending 0x27b0f80
-int32_t IUnitGreatPerson::lIsGreatPerson(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lIsGreatPerson(lua_State * L) {
     /* XP2 assembly
     0x27b0f80: mov    rsi,QWORD PTR [rip+0x136c0f1]        # 3b1d078 <GameCore::Cache::Unit::GreatPerson::IsGreatPerson() const+0x1319c48>
     0x27b0f87: xor    edx,edx
@@ -429,7 +412,7 @@ int32_t IUnitGreatPerson::lIsGreatPerson(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0f90
-int32_t IUnitGreatPerson::lGetIndividual(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetIndividual(lua_State * L) {
     /* XP2 assembly
     0x27b0f90: mov    rsi,QWORD PTR [rip+0x13602b9]        # 3b11250 <GameCore::Cache::Unit::GreatPerson::GetIndividual() const+0x130e060>
     0x27b0f97: xor    edx,edx
@@ -439,7 +422,7 @@ int32_t IUnitGreatPerson::lGetIndividual(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0fa0
-int32_t IUnitGreatPerson::lGetClass(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetClass(lua_State * L) {
     /* XP2 assembly
     0x27b0fa0: mov    rsi,QWORD PTR [rip+0x136d2f1]        # 3b1e298 <GameCore::Cache::Unit::GreatPerson::GetClass() const+0x131b098>
     0x27b0fa7: xor    edx,edx
@@ -449,7 +432,7 @@ int32_t IUnitGreatPerson::lGetClass(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0fb0
-int32_t IUnitGreatPerson::lGetActionCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lGetActionCharges(lua_State * L) {
     /* XP2 assembly
     0x27b0fb0: mov    rsi,QWORD PTR [rip+0x1361df1]        # 3b12da8 <GameCore::Cache::Unit::GreatPerson::GetActionCharges() const+0x130fb98>
     0x27b0fb7: xor    edx,edx
@@ -459,7 +442,7 @@ int32_t IUnitGreatPerson::lGetActionCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0fc0
-int32_t IUnitGreatPerson::lHasPassiveEffect(xp2::Type<"lua_State"> * L) {
+int32_t IUnitGreatPerson::lHasPassiveEffect(lua_State * L) {
     /* XP2 assembly
     0x27b0fc0: mov    rsi,QWORD PTR [rip+0x13585c1]        # 3b09588 <GameCore::Cache::Unit::GreatPerson::HasPassiveEffect() const+0x1306368>
     0x27b0fc7: xor    edx,edx

@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x276ff50
-const char * IUnit::GetTypeName() {
-    /* XP2 assembly
-    0x276ff50: lea    rax,[rip+0x799b57]        # 2f09aae <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x24e>
-    0x276ff57: ret
-    */
-    xp2::unimplemented(0x276ff50);
-}
-
 // XP2 pending 0x27acd90
 void IUnit::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IUnit::Register(lua_State * L) {
     0x27acdf3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27acd90);
-}
-
-// XP2 pending 0x27ace00
-void IUnit::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27ace00: jmp    1f03250 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnit, GameCore::Cache::Unit::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27ace00);
 }
 
 // XP2 pending 0x27ace10
@@ -762,7 +745,7 @@ void IUnit::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27ada00
-int32_t IUnit::lGetLocation(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetLocation(lua_State * L) {
     /* XP2 assembly
     0x27ada00: push   r14
     0x27ada02: push   rbx
@@ -788,7 +771,7 @@ int32_t IUnit::lGetLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ada40
-int32_t IUnit::lGetPlotId(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetPlotId(lua_State * L) {
     /* XP2 assembly
     0x27ada40: push   r15
     0x27ada42: push   r14
@@ -824,7 +807,7 @@ int32_t IUnit::lGetPlotId(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adaa0
-int32_t IUnit::lGetArchaeology(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetArchaeology(lua_State * L) {
     /* XP2 assembly
     0x27adaa0: push   rbx
     0x27adaa1: mov    rbx,rdi
@@ -844,7 +827,7 @@ int32_t IUnit::lGetArchaeology(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adad0
-int32_t IUnit::lGetExperience(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetExperience(lua_State * L) {
     /* XP2 assembly
     0x27adad0: push   rbx
     0x27adad1: mov    rbx,rdi
@@ -864,7 +847,7 @@ int32_t IUnit::lGetExperience(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adb00
-int32_t IUnit::lGetAbility(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetAbility(lua_State * L) {
     /* XP2 assembly
     0x27adb00: push   rbx
     0x27adb01: mov    rbx,rdi
@@ -884,7 +867,7 @@ int32_t IUnit::lGetAbility(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adb30
-int32_t IUnit::lGetGreatPerson(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetGreatPerson(lua_State * L) {
     /* XP2 assembly
     0x27adb30: push   rbx
     0x27adb31: mov    rbx,rdi
@@ -904,7 +887,7 @@ int32_t IUnit::lGetGreatPerson(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adb60
-int32_t IUnit::lGetTrade(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetTrade(lua_State * L) {
     /* XP2 assembly
     0x27adb60: push   rbx
     0x27adb61: mov    rbx,rdi
@@ -924,7 +907,7 @@ int32_t IUnit::lGetTrade(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adb90
-int32_t IUnit::lGetComponentID(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetComponentID(lua_State * L) {
     /* XP2 assembly
     0x27adb90: push   r14
     0x27adb92: push   rbx
@@ -950,7 +933,7 @@ int32_t IUnit::lGetComponentID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adbd0
-int32_t IUnit::lGetType(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetType(lua_State * L) {
     /* XP2 assembly
     0x27adbd0: jmp    1fb9708 <GameCore::Cache::Lua::IUnit::lGetUnitType(lua_State*)@plt>
     */
@@ -958,7 +941,7 @@ int32_t IUnit::lGetType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adbe0
-int32_t IUnit::lGetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetProperty(lua_State * L) {
     /* XP2 assembly
     0x27adbe0: push   rbx
     0x27adbe1: mov    rbx,rdi
@@ -977,7 +960,7 @@ int32_t IUnit::lGetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adc10
-int32_t IUnit::lGetProperties(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetProperties(lua_State * L) {
     /* XP2 assembly
     0x27adc10: push   r15
     0x27adc12: push   r14
@@ -1006,7 +989,7 @@ int32_t IUnit::lGetProperties(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adc60
-int32_t IUnit::lGetLootName(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetLootName(lua_State * L) {
     /* XP2 assembly
     0x27adc60: push   r14
     0x27adc62: push   rbx
@@ -1041,7 +1024,7 @@ int32_t IUnit::lGetLootName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adcd0
-int32_t IUnit::lGetPursuingSpyName(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetPursuingSpyName(lua_State * L) {
     /* XP2 assembly
     0x27adcd0: push   r14
     0x27adcd2: push   rbx
@@ -1076,7 +1059,7 @@ int32_t IUnit::lGetPursuingSpyName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27add40
-int32_t IUnit::lGetAirUnits(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetAirUnits(lua_State * L) {
     /* XP2 assembly
     0x27add40: push   rbp
     0x27add41: push   r15
@@ -1158,7 +1141,7 @@ IUnit::IUnit() {
 }
 
 // XP2 pending 0x27ade40
-int32_t IUnit::lGetX(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetX(lua_State * L) {
     /* XP2 assembly
     0x27ade40: mov    rsi,QWORD PTR [rip+0x136e521]        # 3b1c368 <GameCore::Cache::Unit::Instance::GetX() const+0x136d3d8>
     0x27ade47: xor    edx,edx
@@ -1168,7 +1151,7 @@ int32_t IUnit::lGetX(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ade50
-int32_t IUnit::lGetY(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetY(lua_State * L) {
     /* XP2 assembly
     0x27ade50: mov    rsi,QWORD PTR [rip+0x1365e81]        # 3b13cd8 <GameCore::Cache::Unit::Instance::GetY() const+0x1364d38>
     0x27ade57: xor    edx,edx
@@ -1178,7 +1161,7 @@ int32_t IUnit::lGetY(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ade60
-int32_t IUnit::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetID(lua_State * L) {
     /* XP2 assembly
     0x27ade60: mov    rsi,QWORD PTR [rip+0x1363bb1]        # 3b11a18 <GameCore::Cache::Unit::Instance::GetID() const+0x1387498>
     0x27ade67: xor    edx,edx
@@ -1188,7 +1171,7 @@ int32_t IUnit::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ade70
-int32_t IUnit::lGetOwner(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetOwner(lua_State * L) {
     /* XP2 assembly
     0x27ade70: mov    rsi,QWORD PTR [rip+0x136a989]        # 3b18800 <GameCore::Cache::Unit::Instance::GetOwner() const+0x138e160>
     0x27ade77: xor    edx,edx
@@ -1198,7 +1181,7 @@ int32_t IUnit::lGetOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ade80
-int32_t IUnit::lGetUnitType(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetUnitType(lua_State * L) {
     /* XP2 assembly
     0x27ade80: mov    rsi,QWORD PTR [rip+0x13600f1]        # 3b0df78 <GameCore::Cache::Unit::Instance::GetUnitType() const+0x135eed8>
     0x27ade87: xor    edx,edx
@@ -1208,7 +1191,7 @@ int32_t IUnit::lGetUnitType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ade90
-int32_t IUnit::lGetOriginalOwner(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetOriginalOwner(lua_State * L) {
     /* XP2 assembly
     0x27ade90: mov    rsi,QWORD PTR [rip+0x136ca29]        # 3b1a8c0 <GameCore::Cache::Unit::Instance::GetOriginalOwner() const+0x136b800>
     0x27ade97: xor    edx,edx
@@ -1218,7 +1201,7 @@ int32_t IUnit::lGetOriginalOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adea0
-int32_t IUnit::lIsAutomated(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsAutomated(lua_State * L) {
     /* XP2 assembly
     0x27adea0: mov    rsi,QWORD PTR [rip+0x1361ef1]        # 3b0fd98 <GameCore::Cache::Unit::Instance::IsAutomated() const+0x1360c78>
     0x27adea7: xor    edx,edx
@@ -1228,7 +1211,7 @@ int32_t IUnit::lIsAutomated(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adeb0
-int32_t IUnit::lIsDelayedDeath(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsDelayedDeath(lua_State * L) {
     /* XP2 assembly
     0x27adeb0: mov    rsi,QWORD PTR [rip+0x1368801]        # 3b166b8 <GameCore::Cache::Unit::Instance::IsDelayedDeath() const+0x13edf28>
     0x27adeb7: xor    edx,edx
@@ -1238,7 +1221,7 @@ int32_t IUnit::lIsDelayedDeath(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adec0
-int32_t IUnit::lIsDead(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsDead(lua_State * L) {
     /* XP2 assembly
     0x27adec0: mov    rsi,QWORD PTR [rip+0x1366651]        # 3b14518 <GameCore::Cache::Unit::Instance::IsDead() const+0x13653e8>
     0x27adec7: xor    edx,edx
@@ -1248,7 +1231,7 @@ int32_t IUnit::lIsDead(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aded0
-int32_t IUnit::lIsReadyToAutomate(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsReadyToAutomate(lua_State * L) {
     /* XP2 assembly
     0x27aded0: mov    rsi,QWORD PTR [rip+0x1366b61]        # 3b14a38 <GameCore::Cache::Unit::Instance::IsReadyToAutomate() const+0x13658b8>
     0x27aded7: xor    edx,edx
@@ -1258,7 +1241,7 @@ int32_t IUnit::lIsReadyToAutomate(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adee0
-int32_t IUnit::lIsReadyToSelect(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsReadyToSelect(lua_State * L) {
     /* XP2 assembly
     0x27adee0: mov    rsi,QWORD PTR [rip+0x136b579]        # 3b19460 <GameCore::Cache::Unit::Instance::IsReadyToSelect() const+0x136a2d0>
     0x27adee7: xor    edx,edx
@@ -1268,7 +1251,7 @@ int32_t IUnit::lIsReadyToSelect(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adef0
-int32_t IUnit::lIsReadyToMove(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsReadyToMove(lua_State * L) {
     /* XP2 assembly
     0x27adef0: mov    rsi,QWORD PTR [rip+0x13610d1]        # 3b0efc8 <GameCore::Cache::Unit::Instance::IsReadyToMove() const+0x135fe28>
     0x27adef7: xor    edx,edx
@@ -1278,7 +1261,7 @@ int32_t IUnit::lIsReadyToMove(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf00
-int32_t IUnit::lIsCannotAttack(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsCannotAttack(lua_State * L) {
     /* XP2 assembly
     0x27adf00: mov    rsi,QWORD PTR [rip+0x135eb59]        # 3b0ca60 <GameCore::Cache::Unit::Instance::IsCannotAttack() const+0x135d8b0>
     0x27adf07: xor    edx,edx
@@ -1288,7 +1271,7 @@ int32_t IUnit::lIsCannotAttack(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf10
-int32_t IUnit::lIsEmbarked(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsEmbarked(lua_State * L) {
     /* XP2 assembly
     0x27adf10: mov    rsi,QWORD PTR [rip+0x1369801]        # 3b17718 <GameCore::Cache::Unit::Instance::IsEmbarked() const+0x1368558>
     0x27adf17: xor    edx,edx
@@ -1298,7 +1281,7 @@ int32_t IUnit::lIsEmbarked(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf20
-int32_t IUnit::lIsHuman(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIsHuman(lua_State * L) {
     /* XP2 assembly
     0x27adf20: mov    rsi,QWORD PTR [rip+0x135a351]        # 3b08278 <GameCore::Cache::Unit::Instance::IsHuman() const+0x1302a58>
     0x27adf27: xor    edx,edx
@@ -1308,7 +1291,7 @@ int32_t IUnit::lIsHuman(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf30
-int32_t IUnit::lHasPendingOperations(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lHasPendingOperations(lua_State * L) {
     /* XP2 assembly
     0x27adf30: mov    rsi,QWORD PTR [rip+0x135d369]        # 3b0b2a0 <GameCore::Cache::Unit::Instance::HasPendingOperations() const+0x135c0d0>
     0x27adf37: xor    edx,edx
@@ -1318,7 +1301,7 @@ int32_t IUnit::lHasPendingOperations(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf40
-int32_t IUnit::lHasMovedIntoZOC(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lHasMovedIntoZOC(lua_State * L) {
     /* XP2 assembly
     0x27adf40: mov    rsi,QWORD PTR [rip+0x13589e9]        # 3b06930 <GameCore::Cache::Unit::Instance::HasMovedIntoZOC() const+0x1357750>
     0x27adf47: xor    edx,edx
@@ -1328,7 +1311,7 @@ int32_t IUnit::lHasMovedIntoZOC(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf50
-int32_t IUnit::lHasHiddenVisibility(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lHasHiddenVisibility(lua_State * L) {
     /* XP2 assembly
     0x27adf50: mov    rsi,QWORD PTR [rip+0x136c0c9]        # 3b1a020 <GameCore::Cache::Unit::Instance::HasHiddenVisibility() const+0x136ae30>
     0x27adf57: xor    edx,edx
@@ -1338,7 +1321,7 @@ int32_t IUnit::lHasHiddenVisibility(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf60
-int32_t IUnit::lIgnoresZOC(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lIgnoresZOC(lua_State * L) {
     /* XP2 assembly
     0x27adf60: mov    rsi,QWORD PTR [rip+0x1367dc1]        # 3b15d28 <GameCore::Cache::Unit::Instance::IgnoresZOC() const+0x1366b28>
     0x27adf67: xor    edx,edx
@@ -1348,7 +1331,7 @@ int32_t IUnit::lIgnoresZOC(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf70
-int32_t IUnit::lGetCombat(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetCombat(lua_State * L) {
     /* XP2 assembly
     0x27adf70: mov    rsi,QWORD PTR [rip+0x136fd81]        # 3b1dcf8 <GameCore::Cache::Unit::Instance::GetCombat() const+0x136eae8>
     0x27adf77: xor    edx,edx
@@ -1358,7 +1341,7 @@ int32_t IUnit::lGetCombat(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf80
-int32_t IUnit::lGetRangedCombat(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetRangedCombat(lua_State * L) {
     /* XP2 assembly
     0x27adf80: mov    rsi,QWORD PTR [rip+0x136b0b1]        # 3b19038 <GameCore::Cache::Unit::Instance::GetRangedCombat() const+0x1369e18>
     0x27adf87: xor    edx,edx
@@ -1368,7 +1351,7 @@ int32_t IUnit::lGetRangedCombat(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adf90
-int32_t IUnit::lGetBombardCombat(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetBombardCombat(lua_State * L) {
     /* XP2 assembly
     0x27adf90: mov    rsi,QWORD PTR [rip+0x1358139]        # 3b060d0 <GameCore::Cache::Unit::Instance::GetBombardCombat() const+0x1356ea0>
     0x27adf97: xor    edx,edx
@@ -1378,7 +1361,7 @@ int32_t IUnit::lGetBombardCombat(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adfa0
-int32_t IUnit::lGetAntiAirCombat(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetAntiAirCombat(lua_State * L) {
     /* XP2 assembly
     0x27adfa0: mov    rsi,QWORD PTR [rip+0x1365811]        # 3b137b8 <GameCore::Cache::Unit::Instance::GetAntiAirCombat() const+0x1364578>
     0x27adfa7: xor    edx,edx
@@ -1388,7 +1371,7 @@ int32_t IUnit::lGetAntiAirCombat(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adfb0
-int32_t IUnit::lGetRange(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetRange(lua_State * L) {
     /* XP2 assembly
     0x27adfb0: mov    rsi,QWORD PTR [rip+0x135ff31]        # 3b0dee8 <GameCore::Cache::Unit::Instance::GetRange() const+0x135ec98>
     0x27adfb7: xor    edx,edx
@@ -1398,7 +1381,7 @@ int32_t IUnit::lGetRange(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adfc0
-int32_t IUnit::lGetDamage(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetDamage(lua_State * L) {
     /* XP2 assembly
     0x27adfc0: mov    rsi,QWORD PTR [rip+0x13616f9]        # 3b0f6c0 <GameCore::Cache::Unit::Instance::GetDamage() const+0x1360560>
     0x27adfc7: xor    edx,edx
@@ -1408,7 +1391,7 @@ int32_t IUnit::lGetDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adfd0
-int32_t IUnit::lGetMaxDamage(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMaxDamage(lua_State * L) {
     /* XP2 assembly
     0x27adfd0: mov    rsi,QWORD PTR [rip+0x1363859]        # 3b11830 <GameCore::Cache::Unit::Instance::GetMaxDamage() const+0x13626c0>
     0x27adfd7: xor    edx,edx
@@ -1418,7 +1401,7 @@ int32_t IUnit::lGetMaxDamage(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adfe0
-int32_t IUnit::lGetMaxMoves(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMaxMoves(lua_State * L) {
     /* XP2 assembly
     0x27adfe0: mov    rsi,QWORD PTR [rip+0x135a5d9]        # 3b085c0 <GameCore::Cache::Unit::Instance::GetMaxMoves() const+0x1359360>
     0x27adfe7: xor    edx,edx
@@ -1428,7 +1411,7 @@ int32_t IUnit::lGetMaxMoves(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27adff0
-int32_t IUnit::lGetMovesRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMovesRemaining(lua_State * L) {
     /* XP2 assembly
     0x27adff0: mov    rsi,QWORD PTR [rip+0x1358fa1]        # 3b06f98 <GameCore::Cache::Unit::Instance::GetMovesRemaining() const+0x1357cc8>
     0x27adff7: xor    edx,edx
@@ -1438,7 +1421,7 @@ int32_t IUnit::lGetMovesRemaining(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae000
-int32_t IUnit::lGetMovementMovesRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMovementMovesRemaining(lua_State * L) {
     /* XP2 assembly
     0x27ae000: mov    rsi,QWORD PTR [rip+0x1362db9]        # 3b10dc0 <GameCore::Cache::Unit::Instance::GetMovementMovesRemaining() const+0x1361ad0>
     0x27ae007: xor    edx,edx
@@ -1448,7 +1431,7 @@ int32_t IUnit::lGetMovementMovesRemaining(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae010
-int32_t IUnit::lGetFormationMovesRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationMovesRemaining(lua_State * L) {
     /* XP2 assembly
     0x27ae010: mov    rsi,QWORD PTR [rip+0x136ba89]        # 3b19aa0 <GameCore::Cache::Unit::Instance::GetFormationMovesRemaining() const+0x136a790>
     0x27ae017: xor    edx,edx
@@ -1458,7 +1441,7 @@ int32_t IUnit::lGetFormationMovesRemaining(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae020
-int32_t IUnit::lGetAttacksRemaining(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetAttacksRemaining(lua_State * L) {
     /* XP2 assembly
     0x27ae020: mov    rsi,QWORD PTR [rip+0x136be61]        # 3b19e88 <GameCore::Cache::Unit::Instance::GetAttacksRemaining() const+0x136ab58>
     0x27ae027: xor    edx,edx
@@ -1468,7 +1451,7 @@ int32_t IUnit::lGetAttacksRemaining(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae030
-int32_t IUnit::lGetFormationMaxMoves(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationMaxMoves(lua_State * L) {
     /* XP2 assembly
     0x27ae030: mov    rsi,QWORD PTR [rip+0x135c5e1]        # 3b0a618 <GameCore::Cache::Unit::Instance::GetFormationMaxMoves() const+0x135b2d8>
     0x27ae037: xor    edx,edx
@@ -1478,7 +1461,7 @@ int32_t IUnit::lGetFormationMaxMoves(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae040
-int32_t IUnit::lGetBuildCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetBuildCharges(lua_State * L) {
     /* XP2 assembly
     0x27ae040: mov    rsi,QWORD PTR [rip+0x135a259]        # 3b082a0 <GameCore::Cache::Unit::Instance::GetBuildCharges() const+0x1358f50>
     0x27ae047: xor    edx,edx
@@ -1488,7 +1471,7 @@ int32_t IUnit::lGetBuildCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae050
-int32_t IUnit::lGetDisasterCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetDisasterCharges(lua_State * L) {
     /* XP2 assembly
     0x27ae050: mov    rsi,QWORD PTR [rip+0x1371811]        # 3b1f868 <GameCore::Cache::Unit::Instance::GetDisasterCharges() const+0x1370508>
     0x27ae057: xor    edx,edx
@@ -1498,7 +1481,7 @@ int32_t IUnit::lGetDisasterCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae060
-int32_t IUnit::lGetParkCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetParkCharges(lua_State * L) {
     /* XP2 assembly
     0x27ae060: mov    rsi,QWORD PTR [rip+0x13597c1]        # 3b07828 <GameCore::Cache::Unit::Instance::GetParkCharges() const+0x13584b8>
     0x27ae067: xor    edx,edx
@@ -1508,7 +1491,7 @@ int32_t IUnit::lGetParkCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae070
-int32_t IUnit::lGetSpreadCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetSpreadCharges(lua_State * L) {
     /* XP2 assembly
     0x27ae070: mov    rsi,QWORD PTR [rip+0x136a4f1]        # 3b18568 <GameCore::Cache::Unit::Instance::GetSpreadCharges() const+0x13691e8>
     0x27ae077: xor    edx,edx
@@ -1518,7 +1501,7 @@ int32_t IUnit::lGetSpreadCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae080
-int32_t IUnit::lGetReligiousHealCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetReligiousHealCharges(lua_State * L) {
     /* XP2 assembly
     0x27ae080: mov    rsi,QWORD PTR [rip+0x13731d1]        # 3b21258 <GameCore::Cache::Unit::Instance::GetReligiousHealCharges() const+0x1371ec8>
     0x27ae087: xor    edx,edx
@@ -1528,7 +1511,7 @@ int32_t IUnit::lGetReligiousHealCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae090
-int32_t IUnit::lGetActionCharges(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetActionCharges(lua_State * L) {
     /* XP2 assembly
     0x27ae090: mov    rsi,QWORD PTR [rip+0x13609a1]        # 3b0ea38 <GameCore::Cache::Unit::Instance::GetActionCharges() const+0x135f698>
     0x27ae097: xor    edx,edx
@@ -1538,7 +1521,7 @@ int32_t IUnit::lGetActionCharges(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae0a0
-int32_t IUnit::lGetReligiousStrength(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetReligiousStrength(lua_State * L) {
     /* XP2 assembly
     0x27ae0a0: mov    rsi,QWORD PTR [rip+0x1362149]        # 3b101f0 <GameCore::Cache::Unit::Instance::GetReligiousStrength() const+0x1360e40>
     0x27ae0a7: xor    edx,edx
@@ -1548,7 +1531,7 @@ int32_t IUnit::lGetReligiousStrength(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae0b0
-int32_t IUnit::lGetReligionType(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetReligionType(lua_State * L) {
     /* XP2 assembly
     0x27ae0b0: mov    rsi,QWORD PTR [rip+0x13732c9]        # 3b21380 <GameCore::Cache::Unit::Instance::GetReligionType() const+0x1371f70>
     0x27ae0b7: xor    edx,edx
@@ -1558,7 +1541,7 @@ int32_t IUnit::lGetReligionType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae0c0
-int32_t IUnit::lGetFortifyTurns(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFortifyTurns(lua_State * L) {
     /* XP2 assembly
     0x27ae0c0: mov    rsi,QWORD PTR [rip+0x1367d99]        # 3b15e60 <GameCore::Cache::Unit::Instance::GetFortifyTurns() const+0x1366a40>
     0x27ae0c7: xor    edx,edx
@@ -1568,7 +1551,7 @@ int32_t IUnit::lGetFortifyTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae0d0
-int32_t IUnit::lGetFormationUnitCount(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationUnitCount(lua_State * L) {
     /* XP2 assembly
     0x27ae0d0: mov    rsi,QWORD PTR [rip+0x13669f1]        # 3b14ac8 <GameCore::Cache::Unit::Instance::GetFormationUnitCount() const+0x130f278>
     0x27ae0d7: xor    edx,edx
@@ -1578,7 +1561,7 @@ int32_t IUnit::lGetFormationUnitCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae0e0
-int32_t IUnit::lGetFormationID(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationID(lua_State * L) {
     /* XP2 assembly
     0x27ae0e0: mov    rsi,QWORD PTR [rip+0x136ae39]        # 3b18f20 <GameCore::Cache::Unit::Instance::GetFormationID() const+0x1313690>
     0x27ae0e7: xor    edx,edx
@@ -1588,7 +1571,7 @@ int32_t IUnit::lGetFormationID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae0f0
-int32_t IUnit::lGetHeroClassType(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetHeroClassType(lua_State * L) {
     /* XP2 assembly
     0x27ae0f0: mov    rsi,QWORD PTR [rip+0x1359e39]        # 3b07f30 <GameCore::Cache::Unit::Instance::GetHeroClassType() const+0x1302660>
     0x27ae0f7: xor    edx,edx
@@ -1598,7 +1581,7 @@ int32_t IUnit::lGetHeroClassType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae100
-int32_t IUnit::lGetName(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetName(lua_State * L) {
     /* XP2 assembly
     0x27ae100: mov    rsi,QWORD PTR [rip+0x13668f1]        # 3b149f8 <GameCore::Cache::Unit::Instance::GetName() const+0x1365528>
     0x27ae107: xor    edx,edx
@@ -1608,7 +1591,7 @@ int32_t IUnit::lGetName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae110
-int32_t IUnit::lGetMilitaryFormation(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetMilitaryFormation(lua_State * L) {
     /* XP2 assembly
     0x27ae110: mov    rsi,QWORD PTR [rip+0x1367dc9]        # 3b15ee0 <GameCore::Cache::Unit::Instance::GetMilitaryFormation() const+0x13669b0>
     0x27ae117: xor    edx,edx
@@ -1618,7 +1601,7 @@ int32_t IUnit::lGetMilitaryFormation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae120
-int32_t IUnit::lGetFormationClass(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetFormationClass(lua_State * L) {
     /* XP2 assembly
     0x27ae120: mov    rsi,QWORD PTR [rip+0x135daa9]        # 3b0bbd0 <GameCore::Cache::Unit::Instance::GetFormationClass() const+0x135c630>
     0x27ae127: xor    edx,edx
@@ -1628,7 +1611,7 @@ int32_t IUnit::lGetFormationClass(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae130
-int32_t IUnit::lGetUpgradeCost(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetUpgradeCost(lua_State * L) {
     /* XP2 assembly
     0x27ae130: mov    rsi,QWORD PTR [rip+0x1360509]        # 3b0e640 <GameCore::Cache::Unit::Instance::GetUpgradeCost() const+0x135f080>
     0x27ae137: xor    edx,edx
@@ -1638,7 +1621,7 @@ int32_t IUnit::lGetUpgradeCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae140
-int32_t IUnit::lGetGreatWorkIndex(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetGreatWorkIndex(lua_State * L) {
     /* XP2 assembly
     0x27ae140: mov    rsi,QWORD PTR [rip+0x1366b49]        # 3b14c90 <GameCore::Cache::Unit::Instance::GetGreatWorkIndex() const+0x13656c0>
     0x27ae147: xor    edx,edx
@@ -1648,7 +1631,7 @@ int32_t IUnit::lGetGreatWorkIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae150
-int32_t IUnit::lGetArchaeologyHomeCity(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetArchaeologyHomeCity(lua_State * L) {
     /* XP2 assembly
     0x27ae150: mov    rsi,QWORD PTR [rip+0x135d0a1]        # 3b0b1f8 <GameCore::Cache::Unit::Instance::GetArchaeologyHomeCity() const+0x135bc18>
     0x27ae157: xor    edx,edx
@@ -1658,7 +1641,7 @@ int32_t IUnit::lGetArchaeologyHomeCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae160
-int32_t IUnit::lGetSpyOperation(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetSpyOperation(lua_State * L) {
     /* XP2 assembly
     0x27ae160: mov    rsi,QWORD PTR [rip+0x1369529]        # 3b17690 <GameCore::Cache::Unit::Instance::GetSpyOperation() const+0x1368050>
     0x27ae167: xor    edx,edx
@@ -1668,7 +1651,7 @@ int32_t IUnit::lGetSpyOperation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae170
-int32_t IUnit::lGetSpyOperationEndTurn(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetSpyOperationEndTurn(lua_State * L) {
     /* XP2 assembly
     0x27ae170: mov    rsi,QWORD PTR [rip+0x13671f1]        # 3b15368 <GameCore::Cache::Unit::Instance::GetSpyOperationEndTurn() const+0x1365d08>
     0x27ae177: xor    edx,edx
@@ -1678,7 +1661,7 @@ int32_t IUnit::lGetSpyOperationEndTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae180
-int32_t IUnit::lGetAirSlots(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetAirSlots(lua_State * L) {
     /* XP2 assembly
     0x27ae180: mov    rsi,QWORD PTR [rip+0x135ba51]        # 3b09bd8 <GameCore::Cache::Unit::Instance::GetAirSlots() const+0x135a568>
     0x27ae187: xor    edx,edx
@@ -1688,7 +1671,7 @@ int32_t IUnit::lGetAirSlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae190
-int32_t IUnit::lGetBarbarianTargetPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetBarbarianTargetPlayer(lua_State * L) {
     /* XP2 assembly
     0x27ae190: mov    rsi,QWORD PTR [rip+0x1372b51]        # 3b20ce8 <GameCore::Cache::Unit::Instance::GetBarbarianTargetPlayer() const+0x1371668>
     0x27ae197: xor    edx,edx
@@ -1698,7 +1681,7 @@ int32_t IUnit::lGetBarbarianTargetPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27ae1a0
-int32_t IUnit::lGetBarbarianTribeIndex(xp2::Type<"lua_State"> * L) {
+int32_t IUnit::lGetBarbarianTribeIndex(lua_State * L) {
     /* XP2 assembly
     0x27ae1a0: mov    rsi,QWORD PTR [rip+0x1361d49]        # 3b0fef0 <GameCore::Cache::Unit::Instance::GetBarbarianTribeIndex() const+0x130a570>
     0x27ae1a7: xor    edx,edx

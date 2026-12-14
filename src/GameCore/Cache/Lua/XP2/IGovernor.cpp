@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x2812f70
-void IGovernor::Register(xp2::Type<"lua_State"> * L) {
+void IGovernor::Register(lua_State * L) {
     /* XP2 assembly
     0x2812f70: push   r14
     0x2812f72: push   rbx
@@ -40,7 +40,7 @@ void IGovernor::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2812fe0
-void IGovernor::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGovernor::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2812fe0: push   rbp
     0x2812fe1: push   rbx
@@ -81,7 +81,7 @@ IGovernor::IGovernor() {
 }
 
 // XP2 pending 0x2813040
-int32_t IGovernor::lCanAssignToMajorCiv(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lCanAssignToMajorCiv(lua_State * L) {
     /* XP2 assembly
     0x2813040: mov    rsi,QWORD PTR [rip+0x12f2cc1]        # 3b05d08 <GameCore::Cache::Governor::Instance::CanAssignToMajorCiv() const+0x12f2cb8>
     0x2813047: xor    edx,edx

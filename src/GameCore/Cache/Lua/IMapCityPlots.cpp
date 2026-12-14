@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27997b0
-const char * IMapCityPlots::GetTypeName() {
-    /* XP2 assembly
-    0x27997b0: lea    rax,[rip+0x776328]        # 2f0fadf <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x19f>
-    0x27997b7: ret
-    */
-    xp2::unimplemented(0x27997b0);
-}
-
 // XP2 pending 0x27997d0
 void IMapCityPlots::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IMapCityPlots::Register(lua_State * L) {
     0x2799833: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27997d0);
-}
-
-// XP2 pending 0x2799840
-void IMapCityPlots::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2799840: jmp    1fb1b00 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IMapCityPlots, GameCore::Cache::Map::CityPlots>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2799840);
 }
 
 // XP2 pending 0x2799850
@@ -132,7 +115,7 @@ void IMapCityPlots::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2799970
-int32_t IMapCityPlots::lGetWorkingCity(xp2::Type<"lua_State"> * L) {
+int32_t IMapCityPlots::lGetWorkingCity(lua_State * L) {
     /* XP2 assembly
     0x2799970: push   r15
     0x2799972: push   r14
@@ -177,7 +160,7 @@ int32_t IMapCityPlots::lGetWorkingCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27999f0
-int32_t IMapCityPlots::lGetWorkingCityID(xp2::Type<"lua_State"> * L) {
+int32_t IMapCityPlots::lGetWorkingCityID(lua_State * L) {
     /* XP2 assembly
     0x27999f0: push   r15
     0x27999f2: push   r14
@@ -230,7 +213,7 @@ int32_t IMapCityPlots::lGetWorkingCityID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2799a80
-int32_t IMapCityPlots::lGetPurchasedByCity(xp2::Type<"lua_State"> * L) {
+int32_t IMapCityPlots::lGetPurchasedByCity(lua_State * L) {
     /* XP2 assembly
     0x2799a80: push   r15
     0x2799a82: push   r14
@@ -275,7 +258,7 @@ int32_t IMapCityPlots::lGetPurchasedByCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2799b00
-int32_t IMapCityPlots::lGetPurchasedByCityID(xp2::Type<"lua_State"> * L) {
+int32_t IMapCityPlots::lGetPurchasedByCityID(lua_State * L) {
     /* XP2 assembly
     0x2799b00: push   r15
     0x2799b02: push   r14
@@ -328,7 +311,7 @@ int32_t IMapCityPlots::lGetPurchasedByCityID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2799b90
-int32_t IMapCityPlots::lGetPurchasedPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMapCityPlots::lGetPurchasedPlots(lua_State * L) {
     /* XP2 assembly
     0x2799b90: push   rbp
     0x2799b91: push   r15
@@ -413,7 +396,7 @@ int32_t IMapCityPlots::lGetPurchasedPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2799ca0
-int32_t IMapCityPlots::lGetVisiblePurchasedPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMapCityPlots::lGetVisiblePurchasedPlots(lua_State * L) {
     /* XP2 assembly
     0x2799ca0: push   rbp
     0x2799ca1: push   r15

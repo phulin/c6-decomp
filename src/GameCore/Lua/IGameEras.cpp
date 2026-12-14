@@ -39,14 +39,6 @@ void IGameEras::Register(lua_State * L) {
     xp2::unimplemented(0x2cbd080);
 }
 
-// XP2 pending 0x2cbd0f0
-void IGameEras::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cbd0f0: jmp    1e30bf0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameEras, GameCore::Game::Eras>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cbd0f0);
-}
-
 // XP2 pending 0x2cbd100
 void IGameEras::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -83,7 +75,7 @@ void IGameEras::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cbd170
-int32_t IGameEras::lChangePlayerEraScore(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lChangePlayerEraScore(lua_State * L) {
     /* XP2 assembly
     0x2cbd170: push   rbp
     0x2cbd171: push   rbx
@@ -126,22 +118,13 @@ IGameEras::IGameEras() {
 }
 
 // XP2 pending 0x2cbd1e0
-int32_t IGameEras::lGetCurrentEra(xp2::Type<"lua_State"> * L) {
+int32_t IGameEras::lGetCurrentEra(lua_State * L) {
     /* XP2 assembly
     0x2cbd1e0: mov    rsi,QWORD PTR [rip+0xe57da9]        # 3b14f90 <GameCore::Game::Eras::GetCurrentEra() const+0x1a36ba0>
     0x2cbd1e7: xor    edx,edx
     0x2cbd1e9: jmp    1edeee0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>::BasicLuaMethod<GameCore::EraTypes>(lua_State*, GameCore::EraTypes (GameCore::Game::Eras::*)() const)@plt>
     */
     xp2::unimplemented(0x2cbd1e0);
-}
-
-// XP2 pending 0x2cbd340
-const char * IGameEras::GetTypeName() {
-    /* XP2 assembly
-    0x2cbd340: lea    rax,[rip+0x251044]        # 2f0e38b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xb6b>
-    0x2cbd347: ret
-    */
-    xp2::unimplemented(0x2cbd340);
 }
 
 } // namespace GameCore::Lua

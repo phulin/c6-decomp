@@ -1,7 +1,6 @@
 #include "GameCore/Cache/Lua/ICityCulturalIdentity.hpp"
 
 // XP2 test 0x2776a90 ICityCulturalIdentity::Register
-// XP2 test 0x2776b00 ICityCulturalIdentity::HandleMissingInstance
 // XP2 test 0x2776b10 ICityCulturalIdentity::PushMethods
 // XP2 test 0x2776dc0 ICityCulturalIdentity::lGetLoyaltyPerTurnStatus
 // XP2 test 0x2776e10 ICityCulturalIdentity::lGetPlayerIdentitiesInCity
@@ -19,4 +18,3 @@
 // XP2 test 0x2779400 ICityCulturalIdentity::lGetTurnsToConversion
 // XP2 test 0x2779410 ICityCulturalIdentity::lIsAlwaysFullyLoyal
 // XP2 test 0x2779420 ICityCulturalIdentity::lGetLoyaltyLevel
-// XP2 test 0x2779b40 ICityCulturalIdentity::GetTypeName

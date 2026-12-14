@@ -32,13 +32,4 @@ void IMapAreaBuilder::RegisterMembers(lua_State * L) {
     xp2::unimplemented(0x2cc5550);
 }
 
-// XP2 pending 0x2ce9360
-const char * IMapAreaBuilder::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9360: lea    rax,[rip+0x299c2e]        # 2f82f95 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x695>
-    0x2ce9367: ret
-    */
-    xp2::unimplemented(0x2ce9360);
-}
-
 } // namespace GameCore::Lua

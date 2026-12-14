@@ -1,9 +1,7 @@
 #include "GameCore/Lua/IUnitReligion.hpp"
 
-// XP2 test 0x2ce39f0 IUnitReligion::GetTypeName
 // XP2 test 0x2ce5a70 IUnitReligion::PushMethods
 // XP2 test 0x2ce5f00 IUnitReligion::lSetReligionType
-// XP2 test 0x2ce5f50 IUnitReligion::HandleMissingInstance
 // XP2 test 0x2ce5f60 IUnitReligion::lGetReligiousStrength
 // XP2 test 0x2ce5f70 IUnitReligion::lChangeReligiousStrength
 // XP2 test 0x2ce5f80 IUnitReligion::lGetReligionType

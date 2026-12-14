@@ -18,7 +18,6 @@
 // XP2 test 0x2ca92f0 IDeal::lFindItemByID
 // XP2 test 0x2ca9360 IDeal::lGetItemParent
 // XP2 test 0x2ca93f0 IDeal::lItems
-// XP2 test 0x2ca9440 IDeal::HandleMissingInstance
 // XP2 test 0x2ca9450 IDeal::lItemsAux
 // XP2 test 0x2ca9560 IDeal::lRemoveItemByID
 // XP2 test 0x2ca9570 IDeal::lSetUnacceptableItem
@@ -26,4 +25,3 @@
 // XP2 test 0x2ca9590 IDeal::lHasUnacceptableItems
 // XP2 test 0x2ca95a0 IDeal::lIsDemand
 // XP2 test 0x2ca95b0 IDeal::lIsGift
-// XP2 test 0x2ca9bc0 IDeal::GetTypeName

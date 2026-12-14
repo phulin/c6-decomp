@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd6230
-const char * IPlayerTrade::GetTypeName() {
-    /* XP2 assembly
-    0x2cd6230: lea    rax,[rip+0x23a032]        # 2f10269 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x2a9>
-    0x2cd6237: ret
-    */
-    xp2::unimplemented(0x2cd6230);
-}
-
 // XP2 pending 0x2cdd8f0
 void IPlayerTrade::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerTrade::Register(lua_State * L) {
     0x2cdd953: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2cdd8f0);
-}
-
-// XP2 pending 0x2cdd960
-void IPlayerTrade::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cdd960: jmp    1ec99c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cdd960);
 }
 
 // XP2 pending 0x2cdd970
@@ -103,7 +86,7 @@ IPlayerTrade::IPlayerTrade() {
 }
 
 // XP2 pending 0x2cdda00
-int32_t IPlayerTrade::lCountOutgoingRoutes(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTrade::lCountOutgoingRoutes(lua_State * L) {
     /* XP2 assembly
     0x2cdda00: mov    rsi,QWORD PTR [rip+0xe36921]        # 3b14328 <GameCore::Player::Trade::CountOutgoingRoutes() const+0xf7e558>
     0x2cdda07: xor    edx,edx
@@ -113,7 +96,7 @@ int32_t IPlayerTrade::lCountOutgoingRoutes(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdda10
-int32_t IPlayerTrade::lGetOutgoingRouteCapacity(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerTrade::lGetOutgoingRouteCapacity(lua_State * L) {
     /* XP2 assembly
     0x2cdda10: mov    rsi,QWORD PTR [rip+0xe372c1]        # 3b14cd8 <GameCore::Player::Trade::GetOutgoingRouteCapacity() const+0xf7ef18>
     0x2cdda17: xor    edx,edx

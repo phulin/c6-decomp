@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b210
-const char * IGameGossipManager::GetTypeName() {
-    /* XP2 assembly
-    0x278b210: lea    rax,[rip+0x7820e8]        # 2f0d2ff <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x4af>
-    0x278b217: ret
-    */
-    xp2::unimplemented(0x278b210);
-}
-
 // XP2 pending 0x278eb90
 void IGameGossipManager::Register(lua_State * L) {
     /* XP2 assembly
@@ -48,14 +39,6 @@ void IGameGossipManager::Register(lua_State * L) {
     xp2::unimplemented(0x278eb90);
 }
 
-// XP2 pending 0x278ec00
-void IGameGossipManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x278ec00: jmp    1f84290 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x278ec00);
-}
-
 // XP2 pending 0x278ec10
 void IGameGossipManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -82,7 +65,7 @@ void IGameGossipManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x278ec50
-int32_t IGameGossipManager::lGetRecentVisibleGossipStrings(xp2::Type<"lua_State"> * L) {
+int32_t IGameGossipManager::lGetRecentVisibleGossipStrings(lua_State * L) {
     /* XP2 assembly
     0x278ec50: push   rbp
     0x278ec51: push   r15

@@ -7,4 +7,3 @@
 // XP2 test 0x2ccebf0 IMapTerritories::lGetTerritory
 // XP2 test 0x2ccec40 IMapTerritories::lGetTerritoryAt
 // XP2 test 0x2cceca0 IMapTerritories::lGetCount
-// XP2 test 0x2ce9e50 IMapTerritories::GetInstanceName

@@ -12,4 +12,3 @@
 // XP2 test 0x2ca0710 IAutoplayManager::lGetDisableAssertsForAutoplay
 // XP2 test 0x2ca0730 IAutoplayManager::lSetActive
 // XP2 test 0x2ca0750 IAutoplayManager::lIsActive
-// XP2 test 0x2ce99d0 IAutoplayManager::GetInstanceName

@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27af6d0
-const char * IUnitTrade::GetTypeName() {
-    /* XP2 assembly
-    0x27af6d0: lea    rax,[rip+0x764369]        # 2f13a40 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x490>
-    0x27af6d7: ret
-    */
-    xp2::unimplemented(0x27af6d0);
-}
-
 // XP2 pending 0x27b4900
 void IUnitTrade::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IUnitTrade::Register(lua_State * L) {
     0x27b4963: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27b4900);
-}
-
-// XP2 pending 0x27b4970
-void IUnitTrade::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27b4970: jmp    1fa2190 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnitTrade, GameCore::Cache::Unit::Trade>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27b4970);
 }
 
 // XP2 pending 0x27b4980
@@ -92,7 +75,7 @@ void IUnitTrade::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27b49f0
-int32_t IUnitTrade::lGetLastOriginTradeCityComponentID(xp2::Type<"lua_State"> * L) {
+int32_t IUnitTrade::lGetLastOriginTradeCityComponentID(lua_State * L) {
     /* XP2 assembly
     0x27b49f0: push   r14
     0x27b49f2: push   rbx
@@ -118,7 +101,7 @@ int32_t IUnitTrade::lGetLastOriginTradeCityComponentID(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x27b4a30
-int32_t IUnitTrade::lGetLastDestinationTradeCityComponentID(xp2::Type<"lua_State"> * L) {
+int32_t IUnitTrade::lGetLastDestinationTradeCityComponentID(lua_State * L) {
     /* XP2 assembly
     0x27b4a30: push   r14
     0x27b4a32: push   rbx

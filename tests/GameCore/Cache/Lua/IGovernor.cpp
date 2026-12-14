@@ -1,7 +1,6 @@
 #include "GameCore/Cache/Lua/IGovernor.hpp"
 
 // XP2 test 0x2796f20 IGovernor::Register
-// XP2 test 0x2796f90 IGovernor::HandleMissingInstance
 // XP2 test 0x2796fa0 IGovernor::PushMethods
 // XP2 test 0x27971f0 IGovernor::lGetComponentID
 // XP2 test 0x2797230 IGovernor::lGetAssignedCity
@@ -17,4 +16,3 @@
 // XP2 test 0x2797350 IGovernor::lIsGovernCityState
 // XP2 test 0x2797360 IGovernor::lGetTurnsToEstablish
 // XP2 test 0x2797370 IGovernor::lGetNeutralizedTurns
-// XP2 test 0x27976e0 IGovernor::GetTypeName

@@ -15,4 +15,3 @@
 // XP2 test 0x277c5a0 ICityManager::lIsCity
 // XP2 test 0x277c5e0 ICityManager::lIsDistrict
 // XP2 test 0x277c790 ICityManager::ICityManager
-// XP2 test 0x277c990 ICityManager::GetInstanceName

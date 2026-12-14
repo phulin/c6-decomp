@@ -7,35 +7,27 @@ namespace GameCore::Cache::Lua {
 
 class IPlayerTrade : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerTrade, GameCore::Cache::Player::Trade> {
 public:
-    // XP2 declaration 0x279e960
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x279e960
+    static const char* GetTypeName() { return "CachePlayerTrade"; }
     // XP2 declaration 0x27a8f60
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x27a8fd0
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x27a8fd0
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x27a8fe0
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
     // XP2 declaration 0x27a90d0
     IPlayerTrade();
 protected:
     // XP2 declaration 0x27a90f0
-    // DWARF: static int32 lGetNumOutgoingRoutes(lua_State * L);
-    static int32_t lGetNumOutgoingRoutes(xp2::Type<"lua_State"> * L);
+    static int32_t lGetNumOutgoingRoutes(lua_State * L);
     // XP2 declaration 0x27a9100
-    // DWARF: static int32 lGetOutgoingRouteCapacity(lua_State * L);
-    static int32_t lGetOutgoingRouteCapacity(xp2::Type<"lua_State"> * L);
+    static int32_t lGetOutgoingRouteCapacity(lua_State * L);
     // XP2 declaration 0x27a9110
-    // DWARF: static int32 lGetLandRangeRefuel(lua_State * L);
-    static int32_t lGetLandRangeRefuel(xp2::Type<"lua_State"> * L);
+    static int32_t lGetLandRangeRefuel(lua_State * L);
     // XP2 declaration 0x27a9120
-    // DWARF: static int32 lGetWaterRangeRefuel(lua_State * L);
-    static int32_t lGetWaterRangeRefuel(xp2::Type<"lua_State"> * L);
+    static int32_t lGetWaterRangeRefuel(lua_State * L);
     // XP2 declaration 0x27a9130
-    // DWARF: static int32 lGetInternationalYieldModifier(lua_State * L);
-    static int32_t lGetInternationalYieldModifier(xp2::Type<"lua_State"> * L);
+    static int32_t lGetInternationalYieldModifier(lua_State * L);
 };
 
 } // namespace GameCore::Cache::Lua

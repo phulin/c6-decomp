@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd6240
-const char * IPlayerStats::GetTypeName() {
-    /* XP2 assembly
-    0x2cd6240: lea    rax,[rip+0x23a0d9]        # 2f10320 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x360>
-    0x2cd6247: ret
-    */
-    xp2::unimplemented(0x2cd6240);
-}
-
 // XP2 pending 0x2cdc5a0
 void IPlayerStats::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerStats::Register(lua_State * L) {
     0x2cdc603: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2cdc5a0);
-}
-
-// XP2 pending 0x2cdc610
-void IPlayerStats::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cdc610: jmp    1fadde0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerStats, GameCore::Player::Stats>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cdc610);
 }
 
 // XP2 pending 0x2cdc620
@@ -182,7 +165,7 @@ void IPlayerStats::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cdc820
-int32_t IPlayerStats::lGetNumCitiesFollowingReligion(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumCitiesFollowingReligion(lua_State * L) {
     /* XP2 assembly
     0x2cdc820: push   rbx
     0x2cdc821: mov    rbx,rdi
@@ -203,7 +186,7 @@ int32_t IPlayerStats::lGetNumCitiesFollowingReligion(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cdc860
-int32_t IPlayerStats::lGetNumFollowers(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumFollowers(lua_State * L) {
     /* XP2 assembly
     0x2cdc860: push   rbx
     0x2cdc861: mov    rbx,rdi
@@ -225,7 +208,7 @@ int32_t IPlayerStats::lGetNumFollowers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdc8a0
-int32_t IPlayerStats::lGetNumForeignCitiesFollowingReligion(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumForeignCitiesFollowingReligion(lua_State * L) {
     /* XP2 assembly
     0x2cdc8a0: push   rbx
     0x2cdc8a1: mov    rbx,rdi
@@ -246,7 +229,7 @@ int32_t IPlayerStats::lGetNumForeignCitiesFollowingReligion(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x2cdc8e0
-int32_t IPlayerStats::lGetNumForeignFollowers(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumForeignFollowers(lua_State * L) {
     /* XP2 assembly
     0x2cdc8e0: push   rbx
     0x2cdc8e1: mov    rbx,rdi
@@ -267,7 +250,7 @@ int32_t IPlayerStats::lGetNumForeignFollowers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdc920
-int32_t IPlayerStats::lGetNumDistrictsFollowingReligion(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumDistrictsFollowingReligion(lua_State * L) {
     /* XP2 assembly
     0x2cdc920: push   r14
     0x2cdc922: push   rbx
@@ -297,7 +280,7 @@ int32_t IPlayerStats::lGetNumDistrictsFollowingReligion(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2cdc970
-int32_t IPlayerStats::lGetNumCitiesFollowingReligionWithWonder(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumCitiesFollowingReligionWithWonder(lua_State * L) {
     /* XP2 assembly
     0x2cdc970: push   rbx
     0x2cdc971: mov    rbx,rdi
@@ -329,7 +312,7 @@ IPlayerStats::IPlayerStats() {
 }
 
 // XP2 pending 0x2cdc9d0
-int32_t IPlayerStats::lGetNumMyCitiesFollowingSpecificReligion(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumMyCitiesFollowingSpecificReligion(lua_State * L) {
     /* XP2 assembly
     0x2cdc9d0: mov    rsi,QWORD PTR [rip+0xe38749]        # 3b15120 <GameCore::Player::Stats::GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes) const+0xf92870>
     0x2cdc9d7: xor    edx,edx
@@ -339,7 +322,7 @@ int32_t IPlayerStats::lGetNumMyCitiesFollowingSpecificReligion(xp2::Type<"lua_St
 }
 
 // XP2 pending 0x2cdc9e0
-int32_t IPlayerStats::lGetNumBeliefsInReligion(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumBeliefsInReligion(lua_State * L) {
     /* XP2 assembly
     0x2cdc9e0: mov    rsi,QWORD PTR [rip+0xe2d679]        # 3b0a060 <GameCore::Player::Stats::GetNumBeliefsInReligion() const+0xf87200>
     0x2cdc9e7: xor    edx,edx
@@ -349,7 +332,7 @@ int32_t IPlayerStats::lGetNumBeliefsInReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cdc9f0
-int32_t IPlayerStats::lUpdateMaxMeleeStrengthTrained(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lUpdateMaxMeleeStrengthTrained(lua_State * L) {
     /* XP2 assembly
     0x2cdc9f0: mov    rsi,QWORD PTR [rip+0xe2e631]        # 3b0b028 <GameCore::Player::Stats::UpdateMaxMeleeStrengthTrained(int)+0xf89438>
     0x2cdc9f7: xor    edx,edx
@@ -359,7 +342,7 @@ int32_t IPlayerStats::lUpdateMaxMeleeStrengthTrained(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cdca00
-int32_t IPlayerStats::lUpdateMaxRangedStrengthTrained(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lUpdateMaxRangedStrengthTrained(lua_State * L) {
     /* XP2 assembly
     0x2cdca00: mov    rsi,QWORD PTR [rip+0xe2b779]        # 3b08180 <GameCore::Player::Stats::UpdateMaxRangedStrengthTrained(int)+0xf86570>
     0x2cdca07: xor    edx,edx
@@ -369,7 +352,7 @@ int32_t IPlayerStats::lUpdateMaxRangedStrengthTrained(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2cdca10
-int32_t IPlayerStats::lUpdateMaxBombardStrengthTrained(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lUpdateMaxBombardStrengthTrained(lua_State * L) {
     /* XP2 assembly
     0x2cdca10: mov    rsi,QWORD PTR [rip+0xe34c29]        # 3b11640 <GameCore::Player::Stats::UpdateMaxBombardStrengthTrained(int)+0xf8fa10>
     0x2cdca17: xor    edx,edx

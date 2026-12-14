@@ -278,7 +278,7 @@ void IGame::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2786fd0
-int32_t IGame::lGetComponentID(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetComponentID(lua_State * L) {
     /* XP2 assembly
     0x2786fd0: push   r14
     0x2786fd2: push   rbx
@@ -302,7 +302,7 @@ int32_t IGame::lGetComponentID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787010
-int32_t IGame::lGetTradeManager(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetTradeManager(lua_State * L) {
     /* XP2 assembly
     0x2787010: push   rbx
     0x2787011: mov    rbx,rdi
@@ -320,7 +320,7 @@ int32_t IGame::lGetTradeManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787040
-int32_t IGame::lGetGreatPeople(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetGreatPeople(lua_State * L) {
     /* XP2 assembly
     0x2787040: push   rbx
     0x2787041: mov    rbx,rdi
@@ -338,7 +338,7 @@ int32_t IGame::lGetGreatPeople(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787070
-int32_t IGame::lGetQuestsManager(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetQuestsManager(lua_State * L) {
     /* XP2 assembly
     0x2787070: push   rbx
     0x2787071: mov    rbx,rdi
@@ -356,7 +356,7 @@ int32_t IGame::lGetQuestsManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27870a0
-int32_t IGame::lGetGossipManager(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetGossipManager(lua_State * L) {
     /* XP2 assembly
     0x27870a0: push   rbx
     0x27870a1: mov    rbx,rdi
@@ -374,7 +374,7 @@ int32_t IGame::lGetGossipManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27870d0
-int32_t IGame::lGetReligion(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetReligion(lua_State * L) {
     /* XP2 assembly
     0x27870d0: push   rbx
     0x27870d1: mov    rbx,rdi
@@ -392,7 +392,7 @@ int32_t IGame::lGetReligion(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787100
-int32_t IGame::lGetGameDiplomacy(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetGameDiplomacy(lua_State * L) {
     /* XP2 assembly
     0x2787100: push   rbx
     0x2787101: mov    rbx,rdi
@@ -410,7 +410,7 @@ int32_t IGame::lGetGameDiplomacy(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787130
-int32_t IGame::lGetFalloutManager(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetFalloutManager(lua_State * L) {
     /* XP2 assembly
     0x2787130: push   rbx
     0x2787131: mov    rbx,rdi
@@ -428,7 +428,7 @@ int32_t IGame::lGetFalloutManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787160
-int32_t IGame::lGetNationalParks(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetNationalParks(lua_State * L) {
     /* XP2 assembly
     0x2787160: push   rbx
     0x2787161: mov    rbx,rdi
@@ -446,7 +446,7 @@ int32_t IGame::lGetNationalParks(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787190
-int32_t IGame::lGetPhaseName(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetPhaseName(lua_State * L) {
     /* XP2 assembly
     0x2787190: push   rbx
     0x2787191: mov    rbx,rdi
@@ -469,7 +469,7 @@ int32_t IGame::lGetPhaseName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27871c0
-int32_t IGame::lGetPhaseSound(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetPhaseSound(lua_State * L) {
     /* XP2 assembly
     0x27871c0: push   rbx
     0x27871c1: mov    rbx,rdi
@@ -492,7 +492,7 @@ int32_t IGame::lGetPhaseSound(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27871f0
-int32_t IGame::lGetPlayers(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetPlayers(lua_State * L) {
     /* XP2 assembly
     0x27871f0: push   rbp
     0x27871f1: push   r15
@@ -720,7 +720,7 @@ int32_t IGame::lGetPlayers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787540
-int32_t IGame::lGetUnits(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetUnits(lua_State * L) {
     /* XP2 assembly
     0x2787540: push   rbp
     0x2787541: push   r15
@@ -930,7 +930,7 @@ int32_t IGame::lGetUnits(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787870
-int32_t IGame::lGetActivePlayerCount(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetActivePlayerCount(lua_State * L) {
     /* XP2 assembly
     0x2787870: push   rbx
     0x2787871: mov    rbx,rdi
@@ -946,7 +946,7 @@ int32_t IGame::lGetActivePlayerCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787890
-int32_t IGame::lGetGreatWorkType(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetGreatWorkType(lua_State * L) {
     /* XP2 assembly
     0x2787890: push   rbp
     0x2787891: push   r15
@@ -989,7 +989,7 @@ int32_t IGame::lGetGreatWorkType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787900
-int32_t IGame::lGetGreatWorkPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetGreatWorkPlayer(lua_State * L) {
     /* XP2 assembly
     0x2787900: push   rbp
     0x2787901: push   r15
@@ -1032,7 +1032,7 @@ int32_t IGame::lGetGreatWorkPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787970
-int32_t IGame::lGetArtifactAtPlot(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetArtifactAtPlot(lua_State * L) {
     /* XP2 assembly
     0x2787970: push   rbp
     0x2787971: push   rbx
@@ -1056,7 +1056,7 @@ int32_t IGame::lGetArtifactAtPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27879b0
-int32_t IGame::lGetArtifactByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetArtifactByIndex(lua_State * L) {
     /* XP2 assembly
     0x27879b0: push   rbx
     0x27879b1: mov    rbx,rdi
@@ -1071,7 +1071,7 @@ int32_t IGame::lGetArtifactByIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27879d0
-int32_t IGame::lIsVictoryEnabled(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lIsVictoryEnabled(lua_State * L) {
     /* XP2 assembly
     0x27879d0: push   rbp
     0x27879d1: push   rbx
@@ -1119,7 +1119,7 @@ int32_t IGame::lIsVictoryEnabled(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787a60
-int32_t IGame::lIsDefeatEnabled(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lIsDefeatEnabled(lua_State * L) {
     /* XP2 assembly
     0x2787a60: push   rbp
     0x2787a61: push   rbx
@@ -1167,7 +1167,7 @@ int32_t IGame::lIsDefeatEnabled(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787af0
-int32_t IGame::lGetDefeatRequirements(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetDefeatRequirements(lua_State * L) {
     /* XP2 assembly
     0x2787af0: push   rbp
     0x2787af1: push   r14
@@ -1237,7 +1237,7 @@ int32_t IGame::lGetDefeatRequirements(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787bd0
-int32_t IGame::lGetVictoryRequirements(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetVictoryRequirements(lua_State * L) {
     /* XP2 assembly
     0x2787bd0: push   rbp
     0x2787bd1: push   r14
@@ -1307,7 +1307,7 @@ int32_t IGame::lGetVictoryRequirements(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787cb0
-int32_t IGame::lGetVictoryProgressForTeam(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetVictoryProgressForTeam(lua_State * L) {
     /* XP2 assembly
     0x2787cb0: push   rbp
     0x2787cb1: push   r14
@@ -1379,7 +1379,7 @@ int32_t IGame::lGetVictoryProgressForTeam(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787da0
-int32_t IGame::lGetWinningTeam(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetWinningTeam(lua_State * L) {
     /* XP2 assembly
     0x2787da0: push   rbp
     0x2787da1: push   r14
@@ -1425,7 +1425,7 @@ int32_t IGame::lGetWinningTeam(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2787e20
-int32_t IGame::lGetGreatWorkDataFromIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetGreatWorkDataFromIndex(lua_State * L) {
     /* XP2 assembly
     0x2787e20: push   rbp
     0x2787e21: push   r15
@@ -1583,7 +1583,7 @@ int32_t IGame::lGetGreatWorkDataFromIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788070
-int32_t IGame::lGetProperty(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetProperty(lua_State * L) {
     /* XP2 assembly
     0x2788070: push   rbp
     0x2788071: push   r15
@@ -1661,7 +1661,7 @@ int32_t IGame::lGetProperty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788140
-int32_t IGame::lGetProperties(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetProperties(lua_State * L) {
     /* XP2 assembly
     0x2788140: push   r15
     0x2788142: push   r14
@@ -1688,7 +1688,7 @@ int32_t IGame::lGetProperties(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788180
-int32_t IGame::lGetUnitNamePrefix(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetUnitNamePrefix(lua_State * L) {
     /* XP2 assembly
     0x2788180: push   rbp
     0x2788181: push   r15
@@ -1751,7 +1751,7 @@ int32_t IGame::lGetUnitNamePrefix(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788230
-int32_t IGame::lGetUnitNameSuffix(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetUnitNameSuffix(lua_State * L) {
     /* XP2 assembly
     0x2788230: push   rbp
     0x2788231: push   r15
@@ -1814,7 +1814,7 @@ int32_t IGame::lGetUnitNameSuffix(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27882e0
-int32_t IGame::lGenerateUnitName(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGenerateUnitName(lua_State * L) {
     /* XP2 assembly
     0x27882e0: push   rbp
     0x27882e1: push   r15
@@ -1924,7 +1924,7 @@ int32_t IGame::lGenerateUnitName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788460
-int32_t IGame::lGetTechs(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetTechs(lua_State * L) {
     /* XP2 assembly
     0x2788460: push   rbx
     0x2788461: mov    rbx,rdi
@@ -1942,7 +1942,7 @@ int32_t IGame::lGetTechs(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788490
-int32_t IGame::lGetCulture(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetCulture(lua_State * L) {
     /* XP2 assembly
     0x2788490: push   rbx
     0x2788491: mov    rbx,rdi
@@ -1960,7 +1960,7 @@ int32_t IGame::lGetCulture(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27884c0
-int32_t IGame::lGetHeroesManager(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetHeroesManager(lua_State * L) {
     /* XP2 assembly
     0x27884c0: push   rbx
     0x27884c1: mov    rbx,rdi
@@ -1978,7 +1978,7 @@ int32_t IGame::lGetHeroesManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27884f0
-int32_t IGame::lGetEconomicManager(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetEconomicManager(lua_State * L) {
     /* XP2 assembly
     0x27884f0: push   rbx
     0x27884f1: mov    rbx,rdi
@@ -1996,7 +1996,7 @@ int32_t IGame::lGetEconomicManager(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788520
-int32_t IGame::lGetBarbarianManager(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetBarbarianManager(lua_State * L) {
     /* XP2 assembly
     0x2788520: push   rbx
     0x2788521: mov    rbx,rdi
@@ -2073,7 +2073,7 @@ IGame::IGame() {
 }
 
 // XP2 pending 0x2788750
-int32_t IGame::lGetCurrentGameTurn(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetCurrentGameTurn(lua_State * L) {
     /* XP2 assembly
     0x2788750: mov    rsi,QWORD PTR [rip+0x138b6b9]        # 3b13e10 <GameCore::Cache::Game::Instance::GetCurrentGameTurn() const+0x13ef640>
     0x2788757: xor    edx,edx
@@ -2083,7 +2083,7 @@ int32_t IGame::lGetCurrentGameTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788760
-int32_t IGame::lGetMaxGameTurns(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetMaxGameTurns(lua_State * L) {
     /* XP2 assembly
     0x2788760: mov    rsi,QWORD PTR [rip+0x137e6b1]        # 3b06e18 <GameCore::Cache::Game::Instance::GetMaxGameTurns() const+0x137c0f8>
     0x2788767: xor    edx,edx
@@ -2093,7 +2093,7 @@ int32_t IGame::lGetMaxGameTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788770
-int32_t IGame::lGetGameEndTurn(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetGameEndTurn(lua_State * L) {
     /* XP2 assembly
     0x2788770: mov    rsi,QWORD PTR [rip+0x138ee81]        # 3b175f8 <GameCore::Cache::Game::Instance::GetGameEndTurn() const+0x138c8c8>
     0x2788777: xor    edx,edx
@@ -2103,7 +2103,7 @@ int32_t IGame::lGetGameEndTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788780
-int32_t IGame::lGetLocalPlayer(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetLocalPlayer(lua_State * L) {
     /* XP2 assembly
     0x2788780: mov    rsi,QWORD PTR [rip+0x1380901]        # 3b09088 <GameCore::Cache::Game::Instance::GetLocalPlayer() const+0x13e6978>
     0x2788787: xor    edx,edx
@@ -2113,7 +2113,7 @@ int32_t IGame::lGetLocalPlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788790
-int32_t IGame::lGetLocalObserver(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetLocalObserver(lua_State * L) {
     /* XP2 assembly
     0x2788790: mov    rsi,QWORD PTR [rip+0x137da31]        # 3b061c8 <GameCore::Cache::Game::Instance::GetLocalObserver() const+0x13e3aa8>
     0x2788797: xor    edx,edx
@@ -2123,7 +2123,7 @@ int32_t IGame::lGetLocalObserver(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27887a0
-int32_t IGame::lObserverCanSeePlayer(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lObserverCanSeePlayer(lua_State * L) {
     /* XP2 assembly
     0x27887a0: mov    rsi,QWORD PTR [rip+0x138b2e1]        # 3b13a88 <GameCore::Cache::Game::Instance::ObserverCanSeePlayer(GameCore::PlayerTypes) const+0x13f1358>
     0x27887a7: xor    edx,edx
@@ -2133,7 +2133,7 @@ int32_t IGame::lObserverCanSeePlayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27887b0
-int32_t IGame::lIsAllowStrategicCommands(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lIsAllowStrategicCommands(lua_State * L) {
     /* XP2 assembly
     0x27887b0: mov    rsi,QWORD PTR [rip+0x13883c1]        # 3b10b78 <GameCore::Cache::Game::Instance::IsAllowStrategicCommands(GameCore::PlayerTypes)+0x13ad2d8>
     0x27887b7: xor    edx,edx
@@ -2143,7 +2143,7 @@ int32_t IGame::lIsAllowStrategicCommands(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27887c0
-int32_t IGame::lIsAllowTacticalCommands(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lIsAllowTacticalCommands(lua_State * L) {
     /* XP2 assembly
     0x27887c0: mov    rsi,QWORD PTR [rip+0x1398989]        # 3b21150 <GameCore::Cache::Game::Instance::IsAllowTacticalCommands(GameCore::PlayerTypes)+0x13bd8a0>
     0x27887c7: xor    edx,edx
@@ -2153,7 +2153,7 @@ int32_t IGame::lIsAllowTacticalCommands(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27887d0
-int32_t IGame::lGetCurrentTurnPhase(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetCurrentTurnPhase(lua_State * L) {
     /* XP2 assembly
     0x27887d0: mov    rsi,QWORD PTR [rip+0x138dfa1]        # 3b16778 <GameCore::Cache::Game::Instance::GetCurrentTurnPhase() const+0x13b2e88>
     0x27887d7: xor    edx,edx
@@ -2163,7 +2163,7 @@ int32_t IGame::lGetCurrentTurnPhase(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27887e0
-int32_t IGame::lGetCurrentTurnPhaseName(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetCurrentTurnPhaseName(lua_State * L) {
     /* XP2 assembly
     0x27887e0: mov    rsi,QWORD PTR [rip+0x1395961]        # 3b1e148 <GameCore::Cache::Game::Instance::GetCurrentTurnPhaseName() const+0x13ba848>
     0x27887e7: xor    edx,edx
@@ -2173,7 +2173,7 @@ int32_t IGame::lGetCurrentTurnPhaseName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27887f0
-int32_t IGame::lGetCurrentTurnPhaseSound(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetCurrentTurnPhaseSound(lua_State * L) {
     /* XP2 assembly
     0x27887f0: mov    rsi,QWORD PTR [rip+0x1397079]        # 3b1f870 <GameCore::Cache::Game::Instance::GetCurrentTurnPhaseSound() const+0x13bbf60>
     0x27887f7: xor    edx,edx
@@ -2183,7 +2183,7 @@ int32_t IGame::lGetCurrentTurnPhaseSound(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788800
-int32_t IGame::lGetCurrentTurnSegment(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetCurrentTurnSegment(lua_State * L) {
     /* XP2 assembly
     0x2788800: mov    rsi,QWORD PTR [rip+0x138dc69]        # 3b16470 <GameCore::Cache::Game::Instance::GetCurrentTurnSegment() const+0x13b2b50>
     0x2788807: xor    edx,edx
@@ -2193,7 +2193,7 @@ int32_t IGame::lGetCurrentTurnSegment(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788810
-int32_t IGame::lGetCurrentTurnSegmentName(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetCurrentTurnSegmentName(lua_State * L) {
     /* XP2 assembly
     0x2788810: mov    rsi,QWORD PTR [rip+0x13843c1]        # 3b0cbd8 <GameCore::Cache::Game::Instance::GetCurrentTurnSegmentName() const+0x13a92a8>
     0x2788817: xor    edx,edx
@@ -2203,22 +2203,13 @@ int32_t IGame::lGetCurrentTurnSegmentName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2788820
-int32_t IGame::lGetGreatWorkTypeFromIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGame::lGetGreatWorkTypeFromIndex(lua_State * L) {
     /* XP2 assembly
     0x2788820: mov    rsi,QWORD PTR [rip+0x137e9f9]        # 3b07220 <GameCore::Cache::Game::Instance::GetGreatWorkTypeFromIndex(GameCore::GreatWorkListIndex) const+0x13a3960>
     0x2788827: xor    edx,edx
     0x2788829: jmp    1e0ccd0 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance>::BasicLuaMethod<GameCore::GreatWorkTypes, GameCore::GreatWorkListIndex>(lua_State*, GameCore::GreatWorkTypes (GameCore::Cache::Game::Instance::*)(GameCore::GreatWorkListIndex) const)@plt>
     */
     xp2::unimplemented(0x2788820);
-}
-
-// XP2 pending 0x278b1d0
-const char * IGame::GetInstanceName() {
-    /* XP2 assembly
-    0x278b1d0: lea    rax,[rip+0x7deda9]        # 2f69f80 <RecycledIDContainerVersion_Current+0x36c>
-    0x278b1d7: ret
-    */
-    xp2::unimplemented(0x278b1d0);
 }
 
 } // namespace GameCore::Cache::Lua

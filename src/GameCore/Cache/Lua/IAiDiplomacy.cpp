@@ -39,14 +39,6 @@ void IAiDiplomacy::Register(lua_State * L) {
     xp2::unimplemented(0x276dfd0);
 }
 
-// XP2 pending 0x276e040
-void IAiDiplomacy::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x276e040: jmp    1eeed20 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x276e040);
-}
-
 // XP2 pending 0x276e050
 void IAiDiplomacy::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -153,7 +145,7 @@ void IAiDiplomacy::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x276e1f0
-int32_t IAiDiplomacy::lGetDiplomaticModifiers(xp2::Type<"lua_State"> * L) {
+int32_t IAiDiplomacy::lGetDiplomaticModifiers(lua_State * L) {
     /* XP2 assembly
     0x276e1f0: push   rbp
     0x276e1f1: push   r15
@@ -249,7 +241,7 @@ int32_t IAiDiplomacy::lGetDiplomaticModifiers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e330
-int32_t IAiDiplomacy::lGetDealItemDesirability(xp2::Type<"lua_State"> * L) {
+int32_t IAiDiplomacy::lGetDealItemDesirability(lua_State * L) {
     /* XP2 assembly
     0x276e330: xor    eax,eax
     0x276e332: ret
@@ -258,7 +250,7 @@ int32_t IAiDiplomacy::lGetDealItemDesirability(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e340
-int32_t IAiDiplomacy::lGetDealItemDesirabilityString(xp2::Type<"lua_State"> * L) {
+int32_t IAiDiplomacy::lGetDealItemDesirabilityString(lua_State * L) {
     /* XP2 assembly
     0x276e340: xor    eax,eax
     0x276e342: ret
@@ -278,7 +270,7 @@ IAiDiplomacy::IAiDiplomacy() {
 }
 
 // XP2 pending 0x276e370
-int32_t IAiDiplomacy::lGetDiplomaticScore(xp2::Type<"lua_State"> * L) {
+int32_t IAiDiplomacy::lGetDiplomaticScore(lua_State * L) {
     /* XP2 assembly
     0x276e370: mov    rsi,QWORD PTR [rip+0x13a8ba9]        # 3b16f20 <GameCore::Cache::AI::Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes) const+0x1410d30>
     0x276e377: xor    edx,edx
@@ -288,7 +280,7 @@ int32_t IAiDiplomacy::lGetDiplomaticScore(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e380
-int32_t IAiDiplomacy::lGetDiplomaticStateIndex(xp2::Type<"lua_State"> * L) {
+int32_t IAiDiplomacy::lGetDiplomaticStateIndex(lua_State * L) {
     /* XP2 assembly
     0x276e380: mov    rsi,QWORD PTR [rip+0x13a0959]        # 3b0ece0 <GameCore::Cache::AI::Diplomatic::GetDiplomaticStateIndex(GameCore::PlayerTypes) const+0x1408b10>
     0x276e387: xor    edx,edx
@@ -298,7 +290,7 @@ int32_t IAiDiplomacy::lGetDiplomaticStateIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e390
-int32_t IAiDiplomacy::lGetThreatFrom(xp2::Type<"lua_State"> * L) {
+int32_t IAiDiplomacy::lGetThreatFrom(lua_State * L) {
     /* XP2 assembly
     0x276e390: mov    rsi,QWORD PTR [rip+0x13ae2b9]        # 3b1c650 <GameCore::Cache::AI::Diplomatic::GetThreatFrom(GameCore::PlayerTypes) const+0x14163d0>
     0x276e397: xor    edx,edx
@@ -308,7 +300,7 @@ int32_t IAiDiplomacy::lGetThreatFrom(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e3a0
-int32_t IAiDiplomacy::lGetTrustFrom(xp2::Type<"lua_State"> * L) {
+int32_t IAiDiplomacy::lGetTrustFrom(lua_State * L) {
     /* XP2 assembly
     0x276e3a0: mov    rsi,QWORD PTR [rip+0x13a61a1]        # 3b14548 <GameCore::Cache::AI::Diplomatic::GetTrustFrom(GameCore::PlayerTypes) const+0x140e2a8>
     0x276e3a7: xor    edx,edx
@@ -318,7 +310,7 @@ int32_t IAiDiplomacy::lGetTrustFrom(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e3b0
-int32_t IAiDiplomacy::lGetThreatString(xp2::Type<"lua_State"> * L) {
+int32_t IAiDiplomacy::lGetThreatString(lua_State * L) {
     /* XP2 assembly
     0x276e3b0: mov    rsi,QWORD PTR [rip+0x13a2ff1]        # 3b113a8 <GameCore::Cache::AI::Diplomatic::GetThreatString(GameCore::PlayerTypes) const+0x140b0e8>
     0x276e3b7: xor    edx,edx
@@ -328,22 +320,13 @@ int32_t IAiDiplomacy::lGetThreatString(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x276e3c0
-int32_t IAiDiplomacy::lGetTrustString(xp2::Type<"lua_State"> * L) {
+int32_t IAiDiplomacy::lGetTrustString(lua_State * L) {
     /* XP2 assembly
     0x276e3c0: mov    rsi,QWORD PTR [rip+0x13a6661]        # 3b14a28 <GameCore::Cache::AI::Diplomatic::GetTrustString(GameCore::PlayerTypes) const+0x140e728>
     0x276e3c7: xor    edx,edx
     0x276e3c9: jmp    1ea4000 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>::BasicLuaMethod<char const*, GameCore::PlayerTypes>(lua_State*, char const* (GameCore::Cache::AI::Diplomatic::*)(GameCore::PlayerTypes) const)@plt>
     */
     xp2::unimplemented(0x276e3c0);
-}
-
-// XP2 pending 0x276e7d0
-const char * IAiDiplomacy::GetTypeName() {
-    /* XP2 assembly
-    0x276e7d0: lea    rax,[rip+0x79ad9c]        # 2f09573 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x163>
-    0x276e7d7: ret
-    */
-    xp2::unimplemented(0x276e7d0);
 }
 
 } // namespace GameCore::Cache::Lua

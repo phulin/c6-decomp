@@ -39,14 +39,6 @@ void IGovernor::Register(lua_State * L) {
     xp2::unimplemented(0x2796f20);
 }
 
-// XP2 pending 0x2796f90
-void IGovernor::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2796f90: jmp    1ec11c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGovernor, GameCore::Cache::Governor::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2796f90);
-}
-
 // XP2 pending 0x2796fa0
 void IGovernor::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -193,7 +185,7 @@ void IGovernor::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27971f0
-int32_t IGovernor::lGetComponentID(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetComponentID(lua_State * L) {
     /* XP2 assembly
     0x27971f0: push   r14
     0x27971f2: push   rbx
@@ -219,7 +211,7 @@ int32_t IGovernor::lGetComponentID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797230
-int32_t IGovernor::lGetAssignedCity(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetAssignedCity(lua_State * L) {
     /* XP2 assembly
     0x2797230: push   rbx
     0x2797231: mov    rbx,rdi
@@ -239,7 +231,7 @@ int32_t IGovernor::lGetAssignedCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797260
-int32_t IGovernor::lHasPromotion(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lHasPromotion(lua_State * L) {
     /* XP2 assembly
     0x2797260: push   r14
     0x2797262: push   rbx
@@ -282,7 +274,7 @@ IGovernor::IGovernor() {
 }
 
 // XP2 pending 0x27972e0
-int32_t IGovernor::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetID(lua_State * L) {
     /* XP2 assembly
     0x27972e0: mov    rsi,QWORD PTR [rip+0x13762a9]        # 3b0d590 <GameCore::Cache::Governor::Instance::GetID() const+0x13760a0>
     0x27972e7: xor    edx,edx
@@ -292,7 +284,7 @@ int32_t IGovernor::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27972f0
-int32_t IGovernor::lGetOwner(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetOwner(lua_State * L) {
     /* XP2 assembly
     0x27972f0: mov    rsi,QWORD PTR [rip+0x136eac9]        # 3b05dc0 <GameCore::Cache::Governor::Instance::GetOwner() const+0x136e870>
     0x27972f7: xor    edx,edx
@@ -302,7 +294,7 @@ int32_t IGovernor::lGetOwner(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797300
-int32_t IGovernor::lGetName(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetName(lua_State * L) {
     /* XP2 assembly
     0x2797300: mov    rsi,QWORD PTR [rip+0x1385881]        # 3b1cb88 <GameCore::Cache::Governor::Instance::GetName() const+0x13855d8>
     0x2797307: xor    edx,edx
@@ -312,7 +304,7 @@ int32_t IGovernor::lGetName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797310
-int32_t IGovernor::lGetType(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetType(lua_State * L) {
     /* XP2 assembly
     0x2797310: mov    rsi,QWORD PTR [rip+0x138aa81]        # 3b21d98 <GameCore::Cache::Governor::Instance::GetType() const+0x138a788>
     0x2797317: xor    edx,edx
@@ -322,7 +314,7 @@ int32_t IGovernor::lGetType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797320
-int32_t IGovernor::lGetTurnsOnSite(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetTurnsOnSite(lua_State * L) {
     /* XP2 assembly
     0x2797320: mov    rsi,QWORD PTR [rip+0x13771a9]        # 3b0e4d0 <GameCore::Cache::Governor::Instance::GetTurnsOnSite() const+0x1376ea0>
     0x2797327: xor    edx,edx
@@ -332,7 +324,7 @@ int32_t IGovernor::lGetTurnsOnSite(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797330
-int32_t IGovernor::lGetIdentityPressure(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetIdentityPressure(lua_State * L) {
     /* XP2 assembly
     0x2797330: mov    rsi,QWORD PTR [rip+0x13724a9]        # 3b097e0 <GameCore::Cache::Governor::Instance::GetIdentityPressure() const+0x13721a0>
     0x2797337: xor    edx,edx
@@ -342,7 +334,7 @@ int32_t IGovernor::lGetIdentityPressure(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797340
-int32_t IGovernor::lIsEstablished(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lIsEstablished(lua_State * L) {
     /* XP2 assembly
     0x2797340: mov    rsi,QWORD PTR [rip+0x1382c59]        # 3b19fa0 <GameCore::Cache::Governor::Instance::IsEstablished() const+0x1382900>
     0x2797347: xor    edx,edx
@@ -352,7 +344,7 @@ int32_t IGovernor::lIsEstablished(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797350
-int32_t IGovernor::lIsGovernCityState(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lIsGovernCityState(lua_State * L) {
     /* XP2 assembly
     0x2797350: mov    rsi,QWORD PTR [rip+0x1381701]        # 3b18a58 <GameCore::Cache::Governor::Instance::IsGovernCityState() const+0x13813a8>
     0x2797357: xor    edx,edx
@@ -362,7 +354,7 @@ int32_t IGovernor::lIsGovernCityState(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797360
-int32_t IGovernor::lGetTurnsToEstablish(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetTurnsToEstablish(lua_State * L) {
     /* XP2 assembly
     0x2797360: mov    rsi,QWORD PTR [rip+0x137ec19]        # 3b15f80 <GameCore::Cache::Governor::Instance::GetTurnsToEstablish() const+0x137e8c0>
     0x2797367: xor    edx,edx
@@ -372,22 +364,13 @@ int32_t IGovernor::lGetTurnsToEstablish(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2797370
-int32_t IGovernor::lGetNeutralizedTurns(xp2::Type<"lua_State"> * L) {
+int32_t IGovernor::lGetNeutralizedTurns(lua_State * L) {
     /* XP2 assembly
     0x2797370: mov    rsi,QWORD PTR [rip+0x13851c1]        # 3b1c538 <GameCore::Cache::Governor::Instance::GetNeutralizedTurns() const+0x1384e68>
     0x2797377: xor    edx,edx
     0x2797379: jmp    1e6ca40 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGovernor, GameCore::Cache::Governor::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Cache::Governor::Instance::*)() const)@plt>
     */
     xp2::unimplemented(0x2797370);
-}
-
-// XP2 pending 0x27976e0
-const char * IGovernor::GetTypeName() {
-    /* XP2 assembly
-    0x27976e0: lea    rax,[rip+0x778063]        # 2f0f74a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>+0x15a>
-    0x27976e7: ret
-    */
-    xp2::unimplemented(0x27976e0);
 }
 
 } // namespace GameCore::Cache::Lua

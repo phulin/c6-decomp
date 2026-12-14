@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP2 {
 
 // XP2 pending 0x2ceb120
-void IGameDiplomacy::Register(xp2::Type<"lua_State"> * L) {
+void IGameDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
     0x2ceb120: push   r14
     0x2ceb122: push   rbx
@@ -40,7 +40,7 @@ void IGameDiplomacy::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceb190
-void IGameDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameDiplomacy::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2ceb190: push   rbp
     0x2ceb191: push   rbx
@@ -86,7 +86,7 @@ void IGameDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2ceb230
-int32_t IGameDiplomacy::lGetGrievanceLogEntries(xp2::Type<"lua_State"> * L) {
+int32_t IGameDiplomacy::lGetGrievanceLogEntries(lua_State * L) {
     /* XP2 assembly
     0x2ceb230: push   rbp
     0x2ceb231: push   r15
@@ -311,7 +311,7 @@ int32_t IGameDiplomacy::lGetGrievanceLogEntries(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceb5a0
-int32_t IGameDiplomacy::lGetGrievanceChangePerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IGameDiplomacy::lGetGrievanceChangePerTurn(lua_State * L) {
     /* XP2 assembly
     0x2ceb5a0: push   rbp
     0x2ceb5a1: push   r14
@@ -345,7 +345,7 @@ int32_t IGameDiplomacy::lGetGrievanceChangePerTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ceb600
-int32_t IGameDiplomacy::lGetGrievanceChangeTooltip(xp2::Type<"lua_State"> * L) {
+int32_t IGameDiplomacy::lGetGrievanceChangeTooltip(lua_State * L) {
     /* XP2 assembly
     0x2ceb600: push   rbp
     0x2ceb601: push   r15

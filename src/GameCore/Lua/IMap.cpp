@@ -140,7 +140,7 @@ void IMap::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cc3530
-int32_t IMap::lFindWater(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lFindWater(lua_State * L) {
     /* XP2 assembly
     0x2cc3530: push   rbp
     0x2cc3531: push   r15
@@ -181,7 +181,7 @@ int32_t IMap::lFindWater(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc35a0
-int32_t IMap::lFindSecondContinent(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lFindSecondContinent(lua_State * L) {
     /* XP2 assembly
     0x2cc35a0: push   rbp
     0x2cc35a1: push   r14
@@ -213,7 +213,7 @@ int32_t IMap::lFindSecondContinent(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc38c0
-int32_t IMap::lGetPlotLocation(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetPlotLocation(lua_State * L) {
     /* XP2 assembly
     0x2cc38c0: push   r15
     0x2cc38c2: push   r14
@@ -250,7 +250,7 @@ int32_t IMap::lGetPlotLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3920
-int32_t IMap::lGetPlotIndex(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetPlotIndex(lua_State * L) {
     /* XP2 assembly
     0x2cc3920: push   r14
     0x2cc3922: push   rbx
@@ -278,7 +278,7 @@ int32_t IMap::lGetPlotIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3990
-int32_t IMap::lGetMapSize(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetMapSize(lua_State * L) {
     /* XP2 assembly
     0x2cc3990: push   rbx
     0x2cc3991: mov    rbx,rdi
@@ -296,7 +296,7 @@ int32_t IMap::lGetMapSize(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc39c0
-int32_t IMap::lIsPlot(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lIsPlot(lua_State * L) {
     /* XP2 assembly
     0x2cc39c0: push   rbp
     0x2cc39c1: push   r14
@@ -327,7 +327,7 @@ int32_t IMap::lIsPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3a10
-int32_t IMap::lIsWrapX(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lIsWrapX(lua_State * L) {
     /* XP2 assembly
     0x2cc3a10: push   rbx
     0x2cc3a11: mov    rbx,rdi
@@ -345,7 +345,7 @@ int32_t IMap::lIsWrapX(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3a40
-int32_t IMap::lIsWrapY(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lIsWrapY(lua_State * L) {
     /* XP2 assembly
     0x2cc3a40: push   rbx
     0x2cc3a41: mov    rbx,rdi
@@ -363,7 +363,7 @@ int32_t IMap::lIsWrapY(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3a70
-int32_t IMap::lGetMaxPlotDistance(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetMaxPlotDistance(lua_State * L) {
     /* XP2 assembly
     0x2cc3a70: push   rbx
     0x2cc3a71: mov    rbx,rdi
@@ -381,7 +381,7 @@ int32_t IMap::lGetMaxPlotDistance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3aa0
-int32_t IMap::lGetPlotDistance(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetPlotDistance(lua_State * L) {
     /* XP2 assembly
     0x2cc3aa0: push   rbp
     0x2cc3aa1: push   r15
@@ -452,7 +452,7 @@ int32_t IMap::lGetPlotDistance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3b80
-int32_t IMap::lGetPlotXYWithRangeCheck(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetPlotXYWithRangeCheck(lua_State * L) {
     /* XP2 assembly
     0x2cc3b80: push   rbp
     0x2cc3b81: push   r15
@@ -515,7 +515,7 @@ int32_t IMap::lGetPlotXYWithRangeCheck(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3cb0
-int32_t IMap::lGetAdjacentPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetAdjacentPlots(lua_State * L) {
     /* XP2 assembly
     0x2cc3cb0: push   rbp
     0x2cc3cb1: push   r15
@@ -571,7 +571,7 @@ int32_t IMap::lGetAdjacentPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3d50
-int32_t IMap::lGetRingPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetRingPlots(lua_State * L) {
     /* XP2 assembly
     0x2cc3d50: push   rbp
     0x2cc3d51: push   r15
@@ -631,7 +631,7 @@ int32_t IMap::lGetRingPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3e10
-int32_t IMap::lGetNeighborPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetNeighborPlots(lua_State * L) {
     /* XP2 assembly
     0x2cc3e10: push   rbp
     0x2cc3e11: push   r15
@@ -691,7 +691,7 @@ int32_t IMap::lGetNeighborPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3ed0
-int32_t IMap::lGetContinentsInUse(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetContinentsInUse(lua_State * L) {
     /* XP2 assembly
     0x2cc3ed0: push   rbp
     0x2cc3ed1: push   r15
@@ -742,7 +742,7 @@ int32_t IMap::lGetContinentsInUse(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc3f60
-int32_t IMap::lGetContinentPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetContinentPlots(lua_State * L) {
     /* XP2 assembly
     0x2cc3f60: push   rbp
     0x2cc3f61: push   r15
@@ -803,7 +803,7 @@ int32_t IMap::lGetContinentPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc4010
-int32_t IMap::lGetContinentCoastalPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetContinentCoastalPlots(lua_State * L) {
     /* XP2 assembly
     0x2cc4010: push   rbp
     0x2cc4011: push   r15
@@ -945,7 +945,7 @@ int32_t IMap::lGetContinentCoastalPlots(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc4200
-int32_t IMap::lGetContinentPlotsWaterAvailability(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetContinentPlotsWaterAvailability(lua_State * L) {
     /* XP2 assembly
     0x2cc4200: push   rbp
     0x2cc4201: push   r15
@@ -1106,7 +1106,7 @@ int32_t IMap::lGetContinentPlotsWaterAvailability(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc4430
-int32_t IMap::lGetContinentPlotsAppeal(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetContinentPlotsAppeal(lua_State * L) {
     /* XP2 assembly
     0x2cc4430: push   rbp
     0x2cc4431: push   r15
@@ -1267,7 +1267,7 @@ int32_t IMap::lGetContinentPlotsAppeal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc4660
-int32_t IMap::lGetUnitsAt(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetUnitsAt(lua_State * L) {
     /* XP2 assembly
     0x2cc4660: push   r15
     0x2cc4662: push   r14
@@ -1316,7 +1316,7 @@ int32_t IMap::lGetUnitsAt(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cc4770
-int32_t IMap::lGetVisibleContinentPlots(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetVisibleContinentPlots(lua_State * L) {
     /* XP2 assembly
     0x2cc4770: push   rbp
     0x2cc4771: push   r15
@@ -1406,15 +1406,6 @@ int32_t IMap::lGetVisibleContinentPlots(xp2::Type<"lua_State"> * L) {
     0x2cc488c: ret
     */
     xp2::unimplemented(0x2cc4770);
-}
-
-// XP2 pending 0x2ce9060
-const char * IMap::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9060: lea    rax,[rip+0x141d09]        # 2e2ad70 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Homeland, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Homeland*, void (GameCore::AI::Homeland::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0xc0>
-    0x2ce9067: ret
-    */
-    xp2::unimplemented(0x2ce9060);
 }
 
 } // namespace GameCore::Lua

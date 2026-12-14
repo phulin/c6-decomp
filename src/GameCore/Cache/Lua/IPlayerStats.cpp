@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x279e9f0
-const char * IPlayerStats::GetTypeName() {
-    /* XP2 assembly
-    0x279e9f0: lea    rax,[rip+0x771924]        # 2f1031b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x35b>
-    0x279e9f7: ret
-    */
-    xp2::unimplemented(0x279e9f0);
-}
-
 // XP2 pending 0x27a7c00
 void IPlayerStats::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IPlayerStats::Register(lua_State * L) {
     0x27a7c63: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27a7c00);
-}
-
-// XP2 pending 0x27a7c70
-void IPlayerStats::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27a7c70: jmp    1f82ba0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerStats, GameCore::Cache::Player::Stats>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27a7c70);
 }
 
 // XP2 pending 0x27a7c80
@@ -173,7 +156,7 @@ IPlayerStats::IPlayerStats() {
 }
 
 // XP2 pending 0x27a7e40
-int32_t IPlayerStats::lGetNumTechsResearched(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumTechsResearched(lua_State * L) {
     /* XP2 assembly
     0x27a7e40: mov    rsi,QWORD PTR [rip+0x1365a61]        # 3b0d8a8 <GameCore::Cache::Player::Stats::GetNumTechsResearched() const+0x1323278>
     0x27a7e47: xor    edx,edx
@@ -183,7 +166,7 @@ int32_t IPlayerStats::lGetNumTechsResearched(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a7e50
-int32_t IPlayerStats::lGetNumCivicsCompleted(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumCivicsCompleted(lua_State * L) {
     /* XP2 assembly
     0x27a7e50: mov    rsi,QWORD PTR [rip+0x1373271]        # 3b1b0c8 <GameCore::Cache::Player::Stats::GetNumCivicsCompleted() const+0x1330a88>
     0x27a7e57: xor    edx,edx
@@ -193,7 +176,7 @@ int32_t IPlayerStats::lGetNumCivicsCompleted(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a7e60
-int32_t IPlayerStats::lGetMilitaryStrength(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetMilitaryStrength(lua_State * L) {
     /* XP2 assembly
     0x27a7e60: mov    rsi,QWORD PTR [rip+0x1364591]        # 3b0c3f8 <GameCore::Cache::Player::Stats::GetMilitaryStrength() const+0x1321da8>
     0x27a7e67: xor    edx,edx
@@ -203,7 +186,7 @@ int32_t IPlayerStats::lGetMilitaryStrength(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a7e70
-int32_t IPlayerStats::lGetMilitaryStrengthWithoutTreasury(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetMilitaryStrengthWithoutTreasury(lua_State * L) {
     /* XP2 assembly
     0x27a7e70: mov    rsi,QWORD PTR [rip+0x1363cc9]        # 3b0bb40 <GameCore::Cache::Player::Stats::GetMilitaryStrengthWithoutTreasury() const+0x13214e0>
     0x27a7e77: xor    edx,edx
@@ -213,7 +196,7 @@ int32_t IPlayerStats::lGetMilitaryStrengthWithoutTreasury(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x27a7e80
-int32_t IPlayerStats::lGetNumProjectsAdvanced(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumProjectsAdvanced(lua_State * L) {
     /* XP2 assembly
     0x27a7e80: mov    rsi,QWORD PTR [rip+0x1363779]        # 3b0b600 <GameCore::Cache::Player::Stats::GetNumProjectsAdvanced(GameCore::ProjectTypes) const+0x1320f60>
     0x27a7e87: xor    edx,edx
@@ -223,7 +206,7 @@ int32_t IPlayerStats::lGetNumProjectsAdvanced(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a7e90
-int32_t IPlayerStats::lGetNumCitiesFollowingReligion(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumCitiesFollowingReligion(lua_State * L) {
     /* XP2 assembly
     0x27a7e90: mov    rsi,QWORD PTR [rip+0x13748e9]        # 3b1c780 <GameCore::Cache::Player::Stats::GetNumCitiesFollowingReligion() const+0x13320b0>
     0x27a7e97: xor    edx,edx
@@ -233,7 +216,7 @@ int32_t IPlayerStats::lGetNumCitiesFollowingReligion(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x27a7ea0
-int32_t IPlayerStats::lGetTourism(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetTourism(lua_State * L) {
     /* XP2 assembly
     0x27a7ea0: mov    rsi,QWORD PTR [rip+0x1368899]        # 3b10740 <GameCore::Cache::Player::Stats::GetTourism() const+0x1326060>
     0x27a7ea7: xor    edx,edx
@@ -243,7 +226,7 @@ int32_t IPlayerStats::lGetTourism(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a7eb0
-int32_t IPlayerStats::lGetTourismToolTip(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetTourismToolTip(lua_State * L) {
     /* XP2 assembly
     0x27a7eb0: mov    rsi,QWORD PTR [rip+0x1367a39]        # 3b0f8f0 <GameCore::Cache::Player::Stats::GetTourismToolTip() const+0x13251f0>
     0x27a7eb7: xor    edx,edx
@@ -253,7 +236,7 @@ int32_t IPlayerStats::lGetTourismToolTip(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27a7ec0
-int32_t IPlayerStats::lGetNumBuildingsOfType(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lGetNumBuildingsOfType(lua_State * L) {
     /* XP2 assembly
     0x27a7ec0: mov    rsi,QWORD PTR [rip+0x136c971]        # 3b14838 <GameCore::Cache::Player::Stats::GetNumBuildingsOfType(GameCore::BuildingTypes) const+0x132a118>
     0x27a7ec7: xor    edx,edx

@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280e7d0
-void IGameDiplomacy::Register(xp2::Type<"lua_State"> * L) {
+void IGameDiplomacy::Register(lua_State * L) {
     /* XP2 assembly
     0x280e7d0: push   r14
     0x280e7d2: push   rbx
@@ -40,7 +40,7 @@ void IGameDiplomacy::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280e840
-void IGameDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IGameDiplomacy::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280e840: push   rbp
     0x280e841: push   rbx
@@ -66,7 +66,7 @@ void IGameDiplomacy::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x280e880
-int32_t IGameDiplomacy::lGetAllianceBenefitsString(xp2::Type<"lua_State"> * L) {
+int32_t IGameDiplomacy::lGetAllianceBenefitsString(lua_State * L) {
     /* XP2 assembly
     0x280e880: push   rbp
     0x280e881: push   r15

@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/ICityReligion.hpp"
 
-// XP2 test 0x2773e90 ICityReligion::GetTypeName
 // XP2 test 0x277ef60 ICityReligion::Register
-// XP2 test 0x277efd0 ICityReligion::HandleMissingInstance
 // XP2 test 0x277efe0 ICityReligion::PushMethods
 // XP2 test 0x277f180 ICityReligion::lGetCity
 // XP2 test 0x277f1b0 ICityReligion::lGetReligionsInCity

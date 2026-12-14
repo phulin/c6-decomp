@@ -6,5 +6,3 @@
 // XP2 test 0x2cca980 IMapAreaPortal::lGetExitCount
 // XP2 test 0x2cca9c0 IMapAreaPortal::lGetExitPlotIndex
 // XP2 test 0x2ccaa20 IMapAreaPortal::lHasExitAt
-// XP2 test 0x2ccaa90 IMapAreaPortal::HandleMissingInstance
-// XP2 test 0x2ccaba0 IMapAreaPortal::GetTypeName

@@ -7,28 +7,22 @@ namespace GameCore::Lua {
 
 class IWorldBuilderUnitManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderUnitManager, GameCore::WorldBuilder::Unit::Manager> {
 public:
-    // XP2 declaration 0x2d42210
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2d42210
+    static const char* GetTypeName() { return "WorldBuilderUnitManager"; }
     // XP2 declaration 0x2d47db0
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d47e70
-    // DWARF: static int32 lCreate(lua_State * L);
-    static int32_t lCreate(xp2::Type<"lua_State"> * L);
+    static int32_t lCreate(lua_State * L);
     // XP2 declaration 0x2d47f60
-    // DWARF: static int32 lRemove(lua_State * L);
-    static int32_t lRemove(xp2::Type<"lua_State"> * L);
+    static int32_t lRemove(lua_State * L);
     // XP2 declaration 0x2d47fd0
-    // DWARF: static int32 lRemoveAt(lua_State * L);
-    static int32_t lRemoveAt(xp2::Type<"lua_State"> * L);
+    static int32_t lRemoveAt(lua_State * L);
     // XP2 declaration 0x2d480f0
-    // DWARF: static int32 lRemoveAll(lua_State * L);
-    static int32_t lRemoveAll(xp2::Type<"lua_State"> * L);
+    static int32_t lRemoveAll(lua_State * L);
 public:
-    // XP2 declaration 0x2d48140
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2d48140
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 };
 
 } // namespace GameCore::Lua

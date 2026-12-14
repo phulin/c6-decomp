@@ -216,7 +216,7 @@ void IGameClimate::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cb5a70
-int32_t IGameClimate::lGetClimateChangeLevel(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetClimateChangeLevel(lua_State * L) {
     /* XP2 assembly
     0x2cb5a70: push   rbx
     0x2cb5a71: mov    rbx,rdi
@@ -234,7 +234,7 @@ int32_t IGameClimate::lGetClimateChangeLevel(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5aa0
-int32_t IGameClimate::lGetClimateChangeFromRealism(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetClimateChangeFromRealism(lua_State * L) {
     /* XP2 assembly
     0x2cb5aa0: push   rbx
     0x2cb5aa1: mov    rbx,rdi
@@ -252,7 +252,7 @@ int32_t IGameClimate::lGetClimateChangeFromRealism(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5ad0
-int32_t IGameClimate::lGetClimateChangeFromTemperature(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetClimateChangeFromTemperature(lua_State * L) {
     /* XP2 assembly
     0x2cb5ad0: push   rbx
     0x2cb5ad1: mov    rbx,rdi
@@ -270,7 +270,7 @@ int32_t IGameClimate::lGetClimateChangeFromTemperature(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cb5b00
-int32_t IGameClimate::lGetClimateChangeForLastSeaLevelEvent(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetClimateChangeForLastSeaLevelEvent(lua_State * L) {
     /* XP2 assembly
     0x2cb5b00: push   rbx
     0x2cb5b01: mov    rbx,rdi
@@ -290,7 +290,7 @@ int32_t IGameClimate::lGetClimateChangeForLastSeaLevelEvent(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x2cb5b30
-int32_t IGameClimate::lGetSeverityForLastSeaLevelEvent(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetSeverityForLastSeaLevelEvent(lua_State * L) {
     /* XP2 assembly
     0x2cb5b30: push   rbx
     0x2cb5b31: mov    rbx,rdi
@@ -310,7 +310,7 @@ int32_t IGameClimate::lGetSeverityForLastSeaLevelEvent(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cb5b60
-int32_t IGameClimate::lGetTemperatureChange(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetTemperatureChange(lua_State * L) {
     /* XP2 assembly
     0x2cb5b60: push   rbx
     0x2cb5b61: mov    rbx,rdi
@@ -330,7 +330,7 @@ int32_t IGameClimate::lGetTemperatureChange(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5b90
-int32_t IGameClimate::lGetCurrentAverageTemperature(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetCurrentAverageTemperature(lua_State * L) {
     /* XP2 assembly
     0x2cb5b90: push   r14
     0x2cb5b92: push   rbx
@@ -358,7 +358,7 @@ int32_t IGameClimate::lGetCurrentAverageTemperature(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cb5be0
-int32_t IGameClimate::lGetTotalCO2Footprint(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetTotalCO2Footprint(lua_State * L) {
     /* XP2 assembly
     0x2cb5be0: push   rbx
     0x2cb5be1: mov    rbx,rdi
@@ -378,7 +378,7 @@ int32_t IGameClimate::lGetTotalCO2Footprint(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5c10
-int32_t IGameClimate::lGetPlayerCO2Footprint(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetPlayerCO2Footprint(lua_State * L) {
     /* XP2 assembly
     0x2cb5c10: push   rbp
     0x2cb5c11: push   r14
@@ -412,7 +412,7 @@ int32_t IGameClimate::lGetPlayerCO2Footprint(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5c70
-int32_t IGameClimate::lGetCO2FootprintModifier(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetCO2FootprintModifier(lua_State * L) {
     /* XP2 assembly
     0x2cb5c70: push   rbx
     0x2cb5c71: mov    rbx,rdi
@@ -432,7 +432,7 @@ int32_t IGameClimate::lGetCO2FootprintModifier(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5ca0
-int32_t IGameClimate::lGetDeforestationType(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetDeforestationType(lua_State * L) {
     /* XP2 assembly
     0x2cb5ca0: push   rbx
     0x2cb5ca1: mov    rbx,rdi
@@ -452,7 +452,7 @@ int32_t IGameClimate::lGetDeforestationType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5cd0
-int32_t IGameClimate::lGetNextIceLossTurns(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetNextIceLossTurns(lua_State * L) {
     /* XP2 assembly
     0x2cb5cd0: push   rbx
     0x2cb5cd1: mov    rbx,rdi
@@ -472,7 +472,7 @@ int32_t IGameClimate::lGetNextIceLossTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5d00
-int32_t IGameClimate::lGetNextSeaLevelRiseTurns(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetNextSeaLevelRiseTurns(lua_State * L) {
     /* XP2 assembly
     0x2cb5d00: push   rbx
     0x2cb5d01: mov    rbx,rdi
@@ -492,7 +492,7 @@ int32_t IGameClimate::lGetNextSeaLevelRiseTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5d30
-int32_t IGameClimate::lGetPlayerResourceConsumption(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetPlayerResourceConsumption(lua_State * L) {
     /* XP2 assembly
     0x2cb5d30: push   rbp
     0x2cb5d31: push   r15
@@ -535,7 +535,7 @@ int32_t IGameClimate::lGetPlayerResourceConsumption(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cb5da0
-int32_t IGameClimate::lGetPlayerRawResourceConsumption(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetPlayerRawResourceConsumption(lua_State * L) {
     /* XP2 assembly
     0x2cb5da0: push   rbp
     0x2cb5da1: push   r15
@@ -578,7 +578,7 @@ int32_t IGameClimate::lGetPlayerRawResourceConsumption(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x2cb5e10
-int32_t IGameClimate::lGetPlayerResourceCO2Footprint(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetPlayerResourceCO2Footprint(lua_State * L) {
     /* XP2 assembly
     0x2cb5e10: push   rbp
     0x2cb5e11: push   r15
@@ -621,7 +621,7 @@ int32_t IGameClimate::lGetPlayerResourceCO2Footprint(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cb5e80
-int32_t IGameClimate::lGetStormPercentChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetStormPercentChance(lua_State * L) {
     /* XP2 assembly
     0x2cb5e80: push   r14
     0x2cb5e82: push   rbx
@@ -647,7 +647,7 @@ int32_t IGameClimate::lGetStormPercentChance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5ec0
-int32_t IGameClimate::lGetDroughtPercentChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetDroughtPercentChance(lua_State * L) {
     /* XP2 assembly
     0x2cb5ec0: push   r14
     0x2cb5ec2: push   rbx
@@ -673,7 +673,7 @@ int32_t IGameClimate::lGetDroughtPercentChance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5f00
-int32_t IGameClimate::lGetFloodPercentChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetFloodPercentChance(lua_State * L) {
     /* XP2 assembly
     0x2cb5f00: push   r14
     0x2cb5f02: push   rbx
@@ -699,7 +699,7 @@ int32_t IGameClimate::lGetFloodPercentChance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5f40
-int32_t IGameClimate::lGetEruptionPercentChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetEruptionPercentChance(lua_State * L) {
     /* XP2 assembly
     0x2cb5f40: push   r14
     0x2cb5f42: push   rbx
@@ -725,7 +725,7 @@ int32_t IGameClimate::lGetEruptionPercentChance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5f80
-int32_t IGameClimate::lGetFirePercentChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetFirePercentChance(lua_State * L) {
     /* XP2 assembly
     0x2cb5f80: push   r14
     0x2cb5f82: push   rbx
@@ -751,7 +751,7 @@ int32_t IGameClimate::lGetFirePercentChance(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb5fc0
-int32_t IGameClimate::lGetStormClimateIncreasedChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetStormClimateIncreasedChance(lua_State * L) {
     /* XP2 assembly
     0x2cb5fc0: push   r14
     0x2cb5fc2: push   rbx
@@ -777,7 +777,7 @@ int32_t IGameClimate::lGetStormClimateIncreasedChance(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2cb6000
-int32_t IGameClimate::lGetDroughtClimateIncreasedChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetDroughtClimateIncreasedChance(lua_State * L) {
     /* XP2 assembly
     0x2cb6000: push   r14
     0x2cb6002: push   rbx
@@ -803,7 +803,7 @@ int32_t IGameClimate::lGetDroughtClimateIncreasedChance(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2cb6040
-int32_t IGameClimate::lGetFloodClimateIncreasedChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetFloodClimateIncreasedChance(lua_State * L) {
     /* XP2 assembly
     0x2cb6040: push   r14
     0x2cb6042: push   rbx
@@ -829,7 +829,7 @@ int32_t IGameClimate::lGetFloodClimateIncreasedChance(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2cb6080
-int32_t IGameClimate::lGetEruptionClimateIncreasedChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetEruptionClimateIncreasedChance(lua_State * L) {
     /* XP2 assembly
     0x2cb6080: push   r14
     0x2cb6082: push   rbx
@@ -855,7 +855,7 @@ int32_t IGameClimate::lGetEruptionClimateIncreasedChance(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2cb60c0
-int32_t IGameClimate::lGetFireClimateIncreasedChance(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetFireClimateIncreasedChance(lua_State * L) {
     /* XP2 assembly
     0x2cb60c0: push   r14
     0x2cb60c2: push   rbx
@@ -881,7 +881,7 @@ int32_t IGameClimate::lGetFireClimateIncreasedChance(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2cb6100
-int32_t IGameClimate::lGetTilesFlooded(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetTilesFlooded(lua_State * L) {
     /* XP2 assembly
     0x2cb6100: push   rbx
     0x2cb6101: mov    rbx,rdi
@@ -901,7 +901,7 @@ int32_t IGameClimate::lGetTilesFlooded(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6130
-int32_t IGameClimate::lGetTilesSubmerged(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetTilesSubmerged(lua_State * L) {
     /* XP2 assembly
     0x2cb6130: push   rbx
     0x2cb6131: mov    rbx,rdi
@@ -921,7 +921,7 @@ int32_t IGameClimate::lGetTilesSubmerged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6160
-int32_t IGameClimate::lGetNumActiveStorms(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetNumActiveStorms(lua_State * L) {
     /* XP2 assembly
     0x2cb6160: push   rbx
     0x2cb6161: mov    rbx,rdi
@@ -941,7 +941,7 @@ int32_t IGameClimate::lGetNumActiveStorms(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6190
-int32_t IGameClimate::lGetActiveStormByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveStormByIndex(lua_State * L) {
     /* XP2 assembly
     0x2cb6190: push   rbp
     0x2cb6191: push   r14
@@ -975,7 +975,7 @@ int32_t IGameClimate::lGetActiveStormByIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb61f0
-int32_t IGameClimate::lGetActiveStormPlotsByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveStormPlotsByIndex(lua_State * L) {
     /* XP2 assembly
     0x2cb61f0: push   rbp
     0x2cb61f1: push   r15
@@ -1056,7 +1056,7 @@ int32_t IGameClimate::lGetActiveStormPlotsByIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb62f0
-int32_t IGameClimate::lGetActiveStormAtPlot(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveStormAtPlot(lua_State * L) {
     /* XP2 assembly
     0x2cb62f0: push   r15
     0x2cb62f2: push   r14
@@ -1096,7 +1096,7 @@ int32_t IGameClimate::lGetActiveStormAtPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6360
-int32_t IGameClimate::lGetActiveStormIDAtPlot(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveStormIDAtPlot(lua_State * L) {
     /* XP2 assembly
     0x2cb6360: push   r15
     0x2cb6362: push   r14
@@ -1139,7 +1139,7 @@ int32_t IGameClimate::lGetActiveStormIDAtPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb63e0
-int32_t IGameClimate::lGetActiveStormTypeAtPlot(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveStormTypeAtPlot(lua_State * L) {
     /* XP2 assembly
     0x2cb63e0: push   r14
     0x2cb63e2: push   rbx
@@ -1176,7 +1176,7 @@ int32_t IGameClimate::lGetActiveStormTypeAtPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6440
-int32_t IGameClimate::lGetStormByID(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetStormByID(lua_State * L) {
     /* XP2 assembly
     0x2cb6440: push   rbp
     0x2cb6441: push   r15
@@ -1218,7 +1218,7 @@ int32_t IGameClimate::lGetStormByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb64b0
-int32_t IGameClimate::lGetStormPlotsByID(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetStormPlotsByID(lua_State * L) {
     /* XP2 assembly
     0x2cb64b0: push   rbp
     0x2cb64b1: push   r15
@@ -1303,7 +1303,7 @@ int32_t IGameClimate::lGetStormPlotsByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb65c0
-int32_t IGameClimate::lGetNumActiveDroughts(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetNumActiveDroughts(lua_State * L) {
     /* XP2 assembly
     0x2cb65c0: push   rbx
     0x2cb65c1: mov    rbx,rdi
@@ -1323,7 +1323,7 @@ int32_t IGameClimate::lGetNumActiveDroughts(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb65f0
-int32_t IGameClimate::lGetActiveDroughtByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveDroughtByIndex(lua_State * L) {
     /* XP2 assembly
     0x2cb65f0: push   rbp
     0x2cb65f1: push   r14
@@ -1357,7 +1357,7 @@ int32_t IGameClimate::lGetActiveDroughtByIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6650
-int32_t IGameClimate::lGetActiveDroughtPlotsByIndex(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveDroughtPlotsByIndex(lua_State * L) {
     /* XP2 assembly
     0x2cb6650: push   rbp
     0x2cb6651: push   r15
@@ -1442,7 +1442,7 @@ int32_t IGameClimate::lGetActiveDroughtPlotsByIndex(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2cb6770
-int32_t IGameClimate::lGetActiveDroughtAtPlot(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveDroughtAtPlot(lua_State * L) {
     /* XP2 assembly
     0x2cb6770: push   r15
     0x2cb6772: push   r14
@@ -1482,7 +1482,7 @@ int32_t IGameClimate::lGetActiveDroughtAtPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb67e0
-int32_t IGameClimate::lGetActiveDroughtIDAtPlot(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveDroughtIDAtPlot(lua_State * L) {
     /* XP2 assembly
     0x2cb67e0: push   r15
     0x2cb67e2: push   r14
@@ -1525,7 +1525,7 @@ int32_t IGameClimate::lGetActiveDroughtIDAtPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6860
-int32_t IGameClimate::lGetActiveDroughtTypeAtPlot(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetActiveDroughtTypeAtPlot(lua_State * L) {
     /* XP2 assembly
     0x2cb6860: push   r14
     0x2cb6862: push   rbx
@@ -1562,7 +1562,7 @@ int32_t IGameClimate::lGetActiveDroughtTypeAtPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb68c0
-int32_t IGameClimate::lGetDroughtTurnsAtPlot(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetDroughtTurnsAtPlot(lua_State * L) {
     /* XP2 assembly
     0x2cb68c0: push   r15
     0x2cb68c2: push   r14
@@ -1607,7 +1607,7 @@ int32_t IGameClimate::lGetDroughtTurnsAtPlot(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6940
-int32_t IGameClimate::lGetDroughtByID(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetDroughtByID(lua_State * L) {
     /* XP2 assembly
     0x2cb6940: push   rbp
     0x2cb6941: push   r15
@@ -1649,7 +1649,7 @@ int32_t IGameClimate::lGetDroughtByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb69b0
-int32_t IGameClimate::lGetDroughtPlotsByID(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetDroughtPlotsByID(lua_State * L) {
     /* XP2 assembly
     0x2cb69b0: push   rbp
     0x2cb69b1: push   r15
@@ -1734,7 +1734,7 @@ int32_t IGameClimate::lGetDroughtPlotsByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6ac0
-int32_t IGameClimate::lIsStormRevealed(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lIsStormRevealed(lua_State * L) {
     /* XP2 assembly
     0x2cb6ac0: push   rbp
     0x2cb6ac1: push   r15
@@ -1799,7 +1799,7 @@ int32_t IGameClimate::lIsStormRevealed(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6b80
-int32_t IGameClimate::lGetNumStorms(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetNumStorms(lua_State * L) {
     /* XP2 assembly
     0x2cb6b80: push   rbx
     0x2cb6b81: mov    rbx,rdi
@@ -1819,7 +1819,7 @@ int32_t IGameClimate::lGetNumStorms(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6bb0
-int32_t IGameClimate::lGetLocationsForPossibleTriggerableEvents(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetLocationsForPossibleTriggerableEvents(lua_State * L) {
     /* XP2 assembly
     0x2cb6bb0: push   rbp
     0x2cb6bb1: push   r15
@@ -1894,7 +1894,7 @@ int32_t IGameClimate::lGetLocationsForPossibleTriggerableEvents(xp2::Type<"lua_S
 }
 
 // XP2 pending 0x2cb6ca0
-int32_t IGameClimate::lGetOneOffByID(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetOneOffByID(lua_State * L) {
     /* XP2 assembly
     0x2cb6ca0: push   rbp
     0x2cb6ca1: push   r15
@@ -1936,7 +1936,7 @@ int32_t IGameClimate::lGetOneOffByID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb6d10
-int32_t IGameClimate::lGetOneOffPlotsByID(xp2::Type<"lua_State"> * L) {
+int32_t IGameClimate::lGetOneOffPlotsByID(lua_State * L) {
     /* XP2 assembly
     0x2cb6d10: push   rbp
     0x2cb6d11: push   r15
@@ -2018,15 +2018,6 @@ int32_t IGameClimate::lGetOneOffPlotsByID(xp2::Type<"lua_State"> * L) {
     0x2cb6e11: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2cb6d10);
-}
-
-// XP2 pending 0x2ce9dd0
-const char * IGameClimate::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9dd0: lea    rax,[rip+0x21eafa]        # 2f088d1 <typeinfo name for FAutoVariable<eastl::vector<GameCore::Game::Climate::ResourceConsumed, eastl::allocator>, GameCore::Game::Climate::ClimateData>+0x141>
-    0x2ce9dd7: ret
-    */
-    xp2::unimplemented(0x2ce9dd0);
 }
 
 } // namespace GameCore::Lua

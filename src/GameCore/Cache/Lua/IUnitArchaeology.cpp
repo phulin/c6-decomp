@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27af690
-const char * IUnitArchaeology::GetTypeName() {
-    /* XP2 assembly
-    0x27af690: lea    rax,[rip+0x76435a]        # 2f139f1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x441>
-    0x27af697: ret
-    */
-    xp2::unimplemented(0x27af690);
-}
-
 // XP2 pending 0x27afd60
 void IUnitArchaeology::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void IUnitArchaeology::Register(lua_State * L) {
     0x27afdc3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x27afd60);
-}
-
-// XP2 pending 0x27afdd0
-void IUnitArchaeology::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27afdd0: jmp    1e85a50 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27afdd0);
 }
 
 // XP2 pending 0x27afde0
@@ -142,7 +125,7 @@ void IUnitArchaeology::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x27aff30
-int32_t IUnitArchaeology::lGetUnit(xp2::Type<"lua_State"> * L) {
+int32_t IUnitArchaeology::lGetUnit(lua_State * L) {
     /* XP2 assembly
     0x27aff30: push   rbx
     0x27aff31: mov    rbx,rdi
@@ -162,7 +145,7 @@ int32_t IUnitArchaeology::lGetUnit(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27aff60
-int32_t IUnitArchaeology::lGetActivationHighlightPlots(xp2::Type<"lua_State"> * L) {
+int32_t IUnitArchaeology::lGetActivationHighlightPlots(lua_State * L) {
     /* XP2 assembly
     0x27aff60: push   rbp
     0x27aff61: push   r15
@@ -239,7 +222,7 @@ int32_t IUnitArchaeology::lGetActivationHighlightPlots(xp2::Type<"lua_State"> * 
 }
 
 // XP2 pending 0x27b0050
-int32_t IUnitArchaeology::lGetAreaHighlightPlots(xp2::Type<"lua_State"> * L) {
+int32_t IUnitArchaeology::lGetAreaHighlightPlots(lua_State * L) {
     /* XP2 assembly
     0x27b0050: push   r15
     0x27b0052: push   r14
@@ -319,7 +302,7 @@ IUnitArchaeology::IUnitArchaeology() {
 }
 
 // XP2 pending 0x27b0160
-int32_t IUnitArchaeology::lGetArtifactIndex(xp2::Type<"lua_State"> * L) {
+int32_t IUnitArchaeology::lGetArtifactIndex(lua_State * L) {
     /* XP2 assembly
     0x27b0160: mov    rsi,QWORD PTR [rip+0x136a6d9]        # 3b1a840 <GameCore::Cache::Unit::Archaeology::GetArtifactIndex() const+0x136a4a0>
     0x27b0167: xor    edx,edx
@@ -329,7 +312,7 @@ int32_t IUnitArchaeology::lGetArtifactIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0170
-int32_t IUnitArchaeology::lGetGreatWorkIndex(xp2::Type<"lua_State"> * L) {
+int32_t IUnitArchaeology::lGetGreatWorkIndex(lua_State * L) {
     /* XP2 assembly
     0x27b0170: mov    rsi,QWORD PTR [rip+0x136fbb1]        # 3b1fd28 <GameCore::Cache::Unit::Archaeology::GetGreatWorkIndex() const+0x136f928>
     0x27b0177: xor    edx,edx
@@ -339,7 +322,7 @@ int32_t IUnitArchaeology::lGetGreatWorkIndex(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0180
-int32_t IUnitArchaeology::lGetHomeCityID(xp2::Type<"lua_State"> * L) {
+int32_t IUnitArchaeology::lGetHomeCityID(lua_State * L) {
     /* XP2 assembly
     0x27b0180: mov    rsi,QWORD PTR [rip+0x135ba41]        # 3b0bbc8 <GameCore::Cache::Unit::Archaeology::GetHomeCityID() const+0x135b768>
     0x27b0187: xor    edx,edx
@@ -349,7 +332,7 @@ int32_t IUnitArchaeology::lGetHomeCityID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27b0190
-int32_t IUnitArchaeology::lGetHomeBuilding(xp2::Type<"lua_State"> * L) {
+int32_t IUnitArchaeology::lGetHomeBuilding(lua_State * L) {
     /* XP2 assembly
     0x27b0190: mov    rsi,QWORD PTR [rip+0x135ca21]        # 3b0cbb8 <GameCore::Cache::Unit::Archaeology::GetHomeBuilding() const+0x135c6f8>
     0x27b0197: xor    edx,edx

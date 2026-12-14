@@ -13,8 +13,8 @@ public:
     // XP2 declaration 0x2cc5550
     // DWARF: static void RegisterMembers(lua_State * L);
     static void RegisterMembers(lua_State * L);
-    // XP2 declaration 0x2ce9360
-    static const char * GetInstanceName();
+    // Linux XP2 RVA 0x2ce9360
+    static const char* GetInstanceName() { return "AreaBuilder"; }
 };
 
 } // namespace GameCore::Lua

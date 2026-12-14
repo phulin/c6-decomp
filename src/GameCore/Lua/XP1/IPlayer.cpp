@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP1 {
 
 // XP2 pending 0x2cea760
-void IPlayer::Register(xp2::Type<"lua_State"> * L) {
+void IPlayer::Register(lua_State * L) {
     /* XP2 assembly
     0x2cea760: push   r15
     0x2cea762: push   r14
@@ -39,7 +39,7 @@ void IPlayer::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cea7d0
-void IPlayer::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayer::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cea7d0: push   rbp
     0x2cea7d1: push   rbx
@@ -65,7 +65,7 @@ void IPlayer::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2cea810
-int32_t IPlayer::lGetGovernors(xp2::Type<"lua_State"> * L) {
+int32_t IPlayer::lGetGovernors(lua_State * L) {
     /* XP2 assembly
     0x2cea810: push   rbx
     0x2cea811: mov    rbx,rdi

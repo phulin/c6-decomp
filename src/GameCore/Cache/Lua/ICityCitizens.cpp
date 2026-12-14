@@ -2,15 +2,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2773e40
-const char * ICityCitizens::GetTypeName() {
-    /* XP2 assembly
-    0x2773e40: lea    rax,[rip+0x79617e]        # 2f09fc5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x2b5>
-    0x2773e47: ret
-    */
-    xp2::unimplemented(0x2773e40);
-}
-
 // XP2 pending 0x2776740
 void ICityCitizens::Register(lua_State * L) {
     /* XP2 assembly
@@ -46,14 +37,6 @@ void ICityCitizens::Register(lua_State * L) {
     0x27767a3: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2776740);
-}
-
-// XP2 pending 0x27767b0
-void ICityCitizens::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x27767b0: jmp    1f49c60 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityCitizens, GameCore::Cache::City::Citizens>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x27767b0);
 }
 
 // XP2 pending 0x27767c0
@@ -102,7 +85,7 @@ void ICityCitizens::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2776860
-int32_t ICityCitizens::lIsPlotWorked(xp2::Type<"lua_State"> * L) {
+int32_t ICityCitizens::lIsPlotWorked(lua_State * L) {
     /* XP2 assembly
     0x2776860: push   rbp
     0x2776861: push   r14
@@ -163,7 +146,7 @@ ICityCitizens::ICityCitizens() {
 }
 
 // XP2 pending 0x2776910
-int32_t ICityCitizens::lIsFavoredYield(xp2::Type<"lua_State"> * L) {
+int32_t ICityCitizens::lIsFavoredYield(lua_State * L) {
     /* XP2 assembly
     0x2776910: mov    rsi,QWORD PTR [rip+0x1397769]        # 3b0e080 <GameCore::Cache::City::Citizens::IsFavoredYield(GameCore::YieldTypes) const+0x13fda30>
     0x2776917: xor    edx,edx
@@ -173,7 +156,7 @@ int32_t ICityCitizens::lIsFavoredYield(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2776920
-int32_t ICityCitizens::lIsDisfavoredYield(xp2::Type<"lua_State"> * L) {
+int32_t ICityCitizens::lIsDisfavoredYield(lua_State * L) {
     /* XP2 assembly
     0x2776920: mov    rsi,QWORD PTR [rip+0x138f909]        # 3b06230 <GameCore::Cache::City::Citizens::IsDisfavoredYield(GameCore::YieldTypes) const+0x13f5ba0>
     0x2776927: xor    edx,edx

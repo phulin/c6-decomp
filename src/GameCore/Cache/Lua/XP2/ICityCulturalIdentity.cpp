@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x280fc00
-void ICityCulturalIdentity::Register(xp2::Type<"lua_State"> * L) {
+void ICityCulturalIdentity::Register(lua_State * L) {
     /* XP2 assembly
     0x280fc00: push   r14
     0x280fc02: push   rbx
@@ -40,7 +40,7 @@ void ICityCulturalIdentity::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280fc70
-void ICityCulturalIdentity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void ICityCulturalIdentity::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x280fc70: push   rbp
     0x280fc71: push   rbx
@@ -205,7 +205,7 @@ void ICityCulturalIdentity::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x280ff20
-int32_t ICityCulturalIdentity::lGetIdentitySourcesBreakdown(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State * L) {
     /* XP2 assembly
     0x280ff20: push   rbp
     0x280ff21: push   r15
@@ -752,7 +752,7 @@ int32_t ICityCulturalIdentity::lGetIdentitySourcesBreakdown(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x2810830
-int32_t ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State * L) {
     /* XP2 assembly
     0x2810830: push   rbp
     0x2810831: push   r15

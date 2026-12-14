@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP1 {
 
 // XP2 pending 0x280e970
-void IMap::Register(xp2::Type<"lua_State"> * L) {
+void IMap::Register(lua_State * L) {
     /* XP2 assembly
     0x280e970: push   r15
     0x280e972: push   r14
@@ -39,7 +39,7 @@ void IMap::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280e9e0
-void IMap::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void IMap::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x280e9e0: push   rbx
     0x280e9e1: mov    rbx,rsi
@@ -54,7 +54,7 @@ void IMap::RegisterMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x280ea00
-int32_t IMap::lGetContinentPlotsLoyalty(xp2::Type<"lua_State"> * L) {
+int32_t IMap::lGetContinentPlotsLoyalty(lua_State * L) {
     /* XP2 assembly
     0x280ea00: push   rbp
     0x280ea01: push   r15

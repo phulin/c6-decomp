@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Lua::XP2 {
 
 // XP2 pending 0x2813ad0
-void IPlayerResources::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerResources::Register(lua_State * L) {
     /* XP2 assembly
     0x2813ad0: push   r14
     0x2813ad2: push   rbx
@@ -40,7 +40,7 @@ void IPlayerResources::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2813b40
-void IPlayerResources::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerResources::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2813b40: push   rbp
     0x2813b41: push   rbx
@@ -136,7 +136,7 @@ void IPlayerResources::PushMethods(xp2::Type<"lua_State"> * L, int t) {
 }
 
 // XP2 pending 0x2813cc0
-int32_t IPlayerResources::lGetReservedResourceAmount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetReservedResourceAmount(lua_State * L) {
     /* XP2 assembly
     0x2813cc0: push   r14
     0x2813cc2: push   rbx
@@ -170,7 +170,7 @@ int32_t IPlayerResources::lGetReservedResourceAmount(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2813d20
-int32_t IPlayerResources::lIsResourceBanned(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lIsResourceBanned(lua_State * L) {
     /* XP2 assembly
     0x2813d20: push   r14
     0x2813d22: push   rbx
@@ -204,7 +204,7 @@ int32_t IPlayerResources::lIsResourceBanned(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2813d80
-int32_t IPlayerResources::lGetResourceAccumulationPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetResourceAccumulationPerTurn(lua_State * L) {
     /* XP2 assembly
     0x2813d80: push   r14
     0x2813d82: push   rbx
@@ -238,7 +238,7 @@ int32_t IPlayerResources::lGetResourceAccumulationPerTurn(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2813de0
-int32_t IPlayerResources::lGetResourceImportPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetResourceImportPerTurn(lua_State * L) {
     /* XP2 assembly
     0x2813de0: push   r14
     0x2813de2: push   rbx
@@ -272,7 +272,7 @@ int32_t IPlayerResources::lGetResourceImportPerTurn(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2813e40
-int32_t IPlayerResources::lGetBonusResourcePerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetBonusResourcePerTurn(lua_State * L) {
     /* XP2 assembly
     0x2813e40: push   r14
     0x2813e42: push   rbx
@@ -306,7 +306,7 @@ int32_t IPlayerResources::lGetBonusResourcePerTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2813ea0
-int32_t IPlayerResources::lGetUnitResourceDemandPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetUnitResourceDemandPerTurn(lua_State * L) {
     /* XP2 assembly
     0x2813ea0: push   r14
     0x2813ea2: push   rbx
@@ -340,7 +340,7 @@ int32_t IPlayerResources::lGetUnitResourceDemandPerTurn(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2813f00
-int32_t IPlayerResources::lGetPowerResourceDemandPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetPowerResourceDemandPerTurn(lua_State * L) {
     /* XP2 assembly
     0x2813f00: push   r14
     0x2813f02: push   rbx
@@ -374,7 +374,7 @@ int32_t IPlayerResources::lGetPowerResourceDemandPerTurn(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2813f60
-int32_t IPlayerResources::lGetResourceStockpileCap(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerResources::lGetResourceStockpileCap(lua_State * L) {
     /* XP2 assembly
     0x2813f60: push   r14
     0x2813f62: push   rbx

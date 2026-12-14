@@ -53,7 +53,7 @@ void ICombatManager::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2ca65c0
-int32_t ICombatManager::lSimulateAttackInto(xp2::Type<"lua_State"> * L) {
+int32_t ICombatManager::lSimulateAttackInto(lua_State * L) {
     /* XP2 assembly
     0x2ca65c0: mov    esi,0x1
     0x2ca65c5: mov    edx,0x2
@@ -65,7 +65,7 @@ int32_t ICombatManager::lSimulateAttackInto(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca65e0
-int32_t ICombatManager::lSimulatePriorityAttackInto(xp2::Type<"lua_State"> * L) {
+int32_t ICombatManager::lSimulatePriorityAttackInto(lua_State * L) {
     /* XP2 assembly
     0x2ca65e0: mov    esi,0x1
     0x2ca65e5: mov    edx,0x2
@@ -77,7 +77,7 @@ int32_t ICombatManager::lSimulatePriorityAttackInto(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2ca6600
-int32_t ICombatManager::lSimulateAttackVersus(xp2::Type<"lua_State"> * L) {
+int32_t ICombatManager::lSimulateAttackVersus(lua_State * L) {
     /* XP2 assembly
     0x2ca6600: push   rbp
     0x2ca6601: push   r15
@@ -418,7 +418,7 @@ int32_t ICombatManager::lSimulateAttackVersus(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca6ae0
-int32_t ICombatManager::lGenerateCombatResults(xp2::Type<"lua_State"> * L) {
+int32_t ICombatManager::lGenerateCombatResults(lua_State * L) {
     /* XP2 assembly
     0x2ca6ae0: push   rbp
     0x2ca6ae1: push   r15
@@ -643,7 +643,7 @@ int32_t ICombatManager::lGenerateCombatResults(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca6e00
-int32_t ICombatManager::lGetBestDefender(xp2::Type<"lua_State"> * L) {
+int32_t ICombatManager::lGetBestDefender(lua_State * L) {
     /* XP2 assembly
     0x2ca6e00: push   rbp
     0x2ca6e01: push   r15
@@ -745,7 +745,7 @@ int32_t ICombatManager::lGetBestDefender(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca6f30
-int32_t ICombatManager::lGetBestInterceptor(xp2::Type<"lua_State"> * L) {
+int32_t ICombatManager::lGetBestInterceptor(lua_State * L) {
     /* XP2 assembly
     0x2ca6f30: push   rbp
     0x2ca6f31: push   r15
@@ -810,7 +810,7 @@ int32_t ICombatManager::lGetBestInterceptor(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca6ff0
-int32_t ICombatManager::lIsAttackChangeWarState(xp2::Type<"lua_State"> * L) {
+int32_t ICombatManager::lIsAttackChangeWarState(lua_State * L) {
     /* XP2 assembly
     0x2ca6ff0: push   rbp
     0x2ca6ff1: push   r15
@@ -1484,7 +1484,7 @@ int32_t ICombatManager::lIsAttackChangeWarState(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca7a20
-int32_t ICombatManager::lCanAttackTarget(xp2::Type<"lua_State"> * L) {
+int32_t ICombatManager::lCanAttackTarget(lua_State * L) {
     /* XP2 assembly
     0x2ca7a20: push   rbp
     0x2ca7a21: push   r15
@@ -1580,7 +1580,7 @@ int32_t ICombatManager::lCanAttackTarget(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca7b30
-int ICombatManager::SimulateAttackInto_Internal(xp2::Type<"lua_State"> * L, int iAttacker, int iCombatType, int iPlotLocation, bool bPriorityAttack) {
+int ICombatManager::SimulateAttackInto_Internal(lua_State * L, int iAttacker, int iCombatType, int iPlotLocation, bool bPriorityAttack) {
     /* XP2 assembly
     0x2ca7b30: push   rbp
     0x2ca7b31: push   r15
@@ -1931,15 +1931,6 @@ int ICombatManager::SimulateAttackInto_Internal(xp2::Type<"lua_State"> * L, int 
     0x2ca8033: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2ca7b30);
-}
-
-// XP2 pending 0x2ce9850
-const char * ICombatManager::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce9850: lea    rax,[rip+0x29976c]        # 2f82fc3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x6c3>
-    0x2ce9857: ret
-    */
-    xp2::unimplemented(0x2ce9850);
 }
 
 } // namespace GameCore::Lua

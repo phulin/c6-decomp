@@ -39,14 +39,6 @@ void ICityCulturalIdentity::Register(lua_State * L) {
     xp2::unimplemented(0x2776a90);
 }
 
-// XP2 pending 0x2776b00
-void ICityCulturalIdentity::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2776b00: jmp    1f4cba0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityCulturalIdentity, GameCore::Cache::City::CulturalIdentity>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2776b00);
-}
-
 // XP2 pending 0x2776b10
 void ICityCulturalIdentity::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -213,7 +205,7 @@ void ICityCulturalIdentity::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2776dc0
-int32_t ICityCulturalIdentity::lGetLoyaltyPerTurnStatus(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetLoyaltyPerTurnStatus(lua_State * L) {
     /* XP2 assembly
     0x2776dc0: push   rbx
     0x2776dc1: mov    rbx,rdi
@@ -241,7 +233,7 @@ int32_t ICityCulturalIdentity::lGetLoyaltyPerTurnStatus(xp2::Type<"lua_State"> *
 }
 
 // XP2 pending 0x2776e10
-int32_t ICityCulturalIdentity::lGetPlayerIdentitiesInCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetPlayerIdentitiesInCity(lua_State * L) {
     /* XP2 assembly
     0x2776e10: push   rbp
     0x2776e11: push   r15
@@ -329,7 +321,7 @@ int32_t ICityCulturalIdentity::lGetPlayerIdentitiesInCity(xp2::Type<"lua_State">
 }
 
 // XP2 pending 0x2776f50
-int32_t ICityCulturalIdentity::lGetCityIdentityPressures(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetCityIdentityPressures(lua_State * L) {
     /* XP2 assembly
     0x2776f50: push   rbp
     0x2776f51: push   r15
@@ -455,7 +447,7 @@ int32_t ICityCulturalIdentity::lGetCityIdentityPressures(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2777130
-int32_t ICityCulturalIdentity::lGetGovernorIdentityPressures(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetGovernorIdentityPressures(lua_State * L) {
     /* XP2 assembly
     0x2777130: push   rbp
     0x2777131: push   r15
@@ -552,7 +544,7 @@ int32_t ICityCulturalIdentity::lGetGovernorIdentityPressures(xp2::Type<"lua_Stat
 }
 
 // XP2 pending 0x2777290
-int32_t ICityCulturalIdentity::lGetIdentitySourcesBreakdown(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetIdentitySourcesBreakdown(lua_State * L) {
     /* XP2 assembly
     0x2777290: push   rbp
     0x2777291: push   r15
@@ -1085,7 +1077,7 @@ int32_t ICityCulturalIdentity::lGetIdentitySourcesBreakdown(xp2::Type<"lua_State
 }
 
 // XP2 pending 0x2777b60
-int32_t ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetIdentitySourcesDetailedBreakdown(lua_State * L) {
     /* XP2 assembly
     0x2777b60: push   rbp
     0x2777b61: push   r15
@@ -2360,7 +2352,7 @@ ICityCulturalIdentity::ICityCulturalIdentity() {
 }
 
 // XP2 pending 0x27793a0
-int32_t ICityCulturalIdentity::lGetLoyalty(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetLoyalty(lua_State * L) {
     /* XP2 assembly
     0x27793a0: mov    rsi,QWORD PTR [rip+0x139bf81]        # 3b15328 <GameCore::Cache::City::CulturalIdentity::GetLoyalty() const+0x139ba38>
     0x27793a7: xor    edx,edx
@@ -2370,7 +2362,7 @@ int32_t ICityCulturalIdentity::lGetLoyalty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27793b0
-int32_t ICityCulturalIdentity::lGetMaxLoyalty(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetMaxLoyalty(lua_State * L) {
     /* XP2 assembly
     0x27793b0: mov    rsi,QWORD PTR [rip+0x138f369]        # 3b08720 <GameCore::Cache::City::CulturalIdentity::GetMaxLoyalty() const+0x138eed0>
     0x27793b7: xor    edx,edx
@@ -2380,7 +2372,7 @@ int32_t ICityCulturalIdentity::lGetMaxLoyalty(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27793c0
-int32_t ICityCulturalIdentity::lGetLoyaltyPerTurn(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetLoyaltyPerTurn(lua_State * L) {
     /* XP2 assembly
     0x27793c0: mov    rsi,QWORD PTR [rip+0x139cfe9]        # 3b163b0 <GameCore::Cache::City::CulturalIdentity::GetLoyaltyPerTurn() const+0x139ca80>
     0x27793c7: xor    edx,edx
@@ -2390,7 +2382,7 @@ int32_t ICityCulturalIdentity::lGetLoyaltyPerTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x27793d0
-int32_t ICityCulturalIdentity::lGetLoyaltyPerTurnFromIdentityPressureRatio(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetLoyaltyPerTurnFromIdentityPressureRatio(lua_State * L) {
     /* XP2 assembly
     0x27793d0: mov    rsi,QWORD PTR [rip+0x1394b79]        # 3b0df50 <GameCore::Cache::City::CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio() const+0x13949e0>
     0x27793d7: xor    edx,edx
@@ -2400,7 +2392,7 @@ int32_t ICityCulturalIdentity::lGetLoyaltyPerTurnFromIdentityPressureRatio(xp2::
 }
 
 // XP2 pending 0x27793e0
-int32_t ICityCulturalIdentity::lGetPotentialTransferPlayer(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetPotentialTransferPlayer(lua_State * L) {
     /* XP2 assembly
     0x27793e0: mov    rsi,QWORD PTR [rip+0x139b961]        # 3b14d48 <GameCore::Cache::City::CulturalIdentity::GetPotentialTransferPlayer() const+0x139b3a8>
     0x27793e7: xor    edx,edx
@@ -2410,7 +2402,7 @@ int32_t ICityCulturalIdentity::lGetPotentialTransferPlayer(xp2::Type<"lua_State"
 }
 
 // XP2 pending 0x27793f0
-int32_t ICityCulturalIdentity::lGetConversionOutcome(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetConversionOutcome(lua_State * L) {
     /* XP2 assembly
     0x27793f0: mov    rsi,QWORD PTR [rip+0x13a3839]        # 3b1cc30 <GameCore::Cache::City::CulturalIdentity::GetConversionOutcome() const+0x13a3720>
     0x27793f7: xor    edx,edx
@@ -2420,7 +2412,7 @@ int32_t ICityCulturalIdentity::lGetConversionOutcome(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2779400
-int32_t ICityCulturalIdentity::lGetTurnsToConversion(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetTurnsToConversion(lua_State * L) {
     /* XP2 assembly
     0x2779400: mov    rsi,QWORD PTR [rip+0x139c029]        # 3b15430 <GameCore::Cache::City::CulturalIdentity::GetTurnsToConversion() const+0x139b9d0>
     0x2779407: xor    edx,edx
@@ -2430,7 +2422,7 @@ int32_t ICityCulturalIdentity::lGetTurnsToConversion(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2779410
-int32_t ICityCulturalIdentity::lIsAlwaysFullyLoyal(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lIsAlwaysFullyLoyal(lua_State * L) {
     /* XP2 assembly
     0x2779410: mov    rsi,QWORD PTR [rip+0x1391cf1]        # 3b0b108 <GameCore::Cache::City::CulturalIdentity::IsAlwaysFullyLoyal() const+0x13918c8>
     0x2779417: xor    edx,edx
@@ -2440,22 +2432,13 @@ int32_t ICityCulturalIdentity::lIsAlwaysFullyLoyal(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2779420
-int32_t ICityCulturalIdentity::lGetLoyaltyLevel(xp2::Type<"lua_State"> * L) {
+int32_t ICityCulturalIdentity::lGetLoyaltyLevel(lua_State * L) {
     /* XP2 assembly
     0x2779420: mov    rsi,QWORD PTR [rip+0x13986f9]        # 3b11b20 <GameCore::Cache::City::CulturalIdentity::GetLoyaltyLevel() const+0x1398000>
     0x2779427: xor    edx,edx
     0x2779429: jmp    1e17b00 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCulturalIdentity, GameCore::Cache::City::CulturalIdentity>::BasicLuaMethod<GameCore::LoyaltyLevels>(lua_State*, GameCore::LoyaltyLevels (GameCore::Cache::City::CulturalIdentity::*)() const)@plt>
     */
     xp2::unimplemented(0x2779420);
-}
-
-// XP2 pending 0x2779b40
-const char * ICityCulturalIdentity::GetTypeName() {
-    /* XP2 assembly
-    0x2779b40: lea    rax,[rip+0x7913f9]        # 2f0af40 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCitizens, GameCore::Cache::City::Citizens>+0x6d0>
-    0x2779b47: ret
-    */
-    xp2::unimplemented(0x2779b40);
 }
 
 } // namespace GameCore::Cache::Lua

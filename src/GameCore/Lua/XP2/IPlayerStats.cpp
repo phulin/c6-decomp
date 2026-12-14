@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP2 {
 
 // XP2 pending 0x2cebb10
-void IPlayerStats::Register(xp2::Type<"lua_State"> * L) {
+void IPlayerStats::Register(lua_State * L) {
     /* XP2 assembly
     0x2cebb10: push   r14
     0x2cebb12: push   rbx
@@ -40,7 +40,7 @@ void IPlayerStats::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cebb80
-void IPlayerStats::PushMethods(xp2::Type<"lua_State"> * L, int t) {
+void IPlayerStats::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
     0x2cebb80: push   rbp
     0x2cebb81: push   rbx
@@ -81,7 +81,7 @@ IPlayerStats::IPlayerStats() {
 }
 
 // XP2 pending 0x2cebbe0
-int32_t IPlayerStats::lChangeScienceVictoryPoints(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerStats::lChangeScienceVictoryPoints(lua_State * L) {
     /* XP2 assembly
     0x2cebbe0: mov    rsi,QWORD PTR [rip+0xe1bb61]        # 3b07748 <GameCore::Player::Stats::ChangeScienceVictoryPoints(FixedPointT<8u>)+0xf87568>
     0x2cebbe7: xor    edx,edx

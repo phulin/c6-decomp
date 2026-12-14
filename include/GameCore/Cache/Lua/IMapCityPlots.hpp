@@ -7,36 +7,27 @@ namespace GameCore::Cache::Lua {
 
 class IMapCityPlots : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IMapCityPlots, GameCore::Cache::Map::CityPlots> {
 public:
-    // XP2 declaration 0x27997b0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x27997b0
+    static const char* GetTypeName() { return "CityPlots"; }
     // XP2 declaration 0x27997d0
-    // DWARF: static void Register(lua_State * L);
     static void Register(lua_State * L);
-    // XP2 declaration 0x2799840
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2799840
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     // XP2 declaration 0x2799850
-    // DWARF: virtual void PushMethods(lua_State * L, int t);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2799970
-    // DWARF: static int32 lGetWorkingCity(lua_State * L);
-    static int32_t lGetWorkingCity(xp2::Type<"lua_State"> * L);
+    static int32_t lGetWorkingCity(lua_State * L);
     // XP2 declaration 0x27999f0
-    // DWARF: static int32 lGetWorkingCityID(lua_State * L);
-    static int32_t lGetWorkingCityID(xp2::Type<"lua_State"> * L);
+    static int32_t lGetWorkingCityID(lua_State * L);
     // XP2 declaration 0x2799a80
-    // DWARF: static int32 lGetPurchasedByCity(lua_State * L);
-    static int32_t lGetPurchasedByCity(xp2::Type<"lua_State"> * L);
+    static int32_t lGetPurchasedByCity(lua_State * L);
     // XP2 declaration 0x2799b00
-    // DWARF: static int32 lGetPurchasedByCityID(lua_State * L);
-    static int32_t lGetPurchasedByCityID(xp2::Type<"lua_State"> * L);
+    static int32_t lGetPurchasedByCityID(lua_State * L);
     // XP2 declaration 0x2799b90
-    // DWARF: static int32 lGetPurchasedPlots(lua_State * L);
-    static int32_t lGetPurchasedPlots(xp2::Type<"lua_State"> * L);
+    static int32_t lGetPurchasedPlots(lua_State * L);
     // XP2 declaration 0x2799ca0
-    // DWARF: static int32 lGetVisiblePurchasedPlots(lua_State * L);
-    static int32_t lGetVisiblePurchasedPlots(xp2::Type<"lua_State"> * L);
+    static int32_t lGetVisiblePurchasedPlots(lua_State * L);
 public:
     // XP2 declaration 0x2799e20
     IMapCityPlots();

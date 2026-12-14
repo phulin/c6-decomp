@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2d42220
-const char * IWorldBuilderMapManager::GetTypeName() {
-    /* XP2 assembly
-    0x2d42220: lea    rax,[rip+0x2459e5]        # 2f87c0c <GameSummaryRepository_CurrentVersion+0x59c>
-    0x2d42227: ret
-    */
-    xp2::unimplemented(0x2d42220);
-}
-
 // XP2 pending 0x2d42240
 void IWorldBuilderMapManager::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -266,7 +257,7 @@ void IWorldBuilderMapManager::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2d42670
-int32_t IWorldBuilderMapManager::lSetTerrainType(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetTerrainType(lua_State * L) {
     /* XP2 assembly
     0x2d42670: push   rbp
     0x2d42671: push   r15
@@ -353,7 +344,7 @@ int32_t IWorldBuilderMapManager::lSetTerrainType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d42790
-int32_t IWorldBuilderMapManager::lSetContinentType(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetContinentType(lua_State * L) {
     /* XP2 assembly
     0x2d42790: push   rbp
     0x2d42791: push   r14
@@ -403,7 +394,7 @@ int32_t IWorldBuilderMapManager::lSetContinentType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d42830
-int32_t IWorldBuilderMapManager::lSetFeatureType(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetFeatureType(lua_State * L) {
     /* XP2 assembly
     0x2d42830: push   r14
     0x2d42832: push   rbx
@@ -494,7 +485,7 @@ int32_t IWorldBuilderMapManager::lSetFeatureType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d42960
-int32_t IWorldBuilderMapManager::lSetResourceType(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetResourceType(lua_State * L) {
     /* XP2 assembly
     0x2d42960: push   rbp
     0x2d42961: push   r14
@@ -561,7 +552,7 @@ int32_t IWorldBuilderMapManager::lSetResourceType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d42a30
-int32_t IWorldBuilderMapManager::lSetImprovementType(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetImprovementType(lua_State * L) {
     /* XP2 assembly
     0x2d42a30: push   rbp
     0x2d42a31: push   r14
@@ -632,7 +623,7 @@ int32_t IWorldBuilderMapManager::lSetImprovementType(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2d42b10
-int32_t IWorldBuilderMapManager::lSetRouteType(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetRouteType(lua_State * L) {
     /* XP2 assembly
     0x2d42b10: push   rbp
     0x2d42b11: push   r14
@@ -704,7 +695,7 @@ int32_t IWorldBuilderMapManager::lSetRouteType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d42bf0
-int32_t IWorldBuilderMapManager::lEditRiver(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lEditRiver(lua_State * L) {
     /* XP2 assembly
     0x2d42bf0: push   rbp
     0x2d42bf1: push   r15
@@ -788,7 +779,7 @@ int32_t IWorldBuilderMapManager::lEditRiver(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d42d00
-int32_t IWorldBuilderMapManager::lDoesPlotBorderRiver(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lDoesPlotBorderRiver(lua_State * L) {
     /* XP2 assembly
     0x2d42d00: push   r14
     0x2d42d02: push   rbx
@@ -828,7 +819,7 @@ int32_t IWorldBuilderMapManager::lDoesPlotBorderRiver(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2d42d80
-int32_t IWorldBuilderMapManager::lEditCliff(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lEditCliff(lua_State * L) {
     /* XP2 assembly
     0x2d42d80: push   rbp
     0x2d42d81: push   r15
@@ -904,7 +895,7 @@ int32_t IWorldBuilderMapManager::lEditCliff(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d42e70
-int32_t IWorldBuilderMapManager::lSetRevealed(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetRevealed(lua_State * L) {
     /* XP2 assembly
     0x2d42e70: push   rbp
     0x2d42e71: push   r14
@@ -963,7 +954,7 @@ int32_t IWorldBuilderMapManager::lSetRevealed(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d42f30
-int32_t IWorldBuilderMapManager::lSetAllRevealed(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetAllRevealed(lua_State * L) {
     /* XP2 assembly
     0x2d42f30: push   rbp
     0x2d42f31: push   r14
@@ -1003,7 +994,7 @@ int32_t IWorldBuilderMapManager::lSetAllRevealed(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d42fa0
-int32_t IWorldBuilderMapManager::lGetPlotValue(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lGetPlotValue(lua_State * L) {
     /* XP2 assembly
     0x2d42fa0: push   rbp
     0x2d42fa1: push   r15
@@ -1092,7 +1083,7 @@ int32_t IWorldBuilderMapManager::lGetPlotValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d430c0
-int32_t IWorldBuilderMapManager::lSetPlotValue(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetPlotValue(lua_State * L) {
     /* XP2 assembly
     0x2d430c0: push   rbp
     0x2d430c1: push   r14
@@ -1182,7 +1173,7 @@ int32_t IWorldBuilderMapManager::lSetPlotValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d43200
-int32_t IWorldBuilderMapManager::lCanPlaceFeature(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lCanPlaceFeature(lua_State * L) {
     /* XP2 assembly
     0x2d43200: push   r15
     0x2d43202: push   r14
@@ -1289,7 +1280,7 @@ int32_t IWorldBuilderMapManager::lCanPlaceFeature(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d43380
-int32_t IWorldBuilderMapManager::lCanPlaceResource(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lCanPlaceResource(lua_State * L) {
     /* XP2 assembly
     0x2d43380: push   rbp
     0x2d43381: push   r15
@@ -1369,7 +1360,7 @@ int32_t IWorldBuilderMapManager::lCanPlaceResource(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d43470
-int32_t IWorldBuilderMapManager::lCanPlaceImprovement(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lCanPlaceImprovement(lua_State * L) {
     /* XP2 assembly
     0x2d43470: push   rbp
     0x2d43471: push   r15
@@ -1457,7 +1448,7 @@ int32_t IWorldBuilderMapManager::lCanPlaceImprovement(xp2::Type<"lua_State"> * L
 }
 
 // XP2 pending 0x2d43580
-int32_t IWorldBuilderMapManager::lGetFeaturePlacementPlotList(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lGetFeaturePlacementPlotList(lua_State * L) {
     /* XP2 assembly
     0x2d43580: push   rbp
     0x2d43581: push   r15
@@ -1576,7 +1567,7 @@ int32_t IWorldBuilderMapManager::lGetFeaturePlacementPlotList(xp2::Type<"lua_Sta
 }
 
 // XP2 pending 0x2d43720
-int32_t IWorldBuilderMapManager::lIsImprovementPlaceable(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lIsImprovementPlaceable(lua_State * L) {
     /* XP2 assembly
     0x2d43720: push   rbp
     0x2d43721: push   r15
@@ -1649,7 +1640,7 @@ int32_t IWorldBuilderMapManager::lIsImprovementPlaceable(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2d43800
-int32_t IWorldBuilderMapManager::lIsWonderTooClose(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lIsWonderTooClose(lua_State * L) {
     /* XP2 assembly
     0x2d43800: push   rbp
     0x2d43801: push   r14
@@ -1710,7 +1701,7 @@ int32_t IWorldBuilderMapManager::lIsWonderTooClose(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2d438c0
-int32_t IWorldBuilderMapManager::lGetContinentPlots(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lGetContinentPlots(lua_State * L) {
     /* XP2 assembly
     0x2d438c0: push   rbp
     0x2d438c1: push   r15
@@ -1803,7 +1794,7 @@ int32_t IWorldBuilderMapManager::lGetContinentPlots(xp2::Type<"lua_State"> * L) 
 }
 
 // XP2 pending 0x2d439f0
-int32_t IWorldBuilderMapManager::lGetDimensionsFromTiled(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lGetDimensionsFromTiled(lua_State * L) {
     /* XP2 assembly
     0x2d439f0: push   r15
     0x2d439f2: push   r14
@@ -1915,7 +1906,7 @@ int32_t IWorldBuilderMapManager::lGetDimensionsFromTiled(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2d43bc0
-int32_t IWorldBuilderMapManager::lLoadPlotsFromTiled(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lLoadPlotsFromTiled(lua_State * L) {
     /* XP2 assembly
     0x2d43bc0: push   rbp
     0x2d43bc1: push   r15
@@ -3066,7 +3057,7 @@ int32_t IWorldBuilderMapManager::lLoadPlotsFromTiled(xp2::Type<"lua_State"> * L)
 }
 
 // XP2 pending 0x2d44f20
-int32_t IWorldBuilderMapManager::lSetImprovementPillaged(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetImprovementPillaged(lua_State * L) {
     /* XP2 assembly
     0x2d44f20: push   rbp
     0x2d44f21: push   r14
@@ -3135,7 +3126,7 @@ int32_t IWorldBuilderMapManager::lSetImprovementPillaged(xp2::Type<"lua_State"> 
 }
 
 // XP2 pending 0x2d45000
-int32_t IWorldBuilderMapManager::lSetCoastalLowland(xp2::Type<"lua_State"> * L) {
+int32_t IWorldBuilderMapManager::lSetCoastalLowland(lua_State * L) {
     /* XP2 assembly
     0x2d45000: push   rbp
     0x2d45001: push   r14
@@ -3197,14 +3188,6 @@ int32_t IWorldBuilderMapManager::lSetCoastalLowland(xp2::Type<"lua_State"> * L) 
     0x2d450c9: ret
     */
     xp2::unimplemented(0x2d45000);
-}
-
-// XP2 pending 0x2d450d0
-void IWorldBuilderMapManager::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2d450d0: jmp    1f0db70 <GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderMapManager, GameCore::WorldBuilder::Map::Manager>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2d450d0);
 }
 
 } // namespace GameCore::Lua

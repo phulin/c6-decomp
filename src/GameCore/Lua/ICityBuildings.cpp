@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ca3080
-const char * ICityBuildings::GetTypeName() {
-    /* XP2 assembly
-    0x2ca3080: lea    rax,[rip+0x266f1c]        # 2f09fa3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x293>
-    0x2ca3087: ret
-    */
-    xp2::unimplemented(0x2ca3080);
-}
-
 // XP2 pending 0x2ca3df0
 void ICityBuildings::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -116,7 +107,7 @@ void ICityBuildings::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ca3f90
-int32_t ICityBuildings::lGetCity(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetCity(lua_State * L) {
     /* XP2 assembly
     0x2ca3f90: push   rbx
     0x2ca3f91: mov    rbx,rdi
@@ -136,7 +127,7 @@ int32_t ICityBuildings::lGetCity(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca3fc0
-int32_t ICityBuildings::lSetBuildingLocation(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lSetBuildingLocation(lua_State * L) {
     /* XP2 assembly
     0x2ca3fc0: push   rbp
     0x2ca3fc1: push   r14
@@ -176,7 +167,7 @@ int32_t ICityBuildings::lSetBuildingLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4030
-int32_t ICityBuildings::lGetBuildingNameOverride(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetBuildingNameOverride(lua_State * L) {
     /* XP2 assembly
     0x2ca4030: push   rbp
     0x2ca4031: push   r15
@@ -234,16 +225,8 @@ int32_t ICityBuildings::lGetBuildingNameOverride(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2ca4030);
 }
 
-// XP2 pending 0x2ca40e0
-void ICityBuildings::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ca40e0: jmp    1e63590 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityBuildings, GameCore::City::Buildings>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ca40e0);
-}
-
 // XP2 pending 0x2ca40f0
-int32_t ICityBuildings::lHasBuilding(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lHasBuilding(lua_State * L) {
     /* XP2 assembly
     0x2ca40f0: mov    rsi,QWORD PTR [rip+0xe68ab1]        # 3b0cba8 <GameCore::City::Buildings::HasBuilding(GameCore::BuildingTypes) const+0x12a8d38>
     0x2ca40f7: xor    edx,edx
@@ -253,7 +236,7 @@ int32_t ICityBuildings::lHasBuilding(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4100
-int32_t ICityBuildings::lGetBuildingLocation(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetBuildingLocation(lua_State * L) {
     /* XP2 assembly
     0x2ca4100: mov    rsi,QWORD PTR [rip+0xe76571]        # 3b1a678 <GameCore::City::Buildings::GetBuildingLocation(GameCore::BuildingTypes) const+0x12b67e8>
     0x2ca4107: xor    edx,edx
@@ -263,7 +246,7 @@ int32_t ICityBuildings::lGetBuildingLocation(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4110
-int32_t ICityBuildings::lRemoveBuilding(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lRemoveBuilding(lua_State * L) {
     /* XP2 assembly
     0x2ca4110: mov    rsi,QWORD PTR [rip+0xe792c9]        # 3b1d3e0 <GameCore::City::Buildings::RemoveBuilding(GameCore::BuildingTypes)+0x12b9120>
     0x2ca4117: xor    edx,edx
@@ -273,7 +256,7 @@ int32_t ICityBuildings::lRemoveBuilding(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4120
-int32_t ICityBuildings::lIsPillaged(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lIsPillaged(lua_State * L) {
     /* XP2 assembly
     0x2ca4120: mov    rsi,QWORD PTR [rip+0xe6f141]        # 3b13268 <GameCore::City::Buildings::IsPillaged(GameCore::BuildingTypes) const+0x12ae708>
     0x2ca4127: xor    edx,edx
@@ -283,7 +266,7 @@ int32_t ICityBuildings::lIsPillaged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4130
-int32_t ICityBuildings::lSetPillaged(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lSetPillaged(lua_State * L) {
     /* XP2 assembly
     0x2ca4130: mov    rsi,QWORD PTR [rip+0xe679e9]        # 3b0bb20 <GameCore::City::Buildings::SetPillaged(GameCore::BuildingTypes, bool, bool, GameCore::PlayerTypes)+0x12a6f80>
     0x2ca4137: xor    edx,edx
@@ -293,7 +276,7 @@ int32_t ICityBuildings::lSetPillaged(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ca4140
-int32_t ICityBuildings::lGetBuildingMaintenance(xp2::Type<"lua_State"> * L) {
+int32_t ICityBuildings::lGetBuildingMaintenance(lua_State * L) {
     /* XP2 assembly
     0x2ca4140: mov    rsi,QWORD PTR [rip+0xe63421]        # 3b07568 <GameCore::City::Buildings::GetBuildingMaintenance(GameCore::BuildingTypes) const+0x129f068>
     0x2ca4147: xor    edx,edx

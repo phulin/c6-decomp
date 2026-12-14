@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ccef80
-const char * IMapTerritory::GetTypeName() {
-    /* XP2 assembly
-    0x2ccef80: lea    rax,[rip+0x1c8110]        # 2e97097 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1967>
-    0x2ccef87: ret
-    */
-    xp2::unimplemented(0x2ccef80);
-}
-
 // XP2 pending 0x2ccef90
 void IMapTerritory::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -176,7 +167,7 @@ void IMapTerritory::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2ccf220
-int32_t IMapTerritory::lIsNone(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lIsNone(lua_State * L) {
     /* XP2 assembly
     0x2ccf220: push   rbx
     0x2ccf221: mov    rbx,rdi
@@ -196,7 +187,7 @@ int32_t IMapTerritory::lIsNone(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf250
-int32_t IMapTerritory::lGetID(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetID(lua_State * L) {
     /* XP2 assembly
     0x2ccf250: push   rbx
     0x2ccf251: mov    rbx,rdi
@@ -216,7 +207,7 @@ int32_t IMapTerritory::lGetID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf280
-int32_t IMapTerritory::lGetTerrainClass(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetTerrainClass(lua_State * L) {
     /* XP2 assembly
     0x2ccf280: push   rbx
     0x2ccf281: mov    rbx,rdi
@@ -236,7 +227,7 @@ int32_t IMapTerritory::lGetTerrainClass(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf2b0
-int32_t IMapTerritory::lGetPlotCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetPlotCount(lua_State * L) {
     /* XP2 assembly
     0x2ccf2b0: push   rbx
     0x2ccf2b1: mov    rbx,rdi
@@ -256,7 +247,7 @@ int32_t IMapTerritory::lGetPlotCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf2e0
-int32_t IMapTerritory::lGetFeatureCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetFeatureCount(lua_State * L) {
     /* XP2 assembly
     0x2ccf2e0: push   r14
     0x2ccf2e2: push   rbx
@@ -285,7 +276,7 @@ int32_t IMapTerritory::lGetFeatureCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf330
-int32_t IMapTerritory::lGetTotalFeatures(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetTotalFeatures(lua_State * L) {
     /* XP2 assembly
     0x2ccf330: push   rbx
     0x2ccf331: mov    rbx,rdi
@@ -305,7 +296,7 @@ int32_t IMapTerritory::lGetTotalFeatures(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf360
-int32_t IMapTerritory::lGetRiverEdgeCount(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetRiverEdgeCount(lua_State * L) {
     /* XP2 assembly
     0x2ccf360: push   rbx
     0x2ccf361: mov    rbx,rdi
@@ -325,7 +316,7 @@ int32_t IMapTerritory::lGetRiverEdgeCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf390
-int32_t IMapTerritory::lGetTotalNaturalWonders(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetTotalNaturalWonders(lua_State * L) {
     /* XP2 assembly
     0x2ccf390: push   rbx
     0x2ccf391: mov    rbx,rdi
@@ -345,7 +336,7 @@ int32_t IMapTerritory::lGetTotalNaturalWonders(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf3c0
-int32_t IMapTerritory::lIsLake(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lIsLake(lua_State * L) {
     /* XP2 assembly
     0x2ccf3c0: push   rbx
     0x2ccf3c1: mov    rbx,rdi
@@ -365,7 +356,7 @@ int32_t IMapTerritory::lIsLake(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf3f0
-int32_t IMapTerritory::lIsSea(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lIsSea(lua_State * L) {
     /* XP2 assembly
     0x2ccf3f0: push   rbx
     0x2ccf3f1: mov    rbx,rdi
@@ -385,7 +376,7 @@ int32_t IMapTerritory::lIsSea(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf420
-int32_t IMapTerritory::lGetBoundaries(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetBoundaries(lua_State * L) {
     /* XP2 assembly
     0x2ccf420: push   rbp
     0x2ccf421: push   r15
@@ -425,7 +416,7 @@ int32_t IMapTerritory::lGetBoundaries(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf490
-int32_t IMapTerritory::lGetCentroid(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetCentroid(lua_State * L) {
     /* XP2 assembly
     0x2ccf490: push   rbx
     0x2ccf491: sub    rsp,0x10
@@ -453,7 +444,7 @@ int32_t IMapTerritory::lGetCentroid(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf4e0
-int32_t IMapTerritory::lGetName(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lGetName(lua_State * L) {
     /* XP2 assembly
     0x2ccf4e0: push   rbp
     0x2ccf4e1: push   rbx
@@ -497,7 +488,7 @@ int32_t IMapTerritory::lGetName(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2ccf570
-int32_t IMapTerritory::lSetName(xp2::Type<"lua_State"> * L) {
+int32_t IMapTerritory::lSetName(lua_State * L) {
     /* XP2 assembly
     0x2ccf570: push   r14
     0x2ccf572: push   rbx
@@ -533,14 +524,6 @@ int32_t IMapTerritory::lSetName(xp2::Type<"lua_State"> * L) {
     0x2ccf5e3: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2ccf570);
-}
-
-// XP2 pending 0x2ccf5f0
-void IMapTerritory::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2ccf5f0: jmp    1e3d9f0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapTerritory, GameCore::Map::Territory::Instance>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ccf5f0);
 }
 
 } // namespace GameCore::Lua

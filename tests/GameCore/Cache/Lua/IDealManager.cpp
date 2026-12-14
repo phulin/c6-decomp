@@ -14,4 +14,3 @@
 // XP2 test 0x2780240 IDealManager::lViewPendingDeal
 // XP2 test 0x2780280 IDealManager::lGetPlayerDeals
 // XP2 test 0x2780290 IDealManager::IDealManager
-// XP2 test 0x27803a0 IDealManager::GetInstanceName

@@ -7,18 +7,15 @@ namespace GameCore::Lua {
 
 class IQuestsManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::IQuestsManager, GameCore::Quests::Manager> {
 public:
-    // XP2 declaration 0x2cb55d0
-    static const char * GetTypeName();
+    // Linux XP2 RVA 0x2cb55d0
+    static const char* GetTypeName() { return "QuestsManager"; }
     // XP2 declaration 0x2cdf600
-    // DWARF: static void PushMethods(lua_State * L, int t);
     static void PushMethods(lua_State * L, int t);
-    // XP2 declaration 0x2cdf640
-    // DWARF: static void HandleMissingInstance(lua_State * L);
-    static void HandleMissingInstance(lua_State * L);
+    // Linux XP2 RVA 0x2cdf640
+    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 protected:
     // XP2 declaration 0x2cdf650
-    // DWARF: static int32 lHasActiveQuestFromPlayer(lua_State * L);
-    static int32_t lHasActiveQuestFromPlayer(xp2::Type<"lua_State"> * L);
+    static int32_t lHasActiveQuestFromPlayer(lua_State * L);
 };
 
 } // namespace GameCore::Lua

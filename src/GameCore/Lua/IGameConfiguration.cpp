@@ -61,7 +61,7 @@ void IGameConfiguration::RegisterMembers(lua_State * L) {
 }
 
 // XP2 pending 0x2cb7610
-int32_t IGameConfiguration::lGetValue(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lGetValue(lua_State * L) {
     /* XP2 assembly
     0x2cb7610: push   rbp
     0x2cb7611: push   r14
@@ -120,7 +120,7 @@ int32_t IGameConfiguration::lGetValue(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb76b0
-int32_t IGameConfiguration::lGetStartTurn(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lGetStartTurn(lua_State * L) {
     /* XP2 assembly
     0x2cb76b0: push   rbx
     0x2cb76b1: mov    rbx,rdi
@@ -140,7 +140,7 @@ int32_t IGameConfiguration::lGetStartTurn(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb76e0
-int32_t IGameConfiguration::lGetStartYear(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lGetStartYear(lua_State * L) {
     /* XP2 assembly
     0x2cb76e0: push   rbx
     0x2cb76e1: mov    rbx,rdi
@@ -160,7 +160,7 @@ int32_t IGameConfiguration::lGetStartYear(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb7710
-int32_t IGameConfiguration::lGetMaxTurns(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lGetMaxTurns(lua_State * L) {
     /* XP2 assembly
     0x2cb7710: push   rbx
     0x2cb7711: mov    rbx,rdi
@@ -180,7 +180,7 @@ int32_t IGameConfiguration::lGetMaxTurns(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb7740
-int32_t IGameConfiguration::lGetTurnTimerType(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lGetTurnTimerType(lua_State * L) {
     /* XP2 assembly
     0x2cb7740: push   rbx
     0x2cb7741: mov    rbx,rdi
@@ -200,7 +200,7 @@ int32_t IGameConfiguration::lGetTurnTimerType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb7770
-int32_t IGameConfiguration::lGetGameSpeedType(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lGetGameSpeedType(lua_State * L) {
     /* XP2 assembly
     0x2cb7770: push   rbx
     0x2cb7771: mov    rbx,rdi
@@ -220,7 +220,7 @@ int32_t IGameConfiguration::lGetGameSpeedType(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb77a0
-int32_t IGameConfiguration::lGetStartEra(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lGetStartEra(lua_State * L) {
     /* XP2 assembly
     0x2cb77a0: push   rbx
     0x2cb77a1: mov    rbx,rdi
@@ -240,7 +240,7 @@ int32_t IGameConfiguration::lGetStartEra(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb77d0
-int32_t IGameConfiguration::lIsAnyMultiplayer(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lIsAnyMultiplayer(lua_State * L) {
     /* XP2 assembly
     0x2cb77d0: push   rbx
     0x2cb77d1: mov    rbx,rdi
@@ -260,7 +260,7 @@ int32_t IGameConfiguration::lIsAnyMultiplayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb7800
-int32_t IGameConfiguration::lIsNetworkMultiplayer(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lIsNetworkMultiplayer(lua_State * L) {
     /* XP2 assembly
     0x2cb7800: push   rbx
     0x2cb7801: mov    rbx,rdi
@@ -280,7 +280,7 @@ int32_t IGameConfiguration::lIsNetworkMultiplayer(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb7830
-int32_t IGameConfiguration::lIsHotseat(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lIsHotseat(lua_State * L) {
     /* XP2 assembly
     0x2cb7830: push   rbx
     0x2cb7831: mov    rbx,rdi
@@ -300,7 +300,7 @@ int32_t IGameConfiguration::lIsHotseat(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cb7860
-int32_t IGameConfiguration::lIsLAN(xp2::Type<"lua_State"> * L) {
+int32_t IGameConfiguration::lIsLAN(lua_State * L) {
     /* XP2 assembly
     0x2cb7860: push   rbx
     0x2cb7861: mov    rbx,rdi
@@ -317,15 +317,6 @@ int32_t IGameConfiguration::lIsLAN(xp2::Type<"lua_State"> * L) {
     0x2cb788a: ret
     */
     xp2::unimplemented(0x2cb7860);
-}
-
-// XP2 pending 0x2ce96e0
-const char * IGameConfiguration::GetInstanceName() {
-    /* XP2 assembly
-    0x2ce96e0: lea    rax,[rip+0x2998ca]        # 2f82fb1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x6b1>
-    0x2ce96e7: ret
-    */
-    xp2::unimplemented(0x2ce96e0);
 }
 
 } // namespace GameCore::Lua

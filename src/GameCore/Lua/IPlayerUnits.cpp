@@ -2,15 +2,6 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd6210
-const char * IPlayerUnits::GetTypeName() {
-    /* XP2 assembly
-    0x2cd6210: lea    rax,[rip+0x23a0d0]        # 2f102e7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0x327>
-    0x2cd6217: ret
-    */
-    xp2::unimplemented(0x2cd6210);
-}
-
 // XP2 pending 0x2cde050
 void IPlayerUnits::PushMethods(lua_State * L, int t) {
     /* XP2 assembly
@@ -122,7 +113,7 @@ void IPlayerUnits::PushMethods(lua_State * L, int t) {
 }
 
 // XP2 pending 0x2cde210
-int32_t IPlayerUnits::lMembersAux(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lMembersAux(lua_State * L) {
     /* XP2 assembly
     0x2cde210: push   rbp
     0x2cde211: push   r14
@@ -169,7 +160,7 @@ int32_t IPlayerUnits::lMembersAux(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde2a0
-int32_t IPlayerUnits::lMembers(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lMembers(lua_State * L) {
     /* XP2 assembly
     0x2cde2a0: push   rbx
     0x2cde2a1: mov    rbx,rdi
@@ -189,7 +180,7 @@ int32_t IPlayerUnits::lMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde2d0
-int32_t IPlayerUnits::lGetCount(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lGetCount(lua_State * L) {
     /* XP2 assembly
     0x2cde2d0: push   rbx
     0x2cde2d1: mov    rbx,rdi
@@ -211,7 +202,7 @@ int32_t IPlayerUnits::lGetCount(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde310
-int32_t IPlayerUnits::lFindID(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lFindID(lua_State * L) {
     /* XP2 assembly
     0x2cde310: push   r14
     0x2cde312: push   rbx
@@ -240,7 +231,7 @@ int32_t IPlayerUnits::lFindID(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde360
-int32_t IPlayerUnits::lCreate(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lCreate(lua_State * L) {
     /* XP2 assembly
     0x2cde360: push   rbp
     0x2cde361: push   r15
@@ -314,7 +305,7 @@ int32_t IPlayerUnits::lCreate(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde440
-int32_t IPlayerUnits::lDestroy(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lDestroy(lua_State * L) {
     /* XP2 assembly
     0x2cde440: push   r14
     0x2cde442: push   rbx
@@ -342,16 +333,8 @@ int32_t IPlayerUnits::lDestroy(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2cde440);
 }
 
-// XP2 pending 0x2cde490
-void IPlayerUnits::HandleMissingInstance(lua_State * L) {
-    /* XP2 assembly
-    0x2cde490: jmp    1ed7dd0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerUnits, GameCore::Player::Units>::DefaultHandleMissingInstance(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cde490);
-}
-
 // XP2 pending 0x2cde4a0
-int32_t IPlayerUnits::lIsBuildDisabled(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lIsBuildDisabled(lua_State * L) {
     /* XP2 assembly
     0x2cde4a0: mov    rsi,QWORD PTR [rip+0xe32f41]        # 3b113e8 <GameCore::Player::Units::IsBuildDisabled(GameCore::UnitTypes) const+0x12b19e8>
     0x2cde4a7: xor    edx,edx
@@ -361,7 +344,7 @@ int32_t IPlayerUnits::lIsBuildDisabled(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde4b0
-int32_t IPlayerUnits::lSetBuildDisabled(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lSetBuildDisabled(lua_State * L) {
     /* XP2 assembly
     0x2cde4b0: mov    rsi,QWORD PTR [rip+0xe301e1]        # 3b0e698 <GameCore::Player::Units::SetBuildDisabled(GameCore::UnitTypes, bool)+0x16e5058>
     0x2cde4b7: xor    edx,edx
@@ -371,7 +354,7 @@ int32_t IPlayerUnits::lSetBuildDisabled(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde4c0
-int32_t IPlayerUnits::lRecomputeCost(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lRecomputeCost(lua_State * L) {
     /* XP2 assembly
     0x2cde4c0: mov    rsi,QWORD PTR [rip+0xe3c139]        # 3b1a600 <GameCore::Player::Units::RecomputeCost(GameCore::UnitTypes)+0xf74c80>
     0x2cde4c7: xor    edx,edx
@@ -381,7 +364,7 @@ int32_t IPlayerUnits::lRecomputeCost(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cde4d0
-int32_t IPlayerUnits::lRecomputeAllCosts(xp2::Type<"lua_State"> * L) {
+int32_t IPlayerUnits::lRecomputeAllCosts(lua_State * L) {
     /* XP2 assembly
     0x2cde4d0: mov    rsi,QWORD PTR [rip+0xe3d871]        # 3b1bd48 <GameCore::Player::Units::RecomputeAllCosts()+0xf76148>
     0x2cde4d7: xor    edx,edx

@@ -22,4 +22,3 @@
 // XP2 test 0x2ce54e0 IUnitManager::lReportActivation
 // XP2 test 0x2ce55e0 IUnitManager::lGetFormationUnits
 // XP2 test 0x2ce57c0 IUnitManager::lGetFormationUnitIDs
-// XP2 test 0x2ce97d0 IUnitManager::GetInstanceName

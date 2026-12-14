@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IPlayerTechs.hpp"
 
-// XP2 test 0x279e910 IPlayerTechs::GetTypeName
 // XP2 test 0x27a81e0 IPlayerTechs::Register
-// XP2 test 0x27a8250 IPlayerTechs::HandleMissingInstance
 // XP2 test 0x27a8260 IPlayerTechs::PushMethods
 // XP2 test 0x27a8560 IPlayerTechs::lResearchQueue
 // XP2 test 0x27a85b0 IPlayerTechs::lResearchQueueAux

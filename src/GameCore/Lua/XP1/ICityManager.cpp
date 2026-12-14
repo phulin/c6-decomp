@@ -3,7 +3,7 @@
 namespace GameCore::Lua::XP1 {
 
 // XP2 pending 0x2cea090
-void ICityManager::Register(xp2::Type<"lua_State"> * L) {
+void ICityManager::Register(lua_State * L) {
     /* XP2 assembly
     0x2cea090: push   r15
     0x2cea092: push   r14
@@ -39,7 +39,7 @@ void ICityManager::Register(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cea100
-void ICityManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
+void ICityManager::RegisterMembers(lua_State * L) {
     /* XP2 assembly
     0x2cea100: push   rbx
     0x2cea101: mov    rbx,rsi
@@ -54,7 +54,7 @@ void ICityManager::RegisterMembers(xp2::Type<"lua_State"> * L) {
 }
 
 // XP2 pending 0x2cea120
-int32_t ICityManager::lGetFreeCityAt(xp2::Type<"lua_State"> * L) {
+int32_t ICityManager::lGetFreeCityAt(lua_State * L) {
     /* XP2 assembly
     0x2cea120: push   r15
     0x2cea122: push   r14

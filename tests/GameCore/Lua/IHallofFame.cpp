@@ -23,4 +23,3 @@
 // XP2 test 0x2cc2ee0 IHallofFame::lSetDataSetValue
 // XP2 test 0x2cc2f50 IHallofFame::lAdjustDataSetValue
 // XP2 test 0x2cc2fe0 IHallofFame::lLookupDataSet
-// XP2 test 0x2ce95e0 IHallofFame::GetInstanceName
