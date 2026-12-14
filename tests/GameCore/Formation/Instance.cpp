@@ -2673,6 +2673,7 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     influence.bindMap(f.map).resize(f.map.GetPlotCount());
     BT::Manager manager;
     manager.Initialize(&player);
+    manager.grants = &f.grants;
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
     auto& node = tree.m_definitions.front();
