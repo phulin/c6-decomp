@@ -11,15 +11,30 @@
 namespace GameCore::Definition {
 class BarbarianTribe : public IProperties {
 public:
-    std::string m_CityAttackOperation{};
-    std::optional<std::string> m_Name{};
-    std::string m_RaidingBehaviorTree{};
-    std::optional<std::string> m_RequiredResource{};
-    std::string m_ScoutingBehaviorTree{};
-    std::string m_TribeType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_TribeTypeHash{};
+    std::int32_t m_CityAttackBoldness{};
+    std::int32_t m_PercentRangedUnits{};
+    std::int32_t m_RaidingBoldness{};
+    std::int32_t m_ResourceRange{};
+    std::int32_t m_TurnsToWarriorSpawn{};
+    std::string m_CityAttackOperation{};
+    std::string m_DefenderTag{};
+    std::string m_MeleeTag{};
+    std::string m_RaidingBehaviorTree{};
+    std::string m_RangedTag{};
+    std::string m_ScoutingBehaviorTree{};
+    std::string m_ScoutTag{};
+    std::string m_SiegeTag{};
+    std::string m_TribeType{};
+    std::optional<std::string> m_Name{};
+    std::optional<std::string> m_RequiredResource{};
+    std::optional<std::string> m_SupportTag{};
+    bool m_IsCoastal{};
     BarbarianAttackForceReferenceCollection m_AttackCollection{};
+    const Resource* m_RequiredResourceReference{};
+    DefinitionReferenceCollection<BarbarianTribeName> m_TribeNames{};
 
     // Linux XP2 RVA 0x22833a0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -50,16 +65,6 @@ public:
     // Linux XP2 RVA 0x2283a80
     void SetTribeNames(BarbarianTribeNameReferenceCollection&& tribeNames) { m_TribeNames = std::move(tribeNames); }
 
-    std::string m_DefenderTag{};
-    std::string m_MeleeTag{};
-    std::string m_RangedTag{};
-    std::string m_ScoutTag{};
-    std::string m_SiegeTag{};
-    std::optional<std::string> m_SupportTag{};
-    bool m_IsCoastal{};
-    const Resource* m_RequiredResourceReference{};
-    DefinitionReferenceCollection<BarbarianTribeName> m_TribeNames{};
-
     // Linux XP2 RVA 0x263d460
     [[nodiscard]] const char* GetDefenderTag() const { return m_DefenderTag.c_str(); }
     // Linux XP2 RVA 0x263d430
@@ -78,14 +83,6 @@ public:
     [[nodiscard]] const DefinitionReferenceCollection<BarbarianTribeName>& GetTribeNames() const { return m_TribeNames; }
     // Linux XP2 RVA 0x263cfa0
     [[nodiscard]] bool IsIsCoastal() const { return m_IsCoastal; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_TribeTypeHash{};
-    std::int32_t m_CityAttackBoldness{};
-    std::int32_t m_PercentRangedUnits{};
-    std::int32_t m_RaidingBoldness{};
-    std::int32_t m_ResourceRange{};
-    std::int32_t m_TurnsToWarriorSpawn{};
 
     // Linux XP2 RVA 0x2829580
     [[nodiscard]] std::int32_t GetCityAttackBoldness() const { return m_CityAttackBoldness; }
@@ -114,11 +111,8 @@ public:
     void SetSiegeTag(const char * siegeTag);
     void SetSupportTag(const char * supportTag);
     void SetTribeType(const char * tribeType);
-    // XP2 declaration 0x2221f40
-    static void Construct();
-    // XP2 declaration 0x2278790
-    // XP2 declaration 0x2278840
-    void Destruct();
+    BarbarianTribe();
+    ~BarbarianTribe() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetScoutingBehaviorTree() const;

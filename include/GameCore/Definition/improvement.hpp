@@ -11,29 +11,77 @@
 namespace GameCore::Definition {
 class Improvement : public IProperties {
 public:
-    std::optional<std::string> m_Description{};
-    std::string m_Domain{};
-    std::string m_Icon{};
-    std::optional<std::string> m_ImprovementOnRemove{};
-    std::uint32_t m_ImprovementOnRemoveHash{};
-    std::string m_PlunderType{};
-    std::optional<std::string> m_TraitType{};
-    std::optional<std::string> m_YieldFromAppeal{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DomainHash{};
+    std::uint32_t m_ImprovementTypeHash{};
+    std::uint32_t m_PlunderTypeHash{};
+    std::uint32_t m_ImprovementOnRemoveHash{};
+    std::uint32_t m_YieldFromAppealHash{};
     std::int32_t m_AirSlots{};
     std::int32_t m_Appeal{};
+    std::int32_t m_DefenseModifier{};
     std::int32_t m_DispersalGold{};
+    std::int32_t m_GrantFortification{};
     std::int32_t m_Housing{};
+    std::int32_t m_MovementChange{};
+    std::int32_t m_PlunderAmount{};
+    std::int32_t m_ReligiousUnitHealRate{};
+    std::int32_t m_RequiresRiver{};
     std::int32_t m_TilesRequired{};
+    std::int32_t m_ValidAdjacentTerrainAmount{};
     std::int32_t m_WeaponSlots{};
+    std::int32_t m_YieldFromAppealPercent{};
     std::optional<std::int32_t> m_GoodyRange{};
+    std::optional<std::int32_t> m_MinimumAppeal{};
     std::optional<std::int32_t> m_TilesPerGoody{};
+    std::string m_Domain{};
+    std::string m_Icon{};
+    std::string m_ImprovementType{};
+    std::string m_Name{};
+    std::string m_PlunderType{};
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_ImprovementOnRemove{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
+    std::optional<std::string> m_TraitType{};
+    std::optional<std::string> m_YieldFromAppeal{};
+    bool m_AdjacentSeaResource{};
+    bool m_AdjacentToLand{};
     bool m_BarbarianCamp{};
+    bool m_Buildable{};
+    bool m_BuildInLine{};
+    bool m_BuildOnFrontier{};
+    bool m_CanBuildOutsideTerritory{};
+    bool m_Capturable{};
+    bool m_Coast{};
+    bool m_EnforceTerrain{};
     bool m_Goody{};
+    bool m_GoodyNotify{};
+    bool m_NoAdjacentSpecialtyDistrict{};
+    bool m_OnePerCity{};
+    bool m_OnlyOpenBorders{};
     bool m_Removable{};
     bool m_RemoveOnEntry{};
+    bool m_RequiresAdjacentBonusOrLuxury{};
+    bool m_RequiresAdjacentLuxury{};
+    bool m_SameAdjacentValid{};
+    bool m_Workable{};
+    DefinitionReferenceCollection<Improvement_Adjacency> m_AdjacencyYieldChanges{};
+    DefinitionReferenceCollection<Improvement_BonusYieldChange> m_BonusYieldChanges{};
+    DefinitionReferenceCollection<Improvement_InvalidAdjacentFeature> m_InvalidAdjacentFeature{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
     Improvement_TourismReferenceCollection m_TourismCollection{};
+    const Trait* m_TraitReference{};
+    DefinitionReferenceCollection<Improvement_ValidAdjacentResource> m_ValidAdjacentResources{};
+    DefinitionReferenceCollection<Improvement_ValidAdjacentTerrain> m_ValidAdjacentTerrains{};
+    DefinitionReferenceCollection<Improvement_ValidBuildUnit> m_ValidBuildUnits{};
+    DefinitionReferenceCollection<Feature> m_ValidFeatures{};
+    DefinitionReferenceCollection<Improvement_ValidResource> m_ValidResources{};
+    DefinitionReferenceCollection<Terrain> m_ValidTerrains{};
+    DefinitionReferenceCollection<Improvement_YieldChange> m_YieldChanges{};
+    const Yield* m_YieldFromAppealReference{};
 
     // Linux XP2 RVA 0x2282070
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -152,46 +200,8 @@ public:
     // Linux XP2 RVA 0x22989d0
     void SetYieldFromAppealReference(const Yield* yieldFromAppealReference) { m_YieldFromAppealReference = yieldFromAppealReference; }
 
-    bool m_AdjacentSeaResource{};
-
     // Linux XP2 RVA 0x2a3e1e0
     [[nodiscard]] bool IsAdjacentSeaResource() const { return m_AdjacentSeaResource; }
-
-    std::optional<std::int32_t> m_MinimumAppeal{};
-    std::string m_ImprovementType{};
-    std::string m_Name{};
-    std::optional<std::string> m_PrereqCivic{};
-    std::optional<std::string> m_PrereqTech{};
-    bool m_CanBuildOutsideTerritory{};
-    bool m_Capturable{};
-    bool m_BuildOnFrontier{};
-    bool m_BuildInLine{};
-    bool m_AdjacentToLand{};
-    bool m_Buildable{};
-    bool m_OnePerCity{};
-    bool m_OnlyOpenBorders{};
-    bool m_Coast{};
-    bool m_NoAdjacentSpecialtyDistrict{};
-    bool m_EnforceTerrain{};
-    bool m_GoodyNotify{};
-    bool m_Workable{};
-    bool m_SameAdjacentValid{};
-    bool m_RequiresAdjacentBonusOrLuxury{};
-    bool m_RequiresAdjacentLuxury{};
-    DefinitionReferenceCollection<Improvement_Adjacency> m_AdjacencyYieldChanges{};
-    DefinitionReferenceCollection<Improvement_BonusYieldChange> m_BonusYieldChanges{};
-    DefinitionReferenceCollection<Improvement_InvalidAdjacentFeature> m_InvalidAdjacentFeature{};
-    const Civic* m_PrereqCivicReference{};
-    const Technology* m_PrereqTechReference{};
-    const Trait* m_TraitReference{};
-    DefinitionReferenceCollection<Improvement_ValidAdjacentResource> m_ValidAdjacentResources{};
-    DefinitionReferenceCollection<Improvement_ValidAdjacentTerrain> m_ValidAdjacentTerrains{};
-    DefinitionReferenceCollection<Improvement_ValidBuildUnit> m_ValidBuildUnits{};
-    DefinitionReferenceCollection<Feature> m_ValidFeatures{};
-    DefinitionReferenceCollection<Improvement_ValidResource> m_ValidResources{};
-    DefinitionReferenceCollection<Terrain> m_ValidTerrains{};
-    DefinitionReferenceCollection<Improvement_YieldChange> m_YieldChanges{};
-    const Yield* m_YieldFromAppealReference{};
 
     // Linux XP2 RVA 0x21d5dc0
     [[nodiscard]] const DefinitionReferenceCollection<Improvement_Adjacency>& GetAdjacencyYieldChanges() const { return m_AdjacencyYieldChanges; }
@@ -266,20 +276,6 @@ public:
     // Linux XP2 RVA 0x2870f90
     [[nodiscard]] bool IsWorkable() const { return m_Workable; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_DomainHash{};
-    std::uint32_t m_ImprovementTypeHash{};
-    std::uint32_t m_PlunderTypeHash{};
-    std::uint32_t m_YieldFromAppealHash{};
-    std::int32_t m_DefenseModifier{};
-    std::int32_t m_GrantFortification{};
-    std::int32_t m_MovementChange{};
-    std::int32_t m_PlunderAmount{};
-    std::int32_t m_ReligiousUnitHealRate{};
-    std::int32_t m_RequiresRiver{};
-    std::int32_t m_ValidAdjacentTerrainAmount{};
-    std::int32_t m_YieldFromAppealPercent{};
-
     // Linux XP2 RVA 0x1fccd10
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x21d5e80
@@ -320,11 +316,8 @@ public:
     void SetPrereqTech(const char * prereqTech);
     void SetTraitType(const char * traitType);
     void SetYieldFromAppeal(const char * yieldFromAppeal);
-    // XP2 declaration 0x223a0a0
-    static void Construct();
-    // XP2 declaration 0x227d350
-    // XP2 declaration 0x227d480
-    void Destruct();
+    Improvement();
+    ~Improvement() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

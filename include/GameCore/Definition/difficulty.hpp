@@ -11,9 +11,11 @@
 namespace GameCore::Definition {
 class Difficulty : public IProperties {
 public:
-    std::string m_Name{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DifficultyTypeHash{};
+    std::string m_DifficultyType{};
+    std::string m_Name{};
 
     // Linux XP2 RVA 0x2282f50
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -22,13 +24,8 @@ public:
     // Linux XP2 RVA 0x22bd380
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    std::string m_DifficultyType{};
-
     // Linux XP2 RVA 0x231b7b0
     [[nodiscard]] const char* GetTypeName() const { return m_DifficultyType.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_DifficultyTypeHash{};
 
     // Linux XP2 RVA 0x20e9eb0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -37,11 +34,8 @@ public:
 
     void SetDifficultyType(const char * difficultyType);
     void SetName(const char * name);
-    // XP2 declaration 0x222b7e0
-    static void Construct();
-    // XP2 declaration 0x227a5e0
-    // XP2 declaration 0x227a610
-    void Destruct();
+    Difficulty();
+    ~Difficulty() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetDifficultyType() const;
     const char * GetName() const;

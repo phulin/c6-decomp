@@ -11,14 +11,42 @@
 namespace GameCore::Definition {
 class RandomEvent : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::uint32_t m_EffectOperatorTypeHash{};
+    std::int32_t m_ChanceIncreasePerDegree{};
+    std::int32_t m_ClimateChangePoints{};
+    std::int32_t m_Duration{};
+    std::int32_t m_FertilityRemovalChance{};
+    std::int32_t m_Hexes{};
+    std::int32_t m_IceLoss{};
+    std::int32_t m_MinTurnAtRisk{};
+    std::int32_t m_MitigatedYieldReduction{};
+    std::int32_t m_Movement{};
+    std::int32_t m_Severity{};
+    std::int32_t m_Spacing{};
     std::string m_Description{};
+    std::string m_Name{};
+    std::string m_RandomEventType{};
     std::optional<std::string> m_EffectOperatorType{};
     std::optional<std::string> m_EffectString{};
     std::optional<std::string> m_IconLarge{};
     std::optional<std::string> m_IconSmall{};
+    std::optional<std::string> m_LongDescription{};
     std::optional<std::string> m_NaturalWonder{};
-
-    std::int32_t m_DatabaseRowId{};
+    bool m_AvoidTerritory{};
+    bool m_Global{};
+    bool m_HaltsFloodFertility{};
+    bool m_HaltsStormFertility{};
+    bool m_TargetCities{};
+    bool m_UnitTriggered{};
+    DefinitionReferenceCollection<RandomEvent_Damage> m_DamageCollection{};
+    DefinitionReferenceCollection<RandomEvent_Frequency> m_FrequencyCollection{};
+    const Feature* m_NaturalWonderReference{};
+    DefinitionReferenceCollection<RandomEvent_PillagedImprovement> m_PillagedImprovementCollection{};
+    DefinitionReferenceCollection<RandomEvent_Terrain> m_TerrainCollection{};
+    DefinitionReferenceCollection<RandomEvent_Yield> m_YieldCollection{};
 
     // Linux XP2 RVA 0x229c7f0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -73,22 +101,6 @@ public:
     // Linux XP2 RVA 0x229d900
     void SetYieldCollection(RandomEvent_YieldReferenceCollection&& yieldCollection) { m_YieldCollection = std::move(yieldCollection); }
 
-    std::string m_Name{};
-    std::string m_RandomEventType{};
-    std::optional<std::string> m_LongDescription{};
-    bool m_HaltsFloodFertility{};
-    bool m_HaltsStormFertility{};
-    bool m_Global{};
-    bool m_AvoidTerritory{};
-    bool m_TargetCities{};
-    bool m_UnitTriggered{};
-    DefinitionReferenceCollection<RandomEvent_Damage> m_DamageCollection{};
-    DefinitionReferenceCollection<RandomEvent_Frequency> m_FrequencyCollection{};
-    const Feature* m_NaturalWonderReference{};
-    DefinitionReferenceCollection<RandomEvent_PillagedImprovement> m_PillagedImprovementCollection{};
-    DefinitionReferenceCollection<RandomEvent_Terrain> m_TerrainCollection{};
-    DefinitionReferenceCollection<RandomEvent_Yield> m_YieldCollection{};
-
     // Linux XP2 RVA 0x2974a00
     [[nodiscard]] const DefinitionReferenceCollection<RandomEvent_Damage>& GetDamageCollection() const { return m_DamageCollection; }
     // Linux XP2 RVA 0x29aab70
@@ -121,21 +133,6 @@ public:
     [[nodiscard]] bool IsTargetCities() const { return m_TargetCities; }
     // Linux XP2 RVA 0x2a134f0
     [[nodiscard]] bool IsUnitTriggered() const { return m_UnitTriggered; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_RandomEventTypeHash{};
-    std::uint32_t m_EffectOperatorTypeHash{};
-    std::int32_t m_ChanceIncreasePerDegree{};
-    std::int32_t m_ClimateChangePoints{};
-    std::int32_t m_Duration{};
-    std::int32_t m_FertilityRemovalChance{};
-    std::int32_t m_Hexes{};
-    std::int32_t m_IceLoss{};
-    std::int32_t m_MinTurnAtRisk{};
-    std::int32_t m_MitigatedYieldReduction{};
-    std::int32_t m_Movement{};
-    std::int32_t m_Severity{};
-    std::int32_t m_Spacing{};
 
     // Linux XP2 RVA 0x29746e0
     [[nodiscard]] std::int32_t GetChanceIncreasePerDegree() const { return m_ChanceIncreasePerDegree; }
@@ -177,11 +174,8 @@ public:
     void SetName(const char * name);
     void SetNaturalWonder(const char * naturalWonder);
     void SetRandomEventType(const char * randomEventType);
-    // XP2 declaration 0x2245100
-    static void Construct();
-    // XP2 declaration 0x227f3c0
-    // XP2 declaration 0x227f480
-    void Destruct();
+    RandomEvent();
+    ~RandomEvent() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

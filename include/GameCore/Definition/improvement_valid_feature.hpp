@@ -9,7 +9,14 @@ namespace GameCore::Definition {
 class Improvement_ValidFeature : public IProperties {
 public:
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::string m_FeatureType{};
+    std::string m_ImprovementType{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
     const Feature* m_FeatureReference{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
 
     // Linux XP2 RVA 0x2298dc0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -24,13 +31,6 @@ public:
     // Linux XP2 RVA 0x2298e40
     void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
 
-    std::string m_FeatureType{};
-    std::string m_ImprovementType{};
-    std::optional<std::string> m_PrereqCivic{};
-    std::optional<std::string> m_PrereqTech{};
-    const Civic* m_PrereqCivicReference{};
-    const Technology* m_PrereqTechReference{};
-
     // Linux XP2 RVA 0x2a3e500
     [[nodiscard]] const char* GetFeatureType() const { return m_FeatureType.c_str(); }
     // Linux XP2 RVA 0x2a3e510
@@ -44,8 +44,6 @@ public:
     // Linux XP2 RVA 0x2a3e530
     [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
 
-    std::uint32_t m_CollectionIndex{};
-
     // Linux XP2 RVA 0x2a3e4f0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
@@ -53,11 +51,8 @@ public:
     void SetImprovementType(const char * improvementType);
     void SetPrereqCivic(const char * prereqCivic);
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x223cae0
-    static void Construct();
-    // XP2 declaration 0x227d8c0
-    // XP2 declaration 0x227d900
-    void Destruct();
+    Improvement_ValidFeature();
+    ~Improvement_ValidFeature() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

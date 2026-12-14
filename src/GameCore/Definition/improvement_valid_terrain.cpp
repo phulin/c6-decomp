@@ -24,88 +24,12 @@ void Improvement_ValidTerrain::SetTerrainType(const char* terrainType) {
     m_TerrainType = terrainType ? terrainType : "";
 }
 
-// XP2 pending 0x223d100
-void Improvement_ValidTerrain::Construct() {
-    /* XP2 assembly
-    0x223d100: push   r15
-    0x223d102: push   r14
-    0x223d104: push   r13
-    0x223d106: push   r12
-    0x223d108: push   rbx
-    0x223d109: mov    rbx,rdi
-    0x223d10c: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223d111: mov    rax,QWORD PTR [rip+0x18db108]        # 3b18220 <vtable for GameCore::Definition::Improvement_ValidTerrain+0xf2578>
-    0x223d118: add    rax,0x10
-    0x223d11c: mov    QWORD PTR [rbx],rax
-    0x223d11f: lea    r14,[rbx+0x18]
-    0x223d123: mov    rdi,r14
-    0x223d126: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223d12b: lea    r15,[rbx+0x20]
-    0x223d12f: mov    rdi,r15
-    0x223d132: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223d137: lea    r13,[rbx+0x28]
-    0x223d13b: mov    rdi,r13
-    0x223d13e: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223d143: lea    rdi,[rbx+0x38]
-    0x223d147: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223d14c: pop    rbx
-    0x223d14d: pop    r12
-    0x223d14f: pop    r13
-    0x223d151: pop    r14
-    0x223d153: pop    r15
-    0x223d155: ret
-    0x223d156: mov    r12,rax
-    0x223d159: mov    rdi,r13
-    0x223d15c: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x223d161: jmp    223d166
-    0x223d163: mov    r12,rax
-    0x223d166: mov    rdi,r15
-    0x223d169: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223d16e: jmp    223d173
-    0x223d170: mov    r12,rax
-    0x223d173: mov    rdi,r14
-    0x223d176: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223d17b: jmp    223d180
-    0x223d17d: mov    r12,rax
-    0x223d180: mov    rdi,rbx
-    0x223d183: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223d188: mov    rdi,r12
-    0x223d18b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x223d100);
-}
+// Linux XP2 RVA 0x223d100
+Improvement_ValidTerrain::Improvement_ValidTerrain() = default;
 
-// XP2 pending 0x227d970
-// XP2 pending 0x227d9b0
-void Improvement_ValidTerrain::Destruct() {
-    /* XP2 assembly
-    0x227d970: push   rbx
-    0x227d971: mov    rbx,rdi
-    0x227d974: mov    rax,QWORD PTR [rip+0x189a8a5]        # 3b18220 <vtable for GameCore::Definition::Improvement_ValidTerrain+0xf2578>
-    0x227d97b: add    rax,0x10
-    0x227d97f: mov    QWORD PTR [rbx],rax
-    0x227d982: lea    rdi,[rbx+0x38]
-    0x227d986: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227d98b: lea    rdi,[rbx+0x28]
-    0x227d98f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227d994: lea    rdi,[rbx+0x20]
-    0x227d998: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d99d: lea    rdi,[rbx+0x18]
-    0x227d9a1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d9a6: mov    rdi,rbx
-    0x227d9a9: pop    rbx
-    0x227d9aa: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227d9b0: push   rbx
-    0x227d9b1: mov    rbx,rdi
-    0x227d9b4: call   1f48310 <GameCore::Definition::Improvement_ValidTerrain::~Improvement_ValidTerrain()@plt>
-    0x227d9b9: mov    rdi,rbx
-    0x227d9bc: pop    rbx
-    0x227d9bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227d970);
-}
+// Linux XP2 RVA 0x227d970
+// Linux XP2 RVA 0x227d9b0
+Improvement_ValidTerrain::~Improvement_ValidTerrain() = default;
 
 // Linux XP2 RVA 0x231cb80
 void Improvement_ValidTerrain::ResolveProperties(Database::IDatabaseQuery1*) {}

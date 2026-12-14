@@ -9,7 +9,14 @@ namespace GameCore::Definition {
 class Improvement_ValidTerrain : public IProperties {
 public:
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::string m_ImprovementType{};
+    std::string m_TerrainType{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
     const Improvement* m_ImprovementReference{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
     const Terrain* m_TerrainReference{};
 
     // Linux XP2 RVA 0x2298f00
@@ -29,13 +36,6 @@ public:
     // Linux XP2 RVA 0x2298fb0
     void SetTerrainReference(const Terrain* terrainReference) { m_TerrainReference = terrainReference; }
 
-    std::string m_ImprovementType{};
-    std::string m_TerrainType{};
-    std::optional<std::string> m_PrereqCivic{};
-    std::optional<std::string> m_PrereqTech{};
-    const Civic* m_PrereqCivicReference{};
-    const Technology* m_PrereqTechReference{};
-
     // Linux XP2 RVA 0x2a3e190
     [[nodiscard]] const char* GetImprovementType() const { return m_ImprovementType.c_str(); }
     // Linux XP2 RVA 0x2a3e210
@@ -49,8 +49,6 @@ public:
     // Linux XP2 RVA 0x2a3e180
     [[nodiscard]] const char* GetTerrainType() const { return m_TerrainType.c_str(); }
 
-    std::uint32_t m_CollectionIndex{};
-
     // Linux XP2 RVA 0x2a3e170
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
@@ -58,11 +56,8 @@ public:
     void SetPrereqCivic(const char * prereqCivic);
     void SetPrereqTech(const char * prereqTech);
     void SetTerrainType(const char * terrainType);
-    // XP2 declaration 0x223d100
-    static void Construct();
-    // XP2 declaration 0x227d970
-    // XP2 declaration 0x227d9b0
-    void Destruct();
+    Improvement_ValidTerrain();
+    ~Improvement_ValidTerrain() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -11,9 +11,12 @@
 namespace GameCore::Definition {
 class NamedVolcano : public IProperties {
 public:
-    std::string m_NamedVolcanoType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_NamedVolcanoTypeHash{};
+    std::string m_Name{};
+    std::string m_NamedVolcanoType{};
+    DefinitionReferenceCollection<Civilization> m_VolcanoCivilizations{};
 
     // Linux XP2 RVA 0x229a580
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -24,16 +27,10 @@ public:
     // Linux XP2 RVA 0x229a5a0
     void SetVolcanoCivilizations(CivilizationReferenceCollection&& volcanoCivilizations) { m_VolcanoCivilizations = std::move(volcanoCivilizations); }
 
-    std::string m_Name{};
-    DefinitionReferenceCollection<Civilization> m_VolcanoCivilizations{};
-
     // Linux XP2 RVA 0x295dee0
     [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
     // Linux XP2 RVA 0x2dd96e0
     [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetVolcanoCivilizations() const { return m_VolcanoCivilizations; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_NamedVolcanoTypeHash{};
 
     // Linux XP2 RVA 0x2907600
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -42,11 +39,8 @@ public:
 
     void SetName(const char * name);
     void SetNamedVolcanoType(const char * namedVolcanoType);
-    // XP2 declaration 0x2240c90
-    static void Construct();
-    // XP2 declaration 0x227e640
-    // XP2 declaration 0x227e680
-    void Destruct();
+    NamedVolcano();
+    ~NamedVolcano() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

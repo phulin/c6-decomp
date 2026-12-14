@@ -12,66 +12,12 @@ void ExcludedAdjacency::SetYieldChangeId(const char* yieldChangeId) {
     m_YieldChangeId = yieldChangeId ? yieldChangeId : "";
 }
 
-// XP2 pending 0x2232fb0
-void ExcludedAdjacency::Construct() {
-    /* XP2 assembly
-    0x2232fb0: push   r15
-    0x2232fb2: push   r14
-    0x2232fb4: push   rbx
-    0x2232fb5: mov    rbx,rdi
-    0x2232fb8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2232fbd: mov    rax,QWORD PTR [rip+0x18d649c]        # 3b09460 <vtable for GameCore::Definition::ExcludedAdjacency+0xe4778>
-    0x2232fc4: add    rax,0x10
-    0x2232fc8: mov    QWORD PTR [rbx],rax
-    0x2232fcb: lea    r14,[rbx+0x18]
-    0x2232fcf: mov    rdi,r14
-    0x2232fd2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2232fd7: lea    rdi,[rbx+0x20]
-    0x2232fdb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2232fe0: pop    rbx
-    0x2232fe1: pop    r14
-    0x2232fe3: pop    r15
-    0x2232fe5: ret
-    0x2232fe6: mov    r15,rax
-    0x2232fe9: mov    rdi,r14
-    0x2232fec: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2232ff1: jmp    2232ff6
-    0x2232ff3: mov    r15,rax
-    0x2232ff6: mov    rdi,rbx
-    0x2232ff9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2232ffe: mov    rdi,r15
-    0x2233001: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2232fb0);
-}
+// Linux XP2 RVA 0x2232fb0
+ExcludedAdjacency::ExcludedAdjacency() = default;
 
-// XP2 pending 0x227bb00
-// XP2 pending 0x227bb30
-void ExcludedAdjacency::Destruct() {
-    /* XP2 assembly
-    0x227bb00: push   rbx
-    0x227bb01: mov    rbx,rdi
-    0x227bb04: mov    rax,QWORD PTR [rip+0x188d955]        # 3b09460 <vtable for GameCore::Definition::ExcludedAdjacency+0xe4778>
-    0x227bb0b: add    rax,0x10
-    0x227bb0f: mov    QWORD PTR [rbx],rax
-    0x227bb12: lea    rdi,[rbx+0x20]
-    0x227bb16: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227bb1b: lea    rdi,[rbx+0x18]
-    0x227bb1f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227bb24: mov    rdi,rbx
-    0x227bb27: pop    rbx
-    0x227bb28: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227bb30: push   rbx
-    0x227bb31: mov    rbx,rdi
-    0x227bb34: call   1e75290 <GameCore::Definition::ExcludedAdjacency::~ExcludedAdjacency()@plt>
-    0x227bb39: mov    rdi,rbx
-    0x227bb3c: pop    rbx
-    0x227bb3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227bb00);
-}
+// Linux XP2 RVA 0x227bb00
+// Linux XP2 RVA 0x227bb30
+ExcludedAdjacency::~ExcludedAdjacency() = default;
 
 // Linux XP2 RVA 0x231be90
 void ExcludedAdjacency::ResolveProperties(Database::IDatabaseQuery1*) {}

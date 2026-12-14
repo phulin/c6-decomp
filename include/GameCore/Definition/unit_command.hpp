@@ -11,20 +11,25 @@
 namespace GameCore::Definition {
 class UnitCommand : public IProperties {
 public:
-    std::optional<std::string> m_CategoryInUI{};
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CommandTypeHash{};
+    std::int32_t m_MaxEra{};
     std::string m_CommandType{};
     std::string m_Description{};
-    std::optional<std::string> m_DisabledHelp{};
-    std::optional<std::string> m_HotkeyId{};
     std::string m_Icon{};
+    std::optional<std::string> m_CategoryInUI{};
+    std::optional<std::string> m_DisabledHelp{};
+    std::optional<std::string> m_Help{};
+    std::optional<std::string> m_HotkeyId{};
     std::optional<std::string> m_InterfaceMode{};
     std::optional<std::string> m_PrereqCivic{};
     std::optional<std::string> m_PrereqTech{};
     std::optional<std::string> m_Sound{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_CollectionIndex{};
+    bool m_HoldCycling{};
     bool m_VisibleInUI{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
 
     // Linux XP2 RVA 0x2296c50
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -45,11 +50,6 @@ public:
     // Linux XP2 RVA 0x2324e30
     void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
 
-    std::optional<std::string> m_Help{};
-    bool m_HoldCycling{};
-    const Civic* m_PrereqCivicReference{};
-    const Technology* m_PrereqTechReference{};
-
     // Linux XP2 RVA 0x2d7e910
     [[nodiscard]] const char* GetHelp() const { return m_Help ? m_Help->c_str() : nullptr; }
     // Linux XP2 RVA 0x2baa450
@@ -58,9 +58,6 @@ public:
     [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
     // Linux XP2 RVA 0x2d8bed0
     [[nodiscard]] bool IsHoldCycling() const { return m_HoldCycling; }
-
-    std::uint32_t m_CommandTypeHash{};
-    std::int32_t m_MaxEra{};
 
     // Linux XP2 RVA 0x2d92740
     [[nodiscard]] std::int32_t GetMaxEra() const { return m_MaxEra; }
@@ -78,11 +75,8 @@ public:
     void SetPrereqCivic(const char * prereqCivic);
     void SetPrereqTech(const char * prereqTech);
     void SetSound(const char * sound);
-    // XP2 declaration 0x22757f0
-    static void Construct();
-    // XP2 declaration 0x2281620
-    // XP2 declaration 0x22816b0
-    void Destruct();
+    UnitCommand();
+    ~UnitCommand() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetDescription() const;

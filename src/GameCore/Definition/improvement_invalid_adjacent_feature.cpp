@@ -12,66 +12,12 @@ void Improvement_InvalidAdjacentFeature::SetImprovementType(const char* improvem
     m_ImprovementType = improvementType ? improvementType : "";
 }
 
-// XP2 pending 0x223bde0
-void Improvement_InvalidAdjacentFeature::Construct() {
-    /* XP2 assembly
-    0x223bde0: push   r15
-    0x223bde2: push   r14
-    0x223bde4: push   rbx
-    0x223bde5: mov    rbx,rdi
-    0x223bde8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223bded: mov    rax,QWORD PTR [rip+0x18e102c]        # 3b1ce20 <vtable for GameCore::Definition::Improvement_InvalidAdjacentFeature+0xf7378>
-    0x223bdf4: add    rax,0x10
-    0x223bdf8: mov    QWORD PTR [rbx],rax
-    0x223bdfb: lea    r14,[rbx+0x18]
-    0x223bdff: mov    rdi,r14
-    0x223be02: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223be07: lea    rdi,[rbx+0x20]
-    0x223be0b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223be10: pop    rbx
-    0x223be11: pop    r14
-    0x223be13: pop    r15
-    0x223be15: ret
-    0x223be16: mov    r15,rax
-    0x223be19: mov    rdi,r14
-    0x223be1c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223be21: jmp    223be26
-    0x223be23: mov    r15,rax
-    0x223be26: mov    rdi,rbx
-    0x223be29: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223be2e: mov    rdi,r15
-    0x223be31: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x223bde0);
-}
+// Linux XP2 RVA 0x223bde0
+Improvement_InvalidAdjacentFeature::Improvement_InvalidAdjacentFeature() = default;
 
-// XP2 pending 0x227d6d0
-// XP2 pending 0x227d700
-void Improvement_InvalidAdjacentFeature::Destruct() {
-    /* XP2 assembly
-    0x227d6d0: push   rbx
-    0x227d6d1: mov    rbx,rdi
-    0x227d6d4: mov    rax,QWORD PTR [rip+0x189f745]        # 3b1ce20 <vtable for GameCore::Definition::Improvement_InvalidAdjacentFeature+0xf7378>
-    0x227d6db: add    rax,0x10
-    0x227d6df: mov    QWORD PTR [rbx],rax
-    0x227d6e2: lea    rdi,[rbx+0x20]
-    0x227d6e6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d6eb: lea    rdi,[rbx+0x18]
-    0x227d6ef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d6f4: mov    rdi,rbx
-    0x227d6f7: pop    rbx
-    0x227d6f8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227d700: push   rbx
-    0x227d701: mov    rbx,rdi
-    0x227d704: call   1ec5030 <GameCore::Definition::Improvement_InvalidAdjacentFeature::~Improvement_InvalidAdjacentFeature()@plt>
-    0x227d709: mov    rdi,rbx
-    0x227d70c: pop    rbx
-    0x227d70d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227d6d0);
-}
+// Linux XP2 RVA 0x227d6d0
+// Linux XP2 RVA 0x227d700
+Improvement_InvalidAdjacentFeature::~Improvement_InvalidAdjacentFeature() = default;
 
 // Linux XP2 RVA 0x231ca80
 void Improvement_InvalidAdjacentFeature::ResolveProperties(Database::IDatabaseQuery1*) {}

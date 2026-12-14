@@ -9,57 +9,12 @@ void PseudoYield::SetPseudoYieldType(const char* pseudoYieldType) {
     m_PseudoYieldTypeHash = pseudoYieldType ? c6::initialization::MakeHash(pseudoYieldType) : 0;
 }
 
-// XP2 pending 0x22441b0
-void PseudoYield::Construct() {
-    /* XP2 assembly
-    0x22441b0: push   r14
-    0x22441b2: push   rbx
-    0x22441b3: push   rax
-    0x22441b4: mov    rbx,rdi
-    0x22441b7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22441bc: mov    rax,QWORD PTR [rip+0x18d36ad]        # 3b17870 <vtable for GameCore::Definition::PseudoYield+0xf0dc8>
-    0x22441c3: add    rax,0x10
-    0x22441c7: mov    QWORD PTR [rbx],rax
-    0x22441ca: lea    rdi,[rbx+0x20]
-    0x22441ce: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22441d3: add    rsp,0x8
-    0x22441d7: pop    rbx
-    0x22441d8: pop    r14
-    0x22441da: ret
-    0x22441db: mov    r14,rax
-    0x22441de: mov    rdi,rbx
-    0x22441e1: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22441e6: mov    rdi,r14
-    0x22441e9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22441b0);
-}
+// Linux XP2 RVA 0x22441b0
+PseudoYield::PseudoYield() = default;
 
-// XP2 pending 0x227f000
-// XP2 pending 0x227f030
-void PseudoYield::Destruct() {
-    /* XP2 assembly
-    0x227f000: push   rbx
-    0x227f001: mov    rbx,rdi
-    0x227f004: mov    rax,QWORD PTR [rip+0x1898865]        # 3b17870 <vtable for GameCore::Definition::PseudoYield+0xf0dc8>
-    0x227f00b: add    rax,0x10
-    0x227f00f: mov    QWORD PTR [rbx],rax
-    0x227f012: lea    rdi,[rbx+0x20]
-    0x227f016: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227f01b: mov    rdi,rbx
-    0x227f01e: pop    rbx
-    0x227f01f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227f030: push   rbx
-    0x227f031: mov    rbx,rdi
-    0x227f034: call   1f2c740 <GameCore::Definition::PseudoYield::~PseudoYield()@plt>
-    0x227f039: mov    rdi,rbx
-    0x227f03c: pop    rbx
-    0x227f03d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227f000);
-}
+// Linux XP2 RVA 0x227f000
+// Linux XP2 RVA 0x227f030
+PseudoYield::~PseudoYield() = default;
 
 // Linux XP2 RVA 0x231d7e0
 void PseudoYield::ResolveProperties(Database::IDatabaseQuery1* query) {

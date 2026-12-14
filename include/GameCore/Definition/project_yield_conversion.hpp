@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class Project_YieldConversion : public IProperties {
 public:
-    std::string m_ProjectType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_PercentOfProductionRate{};
+    std::string m_ProjectType{};
+    std::string m_YieldType{};
     const Project* m_ProjectReference{};
+    const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x229b4f0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -31,23 +32,16 @@ public:
     // Linux XP2 RVA 0x229be90
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    const Yield* m_YieldReference{};
-
     // Linux XP2 RVA 0x285f780
     [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-
-    std::int32_t m_PercentOfProductionRate{};
 
     // Linux XP2 RVA 0x285f790
     [[nodiscard]] std::int32_t GetPercentOfProductionRate() const { return m_PercentOfProductionRate; }
 
     void SetProjectType(const char * projectType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2243df0
-    static void Construct();
-    // XP2 declaration 0x227ef00
-    // XP2 declaration 0x227ef30
-    void Destruct();
+    Project_YieldConversion();
+    ~Project_YieldConversion() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

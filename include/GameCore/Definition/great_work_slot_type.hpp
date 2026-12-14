@@ -10,9 +10,10 @@
 namespace GameCore::Definition {
 class GreatWorkSlotType : public IProperties {
 public:
-    std::string m_GreatWorkSlotType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatWorkSlotTypeHash{};
+    std::string m_GreatWorkSlotType{};
 
     // Linux XP2 RVA 0x22969d0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -21,20 +22,14 @@ public:
     // Linux XP2 RVA 0x22db1e0
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_GreatWorkSlotTypeHash{};
-
     // Linux XP2 RVA 0x205ae00
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x22db710
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatWorkSlotTypeHash; }
 
     void SetGreatWorkSlotType(const char * greatWorkSlotType);
-    // XP2 declaration 0x2239280
-    static void Construct();
-    // XP2 declaration 0x227cf40
-    // XP2 declaration 0x227cf70
-    void Destruct();
+    GreatWorkSlotType();
+    ~GreatWorkSlotType() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

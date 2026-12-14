@@ -11,25 +11,81 @@
 namespace GameCore::Definition {
 class Building : public IProperties {
 public:
-    std::optional<std::string> m_AdjacentDistrict{};
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_BuildingTypeHash{};
     std::uint32_t m_AdjacentDistrictHash{};
+    std::uint32_t m_PurchaseYieldHash{};
+    std::int32_t m_Cost{};
+    std::int32_t m_DefenseModifier{};
+    std::int32_t m_Entertainment{};
+    std::int32_t m_GrantFortification{};
+    std::int32_t m_Housing{};
+    std::int32_t m_Maintenance{};
+    std::int32_t m_MaxPlayerInstances{};
+    std::int32_t m_MaxWorldInstances{};
+    std::int32_t m_OuterDefenseStrength{};
+    std::int32_t m_RegionalRange{};
+    std::optional<std::int32_t> m_CitizenSlots{};
+    std::optional<std::int32_t> m_OuterDefenseHitPoints{};
+    std::string m_BuildingType{};
+    std::string m_Name{};
+    std::string m_ObsoleteEra{};
+    std::optional<std::string> m_AdjacentDistrict{};
     std::optional<std::string> m_AdjacentImprovement{};
     std::optional<std::string> m_AdjacentResource{};
     std::optional<std::string> m_AdvisorType{};
+    std::optional<std::string> m_CityAdjacentTerrain{};
     std::optional<std::string> m_Description{};
+    std::optional<std::string> m_GovernmentTierRequirement{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqDistrict{};
+    std::optional<std::string> m_PrereqTech{};
     std::optional<std::string> m_PurchaseYield{};
     std::optional<std::string> m_Quote{};
     std::optional<std::string> m_QuoteAudio{};
     std::optional<std::string> m_TraitType{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_PurchaseYieldHash{};
+    bool m_AdjacentCapital{};
+    bool m_AdjacentToMountain{};
+    bool m_AllowsHolyCity{};
+    bool m_Capital{};
+    bool m_EnabledByReligion{};
+    bool m_InternalOnly{};
+    bool m_IsWonder{};
+    bool m_MustBeAdjacentLand{};
+    bool m_MustBeLake{};
+    bool m_MustNotBeLake{};
     bool m_MustPurchase{};
+    bool m_RequiresAdjacentRiver{};
+    bool m_RequiresPlacement{};
+    bool m_RequiresReligion{};
+    bool m_RequiresRiver{};
+    std::optional<bool> m_Coast{};
+    std::optional<bool> m_UnlocksGovernmentPolicy{};
+    const District* m_AdjacentDistrictReference{};
+    const Improvement* m_AdjacentImprovementReference{};
+    const Resource* m_AdjacentResourceReference{};
+    DefinitionReferenceCollection<Building_CitizenYieldChange> m_CitizenYieldChangesReference{};
+    const Terrain* m_CityAdjacentTerrainReference{};
     BuildingReferenceCollection m_DependentBuildingCollection{};
     Building_GreatPersonPointReferenceCollection m_GreatPersonPointsReference{};
+    DefinitionReferenceCollection<Building_GreatWork> m_GreatWorkCollection{};
+    DefinitionReferenceCollection<MutuallyExclusiveBuilding> m_MutuallyExclusiveBuildingReference{};
+    DefinitionReferenceCollection<Building> m_PrereqBuildingCollection{};
+    const Civic* m_PrereqCivicReference{};
+    const District* m_PrereqDistrictReference{};
+    const Technology* m_PrereqTechReference{};
     const Yield* m_PurchaseYieldReference{};
+    DefinitionReferenceCollection<BuildingReplace> m_ReplacedByCollection{};
+    DefinitionReferenceCollection<BuildingReplace> m_ReplacesCollection{};
+    DefinitionReferenceCollection<Feature> m_RequiredFeatures{};
     StartingBuildingReferenceCollection m_StartingBuildingCollection{};
+    const Trait* m_TraitReference{};
     UnitReferenceCollection m_UnitsPermittedCollection{};
+    DefinitionReferenceCollection<Feature> m_ValidFeatures{};
+    DefinitionReferenceCollection<Terrain> m_ValidTerrains{};
+    DefinitionReferenceCollection<Building_YieldChange> m_YieldChanges{};
+    DefinitionReferenceCollection<Building_YieldDistrictCopy> m_YieldDistrictCopyReference{};
     Building_YieldPerEraReferenceCollection m_YieldsPerEra{};
 
     // Linux XP2 RVA 0x2112770
@@ -159,59 +215,12 @@ public:
     // Linux XP2 RVA 0x2287370
     void SetYieldsPerEra(Building_YieldPerEraReferenceCollection&& yieldsPerEra) { m_YieldsPerEra = std::move(yieldsPerEra); }
 
-    std::optional<bool> m_Coast{};
-    bool m_AdjacentCapital{};
-    std::optional<bool> m_UnlocksGovernmentPolicy{};
-
     // Linux XP2 RVA 0x2a3e340
     [[nodiscard]] std::optional<bool> IsCoast() const { return m_Coast; }
     // Linux XP2 RVA 0x2a3e3b0
     [[nodiscard]] bool IsAdjacentCapital() const { return m_AdjacentCapital; }
     // Linux XP2 RVA 0x2a81050
     [[nodiscard]] std::optional<bool> IsUnlocksGovernmentPolicy() const { return m_UnlocksGovernmentPolicy; }
-
-    std::optional<std::int32_t> m_CitizenSlots{};
-    std::optional<std::int32_t> m_OuterDefenseHitPoints{};
-    std::string m_BuildingType{};
-    std::string m_Name{};
-    std::string m_ObsoleteEra{};
-    std::optional<std::string> m_CityAdjacentTerrain{};
-    std::optional<std::string> m_GovernmentTierRequirement{};
-    std::optional<std::string> m_PrereqCivic{};
-    std::optional<std::string> m_PrereqDistrict{};
-    std::optional<std::string> m_PrereqTech{};
-    bool m_IsWonder{};
-    bool m_EnabledByReligion{};
-    bool m_InternalOnly{};
-    bool m_Capital{};
-    bool m_AllowsHolyCity{};
-    bool m_MustBeAdjacentLand{};
-    bool m_AdjacentToMountain{};
-    bool m_RequiresPlacement{};
-    bool m_RequiresAdjacentRiver{};
-    bool m_RequiresReligion{};
-    bool m_RequiresRiver{};
-    bool m_MustBeLake{};
-    bool m_MustNotBeLake{};
-    const District* m_AdjacentDistrictReference{};
-    const Improvement* m_AdjacentImprovementReference{};
-    const Resource* m_AdjacentResourceReference{};
-    DefinitionReferenceCollection<Building_CitizenYieldChange> m_CitizenYieldChangesReference{};
-    const Terrain* m_CityAdjacentTerrainReference{};
-    DefinitionReferenceCollection<Building_GreatWork> m_GreatWorkCollection{};
-    DefinitionReferenceCollection<MutuallyExclusiveBuilding> m_MutuallyExclusiveBuildingReference{};
-    DefinitionReferenceCollection<Building> m_PrereqBuildingCollection{};
-    const Civic* m_PrereqCivicReference{};
-    const District* m_PrereqDistrictReference{};
-    const Technology* m_PrereqTechReference{};
-    DefinitionReferenceCollection<BuildingReplace> m_ReplacedByCollection{};
-    DefinitionReferenceCollection<BuildingReplace> m_ReplacesCollection{};
-    DefinitionReferenceCollection<Feature> m_RequiredFeatures{};
-    const Trait* m_TraitReference{};
-    DefinitionReferenceCollection<Feature> m_ValidFeatures{};
-    DefinitionReferenceCollection<Terrain> m_ValidTerrains{};
-    DefinitionReferenceCollection<Building_YieldChange> m_YieldChanges{};
-    DefinitionReferenceCollection<Building_YieldDistrictCopy> m_YieldDistrictCopyReference{};
 
     // Linux XP2 RVA 0x1fe2ae0
     [[nodiscard]] const District* GetAdjacentDistrictReference() const { return m_AdjacentDistrictReference; }
@@ -300,19 +309,6 @@ public:
     // Linux XP2 RVA 0x2a3e330
     [[nodiscard]] bool IsRequiresRiver() const { return m_RequiresRiver; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_BuildingTypeHash{};
-    std::int32_t m_Cost{};
-    std::int32_t m_DefenseModifier{};
-    std::int32_t m_Entertainment{};
-    std::int32_t m_GrantFortification{};
-    std::int32_t m_Housing{};
-    std::int32_t m_Maintenance{};
-    std::int32_t m_MaxPlayerInstances{};
-    std::int32_t m_MaxWorldInstances{};
-    std::int32_t m_OuterDefenseStrength{};
-    std::int32_t m_RegionalRange{};
-
     // Linux XP2 RVA 0x20a1260
     [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
     // Linux XP2 RVA 0x1fccc60
@@ -357,11 +353,8 @@ public:
     void SetQuote(const char * quote);
     void SetQuoteAudio(const char * quoteAudio);
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x2224640
-    static void Construct();
-    // XP2 declaration 0x2278f70
-    // XP2 declaration 0x2279110
-    void Destruct();
+    Building();
+    ~Building() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

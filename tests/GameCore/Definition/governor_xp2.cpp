@@ -1,5 +1,1 @@
 #include "GameCore/Definition/governor_xp2.hpp"
-
-// XP2 test 0x2237640 Governor_XP2::Governor_XP2
-// XP2 test 0x227cb30 Governor_XP2::~Governor_XP2
-// XP2 test 0x227cb60 Governor_XP2::~Governor_XP2

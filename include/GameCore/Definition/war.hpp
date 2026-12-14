@@ -10,12 +10,12 @@
 namespace GameCore::Definition {
 class War : public IProperties {
 public:
-    std::optional<std::string> m_Description{};
-    std::optional<std::string> m_Name{};
-    std::string m_WarType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_WarTypeHash{};
+    std::string m_WarType{};
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_Name{};
 
     // Linux XP2 RVA 0x2277a60
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -23,8 +23,6 @@ public:
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x2319130
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-
-    std::uint32_t m_WarTypeHash{};
 
     // Linux XP2 RVA 0x2319660
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_WarTypeHash; }
@@ -34,11 +32,8 @@ public:
     void SetDescription(const char * description);
     void SetName(const char * name);
     void SetWarType(const char * warType);
-    // XP2 declaration 0x22779e0
-    static void Construct();
-    // XP2 declaration 0x2281df0
-    // XP2 declaration 0x2281e30
-    void Destruct();
+    War();
+    ~War() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

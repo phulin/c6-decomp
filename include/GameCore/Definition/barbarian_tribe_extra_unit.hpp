@@ -11,11 +11,13 @@
 namespace GameCore::Definition {
 class BarbarianTribe_ExtraUnit : public IProperties {
 public:
-    std::string m_TribeType{};
-    std::uint32_t m_UnitTypeHash{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_TribeTypeHash{};
+    std::uint32_t m_UnitTypeHash{};
+    std::int32_t m_Number{};
+    std::string m_TribeType{};
+    std::string m_UnitType{};
 
     // Linux XP2 RVA 0x2222970
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -24,13 +26,8 @@ public:
     // Linux XP2 RVA 0x2222980
     void SetNumber(std::int32_t number) { m_Number = number; }
 
-    std::string m_UnitType{};
-
     // Linux XP2 RVA 0x28298d0
     [[nodiscard]] const char* GetUnitType() const { return m_UnitType.c_str(); }
-
-    std::uint32_t m_TribeTypeHash{};
-    std::int32_t m_Number{};
 
     // Linux XP2 RVA 0x28298e0
     [[nodiscard]] std::int32_t GetNumber() const { return m_Number; }
@@ -39,11 +36,8 @@ public:
 
     void SetTribeType(const char * tribeType);
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x2222910
-    static void Construct();
-    // XP2 declaration 0x22789c0
-    // XP2 declaration 0x22789f0
-    void Destruct();
+    BarbarianTribe_ExtraUnit();
+    ~BarbarianTribe_ExtraUnit() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

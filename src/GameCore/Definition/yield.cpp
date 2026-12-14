@@ -19,95 +19,12 @@ void Yield::SetYieldType(const char* yieldType) {
     m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
 }
 
-// XP2 pending 0x2277a70
-void Yield::Construct() {
-    /* XP2 assembly
-    0x2277a70: push   r15
-    0x2277a72: push   r14
-    0x2277a74: push   r12
-    0x2277a76: push   rbx
-    0x2277a77: push   rax
-    0x2277a78: mov    rbx,rdi
-    0x2277a7b: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2277a80: mov    rax,QWORD PTR [rip+0x189c4d9]        # 3b13f60 <vtable for GameCore::Definition::Yield+0xebaf8>
-    0x2277a87: add    rax,0x10
-    0x2277a8b: mov    QWORD PTR [rbx],rax
-    0x2277a8e: lea    r14,[rbx+0x28]
-    0x2277a92: mov    rdi,r14
-    0x2277a95: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2277a9a: lea    r12,[rbx+0x30]
-    0x2277a9e: mov    rdi,r12
-    0x2277aa1: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2277aa6: lea    rdi,[rbx+0x38]
-    0x2277aaa: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2277aaf: lea    rdi,[rbx+0x40]
-    0x2277ab3: call   1f8e990 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>::DefinitionReferenceCollection()@plt>
-    0x2277ab8: lea    rdi,[rbx+0x58]
-    0x2277abc: call   1f89f40 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_BonusYieldChange>::DefinitionReferenceCollection()@plt>
-    0x2277ac1: lea    rdi,[rbx+0x70]
-    0x2277ac5: call   1f21e50 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>::DefinitionReferenceCollection()@plt>
-    0x2277aca: add    rbx,0x88
-    0x2277ad1: mov    rdi,rbx
-    0x2277ad4: add    rsp,0x8
-    0x2277ad8: pop    rbx
-    0x2277ad9: pop    r12
-    0x2277adb: pop    r14
-    0x2277add: pop    r15
-    0x2277adf: jmp    1f9f050 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain_YieldChange>::DefinitionReferenceCollection()@plt>
-    0x2277ae4: mov    r15,rax
-    0x2277ae7: mov    rdi,r12
-    0x2277aea: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2277aef: jmp    2277af4
-    0x2277af1: mov    r15,rax
-    0x2277af4: mov    rdi,r14
-    0x2277af7: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2277afc: jmp    2277b01
-    0x2277afe: mov    r15,rax
-    0x2277b01: mov    rdi,rbx
-    0x2277b04: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2277b09: mov    rdi,r15
-    0x2277b0c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2277a70);
-}
+// Linux XP2 RVA 0x2277a70
+Yield::Yield() = default;
 
-// XP2 pending 0x2281e60
-// XP2 pending 0x2281ec0
-void Yield::Destruct() {
-    /* XP2 assembly
-    0x2281e60: push   rbx
-    0x2281e61: mov    rbx,rdi
-    0x2281e64: mov    rax,QWORD PTR [rip+0x18920f5]        # 3b13f60 <vtable for GameCore::Definition::Yield+0xebaf8>
-    0x2281e6b: add    rax,0x10
-    0x2281e6f: mov    QWORD PTR [rbx],rax
-    0x2281e72: lea    rdi,[rbx+0x88]
-    0x2281e79: call   1e8aab0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain_YieldChange>::~DefinitionReferenceCollection()@plt>
-    0x2281e7e: lea    rdi,[rbx+0x70]
-    0x2281e82: call   1f63060 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>::~DefinitionReferenceCollection()@plt>
-    0x2281e87: lea    rdi,[rbx+0x58]
-    0x2281e8b: call   1e0ead0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_BonusYieldChange>::~DefinitionReferenceCollection()@plt>
-    0x2281e90: lea    rdi,[rbx+0x40]
-    0x2281e94: call   1e58ea0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>::~DefinitionReferenceCollection()@plt>
-    0x2281e99: lea    rdi,[rbx+0x38]
-    0x2281e9d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281ea2: lea    rdi,[rbx+0x30]
-    0x2281ea6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281eab: lea    rdi,[rbx+0x28]
-    0x2281eaf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281eb4: mov    rdi,rbx
-    0x2281eb7: pop    rbx
-    0x2281eb8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2281ec0: push   rbx
-    0x2281ec1: mov    rbx,rdi
-    0x2281ec4: call   1e83f50 <GameCore::Definition::Yield::~Yield()@plt>
-    0x2281ec9: mov    rdi,rbx
-    0x2281ecc: pop    rbx
-    0x2281ecd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2281e60);
-}
+// Linux XP2 RVA 0x2281e60
+// Linux XP2 RVA 0x2281ec0
+Yield::~Yield() = default;
 
 // Linux XP2 RVA 0x231f490
 void Yield::ResolveProperties(Database::IDatabaseQuery1* query) {

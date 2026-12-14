@@ -11,14 +11,22 @@
 namespace GameCore::Definition {
 class Leader : public IProperties {
 public:
-    std::optional<std::string> m_InheritFrom{};
-    std::optional<std::string> m_OperationList{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_LeaderTypeHash{};
     std::int32_t m_SameSexPercentage{};
     std::int32_t m_SceneLayers{};
+    std::string m_LeaderType{};
+    std::string m_Name{};
+    std::string m_Sex{};
+    std::optional<std::string> m_InheritFrom{};
+    std::optional<std::string> m_OperationList{};
     bool m_IsBarbarianLeader{};
+    DefinitionReferenceCollection<Civilization> m_CivilizationCollection{};
+    const Leader* m_InheritLeaderReference{};
+    DefinitionReferenceCollection<AgendaPreferredLeader> m_PreferredAgendaCollection{};
     ReligionReferenceCollection m_ReligionCollection{};
+    DefinitionReferenceCollection<Trait> m_TraitCollection{};
 
     // Linux XP2 RVA 0x2282d80
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -47,14 +55,6 @@ public:
     // Linux XP2 RVA 0x22997c0
     void SetTraitCollection(TraitReferenceCollection&& traitCollection) { m_TraitCollection = std::move(traitCollection); }
 
-    std::string m_LeaderType{};
-    std::string m_Name{};
-    std::string m_Sex{};
-    DefinitionReferenceCollection<Civilization> m_CivilizationCollection{};
-    const Leader* m_InheritLeaderReference{};
-    DefinitionReferenceCollection<AgendaPreferredLeader> m_PreferredAgendaCollection{};
-    DefinitionReferenceCollection<Trait> m_TraitCollection{};
-
     // Linux XP2 RVA 0x21043a0
     [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetCivilizationCollection() const { return m_CivilizationCollection; }
     // Linux XP2 RVA 0x214f690
@@ -72,9 +72,6 @@ public:
     // Linux XP2 RVA 0x231ccc0
     [[nodiscard]] const char* GetTypeName() const { return m_LeaderType.c_str(); }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_LeaderTypeHash{};
-
     // Linux XP2 RVA 0x2104030
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x2426500
@@ -88,11 +85,8 @@ public:
     void SetName(const char * name);
     void SetOperationList(const char * operationList);
     void SetSex(const char * sex);
-    // XP2 declaration 0x223d960
-    static void Construct();
-    // XP2 declaration 0x227db30
-    // XP2 declaration 0x227dbb0
-    void Destruct();
+    Leader();
+    ~Leader() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

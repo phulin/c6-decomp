@@ -11,10 +11,13 @@
 namespace GameCore::Definition {
 class DistrictReplace : public IProperties {
 public:
-    std::string m_CivUniqueDistrictType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CivUniqueDistrictTypeHash{};
+    std::string m_CivUniqueDistrictType{};
+    std::string m_ReplacesDistrictType{};
+    const District* m_BaseDistrictReference{};
+    const District* m_ReplacementDistrictReference{};
 
     // Linux XP2 RVA 0x228f240
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -27,18 +30,12 @@ public:
     // Linux XP2 RVA 0x228fa00
     void SetReplacementDistrictReference(const District* replacementDistrictReference) { m_ReplacementDistrictReference = replacementDistrictReference; }
 
-    std::string m_ReplacesDistrictType{};
-    const District* m_BaseDistrictReference{};
-    const District* m_ReplacementDistrictReference{};
-
     // Linux XP2 RVA 0x20dd960
     [[nodiscard]] const District* GetBaseDistrictReference() const { return m_BaseDistrictReference; }
     // Linux XP2 RVA 0x20f32b0
     [[nodiscard]] const District* GetReplacementDistrictReference() const { return m_ReplacementDistrictReference; }
     // Linux XP2 RVA 0x2baaff0
     [[nodiscard]] const char* GetReplacesDistrictType() const { return m_ReplacesDistrictType.c_str(); }
-
-    std::uint32_t m_CivUniqueDistrictTypeHash{};
 
     // Linux XP2 RVA 0x2939440
     [[nodiscard]] std::uint32_t GetCivUniqueDistrictTypeHash() const { return m_CivUniqueDistrictTypeHash; }
@@ -47,11 +44,8 @@ public:
 
     void SetCivUniqueDistrictType(const char * civUniqueDistrictType);
     void SetReplacesDistrictType(const char * replacesDistrictType);
-    // XP2 declaration 0x222ffb0
-    static void Construct();
-    // XP2 declaration 0x227b0a0
-    // XP2 declaration 0x227b0d0
-    void Destruct();
+    DistrictReplace();
+    ~DistrictReplace() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

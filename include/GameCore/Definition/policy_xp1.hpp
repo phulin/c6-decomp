@@ -11,10 +11,16 @@
 namespace GameCore::Definition {
 class Policy_XP1 : public IProperties {
 public:
-    std::string m_PolicyType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_PolicyTypeHash{};
+    std::string m_PolicyType{};
+    std::optional<std::string> m_MaximumGameEra{};
+    std::optional<std::string> m_MinimumGameEra{};
+    bool m_RequiresDarkAge{};
+    bool m_RequiresGoldenAge{};
+    const Era* m_MaximumGameEraReference{};
+    const Era* m_MinimumGameEraReference{};
 
     // Linux XP2 RVA 0x229ab80
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -31,13 +37,6 @@ public:
     // Linux XP2 RVA 0x229abd0
     void SetMinimumGameEraReference(const Era* minimumGameEraReference) { m_MinimumGameEraReference = minimumGameEraReference; }
 
-    std::optional<std::string> m_MaximumGameEra{};
-    std::optional<std::string> m_MinimumGameEra{};
-    bool m_RequiresDarkAge{};
-    bool m_RequiresGoldenAge{};
-    const Era* m_MaximumGameEraReference{};
-    const Era* m_MinimumGameEraReference{};
-
     // Linux XP2 RVA 0x2a80eb0
     [[nodiscard]] const char* GetMaximumGameEra() const { return m_MaximumGameEra ? m_MaximumGameEra->c_str() : nullptr; }
     // Linux XP2 RVA 0x20368e0
@@ -51,19 +50,14 @@ public:
     // Linux XP2 RVA 0x20368b0
     [[nodiscard]] bool IsRequiresGoldenAge() const { return m_RequiresGoldenAge; }
 
-    std::uint32_t m_PolicyTypeHash{};
-
     // Linux XP2 RVA 0x203ec10
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PolicyTypeHash; }
 
     void SetMaximumGameEra(const char * maximumGameEra);
     void SetMinimumGameEra(const char * minimumGameEra);
     void SetPolicyType(const char * policyType);
-    // XP2 declaration 0x2241c90
-    static void Construct();
-    // XP2 declaration 0x227e9e0
-    // XP2 declaration 0x227ea20
-    void Destruct();
+    Policy_XP1();
+    ~Policy_XP1() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

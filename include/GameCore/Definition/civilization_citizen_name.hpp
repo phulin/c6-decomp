@@ -11,10 +11,12 @@
 namespace GameCore::Definition {
 class CivilizationCitizenName : public IProperties {
 public:
-    std::string m_CivilizationType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_CitizenName{};
+    std::string m_CivilizationType{};
+    bool m_Female{};
+    bool m_Modern{};
 
     // Linux XP2 RVA 0x22897a0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -27,10 +29,6 @@ public:
     // Linux XP2 RVA 0x222a4a0
     void SetIsModern(bool modern) { m_Modern = modern; }
 
-    std::string m_CitizenName{};
-    bool m_Female{};
-    bool m_Modern{};
-
     // Linux XP2 RVA 0x29b3710
     [[nodiscard]] const char* GetCitizenName() const { return m_CitizenName.c_str(); }
     // Linux XP2 RVA 0x2b557c0
@@ -40,11 +38,8 @@ public:
 
     void SetCitizenName(const char * citizenName);
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x222a420
-    static void Construct();
-    // XP2 declaration 0x2279fb0
-    // XP2 declaration 0x2279fe0
-    void Destruct();
+    CivilizationCitizenName();
+    ~CivilizationCitizenName() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -1,5 +1,1 @@
 #include "GameCore/Definition/agenda_tag.hpp"
-
-// XP2 test 0x2220fa0 AgendaTag::AgendaTag
-// XP2 test 0x22782f0 AgendaTag::~AgendaTag
-// XP2 test 0x2278320 AgendaTag::~AgendaTag

@@ -19,79 +19,12 @@ void DeforestationLevel::SetName(const char* name) {
     m_Name = name ? name : "";
 }
 
-// XP2 pending 0x222b730
-void DeforestationLevel::Construct() {
-    /* XP2 assembly
-    0x222b730: push   r15
-    0x222b732: push   r14
-    0x222b734: push   r12
-    0x222b736: push   rbx
-    0x222b737: push   rax
-    0x222b738: mov    rbx,rdi
-    0x222b73b: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222b740: mov    rax,QWORD PTR [rip+0x18e9cb9]        # 3b15400 <vtable for GameCore::Definition::DeforestationLevel+0xf0f98>
-    0x222b747: add    rax,0x10
-    0x222b74b: mov    QWORD PTR [rbx],rax
-    0x222b74e: lea    r14,[rbx+0x28]
-    0x222b752: mov    rdi,r14
-    0x222b755: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222b75a: lea    r12,[rbx+0x30]
-    0x222b75e: mov    rdi,r12
-    0x222b761: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222b766: lea    rdi,[rbx+0x38]
-    0x222b76a: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222b76f: add    rsp,0x8
-    0x222b773: pop    rbx
-    0x222b774: pop    r12
-    0x222b776: pop    r14
-    0x222b778: pop    r15
-    0x222b77a: ret
-    0x222b77b: mov    r15,rax
-    0x222b77e: mov    rdi,r12
-    0x222b781: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222b786: jmp    222b78b
-    0x222b788: mov    r15,rax
-    0x222b78b: mov    rdi,r14
-    0x222b78e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222b793: jmp    222b798
-    0x222b795: mov    r15,rax
-    0x222b798: mov    rdi,rbx
-    0x222b79b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x222b7a0: mov    rdi,r15
-    0x222b7a3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x222b730);
-}
+// Linux XP2 RVA 0x222b730
+DeforestationLevel::DeforestationLevel() = default;
 
-// XP2 pending 0x227a580
-// XP2 pending 0x227a5c0
-void DeforestationLevel::Destruct() {
-    /* XP2 assembly
-    0x227a580: push   rbx
-    0x227a581: mov    rbx,rdi
-    0x227a584: mov    rax,QWORD PTR [rip+0x189ae75]        # 3b15400 <vtable for GameCore::Definition::DeforestationLevel+0xf0f98>
-    0x227a58b: add    rax,0x10
-    0x227a58f: mov    QWORD PTR [rbx],rax
-    0x227a592: lea    rdi,[rbx+0x38]
-    0x227a596: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a59b: lea    rdi,[rbx+0x30]
-    0x227a59f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a5a4: lea    rdi,[rbx+0x28]
-    0x227a5a8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a5ad: mov    rdi,rbx
-    0x227a5b0: pop    rbx
-    0x227a5b1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227a5c0: push   rbx
-    0x227a5c1: mov    rbx,rdi
-    0x227a5c4: call   1e6f0e0 <GameCore::Definition::DeforestationLevel::~DeforestationLevel()@plt>
-    0x227a5c9: mov    rdi,rbx
-    0x227a5cc: pop    rbx
-    0x227a5cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227a580);
-}
+// Linux XP2 RVA 0x227a580
+// Linux XP2 RVA 0x227a5c0
+DeforestationLevel::~DeforestationLevel() = default;
 
 // Linux XP2 RVA 0x231b720
 void DeforestationLevel::ResolveProperties(Database::IDatabaseQuery1* query) {

@@ -9,8 +9,13 @@ namespace GameCore::Definition {
 class Yield : public IProperties {
 public:
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_YieldTypeHash{};
     float m_DefaultValue{};
     float m_OccupiedCityChange{};
+    std::string m_IconString{};
+    std::string m_Name{};
+    std::string m_YieldType{};
     Feature_YieldChangeReferenceCollection m_FeatureChange_Refs{};
     Improvement_BonusYieldChangeReferenceCollection m_ImprovementChange_Refs{};
     Resource_YieldChangeReferenceCollection m_ResourceChange_Refs{};
@@ -37,10 +42,6 @@ public:
     // Linux XP2 RVA 0x2325b70
     void SetTerrainChange_Refs(Terrain_YieldChangeReferenceCollection&& terrainChange_Refs) { m_TerrainChange_Refs = std::move(terrainChange_Refs); }
 
-    std::string m_IconString{};
-    std::string m_Name{};
-    std::string m_YieldType{};
-
     // Linux XP2 RVA 0x2bcd380
     [[nodiscard]] const char* GetIconString() const { return m_IconString.c_str(); }
     // Linux XP2 RVA 0x21e3ab0
@@ -49,9 +50,6 @@ public:
     [[nodiscard]] const char* GetTypeName() const { return m_YieldType.c_str(); }
     // Linux XP2 RVA 0x1fe47c0
     [[nodiscard]] const char* GetYieldType() const { return m_YieldType.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_YieldTypeHash{};
 
     // Linux XP2 RVA 0x1fe51e0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -63,11 +61,8 @@ public:
     void SetIconString(const char * iconString);
     void SetName(const char * name);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2277a70
-    static void Construct();
-    // XP2 declaration 0x2281e60
-    // XP2 declaration 0x2281ec0
-    void Destruct();
+    Yield();
+    ~Yield() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

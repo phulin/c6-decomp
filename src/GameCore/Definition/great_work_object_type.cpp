@@ -24,92 +24,12 @@ void GreatWorkObjectType::SetPseudoYieldType(const char* pseudoYieldType) {
     m_PseudoYieldType = pseudoYieldType ? pseudoYieldType : "";
 }
 
-// XP2 pending 0x2238f90
-void GreatWorkObjectType::Construct() {
-    /* XP2 assembly
-    0x2238f90: push   r15
-    0x2238f92: push   r14
-    0x2238f94: push   r13
-    0x2238f96: push   r12
-    0x2238f98: push   rbx
-    0x2238f99: mov    rbx,rdi
-    0x2238f9c: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2238fa1: mov    rax,QWORD PTR [rip+0x18e12c8]        # 3b1a270 <vtable for GameCore::Definition::GreatWorkObjectType+0xf4b48>
-    0x2238fa8: add    rax,0x10
-    0x2238fac: mov    QWORD PTR [rbx],rax
-    0x2238faf: lea    r14,[rbx+0x20]
-    0x2238fb3: mov    rdi,r14
-    0x2238fb6: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2238fbb: lea    r15,[rbx+0x28]
-    0x2238fbf: mov    rdi,r15
-    0x2238fc2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2238fc7: lea    r13,[rbx+0x30]
-    0x2238fcb: mov    rdi,r13
-    0x2238fce: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2238fd3: lea    rdi,[rbx+0x38]
-    0x2238fd7: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2238fdc: add    rbx,0x40
-    0x2238fe0: mov    rdi,rbx
-    0x2238fe3: pop    rbx
-    0x2238fe4: pop    r12
-    0x2238fe6: pop    r13
-    0x2238fe8: pop    r14
-    0x2238fea: pop    r15
-    0x2238fec: jmp    1ea83e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>::DefinitionReferenceCollection()@plt>
-    0x2238ff1: mov    r12,rax
-    0x2238ff4: mov    rdi,r13
-    0x2238ff7: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2238ffc: jmp    2239001
-    0x2238ffe: mov    r12,rax
-    0x2239001: mov    rdi,r15
-    0x2239004: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2239009: jmp    223900e
-    0x223900b: mov    r12,rax
-    0x223900e: mov    rdi,r14
-    0x2239011: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2239016: jmp    223901b
-    0x2239018: mov    r12,rax
-    0x223901b: mov    rdi,rbx
-    0x223901e: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2239023: mov    rdi,r12
-    0x2239026: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2238f90);
-}
+// Linux XP2 RVA 0x2238f90
+GreatWorkObjectType::GreatWorkObjectType() = default;
 
-// XP2 pending 0x227ced0
-// XP2 pending 0x227cf20
-void GreatWorkObjectType::Destruct() {
-    /* XP2 assembly
-    0x227ced0: push   rbx
-    0x227ced1: mov    rbx,rdi
-    0x227ced4: mov    rax,QWORD PTR [rip+0x189d395]        # 3b1a270 <vtable for GameCore::Definition::GreatWorkObjectType+0xf4b48>
-    0x227cedb: add    rax,0x10
-    0x227cedf: mov    QWORD PTR [rbx],rax
-    0x227cee2: lea    rdi,[rbx+0x40]
-    0x227cee6: call   1e0d0b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>::~DefinitionReferenceCollection()@plt>
-    0x227ceeb: lea    rdi,[rbx+0x38]
-    0x227ceef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227cef4: lea    rdi,[rbx+0x30]
-    0x227cef8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227cefd: lea    rdi,[rbx+0x28]
-    0x227cf01: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227cf06: lea    rdi,[rbx+0x20]
-    0x227cf0a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227cf0f: mov    rdi,rbx
-    0x227cf12: pop    rbx
-    0x227cf13: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227cf20: push   rbx
-    0x227cf21: mov    rbx,rdi
-    0x227cf24: call   1f4afd0 <GameCore::Definition::GreatWorkObjectType::~GreatWorkObjectType()@plt>
-    0x227cf29: mov    rdi,rbx
-    0x227cf2c: pop    rbx
-    0x227cf2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227ced0);
-}
+// Linux XP2 RVA 0x227ced0
+// Linux XP2 RVA 0x227cf20
+GreatWorkObjectType::~GreatWorkObjectType() = default;
 
 // Linux XP2 RVA 0x231c890
 void GreatWorkObjectType::ResolveProperties(Database::IDatabaseQuery1* query) {

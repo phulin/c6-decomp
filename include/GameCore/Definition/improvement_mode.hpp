@@ -11,11 +11,12 @@
 namespace GameCore::Definition {
 class Improvement_MODE : public IProperties {
 public:
-    std::string m_ImprovementType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ImprovementTypeHash{};
+    std::string m_ImprovementType{};
     bool m_Corporation{};
+    bool m_Industry{};
 
     // Linux XP2 RVA 0x223c090
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -28,22 +29,15 @@ public:
     // Linux XP2 RVA 0x223c0b0
     void SetIsIndustry(bool industry) { m_Industry = industry; }
 
-    bool m_Industry{};
-
     // Linux XP2 RVA 0x264caa0
     [[nodiscard]] bool IsIndustry() const { return m_Industry; }
-
-    std::uint32_t m_ImprovementTypeHash{};
 
     // Linux XP2 RVA 0x22deee0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ImprovementTypeHash; }
 
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x223c050
-    static void Construct();
-    // XP2 declaration 0x227d720
-    // XP2 declaration 0x227d750
-    void Destruct();
+    Improvement_MODE();
+    ~Improvement_MODE() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

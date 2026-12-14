@@ -2,33 +2,12 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2279c30
-// XP2 pending 0x2279c60
-void CivicPrereq::Destruct() {
-    /* XP2 assembly
-    0x2279c30: push   rbx
-    0x2279c31: mov    rbx,rdi
-    0x2279c34: mov    rax,QWORD PTR [rip+0x18a06fd]        # 3b1a338 <vtable for GameCore::Definition::CivicPrereq+0xf6350>
-    0x2279c3b: add    rax,0x10
-    0x2279c3f: mov    QWORD PTR [rbx],rax
-    0x2279c42: lea    rdi,[rbx+0x20]
-    0x2279c46: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2279c4b: lea    rdi,[rbx+0x18]
-    0x2279c4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2279c54: mov    rdi,rbx
-    0x2279c57: pop    rbx
-    0x2279c58: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2279c60: push   rbx
-    0x2279c61: mov    rbx,rdi
-    0x2279c64: call   1fb08d0 <GameCore::Definition::CivicPrereq::~CivicPrereq()@plt>
-    0x2279c69: mov    rdi,rbx
-    0x2279c6c: pop    rbx
-    0x2279c6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2279c30);
-}
+// Linux XP2 RVA 0x2229510
+CivicPrereq::CivicPrereq() = default;
+
+// Linux XP2 RVA 0x2279c30
+// Linux XP2 RVA 0x2279c60
+CivicPrereq::~CivicPrereq() = default;
 
 // Linux XP2 RVA 0x231b310
 void CivicPrereq::ResolveProperties(Database::IDatabaseQuery1*) {}

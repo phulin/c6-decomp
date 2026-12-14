@@ -10,10 +10,11 @@
 namespace GameCore::Definition {
 class Happiness_XP1 : public IProperties {
 public:
-    std::string m_HappinessType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_HappinessTypeHash{};
+    std::int32_t m_IdentityPerTurnChange{};
+    std::string m_HappinessType{};
 
     // Linux XP2 RVA 0x2239900
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -22,20 +23,14 @@ public:
     // Linux XP2 RVA 0x2239910
     void SetIdentityPerTurnChange(std::int32_t identityPerTurnChange) { m_IdentityPerTurnChange = identityPerTurnChange; }
 
-    std::uint32_t m_HappinessTypeHash{};
-    std::int32_t m_IdentityPerTurnChange{};
-
     // Linux XP2 RVA 0x2be5940
     [[nodiscard]] std::int32_t GetIdentityPerTurnChange() const { return m_IdentityPerTurnChange; }
     // Linux XP2 RVA 0x22dc770
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_HappinessTypeHash; }
 
     void SetHappinessType(const char * happinessType);
-    // XP2 declaration 0x22398c0
-    static void Construct();
-    // XP2 declaration 0x227d150
-    // XP2 declaration 0x227d180
-    void Destruct();
+    Happiness_XP1();
+    ~Happiness_XP1() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

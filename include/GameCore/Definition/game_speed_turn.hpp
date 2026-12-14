@@ -10,10 +10,11 @@
 namespace GameCore::Definition {
 class GameSpeed_Turn : public IProperties {
 public:
-    std::string m_GameSpeedType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_MonthIncrement{};
+    std::int32_t m_TurnsPerIncrement{};
+    std::string m_GameSpeedType{};
     const GameSpeed* m_GameSpeedReference{};
 
     // Linux XP2 RVA 0x2293ea0
@@ -29,20 +30,14 @@ public:
     // Linux XP2 RVA 0x22945b0
     void SetGameSpeedReference(const GameSpeed* gameSpeedReference) { m_GameSpeedReference = gameSpeedReference; }
 
-    std::int32_t m_MonthIncrement{};
-    std::int32_t m_TurnsPerIncrement{};
-
     // Linux XP2 RVA 0x2965230
     [[nodiscard]] std::int32_t GetMonthIncrement() const { return m_MonthIncrement; }
     // Linux XP2 RVA 0x26679a0
     [[nodiscard]] std::int32_t GetTurnsPerIncrement() const { return m_TurnsPerIncrement; }
 
     void SetGameSpeedType(const char * gameSpeedType);
-    // XP2 declaration 0x2235630
-    static void Construct();
-    // XP2 declaration 0x227c2c0
-    // XP2 declaration 0x227c2f0
-    void Destruct();
+    GameSpeed_Turn();
+    ~GameSpeed_Turn() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

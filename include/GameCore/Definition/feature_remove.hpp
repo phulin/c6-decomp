@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class Feature_Remove : public IProperties {
 public:
-    std::string m_FeatureType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_Yield{};
+    std::string m_FeatureType{};
+    std::string m_YieldType{};
     const Feature* m_FeatureReference{};
+    const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x2292e60
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -31,23 +32,16 @@ public:
     // Linux XP2 RVA 0x22939f0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    const Yield* m_YieldReference{};
-
     // Linux XP2 RVA 0x21d67b0
     [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-
-    std::int32_t m_Yield{};
 
     // Linux XP2 RVA 0x21d67c0
     [[nodiscard]] std::int32_t GetYield() const { return m_Yield; }
 
     void SetFeatureType(const char * featureType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2234b40
-    static void Construct();
-    // XP2 declaration 0x227bf50
-    // XP2 declaration 0x227bf80
-    void Destruct();
+    Feature_Remove();
+    ~Feature_Remove() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

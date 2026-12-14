@@ -11,17 +11,33 @@
 namespace GameCore::Definition {
 class EmergencyAlliance : public IProperties {
 public:
-    std::string m_EmergencyText{};
-    std::uint32_t m_EmergencyTextHash{};
-    std::string m_GoalText{};
-    std::uint32_t m_GoalTextHash{};
-    std::string m_GoalTrigger{};
-    std::string m_Trigger{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_EmergencyTextHash{};
+    std::uint32_t m_EmergencyTypeHash{};
+    std::uint32_t m_GoalTextHash{};
+    std::uint32_t m_GoalTriggerHash{};
+    std::uint32_t m_TriggerHash{};
+    std::int32_t m_Duration{};
+    std::int32_t m_LockoutTime{};
+    std::string m_EmergencyText{};
+    std::string m_EmergencyType{};
+    std::string m_GoalText{};
+    std::string m_GoalTrigger{};
+    std::string m_Name{};
+    std::string m_Trigger{};
+    std::optional<std::string> m_MemberRequirementSet{};
+    std::optional<std::string> m_TargetRequirementSet{};
     bool m_InformTarget{};
+    bool m_KillFriendship{};
+    bool m_OpenBorders{};
+    bool m_RemovesWarState{};
+    bool m_ShareVis{};
+    bool m_WarOnTarget{};
+    DefinitionReferenceCollection<EmergencyBuff> m_Effects{};
     const EmergencyText* m_EmergencyTextBlock{};
     const EmergencyGoalText* m_GoalTextBlock{};
+    DefinitionReferenceCollection<EmergencyReward> m_Rewards{};
 
     // Linux XP2 RVA 0x228d1c0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -58,18 +74,6 @@ public:
     // Linux XP2 RVA 0x2290450
     void SetRewards(EmergencyRewardReferenceCollection&& rewards) { m_Rewards = std::move(rewards); }
 
-    std::string m_EmergencyType{};
-    std::string m_Name{};
-    std::optional<std::string> m_MemberRequirementSet{};
-    std::optional<std::string> m_TargetRequirementSet{};
-    bool m_WarOnTarget{};
-    bool m_RemovesWarState{};
-    bool m_KillFriendship{};
-    bool m_OpenBorders{};
-    bool m_ShareVis{};
-    DefinitionReferenceCollection<EmergencyBuff> m_Effects{};
-    DefinitionReferenceCollection<EmergencyReward> m_Rewards{};
-
     // Linux XP2 RVA 0x272e8e0
     [[nodiscard]] const DefinitionReferenceCollection<EmergencyBuff>& GetEffects() const { return m_Effects; }
     // Linux XP2 RVA 0x2938bf0
@@ -95,13 +99,6 @@ public:
     // Linux XP2 RVA 0x206dd40
     [[nodiscard]] bool IsWarOnTarget() const { return m_WarOnTarget; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_EmergencyTypeHash{};
-    std::uint32_t m_GoalTriggerHash{};
-    std::uint32_t m_TriggerHash{};
-    std::int32_t m_Duration{};
-    std::int32_t m_LockoutTime{};
-
     // Linux XP2 RVA 0x2038de0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x272ebc0
@@ -125,11 +122,8 @@ public:
     void SetName(const char * name);
     void SetTargetRequirementSet(const char * targetRequirementSet);
     void SetTrigger(const char * trigger);
-    // XP2 declaration 0x2230ed0
-    static void Construct();
-    // XP2 declaration 0x227b340
-    // XP2 declaration 0x227b3c0
-    void Destruct();
+    EmergencyAlliance();
+    ~EmergencyAlliance() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

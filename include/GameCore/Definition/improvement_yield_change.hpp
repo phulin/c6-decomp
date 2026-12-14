@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class Improvement_YieldChange : public IProperties {
 public:
-    std::string m_ImprovementType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_YieldChange{};
+    std::string m_ImprovementType{};
+    std::string m_YieldType{};
     const Improvement* m_ImprovementReference{};
+    const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x22986d0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -31,23 +32,16 @@ public:
     // Linux XP2 RVA 0x2299030
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    const Yield* m_YieldReference{};
-
     // Linux XP2 RVA 0x21d5db0
     [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-
-    std::int32_t m_YieldChange{};
 
     // Linux XP2 RVA 0x21d5da0
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
     void SetImprovementType(const char * improvementType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x223d630
-    static void Construct();
-    // XP2 declaration 0x227da20
-    // XP2 declaration 0x227da50
-    void Destruct();
+    Improvement_YieldChange();
+    ~Improvement_YieldChange() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

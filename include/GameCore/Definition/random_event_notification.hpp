@@ -11,10 +11,17 @@
 namespace GameCore::Definition {
 class RandomEvent_Notification : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_NotificationTypeHash{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::optional<std::int32_t> m_CompilationRadius{};
+    std::optional<std::int32_t> m_MaxTurn{};
+    std::optional<std::int32_t> m_MinTurn{};
     std::string m_NotificationType{};
     std::string m_RandomEventType{};
-
-    std::int32_t m_DatabaseRowId{};
+    std::string m_Summary{};
+    std::string m_Title{};
 
     // Linux XP2 RVA 0x2245f90
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -27,12 +34,6 @@ public:
     // Linux XP2 RVA 0x2245fc0
     void SetMinTurn(const std::optional<std::int32_t>& minTurn) { m_MinTurn = minTurn; }
 
-    std::optional<std::int32_t> m_CompilationRadius{};
-    std::optional<std::int32_t> m_MaxTurn{};
-    std::optional<std::int32_t> m_MinTurn{};
-    std::string m_Summary{};
-    std::string m_Title{};
-
     // Linux XP2 RVA 0x2974d10
     [[nodiscard]] std::optional<std::int32_t> GetCompilationRadius() const { return m_CompilationRadius; }
     // Linux XP2 RVA 0x2974cb0
@@ -43,10 +44,6 @@ public:
     [[nodiscard]] const char* GetSummary() const { return m_Summary.c_str(); }
     // Linux XP2 RVA 0x2974f90
     [[nodiscard]] const char* GetTitle() const { return m_Title.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_NotificationTypeHash{};
-    std::uint32_t m_RandomEventTypeHash{};
 
     // Linux XP2 RVA 0x2974d00
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -59,11 +56,8 @@ public:
     void SetRandomEventType(const char * randomEventType);
     void SetSummary(const char * summary);
     void SetTitle(const char * title);
-    // XP2 declaration 0x2245ee0
-    static void Construct();
-    // XP2 declaration 0x227f720
-    // XP2 declaration 0x227f760
-    void Destruct();
+    RandomEvent_Notification();
+    ~RandomEvent_Notification() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

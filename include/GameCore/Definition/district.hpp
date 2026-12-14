@@ -10,26 +10,73 @@
 
 namespace GameCore::Definition {
 class District : public IProperties {
-    std::int32_t m_DatabaseRowId{};
 
 public:
-    std::optional<std::string> m_AdvisorType{};
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CostProgressionModelHash{};
+    std::uint32_t m_DistrictTypeHash{};
+    std::uint32_t m_MilitaryDomainHash{};
+    std::uint32_t m_PlunderTypeHash{};
+    std::int32_t m_AirSlots{};
+    std::int32_t m_Appeal{};
+    std::int32_t m_CityStrengthModifier{};
+    std::int32_t m_Cost{};
+    std::int32_t m_CostProgressionParam1{};
+    std::int32_t m_Entertainment{};
+    std::int32_t m_Housing{};
+    std::int32_t m_Maintenance{};
+    std::int32_t m_PlunderAmount{};
+    std::int32_t m_TravelTime{};
+    std::optional<std::int32_t> m_CitizenSlots{};
+    std::optional<std::int32_t> m_HitPoints{};
+    float m_MaxPerPlayer{};
     std::string m_CostProgressionModel{};
-    std::optional<std::string> m_Description{};
+    std::string m_DistrictType{};
+    std::string m_MilitaryDomain{};
     std::string m_Name{};
     std::string m_PlunderType{};
+    std::optional<std::string> m_AdvisorType{};
+    std::optional<std::string> m_Description{};
     std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
     std::optional<std::string> m_TraitType{};
-
-    std::int32_t m_Appeal{};
-    std::int32_t m_TravelTime{};
+    bool m_AdjacentToLand{};
+    bool m_AllowsHolyCity{};
+    bool m_Aqueduct{};
     bool m_CanAttack{};
+    bool m_CaptureRemovesBuildings{};
+    bool m_CaptureRemovesCityDefenses{};
+    bool m_CaptureRemovesDistrict{};
+    bool m_CityCenter{};
+    bool m_Coast{};
+    bool m_FreeEmbark{};
+    bool m_InternalOnly{};
+    bool m_NoAdjacentCity{};
+    bool m_OnePerCity{};
+    bool m_RequiresPlacement{};
+    bool m_RequiresPopulation{};
+    bool m_TradeEmbark{};
     std::optional<bool> m_ZOC{};
+    DefinitionReferenceCollection<Adjacent_AppealYieldChange> m_AdjacencyAppealYieldChanges{};
+    DefinitionReferenceCollection<District_Adjacency> m_AdjacencyYieldChanges{};
+    DefinitionReferenceCollection<AppealHousingChange> m_AppealHousingChangeReference{};
+    DefinitionReferenceCollection<Building> m_BuildingCollectionReference{};
     District_CitizenGreatPersonPointReferenceCollection m_CitizenGreatPersonPointsReference{};
+    DefinitionReferenceCollection<District_CitizenYieldChange> m_CitizenYieldChangesReference{};
+    DefinitionReferenceCollection<ExcludedDistrict> m_ExclusionReference{};
     District_GreatPersonPointReferenceCollection m_GreatPersonPointsReference{};
+    DefinitionReferenceCollection<MutuallyExclusiveDistrict> m_MutuallyExclusiveDistrictReference{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
     ProjectReferenceCollection m_ProjectCollection{};
+    DefinitionReferenceCollection<DistrictReplace> m_ReplacedByCollection{};
+    DefinitionReferenceCollection<DistrictReplace> m_ReplacesCollection{};
+    DefinitionReferenceCollection<Feature> m_RequiredFeatures{};
     StartingBuildingReferenceCollection m_StartingBuildingCollection{};
     District_TradeRouteYieldReferenceCollection m_TradeRouteYieldChanges{};
+    const Trait* m_TraitReference{};
+    DefinitionReferenceCollection<Terrain> m_ValidTerrains{};
 
     // Linux XP2 RVA 0x22c2b60
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
@@ -136,45 +183,8 @@ public:
     // Linux XP2 RVA 0x228f980
     void SetValidTerrains(TerrainReferenceCollection&& validTerrains) { m_ValidTerrains = std::move(validTerrains); }
 
-    bool m_AdjacentToLand{};
-
     // Linux XP2 RVA 0x2a3e280
     [[nodiscard]] bool IsAdjacentToLand() const { return m_AdjacentToLand; }
-
-    std::optional<std::int32_t> m_CitizenSlots{};
-    std::optional<std::int32_t> m_HitPoints{};
-    float m_MaxPerPlayer{};
-    std::string m_DistrictType{};
-    std::string m_MilitaryDomain{};
-    std::optional<std::string> m_PrereqTech{};
-    bool m_CityCenter{};
-    bool m_Aqueduct{};
-    bool m_AllowsHolyCity{};
-    bool m_CaptureRemovesDistrict{};
-    bool m_CaptureRemovesBuildings{};
-    bool m_CaptureRemovesCityDefenses{};
-    bool m_OnePerCity{};
-    bool m_InternalOnly{};
-    bool m_RequiresPopulation{};
-    bool m_Coast{};
-    bool m_NoAdjacentCity{};
-    bool m_RequiresPlacement{};
-    bool m_FreeEmbark{};
-    bool m_TradeEmbark{};
-    DefinitionReferenceCollection<Adjacent_AppealYieldChange> m_AdjacencyAppealYieldChanges{};
-    DefinitionReferenceCollection<District_Adjacency> m_AdjacencyYieldChanges{};
-    DefinitionReferenceCollection<AppealHousingChange> m_AppealHousingChangeReference{};
-    DefinitionReferenceCollection<Building> m_BuildingCollectionReference{};
-    DefinitionReferenceCollection<District_CitizenYieldChange> m_CitizenYieldChangesReference{};
-    DefinitionReferenceCollection<ExcludedDistrict> m_ExclusionReference{};
-    DefinitionReferenceCollection<MutuallyExclusiveDistrict> m_MutuallyExclusiveDistrictReference{};
-    const Civic* m_PrereqCivicReference{};
-    const Technology* m_PrereqTechReference{};
-    DefinitionReferenceCollection<DistrictReplace> m_ReplacedByCollection{};
-    DefinitionReferenceCollection<DistrictReplace> m_ReplacesCollection{};
-    DefinitionReferenceCollection<Feature> m_RequiredFeatures{};
-    const Trait* m_TraitReference{};
-    DefinitionReferenceCollection<Terrain> m_ValidTerrains{};
 
     // Linux XP2 RVA 0x2bf6ae0
     [[nodiscard]] const DefinitionReferenceCollection<Adjacent_AppealYieldChange>& GetAdjacencyAppealYieldChanges() const { return m_AdjacencyAppealYieldChanges; }
@@ -247,20 +257,6 @@ public:
     // Linux XP2 RVA 0x2c10d70
     [[nodiscard]] bool IsTradeEmbark() const { return m_TradeEmbark; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_CostProgressionModelHash{};
-    std::uint32_t m_DistrictTypeHash{};
-    std::uint32_t m_MilitaryDomainHash{};
-    std::uint32_t m_PlunderTypeHash{};
-    std::int32_t m_AirSlots{};
-    std::int32_t m_CityStrengthModifier{};
-    std::int32_t m_Cost{};
-    std::int32_t m_CostProgressionParam1{};
-    std::int32_t m_Entertainment{};
-    std::int32_t m_Housing{};
-    std::int32_t m_Maintenance{};
-    std::int32_t m_PlunderAmount{};
-
     // Linux XP2 RVA 0x2849be0
     [[nodiscard]] std::int32_t GetAirSlots() const { return m_AirSlots; }
     // Linux XP2 RVA 0x2921a80
@@ -302,12 +298,9 @@ public:
     void SetPrereqCivic(const char * prereqCivic);
     void SetPrereqTech(const char * prereqTech);
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x222e470
-    static void Construct();
+    District();
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x227ad20
-    // XP2 declaration 0x227ae70
-    void Destruct();
+    ~District() override;
     void SetAdjacencyYieldChanges(GameCore::Definition::District_AdjacencyReferenceCollection && adjacencyYieldChanges);
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;

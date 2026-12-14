@@ -11,8 +11,42 @@
 namespace GameCore::Definition {
 class Unit : public IProperties {
 public:
-    std::optional<std::string> m_AdvisorType{};
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CostProgressionModelHash{};
+    std::uint32_t m_DomainHash{};
+    std::uint32_t m_FormationClassHash{};
+    std::uint32_t m_UnitTypeHash{};
+    std::uint32_t m_PromotionClassHash{};
+    std::uint32_t m_PurchaseYieldHash{};
+    std::int32_t m_AirSlots{};
+    std::int32_t m_AntiAirCombat{};
+    std::int32_t m_BaseMoves{};
+    std::int32_t m_BaseSightRange{};
+    std::int32_t m_Bombard{};
+    std::int32_t m_BuildCharges{};
+    std::int32_t m_Combat{};
+    std::int32_t m_Cost{};
+    std::int32_t m_CostProgressionParam1{};
+    std::int32_t m_DisasterCharges{};
+    std::int32_t m_InitialLevel{};
+    std::int32_t m_Maintenance{};
+    std::int32_t m_NumRandomChoices{};
+    std::int32_t m_ParkCharges{};
+    std::int32_t m_Range{};
+    std::int32_t m_RangedCombat{};
+    std::int32_t m_ReligionEvictPercent{};
+    std::int32_t m_ReligiousHealCharges{};
+    std::int32_t m_ReligiousStrength{};
+    std::int32_t m_SpreadCharges{};
+    std::optional<std::int32_t> m_PopulationCost{};
+    std::optional<std::int32_t> m_PrereqPopulation{};
     std::string m_CostProgressionModel{};
+    std::string m_Domain{};
+    std::string m_FormationClass{};
+    std::string m_Name{};
+    std::string m_UnitType{};
+    std::optional<std::string> m_AdvisorType{};
     std::optional<std::string> m_Description{};
     std::optional<std::string> m_Flavor{};
     std::optional<std::string> m_LeaderType{};
@@ -20,28 +54,58 @@ public:
     std::optional<std::string> m_MandatoryObsoleteTech{};
     std::optional<std::string> m_ObsoleteCivic{};
     std::optional<std::string> m_ObsoleteTech{};
+    std::optional<std::string> m_PrereqCivic{};
     std::optional<std::string> m_PrereqDistrict{};
+    std::optional<std::string> m_PrereqTech{};
     std::optional<std::string> m_PromotionClass{};
     std::optional<std::string> m_PseudoYieldType{};
     std::optional<std::string> m_PurchaseYield{};
+    std::optional<std::string> m_StrategicResource{};
     std::optional<std::string> m_TraitType{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_PurchaseYieldHash{};
-    std::int32_t m_BaseMoves{};
-    std::int32_t m_BuildCharges{};
-    std::int32_t m_InitialLevel{};
+    bool m_AllowBarbarians{};
+    bool m_CanCapture{};
+    bool m_CanEarnExperience{};
+    bool m_CanRetreatWhenCaptured{};
+    bool m_CanTargetAir{};
+    bool m_CanTrain{};
+    bool m_EnabledByReligion{};
+    bool m_EvangelizeBelief{};
+    bool m_ExtractsArtifacts{};
+    bool m_FoundCity{};
     bool m_FoundReligion{};
     bool m_IgnoreMoves{};
     bool m_ImmediatelyName{};
+    bool m_LaunchInquisition{};
     bool m_MakeTradeRoute{};
+    bool m_MustPurchase{};
+    bool m_RequiresInquisition{};
     bool m_Spy{};
+    bool m_Stackable{};
+    bool m_TeamVisibility{};
+    bool m_TrackReligion{};
+    bool m_UseMaxMeleeTrainedStrength{};
     bool m_WMDCapable{};
+    bool m_ZoneOfControl{};
     UnitAiInfoReferenceCollection m_AiInfoCollection{};
     UnitUpgradeReferenceCollection m_BaseUnitCollection{};
     BonusMinorStartingUnitReferenceCollection m_BonusMinorStartingUnitCollection{};
+    DefinitionReferenceCollection<UnitCapture> m_CaptureCollection{};
     MajorStartingUnitReferenceCollection m_MajorStartingUnitCollection{};
+    const Civic* m_MandatoryObsoleteCivicReference{};
+    const Technology* m_MandatoryObsoleteTechReference{};
+    const Civic* m_ObsoleteCivicReference{};
+    const Technology* m_ObsoleteTechReference{};
+    DefinitionReferenceCollection<Building> m_PrereqBuildingCollection{};
+    const Civic* m_PrereqCivicReference{};
+    const District* m_PrereqDistrictReference{};
+    const Technology* m_PrereqTechReference{};
+    const UnitPromotionClass* m_PromotionClassReference{};
     const PseudoYield* m_PseudoYieldReference{};
+    DefinitionReferenceCollection<UnitReplace> m_ReplacedByCollection{};
+    DefinitionReferenceCollection<UnitReplace> m_ReplacesCollection{};
+    const Resource* m_StrategicResourceReference{};
+    const Trait* m_TraitReference{};
+    DefinitionReferenceCollection<UnitUpgrade> m_UpgradeUnitCollection{};
     const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x2114a70
@@ -193,11 +257,6 @@ public:
     // Linux XP2 RVA 0x2324980
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    std::optional<std::int32_t> m_PopulationCost{};
-    bool m_AllowBarbarians{};
-    bool m_EvangelizeBelief{};
-    bool m_LaunchInquisition{};
-
     // Linux XP2 RVA 0x213cce0
     [[nodiscard]] bool IsEvangelizeBelief() const { return m_EvangelizeBelief; }
     // Linux XP2 RVA 0x2273880
@@ -211,45 +270,6 @@ public:
     [[nodiscard]] std::optional<std::int32_t> GetPopulationCost() const { return m_PopulationCost; }
     // Linux XP2 RVA 0x2bab600
     [[nodiscard]] bool IsAllowBarbarians() const { return m_AllowBarbarians; }
-
-    std::optional<std::int32_t> m_PrereqPopulation{};
-    std::string m_Domain{};
-    std::string m_FormationClass{};
-    std::string m_Name{};
-    std::string m_UnitType{};
-    std::optional<std::string> m_PrereqCivic{};
-    std::optional<std::string> m_PrereqTech{};
-    std::optional<std::string> m_StrategicResource{};
-    bool m_EnabledByReligion{};
-    bool m_CanRetreatWhenCaptured{};
-    bool m_CanCapture{};
-    bool m_CanTrain{};
-    bool m_CanTargetAir{};
-    bool m_CanEarnExperience{};
-    bool m_MustPurchase{};
-    bool m_FoundCity{};
-    bool m_ExtractsArtifacts{};
-    bool m_UseMaxMeleeTrainedStrength{};
-    bool m_ZoneOfControl{};
-    bool m_RequiresInquisition{};
-    bool m_TeamVisibility{};
-    bool m_Stackable{};
-    bool m_TrackReligion{};
-    DefinitionReferenceCollection<UnitCapture> m_CaptureCollection{};
-    const Civic* m_MandatoryObsoleteCivicReference{};
-    const Technology* m_MandatoryObsoleteTechReference{};
-    const Civic* m_ObsoleteCivicReference{};
-    const Technology* m_ObsoleteTechReference{};
-    DefinitionReferenceCollection<Building> m_PrereqBuildingCollection{};
-    const Civic* m_PrereqCivicReference{};
-    const District* m_PrereqDistrictReference{};
-    const Technology* m_PrereqTechReference{};
-    const UnitPromotionClass* m_PromotionClassReference{};
-    DefinitionReferenceCollection<UnitReplace> m_ReplacedByCollection{};
-    DefinitionReferenceCollection<UnitReplace> m_ReplacesCollection{};
-    const Resource* m_StrategicResourceReference{};
-    const Trait* m_TraitReference{};
-    DefinitionReferenceCollection<UnitUpgrade> m_UpgradeUnitCollection{};
 
     // Linux XP2 RVA 0x21d65b0
     [[nodiscard]] const DefinitionReferenceCollection<UnitCapture>& GetCaptureCollection() const { return m_CaptureCollection; }
@@ -330,30 +350,6 @@ public:
     // Linux XP2 RVA 0x21c1180
     [[nodiscard]] bool IsZoneOfControl() const { return m_ZoneOfControl; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_CostProgressionModelHash{};
-    std::uint32_t m_DomainHash{};
-    std::uint32_t m_FormationClassHash{};
-    std::uint32_t m_UnitTypeHash{};
-    std::uint32_t m_PromotionClassHash{};
-    std::int32_t m_AirSlots{};
-    std::int32_t m_AntiAirCombat{};
-    std::int32_t m_BaseSightRange{};
-    std::int32_t m_Bombard{};
-    std::int32_t m_Combat{};
-    std::int32_t m_Cost{};
-    std::int32_t m_CostProgressionParam1{};
-    std::int32_t m_DisasterCharges{};
-    std::int32_t m_Maintenance{};
-    std::int32_t m_NumRandomChoices{};
-    std::int32_t m_ParkCharges{};
-    std::int32_t m_Range{};
-    std::int32_t m_RangedCombat{};
-    std::int32_t m_ReligionEvictPercent{};
-    std::int32_t m_ReligiousHealCharges{};
-    std::int32_t m_ReligiousStrength{};
-    std::int32_t m_SpreadCharges{};
-
     // Linux XP2 RVA 0x2c2c580
     [[nodiscard]] std::int32_t GetAirSlots() const { return m_AirSlots; }
     // Linux XP2 RVA 0x21c1010
@@ -424,11 +420,8 @@ public:
     void SetStrategicResource(const char * strategicResource);
     void SetTraitType(const char * traitType);
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x2273330
-    static void Construct();
-    // XP2 declaration 0x22811d0
-    // XP2 declaration 0x2281360
-    void Destruct();
+    Unit();
+    ~Unit() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTraitType() const;
 };

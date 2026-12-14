@@ -10,11 +10,13 @@
 namespace GameCore::Definition {
 class Feature_YieldChange : public IProperties {
 public:
-    std::string m_FeatureType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_FeatureTypeHash{};
+    std::uint32_t m_YieldTypeHash{};
+    std::int32_t m_YieldChange{};
+    std::string m_FeatureType{};
+    std::string m_YieldType{};
     const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x2293650
@@ -30,10 +32,6 @@ public:
     // Linux XP2 RVA 0x2293a40
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    std::uint32_t m_FeatureTypeHash{};
-    std::uint32_t m_YieldTypeHash{};
-    std::int32_t m_YieldChange{};
-
     // Linux XP2 RVA 0x2bf6a40
     [[nodiscard]] std::uint32_t GetFeatureTypeHash() const { return m_FeatureTypeHash; }
     // Linux XP2 RVA 0x21d6750
@@ -43,11 +41,8 @@ public:
 
     void SetFeatureType(const char * featureType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2234ed0
-    static void Construct();
-    // XP2 declaration 0x227c040
-    // XP2 declaration 0x227c070
-    void Destruct();
+    Feature_YieldChange();
+    ~Feature_YieldChange() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

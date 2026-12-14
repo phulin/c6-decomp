@@ -10,9 +10,10 @@
 namespace GameCore::Definition {
 class AiScoutUse : public IProperties {
 public:
-    std::string m_ScoutUseType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ScoutUseTypeHash{};
+    std::string m_ScoutUseType{};
 
     // Linux XP2 RVA 0x210f9c0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -21,20 +22,14 @@ public:
     // Linux XP2 RVA 0x22a9a90
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_ScoutUseTypeHash{};
-
     // Linux XP2 RVA 0x210f9b0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x2151410
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ScoutUseTypeHash; }
 
     void SetScoutUseType(const char * scoutUseType);
-    // XP2 declaration 0x2221810
-    static void Construct();
-    // XP2 declaration 0x2278510
-    // XP2 declaration 0x2278540
-    void Destruct();
+    AiScoutUse();
+    ~AiScoutUse() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

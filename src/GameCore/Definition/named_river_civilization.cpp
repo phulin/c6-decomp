@@ -12,66 +12,12 @@ void NamedRiverCivilization::SetNamedRiverType(const char* namedRiverType) {
     m_NamedRiverType = namedRiverType ? namedRiverType : "";
 }
 
-// XP2 pending 0x2240800
-void NamedRiverCivilization::Construct() {
-    /* XP2 assembly
-    0x2240800: push   r15
-    0x2240802: push   r14
-    0x2240804: push   rbx
-    0x2240805: mov    rbx,rdi
-    0x2240808: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x224080d: mov    rax,QWORD PTR [rip+0x18d0314]        # 3b10b28 <vtable for GameCore::Definition::NamedRiverCivilization+0xea6c0>
-    0x2240814: add    rax,0x10
-    0x2240818: mov    QWORD PTR [rbx],rax
-    0x224081b: lea    r14,[rbx+0x18]
-    0x224081f: mov    rdi,r14
-    0x2240822: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2240827: lea    rdi,[rbx+0x20]
-    0x224082b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2240830: pop    rbx
-    0x2240831: pop    r14
-    0x2240833: pop    r15
-    0x2240835: ret
-    0x2240836: mov    r15,rax
-    0x2240839: mov    rdi,r14
-    0x224083c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2240841: jmp    2240846
-    0x2240843: mov    r15,rax
-    0x2240846: mov    rdi,rbx
-    0x2240849: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x224084e: mov    rdi,r15
-    0x2240851: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2240800);
-}
+// Linux XP2 RVA 0x2240800
+NamedRiverCivilization::NamedRiverCivilization() = default;
 
-// XP2 pending 0x227e540
-// XP2 pending 0x227e570
-void NamedRiverCivilization::Destruct() {
-    /* XP2 assembly
-    0x227e540: push   rbx
-    0x227e541: mov    rbx,rdi
-    0x227e544: mov    rax,QWORD PTR [rip+0x18925dd]        # 3b10b28 <vtable for GameCore::Definition::NamedRiverCivilization+0xea6c0>
-    0x227e54b: add    rax,0x10
-    0x227e54f: mov    QWORD PTR [rbx],rax
-    0x227e552: lea    rdi,[rbx+0x20]
-    0x227e556: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e55b: lea    rdi,[rbx+0x18]
-    0x227e55f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e564: mov    rdi,rbx
-    0x227e567: pop    rbx
-    0x227e568: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227e570: push   rbx
-    0x227e571: mov    rbx,rdi
-    0x227e574: call   1ea26e0 <GameCore::Definition::NamedRiverCivilization::~NamedRiverCivilization()@plt>
-    0x227e579: mov    rdi,rbx
-    0x227e57c: pop    rbx
-    0x227e57d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227e540);
-}
+// Linux XP2 RVA 0x227e540
+// Linux XP2 RVA 0x227e570
+NamedRiverCivilization::~NamedRiverCivilization() = default;
 
 // Linux XP2 RVA 0x231d270
 void NamedRiverCivilization::ResolveProperties(Database::IDatabaseQuery1*) {}

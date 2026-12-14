@@ -12,66 +12,12 @@ void NamedDesertCivilization::SetNamedDesertType(const char* namedDesertType) {
     m_NamedDesertType = namedDesertType ? namedDesertType : "";
 }
 
-// XP2 pending 0x223fb80
-void NamedDesertCivilization::Construct() {
-    /* XP2 assembly
-    0x223fb80: push   r15
-    0x223fb82: push   r14
-    0x223fb84: push   rbx
-    0x223fb85: mov    rbx,rdi
-    0x223fb88: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223fb8d: mov    rax,QWORD PTR [rip+0x18cc544]        # 3b0c0d8 <vtable for GameCore::Definition::NamedDesertCivilization+0xe5e70>
-    0x223fb94: add    rax,0x10
-    0x223fb98: mov    QWORD PTR [rbx],rax
-    0x223fb9b: lea    r14,[rbx+0x18]
-    0x223fb9f: mov    rdi,r14
-    0x223fba2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223fba7: lea    rdi,[rbx+0x20]
-    0x223fbab: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223fbb0: pop    rbx
-    0x223fbb1: pop    r14
-    0x223fbb3: pop    r15
-    0x223fbb5: ret
-    0x223fbb6: mov    r15,rax
-    0x223fbb9: mov    rdi,r14
-    0x223fbbc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223fbc1: jmp    223fbc6
-    0x223fbc3: mov    r15,rax
-    0x223fbc6: mov    rdi,rbx
-    0x223fbc9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223fbce: mov    rdi,r15
-    0x223fbd1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x223fb80);
-}
+// Linux XP2 RVA 0x223fb80
+NamedDesertCivilization::NamedDesertCivilization() = default;
 
-// XP2 pending 0x227e280
-// XP2 pending 0x227e2b0
-void NamedDesertCivilization::Destruct() {
-    /* XP2 assembly
-    0x227e280: push   rbx
-    0x227e281: mov    rbx,rdi
-    0x227e284: mov    rax,QWORD PTR [rip+0x188de4d]        # 3b0c0d8 <vtable for GameCore::Definition::NamedDesertCivilization+0xe5e70>
-    0x227e28b: add    rax,0x10
-    0x227e28f: mov    QWORD PTR [rbx],rax
-    0x227e292: lea    rdi,[rbx+0x20]
-    0x227e296: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e29b: lea    rdi,[rbx+0x18]
-    0x227e29f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e2a4: mov    rdi,rbx
-    0x227e2a7: pop    rbx
-    0x227e2a8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227e2b0: push   rbx
-    0x227e2b1: mov    rbx,rdi
-    0x227e2b4: call   1f99240 <GameCore::Definition::NamedDesertCivilization::~NamedDesertCivilization()@plt>
-    0x227e2b9: mov    rdi,rbx
-    0x227e2bc: pop    rbx
-    0x227e2bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227e280);
-}
+// Linux XP2 RVA 0x227e280
+// Linux XP2 RVA 0x227e2b0
+NamedDesertCivilization::~NamedDesertCivilization() = default;
 
 // Linux XP2 RVA 0x231d130
 void NamedDesertCivilization::ResolveProperties(Database::IDatabaseQuery1*) {}

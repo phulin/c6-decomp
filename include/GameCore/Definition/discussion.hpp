@@ -11,13 +11,16 @@
 namespace GameCore::Definition {
 class Discussion : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DiscussionTypeHash{};
+    std::uint32_t m_ProposalTypeHash{};
+    std::uint32_t m_EmergencyTypeHash{};
     std::string m_Description{};
     std::string m_DiscussionType{};
     std::string m_Name{};
     std::string m_ProposalType{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_ProposalTypeHash{};
+    std::optional<std::string> m_EmergencyType{};
     CongressAiChangeReferenceCollection m_AiChangeCollectionReference{};
     const EmergencyAlliance* m_EmergencyReference{};
 
@@ -38,14 +41,8 @@ public:
     // Linux XP2 RVA 0x228d1d0
     void SetEmergencyReference(const EmergencyAlliance* emergencyReference) { m_EmergencyReference = emergencyReference; }
 
-    std::optional<std::string> m_EmergencyType{};
-
     // Linux XP2 RVA 0x2c4f9a0
     [[nodiscard]] const char* GetEmergencyType() const { return m_EmergencyType ? m_EmergencyType->c_str() : nullptr; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_DiscussionTypeHash{};
-    std::uint32_t m_EmergencyTypeHash{};
 
     // Linux XP2 RVA 0x2038e00
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -61,11 +58,8 @@ public:
     void SetEmergencyType(const char * emergencyType);
     void SetName(const char * name);
     void SetProposalType(const char * proposalType);
-    // XP2 declaration 0x222e170
-    static void Construct();
-    // XP2 declaration 0x227abc0
-    // XP2 declaration 0x227ac20
-    void Destruct();
+    Discussion();
+    ~Discussion() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetName() const;

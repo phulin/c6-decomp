@@ -11,14 +11,21 @@
 namespace GameCore::Definition {
 class MajorStartingUnit : public IProperties {
 public:
-    std::string m_District{};
-    std::string m_Era{};
-    std::optional<std::string> m_MinDifficulty{};
-    std::string m_Unit{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DistrictHash{};
+    std::int32_t m_Quantity{};
+    float m_DifficultyDelta{};
+    std::string m_District{};
+    std::string m_Era{};
+    std::string m_Unit{};
+    std::optional<std::string> m_MinDifficulty{};
+    bool m_AiOnly{};
+    bool m_NotStartTile{};
+    bool m_OnDistrictCreated{};
+    const Difficulty* m_DifficultyReference{};
     const Era* m_EraReference{};
+    const Unit* m_UnitReference{};
 
     // Linux XP2 RVA 0x2291390
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -43,13 +50,6 @@ public:
     // Linux XP2 RVA 0x2299870
     void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
 
-    float m_DifficultyDelta{};
-    bool m_AiOnly{};
-    bool m_OnDistrictCreated{};
-    bool m_NotStartTile{};
-    const Difficulty* m_DifficultyReference{};
-    const Unit* m_UnitReference{};
-
     // Linux XP2 RVA 0x2b2c350
     [[nodiscard]] float GetDifficultyDelta() const { return m_DifficultyDelta; }
     // Linux XP2 RVA 0x2b2c340
@@ -63,9 +63,6 @@ public:
     // Linux XP2 RVA 0x2b2c360
     [[nodiscard]] bool IsOnDistrictCreated() const { return m_OnDistrictCreated; }
 
-    std::uint32_t m_DistrictHash{};
-    std::int32_t m_Quantity{};
-
     // Linux XP2 RVA 0x2b2c370
     [[nodiscard]] std::uint32_t GetDistrictHash() const { return m_DistrictHash; }
     // Linux XP2 RVA 0x2b2c330
@@ -75,11 +72,8 @@ public:
     void SetEra(const char * era);
     void SetMinDifficulty(const char * minDifficulty);
     void SetUnit(const char * unit);
-    // XP2 declaration 0x223e210
-    static void Construct();
-    // XP2 declaration 0x227dd30
-    // XP2 declaration 0x227dd70
-    void Destruct();
+    MajorStartingUnit();
+    ~MajorStartingUnit() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

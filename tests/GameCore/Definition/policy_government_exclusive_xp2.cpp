@@ -1,5 +1,1 @@
 #include "GameCore/Definition/policy_government_exclusive_xp2.hpp"
-
-// XP2 test 0x2241c20 Policy_GovernmentExclusive_XP2::Policy_GovernmentExclusive_XP2
-// XP2 test 0x227e990 Policy_GovernmentExclusive_XP2::~Policy_GovernmentExclusive_XP2
-// XP2 test 0x227e9c0 Policy_GovernmentExclusive_XP2::~Policy_GovernmentExclusive_XP2

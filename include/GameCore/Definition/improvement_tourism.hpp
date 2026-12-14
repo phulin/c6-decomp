@@ -11,15 +11,18 @@
 namespace GameCore::Definition {
 class Improvement_Tourism : public IProperties {
 public:
-    std::string m_ImprovementType{};
-    std::optional<std::string> m_PrereqCivic{};
-    std::optional<std::string> m_PrereqTech{};
-    std::string m_TourismSource{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ImprovementTypeHash{};
+    std::uint32_t m_TourismSourceHash{};
     std::int32_t m_ScalingFactor{};
+    std::string m_ImprovementType{};
+    std::string m_TourismSource{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
     const Improvement* m_ImprovementReference{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
 
     // Linux XP2 RVA 0x2288860
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -40,16 +43,10 @@ public:
     // Linux XP2 RVA 0x2298c30
     void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
 
-    const Civic* m_PrereqCivicReference{};
-    const Technology* m_PrereqTechReference{};
-
     // Linux XP2 RVA 0x28831d0
     [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
     // Linux XP2 RVA 0x28831e0
     [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
-
-    std::uint32_t m_ImprovementTypeHash{};
-    std::uint32_t m_TourismSourceHash{};
 
     // Linux XP2 RVA 0x21d5e60
     [[nodiscard]] std::uint32_t GetTourismSourceHash() const { return m_TourismSourceHash; }
@@ -60,11 +57,8 @@ public:
     void SetPrereqCivic(const char * prereqCivic);
     void SetPrereqTech(const char * prereqTech);
     void SetTourismSource(const char * tourismSource);
-    // XP2 declaration 0x223c0c0
-    static void Construct();
-    // XP2 declaration 0x227d770
-    // XP2 declaration 0x227d7b0
-    void Destruct();
+    Improvement_Tourism();
+    ~Improvement_Tourism() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

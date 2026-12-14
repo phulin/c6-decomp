@@ -14,70 +14,12 @@ void RandomAgendaInEra::SetVisibilityType(const char* visibilityType) {
     m_VisibilityType = visibilityType ? visibilityType : "";
 }
 
-// XP2 pending 0x2244a80
-void RandomAgendaInEra::Construct() {
-    /* XP2 assembly
-    0x2244a80: push   r15
-    0x2244a82: push   r14
-    0x2244a84: push   rbx
-    0x2244a85: mov    rbx,rdi
-    0x2244a88: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2244a8d: mov    rax,QWORD PTR [rip+0x18cc91c]        # 3b113b0 <vtable for GameCore::Definition::RandomAgendaInEra+0xea788>
-    0x2244a94: add    rax,0x10
-    0x2244a98: mov    QWORD PTR [rbx],rax
-    0x2244a9b: lea    r14,[rbx+0x20]
-    0x2244a9f: mov    rdi,r14
-    0x2244aa2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2244aa7: lea    rdi,[rbx+0x28]
-    0x2244aab: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2244ab0: add    rbx,0x30
-    0x2244ab4: mov    rdi,rbx
-    0x2244ab7: pop    rbx
-    0x2244ab8: pop    r14
-    0x2244aba: pop    r15
-    0x2244abc: jmp    1f4a0d0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag>::DefinitionReferenceCollection()@plt>
-    0x2244ac1: mov    r15,rax
-    0x2244ac4: mov    rdi,r14
-    0x2244ac7: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2244acc: jmp    2244ad1
-    0x2244ace: mov    r15,rax
-    0x2244ad1: mov    rdi,rbx
-    0x2244ad4: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2244ad9: mov    rdi,r15
-    0x2244adc: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2244a80);
-}
+// Linux XP2 RVA 0x2244a80
+RandomAgendaInEra::RandomAgendaInEra() = default;
 
-// XP2 pending 0x227f2b0
-// XP2 pending 0x227f2f0
-void RandomAgendaInEra::Destruct() {
-    /* XP2 assembly
-    0x227f2b0: push   rbx
-    0x227f2b1: mov    rbx,rdi
-    0x227f2b4: mov    rax,QWORD PTR [rip+0x18920f5]        # 3b113b0 <vtable for GameCore::Definition::RandomAgendaInEra+0xea788>
-    0x227f2bb: add    rax,0x10
-    0x227f2bf: mov    QWORD PTR [rbx],rax
-    0x227f2c2: lea    rdi,[rbx+0x30]
-    0x227f2c6: call   1f11930 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag>::~DefinitionReferenceCollection()@plt>
-    0x227f2cb: lea    rdi,[rbx+0x28]
-    0x227f2cf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227f2d4: lea    rdi,[rbx+0x20]
-    0x227f2d8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227f2dd: mov    rdi,rbx
-    0x227f2e0: pop    rbx
-    0x227f2e1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227f2f0: push   rbx
-    0x227f2f1: mov    rbx,rdi
-    0x227f2f4: call   1e0b380 <GameCore::Definition::RandomAgendaInEra::~RandomAgendaInEra()@plt>
-    0x227f2f9: mov    rdi,rbx
-    0x227f2fc: pop    rbx
-    0x227f2fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227f2b0);
-}
+// Linux XP2 RVA 0x227f2b0
+// Linux XP2 RVA 0x227f2f0
+RandomAgendaInEra::~RandomAgendaInEra() = default;
 
 // Linux XP2 RVA 0x231d9a0
 void RandomAgendaInEra::ResolveProperties(Database::IDatabaseQuery1* query) {

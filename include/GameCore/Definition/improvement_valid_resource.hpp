@@ -11,11 +11,13 @@
 namespace GameCore::Definition {
 class Improvement_ValidResource : public IProperties {
 public:
-    std::string m_ImprovementType{};
-    std::string m_ResourceType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_ImprovementType{};
+    std::string m_ResourceType{};
+    bool m_MustRemoveFeature{};
+    const Improvement* m_ImprovementReference{};
+    const Resource* m_ResourceReference{};
 
     // Linux XP2 RVA 0x2298320
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -30,10 +32,6 @@ public:
     // Linux XP2 RVA 0x2298ec0
     void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
 
-    bool m_MustRemoveFeature{};
-    const Improvement* m_ImprovementReference{};
-    const Resource* m_ResourceReference{};
-
     // Linux XP2 RVA 0x2194ca0
     [[nodiscard]] const Improvement* GetImprovementReference() const { return m_ImprovementReference; }
     // Linux XP2 RVA 0x21d5f50
@@ -43,11 +41,8 @@ public:
 
     void SetImprovementType(const char * improvementType);
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x223ce80
-    static void Construct();
-    // XP2 declaration 0x227d920
-    // XP2 declaration 0x227d950
-    void Destruct();
+    Improvement_ValidResource();
+    ~Improvement_ValidResource() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -10,11 +10,13 @@
 namespace GameCore::Definition {
 class Building_YieldPerEra : public IProperties {
 public:
-    std::string m_BuildingType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_BuildingTypeHash{};
+    std::uint32_t m_YieldTypeHash{};
+    std::int32_t m_YieldChange{};
+    std::string m_BuildingType{};
+    std::string m_YieldType{};
 
     // Linux XP2 RVA 0x2287130
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -25,10 +27,6 @@ public:
     // Linux XP2 RVA 0x22283a0
     void SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
 
-    std::uint32_t m_BuildingTypeHash{};
-    std::uint32_t m_YieldTypeHash{};
-    std::int32_t m_YieldChange{};
-
     // Linux XP2 RVA 0x289c3a0
     [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
     // Linux XP2 RVA 0x289c3c0
@@ -38,11 +36,8 @@ public:
 
     void SetBuildingType(const char * buildingType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2228330
-    static void Construct();
-    // XP2 declaration 0x2279820
-    // XP2 declaration 0x2279850
-    void Destruct();
+    Building_YieldPerEra();
+    ~Building_YieldPerEra() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

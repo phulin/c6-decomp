@@ -9,57 +9,12 @@ void Government_XP2::SetGovernmentType(const char* governmentType) {
     m_GovernmentTypeHash = governmentType ? c6::initialization::MakeHash(governmentType) : 0;
 }
 
-// XP2 pending 0x22367f0
-void Government_XP2::Construct() {
-    /* XP2 assembly
-    0x22367f0: push   r14
-    0x22367f2: push   rbx
-    0x22367f3: push   rax
-    0x22367f4: mov    rbx,rdi
-    0x22367f7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22367fc: mov    rax,QWORD PTR [rip+0x18dc445]        # 3b12c48 <vtable for GameCore::Definition::Government_XP2+0xed8e0>
-    0x2236803: add    rax,0x10
-    0x2236807: mov    QWORD PTR [rbx],rax
-    0x223680a: lea    rdi,[rbx+0x20]
-    0x223680e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2236813: add    rsp,0x8
-    0x2236817: pop    rbx
-    0x2236818: pop    r14
-    0x223681a: ret
-    0x223681b: mov    r14,rax
-    0x223681e: mov    rdi,rbx
-    0x2236821: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2236826: mov    rdi,r14
-    0x2236829: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22367f0);
-}
+// Linux XP2 RVA 0x22367f0
+Government_XP2::Government_XP2() = default;
 
-// XP2 pending 0x227c6f0
-// XP2 pending 0x227c720
-void Government_XP2::Destruct() {
-    /* XP2 assembly
-    0x227c6f0: push   rbx
-    0x227c6f1: mov    rbx,rdi
-    0x227c6f4: mov    rax,QWORD PTR [rip+0x189654d]        # 3b12c48 <vtable for GameCore::Definition::Government_XP2+0xed8e0>
-    0x227c6fb: add    rax,0x10
-    0x227c6ff: mov    QWORD PTR [rbx],rax
-    0x227c702: lea    rdi,[rbx+0x20]
-    0x227c706: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c70b: mov    rdi,rbx
-    0x227c70e: pop    rbx
-    0x227c70f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227c720: push   rbx
-    0x227c721: mov    rbx,rdi
-    0x227c724: call   1e1f090 <GameCore::Definition::Government_XP2::~Government_XP2()@plt>
-    0x227c729: mov    rdi,rbx
-    0x227c72c: pop    rbx
-    0x227c72d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227c6f0);
-}
+// Linux XP2 RVA 0x227c6f0
+// Linux XP2 RVA 0x227c720
+Government_XP2::~Government_XP2() = default;
 
 // Linux XP2 RVA 0x231c370
 void Government_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {

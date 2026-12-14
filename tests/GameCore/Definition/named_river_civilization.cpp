@@ -1,5 +1,1 @@
 #include "GameCore/Definition/named_river_civilization.hpp"
-
-// XP2 test 0x2240800 NamedRiverCivilization::NamedRiverCivilization
-// XP2 test 0x227e540 NamedRiverCivilization::~NamedRiverCivilization
-// XP2 test 0x227e570 NamedRiverCivilization::~NamedRiverCivilization

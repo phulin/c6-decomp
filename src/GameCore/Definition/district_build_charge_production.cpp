@@ -12,66 +12,12 @@ void District_BuildChargeProduction::SetUnitType(const char* unitType) {
     m_UnitType = unitType ? unitType : "";
 }
 
-// XP2 pending 0x2230390
-void District_BuildChargeProduction::Construct() {
-    /* XP2 assembly
-    0x2230390: push   r15
-    0x2230392: push   r14
-    0x2230394: push   rbx
-    0x2230395: mov    rbx,rdi
-    0x2230398: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223039d: mov    rax,QWORD PTR [rip+0x18e249c]        # 3b12840 <vtable for GameCore::Definition::District_BuildChargeProduction+0xedf58>
-    0x22303a4: add    rax,0x10
-    0x22303a8: mov    QWORD PTR [rbx],rax
-    0x22303ab: lea    r14,[rbx+0x20]
-    0x22303af: mov    rdi,r14
-    0x22303b2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22303b7: lea    rdi,[rbx+0x28]
-    0x22303bb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22303c0: pop    rbx
-    0x22303c1: pop    r14
-    0x22303c3: pop    r15
-    0x22303c5: ret
-    0x22303c6: mov    r15,rax
-    0x22303c9: mov    rdi,r14
-    0x22303cc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22303d1: jmp    22303d6
-    0x22303d3: mov    r15,rax
-    0x22303d6: mov    rdi,rbx
-    0x22303d9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22303de: mov    rdi,r15
-    0x22303e1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2230390);
-}
+// Linux XP2 RVA 0x2230390
+District_BuildChargeProduction::District_BuildChargeProduction() = default;
 
-// XP2 pending 0x227b140
-// XP2 pending 0x227b170
-void District_BuildChargeProduction::Destruct() {
-    /* XP2 assembly
-    0x227b140: push   rbx
-    0x227b141: mov    rbx,rdi
-    0x227b144: mov    rax,QWORD PTR [rip+0x18976f5]        # 3b12840 <vtable for GameCore::Definition::District_BuildChargeProduction+0xedf58>
-    0x227b14b: add    rax,0x10
-    0x227b14f: mov    QWORD PTR [rbx],rax
-    0x227b152: lea    rdi,[rbx+0x28]
-    0x227b156: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227b15b: lea    rdi,[rbx+0x20]
-    0x227b15f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227b164: mov    rdi,rbx
-    0x227b167: pop    rbx
-    0x227b168: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227b170: push   rbx
-    0x227b171: mov    rbx,rdi
-    0x227b174: call   1f9cd40 <GameCore::Definition::District_BuildChargeProduction::~District_BuildChargeProduction()@plt>
-    0x227b179: mov    rdi,rbx
-    0x227b17c: pop    rbx
-    0x227b17d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227b140);
-}
+// Linux XP2 RVA 0x227b140
+// Linux XP2 RVA 0x227b170
+District_BuildChargeProduction::~District_BuildChargeProduction() = default;
 
 // Linux XP2 RVA 0x231ba90
 void District_BuildChargeProduction::ResolveProperties(Database::IDatabaseQuery1*) {}

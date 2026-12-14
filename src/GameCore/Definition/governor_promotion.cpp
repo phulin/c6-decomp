@@ -24,87 +24,12 @@ void GovernorPromotion::SetName(const char* name) {
     m_Name = name ? name : "";
 }
 
-// XP2 pending 0x2236cd0
-void GovernorPromotion::Construct() {
-    /* XP2 assembly
-    0x2236cd0: push   r15
-    0x2236cd2: push   r14
-    0x2236cd4: push   r12
-    0x2236cd6: push   rbx
-    0x2236cd7: push   rax
-    0x2236cd8: mov    rbx,rdi
-    0x2236cdb: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2236ce0: mov    rax,QWORD PTR [rip+0x18d12c1]        # 3b07fa8 <vtable for GameCore::Definition::GovernorPromotion+0xe2b40>
-    0x2236ce7: add    rax,0x10
-    0x2236ceb: mov    QWORD PTR [rbx],rax
-    0x2236cee: lea    r14,[rbx+0x28]
-    0x2236cf2: mov    rdi,r14
-    0x2236cf5: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2236cfa: lea    r12,[rbx+0x30]
-    0x2236cfe: mov    rdi,r12
-    0x2236d01: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2236d06: lea    rdi,[rbx+0x38]
-    0x2236d0a: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2236d0f: lea    rdi,[rbx+0x48]
-    0x2236d13: call   1e16c40 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Governor>::DefinitionReferenceCollection()@plt>
-    0x2236d18: add    rbx,0x60
-    0x2236d1c: mov    rdi,rbx
-    0x2236d1f: add    rsp,0x8
-    0x2236d23: pop    rbx
-    0x2236d24: pop    r12
-    0x2236d26: pop    r14
-    0x2236d28: pop    r15
-    0x2236d2a: jmp    1e7bc40 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>::DefinitionReferenceCollection()@plt>
-    0x2236d2f: mov    r15,rax
-    0x2236d32: mov    rdi,r12
-    0x2236d35: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2236d3a: jmp    2236d3f
-    0x2236d3c: mov    r15,rax
-    0x2236d3f: mov    rdi,r14
-    0x2236d42: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2236d47: jmp    2236d4c
-    0x2236d49: mov    r15,rax
-    0x2236d4c: mov    rdi,rbx
-    0x2236d4f: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2236d54: mov    rdi,r15
-    0x2236d57: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2236cd0);
-}
+// Linux XP2 RVA 0x2236cd0
+GovernorPromotion::GovernorPromotion() = default;
 
-// XP2 pending 0x227c900
-// XP2 pending 0x227c950
-void GovernorPromotion::Destruct() {
-    /* XP2 assembly
-    0x227c900: push   rbx
-    0x227c901: mov    rbx,rdi
-    0x227c904: mov    rax,QWORD PTR [rip+0x188b69d]        # 3b07fa8 <vtable for GameCore::Definition::GovernorPromotion+0xe2b40>
-    0x227c90b: add    rax,0x10
-    0x227c90f: mov    QWORD PTR [rbx],rax
-    0x227c912: lea    rdi,[rbx+0x60]
-    0x227c916: call   1ed7670 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>::~DefinitionReferenceCollection()@plt>
-    0x227c91b: lea    rdi,[rbx+0x48]
-    0x227c91f: call   1fb1330 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Governor>::~DefinitionReferenceCollection()@plt>
-    0x227c924: lea    rdi,[rbx+0x38]
-    0x227c928: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c92d: lea    rdi,[rbx+0x30]
-    0x227c931: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c936: lea    rdi,[rbx+0x28]
-    0x227c93a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c93f: mov    rdi,rbx
-    0x227c942: pop    rbx
-    0x227c943: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227c950: push   rbx
-    0x227c951: mov    rbx,rdi
-    0x227c954: call   1e74880 <GameCore::Definition::GovernorPromotion::~GovernorPromotion()@plt>
-    0x227c959: mov    rdi,rbx
-    0x227c95c: pop    rbx
-    0x227c95d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227c900);
-}
+// Linux XP2 RVA 0x227c900
+// Linux XP2 RVA 0x227c950
+GovernorPromotion::~GovernorPromotion() = default;
 
 // Linux XP2 RVA 0x231c5d0
 void GovernorPromotion::ResolveProperties(Database::IDatabaseQuery1* query) {

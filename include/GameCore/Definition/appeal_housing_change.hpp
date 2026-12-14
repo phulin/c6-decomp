@@ -10,11 +10,12 @@
 namespace GameCore::Definition {
 class AppealHousingChange : public IProperties {
 public:
-    std::string m_Description{};
-    std::string m_DistrictType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_AppealChange{};
+    std::int32_t m_MinimumValue{};
+    std::string m_Description{};
+    std::string m_DistrictType{};
 
     // Linux XP2 RVA 0x228d990
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -27,9 +28,6 @@ public:
     // Linux XP2 RVA 0x2221bb0
     void SetMinimumValue(std::int32_t minimumValue) { m_MinimumValue = minimumValue; }
 
-    std::int32_t m_AppealChange{};
-    std::int32_t m_MinimumValue{};
-
     // Linux XP2 RVA 0x288c710
     [[nodiscard]] std::int32_t GetAppealChange() const { return m_AppealChange; }
     // Linux XP2 RVA 0x288c700
@@ -37,11 +35,8 @@ public:
 
     void SetDescription(const char * description);
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x2221b30
-    static void Construct();
-    // XP2 declaration 0x22786a0
-    // XP2 declaration 0x22786d0
-    void Destruct();
+    AppealHousingChange();
+    ~AppealHousingChange() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

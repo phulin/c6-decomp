@@ -10,11 +10,12 @@
 namespace GameCore::Definition {
 class GreatWork_ValidSubType : public IProperties {
 public:
-    std::string m_GreatWorkObjectType{};
-    std::string m_GreatWorkSlotType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatWorkObjectTypeHash{};
+    std::uint32_t m_GreatWorkSlotTypeHash{};
+    std::string m_GreatWorkObjectType{};
+    std::string m_GreatWorkSlotType{};
     const GreatWorkObjectType* m_ObjectReference{};
     const GreatWorkSlotType* m_SlotReference{};
 
@@ -33,9 +34,6 @@ public:
     // Linux XP2 RVA 0x22969e0
     void SetSlotReference(const GreatWorkSlotType* slotReference) { m_SlotReference = slotReference; }
 
-    std::uint32_t m_GreatWorkObjectTypeHash{};
-    std::uint32_t m_GreatWorkSlotTypeHash{};
-
     // Linux XP2 RVA 0x297abe0
     [[nodiscard]] std::uint32_t GetGreatWorkObjectTypeHash() const { return m_GreatWorkObjectTypeHash; }
     // Linux XP2 RVA 0x297abd0
@@ -43,11 +41,8 @@ public:
 
     void SetGreatWorkObjectType(const char * greatWorkObjectType);
     void SetGreatWorkSlotType(const char * greatWorkSlotType);
-    // XP2 declaration 0x22393d0
-    static void Construct();
-    // XP2 declaration 0x227d040
-    // XP2 declaration 0x227d070
-    void Destruct();
+    GreatWork_ValidSubType();
+    ~GreatWork_ValidSubType() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

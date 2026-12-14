@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class BuildingCondition : public IProperties {
 public:
-    std::string m_BuildingType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_BuildingTypeHash{};
+    std::string m_BuildingType{};
+    bool m_UnlocksFromEffect{};
     const Building* m_BuildingReference{};
 
     // Linux XP2 RVA 0x2287440
@@ -30,22 +31,15 @@ public:
     // Linux XP2 RVA 0x2287460
     void SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
 
-    bool m_UnlocksFromEffect{};
-
     // Linux XP2 RVA 0x2a5d250
     [[nodiscard]] bool IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
-
-    std::uint32_t m_BuildingTypeHash{};
 
     // Linux XP2 RVA 0x2a5d240
     [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
 
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x2226870
-    static void Construct();
-    // XP2 declaration 0x22793b0
-    // XP2 declaration 0x22793e0
-    void Destruct();
+    BuildingCondition();
+    ~BuildingCondition() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

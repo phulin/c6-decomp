@@ -11,14 +11,24 @@
 namespace GameCore::Definition {
 class GreatWork : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatWorkObjectTypeHash{};
+    std::uint32_t m_GreatWorkTypeHash{};
+    std::int32_t m_Tourism{};
+    std::string m_GreatWorkObjectType{};
+    std::string m_GreatWorkType{};
+    std::string m_Name{};
     std::optional<std::string> m_Audio{};
     std::optional<std::string> m_EraType{};
+    std::optional<std::string> m_GreatPersonIndividualType{};
     std::optional<std::string> m_Image{};
     std::optional<std::string> m_Quote{};
-
-    std::int32_t m_DatabaseRowId{};
     BuildingReferenceCollection m_BuildingCollection{};
+    const Era* m_EraReference{};
     const GreatPersonIndividual* m_GreatPersonReference{};
+    const GreatWorkObjectType* m_GreatWorkObjectReference{};
+    DefinitionReferenceCollection<GreatWork_YieldChange> m_YieldChanges{};
 
     // Linux XP2 RVA 0x2296140
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -43,14 +53,6 @@ public:
     // Linux XP2 RVA 0x22967e0
     void SetYieldChanges(GreatWork_YieldChangeReferenceCollection&& yieldChanges) { m_YieldChanges = std::move(yieldChanges); }
 
-    std::string m_GreatWorkObjectType{};
-    std::string m_GreatWorkType{};
-    std::string m_Name{};
-    std::optional<std::string> m_GreatPersonIndividualType{};
-    const Era* m_EraReference{};
-    const GreatWorkObjectType* m_GreatWorkObjectReference{};
-    DefinitionReferenceCollection<GreatWork_YieldChange> m_YieldChanges{};
-
     // Linux XP2 RVA 0x2059230
     [[nodiscard]] const Era* GetEraReference() const { return m_EraReference; }
     // Linux XP2 RVA 0x2869c90
@@ -65,11 +67,6 @@ public:
     [[nodiscard]] const char* GetTypeName() const { return m_GreatWorkType.c_str(); }
     // Linux XP2 RVA 0x20592c0
     [[nodiscard]] const DefinitionReferenceCollection<GreatWork_YieldChange>& GetYieldChanges() const { return m_YieldChanges; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_GreatWorkObjectTypeHash{};
-    std::uint32_t m_GreatWorkTypeHash{};
-    std::int32_t m_Tourism{};
 
     // Linux XP2 RVA 0x264cd10
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -90,11 +87,8 @@ public:
     void SetImage(const char * image);
     void SetName(const char * name);
     void SetQuote(const char * quote);
-    // XP2 declaration 0x2238860
-    static void Construct();
-    // XP2 declaration 0x227cdb0
-    // XP2 declaration 0x227ce30
-    void Destruct();
+    GreatWork();
+    ~GreatWork() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetGreatWorkType() const;
 };

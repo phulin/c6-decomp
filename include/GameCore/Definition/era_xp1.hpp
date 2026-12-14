@@ -11,10 +11,13 @@
 namespace GameCore::Definition {
 class Era_XP1 : public IProperties {
 public:
-    std::string m_EraType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_EraTypeHash{};
+    std::int32_t m_LiberatedEnvoys{};
+    std::optional<std::int32_t> m_GameEraMaximumTurns{};
+    std::optional<std::int32_t> m_GameEraMinimumTurns{};
+    std::string m_EraType{};
 
     // Linux XP2 RVA 0x2232ed0
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -27,16 +30,10 @@ public:
     // Linux XP2 RVA 0x2232f00
     void SetLiberatedEnvoys(std::int32_t liberatedEnvoys) { m_LiberatedEnvoys = liberatedEnvoys; }
 
-    std::optional<std::int32_t> m_GameEraMaximumTurns{};
-    std::optional<std::int32_t> m_GameEraMinimumTurns{};
-
     // Linux XP2 RVA 0x299de10
     [[nodiscard]] std::optional<std::int32_t> GetGameEraMaximumTurns() const { return m_GameEraMaximumTurns; }
     // Linux XP2 RVA 0x299ddf0
     [[nodiscard]] std::optional<std::int32_t> GetGameEraMinimumTurns() const { return m_GameEraMinimumTurns; }
-
-    std::uint32_t m_EraTypeHash{};
-    std::int32_t m_LiberatedEnvoys{};
 
     // Linux XP2 RVA 0x2b25ae0
     [[nodiscard]] std::int32_t GetLiberatedEnvoys() const { return m_LiberatedEnvoys; }
@@ -44,11 +41,8 @@ public:
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EraTypeHash; }
 
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x2232e80
-    static void Construct();
-    // XP2 declaration 0x227ba60
-    // XP2 declaration 0x227ba90
-    void Destruct();
+    Era_XP1();
+    ~Era_XP1() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

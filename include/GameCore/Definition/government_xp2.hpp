@@ -10,10 +10,11 @@
 namespace GameCore::Definition {
 class Government_XP2 : public IProperties {
 public:
-    std::string m_GovernmentType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GovernmentTypeHash{};
+    std::int32_t m_Favor{};
+    std::string m_GovernmentType{};
 
     // Linux XP2 RVA 0x2236830
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -22,20 +23,14 @@ public:
     // Linux XP2 RVA 0x2236840
     void SetFavor(std::int32_t favor) { m_Favor = favor; }
 
-    std::uint32_t m_GovernmentTypeHash{};
-    std::int32_t m_Favor{};
-
     // Linux XP2 RVA 0x21d5bf0
     [[nodiscard]] std::int32_t GetFavor() const { return m_Favor; }
     // Linux XP2 RVA 0x21d6fc0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernmentTypeHash; }
 
     void SetGovernmentType(const char * governmentType);
-    // XP2 declaration 0x22367f0
-    static void Construct();
-    // XP2 declaration 0x227c6f0
-    // XP2 declaration 0x227c720
-    void Destruct();
+    Government_XP2();
+    ~Government_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

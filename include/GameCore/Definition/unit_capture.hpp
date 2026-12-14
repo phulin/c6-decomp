@@ -11,11 +11,11 @@
 namespace GameCore::Definition {
 class UnitCapture : public IProperties {
 public:
-    std::string m_BecomesUnitType{};
-    std::string m_CapturedUnitType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_BecomesUnitType{};
+    std::string m_CapturedUnitType{};
+    const Unit* m_BecomeUnitReference{};
 
     // Linux XP2 RVA 0x2324030
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -26,18 +26,13 @@ public:
     // Linux XP2 RVA 0x2324dd0
     void SetBecomeUnitReference(const Unit* becomeUnitReference) { m_BecomeUnitReference = becomeUnitReference; }
 
-    const Unit* m_BecomeUnitReference{};
-
     // Linux XP2 RVA 0x21d65e0
     [[nodiscard]] const Unit* GetBecomeUnitReference() const { return m_BecomeUnitReference; }
 
     void SetBecomesUnitType(const char * becomesUnitType);
     void SetCapturedUnitType(const char * capturedUnitType);
-    // XP2 declaration 0x2275680
-    static void Construct();
-    // XP2 declaration 0x22815d0
-    // XP2 declaration 0x2281600
-    void Destruct();
+    UnitCapture();
+    ~UnitCapture() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

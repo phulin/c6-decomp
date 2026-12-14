@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class UnitReplace : public IProperties {
 public:
-    std::string m_CivUniqueUnitType{};
-    std::string m_ReplacesUnitType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_CivUniqueUnitTypeHash{};
+    std::string m_CivUniqueUnitType{};
+    std::string m_ReplacesUnitType{};
+    const Unit* m_BaseUnitReference{};
+    const Unit* m_ReplacementUnitReference{};
 
     // Linux XP2 RVA 0x23245c0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -31,9 +32,6 @@ public:
     // Linux XP2 RVA 0x23256f0
     void SetReplacementUnitReference(const Unit* replacementUnitReference) { m_ReplacementUnitReference = replacementUnitReference; }
 
-    const Unit* m_BaseUnitReference{};
-    const Unit* m_ReplacementUnitReference{};
-
     // Linux XP2 RVA 0x294d1f0
     [[nodiscard]] const Unit* GetBaseUnitReference() const { return m_BaseUnitReference; }
     // Linux XP2 RVA 0x26aeb80
@@ -41,11 +39,8 @@ public:
 
     void SetCivUniqueUnitType(const char * civUniqueUnitType);
     void SetReplacesUnitType(const char * replacesUnitType);
-    // XP2 declaration 0x2276a30
-    static void Construct();
-    // XP2 declaration 0x2281990
-    // XP2 declaration 0x22819c0
-    void Destruct();
+    UnitReplace();
+    ~UnitReplace() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

@@ -11,11 +11,12 @@
 namespace GameCore::Definition {
 class RandomAgenda_XP2 : public IProperties {
 public:
-    std::string m_AgendaTag{};
-    std::string m_AgendaType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_AgendaTypeHash{};
+    std::string m_AgendaTag{};
+    std::string m_AgendaType{};
+    bool m_RequiresReligion{};
     const Agenda* m_AgendaReference{};
     RandomAgendaReferenceCollection m_RandomAgendaCollection{};
 
@@ -32,23 +33,16 @@ public:
     // Linux XP2 RVA 0x229c7b0
     void SetRandomAgendaCollection(RandomAgendaReferenceCollection&& randomAgendaCollection) { m_RandomAgendaCollection = std::move(randomAgendaCollection); }
 
-    bool m_RequiresReligion{};
-
     // Linux XP2 RVA 0x29fbbf0
     [[nodiscard]] bool IsRequiresReligion() const { return m_RequiresReligion; }
-
-    std::uint32_t m_AgendaTypeHash{};
 
     // Linux XP2 RVA 0x22f6ed0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AgendaTypeHash; }
 
     void SetAgendaTag(const char * agendaTag);
     void SetAgendaType(const char * agendaType);
-    // XP2 declaration 0x2244e40
-    static void Construct();
-    // XP2 declaration 0x227f310
-    // XP2 declaration 0x227f350
-    void Destruct();
+    RandomAgenda_XP2();
+    ~RandomAgenda_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

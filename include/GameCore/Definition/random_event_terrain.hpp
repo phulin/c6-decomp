@@ -10,12 +10,12 @@
 namespace GameCore::Definition {
 class RandomEvent_Terrain : public IProperties {
 public:
-    std::string m_RandomEventType{};
-    std::uint32_t m_RandomEventTypeHash{};
-    std::string m_TerrainType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::uint32_t m_TerrainTypeHash{};
+    std::string m_RandomEventType{};
+    std::string m_TerrainType{};
 
     // Linux XP2 RVA 0x229d340
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -24,18 +24,13 @@ public:
     // Linux XP2 RVA 0x22fab40
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    std::uint32_t m_TerrainTypeHash{};
-
     // Linux XP2 RVA 0x2974990
     [[nodiscard]] std::uint32_t GetTerrainTypeHash() const { return m_TerrainTypeHash; }
 
     void SetRandomEventType(const char * randomEventType);
     void SetTerrainType(const char * terrainType);
-    // XP2 declaration 0x2246120
-    static void Construct();
-    // XP2 declaration 0x227f870
-    // XP2 declaration 0x227f8a0
-    void Destruct();
+    RandomEvent_Terrain();
+    ~RandomEvent_Terrain() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -11,10 +11,22 @@
 namespace GameCore::Definition {
 class GoodyHutSubType : public IProperties {
 public:
-    std::optional<std::string> m_Description{};
-    std::string m_ModifierID{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_SubTypeGoodyHutHash{};
+    std::int32_t m_Heal{};
+    std::int32_t m_Turn{};
+    std::int32_t m_Weight{};
+    std::string m_GoodyHut{};
+    std::string m_ModifierID{};
+    std::string m_SubTypeGoodyHut{};
+    std::optional<std::string> m_Description{};
+    bool m_Experience{};
+    bool m_MinOneCity{};
+    bool m_Relic{};
+    bool m_RequiresUnit{};
+    bool m_Trader{};
+    bool m_UpgradeUnit{};
 
     // Linux XP2 RVA 0x22946c0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -41,15 +53,6 @@ public:
     // Linux XP2 RVA 0x2235b90
     void SetWeight(std::int32_t weight) { m_Weight = weight; }
 
-    std::string m_GoodyHut{};
-    std::string m_SubTypeGoodyHut{};
-    bool m_MinOneCity{};
-    bool m_UpgradeUnit{};
-    bool m_Experience{};
-    bool m_Relic{};
-    bool m_Trader{};
-    bool m_RequiresUnit{};
-
     // Linux XP2 RVA 0x29eb680
     [[nodiscard]] const char* GetGoodyHut() const { return m_GoodyHut.c_str(); }
     // Linux XP2 RVA 0x242f9a0
@@ -66,12 +69,6 @@ public:
     [[nodiscard]] bool IsTrader() const { return m_Trader; }
     // Linux XP2 RVA 0x2b07b90
     [[nodiscard]] bool IsUpgradeUnit() const { return m_UpgradeUnit; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_SubTypeGoodyHutHash{};
-    std::int32_t m_Heal{};
-    std::int32_t m_Turn{};
-    std::int32_t m_Weight{};
 
     // Linux XP2 RVA 0x2b07c90
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -90,11 +87,8 @@ public:
     void SetGoodyHut(const char * goodyHut);
     void SetModifierID(const char * modifierID);
     void SetSubTypeGoodyHut(const char * subTypeGoodyHut);
-    // XP2 declaration 0x2235a70
-    static void Construct();
-    // XP2 declaration 0x227c3b0
-    // XP2 declaration 0x227c3f0
-    void Destruct();
+    GoodyHutSubType();
+    ~GoodyHutSubType() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetDescription() const;

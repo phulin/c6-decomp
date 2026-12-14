@@ -11,16 +11,16 @@
 namespace GameCore::Definition {
 class DiplomaticState : public IProperties {
 public:
-    std::string m_Name{};
-    std::string m_StateType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_StateTypeHash{};
     std::int32_t m_DiplomaticYieldBonus{};
     std::int32_t m_RelationshipLevel{};
+    std::string m_Name{};
+    std::string m_StateType{};
     DiplomaticStateActionReferenceCollection m_TransitionActionCollection{};
     DiplomaticStateTransitionReferenceCollection m_TransitionsOut{};
+    DefinitionReferenceCollection<DiplomaticStateAction> m_ValidActions{};
 
     // Linux XP2 RVA 0x228bd80
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -49,19 +49,14 @@ public:
     // Linux XP2 RVA 0x228c930
     void SetValidActions(DiplomaticStateActionReferenceCollection&& validActions) { m_ValidActions = std::move(validActions); }
 
-    DefinitionReferenceCollection<DiplomaticStateAction> m_ValidActions{};
-
     // Linux XP2 RVA 0x208c4a0
     [[nodiscard]] const DefinitionReferenceCollection<DiplomaticStateAction>& GetValidActions() const { return m_ValidActions; }
 
     const char * GetStateType() const;
     void SetName(const char * name);
     void SetStateType(const char * stateType);
-    // XP2 declaration 0x222c9e0
-    static void Construct();
-    // XP2 declaration 0x227a860
-    // XP2 declaration 0x227a8b0
-    void Destruct();
+    DiplomaticState();
+    ~DiplomaticState() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetName() const;

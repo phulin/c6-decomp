@@ -11,9 +11,14 @@
 namespace GameCore::Definition {
 class RealismSetting : public IProperties {
 public:
-    std::string m_Name{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_RealismSettingTypeHash{};
+    std::int32_t m_ClimateChangePoints{};
+    std::int32_t m_PercentVolcanoesActive{};
+    std::string m_Name{};
+    std::string m_RealismSettingType{};
+    bool m_ExtraRange{};
 
     // Linux XP2 RVA 0x22462d0
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -29,16 +34,8 @@ public:
     // Linux XP2 RVA 0x29aabc0
     [[nodiscard]] std::uint32_t GetRealismSettingTypeHash() const { return m_RealismSettingTypeHash; }
 
-    std::string m_RealismSettingType{};
-    bool m_ExtraRange{};
-
     // Linux XP2 RVA 0x2dd94c0
     [[nodiscard]] bool IsExtraRange() const { return m_ExtraRange; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_RealismSettingTypeHash{};
-    std::int32_t m_ClimateChangePoints{};
-    std::int32_t m_PercentVolcanoesActive{};
 
     // Linux XP2 RVA 0x2973da0
     [[nodiscard]] std::int32_t GetClimateChangePoints() const { return m_ClimateChangePoints; }
@@ -51,11 +48,8 @@ public:
 
     void SetName(const char * name);
     void SetRealismSettingType(const char * realismSettingType);
-    // XP2 declaration 0x2246270
-    static void Construct();
-    // XP2 declaration 0x227f920
-    // XP2 declaration 0x227f950
-    void Destruct();
+    RealismSetting();
+    ~RealismSetting() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // Linux XP2 RVA 0x231dc60
     [[nodiscard]] const char* GetTypeName() const { return m_RealismSettingType.c_str(); }

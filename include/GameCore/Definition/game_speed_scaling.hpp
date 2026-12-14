@@ -11,13 +11,15 @@
 namespace GameCore::Definition {
 class GameSpeed_Scaling : public IProperties {
 public:
-    std::string m_GameSpeedScalingType{};
-    std::string m_GameSpeedType{};
-    std::string m_ScalingType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_GameSpeedScalingTypeHash{};
+    std::uint32_t m_ScalingTypeHash{};
+    std::int32_t m_DefaultCostMultiplier{};
+    std::string m_GameSpeedScalingType{};
+    std::string m_GameSpeedType{};
+    std::string m_ScalingType{};
+    DefinitionReferenceCollection<GameSpeed_Duration> m_GameSpeedDurationCollection{};
 
     // Linux XP2 RVA 0x2293b20
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -32,13 +34,8 @@ public:
     // Linux XP2 RVA 0x2294480
     void SetGameSpeedDurationCollection(GameSpeed_DurationReferenceCollection&& gameSpeedDurationCollection) { m_GameSpeedDurationCollection = std::move(gameSpeedDurationCollection); }
 
-    DefinitionReferenceCollection<GameSpeed_Duration> m_GameSpeedDurationCollection{};
-
     // Linux XP2 RVA 0x2be59d0
     [[nodiscard]] const DefinitionReferenceCollection<GameSpeed_Duration>& GetGameSpeedDurationCollection() const { return m_GameSpeedDurationCollection; }
-
-    std::uint32_t m_ScalingTypeHash{};
-    std::int32_t m_DefaultCostMultiplier{};
 
     // Linux XP2 RVA 0x2be5a20
     [[nodiscard]] std::int32_t GetDefaultCostMultiplier() const { return m_DefaultCostMultiplier; }
@@ -48,11 +45,8 @@ public:
     void SetGameSpeedScalingType(const char * gameSpeedScalingType);
     void SetGameSpeedType(const char * gameSpeedType);
     void SetScalingType(const char * scalingType);
-    // XP2 declaration 0x2235450
-    static void Construct();
-    // XP2 declaration 0x227c230
-    // XP2 declaration 0x227c270
-    void Destruct();
+    GameSpeed_Scaling();
+    ~GameSpeed_Scaling() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

@@ -10,10 +10,11 @@
 namespace GameCore::Definition {
 class GameSpeed_Duration : public IProperties {
 public:
-    std::string m_GameSpeedScalingType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_NumberOfTurnsOnStandard{};
+    std::int32_t m_NumberOfTurnsScaled{};
+    std::string m_GameSpeedScalingType{};
 
     // Linux XP2 RVA 0x2294240
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -26,20 +27,14 @@ public:
     // Linux XP2 RVA 0x2235440
     void SetNumberOfTurnsScaled(std::int32_t numberOfTurnsScaled) { m_NumberOfTurnsScaled = numberOfTurnsScaled; }
 
-    std::int32_t m_NumberOfTurnsOnStandard{};
-    std::int32_t m_NumberOfTurnsScaled{};
-
     // Linux XP2 RVA 0x2be5a00
     [[nodiscard]] std::int32_t GetNumberOfTurnsOnStandard() const { return m_NumberOfTurnsOnStandard; }
     // Linux XP2 RVA 0x2be5a10
     [[nodiscard]] std::int32_t GetNumberOfTurnsScaled() const { return m_NumberOfTurnsScaled; }
 
     void SetGameSpeedScalingType(const char * gameSpeedScalingType);
-    // XP2 declaration 0x22353e0
-    static void Construct();
-    // XP2 declaration 0x227c1d0
-    // XP2 declaration 0x227c200
-    void Destruct();
+    GameSpeed_Duration();
+    ~GameSpeed_Duration() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

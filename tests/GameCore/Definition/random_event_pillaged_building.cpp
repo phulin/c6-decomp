@@ -1,5 +1,1 @@
 #include "GameCore/Definition/random_event_pillaged_building.hpp"
-
-// XP2 test 0x2245fd0 RandomEvent_PillagedBuilding::RandomEvent_PillagedBuilding
-// XP2 test 0x227f780 RandomEvent_PillagedBuilding::~RandomEvent_PillagedBuilding
-// XP2 test 0x227f7b0 RandomEvent_PillagedBuilding::~RandomEvent_PillagedBuilding

@@ -9,57 +9,12 @@ void Improvement_MODE::SetImprovementType(const char* improvementType) {
     m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
 }
 
-// XP2 pending 0x223c050
-void Improvement_MODE::Construct() {
-    /* XP2 assembly
-    0x223c050: push   r14
-    0x223c052: push   rbx
-    0x223c053: push   rax
-    0x223c054: mov    rbx,rdi
-    0x223c057: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223c05c: mov    rax,QWORD PTR [rip+0x18d8875]        # 3b148d8 <vtable for GameCore::Definition::Improvement_MODE+0xeedf0>
-    0x223c063: add    rax,0x10
-    0x223c067: mov    QWORD PTR [rbx],rax
-    0x223c06a: lea    rdi,[rbx+0x20]
-    0x223c06e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223c073: add    rsp,0x8
-    0x223c077: pop    rbx
-    0x223c078: pop    r14
-    0x223c07a: ret
-    0x223c07b: mov    r14,rax
-    0x223c07e: mov    rdi,rbx
-    0x223c081: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223c086: mov    rdi,r14
-    0x223c089: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x223c050);
-}
+// Linux XP2 RVA 0x223c050
+Improvement_MODE::Improvement_MODE() = default;
 
-// XP2 pending 0x227d720
-// XP2 pending 0x227d750
-void Improvement_MODE::Destruct() {
-    /* XP2 assembly
-    0x227d720: push   rbx
-    0x227d721: mov    rbx,rdi
-    0x227d724: mov    rax,QWORD PTR [rip+0x18971ad]        # 3b148d8 <vtable for GameCore::Definition::Improvement_MODE+0xeedf0>
-    0x227d72b: add    rax,0x10
-    0x227d72f: mov    QWORD PTR [rbx],rax
-    0x227d732: lea    rdi,[rbx+0x20]
-    0x227d736: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d73b: mov    rdi,rbx
-    0x227d73e: pop    rbx
-    0x227d73f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227d750: push   rbx
-    0x227d751: mov    rbx,rdi
-    0x227d754: call   1f80f00 <GameCore::Definition::Improvement_MODE::~Improvement_MODE()@plt>
-    0x227d759: mov    rdi,rbx
-    0x227d75c: pop    rbx
-    0x227d75d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227d720);
-}
+// Linux XP2 RVA 0x227d720
+// Linux XP2 RVA 0x227d750
+Improvement_MODE::~Improvement_MODE() = default;
 
 // Linux XP2 RVA 0x231cab0
 void Improvement_MODE::ResolveProperties(Database::IDatabaseQuery1* query) {

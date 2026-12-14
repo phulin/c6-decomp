@@ -11,13 +11,13 @@
 namespace GameCore::Definition {
 class UnitUpgrade : public IProperties {
 public:
-    std::string m_Unit{};
-    std::uint32_t m_UnitHash{};
-    std::string m_UpgradeUnit{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_UnitHash{};
+    std::string m_Unit{};
+    std::string m_UpgradeUnit{};
     const Unit* m_UnitReference{};
+    const Unit* m_UpgradeUnitReference{};
 
     // Linux XP2 RVA 0x2323c80
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -32,18 +32,13 @@ public:
     // Linux XP2 RVA 0x2325750
     void SetUpgradeUnitReference(const Unit* upgradeUnitReference) { m_UpgradeUnitReference = upgradeUnitReference; }
 
-    const Unit* m_UpgradeUnitReference{};
-
     // Linux XP2 RVA 0x285fa30
     [[nodiscard]] const Unit* GetUpgradeUnitReference() const { return m_UpgradeUnitReference; }
 
     void SetUnit(const char * unit);
     void SetUpgradeUnit(const char * upgradeUnit);
-    // XP2 declaration 0x2276d40
-    static void Construct();
-    // XP2 declaration 0x2281a40
-    // XP2 declaration 0x2281a70
-    void Destruct();
+    UnitUpgrade();
+    ~UnitUpgrade() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

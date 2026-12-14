@@ -11,10 +11,21 @@
 namespace GameCore::Definition {
 class RandomEvent_Damage : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DamageTypeHash{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::int32_t m_ExtraRangePercentage{};
+    std::int32_t m_FalloutDuration{};
+    std::int32_t m_MaxHP{};
+    std::int32_t m_MinHP{};
+    std::int32_t m_Percentage{};
+    std::optional<std::int32_t> m_CoastalLowlandPercentage{};
+    std::optional<std::int32_t> m_MaxTurn{};
+    std::optional<std::int32_t> m_MinTurn{};
     std::string m_DamageType{};
     std::string m_RandomEventType{};
-
-    std::int32_t m_DatabaseRowId{};
+    const RandomEvent* m_RandomEventReference{};
 
     // Linux XP2 RVA 0x229c890
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -41,11 +52,6 @@ public:
     // Linux XP2 RVA 0x229da30
     void SetRandomEventReference(const RandomEvent* randomEventReference) { m_RandomEventReference = randomEventReference; }
 
-    std::optional<std::int32_t> m_CoastalLowlandPercentage{};
-    std::optional<std::int32_t> m_MaxTurn{};
-    std::optional<std::int32_t> m_MinTurn{};
-    const RandomEvent* m_RandomEventReference{};
-
     // Linux XP2 RVA 0x2974a80
     [[nodiscard]] std::optional<std::int32_t> GetCoastalLowlandPercentage() const { return m_CoastalLowlandPercentage; }
     // Linux XP2 RVA 0x2974a50
@@ -54,15 +60,6 @@ public:
     [[nodiscard]] std::optional<std::int32_t> GetMinTurn() const { return m_MinTurn; }
     // Linux XP2 RVA 0x2a13490
     [[nodiscard]] const RandomEvent* GetRandomEventReference() const { return m_RandomEventReference; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_DamageTypeHash{};
-    std::uint32_t m_RandomEventTypeHash{};
-    std::int32_t m_ExtraRangePercentage{};
-    std::int32_t m_FalloutDuration{};
-    std::int32_t m_MaxHP{};
-    std::int32_t m_MinHP{};
-    std::int32_t m_Percentage{};
 
     // Linux XP2 RVA 0x2974aa0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -83,11 +80,8 @@ public:
 
     void SetDamageType(const char * damageType);
     void SetRandomEventType(const char * randomEventType);
-    // XP2 declaration 0x2245b00
-    static void Construct();
-    // XP2 declaration 0x227f590
-    // XP2 declaration 0x227f5c0
-    void Destruct();
+    RandomEvent_Damage();
+    ~RandomEvent_Damage() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

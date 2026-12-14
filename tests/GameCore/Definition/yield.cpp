@@ -1,5 +1,1 @@
 #include "GameCore/Definition/yield.hpp"
-
-// XP2 test 0x2277a70 Yield::Yield
-// XP2 test 0x2281e60 Yield::~Yield
-// XP2 test 0x2281ec0 Yield::~Yield

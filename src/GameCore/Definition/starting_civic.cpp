@@ -12,66 +12,12 @@ void StartingCivic::SetEra(const char* era) {
     m_Era = era ? era : "";
 }
 
-// XP2 pending 0x226fa70
-void StartingCivic::Construct() {
-    /* XP2 assembly
-    0x226fa70: push   r15
-    0x226fa72: push   r14
-    0x226fa74: push   rbx
-    0x226fa75: mov    rbx,rdi
-    0x226fa78: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226fa7d: mov    rax,QWORD PTR [rip+0x18aae84]        # 3b1a908 <vtable for GameCore::Definition::StartingCivic+0xf3060>
-    0x226fa84: add    rax,0x10
-    0x226fa88: mov    QWORD PTR [rbx],rax
-    0x226fa8b: lea    r14,[rbx+0x18]
-    0x226fa8f: mov    rdi,r14
-    0x226fa92: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226fa97: lea    rdi,[rbx+0x20]
-    0x226fa9b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226faa0: pop    rbx
-    0x226faa1: pop    r14
-    0x226faa3: pop    r15
-    0x226faa5: ret
-    0x226faa6: mov    r15,rax
-    0x226faa9: mov    rdi,r14
-    0x226faac: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226fab1: jmp    226fab6
-    0x226fab3: mov    r15,rax
-    0x226fab6: mov    rdi,rbx
-    0x226fab9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226fabe: mov    rdi,r15
-    0x226fac1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x226fa70);
-}
+// Linux XP2 RVA 0x226fa70
+StartingCivic::StartingCivic() = default;
 
-// XP2 pending 0x2280730
-// XP2 pending 0x2280760
-void StartingCivic::Destruct() {
-    /* XP2 assembly
-    0x2280730: push   rbx
-    0x2280731: mov    rbx,rdi
-    0x2280734: mov    rax,QWORD PTR [rip+0x189a1cd]        # 3b1a908 <vtable for GameCore::Definition::StartingCivic+0xf3060>
-    0x228073b: add    rax,0x10
-    0x228073f: mov    QWORD PTR [rbx],rax
-    0x2280742: lea    rdi,[rbx+0x20]
-    0x2280746: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228074b: lea    rdi,[rbx+0x18]
-    0x228074f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280754: mov    rdi,rbx
-    0x2280757: pop    rbx
-    0x2280758: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280760: push   rbx
-    0x2280761: mov    rbx,rdi
-    0x2280764: call   1e132e0 <GameCore::Definition::StartingCivic::~StartingCivic()@plt>
-    0x2280769: mov    rdi,rbx
-    0x228076c: pop    rbx
-    0x228076d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2280730);
-}
+// Linux XP2 RVA 0x2280730
+// Linux XP2 RVA 0x2280760
+StartingCivic::~StartingCivic() = default;
 
 // Linux XP2 RVA 0x231e6b0
 void StartingCivic::ResolveProperties(Database::IDatabaseQuery1*) {}

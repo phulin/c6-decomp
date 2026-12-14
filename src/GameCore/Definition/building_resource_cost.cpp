@@ -12,66 +12,12 @@ void Building_ResourceCost::SetResourceType(const char* resourceType) {
     m_ResourceType = resourceType ? resourceType : "";
 }
 
-// XP2 pending 0x2227590
-void Building_ResourceCost::Construct() {
-    /* XP2 assembly
-    0x2227590: push   r15
-    0x2227592: push   r14
-    0x2227594: push   rbx
-    0x2227595: mov    rbx,rdi
-    0x2227598: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222759d: mov    rax,QWORD PTR [rip+0x18f8bc4]        # 3b20168 <vtable for GameCore::Definition::Building_ResourceCost+0xfc440>
-    0x22275a4: add    rax,0x10
-    0x22275a8: mov    QWORD PTR [rbx],rax
-    0x22275ab: lea    r14,[rbx+0x20]
-    0x22275af: mov    rdi,r14
-    0x22275b2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22275b7: lea    rdi,[rbx+0x28]
-    0x22275bb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22275c0: pop    rbx
-    0x22275c1: pop    r14
-    0x22275c3: pop    r15
-    0x22275c5: ret
-    0x22275c6: mov    r15,rax
-    0x22275c9: mov    rdi,r14
-    0x22275cc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22275d1: jmp    22275d6
-    0x22275d3: mov    r15,rax
-    0x22275d6: mov    rdi,rbx
-    0x22275d9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22275de: mov    rdi,r15
-    0x22275e1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2227590);
-}
+// Linux XP2 RVA 0x2227590
+Building_ResourceCost::Building_ResourceCost() = default;
 
-// XP2 pending 0x2279630
-// XP2 pending 0x2279660
-void Building_ResourceCost::Destruct() {
-    /* XP2 assembly
-    0x2279630: push   rbx
-    0x2279631: mov    rbx,rdi
-    0x2279634: mov    rax,QWORD PTR [rip+0x18a6b2d]        # 3b20168 <vtable for GameCore::Definition::Building_ResourceCost+0xfc440>
-    0x227963b: add    rax,0x10
-    0x227963f: mov    QWORD PTR [rbx],rax
-    0x2279642: lea    rdi,[rbx+0x28]
-    0x2279646: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227964b: lea    rdi,[rbx+0x20]
-    0x227964f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2279654: mov    rdi,rbx
-    0x2279657: pop    rbx
-    0x2279658: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2279660: push   rbx
-    0x2279661: mov    rbx,rdi
-    0x2279664: call   1f645c0 <GameCore::Definition::Building_ResourceCost::~Building_ResourceCost()@plt>
-    0x2279669: mov    rdi,rbx
-    0x227966c: pop    rbx
-    0x227966d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2279630);
-}
+// Linux XP2 RVA 0x2279630
+// Linux XP2 RVA 0x2279660
+Building_ResourceCost::~Building_ResourceCost() = default;
 
 // Linux XP2 RVA 0x231b030
 void Building_ResourceCost::ResolveProperties(Database::IDatabaseQuery1*) {}

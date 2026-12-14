@@ -11,13 +11,18 @@
 namespace GameCore::Definition {
 class RandomEvent_Yield : public IProperties {
 public:
-    std::string m_FeatureType{};
-    std::string m_RandomEventType{};
-    std::uint32_t m_RandomEventTypeHash{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_FeatureTypeHash{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::uint32_t m_YieldTypeHash{};
+    std::int32_t m_Amount{};
+    std::int32_t m_Percentage{};
+    std::optional<std::int32_t> m_Turn{};
+    std::string m_FeatureType{};
+    std::string m_RandomEventType{};
+    std::string m_YieldType{};
+    bool m_ReplaceFeature{};
 
     // Linux XP2 RVA 0x229d6c0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -34,18 +39,10 @@ public:
     // Linux XP2 RVA 0x2246260
     void SetTurn(const std::optional<std::int32_t>& turn) { m_Turn = turn; }
 
-    std::optional<std::int32_t> m_Turn{};
-    bool m_ReplaceFeature{};
-
     // Linux XP2 RVA 0x2974dd0
     [[nodiscard]] std::optional<std::int32_t> GetTurn() const { return m_Turn; }
     // Linux XP2 RVA 0x2974df0
     [[nodiscard]] bool IsReplaceFeature() const { return m_ReplaceFeature; }
-
-    std::uint32_t m_FeatureTypeHash{};
-    std::uint32_t m_YieldTypeHash{};
-    std::int32_t m_Amount{};
-    std::int32_t m_Percentage{};
 
     // Linux XP2 RVA 0x2974b20
     [[nodiscard]] std::int32_t GetAmount() const { return m_Amount; }
@@ -59,11 +56,8 @@ public:
     void SetFeatureType(const char * featureType);
     void SetRandomEventType(const char * randomEventType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2246190
-    static void Construct();
-    // XP2 declaration 0x227f8c0
-    // XP2 declaration 0x227f900
-    void Destruct();
+    RandomEvent_Yield();
+    ~RandomEvent_Yield() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

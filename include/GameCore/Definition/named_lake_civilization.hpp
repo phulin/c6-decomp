@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class NamedLakeCivilization : public IProperties {
 public:
-    std::string m_NamedLakeType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_CivilizationType{};
+    std::string m_NamedLakeType{};
+    const NamedLake* m_NamedLakeReference{};
 
     // Linux XP2 RVA 0x229a090
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -25,9 +26,6 @@ public:
     // Linux XP2 RVA 0x229a100
     void SetNamedLakeReference(const NamedLake* namedLakeReference) { m_NamedLakeReference = namedLakeReference; }
 
-    std::string m_CivilizationType{};
-    const NamedLake* m_NamedLakeReference{};
-
     // Linux XP2 RVA 0x2df2cd0
     [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
     // Linux XP2 RVA 0x2df2ce0
@@ -35,11 +33,8 @@ public:
 
     void SetCivilizationType(const char * civilizationType);
     void SetNamedLakeType(const char * namedLakeType);
-    // XP2 declaration 0x223fea0
-    static void Construct();
-    // XP2 declaration 0x227e330
-    // XP2 declaration 0x227e360
-    void Destruct();
+    NamedLakeCivilization();
+    ~NamedLakeCivilization() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

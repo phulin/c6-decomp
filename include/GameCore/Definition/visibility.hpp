@@ -10,11 +10,11 @@
 namespace GameCore::Definition {
 class Visibility : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_VisibilityTypeHash{};
     std::string m_Name{};
     std::string m_VisibilityType{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_VisibilityTypeHash{};
     bool m_RevealAgendas{};
 
     // Linux XP2 RVA 0x229c650
@@ -28,18 +28,13 @@ public:
     // Linux XP2 RVA 0x22777c0
     void SetIsRevealAgendas(bool revealAgendas) { m_RevealAgendas = revealAgendas; }
 
-    std::uint32_t m_CollectionIndex{};
-
     // Linux XP2 RVA 0x29fba50
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
     void SetName(const char * name);
     void SetVisibilityType(const char * visibilityType);
-    // XP2 declaration 0x2277750
-    static void Construct();
-    // XP2 declaration 0x2281cb0
-    // XP2 declaration 0x2281ce0
-    void Destruct();
+    Visibility();
+    ~Visibility() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

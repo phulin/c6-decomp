@@ -9,57 +9,12 @@ void District_XP2::SetDistrictType(const char* districtType) {
     m_DistrictTypeHash = districtType ? c6::initialization::MakeHash(districtType) : 0;
 }
 
-// XP2 pending 0x2230e30
-void District_XP2::Construct() {
-    /* XP2 assembly
-    0x2230e30: push   r14
-    0x2230e32: push   rbx
-    0x2230e33: push   rax
-    0x2230e34: mov    rbx,rdi
-    0x2230e37: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2230e3c: mov    rax,QWORD PTR [rip+0x18da3d5]        # 3b0b218 <vtable for GameCore::Definition::District_XP2+0xe67f0>
-    0x2230e43: add    rax,0x10
-    0x2230e47: mov    QWORD PTR [rbx],rax
-    0x2230e4a: lea    rdi,[rbx+0x20]
-    0x2230e4e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2230e53: add    rsp,0x8
-    0x2230e57: pop    rbx
-    0x2230e58: pop    r14
-    0x2230e5a: ret
-    0x2230e5b: mov    r14,rax
-    0x2230e5e: mov    rdi,rbx
-    0x2230e61: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2230e66: mov    rdi,r14
-    0x2230e69: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2230e30);
-}
+// Linux XP2 RVA 0x2230e30
+District_XP2::District_XP2() = default;
 
-// XP2 pending 0x227b2d0
-// XP2 pending 0x227b300
-void District_XP2::Destruct() {
-    /* XP2 assembly
-    0x227b2d0: push   rbx
-    0x227b2d1: mov    rbx,rdi
-    0x227b2d4: mov    rax,QWORD PTR [rip+0x188ff3d]        # 3b0b218 <vtable for GameCore::Definition::District_XP2+0xe67f0>
-    0x227b2db: add    rax,0x10
-    0x227b2df: mov    QWORD PTR [rbx],rax
-    0x227b2e2: lea    rdi,[rbx+0x20]
-    0x227b2e6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227b2eb: mov    rdi,rbx
-    0x227b2ee: pop    rbx
-    0x227b2ef: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227b300: push   rbx
-    0x227b301: mov    rbx,rdi
-    0x227b304: call   1f15500 <GameCore::Definition::District_XP2::~District_XP2()@plt>
-    0x227b309: mov    rdi,rbx
-    0x227b30c: pop    rbx
-    0x227b30d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227b2d0);
-}
+// Linux XP2 RVA 0x227b2d0
+// Linux XP2 RVA 0x227b300
+District_XP2::~District_XP2() = default;
 
 // Linux XP2 RVA 0x231bb00
 void District_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {

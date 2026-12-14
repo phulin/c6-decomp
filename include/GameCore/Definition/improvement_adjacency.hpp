@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class Improvement_Adjacency : public IProperties {
 public:
-    std::string m_ImprovementType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_ImprovementType{};
+    std::string m_YieldChangeId{};
+    const Adjacency_YieldChange* m_YieldChangeReference{};
 
     // Linux XP2 RVA 0x2296d30
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -25,9 +26,6 @@ public:
     // Linux XP2 RVA 0x2298a20
     void SetYieldChangeReference(const Adjacency_YieldChange* yieldChangeReference) { m_YieldChangeReference = yieldChangeReference; }
 
-    std::string m_YieldChangeId{};
-    const Adjacency_YieldChange* m_YieldChangeReference{};
-
     // Linux XP2 RVA 0x2a41300
     [[nodiscard]] const char* GetYieldChangeId() const { return m_YieldChangeId.c_str(); }
     // Linux XP2 RVA 0x21d5df0
@@ -35,11 +33,8 @@ public:
 
     void SetImprovementType(const char * improvementType);
     void SetYieldChangeId(const char * yieldChangeId);
-    // XP2 declaration 0x223b7b0
-    static void Construct();
-    // XP2 declaration 0x227d620
-    // XP2 declaration 0x227d650
-    void Destruct();
+    Improvement_Adjacency();
+    ~Improvement_Adjacency() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

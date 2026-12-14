@@ -11,9 +11,12 @@
 namespace GameCore::Definition {
 class GovernmentTier : public IProperties {
 public:
-    std::string m_TierType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_TierTypeHash{};
+    std::int32_t m_Sorting{};
+    std::string m_TierType{};
+    DefinitionReferenceCollection<Government> m_GovernmentsOfTier{};
 
     // Linux XP2 RVA 0x2284450
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -26,14 +29,8 @@ public:
     // Linux XP2 RVA 0x2294e10
     void SetGovernmentsOfTier(GovernmentReferenceCollection&& governmentsOfTier) { m_GovernmentsOfTier = std::move(governmentsOfTier); }
 
-    DefinitionReferenceCollection<Government> m_GovernmentsOfTier{};
-
     // Linux XP2 RVA 0x2a81540
     [[nodiscard]] const DefinitionReferenceCollection<Government>& GetGovernmentsOfTier() const { return m_GovernmentsOfTier; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_TierTypeHash{};
-    std::int32_t m_Sorting{};
 
     // Linux XP2 RVA 0x2a80930
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -45,11 +42,8 @@ public:
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TierTypeHash; }
 
     void SetTierType(const char * tierType);
-    // XP2 declaration 0x22363d0
-    static void Construct();
-    // XP2 declaration 0x227c650
-    // XP2 declaration 0x227c680
-    void Destruct();
+    GovernmentTier();
+    ~GovernmentTier() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

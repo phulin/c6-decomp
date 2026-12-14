@@ -11,9 +11,12 @@
 namespace GameCore::Definition {
 class NamedDesert : public IProperties {
 public:
-    std::string m_NamedDesertType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_NamedDesertTypeHash{};
+    std::string m_Name{};
+    std::string m_NamedDesertType{};
+    DefinitionReferenceCollection<Civilization> m_DesertCivilizations{};
 
     // Linux XP2 RVA 0x2299f20
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -24,16 +27,10 @@ public:
     // Linux XP2 RVA 0x2299f40
     void SetDesertCivilizations(CivilizationReferenceCollection&& desertCivilizations) { m_DesertCivilizations = std::move(desertCivilizations); }
 
-    std::string m_Name{};
-    DefinitionReferenceCollection<Civilization> m_DesertCivilizations{};
-
     // Linux XP2 RVA 0x2df2b00
     [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetDesertCivilizations() const { return m_DesertCivilizations; }
     // Linux XP2 RVA 0x295da60
     [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_NamedDesertTypeHash{};
 
     // Linux XP2 RVA 0x295d8f0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -42,11 +39,8 @@ public:
 
     void SetName(const char * name);
     void SetNamedDesertType(const char * namedDesertType);
-    // XP2 declaration 0x223f9d0
-    static void Construct();
-    // XP2 declaration 0x227e220
-    // XP2 declaration 0x227e260
-    void Destruct();
+    NamedDesert();
+    ~NamedDesert() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

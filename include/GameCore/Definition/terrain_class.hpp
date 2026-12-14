@@ -11,10 +11,12 @@
 namespace GameCore::Definition {
 class TerrainClass : public IProperties {
 public:
-    std::string m_Name{};
-    std::uint32_t m_NameHash{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_NameHash{};
+    std::uint32_t m_TerrainClassTypeHash{};
+    std::string m_Name{};
+    std::string m_TerrainClassType{};
     TerrainReferenceCollection m_Terrains{};
 
     // Linux XP2 RVA 0x2322c90
@@ -26,13 +28,8 @@ public:
     // Linux XP2 RVA 0x23232b0
     void SetTerrains(TerrainReferenceCollection&& terrains) { m_Terrains = std::move(terrains); }
 
-    std::string m_TerrainClassType{};
-
     // Linux XP2 RVA 0x231ea30
     [[nodiscard]] const char* GetTypeName() const { return m_TerrainClassType.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_TerrainClassTypeHash{};
 
     // Linux XP2 RVA 0x295bb20
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -43,11 +40,8 @@ public:
 
     void SetName(const char * name);
     void SetTerrainClassType(const char * terrainClassType);
-    // XP2 declaration 0x2272630
-    static void Construct();
-    // XP2 declaration 0x2280e20
-    // XP2 declaration 0x2280e60
-    void Destruct();
+    TerrainClass();
+    ~TerrainClass() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;
 };

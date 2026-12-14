@@ -11,19 +11,27 @@
 namespace GameCore::Definition {
 class Moment : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_MomentTypeHash{};
+    std::int32_t m_InterestLevel{};
+    std::optional<std::int32_t> m_EraScore{};
+    std::optional<std::int32_t> m_RepeatTurnCooldown{};
+    std::string m_MomentType{};
     std::optional<std::string> m_BackgroundTexture{};
     std::optional<std::string> m_CommemorationType{};
     std::optional<std::string> m_IconTexture{};
     std::optional<std::string> m_MaximumGameEra{};
     std::optional<std::string> m_MinimumGameEra{};
     std::optional<std::string> m_MomentIllustrationType{};
-    std::string m_MomentType{};
     std::optional<std::string> m_ObsoleteEra{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_CollectionIndex{};
-    std::int32_t m_InterestLevel{};
+    std::string m_Description{};
+    std::string m_Name{};
+    std::optional<std::string> m_InstanceDescription{};
     const CommemorationType* m_CommemorationReference{};
+    const Era* m_MaximumGameEraReference{};
+    const Era* m_MinimumGameEraReference{};
+    const Era* m_ObsoleteEraReference{};
 
     // Linux XP2 RVA 0x2299d30
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -50,15 +58,6 @@ public:
     // Linux XP2 RVA 0x2299de0
     void SetObsoleteEraReference(const Era* obsoleteEraReference) { m_ObsoleteEraReference = obsoleteEraReference; }
 
-    std::optional<std::int32_t> m_EraScore{};
-    std::optional<std::int32_t> m_RepeatTurnCooldown{};
-    std::string m_Description{};
-    std::string m_Name{};
-    std::optional<std::string> m_InstanceDescription{};
-    const Era* m_MaximumGameEraReference{};
-    const Era* m_MinimumGameEraReference{};
-    const Era* m_ObsoleteEraReference{};
-
     // Linux XP2 RVA 0x29e12f0
     [[nodiscard]] const char* GetDescription() const { return m_Description.c_str(); }
     // Linux XP2 RVA 0x29db630
@@ -76,8 +75,6 @@ public:
     // Linux XP2 RVA 0x29db6a0
     [[nodiscard]] std::optional<std::int32_t> GetRepeatTurnCooldown() const { return m_RepeatTurnCooldown; }
 
-    std::uint32_t m_MomentTypeHash{};
-
     // Linux XP2 RVA 0x22e69c0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MomentTypeHash; }
 
@@ -92,11 +89,8 @@ public:
     void SetMomentType(const char * momentType);
     void SetName(const char * name);
     void SetObsoleteEra(const char * obsoleteEra);
-    // XP2 declaration 0x223ed30
-    static void Construct();
-    // XP2 declaration 0x227df80
-    // XP2 declaration 0x227e010
-    void Destruct();
+    Moment();
+    ~Moment() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetCommemorationType() const;

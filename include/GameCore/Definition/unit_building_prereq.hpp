@@ -11,11 +11,12 @@
 namespace GameCore::Definition {
 class Unit_BuildingPrereq : public IProperties {
 public:
-    std::string m_PrereqBuilding{};
-    std::string m_Unit{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_NumSupported{};
+    std::string m_PrereqBuilding{};
+    std::string m_Unit{};
+    const Building* m_PrereqBuildingReference{};
     const Unit* m_UnitReference{};
 
     // Linux XP2 RVA 0x2325770
@@ -31,23 +32,16 @@ public:
     // Linux XP2 RVA 0x23257c0
     void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
 
-    const Building* m_PrereqBuildingReference{};
-
     // Linux XP2 RVA 0x2869280
     [[nodiscard]] const Building* GetPrereqBuildingReference() const { return m_PrereqBuildingReference; }
-
-    std::int32_t m_NumSupported{};
 
     // Linux XP2 RVA 0x2869270
     [[nodiscard]] std::int32_t GetNumSupported() const { return m_NumSupported; }
 
     void SetPrereqBuilding(const char * prereqBuilding);
     void SetUnit(const char * unit);
-    // XP2 declaration 0x2276fb0
-    static void Construct();
-    // XP2 declaration 0x2281a90
-    // XP2 declaration 0x2281ac0
-    void Destruct();
+    Unit_BuildingPrereq();
+    ~Unit_BuildingPrereq() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

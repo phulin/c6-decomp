@@ -11,24 +11,66 @@
 namespace GameCore::Definition {
 class GreatPersonIndividual : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GenderHash{};
+    std::uint32_t m_GreatPersonIndividualTypeHash{};
     std::uint32_t m_ActionEffectTextOverrideHash{};
     std::uint32_t m_ActionNameTextOverrideHash{};
     std::uint32_t m_ActionRequiresCityGreatWorkObjectTypeHash{};
     std::uint32_t m_ActionRequiresCompletedDistrictTypeHash{};
+    std::uint32_t m_ActionRequiresMilitaryUnitDomainHash{};
     std::uint32_t m_ActionRequiresMissingBuildingTypeHash{};
     std::uint32_t m_ActionRequiresOnOrAdjacentFeatureTypeHash{};
-    std::optional<std::string> m_BirthEffectTextOverride{};
+    std::uint32_t m_ActionRequiresUnitMilitaryFormationHash{};
     std::uint32_t m_BirthEffectTextOverrideHash{};
-    std::optional<std::string> m_BirthNameTextOverride{};
     std::uint32_t m_BirthNameTextOverrideHash{};
+    std::int32_t m_ActionCharges{};
+    std::optional<std::int32_t> m_ActionRequiresEnemyMilitaryUnitWithinXTiles{};
+    std::optional<std::int32_t> m_ActionRequiresGoldCost{};
+    std::optional<std::int32_t> m_ActionRequiresLandMilitaryUnitWithinXTiles{};
+    std::optional<std::int32_t> m_AreaHighlightRadius{};
     std::string m_EraType{};
     std::string m_Gender{};
-    std::uint32_t m_GenderHash{};
     std::string m_GreatPersonClassType{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::optional<std::int32_t> m_AreaHighlightRadius{};
+    std::string m_GreatPersonIndividualType{};
+    std::string m_Name{};
+    std::optional<std::string> m_ActionEffectTextOverride{};
+    std::optional<std::string> m_ActionNameTextOverride{};
+    std::optional<std::string> m_ActionRequiresCityGreatWorkObjectType{};
+    std::optional<std::string> m_ActionRequiresCompletedDistrictType{};
+    std::optional<std::string> m_ActionRequiresMilitaryUnitDomain{};
+    std::optional<std::string> m_ActionRequiresMissingBuildingType{};
+    std::optional<std::string> m_ActionRequiresNearbyUnitWithTagA{};
+    std::optional<std::string> m_ActionRequiresNearbyUnitWithTagB{};
+    std::optional<std::string> m_ActionRequiresOnOrAdjacentFeatureType{};
+    std::optional<std::string> m_ActionRequiresUnitMilitaryFormation{};
+    std::optional<std::string> m_BirthEffectTextOverride{};
+    std::optional<std::string> m_BirthNameTextOverride{};
     bool m_ActionEffectTileHighlighting{};
+    bool m_ActionRequiresAdjacentBarbarianUnit{};
+    bool m_ActionRequiresAdjacentMountain{};
+    bool m_ActionRequiresAdjacentOwnedTile{};
+    bool m_ActionRequiresCityStateTerritory{};
+    bool m_ActionRequiresEnemyTerritory{};
+    bool m_ActionRequiresIncompleteSpaceRaceProject{};
+    bool m_ActionRequiresIncompleteWonder{};
+    bool m_ActionRequiresNoMilitaryUnit{};
+    bool m_ActionRequiresNonHostileTerritory{};
+    bool m_ActionRequiresOnOrAdjacentNaturalWonder{};
+    bool m_ActionRequiresOwnedTile{};
+    bool m_ActionRequiresPlayerRelicSlot{};
+    bool m_ActionRequiresSuzerainTerritory{};
+    bool m_ActionRequiresUnitCanGainExperience{};
+    bool m_ActionRequiresUnownedTile{};
+    bool m_ActionRequiresVisibleLuxury{};
+    const GreatWorkObjectType* m_ActionRequiresCityGreatWorkObjectTypeReference{};
+    const District* m_ActionRequiresCompletedDistrictReference{};
+    const Building* m_ActionRequiresMissingBuildingTypeReference{};
+    const Feature* m_ActionRequiresOnOrAdjacentFeatureTypeReference{};
+    const Era* m_EraReference{};
+    const GreatPersonClass* m_GreatPersonClassReference{};
+    DefinitionReferenceCollection<GreatWork> m_GreatWorkCollection{};
 
     // Linux XP2 RVA 0x228cce0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -96,45 +138,6 @@ public:
     void SetGreatPersonClassReference(const GreatPersonClass* greatPersonClassReference) { m_GreatPersonClassReference = greatPersonClassReference; }
     // Linux XP2 RVA 0x2296380
     void SetGreatWorkCollection(GreatWorkReferenceCollection&& greatWorkCollection) { m_GreatWorkCollection = std::move(greatWorkCollection); }
-
-    std::optional<std::int32_t> m_ActionRequiresEnemyMilitaryUnitWithinXTiles{};
-    std::optional<std::int32_t> m_ActionRequiresGoldCost{};
-    std::optional<std::int32_t> m_ActionRequiresLandMilitaryUnitWithinXTiles{};
-    std::string m_GreatPersonIndividualType{};
-    std::string m_Name{};
-    std::optional<std::string> m_ActionEffectTextOverride{};
-    std::optional<std::string> m_ActionNameTextOverride{};
-    std::optional<std::string> m_ActionRequiresCityGreatWorkObjectType{};
-    std::optional<std::string> m_ActionRequiresCompletedDistrictType{};
-    std::optional<std::string> m_ActionRequiresMilitaryUnitDomain{};
-    std::optional<std::string> m_ActionRequiresMissingBuildingType{};
-    std::optional<std::string> m_ActionRequiresNearbyUnitWithTagA{};
-    std::optional<std::string> m_ActionRequiresNearbyUnitWithTagB{};
-    std::optional<std::string> m_ActionRequiresOnOrAdjacentFeatureType{};
-    std::optional<std::string> m_ActionRequiresUnitMilitaryFormation{};
-    bool m_ActionRequiresEnemyTerritory{};
-    bool m_ActionRequiresCityStateTerritory{};
-    bool m_ActionRequiresAdjacentBarbarianUnit{};
-    bool m_ActionRequiresAdjacentMountain{};
-    bool m_ActionRequiresAdjacentOwnedTile{};
-    bool m_ActionRequiresIncompleteSpaceRaceProject{};
-    bool m_ActionRequiresIncompleteWonder{};
-    bool m_ActionRequiresUnownedTile{};
-    bool m_ActionRequiresOwnedTile{};
-    bool m_ActionRequiresNonHostileTerritory{};
-    bool m_ActionRequiresSuzerainTerritory{};
-    bool m_ActionRequiresNoMilitaryUnit{};
-    bool m_ActionRequiresOnOrAdjacentNaturalWonder{};
-    bool m_ActionRequiresPlayerRelicSlot{};
-    bool m_ActionRequiresUnitCanGainExperience{};
-    bool m_ActionRequiresVisibleLuxury{};
-    const GreatWorkObjectType* m_ActionRequiresCityGreatWorkObjectTypeReference{};
-    const District* m_ActionRequiresCompletedDistrictReference{};
-    const Building* m_ActionRequiresMissingBuildingTypeReference{};
-    const Feature* m_ActionRequiresOnOrAdjacentFeatureTypeReference{};
-    const Era* m_EraReference{};
-    const GreatPersonClass* m_GreatPersonClassReference{};
-    DefinitionReferenceCollection<GreatWork> m_GreatWorkCollection{};
 
     // Linux XP2 RVA 0x29d4080
     [[nodiscard]] const char* GetActionEffectTextOverride() const { return m_ActionEffectTextOverride ? m_ActionEffectTextOverride->c_str() : nullptr; }
@@ -213,12 +216,6 @@ public:
     // Linux XP2 RVA 0x29d4000
     [[nodiscard]] bool IsActionRequiresVisibleLuxury() const { return m_ActionRequiresVisibleLuxury; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_GreatPersonIndividualTypeHash{};
-    std::uint32_t m_ActionRequiresMilitaryUnitDomainHash{};
-    std::uint32_t m_ActionRequiresUnitMilitaryFormationHash{};
-    std::int32_t m_ActionCharges{};
-
     // Linux XP2 RVA 0x29d3d80
     [[nodiscard]] std::int32_t GetActionCharges() const { return m_ActionCharges; }
     // Linux XP2 RVA 0x242fa50
@@ -249,11 +246,8 @@ public:
     void SetGreatPersonClassType(const char * greatPersonClassType);
     void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
     void SetName(const char * name);
-    // XP2 declaration 0x2237c20
-    static void Construct();
-    // XP2 declaration 0x227cc60
-    // XP2 declaration 0x227cd50
-    void Destruct();
+    GreatPersonIndividual();
+    ~GreatPersonIndividual() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // Linux XP2 RVA 0x231c730
     [[nodiscard]] const char* GetTypeName() const { return m_GreatPersonIndividualType.c_str(); }

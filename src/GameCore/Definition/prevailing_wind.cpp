@@ -7,57 +7,12 @@ void PrevailingWind::SetDirectionType(const char* directionType) {
     m_DirectionType = directionType ? directionType : "";
 }
 
-// XP2 pending 0x2241f40
-void PrevailingWind::Construct() {
-    /* XP2 assembly
-    0x2241f40: push   r14
-    0x2241f42: push   rbx
-    0x2241f43: push   rax
-    0x2241f44: mov    rbx,rdi
-    0x2241f47: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2241f4c: mov    rax,QWORD PTR [rip+0x18cee95]        # 3b10de8 <vtable for GameCore::Definition::PrevailingWind+0xea640>
-    0x2241f53: add    rax,0x10
-    0x2241f57: mov    QWORD PTR [rbx],rax
-    0x2241f5a: lea    rdi,[rbx+0x28]
-    0x2241f5e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2241f63: add    rsp,0x8
-    0x2241f67: pop    rbx
-    0x2241f68: pop    r14
-    0x2241f6a: ret
-    0x2241f6b: mov    r14,rax
-    0x2241f6e: mov    rdi,rbx
-    0x2241f71: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2241f76: mov    rdi,r14
-    0x2241f79: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2241f40);
-}
+// Linux XP2 RVA 0x2241f40
+PrevailingWind::PrevailingWind() = default;
 
-// XP2 pending 0x227ea40
-// XP2 pending 0x227ea70
-void PrevailingWind::Destruct() {
-    /* XP2 assembly
-    0x227ea40: push   rbx
-    0x227ea41: mov    rbx,rdi
-    0x227ea44: mov    rax,QWORD PTR [rip+0x189239d]        # 3b10de8 <vtable for GameCore::Definition::PrevailingWind+0xea640>
-    0x227ea4b: add    rax,0x10
-    0x227ea4f: mov    QWORD PTR [rbx],rax
-    0x227ea52: lea    rdi,[rbx+0x28]
-    0x227ea56: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227ea5b: mov    rdi,rbx
-    0x227ea5e: pop    rbx
-    0x227ea5f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227ea70: push   rbx
-    0x227ea71: mov    rbx,rdi
-    0x227ea74: call   1f7c0c0 <GameCore::Definition::PrevailingWind::~PrevailingWind()@plt>
-    0x227ea79: mov    rdi,rbx
-    0x227ea7c: pop    rbx
-    0x227ea7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227ea40);
-}
+// Linux XP2 RVA 0x227ea40
+// Linux XP2 RVA 0x227ea70
+PrevailingWind::~PrevailingWind() = default;
 
 // Linux XP2 RVA 0x231d550
 void PrevailingWind::ResolveProperties(Database::IDatabaseQuery1*) {}

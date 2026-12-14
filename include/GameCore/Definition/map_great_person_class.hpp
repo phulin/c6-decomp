@@ -11,11 +11,12 @@
 namespace GameCore::Definition {
 class Map_GreatPersonClass : public IProperties {
 public:
-    std::string m_GreatPersonClassType{};
-    std::string m_MapSizeType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::optional<std::int32_t> m_MaxWorldInstances{};
+    std::string m_GreatPersonClassType{};
+    std::string m_MapSizeType{};
+    const GreatPersonClass* m_GreatPersonClassReference{};
     const Map* m_MapSizeReference{};
 
     // Linux XP2 RVA 0x2299950
@@ -31,9 +32,6 @@ public:
     // Linux XP2 RVA 0x2299cf0
     void SetMapSizeReference(const Map* mapSizeReference) { m_MapSizeReference = mapSizeReference; }
 
-    std::optional<std::int32_t> m_MaxWorldInstances{};
-    const GreatPersonClass* m_GreatPersonClassReference{};
-
     // Linux XP2 RVA 0x29d4170
     [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
     // Linux XP2 RVA 0x29d4150
@@ -41,11 +39,8 @@ public:
 
     void SetGreatPersonClassType(const char * greatPersonClassType);
     void SetMapSizeType(const char * mapSizeType);
-    // XP2 declaration 0x223e990
-    static void Construct();
-    // XP2 declaration 0x227de90
-    // XP2 declaration 0x227dec0
-    void Destruct();
+    Map_GreatPersonClass();
+    ~Map_GreatPersonClass() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

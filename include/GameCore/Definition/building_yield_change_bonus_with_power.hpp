@@ -11,11 +11,13 @@
 namespace GameCore::Definition {
 class Building_YieldChangeBonusWithPower : public IProperties {
 public:
-    std::string m_BuildingType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_BuildingTypeHash{};
+    std::int32_t m_YieldChange{};
+    std::string m_BuildingType{};
+    std::string m_YieldType{};
+    const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x2287c50
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -28,13 +30,8 @@ public:
     // Linux XP2 RVA 0x2287c70
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    const Yield* m_YieldReference{};
-
     // Linux XP2 RVA 0x289c320
     [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-
-    std::uint32_t m_BuildingTypeHash{};
-    std::int32_t m_YieldChange{};
 
     // Linux XP2 RVA 0x289c310
     [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
@@ -43,11 +40,8 @@ public:
 
     void SetBuildingType(const char * buildingType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2227e20
-    static void Construct();
-    // XP2 declaration 0x2279770
-    // XP2 declaration 0x22797a0
-    void Destruct();
+    Building_YieldChangeBonusWithPower();
+    ~Building_YieldChangeBonusWithPower() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

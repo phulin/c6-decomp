@@ -11,12 +11,12 @@
 namespace GameCore::Definition {
 class StartingBoostedTechnology : public IProperties {
 public:
-    std::string m_Era{};
-    std::string m_Technology{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_Era{};
+    std::string m_Technology{};
     const Era* m_EraReference{};
+    const Technology* m_TechnologyReference{};
 
     // Linux XP2 RVA 0x22921f0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -29,18 +29,13 @@ public:
     // Linux XP2 RVA 0x23211a0
     void SetTechnologyReference(const Technology* technologyReference) { m_TechnologyReference = technologyReference; }
 
-    const Technology* m_TechnologyReference{};
-
     // Linux XP2 RVA 0x2b2c580
     [[nodiscard]] const Technology* GetTechnologyReference() const { return m_TechnologyReference; }
 
     void SetEra(const char * era);
     void SetTechnology(const char * technology);
-    // XP2 declaration 0x226f350
-    static void Construct();
-    // XP2 declaration 0x2280680
-    // XP2 declaration 0x22806b0
-    void Destruct();
+    StartingBoostedTechnology();
+    ~StartingBoostedTechnology() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

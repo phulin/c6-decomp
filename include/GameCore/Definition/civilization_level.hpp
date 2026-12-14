@@ -11,11 +11,20 @@
 namespace GameCore::Definition {
 class CivilizationLevel : public IProperties {
 public:
-    std::string m_CivilizationLevelType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CivilizationLevelTypeHash{};
+    std::int32_t m_StartingTilesForCity{};
+    std::string m_CivilizationLevelType{};
+    bool m_CanAnnexTilesWithCulture{};
+    bool m_CanAnnexTilesWithGold{};
+    bool m_CanAnnexTilesWithReceivedInfluence{};
     bool m_CanBuildWonders{};
+    bool m_CanEarnGreatPeople{};
+    bool m_CanFoundCities{};
+    bool m_CanGiveInfluence{};
+    bool m_CanReceiveInfluence{};
+    bool m_IgnoresUnitStrategicResourceRequirements{};
     DiplomaticStartStateReferenceCollection m_DiplomaticStartCollection{};
 
     // Linux XP2 RVA 0x228afe0
@@ -55,18 +64,8 @@ public:
     // Linux XP2 RVA 0x228b2c0
     void SetDiplomaticStartCollection(DiplomaticStartStateReferenceCollection&& diplomaticStartCollection) { m_DiplomaticStartCollection = std::move(diplomaticStartCollection); }
 
-    bool m_CanAnnexTilesWithCulture{};
-
     // Linux XP2 RVA 0x2882d40
     [[nodiscard]] bool IsCanAnnexTilesWithCulture() const { return m_CanAnnexTilesWithCulture; }
-
-    bool m_CanAnnexTilesWithReceivedInfluence{};
-    bool m_CanAnnexTilesWithGold{};
-    bool m_CanEarnGreatPeople{};
-    bool m_CanGiveInfluence{};
-    bool m_CanReceiveInfluence{};
-    bool m_CanFoundCities{};
-    bool m_IgnoresUnitStrategicResourceRequirements{};
 
     // Linux XP2 RVA 0x28897f0
     [[nodiscard]] bool IsCanAnnexTilesWithGold() const { return m_CanAnnexTilesWithGold; }
@@ -83,20 +82,14 @@ public:
     // Linux XP2 RVA 0x2bcd3b0
     [[nodiscard]] bool IsIgnoresUnitStrategicResourceRequirements() const { return m_IgnoresUnitStrategicResourceRequirements; }
 
-    std::uint32_t m_CivilizationLevelTypeHash{};
-    std::int32_t m_StartingTilesForCity{};
-
     // Linux XP2 RVA 0x2882d10
     [[nodiscard]] std::int32_t GetStartingTilesForCity() const { return m_StartingTilesForCity; }
     // Linux XP2 RVA 0x1fe8360
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivilizationLevelTypeHash; }
 
     void SetCivilizationLevelType(const char * civilizationLevelType);
-    // XP2 declaration 0x222a540
-    static void Construct();
-    // XP2 declaration 0x227a070
-    // XP2 declaration 0x227a0a0
-    void Destruct();
+    CivilizationLevel();
+    ~CivilizationLevel() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

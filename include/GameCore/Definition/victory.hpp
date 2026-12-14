@@ -11,13 +11,18 @@
 namespace GameCore::Definition {
 class Victory : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_VictoryTypeHash{};
+    std::int32_t m_CriticalPercentage{};
     std::string m_Blurb{};
+    std::string m_Name{};
+    std::string m_RequirementSetId{};
+    std::string m_VictoryType{};
     std::optional<std::string> m_Description{};
     std::optional<std::string> m_Icon{};
-    std::string m_Name{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::int32_t m_CriticalPercentage{};
+    bool m_EnabledByDefault{};
+    bool m_RequiresMultipleTeams{};
     std::optional<bool> m_OneMoreTurn{};
 
     // Linux XP2 RVA 0x2321aa0
@@ -39,11 +44,6 @@ public:
     // Linux XP2 RVA 0x20a0f60
     [[nodiscard]] std::uint32_t GetVictoryTypeHash() const { return m_VictoryTypeHash; }
 
-    std::string m_RequirementSetId{};
-    std::string m_VictoryType{};
-    bool m_EnabledByDefault{};
-    bool m_RequiresMultipleTeams{};
-
     // Linux XP2 RVA 0x2a34a80
     [[nodiscard]] const char* GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
     // Linux XP2 RVA 0x231f290
@@ -52,9 +52,6 @@ public:
     [[nodiscard]] bool IsEnabledByDefault() const { return m_EnabledByDefault; }
     // Linux XP2 RVA 0x2a34ad0
     [[nodiscard]] bool IsRequiresMultipleTeams() const { return m_RequiresMultipleTeams; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_VictoryTypeHash{};
 
     // Linux XP2 RVA 0x206df20
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -67,11 +64,8 @@ public:
     void SetName(const char * name);
     void SetRequirementSetId(const char * requirementSetId);
     void SetVictoryType(const char * victoryType);
-    // XP2 declaration 0x2277620
-    static void Construct();
-    // XP2 declaration 0x2281c30
-    // XP2 declaration 0x2281c90
-    void Destruct();
+    Victory();
+    ~Victory() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetVictoryType() const;
     const char * GetName() const;

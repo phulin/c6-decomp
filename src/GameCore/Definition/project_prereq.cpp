@@ -12,66 +12,12 @@ void ProjectPrereq::SetProjectType(const char* projectType) {
     m_ProjectType = projectType ? projectType : "";
 }
 
-// XP2 pending 0x2242d60
-void ProjectPrereq::Construct() {
-    /* XP2 assembly
-    0x2242d60: push   r15
-    0x2242d62: push   r14
-    0x2242d64: push   rbx
-    0x2242d65: mov    rbx,rdi
-    0x2242d68: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2242d6d: mov    rax,QWORD PTR [rip+0x18c3cd4]        # 3b06a48 <vtable for GameCore::Definition::ProjectPrereq+0xe0220>
-    0x2242d74: add    rax,0x10
-    0x2242d78: mov    QWORD PTR [rbx],rax
-    0x2242d7b: lea    r14,[rbx+0x20]
-    0x2242d7f: mov    rdi,r14
-    0x2242d82: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2242d87: lea    rdi,[rbx+0x28]
-    0x2242d8b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2242d90: pop    rbx
-    0x2242d91: pop    r14
-    0x2242d93: pop    r15
-    0x2242d95: ret
-    0x2242d96: mov    r15,rax
-    0x2242d99: mov    rdi,r14
-    0x2242d9c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2242da1: jmp    2242da6
-    0x2242da3: mov    r15,rax
-    0x2242da6: mov    rdi,rbx
-    0x2242da9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2242dae: mov    rdi,r15
-    0x2242db1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2242d60);
-}
+// Linux XP2 RVA 0x2242d60
+ProjectPrereq::ProjectPrereq() = default;
 
-// XP2 pending 0x227ec50
-// XP2 pending 0x227ec80
-void ProjectPrereq::Destruct() {
-    /* XP2 assembly
-    0x227ec50: push   rbx
-    0x227ec51: mov    rbx,rdi
-    0x227ec54: mov    rax,QWORD PTR [rip+0x1887ded]        # 3b06a48 <vtable for GameCore::Definition::ProjectPrereq+0xe0220>
-    0x227ec5b: add    rax,0x10
-    0x227ec5f: mov    QWORD PTR [rbx],rax
-    0x227ec62: lea    rdi,[rbx+0x28]
-    0x227ec66: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227ec6b: lea    rdi,[rbx+0x20]
-    0x227ec6f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227ec74: mov    rdi,rbx
-    0x227ec77: pop    rbx
-    0x227ec78: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227ec80: push   rbx
-    0x227ec81: mov    rbx,rdi
-    0x227ec84: call   1ecd310 <GameCore::Definition::ProjectPrereq::~ProjectPrereq()@plt>
-    0x227ec89: mov    rdi,rbx
-    0x227ec8c: pop    rbx
-    0x227ec8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227ec50);
-}
+// Linux XP2 RVA 0x227ec50
+// Linux XP2 RVA 0x227ec80
+ProjectPrereq::~ProjectPrereq() = default;
 
 // Linux XP2 RVA 0x231d6d0
 void ProjectPrereq::ResolveProperties(Database::IDatabaseQuery1*) {}

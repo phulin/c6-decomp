@@ -10,6 +10,10 @@ class Unit_RebellionTag : public IProperties {
 public:
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_NumCreated{};
+    std::int32_t m_RebellionLevel{};
+    std::string m_Tag{};
+    std::optional<std::string> m_ForbiddenTag{};
 
     // Linux XP2 RVA 0x22772f0
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -20,16 +24,10 @@ public:
     // Linux XP2 RVA 0x2277310
     void SetRebellionLevel(std::int32_t rebellionLevel) { m_RebellionLevel = rebellionLevel; }
 
-    std::string m_Tag{};
-    std::optional<std::string> m_ForbiddenTag{};
-
     // Linux XP2 RVA 0x2879380
     [[nodiscard]] const char* GetForbiddenTag() const { return m_ForbiddenTag ? m_ForbiddenTag->c_str() : nullptr; }
     // Linux XP2 RVA 0x2879370
     [[nodiscard]] const char* GetTag() const { return m_Tag.c_str(); }
-
-    std::int32_t m_NumCreated{};
-    std::int32_t m_RebellionLevel{};
 
     // Linux XP2 RVA 0x2879360
     [[nodiscard]] std::int32_t GetNumCreated() const { return m_NumCreated; }
@@ -38,11 +36,8 @@ public:
 
     void SetForbiddenTag(const char * forbiddenTag);
     void SetTag(const char * tag);
-    // XP2 declaration 0x2277290
-    static void Construct();
-    // XP2 declaration 0x2281b30
-    // XP2 declaration 0x2281b60
-    void Destruct();
+    Unit_RebellionTag();
+    ~Unit_RebellionTag() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

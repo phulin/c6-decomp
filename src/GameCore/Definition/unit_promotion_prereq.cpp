@@ -12,66 +12,12 @@ void UnitPromotionPrereq::SetUnitPromotion(const char* unitPromotion) {
     m_UnitPromotion = unitPromotion ? unitPromotion : "";
 }
 
-// XP2 pending 0x22767c0
-void UnitPromotionPrereq::Construct() {
-    /* XP2 assembly
-    0x22767c0: push   r15
-    0x22767c2: push   r14
-    0x22767c4: push   rbx
-    0x22767c5: mov    rbx,rdi
-    0x22767c8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22767cd: mov    rax,QWORD PTR [rip+0x18a10c4]        # 3b17898 <vtable for GameCore::Definition::UnitPromotionPrereq+0xef7f0>
-    0x22767d4: add    rax,0x10
-    0x22767d8: mov    QWORD PTR [rbx],rax
-    0x22767db: lea    r14,[rbx+0x18]
-    0x22767df: mov    rdi,r14
-    0x22767e2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22767e7: lea    rdi,[rbx+0x20]
-    0x22767eb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22767f0: pop    rbx
-    0x22767f1: pop    r14
-    0x22767f3: pop    r15
-    0x22767f5: ret
-    0x22767f6: mov    r15,rax
-    0x22767f9: mov    rdi,r14
-    0x22767fc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2276801: jmp    2276806
-    0x2276803: mov    r15,rax
-    0x2276806: mov    rdi,rbx
-    0x2276809: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x227680e: mov    rdi,r15
-    0x2276811: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22767c0);
-}
+// Linux XP2 RVA 0x22767c0
+UnitPromotionPrereq::UnitPromotionPrereq() = default;
 
-// XP2 pending 0x2281940
-// XP2 pending 0x2281970
-void UnitPromotionPrereq::Destruct() {
-    /* XP2 assembly
-    0x2281940: push   rbx
-    0x2281941: mov    rbx,rdi
-    0x2281944: mov    rax,QWORD PTR [rip+0x1895f4d]        # 3b17898 <vtable for GameCore::Definition::UnitPromotionPrereq+0xef7f0>
-    0x228194b: add    rax,0x10
-    0x228194f: mov    QWORD PTR [rbx],rax
-    0x2281952: lea    rdi,[rbx+0x20]
-    0x2281956: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228195b: lea    rdi,[rbx+0x18]
-    0x228195f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281964: mov    rdi,rbx
-    0x2281967: pop    rbx
-    0x2281968: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2281970: push   rbx
-    0x2281971: mov    rbx,rdi
-    0x2281974: call   1ebe940 <GameCore::Definition::UnitPromotionPrereq::~UnitPromotionPrereq()@plt>
-    0x2281979: mov    rdi,rbx
-    0x228197c: pop    rbx
-    0x228197d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2281940);
-}
+// Linux XP2 RVA 0x2281940
+// Linux XP2 RVA 0x2281970
+UnitPromotionPrereq::~UnitPromotionPrereq() = default;
 
 // Linux XP2 RVA 0x231f170
 void UnitPromotionPrereq::ResolveProperties(Database::IDatabaseQuery1*) {}

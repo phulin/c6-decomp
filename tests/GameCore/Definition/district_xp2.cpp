@@ -1,5 +1,1 @@
 #include "GameCore/Definition/district_xp2.hpp"
-
-// XP2 test 0x2230e30 District_XP2::District_XP2
-// XP2 test 0x227b2d0 District_XP2::~District_XP2
-// XP2 test 0x227b300 District_XP2::~District_XP2

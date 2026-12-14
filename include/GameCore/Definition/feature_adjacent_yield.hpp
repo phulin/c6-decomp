@@ -11,11 +11,12 @@
 namespace GameCore::Definition {
 class Feature_AdjacentYield : public IProperties {
 public:
-    std::string m_FeatureType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_YieldChange{};
+    std::string m_FeatureType{};
+    std::string m_YieldType{};
+    const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x2292ae0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -28,23 +29,16 @@ public:
     // Linux XP2 RVA 0x2293970
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    const Yield* m_YieldReference{};
-
     // Linux XP2 RVA 0x2bf6ac0
     [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-
-    std::int32_t m_YieldChange{};
 
     // Linux XP2 RVA 0x2bf6ad0
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
     void SetFeatureType(const char * featureType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2234970
-    static void Construct();
-    // XP2 declaration 0x227beb0
-    // XP2 declaration 0x227bee0
-    void Destruct();
+    Feature_AdjacentYield();
+    ~Feature_AdjacentYield() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

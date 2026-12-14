@@ -11,12 +11,18 @@
 namespace GameCore::Definition {
 class DiplomaticAction_XP2 : public IProperties {
 public:
-    std::string m_DiplomaticActionType{};
-    std::optional<std::string> m_PromiseType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DiplomaticActionTypeHash{};
+    std::uint32_t m_PromiseTypeHash{};
+    std::uint32_t m_RequiredPromiseHash{};
+    std::int32_t m_FavorCost{};
     std::int32_t m_GrievanceCost{};
+    std::int32_t m_GrievancesForRefusal{};
+    std::int32_t m_GrievancesPerIncursion{};
+    std::string m_DiplomaticActionType{};
+    std::optional<std::string> m_PromiseType{};
+    std::optional<std::string> m_RequiredPromise{};
 
     // Linux XP2 RVA 0x222c600
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -31,17 +37,8 @@ public:
     // Linux XP2 RVA 0x222c640
     void SetGrievancesPerIncursion(std::int32_t grievancesPerIncursion) { m_GrievancesPerIncursion = grievancesPerIncursion; }
 
-    std::optional<std::string> m_RequiredPromise{};
-
     // Linux XP2 RVA 0x2ab70a0
     [[nodiscard]] const char* GetRequiredPromise() const { return m_RequiredPromise ? m_RequiredPromise->c_str() : nullptr; }
-
-    std::uint32_t m_DiplomaticActionTypeHash{};
-    std::uint32_t m_PromiseTypeHash{};
-    std::uint32_t m_RequiredPromiseHash{};
-    std::int32_t m_FavorCost{};
-    std::int32_t m_GrievancesForRefusal{};
-    std::int32_t m_GrievancesPerIncursion{};
 
     // Linux XP2 RVA 0x291cb00
     [[nodiscard]] std::int32_t GetFavorCost() const { return m_FavorCost; }
@@ -59,11 +56,8 @@ public:
     void SetDiplomaticActionType(const char * diplomaticActionType);
     void SetPromiseType(const char * promiseType);
     void SetRequiredPromise(const char * requiredPromise);
-    // XP2 declaration 0x222c580
-    static void Construct();
-    // XP2 declaration 0x227a780
-    // XP2 declaration 0x227a7c0
-    void Destruct();
+    DiplomaticAction_XP2();
+    ~DiplomaticAction_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

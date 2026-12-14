@@ -11,14 +11,19 @@
 namespace GameCore::Definition {
 class BonusMinorStartingUnit : public IProperties {
 public:
-    std::string m_District{};
-    std::string m_Era{};
-    std::optional<std::string> m_MinDifficulty{};
-    std::string m_Unit{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DistrictHash{};
+    std::int32_t m_Quantity{};
+    float m_DifficultyDelta{};
+    std::string m_District{};
+    std::string m_Era{};
+    std::string m_Unit{};
+    std::optional<std::string> m_MinDifficulty{};
+    bool m_OnDistrictCreated{};
+    const Difficulty* m_DifficultyReference{};
     const Era* m_EraReference{};
+    const Unit* m_UnitReference{};
 
     // Linux XP2 RVA 0x2284140
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -39,11 +44,6 @@ public:
     // Linux XP2 RVA 0x2284220
     void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
 
-    float m_DifficultyDelta{};
-    bool m_OnDistrictCreated{};
-    const Difficulty* m_DifficultyReference{};
-    const Unit* m_UnitReference{};
-
     // Linux XP2 RVA 0x2b2c420
     [[nodiscard]] float GetDifficultyDelta() const { return m_DifficultyDelta; }
     // Linux XP2 RVA 0x2b2c410
@@ -52,9 +52,6 @@ public:
     [[nodiscard]] const Unit* GetUnitReference() const { return m_UnitReference; }
     // Linux XP2 RVA 0x2b2c430
     [[nodiscard]] bool IsOnDistrictCreated() const { return m_OnDistrictCreated; }
-
-    std::uint32_t m_DistrictHash{};
-    std::int32_t m_Quantity{};
 
     // Linux XP2 RVA 0x2b2c440
     [[nodiscard]] std::uint32_t GetDistrictHash() const { return m_DistrictHash; }
@@ -65,11 +62,8 @@ public:
     void SetEra(const char * era);
     void SetMinDifficulty(const char * minDifficulty);
     void SetUnit(const char * unit);
-    // XP2 declaration 0x2223150
-    static void Construct();
-    // XP2 declaration 0x2278c70
-    // XP2 declaration 0x2278cb0
-    void Destruct();
+    BonusMinorStartingUnit();
+    ~BonusMinorStartingUnit() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

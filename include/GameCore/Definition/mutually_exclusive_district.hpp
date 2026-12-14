@@ -11,12 +11,12 @@
 namespace GameCore::Definition {
 class MutuallyExclusiveDistrict : public IProperties {
 public:
-    std::string m_District{};
-    std::string m_MutuallyExclusiveDistrict{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_District{};
+    std::string m_MutuallyExclusiveDistrict{};
     const District* m_DistrictReference{};
+    const District* m_MutuallyExclusiveDistrictReference{};
 
     // Linux XP2 RVA 0x228eb40
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -29,18 +29,13 @@ public:
     // Linux XP2 RVA 0x2299ee0
     void SetMutuallyExclusiveDistrictReference(const District* mutuallyExclusiveDistrictReference) { m_MutuallyExclusiveDistrictReference = mutuallyExclusiveDistrictReference; }
 
-    const District* m_MutuallyExclusiveDistrictReference{};
-
     // Linux XP2 RVA 0x285fcd0
     [[nodiscard]] const District* GetMutuallyExclusiveDistrictReference() const { return m_MutuallyExclusiveDistrictReference; }
 
     void SetDistrict(const char * district);
     void SetMutuallyExclusiveDistrict(const char * mutuallyExclusiveDistrict);
-    // XP2 declaration 0x223f760
-    static void Construct();
-    // XP2 declaration 0x227e1d0
-    // XP2 declaration 0x227e200
-    void Destruct();
+    MutuallyExclusiveDistrict();
+    ~MutuallyExclusiveDistrict() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -11,13 +11,14 @@
 namespace GameCore::Definition {
 class Building_YieldDistrictCopy : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
     std::string m_BuildingType{};
     std::string m_NewYieldType{};
     std::string m_OldYieldType{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_CollectionIndex{};
     const Building* m_BuildingReference{};
+    const Yield* m_NewYieldTypeReference{};
+    const Yield* m_OldYieldTypeReference{};
 
     // Linux XP2 RVA 0x2286db0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -32,9 +33,6 @@ public:
     // Linux XP2 RVA 0x2287d20
     void SetOldYieldTypeReference(const Yield* oldYieldTypeReference) { m_OldYieldTypeReference = oldYieldTypeReference; }
 
-    const Yield* m_NewYieldTypeReference{};
-    const Yield* m_OldYieldTypeReference{};
-
     // Linux XP2 RVA 0x2869a80
     [[nodiscard]] const Yield* GetNewYieldTypeReference() const { return m_NewYieldTypeReference; }
     // Linux XP2 RVA 0x2869a70
@@ -43,11 +41,8 @@ public:
     void SetBuildingType(const char * buildingType);
     void SetNewYieldType(const char * newYieldType);
     void SetOldYieldType(const char * oldYieldType);
-    // XP2 declaration 0x2227fa0
-    static void Construct();
-    // XP2 declaration 0x22797c0
-    // XP2 declaration 0x2279800
-    void Destruct();
+    Building_YieldDistrictCopy();
+    ~Building_YieldDistrictCopy() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

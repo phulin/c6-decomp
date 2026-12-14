@@ -11,11 +11,12 @@
 namespace GameCore::Definition {
 class Resource_YieldChange : public IProperties {
 public:
-    std::string m_ResourceType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_YieldChange{};
+    std::string m_ResourceType{};
+    std::string m_YieldType{};
+    const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x2320190
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -28,23 +29,16 @@ public:
     // Linux XP2 RVA 0x23205d0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    const Yield* m_YieldReference{};
-
     // Linux XP2 RVA 0x21d6860
     [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-
-    std::int32_t m_YieldChange{};
 
     // Linux XP2 RVA 0x21d6850
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
     void SetResourceType(const char * resourceType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x226cf90
-    static void Construct();
-    // XP2 declaration 0x227ff80
-    // XP2 declaration 0x227ffb0
-    void Destruct();
+    Resource_YieldChange();
+    ~Resource_YieldChange() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

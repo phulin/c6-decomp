@@ -11,11 +11,11 @@
 namespace GameCore::Definition {
 class ExcludedGreatPersonClass : public IProperties {
 public:
-    std::string m_GreatPersonClassType{};
-    std::string m_TraitType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_GreatPersonClassType{};
+    std::string m_TraitType{};
+    const Trait* m_TraitReference{};
 
     // Linux XP2 RVA 0x22928d0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -26,18 +26,13 @@ public:
     // Linux XP2 RVA 0x22928f0
     void SetTraitReference(const Trait* traitReference) { m_TraitReference = traitReference; }
 
-    const Trait* m_TraitReference{};
-
     // Linux XP2 RVA 0x29d3cf0
     [[nodiscard]] const Trait* GetTraitReference() const { return m_TraitReference; }
 
     void SetGreatPersonClassType(const char * greatPersonClassType);
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x2233290
-    static void Construct();
-    // XP2 declaration 0x227bba0
-    // XP2 declaration 0x227bbd0
-    void Destruct();
+    ExcludedGreatPersonClass();
+    ~ExcludedGreatPersonClass() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

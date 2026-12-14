@@ -11,9 +11,12 @@
 namespace GameCore::Definition {
 class NamedRiver : public IProperties {
 public:
-    std::string m_NamedRiverType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_NamedRiverTypeHash{};
+    std::string m_Name{};
+    std::string m_NamedRiverType{};
+    DefinitionReferenceCollection<Civilization> m_RiverCivilizations{};
 
     // Linux XP2 RVA 0x229a360
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -24,16 +27,10 @@ public:
     // Linux XP2 RVA 0x229a380
     void SetRiverCivilizations(CivilizationReferenceCollection&& riverCivilizations) { m_RiverCivilizations = std::move(riverCivilizations); }
 
-    std::string m_Name{};
-    DefinitionReferenceCollection<Civilization> m_RiverCivilizations{};
-
     // Linux XP2 RVA 0x295dea0
     [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
     // Linux XP2 RVA 0x2dea2f0
     [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetRiverCivilizations() const { return m_RiverCivilizations; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_NamedRiverTypeHash{};
 
     // Linux XP2 RVA 0x295dd30
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -42,11 +39,8 @@ public:
 
     void SetName(const char * name);
     void SetNamedRiverType(const char * namedRiverType);
-    // XP2 declaration 0x2240650
-    static void Construct();
-    // XP2 declaration 0x227e4e0
-    // XP2 declaration 0x227e520
-    void Destruct();
+    NamedRiver();
+    ~NamedRiver() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

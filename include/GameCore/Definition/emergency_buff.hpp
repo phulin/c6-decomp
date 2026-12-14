@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class EmergencyBuff : public IProperties {
 public:
-    std::optional<std::string> m_Description{};
-    std::string m_EmergencyType{};
-    std::uint32_t m_EmergencyTypeHash{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_EmergencyTypeHash{};
+    std::uint32_t m_ModifierIDHash{};
+    std::string m_EmergencyType{};
+    std::string m_ModifierID{};
+    std::optional<std::string> m_Description{};
     const EmergencyAlliance* m_EmergencyRef{};
 
     // Linux XP2 RVA 0x228fd70
@@ -28,12 +29,8 @@ public:
     // Linux XP2 RVA 0x2290c30
     void SetEmergencyRef(const EmergencyAlliance* emergencyRef) { m_EmergencyRef = emergencyRef; }
 
-    std::string m_ModifierID{};
-
     // Linux XP2 RVA 0x2939100
     [[nodiscard]] const char* GetModifierID() const { return m_ModifierID.c_str(); }
-
-    std::uint32_t m_ModifierIDHash{};
 
     // Linux XP2 RVA 0x2939130
     [[nodiscard]] std::uint32_t GetModifierIDHash() const { return m_ModifierIDHash; }
@@ -41,11 +38,8 @@ public:
     void SetDescription(const char * description);
     void SetEmergencyType(const char * emergencyType);
     void SetModifierID(const char * modifierID);
-    // XP2 declaration 0x2231980
-    static void Construct();
-    // XP2 declaration 0x227b530
-    // XP2 declaration 0x227b570
-    void Destruct();
+    EmergencyBuff();
+    ~EmergencyBuff() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     const char * GetDescription() const;
 };

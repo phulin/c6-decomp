@@ -11,10 +11,15 @@
 namespace GameCore::Definition {
 class District_XP2 : public IProperties {
 public:
-    std::string m_DistrictType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DistrictTypeHash{};
+    std::int32_t m_AttackRange{};
+    std::string m_DistrictType{};
+    bool m_Canal{};
+    bool m_OnePerRiver{};
+    bool m_PreventsDrought{};
+    bool m_PreventsFloods{};
 
     // Linux XP2 RVA 0x2230e70
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -31,11 +36,6 @@ public:
     // Linux XP2 RVA 0x2230ec0
     void SetIsPreventsFloods(bool preventsFloods) { m_PreventsFloods = preventsFloods; }
 
-    bool m_PreventsFloods{};
-    bool m_Canal{};
-    bool m_OnePerRiver{};
-    bool m_PreventsDrought{};
-
     // Linux XP2 RVA 0x21d5a40
     [[nodiscard]] bool IsCanal() const { return m_Canal; }
     // Linux XP2 RVA 0x285fe60
@@ -45,9 +45,6 @@ public:
     // Linux XP2 RVA 0x21d5720
     [[nodiscard]] bool IsPreventsFloods() const { return m_PreventsFloods; }
 
-    std::uint32_t m_DistrictTypeHash{};
-    std::int32_t m_AttackRange{};
-
     // Linux XP2 RVA 0x2921af0
     [[nodiscard]] std::int32_t GetAttackRange() const { return m_AttackRange; }
     // Linux XP2 RVA 0x288c610
@@ -56,11 +53,8 @@ public:
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DistrictTypeHash; }
 
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x2230e30
-    static void Construct();
-    // XP2 declaration 0x227b2d0
-    // XP2 declaration 0x227b300
-    void Destruct();
+    District_XP2();
+    ~District_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

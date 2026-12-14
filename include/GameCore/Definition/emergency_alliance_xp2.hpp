@@ -11,13 +11,15 @@
 namespace GameCore::Definition {
 class EmergencyAlliance_XP2 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_EmergencyTypeHash{};
+    std::uint32_t m_UITypeHash{};
     std::optional<std::string> m_EmergencyType{};
     std::optional<std::string> m_UIBackgroundPrefix{};
     std::optional<std::string> m_UIType{};
-    std::uint32_t m_UITypeHash{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_CollectionIndex{};
+    bool m_Hostile{};
+    bool m_NoCongress{};
     bool m_NoTarget{};
     DiscussionReferenceCollection m_DiscussionCollectionReference{};
     const EmergencyAlliance* m_EmergencyReference{};
@@ -46,15 +48,10 @@ public:
     // Linux XP2 RVA 0x2290b50
     void SetScoreSources(EmergencyScoreSourceReferenceCollection&& scoreSources) { m_ScoreSources = std::move(scoreSources); }
 
-    bool m_Hostile{};
-    bool m_NoCongress{};
-
     // Linux XP2 RVA 0x21d5ad0
     [[nodiscard]] bool IsHostile() const { return m_Hostile; }
     // Linux XP2 RVA 0x2938be0
     [[nodiscard]] bool IsNoCongress() const { return m_NoCongress; }
-
-    std::uint32_t m_EmergencyTypeHash{};
 
     // Linux XP2 RVA 0x2053d00
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EmergencyTypeHash; }
@@ -62,11 +59,8 @@ public:
     void SetEmergencyType(const char * emergencyType);
     void SetUIBackgroundPrefix(const char * uIBackgroundPrefix);
     void SetUIType(const char * uIType);
-    // XP2 declaration 0x2231550
-    static void Construct();
-    // XP2 declaration 0x227b460
-    // XP2 declaration 0x227b4b0
-    void Destruct();
+    EmergencyAlliance_XP2();
+    ~EmergencyAlliance_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

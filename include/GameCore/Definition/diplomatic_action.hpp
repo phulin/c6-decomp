@@ -11,14 +11,44 @@
 namespace GameCore::Definition {
 class DiplomaticAction : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DiplomaticActionTypeHash{};
+    std::int32_t m_CaptureWarmongerPercent{};
+    std::int32_t m_Cost{};
+    std::int32_t m_DenouncementTurnsRequired{};
+    std::int32_t m_Duration{};
+    std::int32_t m_RazeWarmongerPercent{};
+    std::int32_t m_RequiresLeadXEras{};
+    std::int32_t m_WarmongerPercent{};
+    std::string m_DiplomaticActionType{};
     std::optional<std::string> m_CivilopediaKey{};
     std::optional<std::string> m_Description{};
+    std::optional<std::string> m_InitiatorObsoleteCivic{};
+    std::optional<std::string> m_InitiatorPrereqCivic{};
+    std::optional<std::string> m_InitiatorPrereqTech{};
+    std::optional<std::string> m_Name{};
+    std::optional<std::string> m_TargetPrereqCivic{};
+    std::optional<std::string> m_TargetPrereqTech{};
     std::optional<std::string> m_UIGroup{};
-
-    std::int32_t m_DatabaseRowId{};
+    bool m_Agreement{};
+    bool m_NoCurrentDefensivePact{};
+    bool m_NoCurrentDelegation{};
+    bool m_NoCurrentDenunciation{};
+    bool m_NoCurrentDOF{};
+    bool m_NoCurrentEmbassy{};
+    bool m_NoCurrentOpenBorders{};
+    bool m_NoCurrentResearchAgreement{};
+    bool m_RequiresAdjacentEmpires{};
+    bool m_RequiresAlliance{};
     bool m_RequiresArchaeologyIntrusion{};
     bool m_RequiresCapitalPath{};
+    bool m_RequiresConvertedCity{};
     bool m_RequiresEspionageIntrusion{};
+    bool m_RequiresOccupiedCity{};
+    bool m_RequiresOccupiedFriendlyCity{};
+    bool m_RequiresTeamMembership{};
+    bool m_RequiresWarOnAlliedCityState{};
     const Civic* m_InitiatorObsoleteCivicReference{};
     const Civic* m_InitiatorPrereqCivicReference{};
     const Technology* m_InitiatorPrereqTechReference{};
@@ -97,34 +127,10 @@ public:
     // Linux XP2 RVA 0x228bfc0
     void SetValidStates(DiplomaticStateReferenceCollection&& validStates) { m_ValidStates = std::move(validStates); }
 
-    std::optional<std::string> m_InitiatorPrereqTech{};
-    bool m_Agreement{};
-
     // Linux XP2 RVA 0x2ab6f10
     [[nodiscard]] const char* GetInitiatorPrereqTech() const { return m_InitiatorPrereqTech ? m_InitiatorPrereqTech->c_str() : nullptr; }
     // Linux XP2 RVA 0x2c6daa0
     [[nodiscard]] bool IsAgreement() const { return m_Agreement; }
-
-    std::string m_DiplomaticActionType{};
-    std::optional<std::string> m_InitiatorObsoleteCivic{};
-    std::optional<std::string> m_InitiatorPrereqCivic{};
-    std::optional<std::string> m_Name{};
-    std::optional<std::string> m_TargetPrereqCivic{};
-    std::optional<std::string> m_TargetPrereqTech{};
-    bool m_NoCurrentDelegation{};
-    bool m_NoCurrentEmbassy{};
-    bool m_NoCurrentOpenBorders{};
-    bool m_NoCurrentDenunciation{};
-    bool m_NoCurrentDOF{};
-    bool m_NoCurrentResearchAgreement{};
-    bool m_NoCurrentDefensivePact{};
-    bool m_RequiresAlliance{};
-    bool m_RequiresConvertedCity{};
-    bool m_RequiresOccupiedCity{};
-    bool m_RequiresOccupiedFriendlyCity{};
-    bool m_RequiresAdjacentEmpires{};
-    bool m_RequiresTeamMembership{};
-    bool m_RequiresWarOnAlliedCityState{};
 
     // Linux XP2 RVA 0x2ab6ee0
     [[nodiscard]] const char* GetInitiatorObsoleteCivic() const { return m_InitiatorObsoleteCivic ? m_InitiatorObsoleteCivic->c_str() : nullptr; }
@@ -167,16 +173,6 @@ public:
     // Linux XP2 RVA 0x2ab7080
     [[nodiscard]] bool IsRequiresWarOnAlliedCityState() const { return m_RequiresWarOnAlliedCityState; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_DiplomaticActionTypeHash{};
-    std::int32_t m_CaptureWarmongerPercent{};
-    std::int32_t m_Cost{};
-    std::int32_t m_DenouncementTurnsRequired{};
-    std::int32_t m_Duration{};
-    std::int32_t m_RazeWarmongerPercent{};
-    std::int32_t m_RequiresLeadXEras{};
-    std::int32_t m_WarmongerPercent{};
-
     // Linux XP2 RVA 0x2ab7460
     [[nodiscard]] std::int32_t GetCaptureWarmongerPercent() const { return m_CaptureWarmongerPercent; }
     // Linux XP2 RVA 0x2017fb0
@@ -209,11 +205,8 @@ public:
     void SetTargetPrereqCivic(const char * targetPrereqCivic);
     void SetTargetPrereqTech(const char * targetPrereqTech);
     void SetUIGroup(const char * uIGroup);
-    // XP2 declaration 0x222b850
-    static void Construct();
-    // XP2 declaration 0x227a640
-    // XP2 declaration 0x227a6d0
-    void Destruct();
+    DiplomaticAction();
+    ~DiplomaticAction() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

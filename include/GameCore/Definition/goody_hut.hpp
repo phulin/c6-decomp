@@ -11,10 +11,15 @@
 namespace GameCore::Definition {
 class GoodyHut : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GoodyHutTypeHash{};
+    std::int32_t m_Weight{};
     std::string m_GoodyHutType{};
     std::string m_ImprovementType{};
-
-    std::int32_t m_DatabaseRowId{};
+    bool m_ShowMoment{};
+    const Improvement* m_ImprovementReference{};
+    DefinitionReferenceCollection<GoodyHutSubType> m_SubTypeGoodyHutCollection{};
 
     // Linux XP2 RVA 0x22945f0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -31,20 +36,12 @@ public:
     // Linux XP2 RVA 0x2294900
     void SetSubTypeGoodyHutCollection(GoodyHutSubTypeReferenceCollection&& subTypeGoodyHutCollection) { m_SubTypeGoodyHutCollection = std::move(subTypeGoodyHutCollection); }
 
-    bool m_ShowMoment{};
-    const Improvement* m_ImprovementReference{};
-    DefinitionReferenceCollection<GoodyHutSubType> m_SubTypeGoodyHutCollection{};
-
     // Linux XP2 RVA 0x2b07a10
     [[nodiscard]] const Improvement* GetImprovementReference() const { return m_ImprovementReference; }
     // Linux XP2 RVA 0x2b07a30
     [[nodiscard]] const DefinitionReferenceCollection<GoodyHutSubType>& GetSubTypeGoodyHutCollection() const { return m_SubTypeGoodyHutCollection; }
     // Linux XP2 RVA 0x29eb690
     [[nodiscard]] bool IsShowMoment() const { return m_ShowMoment; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_GoodyHutTypeHash{};
-    std::int32_t m_Weight{};
 
     // Linux XP2 RVA 0x2b07e30
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -55,11 +52,8 @@ public:
 
     void SetGoodyHutType(const char * goodyHutType);
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x22357a0
-    static void Construct();
-    // XP2 declaration 0x227c320
-    // XP2 declaration 0x227c360
-    void Destruct();
+    GoodyHut();
+    ~GoodyHut() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

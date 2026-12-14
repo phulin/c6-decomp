@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class RandomEvent_Frequency : public IProperties {
 public:
-    std::string m_RandomEventType{};
-    std::uint32_t m_RandomEventTypeHash{};
-    std::string m_RealismSettingType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::uint32_t m_RealismSettingTypeHash{};
+    float m_OccurrencesPerGame{};
+    std::string m_RandomEventType{};
+    std::string m_RealismSettingType{};
 
     // Linux XP2 RVA 0x229cc10
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -27,23 +28,16 @@ public:
     // Linux XP2 RVA 0x2245e60
     void SetOccurrencesPerGame(float occurrencesPerGame) { m_OccurrencesPerGame = occurrencesPerGame; }
 
-    float m_OccurrencesPerGame{};
-
     // Linux XP2 RVA 0x29aabb0
     [[nodiscard]] float GetOccurrencesPerGame() const { return m_OccurrencesPerGame; }
-
-    std::uint32_t m_RealismSettingTypeHash{};
 
     // Linux XP2 RVA 0x29aaba0
     [[nodiscard]] std::uint32_t GetRealismSettingTypeHash() const { return m_RealismSettingTypeHash; }
 
     void SetRandomEventType(const char * randomEventType);
     void SetRealismSettingType(const char * realismSettingType);
-    // XP2 declaration 0x2245df0
-    static void Construct();
-    // XP2 declaration 0x227f680
-    // XP2 declaration 0x227f6b0
-    void Destruct();
+    RandomEvent_Frequency();
+    ~RandomEvent_Frequency() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

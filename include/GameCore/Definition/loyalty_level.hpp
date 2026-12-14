@@ -11,12 +11,17 @@
 namespace GameCore::Definition {
 class LoyaltyLevel : public IProperties {
 public:
-    std::optional<std::string> m_Description{};
-    std::string m_LoyaltyLevelType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
     std::uint32_t m_LoyaltyLevelTypeHash{};
+    std::int32_t m_LoyaltyMax{};
+    std::int32_t m_LoyaltyMin{};
+    float m_GrowthChange{};
     float m_IdentityChange{};
+    float m_YieldChange{};
+    std::string m_LoyaltyLevelType{};
+    std::string m_Name{};
+    std::optional<std::string> m_Description{};
 
     // Linux XP2 RVA 0x223e1b0
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -35,20 +40,12 @@ public:
     // Linux XP2 RVA 0x223e200
     void SetYieldChange(float yieldChange) { m_YieldChange = yieldChange; }
 
-    float m_GrowthChange{};
-    float m_YieldChange{};
-    std::string m_Name{};
-
     // Linux XP2 RVA 0x288c5b0
     [[nodiscard]] float GetGrowthChange() const { return m_GrowthChange; }
     // Linux XP2 RVA 0x289c240
     [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
     // Linux XP2 RVA 0x289c230
     [[nodiscard]] float GetYieldChange() const { return m_YieldChange; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::int32_t m_LoyaltyMax{};
-    std::int32_t m_LoyaltyMin{};
 
     // Linux XP2 RVA 0x2878f60
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -60,11 +57,8 @@ public:
     void SetDescription(const char * description);
     void SetLoyaltyLevelType(const char * loyaltyLevelType);
     void SetName(const char * name);
-    // XP2 declaration 0x223e130
-    static void Construct();
-    // XP2 declaration 0x227dcd0
-    // XP2 declaration 0x227dd10
-    void Destruct();
+    LoyaltyLevel();
+    ~LoyaltyLevel() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

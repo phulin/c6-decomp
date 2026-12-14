@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class StartingGovernment : public IProperties {
 public:
-    std::string m_Era{};
-    std::string m_Government{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_Era{};
+    std::string m_Government{};
+    bool m_Change{};
     const Era* m_EraReference{};
+    const Government* m_GovernmentReference{};
 
     // Linux XP2 RVA 0x2291e70
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -31,9 +32,6 @@ public:
     // Linux XP2 RVA 0x2321320
     void SetGovernmentReference(const Government* governmentReference) { m_GovernmentReference = governmentReference; }
 
-    bool m_Change{};
-    const Government* m_GovernmentReference{};
-
     // Linux XP2 RVA 0x2b2c4a0
     [[nodiscard]] const Government* GetGovernmentReference() const { return m_GovernmentReference; }
     // Linux XP2 RVA 0x2b2c4b0
@@ -41,11 +39,8 @@ public:
 
     void SetEra(const char * era);
     void SetGovernment(const char * government);
-    // XP2 declaration 0x226fce0
-    static void Construct();
-    // XP2 declaration 0x2280780
-    // XP2 declaration 0x22807b0
-    void Destruct();
+    StartingGovernment();
+    ~StartingGovernment() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

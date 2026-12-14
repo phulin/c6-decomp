@@ -11,10 +11,14 @@
 namespace GameCore::Definition {
 class ObsoletePolicy : public IProperties {
 public:
-    std::string m_PolicyType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_PolicyType{};
+    std::optional<std::string> m_ObsoletePolicy{};
+    std::optional<std::string> m_RequiresAvailableGreatPersonClass{};
+    const Policy* m_ObsoletePolicyReference{};
+    const Policy* m_PolicyReference{};
+    const GreatPersonClass* m_RequiresAvailableGreatPersonClassReference{};
 
     // Linux XP2 RVA 0x229a690
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -28,12 +32,6 @@ public:
     void SetPolicyReference(const Policy* policyReference) { m_PolicyReference = policyReference; }
     // Linux XP2 RVA 0x229a710
     void SetRequiresAvailableGreatPersonClassReference(const GreatPersonClass* requiresAvailableGreatPersonClassReference) { m_RequiresAvailableGreatPersonClassReference = requiresAvailableGreatPersonClassReference; }
-
-    std::optional<std::string> m_ObsoletePolicy{};
-    std::optional<std::string> m_RequiresAvailableGreatPersonClass{};
-    const Policy* m_ObsoletePolicyReference{};
-    const Policy* m_PolicyReference{};
-    const GreatPersonClass* m_RequiresAvailableGreatPersonClassReference{};
 
     // Linux XP2 RVA 0x2a80fd0
     [[nodiscard]] const char* GetObsoletePolicy() const { return m_ObsoletePolicy ? m_ObsoletePolicy->c_str() : nullptr; }
@@ -49,11 +47,8 @@ public:
     void SetObsoletePolicy(const char * obsoletePolicy);
     void SetPolicyType(const char * policyType);
     void SetRequiresAvailableGreatPersonClass(const char * requiresAvailableGreatPersonClass);
-    // XP2 declaration 0x2241210
-    static void Construct();
-    // XP2 declaration 0x227e7c0
-    // XP2 declaration 0x227e800
-    void Destruct();
+    ObsoletePolicy();
+    ~ObsoletePolicy() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

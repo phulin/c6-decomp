@@ -11,11 +11,12 @@
 namespace GameCore::Definition {
 class GreatWork_YieldChange : public IProperties {
 public:
-    std::string m_GreatWorkType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_YieldChange{};
+    std::string m_GreatWorkType{};
+    std::string m_YieldType{};
+    const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x22965a0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -28,23 +29,16 @@ public:
     // Linux XP2 RVA 0x2296a30
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    const Yield* m_YieldReference{};
-
     // Linux XP2 RVA 0x2059300
     [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-
-    std::int32_t m_YieldChange{};
 
     // Linux XP2 RVA 0x20592f0
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
     void SetGreatWorkType(const char * greatWorkType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2239640
-    static void Construct();
-    // XP2 declaration 0x227d090
-    // XP2 declaration 0x227d0c0
-    void Destruct();
+    GreatWork_YieldChange();
+    ~GreatWork_YieldChange() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

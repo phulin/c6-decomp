@@ -12,66 +12,12 @@ void NamedOceanCivilization::SetNamedOceanType(const char* namedOceanType) {
     m_NamedOceanType = namedOceanType ? namedOceanType : "";
 }
 
-// XP2 pending 0x22404e0
-void NamedOceanCivilization::Construct() {
-    /* XP2 assembly
-    0x22404e0: push   r15
-    0x22404e2: push   r14
-    0x22404e4: push   rbx
-    0x22404e5: mov    rbx,rdi
-    0x22404e8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22404ed: mov    rax,QWORD PTR [rip+0x18d69fc]        # 3b16ef0 <vtable for GameCore::Definition::NamedOceanCivilization+0xf0b08>
-    0x22404f4: add    rax,0x10
-    0x22404f8: mov    QWORD PTR [rbx],rax
-    0x22404fb: lea    r14,[rbx+0x18]
-    0x22404ff: mov    rdi,r14
-    0x2240502: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2240507: lea    rdi,[rbx+0x20]
-    0x224050b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2240510: pop    rbx
-    0x2240511: pop    r14
-    0x2240513: pop    r15
-    0x2240515: ret
-    0x2240516: mov    r15,rax
-    0x2240519: mov    rdi,r14
-    0x224051c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2240521: jmp    2240526
-    0x2240523: mov    r15,rax
-    0x2240526: mov    rdi,rbx
-    0x2240529: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x224052e: mov    rdi,r15
-    0x2240531: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22404e0);
-}
+// Linux XP2 RVA 0x22404e0
+NamedOceanCivilization::NamedOceanCivilization() = default;
 
-// XP2 pending 0x227e490
-// XP2 pending 0x227e4c0
-void NamedOceanCivilization::Destruct() {
-    /* XP2 assembly
-    0x227e490: push   rbx
-    0x227e491: mov    rbx,rdi
-    0x227e494: mov    rax,QWORD PTR [rip+0x1898a55]        # 3b16ef0 <vtable for GameCore::Definition::NamedOceanCivilization+0xf0b08>
-    0x227e49b: add    rax,0x10
-    0x227e49f: mov    QWORD PTR [rbx],rax
-    0x227e4a2: lea    rdi,[rbx+0x20]
-    0x227e4a6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e4ab: lea    rdi,[rbx+0x18]
-    0x227e4af: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227e4b4: mov    rdi,rbx
-    0x227e4b7: pop    rbx
-    0x227e4b8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227e4c0: push   rbx
-    0x227e4c1: mov    rbx,rdi
-    0x227e4c4: call   1e7ee20 <GameCore::Definition::NamedOceanCivilization::~NamedOceanCivilization()@plt>
-    0x227e4c9: mov    rdi,rbx
-    0x227e4cc: pop    rbx
-    0x227e4cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227e490);
-}
+// Linux XP2 RVA 0x227e490
+// Linux XP2 RVA 0x227e4c0
+NamedOceanCivilization::~NamedOceanCivilization() = default;
 
 // Linux XP2 RVA 0x231d220
 void NamedOceanCivilization::ResolveProperties(Database::IDatabaseQuery1*) {}

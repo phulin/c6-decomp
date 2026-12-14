@@ -1,5 +1,1 @@
 #include "GameCore/Definition/resource_condition.hpp"
-
-// XP2 test 0x226c4b0 Resource_Condition::Resource_Condition
-// XP2 test 0x227fd80 Resource_Condition::~Resource_Condition
-// XP2 test 0x227fdb0 Resource_Condition::~Resource_Condition

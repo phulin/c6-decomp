@@ -10,10 +10,11 @@
 namespace GameCore::Definition {
 class Building_TourismBomb_XP2 : public IProperties {
 public:
-    std::string m_BuildingType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_BuildingTypeHash{};
+    std::int32_t m_TourismBombValue{};
+    std::string m_BuildingType{};
     const Building* m_BuildingReference{};
 
     // Linux XP2 RVA 0x2287b10
@@ -27,20 +28,14 @@ public:
     // Linux XP2 RVA 0x2287b30
     void SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
 
-    std::uint32_t m_BuildingTypeHash{};
-    std::int32_t m_TourismBombValue{};
-
     // Linux XP2 RVA 0x2bf3c50
     [[nodiscard]] std::int32_t GetTourismBombValue() const { return m_TourismBombValue; }
     // Linux XP2 RVA 0x22b2620
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_BuildingTypeHash; }
 
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x2227820
-    static void Construct();
-    // XP2 declaration 0x2279680
-    // XP2 declaration 0x22796b0
-    void Destruct();
+    Building_TourismBomb_XP2();
+    ~Building_TourismBomb_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

@@ -10,10 +10,11 @@
 namespace GameCore::Definition {
 class Unit_MODE : public IProperties {
 public:
-    std::string m_UnitType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_UnitTypeHash{};
+    std::int32_t m_ActionCharges{};
+    std::string m_UnitType{};
 
     // Linux XP2 RVA 0x2277270
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -22,20 +23,14 @@ public:
     // Linux XP2 RVA 0x2277280
     void SetActionCharges(std::int32_t actionCharges) { m_ActionCharges = actionCharges; }
 
-    std::uint32_t m_UnitTypeHash{};
-    std::int32_t m_ActionCharges{};
-
     // Linux XP2 RVA 0x21d64a0
     [[nodiscard]] std::int32_t GetActionCharges() const { return m_ActionCharges; }
     // Linux XP2 RVA 0x21d7440
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitTypeHash; }
 
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x2277230
-    static void Construct();
-    // XP2 declaration 0x2281ae0
-    // XP2 declaration 0x2281b10
-    void Destruct();
+    Unit_MODE();
+    ~Unit_MODE() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

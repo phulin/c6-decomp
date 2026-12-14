@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class DeforestationEffect : public IProperties {
 public:
-    std::string m_DeforestationEffectType{};
-    std::optional<std::string> m_Name{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_DeforestationEffectTypeHash{};
+    std::int32_t m_CO2PercentModifier{};
+    float m_MaxAverageDeforestation{};
+    std::string m_DeforestationEffectType{};
+    std::optional<std::string> m_Name{};
 
     // Linux XP2 RVA 0x222b700
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -31,23 +32,16 @@ public:
     // Linux XP2 RVA 0x222b720
     void SetMaxAverageDeforestation(float maxAverageDeforestation) { m_MaxAverageDeforestation = maxAverageDeforestation; }
 
-    float m_MaxAverageDeforestation{};
-
     // Linux XP2 RVA 0x29743d0
     [[nodiscard]] float GetMaxAverageDeforestation() const { return m_MaxAverageDeforestation; }
-
-    std::int32_t m_CO2PercentModifier{};
 
     // Linux XP2 RVA 0x29743e0
     [[nodiscard]] std::int32_t GetCO2PercentModifier() const { return m_CO2PercentModifier; }
 
     void SetDeforestationEffectType(const char * deforestationEffectType);
     void SetName(const char * name);
-    // XP2 declaration 0x222b6a0
-    static void Construct();
-    // XP2 declaration 0x227a530
-    // XP2 declaration 0x227a560
-    void Destruct();
+    DeforestationEffect();
+    ~DeforestationEffect() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetName() const;

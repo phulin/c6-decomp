@@ -11,11 +11,15 @@
 namespace GameCore::Definition {
 class UnitAbility : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_UnitAbilityTypeHash{};
+    std::string m_UnitAbilityType{};
+    bool m_Inactive{};
+    bool m_Permanent{};
+    bool m_ShowFloatTextWhenEarned{};
     std::optional<std::string> m_Description{};
     std::optional<std::string> m_Name{};
-
-    std::int32_t m_DatabaseRowId{};
-    bool m_ShowFloatTextWhenEarned{};
     UnitAbilityModifierReferenceCollection m_UnitAbilityModifierCollection{};
 
     // Linux XP2 RVA 0x23249a0
@@ -35,10 +39,6 @@ public:
     // Linux XP2 RVA 0x2324c80
     void SetUnitAbilityModifierCollection(UnitAbilityModifierReferenceCollection&& unitAbilityModifierCollection) { m_UnitAbilityModifierCollection = std::move(unitAbilityModifierCollection); }
 
-    std::string m_UnitAbilityType{};
-    bool m_Inactive{};
-    bool m_Permanent{};
-
     // Linux XP2 RVA 0x20e3330
     [[nodiscard]] const char* GetTypeName() const { return m_UnitAbilityType.c_str(); }
     // Linux XP2 RVA 0x242f970
@@ -48,9 +48,6 @@ public:
     // Linux XP2 RVA 0x2d81980
     [[nodiscard]] bool IsPermanent() const { return m_Permanent; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_UnitAbilityTypeHash{};
-
     // Linux XP2 RVA 0x20e3340
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x2312290
@@ -59,11 +56,8 @@ public:
     void SetDescription(const char * description);
     void SetName(const char * name);
     void SetUnitAbilityType(const char * unitAbilityType);
-    // XP2 declaration 0x2275210
-    static void Construct();
-    // XP2 declaration 0x2281450
-    // XP2 declaration 0x2281490
-    void Destruct();
+    UnitAbility();
+    ~UnitAbility() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;
 };

@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class ExcludedAdjacency : public IProperties {
 public:
-    std::string m_TraitType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_TraitType{};
+    std::string m_YieldChangeId{};
+    const Trait* m_TraitReference{};
 
     // Linux XP2 RVA 0x2292820
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -25,9 +26,6 @@ public:
     // Linux XP2 RVA 0x2292840
     void SetTraitReference(const Trait* traitReference) { m_TraitReference = traitReference; }
 
-    std::string m_YieldChangeId{};
-    const Trait* m_TraitReference{};
-
     // Linux XP2 RVA 0x2a414b0
     [[nodiscard]] const Trait* GetTraitReference() const { return m_TraitReference; }
     // Linux XP2 RVA 0x2a41490
@@ -35,11 +33,8 @@ public:
 
     void SetTraitType(const char * traitType);
     void SetYieldChangeId(const char * yieldChangeId);
-    // XP2 declaration 0x2232fb0
-    static void Construct();
-    // XP2 declaration 0x227bb00
-    // XP2 declaration 0x227bb30
-    void Destruct();
+    ExcludedAdjacency();
+    ~ExcludedAdjacency() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

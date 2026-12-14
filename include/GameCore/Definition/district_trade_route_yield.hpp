@@ -11,11 +11,15 @@
 namespace GameCore::Definition {
 class District_TradeRouteYield : public IProperties {
 public:
-    std::string m_DistrictType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    float m_YieldChangeAsDomesticDestination{};
+    float m_YieldChangeAsInternationalDestination{};
+    float m_YieldChangeAsOrigin{};
+    std::string m_DistrictType{};
+    std::string m_YieldType{};
+    const District* m_DistrictReference{};
+    const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x228f650
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -34,12 +38,6 @@ public:
     // Linux XP2 RVA 0x228fca0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    float m_YieldChangeAsDomesticDestination{};
-    float m_YieldChangeAsInternationalDestination{};
-    float m_YieldChangeAsOrigin{};
-    const District* m_DistrictReference{};
-    const Yield* m_YieldReference{};
-
     // Linux XP2 RVA 0x2c0d6d0
     [[nodiscard]] const District* GetDistrictReference() const { return m_DistrictReference; }
     // Linux XP2 RVA 0x2c0d6f0
@@ -53,11 +51,8 @@ public:
 
     void SetDistrictType(const char * districtType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2230b90
-    static void Construct();
-    // XP2 declaration 0x227b280
-    // XP2 declaration 0x227b2b0
-    void Destruct();
+    District_TradeRouteYield();
+    ~District_TradeRouteYield() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

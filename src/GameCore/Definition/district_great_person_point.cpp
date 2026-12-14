@@ -12,66 +12,12 @@ void District_GreatPersonPoint::SetGreatPersonClassType(const char* greatPersonC
     m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
 }
 
-// XP2 pending 0x2230910
-void District_GreatPersonPoint::Construct() {
-    /* XP2 assembly
-    0x2230910: push   r15
-    0x2230912: push   r14
-    0x2230914: push   rbx
-    0x2230915: mov    rbx,rdi
-    0x2230918: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223091d: mov    rax,QWORD PTR [rip+0x18d8a54]        # 3b09378 <vtable for GameCore::Definition::District_GreatPersonPoint+0xe49d0>
-    0x2230924: add    rax,0x10
-    0x2230928: mov    QWORD PTR [rbx],rax
-    0x223092b: lea    r14,[rbx+0x20]
-    0x223092f: mov    rdi,r14
-    0x2230932: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2230937: lea    rdi,[rbx+0x28]
-    0x223093b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2230940: pop    rbx
-    0x2230941: pop    r14
-    0x2230943: pop    r15
-    0x2230945: ret
-    0x2230946: mov    r15,rax
-    0x2230949: mov    rdi,r14
-    0x223094c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2230951: jmp    2230956
-    0x2230953: mov    r15,rax
-    0x2230956: mov    rdi,rbx
-    0x2230959: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223095e: mov    rdi,r15
-    0x2230961: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2230910);
-}
+// Linux XP2 RVA 0x2230910
+District_GreatPersonPoint::District_GreatPersonPoint() = default;
 
-// XP2 pending 0x227b230
-// XP2 pending 0x227b260
-void District_GreatPersonPoint::Destruct() {
-    /* XP2 assembly
-    0x227b230: push   rbx
-    0x227b231: mov    rbx,rdi
-    0x227b234: mov    rax,QWORD PTR [rip+0x188e13d]        # 3b09378 <vtable for GameCore::Definition::District_GreatPersonPoint+0xe49d0>
-    0x227b23b: add    rax,0x10
-    0x227b23f: mov    QWORD PTR [rbx],rax
-    0x227b242: lea    rdi,[rbx+0x28]
-    0x227b246: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227b24b: lea    rdi,[rbx+0x20]
-    0x227b24f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227b254: mov    rdi,rbx
-    0x227b257: pop    rbx
-    0x227b258: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227b260: push   rbx
-    0x227b261: mov    rbx,rdi
-    0x227b264: call   1f88c80 <GameCore::Definition::District_GreatPersonPoint::~District_GreatPersonPoint()@plt>
-    0x227b269: mov    rdi,rbx
-    0x227b26c: pop    rbx
-    0x227b26d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227b230);
-}
+// Linux XP2 RVA 0x227b230
+// Linux XP2 RVA 0x227b260
+District_GreatPersonPoint::~District_GreatPersonPoint() = default;
 
 // Linux XP2 RVA 0x231bac0
 void District_GreatPersonPoint::ResolveProperties(Database::IDatabaseQuery1*) {}

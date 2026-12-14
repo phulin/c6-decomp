@@ -11,13 +11,24 @@
 namespace GameCore::Definition {
 class GreatPersonClass : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatPersonClassTypeHash{};
+    std::uint32_t m_UnitTypeHash{};
+    std::optional<std::int32_t> m_MaxPlayerInstances{};
     std::string m_ActionIcon{};
     std::string m_DistrictType{};
+    std::string m_GreatPersonClassType{};
     std::string m_IconString{};
-    std::optional<std::string> m_PseudoYieldType{};
+    std::string m_Name{};
     std::string m_UnitType{};
-
-    std::int32_t m_DatabaseRowId{};
+    std::optional<std::string> m_PseudoYieldType{};
+    bool m_AvailableInTimeline{};
+    bool m_GenerateDuplicateIndividuals{};
+    const District* m_DistrictReference{};
+    DefinitionReferenceCollection<ExcludedGreatPersonClass> m_ExclusionReference{};
+    const PseudoYield* m_PseudoYieldReference{};
+    const Unit* m_UnitReference{};
 
     // Linux XP2 RVA 0x2287690
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -40,16 +51,6 @@ public:
     // Linux XP2 RVA 0x2295f50
     void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
 
-    std::optional<std::int32_t> m_MaxPlayerInstances{};
-    std::string m_GreatPersonClassType{};
-    std::string m_Name{};
-    bool m_AvailableInTimeline{};
-    bool m_GenerateDuplicateIndividuals{};
-    const District* m_DistrictReference{};
-    DefinitionReferenceCollection<ExcludedGreatPersonClass> m_ExclusionReference{};
-    const PseudoYield* m_PseudoYieldReference{};
-    const Unit* m_UnitReference{};
-
     // Linux XP2 RVA 0x29d4110
     [[nodiscard]] const District* GetDistrictReference() const { return m_DistrictReference; }
     // Linux XP2 RVA 0x29d3cc0
@@ -71,10 +72,6 @@ public:
     // Linux XP2 RVA 0x29d41b0
     [[nodiscard]] bool IsGenerateDuplicateIndividuals() const { return m_GenerateDuplicateIndividuals; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_GreatPersonClassTypeHash{};
-    std::uint32_t m_UnitTypeHash{};
-
     // Linux XP2 RVA 0x20a1080
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x29393b0
@@ -91,11 +88,8 @@ public:
     void SetName(const char * name);
     void SetPseudoYieldType(const char * pseudoYieldType);
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x22376a0
-    static void Construct();
-    // XP2 declaration 0x227cb90
-    // XP2 declaration 0x227cc00
-    void Destruct();
+    GreatPersonClass();
+    ~GreatPersonClass() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetIconString() const;
 };

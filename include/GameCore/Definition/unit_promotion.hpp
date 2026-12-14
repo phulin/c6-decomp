@@ -11,13 +11,18 @@
 namespace GameCore::Definition {
 class UnitPromotion : public IProperties {
 public:
-    std::string m_Description{};
-    std::string m_Name{};
-    std::optional<std::string> m_Specialization{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_UnitPromotionTypeHash{};
+    std::uint32_t m_PromotionClassHash{};
     std::int32_t m_Column{};
     std::int32_t m_Level{};
+    std::string m_UnitPromotionType{};
+    std::optional<std::string> m_PromotionClass{};
+    std::optional<std::string> m_Specialization{};
+    std::string m_Description{};
+    std::string m_Name{};
+    DefinitionReferenceCollection<UnitPromotionPrereq> m_PrereqUnitPromotionCollection{};
     const UnitPromotionClass* m_PromotionClassReference{};
 
     // Linux XP2 RVA 0x2324ef0
@@ -37,10 +42,6 @@ public:
     // Linux XP2 RVA 0x2325290
     void SetPromotionClassReference(const UnitPromotionClass* promotionClassReference) { m_PromotionClassReference = promotionClassReference; }
 
-    std::string m_UnitPromotionType{};
-    std::optional<std::string> m_PromotionClass{};
-    DefinitionReferenceCollection<UnitPromotionPrereq> m_PrereqUnitPromotionCollection{};
-
     // Linux XP2 RVA 0x2c190b0
     [[nodiscard]] const DefinitionReferenceCollection<UnitPromotionPrereq>& GetPrereqUnitPromotionCollection() const { return m_PrereqUnitPromotionCollection; }
     // Linux XP2 RVA 0x2baa490
@@ -49,10 +50,6 @@ public:
     [[nodiscard]] const char* GetTypeName() const { return m_UnitPromotionType.c_str(); }
     // Linux XP2 RVA 0x20b44d0
     [[nodiscard]] const char* GetUnitPromotionType() const { return m_UnitPromotionType.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_UnitPromotionTypeHash{};
-    std::uint32_t m_PromotionClassHash{};
 
     // Linux XP2 RVA 0x20b44c0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -66,11 +63,8 @@ public:
     void SetPromotionClass(const char * promotionClass);
     void SetSpecialization(const char * specialization);
     void SetUnitPromotionType(const char * unitPromotionType);
-    // XP2 declaration 0x22761c0
-    static void Construct();
-    // XP2 declaration 0x22817f0
-    // XP2 declaration 0x2281850
-    void Destruct();
+    UnitPromotion();
+    ~UnitPromotion() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;
 };

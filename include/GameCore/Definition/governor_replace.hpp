@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class GovernorReplace : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
     std::string m_ReplacesGovernorType{};
     std::string m_UniqueGovernorType{};
-
-    std::int32_t m_DatabaseRowId{};
+    const Governor* m_BaseGovernorReference{};
     const Governor* m_ReplacementGovernorReference{};
 
     // Linux XP2 RVA 0x2295ae0
@@ -28,23 +29,16 @@ public:
     // Linux XP2 RVA 0x2295b30
     void SetReplacementGovernorReference(const Governor* replacementGovernorReference) { m_ReplacementGovernorReference = replacementGovernorReference; }
 
-    const Governor* m_BaseGovernorReference{};
-
     // Linux XP2 RVA 0x2b0d5b0
     [[nodiscard]] const Governor* GetBaseGovernorReference() const { return m_BaseGovernorReference; }
-
-    std::uint32_t m_CollectionIndex{};
 
     // Linux XP2 RVA 0x2b0d5c0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
     void SetReplacesGovernorType(const char * replacesGovernorType);
     void SetUniqueGovernorType(const char * uniqueGovernorType);
-    // XP2 declaration 0x22373d0
-    static void Construct();
-    // XP2 declaration 0x227cae0
-    // XP2 declaration 0x227cb10
-    void Destruct();
+    GovernorReplace();
+    ~GovernorReplace() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

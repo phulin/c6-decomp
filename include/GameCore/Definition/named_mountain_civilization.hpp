@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class NamedMountainCivilization : public IProperties {
 public:
-    std::string m_NamedMountainType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_CivilizationType{};
+    std::string m_NamedMountainType{};
+    const NamedMountain* m_NamedMountainReference{};
 
     // Linux XP2 RVA 0x229a1a0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -25,9 +26,6 @@ public:
     // Linux XP2 RVA 0x229a210
     void SetNamedMountainReference(const NamedMountain* namedMountainReference) { m_NamedMountainReference = namedMountainReference; }
 
-    std::string m_CivilizationType{};
-    const NamedMountain* m_NamedMountainReference{};
-
     // Linux XP2 RVA 0x2df2ba0
     [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
     // Linux XP2 RVA 0x2df2bb0
@@ -35,11 +33,8 @@ public:
 
     void SetCivilizationType(const char * civilizationType);
     void SetNamedMountainType(const char * namedMountainType);
-    // XP2 declaration 0x22401c0
-    static void Construct();
-    // XP2 declaration 0x227e3e0
-    // XP2 declaration 0x227e410
-    void Destruct();
+    NamedMountainCivilization();
+    ~NamedMountainCivilization() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

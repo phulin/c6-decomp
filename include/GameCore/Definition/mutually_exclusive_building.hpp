@@ -11,12 +11,12 @@
 namespace GameCore::Definition {
 class MutuallyExclusiveBuilding : public IProperties {
 public:
-    std::string m_Building{};
-    std::string m_MutuallyExclusiveBuilding{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_Building{};
+    std::string m_MutuallyExclusiveBuilding{};
     const Building* m_BuildingReference{};
+    const Building* m_MutuallyExclusiveBuildingReference{};
 
     // Linux XP2 RVA 0x22854d0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -29,18 +29,13 @@ public:
     // Linux XP2 RVA 0x2299e60
     void SetMutuallyExclusiveBuildingReference(const Building* mutuallyExclusiveBuildingReference) { m_MutuallyExclusiveBuildingReference = mutuallyExclusiveBuildingReference; }
 
-    const Building* m_MutuallyExclusiveBuildingReference{};
-
     // Linux XP2 RVA 0x1fe5320
     [[nodiscard]] const Building* GetMutuallyExclusiveBuildingReference() const { return m_MutuallyExclusiveBuildingReference; }
 
     void SetBuilding(const char * building);
     void SetMutuallyExclusiveBuilding(const char * mutuallyExclusiveBuilding);
-    // XP2 declaration 0x223f4f0
-    static void Construct();
-    // XP2 declaration 0x227e180
-    // XP2 declaration 0x227e1b0
-    void Destruct();
+    MutuallyExclusiveBuilding();
+    ~MutuallyExclusiveBuilding() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

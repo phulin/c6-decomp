@@ -2,33 +2,12 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2280be0
-// XP2 pending 0x2280c10
-void TechnologyPrereq::Destruct() {
-    /* XP2 assembly
-    0x2280be0: push   rbx
-    0x2280be1: mov    rbx,rdi
-    0x2280be4: mov    rax,QWORD PTR [rip+0x189660d]        # 3b171f8 <vtable for GameCore::Definition::TechnologyPrereq+0xef750>
-    0x2280beb: add    rax,0x10
-    0x2280bef: mov    QWORD PTR [rbx],rax
-    0x2280bf2: lea    rdi,[rbx+0x20]
-    0x2280bf6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280bfb: lea    rdi,[rbx+0x18]
-    0x2280bff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280c04: mov    rdi,rbx
-    0x2280c07: pop    rbx
-    0x2280c08: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280c10: push   rbx
-    0x2280c11: mov    rbx,rdi
-    0x2280c14: call   1f27fc0 <GameCore::Definition::TechnologyPrereq::~TechnologyPrereq()@plt>
-    0x2280c19: mov    rdi,rbx
-    0x2280c1c: pop    rbx
-    0x2280c1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2280be0);
-}
+// Linux XP2 RVA 0x2271aa0
+TechnologyPrereq::TechnologyPrereq() = default;
+
+// Linux XP2 RVA 0x2280be0
+// Linux XP2 RVA 0x2280c10
+TechnologyPrereq::~TechnologyPrereq() = default;
 
 // Linux XP2 RVA 0x231e920
 void TechnologyPrereq::ResolveProperties(Database::IDatabaseQuery1*) {}

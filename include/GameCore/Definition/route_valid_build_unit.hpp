@@ -11,11 +11,12 @@
 namespace GameCore::Definition {
 class Route_ValidBuildUnit : public IProperties {
 public:
-    std::string m_RouteType{};
-    std::string m_UnitType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_RouteType{};
+    std::string m_UnitType{};
+    const Route* m_RouteReference{};
+    const Unit* m_UnitReference{};
 
     // Linux XP2 RVA 0x23206c0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -28,9 +29,6 @@ public:
     // Linux XP2 RVA 0x2320ab0
     void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
 
-    const Route* m_RouteReference{};
-    const Unit* m_UnitReference{};
-
     // Linux XP2 RVA 0x2d992c0
     [[nodiscard]] const Route* GetRouteReference() const { return m_RouteReference; }
     // Linux XP2 RVA 0x2d992b0
@@ -38,11 +36,8 @@ public:
 
     void SetRouteType(const char * routeType);
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x226d6c0
-    static void Construct();
-    // XP2 declaration 0x22800d0
-    // XP2 declaration 0x2280100
-    void Destruct();
+    Route_ValidBuildUnit();
+    ~Route_ValidBuildUnit() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

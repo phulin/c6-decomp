@@ -11,9 +11,11 @@
 namespace GameCore::Definition {
 class UnitPromotionClass : public IProperties {
 public:
-    std::string m_Name{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_PromotionClassTypeHash{};
+    std::string m_PromotionClassType{};
+    std::string m_Name{};
     UnitPromotionReferenceCollection m_PromotionCollection{};
     UnitReferenceCollection m_UnitCollection{};
 
@@ -28,15 +30,10 @@ public:
     // Linux XP2 RVA 0x2325630
     void SetUnitCollection(UnitReferenceCollection&& unitCollection) { m_UnitCollection = std::move(unitCollection); }
 
-    std::string m_PromotionClassType{};
-
     // Linux XP2 RVA 0x2c5fc20
     [[nodiscard]] const char* GetPromotionClassType() const { return m_PromotionClassType.c_str(); }
     // Linux XP2 RVA 0x20e3200
     [[nodiscard]] const char* GetTypeName() const { return m_PromotionClassType.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_PromotionClassTypeHash{};
 
     // Linux XP2 RVA 0x20a1160
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -47,11 +44,8 @@ public:
 
     void SetName(const char * name);
     void SetPromotionClassType(const char * promotionClassType);
-    // XP2 declaration 0x22764e0
-    static void Construct();
-    // XP2 declaration 0x22818b0
-    // XP2 declaration 0x22818f0
-    void Destruct();
+    UnitPromotionClass();
+    ~UnitPromotionClass() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;
 };

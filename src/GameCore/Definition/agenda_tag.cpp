@@ -9,61 +9,12 @@ void AgendaTag::SetAgendaTagType(const char* agendaTagType) {
     m_AgendaTagTypeHash = agendaTagType ? c6::initialization::MakeHash(agendaTagType) : 0;
 }
 
-// XP2 pending 0x2220fa0
-void AgendaTag::Construct() {
-    /* XP2 assembly
-    0x2220fa0: push   r14
-    0x2220fa2: push   rbx
-    0x2220fa3: push   rax
-    0x2220fa4: mov    rbx,rdi
-    0x2220fa7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2220fac: mov    rax,QWORD PTR [rip+0x18f1aad]        # 3b12a60 <vtable for GameCore::Definition::AgendaTag+0xef5b8>
-    0x2220fb3: add    rax,0x10
-    0x2220fb7: mov    QWORD PTR [rbx],rax
-    0x2220fba: lea    rdi,[rbx+0x20]
-    0x2220fbe: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2220fc3: add    rbx,0x28
-    0x2220fc7: mov    rdi,rbx
-    0x2220fca: add    rsp,0x8
-    0x2220fce: pop    rbx
-    0x2220fcf: pop    r14
-    0x2220fd1: jmp    1f2ca00 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>::DefinitionReferenceCollection()@plt>
-    0x2220fd6: mov    r14,rax
-    0x2220fd9: mov    rdi,rbx
-    0x2220fdc: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2220fe1: mov    rdi,r14
-    0x2220fe4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2220fa0);
-}
+// Linux XP2 RVA 0x2220fa0
+AgendaTag::AgendaTag() = default;
 
-// XP2 pending 0x22782f0
-// XP2 pending 0x2278320
-void AgendaTag::Destruct() {
-    /* XP2 assembly
-    0x22782f0: push   rbx
-    0x22782f1: mov    rbx,rdi
-    0x22782f4: mov    rax,QWORD PTR [rip+0x189a765]        # 3b12a60 <vtable for GameCore::Definition::AgendaTag+0xef5b8>
-    0x22782fb: add    rax,0x10
-    0x22782ff: mov    QWORD PTR [rbx],rax
-    0x2278302: lea    rdi,[rbx+0x28]
-    0x2278306: call   1fa2530 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>::~DefinitionReferenceCollection()@plt>
-    0x227830b: lea    rdi,[rbx+0x20]
-    0x227830f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278314: mov    rdi,rbx
-    0x2278317: pop    rbx
-    0x2278318: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278320: push   rbx
-    0x2278321: mov    rbx,rdi
-    0x2278324: call   1ef3d50 <GameCore::Definition::AgendaTag::~AgendaTag()@plt>
-    0x2278329: mov    rdi,rbx
-    0x227832c: pop    rbx
-    0x227832d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x22782f0);
-}
+// Linux XP2 RVA 0x22782f0
+// Linux XP2 RVA 0x2278320
+AgendaTag::~AgendaTag() = default;
 
 // Linux XP2 RVA 0x231a9e0
 void AgendaTag::ResolveProperties(Database::IDatabaseQuery1* query) {

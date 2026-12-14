@@ -12,66 +12,12 @@ void District_TradeRouteYield::SetYieldType(const char* yieldType) {
     m_YieldType = yieldType ? yieldType : "";
 }
 
-// XP2 pending 0x2230b90
-void District_TradeRouteYield::Construct() {
-    /* XP2 assembly
-    0x2230b90: push   r15
-    0x2230b92: push   r14
-    0x2230b94: push   rbx
-    0x2230b95: mov    rbx,rdi
-    0x2230b98: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2230b9d: mov    rax,QWORD PTR [rip+0x18ddb94]        # 3b0e738 <vtable for GameCore::Definition::District_TradeRouteYield+0xe9d50>
-    0x2230ba4: add    rax,0x10
-    0x2230ba8: mov    QWORD PTR [rbx],rax
-    0x2230bab: lea    r14,[rbx+0x28]
-    0x2230baf: mov    rdi,r14
-    0x2230bb2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2230bb7: lea    rdi,[rbx+0x30]
-    0x2230bbb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2230bc0: pop    rbx
-    0x2230bc1: pop    r14
-    0x2230bc3: pop    r15
-    0x2230bc5: ret
-    0x2230bc6: mov    r15,rax
-    0x2230bc9: mov    rdi,r14
-    0x2230bcc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2230bd1: jmp    2230bd6
-    0x2230bd3: mov    r15,rax
-    0x2230bd6: mov    rdi,rbx
-    0x2230bd9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2230bde: mov    rdi,r15
-    0x2230be1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2230b90);
-}
+// Linux XP2 RVA 0x2230b90
+District_TradeRouteYield::District_TradeRouteYield() = default;
 
-// XP2 pending 0x227b280
-// XP2 pending 0x227b2b0
-void District_TradeRouteYield::Destruct() {
-    /* XP2 assembly
-    0x227b280: push   rbx
-    0x227b281: mov    rbx,rdi
-    0x227b284: mov    rax,QWORD PTR [rip+0x18934ad]        # 3b0e738 <vtable for GameCore::Definition::District_TradeRouteYield+0xe9d50>
-    0x227b28b: add    rax,0x10
-    0x227b28f: mov    QWORD PTR [rbx],rax
-    0x227b292: lea    rdi,[rbx+0x30]
-    0x227b296: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227b29b: lea    rdi,[rbx+0x28]
-    0x227b29f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227b2a4: mov    rdi,rbx
-    0x227b2a7: pop    rbx
-    0x227b2a8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227b2b0: push   rbx
-    0x227b2b1: mov    rbx,rdi
-    0x227b2b4: call   1f6f6b0 <GameCore::Definition::District_TradeRouteYield::~District_TradeRouteYield()@plt>
-    0x227b2b9: mov    rdi,rbx
-    0x227b2bc: pop    rbx
-    0x227b2bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227b280);
-}
+// Linux XP2 RVA 0x227b280
+// Linux XP2 RVA 0x227b2b0
+District_TradeRouteYield::~District_TradeRouteYield() = default;
 
 // Linux XP2 RVA 0x231bad0
 void District_TradeRouteYield::ResolveProperties(Database::IDatabaseQuery1*) {}

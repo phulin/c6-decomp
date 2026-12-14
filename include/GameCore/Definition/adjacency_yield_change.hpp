@@ -10,21 +10,40 @@
 
 namespace GameCore::Definition {
 class Adjacency_YieldChange : public IProperties {
-    std::int32_t m_DatabaseRowId{};
 
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::int32_t m_TilesRequired{};
+    std::int32_t m_YieldChange{};
+    std::string m_AdjacentResourceClass{};
+    std::string m_Description{};
+    std::string m_ID{};
+    std::string m_YieldType{};
     std::optional<std::string> m_AdjacentDistrict{};
     std::optional<std::string> m_AdjacentFeature{};
     std::optional<std::string> m_AdjacentImprovement{};
     std::optional<std::string> m_AdjacentTerrain{};
-    std::string m_Description{};
     std::optional<std::string> m_ObsoleteCivic{};
     std::optional<std::string> m_ObsoleteTech{};
     std::optional<std::string> m_PrereqCivic{};
     std::optional<std::string> m_PrereqTech{};
-    std::string m_YieldType{};
-
-    std::uint32_t m_CollectionIndex{};
+    bool m_AdjacentNaturalWonder{};
+    bool m_AdjacentResource{};
+    bool m_AdjacentRiver{};
+    bool m_AdjacentSeaResource{};
+    bool m_AdjacentWonder{};
+    bool m_OtherDistrictAdjacent{};
+    bool m_Self{};
+    const District* m_DistrictReference{};
+    const Feature* m_FeatureReference{};
+    const Improvement* m_ImprovementReference{};
+    const Civic* m_ObsoleteCivicReference{};
+    const Technology* m_ObsoleteTechReference{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
+    const Terrain* m_TerrainReference{};
+    const Yield* m_YieldTypeReference{};
 
     // Linux XP2 RVA 0x22a6810
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
@@ -63,25 +82,6 @@ public:
     // Linux XP2 RVA 0x2282200
     void SetYieldTypeReference(const Yield* yieldTypeReference) { m_YieldTypeReference = yieldTypeReference; }
 
-    std::string m_AdjacentResourceClass{};
-    std::string m_ID{};
-    bool m_Self{};
-    bool m_AdjacentRiver{};
-    bool m_AdjacentSeaResource{};
-    bool m_AdjacentResource{};
-    bool m_AdjacentWonder{};
-    bool m_OtherDistrictAdjacent{};
-    bool m_AdjacentNaturalWonder{};
-    const District* m_DistrictReference{};
-    const Feature* m_FeatureReference{};
-    const Improvement* m_ImprovementReference{};
-    const Civic* m_ObsoleteCivicReference{};
-    const Technology* m_ObsoleteTechReference{};
-    const Civic* m_PrereqCivicReference{};
-    const Technology* m_PrereqTechReference{};
-    const Terrain* m_TerrainReference{};
-    const Yield* m_YieldTypeReference{};
-
     // Linux XP2 RVA 0x2a41360
     [[nodiscard]] const char* GetAdjacentResourceClass() const { return m_AdjacentResourceClass.c_str(); }
     // Linux XP2 RVA 0x2a41400
@@ -119,9 +119,6 @@ public:
     // Linux XP2 RVA 0x2a41320
     [[nodiscard]] bool IsSelf() const { return m_Self; }
 
-    std::int32_t m_TilesRequired{};
-    std::int32_t m_YieldChange{};
-
     // Linux XP2 RVA 0x2a41410
     [[nodiscard]] std::int32_t GetTilesRequired() const { return m_TilesRequired; }
     // Linux XP2 RVA 0x2a41310
@@ -139,12 +136,9 @@ public:
     void SetPrereqCivic(const char * prereqCivic);
     void SetPrereqTech(const char * prereqTech);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x221f9f0
-    static void Construct();
+    Adjacency_YieldChange();
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2278030
-    // XP2 declaration 0x22780d0
-    void Destruct();
+    ~Adjacency_YieldChange() override;
     int32_t GetDatabaseRowId() const;
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
     void ResolveProperties(Database::IDatabaseQuery1 * db);

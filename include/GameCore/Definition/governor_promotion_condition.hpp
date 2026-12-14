@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class GovernorPromotionCondition : public IProperties {
 public:
-    std::optional<std::string> m_EarliestGameEra{};
-    std::string m_GovernorPromotionType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GovernorPromotionTypeHash{};
+    std::string m_GovernorPromotionType{};
+    std::optional<std::string> m_EarliestGameEra{};
     bool m_HiddenWithoutPrereqs{};
+    const Era* m_EarliestGameEraReference{};
 
     // Linux XP2 RVA 0x2295a20
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -31,23 +32,16 @@ public:
     // Linux XP2 RVA 0x2295a40
     void SetEarliestGameEraReference(const Era* earliestGameEraReference) { m_EarliestGameEraReference = earliestGameEraReference; }
 
-    const Era* m_EarliestGameEraReference{};
-
     // Linux XP2 RVA 0x2b0d950
     [[nodiscard]] const Era* GetEarliestGameEraReference() const { return m_EarliestGameEraReference; }
-
-    std::uint32_t m_GovernorPromotionTypeHash{};
 
     // Linux XP2 RVA 0x2b0d940
     [[nodiscard]] std::uint32_t GetGovernorPromotionTypeHash() const { return m_GovernorPromotionTypeHash; }
 
     void SetEarliestGameEra(const char * earliestGameEra);
     void SetGovernorPromotionType(const char * governorPromotionType);
-    // XP2 declaration 0x2237000
-    static void Construct();
-    // XP2 declaration 0x227c9a0
-    // XP2 declaration 0x227c9d0
-    void Destruct();
+    GovernorPromotionCondition();
+    ~GovernorPromotionCondition() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

@@ -11,12 +11,22 @@
 namespace GameCore::Definition {
 class Unit_XP2 : public IProperties {
 public:
-    std::string m_UnitType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_UnitTypeHash{};
+    std::uint32_t m_ResourceMaintenanceTypeHash{};
+    std::int32_t m_ResourceCost{};
+    std::int32_t m_ResourceMaintenanceAmount{};
+    std::int32_t m_TourismBomb{};
+    std::string m_UnitType{};
+    std::optional<std::string> m_ResourceMaintenanceType{};
     bool m_CanCauseDisasters{};
+    bool m_CanEarnExperience{};
+    bool m_CanFormMilitaryFormation{};
     bool m_CanSacrificeUnits{};
+    bool m_MajorCivOnly{};
+    bool m_TourismBombPossible{};
+    const Resource* m_ResourceReference{};
 
     // Linux XP2 RVA 0x23257e0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -47,13 +57,6 @@ public:
     // Linux XP2 RVA 0x2325800
     void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
 
-    std::optional<std::string> m_ResourceMaintenanceType{};
-    bool m_TourismBombPossible{};
-    bool m_MajorCivOnly{};
-    bool m_CanFormMilitaryFormation{};
-    bool m_CanEarnExperience{};
-    const Resource* m_ResourceReference{};
-
     // Linux XP2 RVA 0x2bab2a0
     [[nodiscard]] const char* GetResourceMaintenanceType() const { return m_ResourceMaintenanceType ? m_ResourceMaintenanceType->c_str() : nullptr; }
     // Linux XP2 RVA 0x21c11b0
@@ -66,12 +69,6 @@ public:
     [[nodiscard]] bool IsMajorCivOnly() const { return m_MajorCivOnly; }
     // Linux XP2 RVA 0x21d64c0
     [[nodiscard]] bool IsTourismBombPossible() const { return m_TourismBombPossible; }
-
-    std::uint32_t m_UnitTypeHash{};
-    std::uint32_t m_ResourceMaintenanceTypeHash{};
-    std::int32_t m_ResourceCost{};
-    std::int32_t m_ResourceMaintenanceAmount{};
-    std::int32_t m_TourismBomb{};
 
     // Linux XP2 RVA 0x21d6890
     [[nodiscard]] std::int32_t GetResourceCost() const { return m_ResourceCost; }
@@ -86,11 +83,8 @@ public:
 
     void SetResourceMaintenanceType(const char * resourceMaintenanceType);
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x2277420
-    static void Construct();
-    // XP2 declaration 0x2281be0
-    // XP2 declaration 0x2281c10
-    void Destruct();
+    Unit_XP2();
+    ~Unit_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

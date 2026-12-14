@@ -10,10 +10,11 @@
 namespace GameCore::Definition {
 class PseudoYield : public IProperties {
 public:
-    std::string m_PseudoYieldType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_PseudoYieldTypeHash{};
     float m_DefaultValue{};
+    std::string m_PseudoYieldType{};
 
     // Linux XP2 RVA 0x210f090
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -26,20 +27,14 @@ public:
     // Linux XP2 RVA 0x2244200
     void SetDefaultValue(float defaultValue) { m_DefaultValue = defaultValue; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_PseudoYieldTypeHash{};
-
     // Linux XP2 RVA 0x1fe4ca0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x1ff8340
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PseudoYieldTypeHash; }
 
     void SetPseudoYieldType(const char * pseudoYieldType);
-    // XP2 declaration 0x22441b0
-    static void Construct();
-    // XP2 declaration 0x227f000
-    // XP2 declaration 0x227f030
-    void Destruct();
+    PseudoYield();
+    ~PseudoYield() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

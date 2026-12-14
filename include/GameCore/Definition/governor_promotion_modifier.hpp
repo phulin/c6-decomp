@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class GovernorPromotionModifier : public IProperties {
 public:
-    std::string m_GovernorPromotionType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_GovernorPromotionType{};
+    std::string m_ModifierId{};
+    const GovernorPromotion* m_GovernorPromotionReference{};
 
     // Linux XP2 RVA 0x2295a80
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -25,9 +26,6 @@ public:
     // Linux XP2 RVA 0x2295aa0
     void SetGovernorPromotionReference(const GovernorPromotion* governorPromotionReference) { m_GovernorPromotionReference = governorPromotionReference; }
 
-    std::string m_ModifierId{};
-    const GovernorPromotion* m_GovernorPromotionReference{};
-
     // Linux XP2 RVA 0x242fa80
     [[nodiscard]] const GovernorPromotion* GetGovernorPromotionReference() const { return m_GovernorPromotionReference; }
     // Linux XP2 RVA 0x242fa90
@@ -35,11 +33,8 @@ public:
 
     void SetGovernorPromotionType(const char * governorPromotionType);
     void SetModifierId(const char * modifierId);
-    // XP2 declaration 0x2237180
-    static void Construct();
-    // XP2 declaration 0x227c9f0
-    // XP2 declaration 0x227ca20
-    void Destruct();
+    GovernorPromotionModifier();
+    ~GovernorPromotionModifier() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

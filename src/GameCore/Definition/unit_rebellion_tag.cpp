@@ -13,66 +13,12 @@ void Unit_RebellionTag::SetTag(const char* tag) {
     m_Tag = tag ? tag : "";
 }
 
-// XP2 pending 0x2277290
-void Unit_RebellionTag::Construct() {
-    /* XP2 assembly
-    0x2277290: push   r15
-    0x2277292: push   r14
-    0x2277294: push   rbx
-    0x2277295: mov    rbx,rdi
-    0x2277298: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x227729d: mov    rax,QWORD PTR [rip+0x189bef4]        # 3b13198 <vtable for GameCore::Definition::Unit_RebellionTag+0xeaf70>
-    0x22772a4: add    rax,0x10
-    0x22772a8: mov    QWORD PTR [rbx],rax
-    0x22772ab: lea    r14,[rbx+0x20]
-    0x22772af: mov    rdi,r14
-    0x22772b2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22772b7: lea    rdi,[rbx+0x28]
-    0x22772bb: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22772c0: pop    rbx
-    0x22772c1: pop    r14
-    0x22772c3: pop    r15
-    0x22772c5: ret
-    0x22772c6: mov    r15,rax
-    0x22772c9: mov    rdi,r14
-    0x22772cc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22772d1: jmp    22772d6
-    0x22772d3: mov    r15,rax
-    0x22772d6: mov    rdi,rbx
-    0x22772d9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22772de: mov    rdi,r15
-    0x22772e1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2277290);
-}
+// Linux XP2 RVA 0x2277290
+Unit_RebellionTag::Unit_RebellionTag() = default;
 
-// XP2 pending 0x2281b30
-// XP2 pending 0x2281b60
-void Unit_RebellionTag::Destruct() {
-    /* XP2 assembly
-    0x2281b30: push   rbx
-    0x2281b31: mov    rbx,rdi
-    0x2281b34: mov    rax,QWORD PTR [rip+0x189165d]        # 3b13198 <vtable for GameCore::Definition::Unit_RebellionTag+0xeaf70>
-    0x2281b3b: add    rax,0x10
-    0x2281b3f: mov    QWORD PTR [rbx],rax
-    0x2281b42: lea    rdi,[rbx+0x28]
-    0x2281b46: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2281b4b: lea    rdi,[rbx+0x20]
-    0x2281b4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2281b54: mov    rdi,rbx
-    0x2281b57: pop    rbx
-    0x2281b58: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2281b60: push   rbx
-    0x2281b61: mov    rbx,rdi
-    0x2281b64: call   1ea3ec0 <GameCore::Definition::Unit_RebellionTag::~Unit_RebellionTag()@plt>
-    0x2281b69: mov    rdi,rbx
-    0x2281b6c: pop    rbx
-    0x2281b6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2281b30);
-}
+// Linux XP2 RVA 0x2281b30
+// Linux XP2 RVA 0x2281b60
+Unit_RebellionTag::~Unit_RebellionTag() = default;
 
 // Linux XP2 RVA 0x231ed80
 void Unit_RebellionTag::ResolveProperties(Database::IDatabaseQuery1*) {}

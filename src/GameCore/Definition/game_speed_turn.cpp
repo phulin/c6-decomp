@@ -7,57 +7,12 @@ void GameSpeed_Turn::SetGameSpeedType(const char* gameSpeedType) {
     m_GameSpeedType = gameSpeedType ? gameSpeedType : "";
 }
 
-// XP2 pending 0x2235630
-void GameSpeed_Turn::Construct() {
-    /* XP2 assembly
-    0x2235630: push   r14
-    0x2235632: push   rbx
-    0x2235633: push   rax
-    0x2235634: mov    rbx,rdi
-    0x2235637: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223563c: mov    rax,QWORD PTR [rip+0x18d2a95]        # 3b080d8 <vtable for GameCore::Definition::GameSpeed_Turn+0xe2ff0>
-    0x2235643: add    rax,0x10
-    0x2235647: mov    QWORD PTR [rbx],rax
-    0x223564a: lea    rdi,[rbx+0x20]
-    0x223564e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2235653: add    rsp,0x8
-    0x2235657: pop    rbx
-    0x2235658: pop    r14
-    0x223565a: ret
-    0x223565b: mov    r14,rax
-    0x223565e: mov    rdi,rbx
-    0x2235661: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2235666: mov    rdi,r14
-    0x2235669: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2235630);
-}
+// Linux XP2 RVA 0x2235630
+GameSpeed_Turn::GameSpeed_Turn() = default;
 
-// XP2 pending 0x227c2c0
-// XP2 pending 0x227c2f0
-void GameSpeed_Turn::Destruct() {
-    /* XP2 assembly
-    0x227c2c0: push   rbx
-    0x227c2c1: mov    rbx,rdi
-    0x227c2c4: mov    rax,QWORD PTR [rip+0x188be0d]        # 3b080d8 <vtable for GameCore::Definition::GameSpeed_Turn+0xe2ff0>
-    0x227c2cb: add    rax,0x10
-    0x227c2cf: mov    QWORD PTR [rbx],rax
-    0x227c2d2: lea    rdi,[rbx+0x20]
-    0x227c2d6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c2db: mov    rdi,rbx
-    0x227c2de: pop    rbx
-    0x227c2df: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227c2f0: push   rbx
-    0x227c2f1: mov    rbx,rdi
-    0x227c2f4: call   1ee71d0 <GameCore::Definition::GameSpeed_Turn::~GameSpeed_Turn()@plt>
-    0x227c2f9: mov    rdi,rbx
-    0x227c2fc: pop    rbx
-    0x227c2fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227c2c0);
-}
+// Linux XP2 RVA 0x227c2c0
+// Linux XP2 RVA 0x227c2f0
+GameSpeed_Turn::~GameSpeed_Turn() = default;
 
 // Linux XP2 RVA 0x231c190
 void GameSpeed_Turn::ResolveProperties(Database::IDatabaseQuery1*) {}

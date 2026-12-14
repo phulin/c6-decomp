@@ -11,12 +11,17 @@
 namespace GameCore::Definition {
 class GovernorPromotion : public IProperties {
 public:
-    std::string m_Description{};
-    std::string m_Name{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GovernorPromotionTypeHash{};
     std::int32_t m_Column{};
     std::int32_t m_Level{};
+    std::string m_Description{};
+    std::string m_GovernorPromotionType{};
+    std::string m_Name{};
+    bool m_BaseAbility{};
+    DefinitionReferenceCollection<Governor> m_GovernorCollection{};
+    DefinitionReferenceCollection<GovernorPromotion> m_PrereqGovernorPromotions{};
 
     // Linux XP2 RVA 0x2294fd0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -39,11 +44,6 @@ public:
     // Linux XP2 RVA 0x22959e0
     void SetPrereqGovernorPromotions(GovernorPromotionReferenceCollection&& prereqGovernorPromotions) { m_PrereqGovernorPromotions = std::move(prereqGovernorPromotions); }
 
-    std::string m_GovernorPromotionType{};
-    bool m_BaseAbility{};
-    DefinitionReferenceCollection<Governor> m_GovernorCollection{};
-    DefinitionReferenceCollection<GovernorPromotion> m_PrereqGovernorPromotions{};
-
     // Linux XP2 RVA 0x21d5cd0
     [[nodiscard]] const DefinitionReferenceCollection<Governor>& GetGovernorCollection() const { return m_GovernorCollection; }
     // Linux XP2 RVA 0x2b0d910
@@ -52,9 +52,6 @@ public:
     [[nodiscard]] const char* GetTypeName() const { return m_GovernorPromotionType.c_str(); }
     // Linux XP2 RVA 0x2b0d850
     [[nodiscard]] bool IsBaseAbility() const { return m_BaseAbility; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_GovernorPromotionTypeHash{};
 
     // Linux XP2 RVA 0x2119360
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -65,11 +62,8 @@ public:
     void SetDescription(const char * description);
     void SetGovernorPromotionType(const char * governorPromotionType);
     void SetName(const char * name);
-    // XP2 declaration 0x2236cd0
-    static void Construct();
-    // XP2 declaration 0x227c900
-    // XP2 declaration 0x227c950
-    void Destruct();
+    GovernorPromotion();
+    ~GovernorPromotion() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;
 };

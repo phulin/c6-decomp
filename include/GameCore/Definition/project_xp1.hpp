@@ -11,10 +11,12 @@
 namespace GameCore::Definition {
 class Project_XP1 : public IProperties {
 public:
-    std::string m_ProjectType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ProjectTypeHash{};
+    float m_IdentityPerCitizenChange{};
+    std::string m_ProjectType{};
+    bool m_UnlocksFromEffect{};
 
     // Linux XP2 RVA 0x2243850
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -25,25 +27,17 @@ public:
     // Linux XP2 RVA 0x2243870
     void SetIsUnlocksFromEffect(bool unlocksFromEffect) { m_UnlocksFromEffect = unlocksFromEffect; }
 
-    float m_IdentityPerCitizenChange{};
-    bool m_UnlocksFromEffect{};
-
     // Linux XP2 RVA 0x21d6180
     [[nodiscard]] float GetIdentityPerCitizenChange() const { return m_IdentityPerCitizenChange; }
     // Linux XP2 RVA 0x285fd30
     [[nodiscard]] bool IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
 
-    std::uint32_t m_ProjectTypeHash{};
-
     // Linux XP2 RVA 0x21d72d0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProjectTypeHash; }
 
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x2243810
-    static void Construct();
-    // XP2 declaration 0x227ee00
-    // XP2 declaration 0x227ee30
-    void Destruct();
+    Project_XP1();
+    ~Project_XP1() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

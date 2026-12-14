@@ -11,14 +11,21 @@
 namespace GameCore::Definition {
 class BarbarianTribeName : public IProperties {
 public:
-    std::optional<std::string> m_RaidingBehaviorTree{};
-    std::optional<std::string> m_ScoutingBehaviorTree{};
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_TribeNameTypeHash{};
+    std::optional<std::int32_t> m_NumMilitary{};
+    std::optional<std::int32_t> m_NumScouts{};
+    std::optional<std::int32_t> m_PercentRangedUnits{};
+    std::optional<std::int32_t> m_RaidingBoldness{};
+    std::optional<std::int32_t> m_TurnsToWarriorSpawn{};
+    std::string m_TribeDisplayName{};
     std::string m_TribeNameType{};
     std::string m_TribeType{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_TribeNameTypeHash{};
+    std::optional<std::string> m_RaidingBehaviorTree{};
+    std::optional<std::string> m_ScoutingBehaviorTree{};
     BarbarianAttackForceReferenceCollection m_AttackCollection{};
+    const BarbarianTribe* m_TribeTypeReference{};
 
     // Linux XP2 RVA 0x2283840
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -45,14 +52,6 @@ public:
     // Linux XP2 RVA 0x2283be0
     void SetTribeTypeReference(const BarbarianTribe* tribeTypeReference) { m_TribeTypeReference = tribeTypeReference; }
 
-    std::optional<std::int32_t> m_NumMilitary{};
-    std::optional<std::int32_t> m_NumScouts{};
-    std::optional<std::int32_t> m_PercentRangedUnits{};
-    std::optional<std::int32_t> m_RaidingBoldness{};
-    std::optional<std::int32_t> m_TurnsToWarriorSpawn{};
-    std::string m_TribeDisplayName{};
-    const BarbarianTribe* m_TribeTypeReference{};
-
     // Linux XP2 RVA 0x28293f0
     [[nodiscard]] std::optional<std::int32_t> GetNumMilitary() const { return m_NumMilitary; }
     // Linux XP2 RVA 0x28293d0
@@ -68,8 +67,6 @@ public:
     // Linux XP2 RVA 0x2829410
     [[nodiscard]] std::optional<std::int32_t> GetTurnsToWarriorSpawn() const { return m_TurnsToWarriorSpawn; }
 
-    std::uint32_t m_CollectionIndex{};
-
     // Linux XP2 RVA 0x282a3b0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
@@ -78,11 +75,8 @@ public:
     void SetTribeDisplayName(const char * tribeDisplayName);
     void SetTribeNameType(const char * tribeNameType);
     void SetTribeType(const char * tribeType);
-    // XP2 declaration 0x2222570
-    static void Construct();
-    // XP2 declaration 0x2278930
-    // XP2 declaration 0x2278990
-    void Destruct();
+    BarbarianTribeName();
+    ~BarbarianTribeName() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetTribeNameType() const;

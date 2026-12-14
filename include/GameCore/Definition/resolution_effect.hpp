@@ -11,11 +11,12 @@
 namespace GameCore::Definition {
 class ResolutionEffect : public IProperties {
 public:
-    std::string m_ResolutionType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_ResolutionEffectId{};
+    std::int32_t m_WhichEffect{};
+    std::string m_ModifierId{};
+    std::string m_ResolutionType{};
 
     // Linux XP2 RVA 0x231f590
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -28,23 +29,16 @@ public:
     // Linux XP2 RVA 0x226b4f0
     void SetWhichEffect(std::int32_t whichEffect) { m_WhichEffect = whichEffect; }
 
-    std::string m_ModifierId{};
-
     // Linux XP2 RVA 0x2907880
     [[nodiscard]] const char* GetModifierId() const { return m_ModifierId.c_str(); }
-
-    std::int32_t m_WhichEffect{};
 
     // Linux XP2 RVA 0x242c490
     [[nodiscard]] std::int32_t GetWhichEffect() const { return m_WhichEffect; }
 
     void SetModifierId(const char * modifierId);
     void SetResolutionType(const char * resolutionType);
-    // XP2 declaration 0x226b470
-    static void Construct();
-    // XP2 declaration 0x227fad0
-    // XP2 declaration 0x227fb00
-    void Destruct();
+    ResolutionEffect();
+    ~ResolutionEffect() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

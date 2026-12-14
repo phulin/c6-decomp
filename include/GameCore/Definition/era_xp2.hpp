@@ -11,11 +11,14 @@
 namespace GameCore::Definition {
 class Era_XP2 : public IProperties {
 public:
-    std::string m_EraType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_EraTypeHash{};
+    std::int32_t m_GrievanceDecayRate{};
     std::int32_t m_TensionDecayRate{};
+    std::optional<std::int32_t> m_EraScoreThresholdShift{};
+    std::optional<std::int32_t> m_TradeRouteMinimumEndTurnChange{};
+    std::string m_EraType{};
 
     // Linux XP2 RVA 0x2232f60
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -30,16 +33,10 @@ public:
     // Linux XP2 RVA 0x2232fa0
     void SetTradeRouteMinimumEndTurnChange(const std::optional<std::int32_t>& tradeRouteMinimumEndTurnChange) { m_TradeRouteMinimumEndTurnChange = tradeRouteMinimumEndTurnChange; }
 
-    std::optional<std::int32_t> m_EraScoreThresholdShift{};
-    std::optional<std::int32_t> m_TradeRouteMinimumEndTurnChange{};
-
     // Linux XP2 RVA 0x299e430
     [[nodiscard]] std::optional<std::int32_t> GetEraScoreThresholdShift() const { return m_EraScoreThresholdShift; }
     // Linux XP2 RVA 0x2c0d800
     [[nodiscard]] std::optional<std::int32_t> GetTradeRouteMinimumEndTurnChange() const { return m_TradeRouteMinimumEndTurnChange; }
-
-    std::uint32_t m_EraTypeHash{};
-    std::int32_t m_GrievanceDecayRate{};
 
     // Linux XP2 RVA 0x29889e0
     [[nodiscard]] std::int32_t GetGrievanceDecayRate() const { return m_GrievanceDecayRate; }
@@ -47,11 +44,8 @@ public:
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EraTypeHash; }
 
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x2232f10
-    static void Construct();
-    // XP2 declaration 0x227bab0
-    // XP2 declaration 0x227bae0
-    void Destruct();
+    Era_XP2();
+    ~Era_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

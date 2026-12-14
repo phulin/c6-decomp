@@ -1,4 +1,1 @@
 #include "GameCore/Definition/technology_xp2.hpp"
-
-// XP2 test 0x2280c80 Technology_XP2::~Technology_XP2
-// XP2 test 0x2280cb0 Technology_XP2::~Technology_XP2

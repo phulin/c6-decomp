@@ -11,15 +11,16 @@
 namespace GameCore::Definition {
 class DiplomaticStateAction : public IProperties {
 public:
-    std::optional<std::string> m_TransitionToState{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_Cost{};
     std::int32_t m_DiplomaticActionType{};
     std::int32_t m_StateType{};
     std::int32_t m_Worth{};
+    std::optional<std::string> m_TransitionToState{};
     bool m_AiAllowed{};
+    bool m_TeamOnly{};
+    const DiplomaticAction* m_DiplomaticActionReference{};
     const DiplomaticState* m_TransitionStateReference{};
 
     // Linux XP2 RVA 0x228c2b0
@@ -53,20 +54,14 @@ public:
     // Linux XP2 RVA 0x228c9b0
     void SetTransitionStateReference(const DiplomaticState* transitionStateReference) { m_TransitionStateReference = transitionStateReference; }
 
-    bool m_TeamOnly{};
-    const DiplomaticAction* m_DiplomaticActionReference{};
-
     // Linux XP2 RVA 0x208c4d0
     [[nodiscard]] const DiplomaticAction* GetDiplomaticActionReference() const { return m_DiplomaticActionReference; }
     // Linux XP2 RVA 0x2ab7040
     [[nodiscard]] bool IsTeamOnly() const { return m_TeamOnly; }
 
     void SetTransitionToState(const char * transitionToState);
-    // XP2 declaration 0x222ce20
-    static void Construct();
-    // XP2 declaration 0x227a930
-    // XP2 declaration 0x227a960
-    void Destruct();
+    DiplomaticStateAction();
+    ~DiplomaticStateAction() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

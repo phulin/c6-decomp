@@ -1,5 +1,1 @@
 #include "GameCore/Definition/excluded_great_person_class.hpp"
-
-// XP2 test 0x2233290 ExcludedGreatPersonClass::ExcludedGreatPersonClass
-// XP2 test 0x227bba0 ExcludedGreatPersonClass::~ExcludedGreatPersonClass
-// XP2 test 0x227bbd0 ExcludedGreatPersonClass::~ExcludedGreatPersonClass

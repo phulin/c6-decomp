@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class Leader_XP2 : public IProperties {
 public:
-    std::string m_LeaderType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_LeaderTypeHash{};
+    std::string m_LeaderType{};
+    std::optional<std::string> m_MinorCivBonusType{};
     bool m_OceanStart{};
 
     // Linux XP2 RVA 0x223e110
@@ -24,23 +25,16 @@ public:
     // Linux XP2 RVA 0x223e120
     void SetIsOceanStart(bool oceanStart) { m_OceanStart = oceanStart; }
 
-    std::optional<std::string> m_MinorCivBonusType{};
-
     // Linux XP2 RVA 0x2b35350
     [[nodiscard]] const char* GetMinorCivBonusType() const { return m_MinorCivBonusType ? m_MinorCivBonusType->c_str() : nullptr; }
-
-    std::uint32_t m_LeaderTypeHash{};
 
     // Linux XP2 RVA 0x22e2fc0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_LeaderTypeHash; }
 
     void SetLeaderType(const char * leaderType);
     void SetMinorCivBonusType(const char * minorCivBonusType);
-    // XP2 declaration 0x223e0b0
-    static void Construct();
-    // XP2 declaration 0x227dc80
-    // XP2 declaration 0x227dcb0
-    void Destruct();
+    Leader_XP2();
+    ~Leader_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

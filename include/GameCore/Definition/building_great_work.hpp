@@ -11,12 +11,21 @@
 namespace GameCore::Definition {
 class Building_GreatWork : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatWorkSlotTypeHash{};
+    std::int32_t m_NonUniquePersonTourism{};
+    std::int32_t m_NonUniquePersonYield{};
+    std::int32_t m_NumSlots{};
+    std::int32_t m_ThemingTourismMultiplier{};
+    std::int32_t m_ThemingYieldMultiplier{};
     std::string m_BuildingType{};
     std::string m_GreatWorkSlotType{};
     std::optional<std::string> m_ThemingBonusDescription{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_CollectionIndex{};
+    bool m_ThemingSameEras{};
+    bool m_ThemingSameObjectType{};
+    bool m_ThemingUniqueCivs{};
+    bool m_ThemingUniquePerson{};
     GreatWorkObjectTypeReferenceCollection m_ValidObjectTypes{};
 
     // Linux XP2 RVA 0x2285150
@@ -48,11 +57,6 @@ public:
     // Linux XP2 RVA 0x22879b0
     void SetValidObjectTypes(GreatWorkObjectTypeReferenceCollection&& validObjectTypes) { m_ValidObjectTypes = std::move(validObjectTypes); }
 
-    bool m_ThemingUniquePerson{};
-    bool m_ThemingSameEras{};
-    bool m_ThemingUniqueCivs{};
-    bool m_ThemingSameObjectType{};
-
     // Linux XP2 RVA 0x2059010
     [[nodiscard]] bool IsThemingSameEras() const { return m_ThemingSameEras; }
     // Linux XP2 RVA 0x2869cd0
@@ -61,13 +65,6 @@ public:
     [[nodiscard]] bool IsThemingUniqueCivs() const { return m_ThemingUniqueCivs; }
     // Linux XP2 RVA 0x2059000
     [[nodiscard]] bool IsThemingUniquePerson() const { return m_ThemingUniquePerson; }
-
-    std::uint32_t m_GreatWorkSlotTypeHash{};
-    std::int32_t m_NonUniquePersonTourism{};
-    std::int32_t m_NonUniquePersonYield{};
-    std::int32_t m_NumSlots{};
-    std::int32_t m_ThemingTourismMultiplier{};
-    std::int32_t m_ThemingYieldMultiplier{};
 
     // Linux XP2 RVA 0x2058ff0
     [[nodiscard]] std::uint32_t GetGreatWorkSlotTypeHash() const { return m_GreatWorkSlotTypeHash; }
@@ -85,11 +82,8 @@ public:
     void SetBuildingType(const char * buildingType);
     void SetGreatWorkSlotType(const char * greatWorkSlotType);
     void SetThemingBonusDescription(const char * themingBonusDescription);
-    // XP2 declaration 0x2227330
-    static void Construct();
-    // XP2 declaration 0x22795a0
-    // XP2 declaration 0x22795e0
-    void Destruct();
+    Building_GreatWork();
+    ~Building_GreatWork() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

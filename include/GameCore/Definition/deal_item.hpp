@@ -11,12 +11,13 @@
 namespace GameCore::Definition {
 class DealItem : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DealItemTypeHash{};
     std::string m_DealItemType{};
     std::string m_Description{};
     std::string m_Name{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_CollectionIndex{};
+    bool m_AllowDurationTrade{};
 
     // Linux XP2 RVA 0x222b5a0
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -25,12 +26,8 @@ public:
     // Linux XP2 RVA 0x222b5b0
     void SetIsAllowDurationTrade(bool allowDurationTrade) { m_AllowDurationTrade = allowDurationTrade; }
 
-    bool m_AllowDurationTrade{};
-
     // Linux XP2 RVA 0x2c70eb0
     [[nodiscard]] bool IsAllowDurationTrade() const { return m_AllowDurationTrade; }
-
-    std::uint32_t m_DealItemTypeHash{};
 
     // Linux XP2 RVA 0x22bb7f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DealItemTypeHash; }
@@ -38,11 +35,8 @@ public:
     void SetDealItemType(const char * dealItemType);
     void SetDescription(const char * description);
     void SetName(const char * name);
-    // XP2 declaration 0x222b520
-    static void Construct();
-    // XP2 declaration 0x227a470
-    // XP2 declaration 0x227a4b0
-    void Destruct();
+    DealItem();
+    ~DealItem() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetName() const;

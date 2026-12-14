@@ -11,10 +11,13 @@
 namespace GameCore::Definition {
 class ScoringCategory : public IProperties {
 public:
-    std::string m_Name{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
     std::uint32_t m_CategoryTypeHash{};
+    float m_Multiplier{};
+    std::string m_CategoryType{};
+    std::string m_Name{};
+    DefinitionReferenceCollection<ScoringLineItem> m_ScoringLineItemCollection{};
 
     // Linux XP2 RVA 0x2320b40
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -29,10 +32,6 @@ public:
     // Linux XP2 RVA 0x2320e20
     void SetScoringLineItemCollection(ScoringLineItemReferenceCollection&& scoringLineItemCollection) { m_ScoringLineItemCollection = std::move(scoringLineItemCollection); }
 
-    float m_Multiplier{};
-    std::string m_CategoryType{};
-    DefinitionReferenceCollection<ScoringLineItem> m_ScoringLineItemCollection{};
-
     // Linux XP2 RVA 0x2b7c560
     [[nodiscard]] const char* GetCategoryType() const { return m_CategoryType.c_str(); }
     // Linux XP2 RVA 0x2b7c580
@@ -40,18 +39,13 @@ public:
     // Linux XP2 RVA 0x2b7c590
     [[nodiscard]] const DefinitionReferenceCollection<ScoringLineItem>& GetScoringLineItemCollection() const { return m_ScoringLineItemCollection; }
 
-    std::uint32_t m_CollectionIndex{};
-
     // Linux XP2 RVA 0x2b7c570
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
     void SetCategoryType(const char * categoryType);
     void SetName(const char * name);
-    // XP2 declaration 0x226dca0
-    static void Construct();
-    // XP2 declaration 0x2280230
-    // XP2 declaration 0x2280270
-    void Destruct();
+    ScoringCategory();
+    ~ScoringCategory() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

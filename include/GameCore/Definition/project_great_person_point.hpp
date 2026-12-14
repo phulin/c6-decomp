@@ -11,12 +11,15 @@
 namespace GameCore::Definition {
 class Project_GreatPersonPoint : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_PointProgressionModelHash{};
+    std::int32_t m_PointProgressionParam1{};
+    std::int32_t m_Points{};
     std::string m_GreatPersonClassType{};
     std::string m_PointProgressionModel{};
     std::string m_ProjectType{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::uint32_t m_CollectionIndex{};
+    const GreatPersonClass* m_GreatPersonClassReference{};
     const Project* m_ProjectReference{};
 
     // Linux XP2 RVA 0x229b020
@@ -34,14 +37,8 @@ public:
     // Linux XP2 RVA 0x229b950
     void SetProjectReference(const Project* projectReference) { m_ProjectReference = projectReference; }
 
-    const GreatPersonClass* m_GreatPersonClassReference{};
-
     // Linux XP2 RVA 0x21d60b0
     [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
-
-    std::uint32_t m_PointProgressionModelHash{};
-    std::int32_t m_PointProgressionParam1{};
-    std::int32_t m_Points{};
 
     // Linux XP2 RVA 0x2b148a0
     [[nodiscard]] std::uint32_t GetPointProgressionModelHash() const { return m_PointProgressionModelHash; }
@@ -53,11 +50,8 @@ public:
     void SetGreatPersonClassType(const char * greatPersonClassType);
     void SetPointProgressionModel(const char * pointProgressionModel);
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x2243250
-    static void Construct();
-    // XP2 declaration 0x227ecf0
-    // XP2 declaration 0x227ed30
-    void Destruct();
+    Project_GreatPersonPoint();
+    ~Project_GreatPersonPoint() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

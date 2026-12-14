@@ -11,12 +11,15 @@
 namespace GameCore::Definition {
 class RandomAgendaForCivic : public IProperties {
 public:
-    std::string m_CivicType{};
-    std::string m_VisibilityType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_CivicTypeHash{};
+    std::int32_t m_NumAgendas{};
+    std::string m_CivicType{};
+    std::string m_VisibilityType{};
+    DefinitionReferenceCollection<AgendaTag> m_AgendaTagCollection{};
+    const Civic* m_CivicReference{};
+    const Visibility* m_VisibilityReference{};
 
     // Linux XP2 RVA 0x229c240
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -35,10 +38,6 @@ public:
     // Linux XP2 RVA 0x229c660
     void SetVisibilityReference(const Visibility* visibilityReference) { m_VisibilityReference = visibilityReference; }
 
-    DefinitionReferenceCollection<AgendaTag> m_AgendaTagCollection{};
-    const Civic* m_CivicReference{};
-    const Visibility* m_VisibilityReference{};
-
     // Linux XP2 RVA 0x2b02780
     [[nodiscard]] const DefinitionReferenceCollection<AgendaTag>& GetAgendaTagCollection() const { return m_AgendaTagCollection; }
     // Linux XP2 RVA 0x2b02760
@@ -46,18 +45,13 @@ public:
     // Linux XP2 RVA 0x2b02790
     [[nodiscard]] const Visibility* GetVisibilityReference() const { return m_VisibilityReference; }
 
-    std::int32_t m_NumAgendas{};
-
     // Linux XP2 RVA 0x2b02770
     [[nodiscard]] std::int32_t GetNumAgendas() const { return m_NumAgendas; }
 
     void SetCivicType(const char * civicType);
     void SetVisibilityType(const char * visibilityType);
-    // XP2 declaration 0x22446c0
-    static void Construct();
-    // XP2 declaration 0x227f220
-    // XP2 declaration 0x227f260
-    void Destruct();
+    RandomAgendaForCivic();
+    ~RandomAgendaForCivic() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

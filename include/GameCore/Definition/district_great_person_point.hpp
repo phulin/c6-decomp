@@ -11,11 +11,13 @@
 namespace GameCore::Definition {
 class District_GreatPersonPoint : public IProperties {
 public:
-    std::string m_DistrictType{};
-    std::string m_GreatPersonClassType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_PointsPerTurn{};
+    std::string m_DistrictType{};
+    std::string m_GreatPersonClassType{};
+    const District* m_DistrictReference{};
+    const GreatPersonClass* m_GreatPersonClassReference{};
 
     // Linux XP2 RVA 0x228e7c0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -30,26 +32,18 @@ public:
     // Linux XP2 RVA 0x228fc20
     void SetGreatPersonClassReference(const GreatPersonClass* greatPersonClassReference) { m_GreatPersonClassReference = greatPersonClassReference; }
 
-    const District* m_DistrictReference{};
-    const GreatPersonClass* m_GreatPersonClassReference{};
-
     // Linux XP2 RVA 0x2b14600
     [[nodiscard]] const District* GetDistrictReference() const { return m_DistrictReference; }
     // Linux XP2 RVA 0x21d5950
     [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
-
-    std::int32_t m_PointsPerTurn{};
 
     // Linux XP2 RVA 0x21d5960
     [[nodiscard]] std::int32_t GetPointsPerTurn() const { return m_PointsPerTurn; }
 
     void SetDistrictType(const char * districtType);
     void SetGreatPersonClassType(const char * greatPersonClassType);
-    // XP2 declaration 0x2230910
-    static void Construct();
-    // XP2 declaration 0x227b230
-    // XP2 declaration 0x227b260
-    void Destruct();
+    District_GreatPersonPoint();
+    ~District_GreatPersonPoint() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

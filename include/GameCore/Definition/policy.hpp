@@ -11,14 +11,21 @@
 namespace GameCore::Definition {
 class Policy : public IProperties {
 public:
-    std::optional<std::string> m_Description{};
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_PolicyTypeHash{};
     std::string m_GovernmentSlotType{};
     std::string m_Name{};
+    std::string m_PolicyType{};
+    std::optional<std::string> m_Description{};
     std::optional<std::string> m_PrereqCivic{};
     std::optional<std::string> m_PrereqTech{};
-
-    std::int32_t m_DatabaseRowId{};
+    bool m_ExplicitUnlock{};
+    std::optional<bool> m_RequiresGovernmentUnlock{};
     PolicyModifierReferenceCollection m_PolicyModifiers{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
+    const GovernmentSlot* m_SlotReference{};
 
     // Linux XP2 RVA 0x210c7d0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -39,16 +46,8 @@ public:
     // Linux XP2 RVA 0x229ab40
     void SetSlotReference(const GovernmentSlot* slotReference) { m_SlotReference = slotReference; }
 
-    std::optional<bool> m_RequiresGovernmentUnlock{};
-
     // Linux XP2 RVA 0x2a80e60
     [[nodiscard]] std::optional<bool> IsRequiresGovernmentUnlock() const { return m_RequiresGovernmentUnlock; }
-
-    std::string m_PolicyType{};
-    bool m_ExplicitUnlock{};
-    const Civic* m_PrereqCivicReference{};
-    const Technology* m_PrereqTechReference{};
-    const GovernmentSlot* m_SlotReference{};
 
     // Linux XP2 RVA 0x203b140
     [[nodiscard]] const char* GetPolicyType() const { return m_PolicyType.c_str(); }
@@ -63,9 +62,6 @@ public:
     // Linux XP2 RVA 0x2a80e50
     [[nodiscard]] bool IsExplicitUnlock() const { return m_ExplicitUnlock; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_PolicyTypeHash{};
-
     // Linux XP2 RVA 0x20364d0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x21d5fb0
@@ -79,11 +75,8 @@ public:
     void SetPolicyType(const char * policyType);
     void SetPrereqCivic(const char * prereqCivic);
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x2241660
-    static void Construct();
-    // XP2 declaration 0x227e890
-    // XP2 declaration 0x227e8f0
-    void Destruct();
+    Policy();
+    ~Policy() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetGovernmentSlotType() const;
     const char * GetName() const;

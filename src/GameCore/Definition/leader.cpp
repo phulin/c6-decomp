@@ -36,117 +36,12 @@ void Leader::SetSex(const char* sex) {
     m_Sex = sex ? sex : "";
 }
 
-// XP2 pending 0x223d960
-void Leader::Construct() {
-    /* XP2 assembly
-    0x223d960: push   rbp
-    0x223d961: push   r15
-    0x223d963: push   r14
-    0x223d965: push   r13
-    0x223d967: push   r12
-    0x223d969: push   rbx
-    0x223d96a: push   rax
-    0x223d96b: mov    rbx,rdi
-    0x223d96e: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223d973: mov    rax,QWORD PTR [rip+0x18cf6b6]        # 3b0d030 <vtable for GameCore::Definition::Leader+0xe7248>
-    0x223d97a: add    rax,0x10
-    0x223d97e: mov    QWORD PTR [rbx],rax
-    0x223d981: lea    r14,[rbx+0x28]
-    0x223d985: mov    rdi,r14
-    0x223d988: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223d98d: lea    r15,[rbx+0x30]
-    0x223d991: mov    rdi,r15
-    0x223d994: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223d999: lea    r13,[rbx+0x38]
-    0x223d99d: mov    rdi,r13
-    0x223d9a0: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223d9a5: lea    rbp,[rbx+0x40]
-    0x223d9a9: mov    rdi,rbp
-    0x223d9ac: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223d9b1: lea    rdi,[rbx+0x50]
-    0x223d9b5: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223d9ba: lea    rdi,[rbx+0x68]
-    0x223d9be: call   1e71a00 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>::DefinitionReferenceCollection()@plt>
-    0x223d9c3: lea    rdi,[rbx+0x88]
-    0x223d9ca: call   1fa5c20 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaPreferredLeader>::DefinitionReferenceCollection()@plt>
-    0x223d9cf: lea    rdi,[rbx+0xa0]
-    0x223d9d6: call   1e829c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Religion>::DefinitionReferenceCollection()@plt>
-    0x223d9db: add    rbx,0xb8
-    0x223d9e2: mov    rdi,rbx
-    0x223d9e5: add    rsp,0x8
-    0x223d9e9: pop    rbx
-    0x223d9ea: pop    r12
-    0x223d9ec: pop    r13
-    0x223d9ee: pop    r14
-    0x223d9f0: pop    r15
-    0x223d9f2: pop    rbp
-    0x223d9f3: jmp    1e1f280 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>::DefinitionReferenceCollection()@plt>
-    0x223d9f8: mov    r12,rax
-    0x223d9fb: mov    rdi,rbp
-    0x223d9fe: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x223da03: jmp    223da08
-    0x223da05: mov    r12,rax
-    0x223da08: mov    rdi,r13
-    0x223da0b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223da10: jmp    223da15
-    0x223da12: mov    r12,rax
-    0x223da15: mov    rdi,r15
-    0x223da18: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223da1d: jmp    223da22
-    0x223da1f: mov    r12,rax
-    0x223da22: mov    rdi,r14
-    0x223da25: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223da2a: jmp    223da2f
-    0x223da2c: mov    r12,rax
-    0x223da2f: mov    rdi,rbx
-    0x223da32: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223da37: mov    rdi,r12
-    0x223da3a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x223d960);
-}
+// Linux XP2 RVA 0x223d960
+Leader::Leader() = default;
 
-// XP2 pending 0x227db30
-// XP2 pending 0x227dbb0
-void Leader::Destruct() {
-    /* XP2 assembly
-    0x227db30: push   rbx
-    0x227db31: mov    rbx,rdi
-    0x227db34: mov    rax,QWORD PTR [rip+0x188f4f5]        # 3b0d030 <vtable for GameCore::Definition::Leader+0xe7248>
-    0x227db3b: add    rax,0x10
-    0x227db3f: mov    QWORD PTR [rbx],rax
-    0x227db42: lea    rdi,[rbx+0xb8]
-    0x227db49: call   1f6a3a0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>::~DefinitionReferenceCollection()@plt>
-    0x227db4e: lea    rdi,[rbx+0xa0]
-    0x227db55: call   1ea7960 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Religion>::~DefinitionReferenceCollection()@plt>
-    0x227db5a: lea    rdi,[rbx+0x88]
-    0x227db61: call   1e0d5c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaPreferredLeader>::~DefinitionReferenceCollection()@plt>
-    0x227db66: lea    rdi,[rbx+0x68]
-    0x227db6a: call   1eb4a40 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>::~DefinitionReferenceCollection()@plt>
-    0x227db6f: lea    rdi,[rbx+0x50]
-    0x227db73: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227db78: lea    rdi,[rbx+0x40]
-    0x227db7c: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227db81: lea    rdi,[rbx+0x38]
-    0x227db85: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227db8a: lea    rdi,[rbx+0x30]
-    0x227db8e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227db93: lea    rdi,[rbx+0x28]
-    0x227db97: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227db9c: mov    rdi,rbx
-    0x227db9f: pop    rbx
-    0x227dba0: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227dbb0: push   rbx
-    0x227dbb1: mov    rbx,rdi
-    0x227dbb4: call   1f99a30 <GameCore::Definition::Leader::~Leader()@plt>
-    0x227dbb9: mov    rdi,rbx
-    0x227dbbc: pop    rbx
-    0x227dbbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227db30);
-}
+// Linux XP2 RVA 0x227db30
+// Linux XP2 RVA 0x227dbb0
+Leader::~Leader() = default;
 
 // Linux XP2 RVA 0x231cc90
 void Leader::ResolveProperties(Database::IDatabaseQuery1* query) {

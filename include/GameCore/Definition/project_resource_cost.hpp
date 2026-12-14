@@ -11,11 +11,13 @@
 namespace GameCore::Definition {
 class Project_ResourceCost : public IProperties {
 public:
-    std::string m_ProjectType{};
-    std::string m_ResourceType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_StartProductionCost{};
+    std::string m_ProjectType{};
+    std::string m_ResourceType{};
+    const Project* m_ProjectReference{};
+    const Resource* m_ResourceReference{};
 
     // Linux XP2 RVA 0x229b990
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -30,26 +32,18 @@ public:
     // Linux XP2 RVA 0x229b9e0
     void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
 
-    const Project* m_ProjectReference{};
-    const Resource* m_ResourceReference{};
-
     // Linux XP2 RVA 0x285f690
     [[nodiscard]] const Project* GetProjectReference() const { return m_ProjectReference; }
     // Linux XP2 RVA 0x285f6a0
     [[nodiscard]] const Resource* GetResourceReference() const { return m_ResourceReference; }
-
-    std::int32_t m_StartProductionCost{};
 
     // Linux XP2 RVA 0x285f6b0
     [[nodiscard]] std::int32_t GetStartProductionCost() const { return m_StartProductionCost; }
 
     void SetProjectType(const char * projectType);
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x2243590
-    static void Construct();
-    // XP2 declaration 0x227edb0
-    // XP2 declaration 0x227ede0
-    void Destruct();
+    Project_ResourceCost();
+    ~Project_ResourceCost() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

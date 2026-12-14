@@ -12,66 +12,12 @@ void Feature_AdjacentYield::SetYieldType(const char* yieldType) {
     m_YieldType = yieldType ? yieldType : "";
 }
 
-// XP2 pending 0x2234970
-void Feature_AdjacentYield::Construct() {
-    /* XP2 assembly
-    0x2234970: push   r15
-    0x2234972: push   r14
-    0x2234974: push   rbx
-    0x2234975: mov    rbx,rdi
-    0x2234978: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223497d: mov    rax,QWORD PTR [rip+0x18d92c4]        # 3b0dc48 <vtable for GameCore::Definition::Feature_AdjacentYield+0xe8de0>
-    0x2234984: add    rax,0x10
-    0x2234988: mov    QWORD PTR [rbx],rax
-    0x223498b: lea    r14,[rbx+0x20]
-    0x223498f: mov    rdi,r14
-    0x2234992: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2234997: lea    rdi,[rbx+0x28]
-    0x223499b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22349a0: pop    rbx
-    0x22349a1: pop    r14
-    0x22349a3: pop    r15
-    0x22349a5: ret
-    0x22349a6: mov    r15,rax
-    0x22349a9: mov    rdi,r14
-    0x22349ac: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22349b1: jmp    22349b6
-    0x22349b3: mov    r15,rax
-    0x22349b6: mov    rdi,rbx
-    0x22349b9: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x22349be: mov    rdi,r15
-    0x22349c1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2234970);
-}
+// Linux XP2 RVA 0x2234970
+Feature_AdjacentYield::Feature_AdjacentYield() = default;
 
-// XP2 pending 0x227beb0
-// XP2 pending 0x227bee0
-void Feature_AdjacentYield::Destruct() {
-    /* XP2 assembly
-    0x227beb0: push   rbx
-    0x227beb1: mov    rbx,rdi
-    0x227beb4: mov    rax,QWORD PTR [rip+0x1891d8d]        # 3b0dc48 <vtable for GameCore::Definition::Feature_AdjacentYield+0xe8de0>
-    0x227bebb: add    rax,0x10
-    0x227bebf: mov    QWORD PTR [rbx],rax
-    0x227bec2: lea    rdi,[rbx+0x28]
-    0x227bec6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227becb: lea    rdi,[rbx+0x20]
-    0x227becf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227bed4: mov    rdi,rbx
-    0x227bed7: pop    rbx
-    0x227bed8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227bee0: push   rbx
-    0x227bee1: mov    rbx,rdi
-    0x227bee4: call   1e96cd0 <GameCore::Definition::Feature_AdjacentYield::~Feature_AdjacentYield()@plt>
-    0x227bee9: mov    rdi,rbx
-    0x227beec: pop    rbx
-    0x227beed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227beb0);
-}
+// Linux XP2 RVA 0x227beb0
+// Linux XP2 RVA 0x227bee0
+Feature_AdjacentYield::~Feature_AdjacentYield() = default;
 
 // Linux XP2 RVA 0x231bf30
 void Feature_AdjacentYield::ResolveProperties(Database::IDatabaseQuery1*) {}

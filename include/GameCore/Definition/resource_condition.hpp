@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class Resource_Condition : public IProperties {
 public:
-    std::string m_ResourceType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ResourceTypeHash{};
+    std::string m_ResourceType{};
+    bool m_UnlocksFromEffect{};
     const Resource* m_ResourceReference{};
 
     // Linux XP2 RVA 0x2320480
@@ -30,22 +31,15 @@ public:
     // Linux XP2 RVA 0x23204a0
     void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
 
-    bool m_UnlocksFromEffect{};
-
     // Linux XP2 RVA 0x2b74850
     [[nodiscard]] bool IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
-
-    std::uint32_t m_ResourceTypeHash{};
 
     // Linux XP2 RVA 0x2b74840
     [[nodiscard]] std::uint32_t GetResourceTypeHash() const { return m_ResourceTypeHash; }
 
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x226c4b0
-    static void Construct();
-    // XP2 declaration 0x227fd80
-    // XP2 declaration 0x227fdb0
-    void Destruct();
+    Resource_Condition();
+    ~Resource_Condition() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

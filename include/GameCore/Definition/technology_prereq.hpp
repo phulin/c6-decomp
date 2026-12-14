@@ -8,7 +8,11 @@
 namespace GameCore::Definition {
 class TechnologyPrereq : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_PrereqTech{};
+    std::string m_Technology{};
+    const Technology* m_PrereqTechReference{};
     const Technology* m_TechnologyReference{};
 
     // Linux XP2 RVA 0x2322440
@@ -20,9 +24,6 @@ public:
     // Linux XP2 RVA 0x23227d0
     void SetTechnologyReference(const Technology* technologyReference) { m_TechnologyReference = technologyReference; }
 
-    std::string m_PrereqTech{};
-    std::string m_Technology{};
-
     // Linux XP2 RVA 0x22198e0
     void SetPrereqTech(const char* value) {
         m_PrereqTech = value ? value : "";
@@ -31,22 +32,15 @@ public:
     void SetTechnology(const char* value) {
         m_Technology = value ? value : "";
     }
-    // Linux XP2 RVA 0x2271aa0
-    TechnologyPrereq() = default;
-
-    const Technology* m_PrereqTechReference{};
+    TechnologyPrereq();
 
     // Linux XP2 RVA 0x252ad50
     [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
 
-    std::int32_t m_DatabaseRowId{};
-
     // Linux XP2 RVA 0x2271b00
     void SetDatabaseRowId(std::int32_t value) { m_DatabaseRowId = value; }
 
-    // XP2 declaration 0x2280be0
-    // XP2 declaration 0x2280c10
-    void Destruct();
+    ~TechnologyPrereq() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -11,15 +11,24 @@
 namespace GameCore::Definition {
 class Civilization : public IProperties {
 public:
-    std::optional<std::string> m_Ethnicity{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CivilizationTypeHash{};
+    std::int32_t m_RandomCityNameDepth{};
+    std::string m_Adjective{};
+    std::string m_CivilizationType{};
+    std::string m_StartingCivilizationLevelType{};
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_Ethnicity{};
+    std::string m_Name{};
+    DefinitionReferenceCollection<CivilizationCitizenName> m_CitizenNameCollection{};
     CityNameReferenceCollection m_CityNameCollection{};
     ReligionReferenceCollection m_ReligionCollection{};
     StartBiasFeatureReferenceCollection m_StartBiasFeatureCollection{};
     StartBiasResourceReferenceCollection m_StartBiasResourceCollection{};
     StartBiasRiverReferenceCollection m_StartBiasRiverCollection{};
     StartBiasTerrainReferenceCollection m_StartBiasTerrainCollection{};
+    DefinitionReferenceCollection<Trait> m_TraitCollection{};
 
     // Linux XP2 RVA 0x2289700
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -48,14 +57,6 @@ public:
     // Linux XP2 RVA 0x228afa0
     void SetTraitCollection(TraitReferenceCollection&& traitCollection) { m_TraitCollection = std::move(traitCollection); }
 
-    std::string m_Adjective{};
-    std::string m_CivilizationType{};
-    std::string m_StartingCivilizationLevelType{};
-    std::optional<std::string> m_Description{};
-    std::string m_Name{};
-    DefinitionReferenceCollection<CivilizationCitizenName> m_CitizenNameCollection{};
-    DefinitionReferenceCollection<Trait> m_TraitCollection{};
-
     // Linux XP2 RVA 0x28e8a60
     [[nodiscard]] const char* GetAdjective() const { return m_Adjective.c_str(); }
     // Linux XP2 RVA 0x29b3640
@@ -73,10 +74,6 @@ public:
     // Linux XP2 RVA 0x231b360
     [[nodiscard]] const char* GetTypeName() const { return m_CivilizationType.c_str(); }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_CivilizationTypeHash{};
-    std::int32_t m_RandomCityNameDepth{};
-
     // Linux XP2 RVA 0x263d690
     [[nodiscard]] std::uint32_t GetCivilizationTypeHash() const { return m_CivilizationTypeHash; }
     // Linux XP2 RVA 0x25e6f70
@@ -92,11 +89,8 @@ public:
     void SetEthnicity(const char * ethnicity);
     void SetName(const char * name);
     void SetStartingCivilizationLevelType(const char * startingCivilizationLevelType);
-    // XP2 declaration 0x2229950
-    static void Construct();
-    // XP2 declaration 0x2279d90
-    // XP2 declaration 0x2279e40
-    void Destruct();
+    Civilization();
+    ~Civilization() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

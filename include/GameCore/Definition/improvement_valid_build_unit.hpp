@@ -11,11 +11,13 @@
 namespace GameCore::Definition {
 class Improvement_ValidBuildUnit : public IProperties {
 public:
-    std::string m_ImprovementType{};
-    std::string m_UnitType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_ImprovementType{};
+    std::string m_UnitType{};
+    bool m_ConsumesCharge{};
+    bool m_ValidRepairOnly{};
+    const Unit* m_UnitReference{};
 
     // Linux XP2 RVA 0x2297f70
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -30,10 +32,6 @@ public:
     // Linux XP2 RVA 0x2298d80
     void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
 
-    bool m_ConsumesCharge{};
-    bool m_ValidRepairOnly{};
-    const Unit* m_UnitReference{};
-
     // Linux XP2 RVA 0x21d6910
     [[nodiscard]] const Unit* GetUnitReference() const { return m_UnitReference; }
     // Linux XP2 RVA 0x21d5ed0
@@ -43,11 +41,8 @@ public:
 
     void SetImprovementType(const char * improvementType);
     void SetUnitType(const char * unitType);
-    // XP2 declaration 0x223c950
-    static void Construct();
-    // XP2 declaration 0x227d870
-    // XP2 declaration 0x227d8a0
-    void Destruct();
+    Improvement_ValidBuildUnit();
+    ~Improvement_ValidBuildUnit() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

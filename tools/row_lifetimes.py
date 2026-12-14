@@ -18,7 +18,7 @@ def members(fields):
     yield 0, BASE + "::IProperties()", BASE + "::~IProperties()"
     for field in fields:
         t = field["type"]
-        if t in ("uint32", "int32", "bool") or t.endswith(" *"):
+        if t in ("uint32", "int32", "bool", "float") or t.endswith(" *"):
             continue
         if t == "String::Basic":
             t, name = BASIC, "BasicT"
@@ -72,15 +72,15 @@ def trace(native, address, owner, got):
             if re.fullmatch(r"(push|pop) r\w+|(?:add|sub) rsp,0x\w+", line):
                 continue
             if match := re.fullmatch(r"mov rax,QWORD PTR \[rip\+0x\w+\] # (\w+) <vtable for (.*)\+0x\w+>", line):
+                store = re.fullmatch(r"mov QWORD PTR \[(rbx|r12|r15)\],rax", body[i + 1])
                 require(match[2] == owner and got[int(match[1], 16)] == "_ZTV" + symbol(owner, "C2")[2:-4] + "E"
-                        and body[i:i+2] == ("add rax,0x10", "mov QWORD PTR [rbx],rax")
-                        and state["rbx"] == 0, address)
+                        and body[i] == "add rax,0x10" and store and state[store[1]] == 0, address)
                 visited.update((i, i + 1))
                 i += 2
                 calls.append((0, "vptr"))
-            elif match := re.fullmatch(r"lea (\w+),\[rbx\+(0x\w+)\]", line):
-                state[match[1]] = state["rbx"] + int(match[2], 16)
-            elif match := re.fullmatch(r"(add|sub) (rdi|rbx),(0x\w+)", line):
+            elif match := re.fullmatch(r"lea (\w+),\[(rbx|r12|r15)\+(0x\w+)\]", line):
+                state[match[1]] = state[match[2]] + int(match[3], 16)
+            elif match := re.fullmatch(r"(add|sub) (rdi|rbx|rbp|r1[2-5]),(0x\w+)", line):
                 delta = int(match[3], 16)
                 state[match[2]] += delta if match[1] == "add" else 2**64 - delta
             elif match := re.fullmatch(r"mov (r\w+|QWORD PTR \[rsp(?:\+0x\w+)?\]),(.+)", line):
@@ -117,13 +117,25 @@ def trace(native, address, owner, got):
     return events, cleanup
 
 
+def machine_code(body):
+    # Ignore objdump's guessed names for unlinked destinations (often a local
+    # string in a different section). Keep every byte and relocation verbatim.
+    return [(data, re.findall(r"\b[0-9a-f]+: R_X86_64_\S+ \S+", insn)) for data, insn in body]
+
+
 def verify(native):
     slots = native.folder.parent / "graph/slots.tsv"
     types = native.folder / "types.jsonl"
     require(digest(types) == TYPES and digest(slots) == SLOTS, "unexpected XP2 evidence")
     got = {int(addr, 16): name for addr, name in re.findall(
         r"^(\w+)\s+R_X86_64_GLOB_DAT\s+(\S+)$", objdump(native.image, "-R"), re.M)}
-    records = {r["rva"]: r["implementation"] for r in read_tsv(ROOT / "docs/functions/definition_row_lifetimes.tsv")}
+    rows = list(read_tsv(ROOT / "docs/functions/definition_row_lifetimes.tsv"))
+    records = {r["rva"]: r["implementation"] for r in rows}
+    untouched = {r["rva"] for r in rows if "Scalar fields untouched" in r["limits"]}
+    # The six research constructors predate the scaffold. Their virtual
+    # destructor records supply the module path as for the other rows.
+    records.update({r["rva"]: r["implementation"] for r in read_tsv(ROOT / "docs/functions/definition_rows.tsv")
+                    if r["implementation"].split("::")[-1] == r["implementation"].split("::")[-2]})
     modules = {r["rva"]: r["module"] for r in read_tsv(ROOT / "docs/scaffold_inventory.tsv")}
     tables = {name.rsplit("::", 1)[0]: [] for name in records.values()}
     for r in read_tsv(slots):
@@ -131,6 +143,9 @@ def verify(native):
             tables[r["owner"]].append(r)
     found = {}
     callers = []
+    candidate = []
+    model = ['#include "xp2/types.hpp"', '#include "GameCore/Definition/references.hpp"',
+             '#include "GameCore/Definition/i_properties.hpp"']
     for line in types.open():
         if BASE not in line:
             continue
@@ -174,25 +189,59 @@ def verify(native):
         release = owner + "::~" + name + "()" if dtor else BASE + "::~IProperties()"
         require(trace(native, deleting, owner, got) == ([(0, release), (0, "operator delete(void*)")], []),
                 deleting)
-        module = modules[ctor]
+        module = modules[deleting]
         header = (ROOT / f"include/{module}.hpp").read_text()
-        require(re.findall(r"\b(m_\w+);", header.split("private:")[-1]) == [m["name"] for m in fields], owner)
-        require(all(declaration(m) in header for m in fields), f"{owner}: changed field lifetime")
+        # The catalog adapters historically provide zero defaults for scalar
+        # fields. Model those separately from the native member call sequence.
+        defaults = "" if ctor in untouched else "{}"
+        declarations = []
+        for field in fields:
+            decl = declaration(field)
+            if field["type"].endswith("ReferenceCollection"):
+                target = field["type"].removeprefix("GameCore::Definition::").removesuffix("ReferenceCollection")
+                decl = f'DefinitionReferenceCollection<{target}> {field["name"]};'
+            declarations.append(decl[:-1] + defaults + ";")
+        for field, decl in zip(fields, declarations):
+            shorthand = declaration(field)[:-1] + defaults + ";"
+            require(decl in header or shorthand in header, f"{owner}: {decl}")
+        require(re.findall(r"^    [\w:*<> ,]+ (m_\w+)(?:\{\})?;", header, re.M)
+                == [m["name"] for m in fields], owner)
         source = (ROOT / f"src/{module}.cpp").read_text()
         require(f"// Linux XP2 RVA {ctor}\n{name}::{name}() = default;" in source and
                 f"// Linux XP2 RVA {deleting}\n{name}::~{name}() = default;" in source, owner)
+        # Emit the production special members, then independently emit the
+        # same ABI from DWARF declarations using the simulator value types.
+        definitions = f"{name}::{name}() = default;\n{name}::~{name}() = default;"
+        candidate.append(f'#include "{ROOT}/src/{module}.cpp"')
+        model.append(f"""namespace GameCore::Definition {{
+class {name} : public IProperties {{
+public:
+    {name}();
+    ~{name}() override;
+    {" ".join(declarations)}
+}};
+{definitions}
+}}""")
         callers.append(f'''#include "{module}.hpp"
 extern "C" void destroy_{name}({owner}* p) {{ p->~{name}(); }}
 extern "C" void delete_{name}({owner}* p) {{ delete p; }}
 extern "C" void create_{name}({owner}* p) {{ ::new(p) {owner}; }}''')
-    require(found == records and len(tables) == 86 and len(records) == 255, "incomplete lifetimes")
+    require(found == records and len(tables) == 299 and len(records) == 894 and len(untouched) == 86,
+            "incomplete lifetimes")
+    actual = compile_probe("\n".join(candidate), ROOT / "include", compiler="clang++-18")
+    expected = compile_probe("\n".join(model), ROOT / "include", compiler="clang++-18")
+    for owner in tables:
+        for variant in ("C1", "C2", "D1", "D2", "D0"):
+            entry = symbol(owner, variant)
+            require(machine_code(actual[entry]) == machine_code(expected[entry]),
+                    f"{entry}: different code or relocations")
     code = compile_probe("\n".join(callers), ROOT / "include", compiler="clang++-18")
     for owner in tables:
         name = owner.split("::")[-1]
         require(relocated_body(code["destroy_" + name], {}) == bytes.fromhex("488b07ff20"), owner)
         require(relocated_body(code["delete_" + name], {}) == bytes.fromhex("4885ff7406488b07ff6008c3"), owner)
         require(relocated_body(code["create_" + name], {symbol(owner, "C1"): 5}) == b"\xe9" + bytes(4), owner)
-    print(f"Verified {len(records)} native lifetimes and {len(callers) * 3} Clang row callers")
+    print(f"Verified {len(records)} native lifetimes, {len(tables) * 5} emitted entries and {len(callers) * 3} Clang row callers")
 
 
 if __name__ == "__main__":

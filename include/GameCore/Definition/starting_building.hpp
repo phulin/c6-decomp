@@ -11,13 +11,16 @@
 namespace GameCore::Definition {
 class StartingBuilding : public IProperties {
 public:
-    std::string m_Building{};
-    std::optional<std::string> m_District{};
-    std::string m_Era{};
-    std::optional<std::string> m_MinDifficulty{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_Building{};
+    std::string m_Era{};
+    std::optional<std::string> m_District{};
+    std::optional<std::string> m_MinDifficulty{};
+    bool m_MinorOnly{};
+    const Building* m_BuildingReference{};
+    const Difficulty* m_DifficultyReference{};
+    const District* m_DistrictReference{};
     const Era* m_EraReference{};
 
     // Linux XP2 RVA 0x2286010
@@ -37,11 +40,6 @@ public:
     // Linux XP2 RVA 0x2321260
     void SetEraReference(const Era* eraReference) { m_EraReference = eraReference; }
 
-    bool m_MinorOnly{};
-    const Building* m_BuildingReference{};
-    const Difficulty* m_DifficultyReference{};
-    const District* m_DistrictReference{};
-
     // Linux XP2 RVA 0x2b2c670
     [[nodiscard]] const Building* GetBuildingReference() const { return m_BuildingReference; }
     // Linux XP2 RVA 0x2b2c690
@@ -55,11 +53,8 @@ public:
     void SetDistrict(const char * district);
     void SetEra(const char * era);
     void SetMinDifficulty(const char * minDifficulty);
-    // XP2 declaration 0x226f5c0
-    static void Construct();
-    // XP2 declaration 0x22806d0
-    // XP2 declaration 0x2280710
-    void Destruct();
+    StartingBuilding();
+    ~StartingBuilding() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

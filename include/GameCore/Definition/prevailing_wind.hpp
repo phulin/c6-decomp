@@ -10,6 +10,10 @@ class PrevailingWind : public IProperties {
 public:
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_MaximumLatitude{};
+    std::int32_t m_MinimumLatitude{};
+    std::int32_t m_Weight{};
+    std::string m_DirectionType{};
 
     // Linux XP2 RVA 0x2241f80
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -22,14 +26,8 @@ public:
     // Linux XP2 RVA 0x2241fb0
     void SetWeight(std::int32_t weight) { m_Weight = weight; }
 
-    std::string m_DirectionType{};
-
     // Linux XP2 RVA 0x2974800
     [[nodiscard]] const char* GetDirectionType() const { return m_DirectionType.c_str(); }
-
-    std::int32_t m_MaximumLatitude{};
-    std::int32_t m_MinimumLatitude{};
-    std::int32_t m_Weight{};
 
     // Linux XP2 RVA 0x2974820
     [[nodiscard]] std::int32_t GetMaximumLatitude() const { return m_MaximumLatitude; }
@@ -39,11 +37,8 @@ public:
     [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
 
     void SetDirectionType(const char * directionType);
-    // XP2 declaration 0x2241f40
-    static void Construct();
-    // XP2 declaration 0x227ea40
-    // XP2 declaration 0x227ea70
-    void Destruct();
+    PrevailingWind();
+    ~PrevailingWind() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

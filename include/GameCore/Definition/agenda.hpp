@@ -10,13 +10,18 @@
 
 namespace GameCore::Definition {
 class Agenda : public IProperties {
-    std::int32_t m_DatabaseRowId{};
 
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_AgendaTypeHash{};
+    std::string m_AgendaType{};
     std::string m_Description{};
     std::string m_Name{};
     std::optional<std::string> m_OperationList{};
-
+    DefinitionReferenceCollection<Agenda> m_FirstExclusions{};
+    DefinitionReferenceCollection<RandomAgenda> m_RandomAgendaCollection{};
+    DefinitionReferenceCollection<Agenda> m_SecondExclusions{};
     TraitReferenceCollection m_TraitCollection{};
 
     // Linux XP2 RVA 0x22a6e30
@@ -30,11 +35,6 @@ public:
     // Linux XP2 RVA 0x2282c40
     void SetTraitCollection(TraitReferenceCollection&& traitCollection) { m_TraitCollection = std::move(traitCollection); }
 
-    std::string m_AgendaType{};
-    DefinitionReferenceCollection<Agenda> m_FirstExclusions{};
-    DefinitionReferenceCollection<RandomAgenda> m_RandomAgendaCollection{};
-    DefinitionReferenceCollection<Agenda> m_SecondExclusions{};
-
     // Linux XP2 RVA 0x1fce7f0
     [[nodiscard]] const char* GetAgendaType() const { return m_AgendaType.c_str(); }
     // Linux XP2 RVA 0x2b35380
@@ -43,9 +43,6 @@ public:
     [[nodiscard]] const DefinitionReferenceCollection<RandomAgenda>& GetRandomAgendaCollection() const { return m_RandomAgendaCollection; }
     // Linux XP2 RVA 0x2b35390
     [[nodiscard]] const DefinitionReferenceCollection<Agenda>& GetSecondExclusions() const { return m_SecondExclusions; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_AgendaTypeHash{};
 
     // Linux XP2 RVA 0x21040b0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -59,12 +56,9 @@ public:
     void SetDescription(const char * description);
     void SetName(const char * name);
     void SetOperationList(const char * operationList);
-    // XP2 declaration 0x2220790
-    static void Construct();
+    Agenda();
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2278180
-    // XP2 declaration 0x22781f0
-    void Destruct();
+    ~Agenda() override;
     void SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection && firstExclusions);
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;

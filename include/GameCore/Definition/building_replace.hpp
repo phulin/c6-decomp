@@ -11,10 +11,13 @@
 namespace GameCore::Definition {
 class BuildingReplace : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CivUniqueBuildingTypeHash{};
     std::string m_CivUniqueBuildingType{};
     std::string m_ReplacesBuildingType{};
-
-    std::int32_t m_DatabaseRowId{};
+    const Building* m_BaseBuildingReference{};
+    const Building* m_ReplacementBuildingReference{};
 
     // Linux XP2 RVA 0x2285940
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -27,16 +30,10 @@ public:
     // Linux XP2 RVA 0x2287570
     void SetReplacementBuildingReference(const Building* replacementBuildingReference) { m_ReplacementBuildingReference = replacementBuildingReference; }
 
-    const Building* m_BaseBuildingReference{};
-    const Building* m_ReplacementBuildingReference{};
-
     // Linux XP2 RVA 0x26ac200
     [[nodiscard]] const Building* GetBaseBuildingReference() const { return m_BaseBuildingReference; }
     // Linux XP2 RVA 0x26ac1e0
     [[nodiscard]] const Building* GetReplacementBuildingReference() const { return m_ReplacementBuildingReference; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_CivUniqueBuildingTypeHash{};
 
     // Linux XP2 RVA 0x2939400
     [[nodiscard]] std::uint32_t GetCivUniqueBuildingTypeHash() const { return m_CivUniqueBuildingTypeHash; }
@@ -45,11 +42,8 @@ public:
 
     void SetCivUniqueBuildingType(const char * civUniqueBuildingType);
     void SetReplacesBuildingType(const char * replacesBuildingType);
-    // XP2 declaration 0x2226c40
-    static void Construct();
-    // XP2 declaration 0x2279450
-    // XP2 declaration 0x2279480
-    void Destruct();
+    BuildingReplace();
+    ~BuildingReplace() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

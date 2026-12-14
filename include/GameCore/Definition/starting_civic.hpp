@@ -11,11 +11,11 @@
 namespace GameCore::Definition {
 class StartingCivic : public IProperties {
 public:
-    std::string m_Civic{};
-    std::string m_Era{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_Civic{};
+    std::string m_Era{};
+    const Civic* m_CivicReference{};
     const Era* m_EraReference{};
 
     // Linux XP2 RVA 0x22892e0
@@ -29,18 +29,13 @@ public:
     // Linux XP2 RVA 0x23212c0
     void SetEraReference(const Era* eraReference) { m_EraReference = eraReference; }
 
-    const Civic* m_CivicReference{};
-
     // Linux XP2 RVA 0x2b2c4f0
     [[nodiscard]] const Civic* GetCivicReference() const { return m_CivicReference; }
 
     void SetCivic(const char * civic);
     void SetEra(const char * era);
-    // XP2 declaration 0x226fa70
-    static void Construct();
-    // XP2 declaration 0x2280730
-    // XP2 declaration 0x2280760
-    void Destruct();
+    StartingCivic();
+    ~StartingCivic() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -12,66 +12,12 @@ void GovernorReplace::SetUniqueGovernorType(const char* uniqueGovernorType) {
     m_UniqueGovernorType = uniqueGovernorType ? uniqueGovernorType : "";
 }
 
-// XP2 pending 0x22373d0
-void GovernorReplace::Construct() {
-    /* XP2 assembly
-    0x22373d0: push   r15
-    0x22373d2: push   r14
-    0x22373d4: push   rbx
-    0x22373d5: mov    rbx,rdi
-    0x22373d8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22373dd: mov    rax,QWORD PTR [rip+0x18d16a4]        # 3b08a88 <vtable for GameCore::Definition::GovernorReplace+0xe34e0>
-    0x22373e4: add    rax,0x10
-    0x22373e8: mov    QWORD PTR [rbx],rax
-    0x22373eb: lea    r14,[rbx+0x18]
-    0x22373ef: mov    rdi,r14
-    0x22373f2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22373f7: lea    rdi,[rbx+0x20]
-    0x22373fb: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2237400: pop    rbx
-    0x2237401: pop    r14
-    0x2237403: pop    r15
-    0x2237405: ret
-    0x2237406: mov    r15,rax
-    0x2237409: mov    rdi,r14
-    0x223740c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2237411: jmp    2237416
-    0x2237413: mov    r15,rax
-    0x2237416: mov    rdi,rbx
-    0x2237419: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223741e: mov    rdi,r15
-    0x2237421: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22373d0);
-}
+// Linux XP2 RVA 0x22373d0
+GovernorReplace::GovernorReplace() = default;
 
-// XP2 pending 0x227cae0
-// XP2 pending 0x227cb10
-void GovernorReplace::Destruct() {
-    /* XP2 assembly
-    0x227cae0: push   rbx
-    0x227cae1: mov    rbx,rdi
-    0x227cae4: mov    rax,QWORD PTR [rip+0x188bf9d]        # 3b08a88 <vtable for GameCore::Definition::GovernorReplace+0xe34e0>
-    0x227caeb: add    rax,0x10
-    0x227caef: mov    QWORD PTR [rbx],rax
-    0x227caf2: lea    rdi,[rbx+0x20]
-    0x227caf6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227cafb: lea    rdi,[rbx+0x18]
-    0x227caff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227cb04: mov    rdi,rbx
-    0x227cb07: pop    rbx
-    0x227cb08: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227cb10: push   rbx
-    0x227cb11: mov    rbx,rdi
-    0x227cb14: call   1e429d0 <GameCore::Definition::GovernorReplace::~GovernorReplace()@plt>
-    0x227cb19: mov    rdi,rbx
-    0x227cb1c: pop    rbx
-    0x227cb1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227cae0);
-}
+// Linux XP2 RVA 0x227cae0
+// Linux XP2 RVA 0x227cb10
+GovernorReplace::~GovernorReplace() = default;
 
 // Linux XP2 RVA 0x231c6c0
 void GovernorReplace::ResolveProperties(Database::IDatabaseQuery1*) {}

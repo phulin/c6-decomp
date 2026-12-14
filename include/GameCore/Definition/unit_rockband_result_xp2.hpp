@@ -11,12 +11,19 @@
 namespace GameCore::Definition {
 class Unit_RockbandResult_XP2 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ResultTypeHash{};
+    std::int32_t m_AlbumSales{};
+    std::int32_t m_BaseProbability{};
+    std::int32_t m_PerformanceStars{};
+    std::int32_t m_TourismBomb{};
     std::string m_Description{};
     std::string m_Name{};
     std::string m_ResultType{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::int32_t m_PerformanceStars{};
+    bool m_Dies{};
+    bool m_ExtraPromotion{};
+    bool m_GainsLevel{};
 
     // Linux XP2 RVA 0x22773a0
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -37,22 +44,12 @@ public:
     // Linux XP2 RVA 0x2277410
     void SetTourismBomb(std::int32_t tourismBomb) { m_TourismBomb = tourismBomb; }
 
-    bool m_ExtraPromotion{};
-    bool m_GainsLevel{};
-    bool m_Dies{};
-
     // Linux XP2 RVA 0x2bf3d40
     [[nodiscard]] bool IsDies() const { return m_Dies; }
     // Linux XP2 RVA 0x2bf3c90
     [[nodiscard]] bool IsExtraPromotion() const { return m_ExtraPromotion; }
     // Linux XP2 RVA 0x2bf3ca0
     [[nodiscard]] bool IsGainsLevel() const { return m_GainsLevel; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_ResultTypeHash{};
-    std::int32_t m_AlbumSales{};
-    std::int32_t m_BaseProbability{};
-    std::int32_t m_TourismBomb{};
 
     // Linux XP2 RVA 0x2bf3c70
     [[nodiscard]] std::int32_t GetAlbumSales() const { return m_AlbumSales; }
@@ -68,11 +65,8 @@ public:
     void SetDescription(const char * description);
     void SetName(const char * name);
     void SetResultType(const char * resultType);
-    // XP2 declaration 0x2277320
-    static void Construct();
-    // XP2 declaration 0x2281b80
-    // XP2 declaration 0x2281bc0
-    void Destruct();
+    Unit_RockbandResult_XP2();
+    ~Unit_RockbandResult_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetName() const;

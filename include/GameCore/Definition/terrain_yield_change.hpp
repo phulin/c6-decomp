@@ -10,11 +10,13 @@
 namespace GameCore::Definition {
 class Terrain_YieldChange : public IProperties {
 public:
-    std::string m_TerrainType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_TerrainTypeHash{};
+    std::uint32_t m_YieldTypeHash{};
+    std::int32_t m_YieldChange{};
+    std::string m_TerrainType{};
+    std::string m_YieldType{};
     const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x23232d0
@@ -28,10 +30,6 @@ public:
     // Linux XP2 RVA 0x23232f0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    std::uint32_t m_TerrainTypeHash{};
-    std::uint32_t m_YieldTypeHash{};
-    std::int32_t m_YieldChange{};
-
     // Linux XP2 RVA 0x2bf69e0
     [[nodiscard]] std::uint32_t GetTerrainTypeHash() const { return m_TerrainTypeHash; }
     // Linux XP2 RVA 0x2bf6a10
@@ -41,11 +39,8 @@ public:
 
     void SetTerrainType(const char * terrainType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x22727e0
-    static void Construct();
-    // XP2 declaration 0x2280e80
-    // XP2 declaration 0x2280eb0
-    void Destruct();
+    Terrain_YieldChange();
+    ~Terrain_YieldChange() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

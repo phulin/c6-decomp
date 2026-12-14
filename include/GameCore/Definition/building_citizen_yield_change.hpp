@@ -10,12 +10,13 @@
 namespace GameCore::Definition {
 class Building_CitizenYieldChange : public IProperties {
 public:
-    std::string m_BuildingType{};
-    std::uint32_t m_BuildingTypeHash{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_BuildingTypeHash{};
+    std::uint32_t m_YieldTypeHash{};
+    std::int32_t m_YieldChange{};
+    std::string m_BuildingType{};
+    std::string m_YieldType{};
     const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x2284700
@@ -29,9 +30,6 @@ public:
     // Linux XP2 RVA 0x22875c0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    std::uint32_t m_YieldTypeHash{};
-    std::int32_t m_YieldChange{};
-
     // Linux XP2 RVA 0x2bf69a0
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
     // Linux XP2 RVA 0x2bf6990
@@ -39,11 +37,8 @@ public:
 
     void SetBuildingType(const char * buildingType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2226f30
-    static void Construct();
-    // XP2 declaration 0x22794f0
-    // XP2 declaration 0x2279520
-    void Destruct();
+    Building_CitizenYieldChange();
+    ~Building_CitizenYieldChange() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

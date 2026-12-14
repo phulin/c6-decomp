@@ -11,12 +11,12 @@
 namespace GameCore::Definition {
 class Improvement_ValidAdjacentTerrain : public IProperties {
 public:
-    std::string m_ImprovementType{};
-    std::string m_TerrainType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_ImprovementType{};
+    std::string m_TerrainType{};
     const Improvement* m_ImprovementReference{};
+    const Terrain* m_TerrainReference{};
 
     // Linux XP2 RVA 0x2297bf0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -29,18 +29,13 @@ public:
     // Linux XP2 RVA 0x2298d30
     void SetTerrainReference(const Terrain* terrainReference) { m_TerrainReference = terrainReference; }
 
-    const Terrain* m_TerrainReference{};
-
     // Linux XP2 RVA 0x2a3e460
     [[nodiscard]] const Terrain* GetTerrainReference() const { return m_TerrainReference; }
 
     void SetImprovementType(const char * improvementType);
     void SetTerrainType(const char * terrainType);
-    // XP2 declaration 0x223c6e0
-    static void Construct();
-    // XP2 declaration 0x227d820
-    // XP2 declaration 0x227d850
-    void Destruct();
+    Improvement_ValidAdjacentTerrain();
+    ~Improvement_ValidAdjacentTerrain() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

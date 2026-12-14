@@ -10,11 +10,12 @@
 namespace GameCore::Definition {
 class District_CitizenYieldChange : public IProperties {
 public:
-    std::string m_DistrictType{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_YieldTypeHash{};
+    std::int32_t m_YieldChange{};
+    std::string m_DistrictType{};
+    std::string m_YieldType{};
     const District* m_DistrictReference{};
     const Yield* m_YieldReference{};
 
@@ -31,9 +32,6 @@ public:
     // Linux XP2 RVA 0x228fba0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    std::uint32_t m_YieldTypeHash{};
-    std::int32_t m_YieldChange{};
-
     // Linux XP2 RVA 0x2bf6950
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
     // Linux XP2 RVA 0x2bf6940
@@ -41,11 +39,8 @@ public:
 
     void SetDistrictType(const char * districtType);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x2230690
-    static void Construct();
-    // XP2 declaration 0x227b1e0
-    // XP2 declaration 0x227b210
-    void Destruct();
+    District_CitizenYieldChange();
+    ~District_CitizenYieldChange() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

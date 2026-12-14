@@ -11,10 +11,15 @@
 namespace GameCore::Definition {
 class GreatWorkObjectType : public IProperties {
 public:
-    std::string m_PseudoYieldType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatWorkObjectTypeHash{};
     std::int32_t m_Value{};
+    std::string m_GreatWorkObjectType{};
+    std::string m_IconString{};
+    std::string m_Name{};
+    std::string m_PseudoYieldType{};
+    DefinitionReferenceCollection<Building> m_BuildingCollection{};
     const PseudoYield* m_PseudoYieldReference{};
 
     // Linux XP2 RVA 0x2287770
@@ -32,11 +37,6 @@ public:
     // Linux XP2 RVA 0x22968f0
     void SetPseudoYieldReference(const PseudoYield* pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }
 
-    std::string m_GreatWorkObjectType{};
-    std::string m_IconString{};
-    std::string m_Name{};
-    DefinitionReferenceCollection<Building> m_BuildingCollection{};
-
     // Linux XP2 RVA 0x2b627e0
     [[nodiscard]] const DefinitionReferenceCollection<Building>& GetBuildingCollection() const { return m_BuildingCollection; }
     // Linux XP2 RVA 0x2c603d0
@@ -47,9 +47,6 @@ public:
     [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
     // Linux XP2 RVA 0x20e2c40
     [[nodiscard]] const char* GetTypeName() const { return m_GreatWorkObjectType.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_GreatWorkObjectTypeHash{};
 
     // Linux XP2 RVA 0x203b950
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -62,11 +59,8 @@ public:
     void SetIconString(const char * iconString);
     void SetName(const char * name);
     void SetPseudoYieldType(const char * pseudoYieldType);
-    // XP2 declaration 0x2238f90
-    static void Construct();
-    // XP2 declaration 0x227ced0
-    // XP2 declaration 0x227cf20
-    void Destruct();
+    GreatWorkObjectType();
+    ~GreatWorkObjectType() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

@@ -10,10 +10,16 @@
 namespace GameCore::Definition {
 class Map_XP2 : public IProperties {
 public:
-    std::string m_MapSizeType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_MapSizeTypeHash{};
+    std::int32_t m_CO2For1DegreeTempRise{};
+    std::int32_t m_DesertPlotCountToLabel{};
+    std::int32_t m_LakePlotCountToLabel{};
+    std::int32_t m_MountainPlotCountToLabel{};
+    std::int32_t m_OceanPlotCountToLabel{};
+    std::int32_t m_SeaPlotCountToLabel{};
+    std::string m_MapSizeType{};
 
     // Linux XP2 RVA 0x223ec50
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -32,14 +38,6 @@ public:
     // Linux XP2 RVA 0x223ecb0
     void SetSeaPlotCountToLabel(std::int32_t seaPlotCountToLabel) { m_SeaPlotCountToLabel = seaPlotCountToLabel; }
 
-    std::uint32_t m_MapSizeTypeHash{};
-    std::int32_t m_CO2For1DegreeTempRise{};
-    std::int32_t m_DesertPlotCountToLabel{};
-    std::int32_t m_LakePlotCountToLabel{};
-    std::int32_t m_MountainPlotCountToLabel{};
-    std::int32_t m_OceanPlotCountToLabel{};
-    std::int32_t m_SeaPlotCountToLabel{};
-
     // Linux XP2 RVA 0x2973e30
     [[nodiscard]] std::int32_t GetCO2For1DegreeTempRise() const { return m_CO2For1DegreeTempRise; }
     // Linux XP2 RVA 0x2df27e0
@@ -56,11 +54,8 @@ public:
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MapSizeTypeHash; }
 
     void SetMapSizeType(const char * mapSizeType);
-    // XP2 declaration 0x223ec10
-    static void Construct();
-    // XP2 declaration 0x227dee0
-    // XP2 declaration 0x227df10
-    void Destruct();
+    Map_XP2();
+    ~Map_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

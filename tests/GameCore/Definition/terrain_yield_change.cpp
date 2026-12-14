@@ -1,5 +1,1 @@
 #include "GameCore/Definition/terrain_yield_change.hpp"
-
-// XP2 test 0x22727e0 Terrain_YieldChange::Terrain_YieldChange
-// XP2 test 0x2280e80 Terrain_YieldChange::~Terrain_YieldChange
-// XP2 test 0x2280eb0 Terrain_YieldChange::~Terrain_YieldChange

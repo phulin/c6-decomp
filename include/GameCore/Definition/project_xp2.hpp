@@ -11,16 +11,23 @@
 namespace GameCore::Definition {
 class Project_XP2 : public IProperties {
 public:
-    std::optional<std::string> m_CreateBuilding{};
-    std::uint32_t m_CreateBuildingHash{};
-    std::string m_ProjectType{};
-    std::optional<std::string> m_RequiredBuilding{};
-    std::uint32_t m_RequiredBuildingHash{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ProjectTypeHash{};
+    std::uint32_t m_CreateBuildingHash{};
+    std::uint32_t m_RequiredBuildingHash{};
+    std::int32_t m_ReligiousPressureModifier{};
+    std::int32_t m_RequiredPowerWhileActive{};
+    std::optional<std::int32_t> m_MaxSimultaneousInstances{};
+    std::string m_ProjectType{};
+    std::optional<std::string> m_CreateBuilding{};
+    std::optional<std::string> m_RequiredBuilding{};
+    bool m_UnlocksFromEffect{};
+    std::optional<bool> m_FullyPoweredWhileActive{};
     Project_BuildingCostReferenceCollection m_BuildingCostCollectionReference{};
+    const Building* m_CreateBuildingReference{};
     EmergencyScoreSourceReferenceCollection m_EmergencyScoreCollectionReference{};
+    const Building* m_RequiredBuildingReference{};
 
     // Linux XP2 RVA 0x229ba20
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -51,15 +58,8 @@ public:
     // Linux XP2 RVA 0x229be10
     void SetRequiredBuildingReference(const Building* requiredBuildingReference) { m_RequiredBuildingReference = requiredBuildingReference; }
 
-    std::optional<bool> m_FullyPoweredWhileActive{};
-
     // Linux XP2 RVA 0x28c0310
     [[nodiscard]] std::optional<bool> IsFullyPoweredWhileActive() const { return m_FullyPoweredWhileActive; }
-
-    std::optional<std::int32_t> m_MaxSimultaneousInstances{};
-    bool m_UnlocksFromEffect{};
-    const Building* m_CreateBuildingReference{};
-    const Building* m_RequiredBuildingReference{};
 
     // Linux XP2 RVA 0x21d61c0
     [[nodiscard]] const Building* GetCreateBuildingReference() const { return m_CreateBuildingReference; }
@@ -69,10 +69,6 @@ public:
     [[nodiscard]] const Building* GetRequiredBuildingReference() const { return m_RequiredBuildingReference; }
     // Linux XP2 RVA 0x1fe2860
     [[nodiscard]] bool IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
-
-    std::uint32_t m_ProjectTypeHash{};
-    std::int32_t m_ReligiousPressureModifier{};
-    std::int32_t m_RequiredPowerWhileActive{};
 
     // Linux XP2 RVA 0x28c5370
     [[nodiscard]] std::int32_t GetReligiousPressureModifier() const { return m_ReligiousPressureModifier; }
@@ -85,11 +81,8 @@ public:
     void SetCreateBuilding(const char * createBuilding);
     void SetProjectType(const char * projectType);
     void SetRequiredBuilding(const char * requiredBuilding);
-    // XP2 declaration 0x2243880
-    static void Construct();
-    // XP2 declaration 0x227ee60
-    // XP2 declaration 0x227eeb0
-    void Destruct();
+    Project_XP2();
+    ~Project_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

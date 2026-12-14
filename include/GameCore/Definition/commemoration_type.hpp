@@ -11,16 +11,20 @@
 namespace GameCore::Definition {
 class CommemorationType : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CommemorationTypeHash{};
+    std::string m_CommemorationType{};
+    std::optional<std::string> m_MaximumGameEra{};
+    std::optional<std::string> m_MinimumGameEra{};
     std::optional<std::string> m_CategoryDescription{};
     std::optional<std::string> m_DarkAgeBonusDescription{};
     std::optional<std::string> m_GoldenAgeBonusDescription{};
-    std::optional<std::string> m_MaximumGameEra{};
-    std::optional<std::string> m_MinimumGameEra{};
     std::optional<std::string> m_NormalAgeBonusDescription{};
-
-    std::int32_t m_DatabaseRowId{};
     CommemorationModifiersReferenceCollection m_CommemorationCollection{};
     ComplimentModifiersReferenceCollection m_ComplimentCollection{};
+    const Era* m_MaximumGameEraReference{};
+    const Era* m_MinimumGameEraReference{};
 
     // Linux XP2 RVA 0x2112860
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -37,19 +41,12 @@ public:
     // Linux XP2 RVA 0x228bad0
     void SetMinimumGameEraReference(const Era* minimumGameEraReference) { m_MinimumGameEraReference = minimumGameEraReference; }
 
-    std::string m_CommemorationType{};
-    const Era* m_MaximumGameEraReference{};
-    const Era* m_MinimumGameEraReference{};
-
     // Linux XP2 RVA 0x2104300
     [[nodiscard]] const char* GetCommemorationType() const { return m_CommemorationType.c_str(); }
     // Linux XP2 RVA 0x299de90
     [[nodiscard]] const Era* GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
     // Linux XP2 RVA 0x299de80
     [[nodiscard]] const Era* GetMinimumGameEraReference() const { return m_MinimumGameEraReference; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_CommemorationTypeHash{};
 
     // Linux XP2 RVA 0x2112850
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -63,11 +60,8 @@ public:
     void SetMaximumGameEra(const char * maximumGameEra);
     void SetMinimumGameEra(const char * minimumGameEra);
     void SetNormalAgeBonusDescription(const char * normalAgeBonusDescription);
-    // XP2 declaration 0x222a990
-    static void Construct();
-    // XP2 declaration 0x227a220
-    // XP2 declaration 0x227a2a0
-    void Destruct();
+    CommemorationType();
+    ~CommemorationType() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

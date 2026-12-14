@@ -11,13 +11,14 @@
 namespace GameCore::Definition {
 class Government_SlotCount : public IProperties {
 public:
-    std::string m_GovernmentSlotType{};
-    std::string m_GovernmentType{};
-    std::uint32_t m_GovernmentTypeHash{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GovernmentTypeHash{};
+    std::int32_t m_NumSlots{};
+    std::string m_GovernmentSlotType{};
+    std::string m_GovernmentType{};
     const Government* m_GovernmentReference{};
+    const GovernmentSlot* m_SlotReference{};
 
     // Linux XP2 RVA 0x2294a60
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -32,23 +33,16 @@ public:
     // Linux XP2 RVA 0x2294ef0
     void SetSlotReference(const GovernmentSlot* slotReference) { m_SlotReference = slotReference; }
 
-    const GovernmentSlot* m_SlotReference{};
-
     // Linux XP2 RVA 0x21d5bb0
     [[nodiscard]] const GovernmentSlot* GetSlotReference() const { return m_SlotReference; }
-
-    std::int32_t m_NumSlots{};
 
     // Linux XP2 RVA 0x21d5ba0
     [[nodiscard]] std::int32_t GetNumSlots() const { return m_NumSlots; }
 
     void SetGovernmentSlotType(const char * governmentSlotType);
     void SetGovernmentType(const char * governmentType);
-    // XP2 declaration 0x2236570
-    static void Construct();
-    // XP2 declaration 0x227c6a0
-    // XP2 declaration 0x227c6d0
-    void Destruct();
+    Government_SlotCount();
+    ~Government_SlotCount() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -11,13 +11,24 @@
 namespace GameCore::Definition {
 class Notification : public IProperties {
 public:
-    std::optional<std::string> m_Icon{};
-    std::string m_NotificationType{};
-    std::optional<std::string> m_SubType{};
-    std::uint32_t m_SubTypeHash{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_NotificationTypeHash{};
+    std::uint32_t m_GroupTypeHash{};
+    std::uint32_t m_SeverityTypeHash{};
+    std::uint32_t m_SubTypeHash{};
+    std::string m_NotificationType{};
+    std::optional<std::string> m_GroupType{};
+    std::optional<std::string> m_Icon{};
+    std::optional<std::string> m_Message{};
+    std::optional<std::string> m_SeverityType{};
+    std::optional<std::string> m_SubType{};
+    std::optional<std::string> m_Summary{};
+    bool m_AutoActivate{};
+    bool m_AutoNotify{};
+    bool m_ExpiresEndOfNextTurn{};
+    bool m_ExpiresEndOfTurn{};
+    bool m_ShowIconSinglePlayer{};
     bool m_VisibleInUI{};
 
     // Linux XP2 RVA 0x2241140
@@ -39,19 +50,8 @@ public:
     // Linux XP2 RVA 0x22411f0
     void SetIsVisibleInUI(bool visibleInUI) { m_VisibleInUI = visibleInUI; }
 
-    std::optional<std::string> m_Summary{};
-
     // Linux XP2 RVA 0x2d2e840
     [[nodiscard]] const char* GetSummary() const { return m_Summary ? m_Summary->c_str() : nullptr; }
-
-    std::optional<std::string> m_GroupType{};
-    std::optional<std::string> m_Message{};
-    std::optional<std::string> m_SeverityType{};
-    bool m_AutoActivate{};
-    bool m_ExpiresEndOfTurn{};
-    bool m_ExpiresEndOfNextTurn{};
-    bool m_ShowIconSinglePlayer{};
-    bool m_AutoNotify{};
 
     // Linux XP2 RVA 0x2d2e7a0
     [[nodiscard]] const char* GetGroupType() const { return m_GroupType ? m_GroupType->c_str() : nullptr; }
@@ -70,10 +70,6 @@ public:
     // Linux XP2 RVA 0x2d2e8b0
     [[nodiscard]] bool IsShowIconSinglePlayer() const { return m_ShowIconSinglePlayer; }
 
-    std::uint32_t m_NotificationTypeHash{};
-    std::uint32_t m_GroupTypeHash{};
-    std::uint32_t m_SeverityTypeHash{};
-
     // Linux XP2 RVA 0x2d2e7d0
     [[nodiscard]] std::uint32_t GetGroupTypeHash() const { return m_GroupTypeHash; }
     // Linux XP2 RVA 0x2d2e790
@@ -88,11 +84,8 @@ public:
     void SetSeverityType(const char * severityType);
     void SetSubType(const char * subType);
     void SetSummary(const char * summary);
-    // XP2 declaration 0x2241040
-    static void Construct();
-    // XP2 declaration 0x227e740
-    // XP2 declaration 0x227e7a0
-    void Destruct();
+    Notification();
+    ~Notification() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetIcon() const;

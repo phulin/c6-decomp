@@ -11,13 +11,17 @@
 namespace GameCore::Definition {
 class DiplomaticAction_XP1 : public IProperties {
 public:
-    std::string m_DiplomaticActionType{};
-    std::optional<std::string> m_RequiresGoldenAgeCommemorationType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DiplomaticActionTypeHash{};
+    std::string m_DiplomaticActionType{};
+    std::optional<std::string> m_AllianceType{};
+    std::optional<std::string> m_RequiresGoldenAgeCommemorationType{};
+    bool m_RequiresAllianceSoonToEnd{};
     bool m_RequiresBrokenPromise{};
     bool m_RequiresDifferentLateGovernment{};
+    const Alliance* m_AllianceReference{};
+    const CommemorationType* m_RequiresGoldenAgeCommemorationTypeReference{};
 
     // Linux XP2 RVA 0x228c090
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -36,11 +40,6 @@ public:
     // Linux XP2 RVA 0x228c0e0
     void SetRequiresGoldenAgeCommemorationTypeReference(const CommemorationType* requiresGoldenAgeCommemorationTypeReference) { m_RequiresGoldenAgeCommemorationTypeReference = requiresGoldenAgeCommemorationTypeReference; }
 
-    std::optional<std::string> m_AllianceType{};
-    bool m_RequiresAllianceSoonToEnd{};
-    const Alliance* m_AllianceReference{};
-    const CommemorationType* m_RequiresGoldenAgeCommemorationTypeReference{};
-
     // Linux XP2 RVA 0x208ed20
     [[nodiscard]] const Alliance* GetAllianceReference() const { return m_AllianceReference; }
     // Linux XP2 RVA 0x2ab7000
@@ -50,19 +49,14 @@ public:
     // Linux XP2 RVA 0x2ab6ff0
     [[nodiscard]] bool IsRequiresAllianceSoonToEnd() const { return m_RequiresAllianceSoonToEnd; }
 
-    std::uint32_t m_DiplomaticActionTypeHash{};
-
     // Linux XP2 RVA 0x208edf0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiplomaticActionTypeHash; }
 
     void SetAllianceType(const char * allianceType);
     void SetDiplomaticActionType(const char * diplomaticActionType);
     void SetRequiresGoldenAgeCommemorationType(const char * requiresGoldenAgeCommemorationType);
-    // XP2 declaration 0x222c2c0
-    static void Construct();
-    // XP2 declaration 0x227a720
-    // XP2 declaration 0x227a760
-    void Destruct();
+    DiplomaticAction_XP1();
+    ~DiplomaticAction_XP1() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

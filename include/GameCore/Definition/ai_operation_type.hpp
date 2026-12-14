@@ -10,10 +10,11 @@
 namespace GameCore::Definition {
 class AiOperationType : public IProperties {
 public:
-    std::string m_OperationType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_OperationTypeHash{};
     std::int32_t m_Value{};
+    std::string m_OperationType{};
 
     // Linux XP2 RVA 0x21143b0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -26,20 +27,14 @@ public:
     // Linux XP2 RVA 0x2221800
     void SetValue(std::int32_t value) { m_Value = value; }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_OperationTypeHash{};
-
     // Linux XP2 RVA 0x21143a0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x20801f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_OperationTypeHash; }
 
     void SetOperationType(const char * operationType);
-    // XP2 declaration 0x22217b0
-    static void Construct();
-    // XP2 declaration 0x22784c0
-    // XP2 declaration 0x22784f0
-    void Destruct();
+    AiOperationType();
+    ~AiOperationType() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

@@ -11,11 +11,14 @@
 namespace GameCore::Definition {
 class Building_ResourceCost : public IProperties {
 public:
-    std::string m_BuildingType{};
-    std::string m_ResourceType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_PerTurnMaintenanceCost{};
+    std::int32_t m_StartProductionCost{};
+    std::string m_BuildingType{};
+    std::string m_ResourceType{};
+    const Building* m_BuildingReference{};
+    const Resource* m_ResourceReference{};
 
     // Linux XP2 RVA 0x2287a80
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -32,16 +35,10 @@ public:
     // Linux XP2 RVA 0x2287ad0
     void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
 
-    const Building* m_BuildingReference{};
-    const Resource* m_ResourceReference{};
-
     // Linux XP2 RVA 0x2705cd0
     [[nodiscard]] const Building* GetBuildingReference() const { return m_BuildingReference; }
     // Linux XP2 RVA 0x2705ce0
     [[nodiscard]] const Resource* GetResourceReference() const { return m_ResourceReference; }
-
-    std::int32_t m_PerTurnMaintenanceCost{};
-    std::int32_t m_StartProductionCost{};
 
     // Linux XP2 RVA 0x2b74b40
     [[nodiscard]] std::int32_t GetPerTurnMaintenanceCost() const { return m_PerTurnMaintenanceCost; }
@@ -50,11 +47,8 @@ public:
 
     void SetBuildingType(const char * buildingType);
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x2227590
-    static void Construct();
-    // XP2 declaration 0x2279630
-    // XP2 declaration 0x2279660
-    void Destruct();
+    Building_ResourceCost();
+    ~Building_ResourceCost() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -1,5 +1,1 @@
 #include "GameCore/Definition/diplomatic_state_action.hpp"
-
-// XP2 test 0x222ce20 DiplomaticStateAction::DiplomaticStateAction
-// XP2 test 0x227a930 DiplomaticStateAction::~DiplomaticStateAction
-// XP2 test 0x227a960 DiplomaticStateAction::~DiplomaticStateAction

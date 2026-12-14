@@ -13,15 +13,16 @@ namespace GameCore::Definition {
 class Map_GreatPersonClass;
 class Map : public IProperties {
 public:
-    std::optional<std::string> m_Description{};
-    std::string m_MapSizeType{};
-    std::string m_Name{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_MapSizeTypeHash{};
+    std::int32_t m_Continents{};
     std::int32_t m_DefaultPlayers{};
     std::int32_t m_EstimatedNumCities{};
     std::int32_t m_FeatureGrainChange{};
     std::int32_t m_FogTilesPerBarbarianCamp{};
+    std::int32_t m_GridHeight{};
+    std::int32_t m_GridWidth{};
     std::int32_t m_NumCitiesPolicyCostMod{};
     std::int32_t m_NumCitiesTechCostMod{};
     std::int32_t m_NumCitiesUnhealthPercent{};
@@ -31,6 +32,10 @@ public:
     std::int32_t m_TargetNumCities{};
     std::int32_t m_TerrainGrainChange{};
     std::int32_t m_UnitNameModifier{};
+    std::string m_MapSizeType{};
+    std::string m_Name{};
+    std::optional<std::string> m_Description{};
+    DefinitionReferenceCollection<Map_GreatPersonClass> m_GreatPersonClassesReference{};
 
     // Linux XP2 RVA 0x22998b0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -73,16 +78,8 @@ public:
     // Linux XP2 RVA 0x2299b90
     void SetGreatPersonClassesReference(Map_GreatPersonClassReferenceCollection&& greatPersonClassesReference) { m_GreatPersonClassesReference = std::move(greatPersonClassesReference); }
 
-    DefinitionReferenceCollection<Map_GreatPersonClass> m_GreatPersonClassesReference{};
-
     // Linux XP2 RVA 0x29d4120
     [[nodiscard]] const DefinitionReferenceCollection<Map_GreatPersonClass>& GetGreatPersonClassesReference() const { return m_GreatPersonClassesReference; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_MapSizeTypeHash{};
-    std::int32_t m_Continents{};
-    std::int32_t m_GridHeight{};
-    std::int32_t m_GridWidth{};
 
     // Linux XP2 RVA 0x295bcd0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -100,11 +97,8 @@ public:
     void SetDescription(const char * description);
     void SetMapSizeType(const char * mapSizeType);
     void SetName(const char * name);
-    // XP2 declaration 0x223e600
-    static void Construct();
-    // XP2 declaration 0x227dda0
-    // XP2 declaration 0x227dde0
-    void Destruct();
+    Map();
+    ~Map() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetMapSizeType() const;

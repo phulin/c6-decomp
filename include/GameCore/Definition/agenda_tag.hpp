@@ -11,11 +11,11 @@
 namespace GameCore::Definition {
 class AgendaTag : public IProperties {
 public:
-    std::string m_AgendaTagType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_AgendaTagTypeHash{};
+    std::string m_AgendaTagType{};
+    DefinitionReferenceCollection<Agenda> m_RandomAgendaCollection{};
 
     // Linux XP2 RVA 0x2282e00
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -28,17 +28,12 @@ public:
     // Linux XP2 RVA 0x2282e20
     void SetRandomAgendaCollection(AgendaReferenceCollection&& randomAgendaCollection) { m_RandomAgendaCollection = std::move(randomAgendaCollection); }
 
-    DefinitionReferenceCollection<Agenda> m_RandomAgendaCollection{};
-
     // Linux XP2 RVA 0x29fbb00
     [[nodiscard]] const DefinitionReferenceCollection<Agenda>& GetRandomAgendaCollection() const { return m_RandomAgendaCollection; }
 
     void SetAgendaTagType(const char * agendaTagType);
-    // XP2 declaration 0x2220fa0
-    static void Construct();
-    // XP2 declaration 0x22782f0
-    // XP2 declaration 0x2278320
-    void Destruct();
+    AgendaTag();
+    ~AgendaTag() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

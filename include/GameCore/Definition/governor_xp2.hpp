@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class Governor_XP2 : public IProperties {
 public:
-    std::string m_GovernorType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GovernorTypeHash{};
+    std::string m_GovernorType{};
+    bool m_AssignToMajor{};
 
     // Linux XP2 RVA 0x2237680
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -23,22 +24,15 @@ public:
     // Linux XP2 RVA 0x2237690
     void SetIsAssignToMajor(bool assignToMajor) { m_AssignToMajor = assignToMajor; }
 
-    bool m_AssignToMajor{};
-
     // Linux XP2 RVA 0x2b0d840
     [[nodiscard]] bool IsAssignToMajor() const { return m_AssignToMajor; }
-
-    std::uint32_t m_GovernorTypeHash{};
 
     // Linux XP2 RVA 0x22d4db0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernorTypeHash; }
 
     void SetGovernorType(const char * governorType);
-    // XP2 declaration 0x2237640
-    static void Construct();
-    // XP2 declaration 0x227cb30
-    // XP2 declaration 0x227cb60
-    void Destruct();
+    Governor_XP2();
+    ~Governor_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

@@ -11,10 +11,14 @@
 namespace GameCore::Definition {
 class Belief : public IProperties {
 public:
-    std::string m_BeliefClassType{};
-    std::string m_Description{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_BeliefClassTypeHash{};
+    std::uint32_t m_BeliefTypeHash{};
+    std::string m_BeliefClassType{};
+    std::string m_BeliefType{};
+    std::string m_Description{};
+    std::string m_Name{};
     const BeliefClass* m_BeliefClassTypeReference{};
 
     // Linux XP2 RVA 0x2284080
@@ -28,19 +32,12 @@ public:
     // Linux XP2 RVA 0x2284100
     void SetBeliefClassTypeReference(const BeliefClass* beliefClassTypeReference) { m_BeliefClassTypeReference = beliefClassTypeReference; }
 
-    std::string m_BeliefType{};
-    std::string m_Name{};
-
     // Linux XP2 RVA 0x2179690
     [[nodiscard]] const char* GetBeliefType() const { return m_BeliefType.c_str(); }
     // Linux XP2 RVA 0x242fbe0
     [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
     // Linux XP2 RVA 0x231aea0
     [[nodiscard]] const char* GetTypeName() const { return m_BeliefType.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_BeliefClassTypeHash{};
-    std::uint32_t m_BeliefTypeHash{};
 
     // Linux XP2 RVA 0x29d4180
     [[nodiscard]] std::uint32_t GetBeliefClassTypeHash() const { return m_BeliefClassTypeHash; }
@@ -53,11 +50,8 @@ public:
     void SetBeliefType(const char * beliefType);
     void SetDescription(const char * description);
     void SetName(const char * name);
-    // XP2 declaration 0x2222f20
-    static void Construct();
-    // XP2 declaration 0x2278bc0
-    // XP2 declaration 0x2278c00
-    void Destruct();
+    Belief();
+    ~Belief() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 }

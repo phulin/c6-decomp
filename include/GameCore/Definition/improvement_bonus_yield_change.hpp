@@ -11,15 +11,18 @@
 namespace GameCore::Definition {
 class Improvement_BonusYieldChange : public IProperties {
 public:
-    std::string m_ImprovementType{};
-    std::optional<std::string> m_PrereqCivic{};
-    std::optional<std::string> m_PrereqTech{};
-    std::string m_YieldType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::int32_t m_BonusYieldChange{};
     std::int32_t m_Id{};
+    std::string m_ImprovementType{};
+    std::string m_YieldType{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
     const Improvement* m_ImprovementReference{};
+    const Civic* m_PrereqCivicReference{};
+    const Technology* m_PrereqTechReference{};
+    const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x22970b0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -40,18 +43,12 @@ public:
     // Linux XP2 RVA 0x2298b00
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    const Civic* m_PrereqCivicReference{};
-    const Technology* m_PrereqTechReference{};
-    const Yield* m_YieldReference{};
-
     // Linux XP2 RVA 0x2a41520
     [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
     // Linux XP2 RVA 0x2a41500
     [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
     // Linux XP2 RVA 0x2a414f0
     [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-
-    std::int32_t m_BonusYieldChange{};
 
     // Linux XP2 RVA 0x2a41510
     [[nodiscard]] std::int32_t GetBonusYieldChange() const { return m_BonusYieldChange; }
@@ -60,11 +57,8 @@ public:
     void SetPrereqCivic(const char * prereqCivic);
     void SetPrereqTech(const char * prereqTech);
     void SetYieldType(const char * yieldType);
-    // XP2 declaration 0x223b920
-    static void Construct();
-    // XP2 declaration 0x227d670
-    // XP2 declaration 0x227d6b0
-    void Destruct();
+    Improvement_BonusYieldChange();
+    ~Improvement_BonusYieldChange() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

@@ -11,10 +11,11 @@
 namespace GameCore::Definition {
 class NamedSeaCivilization : public IProperties {
 public:
-    std::string m_NamedSeaType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_CivilizationType{};
+    std::string m_NamedSeaType{};
+    const NamedSea* m_NamedSeaReference{};
 
     // Linux XP2 RVA 0x229a4d0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -25,9 +26,6 @@ public:
     // Linux XP2 RVA 0x229a540
     void SetNamedSeaReference(const NamedSea* namedSeaReference) { m_NamedSeaReference = namedSeaReference; }
 
-    std::string m_CivilizationType{};
-    const NamedSea* m_NamedSeaReference{};
-
     // Linux XP2 RVA 0x2df2f50
     [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
     // Linux XP2 RVA 0x2df2f60
@@ -35,11 +33,8 @@ public:
 
     void SetCivilizationType(const char * civilizationType);
     void SetNamedSeaType(const char * namedSeaType);
-    // XP2 declaration 0x2240b20
-    static void Construct();
-    // XP2 declaration 0x227e5f0
-    // XP2 declaration 0x227e620
-    void Destruct();
+    NamedSeaCivilization();
+    ~NamedSeaCivilization() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

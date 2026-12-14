@@ -11,9 +11,12 @@
 namespace GameCore::Definition {
 class NamedOcean : public IProperties {
 public:
-    std::string m_NamedOceanType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_NamedOceanTypeHash{};
+    std::string m_Name{};
+    std::string m_NamedOceanType{};
+    DefinitionReferenceCollection<Civilization> m_OceanCivilizations{};
 
     // Linux XP2 RVA 0x229a250
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -24,16 +27,10 @@ public:
     // Linux XP2 RVA 0x229a270
     void SetOceanCivilizations(CivilizationReferenceCollection&& oceanCivilizations) { m_OceanCivilizations = std::move(oceanCivilizations); }
 
-    std::string m_Name{};
-    DefinitionReferenceCollection<Civilization> m_OceanCivilizations{};
-
     // Linux XP2 RVA 0x2df2a30
     [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
     // Linux XP2 RVA 0x2df2eb0
     [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetOceanCivilizations() const { return m_OceanCivilizations; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_NamedOceanTypeHash{};
 
     // Linux XP2 RVA 0x2df2e30
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -42,11 +39,8 @@ public:
 
     void SetName(const char * name);
     void SetNamedOceanType(const char * namedOceanType);
-    // XP2 declaration 0x2240330
-    static void Construct();
-    // XP2 declaration 0x227e430
-    // XP2 declaration 0x227e470
-    void Destruct();
+    NamedOcean();
+    ~NamedOcean() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

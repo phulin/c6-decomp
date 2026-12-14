@@ -11,9 +11,12 @@
 namespace GameCore::Definition {
 class NamedMountain : public IProperties {
 public:
-    std::string m_NamedMountainType{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_NamedMountainTypeHash{};
+    std::string m_Name{};
+    std::string m_NamedMountainType{};
+    DefinitionReferenceCollection<Civilization> m_MountainCivilizations{};
 
     // Linux XP2 RVA 0x229a140
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -24,16 +27,10 @@ public:
     // Linux XP2 RVA 0x229a160
     void SetMountainCivilizations(CivilizationReferenceCollection&& mountainCivilizations) { m_MountainCivilizations = std::move(mountainCivilizations); }
 
-    std::string m_Name{};
-    DefinitionReferenceCollection<Civilization> m_MountainCivilizations{};
-
     // Linux XP2 RVA 0x2df2c30
     [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetMountainCivilizations() const { return m_MountainCivilizations; }
     // Linux XP2 RVA 0x295dc80
     [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_NamedMountainTypeHash{};
 
     // Linux XP2 RVA 0x295db10
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -42,11 +39,8 @@ public:
 
     void SetName(const char * name);
     void SetNamedMountainType(const char * namedMountainType);
-    // XP2 declaration 0x2240010
-    static void Construct();
-    // XP2 declaration 0x227e380
-    // XP2 declaration 0x227e3c0
-    void Destruct();
+    NamedMountain();
+    ~NamedMountain() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

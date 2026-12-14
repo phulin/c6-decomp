@@ -11,10 +11,16 @@
 namespace GameCore::Definition {
 class Happiness : public IProperties {
 public:
-    std::string m_Name{};
-
     std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_HappinessTypeHash{};
     std::int32_t m_RebellionPoints{};
+    std::optional<std::int32_t> m_MaximumAmenityScore{};
+    std::optional<std::int32_t> m_MinimumAmenityScore{};
+    std::optional<float> m_GrowthModifier{};
+    std::optional<float> m_NonFoodYieldModifier{};
+    std::string m_HappinessType{};
+    std::string m_Name{};
 
     // Linux XP2 RVA 0x2239840
     void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
@@ -31,17 +37,10 @@ public:
     // Linux XP2 RVA 0x22398b0
     void SetRebellionPoints(std::int32_t rebellionPoints) { m_RebellionPoints = rebellionPoints; }
 
-    std::optional<float> m_NonFoodYieldModifier{};
-    std::optional<float> m_GrowthModifier{};
-
     // Linux XP2 RVA 0x242d330
     [[nodiscard]] std::optional<float> GetNonFoodYieldModifier() const { return m_NonFoodYieldModifier; }
     // Linux XP2 RVA 0x2be58b0
     [[nodiscard]] std::optional<float> GetGrowthModifier() const { return m_GrowthModifier; }
-
-    std::optional<std::int32_t> m_MaximumAmenityScore{};
-    std::optional<std::int32_t> m_MinimumAmenityScore{};
-    std::string m_HappinessType{};
 
     // Linux XP2 RVA 0x284bf80
     [[nodiscard]] std::optional<std::int32_t> GetMaximumAmenityScore() const { return m_MaximumAmenityScore; }
@@ -50,9 +49,6 @@ public:
     // Linux XP2 RVA 0x231c970
     [[nodiscard]] const char* GetTypeName() const { return m_HappinessType.c_str(); }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_HappinessTypeHash{};
-
     // Linux XP2 RVA 0x2473d90
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
     // Linux XP2 RVA 0x22dbf40
@@ -60,11 +56,8 @@ public:
 
     void SetHappinessType(const char * happinessType);
     void SetName(const char * name);
-    // XP2 declaration 0x22397c0
-    static void Construct();
-    // XP2 declaration 0x227d0f0
-    // XP2 declaration 0x227d120
-    void Destruct();
+    Happiness();
+    ~Happiness() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetHappinessType() const;
     const char * GetName() const;

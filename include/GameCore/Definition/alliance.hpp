@@ -11,10 +11,13 @@
 namespace GameCore::Definition {
 class Alliance : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_AllianceTypeHash{};
     std::string m_Description{};
     std::string m_Name{};
-
-    std::int32_t m_DatabaseRowId{};
+    std::optional<std::string> m_AllianceType{};
+    DefinitionReferenceCollection<DiplomaticAction> m_ActionCollection{};
 
     // Linux XP2 RVA 0x2112910
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -30,16 +33,10 @@ public:
     // Linux XP2 RVA 0x231abc0
     [[nodiscard]] const char* GetTypeName() const { return m_AllianceType ? m_AllianceType->c_str() : nullptr; }
 
-    std::optional<std::string> m_AllianceType{};
-    DefinitionReferenceCollection<DiplomaticAction> m_ActionCollection{};
-
     // Linux XP2 RVA 0x206de60
     [[nodiscard]] const DefinitionReferenceCollection<DiplomaticAction>& GetActionCollection() const { return m_ActionCollection; }
     // Linux XP2 RVA 0x2104270
     [[nodiscard]] const char* GetAllianceType() const { return m_AllianceType ? m_AllianceType->c_str() : nullptr; }
-
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_AllianceTypeHash{};
 
     // Linux XP2 RVA 0x208ed30
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
@@ -49,11 +46,8 @@ public:
     void SetAllianceType(const char * allianceType);
     void SetDescription(const char * description);
     void SetName(const char * name);
-    // XP2 declaration 0x2221860
-    static void Construct();
-    // XP2 declaration 0x2278570
-    // XP2 declaration 0x22785b0
-    void Destruct();
+    Alliance();
+    ~Alliance() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;
 };

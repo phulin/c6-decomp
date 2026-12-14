@@ -11,16 +11,32 @@
 namespace GameCore::Definition {
 class Era : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_EraTypeHash{};
+    std::int32_t m_ChronologyIndex{};
+    std::int32_t m_EmbarkedUnitStrength{};
+    std::int32_t m_EraCivicBackgroundTextureOffsetX{};
+    std::int32_t m_EraTechBackgroundTextureOffsetX{};
+    std::int32_t m_GreatPersonBaseCost{};
+    std::int32_t m_WarmongerPoints{};
+    std::optional<std::int32_t> m_TechTreeLayoutMethod{};
+    std::string m_EraType{};
+    std::string m_Name{};
     std::optional<std::string> m_Description{};
     std::optional<std::string> m_EraCivicBackgroundTexture{};
     std::optional<std::string> m_EraTechBackgroundTexture{};
     std::optional<std::string> m_WarmongerLevelDescription{};
-
-    std::int32_t m_DatabaseRowId{};
-    std::int32_t m_EraCivicBackgroundTextureOffsetX{};
-    std::int32_t m_EraTechBackgroundTextureOffsetX{};
-    std::optional<std::int32_t> m_TechTreeLayoutMethod{};
+    DefinitionReferenceCollection<BonusMinorStartingUnit> m_BonusMinorStartingUnitCollection{};
+    DefinitionReferenceCollection<Civic> m_CivicCollectionReference{};
+    DefinitionReferenceCollection<MajorStartingUnit> m_MajorStartingUnitCollection{};
+    DefinitionReferenceCollection<StartingBuilding> m_StartingBuildingCollection{};
+    DefinitionReferenceCollection<StartingBoostedCivic> m_StartingCivicBoostedCollection{};
+    DefinitionReferenceCollection<StartingCivic> m_StartingCivicCollection{};
     StartEraReferenceCollection m_StartingEraCollection{};
+    DefinitionReferenceCollection<StartingGovernment> m_StartingGovernmentCollection{};
+    DefinitionReferenceCollection<StartingBoostedTechnology> m_StartingTechnologyBoostedCollection{};
+    DefinitionReferenceCollection<Technology> m_TechCollectionReference{};
 
     // Linux XP2 RVA 0x22841e0
     [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
@@ -63,18 +79,6 @@ public:
     // Linux XP2 RVA 0x2292750
     void SetTechCollectionReference(TechnologyReferenceCollection&& techCollectionReference) { m_TechCollectionReference = std::move(techCollectionReference); }
 
-    std::string m_EraType{};
-    std::string m_Name{};
-    DefinitionReferenceCollection<BonusMinorStartingUnit> m_BonusMinorStartingUnitCollection{};
-    DefinitionReferenceCollection<Civic> m_CivicCollectionReference{};
-    DefinitionReferenceCollection<MajorStartingUnit> m_MajorStartingUnitCollection{};
-    DefinitionReferenceCollection<StartingBuilding> m_StartingBuildingCollection{};
-    DefinitionReferenceCollection<StartingBoostedCivic> m_StartingCivicBoostedCollection{};
-    DefinitionReferenceCollection<StartingCivic> m_StartingCivicCollection{};
-    DefinitionReferenceCollection<StartingGovernment> m_StartingGovernmentCollection{};
-    DefinitionReferenceCollection<StartingBoostedTechnology> m_StartingTechnologyBoostedCollection{};
-    DefinitionReferenceCollection<Technology> m_TechCollectionReference{};
-
     // Linux XP2 RVA 0x2b2c3c0
     [[nodiscard]] const DefinitionReferenceCollection<BonusMinorStartingUnit>& GetBonusMinorStartingUnitCollection() const { return m_BonusMinorStartingUnitCollection; }
     // Linux XP2 RVA 0x20e0130
@@ -98,13 +102,6 @@ public:
     // Linux XP2 RVA 0x20e2c20
     [[nodiscard]] const char* GetTypeName() const { return m_EraType.c_str(); }
 
-    std::uint32_t m_CollectionIndex{};
-    std::uint32_t m_EraTypeHash{};
-    std::int32_t m_ChronologyIndex{};
-    std::int32_t m_EmbarkedUnitStrength{};
-    std::int32_t m_GreatPersonBaseCost{};
-    std::int32_t m_WarmongerPoints{};
-
     // Linux XP2 RVA 0x20368d0
     [[nodiscard]] std::int32_t GetChronologyIndex() const { return m_ChronologyIndex; }
     // Linux XP2 RVA 0x2059240
@@ -127,11 +124,8 @@ public:
     void SetEraType(const char * eraType);
     void SetName(const char * name);
     void SetWarmongerLevelDescription(const char * warmongerLevelDescription);
-    // XP2 declaration 0x22320c0
-    static void Construct();
-    // XP2 declaration 0x227b7f0
-    // XP2 declaration 0x227b8c0
-    void Destruct();
+    Era();
+    ~Era() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetWarmongerLevelDescription() const;
 };

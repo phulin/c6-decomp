@@ -24,90 +24,12 @@ void Defeat::SetRequirementSetId(const char* requirementSetId) {
     m_RequirementSetId = requirementSetId ? requirementSetId : "";
 }
 
-// XP2 pending 0x222b5c0
-void Defeat::Construct() {
-    /* XP2 assembly
-    0x222b5c0: push   r15
-    0x222b5c2: push   r14
-    0x222b5c4: push   r13
-    0x222b5c6: push   r12
-    0x222b5c8: push   rbx
-    0x222b5c9: mov    rbx,rdi
-    0x222b5cc: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x222b5d1: mov    rax,QWORD PTR [rip+0x18e4d90]        # 3b10368 <vtable for GameCore::Definition::Defeat+0xebf80>
-    0x222b5d8: add    rax,0x10
-    0x222b5dc: mov    QWORD PTR [rbx],rax
-    0x222b5df: lea    r14,[rbx+0x20]
-    0x222b5e3: mov    rdi,r14
-    0x222b5e6: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222b5eb: lea    r15,[rbx+0x28]
-    0x222b5ef: mov    rdi,r15
-    0x222b5f2: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222b5f7: lea    r13,[rbx+0x30]
-    0x222b5fb: mov    rdi,r13
-    0x222b5fe: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222b603: lea    rdi,[rbx+0x38]
-    0x222b607: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x222b60c: add    rbx,0x41
-    0x222b610: mov    rdi,rbx
-    0x222b613: pop    rbx
-    0x222b614: pop    r12
-    0x222b616: pop    r13
-    0x222b618: pop    r14
-    0x222b61a: pop    r15
-    0x222b61c: jmp    1ea2c90 <GameCore::Optional<bool>::Optional()@plt>
-    0x222b621: mov    r12,rax
-    0x222b624: mov    rdi,r13
-    0x222b627: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222b62c: jmp    222b631
-    0x222b62e: mov    r12,rax
-    0x222b631: mov    rdi,r15
-    0x222b634: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222b639: jmp    222b63e
-    0x222b63b: mov    r12,rax
-    0x222b63e: mov    rdi,r14
-    0x222b641: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222b646: jmp    222b64b
-    0x222b648: mov    r12,rax
-    0x222b64b: mov    rdi,rbx
-    0x222b64e: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x222b653: mov    rdi,r12
-    0x222b656: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x222b5c0);
-}
+// Linux XP2 RVA 0x222b5c0
+Defeat::Defeat() = default;
 
-// XP2 pending 0x227a4d0
-// XP2 pending 0x227a510
-void Defeat::Destruct() {
-    /* XP2 assembly
-    0x227a4d0: push   rbx
-    0x227a4d1: mov    rbx,rdi
-    0x227a4d4: mov    rax,QWORD PTR [rip+0x1895e8d]        # 3b10368 <vtable for GameCore::Definition::Defeat+0xebf80>
-    0x227a4db: add    rax,0x10
-    0x227a4df: mov    QWORD PTR [rbx],rax
-    0x227a4e2: lea    rdi,[rbx+0x38]
-    0x227a4e6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a4eb: lea    rdi,[rbx+0x30]
-    0x227a4ef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a4f4: lea    rdi,[rbx+0x28]
-    0x227a4f8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a4fd: lea    rdi,[rbx+0x20]
-    0x227a501: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227a506: mov    rdi,rbx
-    0x227a509: pop    rbx
-    0x227a50a: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227a510: push   rbx
-    0x227a511: mov    rbx,rdi
-    0x227a514: call   1eab6a0 <GameCore::Definition::Defeat::~Defeat()@plt>
-    0x227a519: mov    rdi,rbx
-    0x227a51c: pop    rbx
-    0x227a51d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227a4d0);
-}
+// Linux XP2 RVA 0x227a4d0
+// Linux XP2 RVA 0x227a510
+Defeat::~Defeat() = default;
 
 // Linux XP2 RVA 0x231b660
 void Defeat::ResolveProperties(Database::IDatabaseQuery1* query) {

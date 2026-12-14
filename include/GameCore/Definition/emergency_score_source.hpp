@@ -11,13 +11,34 @@
 namespace GameCore::Definition {
 class EmergencyScoreSource : public IProperties {
 public:
-    std::optional<std::string> m_Description{};
-    std::string m_EmergencyType{};
-    std::optional<std::string> m_ScoreSourceType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_EmergencyTypeHash{};
+    std::uint32_t m_FromBuildingHash{};
+    std::uint32_t m_FromDistrictHash{};
+    std::uint32_t m_FromGreatPersonHash{};
+    std::uint32_t m_FromProjectHash{};
     std::uint32_t m_ScoreSourceTypeHash{};
+    std::int32_t m_ScoreAmount{};
+    std::string m_EmergencyType{};
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_FromBuilding{};
+    std::optional<std::string> m_FromDistrict{};
+    std::optional<std::string> m_FromGreatPerson{};
+    std::optional<std::string> m_FromProject{};
+    std::optional<std::string> m_ScoreSourceType{};
+    bool m_AttackedEnemyCity{};
+    bool m_FromAtWar{};
+    bool m_FromBadCO2Footprint{};
+    bool m_FromCO2Footprint{};
+    bool m_FromFavor{};
+    bool m_FromGold{};
+    bool m_FromSacrificedUnitStrength{};
+    bool m_KilledEnemyUnit{};
+    bool m_MilitaryInEnemyTerritory{};
+    bool m_ReligionAttackedEnemy{};
+    bool m_ReligiousInEnemyTerritory{};
+    bool m_ReligiousUnitsInEnemyTerritory{};
     bool m_SpreadReligion{};
 
     // Linux XP2 RVA 0x2290910
@@ -57,28 +78,10 @@ public:
     // Linux XP2 RVA 0x2231f90
     void SetIsSpreadReligion(bool spreadReligion) { m_SpreadReligion = spreadReligion; }
 
-    std::optional<std::string> m_FromProject{};
-    bool m_AttackedEnemyCity{};
-
     // Linux XP2 RVA 0x29388c0
     [[nodiscard]] const char* GetFromProject() const { return m_FromProject ? m_FromProject->c_str() : nullptr; }
     // Linux XP2 RVA 0x2938920
     [[nodiscard]] bool IsAttackedEnemyCity() const { return m_AttackedEnemyCity; }
-
-    std::optional<std::string> m_FromBuilding{};
-    std::optional<std::string> m_FromDistrict{};
-    std::optional<std::string> m_FromGreatPerson{};
-    bool m_FromGold{};
-    bool m_KilledEnemyUnit{};
-    bool m_FromFavor{};
-    bool m_FromCO2Footprint{};
-    bool m_FromAtWar{};
-    bool m_FromBadCO2Footprint{};
-    bool m_FromSacrificedUnitStrength{};
-    bool m_MilitaryInEnemyTerritory{};
-    bool m_ReligiousUnitsInEnemyTerritory{};
-    bool m_ReligionAttackedEnemy{};
-    bool m_ReligiousInEnemyTerritory{};
 
     // Linux XP2 RVA 0x29389d0
     [[nodiscard]] const char* GetFromBuilding() const { return m_FromBuilding ? m_FromBuilding->c_str() : nullptr; }
@@ -109,13 +112,6 @@ public:
     // Linux XP2 RVA 0x2938900
     [[nodiscard]] bool IsReligiousUnitsInEnemyTerritory() const { return m_ReligiousUnitsInEnemyTerritory; }
 
-    std::uint32_t m_EmergencyTypeHash{};
-    std::uint32_t m_FromBuildingHash{};
-    std::uint32_t m_FromDistrictHash{};
-    std::uint32_t m_FromGreatPersonHash{};
-    std::uint32_t m_FromProjectHash{};
-    std::int32_t m_ScoreAmount{};
-
     // Linux XP2 RVA 0x21d6100
     [[nodiscard]] std::uint32_t GetEmergencyTypeHash() const { return m_EmergencyTypeHash; }
     // Linux XP2 RVA 0x29393d0
@@ -136,11 +132,8 @@ public:
     void SetFromGreatPerson(const char * fromGreatPerson);
     void SetFromProject(const char * fromProject);
     void SetScoreSourceType(const char * scoreSourceType);
-    // XP2 declaration 0x2231cf0
-    static void Construct();
-    // XP2 declaration 0x227b670
-    // XP2 declaration 0x227b6d0
-    void Destruct();
+    EmergencyScoreSource();
+    ~EmergencyScoreSource() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetDescription() const;

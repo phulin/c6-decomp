@@ -11,11 +11,11 @@
 namespace GameCore::Definition {
 class Improvement_InvalidAdjacentFeature : public IProperties {
 public:
-    std::string m_FeatureType{};
-    std::string m_ImprovementType{};
-
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
+    std::string m_FeatureType{};
+    std::string m_ImprovementType{};
+    const Feature* m_FeatureReference{};
     const Improvement* m_ImprovementReference{};
 
     // Linux XP2 RVA 0x2297430
@@ -29,18 +29,13 @@ public:
     // Linux XP2 RVA 0x2298b80
     void SetImprovementReference(const Improvement* improvementReference) { m_ImprovementReference = improvementReference; }
 
-    const Feature* m_FeatureReference{};
-
     // Linux XP2 RVA 0x2a3e4a0
     [[nodiscard]] const Feature* GetFeatureReference() const { return m_FeatureReference; }
 
     void SetFeatureType(const char * featureType);
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x223bde0
-    static void Construct();
-    // XP2 declaration 0x227d6d0
-    // XP2 declaration 0x227d700
-    void Destruct();
+    Improvement_InvalidAdjacentFeature();
+    ~Improvement_InvalidAdjacentFeature() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }
