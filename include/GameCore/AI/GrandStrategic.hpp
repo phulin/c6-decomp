@@ -22,7 +22,6 @@ public:
     GameCore::AI::CityPlanner & GetCityPlanner();
     // XP2 declaration 0x1fe4760
     GameCore::AI::UnitProduction & GetUnitProduction();
-    // XP2 declaration 0x200dc10
     int GetUnitPriorityBoost(GameCore::UnitTypes unit) const;
     // XP2 declaration 0x20def80
     const GameCore::AI::UnitProduction & GetUnitProduction() const;
@@ -53,9 +52,8 @@ private:
     // XP2 declaration 0x211e2b0
     void Read(Serialization::IStream & stream);
 public:
-    // XP2 declaration 0x211fe30
     GrandStrategic();
-    // XP2 declaration 0x21205d0
+    std::vector<int>& unitPriorityBoosts() { return m_unitPriorityBoost; }
     ~GrandStrategic();
     // XP2 declaration 0x2120740
     void Initialize(GameCore::Player::Instance * pPlayer);

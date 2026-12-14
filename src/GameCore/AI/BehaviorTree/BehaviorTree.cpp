@@ -1,3 +1,5 @@
+#include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
+#include "c6/ai_cities/ai_cities.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -2090,6 +2092,8 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_NOT).parent = NotNode::ParentUpdate;
     slot(NT_INTERVAL_DECORATOR).parent = IntervalDecorator::ParentUpdate;
     slot(NT_TURNLIMIT_DECORATOR).parent = TurnLimitDecorator::ParentUpdate;
+    slot(NT_BUILD_FROM_CITY).leaf = BuildFromCityNode::Update;
+    slot(NT_BUILD_FROM_CITY).execute = BuildFromCityNode::Execute;
     slot(NT_NOTIFY_OWNER).leaf = NotifyOwnerNode::Update;
     slot(NT_BARBARIAN_SPAWN).leaf = BarbarianSpawnRateNode::Update;
     slot(NT_BARBARIAN_RECRUIT).decision = BarbarianRecruitNode::Update;
@@ -2147,189 +2151,13 @@ BehaviorTree::~BehaviorTree() {
 
 // Linux XP2 RVA 0x26b5ea0
 void BehaviorTree::Uninitialize() {
-    /* XP2 assembly
-    0x26b5ea0: push   rbp
-    0x26b5ea1: push   r15
-    0x26b5ea3: push   r14
-    0x26b5ea5: push   r12
-    0x26b5ea7: push   rbx
-    0x26b5ea8: sub    rsp,0x10
-    0x26b5eac: mov    r15,rdi
-    0x26b5eaf: lea    r14,[r15+0x380]
-    0x26b5eb6: mov    rdi,r14
-    0x26b5eb9: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b5ebe: mov    r12,rax
-    0x26b5ec1: mov    rdi,r12
-    0x26b5ec4: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x26b5ec9: mov    rbx,rax
-    0x26b5ecc: mov    rdi,r12
-    0x26b5ecf: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26b5ed4: mov    r12,rax
-    0x26b5ed7: cmp    rbx,r12
-    0x26b5eda: je     26b5f2c
-    0x26b5edc: nop    DWORD PTR [rax+0x0]
-    0x26b5ee0: mov    rdi,rbx
-    0x26b5ee3: call   1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    0x26b5ee8: test   rax,rax
-    0x26b5eeb: je     26b5f23
-    0x26b5eed: mov    rdi,rbx
-    0x26b5ef0: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x26b5ef5: mov    rdi,rax
-    0x26b5ef8: call   1ef2200 <GameCore::AI::Control::Contract::GetOwner() const@plt>
-    0x26b5efd: mov    ebp,eax
-    0x26b5eff: mov    rdi,r15
-    0x26b5f02: call   1f0b560 <GameCore::AI::BehaviorTree::BehaviorTree::GetControlId() const@plt>
-    0x26b5f07: cmp    ebp,eax
-    0x26b5f09: jne    26b5f23
-    0x26b5f0b: mov    rdi,rbx
-    0x26b5f0e: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x26b5f13: mov    rdi,rax
-    0x26b5f16: call   1e3f170 <GameCore::AI::Control::Contract::CancelContract()@plt>
-    0x26b5f1b: mov    rdi,rbx
-    0x26b5f1e: call   1ef7d80 <GameCore::AI::Control::Handle::Release()@plt>
-    0x26b5f23: add    rbx,0x10
-    0x26b5f27: cmp    r12,rbx
-    0x26b5f2a: jne    26b5ee0
-    0x26b5f2c: mov    rdi,r14
-    0x26b5f2f: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b5f34: mov    rdi,rax
-    0x26b5f37: call   1f6e790 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x26b5f3c: mov    rdi,QWORD PTR [r15+0x230]
-    0x26b5f43: test   rdi,rdi
-    0x26b5f46: je     26b5fe6
-    0x26b5f4c: call   1e3e7a0 <GameCore::AI::BehaviorTree::Manager::GetOwner()@plt>
-    0x26b5f51: test   rax,rax
-    0x26b5f54: je     26b5fe6
-    0x26b5f5a: mov    rdi,QWORD PTR [r15+0x230]
-    0x26b5f61: call   1e3e7a0 <GameCore::AI::BehaviorTree::Manager::GetOwner()@plt>
-    0x26b5f66: mov    rdi,rax
-    0x26b5f69: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x26b5f6e: mov    rbx,rax
-    0x26b5f71: lea    rdi,[r15+0x1a8]
-    0x26b5f78: lea    rsi,[rip+0x84ddc5]        # 2f03d44 <GameCore::INVALID_ID>
-    0x26b5f7f: call   1e92ff0 <FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>::operator!=(unsigned int const&) const@plt>
-    0x26b5f84: test   al,al
-    0x26b5f86: je     26b5fbf
-    0x26b5f88: mov    esi,DWORD PTR [r15+0x1b8]
-    0x26b5f8f: mov    rdi,rbx
-    0x26b5f92: call   1e870d0 <GameCore::AI::Control::Manager::Find(unsigned int)@plt>
-    0x26b5f97: test   rax,rax
-    0x26b5f9a: je     26b5fbf
-    0x26b5f9c: mov    rdi,rax
-    0x26b5f9f: call   1e9aec0 <GameCore::AI::Control::Instance::GetCallbacks() const@plt>
-    0x26b5fa4: lea    rcx,[r15+0x220]
-    0x26b5fab: cmp    rax,rcx
-    0x26b5fae: jne    26b5fbf
-    0x26b5fb0: mov    esi,DWORD PTR [r15+0x1b8]
-    0x26b5fb7: mov    rdi,rbx
-    0x26b5fba: call   1f11270 <GameCore::AI::Control::Manager::DestroyController(unsigned int)@plt>
-    0x26b5fbf: mov    rdi,QWORD PTR [r15+0x230]
-    0x26b5fc6: call   1e3e7a0 <GameCore::AI::BehaviorTree::Manager::GetOwner()@plt>
-    0x26b5fcb: mov    rdi,rax
-    0x26b5fce: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x26b5fd3: lea    rdi,[rax+0x1c8]
-    0x26b5fda: lea    rsi,[r15+0x238]
-    0x26b5fe1: call   1eacda0 <GameCore::Message::SignalBase::ProtoSignal<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::Control::ControlPriority, int, bool, unsigned int), GameCore::Player::Signals::CollectorVector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > > >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x26b5fe6: lea    r14,[r15+0xb0]
-    0x26b5fed: mov    rdi,r14
-    0x26b5ff0: call   1f69a70 <FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b5ff5: mov    rbp,rax
-    0x26b5ff8: mov    rdi,rbp
-    0x26b5ffb: call   1f2df50 <Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x26b6000: mov    rbx,rax
-    0x26b6003: mov    rdi,rbp
-    0x26b6006: call   1e210d0 <Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26b600b: mov    r12,rax
-    0x26b600e: cmp    rbx,r12
-    0x26b6011: je     26b603b
-    0x26b6013: sub    r12,rbx
-    0x26b6016: add    rbx,0x8
-    0x26b601a: nop    WORD PTR [rax+rax*1+0x0]
-    0x26b6020: mov    esi,DWORD PTR [rbx-0x4]
-    0x26b6023: mov    rdi,rbx
-    0x26b6026: call   1fa9fc0 <GameCore::AI::BehaviorTree::NodeData::UninitializeData(GameCore::AI::BehaviorTree::NODE_TYPE)@plt>
-    0x26b602b: add    rbx,0xb8
-    0x26b6032: add    r12,0xffffffffffffff48
-    0x26b6039: jne    26b6020
-    0x26b603b: mov    rdi,r14
-    0x26b603e: call   1f69a70 <FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b6043: mov    rdi,rax
-    0x26b6046: call   1e40790 <Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x26b604b: lea    rdi,[r15+0xd8]
-    0x26b6052: call   1f53bd0 <FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::DecisionState, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b6057: mov    rdi,rax
-    0x26b605a: call   1f90460 <Types::Vector<GameCore::AI::BehaviorTree::DecisionState, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x26b605f: lea    rdi,[r15+0x100]
-    0x26b6066: call   1ec44e0 <FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b606b: mov    rdi,rax
-    0x26b606e: call   1f12cc0 <Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x26b6073: mov    DWORD PTR [rsp+0xc],0x0
-    0x26b607b: lea    rdi,[r15+0x98]
-    0x26b6082: lea    rsi,[rsp+0xc]
-    0x26b6087: call   1f3a110 <FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(unsigned int&&)@plt>
-    0x26b608c: mov    QWORD PTR [r15+0x128],0x0
-    0x26b6097: mov    BYTE PTR [rsp+0xc],0x0
-    0x26b609c: lea    rdi,[r15+0x130]
-    0x26b60a3: lea    rsi,[rsp+0xc]
-    0x26b60a8: call   1f96310 <FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(bool&&)@plt>
-    0x26b60ad: mov    BYTE PTR [rsp+0xc],0x0
-    0x26b60b2: lea    rdi,[r15+0x148]
-    0x26b60b9: lea    rsi,[rsp+0xc]
-    0x26b60be: call   1f96310 <FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(bool&&)@plt>
-    0x26b60c3: mov    BYTE PTR [rsp+0xc],0x0
-    0x26b60c8: lea    rdi,[r15+0x160]
-    0x26b60cf: lea    rsi,[rsp+0xc]
-    0x26b60d4: call   1f96310 <FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(bool&&)@plt>
-    0x26b60d9: mov    BYTE PTR [rsp+0xc],0x1
-    0x26b60de: lea    rdi,[r15+0x178]
-    0x26b60e5: lea    rsi,[rsp+0xc]
-    0x26b60ea: call   1f96310 <FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(bool&&)@plt>
-    0x26b60ef: mov    BYTE PTR [rsp+0xc],0x0
-    0x26b60f4: lea    rdi,[r15+0x190]
-    0x26b60fb: lea    rsi,[rsp+0xc]
-    0x26b6100: call   1f96310 <FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(bool&&)@plt>
-    0x26b6105: lea    rdi,[r15+0x1a8]
-    0x26b610c: lea    rbx,[rip+0x84dc31]        # 2f03d44 <GameCore::INVALID_ID>
-    0x26b6113: mov    rsi,rbx
-    0x26b6116: call   1e1d300 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> >(FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>&, unsigned int const&)@plt>
-    0x26b611b: lea    rdi,[r15+0x1c0]
-    0x26b6122: mov    rsi,rbx
-    0x26b6125: call   1e1d300 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> >(FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>&, unsigned int const&)@plt>
-    0x26b612a: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x26b6132: lea    rdi,[r15+0x1d8]
-    0x26b6139: lea    rsi,[rsp+0xc]
-    0x26b613e: call   1f8c4f0 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(GameCore::AI::Control::ControlPriority&&)@plt>
-    0x26b6143: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x26b614b: lea    rdi,[r15+0x1f0]
-    0x26b6152: lea    rsi,[rsp+0xc]
-    0x26b6157: call   1f8c4f0 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(GameCore::AI::Control::ControlPriority&&)@plt>
-    0x26b615c: lea    rdi,[r15+0x248]
-    0x26b6163: call   1f45bf0 <FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b6168: mov    rdi,rax
-    0x26b616b: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x26b6170: lea    rdi,[r15+0x260]
-    0x26b6177: call   1f45bf0 <FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b617c: mov    rdi,rax
-    0x26b617f: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x26b6184: mov    QWORD PTR [r15+0x230],0x0
-    0x26b618f: mov    rdi,r15
-    0x26b6192: call   1ef66e0 <GameCore::AI::BehaviorTree::BehaviorTree::EditOperation()@plt>
-    0x26b6197: test   rax,rax
-    0x26b619a: je     26b61ba
-    0x26b619c: mov    rdi,rax
-    0x26b619f: call   1e22b60 <GameCore::AI::Operation::Operation::Uninitialize()@plt>
-    0x26b61a4: add    r15,0x368
-    0x26b61ab: lea    rsi,[rip+0x84db92]        # 2f03d44 <GameCore::INVALID_ID>
-    0x26b61b2: mov    rdi,r15
-    0x26b61b5: call   1e1d300 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> >(FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>&, unsigned int const&)@plt>
-    0x26b61ba: add    rsp,0x10
-    0x26b61be: pop    rbx
-    0x26b61bf: pop    r12
-    0x26b61c1: pop    r14
-    0x26b61c3: pop    r15
-    0x26b61c5: pop    rbp
-    0x26b61c6: ret
-    */
+    for (auto& contract : m_managedContracts) {
+        if (contract.get() && contract->GetOwner() == GetControlId()) {
+            contract->CancelContract();
+            contract.Release();
+        }
+    }
+    m_managedContracts.clear();
     if (m_treeManager && manager().GetOwner()) {
         auto& owner = *manager().GetOwner();
         auto& control = owner.GetAiControlManager();
@@ -2430,117 +2258,14 @@ void BehaviorTree::AddToAiControl(GameCore::Player::Instance & player, Control::
 
 // Linux XP2 RVA 0x26b6520
 void BehaviorTree::Reset(Control::ControlPriority priority, bool firstActivation) {
-    /* XP2 assembly
-    0x26b6520: push   r15
-    0x26b6522: push   r14
-    0x26b6524: push   r12
-    0x26b6526: push   rbx
-    0x26b6527: sub    rsp,0x18
-    0x26b652b: mov    r15,rdi
-    0x26b652e: mov    DWORD PTR [rsp+0xc],esi
-    0x26b6532: lea    rdi,[r15+0x1d8]
-    0x26b6539: lea    rsi,[rsp+0xc]
-    0x26b653e: call   1e5c130 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree>::operator==(GameCore::AI::Control::ControlPriority const&) const@plt>
-    0x26b6543: test   al,al
-    0x26b6545: je     26b66a4
-    0x26b654b: lea    rbx,[r15+0x100]
-    0x26b6552: mov    rdi,rbx
-    0x26b6555: call   1ec44e0 <FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b655a: mov    rdi,rax
-    0x26b655d: call   1fa7030 <Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x26b6562: mov    r14,rax
-    0x26b6565: mov    rdi,rbx
-    0x26b6568: call   1ec44e0 <FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b656d: mov    rdi,rax
-    0x26b6570: call   1e7a4d0 <Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26b6575: sub    rax,r14
-    0x26b6578: test   rax,rax
-    0x26b657b: jle    26b658a
-    0x26b657d: xor    esi,esi
-    0x26b657f: mov    rdi,r14
-    0x26b6582: mov    rdx,rax
-    0x26b6585: call   1f59c70 <memset@plt>
-    0x26b658a: mov    BYTE PTR [rsp+0xb],0x0
-    0x26b658f: lea    rdi,[r15+0x130]
-    0x26b6596: lea    rsi,[rsp+0xb]
-    0x26b659b: call   1f96310 <FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(bool&&)@plt>
-    0x26b65a0: mov    rdi,QWORD PTR [r15+0x230]
-    0x26b65a7: test   rdi,rdi
-    0x26b65aa: je     26b65b9
-    0x26b65ac: call   1ebd320 <GameCore::AI::BehaviorTree::Manager::EditBlackboard()@plt>
-    0x26b65b1: mov    rdi,rax
-    0x26b65b4: call   1f24a20 <GameCore::AI::BehaviorTree::Blackboard::CleanJobs()@plt>
-    0x26b65b9: lea    r14,[r15+0x380]
-    0x26b65c0: mov    rdi,r14
-    0x26b65c3: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b65c8: mov    r12,rax
-    0x26b65cb: mov    rdi,r12
-    0x26b65ce: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x26b65d3: mov    rbx,rax
-    0x26b65d6: mov    rdi,r12
-    0x26b65d9: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26b65de: mov    r12,rax
-    0x26b65e1: cmp    rbx,r12
-    0x26b65e4: je     26b6623
-    0x26b65e6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x26b65f0: xor    esi,esi
-    0x26b65f2: mov    rdi,rbx
-    0x26b65f5: call   1fa5550 <GameCore::AI::Control::Handle::operator==(GameCore::AI::Control::Contract const*) const@plt>
-    0x26b65fa: test   al,al
-    0x26b65fc: jne    26b6612
-    0x26b65fe: mov    rdi,rbx
-    0x26b6601: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x26b6606: mov    rdi,rax
-    0x26b6609: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x26b660e: test   eax,eax
-    0x26b6610: jne    26b661a
-    0x26b6612: mov    rdi,rbx
-    0x26b6615: call   1ef7d80 <GameCore::AI::Control::Handle::Release()@plt>
-    0x26b661a: add    rbx,0x10
-    0x26b661e: cmp    r12,rbx
-    0x26b6621: jne    26b65f0
-    0x26b6623: mov    rdi,r14
-    0x26b6626: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b662b: mov    r12,rax
-    0x26b662e: mov    rdi,r14
-    0x26b6631: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b6636: mov    rdi,rax
-    0x26b6639: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x26b663e: mov    rbx,rax
-    0x26b6641: mov    rdi,r14
-    0x26b6644: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b6649: mov    rdi,rax
-    0x26b664c: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26b6651: mov    QWORD PTR [rsp+0x10],0x0
-    0x26b665a: lea    rdx,[rsp+0x10]
-    0x26b665f: mov    rdi,rbx
-    0x26b6662: mov    rsi,rax
-    0x26b6665: call   1e27390 <GameCore::AI::Control::Handle* std::__1::remove<GameCore::AI::Control::Handle*, decltype(nullptr)>(GameCore::AI::Control::Handle*, GameCore::AI::Control::Handle*, decltype(nullptr) const&)@plt>
-    0x26b666a: mov    rbx,rax
-    0x26b666d: mov    rdi,r14
-    0x26b6670: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b6675: mov    rdi,rax
-    0x26b6678: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26b667d: mov    rdi,r12
-    0x26b6680: mov    rsi,rbx
-    0x26b6683: mov    rdx,rax
-    0x26b6686: call   1f02870 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::erase(GameCore::AI::Control::Handle*, GameCore::AI::Control::Handle*)@plt>
-    0x26b668b: mov    BYTE PTR [rsp+0xa],0x0
-    0x26b6690: add    r15,0x190
-    0x26b6697: lea    rsi,[rsp+0xa]
-    0x26b669c: mov    rdi,r15
-    0x26b669f: call   1f96310 <FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(bool&&)@plt>
-    0x26b66a4: add    rsp,0x18
-    0x26b66a8: pop    rbx
-    0x26b66a9: pop    r12
-    0x26b66ab: pop    r14
-    0x26b66ad: pop    r15
-    0x26b66af: ret
-    */
     if (m_requestPriority != priority) return;
     std::fill(m_actionStates.begin(), m_actionStates.end(), BT_READY);
     m_isActive = false;
     if (m_treeManager) EditBlackboard().CleanJobs(manager().currentTurn());
+    for (auto& contract : m_managedContracts)
+        if (contract == nullptr || contract->GetProgress() == c6::ai_cities::Progress::invalid)
+            contract.Release();
+    std::erase(m_managedContracts, nullptr);
     m_actionsTaken = false;
 }
 
@@ -2704,157 +2429,30 @@ const GameCore::AI::Operation::Operation * BehaviorTree::GetOperation() const {
     return manager().GetOwner()->GetMilitaryAI().GetOperation(m_operationId);
 }
 
-// XP2 pending 0x26b7060
+// Linux XP2 RVA 0x26b7060
 void BehaviorTree::ManageContract(GameCore::AI::Control::Handle & contract) {
-    /* XP2 assembly
-    0x26b7060: push   rbx
-    0x26b7061: mov    rbx,rsi
-    0x26b7064: add    rdi,0x380
-    0x26b706b: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b7070: mov    rdi,rax
-    0x26b7073: mov    rsi,rbx
-    0x26b7076: pop    rbx
-    0x26b7077: jmp    1e06740 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::Control::Handle const&)@plt>
-    */
-    xp2::unimplemented(0x26b7060);
+    m_managedContracts.push_back(contract);
 }
 
-// XP2 pending 0x26b7080
-GameCore::AI::Control::Handle BehaviorTree::GetContract(GameCore::IDType id) {
-    /* XP2 assembly
-    0x26b7080: push   rbp
-    0x26b7081: push   r15
-    0x26b7083: push   r14
-    0x26b7085: push   rbx
-    0x26b7086: push   rax
-    0x26b7087: mov    r15d,edx
-    0x26b708a: mov    rbp,rsi
-    0x26b708d: mov    r14,rdi
-    0x26b7090: add    rbp,0x390
-    0x26b7097: mov    rdi,rbp
-    0x26b709a: call   1e9d170 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x26b709f: mov    rbx,rax
-    0x26b70a2: mov    rdi,rbp
-    0x26b70a5: call   1e36600 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x26b70aa: mov    rbp,rax
-    0x26b70ad: cmp    rbx,rbp
-    0x26b70b0: je     26b70de
-    0x26b70b2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x26b70c0: mov    rdi,rbx
-    0x26b70c3: call   1f11440 <GameCore::AI::Control::Handle::operator->() const@plt>
-    0x26b70c8: mov    rdi,rax
-    0x26b70cb: call   1e32ee0 <GameCore::AI::Control::Contract::GetId() const@plt>
-    0x26b70d0: cmp    eax,r15d
-    0x26b70d3: je     26b70e8
-    0x26b70d5: add    rbx,0x10
-    0x26b70d9: cmp    rbp,rbx
-    0x26b70dc: jne    26b70c0
-    0x26b70de: mov    rdi,r14
-    0x26b70e1: call   1ed8370 <GameCore::AI::Control::Handle::Handle()@plt>
-    0x26b70e6: jmp    26b70f3
-    0x26b70e8: mov    rdi,r14
-    0x26b70eb: mov    rsi,rbx
-    0x26b70ee: call   1f25230 <GameCore::AI::Control::Handle::Handle(GameCore::AI::Control::Handle const&)@plt>
-    0x26b70f3: mov    rax,r14
-    0x26b70f6: add    rsp,0x8
-    0x26b70fa: pop    rbx
-    0x26b70fb: pop    r14
-    0x26b70fd: pop    r15
-    0x26b70ff: pop    rbp
-    0x26b7100: ret
-    */
-    xp2::unimplemented(0x26b7080);
+// Linux XP2 RVA 0x26b7080
+GameCore::AI::Control::Handle BehaviorTree::GetContract(unsigned id) {
+    for (const auto& contract : m_managedContracts)
+        if (contract->GetId() == id) return contract;
+    return {};
 }
 
-// XP2 pending 0x26b7110
-const GameCore::AI::Control::Handle BehaviorTree::GetContract(GameCore::IDType id) const {
-    /* XP2 assembly
-    0x26b7110: push   rbp
-    0x26b7111: push   r15
-    0x26b7113: push   r14
-    0x26b7115: push   rbx
-    0x26b7116: push   rax
-    0x26b7117: mov    r15d,edx
-    0x26b711a: mov    rbp,rsi
-    0x26b711d: mov    r14,rdi
-    0x26b7120: add    rbp,0x390
-    0x26b7127: mov    rdi,rbp
-    0x26b712a: call   1e9d170 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x26b712f: mov    rbx,rax
-    0x26b7132: mov    rdi,rbp
-    0x26b7135: call   1e36600 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x26b713a: mov    rbp,rax
-    0x26b713d: cmp    rbx,rbp
-    0x26b7140: je     26b716e
-    0x26b7142: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x26b7150: mov    rdi,rbx
-    0x26b7153: call   1f11440 <GameCore::AI::Control::Handle::operator->() const@plt>
-    0x26b7158: mov    rdi,rax
-    0x26b715b: call   1e32ee0 <GameCore::AI::Control::Contract::GetId() const@plt>
-    0x26b7160: cmp    eax,r15d
-    0x26b7163: je     26b7178
-    0x26b7165: add    rbx,0x10
-    0x26b7169: cmp    rbp,rbx
-    0x26b716c: jne    26b7150
-    0x26b716e: mov    rdi,r14
-    0x26b7171: call   1ed8370 <GameCore::AI::Control::Handle::Handle()@plt>
-    0x26b7176: jmp    26b7183
-    0x26b7178: mov    rdi,r14
-    0x26b717b: mov    rsi,rbx
-    0x26b717e: call   1f25230 <GameCore::AI::Control::Handle::Handle(GameCore::AI::Control::Handle const&)@plt>
-    0x26b7183: mov    rax,r14
-    0x26b7186: add    rsp,0x8
-    0x26b718a: pop    rbx
-    0x26b718b: pop    r14
-    0x26b718d: pop    r15
-    0x26b718f: pop    rbp
-    0x26b7190: ret
-    */
-    xp2::unimplemented(0x26b7110);
+// Linux XP2 RVA 0x26b7110
+const GameCore::AI::Control::Handle BehaviorTree::GetContract(unsigned id) const {
+    for (const auto& contract : m_managedContracts)
+        if (contract->GetId() == id) return contract;
+    return {};
 }
 
-// XP2 pending 0x26b71a0
-void BehaviorTree::RemoveContract(GameCore::IDType id) {
-    /* XP2 assembly
-    0x26b71a0: push   r15
-    0x26b71a2: push   r14
-    0x26b71a4: push   rbx
-    0x26b71a5: sub    rsp,0x10
-    0x26b71a9: mov    rbx,rdi
-    0x26b71ac: mov    DWORD PTR [rsp+0xc],esi
-    0x26b71b0: add    rbx,0x380
-    0x26b71b7: mov    rdi,rbx
-    0x26b71ba: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b71bf: mov    r14,rax
-    0x26b71c2: mov    rdi,rbx
-    0x26b71c5: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b71ca: mov    rdi,rax
-    0x26b71cd: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x26b71d2: mov    r15,rax
-    0x26b71d5: mov    rdi,rbx
-    0x26b71d8: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b71dd: mov    rdi,rax
-    0x26b71e0: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26b71e5: lea    rdx,[rsp+0xc]
-    0x26b71ea: mov    rdi,r15
-    0x26b71ed: mov    rsi,rax
-    0x26b71f0: call   26b7220 <GameCore::AI::Control::Handle* std::__1::remove_if<GameCore::AI::Control::Handle*, GameCore::AI::BehaviorTree::BehaviorTree::RemoveContract(unsigned int)::$_0>(GameCore::AI::Control::Handle*, GameCore::AI::Control::Handle*, GameCore::AI::BehaviorTree::BehaviorTree::RemoveContract(unsigned int)::$_0)>
-    0x26b71f5: mov    r15,rax
-    0x26b71f8: mov    rdi,rbx
-    0x26b71fb: call   1f5e390 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b7200: mov    rdi,rax
-    0x26b7203: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26b7208: mov    rdi,r14
-    0x26b720b: mov    rsi,r15
-    0x26b720e: mov    rdx,rax
-    0x26b7211: call   1f02870 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::erase(GameCore::AI::Control::Handle*, GameCore::AI::Control::Handle*)@plt>
-    0x26b7216: add    rsp,0x10
-    0x26b721a: pop    rbx
-    0x26b721b: pop    r14
-    0x26b721d: pop    r15
-    0x26b721f: ret
-    */
-    xp2::unimplemented(0x26b71a0);
+// Linux XP2 RVA 0x26b71a0
+void BehaviorTree::RemoveContract(unsigned id) {
+    std::erase_if(m_managedContracts, [id](const Control::Handle& contract) {
+        return contract->GetId() == id;
+    });
 }
 
 // Linux XP2 RVA 0x26b72b0

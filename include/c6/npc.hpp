@@ -134,6 +134,8 @@ struct AIControl {
     void DoTurnActivate(bool first, Random& gameplay);
 
 public:
+    GameCore::Player::Instance* owner{};
+    std::vector<GameCore::AI::Control::Contract*> contracts{};
     bool IsInitialized() const;
     // XP2 declaration 0x201cf80
     void Write(Serialization::OStream & stream) const;
@@ -156,18 +158,17 @@ public:
     // XP2 declaration 0x201dde0
     void InitializePostLoad();
     GameCore::AI::Control::Instance * CreateController(GameCore::AI::Control::Callbacks * functionoid);
-    // XP2 declaration 0x201f040
     void SubmitContract(GameCore::AI::Control::Handle & contract);
     // XP2 declaration 0x201f0e0
     void DirectlyAddContract(GameCore::AI::Control::Contract * contract);
-    // XP2 declaration 0x201f100
-    void RemoveContract(GameCore::IDType id);
-    // XP2 declaration 0x201f1e0
-    GameCore::AI::Control::Contract * FindContract(GameCore::IDType id);
-    // XP2 declaration 0x201f250
-    bool CheckContract(GameCore::IDType id) const;
-    // XP2 declaration 0x201f3a0
-    void GetMyCities(GameCore::IDType id, GameCore::IdList & cityList) const;
+
+    void RemoveContract(unsigned id);
+
+    GameCore::AI::Control::Contract * FindContract(unsigned id);
+
+    bool CheckContract(unsigned id) const;
+
+    void GetMyCities(unsigned id, GameCore::IdList & cityList) const;
     void RecruitUnits(const GameCore::Player::Instance& owner, initialization::StartingGrants& grants,
                       GameCore::AI::Control::ControlPriority priority, std::uint32_t id,
                       GameCore::AI::Control::UnitEvaluator* evaluator, int value, bool overrideLocks) const;

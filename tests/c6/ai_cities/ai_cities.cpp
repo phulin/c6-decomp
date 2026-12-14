@@ -1,4 +1,11 @@
 #include "c6/ai_cities/ai_cities.hpp"
+#include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Control/Factory.hpp"
+#include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "c6/player_signals.hpp"
 
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
@@ -330,12 +337,23 @@ void orders() {
           "second manager admission failed after CanStart");
 }
 
+// Existing project selection checks supply the three virtual results directly.
+struct ProjectRequest final : Contract {
+    bool valid = true, continuing = true, allowed = true;
+    bool Validate(const CityBuild&) const override { return valid; }
+    bool Update(const CityBuild&) override { return continuing; }
+    bool Execute(CityBuild& build) override { return allowed && build.BuildProject(1, 17); }
+};
+
+ProjectRequest& projectRequest(Handle& handle) {
+    return static_cast<ProjectRequest&>(*handle.get());
+}
+
 Handle contract(Int value) {
-    auto c = std::make_shared<Contract>();
+    Handle c;
+    c.Subscribe(new ProjectRequest);
     c->progress = Progress::accepted;
     c->value_q8 = value;
-    c->validate = c->update = [](const CityBuild&) { return true; };
-    c->execute = [](CityBuild& build) { return build.BuildProject(1, 17); };
     return c;
 }
 
@@ -344,7 +362,7 @@ void contracts() {
     auto& a = f.ai();
     auto& q = f.queue;
     auto bad = contract(100);
-    bad->validate = [](const CityBuild&) { return false; };
+    projectRequest(bad).valid = false;
     check(!a.ReceiveContract(bad) && a.contracts.empty(), "invalid contract rejected");
     bad->FailContract();
     check(bad->progress == Progress::failed, "failed contract flag");
@@ -358,37 +376,161 @@ void contracts() {
     f.turns.turn = 4;
     check(a.ReceiveContract(tie) && !q.Front(), "new city clears inferior production");
     a.contracts.push_back(bad);
-    a.contracts.push_back(nullptr);
+    a.contracts.emplace_back();
     a.units_q8 = {756, 0, 0, 0, 0};
     a.buildings_q8 = {9999, 0, 0};
     a.projects_q8 = {500, 100};
     a.QueueNextBuild();
-    check(a.working == ok && q.Front()->GetProjectType() == 1 && a.contracts.size() == 2,
+    check(a.working == ok.get() && q.Front()->GetProjectType() == 1 && a.contracts.size() == 2,
           "first tied contract beats project tie and one-point unit gap regardless of building value");
     a.UpdateWorkingContract();
-    check(a.working == ok, "valid running contract retained");
-    ok->validate = bad->validate;
+    check(a.working == ok.get(), "valid running contract retained");
+    projectRequest(ok).valid = false;
     a.UpdateWorkingContract();
     check(!a.working && !q.Front() && ok->progress == Progress::cancelled, "invalid contract pops order");
     q.entries.push_back({unit});
     a.working = tie;
-    tie->update = [](const CityBuild&) { return false; };
+    projectRequest(tie).continuing = false;
     a.UpdateWorkingContract();
     check(!a.working && q.Front() && tie->progress == Progress::failed, "failed update releases without pop");
     a.working = tie;
     tie->progress = Progress::completed;
     a.UpdateWorkingContract();
     check(!a.working && q.Front() && tie->progress == Progress::completed, "completion preserved");
-    tie->update = [](const CityBuild&) { return true; };
+    projectRequest(tie).continuing = true;
     tie->CancelContract();
     a.working = tie;
     a.UpdateWorkingContract();
     check(!a.working && !q.Front(), "cancelled after successful update");
     auto rejected = contract(1000);
-    rejected->execute = [](CityBuild&) { return false; };
+    projectRequest(rejected).allowed = false;
     a.contracts.push_back(rejected);
     a.QueueNextBuild();
     check(!a.working && q.Front()->item == building, "failed contract execution resumes default selection");
+}
+
+void buildRequests() {
+    namespace bt = GameCore::AI::BehaviorTree;
+    namespace control = GameCore::AI::Control;
+    using enum bt::DataTypes;
+    using enum bt::ACTION_STATE;
+    constexpr auto asUnit = xp2::Specialization<"GameCore::AI::Control::UnitRequestContract">{};
+    constexpr control::ControlPriority normal{2};
+    Fixture f;
+    f.config.slots[0].level = religion::minor_level;
+    f.turns.players[0].major = false;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.ai_control = &f.control;
+    f.control.initialized = true;
+    GameCore::AI::Military military;
+    GameCore::AI::GrandStrategic strategic;
+    player.military_ai = &military;
+    player.grand_strategic_ai = &strategic;
+    strategic.unitPriorityBoosts() = {4, -3};
+    f.roster.grants.build_units = {1};
+    f.techs.unit_techs.resize(1);
+    f.culture.unit_civics.resize(1);
+    control::Factory factory;
+    bt::Manager manager;
+    player.behavior_trees = &manager;
+    manager.grants = &f.grants;
+    manager.controlFactory = &factory;
+    manager.Initialize(&player);
+    bt::BehaviorTree::InitializeUpdateFunctions();
+    auto& tree = manager.install(65538, "City request", 1, normal);
+    auto& def = tree.m_definitions[0];
+    def.NodeShape = bt::NODE_SHAPE::NS_LEAF;
+    def.NodeType = bt::NODE_TYPE::NT_BUILD_FROM_CITY;
+    auto& d = def.Data.value.emplace<bt::BuildFromCityData>();
+    auto bind = [&]<class T>(bt::SharedData<T>& field, bt::DataTypes type, bt::StoredValue<T> value) {
+        auto* list = manager.EditBlackboard().GetList<T>(type);
+        field.Initialize(list, static_cast<int>(type), list->emplace(value));
+    };
+    auto& city = f.ai();
+    auto& signals = player.GetSignals();
+    check(signals.received_new_contract.GetSubscriptionCount() == 1, "city is subscribed");
+    check(bt::BuildFromCityNode::Update(def.Data, player, tree) == BT_ERROR, "unbound request");
+    bind(d.DesiredUnits, UNIT_LIST, {{GameCore::UnitTypes{0}, 5, {}}});
+    bind(d.ContractId, INT_DATA, -1);
+    bind(d.RequiredCity, INT_DATA, first);
+    bind(d.PresentValue, INT_DATA, 9);
+    bind(d.ContractPriority, INT_DATA, 5);
+    bind(d.ReleaseUnitWhenBuilt, BOOL_DATA, false);
+    auto execute = [&] { bt::BuildFromCityNode::Execute(def.Data, tree, manager, player); };
+    execute();
+    f.control.human = true;
+    check(bt::BuildFromCityNode::Update(def.Data, player, tree) == BT_RUNNING && d.MakeContract &&
+          d.ChosenCity == first, "eligible city and unit prerequisites");
+    execute();
+    check(!d.UnitContract && f.control.contracts.empty(), "human and unarmed nodes skip creation");
+    f.control.human = false;
+    f.roster.grants.build_units[0] = -1;
+    execute();
+    check(!d.UnitContract && f.control.contracts.empty(), "unavailable replacement consumes only factory ID");
+    f.roster.grants.build_units[0] = 1;
+    military.AllowUnitConstruction(false);
+    execute();
+    check(d.UnitContract == 2 && *d.ContractId.Get() == -1 && !f.control.CheckContract(2) &&
+          city.contracts.empty() && tree.m_managedContracts.empty(), "rejected request released");
+    check(bt::BuildFromCityNode::Update(def.Data, player, tree) == BT_FAILURE, "failed shared request");
+    d.UnitContract = 0;
+    military.AllowUnitConstruction(true);
+    city.units_q8 = {10, 2400, 0, 0, 0};
+    check(tree.Update(normal) && tree.GetActionState() == BT_RUNNING, "leaf schedules real order");
+    const auto id = d.UnitContract;
+    auto handle = tree.GetContract(id);
+    const auto* request = std::as_const(handle).As(asUnit);
+    check(id == 3 && request && request->GetId() == id && request->GetUnit() == GameCore::UnitTypes{1} &&
+          request->GetOwner() == tree.GetControlId() && request->GetPlayer() == GameCore::PlayerTypes{0} &&
+          d.ContractOwner == request->GetPlayer() && request->GetPriority() == 2 &&
+          request->GetPresentValue().raw == 2304 && request->GetProgress() == Progress::accepted &&
+          *d.ContractId.Get() == 3 && request->GetTimeLimit() == -1 &&
+          f.control.FindContract(id) == request && std::as_const(tree).GetContract(id) == request &&
+          handle->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 0x42, id}.GetBits(),
+          "replacement, signed priority boost, Q8 and shared ID");
+    f.control.SubmitContract(handle);
+    execute();
+    tree.Reset(normal, true);
+    check(tree.Update(normal) && !d.MakeContract && city.contracts.size() == 1 &&
+          f.control.contracts.size() == 1 && handle->handles == 3, "repeat leaves live handles intact");
+    city.plots = {{center, false, true, false, {}, {7, 0, 1}},
+                  {{11, 8}, false, true, false, {}, {7, 0, 2}}};
+    check(city.GetReservedPlot(7, 1) == center && city.GetReservedPlot(7, 0) == PlotCoord{11, 8},
+          "last matching reservation");
+    city.QueueNextBuild();
+    check(city.working == request && f.queue.Front() && f.queue.Front()->item == ProductionItem{Kind::unit, 1} &&
+          city.default_value_q8 == 2400 && request->TimeEstimate() >= 0 &&
+          request->GetProgress() == Progress::active, "contract selects and queues replacement unit");
+    init::StartingUnit produced{0, 0, 91};
+    signals.unit_created_in_city.Emit(&produced, first);
+    produced.type = 1;
+    signals.unit_created_in_city.Emit(&produced, first + 1);
+    check(request->GetProgress() == Progress::active && produced.controller == none, "wrong unit or city");
+    signals.unit_created_in_city.Emit(&produced, first);
+    check(request->GetProgress() == Progress::completed && produced.controller == tree.GetControlId(),
+          "completion retains requested control");
+    tree.RemoveContract(id);
+    check(!tree.GetContract(id) && f.control.CheckContract(id), "city and caller still hold request");
+    city.working.Release();
+    city.contracts.clear();
+    handle.Release();
+    check(!f.control.CheckContract(id) && signals.unit_created_in_city.Empty(), "last release disconnects");
+    auto raw = factory.CreateContract(control::ContractType{0});
+    auto failed = raw.As(asUnit)->Initialize(GameCore::UnitTypes{1}, player, tree.GetControlId(), normal,
+                                             -1, first + 1, false);
+    raw.Release();
+    check(!failed->Validate(city) && failed->GetPresentValue().raw == -256, "required city and negative Q8");
+    failed->SetTimeLimit(4);
+    check(failed->GetTimeLimit() == 4, "time limit");
+    f.manager.units[1].must_purchase = true;
+    f.training.requirements = [](Int, Int, bool) { return false; };
+    check(!failed->Execute(city) && failed->GetProgress() == Progress::failed, "failed build sets status");
+    tree.ManageContract(failed);
+    tree.Uninitialize();
+    check(failed->GetProgress() == Progress::cancelled && f.gameplay.calls == 0, "owner cancels without RNG");
 }
 
 void decisions() {
@@ -670,10 +812,15 @@ void registration() {
                ai.begin.size() == n && ai.off_turn.size() == n;
     };
     bool initializing = false;
-    f.ai().working = Handle(new Contract, [&](Contract* c) {
-        initializing = m.init_state == CityManager::Initialization::initializing;
-        delete c;
-    });
+    struct ObserveRelease final : Contract {
+        CityManager& manager;
+        bool& released;
+        ObserveRelease(CityManager& manager, bool& released) : manager(manager), released(released) {}
+        ~ObserveRelease() override {
+            released = manager.init_state == CityManager::Initialization::initializing;
+        }
+    };
+    f.ai().working.Subscribe(new ObserveRelease(m, initializing));
     m.yields_calculated = true;
     f.turns.players[0].human = true;
     m.Initialize(control);
@@ -773,6 +920,7 @@ int main() {
     scoring();
     orders();
     contracts();
+    buildRequests();
     decisions();
     trees();
     purchases();
@@ -821,7 +969,6 @@ int main() {
 // XP2 test 0x1fdf2d0 CityBuild::GetBestImprovementFor
 // XP2 test 0x1fdf520 CityBuild::IsReserved
 // XP2 test 0x1fdf600 CityBuild::TryReservePlot
-// XP2 test 0x1fdf810 CityBuild::GetReservedPlot
 // XP2 test 0x1fdf8b0 CityBuild::ReleaseReservation
 // XP2 test 0x1fdf910 CityBuild::GetBestImprovements
 // XP2 test 0x1fdfed0 CityBuild::GetBestQueueItems
@@ -858,19 +1005,7 @@ int main() {
 // XP2 test 0x1fd0030 CityManager::CreateCityBuildAi
 // XP2 test 0x1fd00c0 CityManager::DestroyCityBuildAi
 // XP2 test 0x1fd0700 CityManager::IsInitialized
-
-// XP2 test 0x1fe48c0 Contract::GetProgress
-// XP2 test 0x1fe48e0 Contract::GetPresentValue
-// XP2 test 0x1fe5790 Contract::GetPriority
-// XP2 test 0x200d8d0 Contract::GetPlayer
 // XP2 test 0x200dbd0 Contract::InitializePostLoad
-// XP2 test 0x200dc00 Contract::SetPresentValue
-// XP2 test 0x200dc40 Contract::SetStatus
-// XP2 test 0x200dc60 Contract::GetOwner
-// XP2 test 0x200dca0 Contract::GetId
-// XP2 test 0x200dcc0 Contract::SetEstimate
-// XP2 test 0x200dcf0 Contract::GetTimeLimit
-// XP2 test 0x200df40 Contract::CompleteContract
 // XP2 test 0x200e5c0 Contract::Execute
 // XP2 test 0x200e5d0 Contract::Execute
 // XP2 test 0x200e5e0 Contract::Execute
@@ -911,24 +1046,12 @@ int main() {
 // XP2 test 0x200f4d0 Contract::Validate
 // XP2 test 0x200f4e0 Contract::Validate
 // XP2 test 0x200f4f0 Contract::LogContract
-// XP2 test 0x20185c0 Contract::Contract
-// XP2 test 0x2018960 Contract::~Contract
-// XP2 test 0x2018ac0 Contract::~Contract
-// XP2 test 0x2018ae0 Contract::InitializeBase
-// XP2 test 0x2018b80 Contract::InitArchive
 // XP2 test 0x2018bd0 Contract::GetStatusString
 // XP2 test 0x2018be0 Contract::Read
 // XP2 test 0x2018cc0 Contract::Write
-// XP2 test 0x2018e00 Contract::AddHandle
-// XP2 test 0x2018e20 Contract::RemoveHandle
-// XP2 test 0x2019140 Contract::Claim
-// XP2 test 0x201cd30 Contract::GetAutoArchive
-// XP2 test 0x2021200 Contract::SubmitContract
-// XP2 test 0x2021310 Contract::MarkContractAccepted
 // XP2 test 0x20a8da0 Contract::LogContract
 // XP2 test 0x217a5c0 Contract::LogContract
-// XP2 test 0x26db260 Contract::TimeEstimate
-// XP2 test 0x2702bf0 Contract::SetTimeLimit
+
 
 // XP2 test 0x20a3110 Economic::Write
 // XP2 test 0x20a3260 Economic::Read

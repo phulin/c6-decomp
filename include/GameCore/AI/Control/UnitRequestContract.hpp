@@ -9,40 +9,32 @@ namespace GameCore::AI::Control {
 
 class UnitRequestContract : public GameCore::AI::Control::Contract {
 public:
-    // XP2 declaration 0x1fe4c10
     GameCore::UnitTypes GetUnit() const;
-    // XP2 declaration 0x1fe4c40
     GameCore::BuildingTypes GetBuilding() const;
-    // XP2 declaration 0x1fe4c60
     GameCore::DistrictTypes GetDistrict() const;
 private:
-    // XP2 declaration 0x2009890
+    friend class Factory;
     UnitRequestContract();
 public:
-    // XP2 declaration 0x2009b70
-    // XP2 declaration 0x2009cf0
     virtual ~UnitRequestContract();
     // XP2 declaration 0x2009d10
     virtual void InitializePostLoad();
 private:
     // XP2 declaration 0x2009f70
     void BuildingCreated(GameCore::BuildingTypes building, GameCore::IDType cityId);
-    // XP2 declaration 0x2009fb0
-    void UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType cityId);
+
+    void UnitCreated(GameCore::Unit::Instance * unit, unsigned cityId);
     // XP2 declaration 0x200a0a0
     void DistrictCreated(GameCore::DistrictTypes district, GameCore::IDType cityId);
 public:
-    // XP2 declaration 0x200a0e0
-    GameCore::AI::Control::Handle Initialize(GameCore::UnitTypes unit, GameCore::PlayerTypes player, GameCore::IDType owner, GameCore::AI::Control::ControlPriority priority, int presentValue, GameCore::IDType requiredCity, bool keepControl);
+
+    GameCore::AI::Control::Handle Initialize(GameCore::UnitTypes unit, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity, bool keepControl);
     // XP2 declaration 0x200a210
     GameCore::AI::Control::Handle Initialize(GameCore::BuildingTypes building, GameCore::PlotCoord location, GameCore::PlayerTypes player, GameCore::IDType owner, GameCore::AI::Control::ControlPriority priority, int presentValue, GameCore::IDType requiredCity);
     // XP2 declaration 0x200a2e0
     GameCore::AI::Control::Handle Initialize(GameCore::DistrictTypes district, GameCore::PlotCoord location, GameCore::PlayerTypes player, GameCore::IDType owner, GameCore::AI::Control::ControlPriority priority, int presentValue, GameCore::IDType requiredCity);
-    // XP2 declaration 0x200a3b0
     virtual bool Execute(GameCore::AI::CityBuild & controller);
-    // XP2 declaration 0x200aa00
     virtual bool Update(const GameCore::AI::CityBuild & controller);
-    // XP2 declaration 0x200ad20
     virtual bool Validate(const GameCore::AI::CityBuild & controller) const;
     // XP2 declaration 0x200b480
     virtual bool Execute(GameCore::AI::Economic & controller);
@@ -62,15 +54,10 @@ protected:
     // XP2 declaration 0x200c260
     virtual void Write(Serialization::OStream & stream) const;
 private:
-    ::c6::FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract> m_desiredUnit;  // 0x170
-    ::c6::FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract> m_desiredBuilding;  // 0x188
-    ::c6::FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract> m_desiredDistrict;  // 0x1a0
-    xp2::Type<"FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>"> m_desiredLocation;  // 0x1b8
-    ::c6::FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract> m_requiredCity;  // 0x1d0
-    ::c6::FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract> m_keepControl;  // 0x1e8
-    GameCore::Message::Handle m_unitCreatedHandle;  // 0x200
-    GameCore::Message::Handle m_buildingCreatedHandle;  // 0x210
-    GameCore::Message::Handle m_districtCreatedHandle;  // 0x220
+    // One active order, shared with the city threat evaluator.
+    unsigned m_requiredCity = UINT32_MAX;
+    bool m_keepControl = false;
+    c6::requirements::Unsubscribe m_unitCreatedHandle;
 };
 
 } // namespace GameCore::AI::Control

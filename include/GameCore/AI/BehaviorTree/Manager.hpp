@@ -89,6 +89,7 @@ public:
     const Factory* factory{};
     c6::initialization::StartingGrants* grants{};
     c6::BarbarianManager* barbarians{};
+    Control::Factory* controlFactory{};
     std::span<const Definition::Difficulty> difficulties;
     int currentTurn() const;
     int adjustTurns(int turns) const;

@@ -699,7 +699,6 @@ public:
     // XP2 declaration 0x1fcebf0
     GameCore::AI::Research & GetResearchAI();
     GameCore::Player::Signals & GetSignals();
-    // XP2 declaration 0x1fe23c0
     const GameCore::AI::GrandStrategic & GetGrandStrategicAI() const;
     // XP2 declaration 0x1fe2560
     const GameCore::AI::Research & GetResearchAI() const;

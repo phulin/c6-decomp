@@ -1,8 +1,11 @@
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Control/Factory.hpp"
+#include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26dccd0
+// Linux XP2 RVA 0x26dccd0
 GameCore::AI::BehaviorTree::ACTION_STATE BuildFromCityNode::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
     /* XP2 assembly
     0x26dccd0: push   rbp
@@ -282,7 +285,31 @@ GameCore::AI::BehaviorTree::ACTION_STATE BuildFromCityNode::Update(GameCore::AI:
     0x26dd09e: mov    rdi,rbx
     0x26dd0a1: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26dccd0);
+    using enum ACTION_STATE;
+    auto& d = data.get<BuildFromCityData>();
+    const auto* units = d.DesiredUnits.Get();
+    const auto* buildings = d.DesiredBuildings.Get();
+    const auto* districts = d.DesiredDistricts.Get();
+    d.MakeContract = false;
+    if (!units && !buildings && !districts) return BT_ERROR;
+    if (const int* output = d.ContractId.Get()) {
+        if (currentTree.GetContract(*output) != nullptr) return BT_RUNNING;
+        if (d.UnitContract) return BT_FAILURE;
+    }
+    IdList cities;
+    owner.GetAiControlManager().GetMyCities(currentTree.GetControlId(), cities);
+    // XP2 bypasses RequiredCity for a single controlled city, leaving INVALID_ID.
+    d.ChosenCity = cities.empty() && d.RequiredCity.Get() ? *d.RequiredCity.Get() :
+                   cities.size() >= 2 ? cities.front() : UINT32_MAX;
+    if ((buildings && !buildings->empty()) || (districts && !districts->empty()))
+        xp2::unimplemented(0x26dccd0);
+    if (!units || units->empty() || units->front().Item == UnitTypes{-1}) return BT_SUCCESS;
+    const int unit = static_cast<int>(units->front().Item);
+    const auto& grants = *currentTree.manager().grants;
+    if (!owner.GetTechs()->HasTechForUnit(grants.techs, unit) ||
+        !owner.GetCulture()->HasCivicsForUnit(grants.civics, unit)) return BT_FAILURE;
+    d.MakeContract = true;
+    return BT_RUNNING;
 }
 
 // XP2 pending 0x26dd0b0
@@ -427,7 +454,7 @@ const char * BuildFromCityNode::Log(const GameCore::AI::BehaviorTree::NodeData &
     xp2::unimplemented(0x26dd0b0);
 }
 
-// XP2 pending 0x26dd2c0
+// Linux XP2 RVA 0x26dd2c0
 void BuildFromCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
     /* XP2 assembly
     0x26dd2c0: push   rbp
@@ -762,7 +789,33 @@ void BuildFromCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, Gam
     0x26dd7a3: mov    rdi,rbx
     0x26dd7a6: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26dd2c0);
+    auto& d = data.get<BuildFromCityData>();
+    if (player.GetAiControlManager().human || !d.MakeContract) return;
+    constexpr xp2::Specialization<"GameCore::AI::Control::UnitRequestContract"> asUnit{};
+    if (currentTree.GetContract(d.UnitContract).As(asUnit)) return;
+    auto handle = manager.controlFactory->CreateContract(Control::ContractType{0});
+    auto* request = handle.As(asUnit);
+    if (!request) return;
+    const int value = d.PresentValue.Get() ? *d.PresentValue.Get() : 0;
+    const auto priority = d.ContractPriority.Get() ? Control::ControlPriority(*d.ContractPriority.Get())
+                                                    : currentTree.GetRequestPriority();
+    if (const auto* districts = d.DesiredDistricts.Get(); districts && !districts->empty())
+        xp2::unimplemented(0x26dd2c0);
+    if (const auto* units = d.DesiredUnits.Get(); units && !units->empty()) {
+        const int unit = player.GetUnits()->GetBuildUnit(static_cast<int>(units->front().Item));
+        if (unit == -1) return;
+        const bool keep = d.ReleaseUnitWhenBuilt.Get() && !*d.ReleaseUnitWhenBuilt.Get();
+        handle = request->Initialize(UnitTypes(unit), player, currentTree.GetControlId(),
+                                     priority, value, d.ChosenCity, keep);
+    } else if (const auto* buildings = d.DesiredBuildings.Get(); buildings && !buildings->empty()) {
+        xp2::unimplemented(0x26dd2c0);
+    }
+    d.ContractOwner = PlayerTypes(player.GetID());
+    player.GetAiControlManager().SubmitContract(handle);
+    d.UnitContract = handle->GetId();
+    if (handle->GetProgress() != c6::ai_cities::Progress::accepted) return;
+    currentTree.ManageContract(handle);
+    if (auto* output = d.ContractId.Get()) *output = static_cast<int>(handle->GetId());
 }
 
 } // namespace GameCore::AI::BehaviorTree

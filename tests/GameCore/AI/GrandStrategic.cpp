@@ -3,7 +3,6 @@
 // XP2 test 0x1fe2950 GrandStrategic::IsProjectFavored
 // XP2 test 0x1fe3fc0 GrandStrategic::GetCityPlanner
 // XP2 test 0x1fe4760 GrandStrategic::GetUnitProduction
-// XP2 test 0x200dc10 GrandStrategic::GetUnitPriorityBoost
 // XP2 test 0x20def80 GrandStrategic::GetUnitProduction
 // XP2 test 0x210a6c0 GrandStrategic::EditSettlementValues
 // XP2 test 0x210b410 GrandStrategic::EditFavoredAgendas
@@ -14,8 +13,6 @@
 // XP2 test 0x2112870 GrandStrategic::EditFavoredCommemorations
 // XP2 test 0x211e180 GrandStrategic::Write
 // XP2 test 0x211e2b0 GrandStrategic::Read
-// XP2 test 0x211fe30 GrandStrategic::GrandStrategic
-// XP2 test 0x21205d0 GrandStrategic::~GrandStrategic
 // XP2 test 0x2120740 GrandStrategic::Initialize
 // XP2 test 0x21208b0 GrandStrategic::InitArchive
 // XP2 test 0x2120ea0 GrandStrategic::InitializeSignals

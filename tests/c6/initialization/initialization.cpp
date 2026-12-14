@@ -3238,7 +3238,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x1fcd150 Instance::GetTargets
 // XP2 test 0x1fceb10 Instance::GetCultureAI
 // XP2 test 0x1fcebf0 Instance::GetResearchAI
-// XP2 test 0x1fe23c0 Instance::GetGrandStrategicAI
 // XP2 test 0x1fe2560 Instance::GetResearchAI
 // XP2 test 0x1fe2580 Instance::GetCultureAI
 // XP2 test 0x1fe50a0 Instance::GetEconomicAI

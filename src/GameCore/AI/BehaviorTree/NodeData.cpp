@@ -3780,6 +3780,19 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.RaidingParty.Release();
         break;
     }
+    case NT_BUILD_FROM_CITY: {
+        auto& data = get<BuildFromCityData>();
+        data.DesiredUnits.Release();
+        data.DesiredBuildings.Release();
+        data.DesiredDistricts.Release();
+        data.DesiredLocation.Release();
+        data.PresentValue.Release();
+        data.RequiredCity.Release();
+        data.ReleaseUnitWhenBuilt.Release();
+        data.ContractId.Release();
+        data.ContractPriority.Release();
+        break;
+    }
     case NT_BARBARIAN_SPAWN:
         get<BarbarianSpawnRateData>().TribeNumber.Release();
         get<BarbarianSpawnRateData>().NewRate.Release();

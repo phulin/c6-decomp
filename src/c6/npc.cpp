@@ -1,3 +1,4 @@
+#include "c6/ai_cities/ai_cities.hpp"
 #include "GameCore/AI/region_evaluator.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
@@ -3178,55 +3179,14 @@ GameCore::AI::Control::Instance * AIControl::CreateController(GameCore::AI::Cont
     return nullptr;
 }
 
-// XP2 pending 0x201f040
+// Linux XP2 RVA 0x201f040
 void AIControl::SubmitContract(GameCore::AI::Control::Handle & contract) {
-    /* XP2 assembly
-    0x201f040: push   r15
-    0x201f042: push   r14
-    0x201f044: push   rbx
-    0x201f045: sub    rsp,0x10
-    0x201f049: mov    rbx,rsi
-    0x201f04c: mov    r14,rdi
-    0x201f04f: xor    esi,esi
-    0x201f051: mov    rdi,rbx
-    0x201f054: call   1e859f0 <GameCore::AI::Control::Handle::operator!=(GameCore::AI::Control::Contract const*) const@plt>
-    0x201f059: test   al,al
-    0x201f05b: je     201f0d2
-    0x201f05d: mov    rdi,rbx
-    0x201f060: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x201f065: mov    rdi,rax
-    0x201f068: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x201f06d: cmp    eax,0x1
-    0x201f070: jg     201f0d2
-    0x201f072: mov    rdi,rbx
-    0x201f075: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x201f07a: mov    rdi,rax
-    0x201f07d: call   1e1ec60 <GameCore::AI::Control::Contract::SubmitContract()@plt>
-    0x201f082: lea    r15,[r14+0x178]
-    0x201f089: mov    rdi,rbx
-    0x201f08c: call   1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    0x201f091: mov    QWORD PTR [rsp+0x8],rax
-    0x201f096: lea    rsi,[rsp+0x8]
-    0x201f09b: mov    rdi,r15
-    0x201f09e: call   1ead760 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::Control::Contract*&&)@plt>
-    0x201f0a3: mov    rdi,QWORD PTR [r14+0x98]
-    0x201f0aa: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x201f0af: lea    rdi,[rax+0x270]
-    0x201f0b6: mov    rsi,rbx
-    0x201f0b9: call   1f1bcf0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::Handle&), GameCore::Message::CollectorOr<bool> >::Dispatch(GameCore::AI::Control::Handle&)@plt>
-    0x201f0be: test   al,al
-    0x201f0c0: je     201f0d2
-    0x201f0c2: mov    rdi,rbx
-    0x201f0c5: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x201f0ca: mov    rdi,rax
-    0x201f0cd: call   1ebd900 <GameCore::AI::Control::Contract::MarkContractAccepted()@plt>
-    0x201f0d2: add    rsp,0x10
-    0x201f0d6: pop    rbx
-    0x201f0d7: pop    r14
-    0x201f0d9: pop    r15
-    0x201f0db: ret
-    */
-    ::xp2::unimplemented(0x201f040);
+    if (contract == nullptr || contract->GetProgress() > ai_cities::Progress::claimed) return;
+    contract->SubmitContract();
+    contracts.push_back(contract.get());
+    contract->control_lifetime = signal_lifetime;
+    if (owner->GetSignals().received_new_contract.Dispatch(contract))
+        contract->MarkContractAccepted();
 }
 
 // XP2 pending 0x201f0e0
@@ -3245,179 +3205,32 @@ void AIControl::DirectlyAddContract(GameCore::AI::Control::Contract * contract) 
     ::xp2::unimplemented(0x201f0e0);
 }
 
-// XP2 pending 0x201f100
-void AIControl::RemoveContract(GameCore::IDType id) {
-    /* XP2 assembly
-    0x201f100: push   rbp
-    0x201f101: push   r14
-    0x201f103: push   rbx
-    0x201f104: mov    r14d,esi
-    0x201f107: mov    rbx,rdi
-    0x201f10a: add    rbx,0x178
-    0x201f111: mov    rdi,rbx
-    0x201f114: call   1e036d0 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x201f119: mov    rbp,rax
-    0x201f11c: mov    rdi,rbx
-    0x201f11f: call   1f2dc90 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x201f124: mov    rdi,rbp
-    0x201f127: mov    rsi,rax
-    0x201f12a: mov    edx,r14d
-    0x201f12d: call   201f150 <GameCore::AI::Control::Contract** std::__1::remove_if<GameCore::AI::Control::Contract**, GameCore::AI::Control::Manager::RemoveContract(unsigned int)::$_2>(GameCore::AI::Control::Contract**, GameCore::AI::Control::Contract**, GameCore::AI::Control::Manager::RemoveContract(unsigned int)::$_2)>
-    0x201f132: mov    rdi,rbx
-    0x201f135: mov    rsi,rax
-    0x201f138: pop    rbx
-    0x201f139: pop    r14
-    0x201f13b: pop    rbp
-    0x201f13c: jmp    1f2edc0 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::erase(GameCore::AI::Control::Contract**)@plt>
-    */
-    ::xp2::unimplemented(0x201f100);
+// Linux XP2 RVA 0x201f100
+void AIControl::RemoveContract(unsigned id) {
+    std::erase_if(contracts, [id](const auto* contract) {
+        return contract && contract->GetId() == id;
+    });
 }
 
-// XP2 pending 0x201f1e0
-GameCore::AI::Control::Contract * AIControl::FindContract(GameCore::IDType id) {
-    /* XP2 assembly
-    0x201f1e0: push   rbp
-    0x201f1e1: push   r15
-    0x201f1e3: push   r14
-    0x201f1e5: push   rbx
-    0x201f1e6: push   rax
-    0x201f1e7: mov    r15d,esi
-    0x201f1ea: mov    rbp,rdi
-    0x201f1ed: add    rbp,0x178
-    0x201f1f4: mov    rdi,rbp
-    0x201f1f7: call   1e036d0 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x201f1fc: mov    rbx,rax
-    0x201f1ff: mov    rdi,rbp
-    0x201f202: call   1f2dc90 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x201f207: mov    rbp,rax
-    0x201f20a: xor    r14d,r14d
-    0x201f20d: cmp    rbx,rbp
-    0x201f210: je     201f240
-    0x201f212: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x201f220: mov    rdi,QWORD PTR [rbx]
-    0x201f223: test   rdi,rdi
-    0x201f226: je     201f232
-    0x201f228: call   1e32ee0 <GameCore::AI::Control::Contract::GetId() const@plt>
-    0x201f22d: cmp    eax,r15d
-    0x201f230: je     201f23d
-    0x201f232: add    rbx,0x8
-    0x201f236: cmp    rbp,rbx
-    0x201f239: jne    201f220
-    0x201f23b: jmp    201f240
-    0x201f23d: mov    r14,QWORD PTR [rbx]
-    0x201f240: mov    rax,r14
-    0x201f243: add    rsp,0x8
-    0x201f247: pop    rbx
-    0x201f248: pop    r14
-    0x201f24a: pop    r15
-    0x201f24c: pop    rbp
-    0x201f24d: ret
-    */
-    ::xp2::unimplemented(0x201f1e0);
+// Linux XP2 RVA 0x201f1e0
+GameCore::AI::Control::Contract * AIControl::FindContract(unsigned id) {
+    for (auto* contract : contracts)
+        if (contract && contract->GetId() == id) return contract;
+    return nullptr;
 }
 
-// XP2 pending 0x201f250
-bool AIControl::CheckContract(GameCore::IDType id) const {
-    /* XP2 assembly
-    0x201f250: push   rbp
-    0x201f251: push   r14
-    0x201f253: push   rbx
-    0x201f254: mov    r14d,esi
-    0x201f257: mov    rbp,rdi
-    0x201f25a: add    rbp,0x178
-    0x201f261: mov    rdi,rbp
-    0x201f264: call   1ec62b0 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x201f269: mov    rbx,rax
-    0x201f26c: mov    rdi,rbp
-    0x201f26f: call   1e07950 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x201f274: mov    rbp,rax
-    0x201f277: cmp    rbx,rbp
-    0x201f27a: je     201f29b
-    0x201f27c: nop    DWORD PTR [rax+0x0]
-    0x201f280: mov    rdi,QWORD PTR [rbx]
-    0x201f283: test   rdi,rdi
-    0x201f286: je     201f292
-    0x201f288: call   1e32ee0 <GameCore::AI::Control::Contract::GetId() const@plt>
-    0x201f28d: cmp    eax,r14d
-    0x201f290: je     201f29f
-    0x201f292: add    rbx,0x8
-    0x201f296: cmp    rbp,rbx
-    0x201f299: jne    201f280
-    0x201f29b: xor    eax,eax
-    0x201f29d: jmp    201f2a1
-    0x201f29f: mov    al,0x1
-    0x201f2a1: pop    rbx
-    0x201f2a2: pop    r14
-    0x201f2a4: pop    rbp
-    0x201f2a5: ret
-    */
-    ::xp2::unimplemented(0x201f250);
+// Linux XP2 RVA 0x201f250
+bool AIControl::CheckContract(unsigned id) const {
+    for (auto* contract : contracts)
+        if (contract && contract->GetId() == id) return true;
+    return false;
 }
 
-// XP2 pending 0x201f3a0
-void AIControl::GetMyCities(GameCore::IDType id, GameCore::IdList & cityList) const {
-    /* XP2 assembly
-    0x201f3a0: push   rbp
-    0x201f3a1: push   r15
-    0x201f3a3: push   r14
-    0x201f3a5: push   r12
-    0x201f3a7: push   rbx
-    0x201f3a8: sub    rsp,0x10
-    0x201f3ac: mov    r14,rdx
-    0x201f3af: mov    r15d,esi
-    0x201f3b2: mov    rbx,rdi
-    0x201f3b5: mov    rdi,r14
-    0x201f3b8: call   1f19490 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x201f3bd: mov    rdi,QWORD PTR [rbx+0x98]
-    0x201f3c4: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x201f3c9: mov    rbx,rax
-    0x201f3cc: mov    rdi,rbx
-    0x201f3cf: call   1f08c80 <GameCore::Player::Cities::Begin() const@plt>
-    0x201f3d4: mov    QWORD PTR [rsp+0x8],rax
-    0x201f3d9: mov    rdi,rbx
-    0x201f3dc: call   1e216b0 <GameCore::Player::Cities::End() const@plt>
-    0x201f3e1: mov    QWORD PTR [rsp],rax
-    0x201f3e5: lea    rdi,[rsp+0x8]
-    0x201f3ea: mov    rsi,rsp
-    0x201f3ed: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x201f3f2: test   al,al
-    0x201f3f4: je     201f456
-    0x201f3f6: lea    rbp,[rsp+0x8]
-    0x201f3fb: mov    r12,rsp
-    0x201f3fe: xchg   ax,ax
-    0x201f400: mov    rdi,rbp
-    0x201f403: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x201f408: mov    rdi,rax
-    0x201f40b: call   1ef4380 <GameCore::City::Instance::GetAiController() const@plt>
-    0x201f410: cmp    eax,r15d
-    0x201f413: jne    201f433
-    0x201f415: mov    rdi,rbp
-    0x201f418: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x201f41d: mov    rdi,rax
-    0x201f420: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x201f425: mov    DWORD PTR [rsp],eax
-    0x201f428: mov    rdi,r14
-    0x201f42b: mov    rsi,r12
-    0x201f42e: call   1e3cad0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::push_back(unsigned int&&)@plt>
-    0x201f433: mov    rdi,rbp
-    0x201f436: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x201f43b: mov    rdi,rbx
-    0x201f43e: call   1e216b0 <GameCore::Player::Cities::End() const@plt>
-    0x201f443: mov    QWORD PTR [rsp],rax
-    0x201f447: mov    rdi,rbp
-    0x201f44a: mov    rsi,r12
-    0x201f44d: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x201f452: test   al,al
-    0x201f454: jne    201f400
-    0x201f456: add    rsp,0x10
-    0x201f45a: pop    rbx
-    0x201f45b: pop    r12
-    0x201f45d: pop    r14
-    0x201f45f: pop    r15
-    0x201f461: pop    rbp
-    0x201f462: ret
-    */
-    ::xp2::unimplemented(0x201f3a0);
+// Linux XP2 RVA 0x201f3a0
+void AIControl::GetMyCities(unsigned id, GameCore::IdList & cityList) const {
+    cityList.clear();
+    for (const auto& [key, city] : owner->GetCities()->cities)
+        if (city.GetAiController() == id) cityList.push_back(city.GetID());
 }
 
 NpcUnit* AIControl::findUnit(UInt id) const {

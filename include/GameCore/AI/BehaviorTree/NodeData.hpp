@@ -16,7 +16,7 @@ enum class NODE_SHAPE : int { NS_PARENT, NS_LEAF, NS_DECISION, NS_DECORATOR, NS_
 enum class NODE_TYPE : int {
     NT_INVALID_NODE = -1, NT_CONCURRENT, NT_PRIORITY, NT_SEQUENCE, NT_DIFFICULTY_DECORATOR,
     NT_NOT, NT_INTERVAL_DECORATOR, NT_TURNLIMIT_DECORATOR, NT_NOTIFY_OWNER, NT_BARBARIAN_RAID,
-    NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, Count
+    NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, NT_BUILD_FROM_CITY, Count
 };
 
 struct DecisionState {
@@ -58,6 +58,20 @@ struct BarbarianRaidingScoreData {
     bool HasSignaled{};
 };
 
+struct BuildFromCityData {
+    SharedData<const PriorityList<UnitTypes>> DesiredUnits;
+    SharedData<const PriorityList<BuildingTypes>> DesiredBuildings;
+    SharedData<const unsigned> RequiredCity;
+    SharedData<const bool> ReleaseUnitWhenBuilt;
+    SharedData<int> ContractId, ContractPriority;
+    SharedData<const PriorityList<DistrictTypes>> DesiredDistricts;
+    SharedData<const PlotCoord> DesiredLocation;
+    SharedData<const int> PresentValue;
+    unsigned UnitContract{}, ChosenCity{UINT32_MAX};
+    bool MakeContract{};
+    PlayerTypes ContractOwner{-1};
+};
+
 class NodeData {
 public:
     // XP2 declaration 0x26e9ff0
@@ -74,7 +88,7 @@ public:
     // Checked storage for the native union.
     std::variant<std::monostate, ConcurrentNodeData, SequenceNodeData, InDifficultyData,
                  TurnLimitData, IntervalData, NotifyOwnerData, BarbarianRaidingScoreData,
-                 BarbarianRecruitData, BarbarianSpawnRateData> value;
+                 BarbarianRecruitData, BarbarianSpawnRateData, BuildFromCityData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

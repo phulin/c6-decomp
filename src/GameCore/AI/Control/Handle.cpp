@@ -1,85 +1,51 @@
+#include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 
 namespace GameCore::AI::Control {
 
-// XP2 pending 0x1fe3a80
+// Linux XP2 RVA 0x1fe3a80
 GameCore::AI::Control::Contract * Handle::operator->() {
-    /* XP2 assembly
-    0x1fe3a80: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    */
-    xp2::unimplemented(0x1fe3a80);
+    return get();
 }
 
-// XP2 pending 0x1fe48b0
+// Linux XP2 RVA 0x1fe48b0
 bool Handle::operator==(const GameCore::AI::Control::Contract * rhs) const {
-    /* XP2 assembly
-    0x1fe48b0: cmp    QWORD PTR [rdi],rsi
-    0x1fe48b3: sete   al
-    0x1fe48b6: ret
-    */
-    xp2::unimplemented(0x1fe48b0);
+    return m_contract == rhs;
 }
 
-// XP2 pending 0x1fe48d0
+// Linux XP2 RVA 0x1fe48d0
 bool Handle::operator!=(const GameCore::AI::Control::Contract * rhs) const {
-    /* XP2 assembly
-    0x1fe48d0: cmp    QWORD PTR [rdi],rsi
-    0x1fe48d3: setne  al
-    0x1fe48d6: ret
-    */
-    xp2::unimplemented(0x1fe48d0);
+    return m_contract != rhs;
 }
 
-// XP2 pending 0x1fe4900
+// Linux XP2 RVA 0x1fe4900
 const GameCore::AI::Control::Contract * Handle::operator->() const {
-    /* XP2 assembly
-    0x1fe4900: jmp    1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
-    */
-    xp2::unimplemented(0x1fe4900);
+    return get();
 }
 
-// XP2 pending 0x1fe4c00
+// Linux XP2 RVA 0x1fe4c00
 const GameCore::AI::Control::UnitRequestContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::UnitRequestContract">) const {
-    /* XP2 assembly
-    0x1fe4c00: jmp    1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
-    */
-    xp2::unimplemented(0x1fe4c00);
+    return static_cast<const UnitRequestContract*>(get());
 }
 
-// XP2 pending 0x1fe5960
+// Linux XP2 RVA 0x1fe5960
 GameCore::AI::Control::UnitRequestContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::UnitRequestContract">) {
-    /* XP2 assembly
-    0x1fe5960: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    */
-    xp2::unimplemented(0x1fe5960);
+    return static_cast<UnitRequestContract*>(get());
 }
 
-// XP2 pending 0x20182e0
+// Linux XP2 RVA 0x20182e0
 Handle::Handle() {
-    /* XP2 assembly
-    0x20182e0: mov    QWORD PTR [rdi],0x0
-    0x20182e7: mov    QWORD PTR [rdi+0x8],0xffffffffffffffff
-    0x20182ef: ret
-    */
-    xp2::unimplemented(0x20182e0);
+    m_contract = nullptr;
+    m_player = PlayerTypes{-1};
+    m_id = UINT32_MAX;
 }
 
-// XP2 pending 0x20182f0
+// Linux XP2 RVA 0x20182f0
 Handle::~Handle() {
-    /* XP2 assembly
-    0x20182f0: push   rbx
-    0x20182f1: mov    rbx,rdi
-    0x20182f4: call   1ef7d80 <GameCore::AI::Control::Handle::Release()@plt>
-    0x20182f9: mov    QWORD PTR [rbx+0x8],0xffffffffffffffff
-    0x2018301: pop    rbx
-    0x2018302: ret
-    0x2018303: mov    rdi,rax
-    0x2018306: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x20182f0);
+    Release();
 }
 
-// XP2 pending 0x2018310
+// Linux XP2 RVA 0x2018310
 void Handle::Release() {
     /* XP2 assembly
     0x2018310: push   rbp
@@ -140,101 +106,44 @@ void Handle::Release() {
     0x20183b8: pop    rbp
     0x20183b9: ret
     */
-    xp2::unimplemented(0x2018310);
+    if (m_contract && m_contract->RemoveHandle()) delete m_contract;
+    m_contract = nullptr;
+    m_player = PlayerTypes{-1};
+    m_id = UINT32_MAX;
 }
 
-// XP2 pending 0x20183c0
-Handle::Handle(GameCore::AI::Control::Handle && other) {
-    /* XP2 assembly
-    0x20183c0: mov    QWORD PTR [rdi],0x0
-    0x20183c7: mov    QWORD PTR [rdi+0x8],0xffffffffffffffff
-    0x20183cf: jmp    1f368c0 <GameCore::AI::Control::Handle::operator=(GameCore::AI::Control::Handle&&)@plt>
-    */
-    xp2::unimplemented(0x20183c0);
+// Linux XP2 RVA 0x20183c0
+Handle::Handle(Handle&& other) : Handle() {
+    *this = std::move(other);
 }
 
-// XP2 pending 0x20183e0
+// Linux XP2 RVA 0x20183e0
 GameCore::AI::Control::Handle & Handle::operator=(GameCore::AI::Control::Handle && rhs) {
-    /* XP2 assembly
-    0x20183e0: mov    rax,QWORD PTR [rdi]
-    0x20183e3: mov    rcx,QWORD PTR [rsi]
-    0x20183e6: mov    QWORD PTR [rdi],rcx
-    0x20183e9: mov    QWORD PTR [rsi],rax
-    0x20183ec: mov    eax,DWORD PTR [rdi+0x8]
-    0x20183ef: mov    ecx,DWORD PTR [rsi+0x8]
-    0x20183f2: mov    DWORD PTR [rdi+0x8],ecx
-    0x20183f5: mov    DWORD PTR [rsi+0x8],eax
-    0x20183f8: mov    eax,DWORD PTR [rdi+0xc]
-    0x20183fb: mov    ecx,DWORD PTR [rsi+0xc]
-    0x20183fe: mov    DWORD PTR [rdi+0xc],ecx
-    0x2018401: mov    DWORD PTR [rsi+0xc],eax
-    0x2018404: mov    rax,rdi
-    0x2018407: ret
-    */
-    xp2::unimplemented(0x20183e0);
+    std::swap(m_contract, rhs.m_contract);
+    std::swap(m_player, rhs.m_player);
+    std::swap(m_id, rhs.m_id);
+    return *this;
 }
 
-// XP2 pending 0x2018410
-Handle::Handle(const GameCore::AI::Control::Handle & other) {
-    /* XP2 assembly
-    0x2018410: mov    QWORD PTR [rdi],0x0
-    0x2018417: mov    eax,DWORD PTR [rsi+0x8]
-    0x201841a: mov    DWORD PTR [rdi+0x8],eax
-    0x201841d: mov    eax,DWORD PTR [rsi+0xc]
-    0x2018420: mov    DWORD PTR [rdi+0xc],eax
-    0x2018423: mov    rsi,QWORD PTR [rsi]
-    0x2018426: jmp    1e06cc0 <GameCore::AI::Control::Handle::Subscribe(GameCore::AI::Control::Contract*)@plt>
-    */
-    xp2::unimplemented(0x2018410);
+// Linux XP2 RVA 0x2018410
+Handle::Handle(const Handle& other) : Handle() {
+    Subscribe(other.m_contract);
 }
 
-// XP2 pending 0x2018430
+// Linux XP2 RVA 0x2018430
 void Handle::Subscribe(GameCore::AI::Control::Contract * contract) {
-    /* XP2 assembly
-    0x2018430: push   r14
-    0x2018432: push   rbx
-    0x2018433: push   rax
-    0x2018434: mov    rbx,rsi
-    0x2018437: mov    r14,rdi
-    0x201843a: call   1ef7d80 <GameCore::AI::Control::Handle::Release()@plt>
-    0x201843f: test   rbx,rbx
-    0x2018442: je     2018467
-    0x2018444: mov    rdi,rbx
-    0x2018447: call   1e11700 <GameCore::AI::Control::Contract::AddHandle()@plt>
-    0x201844c: mov    QWORD PTR [r14],rbx
-    0x201844f: mov    rdi,rbx
-    0x2018452: call   1f6e810 <GameCore::AI::Control::Contract::GetPlayer() const@plt>
-    0x2018457: mov    DWORD PTR [r14+0x8],eax
-    0x201845b: mov    rdi,rbx
-    0x201845e: call   1e32ee0 <GameCore::AI::Control::Contract::GetId() const@plt>
-    0x2018463: mov    DWORD PTR [r14+0xc],eax
-    0x2018467: add    rsp,0x8
-    0x201846b: pop    rbx
-    0x201846c: pop    r14
-    0x201846e: ret
-    */
-    xp2::unimplemented(0x2018430);
+    Release();
+    if (!contract) return;
+    contract->AddHandle();
+    m_contract = contract;
+    m_player = contract->GetPlayer();
+    m_id = contract->GetId();
 }
 
-// XP2 pending 0x2018470
+// Linux XP2 RVA 0x2018470
 GameCore::AI::Control::Handle & Handle::operator=(const GameCore::AI::Control::Handle & rhs) {
-    /* XP2 assembly
-    0x2018470: push   rbx
-    0x2018471: mov    rbx,rdi
-    0x2018474: cmp    rbx,rsi
-    0x2018477: je     2018490
-    0x2018479: mov    eax,DWORD PTR [rsi+0x8]
-    0x201847c: mov    DWORD PTR [rbx+0x8],eax
-    0x201847f: mov    eax,DWORD PTR [rsi+0xc]
-    0x2018482: mov    DWORD PTR [rbx+0xc],eax
-    0x2018485: mov    rsi,QWORD PTR [rsi]
-    0x2018488: mov    rdi,rbx
-    0x201848b: call   1e06cc0 <GameCore::AI::Control::Handle::Subscribe(GameCore::AI::Control::Contract*)@plt>
-    0x2018490: mov    rax,rbx
-    0x2018493: pop    rbx
-    0x2018494: ret
-    */
-    xp2::unimplemented(0x2018470);
+    if (this != &rhs) Subscribe(rhs.m_contract);
+    return *this;
 }
 
 // XP2 pending 0x20184a0
@@ -287,7 +196,7 @@ void Handle::Subscribe(GameCore::PlayerTypes player, GameCore::IDType id) {
     xp2::unimplemented(0x20184c0);
 }
 
-// XP2 pending 0x2018510
+// Linux XP2 RVA 0x2018510
 GameCore::AI::Control::Contract * Handle::get() {
     /* XP2 assembly
     0x2018510: push   rbx
@@ -310,7 +219,8 @@ GameCore::AI::Control::Contract * Handle::get() {
     0x2018548: pop    rbx
     0x2018549: ret
     */
-    xp2::unimplemented(0x2018510);
+    if (!m_contract && m_player != PlayerTypes{-1}) xp2::unimplemented(0x2018510);
+    return m_contract;
 }
 
 // Linux XP2 RVA 0x2018550

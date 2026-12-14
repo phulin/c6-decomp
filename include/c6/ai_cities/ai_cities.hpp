@@ -1,6 +1,8 @@
 #pragma once
 
 #include "c6/auto_archive.hpp"
+#include "GameCore/AI/Control/Handle.hpp"
+#include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
@@ -49,38 +51,38 @@ enum class Progress : Int { invalid, claimed, submitted, accepted, failed, activ
 struct Contract {
     Progress progress = Progress::invalid;
     Int value_q8 = 0;
-    std::function<bool(const CityBuild&)> validate, update;
-    std::function<bool(CityBuild&)> execute;
+    c6::FAutoArchiveClassContainer<Contract> archive{*this, "Control::Contract"};
+    GameCore::AI::Control::ContractType type{};
+    Id id = none, owner = none, handles = 0;
+    GameCore::PlayerTypes player{-1};
+    Int priority = 0, time_limit = -1, estimate = -1;
+    // The game owns the player and the control manager. Manager teardown
+    // can precede the final city or tree handle.
+    initialization::Player* instance{};
+    std::weak_ptr<void> control_lifetime;
     std::optional<ProductionItem> request{};
     void FailContract();
     void CancelContract();
 
 public:
-    // XP2 declaration 0x1fe48c0
     // DWARF: GameCore::AI::Control::Contract::ContractProgress GetProgress() const;
-    ::xp2::Type<"GameCore::AI::Control::Contract::ContractProgress"> GetProgress() const;
-    // XP2 declaration 0x1fe48e0
-    GameCore::FixedPoint GetPresentValue() const;
-    // XP2 declaration 0x1fe5790
+    Progress GetProgress() const;
+
+    c6::FixedPointT<8> GetPresentValue() const;
     int GetPriority() const;
-    // XP2 declaration 0x200d8d0
     GameCore::PlayerTypes GetPlayer() const;
     // XP2 declaration 0x200dbd0
     void InitializePostLoad();
-    // XP2 declaration 0x200dc00
-    void SetPresentValue(GameCore::FixedPoint value);
-    // XP2 declaration 0x200dc40
+
+    void SetPresentValue(c6::FixedPointT<8> value);
     // DWARF: void SetStatus(GameCore::AI::Control::Contract::ContractProgress status);
-    void SetStatus(::xp2::Type<"GameCore::AI::Control::Contract::ContractProgress"> status);
-    // XP2 declaration 0x200dc60
-    GameCore::IDType GetOwner() const;
-    // XP2 declaration 0x200dca0
-    GameCore::IDType GetId() const;
-    // XP2 declaration 0x200dcc0
+    void SetStatus(Progress status);
+
+    Id GetOwner() const;
+
+    Id GetId() const;
     void SetEstimate(int estimate);
-    // XP2 declaration 0x200dcf0
     int GetTimeLimit() const;
-    // XP2 declaration 0x200df40
     void CompleteContract();
     // XP2 declaration 0x200e5c0
     bool Execute(GameCore::AI::CultureAi & controller);
@@ -103,19 +105,19 @@ public:
     // XP2 declaration 0x200e650
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const;
     // XP2 declaration 0x200e6c0
-    bool Execute(GameCore::AI::CityBuild & controller);
+    virtual bool Execute(GameCore::AI::CityBuild & controller);
     // XP2 declaration 0x200e6d0
     bool Execute(GameCore::AI::Economic & controller);
     // XP2 declaration 0x200e6e0
     bool Execute(GameCore::AI::Religious & controller);
     // XP2 declaration 0x200e6f0
-    bool Update(const GameCore::AI::CityBuild & controller);
+    virtual bool Update(const GameCore::AI::CityBuild & controller);
     // XP2 declaration 0x200e700
     bool Update(const GameCore::AI::Economic & controller);
     // XP2 declaration 0x200e710
     bool Update(const GameCore::AI::Religious & controller);
     // XP2 declaration 0x200e720
-    bool Validate(const GameCore::AI::CityBuild & controller) const;
+    virtual bool Validate(const GameCore::AI::CityBuild & controller) const;
     // XP2 declaration 0x200e730
     bool Validate(const GameCore::AI::Economic & controller) const;
     // XP2 declaration 0x200e740
@@ -182,14 +184,12 @@ public:
     // XP2 declaration 0x200f4f0
     // DWARF: void LogContract<GameCore::AI::CityBuild>(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const;
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller, ::xp2::Specialization<"GameCore::AI::CityBuild">) const;
-    // XP2 declaration 0x20185c0
-    static void Construct();
-    // XP2 declaration 0x2018960
-    // XP2 declaration 0x2018ac0
-    void Destruct();
-    // XP2 declaration 0x2018ae0
-    GameCore::AI::Control::Handle InitializeBase(GameCore::PlayerTypes player, GameCore::IDType systemOwner, int priority);
-    // XP2 declaration 0x2018b80
+
+    Contract();
+
+    virtual ~Contract();
+
+    GameCore::AI::Control::Handle InitializeBase(GameCore::PlayerTypes player, Id systemOwner, int priority);
     void InitArchive();
     // XP2 declaration 0x2018bd0
     // DWARF: const char * GetStatusString(GameCore::AI::Control::Contract::ContractProgress progress) const;
@@ -198,18 +198,13 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2018cc0
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x2018e00
     void AddHandle();
-    // XP2 declaration 0x2018e20
     bool RemoveHandle();
-    // XP2 declaration 0x2019140
-    void Claim(GameCore::IDType owner);
-    // XP2 declaration 0x201cd30
+
+    void Claim(Id owner);
     // DWARF: FAutoArchive & GetAutoArchive();
     ::c6::FAutoArchive & GetAutoArchive();
-    // XP2 declaration 0x2021200
     void SubmitContract();
-    // XP2 declaration 0x2021310
     void MarkContractAccepted();
     // XP2 declaration 0x20a8da0
     // DWARF: void LogContract<GameCore::AI::Economic>(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Economic & controller) const;
@@ -217,12 +212,10 @@ public:
     // XP2 declaration 0x217a5c0
     // DWARF: void LogContract<GameCore::AI::Religious>(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Religious & controller) const;
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Religious & controller, ::xp2::Specialization<"GameCore::AI::Religious">) const;
-    // XP2 declaration 0x26db260
     int TimeEstimate() const;
-    // XP2 declaration 0x2702bf0
     void SetTimeLimit(int limit);
 };
-using Handle = std::shared_ptr<Contract>;
+using Handle = GameCore::AI::Control::Handle;
 
 // Extra definition fields absent from the production catalog, in the
 // same collection order. Values in the evaluation arrays are signed Q8.
@@ -246,6 +239,7 @@ struct Efficiency {
 struct Reservation {
     Id controller = none;
     Int value_q8 = invalid_value;
+    unsigned tag{};
 };
 
 struct PlotEvaluation {
@@ -284,6 +278,7 @@ struct CityBuild {
     Int power_surplus_q8 = 0, default_value_q8 = 0;
     std::vector<Handle> contracts{};
     Handle working{};
+    GameCore::Message::Handle received_contract;
     std::vector<Id> trees = std::vector<Id>(6, none);
     std::string production_event{}, district_event{}, threat_event{};
     std::string improvement_event{}, wonder_event{};
@@ -307,7 +302,7 @@ struct CityBuild {
     void DoTurnActivate(Int at_priority, bool first, Random&);
     bool DoTurn(Int at_priority);
     void DoTurnDeactivate(Int at_priority);
-    bool ReceiveContract(const Handle&);
+    bool ReceiveContract(Handle&);
     void UpdateWorkingContract();
     [[nodiscard]] bool IsUnderThreat() const;
     [[nodiscard]] bool DefensiveBuildsOnly() const;
@@ -416,8 +411,8 @@ public:
     bool IsReserved(const GameCore::PlotCoord & location) const;
     // XP2 declaration 0x1fdf600
     int TryReservePlot(const GameCore::PlotCoord & location, GameCore::IDType controller, GameCore::FixedPoint value, unsigned int tag);
-    // XP2 declaration 0x1fdf810
-    GameCore::PlotCoord GetReservedPlot(GameCore::IDType controller, unsigned int tag) const;
+
+    PlotCoord GetReservedPlot(Id controller, unsigned int tag) const;
     // XP2 declaration 0x1fdf8b0
     void ReleaseReservation(int curHold, GameCore::IDType controller);
     // XP2 declaration 0x1fdf910

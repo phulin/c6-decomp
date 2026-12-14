@@ -1,36 +1,27 @@
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "c6/player_signals.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 
 namespace GameCore::AI::Control {
 
-// XP2 pending 0x1fe4c10
+// Linux XP2 RVA 0x1fe4c10
 GameCore::UnitTypes UnitRequestContract::GetUnit() const {
-    /* XP2 assembly
-    0x1fe4c10: mov    eax,DWORD PTR [rdi+0x180]
-    0x1fe4c16: ret
-    */
-    xp2::unimplemented(0x1fe4c10);
+    return UnitTypes(request && request->kind == c6::ProductionKind::unit ? request->index : -1);
 }
 
-// XP2 pending 0x1fe4c40
+// Linux XP2 RVA 0x1fe4c40
 GameCore::BuildingTypes UnitRequestContract::GetBuilding() const {
-    /* XP2 assembly
-    0x1fe4c40: mov    eax,DWORD PTR [rdi+0x198]
-    0x1fe4c46: ret
-    */
-    xp2::unimplemented(0x1fe4c40);
+    return BuildingTypes(request && request->kind == c6::ProductionKind::building ? request->index : -1);
 }
 
-// XP2 pending 0x1fe4c60
+// Linux XP2 RVA 0x1fe4c60
 GameCore::DistrictTypes UnitRequestContract::GetDistrict() const {
-    /* XP2 assembly
-    0x1fe4c60: mov    eax,DWORD PTR [rdi+0x1b0]
-    0x1fe4c66: ret
-    */
-    xp2::unimplemented(0x1fe4c60);
+    return DistrictTypes(request && request->kind == c6::ProductionKind::district ? request->index : -1);
 }
 
-// XP2 pending 0x2009890
+// Linux XP2 RVA 0x2009890
 UnitRequestContract::UnitRequestContract() {
     /* XP2 assembly
     0x2009890: push   rbp
@@ -205,11 +196,12 @@ UnitRequestContract::UnitRequestContract() {
     0x2009b67: mov    rdi,QWORD PTR [rsp]
     0x2009b6b: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2009890);
+    archive.Register("m_requiredCity", &m_requiredCity);
+    archive.Register("m_keepControl", &m_keepControl);
 }
 
-// XP2 pending 0x2009b70
-// XP2 pending 0x2009cf0
+// Linux XP2 RVA 0x2009b70
+// Linux XP2 RVA 0x2009cf0
 UnitRequestContract::~UnitRequestContract() {
     /* XP2 assembly
     0x2009b70: push   r14
@@ -290,15 +282,7 @@ UnitRequestContract::~UnitRequestContract() {
     0x2009ce6: mov    rdi,r14
     0x2009ce9: call   1fcd1f0 <__clang_call_terminate>
     */
-    /* XP2 assembly
-    0x2009cf0: push   rbx
-    0x2009cf1: mov    rbx,rdi
-    0x2009cf4: call   1e13470 <GameCore::AI::Control::UnitRequestContract::~UnitRequestContract()@plt>
-    0x2009cf9: mov    rdi,rbx
-    0x2009cfc: pop    rbx
-    0x2009cfd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2009b70);
+    if (m_unitCreatedHandle) m_unitCreatedHandle();
 }
 
 // XP2 pending 0x2009d10
@@ -481,79 +465,18 @@ void UnitRequestContract::BuildingCreated(GameCore::BuildingTypes building, Game
     xp2::unimplemented(0x2009f70);
 }
 
-// XP2 pending 0x2009fb0
-void UnitRequestContract::UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType cityId) {
-    /* XP2 assembly
-    0x2009fb0: push   rbp
-    0x2009fb1: push   r15
-    0x2009fb3: push   r14
-    0x2009fb5: push   rbx
-    0x2009fb6: push   rax
-    0x2009fb7: mov    r14,rsi
-    0x2009fba: mov    rbx,rdi
-    0x2009fbd: mov    DWORD PTR [rsp+0x4],edx
-    0x2009fc1: mov    rdi,r14
-    0x2009fc4: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x2009fc9: cmp    eax,DWORD PTR [rbx+0x180]
-    0x2009fcf: jne    200a08b
-    0x2009fd5: lea    r15,[rbx+0x1d0]
-    0x2009fdc: lea    rsi,[rip+0xdf40dd]        # 2dfe0c0 <GameCore::INVALID_ID>
-    0x2009fe3: mov    rdi,r15
-    0x2009fe6: call   1f27d30 <FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>::operator==(unsigned int const&) const@plt>
-    0x2009feb: test   al,al
-    0x2009fed: jne    200a004
-    0x2009fef: lea    rsi,[rsp+0x4]
-    0x2009ff4: mov    rdi,r15
-    0x2009ff7: call   1f27d30 <FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>::operator==(unsigned int const&) const@plt>
-    0x2009ffc: test   al,al
-    0x2009ffe: je     200a08b
-    0x200a004: mov    rdi,rbx
-    0x200a007: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x200a00c: cmp    eax,0x5
-    0x200a00f: je     200a01e
-    0x200a011: mov    rdi,rbx
-    0x200a014: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x200a019: cmp    eax,0x3
-    0x200a01c: jne    200a08b
-    0x200a01e: mov    rdi,rbx
-    0x200a021: call   1f27dc0 <GameCore::AI::Control::Contract::CompleteContract()@plt>
-    0x200a026: mov    rdi,rbx
-    0x200a029: call   1f6e810 <GameCore::AI::Control::Contract::GetPlayer() const@plt>
-    0x200a02e: mov    edi,eax
-    0x200a030: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x200a035: mov    rdi,rax
-    0x200a038: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x200a03d: mov    r15,rax
-    0x200a040: mov    rdi,rbx
-    0x200a043: call   1ef2200 <GameCore::AI::Control::Contract::GetOwner() const@plt>
-    0x200a048: mov    rdi,r15
-    0x200a04b: mov    esi,eax
-    0x200a04d: call   1e870d0 <GameCore::AI::Control::Manager::Find(unsigned int)@plt>
-    0x200a052: mov    r15,rax
-    0x200a055: test   r15,r15
-    0x200a058: je     200a08b
-    0x200a05a: cmp    BYTE PTR [rbx+0x1f8],0x0
-    0x200a061: je     200a08b
-    0x200a063: mov    rdi,rbx
-    0x200a066: call   1ef2200 <GameCore::AI::Control::Contract::GetOwner() const@plt>
-    0x200a06b: mov    ebp,eax
-    0x200a06d: mov    rdi,r15
-    0x200a070: call   1f91f40 <GameCore::AI::Control::Instance::GetID() const@plt>
-    0x200a075: cmp    ebp,eax
-    0x200a077: jne    200a08b
-    0x200a079: mov    rdi,rbx
-    0x200a07c: call   1ef2200 <GameCore::AI::Control::Contract::GetOwner() const@plt>
-    0x200a081: mov    rdi,r14
-    0x200a084: mov    esi,eax
-    0x200a086: call   1e67db0 <GameCore::Unit::Instance::SetAiController(unsigned int)@plt>
-    0x200a08b: add    rsp,0x8
-    0x200a08f: pop    rbx
-    0x200a090: pop    r14
-    0x200a092: pop    r15
-    0x200a094: pop    rbp
-    0x200a095: ret
-    */
-    xp2::unimplemented(0x2009fb0);
+// Linux XP2 RVA 0x2009fb0
+void UnitRequestContract::UnitCreated(GameCore::Unit::Instance * unit, unsigned cityId) {
+    using c6::ai_cities::Progress;
+    if (unit->GetType() != static_cast<int>(GetUnit()) ||
+        (m_requiredCity != UINT32_MAX && m_requiredCity != cityId) ||
+        (GetProgress() != Progress::active && GetProgress() != Progress::accepted)) return;
+    CompleteContract();
+    auto& control = instance->GetAiControlManager();
+    if (control.Find(GetOwner()) && m_keepControl) {
+        unit->controller = GetOwner();
+        if (auto* view = control.findUnit(unit->GetID())) view->controller = GetOwner();
+    }
 }
 
 // XP2 pending 0x200a0a0
@@ -579,87 +502,20 @@ void UnitRequestContract::DistrictCreated(GameCore::DistrictTypes district, Game
     xp2::unimplemented(0x200a0a0);
 }
 
-// XP2 pending 0x200a0e0
-GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::UnitTypes unit, GameCore::PlayerTypes player, GameCore::IDType owner, GameCore::AI::Control::ControlPriority priority, int presentValue, GameCore::IDType requiredCity, bool keepControl) {
-    /* XP2 assembly
-    0x200a0e0: push   rbp
-    0x200a0e1: push   r15
-    0x200a0e3: push   r14
-    0x200a0e5: push   r13
-    0x200a0e7: push   r12
-    0x200a0e9: push   rbx
-    0x200a0ea: sub    rsp,0x28
-    0x200a0ee: mov    DWORD PTR [rsp+0x18],r9d
-    0x200a0f3: mov    DWORD PTR [rsp+0x1c],r8d
-    0x200a0f8: mov    r13d,ecx
-    0x200a0fb: mov    rbx,rsi
-    0x200a0fe: mov    r15,rdi
-    0x200a101: mov    r14d,DWORD PTR [rsp+0x60]
-    0x200a106: mov    DWORD PTR [rsp+0x14],edx
-    0x200a10a: mov    al,BYTE PTR [rsp+0x70]
-    0x200a10e: mov    BYTE PTR [rsp+0xf],al
-    0x200a112: lea    r12,[rbx+0x170]
-    0x200a119: lea    rsi,[rsp+0x14]
-    0x200a11e: mov    rdi,r12
-    0x200a121: call   1fa1930 <void CopyAssignment<GameCore::UnitTypes, FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract> >(FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>&, GameCore::UnitTypes const&)@plt>
-    0x200a126: mov    DWORD PTR [rsp+0x10],0xffffffff
-    0x200a12e: lea    rdi,[rbx+0x188]
-    0x200a135: lea    rsi,[rsp+0x10]
-    0x200a13a: call   1f30400 <FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::BuildingTypes&&)@plt>
-    0x200a13f: mov    DWORD PTR [rsp+0x10],0xffffffff
-    0x200a147: lea    rdi,[rbx+0x1a0]
-    0x200a14e: lea    rsi,[rsp+0x10]
-    0x200a153: call   1ee7b40 <FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::DistrictTypes&&)@plt>
-    0x200a158: lea    rdi,[rbx+0x1d0]
-    0x200a15f: lea    rsi,[rsp+0x68]
-    0x200a164: call   1ea4bf0 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract> >(FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>&, unsigned int const&)@plt>
-    0x200a169: lea    rdi,[rbx+0x1e8]
-    0x200a170: lea    rsi,[rsp+0xf]
-    0x200a175: call   1f6b9f0 <void CopyAssignment<bool, FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract> >(FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract>&, bool const&)@plt>
-    0x200a17a: lea    rbp,[rsp+0x20]
-    0x200a17f: mov    rdi,rbp
-    0x200a182: mov    esi,r14d
-    0x200a185: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x200a18a: mov    rdi,rbx
-    0x200a18d: mov    rsi,rbp
-    0x200a190: call   1e7d5b0 <GameCore::AI::Control::Contract::SetPresentValue(FixedPointT<8u>)@plt>
-    0x200a195: mov    edi,r13d
-    0x200a198: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x200a19d: mov    rbp,rax
-    0x200a1a0: mov    rdi,rbp
-    0x200a1a3: call   1f5d820 <GameCore::Player::Instance::GetGrandStrategicAI() const@plt>
-    0x200a1a8: mov    esi,DWORD PTR [rsp+0x14]
-    0x200a1ac: mov    rdi,rax
-    0x200a1af: call   1fab6e0 <GameCore::AI::GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes) const@plt>
-    0x200a1b4: mov    r14d,eax
-    0x200a1b7: add    r14d,DWORD PTR [rsp+0x18]
-    0x200a1bc: mov    rdi,rbp
-    0x200a1bf: call   1e9f9c0 <GameCore::Player::Instance::GetMilitaryAI() const@plt>
-    0x200a1c4: mov    rdi,rax
-    0x200a1c7: call   1fb9760 <GameCore::AI::Military::CanConstructUnits() const@plt>
-    0x200a1cc: test   al,al
-    0x200a1ce: jne    200a1e5
-    0x200a1d0: mov    DWORD PTR [rsp+0x10],0xffffffff
-    0x200a1d8: lea    rsi,[rsp+0x10]
-    0x200a1dd: mov    rdi,r12
-    0x200a1e0: call   1eeb220 <FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::UnitTypes&&)@plt>
-    0x200a1e5: mov    rdi,r15
-    0x200a1e8: mov    rsi,rbx
-    0x200a1eb: mov    edx,r13d
-    0x200a1ee: mov    ecx,DWORD PTR [rsp+0x1c]
-    0x200a1f2: mov    r8d,r14d
-    0x200a1f5: call   1f262b0 <GameCore::AI::Control::Contract::InitializeBase(GameCore::PlayerTypes, unsigned int, int)@plt>
-    0x200a1fa: mov    rax,r15
-    0x200a1fd: add    rsp,0x28
-    0x200a201: pop    rbx
-    0x200a202: pop    r12
-    0x200a204: pop    r13
-    0x200a206: pop    r14
-    0x200a208: pop    r15
-    0x200a20a: pop    rbp
-    0x200a20b: ret
-    */
-    xp2::unimplemented(0x200a0e0);
+// Linux XP2 RVA 0x200a0e0
+GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::UnitTypes unit, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity, bool keepControl) {
+    request = c6::ProductionItem{c6::ProductionKind::unit, static_cast<int>(unit)};
+    m_requiredCity = requiredCity;
+    m_keepControl = keepControl;
+    c6::FixedPointT<8> value;
+    value = presentValue;
+    SetPresentValue(value);
+    instance = &player;
+    const auto& bound = std::as_const(player);
+    const auto boost = bound.GetGrandStrategicAI().GetUnitPriorityBoost(unit);
+    const int adjusted = static_cast<int>(static_cast<unsigned>(priority) + boost);
+    if (!bound.GetMilitaryAI().CanConstructUnits()) request.reset();
+    return InitializeBase(PlayerTypes(player.GetID()), owner, adjusted);
 }
 
 // XP2 pending 0x200a210
@@ -780,7 +636,7 @@ GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::District
     xp2::unimplemented(0x200a2e0);
 }
 
-// XP2 pending 0x200a3b0
+// Linux XP2 RVA 0x200a3b0
 bool UnitRequestContract::Execute(GameCore::AI::CityBuild & controller) {
     /* XP2 assembly
     0x200a3b0: push   rbp
@@ -1179,10 +1035,32 @@ bool UnitRequestContract::Execute(GameCore::AI::CityBuild & controller) {
     0x200a9f4: mov    rdi,rbx
     0x200a9f7: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x200a3b0);
+    using c6::ai_cities::Progress;
+    SetStatus(Progress::active);
+    (void)controller.GetReservedPlot(GetOwner(), 0);
+    if (GetUnit() == UnitTypes{-1} || !controller.BuildUnit(static_cast<int>(GetUnit()), GetPresentValue().GetRaw())) {
+        if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1})
+            xp2::unimplemented(0x200a3b0);
+        SetStatus(Progress::failed);
+        return false;
+    }
+    m_requiredCity = controller.city().GetID();
+    if (m_unitCreatedHandle) m_unitCreatedHandle();
+    m_unitCreatedHandle = instance->GetSignals().unit_created_in_city.Subscribe(
+        [this](Unit::Instance* unit, unsigned city) { UnitCreated(unit, city); });
+    return true;
 }
 
-// XP2 pending 0x200aa00
+namespace {
+int unitTurns(const CityBuild& build, int unit) {
+    const auto& queue = build.city().queue;
+    const auto rate = build.yields->GetProductionYield(0x15d11e18u);
+    const auto cost = queue.GetUnitProductionCost(unit, 0);
+    return queue.GetTurnsLeft({c6::ProductionKind::unit, unit}, {.cost = cost}, rate);
+}
+} // namespace
+
+// Linux XP2 RVA 0x200aa00
 bool UnitRequestContract::Update(const GameCore::AI::CityBuild & controller) {
     /* XP2 assembly
     0x200aa00: push   rbp
@@ -1396,10 +1274,16 @@ bool UnitRequestContract::Update(const GameCore::AI::CityBuild & controller) {
     0x200ad14: pop    rbp
     0x200ad15: ret
     */
-    xp2::unimplemented(0x200aa00);
+    if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1})
+        xp2::unimplemented(0x200aa00);
+    const int unit = static_cast<int>(GetUnit());
+    if (unit == -1) return true;
+    SetPresentValue({std::max(GetPresentValue().GetRaw(), controller.UnitValue(unit))});
+    SetEstimate(unitTurns(controller, unit));
+    return controller.city().queue.GetCurrentProduction(c6::ProductionKind::unit) == unit;
 }
 
-// XP2 pending 0x200ad20
+// Linux XP2 RVA 0x200ad20
 bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) const {
     /* XP2 assembly
     0x200ad20: push   rbp
@@ -1866,7 +1750,24 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
     0x200b457: mov    rdi,rbx
     0x200b45a: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x200ad20);
+    using c6::ai_cities::Progress;
+    if (m_requiredCity != UINT32_MAX && m_requiredCity != controller.city().GetID()) return false;
+    if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1})
+        xp2::unimplemented(0x200ad20);
+    const int unit = static_cast<int>(GetUnit());
+    if (unit == -1) return false;
+    const auto& queue = controller.city().queue;
+    const auto& definition = queue.effects.units->definitions[unit];
+    const auto& extra = controller.manager.units.at(unit);
+    if (GetProgress() == Progress::submitted && !definition.combat &&
+        queue.GetCurrentProduction(c6::ProductionKind::unit) == unit) return false;
+    if (controller.DefensiveBuildsOnly() && (!definition.combat || extra.bombard > 0 || extra.recon))
+        return false;
+    if (definition.domain == 0) xp2::unimplemented(0x200ad20);
+    if (GetProgress() == Progress::active &&
+        queue.GetCurrentProduction(c6::ProductionKind::unit) != unit) return false;
+    if (GetTimeLimit() > 0 && unitTurns(controller, unit) > GetTimeLimit()) return false;
+    return GetProgress() == Progress::completed || (!extra.must_purchase && queue.CanTrain(unit, 0, false));
 }
 
 // XP2 pending 0x200b480

@@ -3084,13 +3084,9 @@ GameCore::Player::Signals & Player::GetSignals() {
     return *player_signals;
 }
 
-// XP2 pending 0x1fe23c0
+// Linux XP2 RVA 0x1fe23c0
 const GameCore::AI::GrandStrategic & Player::GetGrandStrategicAI() const {
-    /* XP2 assembly
-    0x1fe23c0: mov    rax,QWORD PTR [rdi+0x678]
-    0x1fe23c7: ret
-    */
-    ::xp2::unimplemented(0x1fe23c0);
+    return *grand_strategic_ai;
 }
 
 // XP2 pending 0x1fe2560

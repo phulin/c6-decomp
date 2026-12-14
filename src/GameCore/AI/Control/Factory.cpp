@@ -1,3 +1,4 @@
+#include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 
@@ -34,54 +35,24 @@ AutoVariableString Factory::toString() const {
     xp2::unimplemented(0x201c950);
 }
 
-// XP2 pending 0x201c9a0
+// Linux XP2 RVA 0x201c9a0
 Factory::Factory() {
-    /* XP2 assembly
-    0x201c9a0: jmp    1e15100 <GameCore::AI::Control::Factory::Initialize()@plt>
-    */
-    xp2::unimplemented(0x201c9a0);
+    Initialize();
 }
 
-// XP2 pending 0x201c9b0
+// Linux XP2 RVA 0x201c9b0
 void Factory::Initialize() {
-    /* XP2 assembly
-    0x201c9b0: mov    DWORD PTR [rdi],0x1
-    0x201c9b6: ret
-    */
-    xp2::unimplemented(0x201c9b0);
+    m_currentContractId = 1;
 }
 
-// XP2 pending 0x201c9c0
+// Linux XP2 RVA 0x201c9c0
 GameCore::AI::Control::Handle Factory::CreateContract(GameCore::AI::Control::ContractType contractType) {
-    /* XP2 assembly
-    0x201c9c0: push   rbp
-    0x201c9c1: push   r14
-    0x201c9c3: push   rbx
-    0x201c9c4: mov    r14d,edx
-    0x201c9c7: mov    rbp,rsi
-    0x201c9ca: mov    rbx,rdi
-    0x201c9cd: call   1ed8370 <GameCore::AI::Control::Handle::Handle()@plt>
-    0x201c9d2: mov    rdi,rbp
-    0x201c9d5: mov    esi,r14d
-    0x201c9d8: call   1f88480 <GameCore::AI::Control::Factory::CreateRawContract(GameCore::AI::Control::ContractType)@plt>
-    0x201c9dd: mov    rdi,rbx
-    0x201c9e0: mov    rsi,rax
-    0x201c9e3: call   1e06cc0 <GameCore::AI::Control::Handle::Subscribe(GameCore::AI::Control::Contract*)@plt>
-    0x201c9e8: mov    rax,rbx
-    0x201c9eb: pop    rbx
-    0x201c9ec: pop    r14
-    0x201c9ee: pop    rbp
-    0x201c9ef: ret
-    0x201c9f0: mov    rbp,rax
-    0x201c9f3: mov    rdi,rbx
-    0x201c9f6: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x201c9fb: mov    rdi,rbp
-    0x201c9fe: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x201c9c0);
+    Handle result;
+    result.Subscribe(CreateRawContract(contractType));
+    return result;
 }
 
-// XP2 pending 0x201ca10
+// Linux XP2 RVA 0x201ca10
 GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Control::ContractType contractType) {
     /* XP2 assembly
     0x201ca10: push   rbp
@@ -209,7 +180,12 @@ GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Contr
     0x201cbf3: mov    rdi,rbp
     0x201cbf6: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x201ca10);
+    if (static_cast<unsigned>(contractType) > 4) return nullptr;
+    if (contractType != ContractType{0}) xp2::unimplemented(0x201ca10);
+    auto* contract = new UnitRequestContract;
+    contract->type = contractType;
+    contract->id = m_currentContractId++;
+    return contract;
 }
 
 // XP2 pending 0x201cc00

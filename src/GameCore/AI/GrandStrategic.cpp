@@ -35,18 +35,9 @@ GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() {
     xp2::unimplemented(0x1fe4760);
 }
 
-// XP2 pending 0x200dc10
+// Linux XP2 RVA 0x200dc10
 int GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes unit) const {
-    /* XP2 assembly
-    0x200dc10: push   rax
-    0x200dc11: add    rdi,0x400
-    0x200dc18: movsxd rsi,esi
-    0x200dc1b: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x200dc20: mov    eax,DWORD PTR [rax]
-    0x200dc22: pop    rcx
-    0x200dc23: ret
-    */
-    xp2::unimplemented(0x200dc10);
+    return m_unitPriorityBoost.at(static_cast<unsigned>(unit));
 }
 
 // XP2 pending 0x20def80
@@ -437,7 +428,7 @@ void GrandStrategic::Read(Serialization::IStream & stream) {
     xp2::unimplemented(0x211e2b0);
 }
 
-// XP2 pending 0x211fe30
+// Linux XP2 RVA 0x211fe30
 GrandStrategic::GrandStrategic() {
     /* XP2 assembly
     0x211fe30: push   rbp
@@ -833,10 +824,10 @@ GrandStrategic::GrandStrategic() {
     0x21205bd: mov    rdi,rbp
     0x21205c0: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x211fe30);
+    m_pPlayer = nullptr;
 }
 
-// XP2 pending 0x21205d0
+// Linux XP2 RVA 0x21205d0
 GrandStrategic::~GrandStrategic() {
     /* XP2 assembly
     0x21205d0: push   rbx
@@ -903,7 +894,6 @@ GrandStrategic::~GrandStrategic() {
     0x2120733: pop    rbx
     0x2120734: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
     */
-    xp2::unimplemented(0x21205d0);
 }
 
 // XP2 pending 0x2120740

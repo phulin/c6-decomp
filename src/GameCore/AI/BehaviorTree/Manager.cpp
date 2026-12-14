@@ -147,6 +147,7 @@ Manager::~Manager() = default;
 // Linux XP2 RVA 0x26e4460
 void Manager::Initialize(GameCore::Player::Instance * player) {
     m_player = player;
+    if (player && player->ai_control) player->ai_control->owner = player;
     EditBlackboard().Initialize();
     InitializeLists();
     InitializeArchive();

@@ -1,3 +1,4 @@
+#include "c6/player_signals.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "c6/blocking.hpp"
 #include "c6/ai_cities/ai_cities.hpp"
@@ -44,7 +45,15 @@ Record& CityBuild::city() const {
 
 CityBuild& CityManager::state(Id id) {
     auto [it, inserted] = builds.try_emplace(id, *this, id);
-    if (inserted && configure) configure(it->second);
+    if (inserted) {
+        auto& build = it->second;
+        auto& owner = roster.player.world.cities.grants.game.players.at(roster.player.owner);
+        if (owner.player_signals) {
+            build.received_contract = owner.GetSignals().received_new_contract.Subscribe(
+                [&build](Handle& contract) { return build.ReceiveContract(contract); });
+        }
+        if (configure) configure(build);
+    }
     return it->second;
 }
 
@@ -103,6 +112,7 @@ void CityManager::Initialize(AIControl& next) {
     roster.city_manager = this;
     roster.manager.ai_control = &next;
     next.player = roster.player.owner;
+    next.owner = &roster.player.world.cities.grants.game.players.at(next.player);
     next.human = owner(*this).human;
     std::weak_ptr<CityManager> self = std::shared_ptr<CityManager>(receiver_lifetime, this);
     disconnect[0] = subscribe(next, next.listeners, [self](Int priority, bool first, Random& gameplay) {
@@ -245,8 +255,8 @@ void Contract::FailContract() { progress = Progress::failed; }
 void Contract::CancelContract() { progress = Progress::cancelled; }
 
 // Linux XP2 RVA 0x1fd7dd0
-bool CityBuild::ReceiveContract(const Handle& contract) {
-    if (!contract->validate(*this)) return false;
+bool CityBuild::ReceiveContract(Handle& contract) {
+    if (!contract->Validate(*this)) return false;
     contracts.push_back(contract);
     if (contract->value_q8 > default_value_q8 &&
         static_cast<Int>(static_cast<Id>(city_transfer::GetTurnCityFounded(city())) + 1) >=
@@ -257,17 +267,17 @@ bool CityBuild::ReceiveContract(const Handle& contract) {
 // Linux XP2 RVA 0x1fda930
 void CityBuild::UpdateWorkingContract() {
     if (!working) return;
-    if (!working->validate(*this)) {
+    if (!working->Validate(*this)) {
         working->CancelContract();
-    } else if (!working->update(*this)) {
+    } else if (!working->Update(*this)) {
         if (working->progress != Progress::completed) working->FailContract();
-        working.reset();
+        working.Release();
         return;
     } else if (working->progress != Progress::cancelled) {
         return;
     }
     city().queue.PopFront();
-    working.reset();
+    working.Release();
 }
 
 // Linux XP2 RVA 0x1fe4a90
@@ -595,13 +605,13 @@ bool CityBuild::BuildProject(Int project, Int value) {
 void CityBuild::QueueNextBuild() {
     auto& queue = city().queue;
     if (owner(manager).human || queue.Front()) return;
-    working.reset();
+    working.Release();
     for (auto& contract : contracts) {
-        if (!contract || contract->progress != Progress::accepted || !contract->validate(*this)) {
-            contract.reset();
+        if (!contract || contract->progress != Progress::accepted || !contract->Validate(*this)) {
+            contract.Release();
             continue;
         }
-        contract->update(*this);
+        contract->Update(*this);
         if (!working || contract->value_q8 > working->value_q8) working = contract;
     }
     std::erase(contracts, nullptr);
@@ -613,8 +623,8 @@ void CityBuild::QueueNextBuild() {
     const Int unit = GetBestUnit(uv, true, defense);
     // XP2 compares a contract against the unit and project only.
     if (working && working->value_q8 >= sub(uv, 256) && working->value_q8 >= pv &&
-        working->execute(*this)) return;
-    working.reset();
+        working->Execute(*this)) return;
+    working.Release();
     if (building != -1 && bv >= uv && bv >= pv) {
         if (BuildBuilding(building, bv)) return;
     } else if (unit != -1 && uv >= pv) {
@@ -7502,61 +7512,15 @@ int CityBuild::TryReservePlot(const GameCore::PlotCoord & location, GameCore::ID
     ::xp2::unimplemented(0x1fdf600);
 }
 
-// XP2 pending 0x1fdf810
-GameCore::PlotCoord CityBuild::GetReservedPlot(GameCore::IDType controller, unsigned int tag) const {
-    /* XP2 assembly
-    0x1fdf810: push   rbp
-    0x1fdf811: push   r15
-    0x1fdf813: push   r14
-    0x1fdf815: push   r12
-    0x1fdf817: push   rbx
-    0x1fdf818: mov    r15d,ecx
-    0x1fdf81b: mov    r12d,edx
-    0x1fdf81e: mov    rbp,rsi
-    0x1fdf821: mov    r14,rdi
-    0x1fdf824: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x1fdf829: add    rbp,0x4d0
-    0x1fdf830: mov    rdi,rbp
-    0x1fdf833: call   1f79fb0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fdf838: mov    rbx,rax
-    0x1fdf83b: mov    rdi,rbp
-    0x1fdf83e: call   1eaa9a0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1fdf843: mov    rbp,rax
-    0x1fdf846: cmp    rbx,rbp
-    0x1fdf849: je     1fdf89f
-    0x1fdf84b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fdf850: mov    rdi,rbx
-    0x1fdf853: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdf858: cmp    QWORD PTR [rax+0x48],0x0
-    0x1fdf85d: je     1fdf896
-    0x1fdf85f: mov    rdi,rbx
-    0x1fdf862: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdf867: mov    rax,QWORD PTR [rax+0x48]
-    0x1fdf86b: cmp    DWORD PTR [rax],r12d
-    0x1fdf86e: jne    1fdf896
-    0x1fdf870: test   r15d,r15d
-    0x1fdf873: je     1fdf887
-    0x1fdf875: mov    rdi,rbx
-    0x1fdf878: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdf87d: mov    rax,QWORD PTR [rax+0x48]
-    0x1fdf881: cmp    DWORD PTR [rax+0x8],r15d
-    0x1fdf885: jne    1fdf896
-    0x1fdf887: mov    rdi,rbx
-    0x1fdf88a: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdf88f: mov    rax,QWORD PTR [rax+0x8]
-    0x1fdf893: mov    QWORD PTR [r14],rax
-    0x1fdf896: add    rbx,0x78
-    0x1fdf89a: cmp    rbp,rbx
-    0x1fdf89d: jne    1fdf850
-    0x1fdf89f: mov    rax,r14
-    0x1fdf8a2: pop    rbx
-    0x1fdf8a3: pop    r12
-    0x1fdf8a5: pop    r14
-    0x1fdf8a7: pop    r15
-    0x1fdf8a9: pop    rbp
-    0x1fdf8aa: ret
-    */
-    ::xp2::unimplemented(0x1fdf810);
+// Linux XP2 RVA 0x1fdf810
+PlotCoord CityBuild::GetReservedPlot(Id controller, unsigned int tag) const {
+    PlotCoord result = initialization::invalid;
+    for (const auto& plot : plots) {
+        const auto& hold = plot.reservation;
+        if (hold.controller != none && hold.controller == controller && (!tag || hold.tag == tag))
+            result = plot.location;
+    }
+    return result;
 }
 
 // XP2 pending 0x1fdf8b0
@@ -9171,45 +9135,24 @@ bool CityManager::IsInitialized() const {
 
 namespace c6::ai_cities {
 
-// XP2 pending 0x1fe48c0
-::xp2::Type<"GameCore::AI::Control::Contract::ContractProgress"> Contract::GetProgress() const {
-    /* XP2 assembly
-    0x1fe48c0: mov    eax,DWORD PTR [rdi+0xb8]
-    0x1fe48c6: ret
-    */
-    ::xp2::unimplemented(0x1fe48c0);
+// Linux XP2 RVA 0x1fe48c0
+Progress Contract::GetProgress() const {
+    return progress;
 }
 
-// XP2 pending 0x1fe48e0
-GameCore::FixedPoint Contract::GetPresentValue() const {
-    /* XP2 assembly
-    0x1fe48e0: push   rbx
-    0x1fe48e1: mov    rbx,rdi
-    0x1fe48e4: add    rsi,0x160
-    0x1fe48eb: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x1fe48f0: mov    rax,rbx
-    0x1fe48f3: pop    rbx
-    0x1fe48f4: ret
-    */
-    ::xp2::unimplemented(0x1fe48e0);
+// Linux XP2 RVA 0x1fe48e0
+c6::FixedPointT<8> Contract::GetPresentValue() const {
+    return {value_q8};
 }
 
-// XP2 pending 0x1fe5790
+// Linux XP2 RVA 0x1fe5790
 int Contract::GetPriority() const {
-    /* XP2 assembly
-    0x1fe5790: mov    eax,DWORD PTR [rdi+0xd0]
-    0x1fe5796: ret
-    */
-    ::xp2::unimplemented(0x1fe5790);
+    return priority;
 }
 
-// XP2 pending 0x200d8d0
+// Linux XP2 RVA 0x200d8d0
 GameCore::PlayerTypes Contract::GetPlayer() const {
-    /* XP2 assembly
-    0x200d8d0: mov    eax,DWORD PTR [rdi+0x148]
-    0x200d8d6: ret
-    */
-    ::xp2::unimplemented(0x200d8d0);
+    return player;
 }
 
 // XP2 pending 0x200dbd0
@@ -9220,82 +9163,39 @@ void Contract::InitializePostLoad() {
     ::xp2::unimplemented(0x200dbd0);
 }
 
-// XP2 pending 0x200dc00
-void Contract::SetPresentValue(GameCore::FixedPoint value) {
-    /* XP2 assembly
-    0x200dc00: add    rdi,0x150
-    0x200dc07: jmp    1ecb2d0 <void CopyAssignment<FixedPointT<8u>, FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract> >(FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>&, FixedPointT<8u> const&)@plt>
-    */
-    ::xp2::unimplemented(0x200dc00);
+// Linux XP2 RVA 0x200dc00
+void Contract::SetPresentValue(c6::FixedPointT<8> value) {
+    value_q8 = value.GetRaw();
 }
 
-// XP2 pending 0x200dc40
-void Contract::SetStatus(::xp2::Type<"GameCore::AI::Control::Contract::ContractProgress"> status) {
-    /* XP2 assembly
-    0x200dc40: push   rax
-    0x200dc41: mov    DWORD PTR [rsp+0x4],esi
-    0x200dc45: add    rdi,0xa8
-    0x200dc4c: lea    rsi,[rsp+0x4]
-    0x200dc51: call   1e3f8c0 <void CopyAssignment<GameCore::AI::Control::Contract::ContractProgress, FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract> >(FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>&, GameCore::AI::Control::Contract::ContractProgress const&)@plt>
-    0x200dc56: pop    rax
-    0x200dc57: ret
-    */
-    ::xp2::unimplemented(0x200dc40);
+// Linux XP2 RVA 0x200dc40
+void Contract::SetStatus(Progress status) {
+    progress = status;
 }
 
-// XP2 pending 0x200dc60
-GameCore::IDType Contract::GetOwner() const {
-    /* XP2 assembly
-    0x200dc60: mov    eax,DWORD PTR [rdi+0x130]
-    0x200dc66: ret
-    */
-    ::xp2::unimplemented(0x200dc60);
+// Linux XP2 RVA 0x200dc60
+Id Contract::GetOwner() const {
+    return owner;
 }
 
-// XP2 pending 0x200dca0
-GameCore::IDType Contract::GetId() const {
-    /* XP2 assembly
-    0x200dca0: mov    eax,DWORD PTR [rdi+0x118]
-    0x200dca6: ret
-    */
-    ::xp2::unimplemented(0x200dca0);
+// Linux XP2 RVA 0x200dca0
+Id Contract::GetId() const {
+    return id;
 }
 
-// XP2 pending 0x200dcc0
+// Linux XP2 RVA 0x200dcc0
 void Contract::SetEstimate(int estimate) {
-    /* XP2 assembly
-    0x200dcc0: push   rax
-    0x200dcc1: mov    DWORD PTR [rsp+0x4],esi
-    0x200dcc5: add    rdi,0xf0
-    0x200dccc: lea    rsi,[rsp+0x4]
-    0x200dcd1: call   1f1e720 <void CopyAssignment<int, FAutoVariable<int, GameCore::AI::Control::Contract> >(FAutoVariable<int, GameCore::AI::Control::Contract>&, int const&)@plt>
-    0x200dcd6: pop    rax
-    0x200dcd7: ret
-    */
-    ::xp2::unimplemented(0x200dcc0);
+    this->estimate = estimate;
 }
 
-// XP2 pending 0x200dcf0
+// Linux XP2 RVA 0x200dcf0
 int Contract::GetTimeLimit() const {
-    /* XP2 assembly
-    0x200dcf0: mov    eax,DWORD PTR [rdi+0xe8]
-    0x200dcf6: ret
-    */
-    ::xp2::unimplemented(0x200dcf0);
+    return time_limit;
 }
 
-// XP2 pending 0x200df40
+// Linux XP2 RVA 0x200df40
 void Contract::CompleteContract() {
-    /* XP2 assembly
-    0x200df40: push   rax
-    0x200df41: mov    DWORD PTR [rsp+0x4],0x7
-    0x200df49: add    rdi,0xa8
-    0x200df50: lea    rsi,[rsp+0x4]
-    0x200df55: call   1e0ac20 <FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>::operator=(GameCore::AI::Control::Contract::ContractProgress&&)@plt>
-    0x200df5a: pop    rax
-    0x200df5b: ret
-    */
-    ::xp2::unimplemented(0x200df40);
+    progress = Progress::completed;
 }
 
 // XP2 pending 0x200e5c0
@@ -9636,8 +9536,8 @@ void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore
     ::xp2::unimplemented(0x200f4f0);
 }
 
-// XP2 pending 0x20185c0
-void Contract::Construct() {
+// Linux XP2 RVA 0x20185c0
+Contract::Contract() {
     /* XP2 assembly
     0x20185c0: push   rbp
     0x20185c1: push   r15
@@ -9848,12 +9748,19 @@ void Contract::Construct() {
     0x201894b: mov    rdi,rbx
     0x201894e: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x20185c0);
+    archive.Register("m_status", &progress);
+    archive.Register("m_priority", &priority);
+    archive.Register("m_timeLimit", &time_limit);
+    archive.Register("m_timeEstimate", &estimate);
+    archive.Register("m_id", &id);
+    archive.Register("m_owner", &owner);
+    archive.Register("m_player", &player);
+    archive.Register("m_extraPresentValue", &value_q8);
 }
 
-// XP2 pending 0x2018960
-// XP2 pending 0x2018ac0
-void Contract::Destruct() {
+// Linux XP2 RVA 0x2018960
+// Linux XP2 RVA 0x2018ac0
+Contract::~Contract() {
     /* XP2 assembly
     0x2018960: push   r15
     0x2018962: push   r14
@@ -9931,92 +9838,27 @@ void Contract::Destruct() {
     0x2018ab1: mov    rdi,r15
     0x2018ab4: call   1fcd1f0 <__clang_call_terminate>
     */
-    /* XP2 assembly
-    0x2018ac0: push   rbx
-    0x2018ac1: mov    rbx,rdi
-    0x2018ac4: call   1ec4f10 <GameCore::AI::Control::Contract::~Contract()@plt>
-    0x2018ac9: mov    rdi,rbx
-    0x2018acc: pop    rbx
-    0x2018acd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2018960);
+    if (instance && !control_lifetime.expired())
+        instance->GetAiControlManager().RemoveContract(id);
 }
 
-// XP2 pending 0x2018ae0
-GameCore::AI::Control::Handle Contract::InitializeBase(GameCore::PlayerTypes player, GameCore::IDType systemOwner, int priority) {
-    /* XP2 assembly
-    0x2018ae0: push   rbp
-    0x2018ae1: push   r14
-    0x2018ae3: push   rbx
-    0x2018ae4: sub    rsp,0x10
-    0x2018ae8: mov    DWORD PTR [rsp+0xc],edx
-    0x2018aec: mov    ebp,ecx
-    0x2018aee: mov    rbx,rsi
-    0x2018af1: mov    r14,rdi
-    0x2018af4: mov    DWORD PTR [rsp+0x8],r8d
-    0x2018af9: lea    rdi,[rbx+0x138]
-    0x2018b00: lea    rsi,[rsp+0xc]
-    0x2018b05: call   1e336c0 <void CopyAssignment<GameCore::PlayerTypes, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract> >(FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract>&, GameCore::PlayerTypes const&)@plt>
-    0x2018b0a: mov    rdi,rbx
-    0x2018b0d: mov    esi,ebp
-    0x2018b0f: call   1e6f080 <GameCore::AI::Control::Contract::Claim(unsigned int)@plt>
-    0x2018b14: lea    rdi,[rbx+0xc0]
-    0x2018b1b: lea    rsi,[rsp+0x8]
-    0x2018b20: call   1f1e720 <void CopyAssignment<int, FAutoVariable<int, GameCore::AI::Control::Contract> >(FAutoVariable<int, GameCore::AI::Control::Contract>&, int const&)@plt>
-    0x2018b25: mov    DWORD PTR [rsp+0x4],0xffffffff
-    0x2018b2d: lea    rdi,[rbx+0xd8]
-    0x2018b34: lea    rsi,[rsp+0x4]
-    0x2018b39: call   1e41060 <FAutoVariable<int, GameCore::AI::Control::Contract>::operator=(int&&)@plt>
-    0x2018b3e: mov    rdi,rbx
-    0x2018b41: call   1ea5db0 <GameCore::AI::Control::Contract::InitArchive()@plt>
-    0x2018b46: mov    rdi,r14
-    0x2018b49: call   1e2a580 <GameCore::AI::Control::Handle::Handle()@plt>
-    0x2018b4e: mov    rdi,r14
-    0x2018b51: mov    rsi,rbx
-    0x2018b54: call   1e06cc0 <GameCore::AI::Control::Handle::Subscribe(GameCore::AI::Control::Contract*)@plt>
-    0x2018b59: mov    rax,r14
-    0x2018b5c: add    rsp,0x10
-    0x2018b60: pop    rbx
-    0x2018b61: pop    r14
-    0x2018b63: pop    rbp
-    0x2018b64: ret
-    0x2018b65: mov    rbx,rax
-    0x2018b68: mov    rdi,r14
-    0x2018b6b: call   1e318f0 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x2018b70: mov    rdi,rbx
-    0x2018b73: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2018ae0);
+// Linux XP2 RVA 0x2018ae0
+GameCore::AI::Control::Handle Contract::InitializeBase(GameCore::PlayerTypes player, Id systemOwner, int priority) {
+    this->player = player;
+    Claim(systemOwner);
+    this->priority = priority;
+    time_limit = -1;
+    InitArchive();
+    Handle result;
+    result.Subscribe(this);
+    return result;
 }
 
-// XP2 pending 0x2018b80
+// Linux XP2 RVA 0x2018b80
 void Contract::InitArchive() {
-    /* XP2 assembly
-    0x2018b80: push   r14
-    0x2018b82: push   rbx
-    0x2018b83: push   rax
-    0x2018b84: mov    rbx,rdi
-    0x2018b87: mov    eax,DWORD PTR [rbx+0xa0]
-    0x2018b8d: shl    eax,0x10
-    0x2018b90: movzx  edx,WORD PTR [rbx+0x118]
-    0x2018b97: or     edx,eax
-    0x2018b99: mov    esi,DWORD PTR [rbx+0x148]
-    0x2018b9f: add    rbx,0x8
-    0x2018ba3: mov    r14,rsp
-    0x2018ba6: mov    ecx,0x42
-    0x2018bab: mov    rdi,r14
-    0x2018bae: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x2018bb3: mov    rdi,r14
-    0x2018bb6: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x2018bbb: mov    rdi,rbx
-    0x2018bbe: mov    rsi,rax
-    0x2018bc1: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2018bc6: add    rsp,0x8
-    0x2018bca: pop    rbx
-    0x2018bcb: pop    r14
-    0x2018bcd: ret
-    */
-    ::xp2::unimplemented(0x2018b80);
+    const auto index = (static_cast<unsigned>(type) << 16) | (id & 0xffffu);
+    const GameCore::Player::ComponentID key{static_cast<std::int16_t>(player), 0x42, index};
+    archive.SetID(key.GetBits());
 }
 
 // XP2 pending 0x2018bd0
@@ -10129,82 +9971,35 @@ void Contract::Write(Serialization::OStream & stream) const {
     ::xp2::unimplemented(0x2018cc0);
 }
 
-// XP2 pending 0x2018e00
+// Linux XP2 RVA 0x2018e00
 void Contract::AddHandle() {
-    /* XP2 assembly
-    0x2018e00: add    DWORD PTR [rdi+0x168],0x1
-    0x2018e07: ret
-    */
-    ::xp2::unimplemented(0x2018e00);
+    ++handles;
 }
 
-// XP2 pending 0x2018e20
+// Linux XP2 RVA 0x2018e20
 bool Contract::RemoveHandle() {
-    /* XP2 assembly
-    0x2018e20: add    DWORD PTR [rdi+0x168],0xffffffff
-    0x2018e27: sete   al
-    0x2018e2a: ret
-    */
-    ::xp2::unimplemented(0x2018e20);
+    return --handles == 0;
 }
 
-// XP2 pending 0x2019140
-void Contract::Claim(GameCore::IDType owner) {
-    /* XP2 assembly
-    0x2019140: push   rbx
-    0x2019141: sub    rsp,0x10
-    0x2019145: mov    rbx,rdi
-    0x2019148: mov    DWORD PTR [rsp+0xc],esi
-    0x201914c: mov    DWORD PTR [rsp+0x8],0x1
-    0x2019154: lea    rdi,[rbx+0xa8]
-    0x201915b: lea    rsi,[rsp+0x8]
-    0x2019160: call   1e0ac20 <FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>::operator=(GameCore::AI::Control::Contract::ContractProgress&&)@plt>
-    0x2019165: add    rbx,0x120
-    0x201916c: lea    rsi,[rsp+0xc]
-    0x2019171: mov    rdi,rbx
-    0x2019174: call   1ea8a40 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::Control::Contract> >(FAutoVariable<unsigned int, GameCore::AI::Control::Contract>&, unsigned int const&)@plt>
-    0x2019179: add    rsp,0x10
-    0x201917d: pop    rbx
-    0x201917e: ret
-    */
-    ::xp2::unimplemented(0x2019140);
+// Linux XP2 RVA 0x2019140
+void Contract::Claim(Id owner) {
+    progress = Progress::claimed;
+    this->owner = owner;
 }
 
-// XP2 pending 0x201cd30
+// Linux XP2 RVA 0x201cd30
 ::c6::FAutoArchive & Contract::GetAutoArchive() {
-    /* XP2 assembly
-    0x201cd30: lea    rax,[rdi+0x8]
-    0x201cd34: ret
-    */
-    ::xp2::unimplemented(0x201cd30);
+    return archive;
 }
 
-// XP2 pending 0x2021200
+// Linux XP2 RVA 0x2021200
 void Contract::SubmitContract() {
-    /* XP2 assembly
-    0x2021200: push   rax
-    0x2021201: mov    DWORD PTR [rsp+0x4],0x2
-    0x2021209: add    rdi,0xa8
-    0x2021210: lea    rsi,[rsp+0x4]
-    0x2021215: call   1e0ac20 <FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>::operator=(GameCore::AI::Control::Contract::ContractProgress&&)@plt>
-    0x202121a: pop    rax
-    0x202121b: ret
-    */
-    ::xp2::unimplemented(0x2021200);
+    progress = Progress::submitted;
 }
 
-// XP2 pending 0x2021310
+// Linux XP2 RVA 0x2021310
 void Contract::MarkContractAccepted() {
-    /* XP2 assembly
-    0x2021310: push   rax
-    0x2021311: mov    DWORD PTR [rsp+0x4],0x3
-    0x2021319: add    rdi,0xa8
-    0x2021320: lea    rsi,[rsp+0x4]
-    0x2021325: call   1e0ac20 <FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>::operator=(GameCore::AI::Control::Contract::ContractProgress&&)@plt>
-    0x202132a: pop    rax
-    0x202132b: ret
-    */
-    ::xp2::unimplemented(0x2021310);
+    progress = Progress::accepted;
 }
 
 // XP2 pending 0x20a8da0
@@ -10223,27 +10018,14 @@ void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore
     ::xp2::unimplemented(0x217a5c0);
 }
 
-// XP2 pending 0x26db260
+// Linux XP2 RVA 0x26db260
 int Contract::TimeEstimate() const {
-    /* XP2 assembly
-    0x26db260: mov    eax,DWORD PTR [rdi+0x100]
-    0x26db266: ret
-    */
-    ::xp2::unimplemented(0x26db260);
+    return estimate;
 }
 
-// XP2 pending 0x2702bf0
+// Linux XP2 RVA 0x2702bf0
 void Contract::SetTimeLimit(int limit) {
-    /* XP2 assembly
-    0x2702bf0: push   rax
-    0x2702bf1: mov    DWORD PTR [rsp+0x4],esi
-    0x2702bf5: add    rdi,0xd8
-    0x2702bfc: lea    rsi,[rsp+0x4]
-    0x2702c01: call   1f1e720 <void CopyAssignment<int, FAutoVariable<int, GameCore::AI::Control::Contract> >(FAutoVariable<int, GameCore::AI::Control::Contract>&, int const&)@plt>
-    0x2702c06: pop    rax
-    0x2702c07: ret
-    */
-    ::xp2::unimplemented(0x2702bf0);
+    time_limit = limit;
 }
 
 } // namespace c6::ai_cities

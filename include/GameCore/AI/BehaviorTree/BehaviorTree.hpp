@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/AI/Control/Handle.hpp"
+
 #include "GameCore/AI/BehaviorTree/BehaviorTreeControlCallbacks.hpp"
 #include "GameCore/AI/BehaviorTree/NodeDefinition.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -70,14 +72,13 @@ public:
     GameCore::AI::BehaviorTree::Blackboard & EditBlackboard();
     void AssignOperation(GameCore::AI::Operation::Operation * operation);
     const GameCore::AI::Operation::Operation * GetOperation() const;
-    // XP2 declaration 0x26b7060
     void ManageContract(GameCore::AI::Control::Handle & contract);
-    // XP2 declaration 0x26b7080
-    GameCore::AI::Control::Handle GetContract(GameCore::IDType id);
-    // XP2 declaration 0x26b7110
-    const GameCore::AI::Control::Handle GetContract(GameCore::IDType id) const;
-    // XP2 declaration 0x26b71a0
-    void RemoveContract(GameCore::IDType id);
+
+    GameCore::AI::Control::Handle GetContract(unsigned id);
+
+    const GameCore::AI::Control::Handle GetContract(unsigned id) const;
+
+    void RemoveContract(unsigned id);
 
     unsigned int ParentUpdate(unsigned int index);
     // XP2 declaration 0x26b7460
@@ -117,8 +118,7 @@ public:
     std::string m_ownerName, m_name;
     GameModifierAnalysis m_trigger;
     unsigned m_operationId{UINT32_MAX};
-    // The configured control nodes do not create contracts.
-    std::vector<Control::Handle*> m_managedContracts;
+    std::vector<Control::Handle> m_managedContracts;
 private:
     struct Functions {
         ACTION_STATE (*selector)(DecisionState&, NodeData&);

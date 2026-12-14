@@ -9,10 +9,6 @@
 // XP2 test 0x26b6fb0 BehaviorTree::CreateChildTree
 // XP2 test 0x26b6fc0 BehaviorTree::GetChildTree
 // XP2 test 0x26b6fd0 BehaviorTree::GetNextChild
-// XP2 test 0x26b7060 BehaviorTree::ManageContract
-// XP2 test 0x26b7080 BehaviorTree::GetContract
-// XP2 test 0x26b7110 BehaviorTree::GetContract
-// XP2 test 0x26b71a0 BehaviorTree::RemoveContract
 // XP2 test 0x26b7460 BehaviorTree::SyncDefsToBlackboard
 // XP2 test 0x26b74f0 BehaviorTree::LogNode
 // XP2 test 0x26b8bb0 BehaviorTree::DefaultLogFunction
