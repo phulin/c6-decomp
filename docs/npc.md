@@ -67,7 +67,11 @@ A city sighting requires an `NpcUnit` bound to its live roster record. For an af
 
 `Operation::Initialize` rejects humans before modifying the operation. The operation owns its copied definition, and each team borrows its matching row from that copy. Bind `external_targets` to the player's `Targets` component. Supply its target type collection when the global definitions repository is unavailable, and its diplomatic relations for orders without a specific enemy. Bind the knowledge component to the game and combat parameters. The game, rosters, definitions and parameters must outlive these observations.
 
-For the [NPC knowledge turn](functions/knowledge_turn.tsv), initialize the knowledge base with its live player and bind the same map to the game and global context. Supply the game visibility manager and the target component's war relations. On first activation at priority 4, `Targets::DoTurnActivate` ages army and city reports, drops stale visible or revealed locations, updates yield statistics, scores remembered trade routes and counts hostile major units before scanning for new observations. Camp reports do not age in this pass. Barbarians use remembered camp locations as operation origins and city-states use their cities. Off-turn city builds cache revealed trade paths using the active upkeep trade manager. Route scoring reads its district yields and modifiers, then applies definition weights and strategic bonuses. The signal hookup, wonder observations and candidate generation remain pending. The target list is cleared at the start of collection.
+For the [NPC knowledge turn](functions/knowledge_turn.tsv), initialize the knowledge base with its live player and bind the same map to the game and global context. Supply the game visibility manager and the target component's war relations. On first activation at priority 4, `Targets::DoTurnActivate` ages army and city reports, drops stale visible or revealed locations, updates yield statistics, scores remembered trade routes and counts hostile major units before scanning for new observations. Camp reports do not age in this pass. Barbarians use remembered camp locations as operation origins and city-states use their cities.
+
+Off-turn city builds cache revealed trade paths through the active upkeep trade manager. Route scoring reads district yields and modifiers, then applies definition weights and strategic bonuses. The [city observation scan](functions/city_observations.tsv) records visible wonders on plots without a district. Keep plot yields and the owning city's building slots synchronized. Completion clears construction progress. The city retains both flags through aging until an ownership change invalidates the observation.
+
+`CollectTargets` clears the prior list, scans map plots in index order, then appends unseen enemies from the previous turn. It promotes civilian escorts before checking threats near barbarian camps or city-state and allied districts. Bind the target definitions, map areas, player influence, district strength, unit roster and active upkeep services for the scan. The defender search covers enemies at war on layer zero. Tertiary strategic regions and native signal hookup remain pending.
 
 [Enemy refresh](functions/operation_initialization.tsv) uses observations within three tiles. Armies include sightings up to two turns old. Unit counts merge by type across eligible opponents. Each nearby city contributes its highest outer defense or garrison strength reduced by ten, with a floor of zero. For a specified major or an unspecified enemy, the first defended city can also add the difference between its owner's maximum trained melee strength and the specified enemy's observed army strength. The latter is zero for an unspecified enemy.
 
@@ -245,9 +249,12 @@ uses dense indices for three selectors and four decorators. Decisions cover
 trigger decoding, raid score, recruitment, unit search, target search and
 operation readiness.
 Leaves cover notification, spawning, upgrades, city requests, operation
-target changes, formations and unit movement. Trigger decoding assigns the
+target changes, formations, movement and unit protection. Trigger decoding assigns the
 live unit controller and updates its control view. Movement uses the unit
 planner for reachability and checks signed influence when danger is disabled.
+ProtectUnit checks the damage threshold and positive influence, then searches
+one-turn planner positions. Supply the influence cells, live plot views,
+formation movement and unit operation services. Influence generation is pending.
 Other payloads and the SQL factory, leader triggers, event subscriptions,
 military operation teardown, archive desync handling and native controller
 ID recycling remain open. The simulator must supply a live player,
